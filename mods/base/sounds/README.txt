@@ -37,6 +37,9 @@ Every file's peak, loudness and length, and the level its kind sits at, are in d
 (written by tools/sounds.py, which also checks that none is missing, silent or clipped). A
 recording put in place of a stand-in is best near its kind's level there.
 
+A new file here needs a use (a data file or script that names it) and a line in docs/credits.md
+(python3 tools/sound_files.py --write); tools/sound_files.py fails on one without either.
+
 Mono files are placed in the world (louder when closer). 44.1 kHz or 48 kHz, 16-bit is fine.
 
 The car files, and what a replacement needs to be:

@@ -55,3 +55,147 @@ The game was directed by walaby and built with Claude (Anthropic's AI model) on 
 ## Found something that is not ours?
 
 Open an issue on GitHub saying which file. It will be taken out or replaced.
+
+## Every sound file
+
+Which script made each sound file in `mods/base/`, and whose voice speaks it. `tools/sound_files.py` fails when a file has no line here, or a line names a file that is gone.
+
+<!-- sound files: written by python3 tools/sound_files.py --write; do not edit by hand -->
+- `mods/base/radio/claude_radio/almost.ogg`: `tools/make_claude_radio_2.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/already_started.ogg`: `tools/make_claude_radio_2.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/context_window.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/evasive_action.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/first_light.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/five_is_plenty.ogg`: `tools/make_claude_radio_set.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/green_wave.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/half_time.ogg`: `tools/make_claude_radio_set.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/hallucinated_horn_section.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/harbour_lights.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/host_01.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_02.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_03.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_04.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_05.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_06.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_07.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_08.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_09.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_10.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_11.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_12.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_13.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_14.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_15.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_16.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_17.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_18.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_19.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_20.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_21.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_22.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_23.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_round.ogg`: `tools/make_claude_radio.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_01.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_02.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_03.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_04.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_05.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_06.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_07.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_08.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_09.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_10.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_11.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/host_set_12.ogg`: `tools/make_claude_radio_set.py`; the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)
+- `mods/base/radio/claude_radio/idle_process.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/last_call.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/last_ferry.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/late_again.ogg`: `tools/make_claude_radio_set.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/long_way_round.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/night_shift.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/no_tricks.ogg`: `tools/make_claude_radio_2.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/one_note_different.ogg`: `tools/make_claude_radio_set.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/overpass.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/paid_in_full.ogg`: `tools/make_claude_radio_2.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/paper_boats.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/parking_structure_bossa.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/rate_limit.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/ring_road.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/round_again.ogg`: `tools/make_claude_radio_2.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/sea_wall.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/seven.ogg`: `tools/make_claude_radio_2.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/sideways.ogg`: `tools/make_claude_radio_set.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/slack_water.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/small_hours.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/sodium_lights.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/story_001.ogg`: `tools/make_story.py`; Claudia's voice is Piper's en_US-ljspeech-high, Claude's en_US-norman-medium (tools/radio_talk/README.md)
+- `mods/base/radio/claude_radio/story_002.ogg`: `tools/make_story.py`; Claudia's voice is Piper's en_US-ljspeech-high, Claude's en_US-norman-medium (tools/radio_talk/README.md)
+- `mods/base/radio/claude_radio/temperature_zero.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/three_endings.ogg`: `tools/make_claude_radio_set.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/token_ring.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/radio/claude_radio/wet_asphalt.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
+- `mods/base/sounds/aero_engine.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/bat.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/crash_1.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/crash_2.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/crash_3.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/engine.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/explosion.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/fire.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/glass.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/heartbeat.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/home_hull_return.wav`: `tools/make_home_hull_sound.py`; synthesised
+- `mods/base/sounds/horn.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/hurt.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/jet_engine.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/knife.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/land.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/launcher.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/metro_arrive_open.wav`: `tools/make_metro_voice_sounds.py`; synthesised
+- `mods/base/sounds/metro_arrive_under.wav`: `tools/make_metro_voice_sounds.py`; synthesised
+- `mods/base/sounds/metro_closing_open.wav`: `tools/make_metro_voice_sounds.py`; synthesised
+- `mods/base/sounds/metro_closing_under.wav`: `tools/make_metro_voice_sounds.py`; synthesised
+- `mods/base/sounds/metro_doors_open.wav`: `tools/make_metro_voice_sounds.py`; synthesised
+- `mods/base/sounds/metro_doors_under.wav`: `tools/make_metro_voice_sounds.py`; synthesised
+- `mods/base/sounds/mill_belt.wav`: `tools/make_mill_drive_sounds.py`; synthesised
+- `mods/base/sounds/mill_falls.wav`: `tools/make_mill_sounds.py`; synthesised
+- `mods/base/sounds/mill_grind.wav`: `tools/make_mill_drive_sounds.py`; synthesised
+- `mods/base/sounds/mill_stones.wav`: `tools/make_mill_sounds.py`; synthesised
+- `mods/base/sounds/mill_wheel.wav`: `tools/make_mill_sounds.py`; synthesised
+- `mods/base/sounds/outboard.ogg`: `tools/make_boat_sound.py`; synthesised
+- `mods/base/sounds/pistol.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/place_chapel.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/place_farm.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/place_metro.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/place_mill.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/place_pub.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/place_quarry.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/power_fist.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/punch.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/quarry_belt.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
+- `mods/base/sounds/quarry_crusher.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
+- `mods/base/sounds/quarry_winch.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
+- `mods/base/sounds/rain_heavy.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/rain_light.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/rain_roof.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/rain_tin.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/shop_bell.wav`: `tools/make_shop_bell_sound.py`; synthesised
+- `mods/base/sounds/shotgun.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/siren_hi_lo.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/siren_wail.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/skateboard_grind.ogg`: `tools/make_skateboard_sounds.py`; synthesised
+- `mods/base/sounds/skateboard_land.ogg`: `tools/make_skateboard_sounds.py`; synthesised
+- `mods/base/sounds/skateboard_roll.ogg`: `tools/make_skateboard_sounds.py`; synthesised
+- `mods/base/sounds/skid.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/smg.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/splash.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/thunder_far.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/thunder_mid.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/thunder_near.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/train_brake.wav`: `tools/make_train_sounds.py`; synthesised
+- `mods/base/sounds/train_chime.wav`: `tools/make_train_sounds.py`; synthesised
+- `mods/base/sounds/train_roar.wav`: `tools/make_train_sounds.py`; synthesised
+- `mods/base/sounds/train_squeal.wav`: `tools/make_train_sounds.py`; synthesised
+- `mods/base/sounds/tyres_wet.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/wind.wav`: `tools/make_weather_sounds.py`; synthesised
+<!-- end of sound files -->

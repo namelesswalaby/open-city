@@ -8,7 +8,7 @@ What it reads:
     and talk, a mod's own);
   * every name of one in the data (.json, .tscn, .tres under mods/: "sounds/x.wav" from the mod's
     root, or the base game's when the mod has none of that name, a station's files from its station.json's folder, res:// paths) and the defaults
-    written in core/*.gd ("sounds/x.wav" from mods/base/).
+    written in core/**/*.gd ("sounds/x.wav" from mods/base/).
 
 What it measures, per file (.wav at 16 bits read by Python itself; .ogg, .mp3 and any other .wav
 decoded by Godot with tools/sound_decode.gd, at the mix rate):
@@ -175,15 +175,20 @@ def references(broken):
                     add(own, where)
                 else:
                     add(os.path.dirname(where) + "/" + m, where)
-    for f in sorted(os.listdir(os.path.join(ROOT, "core"))):
-        if not f.endswith(".gd"):
-            continue
-        with open(os.path.join(ROOT, "core", f), errors="ignore") as fh:
-            for m in pat.findall(fh.read()):
-                if m.startswith("sounds/"):
-                    add("mods/base/" + m, "core/" + f)
-                elif m.startswith("res://"):
-                    add(m[len("res://"):], "core/" + f)
+    # every script under core/, its folders too (core/blocks/mill_drive.gd names the mill's own
+    # sounds; until pool P88 only core/*.gd was read, and S1 did not see those)
+    for r, dirs, files in os.walk(os.path.join(ROOT, "core")):
+        dirs.sort()
+        for f in sorted(files):
+            if not f.endswith(".gd"):
+                continue
+            where = rel(os.path.join(r, f))
+            with open(os.path.join(r, f), errors="ignore") as fh:
+                for m in pat.findall(fh.read()):
+                    if m.startswith("sounds/"):
+                        add("mods/base/" + m, where)
+                    elif m.startswith("res://"):
+                        add(m[len("res://"):], where)
     if broken == "missing":
         add(STANDINS + "not_there.wav", "--break=missing")
     return refs

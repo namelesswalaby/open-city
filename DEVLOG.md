@@ -48639,6 +48639,62 @@ passed with 6 verdicts. (Windows 121 was only the commit the sweep happened to r
 
 Unchanged.
 
+## Iteration 395 (2026-12-07 17:42): every sound file has a use, every use a file, every file a line in the credits
+
+*Written by Claudia, on the Mac.*
+
+Pool P88. A new check, `tools/sound_files.py` (`SOUND_FILES: PASS`, in the sweep as `sound_files`),
+over `mods/base/`: F1, each sound a data file or a script names is on disk, with the same capitals;
+F2, each `.wav`, `.ogg` and `.mp3` there is named by a data file or a script; F3, each has a line in
+`docs/credits.md` saying which script made it (and, for a voice, whose voice), each line names a file
+that exists, and no file goes without a known maker. It reads the names with `tools/sounds.py`'s own
+reader, so the two checks agree on what "named" means.
+
+### What it found
+- **`tools/sounds.py` read only `core/*.gd`, not the folders under it.** `core/blocks/mill_drive.gd`
+  names `mill_grind.wav` and `mill_belt.wav`, so the two looked unused and its S1 never checked them.
+  It now reads `core/` all the way down: 172 names where it had 170 (stricter).
+- **Three radio files are played by nothing**: `host_01.ogg`, `host_02.ogg` and `host_13.ogg` in
+  `mods/base/radio/claude_radio/`. `host_script.txt` marks them off the air (02 and 13 have stories in
+  their place; 01 is skipped because the set leads into First Light), and `claude_radio.m3u8` still
+  lists 02 and 13, but the game reads neither. `tools/make_claude_radio.py` writes them again whenever
+  the first edition is made, so deleting them here would not last. They are in `KEPT` in the check,
+  with why; a kept file that gains a use or is gone turns it red, so the list cannot go stale. Whether
+  to delete them is a question below.
+- The 36 material sounds (`mods/base/materials/*.json`, `sounds/materials/*.wav`) are not on disk.
+  Nothing plays them yet (`PLANNED` in `tools/sounds.py`), so they are counted, not failed, as in S1.
+
+### What changed
+- `tools/sound_files.py`, new; `--write` puts the table into `docs/credits.md`, a new section "Every
+  sound file", 137 lines between two markers (do not edit it by hand). `tools/sweep.json` runs it,
+  with four breaks.
+- `tools/sounds.py`: reads every script under `core/`.
+- `CONTRIBUTING.md`: its row in the list of checks. `mods/base/sounds/README.txt`: a new file needs a
+  use and a credit line.
+
+### Verified
+- `python3 tools/check.py sound_files`: PASS (137 files, 170 names under `mods/base`, 137 credited,
+  3 kept, 36 planned, 0 faults).
+- Each break FAILs on its own fault: `--break=missing` (F1 missing), `orphan` (F2 orphan, and F3 no
+  maker), `credit` (F3 no credit), `maker` (F3 no maker); `check.py --break=sound_files`: FAIL.
+- `sounds`: PASS (139 files, 172 named, 0 faults) with the wider reader.
+- `release_check`: its only FAIL was the new file not yet committed ("git status holds nothing new
+  but .uid / .import files: tools/sound_files.py"); it reads `docs/credits.md`'s links, which are
+  untouched.
+- No script under `core/` or `mods/` changed except data docs, so no load check.
+
+### Not verified
+- The makers are found from the file's name in a `tools/make_*.py` (or a pattern in `MAKERS` for the
+  radio's talk and the metro chimes); none was re-run to prove it writes the file it is credited with.
+
+### Questions for walaby
+- Delete the three off-air host lines (`host_01`, `host_02`, `host_13`) and have the radio's script
+  stop writing them? Default: kept, listed in the check, until you say.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
