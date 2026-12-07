@@ -36,6 +36,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
+- Mac · item 117: the sweep's red `haze` (seam) · tools/haze.gd, core/city.gd's far sheet · since 2026-12-07 04:00
 
 
 
@@ -120,7 +121,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-117. [bea] **The sweep: `haze` went red** at Iteration 296 (7ee13c7; it last passed at 1ed42f3, so the cause is in `git log 1ed42f3..7ee13c7`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7ee13c7`, its log `.test/sweep/logs/7ee13c7/haze.log`. Why: 0 lines match ^HAZE: PASS, 1 wanted; HAZE: FAIL: seam. The log's tail: `HAZE: camera reaches: not looked at (a player has a camera only in a window) / HAZE FAIL: seam: 163292 far squares' edges, 147438 stand above the real ground somewhere; the highest by 33.95 m at (7820, 5650), the skirt 14.0 m deep / HAZE: FAIL: seam / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square) / BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 26 k`
 
 119. [bea] **The sweep: `contributing` went red** at Iteration 296 (7ee13c7; it last passed at 1ed42f3, so the cause is in `git log 1ed42f3..7ee13c7`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7ee13c7`, its log `.test/sweep/logs/7ee13c7/contributing.log`. Why: 0 lines match ^CONTRIBUTING: PASS, 1 wanted; CONTRIBUTING: FAIL (17). The log's tail: `R2 the sweep's check mapmarks (--mapmarks) is not named in CONTRIBUTING.md / R2 the sweep's check sounds (tools/sounds.py) is not named in CONTRIBUTING.md / R2 the sweep's check release_check (tools/release_check.py) is not named in CONTRIBUTING.md / R2 the sweep's check mall (--mall) is not named in CONTRIBUTING.md / CONTRIBUTING: counted 270 tools, 159 sweep checks / CONTRIBUTING: FAIL (17)`
 
