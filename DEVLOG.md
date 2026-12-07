@@ -30647,6 +30647,132 @@ or put to walaby. The three that only code can close:
 - the guest half of `--drivehud` in the sweep (`sweep.json` judges the host's log only, so the host
   would have to report the guest's verdicts, as `regen`'s does).
 
+## Iteration 251 (2026-12-06 22:41): the metro L5: the clock and a train you can see
+
+*Written by Claudia, on the Mac (Mac 2, Bea).*
+
+Item 99 (Ada's design, Iteration 228: M7, Part 4 and Part 7's L5). Trains now run on a map's
+lines, worked out on every machine from one shared clock: no train is ever sent over the network,
+only how late each one is.
+
+### What changed
+
+- **`core/trains.gd` (new), node `Trains` under main.** When the city's ways have read lines, it
+  works out each line's **circuit** once: out on the right-hand track, a crossover in the kind's
+  `tail` before the far end, a stop there, back on the other track, a crossover before the near
+  end. It stops for `dwell` at every station each way and at each end, and it speeds up and slows
+  down at the car file's `accel` and `brake`. That gives a **table of time against distance**.
+  Train n of N is at the table's place for the clock's time, less n headways, less its lateness.
+  N is the circuit's time over the line's headway, rounded, so the trains are evenly spaced.
+- **Trains as numbers.** A train has no node until this machine's player comes within the car
+  file's `reach` (450 m, plus half a train) of it. Then its three cars are made as
+  `AnimatableBody3D`s, moved by the clock before the players move. They are named
+  `Train_<line>_<n>_<k>` on every machine, are in the `walkable` group and have an `inside` box,
+  so L6's `aboard` can take them as they are. Beyond the reach the cars are freed. A car's two
+  ends are alike, so it never turns round.
+- **Doors by phase.** At a station stop the leaves on the right of the way the train is going
+  slide apart (1 s to open, open, 1 s to shut). The other side stays shut. Each leaf is a mesh and
+  a solid that move together. Which side is the platform is a guess until L4's stations say where
+  platforms are.
+- **The board.** A `Label3D` 3.6 m over each station's place counts down to the next train each
+  way (`next_at`), m:ss, "now" while one stands there.
+- **The clock.** It is the host's own. A guest asks the time every half second (every two after
+  twelve answers) and keeps the answer with the shortest round trip of the last twelve: the host's
+  time plus half that round trip. `--lag=` is honoured, half on the question and half on the
+  answer.
+- **Lateness.** The host's word: `Net.share("trains")`, each line's `[late, held since]`, sent to
+  a guest when it joins. `set_late`, `hold` and `release` are there for L7. A held train goes on
+  as late as it was held. Nothing makes up time.
+- **`mods/base/trains/metro_car.json` (new).** The car's numbers: its size, floor, doors, door
+  timing, acceleration, braking, reach and colours. It is a grey stand-in of plain boxes, one mesh
+  for the body and one for each of its 12 door leaves, until a model from `art/` replaces it (the PC's).
+- **`tools/trains.gd` (new), the check, both copies:** `-- --host --trains --lag=150` and a guest
+  `-- --join=127.0.0.1 --trains --lag=150` (`--port=N` on both beside another test). It runs on
+  the lines tool's map. Eight verdicts; it ends `TRAINS: PASS` or `FAIL`. Made fault:
+  `--trains-break=clock`, on either copy, puts that copy's clock a second out.
+  `tools/sweep.json` has a new row, `trains`, with that break.
+- `core/main.gd` (a small edit to a shared file): the `Trains` node is made beside the radio, and
+  `--trains` picks the lines tool's map, runs the check and leaves the mouse alone. Item 99 named
+  `tools/lines.gd` for the check. Mac 5 had that file in hand for L3 and L4, so the check is a tool
+  of its own. It reads the lines tool's map from `tools/lines.gd` without changing it.
+
+**A first run failed, and the failure was the check's and the clock's, not the trains'.** Two
+faults:
+- The guest's trains were 1.6 m out at speed (72 ms). Two things caused it. The `--lag` delay was
+  made with a timer, and a timer made in the middle of a frame is counted down by that whole
+  frame. So it went off up to a frame early, the two halves of a round trip were not alike, and
+  the shortest round trip read 136 ms at 150 ms of lag. The guest also sampled its cars before
+  they moved that step, so every look was a step old. Now a delayed word waits on the clock
+  itself (`_later`), and a look carries the instant the cars were put there (`posed_unix`). After
+  that: 0.055 m.
+- Train 2's change of lateness was judged with the new lateness for looks taken before the
+  change (38 m). The host now judges each look by the lateness it had given at that instant. It
+  skips train 2's looks for half a second after the change, while the word is on its way. That
+  was 30 looks in the run below.
+
+### What was verified (this checkout, headless, both copies on one machine, port 24611, lag 150 ms)
+
+- Load check (`-- --host --dump=8`, after rebasing onto Iteration 250 and importing its new files):
+  382 `DUMP` lines, no `ERROR`, exit 0. Before the import, the rebased checkout printed errors
+  for the PC's new `.glb` and `.wav` files that this checkout had never imported. That was the
+  checkout, not the code.
+- `--trains` with a guest, on the rebased code: **TRAINS: PASS**.
+  - table: a circuit of 249.2 s, 6 trains 41.5 s apart (the line's headway 40). One stop at the
+    station each way and two at the ends. In 0.05 s a train moved at most 1.100 m (the bar is
+    1.110), and its fastest was 22.00 m/s (22). Where a train turns round, its cars stand
+    0.0000 m apart on the leg it ends and the leg it starts.
+  - near: within 480 m of the station, trains 1 to 4 should have cars and trains 1 to 4 have
+    them, three each, named alike.
+  - far: 3 km off, 0 cars left; back at the station, 12 made again.
+  - board: the next train out in 31.51 s, and a second later 30.50 s. It reads "Tool Station |
+    > 0:31 | < 0:27".
+  - doors: train 3 stopped at the station going back. Its platform side's leaves moved 0.650 m
+    (half the doorway, 0.650), the other side's 0.000 m. Running, all 5,045 looks had every leaf
+    shut.
+  - speed: 3,293 looks at 20 m/s or more, the worst **0.153 m** from where the host says
+    (0.5). The guest's clock took 27 answers, round trip 166 ms. 7,010 of 10,806 looks were the
+    guest's own cars; the rest were its table.
+  - stopping: 7,483 looks under 20 m/s, the worst **0.130 m**.
+  - joined: train 1 was made 7.3 s late before the guest was in, and the guest had [7.3, -1].
+    Train 2 was made 3.1 s late while the guest watched, and it had [3.1, -1]. The guest's trains
+    1 and 2 were at worst 0.153 m off, over 3,572 looks.
+  - Before the rebase, the same check passed with 0.055 m at speed and 0.048 m stopping.
+- **The made fault fails as it should**, given to the guest and given to the host (the sweep's
+  way). In both runs speed, stopping and joined FAIL: 21.98 m and 22.15 m at speed, 20.45 m
+  stopping.
+- `--lines` (the L1 and L2 check, the same map) on the edited `core/main.gd`, before the rebase:
+  **LINES: PASS** (10 verdicts). `python3 tools/sweep.py selftest`: **SWEEP: PASS**.
+
+### What was not verified
+
+- **No window.** The grey cars, the doors and the board have not been seen; how they look is the
+  PC's. Their cost (draws, shapes, the time to make a train) was not measured. A train is 3 bodies
+  of 31 shapes each and 13 meshes a car (the body and 12 leaves), made in one step.
+- **The game's own map has no line yet**, so in play nothing runs: the `Trains` node does nothing
+  until a map has `"lines"`.
+- **No rider was carried.** L6's aboard check runs on its own test car. Standing in a train from
+  this file is not tried, and Godot's following of a moving floor was found wrong in L6, so a
+  rider needs L6's carry, which finds `walkable` bodies by name.
+- **Clock asymmetry**: both copies ran on one machine, with the lag made alike both ways. A real
+  link whose two ways differ puts the guest's clock out by half the difference (20 ms of
+  difference is 0.2 m at speed).
+- Part 4's door rule (a leaf's solid back only when the doorway is empty, people moved aside after
+  `door_hold`) is not built. The leaves just close. No sounds were made: the rail roar, the brake,
+  the door chime.
+- Lateness only moves with the host's word. Nothing holds a train yet (L7). Held trains do not
+  keep `keep_apart`, and the board's count does not allow for a held train.
+
+### Against the bar
+
+The PS2-era crime sandboxes' trains also went by a timetable and only became bodies near the
+player. This matches that, with a guest seeing the same train within 0.15 m. What is short of the
+bar: a stand-in car with no model, no sound and no rider yet, and nothing in the town to ride.
+
+**Backlog.** L4 (the ground opened, Mac 5, in hand), then L6's carry tried on these cars (a rider
+standing through a station stop and a lap), L7 (the train meets things, which needs `hold` and
+`release` from here), and the PC's car model to replace `metro_car.json`'s boxes. A line on the
+game's own map is the PC's (Part 5).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

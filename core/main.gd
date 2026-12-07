@@ -56,6 +56,7 @@ var city: City                   # the grid of blocks; see core/city.gd
 var haze: Haze                   # the haze thins and opens out with the eye's height (core/haze.gd)
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
+var trains: Node                 # trains on the map's lines; see core/trains.gd
 var windows: Windows             # building windows that break; see core/windows.gd
 var blood: Blood                 # blood on the ground; see core/blood.gd
 var edition_label: Label         # the version under the title (core/updater.gd, an autoload, adds how its looking for a newer one went)
@@ -115,6 +116,8 @@ func _ready() -> void:
 			map = load("res://tools/trench.gd").made_map(map)
 		elif arg == "--earth":                 # the earthworks check: the ways tool's map and a made pit (tools/earth.gd)
 			map = load("res://tools/earth.gd").made_map(map)
+		elif arg == "--trains":                # the trains' check: the lines tool's map (tools/trains.gd; Iteration 228, L5)
+			map = load("res://tools/lines.gd").made_map(map)
 		elif arg == "--lines":                 # the metro's check: the ways tool's map and a line (tools/lines.gd; Iteration 228, Part 7)
 			map = load("res://tools/lines.gd").made_map(map)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--town=")):
@@ -157,6 +160,9 @@ func _ready() -> void:
 	radio = Radio.new()
 	radio.name = "Radio"
 	add_child(radio)
+	trains = load("res://core/trains.gd").new()      # trains on the map's lines, by the clock (core/trains.gd; the metro's L5)
+	add_child(trains)
+	trains.setup(self)
 	# This machine's own settings (core/options.gd). A run with any switch but who to play
 	# with is a test or a tool: it starts from the shipped levels and leaves the file alone.
 	Options.start(DisplayServer.get_name() != "headless" and plays_only())
@@ -285,7 +291,7 @@ func _ready() -> void:
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
 			_radio_volume_db = float(arg.get_slice("=", 1))
-		elif arg == "--aboard":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
+		elif arg == "--aboard" or arg == "--trains":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
 			Net.no_capture = true
 		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
 			Net.predict = false
@@ -491,6 +497,10 @@ func _ready() -> void:
 			var earth_tool: Node = load("res://tools/earth.gd").new()
 			add_child(earth_tool)
 			earth_tool.run(self)
+		elif arg == "--trains":          # check, both halves (host and guest): trains by the clock, near and far, doors, boards, what a guest sees (tools/trains.gd; core/trains.gd), then quit
+			var trains_tool: Node = load("res://tools/trains.gd").new()
+			add_child(trains_tool)
+			trains_tool.run(self)
 		elif arg == "--lines":           # check: the metro's lines read, under_at, and the map's check (tools/lines.gd; core/lines.gd), then quit
 			var lines_tool: Node = load("res://tools/lines.gd").new()
 			add_child(lines_tool)
