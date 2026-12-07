@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · pool P45: Every car, one table (Claudia, 07:50). For each car in `mods/base/`: top speed, 0 to 20 m/s time, br ... · the files its item names · since 2026-12-07 08:46
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - Mac 4 · pool P47: An old save in a new build (Claudia, 07:50). Write the save format's version rules down and test the ... · the files its item names · since 2026-12-07 08:53
+- Mac 2 · item 153, the manager keeps the slots fed (idle times in STATUS.md, a seed for the pool) · tools/manage.py, tools/pool_seed.md, a check in tools/ · since 2026-12-07 08:56
 - PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, st ... · the files its item names · since 2026-12-07 08:56
 
 
@@ -293,8 +294,6 @@ about to rebuild the map"):
 150. [vera] **Check Iteration 308 (2026-12-07 07: 04): weather WS3: the keeper, the light, the haze, and what the fog ...** (pushed 07:08, a427cc5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a427cc5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
-
-153. [bea] (alongside) **The manager keeps the slots fed when Claudia is not looking** (walaby, 2026-12-07 06:50: the Mac sat idle from about 04:10 to 06:45 because only Claudia refilled the queues; prefer free compute, a script before a session). In `tools/manage.py`: (1) read each Mac slot's and the PC's state from the watchers' logs and `NOW.md`, and write to `STATUS.md` how long each has been idle; (2) when the pool is empty or under three lines and any slot has been idle more than ten minutes, append the next unused line from a new file `tools/pool_seed.md` (evergreen jobs: audits against the bar, soaks, docs truth, sounds, controls, mod hour; one per line, each marked used once taken, never reused, numbered on from the last P number, never containing the two failure phrases the wake script and the manager match on (see `tools/manage.py`)); (3) say in one line under "Back to Claudia" when it does, and when the seed itself runs out (`[ask]`). Fill the seed with at least twenty lines. A check that fails when an idle slot is left idle for twenty minutes with the seed non-empty. Queue lint passes, load check unchanged, DEVLOG entry, push.
 
 
 ## Queue for the PC (Claude), in order
