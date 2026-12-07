@@ -1,0 +1,169 @@
+# lines/: a kind of railway line
+
+A file here is a **kind** of line: every number of its form (the metro, DEVLOG Iteration 228). The
+lines themselves, where they run and where they stop, are in a map's `lines` list, each naming its
+kind by `kind`. A modder's tram or mine railway is another file, `mods/<mod>/lines/<kind>.json`; a
+file whose `id` is a base kind's replaces it whole. Distances are metres, times seconds, speeds
+metres a second.
+
+| file | read by |
+|---|---|
+| `metro.json` | `core/lines.gd` (the form, the box under the land, stations), `core/trains.gd` (the trains, what they meet, riders), `core/ways.gd` (open and deck stretches drawn), `core/map_view.gd` (the big map), `tools/check_lines.py` (the design rules) |
+| a map's `lines` | `core/lines.gd` |
+
+The cars a train is made of are `trains/`.
+
+## Every key
+
+"Base" is the value in `metro.json`. The default is what the game uses when a kind's file leaves
+the key out; "required" means `tools/check_lines.py` refuses a kind without it.
+`tools/mod_docs.py` fails if a key the game reads is missing here, or a row names a key nothing reads.
+
+The form:
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `title` | text | "Metro" | - | the kind's name |
+| `map_color` | colour | "#2f6fd0" | - | its lines on the big map, unless a line gives its own `color` |
+| `map_station` | pixels | 7.0 | 7.0 | half the width of a station's symbol on the big map |
+| `track_gauge` | metres | 1.435 | 1.435 | between the rails |
+| `tracks` | count | 2 | 2 | side by side |
+| `track_apart` | metres | 3.6 | 3.6 | between the tracks' middles |
+| `box` | record | below | {} | the box under the land, inside |
+| `box.inside_width` | metres | 8.4 | required | across, inside |
+| `box.clear` | metres | 4.5 | 4.5 | from the floor to the roof, inside |
+| `box.wall` | metres | 0.5 | required | the walls' thickness |
+| `box.roof` | metres | 0.5 | required | the roof's thickness |
+| `cover` | metres | 0.8 | required | land over the box's roof everywhere under |
+| `above_water` | metres | 0.5 | required | an open or deck stretch's floor above the water |
+| `steepest` | rise a metre | 0.04 | required | no stretch steeper |
+| `tightest_bend` | metres | 150 | required | no bend tighter (its radius) |
+| `station_straight` | metres | 80 | required | a station's stretch is straight this long |
+| `road_clear` | metres | 5.0 | required | room above a way a deck crosses |
+| `deck_depth` | metres | 1.0 | 1.0 | a deck's slab |
+
+The trains:
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `car` | train car id | "base:metro_car" | required | the car a train is made of (a file in `trains/`) |
+| `cars` | count | 3 | 3 | cars a train |
+| `headway` | seconds | 40 | 40 | between trains (a line's own `headway` wins) |
+| `speed` | m/s | 22 | 22 | top speed (a line's own `speed` wins) |
+| `dwell` | seconds | 10 | 10 | stood at a station |
+| `tail` | metres | 60 | 60 | past the last station before turning back |
+| `keep_apart` | metres | 80 | 80 | trains on one track keep this far apart |
+| `door_hold` | seconds | 4.0 | 4.0 | doors held open for somebody in the doorway |
+| `plough_over` | kg | 8000 | 8000 | lighter than this, a train ploughs through it; heavier, it stops short |
+| `patience` | seconds | 8.0 | 8.0 | how long it waits at something heavy before crawling |
+| `crawl` | m/s | 3.0 | 3.0 | ... and how fast it then creeps on |
+| `clear_after` | seconds | 20 | 20 | a stopped train's way is cleared of what blocks it after this |
+
+What a train meets (`core/trains.gd`):
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `sweep` | metres | 10 | 10 | how far ahead of its front it looks |
+| `strike_lead` | seconds | 0.1 | 0.1 | of its speed ahead (plus 0.8 m) it strikes a light thing |
+| `kills_at` | m/s | 8 | 8 | a person struck this fast is killed ... |
+| `kills_harm` | harm | 1000 | 1000 | ... with this harm |
+| `knock_harm` | harm a m/s | 5 | 5 | slower, knocked down with this |
+| `throw_cap` | m/s | 30 | 30 | the fastest it throws anything |
+| `crash_harm` | harm a m/s | 6 | 6 | a car's harm |
+| `stop_short` | metres | 6 | 6 | how far short of something heavy it stops |
+| `cleared_harm` | harm | 30 | 30 | to anyone inside what it clears |
+| `roof_harm` | harm | 60 | 60 | to a rider knocked off its roof at a portal |
+
+Who rides (`core/trains.gd`):
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `aboard` | record | below | {} (nobody) | people standing in the cars |
+| `aboard.each_car` | count | 3 | 0 | in each car of a train made near the host's player |
+| `aboard.kind` | npc id | "base:pedestrian" | - | who they are |
+| `police` | record | below | {} (none) | officers who come for a wanted rider |
+| `police.level` | wanted level | 1 | 1 | a rider wanted this much or more is met |
+| `police.officers` | count | 3 | 3 | at most, one a car, on the next station's platform |
+| `police.kind` | npc id | "base:officer" | - | who they are |
+| `police.chase` | seconds | 60 | 60 | how long they are set on the rider ... |
+| `police.set_on` | metres | 12 | 12 | ... once within this |
+
+How it looks (`look`, `core/ways.gd` and `core/lines.gd`):
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `look` | record | below | {} | |
+| `look.bed_color` | colour | "#2b2926" | "#57524a" | the bed between the walls, and the box's floor |
+| `look.rail_color` | colour | "#6f6e6a" | "#6f6e6a" | the rails |
+| `look.deck_color` | colour | "#4a4a4c" | "#4a4a4c" | a deck's slab |
+| `look.wall_color` | colour | "#3b3934" | "#8a877f" | a cut's walls and the box's lining |
+| `look.bay` | record | below | {} (none) | a model laid along the box |
+| `look.bay.model` | model | "base:models/tunnel_bay.glb" | "" | the model |
+| `look.bay.every` | metres | 6.0 | 0 | laid this often |
+| `look.bay.glow` | role -> colour | lamp "#ffd9a0" | {} | the model's roles that glow, and in what colour |
+| `look.bay.glow_power` | energy | 2.5 | 3.0 | how bright |
+| `look.fill` | 0 to 1 | 0.35 | 1.0 | how much of the sky's fill light reaches into the box |
+
+Where an under stretch meets an open one (`portal`, `core/lines.gd`):
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `portal` | record | below | {} | |
+| `portal.reach` | metres | 12 | 12 | the hole over the box opens from this far in |
+| `portal.past` | metres | 1.5 | 1.5 | the headwall's solids reach this far past the hole |
+| `portal.color` | colour | "#8f8d88" | `map_color` | the solids, drawn as boxes when there is no model |
+| `portal.model` | model | "base:models/tunnel_portal.glb" | "" | drawn over the solids (built for reach 12 and past 1.5) |
+| `portal.glow` | role -> colour | lamp "#ffd9a0" | {} | as a bay's |
+| `portal.glow_power` | energy | 2.5 | 3.0 | as a bay's |
+
+A station with no scene yet (`stand_in`, plain grey boxes, `core/lines.gd`; in the station's own
+space, +z along the line, +x to its right):
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `stand_in` | record | below | {} | |
+| `stand_in.hall` | [width, clear, length] metres | [14.4, 5.0, 80.0] | the same | the hall |
+| `stand_in.platform` | record | below | {} | the two platforms |
+| `stand_in.platform.edge` | metres | 4.2 | 4.2 | from the middle to a platform's edge |
+| `stand_in.platform.width` | metres | 3.0 | 3.0 | |
+| `stand_in.platform.height` | metres | 1.0 | 1.0 | above the rail's floor |
+| `stand_in.platform.end_ramp` | metres | 4.0 | 4.0 | the ramp down at each end |
+| `stand_in.platform.end_clear` | metres | 2.0 | 2.0 | floor left clear past its foot |
+| `stand_in.stair` | record | below | {} | the stair on the +x platform |
+| `stand_in.stair.width` | metres | 3.0 | 3.0 | |
+| `stand_in.stair.slope` | rise a metre | 0.5 | 0.5 | |
+| `stand_in.stair.from` | metres | 8.0 | 8.0 | where along the hall its foot is |
+| `stand_in.margin` | metres | 1.2 | 1.2 | the hole's margin round the stair |
+| `stand_in.surround` | metres | 1.5 | 1.5 | how far the surround reaches past the hole |
+| `stand_in.color` | colour | "#6c6962" | `map_color` | the boxes |
+| `stand_in.board_color` | colour | "#202326" | "#202326" | the station's name board |
+
+A line, in a map's `lines` list:
+
+| key | unit | default | what it does |
+|---|---|---|---|
+| `line.name` | text | required | the line's id, unique on the map |
+| `line.title` | text | "" | its name, on the map and boards |
+| `line.kind` | kind id | required | a file of `lines/` (`metro`) |
+| `line.run` | list of [x, z, y] metres | required | every place, with the height of the rail's floor |
+| `line.lie` | list of [how, from, to] | required | by place numbers, how each stretch lies: "open", "under" or "deck" |
+| `line.stations` | list of records | required | where it stops |
+| `line.stations.at` | place number | required | the station's place on `run` |
+| `line.stations.block` | block id | required | the station's block (`base:station_under`) |
+| `line.headway` | seconds | the kind's | between trains on this line |
+| `line.speed` | m/s | the kind's | its top speed |
+| `line.color` | colour | the kind's `map_color` | on the big map |
+
+A station's `name` and `title` are as a line's. In `metro.json`, `meets` and `people` are notes for
+people, as `_about` is; nothing reads them.
+
+## In a mod
+
+A slower, shorter tram of your own, as `mods/<your mod>/lines/tram.json`: a kind's file gives every
+required key (copy `metro.json` and change what differs), for example
+
+    { "title": "Tram", "map_color": "#d08a2f", "car": "<your mod>:tram_car", "cars": 1,
+      "speed": 12.0, "headway": 90.0, "dwell": 6.0, ... the rest as metro.json ... }
+
+and a line of that kind in your map's `lines` list names it with `"kind": "tram"`. Check the line
+against the kind's rules with `python3 tools/check_lines.py`.

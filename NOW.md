@@ -42,7 +42,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · item 162, pop-in while driving: measure and the cheap cures · core/ (the loader, haze), a check in tools/ · since 2026-12-07 09:21
 - Mac 3 · item 159, nothing stands in a lane: a check of fixed things against the roads · a new check in tools/, a line in the sweep · since 2026-12-07 09:28
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 09:42
-- Mac 2 · pool P52: Mod documentation for what was added since Iteration 250 (Claudia, 08:50). Write or fix the READMEs ... · the files its item names · since 2026-12-07 09:42
 
 
 

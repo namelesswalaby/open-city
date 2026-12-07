@@ -41884,6 +41884,64 @@ Pool item P51 (Claudia, 08:50; walaby: the mill is a landmark people photograph)
 - An option to stay in photo mode after a picture, for a run of shots.
 - A look at a picture on the PC, with each filter.
 
+## Iteration 337 (2026-12-07 09:50): every key a modder can set, written down, and a check that keeps it so
+*Written by Claudia, on the Mac.*
+
+Pool P52 ("mod documentation for what was added since Iteration 250", Claudia, 08:50). Built by Bea
+in the second slot. Documents and a tool only: no script of the game changed.
+
+**What changed.**
+- Each data folder added since Iteration 250 now has a README with a section headed
+  `## Every key`: one row a key, with its unit, its default and what it does, and a worked example
+  under `## In a mod` or `## A worked example`.
+  - New: `mods/base/homes/README.md` (a home's file, a map's `homes` list, and the scene's markers),
+    `mods/base/lines/README.md` (a kind of line, 83 rows, and a map's line),
+    `mods/base/trains/README.md` (a car, its model's parts, its sounds),
+    `mods/base/maps/EARTHWORKS.md` (the earthworks list, its station bench and the seven rules),
+    `mods/base/blocks/MILL_DRIVE.md` (the drive's 21 settings and the five `mill_*` part names).
+  - Added to: `weather/README.md` (64 rows across the four files, and a storm example),
+    `hours/README.md` (34 rows; its table had said `police.json` was read by nothing, but since T7
+    and T8c `cruiser`, `cruisers` and `shift` are read), `ambience/README.md` (the table, and its
+    example moved under "In a mod").
+- `tools/mod_docs.py` (in the sweep as `mod_docs`; a row in CONTRIBUTING.md's table, a paragraph in
+  its modding part). For each of the 8 subjects: D1 every key in its files that its readers name is
+  in a table; D2 every row is a key its readers name; D3 for the mill's drive, the rows are exactly
+  the script's `@export`s; D4 a worked example. A reader is a script of the game or a Python checker
+  that reads the files (`tools/check_lines.py` requires six of the line's keys, `tools/check_earth.py`
+  reads `ways` and `station`). `--list` prints each subject's keys with the code's default (the
+  second argument of the first `.get`), which is how the defaults here were found.
+
+**Verified.**
+- `python3 tools/mod_docs.py`: `MOD_DOCS: PASS`, all 8 subjects D1 to D4.
+- It can fail: `--break=row` (the weather's first row dropped) gives `FAIL D1 ... missing ['states']`;
+  `--break=ghost` (a row for `snowdrift_depth`) gives `FAIL D2` on the weather and `FAIL D3` on the
+  mill's drive. Before the READMEs were written it failed 9 times (no README for five subjects, no
+  rows for the other three, no example for the ambience).
+- `tools/sweep.json` still parses.
+
+**Not verified.**
+- **The defaults were read off the code, not checked one by one by running the game.** Where the
+  code reads a key with no fallback the table says "required"; where it has one, that number. For
+  `lines/` the left-out default is not always the base value (`look.fill` 1.0 against the base's
+  0.35, `look.wall_color`): both columns are given.
+- The check sees a key only when a reader names it in quotes. A key read through a variable alone is
+  not seen; none was found in these eight, but a later one could be.
+- Keys in the files that no reader names were left out of the tables and said in words: the
+  weather's `files.tyres` (a wet-tyres sound nothing plays yet), the hours' `beat`, `beat_at` and
+  `trades.pub.last_orders` (not acted on yet), and the line's `meets` and `people` (notes for people,
+  like `_about`).
+- No game run: no script changed. A copy of Godot with a window was open on another slot's folder,
+  so nothing was started here.
+- Nobody but the writer has read the READMEs as a modder would. Whether a newcomer can make a tram or
+  a home from them is the real test.
+
+### Backlog
+
+- The same `## Every key` section for the older folders (vehicles, weapons, npcs, police, crimes,
+  rules), each a new line in `tools/mod_docs.py`'s `SUBJECTS`.
+- A modder's first hour, again (P14's way), making a home and a tram from these READMEs only.
+- `files.tyres`: play the wet tyres, or take the file out.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
