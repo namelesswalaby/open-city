@@ -51,7 +51,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC · item 56, the mill village from walaby's reference: place, dam and look · art/, mods/base/blocks/, tools/, DEVLOG.md · since 2026-12-06 22:17
 - Mac 2 · item 99, the metro L5: the clock and a train you can see · core/trains.gd, mods/base/trains/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:16
 - Mac 5 · item 96, the metro L3: under, the box, and what asks `under_at` · core/lines.gd, core/square.gd, core/city.gd, core/player.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 21:55
-- Mac 6 · item 90, the kept city step 6: the middle level (far tiles, mask, K8) · core/baked.gd, core/city.gd, a new far-tile script in core/, tools/, DEVLOG.md · since 2026-12-06 21:51
 - Mac 4 · pool P2: Walaby's list from 2026-12-06: has each thing landed and does it work? (Claudia, 21:20). His asks: m ... · the files its item names · since 2026-12-06 22:27
 
 
@@ -146,7 +145,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 90. [vera] **Check Iteration 226 (2026-12-06 20: 44): the kept city, step 5, first half: the whole map baked in 40 ...** (pushed 20:46, d7d8772; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d7d8772`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
-90. [bea] (slot 6) **The kept city, step 6: the middle level** (Ada's design, Iteration 175, section 7 and section 10 step 6; K8; queued by Claudia 21:15 so slot 6 never runs dry). After item 81 (step 5) has landed: the Mac makes the far tiles and the mask and K8; the PC judges the pictures and owns the look. Read section 7 first. Say the cost on the whole map at 30, 60 and 95 m/s, and what the jet sees at 300 m. Take it only after 81; if 81 is still in hand, wait. Files: `core/`, `tools/`, `DEVLOG.md`.
 
 
 

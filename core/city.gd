@@ -86,6 +86,7 @@ const FarView := preload("res://core/far_view.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 const Baked := preload("res://core/baked.gd")
 const BakeAhead := preload("res://core/bake_ahead.gd")
+const Middle := preload("res://core/middle.gd")
 const Districts := preload("res://core/districts.gd")
 
 const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
@@ -125,6 +126,7 @@ const STREAM := {
 	"ceiling_peak": 0.0, # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
 	"title_bake_ms": 25.0, # the kept city's bake on the title screen does this long a frame (core/bake_ahead.gd)...
 	"idle_speed": 6.0,     # ...and in play bakes a piece a frame when the loader has nothing to do and nobody is faster than this (m/s)
+	"middle_far": 2000.0,  # the middle level (core/middle.gd; the kept city, step 6) is drawn out to this many metres; 0: none
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
@@ -152,8 +154,9 @@ void vertex() {
 	place = (UV - box.xy) * box.zw;
 }
 void fragment() {
-	if (texture(built, place).r > 0.5) {
-		discard;
+	vec4 t = texture(built, place);
+	if (t.r > 0.5 || t.g > 0.5) {
+		discard;                 // (red: the real ground is built; green: a middle tile stands here)
 	}
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = 1.0;
@@ -230,8 +233,12 @@ var _signal_time := 0.0
 var _signal_mats: Array = []     # the lamps' materials, [red, amber, green] for each set: 0 the way that goes first, 1 the other way (two phases); 2 the way's arms, 3 north-south, 4 east-west (a six-arm corner)
 const SIGNAL_ROUND := 18         # steps in the lights' whole round: three each for green, amber and all red, for six (two phases) and nine (three) at once
 var _signal_root: Node3D
-var _built_mask: Image           # one dot for each square of the extent: white where the real ground is built (see FAR_COUNTRY_SHADER)
+var _built_mask: Image           # one dot for each square of the extent: red where the real ground is built, green where a middle tile holds it (see FAR_COUNTRY_SHADER, core/middle.gd)
 var _built_tex: ImageTexture
+var _mask_box := Vector4.ZERO    # the mask's place on the map, as the shaders read it
+var _near_in: Dictionary = {}    # square -> true: its real square's last piece is in (_far_show)
+var mid_on: Dictionary = {}      # square -> true: a middle tile holds it just now (middle_cover)
+var middle: Dictionary = {}      # the middle level's state (core/middle.gd, begin/update)
 var _mask_stale := false
 var far_ways: Dictionary = {}    # the map's ways seen from far off, one mesh (FarView.build_ways); {} for none
 var far_groups: Dictionary = {}  # a group of cells (FarView.group_of) -> [the node of its cells' own stand-ins, the node of the group drawn whole, its cells]
@@ -357,6 +364,11 @@ func setup(m: Node, map_def: Dictionary) -> void:
 		if not far_ways.is_empty():
 			stats["far_ways_ms"] = far_ways["ms"]
 			stats["far_ways_triangles"] = far_ways["triangles"]
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--middle-fault="):
+			Middle.fault = arg.get_slice("=", 1)
+	if float(stream.get("middle_far", 0.0)) > 0.0 and not "--middle=off" in OS.get_cmdline_user_args():
+		middle = Middle.begin(self)
 	if not (map.get("street_things", true) is bool and not map.get("street_things", true)):
 		for id: String in Mods.data("street"):       # ready before the first block needs them
 			street_mesh(id)
@@ -395,6 +407,10 @@ func _physics_process(delta: float) -> void:
 	if _tick <= 0.0:
 		_tick = 0.25
 		refresh(false, false)
+		if not middle.is_empty():
+			Middle.update(self, middle, _anchor_list().map(func(a): return a[0]))
+	elif not middle.is_empty():
+		Middle.update(self, middle, [], false)      # (each frame: tiles read are put in, more asked for)
 	_track_movers(delta)
 	_work()
 	if _mask_stale:
@@ -1634,8 +1650,32 @@ func _build_step(k: Vector2i) -> bool:
 ## Show or hide a cell's far-off stand-in. A group of cells with nothing built in it is
 ## drawn whole (two draws); once any of its cells is built the group is drawn cell by cell.
 func _far_show(k: Vector2i, show: bool) -> void:
+	if show:
+		_near_in.erase(k)
+	else:
+		_near_in[k] = true
+	_far_apply(k)
+
+
+## A middle tile holds square k now (on), or no longer: the far view and far sheet leave it out
+## while one does (core/middle.gd).
+func middle_cover(k: Vector2i, on: bool) -> void:
+	if on:
+		mid_on[k] = true
+	else:
+		mid_on.erase(k)
+	_far_apply(k)
+
+
+## The far levels of square k as its near square and its middle tile say: a level is drawn until
+## the level over it is whole (Iteration 175, section 7).
+func _far_apply(k: Vector2i) -> void:
+	var built := _near_in.has(k)
+	var held := mid_on.has(k)
+	var show := not built and not held
 	if _built_mask != null and k.x >= _ext_lo.x and k.x <= _ext_hi.x and k.y >= _ext_lo.y and k.y <= _ext_hi.y:
-		_built_mask.set_pixel(k.x - _ext_lo.x, k.y - _ext_lo.y, Color.BLACK if show else Color.WHITE)
+		var red := built and Middle.fault != "mask"
+		_built_mask.set_pixel(k.x - _ext_lo.x, k.y - _ext_lo.y, Color(1.0 if red else 0.0, 1.0 if held else 0.0, 0.0))
 		_mask_stale = true
 	if not far_ways.is_empty():
 		FarView.mask_ways(far_ways, k, not show)
@@ -2605,14 +2645,15 @@ func _build_far_country() -> void:
 	var began := Time.get_ticks_msec()
 	var wide := _ext_hi.x - _ext_lo.x + 1
 	var deep := _ext_hi.y - _ext_lo.y + 1
-	_built_mask = Image.create_empty(wide, deep, false, Image.FORMAT_R8)
+	_built_mask = Image.create_empty(wide, deep, false, Image.FORMAT_RG8)
 	_built_tex = ImageTexture.create_from_image(_built_mask)
 	var shader := Shader.new()
 	shader.code = FAR_COUNTRY_SHADER
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("built", _built_tex)
-	mat.set_shader_parameter("box", Vector4((_ext_lo.x - 0.5) * cell_size, (_ext_lo.y - 0.5) * cell_size, 1.0 / (wide * cell_size), 1.0 / (deep * cell_size)))
+	_mask_box = Vector4((_ext_lo.x - 0.5) * cell_size, (_ext_lo.y - 0.5) * cell_size, 1.0 / (wide * cell_size), 1.0 / (deep * cell_size))
+	mat.set_shader_parameter("box", _mask_box)
 	var land := _rgb(country.get("ground_color", map.get("lot_color", "#77736b")))
 	var sand := _rgb(map.get("sand_color", "#b9ad86"))
 	var holder := Node3D.new()
@@ -2837,6 +2878,8 @@ func _heights_reap(k: Vector2i, wait: bool) -> void:
 ## No job is left running when the city goes (a script function still running on another
 ## thread as the program quits aborted it on the way out once: see _wake_step).
 func _exit_tree() -> void:
+	if not middle.is_empty():
+		Middle.finish(middle)
 	for k: Vector2i in _heights_jobs:
 		WorkerThreadPool.wait_for_task_completion(int(_heights_jobs[k]["task"]))
 	_heights_jobs.clear()

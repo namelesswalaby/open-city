@@ -63,7 +63,8 @@ const MAP_PLACES := ["grid", "roads", "main_roads", "waters", "rivers", "canals"
 const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dump=", "--bake", "--ahead", "--only=", "--secs=",
 	"--fps=", "--solo", "--lag=", "--bot", "--no-predict", "--title", "--autotest", "--stream-", "--car-volume=", "--radio-volume", "--map=",
 	"--bake-part=", "--bake-fault=part",   # (tools/bake.py's shares: their files are a plain start's)
-	"--bake-title", "--bake-fault=title"]  # (core/bake_ahead.gd: when a square is baked, not what it is)
+	"--bake-title", "--bake-fault=title",  # (core/bake_ahead.gd: when a square is baked, not what it is)
+	"--middle", "--middle-fault="]        # (core/middle.gd: the tiles are made from the squares, never the squares from them)
 const StreetPiece := preload("res://core/street_piece.gd")
 const Look := preload("res://core/look.gd")
 const Batch := preload("res://core/batch.gd")

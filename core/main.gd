@@ -523,6 +523,10 @@ func _ready() -> void:
 			var bake_tool: Node = load("res://tools/bake.gd").new()
 			add_child(bake_tool)
 			bake_tool.run(self)
+		elif arg == "--middle":          # check: K8, the kept city's middle level, tiles made from the kept files (tools/middle.gd; core/middle.gd; with --map=base:region --bake-dir=<a baked cache>), then quit
+			var middle_tool: Node = load("res://tools/middle.gd").new()
+			add_child(middle_tool)
+			middle_tool.run(self)
 		elif arg == "--bakefiles":       # check: a spoiled or torn kept-city file is refused and its square built live, never a crash (tools/bake_files.gd; item 84), then quit
 			var bakefiles_tool: Node = load("res://tools/bake_files.gd").new()
 			add_child(bakefiles_tool)

@@ -139,6 +139,8 @@ def main():
         for line in p.stdout.splitlines():
             if line.startswith("BAKE PART stale:"):
                 print(line[:400])
+            if line.startswith("BAKE MIDDLE:"):     # (the middle level's tiles: core/middle.gd, the kept city step 6)
+                print(line)
         print("BAKEALL warm: %.0f s in all (the copy's start included), %s s checking %s squares"
               % (warm, m["secs"], m["mine"]))
         if int(m["missing"]) > int(m["nothing"]) or int(m["refused"]):

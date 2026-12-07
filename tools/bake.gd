@@ -1334,13 +1334,16 @@ func _bake_part() -> void:
 		var files := 0
 		var bytes := 0
 		for fname in DirAccess.get_files_at(dir):
-			if fname.ends_with(".res") and fname != "index.res":
+			if fname.ends_with(".res") and fname != "index.res" and not fname.begins_with("mid_"):
 				files += 1
 				var f := FileAccess.open(dir.path_join(fname), FileAccess.READ)
 				if f != null:
 					bytes += f.get_length()
 					f.close()
 		print("BAKE CACHE: %d square files, %.1f MB on disk (%.0f KB a square), the index written" % [files, bytes / 1048576.0, bytes / 1024.0 / maxi(1, files)])
+		# The middle level's tiles (the kept city, step 6; core/middle.gd), from the files just checked.
+		var mid: Array = load("res://core/middle.gd").make_all(city)
+		print("BAKE MIDDLE: %d tiles made, %d fresh, in %d ms; %.1f MB on disk; %d of %d squares held by a tile" % [mid[0], mid[1], mid[2], mid[3] / 1048576.0, mid[7], files])
 	else:
 		Baked.forget()                    # (a share writes no index: the copies would race for one file; the warm pass writes it)
 	city.set_physics_process(true)

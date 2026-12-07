@@ -30259,6 +30259,105 @@ it. **The game was right and the check was wrong.**
 Backlog: unchanged; the queues in `NOW.md` hold the order. P1 stays in the pool for `twocopy` and
 `ahead`.
 
+## Iteration 248 (2026-12-06 22:28): the kept city, step 6: the middle level, one tile of 4 x 4 squares made from their files, out to 2 km
+
+*Written by Claudia, on the Mac (Mac 6, Bea).* Queue item 90 (Ada's design, Iteration 175, section 7 and
+section 10 step 6; K8). The Mac makes the tiles, the mask and K8; **how it looks (colours, the skirt, a
+crossfade) is the PC's to judge**, and nothing here has been seen in a window.
+
+### What changed
+- **`core/middle.gd`** (new): the middle level. A tile is 4 x 4 squares, made **from the squares' own kept
+  files** (`core/baked.gd`), so it cannot drift from them:
+  - the paving: every made mesh of the street piece in the ways' material, its points where the square
+    puts them, its colours as they are (the lane markings are colours of that mesh, so they carry on). The
+    setts' pattern material, kerb and deck solids, rails, lamps and street things are left out;
+  - the ground: every fourth point of the kept heights (8 m on the 2 m grid; the design's "7 m" was for a
+    1.75 m grid), in the far view's colours, each square's edge turned down 4 m (the skirt);
+  - a listed square's buildings and trees as `far_view.gd`'s boxes (from the map, not the file).
+  Three nodes a tile (paving, ground, boxes), no solid. A square with no file, or a file whose stamp is not
+  this machine's, is left out of its tile, and the far level stays there.
+- **The file**: `user://baked/<map>/mid_<x>_<z>.res`, headed `OCMIDDLE <form> <engine> <length> <sha256>
+  <length unpacked>` like a square's, its body plain arrays (`var_to_bytes`, zstd). Not a Godot resource:
+  read on a worker thread, Godot's loader failed to open its own part file (11 reads of one run said
+  `Cannot open file ...part.res`), so a tile is read with no loader and its meshes are made on the main
+  thread. Its stamp is the stamps of its squares and the times their files were written (a square baked
+  again makes its tile stale); a tile read whose stamp is not today's is not drawn.
+- **When it is drawn** (`Middle.update`, from `city.gd`'s `_physics_process`): every quarter second, the
+  tiles whose centre is within `STREAM.middle_far` (2,000 m, a map may set its own; 0 or `--middle=off`
+  for none) of any anchor, **in the air too** (row 5); dropped a tile further out. Reads go to worker
+  threads, four at once; each frame at most two read tiles are put in.
+- **The mask** (`core/city.gd`): the far sheet's mask is now two channels, red where the near square's last
+  piece is in (as before) and green where a middle tile holds the square. The middle level's shader leaves
+  red out; the far sheet leaves both out; the far view's stand-in and the far ways are hidden while either
+  holds (`_far_apply`, under `_far_show` and the new `middle_cover`). So **a level is drawn until the level
+  over it is whole**, and the swap is a switch.
+- **Tiles are made** by `tools/bake.py`'s warm pass (`BAKE MIDDLE` line, after `BAKE CACHE`, which no
+  longer counts the tiles as squares) and by the check. Not yet by the title screen or the idle bake.
+- `core/baked.gd`: `--middle` and `--middle-fault=` are switches that leave a square as it is
+  (`ARGS_KEPT_OUT`; before that a check run with them stamped every square stale). Every edit to
+  `city.gd` and `baked.gd` makes the whole cache stale, as the design says.
+- **K8**, `tools/middle.gd`: `-- --host --middle --map=base:region --bake-dir=<a baked cache>` (in
+  `core/main.gd`'s switches). MAKE, HEIGHT, PAINT, MASK, COST and JET (its header says each). Faults:
+  `--middle-fault=height` (paving 0.5 m high), `=paint` (markings painted over), `=mask` (never red).
+
+### What was verified (the Mac, headless, `base:region`, a cache of its own baked by `tools/bake.py --dir oc90`)
+- **Load check**: 352 `DUMP` lines, no `ERROR`, exit 0; again on the tree rebased onto Iterations 245 to 247
+  (after importing the PC's new models): **382** `DUMP` lines (the count grew with those builds' things, not
+  with this one), no `ERROR`, exit 0.
+- **`MIDDLE: PASS`**, twice. **MAKE**: 1,074 tiles (Ada counted 1,022 with a way) from 5,287 kept squares,
+  5,278 to 5,285 of them held; **8.4 s** to make them all on one core; **35.9 MB** on disk (the squares'
+  105 MB beside it); paving 0.90 M triangles, ground 2.88 M, 12,034 boxes; a second pass makes none (1,074
+  fresh, 0.8 s to check). **HEIGHT**: 300 places on the paving of 74 tiles between 350 and 2,000 m from the
+  start, the near paving as `put_street` puts it in the tree against the middle paving straight under it:
+  **0 more than 0.2 m off** (the most 0.000 m: the same points through two different paths). **PAINT**: 7 to
+  22 tiles counted whole, 34 to 39 with markings: every marking point there. **MASK**: a held square green,
+  its far stand-in and far ways hidden; its near square in, red as well; the tile dropped, neither, and the
+  far stand-in and far ways back.
+- **`python3 tools/bake.py --dir oc90`** with the tiles in its warm pass: `BAKEALL: PASS` (4 shares, then
+  1), `BAKE CACHE: 5287 square files, 95.9 MB` (the tiles no longer counted as squares), `BAKE MIDDLE: 0
+  tiles made, 1074 fresh, in 851 ms; 36.0 MB on disk; 5285 of 5287 squares held by a tile`.
+- **Each check fails when broken**: `=height`: `HEIGHT: FAILED (... 266 more than 0.2 m off)`; `=paint`:
+  `PAINT: FAILED ((-1, 0): 0 against 14934, ...)`; `=mask`: `MASK: FAILED (... near in false (mask 0/1))`.
+  Each ended `MIDDLE: FAIL` naming only its own check.
+- **The cost on the whole map** (a mover flown 16 s through the city at 300 m, the 2 km disc filled first;
+  the loader held, so this is the middle level's own cost):
+
+  | speed | tiles read a second | put in, a tile (main thread) | most in a frame | tiles in the tree | late |
+  |---|---|---|---|---|---|
+  | 30 m/s | 0.19 | 0.33 to 0.41 ms (most 0.53) | 0.8 to 5.1 ms | 79 | 0 |
+  | 60 m/s | 0.38 | 0.29 to 0.36 ms (most 0.57) | 0.5 to 2.0 ms | 83 | 0 |
+  | 95 m/s | 0.62 | 0.31 to 0.35 ms (most 0.53) | 0.9 to 2.4 ms | 86 | 0 |
+
+  Ada's worst case (every tile built) was 3.25 tiles a second at 130 m/s; 95 m/s over the city needs 0.62.
+  A tile put in is about a tenth of the 3 ms a near square may cost. One frame of one run took 32 ms (a
+  height-fault run, 30 m/s; the same line was 0.8 ms in the other five): not explained, other teams'
+  copies were running beside it.
+- **What the jet sees at 300 m** (over the kept square nearest the map's middle, all reads in): **70 tiles,
+  210 draws, 0.63 M triangles**. Between 0 and 350 m 34 of 34 kept squares are on the middle level (here,
+  with the loader held; in play the near squares stand there and the mask leaves them out); 350 to 1,000 m
+  179 to 186 of 188; **1,000 to 2,000 m 379 of 379**; 2,000 to 3,000 m 131 of 338 (the tiles whose centre
+  is inside 2 km); beyond, today's far view and far sheet.
+
+### What was not verified
+- **Nothing was drawn**: headless runs draw nothing. The look, the skirt against a near square, whether the
+  ground's 8 m points sit under the paving everywhere (where they stand higher, the paving is hidden),
+  z-fighting between the middle ground and the far sheet's skirts, the swap and the frame cost of 0.63 M
+  more triangles on the PC are **the PC's pictures to judge**. Windows 56's edge "550 to 625 m ahead" has
+  not been looked for again.
+- **In the three made-fault runs** (each began by making all 1,074 tiles again), the six tiles nearest the
+  jet's place were judged stale when read in, so the jet saw 50 to 56 tiles; in the plain runs (tiles
+  already fresh) they were in. Cause not found. A tile made in a running game may be judged stale at once;
+  the stamp's file times are the first suspect.
+- A guest: the middle level runs on every copy from its own cache; the two-copy test was not run.
+- The sweep has no `middle` check yet (it needs a baked cache: `bake_all` is still off).
+
+### Backlog
+- The PC: judge the middle level in a window on `base:region` (section 8's pictures at 300 m and 130 m/s);
+  its colours, skirt and a crossfade are the PC's (`core/middle.gd`'s SHADER, `SKIRT`).
+- Make tiles on the title screen and when idle (`core/bake_ahead.gd`), after the stale-at-once puzzle above.
+- The buildings' boxes from the kept buildings piece (today from the map, as the far view does).
+- A sweep check `middle` once `bake_all` is on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
