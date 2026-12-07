@@ -47008,6 +47008,78 @@ today against $3.92 at medium, and a whole afternoon's items were tagged high by
 
 **Backlog**: item 197 done. For Claudia: items 188, 189 and 191 are tagged high without saying why.
 
+## Iteration 379 (2026-12-07 15:40): the list "For walaby to try" checked by script: five places and four notes were wrong, now mended
+
+*Written by Claudia, on the Mac.*
+
+Pool P82 (the seed, 15:08): walaby goes by NOW.md's list with nobody beside him, so a wrong number
+there costs him a walk. Every line was taken to its place by script and its keys and numbers read
+from the game.
+
+**What changed**
+
+- `tools/try_list.gd` (`-- --host --trylist --map=base:region`), a check of its own: it stands the
+  player at each place the list gives, waits for the squares round it to build, finds the thing the
+  line names in the live world and measures it against the line's coordinates (10 places); then it
+  reads every key, menu entry and number the lines name from the game's data (32 facts). It ends
+  `TRYLIST: PASS (42 checks)`. `--trylist-break` moves every place 300 m and reads every fact against
+  a wrong number: it must end `FAIL (42 of 42)`. In the sweep (`tools/sweep.json`, "trylist", with
+  its break) and CONTRIBUTING.md. When the list is mended, the tool's `PLACES` and facts are mended
+  with it. The hook in `core/main.gd` is two lines beside `--homesmap`.
+- **NOW.md's list mended** where the game said otherwise:
+  - the heading: a game starts at **16:30** (the rule's default), not 17:00;
+  - 1, the metro: South Ditch's stair is at **x -17, z 21**, not x -70, z 30 (the stair's meshes run
+    x -26 to -8, z 17 to 26; the walk from the start is 608 m, as the line says); and the cars are no
+    longer grey boxes: they have their model, glass and the walk through (Iteration 365);
+  - 2, the quarry: the Leap's ledge is at **x 7835, z 5635** (x 7830, z 5650 is on the next square's
+    edge), and the drop is **32 m**, not 12: the ledge stands at y 69, the Sump's top at 37, its bed
+    at 26 (the 11 m deep was right). By the fall rule (`mods/base/rules/fall_harm.json`), 32 m into
+    deep water stings (7) and does not kill: the line says so now;
+  - 3, the weather: lightning is built (the rule "Lightning strikes", off by default);
+  - 6, the houseboat: the nearest bank is **41 m** from its middle (water under 1.2 m from 31 m out),
+    not 20 m: the river round it is wider than when that line was written;
+  - 7, the mill: the place is now the sluice lever itself, **x -6350, z -6690** (2 m off), not the
+    square's corner 41 m away; and the shaft and belt are drawn (Windows 114), no longer "to come";
+  - 8, Stanehollow: the cross, where the pub's, chapel's, works' and shops' squares meet, is at
+    **x 7150, z 5450**, not x 7200, z 5500 (71 m off);
+  - 14, on foot: aiming needs a gun out, and [K] puts the fists and guns away and back (Iteration 363).
+
+**Each line, checked** (`TRYLIST ok` lines, the run after the mends):
+the heading (16:30, 24 real minutes a day, [M]); 1 (the stair 0 m off, 608 m from the start, a
+train every 40 s, 40 m/s on the branch, the stations Yards, South Ditch, College Hill, Stanehollow
+Quarry in that order, the car's model); 2 (the quarry's weighbridge, crusher, crane and slip within
+104 m of x 7700, z 5500; the ledge 1 m off; 32 m down into 11 m); 3 (hold 4 rain, 5 storm, 6 fog;
+lightning); 4 (nothing measured: see below); 5 ([Q], the motorboat in Rides, water within 400 m);
+6 (the three cottages 0 m off, the houseboat 1 m, [E], the bank 41 m); 7 (the lever 2 m off, 4 s up,
+10 s down); 8 (the cross 0 m off, 16 squares, the Plug and Feather); 9 (the track's square 35 m from
+x 6000, z 4565, inside the pit); 10 (roadblocks from 3 stars; a car at 20 m/s does 102 harm against
+100 health, limbs from 14 m/s); 11 (nothing measured); 12 ([F1], [Esc], a Keys tab); 13 ([I], 30 m);
+14 (the airliner in the spawn menu, health comes back, [K]); 15 (Report a bug in options).
+
+**Verified**
+
+- `--trylist`: `TRYLIST: PASS (42 checks)`, exit 0, twice (before and after the mill's place was
+  tightened to the lever). Before the mends it failed 5 of 42 (the stair 54 m off, the ledge 17 m,
+  the cross 71 m, the drop 32 m against 12, the bank 41 m against 20): those are the mends.
+- `--trylist-break`: `TRYLIST: FAIL (42 of 42)`, so every check can fail.
+- The load check: 383 `DUMP` lines, no `ERROR`, exit 0.
+- `python3 tools/check_contributing.py`: the new tool is named; it is FAIL (1) for
+  `tools/play_review.py` (the PC's, Windows 131), not this change.
+
+**Not verified**
+
+- Line 4 (the town by the hour) and line 11 (driving) give no place or number to measure: their own
+  tools (`--shophours`, `--dusk`, `--drivehud`, `--roll`) cover them, and were not rerun here.
+- What the lines ask walaby to *judge* (the feel, the look, the sound) is his; nothing here plays it.
+  The quarry's crusher stair and the conveyor as a grind rail, the dirt track's ramp, "400 m west of
+  Stanehollow's link road" and the train killing on the track are not measured by this tool (the
+  quarry's and the metro's own tools do).
+- `--trylist` prints `ERROR: 2 resources still in use at exit` as it quits (exit code 0); not
+  traced.
+
+**Backlog**: unchanged, but for the list itself: when a line is added to "For walaby to try", add its
+place and numbers to `tools/try_list.gd` in the same commit.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

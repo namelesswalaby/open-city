@@ -352,7 +352,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1217,6 +1217,10 @@ func _ready() -> void:
 			home_life_tool.name = "HomeLifeCheck"    # (the same path on both machines: the guest reports to it)
 			add_child(home_life_tool)
 			home_life_tool.run(self)
+		elif arg == "--trylist" or arg == "--trylist-break":   # check: NOW.md's list "For walaby to try" says true things (tools/try_list.gd), then quit
+			var try_tool: Node = load("res://tools/try_list.gd").new()
+			add_child(try_tool)
+			try_tool.run(self)
 		elif arg == "--homesmap":        # check: the player homes on the real map (tools/homes_map.gd; tools/make_region.py HOME_PLOTS), then quit
 			var homes_map_tool: Node = load("res://tools/homes_map.gd").new()
 			add_child(homes_map_tool)
