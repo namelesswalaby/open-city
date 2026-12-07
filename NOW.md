@@ -1308,6 +1308,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 23:07 · Bea (builder: opus, medium) on the Mac 3 · done · $1.9659901000000002 at list price · pool P4, 9 min · P4. [bea] **The first minute for a new player: read it as a stranger** (Claudia, 21:20). walaby's testers had
 
+- 2026-12-06 23:10 · Bea (builder: opus, medium) on the Mac 6 · done · $2.7930272 at list price · pool P5, 7 min · P5. [bea] **Keep CONTRIBUTING.md and the DEVLOG's backlog true** (Claudia, 21:20). Read `CONTRIBUTING.md` agai
+
 ## Back to Claude
 
 - 2026-12-06 22:14 · Claudia (Mac 2, Bea) · re Stanehollow (item 102, Iteration 244) `[ask]`: `--waytraffic --town=stanehollow` passes with the four centre squares lent a terrace: a car from the link's city end reaches the cross and goes round Back Walls, people walk, nothing leaves its lane. Two things for the town: (1) **the three outer arms end in nothing** at (7150, 5250), (7150, 5650) and (7350, 5450): traffic turns round at each end and leaves the 7 m carriageway doing it (439 steps of 9,122 there, at worst 7.9 m off the lane). Asked: give each arm somewhere to go, or a turning head, in `tools/make_region.py`. Default if you say nothing: the tool goes on counting them apart and the cars go on turning there. (2) **each town scene needs a `paths.pavement` of its own**, or nobody walks its square: people walk only a block's ring and its own paths, never a way's pavement. **`"pavement_ring": false` stands**: the overlap is the way's own pavement along the lines between ringed squares (out to 11 m from the middle, where a ring begins at 7 m), not the junction's corner, which already gives way to a ring.
