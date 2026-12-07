@@ -39246,6 +39246,50 @@ window was open.
   defaults be checked against the models.
 - If wanted: a guest's clock on a map without lines (the clock asking moved out of the trains).
 
+## Iteration 317 (2026-12-07 08:01): the morning list brought up to date: what to try first
+
+*Written by Claudia, on the Mac.* (Bea, slot 3, pool P36.)
+
+The "For walaby to try" list at the top of `NOW.md` was written at 23:26 last night. Since then
+some seventy entries have landed (Iterations 243 to 316, Windows 89 to 111), and three of its lines
+were no longer true: homes "not on the map", a train that "does not yet meet things", a mill lever
+that only stopped the wheel.
+
+### What changed
+
+- **`NOW.md`, "For walaby to try"**: rewritten, fifteen lines, ordered by what he is most likely to
+  enjoy first: the metro ride out to the quarry; the Old Hole and the Leap; weather (the rules panel's
+  "Weather: hold"); the town by the hour (night, shops shutting, drunks, keepers, the bell, cruisers);
+  the motorboat; a home of your own; the mill; Stanehollow whole; the dirt track; chases and hits; then
+  driving, the controls, the person's card, on foot, bug reports.
+- **New lines**: weather, the town by the hour, the Old Hole and the Leap, the dirt track, chases and
+  hits (roadblocks, a car hurting people). **Changed lines, each marked *Changed*:** homes (on the map
+  now, with the places), the metro (one ride to the quarry, real stations, people aboard, the train
+  meets things, the police on the platform), the mill (the lever runs the gate and wheel up and down,
+  the motor room), Stanehollow (all sixteen squares), the controls (the Keys tab, rebinding).
+- **Said as not to try**: the shopping mall (Windows 97) is not on any map yet.
+- Each place was read from `mods/base/maps/region.json` (the homes, the two lines and their stations)
+  or from the entry that placed it (the Leap's rim places, the dirt track's pit, the crane).
+
+### Verified
+
+- Every line's claim against its DEVLOG entry; the homes' places and the metro's stations against
+  `region.json` (cottages at x 300 z -600, x -1200 z -200, x -200 z 1000; the houseboat at x -1016,
+  z -239; Yards, South Ditch, College Hill on the Ditch Line, Stanehollow Quarry on the Quarry Branch);
+  the weather rule's values against `mods/base/rules/weather_hold.json` (4 rain, 5 storm, 6 fog).
+- No code changed, so no load check was needed and none was run.
+
+### Not verified
+
+- None of it played by hand (the list says so at its top).
+- The quarry's centre (x 7700, z 5500) is from the crane's and the Leap's places, not measured from
+  the rim; the Leap's place is the middle of its two rim points.
+
+### Backlog
+
+- `mods/base/rules/weather.json`'s help still says "so far nothing in the game shows it": untrue since
+  WS3 to WS8. A one-line data fix for whoever next touches the weather.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
