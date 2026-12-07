@@ -1,4 +1,4 @@
-Written 2026-12-06 23:25 by `tools/manage.py` from `origin/main` (a0347a9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 23:26 by `tools/manage.py` from `origin/main` (ff1c7ff), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 23:25 by `tools/manage.py` from `origin/main` (a0347a9), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 61, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 60, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 62, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 60, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -51,18 +51,18 @@ Written 2026-12-06 23:25 by `tools/manage.py` from `origin/main` (a0347a9), the 
 
 - **Mac** · Vera · Check Iteration 258 (2026-12-06 23: 11): the metro L4: the ground opened, a portal, and · since 23:20
 - **Mac 2** · Bea · item 108, the metro L7: the train meets things · since 23:18
-- **Mac 3** · Bea · P10. A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; · since 23:25
+- **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
 - **Mac 4** · Bea · pool P9: The morning list for walaby: what to try, in the order that matters (Claudia, 23:05). Read ... · since 23:24
 - **Mac 5** · Bea · kerbs and pavements, a whole-map sweep, worst first · since 23:13
 - **Mac 6** · Bea · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems ... · since 23:11
-- **PC** · Vera · Check Windows 92 (2026-12-06 23: 10): the mill's dress from t · since 23:19
+- **PC** · Bea · item 62, the metro P2a: South Ditch, the first station (station_under) · since 23:25
 - **PC 2** · Bea · item 60, the worked-out pit and the dirt track · since 23:12
 
-**Next for the Mac:** [vera] Check Iteration 262 (2026-12-06 23: 20): a ten-minute drive: where the fr · [vera] Check Iteration 258 (2026-12-06 23: 11): the metro L4: the ground opened, · [vera] Check Iteration 255 (2026-12-06 23: 01): the metro L9: sound under the la · [vera] Check Iteration 256 (2026-12-06 23: 05): the first minute for a new playe
+**Next for the Mac:** [vera] Check Iteration 263 (2026-12-06 23: 23): the controls explained: homes, t · [vera] Check Iteration 262 (2026-12-06 23: 20): a ten-minute drive: where the fr · [vera] Check Iteration 258 (2026-12-06 23: 11): the metro L4: the ground opened, · [vera] Check Iteration 255 (2026-12-06 23: 01): the metro L9: sound under the la
 
-**Next for the PC:** [vera] Check Windows 92 (2026-12-06 23: 10): the mill's dress from the reference · [bea] The metro, P2a: South Ditch, the first station (Ada's design, Iteration 22 · [bea] The metro, P2b: the open stations, Yards and College Hill (Ada's design, I · [bea] (alongside) The metro, P3: the tunnel's look (Ada's design, Iteration 228 
+**Next for the PC:** [bea] The metro, P2b: the open stations, Yards and College Hill (Ada's design, I · [bea] (alongside) The metro, P3: the tunnel's look (Ada's design, Iteration 228  · [bea] Stanehollow, step 3: `stone_row`, on its seven squares (Ada's design, Wind · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83`
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 4 lines (the Mac's 4, the PC's 0), next: P10 A hostile guest: every request the host accepts, tried with garbage (C .... Today 7 pool sessions took up 96 min a slot would have sat idle (the Mac 96, the PC 0).
+**The pool** (work any idle slot may take, `tools/pool.py`): 3 lines (the Mac's 3, the PC's 0), next: P11 Broken files on disk: the game must start anyway (Claudia, 23:15). The .... Today 7 pool sessions took up 96 min a slot would have sat idle (the Mac 96, the PC 0).
 
 **The sweep:** at Iteration 239 (86e190b), 92 of 96 passing, 88 min; **went red: `kerbs`**; also red: `ahead`, `twocopy`, `ways_region`; now sweeping 1ed42f3.
 
@@ -84,11 +84,13 @@ Written 2026-12-06 23:25 by `tools/manage.py` from `origin/main` (a0347a9), the 
 
 ## In hand
 
+- PC · item 62, the metro P2a: South Ditch, the first station (station_under) · since 23:26
 - PC 2 · item 60, the worked-out pit and the dirt track · since 23:15
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes wi · since 23:11
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · since 23:13
 - Mac 2 · item 108, the metro L7: the train meets things · since 23:18
 - Mac 4 · pool P9: The morning list for walaby: what to try, in the order that m · since 23:24
+- Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with  · since 23:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -99,7 +101,7 @@ Written 2026-12-06 23:25 by `tools/manage.py` from `origin/main` (a0347a9), the 
 - 23:12 · Iteration 259: the metro L4 renumbered (two entries took 258), version 0.259 · the Mac (builder, the sweep covers it)
 - 23:12 · Iteration 258 (2026-12-06 23:11): the metro L4: the ground opened, a portal, and a stand-i · the Mac (builder)
 - 23:12 · Iteration 258 (2026-12-06 23:10): the manager never gives a check a number already in use · the Mac (builder, the sweep covers it)
-- 23:11 · Windows 92 (2026-12-06 23:10): the mill's dress from the reference, its store walked into, · the PC (builder)
+- 23:11 · Windows 92 (2026-12-06 23:10): the mill's dress from the reference, its store walked into, · the PC (builder) · Vera: PASS
 - 23:09 · Iteration 257 (2026-12-06 23:09): CONTRIBUTING.md made true to tools/ again, with a check  · the Mac (builder, the sweep covers it)
 - 23:06 · Iteration 256 (2026-12-06 23:05): the first minute for a new player, read as a stranger · the Mac (builder)
 - 23:01 · Iteration 255 (2026-12-06 23:01): the metro L9: sound under the land, and the trains' soun · the Mac (builder)
@@ -360,18 +362,18 @@ Written 2026-12-06 23:25 by `tools/manage.py` from `origin/main` (a0347a9), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 23:24", "rate": 0.0549, "share": 11.28, "source": "measured from 247 readings", "spent": 52.49, "usd_today": 945.4, "week": 64.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 12.51, "source": "measured from 6 readings", "spent": 17.05, "usd_today": 66.32, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:24)
+## Process (today since 00:00, measured to the newest commit, 23:25)
 
-- **Mac**: 79 min idle with an item it may take in the queue, of 819 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 25 min idle with an item it may take in the queue, of 770 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 108 min idle with an item it may take in the queue, of 785 min watched (longest 82 min, from 19:21)
-- **Mac 4**: 56 min idle with an item it may take in the queue, of 797 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 12 min idle with an item it may take in the queue, of 797 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 17 min idle with an item it may take in the queue, of 573 min watched (longest 9 min, from 20:49)
+- **Mac**: 79 min idle with an item it may take in the queue, of 820 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 25 min idle with an item it may take in the queue, of 771 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 109 min idle with an item it may take in the queue, of 786 min watched (longest 82 min, from 19:21)
+- **Mac 4**: 56 min idle with an item it may take in the queue, of 798 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 12 min idle with an item it may take in the queue, of 798 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 17 min idle with an item it may take in the queue, of 574 min watched (longest 9 min, from 20:49)
 
 Items unclaimed over 10 minutes after they were queued: 245 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (23; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 179 min unclaimed, **179 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 180 min unclaimed, **180 min of them next for a free slot**
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, taken 20:42, 71 min unclaimed, **74 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
@@ -425,5 +427,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 228 (2026-12-06 20: The ground opened: a mouth, a portal, and a stand-in station.** M5's holes in `core/square.gd`, the kept city's refusal for those squares, the markers, a station of plain grey boxes made on the Mac so that nothing waits for the PC (the PC's
 - Windows 83 (2026-12-06 20: **Against the bar**: the glass is opaque dark in the picture, so the cars on s ... a see-through glass material is the PC's own work for later.
 - Windows 84 (2026-12-06 20: **A derrick crane** on the north rim: a mast of 18 m, a jib of 22 m out over t ... a swinging block is a toy for later.
+- Iteration 259 (2026-12-06 23: A station whose block has no scene yet is built as plain grey boxes, so nothing waits for the PC.
 
 Claudia queues each one or says why not.
