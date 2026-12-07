@@ -1,4 +1,4 @@
-Written 2026-12-07 06:40 by `tools/manage.py` from `origin/main` (5bf7acb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 06:46 by `tools/manage.py` from `origin/main` (473c255), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -28,16 +28,16 @@ Written 2026-12-07 06:40 by `tools/manage.py` from `origin/main` (5bf7acb), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **Mac 2** · idle, nothing queued for it
-- **Mac 3** · idle, nothing queued for it
+- **Mac** · Bea · Weather, WS3: light, haze and what is hidden; `core/weather_keeper.gd` (Ada's design · since 06:45
+- **Mac 2** · Bea · Weather, WS4: grip (Ada's design, Iteration 287, Part 12, WS4, with Part · since 06:45
+- **Mac 3** · Bea · Weather, WS5: people (Ada's design, Iteration 287, Part 12, WS5, with Part · since 06:45
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
 - **PC** · idle: nothing queued since 04:26
 - **PC 2** · idle: nothing queued since 02:10
 
-**Next for the Mac:** its queue is empty
+**Next for the Mac:** [bea high] Weather, WS3: light, haze and what is hidden; `core/weather_keeper.gd · [bea high] (alongside) Weather, WS4: grip (Ada's design, Iteration 287, Part 12, · [bea high] (slot 3) Weather, WS5: people (Ada's design, Iteration 287, Part 12, 
 
 **Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -56,7 +56,7 @@ Written 2026-12-07 06:40 by `tools/manage.py` from `origin/main` (5bf7acb), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 2, 3, 4, 5
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5
 
 ## Needs attention
 
@@ -334,7 +334,6 @@ Written 2026-12-07 06:40 by `tools/manage.py` from `origin/main` (5bf7acb), the 
 - 07:26 · Iteration 123 (2026-12-06 07:25): people keep off motorways and ramps · the Mac (builder) · Vera: checked (no verdict line)
 - 07:17 · Windows 31 (2026-12-06 07:16): the low crossing, col_-3_1 over east_west · the PC (builder)
 - 07:03 · Windows 30 (2026-12-06 07:02): a bridge over the river to the mill town · the PC (builder) · Vera: checked (no verdict line)
-- 06:40 · Iteration 122 (2026-12-06 06:40): breaking things is a crime only if they are somebody's a · the Mac (builder) · Vera: checked (no verdict line)
 
 ## Failed or stalled
 
@@ -357,19 +356,19 @@ Written 2026-12-07 06:40 by `tools/manage.py` from `origin/main` (5bf7acb), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 06:18", "rate": 0.0536, "share": 3.86, "source": "measured from 334 readings", "spent": 13.0, "usd_today": 257.74, "week": 80.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:29)
+## Process (today since 00:00, measured to the newest commit, 06:45)
 
-- **Mac**: 34 min idle with an item it may take in the queue, of 390 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 390 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 390 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 390 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 390 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 390 min watched (longest 1 min, from 00:45)
+- **Mac**: 34 min idle with an item it may take in the queue, of 406 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 406 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 406 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 406 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 406 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 406 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 70 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 390 min unclaimed, **390 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 124 min unclaimed, **124 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 406 min unclaimed, **406 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 140 min unclaimed, **140 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
@@ -391,7 +390,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
 - Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
-- Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
@@ -400,7 +398,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
 - Iteration 198 (2026-12-06 17: So: the heights are where the file pays, and a square wanted at once (`_load`) no longer waits for a job.
 - Iteration 218 (2026-12-06 19: The write when the game quits, through `_exit_tree`: W1 to W6 call `save()` themselves, and G1 waits for the timed write.
-- Iteration 223 (2026-12-06 20: it failed only the three parts not yet made (the empty card's words, the hint, the how-to row).
 - Iteration 228 (2026-12-06 20: The ground opened: a mouth, a portal, and a stand-in station.** M5's holes in `core/square.gd`, the kept city's refusal for those squares, the markers, a station of plain grey boxes made on the Mac so that nothing waits for the PC (the PC's
 - Windows 83 (2026-12-06 20: **Against the bar**: the glass is opaque dark in the picture, so the cars on s ... a see-through glass material is the PC's own work for later.
 - Windows 84 (2026-12-06 20: **A derrick crane** on the north rim: a mast of 18 m, a jib of 22 m out over t ... a swinging block is a toy for later.
