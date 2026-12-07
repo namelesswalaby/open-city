@@ -109,6 +109,7 @@
     {"name": "jshape", "args": ["--host", "--jshape", "--map=base:region"], "guest": ["--jshape", "--map=base:region"], "pass": "^JSHAPE: PASS", "weight": 2},
     {"name": "padfeel", "args": ["--host", "--padfeel"], "pass": "^PADFEEL: PASS"},
     {"name": "ahead","args": ["--host", "--ahead", "--map=base:region"], "pass": "^AHEAD: PASS", "weight": 2, "secs": 1800, "alone": true},
+    {"name": "longdrive", "args": ["--host", "--longdrive", "--map=base:region", "--secs=60", "--longdrive-from=-5200"], "pass": "^LONGDRIVE: PASS", "weight": 2, "secs": 240, "alone": true, "break": ["--longdrive-fault"]},
 
     {"name": "bugreports_selftest", "cmd": ["python3", "tools/bug_reports.py", "--selftest"], "pass": "^BUGREPORTS: PASS", "secs": 60},
     {"name": "privacy_selftest", "cmd": ["python3", "tools/privacy.py", "selftest"], "pass": "^PRIVACY: PASS", "secs": 120},

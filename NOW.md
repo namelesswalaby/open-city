@@ -47,7 +47,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 - PC 2 · item 60, the worked-out pit and the dirt track · tools/make_region.py, tools/check_earth.py, mods/base/maps/, mods/base/, art/, DEVLOG.md · since 2026-12-06 23:15
-- Mac 4 · pool P3: A ten-minute drive: where the frame time goes (Claudia, 21:20). Drive a bot the length of the highwa ... · the files its item names · since 2026-12-06 22:39
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
 - Mac 3 · pool P8: The controls explained, for what landed tonight (Claudia, 23:05; walaby, earlier: "the controls need ... · the files its item names · since 2026-12-06 23:13
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, DEVLOG.md · since 2026-12-06 23:13

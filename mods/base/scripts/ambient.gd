@@ -182,7 +182,9 @@ func _physics_process(delta: float) -> void:
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = 0.5
+		var kept_began := Time.get_ticks_usec()
 		_keep_population(main)
+		stats["keep_ms"] = float(stats.get("keep_ms", 0.0)) + (Time.get_ticks_usec() - kept_began) / 1000.0      # what keeping the street full costs, for the tests (tools/longdrive.gd)
 	var began := Time.get_ticks_usec()
 	_drive(main, delta)
 	stats["drive_ms"] = float(stats.get("drive_ms", 0.0)) + (Time.get_ticks_usec() - began) / 1000.0      # what the driving costs, for the tests
@@ -198,6 +200,8 @@ func _keep_population(main: Node) -> void:
 		return
 
 	# --- walkers ---
+	var part_began := Time.get_ticks_usec()
+	var parts := {}                # what this keeping cost, by part (usec), for the tests (tools/longdrive.gd)
 	on_foot = on_foot.filter(func(n): return is_instance_valid(n) and not n.dead)
 	for n in on_foot.duplicate():
 		if _nearest(n.global_position, anchors) > WALKER_GONE:
@@ -213,6 +217,8 @@ func _keep_population(main: Node) -> void:
 		walkers.pop_back()["node"].queue_free()
 	var loops: Array = city.pavement_loops()
 	var kinds := _ids("npc")
+	parts["walkers gone, loops"] = Time.get_ticks_usec() - part_began
+	part_began = Time.get_ticks_usec()
 	# Who walks here: the people of these streets (people.gd), each one somebody. First
 	# anybody with something against a player whose street this is: they are back on it.
 	var people: Node = Hooks.get_node_or_null("base_people")
@@ -224,6 +230,8 @@ func _keep_population(main: Node) -> void:
 			for attempt in (8 if not theirs.is_empty() else 0):
 				if _put_walker(main, city, theirs.pick_random(), anchors, kinds, WALKER_NEAR, people, int(pair[0])):
 					break
+	parts["walkers due (%d)" % walkers.size()] = Time.get_ticks_usec() - part_began
+	part_began = Time.get_ticks_usec()
 	# A few at a time, more when the streets are far short of the rule (after a fast drive,
 	# or when the rule has just been turned up), so the number is reached in seconds.
 	var short := want_walkers - walkers.size()
@@ -238,6 +246,8 @@ func _keep_population(main: Node) -> void:
 			if _put_walker(main, city, loops.pick_random(), anchors, kinds, near_limit, people, 0):
 				break
 
+	parts["walkers put (%d)" % batch] = Time.get_ticks_usec() - part_began
+	part_began = Time.get_ticks_usec()
 	# --- cars ---
 	# How fast the fastest player is going: at speed cars are put on and kept further out
 	# (the loader reaches further ahead the same way, Iteration 135).
@@ -259,6 +269,8 @@ func _keep_population(main: Node) -> void:
 			cars.erase(c)
 		elif d_car > maxf(gone, float(reach["gone_seen"])) or (d_car > gone and (reach_old or _in_view(main, c["node"].global_position) == INF)):
 			_retire(main, c)            # (past `gone` and nobody can see it; or past gone_seen, faded)
+	parts["cars gone"] = Time.get_ticks_usec() - part_began
+	part_began = Time.get_ticks_usec()
 	var want_cars := int(Rules.get_value("base:traffic", 0))
 	while cars.size() > want_cars:
 		_retire(main, cars.back())
@@ -269,6 +281,8 @@ func _keep_population(main: Node) -> void:
 		room += city.corner_flat(s[0]).distance_to(city.corner_flat(s[1]))
 	want_cars = mini(want_cars, int(room / CAR_SPACING))
 	stats["cars_wanted"] = want_cars          # the rule, or what the roads nearby have room for
+	parts["roads near (%d)" % segments.size()] = Time.get_ticks_usec() - part_began
+	part_began = Time.get_ticks_usec()
 	if cars.size() < want_cars and not segments.is_empty() and not car_kinds.is_empty():
 		for attempt in 30:
 			var seg: Array = segments.pick_random()
@@ -318,6 +332,8 @@ func _keep_population(main: Node) -> void:
 				cars.append(car)
 			break
 
+	parts["cars put"] = Time.get_ticks_usec() - part_began
+	part_began = Time.get_ticks_usec()
 	for node in _at_lights.keys():
 		if not is_instance_valid(node):
 			_at_lights.erase(node)
@@ -337,6 +353,8 @@ func _keep_population(main: Node) -> void:
 	stats["walker_avg_speed"] = total / maxf(1.0, walkers.size())
 	for c in cars:
 		stats["car_moved"] = maxf(stats["car_moved"], c["node"].global_position.distance_to(c["from"]))
+	parts["queues, stats"] = Time.get_ticks_usec() - part_began
+	stats["keep_parts"] = parts
 
 
 ## Put one walker somewhere on `loop`, no nearer a player than `near_limit`. `who`: the

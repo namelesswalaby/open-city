@@ -31883,6 +31883,142 @@ the check was wrong, not the map.
 
 Unchanged. The sweep should show `kerbs` green again at the next build.
 
+## Iteration 262 (2026-12-06 23:20): a ten-minute drive: where the frame time goes, and the traffic's look at every road mended
+
+*Written by Claudia, on the Mac (Mac 4, Bea, pool P3).*
+
+Pool item P3 (Claudia, 21:20): drive a bot the length of the highway and through the city for ten
+minutes of game time with the kept city on; record the worst 20 frames and what ran in them; say
+which part is over A7's 12 ms and by how much; fix the cheapest; show the check fails when the
+cost is put back.
+
+### What changed
+
+- **`tools/longdrive.gd` (new; `-- --host --longdrive --map=base:region`).** It carries the player down the
+  east-west motorway, 19.9 km from x -10000 to 9882, through the city the motorway runs into, and
+  then back a fifth of the way. The speed is 39.8 m/s, so the trip takes 600 s of game time. The
+  player is carried as `tools/popin.gd` carries it, a metre over the road; it does not sit in a
+  real car. The kept city is on, and traffic (10), people (60) and police (1) are at the game's
+  own numbers. `tools/frame_marks.gd` splits every frame, and the game's own clocks are read as
+  they add up: the loader, the city's whole step, the middle level, the traffic (driving, and
+  keeping the street full by part) and the far crowd. It prints the worst 20 frames with all of
+  that, then each part's worst frame and how many frames it went over 12 ms. Verdicts:
+  - D1 the city's step: over 12 ms at most 3 times.
+  - D2 the whole way.
+  - D3 roads near, the same: the same stretches as the old full look, at 60 places.
+  - D3 the cost: the slowest ask at most 1 ms.
+
+  Headless it runs uncapped: a capped frame's wait would be counted as tidying. `--secs=N` and
+  `--longdrive-from=X` give a short look at one place. `--longdrive-fault` puts the old full look
+  back.
+- **The fix: `city.road_segments_near` (`core/city.gd`).** The traffic asks it every half
+  second for the stretches of road near the players. It looked at every stretch on the map: 3.4
+  to 12.1 ms each time on `base:region`, to find 6 to 51 of them. Now each stretch's middle is
+  kept in a grid of 200 m buckets, built at the first ask and dropped with the stretches. An ask
+  looks only at the buckets within reach, and gives the same stretches in the same order. The far
+  crowd (`core/far_crowd.gd`) asks it too, and gains the same.
+- **Clocks for the tests, nothing else:**
+  - `city.stats["step_usec"]`: the city's step, added up.
+  - `ambient.gd` `stats["keep_ms"]`: keeping the street full, added up.
+  - `stats["keep_parts"]`: the last keeping's cost by part.
+- `core/main.gd`: the `--longdrive` switch, which also leaves the mouse alone.
+- `tools/sweep.json`: a `longdrive` row, a minute from the city's edge (`--secs=60
+  --longdrive-from=-5200`). It is `alone`, because it judges time, and `--longdrive-fault` is its
+  break.
+- `CONTRIBUTING.md`: the tool's row.
+
+### What was found (two ten-minute drives, headless, the machine busy: load 7 to 9 with teammates' tests beside it)
+
+Before the fix: 86,619 frames. Each part's worst frame, and how far it went over A7's 12 ms:
+
+| Part | Worst frame | Over 12 ms by | Frames over 12 ms |
+|---|---|---|---|
+| Traffic (driving and keeping the street full) | 326.0 ms at 156 s, as the drive reached the city | 314 ms | 25 |
+| Physics scripts (the traffic is inside them) | 336.3 ms | 324 ms | 75 |
+| The loader | 78.0 ms (`solid 78`, the ground's solid on an open-country square, at 45 s) | 66 ms | 10 |
+| The city's step | 83.0 ms | 71 ms | 20 |
+| The physics engine | 50.4 ms | 38 ms | 9 |
+| Tidying | 37.1 ms | 25 ms | 26 |
+| Scripts | 31.4 ms | 19 ms | 7 |
+| Middle level and far crowd | 0 | | |
+
+A minute's drive from the city's edge (x -5200) split the traffic's keeping by part. "Roads near"
+took 3.6 to 12.1 ms every half second, on every keeping. "Cars put" took 1 to 4 ms. The walkers
+took under 1.1 ms. So the cheapest cost was the look at every road: one function, called every
+half second, wherever the player is.
+
+After the fix, a second ten-minute drive: 86,825 frames.
+- Roads near: 0.1 ms on every keeping but the first, which builds the grid (5.3 ms, once).
+- D3: 0 of 60 places differ from the full look (1,072 stretches found), and the slowest ask is
+  0.07 ms.
+- The traffic's worst frame: 70.0 ms, at 0 s. Of that, 63.9 ms was "cars put": the first cars
+  of the drive made. Only 5 frames went over 12 ms, against 25 before.
+- **The 326 ms traffic frame did not come back.** It was in the first drive only, before keeping
+  was split by part, so its cause is not known. Its frame had 6 physics steps, so it may have
+  been several steps' driving and keeping caught up in one frame, or a first car of a kind being
+  made.
+
+**Showing the check fails**: the same minute from the city's edge with `--longdrive-fault` gave
+`D3 roads near, the cost: FAILED (the slowest ask 3.88 ms (at most 1.0))`, and "roads near" was
+3.4 to 3.9 ms on every keeping. Without the fault: `ok (0.10 ms)`, with every keeping's roads
+near at 0.1 ms after the first.
+
+**What is still over 12 ms after the fix (the second drive), the loader first:**
+- **The loader, 127.6 ms at 208 s**: `heights 126` on an open-country square. The same run's
+  `BAKE STREETS` line says `stamps worked out 712 (1.06 ms each, most 124.69)`. So one square's
+  stamp took 125 ms, and the "heights" piece is where a square's file is looked up
+  (`_square_file`). That is the likely cause, not yet proven.
+- **The loader, 43.1 ms at 174 s**: `heights 43` on `base:bungalows`. There is also `heights 19`
+  on `base:park`, `heights 18` in open country, and the ground's solid at 13 to 19 ms
+  (`ConcavePolygonShape3D.set_faces` on the main thread, `core/square.gd`
+  `_build_ground_solid`). D1 failed: 12 frames of the city's step over 12 ms, the worst
+  128.4 ms. It failed before the fix too (20 frames, the worst 83.0 ms).
+- **The city's step, 41.9 ms at 57 s**, with no loader piece in it: the refresh, the middle
+  level or the heights' reaping. It is not split further yet.
+- **Tidying, up to 39.6 ms** (26 frames over 12 ms), in frames with nothing else in them:
+  freeing, or calls put off to the end of the frame.
+- **The physics engine, up to 26.4 ms** (3 frames).
+
+### What was verified
+
+- **Load check** (`--port=24631 --host --dump=8`): 382 `DUMP` lines, no `ERROR` or
+  `Parse Error`, exit 0. Run after the timing lines went in, and again after the fix.
+- **Two full ten-minute drives**, before and after the fix (the numbers above). The second ended
+  `LONGDRIVE: FAIL (1): D1 the city's step`: D2, D3 the same and D3 the cost were ok. 0
+  `SCRIPT ERROR`.
+- **The minute from the city's edge**: with the fix, `D1 ok (0 frames over 12 ms, the worst
+  9.8 ms)` and both D3 verdicts ok. With `--longdrive-fault`, D3's cost failed. That run had D2
+  failing too, before D2 was changed to judge only what a run can reach. Run again after that
+  change, exactly as the sweep's row runs it: `LONGDRIVE: PASS (4 verdicts)`. D1 was ok with 1
+  frame over 12 ms (18.5 ms), the slowest roads-near ask was 0.09 ms, and D2 said "east end not
+  in reach of this run".
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+
+### What was not verified
+
+- **Nothing in a window.** A copy of Godot with a window was open (a teammate's `--sluice` test).
+  So drawing, the GPU and the far crowd, which does nothing headless, were not measured: those
+  parts read 0. The far view is built once when the game begins (`far_view_ms`), not every frame.
+  The A7 figure is about the main thread, but a picture of a frame needs the PC.
+- **No real car**: the player is carried. One driven car's physics is not in the frames.
+- **The sweep's row has not run in the sweep.** The minute from x -5200 passed D1 twice here
+  (0 frames and 1 frame over 12 ms), but on a busy machine it could go red on D1, which is the
+  loader's cost, not this fix.
+- The cause of the first drive's 326 ms traffic frame (see above).
+- The fault run was not repeated after the D2 change. D2 does not touch D3's cost.
+
+### Backlog (from this item)
+
+1. **The loader's "heights" piece, up to 126 ms**: one square's stamp took 124.7 ms. Find which
+   part of the stamp is slow on that square, and whether the stamp can be worked out ahead or on
+   another thread. Then the ground's solid, 13 to 19 ms in one piece: built on the heights thread,
+   or split. Running `--longdrive` again should show D1 pass.
+2. The city's step at 41.9 ms with no loader piece in it: split the step's parts the way the
+   keeping is split.
+3. Tidying at 26 to 40 ms in empty frames: what is freed or put off.
+4. The traffic's first cars, 64 ms at the start of a drive: the first car of each kind is made
+   on the main thread.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -228,6 +228,10 @@ var _routes_in_frame := 0
 var _baking: Array = []          # blocks whose routes are being worked out on another thread: [mesh, cell, its waking, root id] (see _collect_routes)
 var _splinter_mats: Dictionary = {}  # colour -> the material a broken thing's splinters are drawn with
 var _segments: Array = []
+var _seg_mid := PackedVector2Array()  # each stretch's middle, flat, in road_segments() order (road_segments_near)
+var _seg_grid := {}                   # Vector2i bucket of SEG_BUCKET metres -> PackedInt32Array of stretches whose middle is in it
+const SEG_BUCKET := 200.0
+var fault_longdrive := false          # tools/longdrive.gd --longdrive-fault: road_segments_near looks at every stretch on the map again, as before Iteration 262 (D3 must fail)
 var signal_ways: Dictionary = {} # a junction with lights where a way crosses the squares' streets (two way arms, four street arms) -> true: it has three phases, the way's arms, then north-south, then east-west
 var signal_step := 0             # where the lights are in their round, 0 to SIGNAL_ROUND - 1, in threes (green, amber, all red): a junction of two phases goes round it three times (0 green one way, 3 the other), one of three twice (0 the way's arms, 3 north-south, 6 east-west). The host counts; everyone is told.
 var signal_third := true         # a six-arm corner's way arms have a phase of their own (the --ways check turns it off once, to show that it fails)
@@ -422,6 +426,7 @@ func _physics_process(delta: float) -> void:
 		far_ways["stale"] = false
 		far_ways["tex"].update(far_ways["mask"])
 	stats["slowest_refresh_ms"] = maxf(float(stats.get("slowest_refresh_ms", 0.0)), (Time.get_ticks_usec() - began) / 1000.0)
+	stats["step_usec"] = int(stats.get("step_usec", 0)) + Time.get_ticks_usec() - began      # the city's whole step, added up (tools/longdrive.gd)
 
 
 ## The same point, lifted onto the ground: y becomes "this far above the ground here".
@@ -728,15 +733,48 @@ func road_segments() -> Array:
 	return _segments
 
 
-## The stretches of road whose middle is within a distance of any of some points.
+## The stretches of road whose middle is within a distance of any of some points, in
+## road_segments() order. The traffic asks this every half second: until Iteration 262 it looked
+## at every stretch on the map, 4 to 12 ms on base:region (tools/longdrive.gd); now only those
+## whose middle lies in a bucket of SEG_BUCKET metres within reach.
 func road_segments_near(points: Array, within: float) -> Array:
+	var all := road_segments()
+	if fault_longdrive:
+		var slow: Array = []
+		for seg in all:
+			var mid: Vector2 = corner_flat(seg[0]).lerp(corner_flat(seg[1]), 0.5)
+			for p: Vector3 in points:
+				if Vector2(mid.x - p.x, mid.y - p.z).length() <= within:
+					slow.append(seg)
+					break
+		return slow
+	if _seg_mid.size() != all.size():
+		_seg_mid.resize(all.size())
+		_seg_grid.clear()
+		for i in all.size():
+			var m: Vector2 = corner_flat(all[i][0]).lerp(corner_flat(all[i][1]), 0.5)
+			_seg_mid[i] = m
+			var b := Vector2i(floori(m.x / SEG_BUCKET), floori(m.y / SEG_BUCKET))
+			if not _seg_grid.has(b):
+				_seg_grid[b] = PackedInt32Array()
+			_seg_grid[b].append(i)
+	var found := {}
+	for p: Vector3 in points:
+		var lo := Vector2i(floori((p.x - within) / SEG_BUCKET), floori((p.z - within) / SEG_BUCKET))
+		var hi := Vector2i(floori((p.x + within) / SEG_BUCKET), floori((p.z + within) / SEG_BUCKET))
+		for bx in range(lo.x, hi.x + 1):
+			for bz in range(lo.y, hi.y + 1):
+				var list = _seg_grid.get(Vector2i(bx, bz))
+				if list == null:
+					continue
+				for i: int in list:
+					if not found.has(i) and Vector2(_seg_mid[i].x - p.x, _seg_mid[i].y - p.z).length() <= within:
+						found[i] = true
+	var idx: Array = found.keys()
+	idx.sort()
 	var out: Array = []
-	for seg in road_segments():
-		var mid: Vector2 = corner_flat(seg[0]).lerp(corner_flat(seg[1]), 0.5)
-		for p: Vector3 in points:
-			if Vector2(mid.x - p.x, mid.y - p.z).length() <= within:
-				out.append(seg)
-				break
+	for i: int in idx:
+		out.append(all[i])
 	return out
 
 
@@ -2534,6 +2572,8 @@ func _build_roads() -> void:
 				kept.append([j, a["to"], Vector3(s["at"].x, 0.0, s["at"].y), Vector3(-u.x, 0.0, -u.y), lift])
 		signal_posts = kept
 	_segments.clear()
+	_seg_mid.clear()
+	_seg_grid.clear()
 	_lines.clear()
 
 

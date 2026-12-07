@@ -298,7 +298,7 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--houseboat" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg.begins_with("--popin"):
+		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace" or arg == "--motel" or arg == "--cardealer" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -546,6 +546,10 @@ func _ready() -> void:
 			var tighten_tool: Node = load("res://tools/tighten.gd").new()
 			add_child(tighten_tool)
 			tighten_tool.run(self)
+		elif arg == "--longdrive":       # development tool: a ten-minute drive, where the frame time goes (tools/longdrive.gd; with --map=base:region), then quit
+			var longdrive_tool: Node = load("res://tools/longdrive.gd").new()
+			add_child(longdrive_tool)
+			longdrive_tool.run(self)
 		elif arg == "--ahead" or arg == "--ahead=old":   # development tool: how far ahead of a fast mover the city is built (tools/ahead.gd; with --map=base:region), then quit
 			var ahead_tool: Node = load("res://tools/ahead.gd").new()
 			add_child(ahead_tool)
