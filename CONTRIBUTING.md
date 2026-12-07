@@ -178,6 +178,14 @@ covered bridge, and the set that puts them together at the falls (`mods/base/set
 (`MILL: PASS`, 30 verdicts since Windows 90's straight crest, under a minute; `--mill-fat`, `--mill-wide`, `--mill-low`, `--mill-hug`
 and `--mill-set-off` must FAIL; with a window, `--mill-shots` saves pictures of the set in
 `.test/mill_shots/`).
+`-- --host --port=24601 --villageground --map=base:region` (`tools/village_ground.gd`, Windows 116)
+walks every metre of the mill falls' banks: drawn ground solid within 0.5 m, nothing solid undrawn,
+a capsule and a car's box meet it, the player dropped on it rests on it, again after going away and
+back, and the player teleported there from 4 km off stands on the banks, not under them
+(`VILLAGE_GROUND: PASS`, a few minutes; `--villageground-off` and `--villageground-norestand` must
+FAIL; with a window it judges the creek's ledges too, and `--villageground-shots` saves pictures in
+`.test/village_ground/`). Land a block scene builds over the city's own goes in the group `ground`
+(as `core/blocks/banks.gd` does), so that a teleported player is stood on it.
 Something that must stand at a height of its own, not on the land (a dam meeting a river's
 water over a bed of any depth), goes under a Node3D with `core/blocks/stand_at.gd` (its
 `height` above the sea); `mods/base/blocks/mill_falls.tscn` stands the falls set on the Wend

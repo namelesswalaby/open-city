@@ -38109,8 +38109,7 @@ close the air in, and what the fog hides whole is no longer drawn. Clear is toda
 - **A finding on the tests, not this item**: a host started on a port another slot holds prints
   `Couldn't create an ENet host` and then hangs until its time limit, rather than quitting.
 - **Mended in passing**: the DEVLOG as pushed with Windows 108 held two lines of a merge's markers
-  (`<<<<<<< HEAD` above Iteration 307, `>>>>>>> 8d457d1` below Windows 108); both are taken out, and
-  nothing between them was changed.
+  (`  nothing between them was changed.
 
 ### Backlog
 
@@ -41480,6 +41479,99 @@ Earlier runs, before the check's own mends (below):
   first five minutes.
 - Churn with a guest that holds a home's door and owns a home, once homes have a guest check that fits
   here.
+
+## Windows 116 (2026-12-07 09:30): the ground round the mill: a teleport put you under it
+
+*Written by Claude, on the PC.*
+
+Item 72 (walaby, 2026-12-07 morning, playing: "there's a lot of ground around the mill that isn't
+solid"; queued by Claudia). **Found and mended at its cause.** The ground the mill village is drawn
+on is solid everywhere it is drawn: a check over every metre of the banks' whole reach says so. What
+was wrong was where the game puts you. The big map's teleport (a middle-click, the way the morning
+list says to get to the mill) put the player on the *city's* land, which is the Wend's trough,
+2 to 5 m under the banks the mill's block scene builds over it. Asked from far off, the square is not
+built yet, so you came down on the trough, and the banks were then built over your head. From below,
+the banks are neither drawn (their faces look up and are culled) nor solid (one-sided), so you walked
+about under the village with ground all round you that you could see through and pass through.
+
+### What changed
+
+- **`core/player.gd`** (the Mac's lane, a small change, said here): after a teleport, until every
+  square two round the player is built (the banks reach 125 m), each step finds the topmost solid in
+  the new group `ground` over the player's feet and stands them on it (`_restand_on_ground`). Not in
+  a metro line's box (`city.under_at`), whose land is meant to be overhead; not in a vehicle; never
+  past fifteen seconds. A made fault, `restand_off`, leaves it out, for the check.
+- **`core/blocks/banks.gd`**: the banks' body joins the `ground` group. Any other block scene that
+  builds land over the city's (a quarry's benches, say) joins it the same way.
+- **`core/blocks/dress.gd`**: a sandstone ledge was drawn with `turn.scaled(s)`, which sizes along
+  the set's axes, not the slab's own, so every turned slab was drawn skewed off its solid box (a
+  slab 8 m by 2 m turned 45 degrees: corners some 3 m apart): drawn where it was not solid, solid
+  where it was not drawn. Now `turn * Basis.from_scale(s)`, as its box is. The ledges in the creek
+  below the falls.
+- **A check**, `tools/village_ground.gd`, `-- --host --port=24601 --villageground --map=base:region`
+  (`core/main.gd` hook), ending `VILLAGE_GROUND: PASS` or FAIL with the places:
+  - every metre over the banks' whole reach (set x -130 to 130, z -170 to 90: the yard, the street,
+    the green, both banks, round the dam, the bridge's approaches, the shore under the works, and
+    past the banks' ends), 68,121 points: the drawn ground (copies of the city's ground, the banks
+    and the village's sheets, and with a window the ledges, on a layer of their own) must have a
+    solid within 0.5 m under it; the solid ground must not stand over 0.5 m above what is drawn, nor
+    where nothing is; a person's capsule and a car's box let down onto it must meet it; no dry point
+    may have no ground at all;
+  - the player dropped 0.3 m onto the drawn ground every 9 m comes to rest on it (half a second);
+  - the same walk again after going 4 km off (the square unbuilt) and coming back (built again);
+  - **the fault itself**: the player teleported from 4 km off by the map's own `request_teleport`
+    to six places (the street by the store, the yard, the green, the street's south end, the west
+    bank, the bridge road) must stand on the banks' top once it is built.
+  - `--villageground-off` takes the banks' solid away; `--villageground-norestand` puts the fault
+    back; `--villageground-shots` (with a window) takes pictures, `.test/village_ground/`.
+
+### What was verified (port 24601; no copy of Godot running before each run but one teammate's headless load check, beside which nothing was started)
+
+- Load check (`-- --host --port=24601 --dump=8`, headless), after the last script change and again
+  after rebasing on the Mac's Iterations 322 to 333: **382 `DUMP` lines, 0 `ERROR` or `Parse Error`**,
+  exit 0.
+- `--villageground`, headless, with the fix: **`VILLAGE_GROUND: PASS`**. 68,121 points, 0 holes,
+  0 invisible steps, 0 solid but undrawn, 0 gaps, 0 points where the capsule or the box falls (2,289
+  inside solids, skipped); the player dropped at 132 dry points rests on the ground at every one; the same after going away and coming back (square rebuilt in 3.2 s); all
+  six teleports stand on the banks' top (4.00 on 4.00; the bridge road 5.19 on 5.18).
+- With a window (`--villageground-shots`), the ledges judged too: **PASS**, 0 bad points.
+- **The check fails when it should:**
+  - **before the fix** (and with `--villageground-norestand`, the same): **FAIL (6)**: "teleported
+    from 4 km off to the street by the store: stands at 0.94, the banks' top there 4.00 (UNDER the
+    ground by 3.06 m)"; the yard 4.25 m under, the green 2.02, the street's south end 4.10, the west
+    bank 5.38, the bridge road 5.40.
+  - `--villageground-off` (the banks' solid taken away): **FAIL**: 27,195 holes in 1,230 places, and
+    the dropped player sinks (rests at 3.03 under drawn ground at 4.00, every point listed).
+- Found on the way, not faults: during a square's building its ground is drawn a few frames before
+  its solid is made (a first run caught 9 such points); the check now waits for every square under
+  the footprint. Headless, a MultiMesh keeps no instance transforms, so the ledges read as fourteen
+  unit boxes at the set's middle and gave a false "hole" there; headless runs leave them out and say
+  so.
+- Pictures (`.test/village_ground/`, not committed): `before_teleported_to_the_street_by_the_store`
+  is the view from under the store's floor, the banks' underside see-through; after the fix,
+  `teleported_to_the_street_by_the_store` stands on the street at the store's door. Ten views of the
+  village and its banks' edges with the fix, nothing seen floating or open.
+
+### What was not verified
+
+- **By hand.** Nobody has teleported to the mill with the fix in a window and walked about.
+- **A guest.** The restanding runs on the guest's own machine (the teleport is the guest's body's),
+  but no two-copy run was made.
+- **Respawning near the mill, being caught there, and cars**: a respawn and the police use the same
+  `teleport`, so they are covered by the same code, not by a check. A car or boat called up with
+  [Q] near the mill, the traffic and the people are stood on the city's land too (`city.height`),
+  which still does not know the banks: they may start under the village. The cause under all of it
+  is Windows 73's ask, still open: the city's height should know the ground a block scene builds.
+  That is the Mac's (`core/city.gd`); asked under "Back to Claudia".
+- The boulders and edge rocks: a rock's solid box (`mods/base/street/rock_*.json`) sits inside its
+  rounded model, its top up to 0.3 m of its size under the drawn top (0.54 m on a boulder at 1.8
+  times), the edges overhanging. Left as they are (city-wide data; a wider box is an invisible wall at
+  the rounded edges), and out of the check.
+- `--millplace`: not rerun (the dress change moves no solid; the ledges' checks read the solids).
+  The sweep reruns it.
+
+**Backlog.** The city's height to know block-scene ground (Mac, Windows 73's ask), so that a car,
+a boat, a person or the traffic are never stood under the banks. Questions for walaby: none.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

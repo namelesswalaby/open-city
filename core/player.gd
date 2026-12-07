@@ -165,6 +165,8 @@ var lifted := 0                 # times this player was found under the ground a
 var _next_fire := 0.0
 var _knock := Vector3.ZERO      # being thrown by something (a car); fades out
 var _held_for_ground := 0       # steps spent waiting for the ground here to be built (see _physics_process)
+var _restand := -1              # steps since a teleport while ground a block scene builds may still come in over us (_restand_on_ground); -1: none
+var restand_off := false        # the made fault (tools/village_ground.gd, --villageground-norestand): left under such ground, as before item 72
 var _solid_in := 0              # physics frames until the body is solid again after leaving a car
 var aboard := ""                # the walkable thing (a train's car) this player stands in, "" when none. Shared: core/aboard.gd
 var aboard_at := Vector3.ZERO   # ...their feet in its own space. Shared
@@ -534,6 +536,8 @@ func _physics_process(delta: float) -> void:
 			return
 	else:
 		_held_for_ground = 0
+	if _restand >= 0 and vehicle == null and not restand_off:
+		_restand_on_ground()
 	_tire(delta)
 	if pivot != null and vehicle == null:        # the camera comes down with the head
 		var eye_to: float = float(low_look["eye"]) if stance == "crouch" and not dead else 1.6
@@ -2488,4 +2492,42 @@ func teleport(to: Vector3) -> void:
 	_knock = Vector3.ZERO           # what threw them stays where they were
 	_swim_v = Vector2.ZERO
 	_held_for_ground = 0
+	_restand = 0
 	get_tree().current_scene.city.refresh(false, false)    # the blocks round here go to the front of the queue (we wait for our own: see _physics_process)
+
+
+## After a teleport (item 72; walaby, 2026-12-07: "there's a lot of ground around the mill that
+## isn't solid"). The host puts a teleported player on the city's land (city.height), which
+## does not know the ground a block scene builds over it: the mill falls' banks stand 2 to 5 m
+## over the river's trough they cover. Asked from far off, the square is not built yet, so
+## the player came down on the trough, under the banks, where their ground is neither drawn
+## (seen from below) nor solid. So until every square that could carry such ground over this
+## point is built (two round, as the banks reach 125 m), each step: the topmost solid in the
+## "ground" group over the feet (core/blocks/banks.gd puts its body there) stands us on it.
+## Not in a metro line's box, whose land is meant to be overhead.
+func _restand_on_ground() -> void:
+	var city = get_tree().current_scene.city
+	_restand += 1
+	var k0: Vector2i = city.cell_of(global_position)
+	var built := true
+	for dx in range(-2, 3):
+		for dz in range(-2, 3):
+			var k := k0 + Vector2i(dx, dz)
+			if city.in_map(k) and not city.is_loaded(k):
+				built = false
+	if city.under_at(global_position).is_empty():
+		var space := get_world_3d().direct_space_state
+		var skip: Array[RID] = [get_rid()]
+		for i in 12:
+			var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 40.0, global_position + Vector3.UP * 0.3, collision_mask if collision_mask != 0 else 1, skip)
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				break
+			var c = hit["collider"]
+			if c is Node and (c as Node).is_in_group("ground") and (hit["normal"] as Vector3).y > 0.3:
+				global_position.y = (hit["position"] as Vector3).y + 0.05
+				velocity = Vector3.ZERO
+				break
+			skip.append(hit["rid"])
+	if built or _restand > 900:      # (the ground here is all made; or fifteen seconds, whatever happens)
+		_restand = -1

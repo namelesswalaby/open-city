@@ -136,6 +136,7 @@ func build() -> void:
 	add_child(mi)
 	var body := StaticBody3D.new()
 	body.name = BODY
+	body.add_to_group("ground")     # land over the city's own: a player teleported under it before it was built is stood on it (core/player.gd, _restand_on_ground; item 72)
 	var shape := CollisionShape3D.new()
 	shape.shape = mesh.create_trimesh_shape()
 	body.add_child(shape)

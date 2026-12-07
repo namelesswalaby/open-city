@@ -271,7 +271,7 @@ func _slabs(group: Node3D, body: StaticBody3D, spots: Array, k: Dictionary, rng:
 		var s := Vector3(wl.x, top - foot, wl.y)
 		var turn := Basis(Vector3.UP, spots[n]["turn"])
 		var at := Vector3(spots[n]["foot"].x, (top + foot) * 0.5, spots[n]["foot"].z)
-		mm.set_instance_transform(n, Transform3D(turn.scaled(s), at))
+		mm.set_instance_transform(n, Transform3D(turn * Basis.from_scale(s), at))     # sized in its own frame, then turned, as its solid is (item 72: turn.scaled(s) sized it along the set's axes, so a turned slab was drawn skewed off its box: drawn where it was not solid, solid where not drawn)
 		mm.set_instance_color(n, Color.from_string(str(colours[rng.randi() % colours.size()]), Color.TAN).srgb_to_linear())
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
