@@ -958,6 +958,7 @@ func set_dent(part_name: String, stage: int) -> bool:
 		var bent := ArrayMesh.new()
 		for i in src.get_surface_count():
 			var arrays: Array = src.surface_get_arrays(i)
+			var kind: int = src.surface_get_primitive_type(i) if src is ArrayMesh else Mesh.PRIMITIVE_TRIANGLES     # (a primitive mesh, a motorboat's cylinder, has no such question: it is triangles; item 190's check found it)
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			for k in verts.size():
 				var v := verts[k]
@@ -970,7 +971,7 @@ func set_dent(part_name: String, stage: int) -> bool:
 			arrays[Mesh.ARRAY_VERTEX] = verts
 			# Each face is lit by the way it now faces, or a dent would not show.
 			var normals = arrays[Mesh.ARRAY_NORMAL]
-			if normals != null and src.surface_get_primitive_type(i) == Mesh.PRIMITIVE_TRIANGLES:
+			if normals != null and kind == Mesh.PRIMITIVE_TRIANGLES:
 				var index = arrays[Mesh.ARRAY_INDEX]
 				var corners: int = index.size() if index != null else verts.size()
 				for t in range(0, corners - 2, 3):
@@ -986,7 +987,7 @@ func set_dent(part_name: String, stage: int) -> bool:
 					for k in [a, b, c]:
 						normals[k] = (normals[k] * 0.35 + face * 0.65).normalized()
 				arrays[Mesh.ARRAY_NORMAL] = normals
-			bent.add_surface_from_arrays(src.surface_get_primitive_type(i), arrays)
+			bent.add_surface_from_arrays(kind, arrays)
 		mi.mesh = bent
 		for i in kept.size():
 			mi.set_surface_override_material(i, kept[i])

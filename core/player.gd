@@ -509,6 +509,12 @@ func _physics_process(delta: float) -> void:
 	var now_dead: bool = combat != null and combat.is_dead(peer_id)
 	if now_dead != dead:
 		dead = now_dead
+		if is_local:        # (into the log the watchdog keeps: a stall after a death says where it began, item 190)
+			var city_now = _main.get("city")
+			var here := global_position
+			print("PLAYER %s at %s, the ground here %s" % ["died" if dead else "is back", str(here.snapped(Vector3.ONE * 0.1)), "built" if city_now != null and city_now.solid_at(here) else "not built yet"])
+			if _main.get("watchdog") != null:
+				_main.watchdog.doing = "the player %s at %s" % ["dying" if dead else "coming back", str(here.snapped(Vector3.ONE))]
 		# Dying: the body tips over (below) with its limbs loose. Alive again: straight back up.
 		_fall = 0.0 if dead else 1.0
 		_lie = 0.0
@@ -2684,6 +2690,9 @@ func teleport(to: Vector3) -> void:
 	_swim_v = Vector2.ZERO
 	_held_for_ground = 0
 	_restand = 0
+	var scene_now := get_tree().current_scene
+	if scene_now.get("watchdog") != null:
+		scene_now.watchdog.doing = "the player put at %s by the host" % str(to.snapped(Vector3.ONE))
 	get_tree().current_scene.city.refresh(false, false)    # the blocks round here go to the front of the queue (we wait for our own: see _physics_process)
 
 

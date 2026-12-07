@@ -129,6 +129,7 @@ var on_title := false                    # opened from the title screen: no game
 var _resume: Button
 var _game_only: Array = []               # the buttons that mean nothing on the title screen
 var report_bug: Callable                 # called when "Report a bug" is pressed (core/bug_report.gd)
+var copy_log: Callable                   # called when "Copy log" is pressed (core/watchdog.gd): the text copied
 
 
 ## Read the file (if `use_file`) and make the buses that have no other owner.
@@ -647,6 +648,15 @@ func _ready() -> void:
 		if report_bug.is_valid():
 			report_bug.call())
 	quit_row.add_child(bug_btn)
+	var copy_btn := Button.new()
+	copy_btn.name = "CopyLog"
+	copy_btn.text = "Copy log"
+	copy_btn.tooltip_text = "The game's last lines, for pasting into a message to us. No folders or names in them."
+	copy_btn.focus_mode = Control.FOCUS_ALL
+	copy_btn.pressed.connect(func():
+		if copy_log.is_valid():
+			copy_log.call())
+	quit_row.add_child(copy_btn)
 	var leave_btn := Button.new()
 	leave_btn.name = "Leave"
 	_game_only.append(leave_btn)

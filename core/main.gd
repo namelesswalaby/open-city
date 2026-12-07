@@ -33,6 +33,7 @@ const Look := preload("res://core/look.gd")
 const Daylight := preload("res://core/daylight.gd")
 const Options := preload("res://core/options.gd")
 const BugReport := preload("res://core/bug_report.gd")
+const Watchdog := preload("res://core/watchdog.gd")
 const WorldSave := preload("res://core/world_save.gd")
 const Wardrobe := preload("res://core/wardrobe.gd")
 const HomeBed := preload("res://core/home_bed.gd")
@@ -263,6 +264,10 @@ func _ready() -> void:
 		options_panel.hide()
 		_set_ui_open(false)
 		howto.show_card("menu")
+	watchdog = Watchdog.new()                # the last 200 lines in memory, written with the mouse let go when a frame takes over 10 s (item 190)
+	watchdog.name = "Watchdog"
+	add_child(watchdog)
+	watchdog.setup(self)
 	bug_report = BugReport.new()             # Report a bug (Esc): a guest's goes to the host, never anywhere else
 	bug_report.name = "BugReport"            # (the same path on every machine: its RPCs find each other by it)
 	add_child(bug_report)
@@ -305,6 +310,10 @@ func _ready() -> void:
 	home_hull.name = "HomeHull"              # (the same path on every machine, for its RPCs)
 	add_child(home_hull)
 	home_hull.setup(self)
+	options_panel.copy_log = func() -> String:
+		var t: String = watchdog.copy_text()
+		toast("The game's last %d lines are copied: paste them into your message to us (no folders or names in them)" % Watchdog.KEEP)
+		return t
 	options_panel.report_bug = func():
 		options_panel.hide()
 		bug_report.open()
@@ -352,7 +361,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1212,6 +1221,15 @@ func _ready() -> void:
 			home_tool.name = "HomeCheck"         # (the same path on both machines: the guest reports to it)
 			add_child(home_tool)
 			home_tool.run(self)
+		elif arg == "--watchdog":        # check: the stall watchdog writes the last 200 lines when a frame takes over 10 s, and Copy log (tools/watchdog.gd; item 190), then quit
+			var watchdog_tool: Node = load("res://tools/watchdog.gd").new()
+			add_child(watchdog_tool)
+			watchdog_tool.run(self)
+		elif arg == "--deathhang":       # check: a guest dies every way and comes back at its cottage, and neither game stalls (tools/death_hang.gd; item 190), then quit
+			var death_hang_tool: Node = load("res://tools/death_hang.gd").new()
+			death_hang_tool.name = "DeathHangCheck"    # (the same path on both machines: the guest reports to it)
+			add_child(death_hang_tool)
+			death_hang_tool.run(self)
 		elif arg == "--homelife":        # check: homes on the map played end to end, the host with a guest it starts itself (tools/home_life.gd; pool P31), then quit
 			var home_life_tool: Node = load("res://tools/home_life.gd").new()
 			home_life_tool.name = "HomeLifeCheck"    # (the same path on both machines: the guest reports to it)
@@ -4983,6 +5001,7 @@ var home_berth: Node                    # core/home_berth.gd: the berth (player 
 var home_hull: Node                     # core/home_hull.gd: a home on a hull (player homes H10)
 var wardrobe: Node                      # core/wardrobe.gd: the look chosen at a wardrobe (player homes H5)
 var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
+var watchdog: Node                  # core/watchdog.gd: stalls and the last lines of log (item 190)
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)
 var hints: Hints                       # core/hints.gd: one control at a time, when it first matters
 var howto: HowTo                       # core/howto.gd: the essentials on one card, at a first spawn and from the menus

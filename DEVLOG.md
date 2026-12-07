@@ -47080,6 +47080,150 @@ x 6000, z 4565, inside the pit); 10 (roadblocks from 3 stars; a car at 20 m/s do
 **Backlog**: unchanged, but for the list itself: when a line is added to "For walaby to try", add its
 place and numbers to `tools/try_list.gd` in the same commit.
 
+## Iteration 380 (2026-12-07 15:55): the guest's hang after dying: not reproduced in 29 deaths, so a watchdog that frees the mouse and keeps the log, and Copy log
+
+*Written by Claudia, on the Mac (Bea).*
+
+Item 190, from the guest's first-play recording (item 180, Windows 133, about 16:58): "the game hung
+right after the guest died and came back at the cottage, and they could not switch away from it".
+
+### Reproducing it: what was run
+
+`tools/death_hang.gd` (`--deathhang`, new). The host starts its own guest on the game's own map
+(`base:region`), gives it the first cottage (`cottage_spawn`) as its home in the world file, as
+taking it at the door would, and then kills it again and again, each time put first by the map's
+spawn, 500 m from the cottage:
+
+- **every cause, on foot**: shot, run over, a real fall from 70 m, drowning, fire, a real blast at its
+  feet, and an arrest (the police's own bust: `come_back_at(..., "busted")`);
+- **every state, shot**: driving a car (its radio comes on by itself), on a motorcycle, in a
+  motorboat, in a helicopter, carrying a crate, in free hands;
+- **the home not built**: a fall 1.6 km away, by the map's farthest cottage, once the guest's own
+  machine has let the cottage's square go (`city.is_loaded` false on the guest). A guest builds
+  what is within its 800 m view, so by the spawn the cottage was always built; a first try, which
+  dropped the squares by hand, saw them rebuilt within a second.
+- **the death screen as a player has it**: rule `base:respawn_on_click` on, and the guest clicks
+  twice a second while dead. Earlier checks all turned the rule off and let the dead come back by
+  themselves; both ways were run.
+
+Each death is two verdicts. **D1**: back at the cottage's wake point on the guest's own machine, at
+its height, and still there 4 s later. **D2**: no stall: the longest frame on the host and on the
+guest (a heartbeat every frame on each) and the longest gap between the guest's heartbeats at the
+host, each under 2.5 s.
+
+**Results.** With the click (the last full run): **`DEATHHANG: PASS`, 29 verdicts**. Every death came back to
+the wake point (0.0 m, and 0.0 m 4 s later), the unbuilt one included (died 1,660 m off, the cottage's
+square not built on the guest; back in place, the guest's longest frame 220 ms). The longest frames
+of the run: host 1,817 ms (drowning), 1,009 ms (shot); guest 1,518 ms (run over), 576 ms (the fall).
+Without the click (`--deathhang-noclick`'s rule, the first run): **29 of 29** as well, the longest
+frames host 1,783 ms (carrying the crate) and 629 ms (the fall), guest 163 ms.
+
+The machine was the slowest it has been: up to 16 copies of Godot at once from every slot and the
+sweep, most of them waiting on the drive. Two runs went wrong because of it, and both are put down
+here as findings, not dropped:
+- One run's host had a **3,652 ms** frame as the guest fell (D2 failed). So the check now runs, on
+  each machine, a thread that only sleeps 50 ms at a time. If that thread oversleeps by half the
+  frame or more, the whole program was held up (by the machine), and the frame is put down to the
+  machine in a note. Otherwise it is the game's own. In every run since, the sleepers were held at
+  most 22 ms, while frames reached 1.8 s: those long frames are the game's own thread, most likely
+  waiting on the drive inside a frame (reading files), which counts against the game. **This makes D2
+  looser** only where the machine has shown it held the program.
+- In one run with the click, before the click was mended, the guest went silent for 25.5 s and the
+  host dropped it. The guest's watcher thread wrote no stall file, so no frame of its own took 10 s;
+  the whole program was held. The host had a 5.3 s frame at the same moment, and `ps` showed nearly
+  every copy waiting on the disk. Put down to the machine. That case passed in every run after.
+
+The check had two faults of its own on the way, both mended: a headless copy has no window to
+deliver an input event and no camera for the player's click handler, so at first the "click" never
+reached it and the dead stayed dead. The guest now gives the click to the handler, and with no camera
+does what the handler does (`ask_back`).
+
+**Not reproduced.** No death, by any cause, in any state, rule on or off, with the home built or
+not, stalled either game or left the guest anywhere but home. Seated on a bench (items 186 to 188) is
+not in the game yet, so not run. The guest's game here is headless: it draws nothing, so what only
+drawing does (a shader compiled the first time the cottage is seen, the driver) is not in these
+frames. That is the likeliest place left, and only a machine with a window can look:
+`--deathhang-window` starts the guest with one (asked of the PC below).
+
+**What "could not switch away" most likely was.** The game runs in a window (nothing in `core/`
+makes it full screen), and it captures the mouse to steer. On Windows a captured mouse is held
+inside the window's rectangle, and it is the game that lets it go when it loses the front; a game
+that has stopped answering never does, so the pointer stays trapped in a frozen window. That fits
+what was seen. It does not say why the frame stalled.
+
+### What changed
+
+- `core/watchdog.gd` (new; one node, "Watchdog", under main). The last **200** lines the game
+  prints, errors and warnings with them, kept in memory as they come (Godot's Logger), whatever
+  else is running. A thread of its own looks four times a second at when the last frame ended.
+  **When a frame takes over 10 s**: (1) on Windows the mouse is let go at once, from that thread
+  (`DisplayServer.mouse_set_mode`, which Godot guards for threads there; not done on the Mac, where
+  the window system wants its own thread), so the player can reach the rest of the desktop and the
+  task manager; (2) the 200 lines go to `user://logs/stall_<date>_<time>.txt` with a header (the
+  version, host or guest, the map, the time), how long the frame had taken and what the game last said
+  it was doing; every line cleaned as a bug report's log is (no folders, no user or machine names, no
+  mail); the newest five files kept; (3) when the frame ends the game prints `WATCHDOG: a frame took
+  N s` and plays on; the next click in the game captures the mouse again. **What it cannot do** is
+  end a frame that never ends: only the game's own code, or the operating system, can stop that. So
+  a stall now leaves a free mouse and a file to send, not a trapped pointer and nothing.
+- **Copy log** on the pause card (`core/options.gd`, beside Report a bug): the same cleaned text, as
+  it is now, put on the clipboard, and a line on the screen saying so. Nothing leaves the machine
+  unless the player pastes it.
+- What the game says it is doing, for a stall's file and the kept lines: `PLAYER died at ...` and
+  `PLAYER is back at ..., the ground here built / not built yet` on the player's own machine
+  (`core/player.gd`), the place the host put them (`teleport`), and `COMEBACK player N after dying,
+  at ... (home / hook / map)` on the host (`core/combat.gd`).
+- Found by the new check and mended: shooting a motorboat dented its cylinder and threw a script
+  error each time (`core/figure.gd` `set_dent` asked a primitive mesh a question only an ArrayMesh
+  answers). A primitive mesh is triangles; the dent now shows.
+- `tools/watchdog.gd` (`--watchdog`, new), and both checks in `tools/sweep.json` and `CONTRIBUTING.md`.
+
+### What a guest should send us next time
+
+- **Pause card, Copy log, paste into the message.** The last 200 lines, cleaned. Best done right
+  after the trouble, before quitting.
+- **If the game froze**: the newest `stall_<date>_<time>.txt` from the `logs` folder of the game's
+  own data folder (on Windows `%APPDATA%\Godot\app_userdata\Open City\logs\`), cleaned the same way.
+- What is there already, and what it is good for: `playlog_<date>.txt` in the game's data folder
+  (one line a second: frames, place, what you are in; on by default in a debug build, which is what
+  the guest ran, "Open City (DEBUG)"), and Godot's own `logs/godot.log` (every line of the last run,
+  **not** cleaned: it can hold the machine's folders, so it is better not sent as it is). The game's
+  `update.log` (in the game's folder) only says what the updater fetched: no help with a hang.
+
+### Verified
+
+- The load check, on the code as committed (after the rebase onto the newest main): 383 `DUMP`
+  lines, no `ERROR` or `Parse Error`, exit 0.
+- `--deathhang` (all 14 cases): `DEATHHANG: PASS` (29 verdicts), with the click, numbers above. Also
+  29 of 29 with the rule off. The break `--deathhang-break` (the guest holds a frame 3 s as it comes
+  back): `DEATHHANG: FAIL (1)`, D2 with the guest's longest frame 3,059 ms. (That run's guest started
+  after this folder was rebased, so it ran newer scripts than its host; the host's 7.1 s frame and the
+  `haze.gd` script errors in it come from that mismatch, not from the game.)
+- `--watchdog`: `WATCHDOG: PASS` (6 verdicts). The 11.5 s frame was seen, its file written while the
+  frame lasted (9 s in, by the file's time), 204 lines, with the folder and the user name taken out.
+  The game printed `WATCHDOG: a frame took 11.5 s`. The break `--watchdog-break` (no thread):
+  `WATCHDOG: FAIL (4)`, W2 to W5, W6 still ok.
+- `--comeback` (host and guest, the death and respawn check that was there before): `COMEBACK: PASS`,
+  7 verdicts.
+- The motorboat's dent: two script errors in the first run; none in the four runs after the mend.
+
+### Not verified
+
+- **The cause of the guest's hang**: not found, not reproduced.
+- **Anything a window draws**: every run here was headless. The mouse being let go is Windows-only
+  and was not run on Windows (the Mac has none to run it on).
+- Seated on a bench: not in the game yet.
+- The full `--deathhang` and `--watchdog` passes ran on this folder before its rebase onto the newest
+  main (other slots' changes since); only the load check ran after it. The sweep reruns both.
+- A copy of Godot left running for seven hours by this slot's 09:09 session (`--savecompat`, on this
+  slot's port) is still running: stopping it needed a permission this session does not have, so these
+  runs used ports 24635 to 24638. It should be stopped by hand.
+
+**Backlog**: item 190: the watchdog and Copy log are in; the cause is still open. Asked of the PC
+(through Claudia, under "Back to Claudia"): run `--deathhang --deathhang-window --map=base:region`
+and `--watchdog` with a window on Windows, when nobody is playing there, and send any `stall_*.txt`
+it leaves. If the guest sends a Copy log or a stall file, a Bea item to read it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -172,6 +172,8 @@
     {"name": "wardrobe", "args": ["--host", "--wardrobe"], "guest": ["--wardrobe", "--player-secret=wardrobe-guest", "--look-file=wardrobe-guest"], "pass": "^WARDROBE: PASS", "weight": 2, "secs": 180, "break": ["--wardrobe-break=unchecked"]},
     {"name": "bedchest", "args": ["--host", "--bedchest"], "guest": ["--bedchest", "--player-secret=bedchest-guest"], "pass": "^BEDCHEST: PASS", "weight": 2, "secs": 180, "break": ["--bedchest-break=one", "--bedchest-break=hands"]},
     {"name": "homelife", "args": ["--host", "--homelife", "--map=base:region"], "pass": "^HOMELIFE: PASS", "weight": 3, "secs": 420, "break": ["--homelife-break=night"]},
+    {"name": "deathhang", "args": ["--host", "--deathhang", "--map=base:region"], "pass": "^DEATHHANG: PASS", "weight": 3, "secs": 600, "break": ["--deathhang-break"]},
+    {"name": "watchdog", "args": ["--host", "--watchdog"], "pass": "^WATCHDOG: PASS", "secs": 150, "break": ["--watchdog-break"]},
     {"name": "sluice", "args": ["--host", "--sluice"], "pass": "^SLUICE: PASS", "weight": 3, "secs": 300, "break": ["--sluice-break=reach"]},
     {"name": "milldrive", "args": ["--host", "--milldrive"], "pass": "^MILLDRIVE: PASS", "weight": 2, "secs": 240, "break": ["--milldrive-break=link", "--milldrive-break=clock"]},
     {"name": "quarrydrive", "args": ["--host", "--quarrydrive"], "pass": "^QUARRYDRIVE: PASS", "weight": 2, "secs": 300, "break": ["--quarrydrive-break=link", "--quarrydrive-break=clock", "--quarrydrive-break=part", "--quarrydrive-break=pivot"]},

@@ -738,7 +738,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			health[peer] = max_health()
 			_whole_again(peer)
-			p.teleport.rpc_id(peer, main.come_back_at(peer, "died"))     # (a hook, a home, or the map's spawn)
+			var back_at: Vector3 = main.come_back_at(peer, "died")     # (a hook, a home, or the map's spawn)
+			print("COMEBACK player %d after dying, at %s (%s)" % [peer, str(back_at.snapped(Vector3.ONE * 0.1)), main.last_come_back.get("by", "?")])
+			p.teleport.rpc_id(peer, back_at)
 			Hooks.emit("player_respawned", {"id": peer})
 		_share()
 	if not _felt_due.is_empty():
