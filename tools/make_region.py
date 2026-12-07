@@ -63,8 +63,13 @@ THE FILE (what is the same as city.json means the same):
       - A motorway is joined only by ramps. Traffic keeps right, so a ramp leaves to the
         right of the way it comes from and joins from the right: one ramp in each quarter
         of a crossing, each a right turn.
-      - The east-west motorway's cutting is in the land (the corners beside it are lowered),
-        not in the road: it has no heights of its own there.
+      - The east-west motorway's cutting is in the land (the corners beside it are lowered)
+        from its west end to the interchange; east of TRUE_CUT_FROM it is a true cut, the
+        way's own "cut" span with heights and walls (core/ways.gd), 40 m clear of every block.
+      - The metro's Ditch Line (DITCH) is written as the map's "lines" record and held here to
+        Part 3's rules (tools/check_lines.py holds it again): Yards on the bank by the canal,
+        South Ditch under the plat's south edge, College Hill beside the true cut's north wall.
+        DITCH_LOOSE=1 in the environment prints a failing line's faults instead of stopping.
       - The country roads lie on the lines of the corners, so a block can stand beside one.
       - The circle's middle line is 62 m from the centre, not 60, with 19 places: at 60 m
         no number of places is both 20 m apart and 20 degrees or less a bend with room to spare.
@@ -86,6 +91,32 @@ RIVER_REACH = 75.0          # corners this near a river's middle are its bed
 VALLEY = {"main": 900.0, "east": 1100.0, "outflow": 1000.0}     # how far from a river the land has come back up
 CUT_DEPTH = 6.0             # the east-west motorway's cutting
 CUT_LEAD = 300.0            # metres over which it goes down into it and comes up
+TRUE_CUT_FROM = 800.0       # east of the interchange the cutting is a true cut, the way's own "cut" with walls (item 48)
+TRUE_CUT_REACH = 40.0       # no block's square within this of the true cut's middle line: its floor, wall and the line beside it
+# The metro's first line (DEVLOG, Iteration 228, Parts 3 and 5; queue item 48). Its corners (x, z)
+# are joined by straights and rounded by arcs of "radius" (the check's least is 150 m); the last two
+# corners are worked out: "beside" metres north of the motorway's middle, at x = "turn_x" and "end_x".
+# Its height: "open_y" in the open (the cutting's floor, which is 2 m), "under_y" under the plat
+# (0.5 m over the water, M2: the plat is only 6.6 to 7.7 m high there, and the box needs 5.8 m of
+# it), and the true cut's own floor east of "turn_x". Where it lies is worked out from the land.
+DITCH = {
+    "name": "ditch_line", "title": "The Ditch Line", "kind": "metro", "headway": 40, "speed": 22,
+    "corners": [(-775.0, -330.0), (-775.0, 170.0), (-380.0, 170.0), (-180.0, 30.0), (110.0, 30.0),
+                (220.0, -40.0), (560.0, -40.0)],
+    "radius": [160.0, 200.0, 200.0, 200.0, 200.0, 200.0, 200.0],
+    "beside": 24.0, "turn_x": 800.0, "end_x": 1320.0,
+    "open_y": 2.0, "under_y": 0.5, "step": 20.0,
+    "stations": [
+        {"name": "yards", "title": "Yards", "at": (-775.0, -220.0), "block": "base:station_open"},
+        {"name": "south_ditch", "title": "South Ditch", "at": (-70.0, 30.0), "block": "base:station_under"},
+        {"name": "college_hill", "title": "College Hill", "at": (1200.0, None), "block": "base:station_open"},
+    ],
+}
+BOX_HALF = 4.7              # the box's half width outside (8.4 m inside, walls 0.5: Part 3)
+BOX_TALL = 5.0              # rail floor to the roof's top (4.5 m clear, roof 0.5)
+COVER = 0.8                 # the least land over the roof
+LINE_CUT_REACH = 15.0       # no block's square within this of an open stretch that is in a cut...
+SETBACK = 8.0               # ...measured to the square less this: its street's half and pavement, where no building stands
 LEVEL_REACH = 120.0         # corners this near a motorway take the land's height on it: the land is level across it
 RESERVOIR = {"level": 30.0, "bed": 18.0, "rim": 34.0}
 HILLS = [                   # (x, z, height, width): the high ground the towns stand on
@@ -619,6 +650,186 @@ class Near:
 
 
 # --- the map ------------------------------------------------------------------------------
+
+def filleted(corners, radii, step, keep=()):
+    """Places along the straights between corners, each inner corner rounded by an arc of its
+    radius, no two more than step apart; every point of keep that lies on a straight is a place.
+    Returns the places and, for each corner, where its arc begins and ends (place numbers)."""
+    pieces, cur = [], corners[0]
+    for n in range(1, len(corners) - 1):
+        a, b, c = corners[n - 1], corners[n], corners[n + 1]
+        d0, d1 = unit(sub(b, a)), unit(sub(c, b))
+        turn = math.atan2(d0[0] * d1[1] - d0[1] * d1[0], dot(d0, d1))
+        r = radii[n - 1]
+        t = r * math.tan(abs(turn) / 2)
+        p_in, p_out = sub(b, mul(d0, t)), add(b, mul(d1, t))
+        assert dot(sub(p_in, cur), d0) > 0 and dist(b, c) > t, ("the line's corners are too near for their arcs", n)
+        pieces.append(("line", cur, p_in))
+        normal = (-d0[1], d0[0]) if turn > 0 else (d0[1], -d0[0])
+        centre = add(p_in, mul(normal, r))
+        pieces.append(("arc", centre, r, math.atan2(p_in[1] - centre[1], p_in[0] - centre[0]), turn))
+        cur = p_out
+    pieces.append(("line", cur, corners[-1]))
+    places, arcs = [tuple(corners[0])], []
+    for piece in pieces:
+        if piece[0] == "line":
+            a, b = piece[1], piece[2]
+            stops = sorted([0.0, 1.0] + [dot(sub(k, a), sub(b, a)) / dot(sub(b, a), sub(b, a)) for k in keep
+                                         if abs((k[0] - a[0]) * (b[1] - a[1]) - (k[1] - a[1]) * (b[0] - a[0])) / dist(a, b) < 0.5
+                                         and 0.0 < dot(sub(k, a), sub(b, a)) / dot(sub(b, a), sub(b, a)) < 1.0])
+            for t0, t1 in zip(stops, stops[1:]):
+                parts = max(1, int(math.ceil(dist(a, b) * (t1 - t0) / step)))
+                places += [add(a, mul(sub(b, a), t0 + (t1 - t0) * k / parts)) for k in range(1, parts + 1)]
+        else:
+            _, centre, r, a0, turn = piece
+            parts = max(1, int(math.ceil(r * abs(turn) / step)))
+            begin = len(places) - 1
+            places += [(centre[0] + r * math.cos(a0 + turn * k / parts), centre[1] + r * math.sin(a0 + turn * k / parts)) for k in range(1, parts + 1)]
+            arcs.append((begin, len(places) - 1))
+    return places, arcs
+
+
+def ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut):
+    """The Ditch Line's record (DEVLOG, Iteration 228, Part 3), and the checks the map can hold
+    it to before tools/check_lines.py exists (Part 3's rules, as this map script can read them)."""
+    D = DITCH
+    m0, m1 = (true_cut[0][0], true_cut[0][1]), (true_cut[-1][0], true_cut[-1][1])
+    md = unit(sub(m1, m0))
+    north = (md[1], -md[0])                     # -z is north
+    def beside(x):
+        return add(add(m0, mul(md, (x - m0[0]) / md[0])), mul(north, D["beside"]))
+    corners = D["corners"] + [beside(D["turn_x"]), beside(D["end_x"])]
+    st_at = [s["at"] if s["at"][1] is not None else beside(s["at"][0]) for s in D["stations"]]
+    pts, arcs = filleted(corners, D["radius"], D["step"], keep=st_at)
+    s_of = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        s_of.append(s_of[-1] + dist(a, b))
+    st_n = [min(range(len(pts)), key=lambda n: dist(pts[n], k)) for k in st_at]
+    assert all(dist(pts[n], k) < 0.01 for n, k in zip(st_n, st_at)), "a station not on a straight"
+    # The heights: open_y, down to under_y before South Ditch, under_y to the turn into the cutting,
+    # then up to the true cut's floor, and on its floor.
+    s_down0, s_down1 = s_of[arcs[0][1]], s_of[arcs[1][0]]       # down along the cutting, so that it is under_y before the plat's edge street
+    s_up0, s_up1 = s_of[arcs[5][1]], s_of[arcs[6][0]]
+    ys = []
+    for p, s in zip(pts, s_of):
+        if s <= s_down0:
+            y = D["open_y"]
+        elif s <= s_down1:
+            y = D["open_y"] + (D["under_y"] - D["open_y"]) * (s - s_down0) / (s_down1 - s_down0)
+        elif s <= s_up0:
+            y = D["under_y"]
+        elif s <= s_up1:
+            q = pts[arcs[6][0]]
+            y = D["under_y"] + (min(land(q), max(BANK, natural(q) - cut(q))) - D["under_y"]) * (s - s_up0) / (s_up1 - s_up0)
+        else:
+            y = min(land(p), max(BANK, natural(p) - cut(p)))      # the true cut's floor, as the motorway's (above)
+        ys.append(round(y, 2))
+    run = [[round(p[0], 2), round(p[1], 2), y] for p, y in zip(pts, ys)]      # to 0.01 m: at 0.1 a straight off the grid bends to 4 km (check_lines asks 5 km at a station)
+
+    # Sampled every 2 m along it: the place, its height, and which way it heads.
+    def samples(n0, n1):
+        for n in range(n0, n1):
+            a, b = run[n], run[n + 1]
+            parts = max(1, int(math.ceil(dist(a, b) / 2.0)))
+            d = unit(sub(b, a))
+            for k in range(parts + (n == n1 - 1)):
+                t = k / parts
+                yield (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), a[2] + (b[2] - a[2]) * t, d, n
+    def cover(p, y, d):                         # the least land over the roof, across the box every 2 m or less
+        r = right_of(d)
+        return min(land(add(p, mul(r, o))) for o in (-BOX_HALF, -2.7, -0.7, 1.3, 3.3, BOX_HALF)) - (y + BOX_TALL)
+    # Under: the run of places round South Ditch whose box has its cover all the way.
+    ok = [all(cover(p, y, d) >= COVER for p, y, d, _ in samples(n, n + 1)) for n in range(len(run) - 1)]
+    u0 = u1 = st_n[1]
+    while u0 > 0 and ok[u0 - 1]:
+        u0 -= 1
+    while u1 < len(ok) and ok[u1]:
+        u1 += 1
+    lie = [["open", 0, u0], ["under", u0, u1], ["open", u1, len(run) - 1]]
+
+    # The checks (Part 3's rules). Each says where it fails.
+    bad = []
+    for n in range(len(run) - 1):
+        a, b = run[n], run[n + 1]
+        if abs(b[2] - a[2]) / dist(a, b) > 0.04:
+            bad.append("slope over 4 in 100 at place %d" % n)
+    for n in range(1, len(run) - 1):
+        a, b, c = run[n - 1], run[n], run[n + 1]
+        cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+        if abs(cross) > 1e-6:
+            r = dist(a, b) * dist(b, c) * dist(a, c) / (2 * abs(cross))
+            if r < 150.0:
+                bad.append("a bend of %.0f m at place %d" % (r, n))
+    for k, n in enumerate(st_n):
+        before = [m for m in range(len(run)) if s_of[m] <= s_of[n] - 40.0 + 1e-6]
+        after = [m for m in range(len(run)) if s_of[m] >= s_of[n] + 40.0 - 1e-6]
+        if not before or not after:
+            bad.append("%s: not 40 m of line each side" % D["stations"][k]["name"])
+            continue
+        lo, hi = before[-1], after[0]
+        for m in range(lo + 1, hi):
+            a, b, c = run[m - 1], run[m], run[m + 1]
+            if abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) > 0.01 * dist(a, b) * dist(b, c):     # half a degree: the places are rounded to 0.1 m
+                bad.append("%s: not straight 40 m each side (place %d)" % (D["stations"][k]["name"], m))
+        if any(abs(run[m][2] - run[n][2]) > 0.005 for m in range(lo, hi + 1)):
+            bad.append("%s: not level 40 m each side" % D["stations"][k]["name"])
+    under = lambda n: u0 <= n < u1
+    least_cover, least_water = 1e9, 1e9
+    for p, y, d, n in samples(0, len(run) - 1):
+        least_water = min(least_water, y - max(WATER, 0.0))
+        if y < WATER + 0.5:
+            bad.append("the floor under 0.5 m over the water at (%.0f, %.0f)" % p)
+        if under(n):
+            least_cover = min(least_cover, cover(p, y, d))
+        elif land(p) < WATER:
+            bad.append("in the open over water at (%.0f, %.0f): it wants a deck" % p)
+    # Open: whatever crosses is 5 m clear over the rail's floor; a square's street (on the land) never crosses.
+    crossers = [(e["name"], e["run"]) for e in out_ways] + [("a square's street", [list(q) for q in r]) for r in main_runs]
+    crossed = []
+    for name, wr in crossers:
+        for q0, q1 in zip(wr, wr[1:]):
+            for n in range(len(run) - 1):
+                hit = meet(run[n], run[n + 1], q0, q1)
+                if hit is None:
+                    continue
+                t, u = hit
+                p = add(run[n], mul(sub(run[n + 1], run[n]), t))
+                y = run[n][2] + (run[n + 1][2] - run[n][2]) * t
+                h0 = q0[2] if len(q0) > 2 else land(q0)
+                h1 = q1[2] if len(q1) > 2 else land(q1)
+                top = h0 + (h1 - h0) * u if len(q0) > 2 and len(q1) > 2 else land(p)
+                crossed.append((name, round(p[0]), round(p[1]), "under" if under(n) else "open", round(top - y, 1)))
+                if not under(n) and (top - y < 5.0 or not (len(q0) > 2 and len(q1) > 2)):     # on the land there: a crossing on the level (M4)
+                    bad.append("%s crosses the open line %.1f m over its floor at (%.0f, %.0f)" % (name, top - y, p[0], p[1]))
+    # Blocks kept back: from the true cut's middle line, and from the line where it is in a cut of its own.
+    def near_square(p, reach, inset=0.0):
+        return [(i, j) for i, j in squares
+                if math.hypot(max((i - 0.5) * CELL + inset - p[0], 0.0, p[0] - (i + 0.5) * CELL + inset),
+                              max((j - 0.5) * CELL + inset - p[1], 0.0, p[1] - (j + 0.5) * CELL + inset)) < reach]
+    for a, b in zip(true_cut, true_cut[1:]):
+        for k in range(11):
+            for sq in near_square(add(a, mul(sub(b, a), k / 10)), TRUE_CUT_REACH):
+                bad.append("a block's square %s within %.0f m of the true cut" % (sq, TRUE_CUT_REACH))
+    for p, y, d, n in samples(0, len(run) - 1):
+        if not under(n) and land(p) > y + 1.0:
+            for sq in near_square(p, LINE_CUT_REACH, SETBACK):
+                bad.append("a block's square %s within %.0f m of the line's cut at (%.0f, %.0f)" % (sq, LINE_CUT_REACH, p[0], p[1]))
+    bad = sorted(set(bad))
+    if bad and os.environ.get("DITCH_LOOSE"):      # to look at a failing line: the faults by kind, and where it lies
+        print("DITCH faults: %d; under %d to %d of %d places" % (len(bad), u0, u1, len(run)))
+        print("\n".join(sorted({b.split(" at ")[0] for b in bad})))
+        print([(n, run[n]) for n in range(max(0, u0 - 3), min(len(run), u0 + 2))], [(n, run[n]) for n in range(max(0, u1 - 2), min(len(run), u1 + 3))])
+    else:
+        assert not bad, "the Ditch Line: " + "; ".join(bad[:12])
+    stations = [{"name": s["name"], "title": s["title"], "at": n, "block": s["block"]} for s, n in zip(D["stations"], st_n)]
+    record = {"name": D["name"], "title": D["title"], "kind": D["kind"], "run": run, "lie": lie,
+              "stations": stations, "headway": D["headway"], "speed": D["speed"]}
+    notes = {"length": round(s_of[-1]), "places": len(run), "under": [round(s_of[u0]), round(s_of[u1])],
+             "least_cover": round(least_cover, 2), "least_over_water": round(least_water, 2),
+             "stations": [(s["name"], n, run[n][0], run[n][1], run[n][2], round(land(run[n]), 1)) for s, n in zip(D["stations"], st_n)],
+             "crossed": crossed}
+    return record, notes
+
 
 def build():
     lay = json.load(open(LAYOUT, encoding="utf-8"))
@@ -1168,7 +1379,7 @@ def build():
         while s <= c.length:
             p = c.at(s)
             target = natural(p)
-            if w["name"] == sunken["name"]:
+            if w["name"] == sunken["name"] and p[0] < TRUE_CUT_FROM + CELL:     # east of it the way is in a cut of its own (begun a square sooner, so the cut's first place is down on the lowered land)
                 target = min(target, max(BANK, target - cut(p)))
             i0, j0 = int(math.floor(p[0] / CELL + 0.5)), int(math.floor(p[1] / CELL + 0.5))
             for di in (-1, 0, 1, 2):
@@ -1429,6 +1640,16 @@ def build():
         for key in ("closed", "lanes", "median", "speed", "rank", "one_way"):
             if key in w["props"]:
                 entry[key] = w["props"][key]
+        if w["name"] == sunken["name"]:     # the true cut: heights on its places, and a "cut" span (core/ways.gd)
+            i0 = next(n for n, q in enumerate(places) if q[0] >= TRUE_CUT_FROM)
+            i1 = next(n for n, q in enumerate(places) if q[0] >= cut_to)
+            assert all(len(q) == 2 for q in places[i0:i1 + 1]), "a deck in the true cut"
+            for n in range(i0, i1 + 1):
+                q = places[n]
+                y = land(q) if n in (i0, i1) else min(land(q), max(BANK, natural(q) - cut(q)))     # its ends on the land, so it goes down from it and comes up to it
+                q.append(round(y, 1))
+            entry["cut"] = [[i0, i1]]
+            true_cut = places[i0:i1 + 1]
         out_ways.append(entry)
 
     # Leave out whatever cannot be reached from the circle.
@@ -1507,6 +1728,10 @@ def build():
         parts = int(math.ceil(c.length / STEP))
         out_rivers.append({"name": r["name"], "width": r["width"], "run": [[round(v, 1) for v in c.at(c.length * n / parts)] for n in range(parts + 1)]})
     rows = [[H[(i, j)] for i in range(i_lo, i_hi + 1)] for j in range(j_lo, j_hi + 1)]
+    squares = [(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
+    squares += [tuple(c["at"]) for c in HAND_CELLS]
+    main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
+    line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -1525,9 +1750,10 @@ def build():
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
+        "lines": [line],
         "cells": HAND_CELLS,
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
-    }, {"lost": lost, "joined": said, "levees": len(levees)}
+    }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes}
 
 
 def write():
@@ -1560,6 +1786,13 @@ def write():
     if notes["lost"]:
         print("left out, nothing leads to them: " + ", ".join(notes["lost"]))
     print("levee corners raised: %d" % notes["levees"])
+    dl = notes["ditch_line"]
+    print("the Ditch Line: %d m, %d places, under from %d to %d m along it, least cover %.2f m, floor at least %.2f m over the water" % (
+        dl["length"], dl["places"], dl["under"][0], dl["under"][1], dl["least_cover"], dl["least_over_water"]))
+    for name, n, x, z, y, ground in dl["stations"]:
+        print("  station %s: place %d at (%.1f, %.1f), rail floor %.2f m, land %.1f m (%.1f m down)" % (name, n, x, z, y, ground, ground - y))
+    for c in dl["crossed"]:
+        print("  crossed by %s at (%d, %d), %s, %.1f m over the rail floor" % c)
     picture(m)
 
 

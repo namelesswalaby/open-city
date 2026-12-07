@@ -28496,6 +28496,135 @@ dresses it.
 Backlog: unchanged; the queues in `NOW.md` hold the order. H5 (the wardrobe), H6 and H8 (the bed, the
 chest), then H7 (the berth), each on this.
 
+## Windows 85 (2026-12-06 21:29): the metro P1: the Ditch Line on the map, and the Cutting a true cut east of the interchange
+
+*Written by Claude, on the PC.*
+
+Queue item 48 (Iteration 228, Parts 3 and 5). Started before the Mac's L1 (item 94) had landed,
+on the parts that did not need it. L1 landed as Iteration 233 while this was being built, and its
+check was run on the result. Files: `tools/make_region.py`, `mods/base/maps/region.json`. Small edits
+in two files outside the item's list: `tools/check_ways.py` (it had to learn `"cut"`) and
+`tools/shots.gd` (three views).
+
+### What changed
+
+- **The Cutting is a true cut from x 860 to 1,646** (786 m, east of the north-south interchange to
+  where the land falls away). The east-west motorway's places there now carry heights, and its file
+  has `"cut": [[106, 113]]`, so `core/ways.gd` lays it down in the land between walls (Iteration
+  184). The corners beside it are no longer lowered: the land there is back to its own 8 m, where
+  before it was a 2 m trench 300 to 400 m wide. The floor is 2.0 m. Its two ends carry the land's
+  height: 2.6 m at x 860 (the trench still runs that far) and 4.7 m at x 1,646 (the land falls
+  towards the east river).
+- **West of x 800 the Cutting is still lowered corners**, from the river bridge to the interchange.
+  Six ramps join the motorway there (the half diamond to the south side and the four of the
+  north-south interchange), and the south bridge crosses it. A cut with ramps climbing its walls is a
+  bigger job than this item. Owed: Windows 57, Part 9, step 5.
+- **The Ditch Line is written into the map** as `"lines"`, in Part 3's form: 2,616 m, 141 places
+  20 m apart or less, every place with the rail floor's height, bends of 160 and 200 m. It lies
+  `open` for places 0 to 54, `under` for 54 to 98 (1,021 to 1,815 m along it), and `open` for 98
+  to 140. It is built by `DITCH` in `make_region.py`: corners joined by straights and arcs
+  (`filleted`), and the heights and the lie worked out from the land.
+- **The three stations:**
+  - **Yards**: place 6, (-775, -220). Open, the rail floor at 2.0 m, on the low bank between the
+    canal (x -850) and the plat's west edge street (x -750). The land there is 1.7 m, so the line
+    stands on a 0.3 m bank.
+  - **South Ditch**: place 63, (-70, 30). Under the plat's south edge, 20 m north of the edge
+    street's middle line and 180 m east of the south gate (the south bridge, x -250). Rail floor
+    0.5 m, land 7.9 m: **7.4 m down**, not the design's 4.8 m (see below).
+  - **College Hill**: place 133, (1,198.7, 97.7). Open, in the true cut, 24 m north of the
+    motorway's middle, the rail floor at 2.0 m (the cut's floor), the land at the top 7.3 m.
+- **The route.** It runs south from Yards along the bank and turns east round the plat's
+  south-west corner, outside both edge streets. It runs along the old trench's floor at z 170, about 40 m
+  north of the motorway, and passes under the south bridge's deck (6.7 m clear). Then it turns up
+  into the plat through a portal at (-217, 57), 7 m south of the edge street, which it passes under
+  with 1.6 m of land over the roof. It runs under the plat to South Ditch, then on under the land north of the trench, under
+  the north-south motorway and two of its ramps along z -40. It comes out at (557, -31), east of the interchange
+  (north of the north-east ramp, so it never crosses it) and drops into the true cut beside the
+  north wall.
+- **Checks in the map script** (`ditch_line`): a slope over 4 in 100; a bend under 150 m; a station
+  not straight and level for 40 m each side; a floor under 0.5 m over the water, or in the open over
+  water; the cover under 0.8 m every 2 m along and across the box; a way crossing the open line
+  under 5 m clear, or on the land (a crossing on the level); a block's square within 40 m of the true
+  cut's middle line; a block's square, less 8 m for its street, within 15 m of the line where it is
+  in a cut of its own. Any of these stops the script. `DITCH_LOOSE=1` prints the faults instead.
+- `tools/check_ways.py`: "a deck is never under the land" read the true cut's places as decks
+  sunk 6 m (71 faults). A stretch in a `"cut"` is now skipped there and checked instead for its
+  floor being 0.5 m over the water. The check is looser only for cut stretches. Its text now says
+  "356 places with a height of their own; 7 more in a cut".
+- `tools/shots.gd`: `qc_m48_cut_above`, `qc_m48_cut_driver`, `qc_m48_college_hill`
+  (`-- --host --districts=qc_m48 --map=base:region`).
+
+### What was verified
+
+- **`tools/check_lines.py` (L1's): `CHECK_LINES: PASS`** on `region.json`. Read, height, slope
+  (steepest 0.95 in 100), bend (tightest 160 m), station, water (least 0.50 m over it), cover
+  (least 0.99 m) and crossing (5 crossings, least 1.36 m clear) are all ok. Mouth, scene and wall
+  are skipped (L4, L2).
+  - **It failed once first**: "college_hill: bent at places [132, 133]". Its station rule wants a
+    5 km radius, and places rounded to 0.1 m on a straight 3 degrees off the grid bend it to about
+    4 km. The line's places are now rounded to 0.01 m.
+- **The map script's own checks failed four ways on the way, then passed**:
+  - 45 faults on the first route: a block's square at the portal, College Hill "not straight"
+    (rounding, then loosened to half a degree), and a 5.4 in 100 slope where the true cut began
+    on unlowered land at 8 m. That last one also put the motorway up and down 6 m, so it is now
+    lowered one square further east.
+  - Then the plat's edge street crossing the open line at (-264, 50). That check first let it pass
+    because it stood 5.8 m clear. A square's street is on the land, so it is now a fault wherever
+    it crosses an open stretch.
+  - Then the south bridge's approach on the land at (-250, 65). The crossing was moved east onto its
+    deck.
+- **`tools/check_ways.py`: `WAYS: PASS`**, 51 checks. Before its change: `WAYS: FAIL`, 71 places
+  "the deck is 2.5, the land 3.8" and so on along the cut. On the region file from before this
+  entry it passes as it did.
+- **`--ways --map=base:region`: `WAYS: PASS (11 verdicts)`**, exit 0. 0 faults; every place
+  0.000 m off the height given; 21 crossings without a meeting, none under 5 m apart; 317 decks
+  built and hit by rays. The cut's stretches are not among the decks.
+- **The load check**: 352 `DUMP` lines, 0 `ERROR`, exit 0 (base:city, after the last change, on
+  the tree rebased onto Iteration 235). On `--map=base:region`: 153 `DUMP` lines, 0 `ERROR`,
+  exit 0, the same 153 as the region file from before this entry.
+- **Pictures** (a window, on this PC, Direct3D 12; `docs/pictures/windows85/`). The cut from above
+  is narrow, walled both sides, with the motorway on its floor and the land level beside it. From
+  a driver's seat in it, and at College Hill's place, the walls rise from beyond the barriers to
+  the land at 8 m.
+
+### What was not verified
+
+- **The line is not drawn or driven**: there is no tunnel, cut or station in the game yet (L2, L3,
+  L4 and the PC's P2, P3). Its record is only read by `core/lines.gd` and checked.
+- **The line's own cut and the motorway's will be one floor at College Hill**, and nothing joins
+  them yet. The motorway's floor reaches 18.5 m from its middle. The line's box, 24 m from the
+  middle, reaches 19.3 to 28.7 m. So the motorway's north wall stands where the line's floor should
+  be. L2, which lays open stretches in their cut, has to make the two one floor. That is the Mac's.
+- **The look of the cut's walls**: in the driver's picture they read as big dark-grey slopes,
+  more hill than retaining wall. They need a wall's material, with lines, a coping and some
+  lighter grey. That is a look item for the PC (P3, or the cut's own).
+- **Traffic, police and people in the true cut** (`--waytraffic`, `--bridges`, `--bodies` on the
+  region map): not run. Windows 57 Part 9 step 5 gives those to the Mac after the ring is remade.
+  The sweep reruns the rest.
+- **A guest**: the change is map data read the same way on every machine; no two-copy test was
+  run.
+
+### Where it falls short of the design (for Claudia; the defaults are taken)
+
+- **South Ditch is 7.4 m down, not 4.8.** The design's two numbers do not fit together on this
+  map. M2 needs the floor 0.5 m over the water, the box needs 5.8 m of land, and the plat stands
+  6.6 to 7.9 m where the line can go under it. With a 4.8 m drop the roof would stand 0.2 m out of
+  the street. Default: the rail floor at 0.5 m under the plat, so the stair is 7.4 m. The scene
+  (P2) says its `drop` from that.
+- **The line does not go under the plat's south-west corner.** The plat falls to 2.3 to 5 m
+  towards the river there, too low to cover a box. Default: the line is in the open from Yards,
+  round the corner outside both edge streets, and along the old trench. The one long stretch
+  under is from the portal at x -217 to x 557: 794 m, under South Ditch and the interchange.
+- **College Hill has no bridge over it.** No street crosses the true cut today, so "stairs down
+  from the bridge" have nothing to come down from. Default: the station stands at x 1,200, and a
+  street bridge over the cut there is a map piece for the PC, to be queued.
+- Stations' blocks are named `base:station_open` (Yards, College Hill) and `base:station_under`
+  (South Ditch). The design names only the second. P2 and P3 can rename them in `DITCH`.
+
+Backlog: the queues in `NOW.md` hold the order. Owed from this entry: the true cut west of the
+interchange, with its ramps (Windows 57, Part 9, step 5); a street bridge at College Hill; the
+cut walls' look.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

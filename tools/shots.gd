@@ -258,7 +258,12 @@ const DISTRICTS := [
 	# The city QC in pictures (queue item 15, Windows 48): each of the five bridges from the bank, from under it and from a car on it,
 	# and the four kinds of junction and the circle from above and from a driver's seat.  -- --host --districts=qc_ --map=base:region
 	# "abs_from" / "abs_at": that height is above sea level, not above the ground (a deck's height, or an eye over the water).
-	{"name": "qc_b1_east_bank", "from": [362, 1.8, -392], "at": [414, 13.0, -450], "abs_at": true, "settle": 5.0},
+	# The east-west motorway's true cut east of the interchange (item 48), and the place where the
+	# Ditch Line's College Hill will stand in it, beside its north wall.  -- --host --districts=qc_m48 --map=base:region
+	{"name": "qc_m48_cut_above", "from": [990, 48, 40], "at": [1200, 2.0, 120], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_m48_cut_driver", "from": [930, 3.8, 142.5], "at": [1300, 3.6, 121], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_m48_college_hill", "from": [1130, 3.8, 121], "at": [1230, 5.0, 104], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_b1_east_bank","from": [362, 1.8, -392], "at": [414, 13.0, -450], "abs_at": true, "settle": 5.0},
 	{"name": "qc_b1_east_under", "from": [407, 1.4, -510], "at": [414, 4.0, -400], "settle": 5.0},
 	{"name": "qc_b1_east_car", "from": [295, 9.9, -448.25], "at": [414, 16.0, -448.25], "abs_from": true, "abs_at": true, "settle": 5.0},
 	{"name": "qc_b2_south_bank", "from": [-196, 1.8, 140], "at": [-250, 8.0, 200], "abs_at": true, "settle": 5.0},

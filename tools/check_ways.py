@@ -507,7 +507,11 @@ check("runs that cross without a shared place are 5 m or more apart in height th
 
 # --- the land and the water under them ---
 in_water, sunk, low_deck, steep, tilted = [], [], [], [], []
-worst_tilt, worst_grade, deck_places, over_water = 0.0, 0.0, 0, 0
+worst_tilt, worst_grade, deck_places, over_water, cut_places = 0.0, 0.0, 0, 0, 0
+def in_cut(w, pn):
+    """Is the stretch from place pn to the next in a cut (core/ways.gd, "cut"): a road down in the land, not a deck."""
+    c = w.get("cut", False)
+    return c is True or (isinstance(c, list) and any(lo <= pn and pn + 1 <= hi for lo, hi in c))
 held = {(c[0], c[1]): w["level"] for w in m.get("waters", []) for c in w["cells"]}
 for wn, pn, a, b in segs:
     w = ways[wn]
@@ -526,6 +530,9 @@ for wn, pn, a, b in segs:
         if on_land:
             if ground < water + 0.5:
                 in_water.append("%s at (%.0f, %.0f): the land is %.1f" % (w["name"], x, z, ground))
+        elif in_cut(w, pn):                  # down in the land between walls: under the land is what it is for
+            if seg_height(a, b, t) < water + 0.5:
+                in_water.append("%s at (%.0f, %.0f): the cut's floor is %.1f" % (w["name"], x, z, seg_height(a, b, t)))
         else:
             y = seg_height(a, b, t)
             if ground < water:
@@ -543,10 +550,11 @@ for wn, pn, a, b in segs:
             worst_tilt = max(worst_tilt, tilt)
             if tilt > 1.5:
                 tilted.append("%s at (%.0f, %.0f): %.1f m across its %.1f m" % (w["name"], x, z, tilt, 2 * hw))
-    deck_places += len(a) == 3
+    deck_places += len(a) == 3 and not in_cut(w, pn)
+    cut_places += len(a) == 3 and in_cut(w, pn)
 check("a way on the land is on dry land (0.5 m or more above the water)", not in_water, few(in_water))
 check("a bridge over water is 1.5 m or more above it", not low_deck and over_water > 0, few(low_deck) if low_deck else "%d samples over water" % over_water)
-check("a deck is never under the land", not sunk, few(sunk) if sunk else "%d places with a height of their own" % deck_places)
+check("a deck is never under the land", not sunk, few(sunk) if sunk else "%d places with a height of their own; %d more in a cut" % (deck_places, cut_places))
 check("no way is steeper than 1 in 10 from place to place", not steep, few(steep) if steep else "steepest 1 in %.0f" % (1 / max(worst_grade, 1e-9)))
 check("the land is level across a way: no more than 1.5 m from edge to edge", not tilted, few(tilted) if tilted else "worst %.2f m" % worst_tilt)
 
