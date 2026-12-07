@@ -1,4 +1,4 @@
-Written 2026-12-06 23:00 by `tools/manage.py` from `origin/main` (ad643db), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 23:01 by `tools/manage.py` from `origin/main` (0ec3160), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -60,7 +60,7 @@ Written 2026-12-06 23:00 by `tools/manage.py` from `origin/main` (ad643db), the 
 
 **Next for the Mac:** [vera] Check Iteration 253 (2026-12-06 22: 54): the city's story, step 9: a bloc · [vera] Check Iteration 254 (2026-12-06 22: 55): player homes H10, the houseboat  · [bea] (alongside) The metro, step L7: the train meets things (Ada's design, Iter · [bea] (alongside) The metro, step L8: the police, people aboard, and the map's m
 
-**Next for the PC:** [vera] Check Windows 91 (2026-12-06 22: 47): Stanehollow's pit: the gate, the cr · [vera] Check Windows 90 (2026-12-06 22: 33): the mill village from walaby's refe · [bea] Stanehollow, step 3: `stone_row`, on its seven squares (Ada's design, Wind · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83`
+**Next for the PC:** [vera] Check Windows 91 (2026-12-06 22: 47): Stanehollow's pit: the gate, the cr · [bea] Stanehollow, step 3: `stone_row`, on its seven squares (Ada's design, Wind · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83` · [bea] Stanehollow, step 7: `stone_farm` and `walled_field`; T1 turns green (Ada'
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 2 lines (the Mac's 2, the PC's 0), next: P5 Keep CONTRIBUTING.md and the DEVLOG's backlog true (Claudia, 21:20). R .... Today 2 pool sessions took up 20 min a slot would have sat idle (the Mac 20, the PC 0).
 
@@ -102,7 +102,7 @@ Written 2026-12-06 23:00 by `tools/manage.py` from `origin/main` (ad643db), the 
 - 22:42 · Iteration 251 (2026-12-06 22:41): the metro L5: the clock and a train you can see · the Mac (builder) · **Vera: FAIL**
 - 22:39 · Iteration 250 (2026-12-06 22:36): walaby's list from his multiplayer evening: every ask ha · the Mac (builder, the sweep covers it)
 - 22:36 · Iteration 249 (2026-12-06 22:33): the metro L3: under, the box, and what asks under_at · the Mac (builder) · Vera: PASS
-- 22:33 · Windows 90 (2026-12-06 22:33): the mill village from walaby's reference: the dam dead stra · the PC (builder)
+- 22:33 · Windows 90 (2026-12-06 22:33): the mill village from walaby's reference: the dam dead stra · the PC (builder) · Vera: PASS
 - 22:32 · Iteration 248 (2026-12-06 22:28): the kept city, step 6: the middle level, one tile of 4 x · the Mac (builder)
 - 22:27 · Iteration 247 (2026-12-06 22:26): the sweep's red `ways_region`: a ray down a seam between · the Mac (builder, the sweep covers it)
 - 22:23 · Iteration 246 (2026-12-06 22:21): player homes H7, the berth · the Mac (builder)
@@ -354,18 +354,18 @@ Written 2026-12-06 23:00 by `tools/manage.py` from `origin/main` (ad643db), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 22:59", "rate": 0.0552, "share": 11.28, "source": "measured from 236 readings", "spent": 51.5, "usd_today": 909.91, "week": 63.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 12.51, "source": "measured from 6 readings", "spent": 17.05, "usd_today": 66.32, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:59)
+## Process (today since 00:00, measured to the newest commit, 23:00)
 
-- **Mac**: 76 min idle with an item it may take in the queue, of 794 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 24 min idle with an item it may take in the queue, of 745 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 105 min idle with an item it may take in the queue, of 760 min watched (longest 82 min, from 19:21)
-- **Mac 4**: 55 min idle with an item it may take in the queue, of 772 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 11 min idle with an item it may take in the queue, of 772 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 15 min idle with an item it may take in the queue, of 548 min watched (longest 9 min, from 20:49)
+- **Mac**: 76 min idle with an item it may take in the queue, of 795 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 24 min idle with an item it may take in the queue, of 746 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 105 min idle with an item it may take in the queue, of 761 min watched (longest 82 min, from 19:21)
+- **Mac 4**: 55 min idle with an item it may take in the queue, of 773 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 11 min idle with an item it may take in the queue, of 773 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 15 min idle with an item it may take in the queue, of 549 min watched (longest 9 min, from 20:49)
 
-Items unclaimed over 10 minutes after they were queued: 238 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (22; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 237 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (22; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 154 min unclaimed, **154 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 155 min unclaimed, **155 min of them next for a free slot**
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, taken 20:42, 71 min unclaimed, **74 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
