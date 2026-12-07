@@ -17,33 +17,22 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
-Kept by Claudia: what has landed and wants his eye or his hands, newest first.
+Kept by Claudia: what has landed and wants his eye or his hands. **The morning list** (written 2026-12-06 23:26, from the DEVLOG since 17:00). **Nobody has played any of it by hand**: every line passed its own checks, headless, and that is all. Open the big map with [M]; a middle-click on it teleports you there. A game starts at 17:00 and the clock runs an hour a minute.
 
-**Next time you play** (planned 2026-12-06 15:10, at your word: "lets make sure we're utilizing our resources properly to make token usage most efficient and get the hardware doing the majority of the work. can we plan for the next milestone for me to play again?"). The queues are ordered so that these land first; Claudia tells you when all are in, the sweep is green on that build, and Vera has passed the game's parts:
-- Iteration 178: Single player, the first button on the title screen: a game with no network and no port, so nothing on the computer can stop it starting.
-- **You can always start**: Single player, with no network port (the Mac's item 44, in hand); a test never takes the game's port again, and the updater names and mends the file it could not write (the PC's item 30, in hand).
-- **Junctions drawn as one piece**, one owner for each piece of ground, no two sidewalks fighting (the Mac's 33, in hand, then 34).
-- **No falling through the ground**: fewer solid bodies a block (the Mac's 25, in hand).
-- **The late-nineties menu** (the PC's 31, next after the wounds' look).
-- **The skateboard's sound on the volume slider** (the Mac's 49).
-- Not in it, and why: the mill village (its models are being made on the Mac now; the creek and the water follow), the city's new ring (steps 1 to 4 of 12), and the kept city (step 1 of 7). They come in a later round.
- A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
+1. **Night** (Iterations 217, 222; Windows 80). Single player, wait 3 minutes for dusk (about 20:00), 4 for full night; or set the hour in the rules panel. Judge the dusk's colour, the stars and moon, the pools under the lamps and in front of headlights, windows going dark late. (A look is judged on the PC: the Mac draws differently.)
+2. **The motorboat** (Iteration 220). [Q], Rides, Motorboat: it goes on the nearest water deep enough, within 400 m. Throttle and steer as in a car. Judge how it floats, rocks, lifts its bow at speed, the wake, the outboard's sound, running aground.
+3. **Homes and the houseboat** (Iterations 229 to 254: take, lock, bed, chest, wardrobe, berth, the houseboat that moves). Landed and checked, **but not on the map yet**: no map has a `homes` list, so there is nowhere in the game to try them. Only the tests stand one. Placing the berths on the map is the PC's, and is not yet queued.
+4. **The person's card** (Iteration 223). Stand on a pavement, put the crosshair on a walker within about 30 m, hold [I] (pad: click the left stick). Judge whether the card says enough, and whether the hint that names the key is noticed.
+5. **The mill village** (Windows 90, 92; Iteration 252). On the big map, far out at about x -6350, z -6650 (square -64, -67). Judge the falls, the straight dam, the wheel turning and the stones' sound, the porch's ramps, the deck over the tailrace, the store walked into. Inside, on the ground floor by the wheel's wall, [E] at the lever: the wheel should run down over 2.5 s and start again. (Windows 92 is not yet checked by Vera.)
+6. **The metro** (Iterations 233 to 260; Windows 85). South Ditch station is at about x -70, z 30, some 600 m from the start. Walk down the stair; a train every 40 s; walk in when the doors open, no ticket. Judge the sound under the ground and the trains' sounds (Iteration 255, not yet checked by Vera), riding along, the countdown board. Everything is grey boxes until the PC's models. A train does not yet meet things (L7 is in hand): do not judge what happens on the track.
+7. **Stanehollow** (Windows 86 to 89; Iteration 244). At about x 7200, z 5500, the cross. Judge the grey stone, the flags and low kerbs, the dry-stone walls, the pub (the Plug and Feather) walked into, the works and the shops, cars and people in its streets.
+8. **Stanehollow's pit** (Windows 91). Just east of the town (squares 74, 53 to 55). Judge the gate and weighbridge, the crusher's stair up to its gantry, the conveyor (it is a grind rail), the yard.
+9. **The controls explained** (Iterations 206, 263). The card at the first spawn; [F1] for the list of every control, now in four columns and on the screen alone. Judge whether a tester finds what you had to tell them by hand.
+10. **Driving** (Iterations 204, 208, 212, 214). Any car: the gauges, the corner map zooming out with speed, a hard hit flipping it (most land on their wheels), no cars popping in and out on the motorway. Judge the HUD's look and whether flips feel right.
+11. **On foot** (Iterations 209, 211, 215). [Right mouse] with a gun aims down the sights; take a hit and wait: health comes back. The airliner (spawn menu): get in at its doors. Judge the sights' feel and whether health returns too fast.
+12. **A bug report** (Iteration 210). [Esc], options, Report a bug. Judge whether a tester would use it.
 
-- Windows 61: how wounds look: bullet holes, a torso laid open, chunks (shoot someone, or blow them up).
-- Iteration 173: grinding: ollie onto a kerb, the Concrete Barrier or the new Grind Rail (spawn menu, "Rides", with the Skateboard), lean against the tip to stay on.
-- Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
-- Iteration 173: grinding: jump onto a kerb's edge, a concrete barrier's top or the new Grind Rail (spawn menu, Rides) coming down along it; lean keys keep the balance, jump pops off. The board is under Rides now, second on the first screen.
-- Iteration 171: the pad: steering by how far the stick goes and the wheels as fast as the stick moves, triggers by pressure, rumble (crashes, kerbs, shots, the engine's hum), and on a PS5 pad the light bar flashing red and blue with the wanted level. Tune it in Options, PAD (Steering curve, Steering speed, Rumble). The trigger motors are not in (Godot has no way to drive them yet).
-- Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
-- Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
-- Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
-- Iteration 157 and 152: skateboarding (use key by a board; push, ollie with jump, a kerb, a bail; the poses).
-- Iteration 160: rails on every bridge deck (drive into one).
-- Iteration 154: damage by weapon (pistol holes, a close shotgun takes a limb, a grenade at the feet).
-- Iteration 158 and 149: the jet low and fast over the city: is the map still seen loading?
-- Iteration 153 and 167: the junctions: kerbs, paint, lamps and street things out of the roads (the junction drawn as one piece, with one owner for each piece of ground, is items 32 to 34).
-- Iteration 151: dying to the army: lie still, click to come back, no flying.
-- Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
+Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
 - PC · item 62, the metro P2a: South Ditch, the first station (station_under) · art/, mods/base/blocks/station_under*, mods/base/models/, DEVLOG.md · since 2026-12-06 23:26
@@ -51,7 +40,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, DEVLOG.md · since 2026-12-06 23:13
 - Mac 2 · item 108, the metro L7: the train meets things · core/trains.gd, core/lines.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 23:18
-- Mac 4 · pool P9: The morning list for walaby: what to try, in the order that matters (Claudia, 23:05). Read the DEVLO ... · the files its item names · since 2026-12-06 23:24
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; walaby: "if we ... · the files its item names · since 2026-12-06 23:25
 
 
