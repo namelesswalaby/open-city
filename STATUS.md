@@ -1,4 +1,4 @@
-Written 2026-12-07 17:29 by `tools/manage.py` from `origin/main` (6cbe174), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 17:30 by `tools/manage.py` from `origin/main` (89aa340), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 17:29 by `tools/manage.py` from `origin/main` (6cbe174), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 42, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 202, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -34,21 +34,21 @@ Written 2026-12-07 17:29 by `tools/manage.py` from `origin/main` (6cbe174), the 
 - **Mac 4** · Bea · The sweep: `hours_doors` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause ... · since 17:20
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · The sweep: `country` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause is ... · since 17:20
-- **PC** · Vera · Check Windows 140 (2026-12-07 17: 18): effects close and far, · since 17:21
-- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 77 minutes: its watcher may be down)**
+- **PC** · Bea · `tools/watch.ps1` loads only each role's tools · since 17:30
+- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 78 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 14 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 17:23
-- **Mac 2**: busy · idle since 17:28 (its last session ended)
+- **Mac 2**: idle 1 min · idle since 17:28 (its last session ended)
 - **Mac 3**: busy · in hand: Objects by rule, job 3: seated, and something happens ...
 - **Mac 4**: busy · in hand: The sweep: `hours_doors` went red at Windows 121 (af4e506; ...
-- **Mac 5**: idle 8 min · idle since 17:20 (its last session ended)
+- **Mac 5**: idle 9 min · idle since 17:20 (its last session ended)
 - **Mac 6**: busy · in hand: The sweep: `country` went red at Windows 121 (af4e506; it ...
-- **PC**: busy · running (heartbeat 17:21)
-- **PC 2**: can't tell · its heartbeat is 77 min old
+- **PC**: busy · in hand: `tools/watch.ps1` loads only each role's tools
+- **PC 2**: can't tell · its heartbeat is 78 min old
 
-**Next for the Mac:** [vera] Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che · [bea] (slot 4) The sweep: `hours_doors` went red at Windows 121 (af4e506; it las · [bea] (slot 6) The sweep: `country` went red at Windows 121 (af4e506; it last pa
+**Next for the Mac:** [vera] Check Iteration 391 (2026-12-07 17: 27): the sweep's `options` red: the p · [vera] Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che · [bea] (slot 4) The sweep: `hours_doors` went red at Windows 121 (af4e506; it las
 
 **Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -71,9 +71,7 @@ Written 2026-12-07 17:29 by `tools/manage.py` from `origin/main` (6cbe174), the 
 ## Needs Claudia
 
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 5
-- Queue warning: Queue for the Mac (Claudia), in order: item 188 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
-- Queue warning: Queue for the Mac (Claudia), in order: item 189 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
-- Queue warning: high effort with no reason given: 2 line(s)
+- Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
 
@@ -84,6 +82,7 @@ Written 2026-12-07 17:29 by `tools/manage.py` from `origin/main` (6cbe174), the 
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after · since 17:14
 - Mac 6 · item 184: The sweep: `country` went red at Windows 121 (af4e506; it la · since 17:20
 - Mac 4 · item 183: The sweep: `hours_doors` went red at Windows 121 (af4e506; i · since 17:20
+- PC · item 202: `tools/watch.ps1` loads only each role's tools · since 17:40
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -377,19 +376,19 @@ Written 2026-12-07 17:29 by `tools/manage.py` from `origin/main` (6cbe174), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 17:28", "rate": 0.0166, "share": 3.86, "source": "measured from 475 readings", "spent": 0.0, "usd_today": 875.47, "week": 14.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:28)
+## Process (today since 00:00, measured to the newest commit, 17:29)
 
-- **Mac**: 3 min idle with an item it may take in the queue, of 16 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 16 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 16 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 16 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 16 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 16 min watched
+- **Mac**: 3 min idle with an item it may take in the queue, of 17 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 17 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 17 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 17 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 17 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 17 min watched
 
 Items unclaimed over 10 minutes after they were queued: 184 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1049 min unclaimed, **1049 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 783 min unclaimed, **783 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1050 min unclaimed, **1050 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 784 min unclaimed, **784 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -406,7 +405,7 @@ Sessions that ended without a landed entry (2 of 2 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $644.74 over 127 landed Iteration entries: $5.08 each, of which builders and architects $4.54 each
+- The Mac: $644.74 over 128 landed Iteration entries: $5.04 each, of which builders and architects $4.51 each
 - The PC: $230.73 over 46 landed Windows entries: $5.02 each, of which builders and architects $5.02 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
