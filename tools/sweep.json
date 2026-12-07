@@ -71,6 +71,7 @@
     {"name": "wounds", "args": ["--host", "--wounds"], "pass": "^WOUNDS: PASS"},
     {"name": "gorebar", "args": ["--host", "--gorebar"], "pass": "^GOREBAR: PASS", "fail": "ERROR|Parse Error", "secs": 1000, "break": ["--gorebar-break"]},
     {"name": "goreplaces", "args": ["--host", "--goreplaces"], "guest": ["--goreplaces"], "pass": "^GOREPLACES: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "weight": 2, "break": ["--goreplaces-break"]},
+    {"name": "clothes", "args": ["--host", "--map=base:region", "--clothes"], "pass": "^CLOTHES: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "break": ["--clothes-break=spawn", "--clothes-break=place"]},
     {"name": "blaze", "args": ["--host", "--blaze", "--blaze-mins=4"], "guest": ["--blaze=guest", "--blaze-mins=4"], "pass": "^BLAZE: PASS", "fail": "ERROR|Parse Error", "secs": 480, "weight": 3, "alone": true, "break": ["--blaze-break=fire", "--blaze-break=body", "--wrecks-kept"]},
     {"name": "vehicles", "godot": ["--fixed-fps", "60"], "args": ["--host", "--vehicles"], "pass": "^VEHICLES: PASS", "secs": 600},
     {"name": "cartable", "godot": ["--fixed-fps", "60"], "args": ["--host", "--cartable"], "pass": "^CARTABLE: PASS", "fail": "ERROR|Parse Error", "secs": 600, "break": ["--cartable-break=same"]},

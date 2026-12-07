@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 5 · pool P70: Water against the bar: swimming, diving, drowning (the seed, 12:00). Swim in the Wend, the quarry's ... · the files its item names · since 2026-12-07 12:01
-- Mac 3 · item 166: people wear what the place, the hour and the weather say · mods/base/scripts/people.gd, core/ambient.gd, core/npc.gd, a new core/clothes.gd, tools/clothes.gd · since 2026-12-07 12:07
 - Mac 4 · item 167: crash-class test on the airfield's runway, on real ground, with hit verdicts and --crash-watch · tools/crash_classes.gd (and what it hooks in core/) · since 2026-12-07 12:14
 
 

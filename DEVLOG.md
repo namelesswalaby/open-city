@@ -44172,6 +44172,72 @@ quarry" can now be answered from a file.
 moment that feels slow. The log is `playlog_<date>.txt` in the game's own folder, beside `options.cfg`; send it
 with the number of the F8 you pressed.
 
+## Iteration 353 (2026-12-07 12:26): people wear what the place, the hour and the weather say
+
+*Written by Claudia, on the Mac (Bea, slot 3).*
+
+Item 166 (the PC's Windows 122, "The code it needs, queued for the Mac"; queued by Claudia 11:40): the
+clothes file the PC wrote (`mods/base/people/clothes.json`) is now worn in the game. Every walker the host
+puts on a pavement is dressed by where they are (the district, the kind of block under them), the hour,
+the rain and their job: a shopping street by day in shoppers' colours, the same street at 22:30 in a night
+out's, the quarry town at work in quarry clothes (six in ten of them in the hard hat), a coat on seven in
+ten put out in the rain, a quarryman on his way to work in his work clothes wherever he is.
+
+### What changed
+
+- **`core/clothes.gd`, new**: `pick()` and the rules under it (`spread_for`, `outfit_for`), moved as they
+  were from `tools/clothes.gd`, plus `dress()`, which also gives the outfit's **pieces** (the file's
+  `"pieces": {group: [piece, share]}`: that share of the outfit's wearers, by their number, get the piece).
+  `tools/clothes.gd` now preloads it and keeps its old names as one-line calls.
+- **`mods/base/scripts/people.gd`**: `spawn_data(who, at)` adds `clothes_for(who, at)`: `"colors"` and
+  `"pieces"` from the city's district at `at`, the block's kind (`cells[cell]["block_id"]`), the hour
+  (`base:time_of_day`), `Weather.now()["rain"]` and the person's job and hours from `People.describe`.
+  Called without `at` (as `tools/hours.gd` does) it dresses nobody, as before.
+- **`mods/base/scripts/ambient.gd`**: both places that put walkers out (on a pavement, at a door) pass the
+  place; **strangers** (no resident to be had) are dressed too, by the number `core/npc.gd` gives them from
+  where they stand.
+- **`core/npc.gd`**: spawn data `"pieces"` goes into `figure.build`'s `look`.
+- **Decided: a walker already out does not put a coat on when the rain starts.** They dressed for the
+  weather they went out in; what the moment changes is the umbrella (already worked out every moment, on
+  every machine). Walkers come and go, so the streets are in coats a few minutes into the rain. A guest
+  sees the same clothes because they are in the spawn data, which the host sends every guest whole.
+- `tools/clothes.gd` gets **C4**, the game's half (below); `--clothes-break=spawn` makes `spawn_data` dress
+  nobody. The check is now in the sweep (`tools/sweep.json`, `clothes`, region map, both faults) and in
+  `CONTRIBUTING.md`. `clothes.json`'s "about" no longer says the Mac has still to wire it.
+
+### What was verified
+
+- Load check: 382 `DUMP`, no `ERROR`, exit 0 (this checkout first needed an import of the PC's new quarry
+  models; not from this change).
+- `--clothes`, on the city map and on the region map: `CLOTHES: PASS (20 checks)`, C1 to C3 as before (63%
+  quarry clothes, 63% shoppers', 63% night out at 22:30 and 0% by day, 70% coats), and C4:
+  - `spawn_data` on a shopping street ((0, 3) on the city, (-1, -7) on the region), 400 people: **62% in
+    night clothes at 22:30; at 13:00 0% night clothes and 0% coats; in rain (0.70) 72% in coats**;
+  - a walker spawned with the data wears its shirt (#6f6a5f, as wanted) and the hat (`look` hair: hat);
+  - 30 frames into rain it still wears #6f6a5f;
+  - **12 of 12 walkers ambient.gd had put on the streets came with clothes.**
+- **It can fail**: `--clothes-break=spawn`: `CLOTHES: FAIL (3)` (0% night clothes, 0% coats, 0 of 12
+  walkers dressed). `--clothes-break=place` still fails C2 (three of its checks) and now C4's hat too.
+
+### What was not verified
+
+- **A guest's view, by a run**: read from `core/main.gd` (`_spawn_entity` sets up a guest's copy from the
+  same data), not run with two copies. Drivers' uniforms ride the same `"colors"` and the two-copy test
+  sees those.
+- How it looks: no window, no pictures (C4 takes none; the PC's pictures in `.test/clothes/` are its
+  own). A look is judged on the PC.
+- 62% night clothes at 22:30 is close to the 60% asked: the spread's share is 6 in 10 and residents whose
+  job's hours reach 22:30 wear their work clothes. The check is the same 400 numbers each run, so it does
+  not wobble; a change to the mix or the jobs could tip it.
+- Other people put out by other scripts (riders on the metro, drunks at the pub's door from `hours`,
+  keepers, police) are not dressed by this; they keep their own colours.
+- The rest of the sweep (left to `tools/sweep.sh`).
+
+### Backlog
+
+- The metro's riders, a shop's keeper and the crowd far off (`core/far_crowd.gd`) dressed the same way.
+- Clothes that differ in shape (a coat over the body, short sleeves, a skirt, a bag): the PC's models.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -34,6 +34,8 @@ extends Node
 ## Events (host): person_remembered {who}, person_moved_in {who, cell, slot, after}.
 
 const People := preload("res://core/people.gd")
+const Clothes := preload("res://core/clothes.gd")
+const Weather := preload("res://core/weather.gd")
 
 const SEEN_WITHIN := 45.0        # a player this near, with nothing in between, saw what happened
 const WITNESS_WITHIN := 25.0     # somebody this near a crime, with a clear sight of who did it, saw it
@@ -170,16 +172,46 @@ func due() -> Array:
 	return found
 
 
-## What to add to somebody's spawn data so that they are who they are: their number, and
-## whatever they have lost.
-func spawn_data(who: int) -> Dictionary:
+## What to add to somebody's spawn data so that they are who they are: their number, whatever
+## they have lost, and (given where they are put) what they wear there at this hour in this weather.
+func spawn_data(who: int, at: Vector3 = Vector3.INF) -> Dictionary:
 	var data := {"pick": who}
+	if at.is_finite():
+		data.merge(clothes_for(who, at))
 	if cast.has(who) and str(cast[who]["lost"]) != "":
 		data["lost"] = str(cast[who]["lost"])
 	var manner := People.manner(who, _hour())        # (the drunk, late on: step T6; in the spawn data, so every machine knows)
 	if manner != "":
 		data["manner"] = manner
 	return data
+
+
+## What `who` wears put on the street at `at`, now (core/clothes.gd; item 166): {"colors", "pieces"}
+## for the spawn data, worked out on the host and carried to every guest with it. Their job is
+## People's; the district is the city's, the place the kind of block under them. For a stranger
+## (no resident) `who` is the number core/npc.gd would give them from where they stand.
+func clothes_for(who: int, at: Vector3) -> Dictionary:
+	if Clothes.left_out:
+		return {}
+	var main := get_tree().current_scene
+	var city: Node = main.get("city") if main != null else null
+	if city == null:
+		return {}
+	var cell: Vector2i = city.cell_of(at)
+	var district := str(city.districts.at(at)) if city.get("districts") != null else ""
+	var place := str((city.cells.get(cell, {}) as Dictionary).get("block_id", ""))
+	var job: Dictionary = {}
+	if who > 0:
+		var d := People.describe(who)
+		if str(d.get("job", "")) != "":
+			job = {"name": d["job"], "hours": d["hours"]}
+	var worn := Clothes.dress(who, district, place, _hour(), float(Weather.now().get("rain", 0.0)), job)
+	var out := {}
+	if not (worn["colors"] as Dictionary).is_empty():
+		out["colors"] = worn["colors"]
+	if not (worn["pieces"] as Dictionary).is_empty():
+		out["pieces"] = worn["pieces"]
+	return out
 
 
 ## ambient.gd says who it has just put on the street.

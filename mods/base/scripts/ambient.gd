@@ -607,7 +607,9 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 		if who > 0:
 			# (The same person is the same kind of person each time they are seen.)
 			data["id"] = kinds[who % kinds.size()]
-			data.merge(people.spawn_data(who))
+			data.merge(people.spawn_data(who, at))
+		else:
+			data.merge(people.clothes_for(absi(int(at.x * 7.0 + at.z * 13.0)), at))      # (a stranger dresses for the place too, by the number core/npc.gd gives them)
 	var node: Node = main.spawn_entity(data)
 	if node:
 		walkers.append({"node": node, "from": at, "age": 0.0})
@@ -1747,7 +1749,9 @@ func _put_at_door(main: Node, city: Node, loops: Array, anchors: Array, kinds: A
 			who = int(people.who_for(pair[1]))
 			if who > 0:
 				data["id"] = kinds[who % kinds.size()]
-				data.merge(people.spawn_data(who))
+				data.merge(people.spawn_data(who, at))
+			else:
+				data.merge(people.clothes_for(absi(int(at.x * 7.0 + at.z * 13.0)), at))
 		var node: Node = main.spawn_entity(data)
 		if node == null:
 			return false

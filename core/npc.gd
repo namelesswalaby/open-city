@@ -296,7 +296,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var tall := _between(build.get("height", [1.0, 1.0]), pick, "tall")
 	var wide := _between(build.get("width", [1.0, 1.0]), pick, "wide")
 	figure = Figure.new()
-	if def.has("figure") and figure.build(str(def["figure"]), colors, {"pick": pick, "size": Vector3(tall * wide, tall, tall)}):
+	# data "pieces": {group: piece} chooses pieces of the figure (an outfit's hat: core/clothes.gd).
+	var pieces: Dictionary = data.get("pieces", {}) if data.get("pieces") is Dictionary else {}
+	if def.has("figure") and figure.build(str(def["figure"]), colors, {"pick": pick, "size": Vector3(tall * wide, tall, tall), "look": pieces}):
 		for child in get_children():
 			if child is MeshInstance3D:
 				child.queue_free()        # the stand-in capsule

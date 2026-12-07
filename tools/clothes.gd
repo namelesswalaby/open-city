@@ -10,115 +10,56 @@ extends Node
 ##      mostly a night out's, offices office clothes; in rain about the rain share wear a coat;
 ##      a quarryman on his way to work in the city wears quarry clothes.
 ##   C3 the same person is dressed the same twice, and a crowd is not all one colour.
+##   C4 the game (item 166): the people script's spawn_data dresses walkers on a shopping street,
+##      60% or more in night clothes at 22:30, none at 13:00, 60% or more in coats in rain; a
+##      walker spawned with the data wears its shirt and pieces, and keeps them when rain starts.
 ## --clothes-break=place makes pick() ignore the place: C2 must FAIL.
+## --clothes-break=spawn makes spawn_data dress nobody: C4 must FAIL.
 ## With a window it also takes pictures of a crowd dressed by pick() in four places (the
 ## quarry town by day, a shopping street by day, the same at night, the same in rain) into
 ## .test/clothes/. Ends with CLOTHES: PASS or FAIL.
 ##
-## pick() is written to be lifted into the game as it is: the Mac's spawn_data (mods/base/
-## scripts/people.gd) would call it with the walker's number, district, block kind, hour, rain
-## and job, and put what it returns in the spawn data's "colors" (core/npc.gd wears them).
+## pick() is the game's own (core/clothes.gd, item 166): mods/base/scripts/people.gd's spawn_data
+## calls it for every walker; main.gd's "people dress by place, hour and weather" check holds the
+## streets to it.
 
 const Figure := preload("res://core/figure.gd")
+const Clothes := preload("res://core/clothes.gd")
 const Weather := preload("res://core/weather.gd")
-const ROLES := ["shirt", "trousers", "shoes", "hat", "hair", "skin"]
+const ROLES := Clothes.ROLES
 const SHOTS := ".test/clothes"
 const CROWD := 14
 
 var main: Node
 var failed := 0
 var checks := 0
-static var ignore_place := false
 
 
-## The clothes file as the mods leave it (a later mod's keys replace the earlier's, whole).
+## The rules themselves are the game's (core/clothes.gd, item 166): these are its names here.
 static func data() -> Dictionary:
-	var out: Dictionary = {}
-	for file in Mods.data("people").values():
-		if file is Dictionary and file.has("outfits"):
-			for key in file:
-				out[key] = file[key]
-	return out
+	return Clothes.data()
 
 
-static func _in_hours(span, hour: float) -> bool:
-	if not span is Array or span.size() < 2:
-		return true
-	var a := float(span[0])
-	var b := float(span[1])
-	return (hour >= a and hour < b) if a <= b else (hour >= a or hour < b)
-
-
-## The spread for a place and hour: the first whose every condition holds.
-static func spread_for(d: Dictionary, district: String, place: String, hour: float) -> Dictionary:
-	for s in d.get("spreads", []):
-		if not s is Dictionary:
-			continue
-		if s.has("districts") and (ignore_place or not (s["districts"] as Array).has(district)):
-			continue
-		if s.has("places") and (ignore_place or not (s["places"] as Array).has(place)):
-			continue
-		if s.has("hours") and not _in_hours(s["hours"], hour):
-			continue
-		return s
-	return {}
-
-
-## The outfit a person wears: their job's near its hours, else one from the spread by their number.
 static func outfit_for(d: Dictionary, who: int, district: String, place: String, hour: float, job: Dictionary = {}) -> String:
-	var by_job: Dictionary = d.get("by_job", {})
-	if not job.is_empty() and by_job.has(str(job.get("name", ""))):
-		var h: Array = job.get("hours", [0, 0])
-		var from := fposmod(float(h[0]) - float(d.get("job_early", 1.0)), 24.0)
-		var until := fposmod(float(h[1]) + float(d.get("job_late", 1.0)), 24.0)
-		if _in_hours([from, until], hour):
-			return str(by_job[str(job["name"])])
-	var mix: Dictionary = spread_for(d, district, place, hour).get("mix", {})
-	var total := 0.0
-	for o in mix:
-		total += maxf(0.0, float(mix[o]))
-	if total <= 0.0:
-		return ""
-	var roll := float(Figure.number_for(who, "outfit") % 10000) / 10000.0 * total
-	for o in mix:
-		roll -= maxf(0.0, float(mix[o]))
-		if roll < 0.0:
-			return str(o)
-	return str(mix.keys()[-1])
+	return Clothes.outfit_for(d, who, district, place, hour, job)
 
 
-## role -> "#rrggbb" for a person (the spawn data's "colors"); roles left out keep the kind's own.
 static func pick(who: int, district: String, place: String, hour: float, rain: float = 0.0, job: Dictionary = {}) -> Dictionary:
-	var d := data()
-	var outfits: Dictionary = d.get("outfits", {})
-	var out: Dictionary = {}
-	var o := outfit_for(d, who, district, place, hour, job)
-	_wear(out, outfits.get(o, {}), who)
-	var r: Dictionary = d.get("rain", {})
-	if not r.is_empty() and rain >= float(r.get("from", 0.3)) \
-			and float(Figure.number_for(who, "coat") % 1000) / 1000.0 < float(r.get("share", 0.0)):
-		_wear(out, outfits.get(str(r.get("outfit", "")), {}), who)
-	return out
-
-
-static func _wear(out: Dictionary, outfit: Dictionary, who: int) -> void:
-	for role in outfit:
-		if ROLES.has(role) and outfit[role] is Array and not (outfit[role] as Array).is_empty():
-			var list: Array = outfit[role]
-			out[role] = str(list[Figure.number_for(who, "wears " + str(role)) % list.size()])
+	return Clothes.pick(who, district, place, hour, rain, job)
 
 
 # --- the check ---
 
 func run(m: Node) -> void:
 	main = m
-	ignore_place = OS.get_cmdline_user_args().has("--clothes-break=place")
+	Clothes.ignore_place = OS.get_cmdline_user_args().has("--clothes-break=place")
 	while not main.in_game or main.local_player() == null or main.city == null:
 		await get_tree().physics_frame
 	var d := data()
 	_file(d)
 	_spreads(d)
 	_same(d)
+	await _in_game(d)
 	if DisplayServer.get_name() != "headless":
 		await _pictures()
 	print("CLOTHES: %s (%d checks)" % ["PASS" if failed == 0 else "FAIL (%d)" % failed, checks])
@@ -246,6 +187,102 @@ func _same(_d: Dictionary) -> void:
 	for who in range(2000, 2040):
 		shirts[pick(who, "", "base:shops", 13.0).get("shirt", "")] = true
 	_check(shirts.size() >= 8, "C3 forty shoppers wear %d different shirts (8 or more)" % shirts.size())
+
+
+# --- C4: the game dresses its walkers (item 166) ---
+
+## The people script's spawn_data, as ambient.gd calls it for a walker put on a shopping street,
+## at 13:00, 22:30 and in rain: the colours it gives are counted by the outfit their shirt is from
+## (no two outfits share a shirt colour; C1 holds the file, this the game). Then a walker spawned
+## from that data wears its colours and its pieces, and keeps them when the rain starts.
+## --clothes-break=spawn makes spawn_data dress nobody: C4 must FAIL.
+func _in_game(d: Dictionary) -> void:
+	Clothes.left_out = OS.get_cmdline_user_args().has("--clothes-break=spawn")
+	var folk: Node = Hooks.get_node_or_null("base_people")
+	var city: Node = main.city
+	var shops := Vector2i(999999, 999999)
+	var me: Vector3 = main.local_player().global_position
+	for k: Vector2i in city.cells:
+		if str(city.cells[k].get("block_id", "")) == "base:shops" and city.districts.at(Vector3(k.x, 0, k.y) * city.cell_size) != "base:quarry_town" \
+				and (shops.x == 999999 or Vector2(k).distance_to(Vector2(me.x, me.z) / city.cell_size) < Vector2(shops).distance_to(Vector2(me.x, me.z) / city.cell_size)):
+			shops = k
+	var at: Vector3 = Vector3(shops.x, 0, shops.y) * float(city.cell_size) + Vector3(3, 1, 3)
+	_check(folk != null and shops.x != 999999 and city.cell_of(at) == shops, "C4 the people script is there and the city has a shopping street (%s)" % str(shops))
+	if folk == null or shops.x == 999999:
+		return
+	var night_shirts: Array = d["outfits"]["night_out"]["shirt"]
+	var coat_shirts: Array = d["outfits"][d["rain"]["outfit"]]["shirt"]
+	var was_hour = Rules.get_value("base:time_of_day", 13.0)
+	var was_rule = Rules.get_value(Weather.RULE, 0.0)
+	var was_hold = Rules.get_value(Weather.HOLD, 0)
+	var shares := {}
+	for take in [["night", 22.5, false], ["day", 13.0, false], ["rain", 13.0, true]]:
+		Rules.set_value("base:time_of_day", float(take[1]))
+		Rules.set_value(Weather.RULE, 1.0 if take[2] else 0.0)
+		Rules.set_value(Weather.HOLD, Weather.hold_number("rain") if take[2] else 0)
+		var night := 0
+		var coats := 0
+		var n := 0
+		for who in range(3000, 3400):
+			var data: Dictionary = folk.spawn_data(who, at)
+			var shirt := str((data.get("colors", {}) as Dictionary).get("shirt", ""))
+			n += 1
+			night += 1 if night_shirts.has(shirt) else 0
+			coats += 1 if coat_shirts.has(shirt) else 0
+		shares[take[0]] = [night / float(n), coats / float(n)]
+	var rain_now := float(Weather.now().get("rain", 0.0))
+	_check(shares["night"][0] >= 0.6, "C4 a shopping street at 22:30, dressed by spawn_data: %.0f%% in night clothes (60%% or more)" % (shares["night"][0] * 100.0))
+	_check(shares["day"][0] == 0.0 and shares["day"][1] == 0.0, "C4 the same street at 13:00: %.0f%% in night clothes, %.0f%% in coats (none)" % [shares["day"][0] * 100.0, shares["day"][1] * 100.0])
+	_check(shares["rain"][1] >= 0.6, "C4 the same street at 13:00 in rain (%.2f): %.0f%% in coats (60%% or more)" % [rain_now, shares["rain"][1] * 100.0])
+	# A walker spawned from it wears it: a quarryman at the quarry town at work, with the hat piece if his number gives it.
+	Rules.set_value("base:time_of_day", 13.0)
+	Rules.set_value(Weather.RULE, 0.0)
+	Rules.set_value(Weather.HOLD, 0)
+	var spot: Vector3 = main.ground(me + Vector3(2, 1, 2)) + Vector3.UP * 0.95
+	var data: Dictionary = {"id": "base:pedestrian", "xform": Transform3D(Basis(), spot), "path": [spot, spot + Vector3(4, 0, 0)], "transient": true, "armed": false}
+	var worn: Dictionary = {}
+	var who := 0
+	for w in range(5000, 5400):       # (someone given the outfit's hat: the hat's share is the outfit's "pieces")
+		worn = Clothes.dress(w, "base:quarry_town", "base:stanehollow_shops", 10.0)
+		if not (worn["pieces"] as Dictionary).is_empty():
+			who = w
+			break
+	data.merge({"pick": who, "colors": worn.get("colors", {}), "pieces": worn.get("pieces", {})})
+	var body: Node = main.spawn_entity(data)
+	await get_tree().physics_frame
+	var fig = body.get("figure") if body != null else null
+	var want_shirt := Color.from_string(str((worn.get("colors", {}) as Dictionary).get("shirt", "#000001")), Color.BLACK)
+	var shirt_of := func() -> Color:
+		return fig.roles["shirt"].get_shader_parameter("albedo") if fig != null and fig.roles.has("shirt") else Color(0, 0, 0, 0)
+	var first: Color = shirt_of.call()
+	var want_pieces: Dictionary = worn.get("pieces", {})
+	var kept := true
+	for g in want_pieces:
+		kept = kept and fig != null and str(fig.look.get(g, "")) == str(want_pieces[g])
+	_check(fig != null and first.is_equal_approx(want_shirt) and kept and not want_pieces.is_empty(), "C4 a walker spawned with that data wears its shirt (%s, wanted %s) and its pieces (%s, wanted %s)" % [first.to_html(false), want_shirt.to_html(false), str(fig.look) if fig != null else "-", str(want_pieces)])
+	Rules.set_value(Weather.RULE, 1.0)
+	Rules.set_value(Weather.HOLD, Weather.hold_number("rain"))
+	for i in 30:
+		await get_tree().physics_frame
+	var after: Color = shirt_of.call()
+	_check(fig != null and after.is_equal_approx(first), "C4 the rain starts: the walker already out keeps the shirt it went out in (%s; the coat is for those put out in the rain, the umbrella for the moment)" % after.to_html(false))
+	if body != null:
+		body.queue_free()
+	# The streets themselves: every walker ambient.gd has put out (residents and strangers) came with clothes.
+	var walkers: Array = []
+	var dressed := 0
+	for i in 40:
+		walkers = get_tree().get_nodes_in_group("npcs").filter(func(n): return n.has_meta("data") and (n.get_meta("data") as Dictionary).get("transient", false) and (n.get_meta("data") as Dictionary).get("path", []).size() >= 2)
+		if walkers.size() >= 8:
+			break
+		await get_tree().create_timer(0.5).timeout
+	for n in walkers:
+		dressed += 1 if not (n.get_meta("data").get("colors", {}) as Dictionary).is_empty() else 0
+	_check(walkers.size() >= 8 and dressed == walkers.size(), "C4 the walkers on the streets now: %d of %d came with clothes (all, of 8 or more)" % [dressed, walkers.size()])
+	Rules.set_value("base:time_of_day", was_hour)
+	Rules.set_value(Weather.RULE, was_rule)
+	Rules.set_value(Weather.HOLD, was_hold)
+	Clothes.left_out = false
 
 
 # --- the pictures ---
