@@ -1,0 +1,224 @@
+extends Node3D
+## A car's lights at night and its paint in the rain (Windows 124, pool P61). One is put on every
+## vehicle with headlights (core/vehicle.gd, beside its beam); it reads the vehicle and changes
+## only how things look, so every machine works it out alike from what it already has.
+##
+##   - **Brake lights**: the tail lights glow brighter while the car slows hard. Braking is not
+##     shared, so it is read from how the car is seen to move (its position from frame to frame),
+##     the same on the host and on a guest's glided copy. By day a braking car's tail lights glow
+##     too; at night they glow dimly while driven ("tail_power") and brightly braking.
+##   - **Headlight cones**: two soft cones of light from the headlamps, drawn added to what is
+##     behind them (no fog volume needed), faint on a clear night and thicker in rain and fog,
+##     where real beams are seen. A headlamp shot out takes its cone with it.
+##   - **Wet paint**: in the wet (oc_wet, core/wet_look.gd) the paint, roof and glass go glossy
+##     by role, so the sky and the street lamps shine on them; dry again, they are as they were.
+##
+## The numbers are data: mods/base/looks/car_lights.json (a mod's file of the same name
+## replaces its keys). tools/car_night.gd checks it and takes the pictures.
+
+const Look := preload("res://core/look.gd")
+const WetLook := preload("res://core/wet_look.gd")
+const Weather := preload("res://core/weather.gd")
+
+const CONE_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec3 colour : source_color = vec3(1.0, 0.95, 0.8);
+uniform float strength = 0.1;
+void fragment() {
+	float near = clamp(1.0 - UV.y, 0.0, 1.0);            // 1 at the lamp, 0 at the far end (the cylinder's UV.y is 0 at its wide top)
+	float face = abs(dot(normalize(NORMAL), normalize(VIEW)));
+	float a = strength * near * near * pow(face, 1.6);
+	ALBEDO = colour * a;
+}
+"""
+
+static var _data: Dictionary = {}
+static var _cone_shader: Shader
+static var _fog_frame := -1
+static var _fog := 0.0
+
+var car: RigidBody3D
+var tail_mats: Array = []          # the tail lights' materials (the model's "taillight" role, or the box lamps)
+var cones: Array = []              # [MeshInstance3D, part name or ""]
+var braking := false               # the checks read these
+var tail_glow := 0.0
+var cone_strength := 0.0
+var _speed := 0.0                  # metres a second along the car's nose, over the last WINDOW
+var _window_dist := 0.0
+var _window_time := 0.0
+var _have_sample := false
+const WINDOW := 0.15
+var _last_at := Vector3.ZERO
+var _have_last := false
+var _brake_hold := 0.0             # seconds the brake lights stay on after the slowing stops
+var _wet_roles: Dictionary = {}    # ShaderMaterial -> [its own roughness, the soaked roughness]
+var _wet_shown := -1.0
+var break_brakes := false          # tools/car_night.gd's break: brake lights never come on
+
+
+## The look's numbers, from every mod's looks/car_lights.json (a later mod's keys win).
+static func data() -> Dictionary:
+	if _data.is_empty():
+		var looks: Dictionary = Mods.data("looks")
+		for id in looks:
+			if str(id).get_slice(":", 1) == "car_lights":
+				_data.merge(looks[id], true)
+	return _data
+
+
+func setup(vehicle: RigidBody3D, lamp_mats: Array, lamp_y: float, lamp_x: float, front_z: float) -> void:
+	car = vehicle
+	name = "CarLights"
+	var d := data()
+	for m in lamp_mats:                                   # the tail lights are the red ones
+		var g: Color = Look.glow_color(m)
+		if g.r > g.g * 3.0:
+			tail_mats.append(m)
+	var fig = car.get("figure")
+	var places: Array = []
+	if fig != null:
+		for side in ["headlight_l", "headlight_r"]:
+			var p: Node3D = fig.parts.get(side)
+			if p != null:
+				places.append([_middle_of(p, car), side])
+		var wet: Dictionary = d.get("wet_roles", {})
+		for role in wet:
+			var m = fig.roles.get(role)
+			if m is ShaderMaterial:
+				var own = m.get_shader_parameter("rough")
+				_wet_roles[m] = [float(own) if own != null else 1.0, float(wet[role])]
+	if places.is_empty() and lamp_x < 0.3:                # a narrow thing (a motorbike): one lamp, in the middle
+		places.append([Vector3(0, lamp_y, front_z), ""])
+	if places.is_empty():
+		for side in [-1.0, 1.0]:
+			places.append([Vector3(side * lamp_x, lamp_y, front_z), ""])
+	var length := float(d.get("cone_length", 9.0))
+	for pl in places:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = float(d.get("cone_radius", 1.6))      # the far end
+		mesh.bottom_radius = float(d.get("cone_lamp_radius", 0.12))
+		mesh.height = length
+		mesh.radial_segments = 14
+		mesh.rings = 1
+		mesh.cap_top = false
+		mesh.cap_bottom = false
+		var mi := MeshInstance3D.new()
+		mi.name = "Cone"
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := ShaderMaterial.new()
+		mat.shader = _shader()
+		mat.set_shader_parameter("colour", Color.from_string(str(d.get("cone_colour", "#fff2d1")), Color(1, 0.95, 0.82)))
+		mi.material_override = mat
+		var dip := deg_to_rad(float(d.get("cone_dip", 6.0)))
+		var axis := Vector3(0, -sin(dip), cos(dip))             # forward (+Z), dipped onto the road
+		mi.basis = Basis(Vector3.RIGHT, PI * 0.5 + dip)         # the cylinder's +Y (its wide top) along the axis: (0, -sin dip, cos dip)
+		mi.position = (pl[0] as Vector3) + axis * (length * 0.5 + 0.05)
+		mi.visible = false
+		add_child(mi)
+		cones.append([mi, pl[1]])
+
+
+static func _shader() -> Shader:
+	if _cone_shader == null:
+		_cone_shader = Shader.new()
+		_cone_shader.code = CONE_SHADER
+	return _cone_shader
+
+
+## The middle of a part's meshes, in the car's own frame (the car need not be in the tree yet).
+static func _middle_of(node: Node3D, car_node: Node3D) -> Vector3:
+	var box := AABB()
+	var first := true
+	for mi in node.find_children("*", "MeshInstance3D", true, false) + ([node] if node is MeshInstance3D else []):
+		var b: AABB = _to_car(mi, car_node) * (mi as MeshInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box.get_center() if not first else _to_car(node, car_node).origin
+
+
+static func _to_car(node: Node, car_node: Node) -> Transform3D:
+	var t := Transform3D()
+	var n := node
+	while n != null and n != car_node:
+		if n is Node3D:
+			t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t
+
+
+## How thick the weather's fog is, 0 to 1, from its sight (worked out once a frame for every car).
+static func fog_now(d: Dictionary) -> float:
+	var f := Engine.get_process_frames()
+	if f != _fog_frame:
+		_fog_frame = f
+		var sight := float(Weather.now().get("sight", 0.0))
+		_fog = 0.0 if sight <= 0.0 else clampf(float(d.get("cone_fog_sight", 300.0)) / sight, 0.0, 1.0)
+	return _fog
+
+
+## How fast it moves along its nose, from where it is seen (the same on every machine), read in
+## the physics step, where the car moves: read on drawn frames, a window held 6 or 7 steps by
+## turns and the speed jittered by a sixth (a steady 15 m/s read as braking).
+func _physics_process(delta: float) -> void:
+	if car == null or delta <= 0.0:
+		return
+	var d := data()
+	var at := car.global_position
+	if _have_last:
+		# Measured over WINDOW, not step by step: a step's few millimetres, far from the world's
+		# middle, are mostly rounding, and slowing divides by a step's time.
+		_window_dist += (at - _last_at).dot(car.global_basis.z)
+		_window_time += delta
+		if _window_time >= WINDOW:
+			var sample := _window_dist / _window_time
+			if _have_sample:
+				var slowing := (absf(_speed) - absf(sample)) / _window_time     # metres a second, each second
+				if absf(sample) > float(d.get("brake_from_speed", 1.5)) and slowing > float(d.get("brake_slowing", 3.0)):
+					_brake_hold = float(d.get("brake_hold", 0.4))
+			_speed = sample
+			_have_sample = true
+			_window_dist = 0.0
+			_window_time = 0.0
+	_last_at = at
+	_have_last = true
+
+
+func _process(delta: float) -> void:
+	if car == null or delta <= 0.0:
+		return
+	var d := data()
+	_brake_hold = maxf(_brake_hold - delta, 0.0)
+	var lit: bool = car.lights_on
+	var dead: bool = car.wrecked or car.flooded
+	braking = _brake_hold > 0.0 and not dead and not break_brakes
+	tail_glow = float(d.get("brake_power", 6.0)) if braking else (float(d.get("tail_power", 1.6)) if lit else 0.0)
+	for m: ShaderMaterial in tail_mats:
+		if absf(float(m.get_shader_parameter("glow_power")) - tail_glow) > 0.01:
+			Look.glow(m, tail_glow > 0.0, null, tail_glow if tail_glow > 0.0 else -1.0)
+	# The cones: on with the lights, thicker in the rain and the fog.
+	cone_strength = 0.0
+	if lit:
+		var fog := fog_now(d)
+		cone_strength = float(d.get("cone_clear", 0.05)) + float(d.get("cone_rain", 0.12)) * WetLook.rain + float(d.get("cone_fog", 0.1)) * fog
+	var fig = car.get("figure")
+	for c in cones:
+		var mi: MeshInstance3D = c[0]
+		var whole: bool = c[1] == "" or (fig != null and fig.parts.has(c[1]))
+		mi.visible = cone_strength > 0.0 and whole
+		if mi.visible:
+			(mi.material_override as ShaderMaterial).set_shader_parameter("strength", cone_strength)
+	# Wet paint.
+	if absf(WetLook.wet - _wet_shown) > 0.02 or (WetLook.wet == 0.0 and _wet_shown != 0.0):
+		_wet_shown = WetLook.wet
+		for m: ShaderMaterial in _wet_roles:
+			var r: Array = _wet_roles[m]
+			m.set_shader_parameter("rough", lerpf(r[0], minf(r[0], r[1]), _wet_shown))
+
+
+## The paint's roughness now (the checks read it): the first wet role's, or -1 for none.
+func paint_rough() -> float:
+	for m: ShaderMaterial in _wet_roles:
+		return float(m.get_shader_parameter("rough"))
+	return -1.0

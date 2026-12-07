@@ -1,0 +1,24 @@
+{
+  "_about": "How a car's lights look at night and its paint in the rain (core/car_lights.gd; DEVLOG Windows 124). Tail lights: 'tail_power' is their glow while the headlights are on, 'brake_power' while braking (day or night); a car brakes when it is seen slowing by more than 'brake_slowing' metres a second each second while faster than 'brake_from_speed', and the lights stay on 'brake_hold' seconds after. Headlight cones (the beams seen in the air, added to what is behind them): 'cone_length' metres long, 'cone_radius' across at the far end and 'cone_lamp_radius' at the lamp, dipped 'cone_dip' degrees, 'cone_colour'; their strength is 'cone_clear' on a clear night, plus 'cone_rain' times the rain (0 to 1), plus 'cone_fog' times the fog (1 when the weather's sight is 'cone_fog_sight' metres or less). 'wet_roles': the model's materials, by role, that go glossy in the wet, each with its roughness when soaked (0 a mirror, 1 matt); a role already glossier keeps its own. A mod's looks/car_lights.json replaces this one's keys.",
+  "tail_power": 1.6,
+  "brake_power": 6.0,
+  "brake_slowing": 3.0,
+  "brake_from_speed": 1.5,
+  "brake_hold": 0.4,
+  "cone_length": 9.0,
+  "cone_radius": 1.7,
+  "cone_lamp_radius": 0.12,
+  "cone_dip": 6.0,
+  "cone_colour": "#fff2d1",
+  "cone_clear": 0.04,
+  "cone_rain": 0.05,
+  "cone_fog": 0.05,
+  "cone_fog_sight": 300.0,
+  "wet_roles": {
+    "paint": 0.08,
+    "roof": 0.1,
+    "glass": 0.02,
+    "trim": 0.15,
+    "body": 0.08
+  }
+}

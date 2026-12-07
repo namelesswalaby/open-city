@@ -43562,6 +43562,91 @@ All runs were headless, in slot 2's checkout. No copy of the game with a window 
 **Backlog**: the lever's model, once `core/blocks/sluice.gd` throws a model's handle (Windows 121's note,
 still the Mac's).
 
+## Windows 124 (2026-12-07 11:59): cars at night and in rain: brake lights, headlight beams in the air, wet paint
+
+*Written by Claude, on the PC.*
+
+Pool item P61 (Claudia, 09:55), done by slot 2 (Bea). Before this, at night, a car's headlamps glowed and one
+spot light lit a pool of road ahead, and its tail lights glowed the same red at the same strength whether the
+car cruised or stopped hard. Nothing showed a beam in the rain, and paint looked the same dry or soaked.
+
+### What changed
+
+- **`core/car_lights.gd`** (new, the PC's): one is put on every vehicle with headlights. It reads the vehicle
+  and changes only how it looks, so every machine works it out alike from what it already has:
+  - **Brake lights.** The tail lights glow at `brake_power` (6.0) while the car slows by more than 3 m/s each
+    second, by day too, and stay on 0.4 s after. At night while driven they glow at `tail_power` (1.6, was
+    2.5). Braking is not shared over the network, so it is read from how the car is seen to move. That works
+    for a guest's glided copy as well as the host's car.
+  - **Headlight beams in the air.** Each headlamp gets a soft cone (9 m long, drawn added to what is behind
+    it, brightest at the lamp and fading at the edges and the far end). It is faint on a clear night (0.04),
+    and thicker in rain (plus 0.05 times the rain) and in fog (plus 0.05 when the weather's sight is 300 m or
+    less). A narrow vehicle (a motorbike) gets one beam in the middle. A headlamp shot out takes its beam with
+    it.
+  - **Wet paint.** In the wet (`oc_wet`), the model's `paint`, `roof`, `glass` and `trim` roles go glossy
+    (paint roughness 0.50 to 0.08 when soaked), and go back to their own roughness when dry.
+- **`mods/base/looks/car_lights.json`** (new): every number above, with an `_about`. A mod's file of the same
+  name replaces its keys.
+- **`core/vehicle.gd`** (the Mac's file, a small hook): a `lights_look` variable, and four lines beside the
+  headlight beam that make the CarLights. Nothing else in it changed.
+- **`tools/car_night.gd`** (new), started by `-- --host --carnight` (hook in `core/main.gd`), and put in the
+  sweep (`tools/sweep.json`, break `--carnight-break`). It runs 10 kinds of road vehicle: sedan, van, pickup,
+  police car, police van, ambulance, fire engine, army truck, motorcycle and dirt bike. It checks:
+  - **N1**: every kind has its lights' look and a beam per headlamp.
+  - **N2**: by day, the lights are off, the beams hidden and the tail lights dark.
+  - **N3**: on a clear night, the beams are at `cone_clear` and the tail lights at `tail_power`.
+  - **N4**: carried at 15 m/s, the brake lights stay off at a steady speed and come on at `brake_power` when
+    slowed at 8 m/s each second.
+  - **N5**: in a soaking storm the beams are thicker and the paint glossy, and dry again the paint is as it
+    was.
+  - With `--carnight-shots`, in a window, it takes 50 pictures: each kind at night from the front and the
+    back, and in the storm from the front, the side and the back, the back taken while braking. Ten are in
+    `docs/pictures/windows124/`.
+- **Mended on the way:** the first brake reading compared the car's position frame by frame. A steady
+  15 m/s read as braking on every kind of vehicle. The positions move on physics steps, so a drawn frame's
+  window held 6 or 7 steps by turns, and the speed jittered by a sixth. Ordinary traffic would have flashed its
+  brake lights on high refresh screens. Now it is read in the physics step, over 0.15 s windows.
+- **Mended from the pictures:**
+  - the beams were drawn backwards, brightest at the far end with a hard edge there;
+  - the beams were tilted up from 0.9 m below the lamps (the rotation's sign was wrong);
+  - the storm's beam was a solid white wedge, so the rain and fog shares were brought down from 0.12 and
+    0.1 to 0.05 each.
+
+### What was verified
+
+All runs were in slot 2's checkout, on port 24611. Only a teammate's headless test was running, and no copy
+of the game with a window was open.
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. Run after the last script change.
+- **`--carnight` headless: CARNIGHT: PASS, 5 of 5.** From the run:
+  - every car has 2 beams for 2 headlamps, and the bikes have 1;
+  - on a clear night the beams are at 0.040 and the tail lights at 1.6;
+  - braking gives 6.0, and a steady speed gives no brake light on any kind;
+  - in the storm (wet 1.00) the paint is at 0.08 soaked and 0.50 dry again (0.40 on the bikes).
+- **`--carnight --carnight-break`: FAIL (2)**, on N4 and N5 exactly, as it should.
+- **Windowed, `--carnight --carnight-shots`: CARNIGHT: PASS** with the final numbers, and 50 pictures, all
+  looked at.
+
+### What was not verified, and what still falls short
+
+- **Wipers**: no car model has the `wiper_l` and `wiper_r` parts that `core/vehicle.gd` swings (WS8), so
+  wipers are still not seen on any car. It needs the models (`art/sedan.py` and the rest, and their figure
+  files) rebuilt in Blender with two wiper parts each. That is left for an item of its own.
+- **The wet paint barely shows in the pictures.** The roughness drops as checked, but the sky at night gives
+  little to reflect. Against the bar, a soaked car should catch the street lamps along its flanks. Owed: a
+  look in a lit street, perhaps a clear coat in `core/look.gd`'s shader.
+- **The beams in the storm are still strong** where they cross the wet road's spotlight pool (`van_storm_side.png`).
+  The numbers are in `car_lights.json` for walaby's eye.
+- **On the wet road beside a parked car**, a bright oval shows in every storm picture. It looks like a street
+  lamp's highlight on the wet pass. It was not looked into, and is not from this change.
+- **What a guest sees** was not run. The guest's car reads the same moving position, so the brake lights
+  should agree, but no join was made. Driving by hand at night was not done.
+- Aircraft and boats get no beams (no change to them). The tank and the box-built vehicles were not
+  pictured.
+
+**Backlog**: wiper parts on the car models (art, the PC's); a clear coat for wet paint; a guest's view of the
+brake lights in `--carnight` (a join half, like `--weathers=car`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

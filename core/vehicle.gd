@@ -105,6 +105,7 @@ const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
 const Buoyancy := preload("res://core/buoyancy.gd")
 const Weather := preload("res://core/weather.gd")
+const CarLights := preload("res://core/car_lights.gd")
 
 var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
@@ -268,6 +269,7 @@ var _bumped := 0                  # physics frames since something touched the b
 var _bumped_by := 0
 var _age := 0
 var _beam: SpotLight3D
+var lights_look: Node3D = null     # core/car_lights.gd: brake lights, headlight cones, wet paint (Windows 124)
 var _lamp_mats: Array = []
 var _lights_shown := false
 var _body_mats: Array = []
@@ -513,6 +515,10 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		_beam.light_color = Color(1.0, 0.95, 0.82)
 		_beam.visible = false
 		add_child(_beam)
+		# Brake lights, the beams' cones in the air, the wet paint (the PC's look: core/car_lights.gd, Windows 124).
+		lights_look = CarLights.new()
+		lights_look.setup(self, _lamp_mats, y, x, body_size.z * 0.5)
+		add_child(lights_look)
 
 	var radius := float(def.get("wheel_radius", 0.34))
 	var half_track := float(def.get("track", 1.5)) * 0.5
