@@ -52,6 +52,7 @@ const CAR_FAR := 140.0          # ...and no farther than this from one of them
 const CAR_GONE := 175.0         # cars this far from every player are removed
 const WALKER_NEAR := 28.0       # people appear at least this far from every player (nobody pops up beside you)...
 const WALKER_FAR := 110.0       # ...and no farther than this from one of them
+const WALKER_SEEN_NEAR := 60.0  # ...and at least this far where a player is looking with nothing in between (Iteration 242: they used to appear 28 m off in plain view)
 const WALKER_GONE := 150.0
 const CAR_SPACING := 80.0       # quiet roads stay quiet: at most one car for this many metres of road nearby
 const STUCK_AFTER := 5.0        # seconds not moving before a car backs up and goes round
@@ -359,6 +360,9 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 		stats["walkers_kept_off"] = int(stats.get("walkers_kept_off", 0)) + 1
 		return false
 	if near_limit >= WALKER_NEAR:
+		if d_walker < WALKER_SEEN_NEAR and _in_view(main, at) < WALKER_SEEN_NEAR:
+			stats["walkers_not_shown"] = int(stats.get("walkers_not_shown", 0)) + 1      # (in plain view: another place)
+			return false
 		stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
 	var data := {"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true}
 	if people != null:

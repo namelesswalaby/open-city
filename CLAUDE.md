@@ -65,7 +65,7 @@ physics toybox. Read these first, in this order:
   not his game: run your own beside it.
 - Do not edit `core/` or `mods/` of a folder while a test run is in flight in it.
 - Run the load check on its own after every script change, before anything long:
-  `godot --headless --path . -- --host --dump=8` must print 352 `DUMP` lines and no
+  `godot --headless --path . -- --host --dump=8` must print 382 `DUMP` lines (352 until Iteration 242 doubled the people on foot) and no
   `ERROR` or `Parse Error`, and exit with code 0 (a crash while quitting prints nothing
   wrong before it, and puts a crash window on the owner's screen).
 - Files changed while the editor is open make it ask to reload. That is expected.

@@ -60,6 +60,7 @@ var dead := false
 var corpse_time := 20.0       # seconds a dead body stays before it is cleared away
 var run_speed := 4.5
 var flees := true             # runs from gunfire ("flees": false in the data file for someone who does not)
+var sees_harm := 14.0         # metres: somebody killed or run down this near, in plain sight, frightens them as a shot does ("sees_harm"; 0 = never; scaled by nerve)
 var scared := 0.0             # seconds left running away
 var _danger := Vector3.ZERO
 var _haven = null             # while frightened: a place to make for first (see make_for); null when there is none
@@ -128,6 +129,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	corpse_time = float(def.get("corpse_time", 20.0))
 	run_speed = float(def.get("run_speed", 4.5))
 	flees = bool(def.get("flees", true))
+	sees_harm = float(def.get("sees_harm", 14.0))
 	path = data.get("path", [])
 	path_i = int(data.get("path_i", 0))
 	lying_friction = float(def.get("lying_friction", 0.9))
@@ -358,6 +360,7 @@ func _physics_process(delta: float) -> void:
 				global_position.y += 0.4
 				rotation = Vector3(0, rotation.y, 0)
 				angular_velocity = Vector3.ZERO
+				_rejoin()                # (thrown off their pavement: back to it the short way)
 			else:
 				knocked = 0.5      # still tumbling, check again shortly
 		return
@@ -373,6 +376,7 @@ func _physics_process(delta: float) -> void:
 				if v.driver_id != 0 and v.global_position.distance_to(global_position) < 5.0:
 					by = v.driver_id
 		Hooks.emit("npc_knocked", {"entity": self, "by": by})
+		_alarm()
 		return
 
 	if angry > 0.0:                # after whoever hit them
@@ -397,6 +401,7 @@ func _physics_process(delta: float) -> void:
 		if scared <= 0.0:           # calm again: drop to a walk at once, so the slowdown is not taken for a blow
 			pace = walk_speed
 			_stuck = 0.0
+			_rejoin()
 		flee_dir = _keep_off(_round_heavy(flee_dir), pace, _haven != null)
 		linear_velocity = Vector3(flee_dir.x * pace, linear_velocity.y, flee_dir.z * pace)
 		angular_velocity.y = wrapf(atan2(flee_dir.x, flee_dir.z) - rotation.y, -PI, PI) * 6.0
@@ -405,12 +410,15 @@ func _physics_process(delta: float) -> void:
 
 	if path.is_empty():
 		return
-	var to: Vector3 = path[path_i] - global_position
+	var to: Vector3 = (_back_to if _back_to != null else path[path_i]) - global_position
 	to.y = 0.0
 	_stuck = _stuck + delta if flat.length() < walk_speed * 0.3 else 0.0
 	walked += flat.length() * delta
 	if to.length() < 0.7 or _stuck > 6.0:
-		path_i = (path_i + 1) % path.size()
+		if _back_to != null:
+			_back_to = null          # back on their own pavement: on along it
+		else:
+			path_i = (path_i + 1) % path.size()
 		_stuck = 0.0
 		return
 	var dir := to.normalized()
@@ -420,6 +428,33 @@ func _physics_process(delta: float) -> void:
 	dir = _keep_off(_round_heavy(dir), walk_speed, false)
 	linear_velocity = Vector3(dir.x * walk_speed, linear_velocity.y, dir.z * walk_speed)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+
+
+## After a fright, back the shortest way to the nearest place on their own round of the
+## pavement, and on from there: not to wherever they had been making for before, which
+## could be round the corner. Until Iteration 242 they went straight for that, and the
+## walkabout (tools/walkabout.gd) found 6 of 16 who had run from a shot walking down the
+## middle of the road to get there, some 8 seconds each.
+var _back_to = null              # a place to make for before the next point of the path, or null
+func _rejoin() -> void:
+	_back_to = null
+	if path.size() < 2:
+		return
+	var here := Vector2(global_position.x, global_position.z)
+	var best := INF
+	for i in path.size():
+		var a: Vector3 = path[i]
+		var b: Vector3 = path[(i + 1) % path.size()]
+		var a2 := Vector2(a.x, a.z)
+		var along := Vector2(b.x, b.z) - a2
+		var k := clampf((here - a2).dot(along) / maxf(along.length_squared(), 0.001), 0.0, 1.0)
+		var d := here.distance_to(a2 + along * k)
+		if d < best:
+			best = d
+			path_i = (i + 1) % path.size()
+			_back_to = a.lerp(b, k)
+	if best < 1.0:
+		_back_to = null              # (still on it)
 
 
 ## Nobody walks onto a motorway or a ramp (city.no_foot): a step that would is turned
@@ -470,6 +505,36 @@ func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
 	_danger = from
 	_haven = null
 	sleeping = false
+
+
+## Somebody near was killed or run down, in plain sight: they run from the place, as from
+## a shot; how near it must be is a matter of nerve. Before Iteration 242 nobody did: the
+## walkabout (tools/walkabout.gd) found seven people within 15 m of a quiet killing, every
+## one with a clear sight of it, walking on as if nothing had happened. Host only.
+func see_harm(at: Vector3) -> void:
+	if not multiplayer.is_server() or dead or freeze or holder != 0 or not flees or angry > 0.0 or knocked > 0.0 or sees_harm <= 0.0:
+		return
+	if global_position.distance_to(at) > sees_harm * (1.5 - nerve):
+		return
+	if scared <= 0.0:
+		Hooks.emit("npc_scared", {"entity": self, "from": at})
+	scared = maxf(scared, randf_range(5.0, 8.0) * (1.5 - nerve))
+	_danger = at
+	_haven = null
+	sleeping = false
+
+
+## This one has just been killed or knocked down: everybody near enough to see it, with
+## nothing built in between, is told (see_harm). Host only.
+func _alarm() -> void:
+	var space := get_world_3d().direct_space_state
+	for other in get_tree().get_nodes_in_group("npcs"):
+		if other == self or other.dead or not other.flees or other.global_position.distance_to(global_position) > other.sees_harm * 1.5:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(other.global_position + Vector3.UP * 0.6, global_position, 1, [get_rid(), other.get_rid()])
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or not (hit.collider is StaticBody3D):      # (a car or another person in between hides little)
+			other.see_harm(global_position)
 
 
 ## Something nobody stands beside (a car alight): whoever is within `radius` of it moves
@@ -529,6 +594,8 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 	else:
 		_upright(false)
 		knocked = 4.0
+		if by_hand and multiplayer.is_server():
+			_alarm()                 # (floored by a blow: a gun is heard instead, hear_shot)
 	Hooks.emit("npc_hurt", {"entity": self, "by": by, "amount": amount})
 	if health <= 0.0 or fatal:
 		_die(by)
@@ -787,6 +854,8 @@ func _die(by: int) -> void:
 	health = 0.0
 	_topple()
 	Hooks.emit("npc_killed", {"entity": self, "by": by})
+	if multiplayer.is_server():
+		_alarm()
 	get_tree().create_timer(corpse_time).timeout.connect(queue_free)
 
 

@@ -658,6 +658,11 @@ func _ready() -> void:
 			var counter: Node = load("res://tools/crowd.gd").new()
 			add_child(counter)
 			counter.run(self)
+		elif arg.begins_with("--walkabout"):     # development tool: the people as a player meets them (tools/walkabout.gd; =crowd, =guest), then quit
+			Net.no_capture = true
+			var walker_tool: Node = load("res://tools/walkabout.gd").new()
+			add_child(walker_tool)
+			walker_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--street":          # development tool: pictures of street things (benches, bins, shelters...), then quit
 			var surveyor: Node = load("res://tools/shots.gd").new()
 			add_child(surveyor)

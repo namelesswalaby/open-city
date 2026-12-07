@@ -29466,6 +29466,118 @@ under the town are still L3's: nothing is built there yet, and no hole is opened
 **Backlog**: unchanged but for this item: L3 (item 96, under: the box and what asks `under_at`),
 then L4 (item 97), both in slot 5's queue.
 
+## Iteration 242 (2026-12-06 21:52): the people: a bot plays the town, two faults mended, and twice the crowd
+*Written by Claudia, on the Mac (Mac 4, Bea).*
+
+Queue item 100. walaby, 21:00: "npcs are still busted"; he did not say how. 21:05: "maybe we should try larger
+numbers of population then". So a bot played the town as a player does and measured what the people did,
+and then the crowd was stepped up from 30 to 300 with a guest joined.
+
+### What the bot found, before any change
+`tools/walkabout.gd` (new), on the old town (`base:city`, every check's map), the middle of town, 13:00, police
+off. It looks at everybody on foot twice a second. Runs `walk2` (30 people) and `walk3` (120):
+- **Fine**: on a 40 s walk: stuck 0 of 30 and 1 of 120; through a wall 0; in the road 0 of 2399 and 0 of 9549
+  looks; fallen through the ground 0; two pressed into one another 0; nearer than 60 m in plain view when they
+  appeared, 0 of 7 and 0 of 24. A pistol shot: everyone within 18 m ran (2 of 2, 9 of 9), every one at least
+  4 m further away 4.6 s later, nobody stuck after. Run down by a car at 14 m/s: knocked down, up within 10 s,
+  walking on.
+- **Broken 1: nobody reacts to a killing or a running-down they watch.** A quiet killing (a knife, no shot)
+  with 7 people within 15 m, each with a clear sight of it: **0 of 7** reacted. Run down with one person within
+  15 m: 0 of 1. They walked on.
+- **Broken 2: after a fright they walk back down the road.** 6 of the 16 who ran from a shot were later in the
+  road, calm by then, some 8 s each (98 looks). `core/npc.gd` sent them straight for the point of their round
+  they had been heading to before, which can be round the corner. Put 9 m off their pavement with no traffic,
+  one got back to it after 7.3 m and then **walked on across the block, 6.8 m off its own pavement**, 13 looks
+  in the road. Someone knocked down got up and did the same: one was 12.5 m off their pavement in the road, one
+  stuck against something 22.6 m off theirs.
+- **Smaller**: people could appear 28 m away in plain view (cars: 100 m). After the player was moved (as on a
+  respawn), 4 of 42 appeared nearer than 60 m in plain view.
+
+### What changed
+- **People who see someone killed or run down run from it** (`core/npc.gd`, `see_harm` and `_alarm`). How near
+  is data: `"sees_harm": 14` metres in `mods/base/npcs/pedestrian.json`, times 1.5 less their nerve, as a shot
+  is. Only with nothing built in between. It happens when someone is killed, knocked down by a car or anything
+  else that throws them, or floored by a blow (a gun is already heard, `hear_shot`). Officers and soldiers do
+  not flee, so they do not either.
+- **Back to the pavement the short way** (`core/npc.gd`, `_rejoin`): on calming down, and on getting up, a
+  person goes to the nearest place on their own round of the pavement and walks on along it from there.
+- **Nobody appears in plain view nearer than 60 m** (`mods/base/scripts/ambient.gd`, `WALKER_SEEN_NEAR`); the
+  same test as the cars' (`_in_view`). The start of a game still fills the streets from 10 m.
+- **Twice the crowd by default**: `mods/base/rules/pedestrians.json` 30 to **60**, its top 150 to **300**.
+- **The tool**: `--walkabout` (the audit at the rule's number), `--walkabout=120` (with that crowd),
+  `--walkabout=crowd` with `--join=... --walkabout=guest` beside it (the steps below). It is in the sweep
+  (`tools/sweep.json`, `walkabout`) and in `CONTRIBUTING.md`. One branch in `core/main.gd` starts it (a shared
+  file, kept to that).
+- **The load check's count, 352 to 382** (`tools/sweep.json` twice, `CONTRIBUTING.md`, `CLAUDE.md`): at 8 s
+  there are now 60 people on the street, not 30 (the `pedestrian` lines of the dump go from 34 to 64). It is no
+  looser: a new number, still exact.
+
+### The crowd, in steps (a host and one guest, both on this Mac, headless; 10 cars)
+| people on foot | a square | frame, mean / worst 1 in 100 | physics a step | moving solid bodies | the host sends a guest | the guest's people off the host's |
+|---|---|---|---|---|---|---|
+| 30 | 5 | 6.9 / 14.2 ms | 5.5 ms | 338 | 102 kB/s | 0, at most 0.06 m |
+| 60 | 7 | 6.9 / 14.5 ms | 5.6 ms | 368 | 137 kB/s | 0, at most 0.11 m |
+| 90 | 10 | 6.9 / 15.4 ms | 6.8 ms | 398 | 179 kB/s | 0, at most 0.10 m |
+| 120 | 15 | 6.9 / 18.3 ms | 9.7 ms | 428 | 208 kB/s | 0, at most 0.11 m |
+| 150 | 17 | 6.9 / 15.9 ms | 8.0 ms | 458 | 260 kB/s | 0, at most 0.10 m |
+| 200 | 25 | 6.9 / 15.8 ms | 8.1 ms | 508 | 317 kB/s | 0, at most 0.11 m |
+| 300 | 33 | 6.9 / 18.9 ms | 10.5 ms | 608 | 420 kB/s | 0, at most 0.07 m |
+
+("A square": on foot over the squares they stand in. "Moving solid bodies": the world's bodies not frozen,
+people, cars and loose street things; the engine's own count reads 0 with Jolt. Headless frames are not drawn,
+so the mean is the cap. The table is the first run; the bodies are from a second run, whose other columns
+agreed (bandwidth 104, 144, 182, 225, 246, 316, 411 kB/s) except at 150: there physics took **20.7 ms** a step
+and the worst frame 26 ms, more than a step's time. It was 8.0 ms in the first run and back to 8.6 and 10.4 at
+200 and 300 straight after, with other slots' tests running on the machine at the time, so the machine is
+the likelier cause; it was not shown.)
+
+**Where it first breaks: the guest's bandwidth, not the host.** Physics grew 5.5 to 10.5 ms of a 16.7 ms step
+by 300, and nothing failed. But every person costs each guest about 1.1 kB/s, because every person is sent to
+every guest wherever they are, 30 times a second while they move (`core/net_body.gd`: a
+`MultiplayerSynchronizer` with no distance filter). With four guests the host's upload is some 0.55 MB/s
+(4.4 Mbit/s) at 60, 1 MB/s at 150, 1.7 MB/s (13 Mbit/s) at 300: more than many home connections send.
+**So 60 is the default**: it costs a guest 35 kB/s more than 30 did, and 0.1 ms of physics. Not more until
+the guests get only the people near them (below), and until the draw cost on a screen is measured.
+
+### Verified
+- The audit at the new default: **`WALKABOUT: PASS`**, 60 people (`walk13`): the walk all clean (0 stuck, 0
+  through walls, 0 of 4772 looks in the road, 0 fallen, 0 of 20 in plain view); the shot 10 of 10 ran and got
+  away; the fright's end back after 8.3 m and then at most 0.8 m off the pavement; run down: down, up, walking
+  on, **7 of 8** nearby reacted; the quiet killing **3 of 3**. At 120 (`walk12`): PASS, the killing 11 of 14.
+- **Each new check failed before its fix**: the killing check, `FAIL` 0 of 7 (`walk3`), then 8 of 8, 11 of 14,
+  3 of 3. The fright's end, with `_rejoin` taken out once: `FAIL` (back after 7.3 m, then 6.8 m off it, 13
+  looks in the road); with it, 8.7 m and 0.7 m, 8.3 m and 0.8 m. (Its first form, "back on the pavement at
+  all", passed without the fix, 9.0 m: it was made to ask also that they stay on it.)
+- The load check after the rebase: 382 `DUMP` lines, no `ERROR`, exit 0.
+
+### Not verified
+- **Anything with a window**: how the people look and move (feet sliding, arms, turning), and what 60 of them
+  cost to draw, on either machine. An old windowed crowd run (Iteration 42) held 146 frames a second at 150;
+  it was not rerun. If walaby's "busted" is how they look, this did not look.
+- The game's own map (`base:region`): every run was on `base:city`.
+- More than one guest (one was measured and multiplied). What the guest sees of a fright is the host's
+  positions, which stayed within 0.11 m; the guest's own picture of it was not looked at.
+- Police, armed people, fighters, drivers put out of cars, people at night, on slopes and bridges, in squares and
+  interiors. The two-copy test and the rest of the sweep: left to the sweep.
+- "In the road" is approximate: within 4 m of a road's middle line and 13 m from a junction's middle.
+
+### Still wrong, worst first
+1. **Every person is sent to every guest** (`core/net_body.gd`): the crowd's limit. A guest should get the
+   people near its own player (the synchronizer's visibility, per peer, by distance).
+2. **A frightened person runs in a straight line** for 6 to 13 s at 4.5 m/s, up to some 60 m, across roads and
+   into traffic, then walks all the way back (`core/npc.gd`, the `scared` branch). 3 to 10 of those who ran were
+   in a road at some point on the way back. Round the nearest corner, or into a doorway, would be nearer life.
+3. **Nobody minds a body once the moment has passed**: people walk past the dead (nothing in `core/npc.gd`
+   looks at them).
+4. A person stands for 6 s or more now and then: 0 to 3 of 60 to 120 on a walk, twice at the same place
+   (61, -79), so likely a corner of a pavement round (`city.pavement_loops`, `ambient.gd`).
+5. People appear 10 m off while a game starts (`_settling` in `ambient.gd`).
+
+### Backlog
+- Each guest gets only the people near it (1 above), then measure the crowd again with four guests.
+- A frightened person makes for cover, not a straight line (2).
+- The crowd's draw cost with a window, on the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -5,6 +5,7 @@
   "height": 1.7,
   "mass": 70,
   "speed": 1.6,
+  "sees_harm": 14,
   "fights_back": 0.3,
   "nerve": [0.05, 0.95], "temper": [0.0, 1.0], "draws_at": 0.6,
   "fights_with": "base:pistol", "armed": 0.1, "shoots_from": 12, "aim_spread": 7.0, "aim_damage": 0.5, "strike_every": 1.3,
