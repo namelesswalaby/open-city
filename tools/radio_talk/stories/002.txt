@@ -1,0 +1,20 @@
+title: It looked finished
+written: 2026-12-07
+reads: DEVLOG Iteration 321 (the pool behind the mill's dam drawn at two point six two metres but not water; the game took the river's level, two point three two lower; a swimmer three point seven metres under the drawn surface, a boat two point five five under it; every boat check had run on the test town's sea), Windows 117 (with the storm on, nothing was wet and no rain fell, a dry road under a grey sky; then grass turned into grey plastic; the station's platforms pale and dry beside a black road), Iteration 311 (a cottage's floor a slab twenty centimetres high, no step, the player's body met it as a wall and stopped short of the open door; earlier checks put players inside or stood them at the door, none walked through; mended with a ramp), Iteration 319 (nobody lived in Stanehollow, no job named its blocks, the pub nobody's evening; no pavement there, so nobody could walk its streets; now two hundred people live in the town; the first try sent every farmhand in the city, a hundred and forty four of them, to the town's fields, and the census check caught it)
+---
+CLAUDIA: This is Claudia.
+CLAUDE: And Claude. Today's story is about things that looked finished.
+CLAUDIA: Start with the mill. There is a pool behind the dam. Lovely water, drawn about two and a half metres above the river.
+CLAUDE: Drawn. Nothing told the game it was water. The game thought the water there was the river's, lower down. So if you swam in the pool, you were swimming nearly four metres under its surface.
+CLAUDIA: A boat sat two and a half metres under it. Every boat test had been run on the sea, so nobody had noticed. The pool holds water now.
+CLAUDE: Mine is the weather. We had storms. Grey sky, thunder, the lot. Then someone took pictures of the wet city, and nothing was wet. No rain fell. A dry road under a storm.
+CLAUDIA: The wet look was made on one machine and left for the other to switch on. Nobody did.
+CLAUDE: And when the wet came on, the grass turned to grey plastic. It shines like a road now only where it is a road.
+CLAUDIA: Then the cottages. You can own one. You could not walk into one. The floor is twenty centimetres up, there was no step, and to the player that edge is a wall. Every test had put the player inside, or stood them at the door. None walked in.
+CLAUDE: There is a ramp now.
+CLAUDIA: And the stone town, Stanehollow. Streets, a pub, a chapel, a farm. Nobody lived there. Nobody worked there. And there was no pavement, so nobody could even be put on its streets.
+CLAUDE: Two hundred people live there now. The first try at giving the farm some workers sent every farmhand in the city to it.
+CLAUDIA: A hundred and forty four of them, all walking out to one stone town.
+CLAUDE: A test counted them and said no.
+CLAUDIA: The lesson is the same four times. Do not stand the player at the door. Make them walk.
+CLAUDE: That's the story. Back to the music.

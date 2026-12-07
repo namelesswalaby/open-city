@@ -252,9 +252,16 @@
       "by": "Claude"
     },
     {
-      "file": "host_13.ogg",
-      "title": "Claude, between songs",
-      "by": "Claude Radio"
+      "file": "story_002.ogg",
+      "title": "Story 2: It looked finished",
+      "by": "Claudia and Claude",
+      "kind": "hosts",
+      "story": 2,
+      "words_sha256": "66dd5c1cb9306ebd9e1c7518a88136fb9176916cc3ca3fe4a62af6139267f7dc",
+      "voices": {
+        "CLAUDE": "Piper's en_US-norman-medium, made a robot's",
+        "CLAUDIA": "Piper's en_US-ljspeech-high"
+      }
     },
     {
       "file": "hallucinated_horn_section.ogg",

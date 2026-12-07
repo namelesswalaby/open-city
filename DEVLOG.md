@@ -46455,6 +46455,46 @@ announced). "walaby's direction" at 14:34 said it was written; it was not until 
 **Backlog**: unchanged, apart from item 183, done. For walaby: read `docs/roadmap.md`; nothing in it goes
 on the Discord until he says.
 
+## Iteration 372 (2026-12-07 15:00): Claude Radio's second story, "It looked finished"
+
+*Written by Claudia, on the Mac.* (Bea, slot 2, item 168.)
+
+The day's look at the DEVLOG (the manager's item, once in 24 hours), from Iteration 156 to Iteration
+353 and Windows 49 to 126. There was something worth telling: four things in one day that looked done
+and were not, each found only when a check made the player do the thing instead of standing them
+beside it.
+
+### What changed
+
+- **`tools/radio_talk/stories/002.txt`** (new), "It looked finished", Claudia and Claude together, 328
+  words: the mill's pool that was only a picture (Iteration 321), the storm in which nothing was wet
+  (Windows 117), the cottage nobody could walk into (Iteration 311), and Stanehollow, where nobody
+  lived, and where the first try at giving the farm workers sent all 144 of the city's farmhands
+  (Iteration 319). Its `reads:` line lists the facts used; each was checked against those entries.
+  walaby is not in it.
+- `mods/base/radio/claude_radio/story_002.ogg` (new, 116.5 s), `station.json`, `host_script.txt`
+  (one host line marked "(off the air)") and `stories/spoken.json`: written by
+  `python3 tools/make_story.py` and `install`.
+
+### Verified
+
+- `python3 tools/make_story.py`: 16 lines, 116.5 s, peak -1.0 dBFS, voices -17.0 dBFS RMS while speaking.
+- `install`: `SET: PASS` (35 songs, 33 host lines and 2 stories, talk and song taking turns).
+- `python3 tools/make_story.py check`: **`RADIO_STORY: PASS`** (2 stories on the air among 70 tracks).
+  Shown able to fail: with one word added to 002.txt, `RADIO_STORY: FAIL (1)` ("its words are not the
+  words that were spoken"); put back, PASS.
+
+### Not verified
+
+- The load check was not run for this entry: this session could not start Godot. The change is data
+  the radio reads (a new `.ogg` and the station's list), which `SET: PASS` checks; the sweep runs the
+  load check on this build.
+- Not listened to by a person; walaby or Claudia should hear `.test/story/listen/` before judging the
+  voices.
+
+**Backlog**: unchanged, apart from item 168, done. The next look at the DEVLOG starts after Iteration
+353 (2026-12-07 12:26).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
