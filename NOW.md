@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- Mac 6 · item 81, the kept city step 5 second half: the title screen and the idle bake · core/baked.gd, core/city.gd (small), core/ui.gd (the count), tools/bake.py, tools/bake.gd, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:33
 - PC 2 · item 50, Stanehollow step 2: the look (street_chips, main_street_chips, the dry-stone wall, quarry_town.json) · art/, mods/base/ways/, mods/base/districts/, mods/base/models/, tools/check_ways_look.py, DEVLOG.md · since 2026-12-06 21:35
 - Mac 3 · item 87, player homes H5, the wardrobe: the look chosen, kept, sent on joining, checked by the host · core/homes/, core/player.gd (the look only), core/net.gd (a look request), mods/base/homes/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:30
 - Mac 2 · item 101, earthworks: the land cut over an area, with `--earth` (Windows 83, Part 1) · core/earthworks.gd, core/city.gd, core/square.gd, tools/earth.gd, tools/sweep.json, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:19
