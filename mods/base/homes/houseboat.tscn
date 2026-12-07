@@ -102,3 +102,9 @@ script = ExtResource("6_wardrobe")
 [node name="Mooring" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
 script = ExtResource("7_berth")
+
+[node name="Bay" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 3)
+script = ExtResource("7_berth")
+berth_name = "bay"
+takes = Array[String](["car"])

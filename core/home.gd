@@ -113,7 +113,7 @@ func place(entry) -> String:
 	if entry.has("height"):
 		where.y = float(entry["height"])          # afloat (or at a height of its own), metres above the sea
 	else:
-		where.y = main.ground(Vector3(where.x, 50.0, where.z)).y
+		where.y = main.ground(Vector3(where.x, 0.0, where.z)).y     # (ground() lifts the y it is given by the height there)
 	node.rotation.y = deg_to_rad(float(entry.get("yaw", 0.0)))
 	node.position = where
 	var p := {"id": id, "home": home_id, "def": def, "node": node, "door": null, "wake": null, "insides": []}

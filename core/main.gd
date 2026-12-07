@@ -32,6 +32,7 @@ const WorldSave := preload("res://core/world_save.gd")
 const Wardrobe := preload("res://core/wardrobe.gd")
 const HomeBed := preload("res://core/home_bed.gd")
 const HomeChest := preload("res://core/home_chest.gd")
+const HomeBerth := preload("res://core/home_berth.gd")
 const Home := preload("res://core/home.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
@@ -230,6 +231,10 @@ func _ready() -> void:
 	home_chest.name = "HomeChest"            # (the same path on every machine, for its RPCs)
 	add_child(home_chest)
 	home_chest.setup(self)
+	home_berth = HomeBerth.new()             # player homes (H7): the berth, a kind of vehicle kept in the owner's record (core/home_berth.gd)
+	home_berth.name = "HomeBerth"            # (the same path on every machine, for its RPCs)
+	add_child(home_berth)
+	home_berth.setup(self)
 	options_panel.report_bug = func():
 		options_panel.hide()
 		bug_report.open()
@@ -268,7 +273,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -786,6 +791,11 @@ func _ready() -> void:
 			bedchest_tool.name = "BedChestCheck"     # (the same path on both machines: the guest reports to it)
 			add_child(bedchest_tool)
 			bedchest_tool.run(self)
+		elif arg == "--berth":           # check, both halves (host and guest): player homes H7, the berth (tools/home_berth.gd; core/home_berth.gd)
+			var berth_tool: Node = load("res://tools/home_berth.gd").new()
+			berth_tool.name = "BerthCheck"           # (the same path on both machines: the guest reports to it)
+			add_child(berth_tool)
+			berth_tool.run(self)
 		elif arg == "--wardrobe":        # check, both halves (host and guest): player homes H5, the wardrobe (tools/wardrobe.gd; core/wardrobe.gd)
 			var wardrobe_tool: Node = load("res://tools/wardrobe.gd").new()
 			wardrobe_tool.name = "WardrobeCheck"     # (the same path on both machines: the guest reports to it)
@@ -4192,6 +4202,7 @@ var homes: Node                         # core/home.gd: player homes, the map's 
 var world_save: Node                    # core/world_save.gd: the world file and the player's mark (player homes H1)
 var home_bed: Node                      # core/home_bed.gd: the bed (player homes H6)
 var home_chest: Node                    # core/home_chest.gd: the chest (player homes H8)
+var home_berth: Node                    # core/home_berth.gd: the berth (player homes H7)
 var wardrobe: Node                      # core/wardrobe.gd: the look chosen at a wardrobe (player homes H5)
 var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)

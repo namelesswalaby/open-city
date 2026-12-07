@@ -30108,6 +30108,98 @@ Two of the four centre blocks round the cross: `stanehollow_works` on `[71, 55]`
 Item 54 is done. `python tools/check_town.py` lists **13** squares without their block in T1
 (15 before; `[71, 55]` and `[72, 55]` have gone from the list). T2 and T3 are ok. The chapel (item 53) and `stone_row` (item 51) are still owed, then item 55.
 
+## Iteration 246 (2026-12-06 22:21): player homes H7, the berth
+*Written by Claudia, on the Mac (Bea, slot 3).* Queue item 89: step H7 of the player homes design
+(Iteration 216, S7 rule 6, Part 4 H7), on H3 to H6 and H8 (Iterations 229 to 243).
+
+**What changed**
+
+- **`core/home_berth.gd`** (new; one node, "HomeBerth" under main). A berth (the marker
+  `core/homes/berth.gd`: a name, and `takes`, any of "car", "boat", "air"; a bike, a van or a tank
+  counts as a car) keeps a kind of vehicle, not a hostage:
+  - **Keep**: the owner gets out of a vehicle that stands in their own berth, with nobody else
+    aboard. The host decides this itself, on the hook `vehicle_exited`, from its own view of the
+    vehicle and the body. It writes the kind and the colour into the owner's record of the world
+    file: `"berths": {"bay": {"id": "base:pickup", "color": "3c8d2f"}}`. Like the chest, the record
+    belongs to the player. A request (`request_keep`) makes the same checks, for scripts and checks.
+  - **Stand**: when the owner joins, the host stands one of each kept kind in its berth, in its
+    colour.
+  - **Ask back**: the owner, on foot at an empty berth, presses Use. Nothing is near enough to get
+    into, so the key is free for this. The host stands one again, at most once in the home file's
+    `every` seconds (60). An empty vehicle or a wreck in the berth is cleared first; one with somebody
+    in it, or a traffic car still driving, is not ("Something is in the way.").
+  - In between it is an ordinary vehicle of the toybox: taken, blown up or sunk, it loses nothing
+    lasting.
+  - **Refused**: a stranger, a vehicle somebody else is in, a wreck, a kind the berth does not take,
+    a vehicle not in the berth, a second asking within the minute, and more than four requests a
+    second (the homes' own limit).
+  - A prompt at your own berth says which of these applies.
+- `mods/base/homes/houseboat.json`: `"berth": {"reach": 4.0, "every": 60.0}`. The stand-in scene
+  `houseboat.tscn` gains a second berth, **"bay"** (`takes: ["car"]`), on the land side, so that a
+  car can be kept before the canal has moorings. Where it really goes is the PC's, with P1 and P3.
+- `core/main.gd`: the node and the `--berth` switch. `core/homes/berth.gd`: its comment says who
+  reads it.
+- **A fault mended in `core/home.gd`**: `city.ground(v)` returns `v.y` **plus** the height there.
+  It does not cast down from `v.y`. So `place()` stood a home on land (no `height`) 50 m in the air.
+  No home in the map is on land yet, so nobody saw it. The H6/H8 check's places are 30 m up for the
+  same reason (`tools/bed_chest.gd`, `ground(at.y + 30)`). That is harmless there, because those
+  homes have floors of their own, but anything on the ground near them is not where it seems. Left
+  as it is: it is that check's, and it passes.
+- **`--berth`** (`tools/home_berth.gd`), host and a guest, is in the sweep as `berth` with its break.
+  `CONTRIBUTING.md` has the row.
+
+**What was verified**
+
+- Load check, before and after the last change: **382 `DUMP` lines**, no `ERROR` or `Parse Error`,
+  exit 0.
+- `--berth`, host and guest side by side on port 24621: **`BERTH: PASS`, 8 of 8**:
+  - J1, on joining again: the guest's record, written as an earlier session left it, keeps a blue
+    sedan (`2a6fdb`). When the guest joins, a blue sedan stands in its bay, on the host and on the
+    guest's machine.
+  - K1, kept: the host drives the sedan off and stands a green pickup in the bay. The guest gets in
+    (reach 1.6 m) and out again, with its own player's Use. The record now keeps
+    `{"id": "base:pickup", "color": "3c8d2f"}`.
+  - K2, a stranger: the host asks to keep a van in the guest's bay and is refused ("It is not your
+    berth."). The record still keeps the pickup.
+  - K3, someone else aboard: with the host at the van's wheel, the guest's request is refused
+    ("Somebody is in it.").
+  - K4, blown up and asked back: the pickup is wrecked away from the bay. The guest presses Use at
+    the empty bay, and a whole green pickup stands there, on both machines.
+  - K5, asked twice in a minute: refused ("Once a minute: it was brought 3 s ago."). There is still
+    one pickup.
+  - K6, the motorboat: a sedan at the mooring is refused ("This berth does not take a car."). A
+    motorboat there is kept, and the record's bay is still the pickup.
+  - K7: the motorboat is wrecked at its mooring and asked back. The wreck is gone, and one whole
+    motorboat (`e9ecef`) stands there, on both machines.
+- Shown failing: `--berth-break=anyone` gives **`BERTH: FAIL (5)`**, failing at K2. The stranger's
+  van went into the guest's record ("base:van", `d8d4c8`), and K3 to K6 then failed as a result.
+- `--home` (H3; `core/home.gd` changed): `HOME: PASS`.
+- Three runs failed before the pass, each for a reason that is now known:
+  1. The check's places were 30 m in the air (the `ground()` slip above), so every vehicle and the
+     guest fell 31.7 m. The host's report of where it saw the guest showed this.
+  2. The first places did not test whether the ground was level under the berths. The check now
+     chooses two places where it is.
+  3. A guest that failed to get in tried again on its second Use, and got in late. The guest now
+     presses the second Use only once it is in.
+
+**What was not verified**
+
+- No windowed run: the prompts were never seen, and no one drove into a bay by hand.
+- The motorboat was never on water. The check's places are on land, so the boat stands and is
+  wrecked on the ground there. Mooring a boat on the canal needs P1 (the PC's moorings).
+- Leaving and joining again with a real second session: J1 does it as `--home` does, with a
+  record written before the guest joins.
+- The world file on disk with `"berths"` in it: the check keeps its world in memory, and H1's
+  `--world` covers writing and reading back what it does not know.
+- What happens to the vehicle a berth stood when its owner leaves: it stays in the world as an
+  ordinary vehicle. The design does not say otherwise.
+- A berth sound (the design's "water lapping"): none made.
+- The rest of the sweep's list (the sweep reruns it).
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. H9 (the flat above a shop, with a real
+parking bay) needs P5. H10 (the houseboat that moves) needs walaby's yes. The bay's place in the
+houseboat scene, and the moorings on the canal, are the PC's (P1, P3).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
