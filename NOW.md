@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 200: our own test windows while walaby plays or hosts · tools/watch.ps1, the brief, a check in tools/ · since 2026-12-07 16:43
 - Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
 - Mac 5 · item 201: `tools/one_window.py` counts other people's Godot copies as the game's own (Vera, 16:39, checking It ... · the files its item names · since 2026-12-07 16:40
 
@@ -147,7 +148,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-200. [bea] **Our own test windows on the PC while walaby plays or hosts** (Claudia, 2026-12-07 16:30, from item 199: the guest's stray second window was a second copy of the game at Godot's boot splash, twice for under 20 s, at about 13:12 and 13:18 by the recording's start; and walaby at 15:15: "the PC is doing that midair car test again", a window with cars in the air, still unanswered under "Back to Claude"). (1) Find which watcher session or tool started a game with a window at those times (the watchers' logs and `.test/usage_pc.csv` around 13:05-13:20 and 15:05-15:20; the sweep if the PC runs one), and say it in one line each. (2) Mend it so it cannot happen again: no session or tool on the PC opens a game window while a window that is not its own is open (walaby's game or a hosted game), by a rule in `tools/watch.ps1` and the brief, not by hope; a windowed run waits, or runs headless, and says so. A check that fails without it (a fixture with a foreign window open, the windowed run refused). (3) Answer the 15:15 [ask!] in one line. PC lane only.
 
 42. [vera] **Check Windows 134 (2026-12-07 15: 13): fog and storm at five places, and the worst three mended** (pushed 15:18, 479bd37; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 479bd37`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
