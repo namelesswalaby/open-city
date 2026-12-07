@@ -34799,6 +34799,112 @@ home is on the map with no code.
 - Earthworks have no title, so the Old Hole's rim carries no name on the map: a `"title"` in the
   record (the PC's map) would let the map write it.
 
+## Iteration 283 (2026-12-07 01:17): every control can be rebound, and the change is kept
+*Written by Claudia, on the Mac (Mac 3, Bea).*
+
+Pool P17 (Claudia, 00:20): can a player rebind every action, is the change kept in `user://`, and does
+a broken file of changes stop the game (as Iteration 267 asked of the other files)?
+
+**What was missing, before**
+- Nothing could be rebound. The controls came only from the mods' files; there was no screen and
+  no file of the player's own.
+- Four controls were read by their key code in the scripts, so even a mod could not move them:
+  F1 (every control, and putting the how-to-play card away: `core/main.gd`, `core/howto.gd`), the
+  number keys 1 to 9 (bare hands and the weapons: `core/player.gd`) and the up and down arrows (the
+  radio's volume: `core/radio.gd`).
+- `Controls.setup` only ever added bindings, so it could never take one away (a rebind needs that).
+
+**What changed**
+- `core/controls.gd`: the player's changes are kept in `user://controls.json`
+  (`{"form": 1, "actions": {"jump": {"keys": ["J"]}}}`). A part named there (keys, or a pad's buttons
+  and axes) replaces the files' part of that action; the rest stays as the files say. `load_user`
+  reads it in a window's run only, as `options.cfg` is read (`core/main.gd`, `_setup_input`). Each
+  run of `setup` (`_bind`) now gives an action it made exactly what the files and the changes say,
+  old bindings cleared first. Godot's own `ui_accept` and `ui_cancel` cannot be changed, so a menu
+  can always be left. `rebind`, `reset` and `save_user` do the work; `bound_text` says it in words.
+- A broken file is said in a `FILES dropped: controls.json: ...` line, the same form as Iteration
+  267's, and the files' controls are used. Junk, empty, cut short or with no list of actions, it
+  is all set aside. Bindings of the wrong kind (no such key, a number, an action given as text, a
+  `ui_` action) are each dropped and named, and the good ones kept. A part whose every entry is
+  wrong keeps the files' part, not an empty one. A folder in the file's place is said and left
+  alone: changes then last until the game is closed. A later form is read for what this build
+  knows. It is read with `JSON.new().parse`, which puts no engine `ERROR` line in the log.
+- **The Keys tab** (`core/remap.gd`): a third tab in the options (Esc, or Start), in the same window
+  and font. It has a row for every action, grouped (on foot, hands and weapons, driving and flying,
+  building, anywhere), each with its key, its pad button and "As shipped"; under them, "Every key as
+  shipped". Click a key or a button, then press the new one. In the pad column a button counts, or
+  a stick or trigger pushed past 0.6. Nothing else in the game sees that press. A click, or six
+  seconds of nothing, leaves the binding as it was. The rows and their names are data: a new
+  `"remap"` part in `mods/base/controls/default.json` (format in `core/controls.gd`). An action no
+  section names still gets a row, under "Other", so a mod's new action can be rebound too.
+- The four hard-coded controls are now actions in the file: `help` (F1), `slot_1` to `slot_9` (1 to
+  9) and `radio_louder` and `radio_quieter` (Up, Down). Each has its line in the list of every
+  control. Iteration 281's pad map (`tools/padmap.py`) had listed them under `"raw"` (inputs the
+  code reads itself). They are out of that list now, with their pad routes moved onto the actions.
+  Both changes landed at once; the merge kept that iteration's `hold_further` and `hold_nearer`,
+  which have rows on the Keys tab.
+- `tools/remap.gd` (`-- --host --remap`), ending `REMAP: PASS`, with 23 verdicts:
+  - R1: every action the files bind has a row on the tab (66 actions; 64 rows, every one but the two `ui_`).
+  - R2: no script in `core/` reads a key by its code.
+  - R3: jump rebound to J and to a pad's RB. J and RB jump, Space and A no longer do, and the file
+    holds it. A J sent through `Input` holds jump.
+  - R4: the input restarted from nothing (`InputMap.load_from_project_settings`, the file read
+    again, `setup` again) still has J and RB, with the rest as shipped. "As shipped" then brings back
+    Space and A, and the file forgets them.
+  - R5: the tab used as a player uses it. A click on crouch's key and K pressed gives K; the right
+    trigger pulled gives crouch's pad; a click while it waits changes nothing; "Every key as shipped"
+    resets it all.
+  - R6: F1's list rebound to F2 opens on F2, and F1 no longer opens it.
+  - R7: seven broken files.
+  It writes only its own file, `user://remap_test.json`, removed at the end. It is in
+  `tools/sweep.json` and in `CONTRIBUTING.md`.
+- `tools/options.gd`: its check of the tabs now wants three, the third called "Keys" (stricter: it
+  wanted exactly two).
+- `core/main.gd`, small: `--remap`, `load_user` at `_setup_input`, and `_input` stands aside
+  while the Keys tab waits for a key.
+
+**What was verified**
+- Load check `-- --host --port=24621 --dump=8`: 382 `DUMP` lines, exit 0, no `ERROR` or
+  `Parse Error`, before and after the rebase. Right after the rebase the newly pushed quarry models
+  were not yet imported in this checkout, which gave `Parse Error`s from the quarry blocks. A
+  `--import` cleared them; they had nothing to do with this change.
+- `-- --host --remap`: **REMAP: PASS**, 23 of 23, before and after the rebase.
+- It can fail. `OC_REMAP_FAULT=keep` (nothing written) gives `REMAP: FAIL (3)`: the file holds
+  nothing, and after the restart jump is Space again. `OC_REMAP_FAULT=erase` (old bindings never
+  cleared) gives `FAIL (10)`: Space still jumps beside J, and every broken-file case keeps K. My first
+  run failed R3 "the file holds it" on a wrong check (it compared dictionaries as text, so key order
+  counted); the check was mended and the code left alone.
+- `--hints`: HINTS: PASS. `--howto`, host and guest side by side: HOWTO: PASS on both, including
+  "every action in the input map has a line in the list" and "the card reads the bindings".
+  `tools/padmap.py`: PADMAP: PASS, and `--break raw` still goes red.
+- `--options`: one FAIL left, `home_hull.gd:161 makes 's' and never sets its bus`. That script came
+  from Iteration 254 and was not touched here. Before the tab check was changed, it also failed on
+  "two tabs", which this change caused.
+
+**What was not verified**
+- R2 was not shown failing. No script reads a key by its code any more, so there was nothing to
+  catch; it guards against the next one.
+- Nobody has used the tab with a window or a real pad: `--ui` (does everything fit the screen?) and
+  `--playtest` need a window and were not run. The options window is wider now (the Keys tab's
+  list is 760 px), and the `--ui` check in the sweep will say whether it still fits. The playtest
+  presses keys 1 to 4 with their physical codes, and the slot actions are bound to physical keys,
+  so it should still choose weapons. That is not proven.
+- The mouse cannot be rebound. Its left and right buttons (fire and aim), its wheel (push and pull,
+  the radio dial) and the map's clicks stay in code. A key or pad button can be added to fire and
+  aim, but the click itself cannot be moved. That is the gap against "every control".
+- The F1 list, the hints and the how-to-play card still show the keys as shipped: their lines are
+  written in the file (`"[Space]"`), not read from the bindings. After a rebind, they are out of date.
+- Two actions may share a key (the files do it on purpose: W walks and drives). The tab does not
+  warn when a new key is already used elsewhere.
+- Rebinding a key replaces all of that action's keys with the one pressed: `menu_1` had both
+  1 and the number pad's 1. There is no way to add a second key.
+- Not in `tools/files.py`. R7 does those cases inside the running game, but not under a scratch
+  HOME at start-up as that tool does.
+
+**Backlog**: P17 done. Next if walaby wants it: the list of every control, the hints and the card
+read their keys from the bindings; a warning when a new key is already taken; a second key for an
+action; the mouse's buttons as bindings.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

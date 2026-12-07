@@ -318,7 +318,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--remap" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -463,6 +463,10 @@ func _ready() -> void:
 			var options_tool: Node = load("res://tools/options.gd").new()
 			add_child(options_tool)
 			options_tool.run(self)
+		elif arg == "--remap":           # development tool: rebinding a control, keeping it, and a broken file of them (tools/remap.gd), then quit
+			var remap_tool: Node = load("res://tools/remap.gd").new()
+			add_child(remap_tool)
+			remap_tool.run(self)
 		elif arg.begins_with("--mapaudit"):      # development tool: looks over every cell of the map for mistakes in its details (tools/map_audit.gd), then quits
 			var audit: Node = load("res://tools/map_audit.gd").new()
 			add_child(audit)
@@ -1436,6 +1440,8 @@ func _build_environment() -> void:
 
 ## Every key and pad button, from the mods' controls/ folder (core/controls.gd).
 func _setup_input() -> void:
+	# The player's own changes (the Keys tab, core/remap.gd), kept as the options are: a window's run only.
+	Controls.load_user((DisplayServer.get_name() != "headless" or OS.get_environment("OC_USER_FILES") == "1") and plays_only())
 	Controls.setup(Mods.data("controls"))
 	for problem in Controls.problems:
 		push_warning("controls: " + problem)
@@ -1444,6 +1450,8 @@ func _setup_input() -> void:
 ## Which device this machine's player is using (the hints and menus follow it).
 func _input(event: InputEvent) -> void:
 	Controls.note(event)
+	if Controls.listening:          # the Keys tab is waiting for a key or button (core/remap.gd)
+		return
 	# Esc, Start or a pad's B close an open menu before the menu itself sees them: a slider
 	# or button holding the focus would otherwise keep them.
 	if in_game and (spawn_menu.visible or rules_panel.visible or map_view.is_open() or options_panel.visible or bug_report.is_open()) \
@@ -4558,7 +4566,7 @@ func _build_rules_panel() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not in_game:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
+	if InputMap.has_action("help") and event.is_action_pressed("help"):
 		help.visible = not help.visible
 		return
 	var any_open := spawn_menu.visible or rules_panel.visible or map_view.is_open() or options_panel.visible

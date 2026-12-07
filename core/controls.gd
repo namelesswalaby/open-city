@@ -30,9 +30,18 @@ extends RefCounted
 ##              keep up with); a change of more than key_jump in one step is a key's
 ##     "rumble":   see core/rumble.gd (mods/base/controls/rumble.json)
 ## Files are read in mod order; a later mod's action replaces the earlier one whole, so a
-## mod can move one control without touching the rest. (Bindings are only ever added: an
-## action made by an earlier run of setup keeps what it was given then.) The mouse's buttons, wheel and
-## movement stay in code (core/player.gd) and are not rebound here.
+## mod can move one control without touching the rest. Each run of setup gives an action it
+## made exactly what the files (and the player's own changes) say now. The mouse's buttons,
+## wheel and movement stay in code (core/player.gd) and are not rebound here.
+##
+## The player's own changes (the Keys tab of the options, core/remap.gd) are kept in
+## USER_PATH, apart from the mods' files:
+##     { "form": 1, "actions": { "jump": { "keys": ["J"] }, "fire": { "buttons": ["rb"], "axes": [] } } }
+## A part named there (keys, or buttons and axes for a pad) replaces the files' part of that
+## action; a part not named keeps the files'. load_user reads it (a window's run only, as the
+## options are); a file that cannot be used is said in a `FILES dropped: controls.json` line
+## and the files' controls are used, and a binding that names no key is dropped and named.
+## `-- --host --remap` (tools/remap.gd) checks it.
 ##
 ## The look speed and the dead zone of the sticks can also be set in the options menu
 ## (core/options.gd keeps them as "pad_look" and "pad_dead", multipliers on these numbers).
@@ -62,6 +71,9 @@ extends RefCounted
 ##                and button the row shows really is bound to one of them
 ## A later mod's pad or help section of the same name replaces the earlier one whole.
 ## The how-to-play card (core/howto.gd) is the "howto" part, read the same way.
+## The Keys tab (core/remap.gd) is the "remap" part:
+##     "remap": { "foot": { "order": 10, "title": "On foot", "actions": [["jump", "Jump, climb"]] } }
+## an action no section names is still shown, under "Other", by its own name.
 
 const BUTTONS := {
 	"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y,
@@ -100,11 +112,22 @@ static var bound: Dictionary = {}       # action -> its definition as read (for 
 static var problems: Array = []         # names in the files that mean nothing (for the load check)
 static var pads: Dictionary = {}        # kind of pad -> what the files say of it
 static var help: Dictionary = {}        # section -> its title and rows, for the list of every control
+static var remap: Dictionary = {}       # the Keys tab's groups: section -> its title, order and [action, name] pairs (core/remap.gd)
 static var howto: Dictionary = {}       # the how-to-play card's parts (core/howto.gd, mods/base/controls/howto.json)
 static var kind := ""                   # the kind of the pad last touched ("" until one is)
 static var last_device := -1            # the pad touched last (its rumble and light: core/rumble.gd)
 static var kind_forced := ""            # from the options: draw this kind's buttons whatever is plugged in
 static var _kinds: Dictionary = {}      # device number -> [its name, its kind] (worked out once for each name)
+const USER_PATH := "user://controls.json"
+const USER_FORM := 1
+static var user: Dictionary = {}        # action -> the parts the player changed ({"keys": [...]}, {"buttons": [...], "axes": [...]})
+static var keep_user := false           # changes are written to user_path (a window's run: load_user)
+static var user_path := USER_PATH
+static var user_writes := 0             # times the file was written (for tests)
+static var dropped: Array = []         # why load_user set the file (or some of it) aside, as said in the log (for tests)
+static var listening := false           # the Keys tab waits for a key or button: nothing else takes it
+static var _made: Dictionary = {}       # actions setup made (so a later setup may clear them)
+static var _trigger_dead := 0.35
 
 ## Buttons every kind of pad draws the same way, unless its file says otherwise.
 const GENERIC := {
@@ -133,10 +156,11 @@ static func setup(files: Dictionary) -> void:
 	problems = []
 	pads = {}
 	help = {}
+	remap = {}
 	howto = {}
 	for id in files:              # (in the order the mods were loaded: Mods.data keeps it)
 		var f: Dictionary = files[id]
-		for part in [["pads", pads], ["help", help]]:
+		for part in [["pads", pads], ["help", help], ["remap", remap]]:
 			if f.get(part[0]) is Dictionary:
 				for key in f[part[0]]:
 					if f[part[0]][key] is Dictionary:
@@ -164,42 +188,199 @@ static func setup(files: Dictionary) -> void:
 		if f.has("trigger"):
 			trigger_dead = clampf(float(f["trigger"]), 0.05, 0.95)
 	bound = actions
+	_trigger_dead = trigger_dead
 	for action in actions:
-		var def: Dictionary = actions[action] if actions[action] is Dictionary else {}
-		var on_trigger := false
-		for ax in def.get("axes", []):
-			on_trigger = on_trigger or str(ax).begins_with("lt") or str(ax).begins_with("rt")
-		var dead := float(def.get("dead_zone", trigger_dead if on_trigger else STICK_DEAD))
-		if not InputMap.has_action(action):
-			InputMap.add_action(action, clampf(dead, 0.01, 0.99))
-		for key in def.get("keys", []):
-			var code := OS.find_keycode_from_string(str(key))
-			if code == KEY_NONE:
-				problems.append("%s: no key called %s" % [action, key])
-				continue
-			var ev := InputEventKey.new()
-			ev.physical_keycode = code
-			_add(action, ev)
+		_bind(action)
+
+
+## Give one action what the files and the player's changes say, and nothing else.
+static func _bind(action: String) -> void:
+	var def := def_of(action)
+	var on_trigger := false
+	for ax in def.get("axes", []):
+		on_trigger = on_trigger or str(ax).begins_with("lt") or str(ax).begins_with("rt")
+	var dead := clampf(float(def.get("dead_zone", _trigger_dead if on_trigger else STICK_DEAD)), 0.01, 0.99)
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, dead)
+		_made[action] = true
+	elif (_made.has(action) or user.has(action)) and OS.get_environment("OC_REMAP_FAULT") != "erase":
+		InputMap.action_erase_events(action)      # (Godot's own ui_ actions keep theirs: the player cannot change them)
+		InputMap.action_set_deadzone(action, dead)
+	for key in def.get("keys", []):
+		var code := OS.find_keycode_from_string(str(key))
+		if code == KEY_NONE:
+			problems.append("%s: no key called %s" % [action, key])
+			continue
+		var ev := InputEventKey.new()
+		ev.physical_keycode = code
+		_add(action, ev)
+	for b in def.get("buttons", []):
+		if not BUTTONS.has(str(b)):
+			problems.append("%s: no pad button called %s" % [action, b])
+			continue
+		var ev := InputEventJoypadButton.new()
+		ev.device = -1
+		ev.button_index = BUTTONS[str(b)]
+		_add(action, ev)
+	for ax in def.get("axes", []):
+		var s := str(ax)
+		var way := -1.0 if s.ends_with("-") else 1.0
+		var axis_name := s.trim_suffix("-").trim_suffix("+")
+		if not AXES.has(axis_name):
+			problems.append("%s: no pad axis called %s" % [action, s])
+			continue
+		var ev := InputEventJoypadMotion.new()
+		ev.device = -1
+		ev.axis = AXES[axis_name]
+		ev.axis_value = way
+		_add(action, ev)
+
+
+## An action as it is bound now: the files' definition with the player's changed parts over it.
+static func def_of(action: String) -> Dictionary:
+	var def: Dictionary = (bound[action] as Dictionary).duplicate() if bound.get(action) is Dictionary else {}
+	for part in user.get(action, {}):
+		def[part] = user[action][part]
+	return def
+
+
+## The player's own controls: read user_path if `use_file` (a window's run), else none.
+static func load_user(use_file: bool) -> void:
+	user = {}
+	dropped = []
+	keep_user = use_file
+	if not use_file:
+		return
+	var quiet := OS.get_environment("OC_FILES_FAULT") == "controls"
+	var why := ""
+	var wrong: Array = []
+	if DirAccess.dir_exists_absolute(user_path):
+		why = "a folder where the file goes; the files' controls used, and nothing rebound will be kept"
+		keep_user = false
+	elif FileAccess.file_exists(user_path):
+		var text := FileAccess.get_file_as_string(user_path)
+		var json := JSON.new()                  # (not JSON.parse_string, which puts an engine ERROR line in the log for a broken file)
+		var data = json.data if text.strip_edges() != "" and json.parse(text) == OK else null
+		if text.strip_edges() == "":
+			why = "it is empty; the files' controls used"
+		elif not (data is Dictionary):
+			why = "it could not be read; the files' controls used, and the next change writes it anew"
+		elif not (data.get("actions") is Dictionary):
+			why = "it has no list of actions; the files' controls used"
+		else:
+			for a in data["actions"]:
+				var d = data["actions"][a]
+				if not (d is Dictionary) or str(a).begins_with("ui_"):
+					wrong.append(str(a))
+					continue
+				var kept := {}
+				for part in ["keys", "buttons", "axes"]:
+					if not d.has(part):
+						continue
+					if not (d[part] is Array):
+						wrong.append("%s/%s" % [a, part])
+						continue
+					var list: Array = []
+					for v in d[part]:
+						if v is String and named(part, v):
+							list.append(v)
+						else:
+							wrong.append("%s/%s %s" % [a, part, v])
+					if not list.is_empty() or (d[part] as Array).is_empty():      # (an empty list: the player cleared it; all wrong: the files' kept)
+						kept[part] = list
+				if not kept.is_empty():
+					user[str(a)] = kept
+	if not wrong.is_empty():
+		why += ("; " if why != "" else "") + "%d binding(s) this game cannot read, the files' used for them: %s" % [wrong.size(), ", ".join(wrong)]
+	if why != "" and not quiet:
+		dropped.append(why)
+		print("FILES dropped: controls.json: " + why)
+
+
+## Whether `v` is a name the files may use in `part` ("keys", "buttons" or "axes").
+static func named(part: String, v: String) -> bool:
+	match part:
+		"keys":
+			return OS.find_keycode_from_string(v) != KEY_NONE
+		"buttons":
+			return BUTTONS.has(v)
+		"axes":
+			return AXES.has(v.trim_suffix("-").trim_suffix("+"))
+	return false
+
+
+## The player changes one action: `part` "keys" (key names) or "pad" (button and axis names,
+## each sorted into its own list). Bound at once, and kept.
+static func rebind(action: String, part: String, names: Array) -> void:
+	if not bound.has(action) or action.begins_with("ui_"):
+		return
+	var own: Dictionary = user.get(action, {})
+	if part == "keys":
+		own["keys"] = names.filter(func(n): return named("keys", str(n)))
+	else:
+		own["buttons"] = names.filter(func(n): return named("buttons", str(n)))
+		own["axes"] = names.filter(func(n): return not BUTTONS.has(str(n)) and named("axes", str(n)))
+	user[action] = own
+	_bind(action)
+	save_user()
+
+
+## Back to what the files say: one action, or every one ("").
+static func reset(action: String = "") -> void:
+	var which: Array = user.keys() if action == "" else [action]
+	for a in which:
+		user.erase(a)
+		if bound.has(a):
+			_bind(a)
+	save_user()
+
+
+## Write the player's changes (only a window's run keeps them).
+static func save_user() -> bool:
+	if not keep_user or OS.get_environment("OC_REMAP_FAULT") == "keep":
+		return false
+	var f := FileAccess.open(user_path, FileAccess.WRITE)
+	if f == null:
+		print("FILES dropped: controls.json: it could not be written (%s); the change holds until the game is closed" % error_string(FileAccess.get_open_error()))
+		return false
+	f.store_string(JSON.stringify({"form": USER_FORM, "actions": user}, "\t") + "\n")
+	f.close()
+	user_writes += 1
+	return true
+
+
+## What an action is bound to now, in words: its keys ("keys") or its pad's ("pad").
+static func bound_text(action: String, part: String) -> String:
+	var def := def_of(action)
+	var out: Array = []
+	if part == "keys":
+		out = (def.get("keys", []) as Array).duplicate()
+	else:
 		for b in def.get("buttons", []):
-			if not BUTTONS.has(str(b)):
-				problems.append("%s: no pad button called %s" % [action, b])
-				continue
-			var ev := InputEventJoypadButton.new()
-			ev.device = -1
-			ev.button_index = BUTTONS[str(b)]
-			_add(action, ev)
+			out.append(plain("{%s}" % b))
 		for ax in def.get("axes", []):
 			var s := str(ax)
-			var way := -1.0 if s.ends_with("-") else 1.0
-			var axis_name := s.trim_suffix("-").trim_suffix("+")
-			if not AXES.has(axis_name):
-				problems.append("%s: no pad axis called %s" % [action, s])
-				continue
-			var ev := InputEventJoypadMotion.new()
-			ev.device = -1
-			ev.axis = AXES[axis_name]
-			ev.axis_value = way
-			_add(action, ev)
+			var n := s.trim_suffix("-").trim_suffix("+")
+			if n == "lt" or n == "rt":
+				out.append(plain("{%s}" % n))
+			else:
+				var stick := "left stick" if n.begins_with("left") else "right stick"
+				var way := ("left" if s.ends_with("-") else "right") if n.ends_with("_x") else ("up" if s.ends_with("-") else "down")
+				out.append("%s %s" % [stick, way])
+	return " / ".join(out) if not out.is_empty() else "-"
+
+
+## A pad's button or stick as a name rebind takes ("" for one that is not).
+static func pad_name(event: InputEvent) -> String:
+	if event is InputEventJoypadButton:
+		for n in BUTTONS:
+			if BUTTONS[n] == event.button_index and n != "guide":
+				return n
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.6:
+		for n in AXES:
+			if AXES[n] == event.axis:
+				return n if n == "lt" or n == "rt" else n + ("-" if event.axis_value < 0.0 else "+")
+	return ""
 
 
 ## Add a binding once. (setup runs again each time the game goes back to the title screen.)

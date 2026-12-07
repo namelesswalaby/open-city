@@ -140,7 +140,7 @@ func run(m: Node) -> void:
 	var was_open: bool = panel.visible or Net.ui_open
 	await _esc()
 	var opened: bool = panel.visible and Net.ui_open
-	var tab_ok: bool = panel.tabs.get_tab_count() == 2 and panel.tabs.current_tab == 0 and panel.tabs.get_tab_title(0) == "Sound"
+	var tab_ok: bool = panel.tabs.get_tab_count() == 3 and panel.tabs.current_tab == 0 and panel.tabs.get_tab_title(0) == "Sound" and panel.tabs.get_tab_title(2) == "Keys"      # (Keys: core/remap.gd, tools/remap.gd)
 	var rows_ok: bool = panel._sliders.size() == Options.MIX.size()
 	for row in Options.MIX:
 		rows_ok = rows_ok and panel._sliders.has(row[0]) and panel._sliders[row[0]].is_visible_in_tree()

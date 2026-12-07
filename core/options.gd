@@ -1,7 +1,7 @@
 extends PanelContainer
 ## The options menu (Esc), and what it keeps: this machine's own settings, which are not
-## the game's rules and are never sent to anyone. Two tabs: "Sound", the mixer, and "Game"
-## (hints, controls, the pad).
+## the game's rules and are never sent to anyone. Three tabs: "Sound", the mixer, "Game"
+## (hints, controls, the pad) and "Keys" (every control rebound: core/remap.gd).
 ##
 ## The mixer: a level each, in dB, every one on buses of its own (MIX below):
 ##
@@ -50,6 +50,7 @@ extends PanelContainer
 const Controls := preload("res://core/controls.gd")
 const Rumble := preload("res://core/rumble.gd")
 const MenuTheme := preload("res://core/menu_theme.gd")
+const Remap := preload("res://core/remap.gd")
 const WRAP_WIDE := 520                   # the longest a line of the Game tab runs before it wraps
 const LEAST := -41.0
 const MOST := 6.0
@@ -97,7 +98,8 @@ static var speed_unit := ""              # the driving HUD's speed: "km/h", "mph
 static var writes := 0                   # times the file was written (for tests)
 static var _buses: Dictionary = {}       # bus name -> [group, the level it has with the group at 0]
 
-var tabs: TabContainer                   # "Sound" (the mixer) and "Game"
+var tabs: TabContainer                   # "Sound" (the mixer), "Game" and "Keys"
+var keys_tab: Control                    # core/remap.gd
 var _sliders: Dictionary = {}
 var _readouts: Dictionary = {}
 var _hints_box: CheckBox
@@ -551,6 +553,8 @@ func _ready() -> void:
 		_kind_pick.set_item_metadata(_kind_pick.item_count - 1, k)
 	_kind_pick.item_selected.connect(func(i: int): set_pad_kind(str(_kind_pick.get_item_metadata(i))))
 	kind_row.add_child(_kind_pick)
+	keys_tab = Remap.new()
+	tabs.add_child(keys_tab)
 	list = all
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
@@ -628,6 +632,8 @@ func refresh() -> void:
 		_run_box.set_pressed_no_signal(run_toggle)
 	if _mph_box != null:
 		_mph_box.set_pressed_no_signal(speed_unit == "mph")
+	if keys_tab != null:
+		keys_tab.refresh()
 	if _kind_pick != null:
 		for i in _kind_pick.item_count:
 			if str(_kind_pick.get_item_metadata(i)) == pad_kind:

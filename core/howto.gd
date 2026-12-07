@@ -103,7 +103,7 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not _panel.visible:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
+	if InputMap.has_action("help") and event.is_action_pressed("help"):
 		hide_card()                       # (and the game's F1 shows every control)
 		return
 	var on_title: bool = main == null or not main.in_game

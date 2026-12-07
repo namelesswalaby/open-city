@@ -53,18 +53,26 @@
     "menu_8":      { "keys": ["Kp 8", "8"], "pad_route": "the spawn menu's buttons take the pad's focus: the d-pad moves, A chooses, B closes" },
     "menu_9":      { "keys": ["Kp 9", "9"], "pad_route": "the spawn menu's buttons take the pad's focus: the d-pad moves, A chooses, B closes" },
     "menu_back":   { "keys": ["Kp 0", "0"], "pad_route": "the spawn menu's buttons take the pad's focus: the d-pad moves, A chooses, B closes" },
+    "slot_1":      { "keys": ["1"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "slot_2":      { "keys": ["2"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "slot_3":      { "keys": ["3"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "slot_4":      { "keys": ["4"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "slot_5":      { "keys": ["5"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "slot_6":      { "keys": ["6"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "slot_7":      { "keys": ["7"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "slot_8":      { "keys": ["8"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "slot_9":      { "keys": ["9"], "pad_route": "LB and RB step through the weapons, bare hands among them" },
+    "radio_louder":  { "keys": ["Up"], "pad_route": "options (Start), the Radio slider" },
+    "radio_quieter": { "keys": ["Down"], "pad_route": "options (Start), the Radio slider" },
+    "help":        { "keys": ["F1"], "pad_route": "options (Start), then Every control; Start puts the how-to-play card away" },
     "ui_accept":   { "buttons": ["a"], "key_route": "Enter and Space, Godot's own" },
     "ui_cancel":   { "buttons": ["b"], "key_route": "Escape, Godot's own" }
   },
   "raw": {
     "about": "What the code listens for outside the actions above: a key or mouse button it reads itself. Each says how a pad does the same (pad_route) or plainly that it cannot yet (pad_gap). tools/padmap.py fails when the code reads one that is not here.",
-    "help_f1":      { "file": "core/main.gd", "inputs": ["KEY_F1"], "what": "every control", "pad_route": "options (Start), then Every control" },
-    "card_f1":      { "file": "core/howto.gd", "inputs": ["KEY_F1"], "what": "put the how-to-play card away", "pad_route": "Start puts it away" },
-    "weapon_keys":  { "file": "core/player.gd", "inputs": ["KEY_1", "KEY_9"], "what": "bare hands, a weapon by its number", "pad_route": "LB and RB step through the weapons, bare hands among them" },
     "click":        { "file": "core/player.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT"], "what": "punch, fire, pick up; aim, guard, freeze; come back when dead", "pad_route": "RT and LT (the fire and aim actions); A or RT to come back" },
     "hold_dist":    { "file": "core/player.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "push or pull what you hold", "pad_route": "while holding it, the d-pad: up pushes, down pulls (hold_further, hold_nearer)" },
     "radio_wheel":  { "file": "core/radio.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the radio dial", "pad_route": "LB and RB in a car (radio_next, radio_prev)" },
-    "radio_volume": { "file": "core/radio.gd", "inputs": ["KEY_UP", "KEY_DOWN"], "what": "the radio's volume", "pad_route": "options (Start), the Radio slider" },
     "map_mouse":    { "file": "core/map_view.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT", "MOUSE_BUTTON_MIDDLE", "MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the map: a waypoint, clear it, teleport, zoom, drag", "pad_route": "the left stick moves it, RT closer, LT further, A the waypoint under the cross (core/map_view.gd)" },
     "update_cancel": { "file": "core/updater.gd", "inputs": ["MOUSE_BUTTON_LEFT"], "what": "cancel an update while it downloads", "pad_gap": "a click only (the updater is the PC's: asked for, not changed here)" }
   },
@@ -77,7 +85,34 @@
     "trigger": { "dead_zone": 0.04, "curve": 1.0 }
   },
   "steering": { "rate": 2.5, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4 },
-  "pads": {
+  "remap": {
+    "foot": { "order": 10, "title": "On foot", "actions": [
+      ["move_fwd", "Walk forward"], ["move_back", "Walk back"], ["move_left", "Step left"], ["move_right", "Step right"],
+      ["look_left", "Look left"], ["look_right", "Look right"], ["look_up", "Look up"], ["look_down", "Look down"],
+      ["jump", "Jump, climb"], ["sprint", "Run"], ["crouch", "Crouch, dive"], ["auto_move", "Walk on by itself"],
+      ["use", "Use, get in, open"], ["ride", "Get in as a passenger"], ["who", "Who is that"], ["view", "Camera"]
+    ] },
+    "hands": { "order": 20, "title": "Hands and weapons", "actions": [
+      ["fire", "Punch, fire, pick up (as well as the left mouse button)"], ["aim", "Aim, guard, freeze (as well as the right mouse button)"],
+      ["hold_further", "Push what you hold away (as well as the wheel)"], ["hold_nearer", "Pull what you hold nearer (as well as the wheel)"],
+      ["weapon_next", "Next weapon"], ["weapon_prev", "Weapon before"], ["gun", "Tank: fire the gun"],
+      ["slot_1", "Bare hands"], ["slot_2", "Weapon 2"], ["slot_3", "Weapon 3"], ["slot_4", "Weapon 4"], ["slot_5", "Weapon 5"],
+      ["slot_6", "Weapon 6"], ["slot_7", "Weapon 7"], ["slot_8", "Weapon 8"], ["slot_9", "Weapon 9"]
+    ] },
+    "drive": { "order": 30, "title": "Driving and flying", "actions": [
+      ["drive_fwd", "Accelerate"], ["drive_back", "Brake, reverse"], ["steer_left", "Steer left"], ["steer_right", "Steer right"],
+      ["handbrake", "Handbrake"], ["pitch_up", "Nose up"], ["pitch_down", "Nose down"], ["horn", "Horn"], ["siren", "Siren"],
+      ["radio_next", "Radio: next station"], ["radio_prev", "Radio: station before"], ["radio_louder", "Radio louder"], ["radio_quieter", "Radio quieter"]
+    ] },
+    "build": { "order": 40, "title": "Building", "actions": [
+      ["menu", "Spawn menu"], ["weld", "Weld"], ["unweld", "Unweld"], ["undo", "Undo"], ["remove", "Remove"], ["rules", "Rules"],
+      ["menu_1", "Menu: 1"], ["menu_2", "Menu: 2"], ["menu_3", "Menu: 3"], ["menu_4", "Menu: 4"], ["menu_5", "Menu: 5"],
+      ["menu_6", "Menu: 6"], ["menu_7", "Menu: 7"], ["menu_8", "Menu: 8"], ["menu_9", "Menu: 9"], ["menu_back", "Menu: back a screen"]
+    ] },
+    "any": { "order": 50, "title": "Anywhere", "actions": [
+      ["pause", "Options (this menu)"], ["map", "Map"], ["help", "Every control"]
+    ] }
+  },  "pads": {
     "xbox": {
       "name": "Xbox", "order": 10, "default": true,
       "match": ["xbox", "x-box", "xinput", "microsoft"],
@@ -132,8 +167,8 @@
       { "what": "punch, fire, pick up", "keys": "[Left mouse]", "pad": "{rt}", "actions": ["fire"] },
       { "what": "aim down the sights (a gun), guard, freeze a thing", "keys": "[Right mouse]", "pad": "{lt}", "actions": ["aim"] },
       { "what": "push, pull a thing you hold", "keys": "[Wheel]", "pad": "{up} {down}", "actions": ["hold_further", "hold_nearer"] },
-      { "what": "bare hands", "keys": "[1]" },
-      { "what": "weapons", "keys": "[2] to [9]", "pad": "{lb} {rb}", "actions": ["weapon_prev", "weapon_next"] }
+      { "what": "bare hands", "keys": "[1]", "actions": ["slot_1"] },
+      { "what": "weapons", "keys": "[2] to [9]", "pad": "{lb} {rb}", "actions": ["weapon_prev", "weapon_next", "slot_2", "slot_3", "slot_4", "slot_5", "slot_6", "slot_7", "slot_8", "slot_9"] }
     ] },
     "build": { "order": 30, "title": "Building", "rows": [
       { "what": "spawn menu", "keys": "[Q]", "pad": "{up}", "actions": ["menu"] },
@@ -151,7 +186,7 @@
       { "what": "horn", "keys": "[H]", "pad": "{b}", "actions": ["horn"] },
       { "what": "siren", "keys": "[T]", "pad": "{x}", "actions": ["siren"] },
       { "what": "radio dial", "keys": "[,] [.]", "pad": "{lb} {rb}", "actions": ["radio_prev", "radio_next"] },
-      { "what": "radio volume", "keys": "[Up] [Down]" },
+      { "what": "radio volume", "keys": "[Up] [Down]", "actions": ["radio_louder", "radio_quieter"] },
       { "what": "the driver's eyes", "keys": "[V]", "pad": "{r3}", "actions": ["view"] },
       { "what": "the gauges, bottom right: speed, gear, damage, the station", "keys": "on screen" }
     ] },
@@ -191,7 +226,8 @@
       { "what": "options", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
       { "what": "report a bug: options, then Report a bug", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
       { "what": "in a menu: choose, go back (Esc)", "keys": "click", "pad": "{a} {b}", "actions": ["ui_accept", "ui_cancel"] },
-      { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control" }
+      { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control", "actions": ["help", "pause"] },
+      { "what": "change any key or button: options, then the Keys tab", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] }
     ] }
   }
 }

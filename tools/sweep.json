@@ -38,6 +38,7 @@
     {"name": "walkabout", "args": ["--host", "--walkabout"], "pass": "^WALKABOUT: PASS"},
     {"name": "hurtcost", "args": ["--host", "--hurtcost"], "pass": "^HURTCOST: PASS", "alone": true},
     {"name": "options", "args": ["--host", "--options"], "pass": "^OPTIONS: PASS"},
+    {"name": "remap", "args": ["--host", "--remap"], "pass": "^REMAP: PASS"},
     {"name": "hints", "args": ["--host", "--hints"], "pass": "^HINTS: PASS"},
     {"name": "minimap", "args": ["--host", "--minimap"], "pass": "^MINIMAP: PASS"},
     {"name": "arrest", "args": ["--host", "--arrest"], "pass": "^ARREST: PASS"},

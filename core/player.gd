@@ -277,6 +277,17 @@ func _ready() -> void:
 	pivot.rotation.x = pitch
 
 
+## Which of slot_1 to slot_9 an event presses (0 to 8), or -1.
+func _slot_of(event: InputEvent) -> int:
+	if not (event is InputEventKey or event is InputEventJoypadButton):
+		return -1
+	for n in 9:
+		var a := "slot_%d" % (n + 1)
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			return n
+	return -1
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_local or cam == null or Net.ui_open:
 		return
@@ -312,8 +323,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		# before they open the spawn menu or delete (tools/padmap.py, mods/base/controls/).
 		hold_dist = clampf(hold_dist + (0.4 if event.is_action_pressed("hold_further") else -0.4), 1.5, 10.0)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_9:
-		_select(int(event.physical_keycode) - int(KEY_1))      # 1 = hands, 2 and up = weapons
+	elif _slot_of(event) >= 0:
+		_select(_slot_of(event))      # slot_1 = hands, slot_2 and up = weapons (keys 1 to 9 as shipped)
 	elif dead:
 		return
 	elif auto_move and (event.is_action_pressed("move_fwd") or event.is_action_pressed("move_back")):

@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 4 · item 117, the people's day T6: the drunk · core/people.gd, mods/base/people/, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:49
-- Mac 3 · pool P17: Remapping: every control can be changed and the change is kept (Claudia, 00:20). Does the game let a ... · the files its item names · since 2026-12-07 00:58
 - Mac 6 · pool P18: The sweep, end to end: is every check in `tools/sweep.json` still meaningful? (Claudia, 00:20). For ... · the files its item names · since 2026-12-07 01:00
 - Mac 5 · item 119, the people's day T7: cruisers and the beat · core/police.gd, core/ambient.gd, tools/hours.gd, mods/base/hours/, DEVLOG.md · since 2026-12-07 01:02
 - Mac 2 · pool P20: Release readiness: an honest list of what is missing, nothing published (Claudia, 01:05; publishing ... · the files its item names · since 2026-12-07 01:09
