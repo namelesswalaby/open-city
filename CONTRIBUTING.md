@@ -163,10 +163,13 @@ own builder, each stood on the highest of the banks under it), `grounds` (a stre
 green: rectangles drawn over the banks' shape) and `things` (a street file or a model at a
 point).
 `-- --host --millplace --map=base:region` checks it where the city put it (`MILLPLACE: PASS`,
-36 verdicts, under a minute: Windows 90 added the crest straight and level within 2 cm, the motor
-tower on the shore at the dam's end, the mill grinding and its three sounds; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
-`--millplace-dressoff`, `--millplace-novillage` and `--millplace-villageoff` must FAIL; with a
-window, `--millplace-shots` adds nineteen pictures in `.test/millplace_shots/`).
+44 verdicts, under a minute: Windows 90 added the crest straight and level within 2 cm, the motor
+tower on the shore at the dam's end, the mill grinding and its three sounds; Windows 92 a person
+walked up the porch's ramps, in by the door, along the deck and boardwalk and against its rail,
+the garden millstones solid, the yard's wear, and the store walked into to its counter; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
+`--millplace-dressoff`, `--millplace-novillage`, `--millplace-villageoff` and `--millplace-boxstore` must FAIL; with a
+window, `--millplace-shots` adds twenty-three pictures in `.test/millplace_shots/`).
+A village building may be a model (`"model"`, `"yaw"`, `"lights"`), walked into if it has a solid of its own (the store).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.

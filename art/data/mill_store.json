@@ -1,0 +1,85 @@
+{
+  "model": "mill_store",
+  "file": "mods/base/models/mill_store.glb",
+  "bytes": 682500,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.34,
+  "triangles": 12708,
+  "size_m": [
+    13.6,
+    14.2,
+    10.5
+  ],
+  "roles": [
+    "barrel",
+    "board_line",
+    "boards",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "roof",
+    "sack",
+    "shelf",
+    "sign",
+    "timber",
+    "tin_blue",
+    "tin_green",
+    "tin_red",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "The mill village's general store: frame, 13 x 12 m, two storeys, its gable and blank sign to the street, a tin awning; one room walked into on the ground floor: a counter, shelves of goods, barrels, a stove. Zero on the ground at the door's level in the middle; the front (the door) to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12168,
+      "roles": [
+        "footing",
+        "floor",
+        "dark",
+        "boards",
+        "board_line",
+        "trim",
+        "glass",
+        "roof",
+        "sign",
+        "counter",
+        "timber",
+        "iron",
+        "shelf",
+        "tin_red",
+        "tin_blue",
+        "tin_green",
+        "sack",
+        "tin_yellow",
+        "barrel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 540,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

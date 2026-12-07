@@ -34,6 +34,15 @@ extends Node
 ##     it, out of the water, solid, clear of the others, of the street, the bridge's road and
 ##     the mill; the main street runs level along the bank. --millplace-novillage takes it
 ##     away and --millplace-villageoff lifts it 2 m, to see those checks fail.
+##   - from walaby's reference (Windows 92): a person (a capsule 0.35 m round, walked by
+##     move_and_slide) walks up the porch's two front ramps onto the raised
+##     porch, in through the main door and down its inside ramp to the ground floor; along the
+##     porch onto the deck and the boardwalk to its landing over the creek's bank, never lower
+##     than the boards; is held by the boardwalk's rail when walked off its side; the old
+##     millstones stood on edge are solid; the yard's wear is drawn over it; and the store is
+##     walked into from the street, through its door to the counter, under its ceiling, its
+##     counter and shelves solid, three lamps lit. --millplace-boxstore makes the store the old
+##     solid box again, to see the store's checks fail.
 ## Ends with MILLPLACE: PASS or FAIL. --millplace-off stands the set 3 m too high and turned a
 ## quarter turn off the flow, to see the checks fail.
 
@@ -141,6 +150,7 @@ func run(m: Node) -> void:
 	await _banks(set_node, nobanks)
 	await _dress(set_node)
 	await _village(set_node)
+	await _reference(set_node)
 
 	# The banks, as numbers.
 	var mill: Node3D = set_node.find_child("Mill", true, false) as Node3D
@@ -206,6 +216,12 @@ func _shots(set_node: Node3D) -> void:
 		# the shallows below the west end; and the motor tower at the crest's east end.
 		["mill_from_across_the_dam", Vector3(-24, 1.4, 22), Vector3(50, 6.0, -1)],
 		["motor_tower_at_the_dam_end", Vector3(34, 2.2, 14), Vector3(52, 6.0, -4.5)],
+		# Windows 92, from the reference: the porch's ramps and the garden millstones, the deck and
+		# boardwalk, and the store from the street and inside (its frame: front to the street, west).
+		["porch_ramps_and_garden_stones", mill_place * Vector3(4.0, 1.7, 21.0), mill_place * Vector3(-2.0, 0.8, 9.0)],
+		["deck_and_boardwalk", mill_place * Vector3(-19.0, 2.6, 13.0), mill_place * Vector3(-12.0, 0.3, -3.0)],
+		["store_from_the_street", Vector3(75.0, 6.0, -0.5), Vector3(89.0, 7.0, -9.5)],
+		["store_inside", Vector3(84.5, 5.9, -14.0), Vector3(91.0, 5.3, -6.0)],
 	]
 	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -570,6 +586,160 @@ func _village(set_node: Node3D) -> void:
 	over = aabb.position.y + lift - (along.min() as float)
 	_say(along.max() - along.min() < 0.3 and absf(over - 0.05) < 0.1 and r.size() == 4,
 		"the main street runs level along the bank: the ground under it %s, its surface %.2f over it" % [", ".join(along.map(func(x): return "%.2f" % x)), over])
+
+
+## Windows 92, from walaby's reference photographs: the porch's ramps, the deck and boardwalk with
+## rails, the garden millstones, the yard's wear (art/mill.py) and the store walked into
+## (art/mill_store.py, put in the village by core/blocks/village.gd). Places in the models' own
+## frames, as their scripts give them.
+const PY := 0.3                                   # art/mill.py: the porch deck's top
+const PZ := 9.0                                   # the porch's front (S + 3.5)
+const FRONT_RAMP_X := -3.45
+const FRONT_RAMP2_X := 3.45
+const DOOR_X := -2.8
+const UPRIGHT := [Vector2(-5.6, 9.35), Vector2(5.2, 9.35)]
+const STORE_DOOR_Z := 6.0                         # art/mill_store.py: the front wall (S)
+const COUNTER_FRONT := Vector2(2.0, 1.0)
+
+var walk_holder: Node3D
+
+
+func _reference(set_node: Node3D) -> void:
+	var args := OS.get_cmdline_user_args()
+	var v: Node3D = set_node.get_node_or_null("Village") as Node3D
+	if v != null and "--millplace-boxstore" in args:
+		var list: Array = v.buildings.duplicate(true)
+		for b in list:
+			if str(b.get("id", "")) == "store":
+				b.erase("model")
+				b["color"] = "#e8dcc0"
+				b["door"] = "west"
+		v.buildings = list
+		v.build()
+		for i in 3:
+			await get_tree().physics_frame
+	var mill: Node3D = set_node.find_child("Mill", true, false) as Node3D
+	if mill == null:
+		_say(false, "the mill is in the placed set")
+		return
+	var mt := mill.global_transform * Transform3D(Basis(), Vector3(0, 0, 28))      # the block puts the model 28 m along its z
+	var floor_y := mt.origin.y
+	walk_holder = Node3D.new()
+	walk_holder.name = "RefWalkers"
+	set_node.add_child(walk_holder)
+	var space := set_node.get_world_3d().direct_space_state
+
+	# Up the front ramp onto the porch, in through the main door and down its inside ramp.
+	var p := _walker(mt * Vector3(FRONT_RAMP_X, 0.2, PZ + 5.0))
+	var r1 := await _go(p, mt * Vector3(FRONT_RAMP_X, 0, PZ - 1.2), 8.0)
+	var on_porch := _feet(p) - floor_y
+	var r2 := await _go(p, mt * Vector3(DOOR_X, 0, 6.5), 4.0)
+	var r3 := await _go(p, mt * Vector3(DOOR_X, 0, 1.9), 6.0)
+	var inside := _feet(p) - floor_y
+	_say(r1 and r2 and r3 and absf(on_porch - PY) < 0.08 and absf(inside) < 0.08,
+		"up the porch's front ramp (feet %.2f over the street on the porch, %.2f wanted) and in by the main door down its ramp to the ground floor (feet %.2f)%s" % [on_porch, PY, inside, "" if r1 and r2 and r3 else " BLOCKED at %s" % ["the ramp" if not r1 else ("the door" if not r2 else "the inside ramp")]])
+	p.free()
+	# The second front ramp, east of the door.
+	var q := _walker(mt * Vector3(FRONT_RAMP2_X, 0.2, PZ + 5.0))
+	var r4 := await _go(q, mt * Vector3(FRONT_RAMP2_X, 0, PZ - 1.2), 8.0)
+	var east := _feet(q) - floor_y
+	_say(r4 and absf(east - PY) < 0.08, "up the porch's second front ramp, east of the door: feet %.2f over the street%s" % [east, "" if r4 else " BLOCKED"])
+	q.free()
+	# Along the porch onto the deck, the boardwalk, out to its landing; never lower than the boards.
+	var w := _walker(mt * Vector3(-5.5, PY + 0.2, 7.5))
+	var lows := [INF]                  # an array: a lambda keeps its own copy of a plain local
+	var reached := true
+	for goal in [Vector3(-10.0, 0, 6.5), Vector3(-12.3, 0, 1.0), Vector3(-12.3, 0, -10.3)]:
+		var ok: bool = await _go(w, mt * goal, 8.0, func(): lows[0] = minf(lows[0], _feet(w) - floor_y))
+		reached = reached and ok
+	var landing := mt.affine_inverse() * w.global_position
+	var low: float = lows[0]
+	_say(reached and absf(low - PY) < 0.08 and landing.z < -9.2,
+		"along the porch, the deck and the boardwalk to its landing over the bank (%.1f, %.1f): the feet never lower than %.2f over the street (the boards %.2f), the tailrace under it%s" % [landing.x, landing.z, low, PY, "" if reached else " BLOCKED"])
+	# The rail: walked off the boardwalk's side, it holds.
+	await _go(w, mt * Vector3(-12.3, 0, -4.0), 5.0)
+	await _go(w, mt * Vector3(-17.0, 0, -4.0), 3.0)
+	var held := mt.affine_inverse() * w.global_position
+	_say(held.x > -13.3 and absf(_feet(w) - floor_y - PY) < 0.08, "the boardwalk's rail holds a person walked off its side: at x %.2f (the rail at -13.3), feet %.2f" % [held.x, _feet(w) - floor_y])
+	w.free()
+	# The old millstones stood on edge are solid; the stack by the east ramp too.
+	var tops: Array = []
+	for u in UPRIGHT + [Vector2(7.9, 12.0)]:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(mt * Vector3(u.x, 3.0, u.y), mt * Vector3(u.x, -1.0, u.y)))
+		tops.append(-1.0 if hit.is_empty() else hit["position"].y - floor_y)
+	_say(tops[0] > 0.9 and tops[1] > 0.9 and tops[2] > 0.4, "the old millstones in the yard are solid: on edge %.2f and %.2f m tall, the stack %.2f" % [tops[0], tops[1], tops[2]])
+	# The yard's wear, drawn over the gravel.
+	var yard: MeshInstance3D = v.get_node_or_null("MillYard") as MeshInstance3D if v != null else null
+	var worn: Array = []
+	for n in ["YardWorn", "YardPath", "YardPathEast", "YardRutNorth", "YardRutSouth"]:
+		var g: Node = v.get_node_or_null(n) if v != null else null
+		if g != null and yard != null and float(g.get_meta("lift", 0.0)) > float(yard.get_meta("lift", 0.0)):
+			worn.append(n)
+	_say(worn.size() == 5, "the gravel yard's wear is drawn over it: %s" % ", ".join(worn))
+
+	# The store, walked into from the street to the counter.
+	var store: Node3D = v.find_child("store", true, false) as Node3D if v != null else null
+	if store == null or not store.has_meta("walk_in"):
+		_say(false, "the store is a model walked into (it is %s)" % ("missing" if store == null else "a solid box"))
+		_say(false, "the store's room: no model")
+		walk_holder.queue_free()
+		return
+	var st := store.global_transform
+	var c := _walker(st * Vector3(0, 0.2, STORE_DOOR_Z + 5.0))
+	var s1 := await _go(c, st * Vector3(0, 0, STORE_DOOR_Z - 1.0), 6.0)
+	var s2 := await _go(c, st * Vector3(COUNTER_FRONT.x, 0, COUNTER_FRONT.y), 6.0)
+	var at := st.affine_inverse() * c.global_position
+	var foot := at.y - 0.9
+	_say(s1 and s2 and absf(foot) < 0.08, "the store is walked into from the street, through its door to the counter: at (%.2f, %.2f) in the store, feet %.2f%s" % [at.x, at.z, foot, "" if s1 and s2 else " BLOCKED"])
+	c.free()
+	var from := st * Vector3(COUNTER_FRONT.x, 1.2, COUNTER_FRONT.y)
+	var up := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, st * Vector3(COUNTER_FRONT.x, 12.0, COUNTER_FRONT.y)))
+	var ceiling: float = -1.0 if up.is_empty() else (st.affine_inverse() * up["position"]).y
+	var counter := space.intersect_ray(PhysicsRayQueryParameters3D.create(st * Vector3(COUNTER_FRONT.x, 0.8, COUNTER_FRONT.y), st * Vector3(COUNTER_FRONT.x + 4.0, 0.8, COUNTER_FRONT.y)))
+	var cd: float = 99.0 if counter.is_empty() else from.distance_to(counter["position"] + Vector3(0, 0.4, 0))
+	var back := space.intersect_ray(PhysicsRayQueryParameters3D.create(st * Vector3(-0.5, 1.5, 0.0), st * Vector3(-0.5, 1.5, -8.0)))
+	var bz: float = 99.0 if back.is_empty() else (st.affine_inverse() * back["position"]).z
+	var lamps := store.find_children("*", "OmniLight3D", false, false).size()
+	_say(absf(ceiling - 3.6) < 0.1 and cd < 1.6 and bz > -5.8 and bz < -5.0 and lamps == 3,
+		"the store's room: its ceiling at %.2f m (3.6), the counter %.2f m in front of a customer, the back wall's shelves at z %.2f, %d lamps lit" % [ceiling, cd, bz, lamps])
+	walk_holder.queue_free()
+
+
+func _walker(at: Vector3) -> CharacterBody3D:
+	var body := CharacterBody3D.new()
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.8
+	shape.shape = capsule
+	body.add_child(shape)
+	body.floor_snap_length = 0.35
+	body.floor_max_angle = deg_to_rad(46.0)
+	walk_holder.add_child(body)
+	body.global_position = at + Vector3(0, 0.95, 0)
+	return body
+
+
+func _feet(body: CharacterBody3D) -> float:
+	return body.global_position.y - 0.9
+
+
+## Walks the body towards a point (its height ignored) at 3 m/s; true if it gets within 0.3 m.
+func _go(body: CharacterBody3D, goal: Vector3, seconds: float, each: Callable = Callable()) -> bool:
+	var left := seconds
+	while left > 0.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		left -= dt
+		var flat := Vector3(goal.x - body.global_position.x, 0, goal.z - body.global_position.z)
+		if flat.length() < 0.3:
+			return true
+		var vel := flat.normalized() * 3.0
+		body.velocity = Vector3(vel.x, body.velocity.y - 9.8 * dt if not body.is_on_floor() else 0.0, vel.z)
+		body.move_and_slide()
+		if each.is_valid() and body.is_on_floor():
+			each.call()
+	return false
 
 
 func _off_line(run: Array, p: Vector3) -> float:

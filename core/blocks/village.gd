@@ -15,6 +15,9 @@ extends Node3D
 ## Buildings, each as a block file has them (core/building_detail.gd says what they can carry):
 ## "id", "pos" [x, 0, z] (its middle, at its foot), "size" [w, h, d], "color", "facade",
 ## "roof", "roof_color", "front", "door". The height is found; "pos"'s y is ignored.
+## A building with "model" (a scene's path) is that model instead, walked into if it has a
+## solid of its own (Windows 92, the store): stood the same way, turned by "yaw" degrees, with
+## a warm lamp at each of its "lights" [[x, y, z], ...] in the model's own frame.
 @export var buildings: Array = []
 ## The facades the buildings choose among, when one names none.
 @export var facades: Array = []
@@ -43,6 +46,7 @@ func build() -> void:
 	# Each building stands on the highest of the banks under its footprint (corners, edges' middles
 	# and middle); the spread under it is kept for the checks.
 	var stood: Array = []
+	var models: Array = []
 	var feet: Array = []                     # [id, x, y, z, w, d, h, spread]
 	for b0 in buildings:
 		var b: Dictionary = (b0 as Dictionary).duplicate(true)
@@ -56,13 +60,18 @@ func build() -> void:
 				hi = maxf(hi, g)
 				lo = minf(lo, g)
 		b["pos"] = [float(p[0]), hi, float(p[2])]
-		stood.append(b)
+		if b.has("model"):
+			models.append(b)
+		else:
+			stood.append(b)
 		feet.append([str(b.get("id", "")), float(p[0]), hi, float(p[2]), float(s[0]), float(s[2]), float(s[1]), hi - lo])
 	set_meta("feet", feet)
 	var houses := Node3D.new()
 	houses.name = "Buildings"
 	add_child(houses)
 	MapBuilder.build_static({"buildings": stood, "facades": facades}, houses)
+	for b in models:
+		_model_building(b, houses)
 	for g in grounds:
 		_ground(g, banks)
 	var body := StaticBody3D.new()
@@ -73,6 +82,29 @@ func build() -> void:
 	add_child(put)
 	for t in things:
 		_thing(t, banks, put, body)
+
+
+## A building that is a model (the store, walked into): at its found foot, turned, lit inside.
+func _model_building(b: Dictionary, parent: Node3D) -> void:
+	var path := str(b["model"])
+	var ps = load(path) if ResourceLoader.exists(path) else null
+	if not ps is PackedScene:
+		if not Engine.is_editor_hint():
+			push_warning("Village: no model for building %s." % str(b.get("id", "")))
+		return
+	var node: Node3D = ps.instantiate()
+	node.name = str(b.get("id", "Building"))
+	var p: Array = b["pos"]
+	node.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(b.get("yaw", 0.0)))), Vector3(float(p[0]), float(p[1]), float(p[2])))
+	node.set_meta("walk_in", true)
+	parent.add_child(node)
+	for l in b.get("lights", []):
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(float(l[0]), float(l[1]), float(l[2]))
+		lamp.light_color = Color(1.0, 0.86, 0.66)
+		lamp.light_energy = 1.6
+		lamp.omni_range = 7.0
+		node.add_child(lamp)
 
 
 ## A sheet over the banks, following their shape on a grid, a little above them. Not solid: the
@@ -97,12 +129,13 @@ func _ground(g: Dictionary, banks: Node) -> void:
 			var b: Vector3 = at.call(i + 1, j)
 			var c: Vector3 = at.call(i + 1, j + 1)
 			var d: Vector3 = at.call(i, j + 1)
-			for v in [a, c, b, a, d, c]:
+			for v in [a, b, c, a, c, d]:      # facing up (Windows 92: the other way round until then, so culled and never seen)
 				st.add_vertex(v)
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.95
+	mat.vertex_color_is_srgb = true                  # the files' colours are sRGB
 	var mi := MeshInstance3D.new()
 	mi.name = str(g.get("name", "Ground"))
 	mi.mesh = st.commit()

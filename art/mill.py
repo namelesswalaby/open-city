@@ -9,7 +9,10 @@ Writes three models to mods/base/models/ and their records to art/data/:
                    level; windows in even rows (five across the long sides); a low metal
                    roof with its gables to the creek and the street; a lower stone wing to
                    the east; on the street side a long tin porch on thin posts, benches and
-                   a blank sign board. Inside, walked into through the door: the ground
+                   a blank sign board; from the reference (Windows 92) the porch raised
+                   0.3 m with ramps (two at the front, and inside each door), a timber deck
+                   off its west end and a railed boardwalk out over the tailrace to the
+                   bank, old millstones set about the yard as garden stones. Inside, walked into through the door: the ground
                    floor with the millstones on their hurst (the bed stone, the tun round
                    the runner, the hopper on its horse), timber posts and girders, and
                    stairs up through the three floors above. The wheel pit on the west
@@ -170,6 +173,7 @@ for dy in (-0.62, 0.62):
 
 # --- The porch: a long tin roof on thin posts the length of the street side, benches.
 PZ = S + 3.5
+PY = 0.3                           # the porch deck's top over the street (walaby's reference: ramps up to it)
 b.beam((W - 0.3, 3.45, S + 0.1), (W - 0.3, 3.0, PZ + 0.2), 0.1, 0.1, m["trim"])
 b.seen.prism((0, -(S + PZ) / 2, 3.2, FX + 0.6, PZ - S + 0.3), (0, -(S + PZ) / 2, 3.32, FX + 0.6, PZ - S + 0.3), m["roof"])
 b.solid.prism((0, -(S + PZ) / 2, 3.2, FX + 0.6, PZ - S + 0.3), (0, -(S + PZ) / 2, 3.32, FX + 0.6, PZ - S + 0.3), m["stone"])
@@ -177,12 +181,147 @@ for i in range(7):
     x = -6.9 + 2.3 * i
     b.box((x, 1.6, PZ - 0.1), (0.12, 3.2, 0.12), m["trim"], solid=True)
 b.box((0, 3.1, PZ - 0.1), (FX + 0.4, 0.18, 0.14), m["trim"])
-b.box((0, 0.06, (S + PZ) / 2), (FX + 0.4, 0.12, PZ - S), m["timber"])       # the porch's boards
+b.box((0, PY / 2, (S + PZ) / 2), (FX + 0.4, PY, PZ - S), m["timber"], solid=True)   # the porch's deck, raised (reference)
+for k in range(1, 12):
+    b.box((-FX / 2 - 0.2 + 1.2 * k, PY + 0.003, (S + PZ) / 2), (0.02, 0.006, PZ - S), m["dark"])     # board joints
 for x in (0.0, 5.6):
-    b.box((x, 0.45, S + 0.45), (1.6, 0.06, 0.4), m["bench"], solid=True)
+    b.box((x, PY + 0.45, S + 0.45), (1.6, 0.06, 0.4), m["bench"], solid=True)
     for dx in (-0.7, 0.7):
-        b.box((x + dx, 0.22, S + 0.45), (0.06, 0.44, 0.36), m["bench"])
-    b.box((x, 0.75, S + 0.27), (1.6, 0.3, 0.04), m["bench"])
+        b.box((x + dx, PY + 0.22, S + 0.45), (0.06, 0.44, 0.36), m["bench"])
+    b.box((x, PY + 0.75, S + 0.27), (1.6, 0.3, 0.04), m["bench"])
+
+# --- From walaby's reference photographs (Windows 92): shapes and colours only, nothing named
+# --- or lettered. The porch's ramps, old millstones set about as garden stones, a timber deck
+# --- and a boardwalk with rails out over the tailrace to the creek's bank. The places are in
+# --- this model's frame and are read by tools/mill_place.gd (RAMP_FRONT, RAMP_FRONT2, DECK,
+# --- WALK, WALK_END, UPRIGHT_STONES).
+RAMP_LONG = 2.6                    # every ramp's run: 0.3 m over 2.6 m, under 7 degrees
+RAMP_FRONT = (-3.45, 1.6)          # the front ramp's middle x and width: between two porch posts, by the main door
+RAMP_FRONT2 = (3.45, 1.6)          # the second, between the next two posts east of the door (the porch's east end
+                                   # runs onto the bridge approach's slope, so no ramp there)
+
+
+def ramp(p0, p1, width, along):
+    """A solid timber ramp whose top runs from p0 (x, y, z) to p1, `width` across; drawn
+    as boards with a dark joint every 0.3 m and an edge board each side."""
+    h = 0.16
+    b.beam((p0[0], p0[1] - h / 2, p0[2]), (p1[0], p1[1] - h / 2, p1[2]), width, h, m["timber"], solid=True)
+    run = math.dist((p0[0], p0[2]), (p1[0], p1[2]))
+    for i in range(1, int(run / 0.3)):
+        f = i * 0.3 / run
+        c = tuple(p0[k] + (p1[k] - p0[k]) * f for k in range(3))
+        size = (width, 0.006, 0.02) if along == "z" else (0.02, 0.006, width)
+        b.box((c[0], c[1] + 0.004, c[2]), size, m["dark"])
+    for side in (-1, 1):
+        off = (side * (width / 2 + 0.04), 0.05, 0) if along == "z" else (0, 0.05, side * (width / 2 + 0.04))
+        b.beam(tuple(p0[k] + off[k] for k in range(3)), tuple(p1[k] + off[k] for k in range(3)), 0.08, 0.12, m["trim"])
+
+
+# The porch's two ramps down to the yard, and one inside each door down to the ground floor.
+fx, fw = RAMP_FRONT
+ramp((fx, PY, PZ - 0.05), (fx, 0.0, PZ + RAMP_LONG), fw, "z")
+fx2, fw2 = RAMP_FRONT2
+ramp((fx2, PY, PZ - 0.05), (fx2, 0.0, PZ + RAMP_LONG), fw2, "z")
+for x, width in ((DOOR_X, 1.7), (2.8, 1.3)):
+    ramp((x, PY, S + 0.12), (x, 0.04, S - T - RAMP_LONG), width, "z")
+
+# The deck off the porch's west end, over the wheel pit's tail, and the boardwalk from it out
+# over the tailrace to a landing on the creek's bank; rails (solid) all round but where the
+# deck meets the porch and the boardwalk.
+DECK = (-13.3, -FX / 2 - 0.2, 2.0, PZ)                 # x0, x1, z0, z1
+WALK = (-13.3, -11.3, -9.0, 2.0)                       # the boardwalk
+WALK_END = (-14.3, -10.3, -11.5, -9.0)                 # its landing
+RAIL_H = 1.05
+
+
+def boards(rect, y):
+    x0, x1, z0, z1 = rect
+    b.box(((x0 + x1) / 2, y - 0.09, (z0 + z1) / 2), (x1 - x0, 0.18, z1 - z0), m["timber"], solid=True)
+    long_x = (x1 - x0) > (z1 - z0)
+    n = int(((x1 - x0) if not long_x else (z1 - z0)) / 0.25)
+    for i in range(1, n):
+        if long_x:
+            b.box(((x0 + x1) / 2, y + 0.003, z0 + 0.25 * i), (x1 - x0, 0.006, 0.02), m["dark"])
+        else:
+            b.box((x0 + 0.25 * i, y + 0.003, (z0 + z1) / 2), (0.02, 0.006, z1 - z0), m["dark"])
+    for x in (x0 + 0.15, x1 - 0.15):
+        z = z0 + 0.15
+        while z < z1:
+            b.box((x, (y - 0.18 - 4.5) / 2, z), (0.2, y - 0.18 + 4.5, 0.2), m["timber"])   # posts down to the bed
+            z += 2.0
+
+
+def rail(a, b2):
+    """A rail from a (x, z) to b2 at the deck's level: posts every 1.5 m, a top rail and a mid
+    one; solid to the top rail's height, so nobody walks off."""
+    y = PY
+    run = math.dist(a, b2)
+    n = max(1, int(run / 1.5))
+    for i in range(n + 1):
+        f = i / n
+        x, z = a[0] + (b2[0] - a[0]) * f, a[1] + (b2[1] - a[1]) * f
+        b.box((x, y + RAIL_H / 2, z), (0.1, RAIL_H, 0.1), m["timber"])
+    for h in (RAIL_H, RAIL_H * 0.5):
+        b.beam((a[0], y + h, a[1]), (b2[0], y + h, b2[1]), 0.08, 0.06, m["trim"] if h == RAIL_H else m["timber"])
+    b.beam((a[0], y + RAIL_H / 2, a[1]), (b2[0], y + RAIL_H / 2, b2[1]), 0.1, RAIL_H, m["timber"], solid=True, seen=False)
+
+
+boards(DECK, PY)
+boards(WALK, PY)
+boards(WALK_END, PY)
+dx0, dx1, dz0, dz1 = DECK
+wx0, wx1, wz0, wz1 = WALK
+ex0, ex1, ez0, ez1 = WALK_END
+rail((dx0, dz1), (dx1, dz1))                   # the deck's street side
+rail((dx0, dz0), (dx0, dz1))                   # its west side
+rail((wx1, dz0), (dx1, dz0))                   # its creek side, past the boardwalk
+rail((wx0, wz0), (wx0, wz1))                   # the boardwalk's two sides
+rail((wx1, wz0), (wx1, wz1))
+rail((ex0, ez0), (ex1, ez0))                   # the landing's three
+rail((ex0, ez0), (ex0, ez1))
+rail((ex1, ez0), (ex1, ez1))
+rail((ex0, ez1), (wx0, ez1))
+rail((wx1, ez1), (ex1, ez1))
+b.box((-FX / 2 - 0.2 + 0.05, PY / 2, 3.75), (0.1, PY, 3.5), m["timber"])         # the deck meets the stone storey
+
+
+# Old millstones set about the yard as garden stones: two stood on edge against the porch,
+# three laid flat in a bed of dark earth with low green planting, two stacked by the east ramp.
+MILLSTONE = "#9d968a"
+m["old_stone"] = oc.mat("old_stone", MILLSTONE, rough=0.95)
+m["earth"] = oc.mat("earth", "#4a3b2c", rough=1.0)
+m["leaf"] = oc.mat("leaf", "#4f6b3a", rough=0.9)
+UPRIGHT_STONES = ((-5.6, PZ + 0.35), (5.2, PZ + 0.35))
+
+
+def stone_flat(x, z, r, y=0.0, thick=0.22):
+    b.seen.lathe(bl((x, y, z))[:2], [(y, r), (y + thick, r), (y + thick + 0.02, r - 0.05)], 18, m["old_stone"], turn=3.0)
+    b.seen.lathe(bl((x, y, z))[:2], [(y + thick + 0.021, r * 0.2), (y + thick + 0.025, r * 0.2)], 8, m["dark"])     # the eye
+    for k in range(6):                                                                                             # furrows
+        a = math.tau * k / 6
+        b.beam((x + math.cos(a) * r * 0.25, y + thick + 0.025, z + math.sin(a) * r * 0.25),
+               (x + math.cos(a + 0.5) * r * 0.9, y + thick + 0.025, z + math.sin(a + 0.5) * r * 0.9), 0.04, 0.006, m["stone_dark"])
+
+
+def stone_upright(x, z, r, thick=0.24):
+    """On edge, its faces to the yard (along z), leaning a little back on the porch."""
+    ring = [(r * math.cos(math.tau * k / 18), r + r * math.sin(math.tau * k / 18)) for k in range(18)]
+    b.extrude([(x, z - thick / 2), (x, z + thick / 2)], ring, m["old_stone"])
+    b.box((x, r, z + thick / 2 + 0.006), (r * 0.36, r * 0.36, 0.01), m["dark"])                                  # the eye
+    b.hit((x, r * 0.9, z), (r * 1.6, r * 1.8, thick))
+
+
+for x, z in UPRIGHT_STONES:
+    stone_upright(x, z, 0.62)
+b.box((-6.6, 0.03, 13.2), (3.6, 0.06, 4.2), m["earth"])                                 # the bed
+for x, z, r in ((-7.4, 12.3, 0.55), (-5.8, 13.4, 0.6), (-7.0, 14.5, 0.5)):
+    stone_flat(x, z, r, y=0.0, thick=0.1)
+for x, z, h in ((-8.0, 11.5, 0.5), (-5.2, 11.6, 0.4), (-5.3, 14.9, 0.55), (-8.1, 14.6, 0.45), (-6.4, 15.0, 0.35)):
+    b.box((x, h / 2 + 0.05, z), (0.7, h, 0.6), m["leaf"])                              # low planting
+stone_flat(7.9, 12.0, 0.6, y=0.0)
+stone_flat(7.9, 12.0, 0.55, y=0.24)
+b.hit((7.9, 0.25, 12.0), (1.1, 0.5, 1.1))
+
 
 # --- The motor tower to the east, on the shore at the dam's end (walaby's reference,
 # Windows 90: "the first floor ... is right on the shore and that's where the motor is"): a

@@ -31494,6 +31494,126 @@ was Iteration 252 in their comments (left: outside this item's files).
 **Backlog.** Unchanged, but for the item above: go over "Backlog (in order)" and mark what later
 iterations have done.
 
+## Windows 92 (2026-12-06 23:10): the mill's dress from the reference, its store walked into, and the village's ground seen at last
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+Item 61 (Windows 90's "not made"; Windows 84, Part 4, item 5; walaby's reference photographs of
+21:20). What was taken from the photographs is shapes and colours only: nothing named, lettered or
+signed.
+
+### What changed
+
+- **The porch's ramps** (`art/mill.py`): the porch deck is raised to 0.3 m over the street and is
+  solid now (it was a drawn board 0.12 m high that a body walked through). Two timber ramps run
+  down from it to the yard, one each side of the main door, each set between two porch posts. Each
+  falls 0.3 m over 2.6 m, under 7 degrees, with board joints and white edge boards. Inside each
+  door a ramp of the same fall takes you down to the ground floor, so nobody meets a step.
+  I first put the second ramp at the porch's east end. The check found that end runs onto the
+  bridge approach's slope (its walker started inside the ground and fell 4.5 m), so it moved to the
+  front.
+- **A timber deck and a boardwalk with rails**: the deck (6 x 7 m) comes off the porch's west end
+  over the tail of the wheel pit, where the wheel can be watched. From it a 2 m boardwalk runs
+  11 m out over the tailrace to a landing on the creek's bank. All of it stands on posts down to the
+  bed, at the porch's height. Rails run all round except where the deck meets the porch and the
+  boardwalk: posts every 1.5 m, a white top rail and a mid rail, and solid to 1.05 m.
+- **Old millstones as garden stones**: two stood on edge against the porch front (solid). Three lie
+  flat in a bed of dark earth at the yard's west side, with low green planting. Two are stacked by
+  the second ramp (solid). Each has its eye and furrows, in a weathered grey.
+- **The gravel yard's wear** (`mods/base/blocks/mill_falls.tscn`, the village's `grounds`): a paler
+  trodden band along the porch, two worn paths from the street to the two ramps, and two cart ruts.
+- **The store, walked into** (Part 4, item 5): `art/mill_store.py` makes `mill_store.glb`. It is a
+  two-storey frame store, 13 x 12 m, in pale clapboard, with its gable and a blank dark-red sign
+  board to the street, a tin awning on posts, two display windows and an open door. The ground
+  floor is one room, 3.6 m to the ceiling. A counter runs along the east side, its end turned to the
+  door, with a till and scales on it. Shelves of goods in four colours stand behind it, along the
+  back and west walls, and free-standing in the middle of the room. There are barrels and sacks by
+  the door, a stove with its pipe, and three hanging lamps. The upper storey is closed.
+- **`core/blocks/village.gd`** (a block script this lane wrote in Windows 76; a small edit in
+  `core/`): a village building may now be a `"model"`. It stands the way the others do (on the
+  highest bank under its footprint), turned by `"yaw"`, with a warm `OmniLight3D` at each of its
+  `"lights"`. The store is the first.
+- **The village's ground was never seen, until now** (a fault older than this item, found in this
+  item's pictures). Every sheet `village.gd` draws (the main street, the bridge's road, the green
+  and its path, the mill yard) was wound facing down, so it was culled from above. The village has
+  stood on plain grass in every picture since Windows 76. Windows 90 called the yard "already
+  gravel-coloured", but nobody could have seen it. The checks passed all along because they read
+  the sheets' nodes and meshes, not what is drawn. Now the sheets face up, and their colours are read
+  as sRGB, which the files' colours are. With a two-sided material and linear colours (the first
+  try) they showed washed out, near white.
+- **Checks** (`tools/mill_place.gd`, `_reference`, 8 verdicts more, 44 in all). A person (a
+  capsule 0.35 m round, 1.8 m tall, walked by `move_and_slide`):
+  - walks up the front ramp onto the porch and in by the main door, down its ramp to the ground
+    floor, and up the second ramp;
+  - walks along the porch, onto the deck and the boardwalk to its landing, its feet never lower
+    than the boards;
+  - is walked off the boardwalk's side, and the rail holds it;
+  - walks from the street through the store's door to its counter.
+  Rays find the ceiling at 3.6 m, the counter in front of the customer and the back wall's shelves.
+  The store has its three lamps, the millstones stood on edge are solid, and the yard's five worn
+  sheets lie over its gravel. New made fault: `--millplace-boxstore` puts the store back as the old
+  solid box. Four new viewpoints for `--millplace-shots`: `porch_ramps_and_garden_stones`,
+  `deck_and_boardwalk`, `store_from_the_street`, `store_inside`.
+- `CONTRIBUTING.md`: the counts (44 verdicts, twenty-three pictures), the new fault, and a
+  village building as a model.
+
+### What was verified (this checkout, ports 24611; no copy of the game with a window was open)
+
+- Load check (`-- --host --port=24611 --dump=8`, headless), after the last script change: **382
+  `DUMP` lines, 0 `ERROR` or `Parse Error`**, exit 0.
+- `--millplace --map=base:region`, headless: **`MILLPLACE: PASS`, 44 verdicts**, among them:
+  - "up the porch's front ramp (feet 0.30 over the street on the porch, 0.30 wanted) and in by the
+    main door down its ramp to the ground floor (feet 0.00)";
+  - "up the porch's second front ramp, east of the door: feet 0.30";
+  - "along the porch, the deck and the boardwalk to its landing over the bank (-12.3, -10.0): the
+    feet never lower than 0.30";
+  - "the boardwalk's rail holds a person walked off its side: at x -12.90 (the rail at -13.3)";
+  - "the old millstones in the yard are solid: on edge 1.12 and 1.12 m tall, the stack 0.50";
+  - "the store is walked into from the street, through its door to the counter: at (1.88, 1.26)
+    in the store, feet 0.00";
+  - "the store's room: its ceiling at 3.60 m (3.6), the counter 1.05 m in front of a customer,
+    the back wall's shelves at z -5.30, 3 lamps lit".
+  All 36 older verdicts pass unchanged, the village's among them: 13 buildings stand on the ground,
+  the store included.
+- **The new checks fail when they should**:
+  - `--millplace-boxstore` gives `FAIL (2)` ("the store is a model walked into (it is a solid
+    box)", "the store's room: no model").
+  - With the mill model from before this change put back (`git show HEAD:...mill.glb`, imported,
+    then restored and imported again) it gives `FAIL (5)`: the porch at 0.00, not 0.30, on both
+    ramps; on the boardwalk walk the feet went down to -5.40, into the tailrace; the rail walk
+    ended at -6.53; and the millstones were "on edge -0.00 and -0.00 m tall".
+  - My first run failed one: the east end's ramp, above.
+- `--mill` (the set alone, the mill model changed): **`MILL: PASS`**.
+- With a window, `--millplace-shots`: **69 ok, `MILLPLACE: PASS`**, twenty-three pictures. Five
+  are committed in `docs/pictures/windows92/`.
+- **The look, judged from the pictures on this PC**:
+  - the two ramps and the white-edged porch, a millstone on edge each side;
+  - the gravel yard with its trodden band, the two paths and the ruts;
+  - the deck and the railed boardwalk on posts over the tailrace, with the wheel beyond;
+  - the store's front from the street, its room lit, the counter and full shelves;
+  - from above, the main street, the bridge's road, the green with its path and the yard, all
+    drawn for the first time.
+
+### What was not verified, and what is not done
+
+- **A guest**: not run. The village and the mill are made from the scene on every machine when the
+  square is built, and nothing about them is sent.
+- The flat garden millstones lie 0.1 m high over the yard and are not solid. They are walked over.
+- The store's door is an open doorway with no leaf, as the mill's are. Nobody serves in the store;
+  nothing is bought (no shop system for this block).
+- Not looked into: in the last windowed run the region's highway, near the bottom right of
+  `village_from_above`, is drawn near white, where the first run that day drew it grey. Windows 90's
+  `banks_from_above` already shows it pale in the distance. It is the city's road (perhaps one read
+  from the kept city), not the village's: `village.gd` touches only its own children.
+- Not run: the two-copy test and the sweep's list (models, one block script, a block scene and a
+  tool; the sweep reruns the rest).
+
+### Backlog
+
+Part 4: item 2 (the town onto the mill's bank, its roads to the bridge), item 3 (the banks and the
+village onto the land, after Stanehollow's pit), the mill pond to swim in, the festival's tents.
+The highway drawn white near the mill (above), if it is not the haze.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
