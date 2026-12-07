@@ -1,4 +1,4 @@
-Written 2026-12-06 22:00 by `tools/manage.py` from `origin/main` (fadb9e6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 22:07 by `tools/manage.py` from `origin/main` (2b51fc1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 22:00 by `tools/manage.py` from `origin/main` (fadb9e6), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 55, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 52, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 55, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 54, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -49,18 +49,18 @@ Written 2026-12-06 22:00 by `tools/manage.py` from `origin/main` (fadb9e6), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 240 (2026-12-06 21: 47): the kept city, step 5, second half: baked on th · since 21:56
+- **Mac** · Vera · Check Iteration 242 (2026-12-06 21: 52): the people: a bot plays the town, two faults men · since 22:05
 - **Mac 2** · Bea · item 102, `--waytraffic` on Stanehollow's streets · since 21:44
-- **Mac 3** · Bea · item 88, player homes H6 the bed and H8 the chest · since 21:43
+- **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · item 96, the metro L3: under, the box, and what asks `under_at` · since 21:55
 - **Mac 6** · Bea · item 90, the kept city step 6: the middle level (far tiles, mask, K8) · since 21:51
 - **PC** · Vera · Check Windows 85 (2026-12-06 21: 29): the metro P1: the Ditch · since 21:51
-- **PC 2** · Bea · Stanehollow, step 4: the pub, the Plug and Feather · since 21:42
+- **PC 2** · Bea · item 54, Stanehollow step 6: the works and the shops · since 22:00
 
-**Next for the Mac:** [vera] Check Iteration 242 (2026-12-06 21: 52): the people: a bot plays the town · [vera] Check Iteration 241 (2026-12-06 21: 51): the metro L2: open and deck, the · [vera] Check Iteration 240 (2026-12-06 21: 47): the kept city, step 5, second ha · [bea] (slot 5) The metro, step L3: under, the box, and what asks `under_at` (Ada
+**Next for the Mac:** [vera] Check Iteration 242 (2026-12-06 21: 52): the people: a bot plays the town · [vera] Check Iteration 241 (2026-12-06 21: 51): the metro L2: open and deck, the · [bea] (slot 5) The metro, step L3: under, the box, and what asks `under_at` (Ada · [bea] (slot 5) The metro, step L4: the ground opened: a mouth, a portal, a stand
 
-**Next for the PC:** [vera] Check Windows 85 (2026-12-06 21: 29): the metro P1: the Ditch Line on the · [bea] The mill village, from walaby's reference: place, dam and look (Windows 83 · [bea] Stanehollow, step 3: `stone_row`, on its seven squares (Ada's design, Wind · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83`
+**Next for the PC:** [vera] Check Windows 88 (2026-12-06 21: 58): Stanehollow, step 4: the pub, the P · [bea] The mill village, from walaby's reference: place, dam and look (Windows 83 · [bea] Stanehollow, step 3: `stone_row`, on its seven squares (Ada's design, Wind · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83`
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 5 lines (the Mac's 5, the PC's 0), next: P1 Mend the sweep's reds, one at a time (Claudia, 21:20, for any idle slo .... Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -85,24 +85,25 @@ Written 2026-12-06 22:00 by `tools/manage.py` from `origin/main` (fadb9e6), the 
 
 ## In hand
 
+- PC 2 · item 54, Stanehollow step 6: the works and the shops · since 22:01
 - Mac 5 · item 96, the metro L3: under, the box, and what asks `under_at` · since 21:55
 - Mac 6 · item 90, the kept city step 6: the middle level (far tiles, mask, K8) · since 21:51
-- Mac 3 · item 88, player homes H6 the bed and H8 the chest · since 21:43
 - Mac 2 · item 102, `--waytraffic` on Stanehollow's streets · since 21:44
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 22:07 · Iteration 243 (2026-12-06 22:05): player homes H6, the bed, and H8, the chest · the Mac (builder)
 - 21:59 · Windows 88 (2026-12-06 21:58): Stanehollow, step 4: the pub, the Plug and Feather · the PC (builder)
 - 21:57 · Iteration 242 (2026-12-06 21:52): the people: a bot plays the town, two faults mended, and · the Mac (builder)
 - 21:53 · Iteration 241 (2026-12-06 21:51): the metro L2: open and deck, the line in its trench · the Mac (builder)
-- 21:49 · Iteration 240 (2026-12-06 21:47): the kept city, step 5, second half: baked on the title s · the Mac (builder)
+- 21:49 · Iteration 240 (2026-12-06 21:47): the kept city, step 5, second half: baked on the title s · the Mac (builder) · Vera: PASS
 - 21:43 · Iteration 239 (2026-12-06 21:43): earthworks, the land cut over an area, with `--earth` · the Mac (builder) · Vera: PASS
 - 21:42 · Iteration 238 (2026-12-06 21:41): player homes H5, the wardrobe: the look chosen, kept, se · the Mac (builder) · Vera: PASS
 - 21:41 · Windows 87 (2026-12-06 21:41): Stanehollow, step 2: the look (grey chips, rough low kerbs, · the PC (builder) · Vera: PASS
 - 21:36 · Windows 86 (2026-12-06 21:35): Stanehollow, step 1: the town's roads and letters, and the  · the PC (builder) · Vera: PASS
 - 21:32 · Iteration 237 (2026-12-06 21:32): the metro L6: aboard, a player kept in a moving thing's  · the Mac (builder) · Vera: PASS
 - 21:31 · Iteration 236 (2026-12-06 21:27): many guests at once, a host and four guests for a minute · the Mac (builder) · Vera: PASS
-- 21:29 · Windows 85 (2026-12-06 21:29): the metro P1: the Ditch Line on the map, and the Cutting a  · the PC (builder)
+- 21:29 · Windows 85 (2026-12-06 21:29): the metro P1: the Ditch Line on the map, and the Cutting a  · the PC (builder) · Vera: PASS
 - 21:20 · Iteration 235 (2026-12-06 21:19): player homes H4, the door that locks, the putting-out an · the Mac (builder)
 - 21:17 · Iteration 234 (2026-12-06 21:14): a pool of work for idle slots, so no slot waits for Clau · the Mac (builder, the sweep covers it)
 - 21:14 · Iteration 233 (2026-12-06 21:14): the metro L1: the lines record read, and the map's check · the Mac (builder) · Vera: PASS
@@ -325,33 +326,33 @@ Written 2026-12-06 22:00 by `tools/manage.py` from `origin/main` (fadb9e6), the 
 
 - Ada (fable, mac): $31.67
 - Ada (fable, pc): $34.65
-- Bea (opus, mac): $470.23
+- Bea (opus, mac): $474.39
 - Bea (opus, pc): $220.34
 - Dot (sonnet, mac): $2.83
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $72.24
-- In all: $832.11, of which Fable $66.32. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $73.03
+- In all: $837.05, of which Fable $66.32. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 56.3% used (last reading 2026-12-06 21:57); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 44.8% ($832.11); rate 0.056% a dollar, measured from 217 readings.
+- Weekly, all models: about 58.0% used (last reading 2026-12-06 22:07); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 46.5% ($837.05); rate 0.056% a dollar, measured from 219 readings.
 - Weekly, Fable: about 20.0% used (last reading 2026-12-06 21:54); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 17.1% ($66.32); rate 0.250% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 21:57", "rate": 0.0557, "share": 11.29, "source": "measured from 217 readings", "spent": 44.79, "usd_today": 832.11, "week": 56.26}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 12.51, "source": "measured from 6 readings", "spent": 17.05, "usd_today": 66.32, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 22:07", "rate": 0.0556, "share": 11.29, "source": "measured from 219 readings", "spent": 46.53, "usd_today": 837.05, "week": 58.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 12.51, "source": "measured from 6 readings", "spent": 17.05, "usd_today": 66.32, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:59)
+## Process (today since 00:00, measured to the newest commit, 22:06)
 
-- **Mac**: 73 min idle with an item it may take in the queue, of 734 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 21 min idle with an item it may take in the queue, of 685 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 102 min idle with an item it may take in the queue, of 700 min watched (longest 82 min, from 19:21)
-- **Mac 4**: 43 min idle with an item it may take in the queue, of 712 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 10 min idle with an item it may take in the queue, of 712 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 13 min idle with an item it may take in the queue, of 488 min watched (longest 9 min, from 20:49)
+- **Mac**: 74 min idle with an item it may take in the queue, of 741 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 21 min idle with an item it may take in the queue, of 692 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 102 min idle with an item it may take in the queue, of 707 min watched (longest 82 min, from 19:21)
+- **Mac 4**: 50 min idle with an item it may take in the queue, of 719 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 10 min idle with an item it may take in the queue, of 719 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 13 min idle with an item it may take in the queue, of 495 min watched (longest 9 min, from 20:49)
 
-Items unclaimed over 10 minutes after they were queued: 223 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 225 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (20; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 94 min unclaimed, **94 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 101 min unclaimed, **101 min of them next for a free slot**
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, taken 20:42, 71 min unclaimed, **74 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
@@ -362,17 +363,18 @@ Items unclaimed over 10 minutes after they were queued: 223 today. Of them, the 
 - Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, taken 18:53, 107 min unclaimed, **21 min of them next for a free slot**
 - PC 35. (Step 1 done in Windows 70: the falls over the dam, its check, the new (slot 2): queued 17:10, taken 18:37, 87 min unclaimed, **20 min of them next for a free slot**
 
-Sessions that ended without a landed entry (5 of 105 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (6 of 106 builder and architect sessions on the Mac):
 
 - Mac, 20:55-20:57, builder: The metro, step L4: the ground opened: a mouth, a portal, a stand-in station
 - Mac 2, 20:59-21:00, builder: The metro, step L5: the clock and a train you can see
+- Mac 3, 21:43-22:07, builder: Player homes, step H6, the bed and H8, the chest
 - Mac 4, 17:15-17:42, builder: The kept city, step 4: the rest of a square's parts
 - Mac 4, 18:11-18:12, builder: The kept city, step 4: the rest of a square's parts
 - Mac 6, 20:47-20:48, builder: The kept city, step 5, second half: the title screen and the idle bake
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $576.97 over 133 landed Iteration entries: $4.34 each, of which builders and architects $3.77 each
+- The Mac: $577.76 over 133 landed Iteration entries: $4.34 each, of which builders and architects $3.77 each
 - The PC: $255.14 over 84 landed Windows entries: $3.04 each, of which builders and architects $3.04 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
