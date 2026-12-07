@@ -253,6 +253,8 @@ about to rebuild the map"):
 
 
 
+150. [vera] **Check Iteration 308 (2026-12-07 07: 04): weather WS3: the keeper, the light, the haze, and what the fog ...** (pushed 07:08, a427cc5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a427cc5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 156. [bea high] (alongside) **Weather, WS7: lightning** (Ada's design, Iteration 287, Part 12, WS7, with Part 10; the keeper (WS3) landed as Iteration 308; queued by Claudia 07:15). Sixty seconds of storm give the same strikes on host and guest within 1 m and 0.1 s; none in clear; never four flashes in a second; with the rule off a bot in the open is unhurt, with the odds at 1 a bot in the open is struck and one under a roof never; the guest draws the aimed strike where the host put it (`core/net.gd`). `--weathers=bolt`; show the check can fail (the guest's clock a second out). Load check 382, DEVLOG entry, push.
 
 157. [bea] (slot 6) **Weather, WS8: wipers, spray, wet tyres, the stand-in umbrella** (Ada's design, Iteration 287, Part 12, WS8, with Parts 7 and 8; WS3 landed as Iteration 308; queued by Claudia 07:15). `wipers` 0, 1, 2 by the rain; `spray` 0 parked, dry or under cover, over 0.5 at 20 m/s in rain, the same on a guest; the stand-in umbrella the PC's model will replace. `--weathers=car`; show the check can fail (`open` ignored). Load check 382, DEVLOG entry, push.

@@ -1,4 +1,4 @@
-Written 2026-12-07 07:09 by `tools/manage.py` from `origin/main` (246027c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 07:10 by `tools/manage.py` from `origin/main` (2a38d25), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -28,7 +28,7 @@ Written 2026-12-07 07:09 by `tools/manage.py` from `origin/main` (246027c), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · 150: Weather, WS3: light, haze and what is hidden · since 06:46
+- **Mac** · Bea · item 155, Weather WS6: sound · since 07:09
 - **Mac 2** · Bea · item 151, Weather WS4: grip · since 06:46
 - **Mac 3** · Bea · item 152, Weather WS5: people · since 06:46
 - **Mac 4** · Bea · pool P32: A world save, read back, keeps everything the last day added (Claudia, 06:50). Save a ... · since 07:04
@@ -37,9 +37,9 @@ Written 2026-12-07 07:09 by `tools/manage.py` from `origin/main` (246027c), the 
 - **PC** · Vera · Check Windows 108 (2026-12-07 07: 02): the mill's motor room, · since 07:06
 - **PC 2** · Bea · weather looks: rain, wet road, umbrella, cover markers · since 06:46
 
-**Next for the Mac:** [bea] (slot 5) The mill's drive: the sluice turns the wheel, the shaft, the belt · [bea] (alongside) The manager keeps the slots fed when Claudia is not looking (w · [bea high] (slot 3) Weather, WS5: people (Ada's design, Iteration 287, Part 12, 
+**Next for the Mac:** [bea high] (alongside) Weather, WS7: lightning (Ada's design, Iteration 287, Par · [bea] (slot 6) Weather, WS8: wipers, spray, wet tyres, the stand-in umbrella (Ad · [bea] (slot 5) The mill's drive: the sluice turns the wheel, the shaft, the belt · [bea] (alongside) The manager keeps the slots fed when Claudia is not looking (w
 
-**Next for the PC:** [vera] Check Windows 108 (2026-12-07 07: 02): the mill's motor room, the tower's · [bea] The mill's works: a gate, a wheel, a shaft, a belt and the stones, in the  · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [bea] Weather, the PC's other three asks: the sky, the fog and the bolt (Ada's d · [vera] Check Windows 108 (2026-12-07 07: 02): the mill's motor room, the tower's · [bea] The mill's works: a gate, a wheel, a shaft, a belt and the stones, in the  · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 4 lines (the Mac's 4, the PC's 0), next: P33 The metro under load: six trains, a guest, thirty minutes (Claudia, 06 .... Today 19 pool sessions took up 569 min a slot would have sat idle (the Mac 569, the PC 0).
 
@@ -56,6 +56,7 @@ Written 2026-12-07 07:09 by `tools/manage.py` from `origin/main` (246027c), the 
 
 ## Needs Claudia
 
+- Queue fault: Queue for the Mac (Claudia), in order: item 157 is tagged (slot 6) but only 5 slots run
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 4
 
 ## Needs attention
@@ -68,12 +69,13 @@ Written 2026-12-07 07:09 by `tools/manage.py` from `origin/main` (246027c), the 
 - Mac 3 · item 152, Weather WS5: people · since 06:46
 - Mac 2 · item 151, Weather WS4: grip · since 06:46
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19 (4 h)
-- Mac · 150: Weather, WS3: light, haze and what is hidden · since 06:46
 - Mac 5 · pool P31: Homes on the map, played end to end (Claudia, 06:50; Windows · since 06:46
 - Mac 4 · pool P32: A world save, read back, keeps everything the last day added · since 07:04
+- Mac · item 155, Weather WS6: sound · since 07:09
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 07:08 · Iteration 308 (2026-12-07 07:04): weather WS3: the keeper, the light, the haze, and what t · the Mac (builder)
 - 07:03 · Windows 108 (2026-12-07 07:02): the mill's motor room, the tower's first floor on the shor · the PC (builder)
 - 07:03 · Iteration 307 (2026-12-07 07:02): `--homedoor` V11 was a guest started without its secret; · the Mac (builder, the sweep covers it)
 - 06:18 · Iteration 306 (2026-12-07 06:18): the sweep's red `lines`: the lore rule left off the tool · the Mac (builder, the sweep covers it)
@@ -363,31 +365,31 @@ Written 2026-12-07 07:09 by `tools/manage.py` from `origin/main` (246027c), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 07:08", "rate": 0.0536, "share": 3.86, "source": "measured from 336 readings", "spent": 13.0, "usd_today": 269.45, "week": 80.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:06)
+## Process (today since 00:00, measured to the newest commit, 07:09)
 
-- **Mac**: 34 min idle with an item it may take in the queue, of 427 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 427 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 427 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 6 min idle with an item it may take in the queue, of 427 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 427 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 23 min idle with an item it may take in the queue, of 427 min watched (longest 20 min, from 06:47)
+- **Mac**: 35 min idle with an item it may take in the queue, of 430 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 430 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 430 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 6 min idle with an item it may take in the queue, of 430 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 430 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 26 min idle with an item it may take in the queue, of 430 min watched (longest 23 min, from 06:47)
 
 Items unclaimed over 10 minutes after they were queued: 72 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 427 min unclaimed, **427 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 161 min unclaimed, **161 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 430 min unclaimed, **430 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 164 min unclaimed, **164 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (1 of 43 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 43 builder and architect sessions on the Mac):
 
-- Mac, 06:45-07:08, builder: Weather, WS3: light, haze and what is hidden; `core/weather_keeper.gd`
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $199.56 over 42 landed Iteration entries: $4.75 each, of which builders and architects $4.03 each
+- The Mac: $204.66 over 43 landed Iteration entries: $4.76 each, of which builders and architects $4.06 each
 - The PC: $64.80 over 14 landed Windows entries: $4.63 each, of which builders and architects $4.63 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
@@ -400,7 +402,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
-- Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
 - Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
