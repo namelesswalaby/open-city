@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P82: The "For walaby to try" list is true (the seed, 15:08). For each item in NOW.md's list: go to its pl ... · the files its item names · since 2026-12-07 15:09
 - Mac 4 · item 190: the guest's hang after death and respawn at the cottage (reproduce, mend, stall watchdog, log ring, Copy log) · core/ (death, respawn, homes, main), tools/ (its check) · since 2026-12-07 15:14
 - Mac 2 · item 193: a new player's first minutes (first click swallowed, prompts name their key, health on foot when it matters, the how-to's first lines) · core/ (input, HUD, prompts, how-to), mods/base/ (controls, prompt text), tools/ (its checks) · since 2026-12-07 15:14
+- Mac 3 · item 186: sit, for a player (core/seats.gd, the sit pose, seats in _use, request_sit, getting up, --sit check) · core/ (seats, player, main hooks), mods/base/figures/person.json, tools/ (its check) · since 2026-12-07 15:15
 
 ## Queue for the Mac (Claudia), in order
 
@@ -77,7 +78,6 @@ about to rebuild the map"):
 
 
 
-186. [bea] (slot 3) **Objects by rule, job 2: sit, for a player** (after item 185; `docs/objects.md`, section 5; walaby, 2026-12-07 13:30: "We should be able to sit on benches"). `core/seats.gd` (the keeper: the shared table of who sits where, seat names every machine turns into a place by itself: a street thing's `s:<cx,cz,n>:<i>`, a loose thing's `p:<name>:<i>`), the pose `sit` in `mods/base/figures/person.json` and the stance, seats joining the one list `_use` in `core/player.gd` already picks the nearest from (cars, boards), the prompt with the key read from the bindings, sitting at once on the player's own machine and the host deciding (`request_sit`, checked with `main.guest_may`), getting up (use, jump, a direction held) with room found as a car's `exit_spot` finds it, a seat freed when its sitter dies, leaves or is not there. Street benches, loose seats (upright and still), and tops found by the rule. A two-copy check (`--sit`, `SIT: PASS`): the host sits, the guest sits, both ask for one seat and one wins, each sees the other on the seat within 5 cm, getting up finds room, no seat is left taken by nobody, a late joiner sees who sits. **Show it fail** without the table. Not here (the design's jobs 3 and 4): shot or run over while seated, people sitting. Say plainly against the bar what it lacks (one pose blended in, no animation of sitting down). Load check, the new check, `--ui`.
 
 
 
