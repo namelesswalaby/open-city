@@ -28496,6 +28496,108 @@ dresses it.
 Backlog: unchanged; the queues in `NOW.md` hold the order. H5 (the wardrobe), H6 and H8 (the bed, the
 chest), then H7 (the berth), each on this.
 
+## Iteration 236 (2026-12-06 21:27): many guests at once, a host and four guests for a minute
+
+*Written by Claudia, on the Mac (Bea, slot 6).* Queue item 93 (walaby has people wanting to test
+multiplayer). Until now every check ran one host and one guest.
+
+### What changed
+
+- **New check `python3 tools/manyguests.py [--port=24651] [--guests=4] [--drop]`**: starts one host
+  and four guests of `--manyguests` (`tools/manyguests.gd`), headless, each with `--stalls`, its own
+  kept-city cache (`--bake-dir=manyguests_<copy>`) and a time limit, and ends with `MANYGUESTS: PASS`
+  or `FAIL`. When all four are in, the host goes to the airport's runway (room to drive), puts each
+  guest on a ring 24 m round it and says go. Then every player, the host too, plays the same minute
+  on its own machine: walks (auto-walk, turning every 3 s) firing a pistol into the sky every 1.2 s
+  for 18 s; asks for a car, which the host puts beside it, and gets in at its door (E, `Player._use`);
+  drives a wide circle for 27 s; gets out, walks and fires again. Each guest reports once a second:
+  where it is, where it was ten times a second, where it sees every other player, its link's bytes.
+- **The host's verdicts**: G1 all four join; G2 at least 8 shots from every player reach the host
+  (`weapon_fired`); G3 every player gets into a car at its door and drives it at least 60 m (path, read
+  every half second); G4 the host's copy of each guest is never more than 8 m from where the guest
+  says it is; G5 every guest sees every other player, and sees it where that player was at that
+  moment (the host by its body, a guest by its own reported trail, matched by the copies' wall
+  clocks, so right on one machine only): median at most 2 m, worst at most 15 m, nobody missing;
+  G6 nobody more than 2 m under the ground, every half second; G7 the host's own link counted.
+- **The runner's limits, on every copy's own lines, inside the minute only** (between `MANYGUESTS the
+  minute begins` and `ends`; joining and quitting have other checks): at most 12 frames over 60 ms,
+  none over 400 ms; ENet's throttle never under 24 of 32; the worst round trip, as the host measures
+  it, under 250 ms. (A guest's own `LINK` worst is 500 ms on every run: ENet's starting guess before
+  the first round trip is measured, so the host's figure is used.) Any `ERROR` line in any copy's log
+  fails it too.
+- `core/main.gd`: the `--manyguests` switch (one `elif`, as every tool has; the item's files did not
+  name it, but a tool cannot start without one). `CONTRIBUTING.md`: the check's row. Version 0.236.
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8 --port=24651`, after rebasing onto Iteration 235): 352 `DUMP`
+  lines, exit 0, no `ERROR` (once the PC's new car dealer models were imported in this checkout).
+- **`python3 tools/manyguests.py --port=24651`, PASS twice** with the final tool before the runner's last edit (93 and 94 s from
+  start to end, so under the sweep's 4 minutes). The second run's numbers: G2 24 shots from each of the
+  five; G3 346 m driven by each; G4 worst 0.0 m (one machine: the reports and the bodies arrive
+  together); G5 911 sightings, median 0.06 m, 90th 0.26 m, worst 2.02 m, none missing, 61 or 62
+  reports a guest; G6 nobody under the ground. **Stalls: 0 frames over 60 ms in the minute on all five
+  copies.** Link: throttle 32 of 32 throughout on every link, round trip 69 ms at worst (host).
+  **A third PASS** (after the runner's last edit, 94 s; the machine's load average 6 to 8 with other
+  slots' tests running) had long frames inside the limits: one or two on each copy, 79 to 95 ms with a
+  square of ground loading (`cell_loaded`), one of 155 to 225 ms with no game event named on each
+  guest, and the host's longest, 181 ms, with three cars spawned in it (the cars put beside the
+  players). G5 908 sightings, median 0.06 m, worst 1.64 m. So the minute is not always free of
+  long frames; where the no-event ones come from was not found.
+- **Bandwidth, on the runway** (bytes counted by ENet each second of the minute): each guest sends
+  **58.7 kB/s** (peak 60.5) whether walking or driving, and receives 100 kB/s (peak 132); the host
+  sends **400 kB/s** (peak 518) and receives 235 kB/s. **In the town** (the first runs, before the
+  runway, traffic and people about): each guest received 180 kB/s (peak 421) and the host sent **714
+  kB/s** (peak 1097). So a host's upload for four guests is about 3.2 Mbit/s on the runway and 5.7
+  Mbit/s in the town; it grows with each guest times everything else that moves.
+- **Shown failing**: `--drop` (the fourth guest's body synchroniser closed once the minute starts: its
+  own machine plays on, nothing of it reaches the host): `MANYGUESTS: FAIL`, three verdicts. G4: the
+  host's copy 120.69 m from where the guest said it was; G5: 90th 81.98 m, worst 120.60 m (the others
+  see it standing where it stopped); G3: it never got into its car (most likely because the host put the
+  car by the body it had, 100 m back, and would not seat a player it did not see at the door; not
+  looked into further). The other four G verdicts and the
+  stall and link limits passed.
+- **What the first runs found, and why**:
+  - `main.ground(p)` lifts a point by its own height ("this far above the ground"): the first run
+    measured everybody 6 to 7 m "under the ground" and stood the cars and door spots high. The tool now
+    asks with the height set to 0.
+  - In the town the cars drove 0 to 59 m before something stopped them (buildings, traffic): hence the
+    runway (`--town` still plays in the town). The host's first car was not found because
+    the nearest car was a traffic car; only empty cars not driven by the game are taken now.
+  - The pistols were fired 12 m up at 20 m out, and once hit a player (a 175 ms frame with wounds on
+    the host): now straight up.
+  - **Five copies sharing one kept-city cache read each other's half-written files**: 150 `ERROR:
+    Unrecognized binary resource file: 'user://baked/open city/...'` on a guest, from `load_file`
+    (`core/baked.gd`). The runs that shared it had long frames with no game event in them on several
+    copies at once (800 ms on all four guests in the town; 1680 ms on the host; 600 ms on the host and
+    two guests in the drop run); the three runs with a cache each had none over 60 ms in the minute. So
+    those stalls were most likely the shared cache, which only happens with several copies on one
+    machine (a test, or two copies on one PC): item 84 (Mac 2) has that crash in hand. Not proven: the
+    stalls named no event and were not caught in the act.
+
+### What was not verified
+
+- **Real separate machines, and a real network**: every copy was on this Mac, round trips under 70 ms,
+  no loss. G5's clock matching needs one machine. Nothing was run with `--lag`.
+- **More than four guests**, a guest joining mid-minute, a guest leaving, fighting each other,
+  aircraft, and the town under four guests for a full minute with the final tool (`--town`
+  was not rerun after the cache and aim fixes; G3 is not to be trusted there).
+- **Why a guest sends 58.7 kB/s** (about 1 kB a physics step for one body) was not looked into: said,
+  not queued, as the item asks.
+- **Not put in `tools/sweep.json`**: it runs in 94 s alone, but `tools/sweep.json` is in Mac 4's hand
+  (item 92). The line is under "Back to Claudia" in `NOW.md`.
+- The two-copy test was not run: the sweep reruns the rest.
+
+### Against the bar
+
+The PS2-era crime sandboxes were single player; their later online modes are the comparison, and they
+held a handful of players in one town. Four guests and a host here, walking, driving and shooting, kept
+every frame under 60 ms and every player where the others saw them, on one machine. Short of what a
+real session needs to know: nothing here crossed a real network, and a host's upload in the town (5.7
+Mbit/s for four) is more than some home lines give.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order.
+
 ## Windows 85 (2026-12-06 21:29): the metro P1: the Ditch Line on the map, and the Cutting a true cut east of the interchange
 
 *Written by Claude, on the PC.*

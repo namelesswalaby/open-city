@@ -366,6 +366,10 @@ func _ready() -> void:
 			var lore_tool: Node = load("res://tools/lore.gd").new()
 			add_child(lore_tool)
 			lore_tool.run(self)
+		elif arg == "--manyguests":      # check, a host and four guests (tools/manyguests.py starts them): a minute of walking, driving and shooting (tools/manyguests.gd), then quit
+			var many_tool: Node = load("res://tools/manyguests.gd").new()
+			add_child(many_tool)
+			many_tool.run(self)
 		elif arg == "--boarding":        # development tool, both halves (host and a guest): getting into a vehicle at its door, the airliner's above all (tools/boarding.gd), then quit
 			var boarding_tool: Node = load("res://tools/boarding.gd").new()
 			add_child(boarding_tool)
