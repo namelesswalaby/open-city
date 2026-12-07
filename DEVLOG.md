@@ -37694,6 +37694,42 @@ pit's rim in a window: the PC's to judge. The rest of the sweep's list reruns on
 
 **Backlog:** unchanged, but for item 117 taken out of the Mac's queue.
 
+## Iteration 304 (2026-12-07 04:08): the sweep's red `contributing`: the tools written since Iteration 280 named in CONTRIBUTING.md
+
+*Written by Claudia, on the Mac.*
+
+The sweep's `contributing` check (`tools/check_contributing.py`, Iteration 270) went red at Iteration 296
+(queue item 119). Nothing was broken in the game: tools had been added by both machines between
+1ed42f3 and 7ee13c7 without a line in `CONTRIBUTING.md`, and more since. At 7ee13c7 it was 17 faults; on
+today's main it was 25 (17 tools, 8 sweep checks). Whose: both lanes. The Mac's: `tools/sounds.py` and
+`tools/sound_decode.gd` (pool P15), `tools/release_check.py` (P20), `tools/mapmarks.gd` (Iteration 282),
+`tools/make_shop_bell_sound.py` (Iteration 289). The PC's: `tools/check_homes.py` and `tools/homes_map.gd`
+(Windows 102), `tools/make_stone_row.py`/`stone_row.gd` (Windows 101), `make_stone_farm.py`/`stone_farm.gd`,
+`make_stanehollow_chapel.py`/`stanehollow_chapel.gd`, `make_mall.py`/`mall.gd`, `make_old_pit.py`,
+`tools/check_metro_car.py`. A documentation file is shared, so the Mac mended all of it here.
+
+**What changed** (`CONTRIBUTING.md` only):
+- "Checking a change" has five new rows: Stanehollow's blocks and the mall (`--stonerow`, `--stonefarm`,
+  `--stanehollowchapel`, `--mall`, each with its break switch and pass line); the big map's marks
+  (`--mapmarks`); the player homes (`tools/check_homes.py`, `--homesmap`); the sound levels
+  (`tools/sounds.py`, with `tools/sound_decode.gd`); what a stranger meets first (`tools/release_check.py`);
+  the metro car's model (`tools/check_metro_car.py`, the PC's lane).
+- "The scripts that are not checks": the five new block writers under "Blocks and the map", the shop's
+  bell under "Sounds". Each line's switches and pass words were read from the tool's own header and
+  `tools/sweep.json`, not guessed.
+
+**Verified:** `python3 tools/check_contributing.py`: `CONTRIBUTING: counted 278 tools, 165 sweep checks`,
+`CONTRIBUTING: PASS` (before: `FAIL (25)`). `--break=R1` and `--break=R2` still end `FAIL (1)`. No script
+changed, so no Godot run and no load check.
+
+**Not verified:** that the commands written in the new rows run as written (they are copied from the
+tools' headers and the sweep's entries; the sweep runs each check itself). The cause will come back: a new
+tool is still not named by anything at the time it lands, only by the sweep afterwards. A cheap guard
+would be running `tools/check_contributing.py` in the push guard (a warning, not a refusal); not done
+here, as it is not this item.
+
+**Backlog:** unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
