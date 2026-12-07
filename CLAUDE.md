@@ -166,6 +166,15 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   commit it alone, "NOW: ...", and push, as below); do it; take the line out in the
   commit that finishes it; take the next. Not one from further down, and nothing that
   is in neither queue.
+  - **On the Mac the watcher does the claim and the release** (item 194, walaby,
+    2026-12-07: `NOW.md` is some 55k tokens, paid on every turn of a session that read
+    it). `tools/watch.sh` commits "NOW: Mac N takes item X" before it starts a builder,
+    architect or scribe, gives the session the item's whole text, and takes the item and
+    the claim out in one commit once the session's work is pushed. Such a session **does
+    not open `NOW.md`**; a note for Claudia goes alone on the last line of its final
+    message, which the watcher posts. `CONTRIBUTING.md` ("The watcher claims and releases
+    queue items too") has what happens when a session fails. The PC's watcher keeps the
+    old way until it is asked to change.
 - **An empty queue is said, not filled.** A machine with nothing queued and nothing in
   hand writes one line under "Back to Claudia" ("the PC's queue is empty, since ...")
   and waits.

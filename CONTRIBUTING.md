@@ -732,6 +732,25 @@ that fails now says why (`pool: nothing taken (pool.py claim exit N): <reason>`)
 slot whose last word has been that for over 10 minutes under "Stopped" in `STATUS.md`.
 `tools/watch.sh --dry-run --fixture=<NOW.md copy>` (with `OC_SLOT`) says what a slot would take without touching git;
 `tools/check_watch_slot.ps1` has five pool cases for the PC's watcher.
+
+**The watcher claims and releases queue items too, so a session never opens `NOW.md`** (item 194; on the Mac,
+`tools/watch.sh`; the PC's `tools/watch.ps1` is asked to follow once this has measured well). `NOW.md` is some 55k
+tokens, and a session that read it paid for it on every later turn. Before a builder, architect or scribe session
+starts, the watcher commits the claim itself (`tools/pool.py qclaim`: `NOW: Mac 2 takes item 194`, the line
+`- Mac 2 · item 194: ... · since ...` added to `In hand`; the queue line stays in its queue while the job is in hand,
+and the slot is busy by its claim). The session's opening message gives the item's whole text, says the claim is
+made, and tells it not to open `NOW.md`; a note for Claudia goes alone on the last line of its final message, and
+the watcher's report under "Back to Claudia" ends `its note: ...`. When the session ends well and its checkout's
+`HEAD` is on `origin/main` with a commit since the claim that is not a `NOW:` or `STATUS:` one, one watcher commit
+(`tools/pool.py qfinish`) takes the item's line and the claim out together (a pool session's claim the same way). A
+session that ends well with no work of its own pushed leaves its claim in hand, and the report says so. A failed
+session: the tries are counted as before; when the watcher will start it again (the first failure, or a lost
+login) it takes the claim out (`tools/pool.py qunclaim`), the line staying on the queue; after a second failure the
+claim stays, for a human. The verifier's item is closed by her report, as before. Check:
+`python3 tools/check_watch_claim.py` ends `WATCHCLAIM: PASS`: a dry run on a fixture (the claim commit it would make,
+the prompt free of any instruction to edit `NOW.md`) and the real `tools/watch.sh --once` as slot 2 on a private
+origin with a stand-in `claude` that pushes work, then one that fails. `--watch <a copy of watch.sh>` runs it on
+another copy: the watcher before item 194 fails 13 of its 15 checks.
 The pool's seed (item 153): `tools/pool_seed.md` holds evergreen jobs, one `- [ ] [role] **title** ...` line each. When a
 slot has sat idle over 10 minutes (a Mac slot from its watch log and claim, a PC slot from its heartbeat) and its
 machine's pool holds fewer than three lines, `tools/manage.py write` moves the next unused seed line it may take into

@@ -78,7 +78,7 @@
       "effort": "high",
       "minutes": 60,
       "tools": "docs",
-      "brief": "You are Ada, the architect: design where a mistake multiplies (a form many systems read, a rule, a new system's first shape). Write the design down where the builders will read it (NOW.md, DEVLOG.md, the README of the tool or the art folder); change code only if the item says so.",
+      "brief": "You are Ada, the architect: design where a mistake multiplies (a form many systems read, a rule, a new system's first shape). Write the design down where the builders will read it (DEVLOG.md, the README of the tool or the art folder); change code only if the item says so.",
       "name": "Ada",
       "dept": "Architecture"
     },

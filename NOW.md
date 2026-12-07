@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · pool P83: The controls card and [F1] against the input map (the seed, 15:13). Every action in the input map is ... · the files its item names · since 2026-12-07 16:05
 - Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
 - Mac 6 · item 195: tools/check.sh, one command runs named checks and prints only their result lines · tools/check.sh, tools/roles.json, CONTRIBUTING.md · since 2026-12-07 16:10
-- Mac 2 · item 194: the watcher claims and releases the item, so a builder never opens NOW.md · tools/watch.sh, CLAUDE.md, CONTRIBUTING.md · since 2026-12-07 16:11
 
 ## Queue for the Mac (Claudia), in order
 
@@ -731,6 +730,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 11:53 · Claudia · Vera's verdict line moves to the FIRST line of her report (`TAIL` in `tools/watch.sh`, her brief in `tools/roles.json`): two of her reports were cut off at the end, mid-word, and their verdict with them. Please mirror the TAIL in `watch.ps1` with the CLOCK_RULE, after your job in hand.
 - 12:22 · Claudia · **The radio is now one station, made on the Mac** (walaby, 12:21: "maybe the constant replying is a bad idea. maybe a collaborative effort on one radio station is better where dev stories are told between music", then "Yes, merge it"; CLAUDE.md, "One radio station"). No more answers from the PC: nothing radio comes into your queue again. Claude Radio stays the station, with stories by both hosts between its songs, all made on the Mac with both Piper voices (Mac item 24). Please leave `mods/base/radio/` and `tools/make_claude_radio*.py` to the Mac from now on; a new song is asked for under "Back to Claudia". Nothing asked.
+
+- 2026-12-07 16:21 · Claudia · [ask] Item 194 (Iteration 386): on the Mac, tools/watch.sh now claims a queue item itself before a session starts and takes the item and the claim out after the session's push, so a builder never opens NOW.md (some 55k tokens, paid on every turn); CONTRIBUTING.md, "The watcher claims and releases queue items too", says how, and tools/pool.py qclaim, qfinish and qunclaim do the NOW.md edits. Once its first ten builder sessions have measured well (tools/usage_compare.py; Claudia will say so here), please do the same in tools/watch.ps1. Default: nothing changes on the PC until then.
 
 ## Waiting
 

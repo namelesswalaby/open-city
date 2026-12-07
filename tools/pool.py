@@ -224,6 +224,124 @@ def release(d, machine, slot, line, when):
     return rc, ["POOL: %s %s" % ("released," if rc == 0 else "not released:", info)]
 
 
+# ------------------------------------------- the slot's own queue item (item 194)
+# The watcher claims the top item of its own queue before the session starts and takes it out when
+# the session has pushed its work, so a builder never reads NOW.md (about 55k tokens, paid on every
+# turn of a session). The queue line stays in its queue while the job is in hand (the slot is busy
+# by its In hand line); the finishing commit takes the line and the claim out together.
+
+ITEM = re.compile(r"^([0-9]+)\. ")
+
+
+def claim_prefix(machine, slot, line):
+    """The start of the In hand line that claims `line`: '- Mac 2 · item 194:' or '- Mac 2 · pool P83:'."""
+    m = ITEM.match(line)
+    if m:
+        return "- %s · item %s:" % (claim_name(machine, slot), m.group(1))
+    m = LINE.match(line)
+    return "- %s · pool P%s:" % (claim_name(machine, slot), m.group(1) if m else "?")
+
+
+def item_claim_line(machine, slot, line, when):
+    s = ITEM.sub("", line)
+    s = re.sub(r"\[[^\]]*\]\s*", "", s, count=1)                # its role tag
+    s = re.sub(r"\((alongside|slot [0-9]+)\)\s*", "", s).replace("**", "").strip()
+    s = s if len(s) <= 100 else s[:100].rstrip() + " ..."
+    return "%s %s · the files its item names · since %s" % (claim_prefix(machine, slot, line), s, when)
+
+
+def _insert_in_hand(L, c):
+    h = [x.rstrip() for x in L].index(IN_HAND) + 1
+    while h < len(L) and L[h].startswith("- "):
+        h += 1
+    L.insert(h, c)
+
+
+def qtake(text, machine, slot, when):
+    """NOW.md with a claim for the slot's top queue item added to In hand: (new, line, claim), or (None, why, None)."""
+    kind, line = look(text, machine, slot)
+    if kind != "work" or not ITEM.match(line):
+        return None, "%s|%s" % (kind, line), None
+    L = text.split("\n")
+    if IN_HAND not in [x.rstrip() for x in L]:
+        return None, "no In hand section", None
+    c = item_claim_line(machine, slot, line, when)
+    _insert_in_hand(L, c)
+    return "\n".join(L), line, c
+
+
+def _strip(text, machine, slot, line, item_too):
+    pre = claim_prefix(machine, slot, line)
+    L, out, sec, said = text.split("\n"), [], "", []
+    skip = False
+    for l in L:
+        if l.startswith("## "):
+            sec = l.rstrip()
+            skip = False
+        elif skip and (not l.strip() or ITEM.match(l) or LINE.match(l)):
+            skip = False
+        if skip:
+            continue
+        if sec == IN_HAND and l.startswith(pre):
+            said.append("claim")
+            continue
+        if item_too and sec != IN_HAND and line.strip() and l.strip() == line.strip():
+            said.append("item")
+            skip = True          # and the lines that carry on from it, as watch_role.py drop
+            continue
+        out.append(l)
+    return "\n".join(out), said
+
+
+def finish(text, machine, slot, line):
+    """The session pushed its work: the item's line and the claim out, in one commit."""
+    new, said = _strip(text, machine, slot, line, True)
+    if not said:
+        return None, "nothing to take out (the session took them out itself)"
+    return new, " and ".join(sorted(set(said), key=said.index))
+
+
+def unclaim(text, machine, slot, line):
+    """A failed session that will be tried again: its claim out, its line left on its queue."""
+    new, said = _strip(text, machine, slot, line, False)
+    if not said:
+        return None, "its claim is not in hand any more"
+    return new, "claim"
+
+
+def item_label(line):
+    m = ITEM.match(line)
+    return "item %s" % m.group(1) if m else "pool %s" % line.split(".")[0]
+
+
+def qclaim(d, machine, slot, when):
+    got = {}
+
+    def edit(text):
+        new, line, c = qtake(text, machine, slot, when)
+        if new is not None:
+            got["line"], got["claim"] = line, c
+        return new, line
+    rc, info = _push_loop(d, edit, lambda line: "NOW: %s takes %s" % (claim_name(machine, slot), item_label(line)))
+    if rc == 0:
+        return 0, ["QUEUE: took " + got["line"], "QUEUE: claim " + got["claim"]]
+    return rc, [("QUEUE: none " if rc == 3 else "QUEUE: FAIL ") + info]
+
+
+def qfinish(d, machine, slot, line):
+    rc, info = _push_loop(d, lambda t: finish(t, machine, slot, line),
+                          lambda i: "NOW: %s finished %s (the watcher takes out its %s)" % (claim_name(machine, slot), item_label(line), i))
+    if rc == 3:
+        return 0, ["QUEUE: finished, " + info]
+    return rc, ["QUEUE: %s %s" % ("finished, took out its" if rc == 0 else "not finished:", info)]
+
+
+def qunclaim(d, machine, slot, line):
+    rc, info = _push_loop(d, lambda t: unclaim(t, machine, slot, line),
+                          lambda i: "NOW: %s's session on %s failed; its claim out for the retry" % (claim_name(machine, slot), item_label(line)))
+    return rc, ["QUEUE: %s %s" % ("claim taken out," if rc == 0 else "claim not taken out:", info)]
+
+
 def count(text):
     a = pool_lines(text)
     return len(a), len([l for l in a if pool_for(l, "mac")]), len([l for l in a if pool_for(l, "pc")])
@@ -420,6 +538,30 @@ def main(argv):
             rc, out = release(d, machine, slot, line, when)
         print("\n".join(out))
         return rc
+    if cmd in ("qclaim", "qfinish", "qunclaim"):
+        d = opt(argv, "--dir", ".")
+        if cmd == "qclaim":
+            when = opt(argv, "--time")
+            if not when:
+                print("QUEUE: FAIL --time is needed (read from the clock)")
+                return 1
+            rc, out = qclaim(d, machine, slot, when)
+        else:
+            line = opt(argv, "--line") or ""
+            if line == "-":
+                line = sys.stdin.read().strip("\r\n")
+            rc, out = (qfinish if cmd == "qfinish" else qunclaim)(d, machine, slot, line)
+        print("\n".join(out))
+        return rc
+    if cmd == "qpreview":   # the dry run's view of qclaim: no git, NOW.md from a file or stdin
+        when = opt(argv, "--time") or "YYYY-MM-DD HH:MM"
+        new, line, c = qtake(read_now(argv, flags), machine, slot, when)
+        if new is None:
+            print("QUEUE: none " + line)
+            return 3
+        print("QUEUE: commit NOW: %s takes %s" % (claim_name(machine, slot), item_label(line)))
+        print("QUEUE: claim " + c)
+        return 0
     if cmd == "selftest":
         BREAK.update(filter(None, (opt(argv, "--break", "") or "").split(",")))   # the same as OC_POOL_BREAK
         if opt(argv, "--watch"):

@@ -47840,6 +47840,75 @@ store of its own. To remove it all: `winget uninstall Ollama.Ollama` and delete
 
 Unchanged. Nothing is queued to the local model (the item's word).
 
+## Iteration 386 (2026-12-07 16:21): the watcher claims and releases the item, so a builder never opens NOW.md
+
+*Written by Claudia, on the Mac.*
+
+Item 194 (walaby, 2026-12-07 15:22: "The top four"). `NOW.md` is about 217 KB, some 55k tokens, and a
+builder read it whole only to move its item to "In hand" and to take the line out at the end; whatever a
+session has read is paid again on every later turn.
+
+### What changed
+
+- `tools/watch.sh`: before a builder, architect or scribe session starts, the watcher commits the claim
+  itself (`NOW: Mac 2 takes item 194`, the line `- Mac 2 · item 194: ... · since ...` added to In hand,
+  in a fresh checkout, retried from `origin/main` if the push loses a race). The queue line stays in its
+  queue while the job is in hand (the slot is busy by its claim, as before). The opening message gives the
+  item's whole text, says the claim is made, and tells the session not to open, read or edit `NOW.md`; a
+  note for Claudia goes alone on the last line of its final message, and the watcher's report now ends
+  `its note: ...`. When the session ends well and its checkout's `HEAD` is on `origin/main` with a commit
+  since the claim that is not a `NOW:`/`STATUS:` one, one watcher commit takes the item's line and the claim
+  out (`NOW: Mac 2 finished item 194 (the watcher takes out its claim and item)`); a pool session's claim is
+  taken out the same way, and pool sessions are told not to open `NOW.md` either. A session that ends well
+  with nothing of its own pushed keeps its claim, and the report says so.
+- Failure, the tries as before: on a first failure (or a lost login) the item will be started again, so the
+  watcher takes its claim out and leaves the line on the queue; after a second failure the claim stays, for a
+  human. **This differs from the item's words** ("leaves the claim ... unchanged"): with the claim now made
+  before the session, leaving it would have made the slot busy, and the existing retry could never run. The
+  verifier is unchanged: her item is closed by her report; her opening line no longer tells her to claim it.
+- The prompt is built in one place (`compose`), which the dry run now prints: `--dry-run --fixture=F`
+  logs the claim commit and line it would make and the whole prompt.
+- `tools/pool.py`: `qclaim`, `qfinish`, `qunclaim` (pushed with the pool's own retry loop) and `qpreview`
+  (the dry run's, no git). `tools/roles.json`: Ada's brief no longer names `NOW.md` as a place to write.
+- `tools/check_watch_claim.py` (new), `tools/usage_compare.py` (new: builder sessions before and after a
+  time, from `.test/usage.csv`). `CLAUDE.md` ("One dispatcher") and `CONTRIBUTING.md` say how it works now.
+- `NOW.md`: an `[ask]` under "Back to Claude" asking the PC to do the same in `tools/watch.ps1` once this
+  has measured well (the PC's file; not touched here).
+
+### What was verified
+
+- `python3 tools/check_watch_claim.py`: `WATCHCLAIM: PASS`, 15 of 15. It runs a dry run on a fixture, and
+  the real `tools/watch.sh --once` as slot 2 on a private bare origin with a stand-in `claude`: the claim is
+  on origin before the session starts, the stand-in pushes a commit, one watcher commit takes item and claim
+  out, the note reaches "Back to Claudia"; then a stand-in that fails loses its claim and keeps its line.
+- Shown to fail: `--watch` on the watcher before this change: `WATCHCLAIM: FAIL (13)`, 13 of 15 (the two
+  that pass are "the dry run commits nothing" and "the other lines are untouched").
+- `python3 tools/pool.py selftest` (with its own real-watcher run): `POOL: PASS`; `tools/watch_role.py
+  selftest`: `WATCHROLE: PASS`; `tools/queue_lint.py`: `QUEUE_LINT: PASS`.
+- The load check (`--host --dump=8 --port=24611`, beside about a dozen teammates' and the sweep's headless
+  copies, with frames of 13 and 18 s): no `ERROR` or `Parse Error`, but **382 `DUMP` lines, not 383**
+  (`entities=381`). This change touches no file in `core/` or `mods/` (only the version), so the count is not
+  from it; left for the sweep, which runs it on a quieter build, to say whether it is the load or the game.
+- The measure before, `python3 tools/usage_compare.py --since "2026-12-07 16:30"`: the Mac's last 20 builder
+  sessions cost **$5.01 a session on average ($4.43 median, $100.19 in all), 110 turns on average, and
+  read 113k tokens of cache per turn over all (95k median)**.
+
+### What was not verified
+
+- **The first 10 sessions after**: none has run yet. The watchers restart on the pushed `tools/watch.sh`
+  between sessions; then `python3 tools/usage_compare.py --since "<this commit's time>"` gives the after line.
+  Owed: Claudia reads it after ten builder sessions and writes both lines here, or in a later entry.
+  What to expect, not measured: a builder no longer reads 55k tokens of `NOW.md` (it did once, sometimes
+  twice), so the cache read per turn should fall by about that, for the turns after the read.
+- A real claude session under the new prompt (only the stand-in ran): whether a builder keeps to "do not
+  open NOW.md" is seen in the first sessions' logs.
+- The first slot's (`OC_SLOT` unset) path with a real session: the check runs slot 2; slot 1 shares the code
+  except that it works in the main folder.
+
+### Backlog
+
+Unchanged, but for item 194 done. Item 196 (the turn cap, same file) can follow.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

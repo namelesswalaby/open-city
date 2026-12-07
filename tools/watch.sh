@@ -8,8 +8,9 @@
 #   2. its queue ("## Queue for the Mac" / "## Queue for the PC") has a top item;
 #   3. that item is not the one it last started (so a run that did not finish is not
 #      repeated every five minutes; it is logged, and a human looks).
-# The session it starts does the protocol in CLAUDE.md ("One dispatcher"): claim, do the
-# top item only, tell NOW.md, commit, push. Radio rounds are not part of it unless the item says.
+# The session it starts does the top item only, commits and pushes. The watcher claims the item
+# before it starts and takes the item and the claim out after its push (item 194), so a builder
+# never opens NOW.md. Radio rounds are not part of it unless the item says.
 #
 #   tools/watch.sh                 loop forever
 #   tools/watch.sh --once          one look, then exit
@@ -41,7 +42,7 @@
 # nothing it may take takes the top line of "## Pool" in NOW.md (P1., P2., ...) that its machine may
 # take. The watcher claims it itself before the session starts (tools/pool.py claim: the line leaves
 # the pool and becomes this slot's In hand line, in one push; when two slots race, one push is refused
-# and that slot takes the next line). The session takes its In hand line out when it is done. A failed
+# and that slot takes the next line). The watcher takes its In hand line out when its work is pushed. A failed
 # session's line goes back on top of the pool once (tools/pool.py release). tools/pool.py says more.
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
 
@@ -174,6 +175,26 @@ run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2
   esac
 }
 
+# The session's opening message, in PROMPT, from KIND, ROLE, BRIEF, MINUTES, TEXT, WORKDIR, WCLAIM,
+# QCLAIM and POOLCLAIM. Item 194: a session whose claim the watcher made is told not to open NOW.md;
+# its note for Claudia goes on the last line of its final message, which the watcher posts.
+compose() {
+  local beside="" intro tail="" notenow=""
+  PORT=$((24601 + 10 * (SLOT - 1)))   # slot 2: 24611, slot 3: 24621, slot 4: 24631 ...
+  [ "$SLOT" != 1 ] && beside=" You are the second slot: another of the team is working at the same time in the main folder. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=$PORT (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
+  # the watcher flags her report by this line alone (2026-12-06: a brief-only instruction was not kept)
+  [ "$ROLE" = verifier ] && tail=" The FIRST line of your final message, alone on its line and unformatted, must be exactly 'VERDICT: PASS' when the change holds, or 'VERDICT: FAIL: <what>' when a test it should pass fails (a failure already known and owned by another item is said in the report, not a FAIL of this change). Keep the report under 500 words: a long one is cut off at the end (2026-12-06: two were, mid-word)."
+  notenow=" Do not open, read or edit NOW.md (it is about 55k tokens, and what you need from it is here): the watcher takes the item and its claim out of NOW.md once your work is pushed. A note for Claudia (a question, what is left, a finding for another item) goes alone on the last line of your final message: the watcher posts it under 'Back to Claudia'."
+  if [ "$KIND" = pool ]; then
+    intro="You are $WHO, started by tools/watch.sh because your own queue had nothing for you and the pool had a line. The watcher has already claimed it for you (its In hand line: '$POOLCLAIM'); take no other pool or queue item.$notenow $BRIEF Pull first, then do that item only (CLAUDE.md, 'One dispatcher'), commit it and push."
+  elif [ "$WCLAIM" = 1 ]; then
+    intro="You are $WHO, started by tools/watch.sh because the top of your queue had an item and you had nothing in hand. The watcher has already claimed it for you (its In hand line: '$QCLAIM'); take no other item.$notenow $BRIEF Pull first, then do that item only (CLAUDE.md, 'One dispatcher'), commit it and push."
+  else
+    intro="You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item. $BRIEF The watcher closes your item when it posts your report."
+  fi
+  PROMPT="$intro Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $MINUTES minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$beside The item: $TEXT$tail"
+}
+
 step() {
   C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
   [ -n "$FIXTURE" ] || git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
@@ -226,9 +247,22 @@ step() {
   # the plan's budget (tools/manage.py gate): hold while today's share is spent; walaby's ! items and the verifier go
   GATE=$(python3 "$ROOTDIR/tools/manage.py" gate "$TEXT"); GRC=$?
   if [ "$GRC" = 1 ]; then idle "WATCH: hold: $GATE (no try counted): ${TEXT:0:70}"; return 0; fi
+  IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
+  # Item 194: the watcher claims and releases a queue item itself, so the session never opens NOW.md
+  # (about 55k tokens, reread on every turn). The verifier's item is closed by her report, as before.
+  WCLAIM=0; [ "$ROLE" != verifier ] && WCLAIM=1
   if [ "$DRY" = 1 ]; then
     if [ "$KIND" = pool ]; then log "WATCH: DRY: would take the pool's top line for $CLAIM and start $WHO on it: ${TEXT:0:110} ($GATE)"
     else log "WATCH: DRY: would start $WHO on: ${TEXT:0:110} ($GATE)"; fi
+    QCLAIM="(the claim)"
+    if [ "$KIND" = work ] && [ "$WCLAIM" = 1 ]; then
+      QP=$(nowtext | python3 "$ROOTDIR/tools/pool.py" qpreview --machine "$MACHINE" --slot "$SLOT" --time "$(date '+%Y-%m-%d %H:%M')" -)
+      printf '%s\n' "$QP" | while IFS= read -r l; do log "WATCH: DRY: would ${l#QUEUE: }"; done
+      QCLAIM=$(printf '%s\n' "$QP" | sed -n 's/^QUEUE: claim //p')
+    fi
+    POOLCLAIM="(the claim)"; WORKDIR="$ROOTDIR/.test/wt_$MACHINE$SLOT"; [ "$SLOT" = 1 ] && WORKDIR="$ROOTDIR"
+    compose; WORKDIR=""
+    log "WATCH: DRY: prompt: $(printf '%s' "$PROMPT" | tr '\n' ' ' | sed "s#$ROOTDIR#.#g")"
     return 0
   fi
   POOLCLAIM=""
@@ -247,6 +281,21 @@ step() {
     log "WATCH: pool: $CLAIM took ${TEXT:0:110}"
     git fetch -q origin main 2>>"$LOG"
   fi
+  QCLAIM=""
+  if [ "$KIND" = work ] && [ "$WCLAIM" = 1 ]; then   # item 194: the claim is the watcher's commit, not the session's
+    mkwt || { log "WATCH: could not make a checkout to claim the item; will try again"; return 0; }
+    QO=$( { cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" qclaim --machine "$MACHINE" --slot "$SLOT" --time "$(date '+%Y-%m-%d %H:%M')"; } 2>&1 ); QRC=$?
+    rmwt
+    if [ "$QRC" != 0 ]; then
+      [ -n "$QO" ] && printf '%s\n' "$QO" >> "$LOG"
+      idle "WATCH: queue: item not claimed (pool.py qclaim exit $QRC): $(printf '%s\n' "$QO" | grep -m1 '^QUEUE: ' | sed "s#$ROOTDIR/##g" | cut -c1-160)"; return 0
+    fi
+    TEXT=$(printf '%s\n' "$QO" | sed -n 's/^QUEUE: took //p'); QCLAIM=$(printf '%s\n' "$QO" | sed -n 's/^QUEUE: claim //p')
+    ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
+    log "WATCH: queue: $CLAIM took ${TEXT:0:110}"
+    git fetch -q origin main 2>>"$LOG"
+  fi
+  CLAIMSHA=$(git rev-parse origin/main)
 
   if [ "$SLOT" != 1 ]; then
     WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
@@ -257,21 +306,33 @@ step() {
   elif [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
     git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
-  BESIDE=""
-  PORT=$((24601 + 10 * (SLOT - 1)))   # slot 2: 24611, slot 3: 24621, slot 4: 24631 ...
-  [ "$SLOT" != 1 ] && BESIDE=" You are the second slot: another of the team is working at the same time in the main folder. Your claim line in 'In hand' starts '- $CLAIM · '. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=$PORT (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
-  IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
-  echo "$ID" > "$STATE"
   NAME=$(python3 "$ROOTDIR/tools/watch_role.py" name "$ROLE")
+  compose
+  echo "$ID" > "$STATE"
   log "WATCH: starting $NAME ($ROLE: $MODEL, $EFFORT) on $CLAIM: ${TEXT:0:110}"
-  TAIL=""   # the watcher flags her report by this line alone (2026-12-06: a brief-only instruction was not kept)
-  [ "$ROLE" = verifier ] && TAIL=" The FIRST line of your final message, alone on its line and unformatted, must be exactly 'VERDICT: PASS' when the change holds, or 'VERDICT: FAIL: <what>' when a test it should pass fails (a failure already known and owned by another item is said in the report, not a FAIL of this change). Keep the report under 500 words: a long one is cut off at the end (2026-12-06: two were, mid-word)."
-  INTRO="You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. $BRIEF Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push."
-  [ "$KIND" = pool ] && INTRO="You are $WHO, started by tools/watch.sh because your own queue has nothing for you and the pool in NOW.md ('## Pool') had a line. The watcher has already claimed it for you: your line in 'In hand' is '$POOLCLAIM'. Do not claim it again and take no other pool or queue item. $BRIEF Pull first, then do that item only (CLAUDE.md, 'One dispatcher'), take your In hand line out in the commit that finishes it, and push."
   STARTED=$(date +%s)
-  run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "$INTRO Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $MINUTES minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$BESIDE The item: $TEXT$TAIL"
+  SESSDIR="${WORKDIR:-$ROOTDIR}"
+  run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "$PROMPT"
   RS=$?
   WORKDIR=""
+  # item 194: the session pushed work of its own (its checkout's HEAD is on origin/main, with a commit
+  # since the claim that is not a NOW or STATUS one): the watcher takes the item and the claim out
+  FINNOTE=""
+  if [ "$WCLAIM" = 1 ]; then
+    git fetch -q origin main 2>>"$LOG"
+    SH=$(git -C "$SESSDIR" rev-parse HEAD 2>/dev/null)
+    PUSHED=0
+    if [ -n "$SH" ] && git merge-base --is-ancestor "$SH" origin/main 2>/dev/null \
+       && [ "$(git log --format=%s "$CLAIMSHA..$SH" 2>/dev/null | grep -cvE '^(NOW|STATUS):')" -gt 0 ]; then PUSHED=1; fi
+    if [ "$RS" = 0 ] && [ "$PUSHED" = 1 ] && mkwt; then
+      FO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qfinish --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
+      rmwt; printf '%s\n' "$FO" >> "$LOG"; FO=$(printf '%s\n' "$FO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
+      log "WATCH: queue: $FO"; FINNOTE="$FO · "
+    elif [ "$RS" = 0 ]; then
+      log "WATCH: queue: the session ended without pushing work of its own; its claim is left in hand"
+      FINNOTE="no work of its own pushed, so its claim is left in hand · "
+    fi
+  fi
   POOLNOTE=""
   if [ "$KIND" = pool ]; then
     POOLNOTE="pool ${TEXT%%.*}, $(( ($(date +%s) - STARTED + 59) / 60 )) min · "   # tools/manage.py adds these up: the idle minutes the pool removed
@@ -295,12 +356,21 @@ step() {
     COST=$(tail -1 .test/usage.csv 2>/dev/null | cut -d, -f6); [ -n "$COST" ] && COST="\$$COST at list price" || COST="cost unknown"
     WORD=done; [ "$RS" != 0 ] && WORD="**FAILED** (try $(( $(awk -v id="$ID" '$1==id{print $2}' ".test/watch_$MACHINE.tries" 2>/dev/null | tail -1) + 1 )))"
     SAFE=$(printf %s "${TEXT:0:110}" | sed 's/\[ask/(ask/g')   # a report never wakes anybody
-    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME ($ROLE: $MODEL, $EFFORT) on the $CLAIM · $WORD · $COST · $POOLNOTE$SAFE"
+    # item 194: the session's note for Claudia is the last line of its final message
+    LASTLINE=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | grep -v '^[[:space:]]*$' | tail -1 | cut -c1-400 | sed 's/\[ask/(ask/g')
+    [ -n "$LASTLINE" ] && LASTLINE=" · its note: $LASTLINE"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME ($ROLE: $MODEL, $EFFORT) on the $CLAIM · $WORD · $COST · $POOLNOTE$FINNOTE$SAFE$LASTLINE"
   fi
   if [ "$RS" != 0 ]; then
     TRIES=".test/watch_$MACHINE.tries"
     N=$(( $(awk -v id="$ID" '$1==id{print $2}' "$TRIES" 2>/dev/null | tail -1) + 1 ))
     printf '%s %s\n' "$ID" "$N" >> "$TRIES"
+    # item 194: a queue item the watcher claimed and will start again (a retry, or after a new login)
+    # loses its claim, so the slot is not busy on it; after a second failure the claim stays, for a human
+    if [ "$KIND" = work ] && [ "$WCLAIM" = 1 ] && { [ "$RS" = 2 ] || [ "$N" -lt 2 ]; } && mkwt; then
+      UO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
+      rmwt; printf '%s\n' "$UO" >> "$LOG"; log "WATCH: queue: $(printf '%s\n' "$UO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')"
+    fi
     [ "$RS" = 2 ] && { rm -f "$STATE"; log "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login), then start the watcher again"; return 1; }
     if [ "$N" -ge 2 ]; then
       log "WATCH: FAILED TWICE, not trying this item again; a human looks (the log above): ${TEXT:0:90}"
