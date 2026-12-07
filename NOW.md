@@ -36,6 +36,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
+- Mac · 133: Weather WS2: `core/weather.gd`, `mods/base/weather/`, `--weathers`, the pin (Iteration 287 Part 12) · core/weather.gd, mods/base/weather/, tools/weather.py, tools/weather.gd, core/main.gd (flag) · since 2026-12-07 03:20
 
 
 
@@ -115,7 +116,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-133. [bea high] **Weather, WS2: `core/weather.gd`, `mods/base/weather/`, `--weathers`, the pin** (Ada's design, Iteration 287 (`## Iteration 287`), Part 12, WS2, with Parts 2 and 3 and rules W1 to W8; queued by Claudia 01:40). WS1 has landed (Iteration 291): take it now (slots 5 and 6 are on other jobs; slot 1 is first free). Build as the entry says: pure sums, a SHA-256 hash for every draw (never Godot's random numbers), arrays of pairs, clear changes nothing, nothing in the game reads it yet. `tools/weather.py` makes every expected number from the files' own text and `tools/weather.gd` compares; show the check can fail with the entry's break (Godot's random numbers in place of the hash). Load check, `--weathers`, DEVLOG entry, version, push.
 
 122. [vera] **Check Iteration 292 (2026-12-07 01: 58): the people's day T8a: people come out of doors at closing time ...** (pushed 01:58, 2ae418b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2ae418b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
