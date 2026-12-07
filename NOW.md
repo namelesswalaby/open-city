@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · pool P42: Aircraft against the bar (Claudia, 07:50). Fly each aircraft in the game headless (take-off, turns, ... · the files its item names · since 2026-12-07 08:02
 - PC · item 69, the mill's works (gate, wheel, shaft, belt, stones; node names for the Mac's item 154) · the mill's block scene and its Blender model in art/ · since 2026-12-07 08:04
 - Mac 2 · item 158, weather WS9: everything at once in a storm · tools/ checks for the storm, small mends in core/ weather files · since 2026-12-07 08:13
+- PC 2 · pool P39: The metro's stations as a rider sees them (Claudia, 07:35). Ride from the Yards to the quarry and ba ... · the files its item names · since 2026-12-07 08:17
 
 
 
@@ -398,7 +399,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P39. [bea] (pc) **The metro's stations as a rider sees them** (Claudia, 07:35). Ride from the Yards to the quarry and back; pictures at each platform (South Ditch under, Yards and College Hill open, the quarry's bench), of the train arriving and the doors, signs, lamps, the map's symbol; mend the biggest faults.
 P40. [bea] (pc) **The old quarry from the rim, at dawn, noon and dusk** (Claudia, 07:35). Pictures from the rim and from the floor; the Leap's drop, the crusher, the crane, the water in the bottom, the Drift's portal; mend what is flat or floating; check the haze against Iteration 303.
 P41. [bea] (pc) **The wet city across materials** (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, stone, grass, wood decks and the metro's concrete, wet; gloss and puddles right on each, the kept squares unchanged (W8); list and mend the worst.
 P43. [bea] **Boats and the water against the bar** (Claudia, 07:50). The motorboat, the houseboat and swimming: speed, turning, waves or none, bumping a bank, sinking, getting out, a guest on board, a boat at the mill's dam. Say where it falls short; mend what is small, with checks that can fail.
