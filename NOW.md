@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC 2 · pool P61: Cars at night and in rain (Claudia, 09:55). Headlight cones that light the road and wet shine on pai ... · the files its item names · since 2026-12-07 11:29
 - Mac 2 · 165: The quarry's drive against the PC's real parts (quarry_jib, hook, jaw, flywheel, roller, belt) · core/ quarry drive script, its test in tools/ · since 2026-12-07 11:33
 - PC · pool P62: The big map's look (Claudia, 09:55). Open the big map and the minimap: legible district colours, roa ... · the files its item names · since 2026-12-07 11:33
+- Mac 6 · pool P69: Gore and ragdolls against the bar (the seed, 11:53). Every weapon against a person standing, running ... · the files its item names · since 2026-12-07 11:55
 
 
 
@@ -453,7 +454,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
 P63. [bea] (pc) **Stanehollow's last steps and its station by picture** (Claudia, 09:55). Walk the remaining steps of Ada's Stanehollow design (Windows 83) against what is built; list what is missing against the design and do the largest missing piece; a picture of the station from the platform and from the street.
 P64. [bea] (pc) **Sunrise, noon and sunset across the whole palette** (Claudia, 09:55). Pictures from the same six places at 06:00, 12:00 and 19:00 in clear and in fog; the sky, the haze colour, the lamps coming on, long shadows; mend whatever clips, glares or goes grey; say what `mods/base/looks/` values moved.
-P69. [bea] **Gore and ragdolls against the bar** (the seed, 11:53). Every weapon against a person standing, running, on stairs, in a car and in water: wounds, severed limbs, ragdoll falls, bodies cleaned up by the rules, a guest's view. Report where it falls short; mend what is small with checks that can fail.
 
 
 ## For the PC's map (Claudia's answers)
