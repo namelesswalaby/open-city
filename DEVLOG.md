@@ -25259,6 +25259,383 @@ Item 68 is done. Still to do: the PC's look for the low-health state; a windowed
 `tools/ui.gd` and a by-ear check of the heartbeat; health pickups or armour, if walaby still
 wants them now that health comes back by itself (not asked for).
 
+## Iteration 216 (2026-12-06 19:08): player homes, the houseboat first (a design; nothing built)
+
+*Written by Claudia, on the Mac (Ada, the architect).* A design; nothing built, no code or data
+changed but the version. Queue item 73. The items that build it are listed at the end, in order,
+each with its machine and its check: Claudia's to queue.
+
+walaby, 2026-12-06 18:55: "we dont have boats, and there was an ask for a house boat. so maybe
+that's the best place to start with a player home?" The motorboat is item 72 (in hand on the Mac
+as this is written); this entry is the home.
+
+### What is in the game today that a home has to fit (read, not assumed)
+
+- **Nothing of the world is saved.** The game writes only the options (`user://options.cfg`), the
+  kept city (`user://baked/`) and bug reports (`user://bug_reports/`). The bar's list says "a home
+  that saves the game" is missing (F, the player's life).
+- **A player has no name and no lasting identity**: "player <network id>", and the network id is
+  new every session (Iteration 210 says so). Up to 16 players (`core/net.gd`).
+- **A dead player comes back at the map's `spawn`**, read in one place (`core/combat.gd`).
+- **There is nothing scarce to keep.** Every player has every weapon (the row on the screen is the
+  whole list, rule `base:weapons`), there is no ammunition, no money, and the spawn menu gives any
+  prop or vehicle for nothing. A stash as a store of wealth would hold nothing that matters yet.
+- **A player's look is not chosen**: `core/player.gd` builds `base:person` with `{"pick": peer_id}`,
+  so the hair and beard (`"variants"` in `mods/base/figures/person.json`) change with every session.
+- **Interiors are walked into** (a block scene's piece marked `walk_in`, the rooms of a data
+  building), and **no door in the game opens, shuts or locks**.
+- **A block's things are put away and brought back** with their places when players leave and
+  return (`core/city.gd`, 160 m), so within one session a parked vehicle already stays parked.
+- **A piece can stand at a height above the sea** and not on the land: `core/blocks/stand_at.gd`,
+  made for the mill's falls. That is how a moored boat gets onto the water.
+- **The water**: the sea is at 0 (`water_level`); `city.water_at(x, z)` gives the level, by 100 m
+  cell. The canal is a line of the land's corners lowered to 1 m under the sea, from (-850, -50),
+  beside the main river, north to (-850, -950), then west to (-1150, -950): still water at the
+  sea's level, in town, 650 m west of the map's spawn. The docks (`base:docks`) are ten squares in
+  a slanting row west of that, about 250 to 300 m from the middle line the data gives the main
+  river (60 m wide): **whether a docks square touches water was not settled by reading** (P1).
+- **A player on foot is a `CharacterBody3D`** moved by `move_and_slide`; a vehicle is a
+  `VehicleBody3D`; a player in a vehicle sits in a seat. Nobody walks about inside a moving thing
+  anywhere in the game (the airliner seats two, Iteration 211).
+- A name already taken: `mods/base/people/homes.json` is where the town's people live
+  (`core/people.gd`). The player's homes get a folder of their own, `mods/<mod>/homes/`, and rules
+  named `base:home_...`; the people's file is not touched.
+
+### Part 1. Settled first: the seven things every later step reads
+
+**S1. Who keeps what.** Two files, and the line between them is the whole answer to "ownership":
+
+- **The player's own machine keeps who they are and how they look**: `user://player.cfg`, the
+  secret of S2 and the look chosen at a wardrobe. It goes with the player into every game.
+- **The host's world keeps everything else**: `user://worlds/<map>/world.json` on the host: who has
+  which home, each player's chest, their kept vehicle, their door. A single-player game is the
+  host of its own world, with the same file and the same code. A guest's machine holds nothing of
+  the host's world.
+- So **a guest's home is in the host's game, for good, and only there**: your houseboat at a
+  friend's is at the friend's, there again every time you join them; in your own game you take one
+  of your own. Nothing is carried between worlds but the look. (Carrying a chest between worlds
+  would let a changed game bring in anything; the host decides.)
+- **Still not saved, on purpose**: where you stood, health, the wanted level, loose things in the
+  world, the hour. A session starts fresh, at home. A home saves the home, not the game.
+
+**S2. The player's mark: known again without an account.** Nothing typed, no name, no password.
+
+- At first start a machine makes 32 random bytes (Godot's `Crypto.generate_random_bytes`), its
+  **secret**, in `user://player.cfg`. It is never sent to anyone.
+- A world has a random **world id**, made once with its file. On joining, the host sends it; the
+  guest answers with its **mark**, `SHA-256(secret + world id)`. The host keeps the SHA-256 of the
+  mark as the key of that player's record, and holds the mark itself only while they are in.
+- What that gives: the same machine is the same player in the same world; a mark is good in one
+  world only, so no host ever holds something that works in another; the world file holds nothing
+  that can be sent to pass as a player.
+- What it does not give, said plainly: a new machine, or a cleared `user://`, is a new player (the
+  host can free the old home, S7); and a dishonest host that shows another host's world id learns
+  the mark for that world and could pass as that player there. What is at stake is a houseboat in
+  a friend's game, which that friend can free and give back. The world file carries `"id_form": 1`
+  so that a signed challenge (Godot has keys and signatures) can take its place later with no
+  other change.
+- Two copies on one machine share `user://`, so they have one secret: the second to join with a
+  mark already in the game is a visitor with no record (not refused). Tests give each copy its own
+  with a switch (`--player-secret=<word>`).
+- **The mark is private**: never on the screen, in a log line, a bug report, the DEVLOG or a
+  commit. On the screen a home's owner is "player N" as everywhere else, or "away".
+
+**S3. The world file.** The first saved state the game has, so its form is fixed here:
+
+    { "form": 1, "id_form": 1, "world": "<random, made once>", "map": "base:region",
+      "players": {
+        "<SHA-256 of the mark>": {
+          "seen": "2026-12-06",
+          "home": "canal_1",
+          "door": "locked",
+          "chest": [ { "id": "base:crate", "n": 3 } ],
+          "kept": { "mooring": { "id": "base:motorboat", "color": "#56606b" } }
+        } } }
+
+- **The chest and the kept vehicle belong to the player's record, not to the place.** Moving to
+  another home, or a home taken off the map by an update, loses nothing: `"home"` becomes `""`.
+- Only the host writes it: on a change, at most once every few seconds, and on quitting; to a
+  second name and then renamed over the first, so a crash mid-write leaves the old file whole.
+- Read with `JSON.parse_string`, and every part checked against the data before it is used: the
+  place is in the map, each id is a known thing, each count within the home's limits. **An id the
+  game does not know is not shown and is written back as it was**, so a mod taken out and put back
+  loses nothing. Nothing in the file is ever run or loaded as a resource.
+- A file that does not parse, or of a later `form`, is moved aside (`world.bad.<time>.json`), a
+  new one is begun and the host is told on the screen. It is never mended by guessing.
+- Tests write under `user://worlds/_test_<port>/` and take it away after (the bug reports' way):
+  every checkout on a machine shares one `user://`.
+
+**S4. A home is a scene with markers, a data file, and a place with a written id.**
+
+- **The data**, `mods/<mod>/homes/<name>.json`: its name, its scene, and the numbers:
+  `{ "name": "Houseboat", "scene": "homes/houseboat.tscn", "chest": { "slots": 12, "stack": 20 },
+  "bed": { "wake": 7.0 }, "truce": true }`. A mod adds a home by adding the two files.
+- **The scene**, `mods/<mod>/homes/<name>.tscn`, made in Godot's editor (walaby: "why build a new
+  editor when they can just use godot"), drawn round its own zero, its front along +Z as a
+  vehicle's is, and for one that floats its waterline at y = 0. In it:
+  - the models and lights (the PC's);
+  - **`Solids`**: one node holding `CollisionShape3D` nodes, **boxes and convex shapes only**. The
+    game makes the body round them: a still one for a home that stands, the hull's own for one
+    that moves (S5). A hollow mesh shape cannot be part of a moving body, so no home uses one;
+  - **markers**, scripts in `core/homes/` (as `core/blocks/spawn.gd` marks a thing): `door.gd`
+    (the doorway's box, and `out`, a point on the ground outside), `wake.gd` (where the owner comes
+    back, and which way they face), `inside.gd` (boxes: what counts as inside), and any of
+    `chest.gd`, `wardrobe.gd`, `bed.gd`, `berth.gd` (a place outside for one vehicle, with a name
+    and `takes`: `["boat"]`, `["car"]`). A home with no chest marker has no chest; only the door,
+    the wake point and the inside are required.
+- **A place**: where one home stands, with **an id that is written down, never made from its
+  position or its order** (the world file names it, and a map edit must not hand one player's home
+  to another). Three ways to place, one result:
+  1. the map file: `"homes": [ { "id": "canal_1", "home": "base:houseboat", "at": [x, z],
+     "yaw": 90, "height": 0.0 } ]`; `height` is metres above the sea (afloat, as `stand_at.gd`
+     does it), left out is on the land. Written by the map's generator (the PC's);
+  2. in a block scene: a node with `core/blocks/home_at.gd` naming the home and an id; the place's
+     id is the square's cell and that id, since one block scene stands in many squares;
+  3. on a vehicle: its file says `"home": "base:houseboat"` and the hull carries the scene (S5);
+     its place is the berth it belongs to.
+- **The life of a home is the host's**, as a block's is. Every machine is told three things about
+  a place: free or taken, the network id of its owner if they are in the game, door open or locked.
+
+**S5. Aboard: a player in a moving home is carried in the hull's space.** This is the part a
+moving houseboat, an airliner's cabin, a bus or a train would each get wrong in its own way:
+
+- A player has a shared state `aboard`: the name of the body they stand in (one whose file says it
+  can be walked in), and their place and facing **in that body's own space**. Their own machine
+  sets it when they have stood on or inside it for a moment and clears it when they step off; the
+  host checks the claim against the hull's `inside`.
+- **Every other machine draws that player at the hull's place times the local one, every frame**,
+  so someone aboard is never seen lagging behind the boat or sliding through its wall, however
+  late the network is. The host's corrections to a guest aboard are in the hull's space too.
+- On the player's own machine, Godot's own following of a moving floor is **tried first and
+  measured, not assumed** (H10): walk a lap of the deck and the cabin with the hull at full speed
+  and full lock. If the player drifts, is squeezed by a wall or is left behind, the fallback is
+  the known one: the walk is worked out against a still twin of the interior and the result put
+  into the hull's space. The shared state above is the same either way, which is why it is fixed now.
+- What the physics needs, whichever passes: the home's `Solids` **moved onto the hull's own body**
+  (shapes under a still body that is dragged along by its parent have no speed of their own, and a
+  walker falls through or is not carried); the player's view turned by the hull's turn each step;
+  **no loose props inside a moving home** (the furniture is the model, the chest is a list: S7);
+  the hull's weight and buoyancy points set for the cabin, so that it trims level (item 72's
+  `core/buoyancy.gd`).
+
+**S6. One function for where a player comes back.** `main.come_back_at(peer)` asks, in order: a
+mode or a mod (a hook, `player_comes_back`, so that tag or a later hospital can answer), the
+player's home (`wake`, if they have one and the rule `base:home_respawn` is on, the default), the
+map's `spawn`. Dying, joining, and later an arrest all call it; `core/combat.gd` stops reading the
+map's spawn itself.
+
+**S7. The host decides, and what a troll can and cannot do** (the bug reports' rule, Iteration 210:
+what comes from a player is a request and data, never an instruction):
+
+1. **Every act at a home is a request.** The host answers from its own view: who asks (the mark
+   proven at joining, never anything in the request), where they are (the host's place for that
+   body, within 3 m of the marker), what (ids from the data files only) and how often (a few a
+   second from one player; the rest dropped).
+2. **One home each** (rule `base:homes_each`, default 1; 0 turns homes off). A free home is taken
+   by walking up to its door and holding the use key: there is no money in the game, so nothing is
+   bought. Taking another gives up the first. Nobody can hold the town's homes.
+3. **The door** is locked or open: the owner's choice, locked to begin with, and locked whenever
+   the owner is not in the game. Locked, the doorway is solid on every machine to everyone but the
+   owner; and the host **puts out** at the door's `out` anybody else it finds inside, a few times
+   a second, which covers a changed game that ignores the door, the map's teleport, a body thrown
+   in by a blast, and a visitor still inside when it locks. Open, anyone may walk in.
+4. **The truce** (the home's `"truce"`, rule `base:home_truce`, on): the host gives no harm from
+   one player to another while either of them is inside a home. No camping at the window of where
+   someone comes back, no sniping out of one. The town's people, the police, fire, falls and a
+   player's own blasts hurt as before.
+5. **The chest is the owner's alone, and it is a list, not a room of loose things.** Put: a prop
+   the host itself sees in that player's hands goes in (a prop's file may say `"stash": false`;
+   vehicles, people and bodies never). Take: the host makes it in front of the owner, under the
+   object limit. No request can name an id to add. Counts are capped by the home's file.
+6. **The berth keeps a kind of vehicle, not a hostage.** The owner, at their berth, keeps the
+   vehicle standing in it with nobody else aboard: the record holds its id and colour. From then
+   on the host stands one there when the owner arrives, and again when asked (once a minute). In
+   between it is an ordinary vehicle of the toybox: taken or blown up, nothing lasting is lost.
+7. **A home that stands cannot be moved, sunk or destroyed.** Its glass breaks and comes back as
+   any block's does.
+8. **Nothing is typed**: no home names, no signs, no notes on a door. There is no text to abuse.
+9. **A look is checked**: the host takes only pieces in the figure's `variants` and colours in the
+   wardrobe's list in data; anything else is the default look. Anyone inside may use a wardrobe
+   (it changes only themselves) and a bed.
+10. **The bed moves the hour only when every living player in the game is in one** (rule
+    `base:beds`: `everyone`, the default; `host`; `off`). One player is always "everyone"; with the
+    real clock rule on, the bed says so and does nothing. One player cannot flip day and night on
+    the rest.
+11. **The host as a person** has a list in its options (each taken home: "player N" or "away
+    since", and Free). Free gives the place up; the record keeps the chest and the vehicle. A host
+    can edit its own file; nothing stops that, and no guest's machine trusts the file.
+
+### Part 2. What a home is, and what it is not
+
+A home is **the place a player comes back to, that is theirs the next time they play**. Its parts,
+each optional, each a marker in the scene with its numbers in the home's file:
+
+| Part | What it does | Worth today |
+|---|---|---|
+| The wake point | The owner starts there on joining and comes back there after dying | High: the reason to have one |
+| The door | Theirs to lock; the first door in the game that shuts | High |
+| The wardrobe | Choose hair, beard and colours; kept on the player's machine; the same in every game | High: the bar lists "changing how the player looks" as missing |
+| The bed | Lie down; the hour goes to the bed's `wake` hour, with a fade, under rule 10 | Middling: a toy |
+| The berth | A mooring or a parking bay: the owner's vehicle stands there when they arrive | Middling now, high once item 72's boat is in |
+| The chest | A few kinds of prop, kept | Low today (the spawn menu gives everything), real in a mode with no spawn menu and when weapons are found, not given |
+
+**What it is not**, so the toybox stays one: no rent, bills, upkeep or price; no hunger and no need
+to sleep (the bed is never required for anything); no burglary; no furniture to buy or place (a
+mod can make a home scene; decorating in the game is not in this design); no skills or progress
+tied to it. The weapons are not put in the chest, because every player already has all of them:
+when a mode or a rule makes weapons something found, the same list takes them with no new form.
+
+### Part 3. The houseboat
+
+**Moored first.** It needs nothing from item 72 but the water's height, and it carries every part
+of the form but S5.
+
+- **Where: the canal first, the docks second.** The canal is still, in town, the nearest water to
+  where a new player starts, and narrow enough that a row of moored boats reads as a place. The
+  docks are the second mooring, and the natural home of the motorboat, if they stand on water
+  (see the top: not settled). The map is the PC's: this is a recommendation, with what the PC
+  must measure first (P1).
+- **The boat**: a canal boat, long and narrow, because the canal is shallow (1 m at its deepest
+  line) and of a width nobody has measured at the waterline. Draught 0.6 m at most; the beam
+  chosen after P1 so that item 72's motorboat can pass a moored one.
+- **How it stands**: a place in the map's `homes` list with `height` 0, a still body, beside a
+  towpath or quay edge with a gangplank the player walks (a gap is a swim). **It does not bob**:
+  rocking a still body means moving its solids under the people inside, which is S5's work. Said
+  against the bar below.
+- **The inside is the boat's own inside**: down a step from the deck through the door, one cabin
+  with the bed, the chest, the wardrobe and windows the canal is seen through. No loading, no
+  teleport, as every interior. Headroom 2.1 m or more and a doorway 0.9 m by 2.0 m or more, so the
+  player and the camera fit.
+- **The berth**: a mooring alongside for one boat (`takes: ["boat"]`): item 72's motorboat, tied
+  up at the player's home.
+
+**Drivable later: yes, as the last step, and only once the motorboat has been judged.** It is the
+same home scene on a hull: a vehicle file (`mods/base/vehicles/houseboat.json`, slow, about 3 m/s,
+`"home": "base:houseboat"`), the scene's `Solids` on the hull's body, the players inside carried
+by S5. Rules that keep it a home: only the owner takes the wheel; under the truce it takes no harm
+from players; **when its owner leaves the game it is back at its berth**, so the world file never
+holds a position, only the berth. The bridges matter here as for item 72: a cabin is taller than
+a motorboat, and that entry is to say what passes under the river decks.
+
+**The second kind, to test the form**: *a flat above a shop*, a room over one of the shops in a
+block scene, up a stair from a street door, with a parking bay as its berth: it proves a home
+inside a block that has other things in it, a place id made from a square, and a land vehicle
+kept. *A caravan*, the same scene on a land vehicle's hull, parked in the country: it proves the
+moving home without water, and comes after the houseboat moves. The flat is the one to build.
+
+### Part 4. The order: Bea's items, each small, each with a check that can fail
+
+Each is the Mac's (`core/`, `mods/base/`, `tools/`), one item, one new or extended tool ending in
+`NAME: PASS`, shown failing once. Host and a guest side by side unless said.
+
+- **H1. The world file and the mark** (S1 to S3): `core/world_save.gd`, `user://player.cfg`, the
+  exchange on joining. `--world`: a record written, read back the same; a broken file moved aside
+  and a new one begun; two guests, two records; the same guest joining again, the same record; a
+  second copy with the same secret is a visitor; a guest's machine writes no world file; an
+  unknown id written back untouched; the mark in no log line. Break: the file used unchecked.
+- **H2. `come_back_at`** (S6): dying and joining call it; with no home nothing changes (the
+  respawn checks in `_checks()` still pass); a hook's answer is where the player comes back. Break:
+  the hook ignored.
+- **H3. The home's form, taken and kept** (S4): `core/home.gd`, the markers in `core/homes/`,
+  `mods/base/homes/houseboat.json`, and a **stand-in scene made of boxes** (the PC dresses it, P3);
+  the map's `homes` list read and stood, afloat by `height`; taking and giving up; coming back at
+  the wake point; `base:homes_each`, `base:home_respawn`. `--home`: a free home taken at the door;
+  a second player refused; one each; the owner dies and comes back inside; leaves the game and
+  joins again as the same player: still theirs, and they start in it; the guest sees "taken". The
+  check places its own home by a switch until the map has berths. Break: a claim not checked.
+- **H4. The door, the inside and the truce** (S7, 3 and 4): a stranger walking at a locked door
+  stops; a guest whose game ignores the door is out within half a second; open lets in; the owner
+  leaves and the visitor is put out; a shot from outside at the owner inside does no harm, nor one
+  from inside out; a town person's blow still lands. Break: the putting-out off, then the truce off.
+- **H5. The wardrobe**: the look chosen, kept in `user://player.cfg`, sent on joining, checked by
+  the host; the choices in data (`person.json`'s variants, colours in a wardrobe file). A look
+  survives leaving and joining; a piece not in the data is the default; the guest sees the host's
+  look and the host the guest's. Break: the host's check off. (A first plain screen; the PC's look.)
+- **H6. The bed** (rule 10): alone, the hour goes to the wake hour; two players, one in bed,
+  nothing; both, it passes; the real clock on, nothing. Break: one sleeper is enough.
+- **H7. The berth** (rule 6): a car in a bay first (it needs no boat), the motorboat when item 72
+  is in: kept; there on joining again; blown up and asked back; a stranger's request refused; a
+  vehicle with someone else in it refused; asked twice in a minute refused. Break: anyone may keep.
+- **H8. The chest** (rule 5): a held crate goes in, the world has one fewer; taken out, one more;
+  a stranger refused; a raw request naming an id refused; a full chest refuses; kept across
+  joining again; the object limit held. Break: the hands check off.
+- **H9. The flat above a shop**: `core/blocks/home_at.gd`; `--home` passes on it; two squares of
+  the same block give two places. (Needs P5.)
+- **H10. Aboard, measured, then the houseboat that moves** (S5; `[bea high]`; after item 72 has
+  landed and walaby has said yes): first the measure on a stand-in hull with a deck and a cabin of
+  boxes: a lap on foot at full speed and full lock stays within 0.2 m of the same lap at rest and
+  never leaves the hull; a guest aboard is within 0.3 m, in the hull's space, of where the host
+  has them, with 150 ms of lag; then the vehicle file and the return to the berth. Break: `aboard`
+  off (the guest is seen left behind).
+
+H1 and H2 touch nothing of each other and can run alongside. H3 needs both. H4 to H8 each need
+only H3, in the order of the table in Part 2. Sounds (a door, a chest's lid, water lapping at the
+berth) are stand-ins made with each item, each a swappable file.
+
+**What the PC does** (the look and the map are its lane; asked for through its queue):
+
+- **P1. Measure the canal and choose the moorings**: its width at the waterline and its depth
+  along the run, the beam and draught a boat may have, whether a motorboat passes a moored one,
+  and whether any docks square has water at its quay; then the berths as places in the map's `homes` list, with written ids (`canal_1` ...), a
+  towpath or quay edge and a gangplank at each. Two to begin with; sixteen in time, the docks'
+  among them, since sixteen players can be in one game.
+- **P2. The models** (`art/`, Blender, as every model): the canal boat with a real inside to the
+  sizes in Part 3, its waterline at y = 0 and its bow along +Z; the bed, the chest, the wardrobe
+  and a stove as models of their own.
+- **P3. The scene dressed**: `mods/base/homes/houseboat.tscn` in Godot's editor in place of H3's
+  boxes, the markers kept, `Solids` still boxes; lamps that are lit when the owner is in the game;
+  its stand-in for the far view.
+- **P4. The look** of the prompts at the door and of the wardrobe's screen.
+- **P5. The flat**: the room, stair and street door over a shop, as a block scene, with a bay.
+
+### Questions for walaby (each with the default that is taken if he says nothing; copied below)
+
+1. A home costs nothing: walk up to a free one and hold the use key; one each. Default: yes.
+2. A home is for good, in the game it was taken in, kept on that host's machine; a guest's home at
+   a friend's is not in their own game. Default: yes.
+3. The truce: players cannot hurt each other while either is inside a home; the host can turn it
+   off. Default: on.
+4. The houseboat that can be driven: the moored one first; the moving one as the last step, after
+   he has judged the motorboat. Default: that order.
+5. The police and a home: nothing special to begin with (going home loses no stars, and the truce
+   does not stop the police). Default: left so until he has played it.
+
+### What was verified
+
+- Nothing was run: this is a design. What it rests on was read in the code and the data and is
+  listed at the top, with the file for each. The canal's and the docks' places are from
+  `mods/base/maps/region.json`.
+
+### What was not verified
+
+- **How Godot carries a walker on a moving body** (S5) is not measured here and is not assumed:
+  H10 measures it before anything is built on it.
+- **Whether a block scene's pieces can hold a home's markers** as they are copied out and stood
+  (`core/block_scene.gd`): H3 places its home from the map's list, which does not depend on it; H9
+  finds out, and may need the home stood as one node and not piece by piece.
+- **The canal's width and depth at the waterline**: nobody has measured them; P1 does, before the
+  boat's size is fixed. The 0.6 m draught is from the 1 m the data gives at the deepest line.
+  The places given for the canal and the docks are worked out from the map file's runs and grid,
+  not seen in the game; the docks' distance to the river is why P1 checks them for water.
+- **No copy of the game was started**, not even the load check: no script changed, and this
+  session could not list the machine's processes to see that no other copy was running, so by the
+  rule it started none. The version was set to 0.216 with the entry; `-- --host --ui`, which
+  checks the version against the newest entry, is owed and left to the sweep.
+- The cost of the first-start secret and of the hashes was not timed (both are single calls).
+- The numbers (3 m reach, 12 slots, half a second) are first values, in data, for play to change.
+
+### Against the bar
+
+- The PS2-era games' safe house saved the whole game, held a wardrobe and a garage that kept what
+  was parked in it, and there were several to buy. This design, built, gives the place, the door,
+  the wardrobe and one kept vehicle, for several players at once, which those games never had.
+  Short of the bar, on purpose or for now: **the game itself is still not saved** (no progress
+  exists to save); one home each and nothing to buy it with; a berth for one vehicle, kept as a
+  kind and a colour and not as the very car with its damage; a moored boat that does not bob; no
+  doors anywhere else in town; nothing to wear but hair, a beard and colours.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. Claudia queues H1 to H10 and P1 to P5.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -25953,6 +26330,15 @@ wants them now that health comes back by itself (not asked for).
   walaby to try".
 
 ## Questions for walaby
+- **Player homes: five things that are yours to say** (Iteration 216, 2026-12-06 19:08; the design is that entry).
+  (1) A home costs nothing: walk up to a free one and hold the use key, one each (the game has
+  no money). Default: yes. (2) A home is for good in the game it was taken in, kept on that
+  host's machine: your houseboat at a friend's is there each time you join them, and is not in
+  your own game. Default: yes. (3) A truce: players cannot hurt each other while either is inside
+  a home, so nobody camps where someone comes back; the host can turn it off. Default: on.
+  (4) The houseboat that can be driven comes last, after you have judged the motorboat; the
+  moored one first, on the canal. Default: that order. (5) The police and a home: nothing special
+  to begin with (going home loses no stars). Default: left so until you have played it.
 - **Does single player stop the world while the menu is open?** (Iteration 178, 2026-12-06 15:13.)
   Single player has nobody else in the world, so Esc could pause the traffic, the people and
   the police until you close the menu, as a game for one usually does; with others in the game

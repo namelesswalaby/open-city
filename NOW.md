@@ -48,7 +48,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 ## In hand
 
 - Mac 5 · item 72: a drivable boat · `core/` the vehicle's water code (`core/buoyancy.gd`), `mods/base/vehicles/motorboat.json`, `art/` the boat's model, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:57
-- Mac · item 73 (Ada): player homes, the houseboat first, a design · `DEVLOG.md` (the entry), nothing else · since 2026-12-06 18:57
 - Mac 2 · item 74: the day and night cycle on by default · `mods/base/rules/day_length.json`, `time_of_day.json`, the tools that read the hour (pinning), `DEVLOG.md` · since 2026-12-06 19:04
 
 ## Queue for the Mac (Claudia), in order
