@@ -53,6 +53,8 @@ about to rebuild the map"):
 
 
 
+163. [vera] **Check Iteration 365 (2026-12-07 14: 16): a train you can see out of and walk through, car to car** (pushed 14:25, 873d5ef; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 873d5ef`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 164. [vera] **Check Iteration 364 (2026-12-07 14: 16): the long drive to every town and back, measured: nothing leaks, ...** (pushed 14:19, 8badef2; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8badef2`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
