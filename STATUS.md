@@ -1,4 +1,4 @@
-Written 2026-12-07 11:16 by `tools/manage.py` from `origin/main` (78a8f92), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 11:24 by `tools/manage.py` from `origin/main` (78a2e25), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 11:16 by `tools/manage.py` from `origin/main` (78a8f92), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 42, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 41, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -34,27 +34,27 @@ Written 2026-12-07 11:16 by `tools/manage.py` from `origin/main` (78a8f92), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with ... · since 08:47
 - **Mac 6** · Bea · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty ... · since 10:30
-- **PC** · Vera · Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk an · since 11:03
+- **PC** · Vera · Check Windows 121 (2026-12-07 11: 10): the quarry's machines · since 11:23
 - **PC 2** · Bea · pool P60: People's clothes by place and hour (Claudia, 09:55). The people on foot wear a few ... · since 11:13
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 26 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 11:16
 - **Mac 2**: busy · in hand: pool P66: The police against the bar, one star to five (the ...
-- **Mac 3**: idle 5 min · idle since 11:10 (its last session ended)
-- **Mac 4**: idle 9 min · idle since 11:06 (its last session ended)
+- **Mac 3**: **idle 13 min** · idle since 11:10 (its last session ended)
+- **Mac 4**: **idle 17 min** · idle since 11:06 (its last session ended)
 - **Mac 5**: busy · in hand: pool P46: Guests joining and leaving, twenty times in ten ...
 - **Mac 6**: busy · in hand: pool P57: A day in the town, in an hour (Claudia, 08:50). ...
-- **PC**: busy · running (heartbeat 11:07)
+- **PC**: busy · running (heartbeat 11:23)
 - **PC 2**: busy · in hand: pool P60: People's clothes by place and hour (Claudia, ...
 
 **Next for the Mac:** [bea] (alongside) The quarry's drive against the PC's real parts (the PC's Windo · [vera] Check Iteration 345 (2026-12-07 11: 09): fists, a bat and a knife against · [vera] Check Iteration 344 (2026-12-07 11: 01): the metro's platforms speak in w · [vera] Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relev
 
-**Next for the PC:** [vera] Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their mo · [vera] Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: i · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [vera] Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their mo · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 4 lines (the Mac's 0, the PC's 4), next: P61 Cars at night and in rain (Claudia, 09:55). Headlight cones that light .... Today 49 pool sessions took up 1373 min a slot would have sat idle (the Mac 1173, the PC 200).
 
-**The sweep:** at Iteration 305 (6ee0701), 157 of 161 passing, 99 min; also red: `ahead`, `lines`, `sounds`, `twocopy`; now sweeping f0d469e.
+**The sweep:** at Iteration 315 (f0d469e), 165 of 172 passing, 210 min; **went red: `contributing`**; also red: `ahead`, `homelife`, `lines`, `twocopy`, `walkabout_rain`, `weathers_grip`; flaky (failed once, passed again): `arrive`, `carfire`, `hours_drunk`, `metro_sound`, `slopes`; now sweeping af4e506.
 
 ## Needs walaby
 
@@ -73,7 +73,7 @@ Written 2026-12-07 11:16 by `tools/manage.py` from `origin/main` (78a8f92), the 
 
 ## Needs attention
 
-- Nothing: no check went red at the last sweep.
+- The sweep: `contributing` went red at Iteration 315 (f0d469e), failing twice; it last passed at 6ee0701, so the cause is in 6ee0701..f0d469e. 0 lines match ^CONTRIBUTING: PASS, 1 wanted; CONTRIBUTING: FAIL (3)
 
 ## In hand
 
@@ -121,7 +121,7 @@ Written 2026-12-07 11:16 by `tools/manage.py` from `origin/main` (78a8f92), the 
 - 08:27 · Windows 114 (2026-12-07 08:26): the mill's works: a gate, a wheel, a shaft, a belt and the · the PC (builder) · Vera: PASS
 - 08:25 · Windows 113 (2026-12-07 08:24): the metro's boards written on their panels, not in the air · the PC (builder) · **Vera: FAIL**
 - 08:19 · Iteration 319 (2026-12-07 08:19): Stanehollow lived in: nobody lived there, worked there o · the Mac (builder)
-- 08:16 · Windows 112 (2026-12-07 08:15): Stanehollow at dusk and in rain: its windows lit, its cros · the PC (builder)
+- 08:16 · Windows 112 (2026-12-07 08:15): Stanehollow at dusk and in rain: its windows lit, its cros · the PC (builder) · Vera: PASS
 - 08:11 · Iteration 318 (2026-12-07 08:11): weather WS7: lightning, the same strikes on host and gue · the Mac (builder)
 - 08:01 · Iteration 317 (2026-12-07 08:01): the morning list brought up to date: what to try first · the Mac (builder, the sweep covers it)
 - 07:57 · Iteration 316 (2026-12-07 07:57): the mill's drive: the sluice turns the gate, the wheel,  · the Mac (builder) · Vera: PASS
@@ -365,8 +365,6 @@ Written 2026-12-07 11:16 by `tools/manage.py` from `origin/main` (78a8f92), the 
 - 11:28 · Windows 46 (2026-12-06 11:27): haze by height · the PC (architect)
 - 11:27 · Windows 45 (2026-12-06 11:26): recordings into contact sheets, for the study's looking que · the PC (builder, the sweep covers it) · Vera: PASS
 - 11:24 · Iteration 147 (2026-12-06 11:24): skateboarding: the design · the Mac (architect, the sweep covers it)
-- 11:23 · Iteration 146 (2026-12-06 11:26): the spawn menu worked from the number pad · the Mac (builder) · Vera: PASS
-- 11:17 · Windows 44 (2026-12-06 11:17): a script walaby runs himself, for the study's five numbers · the PC (builder, nothing to test)
 
 ## Failed or stalled
 
@@ -390,19 +388,19 @@ Written 2026-12-07 11:16 by `tools/manage.py` from `origin/main` (78a8f92), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 11:15", "rate": 0.0531, "share": 3.86, "source": "measured from 401 readings", "spent": 29.0, "usd_today": 564.72, "week": 96.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:15)
+## Process (today since 00:00, measured to the newest commit, 11:23)
 
-- **Mac**: 59 min idle with an item it may take in the queue, of 676 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 13 min idle with an item it may take in the queue, of 676 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 10 min idle with an item it may take in the queue, of 676 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 13 min idle with an item it may take in the queue, of 676 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 47 min idle with an item it may take in the queue, of 676 min watched (longest 40 min, from 09:51)
-- **Mac 6**: 180 min idle with an item it may take in the queue, of 676 min watched (longest 176 min, from 06:47)
+- **Mac**: 60 min idle with an item it may take in the queue, of 684 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 13 min idle with an item it may take in the queue, of 684 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 10 min idle with an item it may take in the queue, of 684 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 13 min idle with an item it may take in the queue, of 684 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 47 min idle with an item it may take in the queue, of 684 min watched (longest 40 min, from 09:51)
+- **Mac 6**: 180 min idle with an item it may take in the queue, of 684 min watched (longest 176 min, from 06:47)
 
-Items unclaimed over 10 minutes after they were queued: 116 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (9; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 120 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 676 min unclaimed, **676 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 410 min unclaimed, **410 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 683 min unclaimed, **684 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 417 min unclaimed, **418 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -410,6 +408,7 @@ Items unclaimed over 10 minutes after they were queued: 116 today. Of them, the 
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 - PC 72. The ground round the mill is not solid in places (slot 1): queued 08:31, taken 08:42, 10 min unclaimed, **11 min of them next for a free slot**
+- PC 41. Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their (slot 1): queued 11:12, still waiting, 10 min unclaimed, **11 min of them next for a free slot**
 
 Sessions that ended without a landed entry (1 of 81 builder and architect sessions on the Mac):
 
@@ -422,8 +421,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
-- Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
