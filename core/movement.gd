@@ -72,7 +72,13 @@ extends RefCounted
 ##         "claim_reach": 3.0,              the host takes a claim only if its own last place for you is this near the thing's inside
 ##         "margin": 1.0,                   ...and each place in the thing's space within this of its inside (more than "leave")
 ##         "leave": 0.6,                    metres out of its inside before you are off it (more than a body's half-width and a floor's lip)
-##         "ground_drag": 20.0 } }          stepping off at speed you keep the speed in the air; on the ground it goes at this many m/s²
+##         "ground_drag": 20.0 },           stepping off at speed you keep the speed in the air; on the ground it goes at this many m/s²
+##       "hands": {                         combat or free hands (the "hands" key; rule base:hands_mode; core/combat.gd "Combat and free hands")
+##         "start": "free",                 how a player starts: "free" (fists and guns put away) or "combat"
+##         "hit": 20.0,                     seconds of combat forced by a blow or a shot from anybody (not a fall, a car or bleeding)
+##         "chase": 30.0,                   seconds of combat forced while the police want you, counted again from the last moment they did
+##         "own_wait": 1.5,                 seconds a player's own machine keeps its own choice before taking the host's word for it
+##         "fists_up": 0.5 } }              in combat with bare hands, the fists are kept up (refreshed to this many seconds each step)
 ##
 ##     const Movement := preload("res://core/movement.gd")
 ##     Movement.conf()["climb"]["most"]
@@ -91,7 +97,8 @@ const DEFAULTS := {
 	"stamina": {"sprint": 14.0, "back": 7.0, "rest": 0.8, "again": 0.25},
 	"guard": {"range": 9.0, "keep": 13.0, "arc": 75.0, "turn": 12.0, "speed": 0.6, "marker": "#ffd866"},
 	"sights": {"zoom": 1.2, "speed": 0.7, "spread": 0.75, "time": 0.2, "shoulder": [0.6, 2.2], "cross": 0.8},
-	"aboard": {"carry": "delta", "moment": 0.1, "claim_reach": 3.0, "margin": 1.0, "leave": 0.6, "ground_drag": 20.0}}
+	"aboard": {"carry": "delta", "moment": 0.1, "claim_reach": 3.0, "margin": 1.0, "leave": 0.6, "ground_drag": 20.0},
+	"hands": {"start": "free", "hit": 20.0, "chase": 30.0, "own_wait": 1.5, "fists_up": 0.5}}
 
 static var _conf: Dictionary = {}
 

@@ -86,5 +86,12 @@
     "margin": 1.0,
     "leave": 0.6,
     "ground_drag": 20.0
+  },
+  "hands": {
+    "start": "free",
+    "hit": 20.0,
+    "chase": 30.0,
+    "own_wait": 1.5,
+    "fists_up": 0.5
   }
 }

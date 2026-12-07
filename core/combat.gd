@@ -115,6 +115,18 @@ extends Node
 ##                        a burst anywhere (host only). What is left out of the dictionary is taken
 ##                        from the weapon named, or from the first weapon that has a "blast".
 ##                        Event: explosion {at, radius, by, weapon, hurt}.
+##
+## Combat and free hands (core/player.gd says what the player sees; rule base:hands_mode; the
+## numbers are "hands" in movement/on_foot.json). The host keeps each player's mode: what they
+## asked for (request_hands), and combat forced until a time by a blow or a shot from anybody
+## ("hit" seconds) or a police chase ("chase" seconds, counted from the last moment they were
+## wanted). It shares "hands" {peer: 0 free, 1 combat, 2 combat forced}. A guest's shot asked for
+## with free hands is refused; pull_trigger() on a player's own machine draws first, so a script
+## that fires for its player works in either mode. fire() and shoot() themselves are not held
+## back by the mode: they are for scripts and the host's own people.
+##     combat.armed_of(peer)          in combat (host: its record; elsewhere: what it shared)
+##     combat.force_combat(peer, seconds)      host: combat for at least that long
+## Event: hands_forced {id, seconds, why} on the host.
 
 const Player := preload("res://core/player.gd")
 const Prop := preload("res://core/prop.gd")
@@ -403,6 +415,8 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	health[peer] = maxf(0.0, float(health[peer]) - amount)
 	if amount > 0.0 and not (info.has("bleeding") and bool(_regen_def().get("while_bleeding", false))) and not (info.has("drowning") and bool(_regen_def().get("while_drowning", false))):
 		_last_hurt[peer] = _now()      # harm puts off health coming back by the rule's "delay"
+	if amount > 0.0 and info.has("weapon") and not info.has("bleeding"):
+		force_combat(peer, float(Movement.conf()["hands"].get("hit", 20.0)), "hit")      # a blow or a shot from anybody: combat
 	# Bleeding is not a fresh attack: nobody is blamed for each drop, only for the death.
 	Hooks.emit("player_hurt", {"id": peer, "by": 0 if info.has("bleeding") else by, "amount": amount, "health": health[peer]})
 	if float(health[peer]) <= 0.0:
@@ -693,6 +707,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_run_over()
 	_watch_falls(delta)
+	_hands_wait -= delta
+	if _hands_wait <= 0.0:
+		_hands_wait = 0.25
+		_hands_step()
 	# Lost limbs bleed. Taken in half-second sips so it does not flood the event hooks.
 	_bleed_wait -= delta
 	if _bleed_wait <= 0.0:
@@ -813,6 +831,10 @@ func _share() -> void:
 ## the name of the move made, as this machine worked it out ("" for a gun).
 func pull_trigger(weapon_id: String, aim: Vector3, lying: bool = false) -> String:
 	var own := multiplayer.get_unique_id()
+	var own_player: Node = main.local_player()
+	if own_player != null and not own_player.armed():
+		own_player.set_hands(true)           # a trigger pulled with free hands draws first (the host is told before the shot)
+		hands_stats["drawn"] += 1
 	if multiplayer.is_server():
 		return str(last_move.get(own, "")) if fire(own, weapon_id, aim) else ""
 	var own_body: Node3D = main.local_player()
@@ -901,6 +923,9 @@ func request_fire(weapon_id: String, aim: Vector3, number: int = 0) -> void:
 		return
 	if not Net.hole("fire") and (not Net.finite(aim) or weapon_id.length() > 128):     # (a NaN aim is a NaN ray, and a NaN push on whatever it meets)
 		Net.refuse("fire")
+		return
+	if not armed_of(Net.sender()) and not Player.HANDS_OLD:          # free hands: the host does not take the shot (item 178)
+		hands_stats["refused"] += 1
 		return
 	fire(Net.sender(), weapon_id, aim, number)
 
@@ -1709,6 +1734,88 @@ func _process(_delta: float) -> void:
 		_weapon_row.add_child(chip)
 	if device != "keys" and device != "vehicle" and names.size() > 1:
 		_weapon_row.add_child(Ui.line("{rb}", Ui.SMALL))
+
+
+# --- combat and free hands (see the top of this file) ---
+
+var hands_chosen: Dictionary = {}       # host: peer -> true combat, false free hands, as they last asked
+var hands_auto: Dictionary = {}         # host: peer -> combat forced until this time (_now())
+var hands_stats := {"asked": 0, "refused": 0, "forced": 0, "drawn": 0}
+var _hands_shared: Dictionary = {}
+var _hands_wait := 0.0
+
+
+func hands_on() -> bool:
+	return bool(Rules.get_value("base:hands_mode", true))
+
+
+func _hands_start() -> bool:
+	return str(Movement.conf()["hands"].get("start", "free")) == "combat"
+
+
+## Is this player in combat? Host: its own record; elsewhere: what the host shared.
+func armed_of(peer: int) -> bool:
+	if not hands_on():
+		return true
+	if multiplayer.multiplayer_peer == null or multiplayer.is_server():
+		return _now() < float(hands_auto.get(peer, -1.0)) or bool(hands_chosen.get(peer, _hands_start()))
+	return int(Net.shared.get("hands", {}).get(peer, 1 if _hands_start() else 0)) > 0
+
+
+## Is this player's combat forced now (a blow, a chase)? Host: its record; elsewhere: the share.
+func forced_of(peer: int) -> bool:
+	if multiplayer.multiplayer_peer == null or multiplayer.is_server():
+		return _now() < float(hands_auto.get(peer, -1.0))
+	return int(Net.shared.get("hands", {}).get(peer, 0)) == 2
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_hands(on: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer := Net.sender()
+	hands_stats["asked"] += 1
+	hands_chosen[peer] = on
+	if not on:
+		hands_auto.erase(peer)       # put away by choice: a forced spell ends too
+	_share_hands()
+
+
+## Host: combat for this player for at least `seconds` from now.
+func force_combat(peer: int, seconds: float, why: String = "") -> void:
+	if not multiplayer.is_server() or not hands_on() or seconds <= 0.0:
+		return
+	var until := _now() + seconds
+	if until > float(hands_auto.get(peer, -1.0)):
+		if _now() >= float(hands_auto.get(peer, -1.0)):
+			hands_stats["forced"] += 1
+			Hooks.emit("hands_forced", {"id": peer, "seconds": seconds, "why": why})
+		hands_auto[peer] = until
+	_share_hands()
+
+
+## Host, four times a second: a chase keeps its players in combat; what has changed is shared.
+func _hands_step() -> void:
+	if not hands_on():
+		return
+	var heat: Dictionary = Net.shared.get("heat", {})
+	for peer in heat:
+		if int(heat[peer]) > 0:
+			force_combat(int(peer), float(Movement.conf()["hands"].get("chase", 30.0)), "chase")
+	_share_hands()
+
+
+func _share_hands() -> void:
+	if main == null or main.get("players") == null:
+		return
+	var out := {}
+	var now := _now()
+	for p in main.players.get_children():
+		var peer := int(p.peer_id)
+		out[peer] = 2 if now < float(hands_auto.get(peer, -1.0)) else (1 if bool(hands_chosen.get(peer, _hands_start())) else 0)
+	if out != _hands_shared:
+		_hands_shared = out
+		Net.share("hands", out)
 
 
 func _now() -> float:

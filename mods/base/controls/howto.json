@@ -29,7 +29,7 @@
       "order": 30,
       "title": "Fighting",
       "rows": [
-        { "what": "punch, shoot, pick up", "also": "[Left mouse]", "actions": ["fire"] },
+        { "what": "punch, shoot; or with free hands (as you start) pick up, use; and the switch", "also": "[Left mouse]", "actions": ["hands", "fire"] },
         { "what": "aim down the sights, guard", "also": "[Right mouse]", "actions": ["aim"] },
         { "what": "weapons", "also": "[1] to [9]", "actions": ["weapon_prev", "weapon_next"] }
       ]

@@ -1,0 +1,1 @@
+{ "name": "Combat and free hands", "type": "bool", "default": true, "help": "A key (K as shipped; on a pad, a step of the weapon bumpers) puts the fists and guns away: then a click picks up and uses things instead of fighting. Drawing a weapon, being hit by someone or a police chase brings you back to combat for a while. Off: the click always fights, as before." }

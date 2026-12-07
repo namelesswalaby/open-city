@@ -1,0 +1,8 @@
+{
+  "combat": "FIGHT",
+  "forced": "FIGHT (hit or chased)",
+  "free": "HANDS FREE",
+  "combat_color": "#ff6b5e",
+  "free_color": "#9fd8ff",
+  "free_for": 2.0
+}

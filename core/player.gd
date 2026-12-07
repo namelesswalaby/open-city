@@ -41,6 +41,21 @@ extends CharacterBody3D
 ##     player.aiming            aiming now (shared)         player.sight   0..1: how far in the look is (every machine)
 ##     player.sights_def()      the "sights" of what is in hand, or {} if it cannot be aimed
 ## Event: player_aiming {id, aiming} on every machine.
+##
+## Combat and free hands (the "hands" key, K as shipped; a pad steps to "free" with the weapon
+## bumpers; rule base:hands_mode; numbers in "hands" in movement/on_foot.json; item 178). In
+## combat the click fights as it always did, a weapon is drawn and bare fists are up. With the
+## hands free the weapon is put away and the fists are down: the click picks up what the
+## crosshair is on, or else is the use key (a door, a bed, a lever, a car: whatever listens for
+## "use"), and never fights. A player starts free. Drawing a weapon (a number key, the bumpers,
+## or `weapon` set by a script), raising the guard, or pulling a trigger by script brings combat;
+## so does a blow or a shot from anybody, and a police chase, for the seconds the data says (the
+## host's doing: core/combat.gd). The rule is in one place, not in each weapon: a mod's weapon
+## needs nothing. The host keeps who is in which; a player's own machine shows its own choice at
+## once ("own_wait") and then takes the host's word. In a car the click is the horn (or a tank's
+## gun), whatever the mode.
+##     player.armed()           in combat now (every machine)       player.set_hands(on)   own machine: ask for it
+## Event: player_hands {id, armed} on the player's own machine when it asks.
 
 const Prop := preload("res://core/prop.gd")
 const Vehicle := preload("res://core/vehicle.gd")
@@ -151,6 +166,11 @@ var _swing_t := -1.0            # seconds into the swing now showing in that vie
 var _view_kick := 0.0           # 1 just after a shot, back to 0 in a moment
 var _view_kick_by := 0.0        # how hard the last shot kicked
 var _weapon_shown := ""
+var _armed_shown := -1          # (whether combat was on when the weapon was last shown: -1 not yet)
+var _own_armed := false         # this machine's own player: the mode it last asked for...
+var _own_until := 0             # ...shown until then (ms), before the host's word is taken
+var _click_use := false         # free hands: the click is holding the use key down
+var click_horn := false         # in a car: the click holds the horn
 var _trigger := false
 var _pad_fire := false          # the pad's fire trigger is down (read each frame; see _pad_step)
 var _gun_click := false         # the left mouse button went down in a vehicle with a gun (fired in _tank_gun)
@@ -158,6 +178,7 @@ var _pad_aim := false           # the pad's left trigger is down
 var _under := 0.0               # seconds spent under the ground (see _under_ground_check)
 const LIFT_OLD_ARG := "--lines-break=lift"   # made fault: the lift as before the metro's L3, blind to a line's box (tools/lines.gd's "walk it" must FAIL)
 static var LIFT_OLD := OS.get_cmdline_user_args().has(LIFT_OLD_ARG)
+static var HANDS_OLD := OS.get_cmdline_user_args().has("--hands-break")     # made fault: the click as before item 178, fighting whatever the mode (tools/hands.gd must FAIL)
 var auto_move := false          # walking on by itself (the auto_move key); forward or back stops it
 var _run_on := false            # running is switched on (only with the options' run toggle)
 var _still := 0.0               # seconds with no push on the keys or stick (the run toggle drops after a moment)
@@ -345,6 +366,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_run_on = not _run_on
 	elif InputMap.has_action("auto_move") and event.is_action_pressed("auto_move") and vehicle == null:
 		auto_move = not auto_move
+	elif InputMap.has_action("hands") and event.is_action_pressed("hands") and not event.is_echo() and vehicle == null:
+		set_hands(not armed())          # (in a car it does nothing: the click there is the horn)
 	elif (event.is_action_pressed("weapon_next") or event.is_action_pressed("weapon_prev")) and vehicle == null:
 		_cycle(1 if event.is_action_pressed("weapon_next") else -1)      # (in a car the same buttons turn the radio dial)
 	elif event.is_action_pressed("use"):
@@ -405,9 +428,15 @@ func _physics_process(delta: float) -> void:
 	var cut: Array = Net.shared.get("lost", {}).get(peer_id, [])
 	if cut != _lost_shown:
 		show_lost(cut)
-	if weapon != _weapon_shown:
+	if weapon != _weapon_shown and weapon != "" and is_local and not armed():
+		set_hands(true)                  # a weapon taken out (by a key or a script) is drawn: combat
+	var in_combat := armed()
+	if weapon != _weapon_shown or int(in_combat) != _armed_shown:
 		_weapon_shown = weapon
+		_armed_shown = int(in_combat)
 		_show_weapon()
+	if in_combat and weapon == "" and stance != "block" and not dead:
+		fists_up = maxf(fists_up, float(Movement.conf()["hands"].get("fists_up", 0.5)))     # in combat bare fists stay up
 	if stance != _stance_shown:
 		var was_wet: bool = _stance_shown == "swim" or _stance_shown == "dive"
 		_stance_shown = stance
@@ -1129,7 +1158,7 @@ func sights_def() -> Dictionary:
 ## Whether this player can aim down the sights now (see the top of this file).
 func can_aim() -> bool:
 	return vehicle == null and not in_car and board == null and not on_board() and held == null and not dead \
-		and (stance == "" or stance == "crouch" or stance == "land") and not sights_def().is_empty()
+		and (stance == "" or stance == "crouch" or stance == "land") and not sights_def().is_empty() and armed()
 
 
 ## The aim's look, every frame: `sight` eases towards how far in it should be, and on this
@@ -1341,7 +1370,17 @@ func _primary(pressed: bool) -> void:
 		return
 	if vehicle != null:        # (only the mouse comes here in a vehicle: the pad's trigger drives)
 		_gun_click = pressed and riding < 0 and not dead and not vehicle.tank.is_empty()
+		click_horn = pressed and riding < 0 and not dead and vehicle.tank.is_empty()      # (the horn: core/car_sound.gd)
 		_trigger = false
+		return
+	if not armed() and not HANDS_OLD:      # free hands: pick up what the crosshair is on, or else it is the use key
+		_trigger = false
+		if pressed:
+			if not _try_grab() and not dead:
+				_press_use(true)
+		else:
+			_release(false)
+			_press_use(false)
 		return
 	if weapon != "":           # a weapon in hand: the button is the trigger
 		_trigger = pressed and vehicle == null and not dead
@@ -1366,18 +1405,69 @@ func _secondary(pressed: bool) -> void:
 	if pressed and held != null:
 		_release(true)
 	else:
+		if pressed and not armed():
+			set_hands(true)      # raising the guard brings the fists up: combat
 		guard(pressed)       # nothing carried: the guard is up while the button is held
 
 
 ## Step through hands and the weapons (the pad's bumpers; the number keys pick one directly).
+## With the rule base:hands_mode on, "free hands" is a step of its own, just before bare hands:
+## a pad has no button to spare for the hands key.
 func _cycle(step: int) -> void:
 	var order: Array = _main.combat.order
-	var slot: int = 0 if weapon == "" else order.find(weapon) + 1
-	for i in order.size() + 1:
-		slot = posmod(slot + step, order.size() + 1)
+	var free_step: bool = _main.combat.hands_on()
+	var base := 1 if free_step else 0
+	var count := order.size() + 1 + base
+	var at: int = 0 if free_step and not armed() else base + (0 if weapon == "" else order.find(weapon) + 1)
+	for i in count:
+		at = posmod(at + step, count)
+		if free_step and at == 0:
+			set_hands(false)
+			return
+		var slot := at - base
 		_select(slot)
 		if (slot == 0 and weapon == "") or (slot > 0 and weapon == order[slot - 1]):
+			if not armed():
+				set_hands(true)
 			return
+
+
+## Is this player in combat (the click fights, a weapon drawn, bare fists up)? Every machine: the
+## player's own shows what it asked for at once; otherwise the host's word (core/combat.gd).
+func armed() -> bool:
+	var combat = _main.get("combat") if _main else null
+	if combat == null or not combat.hands_on():
+		return true
+	if is_local and Time.get_ticks_msec() < _own_until:
+		return _own_armed
+	return combat.armed_of(peer_id)
+
+
+## This machine's own player asks for combat (true) or free hands (false): shown at once, the host told.
+func set_hands(on: bool) -> void:
+	if not is_local or _main == null or _main.get("combat") == null or not _main.combat.hands_on():
+		return
+	_own_armed = on
+	_own_until = Time.get_ticks_msec() + int(float(Movement.conf()["hands"].get("own_wait", 1.5)) * 1000.0)
+	if not on:
+		_trigger = false
+		_aim_key = false
+		if stance == "block":
+			guard(false)
+	_main.combat.request_hands.rpc_id(1, on)
+	Hooks.emit("player_hands", {"id": peer_id, "armed": on})
+
+
+## Free hands: the click stands in for the use key, down and up (so a held use, taking a home, works too).
+func _press_use(down: bool) -> void:
+	if down == _click_use or not InputMap.has_action("use"):
+		return
+	_click_use = down
+	var ev := InputEventAction.new()
+	ev.action = "use"
+	ev.pressed = down
+	ev.strength = 1.0 if down else 0.0
+	Input.parse_input_event(ev)
 
 
 ## What a pad does every frame: the right stick looks, the triggers are read as buttons.
@@ -1486,6 +1576,7 @@ func _use() -> void:
 		vehicle = null
 		riding = -1
 		in_car = false
+		click_horn = false
 		_update_camera()
 		return
 	if board != null:
@@ -2036,6 +2127,8 @@ func _select(slot: int) -> void:
 		if figure and not figure.can_hold():
 			return
 		pick = combat.order[slot - 1]
+		if not armed():
+			set_hands(true)       # taking a weapon out draws it, the one already chosen too
 	if pick == weapon:
 		return
 	_release(false)
@@ -2232,7 +2325,8 @@ func _show_weapon() -> void:
 		_gun_view.queue_free()
 	_gun_view = null
 	var combat = _main.get("combat") if _main else null
-	var def: Dictionary = combat.weapons.get(weapon, {}) if combat else {}
+	var in_combat := armed()
+	var def: Dictionary = combat.weapons.get(weapon, {}) if combat and in_combat else {}      # (free hands: put away)
 	var shown: bool = def.has("size") or def.has("model")
 	_pose = str(def.get("pose", "aim" if shown else ""))      # (bare fists have a pose and nothing to show)
 	_strike = 0.0
@@ -2243,6 +2337,8 @@ func _show_weapon() -> void:
 	_hands_rest = def.has("view_hands")
 	if _hands_rest:
 		_make_hands(def["view_hands"])
+	if in_combat and weapon == "" and not dead and combat:
+		raise_fists()          # combat with bare hands: the fists are up (kept up in _physics_process)
 	if not shown:
 		return
 	_gun = _weapon_model(def)

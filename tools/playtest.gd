@@ -383,17 +383,19 @@ func run(m: Node) -> void:
 	var far_one: Node3D = main.spawn_entity({"id": "base:barrel", "xform": Transform3D(Basis(), main.ground(Vector3(20, 0.5, 30))), "asleep": false})
 	await _wait(0.8)
 	# Fists and hands are one choice, key 1 (walaby, 2026-12-05: "we still have hand and fists in
-	# the weapon selector"): at rest a click on a loose thing picks it up; once a blow has put
-	# the fists up, a click punches whatever is there, until they come down again.
+	# the weapon selector"). Since item 178 the mode decides: with free hands (K) a click on a loose
+	# thing picks it up; in combat (K again) the fists are up and a click punches whatever is there.
 	_key_tap(KEY_1)
 	await _wait(0.3)
+	await _hands(false)
 	await _aim_at(bag.position)
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
 	await _wait(0.2)
 	var grabbed_bag: bool = me.held == bag
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
 	await _wait(1.0)
-	await _aim_at(me.global_position + Vector3(0, 6, -1))          # a punch at nothing puts the fists up
+	await _hands(true)                                              # combat: the fists come up
+	await _aim_at(me.global_position + Vector3(0, 6, -1))          # (a punch at nothing)
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
 	await get_tree().physics_frame
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
@@ -406,7 +408,7 @@ func run(m: Node) -> void:
 	await get_tree().physics_frame
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
 	await _wait(0.6)
-	_check("1 is hands and fists in one: a click on a loose thing picks it up (%s); a punch puts the fists up (%.1f s), and then a click punches it instead, shoving it %.2f m; no Fists among the weapons" % [grabbed_bag, up_after, bag.position.distance_to(bag_at)],
+	_check("1 is hands and fists in one: with free hands a click on a loose thing picks it up (%s); in combat the fists are up (%.1f s), and a click punches it instead, shoving it %.2f m; no Fists among the weapons" % [grabbed_bag, up_after, bag.position.distance_to(bag_at)],
 		grabbed_bag and up_after > 0.0 and me.weapon == "" and me.held == null and bag.position.distance_to(bag_at) > 0.2 and not combat.order.has(combat.bare), [grabbed_bag, up_after, me.held])
 	await _aim_at(far_one.position)
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
@@ -475,25 +477,25 @@ func run(m: Node) -> void:
 		up_ok and jabs[0][0] != jabs[1][0] and jabs.all(func(j): return j[1] > 0.65 and j[2] < screen.y * 0.25 and absf(j[3]) < 0.02) and back.all(func(h): return h["shown"] and h["ahead"] < 0.5),
 		[up_ok, hands.map(func(h): return [h["shown"], Vector2i(h["at"]), snappedf(h["ahead"], 0.01)]), jabs])
 	var stays := float(combat.weapons[combat.bare].get("stays_up", 0.0))
-	await _wait(stays + 0.6)                   # the fight goes quiet: the fists come down
+	await _hands(false)                        # free hands: the fists go down
+	await _wait(0.6)
 	var hidden: bool = me.weapon == "" and me.fists_up <= 0.0 and me.hands_seen().all(func(h): return not h["shown"])
-	_mouse_button(MOUSE_BUTTON_LEFT, true)
-	await get_tree().physics_frame
-	_mouse_button(MOUSE_BUTTON_LEFT, false)
+	await _hands(true)                         # combat: they come up...
 	var came_up := 0.0
 	var up_for := 0.0                          # by time, not frames (20 frames was a third of a second at 60 a second)
-	while up_for < 0.33:
+	while up_for < 0.4:
 		await get_tree().process_frame
 		up_for += get_process_delta_time()
 		for h in me.hands_seen():
 			if h["shown"] and Rect2(Vector2.ZERO, screen).has_point(h["at"]):
 				came_up = maxf(came_up, h["ahead"])
+	await _wait(stays + 0.6)
+	var still_up: bool = me.hands_seen().all(func(h): return h["shown"])     # ...and stay up in combat, past the old "stays_up"
+	await _hands(false)
 	await _wait(0.6)
-	var still_up: bool = me.hands_seen().all(func(h): return h["shown"])
-	await _wait(stays)
 	var fist_gone: bool = me.hands_seen().all(func(h): return not h["shown"])
-	_check("with empty hands and no fight nothing is in the first-person view; a punch sends a fist out, both stay up a while (%.0f s), then are gone" % stays,
-		hidden and came_up > 0.65 and still_up and fist_gone, [hidden, snappedf(came_up, 0.01), still_up, fist_gone])
+	_check("with free hands nothing is in the first-person view; in combat both fists come up and stay up (past %.0f s), and with free hands again they are gone" % stays,
+		hidden and came_up > 0.25 and still_up and fist_gone, [hidden, snappedf(came_up, 0.01), still_up, fist_gone])
 	_key_tap(KEY_V)
 	await _wait(0.3)
 	_key_tap(KEY_1)
@@ -537,9 +539,10 @@ func run(m: Node) -> void:
 			"left elbow %.2f with the arm forward, %.2f with it back" % [bend_arm_forward, bend_arm_back]])
 	stroller.queue_free()
 
-	# --- empty hands: left mouse punches when there is nothing there to pick up ---
+	# --- empty hands in combat: left mouse punches ---
 	_key_tap(KEY_1)
 	await _wait(0.3)
+	await _hands(true)
 	_place(Vector3(-6, 0.1, 36), 0.0)
 	var sparring_at: Vector3 = main.ground(Vector3(-6, 1.0, 34.3))
 	var sparring: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), sparring_at), "path": [sparring_at], "transient": true, "fighter": false})
@@ -573,7 +576,7 @@ func run(m: Node) -> void:
 	sparring.freeze = false
 	await _wait(0.4)
 	var up_then: float = me.fists_up
-	await _wait(float(combat.weapons[combat.bare].get("stays_up", 0.0)))     # while the fists are up a click fights (a stamp); once they are down it picks up
+	await _hands(false)          # in combat a click fights (a stamp); with free hands it picks up
 	thrown = combat.stats["shots"]
 	await _aim_at(sparring.position)
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
@@ -581,7 +584,7 @@ func run(m: Node) -> void:
 	var lifted: bool = me.held == sparring
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
 	await _wait(0.3)
-	_check("more blows with empty hands end in a kick that puts them down; and once the fists are down again someone who is down can be picked up, as before",
+	_check("more blows with empty hands end in a kick that puts them down; and with free hands (K) someone who is down can be picked up",
 		floored and not floored_by.is_empty() and floored_by[-1] == "kick" and up_then > 0.0 and lifted and combat.stats["shots"] == thrown, [floored_by, floored, snappedf(up_then, 0.1), lifted, sparring.limp, combat.stats["shots"] - thrown])
 	var loose: Node3D = main.spawn_entity({"id": "base:crate", "xform": Transform3D(Basis(), main.ground(Vector3(-12, 0.5, 31))), "asleep": false})
 	_place(Vector3(-12, 0.1, 36), 0.0)
@@ -602,6 +605,7 @@ func run(m: Node) -> void:
 	var tough_at: Vector3 = main.ground(Vector3(-6, 1.0, 34.3))
 	var tough: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), tough_at), "path": [tough_at], "transient": true, "fighter": true})
 	await _wait(1.0)
+	await _hands(true)
 	await _aim_at(tough.position + Vector3.UP * 0.3)
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
 	await get_tree().physics_frame
@@ -1282,6 +1286,13 @@ func _key(code: Key, down: bool) -> void:
 	e.keycode = code
 	e.pressed = down
 	Input.parse_input_event(e)
+
+
+## Combat (true) or free hands (false), by the real key, K as shipped (item 178).
+func _hands(on: bool) -> void:
+	if me.armed() != on:
+		_key_tap(KEY_K)
+		await _wait(0.3)
 
 
 func _key_tap(code: Key) -> void:

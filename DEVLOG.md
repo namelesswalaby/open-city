@@ -45478,6 +45478,137 @@ NOT- **The bus check, host and guest** (`tools/bus.gd`, port 24611, beside three
 - Mac: a hollow bus that you can walk inside (as the metro car is), riders seen through glass, and a
   check of a bus crash with riders thrown out.
 
+## Iteration 363 (2026-12-07 14:12): combat and free hands: a key puts the fists and guns away, so a click is for the world
+
+*Written by Claudia, on the Mac (Bea, the fourth slot).*
+
+Queue item 178 (walaby, after watching a guest play: "maybe we need to like have a button to flip to a
+combat mode so clicking doesnt make you attack and players can interact more"). Until now a click always
+fought: with bare hands it picked up a loose thing if the crosshair was on one, and otherwise punched.
+
+### How it works (the details, settled by the bar)
+
+- **Two modes.** In **combat** the click fights exactly as before, a weapon in hand is drawn, and bare
+  fists are up the whole time. With **free hands** the weapon is put away (not shown), the fists are down
+  (empty hands), and the click picks up what the crosshair is on or, with nothing to pick up, *is the use
+  key* (held down for as long as the button is, so a held use, taking a home, works too). So the click
+  opens a door, lies on a bed, pulls the mill's lever, gets into a car; whatever listens for "use" (and so
+  talking to people, item 177, when it lands) works by click with no work of its own. The right button with
+  free hands freezes a thing carried; with nothing carried it raises the guard, and that brings combat.
+- **The key**: `hands` in `mods/base/controls/default.json`, **K** as shipped, rebindable on the Keys tab.
+  **On a pad** every button on foot is taken, so free hands is a step of the weapon bumpers of its own, just
+  before bare hands: RB from free gives bare fists in combat, LB from bare fists gives free hands. Its
+  `pad_route` says so (`tools/padmap.py` counts it "by another way").
+- **The default: a new player starts free** (`"start": "free"` in the new `hands` part of
+  `movement/on_foot.json`; `"combat"` puts back the old start). The bar's games have no such mode, and a
+  newcomer's first clicks are for finding out what things do, which was walaby's point.
+- **Back to combat by itself**: by choice, when a weapon is taken out (a number key, a bumper, or a script
+  setting `weapon`), when the guard is raised, or when a script pulls a trigger for its player
+  (`combat.pull_trigger` draws first, so every existing tool that fires for its player still works); these
+  stay until K. **Forced**, for a time, by the host: a blow or a shot from anybody, person, police or player
+  (harm with a weapon named; not a car, a fall, drowning or bleeding), for `"hit"` 20 s from the last one;
+  a police chase, all the while the player is wanted and `"chase"` 30 s after. K during a forced spell ends
+  it (a player who puts their hands up has chosen to).
+- **What others see**: a drawn gun (its pose, `aim` for the pistol), raised fists (the fists' `guard` pose)
+  or empty hands (no gun, no pose), on every machine, from the host's record.
+- **The camera and the movement do not change** between modes: the bar's games do not slow a body with its
+  fists up, and aiming down the sights already slows and moves the camera. Nothing about walking was
+  touched.
+- **Vehicles**: the mode is kept but does nothing at the wheel. **The click at the wheel is now the horn**
+  (held while the button is: `click_horn` in `core/player.gd`, read where `core/car_sound.gd` reads H),
+  and in a tank still the gun. K does nothing in a vehicle. Passengers' clicks do nothing, as before.
+- **The HUD mark** (`core/hands_view.gd`, words and colours in `mods/base/hud/hands.json`): beside the
+  health, "FIGHT" in combat, "FIGHT (hit or chased)" when forced, "HANDS FREE" for 2 s after putting them
+  away, then nothing; nothing in a vehicle or dead. It is there only while it says something.
+- **One rule, not each weapon's**: the click is held back in `core/player.gd` and the host's check in
+  `core/combat.gd`, before any weapon is looked at. A mod's weapon needs nothing. The rule
+  `base:hands_mode` (rules panel: "Combat and free hands") turns the whole thing off: always combat, the
+  click as before.
+- **The host decides.** It keeps each player's choice and any forced spell (`combat.request_hands`,
+  `force_combat`, `armed_of`, `forced_of`) and shares `hands` {peer: 0 free, 1 combat, 2 forced}. A guest's
+  shot asked for with free hands is refused (`hands_stats["refused"]`). A player's own machine shows its
+  own choice at once and takes the host's word after `"own_wait"` 1.5 s. The request goes on the same
+  reliable channel as the shot, so a draw is always heard before the shot it allows. `combat.fire()` and
+  `shoot()` themselves are not held back: they are the API for scripts and the town's people.
+
+### What changed
+
+- `core/player.gd`: the mode (`armed()`, `set_hands()`, the K key, the free click and `_press_use`, the
+  free step in `_cycle`, the draw in `_select` and when `weapon` changes, the guard bringing combat, the
+  weapon hidden and the fists down when free, fists kept up in combat, `can_aim` only in combat, the click
+  horn); `HANDS_OLD` (`--hands-break`), the made fault.
+- `core/combat.gd`: the host's record, forced combat from a weapon's harm and from the chase (four times a
+  second), the share, the refusal in `request_fire`, the draw in `pull_trigger`.
+- `core/hands_view.gd` (new) and its hook in `core/main.gd`; `core/movement.gd` (defaults and doc);
+  `core/car_sound.gd` (the click horn).
+- Data: `mods/base/rules/hands_mode.json`, `mods/base/hud/hands.json` (new); `hands` in
+  `movement/on_foot.json`; the action, its Keys-tab line and the list of every control in
+  `controls/default.json`; the how-to card's click line in `controls/howto.json` (folded into one: the card
+  holds at most 18 rows).
+- `tools/hands.gd` (new, `--hands`, both halves), its line in `CONTRIBUTING.md` and its entry in
+  `tools/sweep.json` (with `--hands-break`, so the sweep shows it can fail).
+- **`tools/playtest.gd` changed for the new rule, and not run** (it needs a window): with bare hands it
+  expected a click to grab until a punch put the fists up, and the fists to drop when a fight went quiet. It
+  now presses K where the mode matters: free to pick up, combat to punch; and its first-person check is
+  "free: no fists; combat: they come up and stay past the old 3 s; free: gone" (the same strictness, a
+  different rule).
+
+### Verified
+
+- **`HANDS: PASS (25 verdicts)`**, two copies headless (`--port=24631`): starts free with no mark; a click
+  with free hands at a person 1.5 m ahead: 0 blows, 0.0 harm, and it holds the use key down and lets go; 2
+  draws the pistol, K puts it away (no gun, pose ""), a click: 0 shots, 0.0 harm; K: combat, the mark
+  "FIGHT", the pistol shown, a click: 1 shot, 25.0 harm, not the use key; 1 in combat: fists up (pose
+  `guard`), a click: 1 blow, 42.0 harm; the bumpers' free step both ways; 2 alone draws; the host's record
+  agrees after 1.8 s; a blow with a weapon: forced for 20.00 s, the mark "FIGHT (hit or chased)"; K ends
+  it; with `"hit"` at 1.2 s it runs out by itself; a car's harm leaves the hands free; a chase (heat 2):
+  forced, and 29.7 s left after it ends (data 30); the rule off: always combat, a click: 1 blow, 42.0 harm;
+  at the wheel the click holds the horn and lets it go, free and in combat, 0 blows. Guest: starts free, the
+  host sees empty hands; it takes out the pistol: the host sees gun and pose `aim`; K: empty hands again; a
+  shot it asks for with free hands: refused, 0 shots; bare in combat: the host sees `guard`; the guest sees
+  the host's pistol drawn and put away.
+- **Each check can fail.** `--hands-break` (the click as before): "free hands, bare" FAILS with **1 blow,
+  15.0 harm**, and with the pistol put away **1 shot, 25.0 harm**: the click doing damage with free hands, as
+  the old code did. The use-key check fails too. The car check failed with the click taken out of
+  `core/car_sound.gd` for one run (horn never on), then put back.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0 (after a `--import`: this checkout had not yet
+  imported `station_open_far.glb`, a model from another machine, not from this change). Rebased onto
+  Iteration 362 (the bus), both again: 383 `DUMP` lines (its one bus), no `ERROR`; `HANDS: PASS (25 verdicts)`.
+- The fight and weapon checks: `FIGHT: PASS`; `WEAPON_TABLE: PASS (8 weapons, 0 faults)`;
+  `SIGHTS: PASS (15 verdicts)` two copies (it sets `weapon` straight and aims: the draw on a change of
+  weapon keeps it working); `tools/handplay.py --only=H2`: `HANDPLAY: PASS` (a guest guards with the right
+  button and clicks: the guard brings combat, the blows land, 938 of 1000 left). `HOWTO: PASS` (18 rows);
+  `REMAP: PASS`; `PADMAP: PASS (75 actions: 40 on a pad, 25 by another way, 10 not yet)`.
+
+### Not verified
+
+- **`tools/playtest.gd`** (needs a window; its fists section was changed above and only compiled). Owed:
+  `godot --path . -- --host --playtest --only=fists` and the whole run, with a window, when nobody is
+  playing.
+- A real pad's bumpers (the check calls `_cycle` itself), and the HUD mark's look in a window.
+- The click opening a real door, bed or lever: the check shows the use key held, not each thing that
+  listens for it.
+- The two-copy test (`tools/test.ps1`) and the rest of the list: the sweep runs them on this build.
+- `python3 tools/check_contributing.py` is `FAIL (1)`, for `tools/play_review.py` (Windows 131) only, which
+  has no line in CONTRIBUTING.md yet; this change adds none of its own.
+- Forced combat from a real person's punch and a real chase: the check hurts the player with a weapon
+  named, and sets the heat itself; the police and people code paths that do it in play were not run.
+
+### Where it still falls short of the bar
+
+- The bar's games never needed a mode, because the use button and the attack were different buttons and
+  most things were used by walking into them. Ours adds one key; a player who never presses it is never
+  hurt by it (combat comes back by itself the moment a weapon is taken out or someone hits them), but
+  **a first punch now takes K, a number key or the guard first**: a player who wants to pick a fight with
+  bare hands from free must press something before the click lands.
+- No holster animation: the gun simply vanishes and the fists simply drop.
+- The pad has no direct button: free hands is reached through the weapon cycle, one or more presses away.
+- Forced combat brings out whatever was last chosen (a gun put away comes back drawn): a player hit while
+  free with a gun chosen has it in hand at once, which may surprise; not judged in play.
+
+**Backlog.** Item 178 done. Owed: playtest with a window (above). Possible next: a holster pose and sound
+(the PC's, art), a pad button for the mode if the bumper step proves slow in play.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

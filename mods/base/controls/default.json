@@ -22,6 +22,7 @@
     "weapon_next": { "buttons": ["rb"], "key_route": "the mouse: the number keys, 1 to 9 (core/player.gd)" },
     "weapon_prev": { "buttons": ["lb"], "key_route": "the mouse: the number keys, 1 to 9 (core/player.gd)" },
     "gun":         { "buttons": ["rb"], "key_route": "the mouse: the left button, in a tank" },
+    "hands":       { "keys": ["K"], "pad_route": "LB and RB: free hands is a step of the weapon cycle, just before bare hands (every button on foot is taken)" },
     "drive_fwd":   { "keys": ["W"], "axes": ["rt"], "dead_zone": 0.05 },
     "drive_back":  { "keys": ["S"], "axes": ["lt"], "dead_zone": 0.05 },
     "handbrake":   { "keys": ["Space"], "buttons": ["a"] },
@@ -78,7 +79,7 @@
   },
   "raw": {
     "about": "What the code listens for outside the actions above: a key or mouse button it reads itself. Each says how a pad does the same (pad_route) or plainly that it cannot yet (pad_gap). tools/padmap.py fails when the code reads one that is not here.",
-    "click":        { "file": "core/player.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT"], "what": "punch, fire, pick up; aim, guard, freeze; come back when dead", "pad_route": "RT and LT (the fire and aim actions); A or RT to come back" },
+    "click":        { "file": "core/player.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT"], "what": "punch, fire, pick up, use (free hands); aim, guard, freeze; the horn in a car; come back when dead", "pad_route": "RT and LT (the fire and aim actions); A or RT to come back" },
     "hold_dist":    { "file": "core/player.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "push or pull what you hold", "pad_route": "while holding it, the d-pad: up pushes, down pulls (hold_further, hold_nearer)" },
     "radio_wheel":  { "file": "core/radio.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the radio dial", "pad_route": "LB and RB in a car (radio_next, radio_prev)" },
     "map_mouse":    { "file": "core/map_view.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT", "MOUSE_BUTTON_MIDDLE", "MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the map: a waypoint, clear it, teleport, zoom, drag", "pad_route": "the left stick moves it, RT closer, LT further, A the waypoint under the cross (core/map_view.gd)" },
@@ -104,7 +105,7 @@
     "hands": { "order": 20, "title": "Hands and weapons", "actions": [
       ["fire", "Punch, fire, pick up (as well as the left mouse button)"], ["aim", "Aim, guard, freeze (as well as the right mouse button)"],
       ["hold_further", "Push what you hold away (as well as the wheel)"], ["hold_nearer", "Pull what you hold nearer (as well as the wheel)"],
-      ["weapon_next", "Next weapon"], ["weapon_prev", "Weapon before"], ["gun", "Tank: fire the gun"],
+      ["hands", "Combat or free hands"], ["weapon_next", "Next weapon"], ["weapon_prev", "Weapon before"], ["gun", "Tank: fire the gun"],
       ["slot_1", "Bare hands"], ["slot_2", "Weapon 2"], ["slot_3", "Weapon 3"], ["slot_4", "Weapon 4"], ["slot_5", "Weapon 5"],
       ["slot_6", "Weapon 6"], ["slot_7", "Weapon 7"], ["slot_8", "Weapon 8"], ["slot_9", "Weapon 9"]
     ] },
@@ -179,7 +180,8 @@
       { "what": "camera", "keys": "[V]", "pad": "{r3}", "actions": ["view"] }
     ] },
     "hands": { "order": 20, "title": "Hands and weapons", "rows": [
-      { "what": "punch, fire, pick up", "keys": "[Left mouse]", "pad": "{rt}", "actions": ["fire"] },
+      { "what": "combat or free hands (free: the click picks up and uses, never fights)", "keys": "[K]", "pad": "{lb} {rb} to the free step", "actions": ["hands", "weapon_prev", "weapon_next"] },
+      { "what": "punch, fire (combat); pick up, use (free hands)", "keys": "[Left mouse]", "pad": "{rt}", "actions": ["fire"] },
       { "what": "aim down the sights (a gun), guard, freeze a thing", "keys": "[Right mouse]", "pad": "{lt}", "actions": ["aim"] },
       { "what": "push, pull a thing you hold", "keys": "[Wheel]", "pad": "{up} {down}", "actions": ["hold_further", "hold_nearer"] },
       { "what": "bare hands", "keys": "[1]", "actions": ["slot_1"] },
@@ -198,7 +200,7 @@
       { "what": "brake, reverse", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
       { "what": "steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
       { "what": "handbrake", "keys": "[Space]", "pad": "{a}", "actions": ["handbrake"] },
-      { "what": "horn", "keys": "[H]", "pad": "{b}", "actions": ["horn"] },
+      { "what": "horn", "keys": "[H] or [Left mouse]", "pad": "{b}", "actions": ["horn"] },
       { "what": "siren", "keys": "[T]", "pad": "{x}", "actions": ["siren"] },
       { "what": "radio dial", "keys": "[,] [.]", "pad": "{lb} {rb}", "actions": ["radio_prev", "radio_next"] },
       { "what": "radio volume", "keys": "[Up] [Down]", "actions": ["radio_louder", "radio_quieter"] },
