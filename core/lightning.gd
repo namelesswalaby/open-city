@@ -52,6 +52,7 @@ var drawn := 0                       # strikes handed to the look that it drew (
 var flash_peak := 0.0                # the most since the check last cleared it
 var dropped := 0                     # strikes the cap dropped
 var aims := 0                        # the host: aims made
+var struck := 0                      # every strike flashed here, all told (tools/soak.gd prints it: WS9)
 var _pending: Array = []             # worked strikes not yet flashed, in time order
 var _done: Dictionary = {}           # "cx/cz/tick" -> true: worked already
 var _kept_t: Array = []              # the clock times of the strikes kept, for the cap (the last few seconds)
@@ -232,6 +233,7 @@ func _fire_due(now: float) -> void:
 
 
 func _keep(e: Dictionary) -> void:
+	struck += 1
 	made.append(e)
 	if made.size() > KEEP:
 		made.pop_front()

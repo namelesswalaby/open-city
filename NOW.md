@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- Mac 2 · item 158, weather WS9: everything at once in a storm · tools/ checks for the storm, small mends in core/ weather files · since 2026-12-07 08:13
 - Mac · item 160, the helicopter's uneven frame rate: measure, find the spikes, fix · a flight log tool in tools/, the streaming and far view in core/ where the spikes are · since 2026-12-07 08:25
 - PC · item 72, the ground round the mill not solid: find and mend · core/blocks/village.gd, the mill village block files and tools/make_*.py that write them, a check in tools/ · since 2026-12-07 08:42
 - Mac 3 · pool P45: Every car, one table (Claudia, 07:50). For each car in `mods/base/`: top speed, 0 to 20 m/s time, br ... · the files its item names · since 2026-12-07 08:46

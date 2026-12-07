@@ -16,8 +16,8 @@ extends RefCounted
 ## whole, in the order the mods load (base first). Clear's cloud is looks/sky.json's "clouds".
 ##
 ## The rule base:weather off is clear for ever (W6), and every test stands there (core/main.gd's
-## pin, as at 13:00); base:weather_hold N holds the N-th state of states.json. Nothing in the game
-## reads the record yet (WS3 on). Nothing here is sent: the seed, the birth and the day are
+## pin, as at 13:00); base:weather_hold N holds the N-th state of states.json. The keeper
+## (core/weather_keeper.gd) and what came after it read the record (WS3 to WS8). Nothing here is sent: the seed, the birth and the day are
 ## Net.shared's (WS1). Not in core/baked.gd's SHAPERS, and no file in weather/ goes into a
 ## square's stamp (W8).
 ##

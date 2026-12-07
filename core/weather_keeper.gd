@@ -36,6 +36,7 @@ const SHOW_IN := 20.0      # ...and seen again once any of it is within S + this
 const SWITCHES := 8        # at most this many switches a frame, nearest first
 const HIDE_EVERY := 0.1    # seconds between looks at what to hide
 const SEEN_KEYS := ["light", "sun", "cloud", "top"]
+const SETTLE := 0.5        # seconds after this machine's player is in the world that the record is taken whole (WS9)
 
 var main: Node
 var record: Dictionary = {}      # the pure record (W5)
@@ -47,42 +48,56 @@ var step_usec := 0               # the last frame's step, in microseconds
 var worst_usec := 0              # the slowest since `reset_cost()`
 var total_usec := 0
 var steps := 0
+var parts_usec := {"record": 0, "sound": 0, "lightning": 0, "light": 0, "lit": 0, "hide": 0}   # the step's parts since `reset_cost()` ("lit": times the light was set again), for tools/soak.gd (WS9)
 var hide_shift := 0.0            # tests only (--weathers-break=hide): the hiding line moved by this many metres (-110: from S - 50)
 var _since := INF
 var _hide_since := INF
 var _thick := 0.0                # 1 / sight, eased (the fog's thickness, as core/weather.gd turns it)
 var _lamps_was = null
+var _settled := 0.0              # seconds this machine's player has been in the world (to SETTLE)
 
 
 func reset_cost() -> void:
 	worst_usec = 0
 	total_usec = 0
 	steps = 0
+	for k in parts_usec:
+		parts_usec[k] = 0
 
 
 func _process(delta: float) -> void:
 	var began := Time.get_ticks_usec()
+	var settling := _settling(delta)
 	_since += delta
-	if _since >= EVERY:
+	if _since >= EVERY or settling:
 		_since = 0.0
 		record = Weather.now()
 	if record.is_empty():
 		return
+	var t := Time.get_ticks_usec()
+	parts_usec["record"] += t - began
 	if sound == null:
 		sound = load("res://core/weather_sound.gd").new()
 		sound.keeper = self
 		add_child(sound)
 	sound.step(delta, record)
+	var t2 := Time.get_ticks_usec()
+	parts_usec["sound"] += t2 - t
 	if lightning == null:
 		lightning = load("res://core/lightning.gd").new()
 		lightning.keeper = self
 		add_child(lightning)
 	lightning.step(delta, record)
-	var moved := _ease(delta)
+	t = Time.get_ticks_usec()
+	parts_usec["lightning"] += t - t2
+	var moved := _ease(delta, settling)
 	if moved or record.get("lamps") != _lamps_was:
 		_lamps_was = record.get("lamps")
 		if main and main.has_method("apply_light"):
 			main.apply_light(float(Rules.get_value("base:time_of_day", 13.0)), false)
+			parts_usec["lit"] += 1
+	t2 = Time.get_ticks_usec()
+	parts_usec["light"] += t2 - t
 	var haze: Node = main.haze if main else null
 	if haze:
 		haze.weather_sight = float(seen.get("sight", 0.0))
@@ -92,14 +107,42 @@ func _process(delta: float) -> void:
 		_hide_since = 0.0
 		_hide(haze)
 	step_usec = Time.get_ticks_usec() - began
+	parts_usec["hide"] += step_usec - (t2 - began)
 	worst_usec = maxi(worst_usec, step_usec)
 	total_usec += step_usec
 	steps += 1
 
 
-## Close the seen numbers on the record's; true if any moved. The first time, take it whole.
-func _ease(delta: float) -> bool:
+## Is this machine still coming into its world? True until its own player has stood in the world
+## for SETTLE seconds (the title, a host reading its world's clock back, a guest before the host's
+## seed, day and rules have all come). While it is, the record is worked every frame and taken
+## whole: a world begun or joined starts in its weather, not eased from the title's clear sky.
+## (Weather WS9, Iteration 325: tools/storm.gd found a guest joining a storm under clear light,
+## easing down for seconds, and a held storm still clear on a guest's first frame in the game.)
+func _settling(delta: float) -> bool:
+	var playing: bool = main != null and bool(main.get("in_game")) and main.has_method("local_player") and main.local_player() != null
+	if not playing:
+		_settled = 0.0
+		return true
+	if _settled < SETTLE:
+		_settled += delta
+		return true
+	return false
+
+
+## Close the seen numbers on the record's; true if any moved. The first time, and whole (while
+## settling), take it at once.
+func _ease(delta: float, whole := false) -> bool:
 	var want_thick := 1.0 / float(record["sight"]) if float(record.get("sight", 0.0)) > 0.0 else 0.0
+	if whole and not seen.is_empty():
+		var changed := _thick != want_thick
+		for k in SEEN_KEYS:
+			if float(seen[k]) != float(record[k]):
+				seen[k] = float(record[k])
+				changed = true
+		_thick = want_thick
+		seen["sight"] = float(record["sight"])
+		return changed
 	if seen.is_empty():
 		for k in SEEN_KEYS:
 			seen[k] = float(record[k])

@@ -122,6 +122,7 @@
     {"name": "boat", "args": ["--host", "--boat"], "guest": ["--boat"], "pass": "^BOAT: PASS", "weight": 2, "break": ["--boat-break"]},
     {"name": "boatdam", "args": ["--host", "--boatdam", "--map=base:region"], "pass": "^BOATDAM: PASS", "secs": 300, "break": ["--boatdam-break"]},
     {"name": "world", "args": ["--host", "--world"], "guest": ["--world", "--player-secret=guest-one"], "pass": "^WORLD: PASS", "weight": 2, "break": ["--world-break=unchecked"]},
+    {"name": "storm", "cmd": ["python3", "tools/storm.py", "--godot={godot}", "--port={port}"], "pass": "^STORM: PASS", "secs": 420, "weight": 2, "break": ["--break=hour"]},
     {"name": "worldkeeps", "cmd": ["python3", "tools/world_keeps.py", "--godot={godot}", "--port={port}"], "pass": "^WORLDKEEPS: PASS", "secs": 420, "weight": 2, "break": ["--world-drop=hour", "--world-drop=trains", "--world-drop=locks", "--world-drop=meets"]},
     {"name": "weathers_day", "args": ["--host", "--weathers=day", "--seed=1"], "guest": ["--weathers=day"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=bed"]},
     {"name": "weathers_sums", "args": ["--host", "--weathers=sums", "--seed=1"], "guest": ["--weathers=sums"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=random"]},

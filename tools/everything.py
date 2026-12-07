@@ -14,7 +14,8 @@ send packet" with no script under it, as the two guests leave at once; see below
 the sweep and the other slots run beside it on the same machine, so a number here is the machine's
 as much as the game's (`tools/manyguests.py` holds the limits, on one stop at a time).
 
-    python3 tools/everything.py [--port=24651] [--godot=<path>] [--break=lift] [--out=everything]
+    python3 tools/everything.py [--port=24651] [--godot=<path>] [--break=lift] [--out=everything] [switches...]
+        any other switch is passed to every copy: --weather=storm runs it all in a storm (WS9)
         --break=lift: every copy with --lines-break=lift (players in the metro's box are lifted
         onto the land): must end FAIL (E5).
 Logs go to .test/everything/host.log, guest1.log, guest2.log (--out=NAME: .test/NAME/ instead).
@@ -40,6 +41,7 @@ def godot(given: str) -> str:
 
 def main() -> int:
     port, given, brk, outname = "24651", "", "", "everything"
+    passed = []
     for a in sys.argv[1:]:
         if a.startswith("--port="):
             port = a.split("=", 1)[1]
@@ -49,10 +51,12 @@ def main() -> int:
             brk = a.split("=", 1)[1]
         elif a.startswith("--out="):
             outname = a.split("=", 1)[1]
+        else:
+            passed.append(a)          # (passed on to every copy: --weather=storm for WS9, Iteration 325)
     out = os.path.join(ROOT, ".test", outname)
     os.makedirs(out, exist_ok=True)
     common = [godot(given), "--headless", "--path", ROOT, "--", "--map=base:region"]    # (the game's own map: the metro, the mill and Stanehollow are on it)
-    extra = ["--lines-break=lift"] if brk == "lift" else []
+    extra = (["--lines-break=lift"] if brk == "lift" else []) + passed
     logs = {n: open(os.path.join(out, n + ".log"), "w") for n in NAMES}
     procs = {}
     began = time.time()

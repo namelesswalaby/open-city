@@ -182,6 +182,22 @@ func _sample() -> void:
 		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
 		c["bodies"], c["shapes"], city._to_build.size(), city._to_wake.size(), sent / 1000.0 / secs, recv / 1000.0 / secs,
 		get_tree().get_nodes_in_group("npcs").size(), get_tree().get_nodes_in_group("vehicles").size(), _worst])
+	# The weather on this copy since the last sample (WS9, Iteration 325): the keeper's step (mean and
+	# worst, microseconds), the day, the state, and whether the flash is lit (WS7) right now.
+	var keeper: Node = main.weather_keeper
+	if keeper != null:
+		var mean := float(keeper.total_usec) / maxf(1.0, float(keeper.steps))
+		var rec: Dictionary = keeper.record
+		print("SOAK weather %.1f role %d keeper_us %.1f keeper_worst_us %d steps %d day %d hour %.2f state %s wet %.3f rain %.2f sight %.0f strikes %d" % [
+			_clock / 60.0, role, mean, keeper.worst_usec, keeper.steps, int(Net.shared.get("day", 0)),
+			float(Rules.get_value("base:time_of_day", 13.0)), str(rec.get("state", "-")), float(rec.get("wet", 0.0)),
+			float(rec.get("rain", 0.0)), float(rec.get("sight", 0.0)), int(keeper.lightning.struck) if keeper.lightning != null else 0])
+		var parts: Dictionary = keeper.parts_usec
+		print("SOAK keeper %.1f role %d record_us %.1f sound_us %.1f lightning_us %.1f light_us %.1f hide_us %.1f lit %d" % [
+			_clock / 60.0, role, parts["record"] / maxf(1.0, float(keeper.steps)), parts["sound"] / maxf(1.0, float(keeper.steps)),
+			parts["lightning"] / maxf(1.0, float(keeper.steps)), parts["light"] / maxf(1.0, float(keeper.steps)),
+			parts["hide"] / maxf(1.0, float(keeper.steps)), int(parts["lit"])])
+		keeper.reset_cost()
 	_worst = 0.0
 	var lists := {}
 	_census(get_tree().root, lists)

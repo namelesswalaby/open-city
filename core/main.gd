@@ -999,6 +999,11 @@ func _ready() -> void:
 			var keeps_tool: Node = load("res://tools/world_keeps.gd").new()
 			add_child(keeps_tool)
 			keeps_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--storm" or arg.begins_with("--storm="):   # check, copies by tools/storm.py: a storm kept in a saved world and joined mid-storm (tools/storm.gd; weather WS9)
+			Net.no_capture = true
+			var storm_tool: Node = load("res://tools/storm.gd").new()
+			add_child(storm_tool)
+			storm_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--world":           # check, both halves (host and guest): the world file and the player's mark (tools/world.gd; core/world_save.gd)
 			var world_tool: Node = load("res://tools/world.gd").new()
 			add_child(world_tool)

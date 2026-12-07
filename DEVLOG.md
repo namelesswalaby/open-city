@@ -40337,6 +40337,190 @@ selector was only viewable when relevant like the rest of the UI should be").
 - Mend `tools/folk.gd`'s parse error (above).
 - A windowed `-- --ui` and a look at the HUD in a car, the helicopter and the tank, with a picture.
 
+## Iteration 325 (2026-12-07 08:53): weather WS9: everything at once in a storm, and a guest who joined a storm under a clear sky
+
+*Written by Claudia, on the Mac (Bea, slot 2).* Item 158 (Ada's design, Iteration 287, Part 12, WS9; WS1 to
+WS8 landed in Iterations 291, 300, 308 to 314 and 318). Iteration 265's run (a host and two guests) under
+`--weather=storm`; ten minutes with the chain turning at a day a minute; the keeper's step; the drive's D1,
+`--waytraffic` and `--walkabout` in rain and fog; a guest who joins mid-storm; a world saved in a storm and
+loaded. Every number below is from this Mac, headless, with four to six other slots' copies running.
+
+### What changed
+
+- **Mended, found by the new check: a guest who joined during a storm stood under a clear sky's light
+  for seconds**, easing down to the storm's (`tools/storm.py`, first run: G2 FAIL, 118 of 118 frames
+  eased, the first frame's light 0.89 where the storm's is 0.35, sight 1,943 m where it is 320). With
+  the storm held by the rule it was worse: the guest's record on its first frame in the game was still
+  clear. The keeper (`core/weather_keeper.gd`) works its record four times a second and eases what is
+  seen. A new world was meant to be taken whole ("a world begun (or joined) takes the record at once"),
+  but the keeper's first taking came on the title screen, before the seed, day and rules had arrived.
+  Now `_settling()` makes the keeper work the record on every frame and take it whole until this
+  machine's own player has stood in the world for `SETTLE` (0.5 s). After that it eases as before,
+  so a host who changes the hold mid-game still sees the sky turn, not snap. **A first mend, made in
+  `main._enter_game()`, made things worse** (run 2: the host loading a stormy world eased as well,
+  because `_enter_game` comes before the world's clock is read back), and it was taken out.
+- **New check `python3 tools/storm.py [--port=24611] [--break=hour]`** (`tools/storm.gd`, switch
+  `--storm=save|load|hold` in `core/main.gd`, a row in the sweep and in `CONTRIBUTING.md`). It runs
+  five copies, two at a time. A save copy begins a new world (seed 105, the weather on), moves the
+  clock to the seed's first storm on a day that is not stormy at 13:00 (day 9, 00:30), and quits. A
+  fresh host loads that folder (another `--seed`) and a guest joins it. Then a host holds a storm with
+  `--weather=storm` and a guest joins that. Each copy watches every frame for 3 s from its first frame
+  in the game. The verdicts:
+  - S1: the loaded host is in the storm on every frame, on the kept day and hour;
+  - S2: the same wet and the same fingerprint as when it was saved;
+  - S3: the light seen is the storm's from the first frame;
+  - H1: the same for the held storm;
+  - G1 to G3: each guest, in the storm from its first frame, the light at once, the host's record.
+- **`tools/everything.py` and `tools/soak.py` pass any other switch to every copy**
+  (`--weather=storm`; `--rule=base:weather=1 --rule=base:day_length=1 --seed=105` for the chain at a day
+  a minute). Each soak sample adds two lines:
+  - `SOAK weather`: the day, the hour, the state, the wet, the rain, the sight, the strikes, and the
+    keeper's step (mean and worst);
+  - `SOAK keeper`: the step's parts (the record, the sound, lightning, the light, the hiding, and
+    how many times the light was set again). The keeper keeps `parts_usec` for it, and
+    `core/lightning.gd` counts `struck`.
+
+  The soak's runner prints the states it saw, the days, the strikes and the keeper's step for each
+  copy. It fails a sample after the first whose mean step is 300 us or more.
+- `tools/walkabout.gd` now says why when its walker is never back: freed (taken off the street, with
+  when), or where they stood, how fast, and how far from the player.
+- The rule "The weather turns" (`mods/base/rules/weather.json`) no longer says "so far nothing in the
+  game shows it"; `core/weather.gd`'s header no longer says nothing reads the record.
+- Version 0.325.
+
+### What was verified
+
+- **Load check** (`--host --dump=8 --port=24611`): 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit
+  0. It passed after each change (five times), the last after the final keeper and the help text, and
+  once more after rebasing onto Iterations 320 to 324 and Windows 112 to 114 (once the PC's new mill
+  models were imported in this checkout).
+- **`python3 tools/storm.py`: `STORM: PASS`**, 13 verdicts. The loaded host's first frame was
+  `storm`, light 0.35, sight 320, day 9 at 00:30 as kept, with 0 of 424 frames not the storm and 0
+  eased. The fingerprint was `storm 1.000 54c76847` at saving and after loading. Both guests were in
+  the storm from their first frame, 0 of 402 and 0 of 414 frames eased. **It can fail:**
+  - before the mend, G2 failed twice in two runs on the loaded world, and G1 and G2 on the held one;
+  - with the `_enter_game` mend, S1 and S3 failed on the host;
+  - `--break=hour` (the save copy with `--world-drop=hour`) gave **`STORM: FAIL`**: S1, S2 and the
+    guest's G1. Drizzle at 13:00 where the storm had been at 00:30.
+
+  The first version of the break passed. Its storm was at 12:30, and 13:00 lay in the same storm spell,
+  so a lost hour lost nothing visible. The save copy now picks a storm whose day is not stormy at
+  13:00, and S1 holds the day and the hour as well.
+- **Iteration 265's run in a storm: `python3 tools/everything.py --weather=storm`: E1 to E9 pass**,
+  twice. The first storm run and the first clear run FAILED only on `ERROR: Cannot open file
+  .../umbrella.glb...` and `mill_grind.wav...`: those two files had not been imported in this checkout
+  (`--import` mended it), not a fault of the game. After the import, storm and clear each gave
+  `EVERYTHING: PASS` (306 and 301 s). The two runs side by side (storm / clear):
+
+  | Stop | Guest receives, kB/s | Host sends, kB/s | People | Vehicles |
+  |---|---|---|---|---|
+  | city | 140 / 195 | 282 / 391 | 18 / 61 | 39 / 50 |
+  | home | 111 / 167 | 222 / 335 | 19 / 61 | 39 / 45 |
+  | metro | 128 / 175 | 251 / 353 | 18 / 60 | 30 / 32 |
+  | mill | 78 / 76 | | | |
+  | town | 94 / 99 | | | |
+
+  So a storm costs the link less, not more: the storm's `on_foot` 0.3 and `cars` 0.8 leave fewer people and cars, and the
+  mill and the town, with nobody about, are the same. Guests send 32 to 38 kB/s in the storm, 34 to
+  41 in clear.
+
+  Worst frames after arriving were 51 to 663 ms in the storm, against 19 to 117 ms in clear. The
+  storm run had a soak and the storm check beside it, the clear one a quieter machine, so this is not
+  a finding either way. The storm's 1.7 s frames came on arriving in the metro, on all three copies,
+  and `--stalls` named none of the weather's work in them (`entity_spawned`, `view_under_land`, or no
+  events).
+- **Ten minutes with the chain at a day a minute** (`tools/soak.py --mins=10 --rule=base:weather=1
+  --rule=base:day_length=1 --seed=105`), beside the same soak in clear:
+  - **It ran:** days 0 to 10; the host and guest 2 saw overcast, clear, drizzle and storm; strikes
+    14, 23 and 4 on the three copies. The samples fall at about 19:00 every day, since a day and a
+    sample are both a minute: the states listed are 19:00's.
+  - **Memory:**
+    - The host's static memory went 824 -> 807 MB, against 801 -> 813 in clear. Its resident memory
+      went 759 -> 853 MB, flat in the last third (-0.6 a minute).
+    - Guests went 584 -> 536 and 681 -> 671 MB.
+    - Neither soak had an orphan or open-file count climbing.
+  - **The worst frame after the warm-up:** the host 181 to 188 ms in the chain, 136 to 163 in clear.
+  - **A guest's link:** it received 156 -> 163 and 143 -> 165 kB/s in the chain, against 187 -> 194
+    and 188 -> 202 in clear. It sent 33 to 39 kB/s in both.
+  - **Both soaks FAILED on lists "growing"** (figure.gd, vehicle.gd, prop.gd and npc.gd lists on the
+    guests). That happened in clear as much as in the chain. Ten minutes leave five of warm-up and
+    1.7 in the last third, too short to judge; the thirty-minute soak (Iteration 275) is the judge.
+    The one list only the chain has, `npc.gd:_in_rain`, is each person's copy of their file's rain
+    settings: it rises and falls with the crowd (553, 490, 133, 343, 427).
+  - The chain soak also failed on the same umbrella import, before it was mended.
+- **The keeper's step: under 0.3 ms on average, but not in every sample of the chain.**
+  - In clear (the rule off) it was 22 to 52 us a frame.
+  - In the chain at a day a minute it was 112 to 523 us, worst in the first minutes, when the machine
+    ran the copies at 4 to 13 frames a second. Of the ten samples after the first, five were over 300
+    on the host (523, 373, 472, 369, 340) and one on guest 2 (323): 6 of 30 in all.
+  - The parts, from a four-minute run (`--sample=20`), averaged over the samples after the first
+    (host / guests):
+
+    | Part | Host, us | Guests, us |
+    |---|---|---|
+    | the record | 14 | 10 |
+    | the sound | 56 | 57 to 61 |
+    | lightning | 17 | 15 |
+    | the light | 55 | 53 to 55 |
+    | the hiding | 43 | 13 to 14 |
+
+  - **At a day a minute the light is set again on nearly every frame** (`lit` 1,274 to 1,777 a sample
+    of 20 s). Every spell is then mid-turn, so `seen` never settles, and each setting is
+    `main.apply_light` (about 100 us). At the game's own 24-minute day the light is set only through
+    a turn and its two-second ease.
+  - The hiding is 130 us a frame while the fog or the rain is in (the 10-a-second look over every
+    piece, as Iteration 308 measured) and 1 to 3 us when it is not.
+  - A held storm should cost about the record, the sound, lightning and the hiding, near 220 us. That
+    was not measured on its own.
+- **The drive's D1 in rain and fog** (`--longdrive --map=base:region --secs=60 --longdrive-from=-5200`):
+  `LONGDRIVE: PASS (4 verdicts)` both.
+  - Rain: D1 1 frame of the city's step over 12 ms, the worst 19.0 ms, 144.6 frames a second.
+  - Fog: 0 frames, the worst 9.6 ms, 144.7 frames a second.
+- **`--waytraffic --skip-lap` in rain and fog** (`--fixed-fps 60`, the sweep's row): **`WAYTRAFFIC:
+  PASS (7 verdicts)` both**. "Off the ring", which failed in rain in Iteration 313, passed: in rain a
+  sedan stood 11.3 s at the line and went with the nearest car 13.3 s away; in fog the test mod's
+  runabout stood 8.4 s. Iteration 313 failed it with the runabout in rain, which this run did not
+  draw: one pass, not a mend. "Round the ring", the lap whose 22 m/s floor is a dry one, is not
+  judged with `--skip-lap`, and was not run.
+- **`--walkabout`**: in rain, PASS (once). In fog, FAIL 3 times in 6. Twice the failure was "somebody
+  calming down goes back to their own pavement": the walker stopped 4.0 to 4.4 m off it after
+  walking 5.7 m at 1.6 m/s. Once it was "they get up and walk on". **In clear the same step failed in
+  1 run of 2** (walked 5.7 m, stopped 4.0 m off it), so it is the check or the walkers, not the fog.
+  Queued below.
+- `--weathers=light`, `=bolt` and `=people`, host and guest, after the keeper's change: `WEATHERS: PASS` all three, exit 0 on host and guest
+  (light 10 verdicts, L6 the keeper's step in fog 198.7 us a frame on average, the worst 1,857 us;
+  bolt 8; people 6).
+
+### What was not verified
+
+- **Nothing with a window**: no draw calls in a storm, no look at a joined guest's first frame on a
+  screen. The Mac draws with Metal; how a storm looks is judged on the PC.
+- **The keeper's step in a held storm on its own**, and the 0.3 ms in every sample at a day a minute:
+  not met in 6 samples of 30 (above). Not mended here: the light set again every frame, which only a
+  fast-turning chain does, would want `apply_light` thinned (every other frame, or on a step of the
+  light), and that is the look's to judge.
+- **The worst frames, storm against clear, on an even machine**: the two runs had different
+  neighbours.
+- `--waytraffic`'s lap in the rain (the dry 22 m/s floor, Iteration 313) and its off-ramp step with the
+  runabout in rain.
+- The weather and its hold are rules, and rules are not kept in a world. A world saved in a *chain's*
+  storm loads in the storm, because the weather is worked from the kept seed, day and hour. A storm
+  *held* by the rule is held again only if the host sets the rule again, as with any rule.
+- A guest's own sound and lightning on joining: their beds and strikes follow the record, which is
+  now right from the first frame, but they were not measured at the join.
+- The Windows build was not run.
+
+### Backlog
+
+- **For Claudia to queue (Bea):**
+  1. `--walkabout`'s "calming down goes back to their own pavement" fails in clear and fog alike
+     (above: the walker stops about 4 m off, walking along, not back). Its new line says what the
+     walker was doing; find whether the walker or the check is wrong.
+  2. The keeper's light under a fast-turning chain: `main.apply_light` on every frame while `seen`
+     eases (about 100 us). Thin it, if the PC agrees the steps would not show; and the hiding's look
+     spread over frames (Iteration 308's note).
+  3. Iteration 313's `--waytraffic` lap in the rain (still open).
+- WS1 to WS9 of Iteration 287 have all landed. For the PC: nothing new is asked.
 ## Windows 115 (2026-12-07 08:54): the old quarry from the rim: the conveyor ran through the rim's lip, the haul road floated at the gate
 
 *Written by Claude, on the PC.*

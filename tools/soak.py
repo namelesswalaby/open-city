@@ -35,6 +35,7 @@ WARM = 5.0                # minutes: the city first built, the caches first fill
 SLOPE_LEAST = 0.002       # of the figure's size, a minute, in the last third
 FLOOR = 8                 # the last third must add more than this in all
 SAMPLE = 60.0
+KEEPER_US = 300        # the weather keeper's step, a frame on average (Iteration 287, WS3 and WS9)
 # Lists that fill as the players go somewhere new and are bounded by the map itself (a memo per square,
 # junction, lane or kind of piece; Iteration 275 read each): reported as "bounded by the map", not failed.
 # A new list is not added here without reading that it cannot outgrow the map.
@@ -156,6 +157,7 @@ def main() -> int:
 
     ok = True
     growing = []
+    weather, states = {}, {}
     for n in NAMES:
         text = open(os.path.join(out, n + ".log"), errors="replace").read()
         lines = text.splitlines()
@@ -167,6 +169,17 @@ def main() -> int:
                 for i in range(3, len(w) - 1, 2):
                     try:
                         series.setdefault(w[i], []).append((minute, float(w[i + 1])))
+                    except ValueError:
+                        pass
+            if line.startswith("SOAK weather"):       # (WS9: the keeper's cost, the day, the state; tools/soak.gd)
+                w = line.split()
+                minute = float(w[2])
+                for i in range(3, len(w) - 1, 2):
+                    if w[i] == "state":
+                        states.setdefault(n, []).append(w[i + 1])
+                        continue
+                    try:
+                        weather.setdefault(n, {}).setdefault(w[i], []).append((minute, float(w[i + 1])))
                     except ValueError:
                         pass
             m = re.match(r"SOAK list ([\d.]+) (\S+) (\d+)$", line)
@@ -210,6 +223,26 @@ def main() -> int:
     if growing:
         print("SOAK growing without levelling off: " + "; ".join(growing))
         ok = False
+    # The weather (WS9, Iteration 325): reported for every copy that printed SOAK weather lines; the
+    # keeper's step is judged, under KEEPER_US a frame on average in every sample after the first.
+    for n in NAMES:
+        wx = weather.get(n)
+        if not wx:
+            continue
+        seen_states = []
+        for st in states.get(n, []):
+            if st not in seen_states:
+                seen_states.append(st)
+        days = [p[1] for p in wx.get("day", [])]
+        means = [p[1] for p in wx.get("keeper_us", [])[1:]] or [p[1] for p in wx.get("keeper_us", [])]
+        worsts = [p[1] for p in wx.get("keeper_worst_us", [])]
+        strikes = [p[1] for p in wx.get("strikes", [])]
+        print("SOAK weather %-6s days %s to %s, states seen %s; strikes %d; the keeper's step: mean %.1f to %.1f us a frame, the worst frame %d us" % (
+            n, int(min(days)) if days else "-", int(max(days)) if days else "-", ", ".join(seen_states) or "-",
+            int(max(strikes)) if strikes else 0, min(means) if means else 0, max(means) if means else 0, int(max(worsts)) if worsts else 0))
+        if means and max(means) >= KEEPER_US:
+            print("SOAK weather %s: the keeper's step %.1f us on average in a sample, over %d" % (n, max(means), KEEPER_US))
+            ok = False
     print("SOAK took %.0f s" % took)
     print("SOAK: %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1

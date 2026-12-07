@@ -192,6 +192,7 @@ func _fright_end_now() -> void:
 		await _wait(0.25)
 		waited += 0.25
 		if not is_instance_valid(who):
+			print("WALK a fright's end: the walker was taken off the street after %.2f s (freed: not this check's doing)" % waited)
 			break
 		if _in_road(who.global_position):
 			in_road += 1
@@ -207,7 +208,8 @@ func _fright_end_now() -> void:
 		if is_instance_valid(who):
 			strayed = maxf(strayed, _off_loop(who))
 	if is_instance_valid(who) and back_after < 0.0:
-		print("WALK a fright's end: never back; at the end %.1f m off it, knocked %.1f, scared %.1f, angry %.1f, walked %.1f m" % [_off_loop(who), who.knocked, who.scared, who.angry, who.walked - w0])
+		print("WALK a fright's end: never back; at the end %.1f m off it, knocked %.1f, scared %.1f, angry %.1f, walked %.1f m; speed %.2f m/s, path %d points, making for %d, %.1f m from the player" % [_off_loop(who), who.knocked, who.scared, who.angry, who.walked - w0,
+			Vector2(who.linear_velocity.x, who.linear_velocity.z).length(), who.path.size(), who.path_i, who.global_position.distance_to(main.local_player().global_position)])
 	print("WALK a fright's end: 9 m off their pavement, back on it after walking %s (%d looks in the road on the way), then at most %.1f m off it in the next 6 s" % [("%.1f m" % back_after) if back_after >= 0.0 else "never, in 14 s", in_road, strayed])
 	_say(back_after >= 0.0 and back_after < 13.0 and strayed < 2.0, "somebody calming down goes back to their own pavement the short way and walks on along it (%.1f m for 9 m off, then %.1f m off it)" % [back_after, strayed])
 
