@@ -27584,7 +27584,7 @@ pylon sign by the kerb and a service shed at the back. Made the motel's way (Win
 **Backlog**: unchanged. Item 41 is done. Two looks for later, the PC's: see-through showroom glass
 (this block, the motel's office), and a bigger fascia sign.
 
-## Windows 83 (2026-12-06 20:58): Stanehollow and the old quarry: a design (a town on the land, a pit in the land, and the mill village in the same family)
+## Windows 84 (2026-12-06 20:58): Stanehollow and the old quarry: a design (a town on the land, a pit in the land, and the mill village in the same family)
 
 *Written by Claude, on the PC (Ada).*
 
@@ -28788,7 +28788,7 @@ its places against `.test/kerbs/base_region.txt`.
   walaby to try".
 
 ## Questions for walaby
-- **Stanehollow and the old quarry: three things that are yours to say** (Windows 83, 2026-12-06 20:58; the
+- **Stanehollow and the old quarry: three things that are yours to say** (Windows 84, 2026-12-06 20:58; the
   design is that entry). (1) The pit's bottom is two thirds under water (4 m deep, 11 m under the
   33 m drop called the Leap) and one third dry, so a car can be driven to the bottom and a boat run
   on it. Default: so. (2) The metro's station is down in the pit on a bench (the Mac's default in
