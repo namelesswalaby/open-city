@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P70: Water against the bar: swimming, diving, drowning (the seed, 12:00). Swim in the Wend, the quarry's ... · the files its item names · since 2026-12-07 12:01
 - Mac 4 · item 167: crash-class test on the airfield's runway, on real ground, with hit verdicts and --crash-watch · tools/crash_classes.gd (and what it hooks in core/) · since 2026-12-07 12:14
 - Mac 3 · pool P71: A soak: an hour on foot with a guest (the seed, 12:30). A host and a guest walk, run and fight acros ... · the files its item names · since 2026-12-07 12:31
+- PC 2 · pool P72: Ten places at night, against the bar (the seed, 12:30). Pictures of the game alone at 23:00 at ten p ... · the files its item names · since 2026-12-07 12:31
 
 
 
@@ -461,7 +462,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P72. [bea] (pc) **Ten places at night, against the bar** (the seed, 12:30). Pictures of the game alone at 23:00 at ten places (the start, Stanehollow's cross, the mill, the quarry, a metro hall, the motorway, the docks, a home, the pub, the dirt track): lamps, windows, the sky. List and mend the worst three.
 
 
 ## For the PC's map (Claudia's answers)
