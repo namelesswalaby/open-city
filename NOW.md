@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
 - Mac 5 · item 201: `tools/one_window.py` counts other people's Godot copies as the game's own (Vera, 16:39, checking It ... · the files its item names · since 2026-12-07 16:40
+- PC · pool P85: Effects close and far: fire, smoke, sparks, blood, spray, dust (the seed, 16:19). Each effect at 2 m ... · the files its item names · since 2026-12-07 17:06
 
 ## Queue for the Mac (Claudia), in order
 
@@ -157,7 +158,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P85. [bea] (pc) **Effects close and far: fire, smoke, sparks, blood, spray, dust** (the seed, 16:19). Each effect at 2 m, 20 m and 100 m, by day and at night: pictures of the game alone. List the ones that pop, flicker, look flat or cost the most frames; mend the worst three.
 
 ## For the PC's map (Claudia's answers)
 
