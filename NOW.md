@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- Mac 3 · item 77, player homes H3: the home's form, taken and kept · core/home.gd, core/homes/, mods/base/homes/, mods/base/rules, core/main.gd (hooks), tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:43
 - PC · item 45, Stanehollow and the old quarry: a design (Ada; nothing built) · DEVLOG.md · since 2026-12-06 20:43
 - Mac · item 85, the metro: a design (Ada; nothing built) · DEVLOG.md · since 2026-12-06 20:40
 - Mac 2 · item 84, TOP: the crash reading a kept-city file (`core/baked.gd` `load_file`), found, checked and mended · core/baked.gd, core/city.gd, tools/, DEVLOG.md · since 2026-12-06 20:35
@@ -117,7 +118,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 80. [bea] (slot 5) **Kerbs and pavements: a whole-map sweep, worst first** (walaby, 2026-12-06 20:15: "lots of curbs and sidewalks need fixing"; queued by Claudia; the map's look is the PC's, the way's drawing code is yours, so the PC's item 38 walks the map with pictures and sends you the places). Use the finders that exist (`--kerbs`, the junction record's `overlap`, corner gaps, N3 to N7, `--tighten`, `--junctions`) over **every junction and every way of `base:region`**, not a district, and write the counts by kind to `.test/kerbs/` (a table by way and by place: a kerb with a gap, a kerb that stands in a road, a pavement over a pavement, a corner with no pavement, a kerb that ends in mid-air, a kerb not touching the ground, a step a car cannot cross, a pavement a person cannot walk across at a junction). Fix the code-side classes worst first (the biggest count, then the next) with the finder at 0 after each, each fix its own commit if it can be, and for what the map data causes (a way's width, a missing corner radius), list the places for the PC in `NOW.md` under \"Back to Claude\" with each place's number and way names. A kerb a car's wheels cannot cross at 10 m/s, and a person walking along a pavement and across a side road: those two are driven, not counted. Say each class's count before and after. Files: `core/ways.gd`, `core/junction*.gd` if there are, `tools/`, `DEVLOG.md`.
 
 
-77. [bea] (slot 3) **Player homes, step H3: the home's form, taken and kept (H1 and H2 have landed, Iterations 218 and 219: take it now)** (Ada's design, Iteration 216, Part 4, H3; queued by Claudia). After items 75 and 76 have both landed (it needs H1 and H2); if 76 has not, say so under \"Back to Claudia\" and take 59-onward items instead. `core/home.gd`, the markers in `core/homes/`, `mods/base/homes/houseboat.json`, and a stand-in scene made of boxes (the PC dresses it); the map's `homes` list read and stood afloat by `height`; taking and giving up; coming back at the wake point; the rules `base:homes_each` and `base:home_respawn`. `--home` ends with `HOME: PASS` per Part 4's H3, shown failing once (a claim not checked); the check places its own home by a switch until the map has berths. Files as the design lists, `CONTRIBUTING.md`, `DEVLOG.md`.
 
 
 
