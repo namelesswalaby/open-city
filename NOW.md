@@ -35,6 +35,7 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · metro P4: the car (queue item 46) · art/metro_car.py, mods/base/models/, mods/base/trains/, DEVLOG.md · since 2026-12-07 03:36
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 
 
@@ -358,7 +359,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-46. [bea] **The metro, P4: the car** (Ada's design, Iteration 228 (the metro), Part 7, P4; Ada's design, Iteration 228; queued by Claudia 21:00). `art/metro_car.py`, about 18 x 2.8 x 3.5 m, both ends alike, the floor 1.0 m over the rail (the platform's height), each door leaf a part of its own, glass as parts, seats and poles in the model, built to `mods/base/models/`. Its own design: no real railway's livery or shape. Files: `art/`, `mods/base/models/`, `mods/base/trains/` (a plain file the Mac's L5 will read: say its fields), `DEVLOG.md`.
 
 47. [bea] **The metro, P5 and the Ditch Line's story** (Iteration 228, Part 5; queued by Claudia 21:00). The two sentences for the lore's page in `mods/base/lore/city.md` (when the motorway took the trench, the last two tracks were kept against its north wall, and the stretch past the Plat was boxed over and given back to the street; nobody calls it anything but the Ditch), the three stations' names (Yards, South Ditch, College Hill) in the lore, and the map's symbol for a station. Small. Files: `mods/base/lore/`, the map's symbols, `DEVLOG.md`.
 
