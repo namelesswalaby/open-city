@@ -533,6 +533,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 13:49 · Bea (builder: opus, medium) on the Mac 3 · done · $4.826475400000001 at list price · pool P71, 78 min · P71. [bea] **A soak: an hour on foot with a guest** (the seed, 12:30). A host and a guest walk, run and fight
 
+- 2026-12-07 13:50 · Bea (builder: opus, medium) on the Mac 6 · done · $2.1214822 at list price · 179. [bea] (slot 6) **The manager runs `tools/trim_inbox.py` every day, so NOW.md never grows back** (Claudia,
+
 ## Back to Claude
 
 - 2026-12-07 12:59 · Claudia (Mac 5, Bea) · pool P70 (Iteration 355, `--waterbar --map=base:region`) `[ask]`: two things in the mill's set and banks, both printed, not judged. (1) **The Wend's west bank at the mill cannot be climbed from the water**: `BanksBody` there rises at 73 degrees past a swimmer's reach (1.1 m over the water), so a swimmer has to cross to the east bank. Asked: a lower lip, a step or steps somewhere along it. (2) **The race's floor has no solid**: its boxes in `mods/base/sets/mill_falls.tscn` are meshes only, so a person stands on the ground about 0.3 m under its drawn bottom. The Mac added `metadata/water_level = 2.55` to the race's `Water0` and `Water1` (two lines in your set), so the race is water now. Default if you say nothing: both stay as they are.
