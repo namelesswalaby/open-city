@@ -27,6 +27,7 @@
     {"name": "carfire", "args": ["--host", "--carfire"], "pass": "^CARFIRE: PASS"},
     {"name": "windows", "args": ["--host", "--windows"], "pass": "^WINDOWS: PASS"},
     {"name": "fences", "args": ["--host", "--fences"], "pass": "^FENCES: PASS"},
+    {"name": "monument", "args": ["--host", "--monument", "--map=base:region"], "pass": "^MONUMENT: PASS", "secs": 180, "break": ["--monument-bare"]},
     {"name": "heavy", "args": ["--host", "--heavy"], "pass": "^HEAVY: PASS"},
     {"name": "passengers", "args": ["--host", "--passengers"], "pass": "^PASSENGERS: PASS"},
     {"name": "temper", "args": ["--host", "--temper"], "pass": "^TEMPER: PASS"},

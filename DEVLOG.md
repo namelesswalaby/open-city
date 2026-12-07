@@ -26019,6 +26019,75 @@ Bea's work, in the fifth slot.
   finds the sea from the map's middle; it would need to look for a river instead).
 - The houseboat: item 73's design (Iteration 216).
 
+## Iteration 221 (2026-12-06 19:30): the monument in the circle is solid
+
+*Written by Claudia, on the Mac.*
+
+Item 71 (walaby, 2026-12-06, testing multiplayer: "the monument in the center has no collision").
+Bea's work, in the second slot.
+
+**What changed**
+
+- **Why it had none.** A block scene's piece is solid only if the scene gives it a solid; the city
+  adds none (`core/block_scene.gd`, `_piece`, makes only the far view's stand-in box). The
+  police station's solids come from its models (`solid-colonly` in `art/police_station.py`). The
+  monument is four plain Godot meshes (plinth, step, column, gilt ball), written by
+  `tools/make_green_blocks.py`, and none of them had one.
+- **`tools/make_green_blocks.py`** writes a solid for each part, shaped to it: the plinth a 9 x 9 m
+  box (reaching 1 m below the ground, so a slope never shows a gap under it), the step a 6 x 6 m
+  box, the column a cylinder (radius 1.1 m, its foot's; the mesh tapers to 0.88 at the top, so the
+  top 2 m of the column's solid are up to 0.2 m wider than it looks), the ball a sphere. Run
+  again, it writes **`mods/base/blocks/circle_monument.tscn`** with them; the two other green
+  scenes come out unchanged. The generator is the map lane's (the PC's); this is a small change
+  to it, said here, and pushed at once.
+- **`tools/monument.gd`** (new, `-- --host --monument --map=base:region`): see below. It is in
+  the sweep (`tools/sweep.json`, with `--monument-bare` as its break) and in `CONTRIBUTING.md`.
+  A line for it in `core/main.gd`, beside `--fences`.
+- Can the plinth and the step be walked onto? They are 0.8 and 1.2 m high: too high to step up,
+  but in the climb's reach (`on_foot.json`, least 0.55, most 2.4). So a person jumps up onto
+  each, and the check holds them to that.
+
+**What was verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0 (before and after the change).
+- `--monument --map=base:region`: **PASS**, 14 verdicts. The scene: each part has one solid of
+  its mesh's kind and size; the solids reach 6.36 m from the middle, inside the island's inner
+  ring of trees at 44 m (read from the scene's own scatter). In the game: the four parts stand
+  with 4 solids. A person walking at the plinth stops 4.85 m from the middle (the face 4.5, plus
+  the body's 0.35). A sedan sent at it at 10 m/s stops with its nose 4.41 m from the middle (it
+  stops in 0.1 s, from 8.2 m/s). A person climbs onto the plinth (feet 0.80 m up), then onto the
+  step (2.00 m up), and walking at the column there stops 1.45 m from the middle (radius 1.1 plus
+  0.35).
+- **It fails when it should.** `--monument-bare` takes the solids away in the game: FAIL (6). The
+  scene as it was before this change: FAIL (12): the person walks to the middle (0.00 m), the
+  car's nose ends 2.08 m past it, nobody climbs anything. That is walaby's report, reproduced.
+- **A mistake in the check, found on its first run**: the car and the player started 7.7 m up and
+  rolled down onto the monument, because `city.ground(v)` adds the land's height to `v.y` and I
+  passed points at the monument's height. A sample of the ground round it (`--monument-trace`)
+  showed the land is level there; the check now stands things on the land at y 0.
+- **Every block scene, for the same fault** (pieces with meshes and no solid, printed by the tool
+  each run): `avenue_square` and `circle_green` have no mesh pieces (trees only, which are the
+  city's); `police_station` 25 pieces, none bare; `mill_falls` 1, none bare; **`mill` 3, 2 bare:
+  `Wheel` and `Stones`**; `circle_monument` 4, none bare now. Whether the mill's wheel and stones
+  should be solid is the PC's to say (its lane, its models): a backlog line.
+
+**What was not verified**
+
+- **A guest.** Every machine builds the city from the same scene file, so a guest gets the same
+  solids; no two-copy run was made for this.
+- **The kept city** (the squares' files, `core/baked.gd`). The solids' shapes are kinds it names
+  (a scene's own shapes, `res:...::s0`), and no run refused a square, but in every run the
+  monument's square was built live and written, never read back from its file, so a square put
+  back from the file has not been seen to carry the solids.
+- By eye: no window was opened. The solids match the meshes in numbers only.
+- Shots against it (bullets stop on any solid on layer 1, which these are; not tried).
+
+**Backlog**
+
+- The PC (map, mill): `mods/base/blocks/mill.tscn`'s `Wheel` and `Stones` have meshes and no
+  solid; say whether they should, and give them one if so.
+- A check that the monument's square, put back from its kept-city file, still has its 4 solids.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

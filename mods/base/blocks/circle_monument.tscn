@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 
@@ -37,6 +37,19 @@ material = SubResource("mat3")
 radius = 1.6
 height = 3.2
 
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(9, 1.8, 9)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(6, 1.2, 6)
+
+[sub_resource type="CylinderShape3D" id="s2"]
+height = 14
+radius = 1.1
+
+[sub_resource type="SphereShape3D" id="s3"]
+radius = 1.6
+
 [node name="circle_monument" type="Node3D"]
 script = ExtResource("block")
 title = "The Circle's Green, the Monument"
@@ -51,17 +64,38 @@ mesh = SubResource("m0")
 metadata/pad = "monument"
 metadata/height = 17.5
 
+[node name="Solid" type="StaticBody3D" parent="Monument/Plinth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Monument/Plinth/Solid"]
+shape = SubResource("s0")
+
 [node name="Step" type="MeshInstance3D" parent="Monument"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 1.4, 50)
 mesh = SubResource("m1")
 metadata/pad = false
+
+[node name="Solid" type="StaticBody3D" parent="Monument/Step"]
+
+[node name="Shape" type="CollisionShape3D" parent="Monument/Step/Solid"]
+shape = SubResource("s1")
 
 [node name="Column" type="MeshInstance3D" parent="Monument"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 9, 50)
 mesh = SubResource("m2")
 metadata/pad = false
 
+[node name="Solid" type="StaticBody3D" parent="Monument/Column"]
+
+[node name="Shape" type="CollisionShape3D" parent="Monument/Column/Solid"]
+shape = SubResource("s2")
+
 [node name="Top" type="MeshInstance3D" parent="Monument"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 16.6, 50)
 mesh = SubResource("m3")
 metadata/pad = false
+
+[node name="Solid" type="StaticBody3D" parent="Monument/Top"]
+
+[node name="Shape" type="CollisionShape3D" parent="Monument/Top/Solid"]
+shape = SubResource("s3")

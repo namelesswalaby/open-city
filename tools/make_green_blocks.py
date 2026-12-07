@@ -112,10 +112,11 @@ MONUMENT = [        # (name, mesh, size, y of its middle, colour): a stepped pli
     ("Column", "CylinderMesh", (1.1, 14.0), 9.0, "#bdb9ae"),
     ("Top", "SphereMesh", (1.6,), 16.6, "#c9a64a"),
 ]
+DOWN = 1.0          # metres the plinth's solid reaches below the ground
 
 
 def scene(name, title, more, monument=False):
-    subs, nodes = [], []
+    subs, nodes, solids = [], [], []
     if monument:
         for n, (part, mesh, size, y, col) in enumerate(MONUMENT):
             sid = "m%d" % n
@@ -130,6 +131,19 @@ def scene(name, title, more, monument=False):
             subs.append('[sub_resource type="%s" id="%s"]\nmaterial = SubResource("%s")\n%s\n' % (mesh, sid, mat, body))
             nodes.append('[node name="%s" type="MeshInstance3D" parent="Monument"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, %g, 50)\nmesh = SubResource("%s")\n%s'
                          % (part, y, sid, 'metadata/pad = "monument"\nmetadata/height = 17.5\n' if part == "Plinth" else 'metadata/pad = false\n'))
+            # Its solid, shaped to it (item 71: walaby walked and drove through the monument).
+            # The plinth's reaches DOWN below the ground, so a slope never shows a gap under it.
+            shape_id = "s%d" % n
+            if mesh == "BoxMesh":
+                shape = "BoxShape3D", "size = Vector3(%g, %g, %g)" % (size[0], size[1] + DOWN * (part == "Plinth"), size[2])
+            elif mesh == "CylinderMesh":
+                shape = "CylinderShape3D", "height = %g\nradius = %g" % (size[1], size[0])
+            else:
+                shape = "SphereShape3D", "radius = %g" % size[0]
+            solids.append('[sub_resource type="%s" id="%s"]\n%s\n' % (shape[0], shape_id, shape[1]))
+            nodes.append('[node name="Solid" type="StaticBody3D" parent="Monument/%s"]\n%s\n[node name="Shape" type="CollisionShape3D" parent="Monument/%s/Solid"]\nshape = SubResource("%s")\n'
+                         % (part, "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, %g, 0)\n" % (-DOWN * 0.5) if part == "Plinth" else "", part, shape_id))
+    subs += solids
     head = '[gd_scene load_steps=%d format=3]\n\n[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]\n\n' % (2 + len(subs))
     text = head + "\n".join(subs) + ("\n" if subs else "")
     text += '[node name="%s" type="Node3D"]\nscript = ExtResource("block")\ntitle = "%s"\nground_color = %s\nmore = %s\n' % (name, title, colour(LAWN), value(more))
