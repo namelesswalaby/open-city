@@ -1,4 +1,4 @@
-Written 2026-12-07 17:20 by `tools/manage.py` from `origin/main` (aeffcf6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 17:23 by `tools/manage.py` from `origin/main` (bd52689), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 17:20 by `tools/manage.py` from `origin/main` (aeffcf6), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 42, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,29 +28,29 @@ Written 2026-12-07 17:20 by `tools/manage.py` from `origin/main` (aeffcf6), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 384 (2026-12-07 16: 07): a new player's first minutes: the click into th · since 17:14
-- **Mac 2** · Bea · The sweep: `options` went red at Windows 121 (af4e506; it last passed at f0d4 · since 17:21
+- **Mac** · Vera · Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's name every mac · since 17:23
+- **Mac 2** · Bea · The sweep: `options` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause is ... · since 17:20
 - **Mac 3** · Bea · Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · since 17:14
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · The sweep: `hours_doors` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause ... · since 17:20
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · The sweep: `country` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause is ... · since 17:20
-- **PC** · Bea · (builder: opus, medium) on the top item (P85. (pc) Effects close and far: fire, smoke, sparks, ... · since 17:06
-- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 68 minutes: its watcher may be down)**
+- **PC** · Vera · Check Windows 140 (2026-12-07 17: 18): effects close and far, · since 17:21
+- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 71 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 14 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 17:14
-- **Mac 2**: busy · in a session (builder) since 17:21
+- **Mac**: busy · in a session (verifier) since 17:23
+- **Mac 2**: busy · in hand: The sweep: `options` went red at Windows 121 (af4e506; it ...
 - **Mac 3**: busy · in hand: Objects by rule, job 3: seated, and something happens ...
-- **Mac 4**: idle 6 min · idle since 17:13 (its watcher started)
-- **Mac 5**: busy · idle since 17:20 (its last session ended)
+- **Mac 4**: busy · in hand: The sweep: `hours_doors` went red at Windows 121 (af4e506; ...
+- **Mac 5**: idle 2 min · idle since 17:20 (its last session ended)
 - **Mac 6**: busy · in hand: The sweep: `country` went red at Windows 121 (af4e506; it ...
-- **PC**: busy · running (heartbeat 17:19)
-- **PC 2**: can't tell · its heartbeat is 68 min old
+- **PC**: busy · running (heartbeat 17:21)
+- **PC 2**: can't tell · its heartbeat is 71 min old
 
-**Next for the Mac:** [vera] Check Iteration 384 (2026-12-07 16: 07): a new player's first minutes: th · [vera] Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che · [bea] (alongside) The sweep: `options` went red at Windows 121 (af4e506; it last
+**Next for the Mac:** [vera] Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che · [bea] (alongside) The sweep: `options` went red at Windows 121 (af4e506; it last · [bea] (slot 4) The sweep: `hours_doors` went red at Windows 121 (af4e506; it las
 
-**Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [vera] Check Windows 140 (2026-12-07 17: 18): effects close and far, and the thr · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 74 pool sessions took up 2249 min a slot would have sat idle (the Mac 1821, the PC 428).
 
@@ -83,6 +83,8 @@ Written 2026-12-07 17:20 by `tools/manage.py` from `origin/main` (aeffcf6), the 
 
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after · since 17:14
 - Mac 6 · item 184: The sweep: `country` went red at Windows 121 (af4e506; it la · since 17:20
+- Mac 2 · item 182: The sweep: `options` went red at Windows 121 (af4e506; it la · since 17:20
+- Mac 4 · item 183: The sweep: `hours_doors` went red at Windows 121 (af4e506; i · since 17:20
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -97,7 +99,7 @@ Written 2026-12-07 17:20 by `tools/manage.py` from `origin/main` (aeffcf6), the 
 - 16:23 · Iteration 386 (2026-12-07 16:21): the watcher claims and releases the item, so a builder n · the Mac (builder, the sweep covers it)
 - 16:16 · Windows 136 (2026-12-07 16:14): a local model on the PC's graphics card, measured against  · the PC (builder, nothing to test)
 - 16:14 · Iteration 385 (2026-12-07 16:11): the second game window: nothing in the game starts one,  · the Mac (builder) · **Vera: FAIL**
-- 16:08 · Iteration 384 (2026-12-07 16:07): a new player's first minutes: the click into the window  · the Mac (builder)
+- 16:08 · Iteration 384 (2026-12-07 16:07): a new player's first minutes: the click into the window  · the Mac (builder) · Vera: PASS
 - 16:06 · Iteration 383 (2026-12-07 16:05): a helicopter on a roof stands on what is drawn: the plan · the Mac (builder) · Vera: PASS
 - 16:04 · Iteration 382 (2026-12-07 16:01): you can sit on benches: a seat's name every machine work · the Mac (builder)
 - 16:00 · Windows 135 (2026-12-07 15:58): inside the metro, the train and the bus, day and night, an · the PC (builder) · Vera: PASS
@@ -363,30 +365,30 @@ Written 2026-12-07 17:20 by `tools/manage.py` from `origin/main` (aeffcf6), the 
 - Bea (opus, mac): $557.91
 - Bea (opus, pc): $230.73
 - Dot (sonnet, mac): $1.72
-- Vera (opus, mac): $65.42
-- In all: $873.65, of which Fable $17.87. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $66.34
+- In all: $874.58, of which Fable $17.87. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 14.0% used (last reading 2026-12-07 17:20); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($873.65); rate 0.017% a dollar, measured from 473 readings.
+- Weekly, all models: about 14.0% used (last reading 2026-12-07 17:22); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($874.58); rate 0.017% a dollar, measured from 474 readings.
 - Weekly, Fable: about 0.0% used (last reading 2026-12-07 14:53); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($17.87); rate 0.040% a dollar, measured from 9 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 17:20", "rate": 0.0174, "share": 3.86, "source": "measured from 473 readings", "spent": 0.0, "usd_today": 873.65, "week": 14.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 17:22", "rate": 0.017, "share": 3.86, "source": "measured from 474 readings", "spent": 0.0, "usd_today": 874.58, "week": 14.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:19)
+## Process (today since 00:00, measured to the newest commit, 17:22)
 
-- **Mac**: 2 min idle with an item it may take in the queue, of 7 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 7 min watched
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 7 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 7 min watched
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 7 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 7 min watched
+- **Mac**: 2 min idle with an item it may take in the queue, of 10 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 10 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 10 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 10 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 10 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 10 min watched
 
 Items unclaimed over 10 minutes after they were queued: 184 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1040 min unclaimed, **1040 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 774 min unclaimed, **774 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1043 min unclaimed, **1043 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 777 min unclaimed, **777 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -402,7 +404,7 @@ Sessions that ended without a landed entry (1 of 1 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $642.09 over 125 landed Iteration entries: $5.14 each, of which builders and architects $4.60 each
+- The Mac: $643.85 over 126 landed Iteration entries: $5.11 each, of which builders and architects $4.57 each
 - The PC: $230.73 over 46 landed Windows entries: $5.02 each, of which builders and architects $5.02 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
