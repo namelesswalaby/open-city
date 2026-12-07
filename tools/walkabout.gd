@@ -17,7 +17,17 @@ const STUCK_FOR := 6.0               # seconds with under a metre walked, on a w
 const IN_ROAD := 4.0                 # metres from a road's middle line, away from a junction: in the carriageway
 const JUNCTION_ROOM := 13.0          # ...a junction's middle this near is a crossing, not the road
 const SEEN_POP := 60.0               # somebody appearing nearer than this, in plain view, popped up
-const CROWD_STEPS := [30, 60, 90, 120, 150, 200, 300]
+const CROWD_STEPS_PAST := [60, 150, 300, 450, 600, 800]   # the crowd run's steps (P25: past the rule's top)
+# What a step must hold to count (P25, Iteration 294). A frame at 60 a second is 16.7 ms; the
+# processor's work on it (the scripts' step and the physics' step) is kept to 10 ms on the mean,
+# so the rest is left for drawing (which a headless run does not do), and to 16.7 ms on the
+# worst frame in a hundred. A guest's line: 512 kB/s (4 Mbit/s) a guest. And at least 90% of
+# the number asked for must actually be there.
+const CAP_CPU_MEAN := 10.0
+const CAP_CPU_WORST := 16.7
+const CAP_GUEST_KBS := 512.0
+const CAP_SPAWNED := 0.9
+const FrameMarks := preload("res://tools/frame_marks.gd")
 
 var main: Node
 var city: Node
@@ -407,25 +417,74 @@ func _fill(want: int, most: float) -> void:
 func _crowd() -> void:
 	var me: Node3D = main.local_player()
 	var peer: ENetMultiplayerPeer = multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	# P25 (Iteration 294): the steps go past the rule's top, the player stands in the busiest
+	# square, the processor's cost is measured as well as the frame, and the run ends with a
+	# verdict on the rule's top: CROWD_CAP: PASS when the top holds the budget (CAP_*).
+	#   --crowd-steps=60,300,600   the steps (the default is CROWD_STEPS_PAST; =top: the rule's top alone, the sweep's)
+	#   --crowd-top=N              judge N as though it were the rule's top (to show the check can fail)
+	var steps: Array = CROWD_STEPS_PAST.duplicate()
+	var rule_top := int(Mods.rules["base:pedestrians"].get("max", 300))
+	var top := rule_top
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--crowd-steps="):
+			steps = [] if arg.get_slice("=", 1) == "top" else Array(arg.get_slice("=", 1).split(",")).map(func(x): return int(x))
+		elif arg.begins_with("--crowd-top="):
+			top = int(arg.get_slice("=", 1))
+	if not steps.has(top):
+		steps.append(top)
+		steps.sort()
 	# Wait for the guest, if one was started beside this.
 	var waited := 0.0
 	while multiplayer.get_peers().is_empty() and waited < 40.0:
 		await _wait(1.0)
 		waited += 1.0
-	print("WALK crowd: %d guest(s)" % multiplayer.get_peers().size())
+	print("WALK crowd: %d guest(s); the rule's top %d, judged at %d; steps %s" % [multiplayer.get_peers().size(), rule_top, top, steps])
 	Rules.set_value("base:traffic", 10)
-	for want in CROWD_STEPS:
-		if want <= 150:
+	var placed := false
+	var clock: Node = FrameMarks.new()
+	add_child(clock)
+	var results := {}
+	for want in steps:
+		if want <= rule_top:
 			Rules.set_value("base:pedestrians", want)
 		else:                                          # (past the rule's own top: set straight in, for the measure only)
 			Rules.values["base:pedestrians"] = want
-		await _fill(want, 40.0)
+		await _fill(want, 30.0 + want / 8.0)
+		if not placed:
+			# The busiest square: the one where most people on foot are, once the first step has filled.
+			var in_cell := {}
+			for w in ambient.walkers:
+				if is_instance_valid(w["node"]):
+					var k: Vector2i = city.cell_of(w["node"].global_position)
+					if not in_cell.has(k):
+						in_cell[k] = []
+					in_cell[k].append(w["node"])
+			var best := Vector2i(1 << 20, 0)
+			for k in in_cell:
+				if not in_cell.has(best) or in_cell[k].size() > in_cell[best].size():
+					best = k
+			if in_cell.has(best):
+				me.global_position = in_cell[best][0].global_position + Vector3(1.5, 0.3, 0)
+				city.refresh()
+				print("WALK crowd: the player stands in the busiest square %s (%d of %d on foot there)" % [best, in_cell[best].size(), ambient.walkers.size()])
+			placed = true
+			await _fill(want, 20.0)
 		await _wait(3.0)
 		if peer != null and peer.host != null:
 			peer.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA)
+		# The processor's cost, frame by frame, from tools/frame_marks.gd (the engine's own
+		# Performance.TIME_PROCESS and TIME_PHYSICS_PROCESS are each the worst of the last second,
+		# so a mean of them is not a mean). A frame at 60 a second is one turn of the scripts and
+		# one physics step: its cost is the scripts' turn of a frame plus the physics of a step
+		# (the scripts' and the engine's). A headless run goes faster than 60, with a physics step
+		# in some frames and none in others, so the two are measured apart and added.
 		var frames: Array = []
+		var scripts := 0.0
 		var physics := 0.0
-		var samples := 0
+		var steps_seen := 0
+		var counted := 0
+		var cpu: Array = []                            # frames with exactly one physics step: scripts + physics, ms
+		var seen: Dictionary = clock.frames[-1] if not clock.frames.is_empty() else {}
 		var began := Time.get_ticks_msec()
 		var last := Time.get_ticks_usec()
 		while Time.get_ticks_msec() - began < 8000:
@@ -433,33 +492,68 @@ func _crowd() -> void:
 			var now := Time.get_ticks_usec()
 			frames.append((now - last) / 1000.0)
 			last = now
-			physics += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
-			samples += 1
+			if clock.frames.is_empty() or is_same(clock.frames[-1], seen):
+				continue
+			var f: Dictionary = clock.frames[-1]
+			seen = f
+			counted += 1
+			var ph: float = f["physics_scripts"] + f["physics_engine"]
+			scripts += f["scripts"]
+			physics += ph
+			steps_seen += int(f["steps"])
+			if int(f["steps"]) == 1:
+				cpu.append(f["scripts"] + ph)
 		var secs := (Time.get_ticks_msec() - began) / 1000.0
 		var sent := 0
 		if peer != null and peer.host != null:
 			sent = peer.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA)
 		frames.sort()
+		cpu.sort()
 		var mean := 0.0
-		for f in frames:
-			mean += f
+		for fr in frames:
+			mean += fr
 		mean /= maxf(1.0, frames.size())
+		var process := scripts / maxf(1.0, counted)
+		var physics_step := physics / maxf(1.0, steps_seen)
+		var cpu_mean := process + physics_step
 		var worst: float = frames[int(frames.size() * 0.99)]
+		var cpu_worst: float = cpu[int(cpu.size() * 0.99)] if not cpu.is_empty() else INF
 		var bodies := 0                                # (the engine's own count of awake bodies reads 0 with Jolt: they are counted here)
 		for e in main.entities.get_children():
 			if e is RigidBody3D and not e.freeze:
 				bodies += 1
 		var cells := {}
+		var near := 0
 		for n in ambient.walkers:
 			if is_instance_valid(n["node"]):
 				cells[city.cell_of(n["node"].global_position)] = true
+				if n["node"].global_position.distance_to(me.global_position) < 60.0:
+					near += 1
 		var guests := maxi(1, multiplayer.get_peers().size())
-		print("WALK step %d: %d on foot over %d squares (%.1f a square); frame %.1f ms mean, %.1f ms worst 1 in 100; physics %.1f ms a step; %d moving solid bodies in the world (people, cars, loose things); the host sends %.1f kB/s to each guest" % [
-			want, ambient.walkers.size(), cells.size(), ambient.walkers.size() / maxf(1.0, cells.size()), mean, worst, physics / maxf(1.0, samples), bodies, sent / secs / 1024.0 / guests])
-		print("WALKSTEP %d %d %.2f %.2f %.2f %d %.1f" % [want, ambient.walkers.size(), mean, worst, physics / maxf(1.0, samples), bodies, sent / secs / 1024.0 / guests])
-	Rules.set_value("base:pedestrians", 30)
+		var kbs: float = sent / secs / 1024.0 / guests
+		var far: int = int(main.far_crowd.stats.get("people", 0)) if main.far_crowd != null else 0
+		print("WALK step %d: %d on foot over %d squares (%.1f a square, %d within 60 m of the player), %d far stand-ins drawn; frame %.1f ms mean, %.1f ms worst 1 in 100; the processor %.1f ms a frame mean (scripts %.1f, physics %.1f), %.1f ms worst 1 in 100; %d moving solid bodies in the world (people, cars, loose things); the host sends %.1f kB/s to each guest" % [
+			want, ambient.walkers.size(), cells.size(), ambient.walkers.size() / maxf(1.0, cells.size()), near, far, mean, worst, cpu_mean, process, physics_step, cpu_worst, bodies, kbs])
+		print("WALKSTEP %d %d %.2f %.2f %.2f %d %.1f %.2f %.2f %d" % [want, ambient.walkers.size(), mean, worst, physics_step, bodies, kbs, cpu_mean, cpu_worst, far])
+		results[want] = {"want": want, "spawned": ambient.walkers.size(), "cpu_mean": cpu_mean, "cpu_worst": cpu_worst, "kbs": kbs, "guests": multiplayer.get_peers().size()}
+	Rules.set_value("base:pedestrians", int(Mods.rules["base:pedestrians"].get("default", 60)))
+	# The cap: the most people whose step held the budget, and the verdict on the rule's top.
+	var cap := 0
+	for want in steps:
+		if _holds(results[want]):
+			cap = maxi(cap, want)
+	var r: Dictionary = results[top]
+	print("WALK crowd: the largest step that held the budget (the processor under %.1f ms a frame mean and %.1f ms worst 1 in 100, a guest under %.0f kB/s, at least %.0f%% of those asked for spawned) was %d" % [CAP_CPU_MEAN, CAP_CPU_WORST, CAP_GUEST_KBS, CAP_SPAWNED * 100.0, cap])
+	_say(_holds(r), "the rule's top, %d, holds the budget: %d spawned, the processor %.1f ms mean and %.1f ms worst 1 in 100, %.0f kB/s a guest (%d guest(s))" % [top, r["spawned"], r["cpu_mean"], r["cpu_worst"], r["kbs"], r["guests"]])
+	print("CROWD_CAP: %s" % ("PASS" if _holds(r) else "FAIL"))
 	# Tell the guest to finish.
 	await _wait(2.0)
+
+
+## One step held the budget: 60 frames a second with room left to draw, a guest's line not
+## swamped, and the number asked for actually there.
+func _holds(r: Dictionary) -> bool:
+	return r["cpu_mean"] <= CAP_CPU_MEAN and r["cpu_worst"] <= CAP_CPU_WORST and (r["guests"] == 0 or r["kbs"] <= CAP_GUEST_KBS) and r["spawned"] >= r["want"] * CAP_SPAWNED
 
 
 func _guest() -> void:

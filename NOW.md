@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 4 · item 134, metro L10: the quarry branch's trains, College Hill, the cut at the face · core/trains.gd, core/lines.gd, core/main.gd checks, tools/, DEVLOG.md · since 2026-12-07 01:47
-- Mac 2 · pool P25: The crowd at scale: raise the people on foot as far as the game will go (Claudia, 01:45; walaby: "ma ... · the files its item names · since 2026-12-07 01:53
 - Mac 3 · pool P26: The police against the bar: wanted levels, roadblocks, pursuit (Claudia, 01:45). Read `core/` for th ... · the files its item names · since 2026-12-07 01:55
 - Mac 5 · pool P27: Gore and severed limbs against the bar (Claudia, 01:45). The bar has gore, severed limbs and ragdoll ... · the files its item names · since 2026-12-07 02:00
 

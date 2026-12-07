@@ -36622,6 +36622,94 @@ its side, is the motorboat's berth.
 - More homes, and a home placed in a block scene (S4's second way, `core/blocks/home_at.gd`, not
   built yet): the Mac's.
 
+## Iteration 294 (2026-12-07 02:11): the crowd at scale: 350 people hold 60 frames, the top stays 300
+*Written by Claudia, on the Mac.*
+
+Pool item P25 (walaby: "maybe we should try larger numbers of population"). The Pedestrians rule was set to
+its top and past it, a host and one guest, the host's player standing in the busiest square, and each step
+measured: the frame, the processor's cost, a guest's kB/s and the number actually spawned.
+
+### What changed
+- **`--walkabout=crowd` goes past the top** (`tools/walkabout.gd`): steps 60, 150, 300, 450, 600, 800 by
+  default (`--crowd-steps=...` for others), anything past the rule's own top set straight into the rules for
+  the measure only. After the first step fills, the player is put in the square with the most people on foot
+  and stays there. Each `WALKSTEP` line now also gives the processor's cost and the far crowd's count.
+- **The processor's cost is measured exactly.** The first run used `Performance.TIME_PROCESS` and
+  `TIME_PHYSICS_PROCESS`, which the engine brings up to date once a second with the worst of that second, so a
+  mean of them read 13 ms at 60 people while the frame took 6.9. The run now reads `tools/frame_marks.gd`:
+  the scripts' turn of a frame plus one physics step (the scripts' and the engine's), the cost of a frame at 60
+  a second. Its mean, and the worst 1 in 100 of frames with exactly one physics step.
+- **A verdict on the rule's top, `CROWD_CAP: PASS` or `FAIL`.** A step holds when the processor is under
+  10 ms a frame on the mean (6.7 ms of the 16.7 ms left for drawing, which headless does not do) and under
+  16.7 ms on the worst frame in a hundred, a guest gets under 512 kB/s (4 Mbit/s), and at least 90% of the
+  people asked for are there (`CAP_*` in the tool). The run says the largest step that held, and judges the
+  rule's top. `--crowd-top=N` judges N as though it were the top. In the sweep as **`crowd_cap`** (host and
+  guest, `--crowd-steps=top`, run alone; its break is `--crowd-top=450`).
+- `mods/base/rules/pedestrians.json`: the top stays **300**; its help says why. CONTRIBUTING's row updated.
+
+### The crowd, in steps (a host and one guest on this Mac, headless, 10 cars; the busiest square)
+| people asked | spawned | frame mean / worst 1 in 100 | processor a frame, mean / worst 1 in 100 | physics a step | moving bodies | the host sends a guest | holds |
+|---|---|---|---|---|---|---|---|
+| 60 | 60 | 6.9 / 15.3 ms | 5.3 / 7.1 ms | 4.8 ms | 458 | 157 kB/s | yes |
+| 150 | 150 | 6.9 / 16.5 ms | 6.5 / 9.4 ms | 5.9 ms | 548 | 267 kB/s | yes |
+| 200 | 200 | 6.9 / 17.7 ms | 7.0 / 9.6 ms | 6.3 ms | 598 | 312 kB/s | yes |
+| 250 | 250 | 6.9 / 19.1 ms | 7.7 / 12.0 ms | 6.9 ms | 648 | 364 kB/s | yes |
+| 300 | 300 | 7.1 / 21.5 ms | 9.0 / 13.6 ms | 8.2 ms | 698 | 398 kB/s | yes |
+| 350 | 350 | 7.2 / 22.1 ms | 9.6 / 12.4 ms | 8.7 ms | 748 | 436 kB/s | yes, just |
+| 400 | 400 | 8.9 / 22.6 ms | 12.2 / 19.4 ms | 11.1 ms | 798 | 542 kB/s | no: processor and guest |
+| 450 | 450 | 15.9 / 45.5 ms | 13.9 / 21.8 ms | 12.6 ms | 848 | 551 kB/s | no |
+
+From the first run (the old once-a-second processor figure, so only the frame, the count and the bandwidth
+are kept from it): 600 asked, 594 spawned, frame 27.7 / 52.2 ms, 648 kB/s; **800 asked, 799 spawned, frame
+166 / 190 ms** (6 frames a second), and the guest's share fell to 272 kB/s because the host could no longer
+send in time. The game spawns every one asked for, up to 800: the limit is the cost, not the room. In the
+busiest square (`(0, 1)` on `base:city`) 18 of 60 stood there at the first step, 81 of 300 at 300; 110 within
+60 m of the player at 450.
+
+**The cap is 350.** Past it the processor runs over its share of the frame and a guest's line passes 4 Mbit/s
+at 400, and at 450 the frame itself halves. **The top stays 300**, one step under the cap: 350 held by 0.4 ms
+on the mean on a machine already loaded (load average 11 to 18 from other slots' tests throughout), so as the
+sweep's check it would go red on good builds. Most of the cost is physics (4.8 ms a step at 60, 8.2 at 300):
+every person is a body. The guest kept up at every step (0 people more than 1 m from where the host put them,
+0.15 m at most, its frame 2 to 7 ms by the engine's once-a-second figure).
+
+**The far crowd does not carry the rest, and cannot as it is**: its fill (`core/far_crowd.gd`, `_walk_fill`,
+the rule times a place every 20 m over 1,200 m of pavement) is already full at **60**, so raising the rule past
+60 makes the far streets no busier. Making the far crowd denser is a change to its slots, the PC's eye on the
+look, not done here. And the guest's bandwidth, not the host, is still what four guests would hit first: 300
+people is some 1.6 MB/s of the host's upload with four (the synchronizer has no distance filter; Iteration 242,
+"Still wrong" 1).
+
+### Verified
+- The steps above (`--walkabout=crowd --crowd-steps=60,150,200,250,300,350,400,450` with a guest):
+  `CROWD_CAP: PASS`, "the largest step that held the budget ... was 350".
+- **The check fails past the cap**: `--crowd-steps=top --crowd-top=450` with a guest: `WALK FAIL: the rule's
+  top, 450, holds the budget: 450 spawned, the processor 13.9 ms mean and 19.7 ms worst 1 in 100, 573 kB/s`,
+  `CROWD_CAP: FAIL`. The sweep's own form, `--crowd-steps=top` with a guest: 300 spawned, 8.8 / 12.7 ms,
+  412 kB/s, `CROWD_CAP: PASS`. The first run's verdict on 300 with the old processor figure was `FAIL`
+  (17.0 ms), which is how the figure was found wrong.
+- The load check after the rebase onto Iteration 293: 382 `DUMP` lines, no `ERROR`, exit 0 (once Windows 101's
+  new models were imported in this checkout: before that, 22 `ERROR` lines for `stone_privy.glb` and two
+  others, not this change).
+
+### Not verified
+- **Anything with a window.** Headless draws nothing: what 300 people (and the far crowd, which headless does
+  not run at all, so it read 0) cost to draw is not in these numbers; the budget leaves 6.7 ms of the frame
+  for it, which is a guess, not a measure. A look at 300 on the PC's card is owed.
+- One guest only, on the same machine (no real network). `base:region` not tried; only `base:city`'s busiest
+  square.
+- The guest prints two `ERROR: The multiplayer instance isn't currently active` lines when the host leaves
+  (`core/wardrobe.gd:254`, `core/main.gd:1085`), on every run; the code that prints them is untouched
+  here. Not mended.
+- The rule's help text was edited while the break run was in flight in this folder (a string read at the
+  start; the run had loaded it already).
+
+### Backlog
+- To raise the top past 300: a guest gets only the people near it (`core/net_body.gd`, the synchronizer's
+  visibility by distance), and the people's physics made cheaper (the bodies of those far from every player
+  put to sleep or made kinematic). Then `crowd_cap` measures the new top.
+- The far crowd denser past 60 (its slot spacing by the rule), if walaby wants far streets as busy as the near.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
