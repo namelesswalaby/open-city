@@ -129,7 +129,11 @@ var _smoke_shown := 0
 var _smoke_node: CPUParticles3D
 var siren := false                # the siren is going (a vehicle whose file has a "siren" sound). Set by the host, shared with everyone.
 var siren_file := ""              # "siren": "sounds/siren_wail.wav" in the vehicle's file ("siren_gain_db", "siren_reach" too)
-var _lamps: Array = []            # the roof lights ("lights" in the file): they flash in turn while the siren is going
+var _lamps: Array = []            # the roof lights ("lights" in the file): they flash in turn while the siren is going, or the beacons are
+var beacons := false              # the roof lights flash with no siren needed: a police unit chasing or at a scene (T8c). Set by the host, shared with everyone.
+var _beacon_light: OmniLight3D = null   # the flashing lights' glow on the street, at night only ("beacon_reach" in the file, metres; 0: none)
+var _beacon_reach := 9.0
+static var beacons_always := OS.get_cmdline_user_args().has("--beacons-always")   # the break for tools/hours.gd --hours=shift: every roof light flashing
 var flooded := false              # went into water deeper than its "wade": the engine is dead for good. Shared with everyone.
 var wade := 0.9                   # metres of water over its floor that drown the engine ("wade" in the vehicle's file)
 var _flood_shown := false
@@ -338,6 +342,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	full_health = health
 	wade = float(def.get("wade", 0.9))
 	siren_file = str(def.get("siren", ""))
+	_beacon_reach = float(def.get("beacon_reach", 9.0))
 	shot_through = float(def.get("shot_through", 0.35))
 	doors = def["doors"] if def.get("doors") is Dictionary else {}
 	burns = not (def.get("burn") is bool and not def["burn"])
@@ -441,6 +446,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		lamp.mesh = lamp_mesh
 		lamp.position = _v3(l.get("pos"), Vector3(0, 1.6, 0))
 		lamp.material_override = Look.mat(l.get("color", "#ffffff"), {"glow": l.get("color", "#ffffff")})
+		lamp.set_meta("colour", Color.from_string(str(l.get("color", "#ffffff")), Color.WHITE))
 		add_child(lamp)
 		_lamps.append(lamp)
 
@@ -576,7 +582,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
-	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
+	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty() or not boat.is_empty():
 		shared.append(".:air_seen")
 	if not tank.is_empty():
@@ -693,10 +699,12 @@ func _process(_delta: float) -> void:
 			if shots > _shots_shown and _age > 2:
 				_show_shot()
 			_shots_shown = shots
-	if not _lamps.is_empty() and (siren or not _lamps[0].visible or not _lamps[-1].visible):
+	var flashing := flashing()
+	if not _lamps.is_empty() and (flashing or not _lamps[0].visible or not _lamps[-1].visible):
 		var beat := int(Time.get_ticks_msec() / 220)
 		for i in _lamps.size():
-			_lamps[i].visible = not siren or (beat + i) % 2 == 0
+			_lamps[i].visible = not flashing or (beat + i) % 2 == 0
+	_show_beacon(flashing)
 	if marks != _marks_shown:
 		_show_marks(_age < 30 and not multiplayer.is_server())
 	if smoke != _smoke_shown:
@@ -1396,6 +1404,8 @@ func _physics_process(delta: float) -> void:
 	lights_on = (driver_id != 0 or autopilot) and Daylight.lamps and not wrecked and not flooded
 	if siren and (wrecked or flooded or (driver_id == 0 and not autopilot)):
 		siren = false
+	if beacons and (wrecked or flooded):
+		beacons = false
 	if horn and ((_horn_off > 0 and Time.get_ticks_msec() >= _horn_off) or wrecked or (driver_id == 0 and not autopilot)):
 		horn = false
 		_horn_off = 0
@@ -1993,6 +2003,37 @@ func honk_for(seconds: float) -> void:
 	if multiplayer.is_server() and not wrecked:
 		horn = true
 		_horn_off = Time.get_ticks_msec() + int(seconds * 1000.0)
+
+
+## Are the roof lights flashing: the siren going, or the beacons on (a police unit at work, T8c)?
+## A vehicle with no roof lights never is.
+func flashing() -> bool:
+	return not _lamps.is_empty() and (siren or beacons or beacons_always)
+
+
+## At night (the lamps lit, core/daylight.gd) flashing roof lights throw their colour on the street
+## around: one light, in the colour of whichever lamp is lit, at the lamps' beat. By day, or not
+## flashing, none.
+func _show_beacon(flashing: bool) -> void:
+	var want := flashing and Daylight.lamps and _beacon_reach > 0.0
+	if want and _beacon_light == null:
+		_beacon_light = OmniLight3D.new()
+		_beacon_light.omni_range = _beacon_reach
+		_beacon_light.light_energy = 2.0
+		_beacon_light.shadow_enabled = false
+		_beacon_light.position = _lamps[0].position + Vector3.UP * 0.3
+		add_child(_beacon_light)
+	if _beacon_light == null:
+		return
+	_beacon_light.visible = want
+	if want:
+		var lit: int = int(Time.get_ticks_msec() / 220) % _lamps.size()
+		_beacon_light.light_color = _lamps[lit].get_meta("colour", Color.WHITE)
+
+
+## Is this vehicle's night glow showing (for the tests)?
+func beacon_glowing() -> bool:
+	return _beacon_light != null and _beacon_light.visible
 
 
 ## The driver switches the siren on or off (a vehicle that has one). Guests ask the host.

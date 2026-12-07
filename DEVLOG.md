@@ -35663,6 +35663,77 @@ the trains stopped at bare track. Both now stand one scene, `station_open.tscn`,
 **Backlog**: unchanged but for this item. The map's part: a street bridge over the cut at College Hill,
 then its stair down; a path to Yards' ramps.
 
+## Iteration 288 (2026-12-07 01:40): the people's day T8c: the shift change, and roof lights at night
+*Written by Claudia, on the Mac.*
+
+Step T8c of Iteration 266's design (pool P24, the second slot): the police's shift change, and a
+cruiser's roof lights flashing only when it is at work.
+
+### What changed
+
+- **The shift change is read** (`hours/police.json`'s `"shift"`, which was in the file and not read):
+  `core/hours.gd`'s new `shift_at(hour)` says whether the clock is within one. For half a game hour
+  (`lasts`, 30 real seconds) after 06:00, 14:00 and 22:00 (`at`):
+  - the patrols wanted drop by `units` (-1), never below none (`mods/base/scripts/ambient.gd`'s
+    `cruisers_wanted()`); and patrols over the number now **drive off where nobody sees them**, the
+    farthest first, one a look (new: before, a patrol above the hour's number stayed until it left
+    the traffic's reach). That holds at any hour the number falls, not only in a shift.
+  - a response is `units` short, **never below one unit**, and its units come `reinforce` (2) times
+    further apart: 10 s instead of 5 (`mods/base/scripts/police.gd`). At the Police rule's first level
+    (one unit) only the spacing changes; the floor is my choice, so that a crime in the change still
+    brings somebody.
+  - The item's text said 06:00 and 18:00; the file and the design say 06, 14 and 22. The file was
+    followed: the hours are data, so a mod (or walaby) changes them there.
+- **Roof lights**: a vehicle has a new shared `beacons` (`core/vehicle.gd`, sent to guests with the
+  siren). Its roof lights flash when the siren is going or the beacons are on; the police script turns
+  the beacons on and off wherever it turns a unit's siren on and off, so a cruiser **chasing or stopped
+  at a scene flashes, and one driving its rounds does not**. **At night** (the lamps lit) a flashing
+  vehicle also throws its lamps' colour on the street: one `OmniLight3D` without shadows, in the colour
+  of whichever lamp is lit, at the lamps' beat; its reach is `"beacon_reach"` in the vehicle's file
+  (9 m if not named; 0 for none). By day there is no glow. The siren itself is as it was.
+- **The check**: `tools/hours.gd --hours=shift` (host, and a guest within 40 s), 7 verdicts, written up
+  in `CONTRIBUTING.md`. The break is `--beacons-always` (every roof light flashing).
+- **An old check changed for the new content**: T7's `--hours=police` "cruisers wanted" asks at 22:00,
+  which is now in a shift; its sum from the file's text now applies the shift too. Neither stricter nor
+  looser: the same comparison, with the file's whole meaning.
+
+### What was verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- **`--hours=shift` with a guest: `HOURS: PASS (7 verdicts)`**:
+  - shift wanted: script / file's text 05:50 1/1, 06:10 0/0, 13:50 1/1, 14:10 0/0, 21:50 1/1, 22:10 0/0.
+  - idle cruiser dark: a patrol at 02:00 (night), beacons off, its lamps lit in 40 of 40 looks, no glow.
+  - chasing cruiser lit: the patrol adopted as a unit after 0.5 s: beacons on, lamps lit 20 and dark 20
+    of 40 looks, the glow in 20 of 20.
+  - idle beside the chase: a second cruiser driving ordinarily: lit 40, dark 0, no glow.
+  - lights guest: on the guest's machine the same numbers for both cars.
+  - shift response: 10.0 s between units at 06:10, 5.0 at 02:00 (the file's 5.0, reinforce 2.0).
+  - patrols off duty: one patrol at 02:00, none at 06:10 after 0.5 s, 0 wanted.
+- **The break, `--beacons-always`: `HOURS: FAIL (2 of 6 verdicts)`**: both idle cruisers flash (lit 20,
+  dark 20, glow 20). No guest joined that run, so 6 verdicts.
+- `--hours=police`: first run `HOURS: FAIL (1 of 5)`, 22:00 roll 0: 0 wanted against 1 from the
+  curve alone (the shift: the reason the old check changed, above); after the change `HOURS: PASS (5
+  verdicts)`: the adopted patrol there after 1.6 s, a unit sent after 9.9 s.
+- `--police`: `POLICE: PASS` (units, crews, the siren as heard).
+
+### What was not verified
+
+- **Nothing seen in a window**: the glow's strength (energy 2, 9 m) and whether red and blue read on
+  the street are a look, the PC's to judge on Direct3D. The Mac only shows the light is there at night
+  and not by day.
+- "patrols off duty" passed in 0.5 s because the headless host's player saw none of the cars; a patrol
+  in view keeps driving until it is out of sight, which no check watches.
+- The response a unit short at a level of two or more: only the spacing was measured; the floor at one
+  means the base ladder's first level sees no fewer units.
+- Officers on the beat (`beat`) are still not built, so the shift does not take them off.
+- The two-copy test and a windowed run were not run.
+
+### Backlog
+
+- The beat (officers on foot, `beat` and `beat_at`), which the shift change should then also thin.
+- For the PC, through Claudia: a look at the roof lights' glow at night (`"beacon_reach"`, the light's
+  energy in `core/vehicle.gd`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

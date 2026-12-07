@@ -40,7 +40,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - PC 2 · item 66, the metro's quarry branch and Stanehollow's station · tools/make_region.py, art/, mods/base/blocks/, mods/base/maps/, DEVLOG.md · since 2026-12-07 01:20
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning (Claudia, 01:25; ... · the files its item names · since 2026-12-07 01:20
 - Mac 2 · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and the bell (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:21
-- Mac 4 · pool P24: The people's day, T8c: the shift change and flashing lights at night (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:24
 - Mac · item 132, weather WS1: the day's number and the seed · core/ (clock, net, save), core/main.gd checks, DEVLOG.md · since 2026-12-07 01:42
 
 

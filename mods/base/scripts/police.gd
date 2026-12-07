@@ -71,7 +71,8 @@ extends Node
 ## Events: crime_committed, heat_changed, police_dismounted {vehicle, crew}, player_busted {id},
 ## officer_killed {entity, by}, vehicle_stolen.
 
-const LOSE_RADIUS := 35.0     # no unit or officer within this: heat drains
+const Hours := preload("res://core/hours.gd")
+const LOSE_RADIUS := 35.0    # no unit or officer within this: heat drains
 const GRACE := 8.0            # seconds after a crime before heat can drain
 const BRAKING := 5.0          # m/s2 a unit counts on when it slows for someone on foot
 const ON_THE_WAY := 25.0      # a unit that has not reached its quarry yet keeps their heat up for this long
@@ -366,6 +367,7 @@ func _manage_units(main: Node, strength: float) -> void:
 		if (u["crew_in"] == 0 or not car_ok) and u["crew"].is_empty():
 			if is_instance_valid(car):
 				car.siren = false
+				car.beacons = false
 				if car.driver_id == 0:
 					car.autopilot = false
 			units.erase(u)
@@ -386,6 +388,7 @@ func _manage_units(main: Node, strength: float) -> void:
 					car.queue_free()
 				elif is_instance_valid(car):
 					car.siren = false
+					car.beacons = false
 				units.erase(u)
 			continue
 		u["idle"] = 0.0
@@ -397,6 +400,7 @@ func _manage_units(main: Node, strength: float) -> void:
 			o.go_after(u["target"], 5.0)
 		if car_ok:
 			car.siren = true
+			car.beacons = true
 			# The quarry has got well away from a parked vehicle: those near it get back in and it follows.
 			var far: bool = car.global_position.distance_to(quarry.global_position) > float(response["remount_beyond"])
 			if far and not u["crew"].is_empty() and float(car.health) / _full_health(car) >= float(response["bail_at"]):
@@ -421,8 +425,17 @@ func _manage_units(main: Node, strength: float) -> void:
 		if not Mods.defs.has(vehicle_id):
 			continue
 		var want := int(ceil(float(row.get("units", level)) * strength))
+		# The shift change (hours/police.json's "shift", T8c): a response "units" short (never
+		# below one) and its units "reinforce" times further apart.
+		var every := float(response["reinforce_every"])
+		var shift := Hours.shift_at(float(Rules.get_value("base:time_of_day", 13.0)))
+		if not shift.is_empty():
+			want = maxi(1, want + int(shift.get("units", 0)))
+			every *= maxf(1.0, float(shift.get("reinforce", 1.0)))
+		stats["shift_want"] = want
+		stats["shift_every"] = every
 		var have := units.filter(func(u): return u["target"] == peer).size()
-		if have >= want or _now() - float(_last_unit.get(peer, -1000.0)) < float(response["reinforce_every"]):
+		if have >= want or _now() - float(_last_unit.get(peer, -1000.0)) < every:
 			continue
 		var p: Node3D = main.players.get_node_or_null(str(peer))
 		if p == null:
@@ -441,6 +454,7 @@ func _manage_units(main: Node, strength: float) -> void:
 		if node:
 			node.autopilot = true
 			node.siren = true
+			node.beacons = true
 			units.append({"node": node, "target": peer, "row": row, "crew_in": int(row.get("crew", 2)), "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": _now(), "met": false})
 			stats["units_spawned"] += 1
 			stats["arrivals"].append(at)
@@ -468,6 +482,7 @@ func _adopt(peer: int, p: Node3D, row: Dictionary) -> bool:
 	best.remove_from_group("patrols")
 	best.autopilot = true
 	best.siren = true
+	best.beacons = true
 	units.append({"node": best, "target": peer, "row": row, "crew_in": int(row.get("crew", 2)), "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": _now(), "met": false, "adopted": true})
 	stats["adopted"] = int(stats.get("adopted", 0)) + 1
 	stats["when"].append("adopted %.1f s" % (Time.get_ticks_msec() / 1000.0))

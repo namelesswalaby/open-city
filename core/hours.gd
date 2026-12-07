@@ -63,6 +63,23 @@ static func within(span: Array, hour: float) -> bool:
 	return inside(span, hour)
 
 
+## The police's shift change (hours/police.json's "shift": {"at": [hours], "lasts": game hours,
+## "units": added to the patrols wanted and to a response, "reinforce": how many times longer
+## between a response's units}): the shift's dictionary if `hour` is within one, else {}.
+## The rule off, or no "shift": never. (Iteration 266, Part 5; built in T8c.)
+static func shift_at(hour: float) -> Dictionary:
+	if not keeps():
+		return {}
+	var s = file("police").get("shift")
+	if not (s is Dictionary):
+		return {}
+	var lasts := float(s.get("lasts", 0.0))
+	for at in s.get("at", []):
+		if lasts > 0.0 and inside([float(at), fposmod(float(at) + lasts, 24.0)], hour):
+			return s
+	return {}
+
+
 ## As within(), whatever the rule says.
 static func inside(span: Array, hour: float) -> bool:
 	if span.size() < 2:

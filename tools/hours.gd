@@ -101,6 +101,8 @@ extends Node
 const Hours := preload("res://core/hours.gd")
 const People := preload("res://core/people.gd")
 const Figure := preload("res://core/figure.gd")
+const Vehicle := preload("res://core/vehicle.gd")
+const Daylight := preload("res://core/daylight.gd")
 const RULE_PEOPLE := 60
 const SEEN_HALF := 65.0
 const SEEN_FAR := 150.0
@@ -126,6 +128,12 @@ func run(m: Node) -> void:
 		return
 	if OS.get_cmdline_user_args().has("--hours=police"):
 		await _police()
+		return
+	if OS.get_cmdline_user_args().has("--hours=shift"):
+		if not multiplayer.is_server():
+			await _people_guest()
+			return
+		await _shift()
 		return
 	var mode := ""
 	for arg: String in OS.get_cmdline_user_args():
@@ -874,6 +882,8 @@ func _police() -> void:
 		for roll: float in [0.0, 0.999]:
 			ambient._patrol_roll = roll
 			var own := int(floor(s)) + (1 if roll < s - floor(s) else 0)
+			if not _own_shift(h).is_empty():       # (22:00 is a shift change, T8c: "units" fewer)
+				own = maxi(0, own + int(text["police"]["shift"].get("units", 0)))
 			var got: int = ambient.cruisers_wanted()
 			right = right and got == own
 			said.append("%02d:00 roll %.3f %d/%d" % [int(h), roll, got, own])
@@ -945,6 +955,212 @@ func _police() -> void:
 	else:
 		print("HOURS: FAIL (%d of %d verdicts)" % [fails, verdicts])
 	main.quit_quietly()
+# --- step T8c: the shift change, and the roof lights at night (--hours=shift) ------------------
+
+var _guest_lights: Dictionary = {}
+
+
+## The tool's own reading of the file's text: is `hour` within a shift change?
+func _own_shift(hour: float) -> Dictionary:
+	var sh = text.get("police", {}).get("shift")
+	if not (sh is Dictionary):
+		return {}
+	var h := fposmod(hour, 24.0)
+	for at in sh.get("at", []):
+		var a := float(at)
+		var b := a + float(sh.get("lasts", 0.0))
+		if (h >= a and h < b) or (b > 24.0 and h < b - 24.0):
+			return sh
+	return {}
+
+
+## What one car's roof lights do over a second: its beacons, the lamps seen lit and dark, the glow.
+func _lights_of(car: Node) -> Dictionary:
+	var lit := 0
+	var dark := 0
+	var glow := 0
+	for i in 20:
+		await _pause(0.05)
+		if not is_instance_valid(car):
+			return {"gone": true}
+		for l in car._lamps:
+			if l.visible:
+				lit += 1
+			else:
+				dark += 1
+		if car.beacon_glowing():
+			glow += 1
+	return {"beacons": bool(car.beacons), "lit": lit, "dark": dark, "glow": glow, "flashing": dark > 0 and lit > 0}
+
+
+@rpc("authority", "call_remote", "reliable")
+func _lights_ask(paths: Array) -> void:
+	var out := {}
+	for path: String in paths:
+		var car := get_node_or_null(path)
+		out[path] = {"gone": true} if car == null else await _lights_of(car)
+	print("HOURS guest: the roof lights: %s" % str(out))
+	_lights_answer.rpc_id(1, out)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _lights_answer(c: Dictionary) -> void:
+	if multiplayer.is_server():
+		_guest_lights = c
+
+
+func _clock(h: float) -> String:
+	var m := roundi(fposmod(h, 24.0) * 60.0)
+	return "%02d:%02d" % [m / 60, m % 60]
+
+
+func _shift() -> void:
+	if Vehicle.beacons_always:
+		print("HOURS: the break: --beacons-always (every roof light flashing)")
+	_read_text()
+	var curve: Array = text.get("police", {}).get("cruisers", [])
+	var sh: Dictionary = text.get("police", {}).get("shift", {})
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var police: Node = Hooks.get_node("base_police")
+	var me: Node3D = main.local_player()
+	Rules.set_value("base:police", 1)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:traffic", RULE_CARS)
+	Rules.set_value("base:time_of_day", 2.0)
+	me.position = main.ground(Vector3(38, 1.0, 38))
+	main.city.refresh()
+	var waited := 0.0
+	while main.players.get_child_count() < 2 and waited < 40.0:
+		await _pause(0.5)
+		waited += 0.5
+	var guest_id := 0
+	for id in multiplayer.get_peers():
+		guest_id = id
+	print("HOURS shift: a guest %s after %.1f s (peer %d)" % ["joined" if guest_id != 0 else "did not join", waited, guest_id])
+
+	# the units wanted either side of each change, against the file's text (the roll taking the part of one)
+	var said: Array = []
+	var right := not sh.is_empty() and not curve.is_empty()
+	var by_hour := {}
+	for at in sh.get("at", []):
+		for h: float in [float(at) - 1.0 / 6.0, float(at) + 1.0 / 6.0]:
+			Rules.set_value("base:time_of_day", h)
+			ambient._patrol_roll = 0.0
+			var s := _own(curve, h)
+			var own := int(floor(s)) + (1 if 0.0 < s - floor(s) else 0)
+			if not _own_shift(h).is_empty():
+				own = maxi(0, own + int(sh.get("units", 0)))
+			var got: int = ambient.cruisers_wanted()
+			by_hour[h] = got
+			right = right and got == own
+			said.append("%s %d/%d" % [_clock(h), got, own])
+	var first := float(sh.get("at", [6])[0])
+	var in_shift := first + 1.0 / 6.0
+	var fewer: bool = int(by_hour.get(in_shift, 99)) < int(by_hour.get(first - 1.0 / 6.0, -1))
+	_verdict("shift wanted", right and fewer, "cruisers wanted by the script / from the file's text: %s (fewer at %s than at %s: %s)" % [", ".join(said), _clock(in_shift), _clock(first - 1.0 / 6.0), fewer])
+
+	# a patrol at 02:00, driving the streets: no lights
+	Rules.set_value("base:time_of_day", 2.0)
+	ambient._patrol_roll = 0.0
+	var t := 0.0
+	while ambient.patrols().is_empty() and t < 60.0:
+		await _pause(0.5)
+		t += 0.5
+	await _pause(1.0)
+	var idle: Node3D = null if ambient.patrols().is_empty() else ambient.patrols()[0]
+	var night: bool = Daylight.lamps
+	var idle_seen: Dictionary = {"gone": true} if idle == null else await _lights_of(idle)
+	_verdict("idle cruiser dark", idle != null and night and not idle_seen.get("beacons", true) and not idle_seen.get("flashing", true) and int(idle_seen.get("glow", 1)) == 0,
+		"after %.1f s, a patrol driving the streets at 02:00 (night: %s): %s" % [t, night, str(idle_seen)])
+
+	# a unit chasing the host's player at 02:00: lights flashing and glowing
+	var chase: Node3D = null
+	police.heat[1] = 1.5
+	police._last_crime[1] = police._now()
+	t = 0.0
+	while t < 20.0 and chase == null:
+		await _pause(0.5)
+		t += 0.5
+		for u in police.units:
+			if is_instance_valid(u["node"]):
+				chase = u["node"]
+	var chase_seen: Dictionary = {"gone": true} if chase == null else await _lights_of(chase)
+	_verdict("chasing cruiser lit", chase != null and chase_seen.get("beacons", false) and chase_seen.get("flashing", false) and int(chase_seen.get("glow", 0)) > 0,
+		"a unit after the host's player at 02:00 (%s, after %.1f s): %s" % ["the patrol adopted" if chase != null and chase == idle else "sent", t, str(chase_seen)])
+	# a cruiser driving ordinarily the same night, while the other chases (put out now: the patrol may be the one adopted)
+	var spare: Node3D = main.spawn_entity({"id": ambient.PATROL_CAR, "xform": Transform3D(Basis(), main.ground(me.global_position + Vector3(8, 0.5, 0))), "transient": true})
+	if spare:
+		spare.autopilot = true
+	await _pause(1.0)
+	var spare_seen: Dictionary = {"gone": true} if spare == null else await _lights_of(spare)
+	_verdict("idle beside the chase", spare != null and not spare_seen.get("beacons", true) and not spare_seen.get("flashing", true) and int(spare_seen.get("glow", 1)) == 0,
+		"a cruiser driving ordinarily at 02:00 while another chases: %s" % str(spare_seen))
+
+	# what a guest sees of the two, on its own machine
+	if guest_id != 0 and chase != null and spare != null:
+		_guest_lights = {}
+		var paths := [str(chase.get_path()), str(spare.get_path())]
+		await _pause(1.0)
+		_lights_ask.rpc_id(guest_id, paths)
+		t = 0.0
+		while _guest_lights.is_empty() and t < 15.0:
+			await _pause(0.5)
+			t += 0.5
+		var g_chase: Dictionary = _guest_lights.get(paths[0], {})
+		var g_spare: Dictionary = _guest_lights.get(paths[1], {})
+		_verdict("lights guest", g_chase.get("flashing", false) and int(g_chase.get("glow", 0)) > 0 and not g_spare.get("flashing", true) and int(g_spare.get("glow", 1)) == 0,
+			"on the guest's machine, the chasing unit %s, the idle cruiser %s" % [str(g_chase), str(g_spare)])
+	elif guest_id != 0:
+		_verdict("lights guest", false, "no chase or no idle cruiser to show the guest")
+
+	# the response in the shift: its units further apart (and a unit short, never below one)
+	Rules.set_value("base:time_of_day", in_shift)
+	police.heat[1] = 1.5
+	police._last_crime[1] = police._now()
+	await _pause(1.5)
+	var every_in := float(police.stats.get("shift_every", -1.0))
+	Rules.set_value("base:time_of_day", 2.0)
+	police.heat[1] = 1.5
+	police._last_crime[1] = police._now()
+	await _pause(1.5)
+	var every_out := float(police.stats.get("shift_every", -1.0))
+	var base_every := float(police.response.get("reinforce_every", 5.0))
+	_verdict("shift response", is_equal_approx(every_out, base_every) and is_equal_approx(every_in, base_every * maxf(1.0, float(sh.get("reinforce", 1.0)))),
+		"seconds between a response's units at %s %.1f, at 02:00 %.1f (police/response.json %.1f, the shift's reinforce %.1f)" % [_clock(in_shift), every_in, every_out, base_every, float(sh.get("reinforce", 1.0))])
+	police.heat.clear()
+	police._crime_at.clear()
+	if is_instance_valid(spare):
+		spare.queue_free()
+
+	# the patrols go off the road for the change: one out at 02:00; at the change none wanted, and it goes
+	t = 0.0
+	while not police.units.is_empty() and t < 15.0:
+		await _pause(0.5)
+		t += 0.5
+	ambient._patrol_roll = 0.0
+	t = 0.0
+	while ambient.patrols().is_empty() and t < 60.0:
+		await _pause(0.5)
+		t += 0.5
+	var before: int = ambient.patrols().size()
+	Rules.set_value("base:time_of_day", in_shift)
+	t = 0.0
+	while not ambient.patrols().is_empty() and t < 60.0:
+		await _pause(0.5)
+		t += 0.5
+	_verdict("patrols off duty", before >= 1 and ambient.patrols().is_empty() and ambient.cruisers_wanted() == 0,
+		"%d patrol(s) at 02:00; at %s none left after %.1f s (%d taken off, %d wanted)" % [before, _clock(in_shift), t, int(ambient.stats.get("patrols_off_duty", 0)), ambient.cruisers_wanted()])
+
+	if guest_id != 0:
+		_people_end.rpc_id(guest_id)
+	if fails == 0:
+		print("HOURS: PASS (%d verdicts)" % verdicts)
+	else:
+		print("HOURS: FAIL (%d of %d verdicts)" % [fails, verdicts])
+	main.quit_quietly()
+
+
 # --- step T4: where people are (the draw and the evening) --------------------------------------
 
 const SHOPS := ["base:shops", "base:retail", "base:stanehollow_shops"]

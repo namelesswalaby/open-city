@@ -153,6 +153,11 @@ func cruisers_wanted() -> int:
 		_patrol_roll = randf()          # the last patrol has left: the odds are settled again
 	_had_patrol = out
 	var n := int(floor(share)) + (1 if _patrol_roll < share - floor(share) else 0)
+	# The shift change (T8c): for the file's "lasts" after each of its hours, "units" fewer
+	# (the patrols over the number drive off where nobody sees them, below).
+	var shift := Hours.shift_at(float(Rules.get_value("base:time_of_day", 13.0)))
+	if not shift.is_empty():
+		n = maxi(0, n + int(shift.get("units", 0)))
 	stats["cruisers_wanted"] = n
 	stats["cruisers"] = patrols().size()
 	return n
@@ -392,6 +397,19 @@ func _keep_population(main: Node) -> void:
 			if _in_view(main, c["node"].global_position) == INF:
 				_retire(main, c)
 				stats["made_room_for_patrol"] = int(stats.get("made_room_for_patrol", 0)) + 1
+				break
+	# More patrols out than the hour wants (the shift change, T8c; or the odds settled lower): the
+	# farthest that nobody can see goes off the road, one a look.
+	var on_road: Array = patrols()
+	if on_road.size() > cruisers_wanted():
+		on_road.sort_custom(func(x, y): return _nearest(x.global_position, anchors) > _nearest(y.global_position, anchors))
+		for p: Node3D in on_road:
+			if _in_view(main, p.global_position) == INF:
+				for c in cars:
+					if c["node"] == p:
+						_retire(main, c)
+						break
+				stats["patrols_off_duty"] = int(stats.get("patrols_off_duty", 0)) + 1
 				break
 	parts["roads near (%d)" % segments.size()] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
