@@ -1,4 +1,4 @@
-Written 2026-12-07 01:24 by `tools/manage.py` from `origin/main` (2b6eb52), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 01:27 by `tools/manage.py` from `origin/main` (8d4a476), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 01:24 by `tools/manage.py` from `origin/main` (2b6eb52), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 64, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 66, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 63, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 66, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -34,12 +34,12 @@ Written 2026-12-07 01:24 by `tools/manage.py` from `origin/main` (2b6eb52), the 
 - **Mac 4** · Bea · pool P24: The people's day, T8c: the shift change and flashing lights at night (Claudia, 01:25; ... · since 01:24
 - **Mac 5** · Bea · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning ... · since 01:20
 - **Mac 6** · Bea · pool P18: The sweep, end to end: is every check in `tools/sweep.json` still meaningful? (Claudia, ... · since 01:00
-- **PC** · Vera · Check Windows 96 (2026-12-07 00: 25): Stanehollow's pit in th · since 01:15
+- **PC** · Bea · item 63, the metro's open stations, Yards and College Hill · since 01:25
 - **PC 2** · Bea · item 66, the metro's quarry branch and Stanehollow's station · since 01:18
 
 **Next for the Mac:** [vera] Check Iteration 286 (2026-12-07 01: 23): the people's day T6: the drunk ( · [vera] Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers am · [vera] Check Iteration 283 (2026-12-07 01: 17): every control can be rebound, an · [vera] Check Iteration 282 (2026-12-07 01: 06): the big map shows the metro, the
 
-**Next for the PC:** [vera] Check Windows 96 (2026-12-07 00: 25): Stanehollow's pit in the map: the O · [bea] (alongside) The metro's quarry branch on the map, and the quarry's station · [bea] (alongside) Player homes on the map: somewhere to take one (Ada's design,  · [bea] The metro, P2b: the open stations, Yards and College Hill (Ada's design, I
+**Next for the PC:** [bea] (alongside) The metro's quarry branch on the map, and the quarry's station · [bea] (alongside) Player homes on the map: somewhere to take one (Ada's design,  · [bea] Stanehollow, step 3: `stone_row`, on its seven squares (Ada's design, Wind · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83`
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 9 pool sessions took up 241 min a slot would have sat idle (the Mac 241, the PC 0).
 
@@ -70,6 +70,7 @@ Written 2026-12-07 01:24 by `tools/manage.py` from `origin/main` (2b6eb52), the 
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing t · since 01:20
 - Mac 2 · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and  · since 01:21
 - Mac · item 131, weather: rain, fog, wet roads, thunder, a design (Ada; nothi · since 01:21
+- PC · item 63, the metro's open stations, Yards and College Hill · since 01:27
 - Mac 4 · pool P24: The people's day, T8c: the shift change and flashing lights  · since 01:24
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -92,7 +93,7 @@ Written 2026-12-07 01:24 by `tools/manage.py` from `origin/main` (2b6eb52), the 
 - 00:41 · Iteration 273 (2026-12-07 00:40): the people's day T2: people on foot by the hour · the Mac (builder) · Vera: PASS
 - 00:36 · Iteration 272 (2026-12-07 00:35): the people's day T5: shops open and shut · the Mac (builder)
 - 00:26 · Iteration 271 (2026-12-07 00:24): a hostile guest: every request tried with garbage, and t · the Mac (builder) · **Vera: FAIL**
-- 00:25 · Windows 96 (2026-12-07 00:25): Stanehollow's pit in the map: the Old Hole cut into the lan · the PC (builder)
+- 00:25 · Windows 96 (2026-12-07 00:25): Stanehollow's pit in the map: the Old Hole cut into the lan · the PC (builder) · Vera: PASS
 - 00:20 · Iteration 270 (2026-12-07 00:20): the people's day T1: the town's hours, read from data · the Mac (builder)
 - 00:17 · Iteration 269 (2026-12-07 00:16): a stranger's first start, from a cold clone · the Mac (builder, the sweep covers it)
 - 00:12 · Iteration 268 (2026-12-07 00:12): the metro L7: the train meets things · the Mac (builder) · Vera: PASS
@@ -358,18 +359,18 @@ Written 2026-12-07 01:24 by `tools/manage.py` from `origin/main` (2b6eb52), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 01:23", "rate": 0.0541, "share": 3.86, "source": "measured from 283 readings", "spent": 4.0, "usd_today": 124.69, "week": 71.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:23)
+## Process (today since 00:00, measured to the newest commit, 01:26)
 
-- **Mac**: 7 min idle with an item it may take in the queue, of 84 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 6 min idle with an item it may take in the queue, of 84 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 3 min idle with an item it may take in the queue, of 84 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 84 min watched (longest 1 min, from 00:49)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 84 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 84 min watched (longest 1 min, from 00:45)
+- **Mac**: 7 min idle with an item it may take in the queue, of 87 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 6 min idle with an item it may take in the queue, of 87 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 3 min idle with an item it may take in the queue, of 87 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 2 min idle with an item it may take in the queue, of 87 min watched (longest 1 min, from 00:49)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 87 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 87 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 45 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 84 min unclaimed, **84 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 86 min unclaimed, **87 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 21 builder and architect sessions on the Mac):
