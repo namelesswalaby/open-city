@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · the files its item names · since 2026-12-07 17:14
 - Mac 6 · item 203: A local model as the builders' helper, tried on this Mac (Claudia, 2026-12-07 17:35; walaby, 17:30: ... · the files its item names · since 2026-12-07 17:34
 - Mac 2 · item 204: Two metro riders stand inside each other (walaby, playing, 2026-12-07 17:40, a picture of a car: "el ... · the files its item names · since 2026-12-07 17:40
+- Mac 5 · item 209: A train hits a person and nothing happens (walaby, playing, 2026-12-07 17:50: "when they are hit not ... · the files its item names · since 2026-12-07 17:48
 
 ## Queue for the Mac (Claudia), in order
 
