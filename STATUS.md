@@ -1,4 +1,4 @@
-Written 2026-12-07 02:52 by `tools/manage.py` from `origin/main` (b391b58), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 03:02 by `tools/manage.py` from `origin/main` (d9610f4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 02:52 by `tools/manage.py` from `origin/main` (b391b58), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 55, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **No**: a test's game window is open on the PC: it closes itself when that check ends
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -339,7 +339,6 @@ Written 2026-12-07 02:52 by `tools/manage.py` from `origin/main` (b391b58), the 
 - 03:47 · Windows 22 (2026-12-06 03:47): the PC's watcher closes Vera's item when it posts her repor · the PC (builder, the sweep covers it)
 - 03:42 · Windows 21 (2026-12-06 03:40): two bridges over the motorways, their half diamonds, and th · the PC (builder) · Vera: checked (no verdict line)
 - 03:07 · Windows 20 (2026-12-06 03:06): the city's north side: the plat grows north to the ring · the PC (builder)
-- 02:53 · Iteration 117 (2026-12-06 02:52): passengers · the Mac (builder) · Vera: checked (no verdict line)
 
 ## Failed or stalled
 
@@ -362,18 +361,18 @@ Written 2026-12-07 02:52 by `tools/manage.py` from `origin/main` (b391b58), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 02:51", "rate": 0.0537, "share": 3.86, "source": "measured from 301 readings", "spent": 10.0, "usd_today": 217.82, "week": 77.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 02:51)
+## Process (today since 00:00, measured to the newest commit, 02:52)
 
-- **Mac**: 13 min idle with an item it may take in the queue, of 172 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 172 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 172 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 172 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 172 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 172 min watched (longest 1 min, from 00:45)
+- **Mac**: 13 min idle with an item it may take in the queue, of 173 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 173 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 173 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 173 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 173 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 173 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 61 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 171 min unclaimed, **172 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 173 min unclaimed, **173 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
