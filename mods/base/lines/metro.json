@@ -1,7 +1,8 @@
 {
-  "_about": "A kind of line (DEVLOG, Iteration 228, the metro, Part 3): every number of its form. A map's \"lines\" record names it by \"kind\": \"metro\". A modder's tram or mine railway is another file in mods/<mod>/lines/; a file may set \"id\" to replace this one whole. Read by core/lines.gd and tools/check_lines.py. \"map_color\": its lines on the big map (core/map_view.gd), unless a line's record gives its own \"color\". Metres, seconds, metres a second.",
+  "_about": "A kind of line (DEVLOG, Iteration 228, the metro, Part 3): every number of its form. A map's \"lines\" record names it by \"kind\": \"metro\". A modder's tram or mine railway is another file in mods/<mod>/lines/; a file may set \"id\" to replace this one whole. Read by core/lines.gd and tools/check_lines.py. \"map_color\": its lines on the big map (core/map_view.gd), unless a line's record gives its own \"color\"; \"map_station\": the half-width in pixels of its stations' symbol there (a tile, with an arch over the rails for a station under the land). Metres, seconds, metres a second.",
   "title": "Metro",
   "map_color": "#2f6fd0",
+  "map_station": 7.0,
   "track_gauge": 1.435,
   "tracks": 2,
   "track_apart": 3.6,

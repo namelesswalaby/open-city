@@ -85,5 +85,17 @@
     { "place": "ring_stub", "name": "the Stub", "era": "motorway", "story": "A slip road that ends in the air above the docks." },
     { "place": "ring_viaduct", "name": "the Long Trestle", "era": "motorway", "story": "The Collar's long kilometre on legs, from the levee to the west bank. A market, scrap dealers and parked lorries live under it." },
     { "place": "ring_trench", "name": "the College Cut", "era": "motorway", "story": "Where the Collar goes below the streets; three bridges cross it and every other street stops at a fence." }
+  ],
+  "lines": [
+    { "id": "ditch_line", "name": "the Ditch Line", "built": 1856, "kept": 1961, "story": "When the motorway took the trench, the last two tracks were kept against its north wall, and the stretch past the Plat was boxed over and given back to the street. Nobody calls it anything but the Ditch.",
+      "stations": [
+        { "id": "yards", "name": "Yards", "story": "In the open on the Wend's low bank, among the old sidings by the canal: platforms under a canopy, and the train in plain sight from the street." },
+        { "id": "south_ditch", "name": "South Ditch", "story": "Under the Plat's south gate, a stair down from the pavement into the box the street was laid back over." },
+        { "id": "college_hill", "name": "College Hill", "story": "In the trench beside the motorway, under the bridge that carries the street over both; the stairs come down from the bridge." }
+      ] },
+    { "id": "quarry_line", "name": "the Quarry Branch", "built": 1856, "story": "The old railway did not end at College Hill: the stone came in this way. The branch still runs out past the Collar, across the fields, and into the pit through a short tunnel in its wall.",
+      "stations": [
+        { "id": "stanehollow_quarry", "name": "Stanehollow Quarry", "story": "On the worked bench in the pit, beside the old siding, where the stone was loaded." }
+      ] }
   ]
 }

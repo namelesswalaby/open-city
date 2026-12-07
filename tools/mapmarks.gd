@@ -4,12 +4,17 @@ extends Node
 ##     -- --host --mapmarks --map=base:region --port=N      (no window; well under two minutes)
 ##     -- --host --mapmarks --map=base:region --mapmarks-break=line   the Ditch Line dropped from
 ##                                                         the map's marks: must FAIL "line"
+##     -- --host --mapmarks --map=base:region --mapmarks-break=symbol every station drawn as open:
+##                                                         must FAIL "symbol"
 ## Verdicts:
 ##   line      the map's Ditch Line is on the map: one line of that name, every place of its run,
 ##             in its kind's map_color (mods/base/lines/metro.json) unless its record gives one
 ##   stations  its three stations are drawn at their places: each mark within 0.5 m of the run's
 ##             place its record names (read here from the map file itself, not through
 ##             core/lines.gd), with its title
+##   symbol    each station's symbol says under or open as its place's lie in the map file does
+##             (South Ditch under, Yards and College Hill open; read here from the "lie" spans),
+##             and its size is the kind's "map_station"
 ##   sheet     each station lands on the sheet where to_sheet() puts that place, and back again
 ##   rims      every earthwork of the map has its rim: the first level's line, closed, as many
 ##             places as the map file gives plus one (the Old Hole and the old pit on this map)
@@ -73,6 +78,13 @@ func run(m: Node) -> void:
 			continue
 		var off := Vector2(mark["x"], mark["z"]).distance_to(at)
 		_say(off < 0.5 and mark["title"] == str(s.get("title", s["name"])), "stations: %s (\"%s\") at (%.0f, %.0f), %.2f m from its place" % [s["name"], mark["title"], mark["x"], mark["z"], off])
+		# symbol
+		var below := false
+		for span in rec.get("lie", []):
+			if str(span[0]) == "under" and int(s["at"]) >= int(span[1]) and int(s["at"]) <= int(span[2]):
+				below = true
+		var size := float(kinds.get("base:metro", {}).get("map_station", -1.0))
+		_say(mark["under"] == below and is_equal_approx(drawn["symbol"], size), "symbol: %s drawn %s (its place is %s), %.1f px (the kind's %.1f)" % [s["name"], "under" if mark["under"] else "open", "under" if below else "open", drawn["symbol"], size])
 		# sheet
 		var on: Vector2 = mv.to_sheet(mark["x"], mark["z"])
 		var back: Vector2 = mv.from_sheet(on)

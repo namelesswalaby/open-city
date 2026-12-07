@@ -37730,6 +37730,62 @@ here, as it is not this item.
 
 **Backlog:** unchanged.
 
+## Windows 107 (2026-12-07 04:14): the metro, P5: the Ditch Line's story, and a station's symbol on the map
+
+*Written by Claude, on the PC.*
+
+The PC's item 47, Iteration 228's P5: the lore's two sentences, the three stations' names in the
+lore, and the map's symbol for a station.
+
+**What changed.**
+- **The lore** (`mods/base/lore/city.json`, `city.md`): a new `"lines"` list, one entry for each of
+  the map's `"lines"`. The Ditch Line's story is the design's two sentences, word for word: when
+  the motorway took the trench, the last two tracks were kept against its north wall, and the
+  stretch past the Plat was boxed over and given back to the street; nobody calls it anything but
+  the Ditch. Its stations, each with a sentence from Part 5's description: **Yards**, **South
+  Ditch**, **College Hill**. The map now has a second line too, the Quarry Branch (Windows 100's
+  `quarry_line`), so it has an entry as well, from Part 5's "Stanehollow" paragraph (the stone came
+  in that way; out past the Collar, across the fields, into the pit through a short tunnel in its
+  wall), with its one station, **Stanehollow Quarry**. The page (`city.md`) says the same, in the
+  Motorway Years. `mods/base/lore/README.md`'s table has the new key. Nothing reads `"lines"` in
+  the game yet (the README's readers ignore keys they do not know); it is the one place the names
+  are kept for the signs and the radio, as for the districts.
+- **The check**: `python tools/check_lines.py` has a new rule, `lore`: every line of the map has its
+  entry in the map's lore, under the same name, with the same stations under the same names in the
+  same order, and a story. `--break=lore` renames the first station in memory.
+- **The symbol** (`core/map_view.gd`, `_draw_station`, a small edit in a Mac file, as the item
+  asked): a station on the big map is a square tile in its line's colour, edged white and then
+  dark, with two white rails across it; a station under the land (its place inside an `"under"`
+  span of the line's lie) has an arch over the rails, a tunnel's mouth. So South Ditch reads apart
+  from Yards and College Hill. It was a ringed dot (Iteration 282). Its size is data:
+  `"map_station": 7.0` (pixels, middle to side) in `mods/base/lines/metro.json`, so a modder's tram
+  can draw its stops bigger or smaller. `map_lines()` gives each station `under` and each line
+  `symbol`, for script mods.
+- **`tools/mapmarks.gd`** (the Mac's tool, one verdict added): `symbol`, each station drawn under or
+  open as its place's lie in the map file says (read there, not through `core/lines.gd`), at the
+  kind's size. New made fault `--mapmarks-break=symbol` (every station drawn open), added to the
+  `mapmarks` line of `tools/sweep.json`.
+
+**Verified** (on the PC, headless, port 24601):
+- The load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `python tools/check_lines.py`: `CHECK_LINES: PASS (2 lines on region.json, 0 failed)`, its `lore`
+  line "the Ditch Line (Yards, South Ditch, College Hill); the Quarry Branch (Stanehollow Quarry)".
+  The rule can fail: before the Quarry Branch's entry was written it failed on "quarry_line has no
+  entry in the lore's "lines""; and `--break=lore` fails on "ditch_line's stations are ['Nowhere
+  Junction', 'South Ditch', 'College Hill'] on the map, ['Yards', 'South Ditch', 'College Hill'] in
+  the lore".
+- `--host --mapmarks --map=base:region`: `MAPMARKS: PASS`, with "yards drawn open", "south_ditch
+  drawn under", "college_hill drawn open", 7.0 px each. With `--mapmarks-break=symbol`: `MAPMARKS:
+  FAIL (1)`, "south_ditch drawn open (its place is under)".
+
+**Not verified:** the symbol has not been seen in a picture: no tool here pictures the big map with
+its marks over it, and the check holds what is drawn, not how it looks. walaby sees it with [M]
+(South Ditch south of the circle). `check_lines.py` is not in the sweep's list (it was not before);
+`tools/lore.gd` does not read `"lines"`. The rest of the sweep's list is the sweep's, on this push.
+
+**Backlog:** unchanged, but for item 47 taken out of the PC's queue. With this, the PC's five metro
+items of Iteration 228 have all landed (P1 Windows 85, P2 Windows 99, P3 Windows 95, P4 Windows 105).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

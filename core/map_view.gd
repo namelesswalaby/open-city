@@ -62,8 +62,9 @@ extends Node
 ##
 ## The big map also draws, from the records the game itself reads: every line of the map's
 ## "lines" (core/lines.gd) in its colour (the record's "color", else its kind's "map_color" in
-## mods/<mod>/lines/), paler where it runs under the land, each station a ringed dot with its
-## title; every earthwork's rim (its first level's line, core/earthworks.gd) in its face_color;
+## mods/<mod>/lines/), paler where it runs under the land, each station its symbol with its
+## title (a tile in the line's colour, edged white, with two white rails across it; an arch over
+## the rails where the station is under the land; its size the kind's "map_station"); every earthwork's rim (its first level's line, core/earthworks.gd) in its face_color;
 ## and every home a player holds (core/home.gd): green for this machine's player's, amber for
 ## another's. Script mods read them through map_lines(), map_rims() and map_homes().
 
@@ -135,6 +136,7 @@ func setup(m: Node) -> void:
 	style.merge(city.map.get("map_view", {}), true)
 	if OS.get_cmdline_user_args().has("--mapmarks-break=line"):
 		leave_out_line = "ditch_line"
+	all_open = OS.get_cmdline_user_args().has("--mapmarks-break=symbol")
 	_paint()
 	_font = ThemeDB.fallback_font
 	if DisplayServer.get_name() != "headless":
@@ -822,12 +824,14 @@ func _draw_sheet() -> void:
 # lines and rims never change in a game, so they are worked out once; the homes at every draw.
 
 var leave_out_line := ""       # tools/mapmarks.gd --mapmarks-break=line: this line is dropped (MAPMARKS must FAIL)
+var all_open := false          # --mapmarks-break=symbol: every station drawn as open (MAPMARKS must FAIL)
 var _lines_cache = null
 var _rims_cache = null
 
 
 ## Every line on the map: [{name, title, color, points (world x, z), under (a bool for each stretch
-## between two places: under the land, drawn faded), stations: [{name, title, x, z}]}].
+## between two places: under the land, drawn faded), symbol (px, the kind's "map_station"),
+## stations: [{name, title, x, z, under (the station's place is in an "under" span)}]}].
 func map_lines() -> Array:
 	if _lines_cache != null:
 		return _lines_cache
@@ -850,10 +854,18 @@ func map_lines() -> Array:
 					under[n] = span[0] == "under"
 			var stations: Array = []
 			for st: Dictionary in line["stations"]:
-				var at: Vector3 = line["run"][int(st["at"])]
-				stations.append({"name": st["name"], "title": st["title"], "x": at.x, "z": at.z})
+				var n := int(st["at"])
+				var at: Vector3 = line["run"][n]
+				var below := false
+				for span: Array in line["lie"]:
+					if span[0] == "under" and n >= int(span[1]) and n <= int(span[2]):
+						below = true
+				if all_open:
+					below = false
+				stations.append({"name": st["name"], "title": st["title"], "x": at.x, "z": at.z, "under": below})
 			out.append({"name": name, "title": line["title"], "color": Color(str(line.get("color", "#2f6fd0"))),
-				"points": pts, "under": under, "stations": stations})
+				"points": pts, "under": under, "stations": stations,
+				"symbol": float((line.get("form", {}) as Dictionary).get("map_station", 7.0))})
 	_lines_cache = out
 	return out
 
@@ -916,11 +928,10 @@ func _draw_overlay(inside: Rect2) -> void:
 		for st: Dictionary in line["stations"]:
 			var at := to_sheet(st["x"], st["z"])
 			if inside.has_point(at):
-				sheet.draw_circle(at, 7.0, dark)
-				sheet.draw_circle(at, 5.5, Color.WHITE)
-				sheet.draw_circle(at, 3.0, line["color"])
-				sheet.draw_string_outline(_font, at + Vector2(10, 5), st["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, dark)
-				sheet.draw_string(_font, at + Vector2(10, 5), st["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.92, 1.0))
+				var r: float = line["symbol"]
+				_draw_station(at, r, line["color"], st["under"], dark)
+				sheet.draw_string_outline(_font, at + Vector2(r + 3, 5), st["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, dark)
+				sheet.draw_string(_font, at + Vector2(r + 3, 5), st["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.92, 1.0))
 	for h: Dictionary in map_homes():
 		var at := to_sheet(h["x"], h["z"])
 		if inside.has_point(at):
@@ -931,6 +942,21 @@ func _draw_overlay(inside: Rect2) -> void:
 			sheet.draw_colored_polygon(PackedVector2Array([at + Vector2(-7.5, -0.4), at + Vector2(0, -8.6), at + Vector2(7.5, -0.4)]), dark)
 			sheet.draw_rect(body, c)
 			sheet.draw_colored_polygon(roof, c)
+
+
+## A station's symbol on the big map, r pixels from its middle to a side: a tile in the line's
+## colour, edged white and then dark, two white rails across it; under the land, an arch over them.
+func _draw_station(at: Vector2, r: float, c: Color, below: bool, dark: Color) -> void:
+	var tile := Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0)
+	sheet.draw_rect(tile.grow(2.0), dark)
+	sheet.draw_rect(tile.grow(1.0), Color.WHITE)
+	sheet.draw_rect(tile, c)
+	var w := maxf(1.0, r * 0.22)
+	var low := r * 0.45 if below else r * 0.2
+	for y: float in [low - r * 0.42, low]:
+		sheet.draw_line(at + Vector2(-r * 0.7, y), at + Vector2(r * 0.7, y), Color.WHITE, w, true)
+	if below:
+		sheet.draw_arc(at + Vector2(0, low - r * 0.42), r * 0.62, PI, TAU, 12, Color.WHITE, w, true)
 
 
 func _on_sheet_input(event: InputEvent) -> void:

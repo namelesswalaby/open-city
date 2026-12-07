@@ -47,5 +47,6 @@ era's, a district's, a way's name, a town's, a place's. Names are for people. Ev
 | `villages` | places older than the city round them: `id`, `name`, `on` (a road), `swallowed` (year), `inside_ring`, `story` |
 | `towns` | `id`, `name`, `on` (a road), `built_by`, `story` (a town is a district: it gets a card too) |
 | `landmarks` | `place` (its name in the layout), `name`, `era`, `story` |
+| `lines` | each railway of the map's `"lines"`: `id` (the line's name in the map), `name`, `built`, `kept` (optional), `story`, and `stations`: `id` (the station's name in the map), `name` (what the map says, the same as the station's `title` in the map: `python tools/check_lines.py` holds the two to it), `story` |
 
 A reader must ignore keys it does not know, so that a mod can add its own.

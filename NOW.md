@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- PC · 47: the metro P5, the Ditch Line's story (lore) and the map's station symbol · mods/base/lore/, the map's symbols, DEVLOG.md · since 2026-12-07 04:08
 
 
 
@@ -366,7 +365,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-47. [bea] **The metro, P5 and the Ditch Line's story** (Iteration 228, Part 5; queued by Claudia 21:00). The two sentences for the lore's page in `mods/base/lore/city.md` (when the motorway took the trench, the last two tracks were kept against its north wall, and the stretch past the Plat was boxed over and given back to the street; nobody calls it anything but the Ditch), the three stations' names (Yards, South Ditch, College Hill) in the lore, and the map's symbol for a station. Small. Files: `mods/base/lore/`, the map's symbols, `DEVLOG.md`.
 
 43. [vera] **Check Windows 82 (2026-12-06 20: 40): a block for the new city: the motel** (pushed 20:43, 004f200; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 004f200`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 

@@ -51,6 +51,16 @@ filled East Ditch, which is why the Plat stops dead on that side. **The Cutting*
 to west in the railway's old trench, on a line nobody has crossed on the level since 1856.
 Both filled at once with lorries that only wanted to be somewhere else.
 
+When the motorway took the trench, the last two tracks were kept against its north wall, and
+the stretch past the Plat was boxed over and given back to the street. Nobody calls it anything
+but **the Ditch**. It stops three times: at **Yards**, in the open among the old sidings by the
+canal; at **South Ditch**, down a stair from the pavement at the Plat's south gate; and at
+**College Hill**, in the trench beside the motorway, under the bridge that carries the street
+over both.
+The old railway did not end at College Hill: the stone came in that way, and **the Quarry
+Branch** still runs out past the Collar, across the fields, and into the pit at **Stanehollow
+Quarry** through a short tunnel in its wall.
+
 So the city built a road round itself: **the Collar**, begun in 1968 and joined up in 1979.
 It went where the built edge had reached, and it shows what was in its way:
 

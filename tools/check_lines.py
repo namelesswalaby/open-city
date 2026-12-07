@@ -19,6 +19,10 @@ Each rule's line begins with its name, so a made fault is refused by name:
             goes below the water), at every place and half way between
   cover     under: the land is the kind's "cover" (0.8 m) over the box's roof at every 2 m
             of the box's whole width, every 2 m along
+  lore      every line of the map has its entry in the map's lore (mods/<mod>/lore/*.json whose
+            "map" is this map, "lines"), with the same name, and the same stations under the
+            same names, in the same order, so the map, the signs and the radio say one thing
+            (DEVLOG, Iteration 228, P5; mods/base/lore/README.md)
   crossing  no way meets a line on the level: a way over an open or deck stretch is
             "road_clear" (5 m) above its floor, a line on a deck is that over the way under
             it with its "deck_depth"; a way over an under stretch is over the box's roof
@@ -36,12 +40,13 @@ rule of that name must fail; run on a map that has a line (tools/lines.gd writes
   cover    the land's corner nearest the middle of an under span is lowered to leave 0.3 m
            of cover at the least
   road     a way crosses the middle of an open span on the level (refused as "crossing")
+  lore     the first station of the line is renamed in the map (refused as "lore")
 """
 import glob, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-BREAKS = ("height", "water", "bend", "cover", "road")
+BREAKS = ("height", "water", "bend", "cover", "road", "lore")
 LIES = ("open", "deck", "under")
 NEEDED = ("box", "cover", "above_water", "steepest", "tightest_bend", "station_straight", "road_clear", "deck_depth",
           "cars", "headway", "speed", "dwell", "tail", "track_apart")
@@ -236,6 +241,10 @@ if breaks and records:
                                  [round(cx + dz / ln * 60, 2), round(cz - dx / ln * 60, 2), round(cy, 2)]]})
             broke.append("road: a way across stretch %d at %.2f m" % (n, cy))
 
+    if "lore" in breaks and rec.get("stations"):
+        rec["stations"][0]["title"] = "Nowhere Junction"
+        broke.append("lore: %s's first station renamed Nowhere Junction" % rec["name"])
+
 read_bad, no_height, steep, tight, station_bad, wet, thin, level = [], [], [], [], [], [], [], []
 worst = {"slope": 0.0, "bend": math.inf, "cover": math.inf, "above": math.inf, "clear": math.inf}
 crossings = 0
@@ -409,6 +418,35 @@ else:
     check("crossing", "no way meets a line on the level", not level, few(level) if level else "%d crossing%s, least %s clear" % (crossings, "" if crossings == 1 else "s", num(worst["clear"], "%.2f m")))
     if on_land:
         out.append("said  %-9s %s: %s" % ("deck", "no way's stretch on the land reaches into an open stretch's bed or shelf: a way crosses the trench on a deck its whole width (where one does, core/ways.gd lets the way keep its ground and the bed is buried there)", few(on_land)))
+    # lore: the map's lore file (a mod's whole one for this map; "adds" files are a game's, not judged here)
+    rel = os.path.relpath(os.path.abspath(path), os.path.join(ROOT, "mods")).replace("\\", "/").split("/")
+    map_id = "%s:%s" % (rel[0], os.path.splitext(rel[-1])[0]) if len(rel) >= 3 else ""
+    lore, lore_file = None, ""
+    for f in sorted(glob.glob(os.path.join(ROOT, "mods", "*", "lore", "*.json")), key=lambda f: ("/base/" not in f.replace("\\", "/"), f)):
+        d = json.load(open(f, encoding="utf-8"))
+        if str(d.get("map", "")) == map_id and not d.get("adds"):
+            lore, lore_file = d, os.path.relpath(f, ROOT).replace("\\", "/")
+    unlored = []
+    told = {str(e.get("id", "")): e for e in (lore or {}).get("lines", []) if isinstance(e, dict)}
+    for rec in records:
+        name = str(rec.get("name", ""))
+        e = told.get(name)
+        if e is None:
+            unlored.append("%s has no entry in the lore's \"lines\"" % name)
+            continue
+        if str(e.get("name", "")).lower() != str(rec.get("title", name)).lower():
+            unlored.append("%s is \"%s\" on the map, \"%s\" in the lore" % (name, rec.get("title", name), e.get("name", "")))
+        mine = [(str(s.get("name", "")), str(s.get("title", s.get("name", "")))) for s in rec.get("stations", [])]
+        theirs = [(str(s.get("id", "")), str(s.get("name", ""))) for s in e.get("stations", [])]
+        if mine != theirs:
+            unlored.append("%s's stations are %s on the map, %s in the lore" % (name, [t for _, t in mine], [t for _, t in theirs]))
+        if not str(e.get("story", "")).strip():
+            unlored.append("%s has no story in the lore" % name)
+    if lore is None:
+        check("lore", "every line has its lore", False, "no lore file for %s" % map_id)
+    else:
+        check("lore", "every line has its lore, under the same name, with the same stations", not unlored,
+              few(unlored) if unlored else "%s: %s" % (lore_file, "; ".join("%s (%s)" % (told[str(r.get("name"))].get("name", ""), ", ".join(s.get("name", "") for s in told[str(r.get("name"))].get("stations", []))) for r in records)))
     skip("mouth", "a stair's mouth clear of the buildings in its square", "step L4 makes the mouth marker")
     skip("scene", "a station's height against its scene's drop", "step L4 makes the markers")
     skip("wall", "no block's building within a cut's wall", "step L2 lays open stretches in their cut")
