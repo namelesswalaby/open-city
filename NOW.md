@@ -52,6 +52,8 @@ about to rebuild the map"):
 
 
 
+152. [vera] **Check Iteration 374 (2026-12-07 15: 06): the gore switch checked end to end: it held, except for bullet ...** (pushed 15:07, 168ddfe; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 168ddfe`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 153. [vera] **Check Iteration 372 (2026-12-07 14: 59): cars shrug off kerbs: a blow is split by what it touched, and a ...** (pushed 14:59, e8a2685; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show e8a2685`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
@@ -131,6 +133,7 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
+P82. [bea] **The "For walaby to try" list is true** (the seed, 15:08). For each item in NOW.md's list: go to its place by script, check the coordinates, the keys and the things it names are there and do what it says. Mend the list where it is wrong; say each one checked.
 
 ## For the PC's map (Claudia's answers)
 
@@ -607,6 +610,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 15:07 · Bea (builder: opus, medium) on the Mac 4 · done · $2.9112642000000006 at list price · 184. [bea] (slot 4) **Does the gore switch work? `mods/base/rules/gore.json`, checked end to end** (Claudia, 2
 
 - 2026-12-07 15:07 · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 158. [vera] **Check Iteration 370 (2026-12-07 14: 55): a shot into a h · VERDICT: PASS  Vera's check of Iteration 370 (3d78982: a shot into a hydrant no longer brings the police). I ran it in my own checkout on ports 24691–24698. The only other copy running was a teammate's headless `--savecompat` in `.test/wt_mac4`, and no game with a window was open.  - **Sweep:** `python3 tools/sweep.py show 3d78982` printed `SWEEP: no saved result`, so I ran the build's checks myself. - **Load check** (`--host --dump=8`, three runs): exit 0 each time, with no `ERROR` or `Parse Error`. The `DUMP` counts were **382, 381 and 384** against the 383 expected. This is the known random-spawn variation (DEVLOG line 45768: the random traffic mix). Iteration 370 spawns nothing, so it is not this change. The sweep's fixed `count: 383` will go red on such runs. - **`--sceneryshots`:** `SCENERY: PASS`, no script errors. All 27 things were shot, with 0 calls and heat 0.0 for each, the hydrant included; the reeds were skipped because they have no solid. The glass pane broken in front of a witness still counts as Vandalism (heat 1.0). The other cases:   - A shot into the air: 0 calls.   - Somebody 1.5 m beside the shooter: 0 calls.   - A shot 1.0 m past a person: 4 calls, heat 1.0. - **Breaking the new check** (`--scenery-break=calls`): `SCENERY: FAIL (30)`. Every kind gives "4 calls, Called in", and so do the shot into the air and the person beside the shooter, so the check can fail. The entry says FAIL (29); I got 30, which is minor and not looked into. - **`--police`:** `PO
+
+- 2026-12-07 15:08 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 14 min, the Mac's pool at 0 lines, so P82 added (17 lines left in `tools/pool_seed.md`) · The "For walaby to try" list is true (the seed, 15:08). For each item in NOW.md' ...
 
 ## Back to Claude
 
