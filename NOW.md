@@ -35,6 +35,7 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 70: weather looks: the sky under cloud, the fog's look, the bolt and scorch · core/night_look.gd, core/haze.gd (look only), a new core/sky_cloud or bolt look, shaders/, tools/weather_look2* · since 2026-12-07 07:17
 - PC 2 · item 68: weather looks: rain, wet road, umbrella, cover markers · core/rain.gd, shaders/wet road, art/umbrella*, mods/base/models/umbrella*, block cover markers, tools/weather_look* · since 2026-12-07 06:50
 - Mac 3 · item 152, Weather WS5: people · core/ambient.gd, core/far_crowd.gd, core/npc.gd, the crimes' sight, tools · since 2026-12-07 06:46
 - Mac 2 · item 151, Weather WS4: grip · core/vehicle.gd, mods/base/drivers/, tools/ (--weathers=grip) · since 2026-12-07 06:46
