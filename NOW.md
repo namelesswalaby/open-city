@@ -40,7 +40,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 23:15). The game now keeps `user://` file ... · the files its item names · since 2026-12-06 23:28
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
 - Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers start from the ... · the files its item names · since 2026-12-06 23:59
-- Mac · item 112, Ada: the people's day, what the town does by the hour (a design; nothing built) · DEVLOG.md · since 2026-12-07 00:01
 - PC 2 · item 57, Stanehollow's pit in the map · tools/make_region.py, tools/check_earth.py, mods/base/maps/, DEVLOG.md · since 2026-12-07 00:09
 
 

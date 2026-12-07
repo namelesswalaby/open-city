@@ -32686,6 +32686,312 @@ hall on the under layer too, or retire it once every station is a scene. A porta
 its cut's width (the model scaled, or one for each width). A real light every few bays only if
 pictures at night ask for it (a cost to measure first).
 
+## Iteration 266 (2026-12-07 00:10): the people's day: what the town does by the hour (a design; nothing built)
+
+*Written by Claudia, on the Mac (Ada).*
+
+Queue item 112. walaby, 2026-12-06: "do we have a day/night cycle?", "yeah Ive never seen the map at
+night". The night landed (Iterations 217 and 222, Windows 80) and the town does not notice it: sixty
+people walk the pavements at 03:00 as at 13:00, ten cars drive, every shop stands open, and no
+policeman is anywhere until a crime calls one. This is the design for a town that keeps hours. Ada
+builds nothing: no code or data changed, only this entry and the questions at the end.
+
+### Part 0. What is there today (read, not run)
+
+- **The clock.** `base:time_of_day` moves an hour a real minute (`rules/day_length.json`, 24), from 16:30.
+  A guest shows the host's hour (`--nightjoin`, N4 and N5). A bed moves the hour when every sleeper is in
+  one (`core/home_bed.gd`). `core/daylight.gd` gives the light; lamps and headlights follow the light;
+  the share of lit windows follows the hour (`windows_lit` in `mods/base/looks/sky.json`, Windows 80).
+- **Who walks a street already follows the clock; how many does not.** Every resident has a job, its
+  hours and a block they do it at (`mods/base/people/jobs.json`), and `People.place(who, hour)` says
+  work or home. `who_for(cell)` in `mods/base/scripts/people.gd` puts on a block's pavement first
+  somebody whose place it is at this hour. But `ambient.gd` wants the Pedestrians rule's number at
+  every hour and picks a pavement at random (`loops.pick_random()`), and wants the Traffic rule's number
+  of cars at every hour. `core/far_crowd.gd` fills the distance from the same two rules.
+- **No shop shuts.** A shop is a building with `"enterable": true` and `"openings"`: a gap, no door. The
+  only door that locks is a home's (Iteration 235: the doorway's box is solid on every machine, the
+  locked doors in `Net.shared["home_doors"]`).
+- **The police do not patrol.** A unit exists only as a response (`mods/base/police/response.json`, the
+  ladder). A crime against a thing counts only if seen, by a person within 25 m or a police vehicle
+  that near; a crime against a person needs no witness.
+- **Nerve and temper** are each person's own, from their number (`core/npc.gd`), host only.
+- **There is no money** in `core/` or the script mods, so a shop today is a room, not a business.
+
+**An hour is a real minute.** That shapes everything below: a rush hour is one minute long, the pub's
+evening is four. Nobody can be watched walking home to bed. So the design is the *odds and the look* of a
+town keeping hours, not each person's day lived out. That is also the owner's line: a toybox, not a
+simulation; nobody is tracked while out of sight.
+
+### Part 1. The nine rules (this is where a mistake would multiply)
+
+- **R1. One form, two shapes, both already in the game.** A **curve**: `[[hour, value], ...]`, read
+  round the clock, straight lines between the points (Windows 80's `windows_lit`). A **span**:
+  `[from, until]`, a pair past midnight being a night span (`jobs.json`'s `hours`, `People.in_hours`).
+  Nothing by the hour uses a third shape. One reader, **`core/hours.gd`**: `Hours.curve(points, hour)`,
+  `Hours.within(span, hour)`, `Hours.table(file, key)`.
+- **R2. The schedules are files in `mods/base/hours/`**, one for each subject (`people.json`,
+  `traffic.json`, `shops.json`, `police.json`), each with an `about`; a mod's file of the same name
+  replaces the keys it names. A number that is one vehicle's or one person's stays in its own file.
+- **R3. Nothing new is sent.** Every machine has the host's hour and the same files, so anything that is
+  a function of the hour, the data and a thing's own fixed number is the same everywhere for nothing: a
+  door open or shut, a sign lit, the far crowd, the windows. What the host decides by chance (who is
+  put on which pavement) already goes out as bodies. `SYNC hours ... fingerprint` joins the other
+  `SYNC` lines so the two-copy test compares it.
+- **R4. Each thing goes in its own order.** Whatever a share switches (a far walker, a far car, a sign)
+  has a fixed number of its own and is there while that number is under the share, as Windows 80's
+  windows are. The same ones go first every night, nothing flickers, and no street empties on the stroke.
+- **R5. A rule's number is the number at 13:00.** Pedestrians 60 and Traffic 10 mean "at 13:00"; the
+  base curves read exactly 1.0 there (the check in T1 holds them to it). Every test stands its clock at
+  13:00 (Iteration 217), so every check sees what it saw: the load check stays 382 lines. The people's
+  curve never goes above 1.0, so Iteration 184's caps (the rules' numbers, for the whole game; 300
+  remembered) and Iteration 242's 60 are never passed. What is wanted is `min(round(rule x share),
+  the rule's most)`.
+- **R6. Nobody appears or vanishes in view because the hour turned.** When the number falls, those who
+  walk out of range are not replaced, and the rest are taken off only where no player can see them (the
+  test the cars use, `_in_view`), a few at a time. Today `while walkers.size() > want: ...queue_free()`
+  frees people in plain view: that stays only for a host turning the rule down by hand. The same for
+  cars (`reach.json`'s fade). A bed's jump of the hour is caught up the same way.
+- **R7. The kept city is not touched.** (a) No file in `hours/` goes into a square's stamp, and
+  `core/hours.gd` is not one of `core/baked.gd`'s `SHAPERS`: changing a closing time must not bake ten
+  thousand squares again. (b) Nothing by the hour is a node inside a kept piece: it is a number every
+  shader reads (as `oc_dark_share`), or a thing stood beside the square at run time by the hours'
+  keeper, as a home's door box is. (c) Opening hours are not written into block files (the PC's, and
+  generated): they are looked up by the block's kind and the building's id.
+- **R8. A shut door gives the player something.** Hours that only lock a player out are a nuisance. So
+  shut means: a quiet street with no witness, a place to break into, a patrol to dodge.
+- **R9. One rule turns it all off**: `base:town_hours` ("The town keeps hours", on). Off, every curve
+  reads 1 and every door is open: today's game. For hosts, and for a tool that sets a night hour for
+  another reason.
+
+### Part 2. The day (the base files' numbers; every one is data)
+
+| hours | on foot (of the rule) | cars (of the rule) | shops | the pub | police |
+|---|---|---|---|---|---|
+| 01 to 05 | 0.15 down to 0.1 | about 0.2 | shut; the filling station and hospital open | shut | no beat, a cruiser nearly always |
+| 05 to 07 | up to 0.65: the early shifts | up to 0.9 | the baker from 05 | shut | shift at 06 |
+| 08 | 1.0 | **1.4, the rush** | open at 08 | shut | beat from 07 |
+| 09 to 12 | 0.8 | 0.9 | open | open from 11 | two on the beat |
+| 12 to 14 | 1.0, lunch | 1.0 | open | open | |
+| 14 to 16:30 | 0.8 | 1.1 | open | open | shift at 14 |
+| 17 to 18 | 1.0 | **1.4, the rush** | shut at 18 | filling | |
+| 18:30 to 22 | 0.75 down to 0.5 | 0.9 down to 0.5 | shut, a few signs lit | busy | one on the beat, cruisers rising |
+| 22 to 01 | 0.5 down to 0.15 | 0.5 down to 0.25 | shut | last orders 22:30, shut at 23; the drunk on the streets to 01:30 | shift at 22 |
+
+    hours/people.json   "on_foot": [[0,0.3],[1,0.15],[3,0.1],[5,0.15],[6.5,0.5],[8,1.0],[9.5,0.8],[12,1.0],
+                                    [14,1.0],[15,0.8],[17,1.0],[18.5,0.75],[21,0.6],[23,0.45]]
+    hours/traffic.json  "cars":    [[0,0.3],[3,0.15],[5,0.3],[7,0.9],[8,1.4],[9.5,0.9],[12,1.0],[14,1.0],
+                                    [16,1.1],[17,1.4],[18.5,0.9],[21,0.6],[23,0.4]]
+
+A game starts at 16:30, so the first thing a new player meets, half a minute in, is the evening rush.
+
+### Part 3. Where people are
+
+1. **How many**: the Pedestrians rule times `on_foot` (R5, R6). At 03:00, six.
+2. **Which streets**: a pavement is picked by its block's **draw** at this hour, not at random.
+   `hours/people.json`, `"draw"`: block kind -> a curve, `"else"` for a kind not named. Homes draw in the
+   morning and the evening; shops and offices by day and nearly nothing at night; the works and docks at
+   their shift ends (06, 15); a park in daylight; the pub's block in the evening. `who_for` then finds,
+   as it does now, somebody whose place that block is at this hour.
+3. **The evening, a third place.** Today a person is at work or at home. `mods/base/people/evenings.json`
+   lists pastimes as `jobs.json` lists jobs: `{ "name": "The pub", "at": ["base:stanehollow_pub",
+   "base:shops"], "share": 4, "hours": [19, 23], "drinks": true }`, "A walk" (parks, 18 to 20:30), "The
+   shops" (17:30 to 19), "Stays in" (no place, the biggest share). Whose is which comes from their
+   number, so the same man is in the Plug and Feather every night. Work wins where the hours meet (bar
+   staff are behind the bar). `People.describe` gains `evening`, `evening_at`, `evening_hours`;
+   `People.place` answers with it; the census fingerprint takes it in.
+4. **The drunk: a manner.** `mods/base/people/manners.json`: `"drunk": { "speed": 0.7, "sway": 0.8,
+   "stops": [2, 6], "nerve": 0.3, "temper": 0.3, "fights_back": 0.3, "stands_blows": 0.5,
+   "witness": 0.5 }`: slower, off their line by up to 0.8 m and back (never off the pavement), standing
+   still now and then; bolder and quicker to anger (added to their own nerve and temper), easier to
+   floor, and only half as likely to count as a witness. Who: somebody whose pastime `drinks`, in the
+   pastime's `"after": [22, 1.5]`, half of them (`"share": 0.5`, by their number: the same half every
+   night, which is who they are). `"manner"` goes in the spawn data, as `"lost"` does, so every machine
+   can pose it; nerve and temper stay the host's. A drunk who squares up to a player at midnight where
+   his sober self would have run is the point.
+5. **The night's own people** are there already: the night watchman (21 to 06) and the hospital porter
+   are the ones met at the docks at 03:00.
+6. **In the distance** the far crowd's fill is times the same curve and the same draw, by each
+   stand-in's own number (R4), worked out on every machine from the shared clock as now.
+7. **Not in the first build**: anybody walking to a door and going in. People are put where they would
+   be. Coming *out* of a door (closing time, the morning) is T8.
+
+### Part 4. Shops and the pub, open and shut
+
+    hours/shops.json  "trades": { "shop":    { "open": [8, 18] },
+                                  "baker":   { "open": [5, 13] },
+                                  "pub":     { "open": [11, 23], "last_orders": 22.5, "sign": "#ffb060" },
+                                  "filling": { "open": [0, 24] } },
+                      "places": { "base:shops": { "*": "shop", "shop_n3": "baker" },
+                                  "base:retail": { "*": "shop" }, "base:filling_station": { "*": "filling" } }
+
+- **Which door.** A block made from data: the `openings` of the building named, read from the block's
+  record (no node of the square is needed, so a kept square is the same as a built one). A block that is
+  a scene: a marker at the doorway, `core/blocks/trade.gd` (the trade, the gap's width and height),
+  taken into the block's record by `core/block_scene.gd` as the other markers are. Placing it in
+  `stanehollow_pub.tscn` and the shops is the PC's (the map's lane): asked for, not done.
+- **Shut is four things**, all stood by the hours' keeper outside the square's kept pieces (R7):
+  the doorway's box solid on every machine (a guest predicts its own body, so its own machine must
+  have the wall; the home door's code shared, not copied); a shutter drawn in the gap (a plain box
+  until the PC models one); the room's lamp off; the sign dark. **Open after dark**: the sign lit (a lit
+  board costs nothing; its pool of light only near a player, by the city's rule for lamps).
+- **Nobody is trapped and nobody is moved.** The box lets out anybody inside the building's floor, as a
+  home's lets its owner through. A player inside at closing can stay.
+- **Inside when it is shut is trespass**: `mods/base/crimes/trespass.json`, heat 1, `"seen": true`.
+  At 03:00 nobody sees. That is R8.
+- **Breaking in** (a later step): the shutter takes harm and breaks (vandalism if seen) and a bell
+  rings for a minute, which counts as a witness for that long. What there is to take is not this
+  design's: there is no money yet.
+- **A keeper behind the counter** is a later step: one body for each open shop near a player, out of the
+  Pedestrians number, not on top of it.
+
+### Part 5. The police by the hour: fewer on foot, more cruisers
+
+What is more fun is that day and night are different problems, not that one is easier:
+
+- **By day** the crowd is the police: sixty witnesses, two officers on the beat among them, and slow
+  roads for everybody, the response included.
+- **By night** nobody sees a broken window. But a cruiser prowls, seen first by its headlights (Windows
+  80's pools), it counts as a witness within 25 m as any police vehicle does, and on empty roads the
+  response comes fast.
+
+    hours/police.json  "cruisers": [[0,1.0],[5,0.6],[7,0.3],[18,0.3],[21,0.8]]   patrol cars wanted in the traffic's reach
+                       "beat":     [[0,0],[6,0],[7,0.5],[9,2],[18,2],[20,1],[23,0]]   officers on foot wanted among the walkers
+                       "beat_at":  ["base:shops", "base:retail", "base:town_hall", "base:stanehollow_pub"]
+                       "shift":    { "at": [6, 14, 22], "lasts": 0.5, "units": -1, "reinforce": 2.0 }
+
+- A part of one is the odds of it, settled when the last patrol leaves, not every tick.
+- **Inside the caps**: a cruiser is one of the Traffic rule's cars and an officer on the beat one of the
+  Pedestrians rule's people. A cruiser's crew are made when it acts, as a response unit's are.
+- **A patrol that sees a crime is the first unit of the response**, from where it stands, not from
+  45 to 170 m off (`police.gd` adopts it into that player's ladder).
+- **The ladder is not changed by the hour.** How hard the police come stays the host's Police rule.
+- **The shift change** (built last, and only if walaby likes it): for half an hour of the game (30 real
+  seconds) at 06, 14 and 22 the patrols are off the street, a response is one unit short and the next
+  comes half as often. A window worth knowing.
+
+### Part 6. Traffic by the hour
+
+- **How many**: the Traffic rule times `cars`, and the spacing (one car for every 80 m of road) divided
+  by the same share: about 57 m at the rush, 530 m at 03:00, when ten cars become two.
+- **Which**: a vehicle's file may carry `"traffic_hours"` (a curve) beside its `"traffic_share"`:
+  lorries before dawn, buses by day. A driver's file (`mods/base/drivers/`) may carry `"hours"` the same
+  way: more of the hurried at the rush.
+- **Later, small**: the lights at junctions flash amber from 01 to 05 (`"lights_flash": [1, 5]`): the
+  main road drives through, the side road gives way, both of which traffic can already do. A drunk
+  driver after closing time needs new driving and is not in these steps.
+- The far cars follow the same curve by their own numbers (R4). The metro's timetable (Iteration 228)
+  can take a curve the same way; that is its design's, not these steps'.
+
+### Part 7. Lamps and windows
+
+Lamps and headlights follow the light and the windows a curve: Windows 80 did it, and nothing here
+changes it. Two things are left, both the PC's, both asked for rather than done: (1) one curve serves
+every building, so an office tower is as lit at 23:00 as a terrace; a curve for each kind of building
+(homes, work, else) needs the building's shader to know the kind, and `core/building_detail.gd` is in
+every square's stamp, so that is one bake of the whole map: worth doing once, with care; (2)
+`core/night_look.gd`'s own reading of `windows_lit` is the same sum as `Hours.curve` and can call it
+when the PC next opens that file.
+
+### Part 8. The cost, against Iteration 184's caps
+
+| | today | by the hour | against the caps |
+|---|---|---|---|
+| people on foot | 60 always | 60 at 08, 12 to 14 and 17; 6 at 03:00 | never above the rule (R5); the beat and a keeper come out of it |
+| a guest's share of the host's upload | about 137 kB/s | at 03:00 some 59 kB/s less (54 people at about 1.1 kB/s, Iteration 242) | lower at every hour but the peaks |
+| cars | 10 always | 14 for two real minutes in 24; 2 at 03:00 | under the rule's most (40); four more bodies at the rush, their cost to a guest **not measured** (T3 measures it) |
+| people remembered | 300 | 300 | unchanged: the evening and the manner are worked out from the number, not kept |
+| new bodies | | one shutter box for each shut shop near a player | static, no network |
+| new lights | | a sign's pool, near a player only | the lamps' own rule |
+| sent over the network | | `"manner"` in a walker's spawn data | nothing by the tick |
+
+### Part 9. What it does to a kept square
+
+Nothing, and T5's check holds it to that: the same square built and read back from its file shuts the
+same shop the same way; a square's stamp is the same before and after an opening hour is changed; the
+room's lamp that goes off is found by its name in a kept piece as in a built one (Iteration 213 puts the
+rooms' lamps back as nodes: Bea confirms it in T5's first hour, and if a kept lamp cannot be found the
+lamp stays on and the entry says so). The far tiles (Iteration 248) carry no door and no sign.
+
+### Part 10. Bea's items, in order, each with a check that can fail
+
+- **T1. `core/hours.gd`, `mods/base/hours/` with its README, the rule `base:town_hours`.** Nothing in
+  the game reads it yet. `tools/hours.gd` (`--hours`): the curve's values at eight hours against sums
+  made by the tool from the file's own text (Iteration 222's lesson: never through the game's reader),
+  the wrap past midnight, a night span, 13:00 reading exactly 1.0 for `on_foot` and `cars`, a mod's
+  file replacing one key, the rule off reading 1. **Break**: steps instead of straight lines.
+- **T2. People on foot by the hour** (`ambient.gd`, `core/far_crowd.gd`; R5, R6). `--hours=people`:
+  the number wanted at 03, 08, 13 and 22 against the file; a bot standing still while the clock runs
+  17:00 to 03:00 fast: the crowd falls to the number and **nobody is freed in a player's view**; a
+  guest's far crowd the same as the host's at 03:00; the guest's kB/s at 03:00 against 13:00. The six
+  tools that set a night hour (`crowd`, `folk`, `playtest`, `windows`, `shots`, `blockscene`) are read,
+  and each either takes the new number (said in the entry: stricter or looser) or turns the rule off.
+  **Breaks**: the curve ignored; freed in view.
+- **T3. Traffic by the hour** (`ambient.gd`; not beside T2, the same file). `--hours=traffic`: wanted at
+  03, 08, 13, 17 against the file; more cars near at 08:00 than at 13:00 and no more than two at 03:00;
+  nothing taken away in view as the rush ends (`--popin` still passes); the cost of four more cars to a
+  guest. **Break**: the curve ignored.
+- **T5. Shops and the pub** (may run beside T2 or T3: the keeper in `core/hours.gd`, the home door's
+  box, `crimes/trespass.json`). `--hours=shops`, host and guest: at 12:00 both bots walk in; at 03:00
+  both are stopped at the door, **each on its own machine**; a bot inside at closing walks out and was
+  never moved; trespass only when seen; the pub open 11 to 23 from the file; the kept square's three
+  checks of Part 9. **Break**: shut on the host only (the guest walks in on its own screen).
+- **T4. Where: the draw and the evening** (`core/people.gd`, `people/evenings.json`, `ambient.gd`).
+  `--hours=where`: nobody of the census is placed at an office at 03:00; the pub's people are at the pub's
+  block at 20:00; of the walkers put out at 13:00 more are on the shops' pavements than the homes', and
+  the other way at 20:00; the census fingerprint the same on host and guest (a stored fingerprint in an
+  old check changes: say which). **Break**: the draw ignored.
+- **T6. The drunk** (after T4). `--hours=drunk`: at 23:30 by the pub at least one walker with the manner,
+  at 13:00 none; slower, off their line and **never in the road** (`--walkabout` passes at 23:30); a shot
+  that sends their 13:00 self running does not move them; the guest sees the manner. **Break**: the
+  manner not applied.
+- **T7. Cruisers and the beat** (`police.gd`, `ambient.gd`). `--hours=police`: a cruiser among the
+  traffic at 02:00 and the cars still within the rule; a window broken 20 m from a cruiser with nobody
+  about raises heat, and with the cruiser gone does not; an adopted patrol reaches the player sooner
+  than a unit sent. **Break**: the cruisers' curve ignored.
+- **T8, after walaby's answers, each small**: the shift change; flashing lights at night; people who
+  come out of a door (closing time, the morning); a keeper in a shop; breaking in and the bell.
+- **For the PC, through Claudia's queue**: the `trade.gd` marker in the pub's and the shops' scenes; a
+  shutter and a sign to look at; the windows by kind of building (Part 7).
+
+### Part 11. Against the bar
+
+What the best crime sandboxes of the PS2 era did with the time of day, from what is known of them
+(nothing of theirs is used):
+
+- **A clock at an hour a minute**, on the screen. Ours runs at the same pace. Whether the hour is on
+  our screen was **not checked** here; if it is not, it should be, and it is one line of T1.
+- **The sky, the lamps, headlights, lit windows.** We have these.
+- **Fewer people and cars at night**, and in the later ones **different people**: each district had its
+  own table of who walks and what drives, with columns for day and night, so the night had its own
+  sorts and the docks at dawn their lorries. After T2 to T6 we have the number, the place and the drunk.
+  We do not have night people of other sorts (the base game has one pedestrian file), and the tables go
+  by a block's kind, not by a district.
+- **Weather that turned with the clock.** We have none. Not this design.
+- **Jobs offered only at certain hours, and a bed that passed the time.** We have the bed and no jobs.
+- **Shops mostly never shut, and nobody had a home or a day.** Here this design goes past the crime
+  games. One school-yard game of the era ran a whole timetable (lessons, a curfew, patrols stricter
+  after dark, trespass by the hour) and showed the trap: hours that only lock you out. Hence R8.
+- **Police on foot and in cars on patrol, at every hour, the same by day and night.** We have **no
+  patrol at all** until T7, at any hour: that is under the bar today, whatever the clock says.
+
+**What this still lacks when every step is in**: weather; other sorts of people by night and by
+district; anybody seen walking from home to work (they are put where they would be); a business with
+money in it, so that a shop being open matters beyond its door; a week (every day is the same day).
+
+### What was verified, and what was not
+
+- **Verified**: nothing was run. No code or data changed, so no load check. The facts of Part 0 were read
+  in the files named, today.
+- **Not verified**: every number in Parts 2 to 6 is a first guess to be played, not a measured one. The
+  cost of four more cars to a guest. Whether a kept square's room lamps can be found by name (Part 9).
+  Whether the hour is shown on the screen. Whether a block scene's markers reach its record in the way
+  T5 assumes (`core/block_scene.gd` was looked at, not read through).
+
+### Backlog
+
+T1 to T7 above, in that order, for Claudia to queue (T1, then T2; T5 beside T2 or T3). The PC's three
+asks go to its queue. Five questions are under "Questions for walaby".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -33380,6 +33686,17 @@ pictures at night ask for it (a cost to measure first).
   walaby to try".
 
 ## Questions for walaby
+- **The people's day: five things that are yours to say** (Iteration 266, 2026-12-07 00:10; the design is that entry).
+  (1) A shut shop is locked: its door is a wall to anybody outside, nobody inside is trapped or
+  moved, and being inside after hours is trespass if somebody sees. Breaking in comes later.
+  Default: so. (2) The police at night: nobody on the beat, more cruisers, and by day the other way
+  round; and a shift change at 06, 14 and 22, thirty real seconds when the patrols are off the street
+  and a response is a unit short. Default: the patrols yes; the shift change built last, unless you
+  say no. (3) How empty the night is: at the rules as they stand, six people on foot and two cars
+  near you at 03:00, sixty and ten at 13:00, fourteen cars at the rush. Default: as written, until
+  you have played it; every number is in a file. (4) A week (a market day, a day the shops stay
+  shut)? Default: no, every day is the same day. (5) An hour is a real minute, so a rush lasts one
+  minute and the pub's evening four. Default: keep it; a host can lengthen the day in the rules.
 - **Stanehollow and the old quarry: three things that are yours to say** (Windows 84, 2026-12-06 20:58; the
   design is that entry). (1) The pit's bottom is two thirds under water (4 m deep, 11 m under the
   33 m drop called the Leap) and one third dry, so a car can be driven to the bottom and a boat run
