@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 6 · item 81, the kept city step 5 second half: the title screen and the idle bake · core/baked.gd, core/city.gd (small), core/ui.gd (the count), tools/bake.py, tools/bake.gd, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:33
 - PC 2 · item 52, Stanehollow step 4: the pub, the Plug and Feather (stanehollow_pub on [71,54]) · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 21:43
 - Mac 4 · item 100, the people: play the town and mend what is busted, and a bigger crowd measured · core/people.gd, core/npc.gd, mods/base/scripts/, tools/, DEVLOG.md · since 2026-12-06 21:05
+- Mac 2 · item 102, `--waytraffic` on Stanehollow's streets · tools/, core/ways.gd (only if a fault), DEVLOG.md · since 2026-12-06 21:44
 
 
 
@@ -115,8 +116,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 100. [vera] **Check Iteration 238 (2026-12-06 21: 41): player homes H5, the wardrobe: the look chosen, kept, sent on ...** (pushed 21:42, 05e5fd4; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 05e5fd4`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 101. [vera] **Check Iteration 239 (2026-12-06 21: 43): earthworks, the land cut over an area, with `--earth`** (pushed 21:43, 86e190b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 86e190b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
-
-102. [bea] (alongside) **`--waytraffic` on Stanehollow's streets** (Windows 84 (c) and Windows 86; walaby, 2026-12-06 21:00: "id like to focus on the mill town and the old quarry"; queued by Claudia 21:45). The PC's step 1 is in (Windows 86): the link meets Quarry Road's west end (6950, 5450), both streets are `main_street`, 16 squares are in `"districts"`. Run `-- --host --waytraffic` on the map as pushed, and if it has no option for a place, make one that drives a car and a walker from the city's end of the link to the cross and round Back Walls. Verdicts: cars keep to the street and reach the cross, people walk its pavements, nothing leaves the strips. Show it can fail. Say what a block set on open country does at its corner where a way joins (the PC's trial found a 128 m2 overlap of a way's pavement over a block's ring at each of four junctions; its default, `"pavement_ring": false` in the town's scenes, stands unless you find the junction code should take the ring's corner: say which in the entry). Files: `tools/`, `core/ways.gd` only if a fault is plainly there, `DEVLOG.md`.
 
 
 
