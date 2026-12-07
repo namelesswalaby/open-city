@@ -21,6 +21,16 @@ extends RefCounted
 ## that is not a place of it. A refused line is left out and named in `faults`.
 
 const LIES := ["open", "deck", "under"]
+const Batch := preload("res://core/batch.gd")
+const Look := preload("res://core/look.gd")
+
+## P3, the look's models (the PC's lane: art/tunnel.py): a ref ("base:models/x.glb") with its glowing
+## roles -> the model flattened once, each glowing role a surface of its own that glows. Kept.
+static var _dressed: Dictionary = {}
+## The render layer of what is under the land (the box and its bays): the sun and moon leave it out
+## (core/main.gd), so a box in the day reads dark, lit by the sky's fill and its lamps' glow.
+const UNDER_LAYER := 1 << 19
+var bays := 0                       # bays dressed so far (the checks read it)
 
 ## Every line read: name -> {
 ##   "name", "title", "kind" (the kind's id), "form" (the kind's file),
@@ -217,6 +227,8 @@ func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dicti
 	var body: StaticBody3D = null
 	var pieces := 0
 	var shapes := 0
+	var dress: Dictionary = {}          # P3: a bay model's ref -> [its look entry, [transforms]]
+	var fill := 1.0                     # P3: how much of the sky's fill light reaches in (the look's "fill")
 	for u: Array in _under:
 		if not (u[6] as Rect2).intersects(sq):
 			continue
@@ -230,6 +242,7 @@ func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dicti
 			var form: Dictionary = line["form"]
 			var box: Dictionary = form["box"]
 			var look: Dictionary = form.get("look", {}) if form.get("look") is Dictionary else {}
+			fill = clampf(float(look.get("fill", 1.0)), 0.0, 1.0)
 			var a := a3.lerp(b3, tt[0]) - o
 			var b := a3.lerp(b3, tt[1]) - o
 			if a.distance_to(b) < 0.01:
@@ -282,6 +295,31 @@ func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dicti
 					_quad(rails, a + r - w + h, a + r + w + h, b + r + w + h, b + r - w + h, y, steel)
 					_quad(rails, a + r - w, a + r - w + h, b + r - w + h, b + r - w, -x, steel)
 					_quad(rails, b + r + w, b + r + w + h, a + r + w + h, a + r + w, x, steel)
+			# P3: the look's bay (sleepers, cable runs, lamps, the lining's ribs), one every `every`
+			# metres along the stretch, owned by the square its middle is in, never into a hall.
+			var bay: Dictionary = look.get("bay", {}) if look.get("bay") is Dictionary else {}
+			var da: float = u[7]
+			var db: float = u[8]
+			var every := float(bay.get("every", 0.0))
+			if str(bay.get("model", "")) != "" and every > 0.5 and db - da > 0.01:
+				var d0 := da + (db - da) * float(tt[0])
+				var d1 := da + (db - da) * float(tt[1])
+				var kk := ceili(d0 / every - 0.5)
+				while (kk + 0.5) * every < d1:
+					var d := (kk + 0.5) * every
+					kk += 1
+					if not (_boxed(u[0], d - every * 0.5) and _boxed(u[0], d + every * 0.5)):
+						continue          # (past the stretch's end: out of a portal's face)
+					var clear_of_hall := true
+					for cv: Array in _carve.get(u[0], []):
+						if d + every * 0.5 > float(cv[0]) and d - every * 0.5 < float(cv[1]):
+							clear_of_hall = false
+					if not clear_of_hall:
+						continue
+					var ref := str(bay["model"])
+					if not dress.has(ref):
+						dress[ref] = [bay, []]
+					dress[ref][1].append(Transform3D(basis, a3.lerp(b3, (d - da) / (db - da)) - o))
 	if pieces == 0:
 		return {"pieces": 0, "shapes": 0, "surfaces": 0}
 	var holder := Node3D.new()
@@ -290,18 +328,91 @@ func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dicti
 	lining.commit(mesh)
 	rails.commit(mesh)
 	for i in mesh.get_surface_count():
-		var m := StandardMaterial3D.new()
-		m.vertex_color_use_as_albedo = true
-		m.roughness = 0.95 if i == 0 else 0.5
-		m.metallic = 0.0 if i == 0 else 0.6
-		mesh.surface_set_material(i, m)
+		mesh.surface_set_material(i, under_material(fill, 0.95 if i == 0 else 0.5, 0.0 if i == 0 else 0.6))
 	var mi := MeshInstance3D.new()
 	mi.name = "Box"
 	mi.mesh = mesh
+	mi.layers = UNDER_LAYER
 	holder.add_child(mi)
 	holder.add_child(body)
+	for ref: String in dress:
+		var dm := _dress_mesh(dress[ref][0], fill)
+		if dm != null:
+			var mmi := Batch.many(dm, dress[ref][1])
+			mmi.name = "Bays"
+			mmi.layers = UNDER_LAYER
+			holder.add_child(mmi)
+			bays += (dress[ref][1] as Array).size()
 	root.add_child(holder)
 	return {"pieces": pieces, "shapes": shapes, "surfaces": mesh.get_surface_count()}
+
+
+## P3: the material of what is under the land: vertex colours (a batch's tint as Batch's own, when
+## `batch`), with only `fill` of the sky's fill light (ambient occlusion, which leaves direct light and
+## glow alone): the sky's fill reaches into a box the way it reaches an open street, so without this a
+## tunnel reads as a lit room. Kept, one for each set of numbers.
+static var _under_mats: Dictionary = {}
+static func under_material(fill: float, rough: float, metal: float, batch := false) -> ShaderMaterial:
+	var key := "%s|%s|%s|%s" % [fill, rough, metal, batch]
+	if _under_mats.has(key):
+		return _under_mats[key]
+	var sh := Shader.new()
+	sh.code = Look.with_snap("""shader_type spatial;
+void vertex() {
+	%s
+	//@snap
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = %.3f;
+	METALLIC = %.3f;
+	AO = %.3f;
+	AO_LIGHT_AFFECT = 0.0;
+}
+""" % ["COLOR.rgb *= mix(vec3(1.0), INSTANCE_CUSTOM.rgb, COLOR.a);" if batch else "", rough, metal, fill])
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	_under_mats[key] = m
+	return m
+
+
+## P3: whether the line's box runs at `along` metres (an under stretch covers it).
+func _boxed(name: String, along: float) -> bool:
+	for u: Array in _under:
+		if u[0] == name and along >= float(u[7]) - 0.01 and along <= float(u[8]) + 0.01:
+			return true
+	return false
+
+
+## P3: the model a look entry names ({"model": "base:models/x.glb", "glow": {role: "#rrggbb"},
+## "glow_power": n}), flattened, each glowing role a surface lit by Look (no light of its own:
+## a lamp that glows, not one that lights). null when none is named or the file is missing.
+static func _dress_mesh(e: Dictionary, fill := 1.0) -> ArrayMesh:
+	var ref := str(e.get("model", ""))
+	if ref == "":
+		return null
+	var glow: Dictionary = e.get("glow", {}) if e.get("glow") is Dictionary else {}
+	var power := float(e.get("glow_power", 3.0))
+	var key := "%s|%s|%s|%s" % [ref, str(glow), power, fill]
+	if _dressed.has(key):
+		return _dressed[key]
+	var mod := Mods.dir_of(ref.get_slice(":", 0)) if ref.contains(":") else Mods.dir_of("base")
+	var path := mod.path_join(ref.get_slice(":", 1) if ref.contains(":") else ref)
+	var model: Node3D = Mods.model(path)
+	var roles: Array = glow.keys()
+	var mesh := Batch.flatten(model, {"separate": roles}) if model != null else null
+	if model != null:
+		model.free()
+	else:
+		push_warning("Lines: the look's model '%s' was not found; the plain box is drawn." % ref)
+	if mesh != null:
+		if fill < 1.0:
+			mesh.surface_set_material(0, under_material(fill, 0.95, 0.0, true))
+		for i in roles.size():
+			var c := Color(str(glow[roles[i]]))
+			mesh.surface_set_material(i + 1, Look.mat(c, {"rough": 0.4, "glow": c, "glow_power": power}))
+	_dressed[key] = mesh
+	return mesh
 
 
 ## The parts of [t0, t1] of an under stretch `u` where its box is built: a station's hall stands
@@ -718,7 +829,15 @@ func _build_portal(p: Dictionary, holder: Node3D, o: Vector3) -> int:
 	n += _span(st, body, f, Vector3(-out, top, 0.0), Vector3(out, top + 0.5, z1), col)
 	n += _span(st, body, f, Vector3(inner, -0.5, 0.0), Vector3(out, top, z1), col)
 	n += _span(st, body, f, Vector3(-out, -0.5, 0.0), Vector3(-inner, top, z1), col)
-	_commit(st, "Portal", holder, body)
+	# P3: the look's headwall drawn in place of the grey boxes; the solids above stay as they are.
+	var dm := _dress_mesh(pf) if str(pf.get("model", "")) != "" else null
+	if dm == null:
+		_commit(st, "Portal", holder, body)
+		return n
+	var mmi := Batch.many(dm, [f])
+	mmi.name = "Portal"
+	holder.add_child(mmi)
+	holder.add_child(body)
 	return n
 
 

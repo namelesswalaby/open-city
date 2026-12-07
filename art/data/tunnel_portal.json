@@ -1,0 +1,54 @@
+{
+  "model": "tunnel_portal",
+  "file": "mods/base/models/tunnel_portal.glb",
+  "bytes": 18816,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 240,
+  "size_m": [
+    18.1,
+    14.35,
+    7.24
+  ],
+  "roles": [
+    "cable",
+    "cess",
+    "concrete",
+    "coping",
+    "dark",
+    "grime",
+    "lamp",
+    "pipe",
+    "rib",
+    "sleeper",
+    "soot",
+    "steel",
+    "stone"
+  ],
+  "notes": "The metro portal's headwall: origin at the portal on the rail's floor, box into -Y; a stone face with a frame, coping, a blank panel, buttresses, two glowing lamps (role lamp), and the slab and side blocks over core/lines.gd's stand-in solids. Not solid.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "tunnel_portal",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 240,
+      "roles": [
+        "stone",
+        "coping",
+        "dark",
+        "steel",
+        "lamp",
+        "concrete",
+        "grime",
+        "soot"
+      ]
+    }
+  ]
+}

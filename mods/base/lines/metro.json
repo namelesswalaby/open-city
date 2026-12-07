@@ -30,17 +30,31 @@
   "crawl": 3.0,
   "clear_after": 20.0,
   "look": {
-    "_about": "How its open and deck stretches are drawn (core/ways.gd, _build_rail): the bed between the walls, the rails, a deck's slab, a cut's walls.",
-    "bed_color": "#57524a",
+    "_about": "How its open and deck stretches are drawn (core/ways.gd, _build_rail): the bed between the walls, the rails, a deck's slab, a cut's walls; and the box under the land (core/lines.gd, build_box): its lining in bed_color and wall_color, and \"bay\", a model laid every `every` metres along it (the PC's P3, art/tunnel.py: sleepers, cess paths, ribs, cables, soot, lamps). A bay's \"glow\" names the model's roles that glow and in what colour (no lamp is a light of its own: the box is lit by its lamps' glow), \"glow_power\" how bright. \"fill\" is how much of the sky's fill light reaches into the box (0 to 1; the rest is taken away as ambient occlusion, so the lamps' glow is untouched; the sun and moon never reach it). Without it, and with light colours, the box reads as a lit room.",
+    "bed_color": "#2b2926",
     "rail_color": "#6f6e6a",
     "deck_color": "#4a4a4c",
-    "wall_color": "#8a877f"
+    "wall_color": "#3b3934",
+    "bay": {
+      "model": "base:models/tunnel_bay.glb",
+      "every": 6.0,
+      "glow": {
+        "lamp": "#ffd9a0"
+      },
+      "glow_power": 2.5
+    },
+    "fill": 0.35
   },
   "portal": {
-    "_about": "Where an under stretch meets an open one (M5): the hole the line opens over the box, from the portal this far in (metres), the box's outer width and 1.5 m more each side; the stand-in headwall (core/lines.gd) reaches 1.5 m past the hole and is built until the PC's look (P3) replaces it.",
+    "_about": "Where an under stretch meets an open one (M5): the hole the line opens over the box, from the portal this far in (metres), the box's outer width and 1.5 m more each side; the headwall's solids (core/lines.gd) reach 1.5 m past the hole. \"model\" is what is drawn over them (the PC's P3, art/tunnel.py, built for reach 12 and past 1.5: change them together), its glowing roles as a bay's; without a model the solids are drawn as plain boxes in \"color\".",
     "reach": 12.0,
     "past": 1.5,
-    "color": "#8f8d88"
+    "color": "#8f8d88",
+    "model": "base:models/tunnel_portal.glb",
+    "glow": {
+      "lamp": "#ffd9a0"
+    },
+    "glow_power": 2.5
   },
   "stand_in": {
     "_about": "A station of plain grey boxes, built by core/lines.gd where a station's block has no scene yet (the PC's scene of the same name wins when it lands: mods/<mod>/blocks/<name>.tscn). In the station's own space: origin on the rail's floor at its place, +z along the line, +x to its right. The hall (width, clear, length), the two platforms (their edge from the middle, width, height, the ramp down at each end, the floor left clear past its foot), the stair on the +x platform (width, rise per metre, where along the hall its foot is), the hole's margin round the stair, and how far the surround reaches past the hole.",
@@ -63,7 +77,7 @@
     },
     "margin": 1.2,
     "surround": 1.5,
-    "color": "#9a9a98",
+    "color": "#6c6962",
     "board_color": "#202326"
   }
 }

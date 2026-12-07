@@ -126,6 +126,8 @@ func _ready() -> void:
 			map = load("res://tools/lines.gd").made_map(map)
 		elif arg == "--lines":                 # the metro's check: the ways tool's map and a line (tools/lines.gd; Iteration 228, Part 7)
 			map = load("res://tools/lines.gd").made_map(map)
+		elif arg == "--tunnel-look":           # the tunnel's look (the PC's P3): the lines tool's map (tools/tunnel_look.gd)
+			map = load("res://tools/lines.gd").made_map(map)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--town=")):
 		if not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
 			map_id = MAP_ID
@@ -537,6 +539,10 @@ func _ready() -> void:
 			var station_tool: Node = load("res://tools/station.gd").new()
 			add_child(station_tool)
 			station_tool.run(self)
+		elif arg == "--tunnel-look":     # check: the metro tunnel's look, its bays, its portal; pictures with a window (tools/tunnel_look.gd; the PC's P3), then quit
+			var tl_tool: Node = load("res://tools/tunnel_look.gd").new()
+			add_child(tl_tool)
+			tl_tool.run(self)
 		elif arg == "--popin":           # development tool: traffic popping in and out of sight on the motorway, host and guest (tools/popin.gd; item 64), then quit
 			var popin_tool: Node = load("res://tools/popin.gd").new()
 			add_child(popin_tool)
@@ -1263,6 +1269,10 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 80.0
 	world.add_child(sun)
+	# What is under the land (the metro's box and its bays: core/lines.gd's UNDER_LAYER) is never lit by
+	# the sun or the moon, whose shadows do not reach that far: only the sky's fill and its own lamps (P3).
+	for l: DirectionalLight3D in [sun, moon]:
+		l.light_cull_mask &= ~load("res://core/lines.gd").UNDER_LAYER
 
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.36, 0.52, 0.74)

@@ -1,0 +1,55 @@
+{
+  "model": "tunnel_bay",
+  "file": "mods/base/models/tunnel_bay.glb",
+  "bytes": 33420,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.23,
+  "triangles": 504,
+  "size_m": [
+    8.4,
+    6.0,
+    4.5
+  ],
+  "roles": [
+    "cable",
+    "cess",
+    "concrete",
+    "coping",
+    "dark",
+    "grime",
+    "lamp",
+    "pipe",
+    "rib",
+    "sleeper",
+    "soot",
+    "steel",
+    "stone"
+  ],
+  "notes": "The metro box's dress, one 6.0 m bay, centred on the rail's floor between the tracks: sleepers, cess paths, a lining rib, grime and soot, cables on the right wall, a drain pipe, two glowing lamps (role lamp). Not solid.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "tunnel_bay",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 504,
+      "roles": [
+        "sleeper",
+        "cess",
+        "rib",
+        "grime",
+        "soot",
+        "steel",
+        "cable",
+        "pipe",
+        "lamp"
+      ]
+    }
+  ]
+}

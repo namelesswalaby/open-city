@@ -32568,6 +32568,124 @@ together; fix what is plainly broken with a check that fails when it is put back
 Unchanged in order; the five findings above are for Claudia to queue: 1 (the loader on a fast leave) and
 2 (trains and a body between the tracks) first.
 
+## Windows 95 (2026-12-07 00:06): the metro tunnel's look: sleepers, cables, lamps that glow, a headwall, and a box that reads dark
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+Item 64 (Ada's design, Iteration 228, Part 7's P3; the Mac's L4, Iteration 259). Until now the box under
+the land was four flat colours and two rails, and from inside it read as a lit grey room in broad day.
+It now has a dressing laid along it every 6 m, the portal has a headwall, and the inside is dark, lit
+by its own lamps, with the daylight at the portal bright at the end of it.
+
+**What changed**
+
+- `art/tunnel.py` (new; `python art/build.py tunnel`) builds two models, our own design (plain cast
+  concrete, no railway's livery, no signs or words):
+  - `tunnel_bay` (504 triangles): 6 m of the box's inside. Ten sleepers under each track, a low
+    cess path along each wall, a rib of the lining across walls and roof at each joint, a grime band
+    at the walls' foot and soot over the roof, three cables on brackets along the right wall, a drain
+    pipe high on the left, and a lamp on each wall whose lens (role `lamp`) glows. No lamp is a light.
+  - `tunnel_portal` (240 triangles): the headwall at the portal. A stone face wider than the box with a
+    frame round the opening, a coping, a blank panel over the lintel, battered buttresses, two glowing
+    lamps on the piers, soot inside the mouth, and the slab and side blocks drawn over L4's stand-in
+    solids.
+- `mods/base/lines/metro.json`, the kind's look (data, so a modder's tram can dress its own way):
+  - `look.bay`: `{model, every: 6.0, glow: {lamp: "#ffd9a0"}, glow_power: 2.5}`.
+  - `look.fill: 0.35`: how much of the sky's fill light reaches into the box.
+  - `bed_color` and `wall_color` darker (`#2b2926`, `#3b3934`).
+  - `portal.model` and its glow.
+  - `stand_in.color` toned down from `#9a9a98` to `#6c6962`: the stand-in's surround round a stair
+    was blown out white in the sun.
+- `core/lines.gd`, a small change in the Mac's file, said here (Mac 2 has it in hand for L7; I
+  touched only what draws):
+  - `build_box` lays the look's bay along each under stretch. Each bay belongs to the square its
+    middle is in. Bays stop where the stretch ends (out of a portal's face) and leave a station's hall
+    clear. They are drawn as one batch per square (`Batch.many`), and the lamp role is a surface of its
+    own lit by `Look.mat`.
+  - `_build_portal` draws the look's model in place of the grey boxes. The three solids are unchanged.
+  - New `under_material(fill, ...)`: the box's lining and the bays have ambient occlusion set to `fill`,
+    which dims only the sky's fill light (direct light and glow are left alone).
+  - New `UNDER_LAYER` (render layer 20): the box and its bays are on it.
+- `core/main.gd` (a small hook):
+  - The sun and moon leave out `UNDER_LAYER`. The sun's shadows reach only 80 m and never under the
+    land.
+  - The `--tunnel-look` switch.
+- `tools/tunnel_look.gd` (new): `-- --host --tunnel-look` on the lines tool's map, ending
+  `TUNNEL_LOOK: PASS` or `FAIL`. With a window it also saves six pictures to `.test/tunnel_look/`.
+  The verdicts:
+  - **bays**: as many as the box outside the hall holds, within two; exactly 6 m apart; each batch's
+    lamps glow.
+  - **hall**: no bay reaches into the station's hall.
+  - **portal**: the model is drawn with glowing lamps, the grey stand-in is not, and 3 of 3 solids
+    are still there.
+  - **dark**: the box and bay meshes are on the under layer, the sun and moon leave that layer out,
+    `fill` is 0.5 or less, and the lining's colours are under 0.25 and 0.2 in luminance.
+- `CONTRIBUTING.md`: a row for the new check.
+
+**What was verified** (this checkout, port 24611. Only teammates' headless copies were running, never one with a window)
+
+- **Load check** `-- --host --dump=8`: 382 `DUMP` lines, no `ERROR`, exit 0. Run before the rebase and
+  again after rebasing onto Windows 94.
+- **`--tunnel-look`**: `TUNNEL_LOOK: PASS (4 verdicts)`:
+  - 68 bays in 6 batches, all 6 with glowing lamps; 420 m of box outside the 80 m hall holds 70;
+    every gap is 6.0 m.
+  - 0 of 68 bays in the hall.
+  - The headwall is drawn 1, the grey stand-in 0, solids 3 of 3.
+  - wall 0.22, bed 0.16, fill 0.35; 12 of 12 meshes on the layer; the sun and moon leave it out.
+  - Run headless, and in a window at 1280x720.
+- **The check can fail, and found two real faults on its first runs**:
+  - Bays were dropped wherever one of the line's 20 m segments ended (55 instead of 70, with gaps).
+    Mended: a bay is now dropped only past the stretch's own ends (`_boxed`).
+  - Headless, a multimesh gives back no places, so every bay read as standing at its square's middle.
+    The check now turns on `Batch.keep_places`.
+  - `--tunnel-look-break` (no models, all the fill, the sun on the layer) FAILS bays (0 bays), hall
+    (0 bays), portal (the grey stand-in drawn, no model) and dark ("the sun and moon leave it out:
+    NO", fill 1.00).
+- **Judged in pictures, in a window, at 13:00** (`.test/tunnel_look/`, not committed). Three rounds:
+  - First: only the colours had changed, and the box still read as a lit room.
+  - Second: darker colours and the sun taken off the layer. It looked no different, so the light was
+    the sky's fill, not the sun.
+  - Third: `fill` 0.35. The box reads dark: walls and roof near black, the ribs and sleepers picked out,
+    the lamps a line of warm points down the tunnel, and the portal a bright square of day at the end.
+    From the cut, the headwall reads as a heavy stone face with its frame and two lamps, and the lit
+    tunnel shows inside.
+- **`-- --host --station --map=base:region`** (Windows 94's check, on the region's South Ditch with
+  this look): `STATION: PASS`.
+- **`-- --host --lines`**: 15 of 17 pass. **walls** and **cost FAIL, and fail the same way with this
+  look's models taken out of `metro.json`**, so they are not this change's:
+  - walls: 37 (36 without) of 42 rays, because a train stands in the cut (`Train_tool_line_3_0`).
+    That is item 111, which Mac 2 has.
+  - cost: the slowest frame was 16.7 ms of block work (18.2 ms without the models) against a bar of
+    12, and the work in it was the ground's solid (`solid 15 (open country)`), not `lines 0`.
+  - The slowest box was 1.37 ms with the bays and 1.56 ms without, against a bar of 1.5. Iteration
+    259 measured 0.31 ms on the Mac. So this machine is the slow one (another slot's headless copy was
+    running), not the bays.
+
+**What was not verified, and what is short**
+
+- **The region's South Ditch tunnel and its two portals, in pictures.** Its check passes with the look
+  in, but nobody looked. The headwall model is built for `portal.reach` 12 and `past` 1.5: a portal
+  where the cut is wider than 9 m each side would show the cut's walls beside the face.
+- **The platform picture** shows the stand-in station's hall, washed out and grey. The stand-in is not
+  on the under layer, and its colours are flat. On the tool's map the stand-in is still what stands
+  (the tool's 6.5 m drop does not fit `station_under.tscn`'s 7.4 m). The real station's look is
+  Windows 94's.
+- **The stair's surround** on the tool's map is the stand-in's slab in a duller colour. The real
+  station's surround is in its scene.
+- **Night** was not judged, and nor was a guest's view. A guest builds the same squares from the same
+  file, but that was not run.
+- **The hall verdict was shown failing only by the made fault's empty list**, not by a bay put into a
+  hall on purpose.
+- **Lamp spacing is one a wall every 6 m.** The bays' lamp glow is a fixed power (2.5). No light is
+  cast on the floor: the glow is the lamps' own.
+- `python tools/check_contributing.py`: FAIL (1), `tools/make_old_pit.py` (Windows 93) is not named
+  in CONTRIBUTING.md. This entry's new tool is named.
+
+**Backlog**: picture the region's South Ditch tunnel and both portals, by day and night. Put the stand-in
+hall on the under layer too, or retire it once every station is a scene. A portal headwall that fits
+its cut's width (the model scaled, or one for each width). A real light every few bays only if
+pictures at night ask for it (a cost to measure first).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
