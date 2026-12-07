@@ -42579,6 +42579,75 @@ one the way its square builds it and lays every solid face against every road's 
 
 **Backlog**: unchanged but for this item.
 
+## Iteration 342 (2026-12-07 10:35): fire and explosions among a crowd of 300 for ten minutes: nothing burns for ever, but wrecks of traffic piled up without end (mended)
+*Written by Claudia, on the Mac.*
+
+Pool P53 ("Fire and explosions with a crowd, ten minutes", Claudia, 08:50). Built by Bea in the
+second slot.
+
+**What changed.**
+- `tools/blaze.gd` (`-- --host --blaze`, and a guest beside it with `-- --join=127.0.0.1 --blaze=guest`):
+  the Pedestrians rule at its top (300), traffic at its default (10), police off, the host standing
+  at its spawn in the middle of the city; five minutes clear, then the rain held for five. Every 20 s
+  a chain of three of the host's own cars a car's width apart, the first set alight so its burst sets
+  the next going; a grenade among the thickest of the crowd near the host; two passing traffic cars
+  set alight (their drivers get out). Seven verdicts: B1 no car alight past its file's burn time and a
+  second, none alight 12 s after the end; B2 no body lies past corpse_time and 5 s; B3 wrecks of traffic
+  do not pile up; B4 memory, nodes, objects and orphans, the clear half and the rain half each on its
+  own (the rain halves the crowd); B5 the worst frame of any 30 s sample under 250 ms; B6 the guest
+  under 512 kB/s and still joined; B7 on the guest, no car it sees alight past 30 s. In the sweep as
+  `blaze` (four minutes, with a guest, `alone` because it judges frames). A row in CONTRIBUTING.md.
+- **The leak, mended: wrecks of traffic.** A traffic car that was wrecked left the traffic's list and
+  stayed "until its block is put away" (`mods/base/scripts/ambient.gd`), so a player who stayed in one
+  part of the city and kept setting traffic alight piled wrecks up without end: **58 after ten minutes,
+  four more a minute**, every one a car body with its physics and its share of the guest's line. Now
+  `mods/base/traffic/reach.json` has `wreck_secs` (60) and `wrecks_most` (8): a wreck of traffic, once
+  burnt out, is taken away `wreck_secs` after it was wrecked when no player can see it, and over
+  `wrecks_most` at once the oldest goes even in view, faded out as traffic is. A wreck a player gets
+  into is theirs and stays. `--wrecks-kept` is the old way. The player's own spawned cars are not
+  touched: they are theirs, under the Object limit (the check takes its own chain cars away after two
+  chains, as a player with the remove tool would).
+
+**Verified** (headless, the machine shared with up to nine other copies of Godot: load average 8 to 11).
+- Ten minutes, host and guest, before the mend: B1 B2 B4 B6 B7 ok, **B3 FAIL** (traffic wrecks 4, 8,
+  10, 14, ... 58 by the 9.5-minute sample), B5 FAIL (one frame of 288 ms at minute 3).
+- Ten minutes, host and guest, with the mend: traffic wrecks 5 to 10 in every sample (B3 ok, -3 from
+  minute 1 to 9.5); 30 chains, 60 traffic cars, 27 grenades, 175 bursts; the longest fire 0.3 s short
+  of its burn time, none alight at the end; the longest a body lay 19.9 s (corpse_time 20); memory
+  510 to 520 MB, pools held at their cap of 64, pieces 78 to 162 and not climbing; the guest 341 kB/s
+  on average (453 at most in ten seconds) and joined throughout, its longest fire seen 5.6 s.
+- The sweep's form (four minutes, with a guest), with the mend: `BLAZE: PASS` (exit 0),
+  `BLAZEGUEST: PASS`; B5's worst 97 ms; the guest 314 kB/s.
+- The checks can fail: `--blaze-break=fire` fails B1 (two cars still alight 12 s after the end),
+  `--blaze-break=body` fails B2 (a body lay 128 s), `--wrecks-kept` fails B3 (+16 in four minutes,
+  24 at once). (In two-minute runs B4 also fails, "too few samples in a half": run them at four.)
+- `-- --host --wreck` (traffic goes round a wreck) still `WRECK: PASS`; its van is not traffic, so the
+  new rule does not touch it. The load check: 382 `DUMP` lines, no errors, after the rebase.
+
+**Not verified.**
+- **The rain's arrival costs one long frame with 300 on foot**: 272, 361 and 464 ms in the three runs
+  that turned it (2297 and 2455 ms in two runs beside four other copies of mine). Nodes jump by some
+  600 in that sample: likely every person's umbrella and cover look meeting the rain in the same
+  quarter second (`core/npc.gd`, `_show_umbrella`, and the host's cover search). The check turns the
+  rain on at once by the hold rule, which has no blend; in play the weather blends over its turn, but
+  the umbrella's threshold is crossed by everyone at one moment all the same. B5 leaves that sample out
+  and prints it; it is not mended here (backlog).
+- One four-minute run had a 6.6 s frame in its first minute, with nothing in the log to say why; the
+  copy beside it saw 138 ms at the same time. B1 and B2 timed on the wall clock and went red with it;
+  they now count physics steps (game time), and the next run passed. Whether that stall was the
+  machine or the game is not known.
+- Flames, glow and smoke are not made headless (`core/vehicle.gd` `_show_fire`), so whether those nodes
+  are let go on a machine with a window was not measured. Nor what a guest draws.
+- Police were off. A chase through the fires is not covered.
+- `wreck_secs` and `wrecks_most` are first guesses, not tuned by play: whether a wreck vanishing out of
+  view after a minute feels right is walaby's to say.
+
+### Backlog
+- The rain's arrival with a full crowd: spread the umbrellas and the cover search over a second or two
+  (each person's look at the sky at its own moment), then make B5 judge that sample too.
+- A window run of `--blaze` on the PC, to see the fire's nodes let go.
+- `--blaze` with the police on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

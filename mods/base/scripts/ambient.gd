@@ -79,7 +79,7 @@ var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wre
 # above when no mod has one. --reach-old: as before item 64, fixed radii, no fading, a car in
 # plain view taken away at CAR_GONE (tools/popin.gd must FAIL).
 var reach_old := OS.get_cmdline_user_args().has("--reach-old")
-var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0}
+var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0}
 var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
 var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
 
@@ -105,6 +105,15 @@ var free_in_view := OS.get_cmdline_user_args().has("--hours-free-in-view")
 var PATROL_CAR := "base:police_car"
 var no_cruisers := OS.get_cmdline_user_args().has("--hours-no-cruisers")
 var _patrol_roll := randf()
+
+# Wrecks of traffic (pool P53, 2026-12-07): until then a wreck stayed until its block was put
+# away, so a player who stayed in one block and kept setting traffic alight piled them up without
+# end (tools/blaze.gd: 4 more a minute). Now reach.json's wreck_secs after it was wrecked, once
+# burnt out, it is taken away when no player can see it; and over wrecks_most at once the oldest
+# goes even in view, faded as traffic is. A wreck a player gets into is theirs, and stays.
+# --wrecks-kept: the old way (tools/blaze.gd must FAIL B3).
+var wrecks: Array = []          # [{node, at}] traffic cars wrecked, oldest first
+var wrecks_kept := OS.get_cmdline_user_args().has("--wrecks-kept")
 
 var walkers: Array = []         # [{node, from, age}]
 var on_foot: Array = []         # drivers put out of their cars: people on foot who are not counted against the pedestrians rule
@@ -191,6 +200,33 @@ func _retire(main: Node, c: Dictionary) -> void:
 	node.in_throttle = 0.0
 	node.fade_away.rpc(float(reach["fade_out"]))
 	stats["faded_out"] = int(stats.get("faded_out", 0)) + 1
+
+
+## Wrecks of traffic taken away by their rule (see `wrecks` above): past wreck_secs and burnt
+## out, when nobody can see it; over wrecks_most, the oldest burnt out one, faded if it is seen.
+func _clear_wrecks(main: Node) -> void:
+	wrecks = wrecks.filter(func(w): return is_instance_valid(w["node"]) and not w["node"].is_queued_for_deletion() and int(w["node"].driver_id) == 0 and w["node"].fade <= 0.0)
+	stats["wrecks"] = wrecks.size()
+	if wrecks_kept:
+		return
+	var now := Time.get_ticks_msec()
+	var faded := false
+	for w in wrecks.duplicate():
+		var v: Node = w["node"]
+		if v.fire == 1:
+			continue                  # (alight: it bursts first)
+		var over: bool = wrecks.size() > int(reach["wrecks_most"])
+		if not over and now - int(w["at"]) < int(float(reach["wreck_secs"]) * 1000.0):
+			continue
+		if _in_view(main, v.global_position) == INF:
+			wrecks.erase(w)
+			v.queue_free()
+			stats["wrecks_cleared"] = int(stats.get("wrecks_cleared", 0)) + 1
+		elif over and not faded and v.has_method("fade_away") and float(reach["fade_out"]) > 0.0:
+			faded = true              # (one a look: the oldest seen)
+			wrecks.erase(w)
+			v.fade_away.rpc(float(reach["fade_out"]))
+			stats["wrecks_faded"] = int(stats.get("wrecks_faded", 0)) + 1
 
 
 ## A driver put out of their car (core/vehicle.gd) is somebody on foot from then on: once
@@ -369,6 +405,7 @@ func _keep_population(main: Node) -> void:
 			cars.erase(c)
 		elif d_car > maxf(gone, float(reach["gone_seen"])) or (d_car > gone and (reach_old or _in_view(main, c["node"].global_position) == INF)):
 			_retire(main, c)            # (past `gone` and nobody can see it; or past gone_seen, faded)
+	_clear_wrecks(main)
 	parts["cars gone"] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# How many by the hour (Iteration 266, the people's day, T3): the rule's number is the number
@@ -587,12 +624,13 @@ func _drive(main: Node, delta: float) -> void:
 		if not is_instance_valid(v):
 			cars.erase(c)
 			continue
-		if v.wrecked:                 # a wreck is no longer traffic; it stays until its block is put away
+		if v.wrecked:                 # a wreck is no longer traffic; it is cleared by its own rule (wrecks, above)
 			if v.fire == 1 and v.autopilot and v.driver_id == 0 and bool(Rules.get_value("base:drivers_put_out", true)):
 				v.put_out_driver(0)       # alight: the driver is out of the door and running
 				v.autopilot = false
 				stats["bailed"] = int(stats.get("bailed", 0)) + 1
 			cars.erase(c)
+			wrecks.append({"node": v, "at": Time.get_ticks_msec()})
 			continue
 		if v.driver_id != 0:          # a player took it: it is their car now
 			v.autopilot = false

@@ -65,6 +65,7 @@
     {"name": "skate", "args": ["--host", "--skate"], "pass": "^SKATE: PASS", "break": ["--skate-flat", "--skate-nogrind"]},
     {"name": "wounds", "args": ["--host", "--wounds"], "pass": "^WOUNDS: PASS"},
     {"name": "gorebar", "args": ["--host", "--gorebar"], "pass": "^GOREBAR: PASS", "fail": "ERROR|Parse Error", "secs": 1000, "break": ["--gorebar-break"]},
+    {"name": "blaze", "args": ["--host", "--blaze", "--blaze-mins=4"], "guest": ["--blaze=guest", "--blaze-mins=4"], "pass": "^BLAZE: PASS", "fail": "ERROR|Parse Error", "secs": 480, "weight": 3, "alone": true, "break": ["--blaze-break=fire", "--blaze-break=body", "--wrecks-kept"]},
     {"name": "vehicles", "godot": ["--fixed-fps", "60"], "args": ["--host", "--vehicles"], "pass": "^VEHICLES: PASS", "secs": 600},
     {"name": "cartable", "godot": ["--fixed-fps", "60"], "args": ["--host", "--cartable"], "pass": "^CARTABLE: PASS", "fail": "ERROR|Parse Error", "secs": 600, "break": ["--cartable-break=same"]},
     {"name": "shells", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shells"], "pass": "^SHELLS: PASS"},

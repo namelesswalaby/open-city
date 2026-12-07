@@ -576,6 +576,11 @@ func _ready() -> void:
 			var look_tool: Node = load("res://tools/wound_look.gd").new()
 			add_child(look_tool)
 			look_tool.run(self)
+		elif arg.begins_with("--blaze") and not arg.begins_with("--blaze-"):     # check: fire and explosions with a crowd, ten minutes, a host and a guest (tools/blaze.gd; =guest on the guest; pool P53), then quit
+			Net.no_capture = true
+			var blaze_tool: Node = load("res://tools/blaze.gd").new()
+			add_child(blaze_tool)
+			blaze_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--gorebar":         # check: gore, limbs and ragdolls against the bar, and ten minutes of it (tools/gorebar.gd), then quit
 			var gore_tool: Node = load("res://tools/gorebar.gd").new()
 			add_child(gore_tool)

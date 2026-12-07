@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
-- Mac 2 · pool P53: Fire and explosions with a crowd, ten minutes (Claudia, 08:50). A host and a guest, a crowd at 300, ... · the files its item names · since 2026-12-07 09:52
 - Mac 3 · pool P55: The quarry's machines work like the mill's drive (Claudia, 08:50). Using the same block-script appro ... · the files its item names · since 2026-12-07 10:13
 - Mac 4 · pool P56: A rider's metro: the voice, the sounds, the doors (Claudia, 08:50). Announcements as text on the boa ... · the files its item names · since 2026-12-07 10:28
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30

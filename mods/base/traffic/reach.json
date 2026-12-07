@@ -12,5 +12,9 @@
 	"gone_seen": 500,
 	"_gone_seen": "a car a player can see is not taken away nearer than this; past it, it fades out",
 	"fade_in": 1.5,
-	"fade_out": 1.5
+	"fade_out": 1.5,
+	"wreck_secs": 60,
+	"_wreck_secs": "a wreck of traffic, once burnt out, is taken away this many seconds after it was wrecked, when no player can see it (pool P53)",
+	"wrecks_most": 8,
+	"_wrecks_most": "more wrecks of traffic than this at once: the oldest burnt out one goes even if a player can see it, faded out over fade_out"
 }
