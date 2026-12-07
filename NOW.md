@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P43: Boats and the water against the bar (Claudia, 07:50). The motorboat, the houseboat and swimming: spe ... · the files its item names · since 2026-12-07 08:21
 - Mac · item 160, the helicopter's uneven frame rate: measure, find the spikes, fix · a flight log tool in tools/, the streaming and far view in core/ where the spikes are · since 2026-12-07 08:25
 - PC 2 · pool P40: The old quarry from the rim, at dawn, noon and dusk (Claudia, 07:35). Pictures from the rim and from ... · the files its item names · since 2026-12-07 08:26
+- Mac 4 · item 161, the HUD shows only what is relevant (weapon bar off in vehicles, flight panel down) · core/ HUD script, a check · since 2026-12-07 08:33
 
 
 
