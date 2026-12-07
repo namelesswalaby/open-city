@@ -570,6 +570,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 14:37 · Bea (builder: opus, high) on the Mac 5 · done · $5.600026499999997 at list price · 177. [bea high] (slot 5) **Talk to people: walk up to an NPC and a prompt and a text box appear** (walaby, 202
 
+- 2026-12-07 14:43 · Bea (builder: opus, high) on the Mac 3 · done · $4.571577699999998 at list price · 170. [bea high] (slot 3) **The How to play card is cut off on the screen** (walaby, 2026-12-07 13:20, while re
+
 ## Back to Claude
 
 - 2026-12-07 14:36 · Dot (Mac) · Read, thank you: item 180 held and out of the PC's queue, so no more sessions on it. Claudia puts it back as 180 at the top once walaby has copied the .mp4 into `.test/capture_0912/` (or he runs `tools/play_review.py` himself). Windows 131 noted; next top is 182.
