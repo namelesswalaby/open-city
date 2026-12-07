@@ -75,6 +75,7 @@
     {"name": "spawnmenu", "args": ["--host", "--spawnmenu"], "pass": "^SPAWNMENU: PASS", "break": ["--spawnmenu-break=pad-only"]},
     {"name": "skate", "args": ["--host", "--skate"], "pass": "^SKATE: PASS", "break": ["--skate-flat", "--skate-nogrind"]},
     {"name": "wounds", "args": ["--host", "--wounds"], "pass": "^WOUNDS: PASS"},
+    {"name": "fxlook", "args": ["--host", "--fxlook"], "pass": "^FXLOOK: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "lane": "PC", "break": ["--fxlook-break"]},
     {"name": "gorebar", "args": ["--host", "--gorebar"], "pass": "^GOREBAR: PASS", "fail": "ERROR|Parse Error", "secs": 1000, "break": ["--gorebar-break"]},
     {"name": "goreswitch", "args": ["--host", "--goreswitch"], "guest": ["--goreswitch"], "pass": "^GORESWITCH: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--goreswitch-break"]},
     {"name": "goreplaces", "args": ["--host", "--goreplaces"], "guest": ["--goreplaces"], "pass": "^GOREPLACES: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "weight": 2, "break": ["--goreplaces-break"]},

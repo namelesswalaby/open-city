@@ -1531,6 +1531,13 @@ func _crash(dv: Vector3, from: float = -1.0, per: float = -1.0, ground: bool = f
 func _add_smoke(how: int = 3) -> CPUParticles3D:
 	if DisplayServer.get_name() == "headless":
 		return null
+	var puffs := smoke_puffs(how)
+	add_child(puffs)
+	return puffs
+
+
+## The puffs themselves, not yet in the tree (tools/fx_look.gd checks them headless).
+static func smoke_puffs(how: int = 3) -> CPUParticles3D:
 	var puffs := CPUParticles3D.new()
 	puffs.position = Vector3(0, 1.0, 1.2)
 	puffs.amount = [0, 7, 16, 20][how]
@@ -1541,12 +1548,8 @@ func _add_smoke(how: int = 3) -> CPUParticles3D:
 	puff.height = 0.6
 	puff.radial_segments = 6
 	puff.rings = 3
-	var soot := StandardMaterial3D.new()
-	soot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	soot.albedo_color = [Color.BLACK, Color(0.62, 0.62, 0.62, 0.28), Color(0.2, 0.2, 0.2, 0.5), Color(0.09, 0.09, 0.09, 0.55)][how]
-	soot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	puff.material = soot
 	puffs.mesh = puff
+	puff.material = Look.fading_smoke(puffs, [Color.BLACK, Color(0.62, 0.62, 0.62, 0.28), Color(0.2, 0.2, 0.2, 0.5), Color(0.09, 0.09, 0.09, 0.55)][how])
 	puffs.direction = Vector3.UP
 	puffs.spread = 12.0
 	puffs.gravity = Vector3(0, 0.6, 0)
@@ -1554,7 +1557,6 @@ func _add_smoke(how: int = 3) -> CPUParticles3D:
 	puffs.initial_velocity_max = 2.0
 	puffs.scale_amount_min = 0.6
 	puffs.scale_amount_max = 1.7 if how >= 2 else 1.0
-	add_child(puffs)
 	return puffs
 
 

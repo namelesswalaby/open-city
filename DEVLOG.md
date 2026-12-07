@@ -48305,6 +48305,69 @@ the repository.
 
 Unchanged. The shot list at the top of `study.md` still holds for what is still wanted.
 
+## Windows 140 (2026-12-07 17:18): effects close and far, and the three worst mended
+
+*Written by Claude, on the PC.*
+
+Pool P85: fire, smoke, sparks, blood, spray and dust, each at 2 m, 20 m and 100 m, by day and at night.
+
+### What changed
+
+- **A new tool, `tools/fx_look.gd`** (`-- --host --fxlook`): on a stage of its own it sets off a car
+  alight (fire), a damaged car's smoke, a grenade's burst (sparks, fireball and its smoke), a part torn
+  open (blood), a splash (spray) and rounds landing (dust), and with a window photographs each at 2,
+  20 and 100 m at 13:00 and 23:00 into `.test/fxlook/` (36 pictures), and times the GPU with each one
+  going against the same view without it. Headless it checks what each is drawn with. In
+  `tools/sweep.json` as `fxlook` (lane PC), with `--fxlook-break` to turn it red.
+- **What the pictures showed**, worst first:
+  1. **Dust where a round lands glowed at night**: drawn unshaded, a cream ball a quarter of a metre
+     across, the brightest thing in a dark street at 2 m, and gone at full size after 0.22 s (a pop).
+  2. **Smoke popped and was flat**: a car's puffs and a burst's balls kept their full size and colour
+     to the end of their life and vanished on one frame; a car's smoke was drawn unshaded (a grey
+     glow at night); a burst's was solid dark balls.
+  3. **Blood and spray glowed at night**: both unshaded, so a spray of blood was full red and a
+     splash pale blue in the dark.
+  - Not mended: blood is still cubes, which look flat and blocky at 2 m; sparks are unshaded orange
+    dots (right for sparks) that are gone to the eye by 100 m; fire is good at 2 and 20 m and a
+    smudge at 100 m. The fire and the burst carry the most cost (an omni light each, many spheres),
+    but see "Not verified".
+- **Mended** (in other lanes' files, kept small, as CLAUDE.md allows):
+  - `core/look.gd`: `fading_smoke()`, smoke lit by the scene that thickens, spreads and thins to
+    nothing over a puff's life (colour ramp to alpha 0, size from 55 % to full), casting no shadow.
+    Used by a car's smoke (`core/vehicle.gd`, now `smoke_puffs()` so it can be made alone) and a
+    burst's (`core/combat.gd` `_blast_bits`).
+  - `core/combat.gd`: the dust (`_dust_mat()`) is lit, a material of its own for each puff, and thins
+    to nothing as it spreads.
+  - `core/figure.gd`: blood is lit. `core/player.gd`: a splash's drops are lit and a little
+    see-through (now `splash_spray()`).
+  - `core/main.gd`: the `--fxlook` switch.
+
+### Verified
+
+- Load check: 383 `DUMP` lines, exit 0 (`python tools/check.py load fxlook`: both PASS).
+- `fxlook` headless: six checks, all FAIL on the code before the mend (FXLOOK: FAIL (6)), all PASS
+  after; `--break=fxlook` (dust drawn unshaded again) turns it red: FXLOOK: FAIL (1).
+- Pictures after the mend, seen by me: the dust at night at 2 m is a dim, lit puff, no longer a
+  glow; blood at night is dark red; the burst's and the car's smoke are grey, see-through puffs that
+  grow as they rise.
+
+### Not verified
+
+- **The cost per effect is not measured**: the GPU's frame time on this stage swung by 3 ms between
+  two views of the same empty stage, more than any effect added (the tool prints it as `FXLOOK cost`
+  lines, but they are noise at this size). Draw calls rose by 4 to 115 with an effect going.
+- Pops and flicker were judged from the code and still pictures, not from frames taken in a row.
+- No picture is committed (`.test/` is not in the repository). Not looked at in the town itself,
+  only on the stage.
+
+### Backlog
+
+- Blood as cubes: make the drops small stretched streaks or quads that face the camera.
+- Effects at 100 m: sparks and fire are a few pixels; a far fire could carry a light or a glow
+  card so it reads across the city at night.
+- A frame-time measure steady enough to price an effect (many frames, the same view, a quiet
+  stage).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

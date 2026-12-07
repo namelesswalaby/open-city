@@ -864,7 +864,7 @@ func _blood(amount: int, burst: float, speed: float) -> CPUParticles3D:
 	p.local_coords = false
 	var drop := BoxMesh.new()
 	drop.size = Vector3(0.06, 0.06, 0.06)
-	drop.material = Look.mat(def.get("blood", "#8a0a0a"), {"unshaded": true})
+	drop.material = Look.mat(def.get("blood", "#8a0a0a"), {"rough": 0.35})      # (lit: drawn unshaded it glowed red in the dark, pool P85)
 	p.mesh = drop
 	p.direction = Vector3.UP
 	p.spread = 70.0

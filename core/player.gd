@@ -1361,6 +1361,15 @@ func _splash() -> void:
 		voice.global_position = at
 		voice.finished.connect(voice.queue_free)
 		voice.play()
+	var spray := splash_spray()
+	_main.add_child(spray)
+	spray.global_position = at
+	spray.emitting = true
+	get_tree().create_timer(1.6).timeout.connect(spray.queue_free)
+
+
+## The drops a splash throws up, not yet in the tree (tools/fx_look.gd sets them off on their own).
+static func splash_spray() -> CPUParticles3D:
 	var spray := CPUParticles3D.new()
 	spray.one_shot = true
 	spray.explosiveness = 0.9
@@ -1377,11 +1386,8 @@ func _splash() -> void:
 	drop.radial_segments = 4
 	drop.rings = 2
 	spray.mesh = drop
-	spray.material_override = Look.mat(Color(0.85, 0.93, 1.0), {"unshaded": true, "snap": false})
-	_main.add_child(spray)
-	spray.global_position = at
-	spray.emitting = true
-	get_tree().create_timer(1.6).timeout.connect(spray.queue_free)
+	spray.material_override = Look.mat(Color(0.85, 0.93, 1.0, 0.85), {"rough": 0.2, "snap": false})      # (lit: drawn unshaded it glowed in the dark, pool P85)
+	return spray
 
 
 ## The facing that looks the same way a vehicle points (its front is +Z).

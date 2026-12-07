@@ -1621,8 +1621,8 @@ func _blast_bits(at: Vector3, count: int, life: float, color: Color, size: float
 	bit.height = size * 2.0
 	bit.radial_segments = 6
 	bit.rings = 3
-	bit.material = Look.mat(color, {"unshaded": true}) if sparks else Look.mat(color, {"rough": 1.0})
 	bits.mesh = bit
+	bit.material = Look.mat(color, {"unshaded": true}) if sparks else Look.fading_smoke(bits, color)
 	bits.direction = Vector3.UP
 	bits.spread = 85.0
 	bits.gravity = pull
@@ -1661,13 +1661,29 @@ func _puff(at: Vector3, radius: float) -> void:
 	sm.radial_segments = 8
 	sm.rings = 4
 	mi.mesh = sm
-	mi.material_override = _glow_mat(Color(0.85, 0.82, 0.75))
+	var dust := _dust_mat()
+	mi.material_override = dust
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = at
 	_fx.add_child(mi)
 	var tween := mi.create_tween()
 	tween.tween_property(mi, "scale", Vector3.ONE * 2.4, 0.22)
+	tween.parallel().tween_property(dust, "albedo_color:a", 0.0, 0.22).set_ease(Tween.EASE_IN)     # (thins as it spreads, so it is not there one frame at full size and gone the next)
 	tween.tween_callback(mi.queue_free)
+
+
+## The dust where a round lands (tools/fx_look.gd checks it).
+## Lit by the scene (pool P85: drawn unshaded it was a glowing cream ball at night), and a
+## material of its own for each puff, so the puff can thin away.
+func _dust_mat() -> StandardMaterial3D:
+	var dust := StandardMaterial3D.new()
+	if OS.get_cmdline_user_args().has("--fxlook-break"):
+		dust.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED      # (tools/fx_look.gd must go red)
+	dust.albedo_color = Color(0.78, 0.75, 0.68, 0.8)
+	dust.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dust.roughness = 1.0
+	dust.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	return dust
 
 
 func _glow_mat(color: Color) -> ShaderMaterial:

@@ -117,6 +117,30 @@ static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 	return m
 
 
+## Smoke that is lit by the scene (so it is dark at night, not a glowing grey: pool P85) and
+## that thickens, spreads and thins away over a puff's life, so no puff vanishes at full size.
+## Gives `bits` its colour ramp and growth, and returns the material for its mesh.
+static func fading_smoke(bits: CPUParticles3D, colour: Color) -> StandardMaterial3D:
+	var soot := StandardMaterial3D.new()
+	soot.albedo_color = Color.WHITE
+	soot.vertex_color_use_as_albedo = true
+	soot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	soot.roughness = 1.0
+	soot.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	var thin := Gradient.new()
+	thin.set_color(0, Color(colour, colour.a * 0.5))
+	thin.set_color(1, Color(colour.lightened(0.15), 0.0))
+	thin.add_point(0.15, colour)
+	thin.add_point(0.6, Color(colour.lightened(0.08), colour.a * 0.6))
+	bits.color_ramp = thin
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.55))
+	grow.add_point(Vector2(1.0, 1.0))
+	bits.scale_amount_curve = grow
+	bits.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return soot
+
+
 static func tint(m: ShaderMaterial, color: Color) -> void:
 	m.set_shader_parameter("albedo", color)
 
