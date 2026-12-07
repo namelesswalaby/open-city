@@ -32242,6 +32242,118 @@ map: one level, one ramp, an oval track on the floor, a way in, and a few things
 - Item 57 (the Old Hole) joins `EARTHWORKS` beside `old_pit`. `check_earth.py` and the `"ways"` field
   are ready for it.
 
+## Iteration 264 (2026-12-06 23:45): kerbs over the whole map again: Stanehollow's corners, steps and bare ends
+*Written by Claudia, on the Mac.*
+
+Item 80 again (walaby, 2026-12-06 20:15: "lots of curbs and sidewalks need fixing"). Iteration 231
+did the first pass and left the queue line in, so the item came round a second time. Since then the
+PC built Stanehollow (Windows 86 to 91), and the whole-map finder had climbed from 4 kerb ends in
+mid-air to 34, 30 of them in the new town. Two causes in the code are mended here, worst first. The
+whole-map count is now 6, from 34.
+
+**What changed**
+- **A junction's arms wear their district's look** (`core/junctions.gd` `make`, `core/ways.gd`
+  `look_name_at`). A junction read each arm's kerb from its kind's own look (`main_street`, a
+  0.15 m kerb). The stretch it meets is drawn in its district's look (`main_street_chips`,
+  Stanehollow's rough 0.07 m kerb). So at all 16 of the town's corners the corner kerb stood 8 cm
+  above the street's kerb it met. Now the arm takes the look of the piece the stretch draws at that
+  end, judged as `strips()` judges it, so the heights agree. The junction's surface colour and the
+  corner kerb's and pavement's colours come from that look too. The widths are the same in every
+  district look (Iteration 185), so no corner moves. Crossings and lamps still read the kind's look,
+  as before. `dressed_corners` turns it off (`--tighten-make=undressed`).
+- **A stretch's kerb comes down where nothing kerbed carries it on** (`core/ways.gd` `_bare_end`,
+  `_kerb_runs`). Two cases: a town street that runs on as an unkerbed country road
+  (`quarry_town_street_ew` into `quarry_town_link` at (6950, 5450)), or a way that just ends (the
+  other three ends of Stanehollow's two streets). In both, the kerb used to stop at full height. It
+  is now brought down to the road over `DROP`, as at a cut. A street of the squares there is the
+  block's to pave, so that end is left alone. This reads the map's arms at every place, not the
+  junction records, which need three arms. `drop_way_ends` turns it off (`--tighten-make=wayend`).
+- **The finder knows an L** (`tools/tighten.gd`, `_meets_kerb_end`). A corner with no radius, beside a
+  block with no pavement ring (Stanehollow's), meets the way's kerb in an L at one point. The probes
+  straight past either end land in the other road. Such an end is joined when another kerb's end has
+  its face corner within 5 cm and its top within 2 cm (`KERB_STEP`). A wider step is still an end,
+  and it is counted on its own line. The old `SAME_HEIGHT` (3 m, for the paving) was far too loose
+  to tell a kerb step. The line `TIGHTEN kerbs by kind` now also says how many ends are an L with a
+  step and how many are at a way's bare end. The two new made faults are each judged on their own
+  count, so today's 6 leftovers cannot make them pass.
+
+**Counts, before and after** (whole map, `--tighten --tighten-junctions --map=base:region`; this
+pass's finder throughout):
+
+| Kind | Before | After A (dressed corners) | After B (bare ends) | Whose |
+|---|---|---|---|---|
+| A kerb that ends in mid-air (`kerb_end`) | 34 | 14 | 6 | 2 + 3 the Mac's, 1 the map's (below) |
+| of them, an L with a step | 20 | 0 | 0 | |
+| of them, at a way's bare end | 8 | 8 | 0 | |
+| A corner with no pavement (`corners`) | 5 | 5 | 5 | the Mac's: the circle |
+| Paving over paving (`paving`) | 9 | 9 | 9 | 8 at the circle (the Mac's); 1 not sorted |
+| A kerb with a gap, in a road, over a ring, off the ground, under the land | 0 each | 0 | 0 | |
+| `TIGHTEN: FAIL (n)` | 48 | 28 | 20 | |
+
+The "before" of 34 is the Iteration 231 finder (34 too). Both new rules only take ends away, so
+before A, 20 of the 34 were the L steps.
+
+**Verified**
+- **Load check**: 382 `DUMP` lines, no `ERROR`, exit code 0, after fix A and again on the finished change.
+- **`--tighten --tighten-junctions --map=base:region`**: the counts above. No `SCRIPT ERROR` or
+  `Parse Error` in any run.
+- **The new checks can fail**:
+  - `--tighten-make=undressed`: `kerb_end 34`, `20 an L with a step`, `TIGHTEN made undressed: found
+    (20 places)`.
+  - `--tighten-make=wayend`: `kerb_end 14`, `8 at a way's bare end`, `TIGHTEN made wayend: found
+    (8 places)`.
+  - Before the made faults had their own counts, `undressed` read `MISSED (0 places)`. A plain
+    "kerb_end above 0" would have passed on the leftovers, which is why each now has its own count.
+- **`--kerbs --map=base:region`**: the 10 m/s car gets over the kerb onto the pavement, its middle
+  0.14 m higher, with 87% of its speed kept. The run ends `KERBS: FAIL (1)`, on the bodies a kerbed
+  square costs (7 squares a body more, 116 against 109). That is the check item 102 queued as red at
+  Iteration 239, before this change. Not compared line by line with the sweep's log (below).
+- **`--kerbwalk --kerbwalk-all`: `FAIL (3 of 24)`**. The walk now finds 23 junctions (18 at Iteration
+  231; the 5 new ones are Stanehollow's). 20 are crossed as before. **At 3 of Stanehollow's, (72, 54),
+  (72, 56) and (73, 55), a person cannot walk along the street's pavement and across the side street.**
+  The walker is held up 0.3 m past the stretch's end, its feet 0.08 m under the road, touching the
+  kerbs' body and the ground. Sidesteps of 0.6 m either way are held up too. **This is older than this
+  change**: `--kerbwalk-at=72,54` with both fixes turned off (`--tighten-make=undressed,wayend`) fails
+  the same way, at the same place. One guess was tried and taken out: not drawing a corner whose kerb
+  line is under two kerb widths (no change). The first try, with a 280 s limit, crossed 15 before
+  the limit and none failed. It had not reached the town.
+- **New: `--kerbwalk-at=i,j`** (`tools/kerb_walk.gd`) walks one junction only, in about a minute,
+  where the whole walk takes some seven.
+
+**Not verified**
+- **How Stanehollow's corners look**: no window was used, and a look is judged on the PC. Expect the
+  corner kerbs at the street's height, in its grey chips and flags rather than the plain kind's. At
+  the town's four open ends, expect the kerb to slope down to the road over its last few metres.
+- Whether `KERBS: FAIL (1)` is exactly item 102's failure: the sweep's log is outside this
+  checkout. It is the body count either way, and neither fix adds a kerb shape.
+- Plain `--tighten` (without `--tighten-junctions`), `--jshape` and `--districtlook`: left to the
+  sweep. A junction's look now follows its district, which `--districtlook` does not check yet.
+
+**Left, by whose**
+- **The Mac's (code)**:
+  - **Worst: a person cannot walk across Stanehollow's side streets** at (72, 54), (72, 56) and (73,
+    55) (above). The walker sinks 0.08 m under the way's road where the stretch's pavement meets a
+    square's street with no pavement ring. The next item starts with `--kerbwalk-at=72,54`. Look first
+    at the land's height in the street's mouth against the way's road (`LIFT`), and at the solid of the
+    junction's corner pieces there.
+  - **2 corner ends at junction (71, 55)'s west side**, (7043, 5443) and (7043, 5457).
+    `quarry_town_street_ew` bends 49 degrees into `quarry_town_link` at (6950, 5450). Its stretch's
+    across direction is blended from that mitre to square over the whole 100 m. At the through
+    junction it still leans about 2 degrees, so its pavement's back corner enters the side street's
+    carriageway 0.26 m early, and its kerb drops there. The corner kerb starts at full height beside
+    it. The mend is to square the across within a few metres of a bend, as N5 squares a join. That
+    touches every stretch beside a bend, so it is a next item with its own checks.
+  - **3 kerb ends at bridge-side slips**, `south_bridge` (2) and `east_bridge` (1): as Iteration 231
+    left them.
+  - **The circle**: 8 paving overlaps and 5 corners (known since Iteration 172).
+  - `north_south` over `north_south_to_plat_1`, 13 m2 at (418, -1099): still not sorted.
+- **The PC's (map data)**: nothing new. `north_west_bridge`'s end at (-1438, -856) and `--jshape`
+  N11's pair are as sent after Iteration 231. Stanehollow needs no data change for its kerbs.
+
+**Backlog**: first, the walk across Stanehollow's side streets (3 junctions, driven, failing).
+Then item 80's code-side kerb ends, 5 of them: 2 at a bend's leaning stretch, 3 at the bridge slips. Beside them: the circle, K3's corner piece, and a K8 count (a step between a way's
+pavement and a block's), all as Iteration 231 listed them.
+
 ## Windows 94 (2026-12-06 23:49): the metro's first station, South Ditch: a stair down from the street, two platforms, walked
 
 *Written by Claude, on the PC (Bea).*

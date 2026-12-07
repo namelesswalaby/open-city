@@ -111,6 +111,8 @@ const KEEP_OUT := 0.5
 const SLOT_LAMP_DEG := 60.0       # a corner slot gets a lamp only where its two arms are this far apart or more
 var corner_pieces := not _made("nocorners")   # (the junctions' corner kerbs and pavements left out: the finder's corner gaps must come back)
 var join_short := 0.1 if _made("short") else 0.0   # (every stretch drawn this much short of its join: the finder's join must fail)
+var dressed_corners := not _made("undressed")  # (item 80, second pass: a junction's arm wears its stretch's district look, look_name_at; --tighten-make=undressed: the kind's own, and Stanehollow's corners end in mid-air again)
+var drop_way_ends := not _made("wayend")      # (item 80, second pass: a stretch's kerb comes down to the road where nothing kerbed carries it on, _bare_end; --tighten-make=wayend: it stops at full height, and must be found)
 var drop_bare_ends := not _made("kerbstop")   # (item 80: a junction's corner kerb comes down to a street with no pavement beside it; --tighten-make=kerbstop: it ends there in mid-air, and must be found)
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
 var _junctions_in: Dictionary = {}   # square -> the drawn records whose place lies in it
@@ -497,6 +499,39 @@ func has(a: Vector2i, b: Vector2i) -> bool:
 func way_of(a: Vector2i, b: Vector2i):
 	var id: int = edges.get(city._road_key(a, b), -1)
 	return list[seg_way[id]] if id >= 0 else null
+
+
+## The look the stretch from junction j towards n is drawn with at j's end: its district's dress
+## where it has one (core/districts.gd), judged on the same piece strips() draws there, so a
+## junction's corner kerbs stand at the height of the kerbs they meet (item 80: Stanehollow's
+## 0.07 m kerbs met corners at the kind's 0.15, an end in mid-air on each side). "" if no stretch.
+## --tighten-make=undressed: the kind's own look, as before, for the finder's kerb_end to fail.
+func look_name_at(j: Vector2i, n: Vector2i) -> String:
+	var id: int = edges.get(city._road_key(j, n), -1)
+	if id < 0:
+		return ""
+	var w: Dictionary = list[seg_way[id]]
+	if city.districts == null or not dressed_corners:
+		return str(w["kind"])
+	var s := _ready_seg(id)
+	var a := Vector2(s[0], s[1])
+	var b := Vector2(s[2], s[3])
+	var len_ab := a.distance_to(b)
+	if len_ab < 0.01:
+		return str(w["kind"])
+	var step := minf(2.0, len_ab * 0.25) / len_ab      # (2 m in from j's end: the piece of the square j's end lies in)
+	var q := a.lerp(b, step if seg_keys[id][0] == j else 1.0 - step)
+	var cs: float = city.cell_size
+	var cut := _clip(a, b, Vector2i(roundi(q.x / cs), roundi(q.y / cs)))
+	if cut.y - cut.x < 0.000001:
+		cut = Vector2(0.0, 1.0)
+	var line := PackedVector3Array()
+	var across := PackedVector3Array()
+	for t in [cut.x, cut.y]:
+		var p := a.lerp(b, t)
+		line.append(Vector3(p.x, lerpf(s[4], s[5], t), p.y))
+		across.append(_across(id, t))
+	return city.districts.look_name({"kind": w["kind"], "width": w["width"], "line": line, "across": across})
 
 
 ## How long a stretch is, on the flat.
@@ -1147,6 +1182,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 		var kerb_col := Color.from_string(str(kerb.get("color", "#a19e95")), Color.GRAY)
 		var walk_col := Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
 		var gaps := through_gaps(p["ends"][0], p["ends"][1], stretch_len)
+		var bare_a: bool = d0 <= span_d.x + 0.01 and _bare_end(p["ends"][0], p["ends"][1])     # (item 80: an end where nothing kerbed carries on: the kerb comes down to the road)
+		var bare_b: bool = d1 >= span_d.y - 0.01 and _bare_end(p["ends"][1], p["ends"][0])
 		for s: float in [-1.0, 1.0]:
 			# N3: a through road leaves out its kerb and pavement over each junction's gap on
 			# that side (the junction draws that ground). Then J1, J4: the kerb and pavement in
@@ -1154,7 +1191,7 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			# to the road over DROP at a cut.
 			var runs: Array = []
 			for run_d: Vector2 in _less_gaps(d0, d1, gaps, s):
-				runs.append_array(_kerb_runs(st, s, paved, kerb_w, kerb_h, outer, roads_near, off, run_d.x, run_d.y))
+				runs.append_array(_kerb_runs(st, s, paved, kerb_w, kerb_h, outer, roads_near, off, run_d.x, run_d.y, bare_a and run_d.x <= d0 + 0.001, bare_b and run_d.y >= d1 - 0.001))
 			var profile := str(kerb.get("profile", "square"))
 			var kerb_pat = {"kind": "blocks", "size": 0.9, "strength": 0.7} if profile == "rough" else null
 			var verge: Dictionary = look["verge"] if look.get("verge") is Dictionary else {}
@@ -1651,6 +1688,25 @@ func _bends_inside(a: Dictionary, rec: Dictionary) -> bool:
 	return u.dot(a["dir"]) < cos(deg_to_rad(2.0))
 
 
+## Item 80, second pass: is the end of the stretch from j towards n one where nothing kerbed
+## carries its kerb on? True where every other arm at j is a way with no kerb (a town street
+## that runs on as a country road: Stanehollow's) or there is none (a way that just ends), so
+## the junction draws no corner there and the stretch's kerb comes down to the road (as at a
+## cut, over DROP) instead of stopping at full height. A street of the squares at j is the
+## block's to pave: not bare. --tighten-make=wayend: never bare, and those ends must be found.
+func _bare_end(j: Vector2i, n: Vector2i, any := false) -> bool:
+	if not drop_way_ends and not any:
+		return false
+	for m: Vector2i in city.arms(j):     # (every place, not only the junctions' records, which need three arms)
+		if m == j or m == n:
+			continue
+		if way_of(j, m) == null:
+			return false                 # (a street of the squares)
+		if look_of(look_name_at(j, m)).get("kerb") is Dictionary:
+			return false
+	return true
+
+
 func _kerbed(a: Dictionary) -> bool:
 	return float(a["kerb_w"]) > 0.0 and float(a["kerb_h"]) > 0.0 and float(a["outer"]) > float(a["paved"]) + float(a["kerb_w"]) * 0.5
 
@@ -1690,7 +1746,7 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 	for a: Dictionary in arms:
 		if (int(a["way"]) >= 0 and int(top["way"]) < 0) or (int(a["way"]) >= 0) == (int(top["way"]) >= 0) and int(a["rank"]) > int(top["rank"]):
 			top = a
-	var look := look_of(str(top["kind"]))
+	var look := look_of(str(top.get("look", top["kind"])))
 	var surface: Dictionary = look["surface"] if look.get("surface") is Dictionary else {}
 	var col := Color.from_string(str(surface.get("color", "")), plain)
 	var own: int = -1000 - int(rec["n"])
@@ -1787,8 +1843,8 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 				var both: Vector2 = normals[m - 1] + normals[m]
 				nv = both.normalized() / maxf(0.5, both.normalized().dot(normals[m])) if both.length() > 0.01 else normals[m]
 			kback.append(kline[m] + nv * w)
-		var kerb_col := Color.from_string(str((look_of(str(ai["kind"])).get("kerb", {}) as Dictionary).get("color", "#a19e95")), Color.GRAY)
-		var walk_col := Color.from_string(str((look_of(str(ai["kind"])).get("kerb", {}) as Dictionary).get("pavement_color", "#8d8d88")), Color.GRAY)
+		var kerb_col := Color.from_string(str((look_of(str(ai.get("look", ai["kind"]))).get("kerb", {}) as Dictionary).get("color", "#a19e95")), Color.GRAY)
+		var walk_col := Color.from_string(str((look_of(str(ai.get("look", ai["kind"]))).get("kerb", {}) as Dictionary).get("pavement_color", "#8d8d88")), Color.GRAY)
 		for m in n_pts - 1:
 			var a0 := Vector3(kline[m].x, _jy(kline[m]), kline[m].y) - off
 			var a1 := Vector3(kline[m + 1].x, _jy(kline[m + 1]), kline[m + 1].y) - off
@@ -2732,7 +2788,7 @@ func _kerb_cut_at(st: Array, s: float, paved: float, kerb_w: float, kerb_h: floa
 # along the stretch, the kerb's height there]: cut where it would lie in a carriageway (J1, to
 # CUT_TRUE), and at each cut brought down to the road over DROP (J4). The piece's own ends at a
 # square's edge are not cuts: the next square's piece carries the kerb on.
-func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, near: Dictionary, off: Vector3, d0: float, d1: float) -> Array:
+func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, near: Dictionary, off: Vector3, d0: float, d1: float, drop0 := false, drop1 := false) -> Array:
 	var spans: Array = []            # [from, to, cut at from, cut at to]
 	if near.is_empty():
 		spans.append([d0, d1, false, false])
@@ -2766,6 +2822,11 @@ func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float,
 			prev_d = d
 		if prev_ok:
 			spans.append([start, d1, start_cut, false])
+	for sp: Array in spans:
+		if drop0 and sp[0] <= d0 + 0.001:
+			sp[2] = true                 # (a bare end of the stretch, _bare_end: dropped as at a cut)
+		if drop1 and sp[1] >= d1 - 0.001:
+			sp[3] = true
 	var out: Array = []
 	for sp: Array in spans:
 		var a: float = sp[0]

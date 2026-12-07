@@ -3,6 +3,7 @@ extends Node
 ## fixing"): a person walks along a pavement and across a side road, driven, not counted.
 ##     -- --host --kerbwalk --map=base:region --port=24611     (no window; about a minute)
 ##     ... --kerbwalk-wall      a step PERSON_STEP high laid across each side road's mouth: must FAIL
+##     ... --kerbwalk-at=72,54  that junction only (item 80, Iteration 264)
 ## At up to PLACES junctions of base:region where a kerbed way runs straight through (two arms
 ## opposite, within 10 degrees, both kerbed) and another arm meets it from one side, the host's
 ## own player is put on the through way's pavement on that side, START m short of the junction's
@@ -50,8 +51,14 @@ func run(m: Node) -> void:
 	var picks: Array = []
 	var keys: Array = J.records.keys()
 	keys.sort()
+	var only := ""                   # (--kerbwalk-at=i,j: that one junction only, all of its walks)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--kerbwalk-at="):
+			only = arg.get_slice("=", 1)
 	for j in keys:
 		var rec: Dictionary = J.records[j]
+		if only != "" and "%d,%d" % [j.x, j.y] != only:
+			continue
 		var pick := _pick(W, rec)
 		if not pick.is_empty():
 			picks.append(pick)

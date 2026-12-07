@@ -102,9 +102,13 @@ func make(j: Vector2i) -> Dictionary:
 		var w = ways.way_of(j, n) if ways != null else null
 		var look: Dictionary
 		if w != null:
-			look = ways.look_of(str(w["kind"]))
+			var dressed: String = ways.look_name_at(j, n)       # (its district's look, as its stretch is drawn: item 80)
+			if dressed == "" or ways.look_of(dressed).is_empty():
+				dressed = str(w["kind"])
+			look = ways.look_of(dressed)
 			a["way"] = int(w["index"])
 			a["kind"] = str(w["kind"])
+			a["look"] = dressed
 			a["median"] = float(w["median"])
 			a["paved"] = float(ways.paved_of(w))
 			a["outer"] = float(w["width"]) * 0.5 + float(ways.outside(str(w["kind"])))

@@ -682,7 +682,12 @@ const END_H := 0.03
 const END_PROBE := 0.15
 const GROUND_OUT := 0.3
 const GROUND_TOL := 0.05
+const KERB_STEP := 0.02                # two kerb ends meeting in an L at tops further apart than this: a step, an end in mid-air
+var _kerb_steps := 0                    # L joins with a step (_kerb_counts)
+var _bare_way_ends := 0                 # ends at a stretch's bare end (core/ways.gd _bare_end)
 func _kerb_counts() -> void:
+	_kerb_steps = 0
+	_bare_way_ends = 0
 	for c in ["kerb_end", "kerb_air", "kerb_buried"]:
 		counts[c] = 0
 		count_places[c] = []
@@ -704,7 +709,21 @@ func _kerb_counts() -> void:
 	var ends_at: Array = []                  # [Vector2] places counted, so one end met twice (two squares) is one
 	var air_at: Dictionary = {}              # way name -> [Vector2] places, joined within JOIN
 	var n := 0
-	for q: Dictionary in _kerbq:
+	# Every kerb end's face corner (its road edge), by metre square: [piece, place, top's height].
+	# Where a corner has no radius and the block no pavement ring (Stanehollow), the way's kerb and
+	# the junction's corner kerb meet in an L at one point, and the probes straight past either end
+	# land in the other road: met, not open, if the two tops are at one height (item 80, second pass).
+	var face: Dictionary = {}
+	for qi in _kerbq.size():
+		var pq: PackedVector3Array = _kerbq[qi]["pts"]
+		for e in 2:
+			var at := Vector2(pq[0].x, pq[0].z) if e == 0 else Vector2(pq[2].x, pq[2].z)
+			var key := Vector2i(floori(at.x), floori(at.y))
+			if not face.has(key):
+				face[key] = []
+			face[key].append([qi, at, pq[0].y if e == 0 else pq[2].y])
+	for qi in _kerbq.size():
+		var q: Dictionary = _kerbq[qi]
 		var p: PackedVector3Array = q["pts"]
 		var h: Array = q["h"]
 		var a0 := Vector2(p[0].x, p[0].z)
@@ -729,8 +748,18 @@ func _kerb_counts() -> void:
 				if _on_walk(probe, y) or _on_pavement_ring(probe):
 					open = false
 					break
+			if open and _meets_kerb_end(face, qi, e0, y):
+				open = false                 # (an L: another kerb's end turns the corner from the same point, at the same height)
+			elif open and _meets_kerb_end(face, qi, e0, y, 1.0):
+				_kerb_steps += 1           # (an L with a step between the two tops: still an end, and counted apart for --tighten-make=undressed)
 			if open and not ends_at.any(func(o): return o.distance_to(mid) < 1.0):
 				ends_at.append(mid)
+				var own_e: int = q["own"]
+				if own_e >= 0 and own_e < W.seg_keys.size():
+					for k2 in 2:
+						var jk: Vector2i = W.seg_keys[own_e][k2]
+						if W.flat(jk).distance_to(mid) < 20.0 and W._bare_end(jk, W.seg_keys[own_e][1 - k2], true):
+							_bare_way_ends += 1     # (at a way's end where nothing kerbed carries on: --tighten-make=wayend)
 				_count("kerb_end", Vector3(mid.x, y, mid.y), "%s: its kerb ends %.2f m over the road with nothing past it" % [q["name"], hh])
 		# The ground at its back, and under its pavement, on land.
 		var own: int = q["own"]
@@ -842,6 +871,18 @@ func _on_junction(q: Vector2) -> bool:
 
 func _arm_name(arm: Array) -> String:
 	return "the arm at %.0f degrees" % rad_to_deg(arm[0])
+
+
+## Does another kerb piece's end have its face corner within 5 cm of this one's, its top within
+## KERB_STEP (an L join, _kerb_counts; a step between two kerb tops is an end, not a join)?
+func _meets_kerb_end(face: Dictionary, qi: int, at: Vector2, y: float, tol := KERB_STEP) -> bool:
+	var key := Vector2i(floori(at.x), floori(at.y))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for o: Array in face.get(key + Vector2i(dx, dz), []):
+				if int(o[0]) != qi and (o[1] as Vector2).distance_to(at) < 0.05 and absf(float(o[2]) - y) < tol:
+					return true
+	return false
 
 
 ## Is a place on any drawn kerb or pavement piece of its square or the eight round it, near this height?
@@ -1082,7 +1123,7 @@ func _kerb_table() -> void:
 		if f != null:
 			f.store_string("\n".join(pair[1]) + "\n")
 			f.close()
-	print("TIGHTEN kerbs by kind (item 80): %s; the table in %s.txt" % [", ".join(summary), base])
+	print("TIGHTEN kerbs by kind (item 80): %s; of the ends, %d an L with a step between the two tops, %d at a way's bare end; the table in %s.txt" % [", ".join(summary), _kerb_steps, _bare_way_ends, base])
 
 
 func _report(began: int) -> void:
@@ -1187,6 +1228,10 @@ func _report(began: int) -> void:
 			n = int(counts.get("corners", 0))
 		if what == "kerbend" or what == "kerbstop":   # (item 80: every tenth kerb piece left out, or the corners' kerbs not brought down to a bare street (core/ways.gd drop_bare_ends): the ends must be found)
 			n = int(counts.get("kerb_end", 0))
+		if what == "wayend":   # (item 80, second pass: a stretch's kerb not brought down where nothing kerbed carries it on)
+			n = _bare_way_ends
+		if what == "undressed":   # (item 80, second pass: junction arms in the kind's look, not the district's: the corners' kerbs meet the ways' in an L with a step, which must be found)
+			n = _kerb_steps
 		if what == "kerbsink":
 			n = int(counts.get("kerb_buried", 0))
 		if what == "kerbfloat":
