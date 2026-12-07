@@ -35,7 +35,6 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; walaby: "if we ... · the files its item names · since 2026-12-06 23:25
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
 - Mac 2 · item 118, the people's day T5: shops and the pub, open and shut (the keeper in its own file, core/hours_keeper.gd, so it does not meet T1's core/hours.gd) · core/hours_keeper.gd, core/door_box.gd, core/home.gd, core/main.gd (a hook), mods/base/hours/shops.json, mods/base/crimes/, tools/shop_hours.gd, CONTRIBUTING.md, DEVLOG.md · since 2026-12-07 00:16
 - Mac 6 · item 110, the metro L8: police, people aboard, station names · core/lines.gd, core/trains.gd, core/npc.gd, core/people.gd, tools/lines.gd, DEVLOG.md · since 2026-12-07 00:19

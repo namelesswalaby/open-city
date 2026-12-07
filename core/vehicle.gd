@@ -1716,7 +1716,7 @@ func muzzle() -> Transform3D:
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func aim_input(turn: float, lift: float) -> void:
 	if multiplayer.is_server() and Net.sender() == driver_id and not tank.is_empty():
-		aim = Vector2(wrapf(turn, -PI, PI), clampf(lift, -1.5, 1.5))
+		aim = Vector2(wrapf(Net.control(turn, -1.0e6, 1.0e6), -PI, PI), Net.control(lift, -1.5, 1.5))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1930,12 +1930,36 @@ func reach_from(p: Vector3) -> float:
 @rpc("any_peer", "call_local", "reliable")
 func request_enter() -> void:
 	if multiplayer.is_server() and driver_id == 0 and seat_of(Net.sender()) < 0:
+		if not _may_board(Net.sender()):
+			return
 		if home_place != "" and not _home_wheel(Net.sender()):
 			return
 		if autopilot and bool(Rules.get_value("base:drivers_put_out", true)):
 			put_out_driver(Net.sender())          # the game was driving: there is someone in the seat
 		driver_id = Net.sender()
 		Hooks.emit("vehicle_entered", {"vehicle": self, "driver": driver_id})
+
+
+## Host: a guest gets in only from near it (the guest looks within 4 m, core/player.gd; the host's
+## picture of the guest is a little behind, and a long vehicle's middle is far from its doors),
+## and only if it is not already in another vehicle (one player at fifty wheels).
+func _may_board(peer: int) -> bool:
+	if peer == multiplayer.get_unique_id() or Net.hole("board"):
+		return true
+	var main := get_tree().current_scene
+	var body: Node3D = main.players.get_node_or_null(str(peer)) as Node3D if main != null and main.get("players") != null else null
+	if body == null or not body.global_position.is_finite():
+		return false
+	var p := body.global_position
+	var near := p.distance_to(global_position) <= 20.0
+	for at in entrances:
+		near = near or p.distance_to(to_global(at)) <= maxf(enter_reach, 4.0) + 10.0
+	if not near:
+		return false
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v != self and (int(v.driver_id) == peer or v.seat_of(peer) >= 0):
+			return false
+	return true
 
 
 ## A home that moves (H10): only its owner takes the wheel (core/home.gd: the network id of the
@@ -1990,7 +2014,7 @@ func horn_heard() -> bool:
 @rpc("any_peer", "call_local", "reliable")
 func request_ride(want: int = -1) -> void:
 	var who := Net.sender()
-	if not multiplayer.is_server() or who == driver_id or seat_of(who) >= 0 or wrecked:
+	if not multiplayer.is_server() or who == driver_id or seat_of(who) >= 0 or wrecked or not _may_board(who):
 		return
 	var seat := want if want >= 0 and want < riders.size() and riders[want] == 0 else riders.find(0)
 	if seat < 0:
@@ -2042,11 +2066,19 @@ func drive(throttle: float, steer: float, braking: float, pitch: float = 0.0, ha
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pitch: float = 0.0, hand: float = 0.0) -> void:
 	if multiplayer.is_server() and Net.sender() == driver_id:
-		in_throttle = clampf(throttle, -1.0, 1.0)
-		in_steer = clampf(steer, -1.0, 1.0)
-		in_brake = clampf(braking, 0.0, 1.0)
-		in_pitch = clampf(pitch, -1.0, 1.0)
-		in_hand = clampf(hand, 0.0, 1.0)
+		if Net.hole("drive"):          # (clampf lets a NaN through: the old way, for --troll-break=drive)
+			in_throttle = clampf(throttle, -1.0, 1.0)
+			in_steer = clampf(steer, -1.0, 1.0)
+			in_brake = clampf(braking, 0.0, 1.0)
+			in_pitch = clampf(pitch, -1.0, 1.0)
+			in_hand = clampf(hand, 0.0, 1.0)
+			_in_seq = seq
+			return
+		in_throttle = Net.control(throttle, -1.0, 1.0)
+		in_steer = Net.control(steer, -1.0, 1.0)
+		in_brake = Net.control(braking, 0.0, 1.0, 1.0)      # (a NaN brake reads as the brake on)
+		in_pitch = Net.control(pitch, -1.0, 1.0)
+		in_hand = Net.control(hand, 0.0, 1.0)
 		_in_seq = seq
 
 

@@ -302,7 +302,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--houseboat" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -859,6 +859,11 @@ func _ready() -> void:
 			home_tool.name = "HomeCheck"         # (the same path on both machines: the guest reports to it)
 			add_child(home_tool)
 			home_tool.run(self)
+		elif arg == "--troll":           # check: a hostile guest (pool P10), the host with a guest it starts itself that sends every request with garbage (tools/troll.gd), then quit
+			var troll_tool: Node = load("res://tools/troll.gd").new()
+			troll_tool.name = "TrollCheck"         # (the same path on both machines: the guest reports to it)
+			add_child(troll_tool)
+			troll_tool.run(self)
 		elif arg == "--sluice":          # check: the mill's sluice lever (item 107), the host with two guests it starts itself (tools/sluice.gd; core/sluice.gd), then quit
 			var sluice_tool: Node = load("res://tools/sluice.gd").new()
 			sluice_tool.name = "SluiceCheck"         # (the same path on every machine: the guests report to it)
@@ -1165,6 +1170,69 @@ func spawn_entity(data: Dictionary) -> Node:
 	return _server_spawn(data)
 
 
+## What a guest may ask for, at most (tools/troll.gd checks each). A player's spawn lands where
+## they aim, within the aim's reach (core/player.gd spawn_transform, about 12 m); a hand on a thing
+## (remove, weld) reaches as far. The host allows far more: its picture of the guest is a little
+## behind, and the two-copy test's bot (core/test_bot.gd) spawns and welds about 45 m off. What
+## the limit stops is the request from across the map.
+const SPAWN_REACH := 100.0
+const HAND_REACH := 100.0
+const TELEPORT_EDGE := 20000.0       # (metres from the middle: past every map's edge)
+var _guest_asks: Dictionary = {}     # "peer:what" -> times (ms) of the last second's asks
+
+## The host's checks on a guest's request, shared: `at` (a float, Vector2, Vector3 or Transform3D)
+## is finite and within `big`, within `reach` of the asker's body (0: anywhere), and the asker has
+## not asked for `what` `per_second` times already in the last second. The host's own asks pass
+## the reach and the count (it is the host's game).
+func guest_may(who: int, at, reach: float, what: String, per_second: int, big: float = 1.0e6) -> bool:
+	if not Net.finite(at, big):
+		return false
+	if who == multiplayer.get_unique_id():
+		return true
+	if reach > 0.0:
+		var p := players.get_node_or_null(str(who)) as Node3D
+		var place: Vector3 = at.origin if at is Transform3D else (at if at is Vector3 else Vector3.ZERO)
+		if p == null or p.global_position.distance_to(place) > reach:
+			return false
+	var key := "%d:%s" % [who, what]
+	var now := Time.get_ticks_msec()
+	var recent: Array = (_guest_asks.get(key, []) as Array).filter(func(t): return now - int(t) < 1000)
+	if recent.size() >= per_second:
+		_guest_asks[key] = recent
+		return false
+	recent.append(now)
+	_guest_asks[key] = recent
+	return true
+
+
+## The thing a guest names for `what` (remove, weld): a direct child of the entities, never a path;
+## within a hand's reach of the asker; and not in another player's use: driven, ridden, held, or
+## spawned by another player who is still here. The host may name anything.
+func entity_for(who: int, entity_name, what: String) -> Node:
+	var e: Node = entities.get_node_or_null(str(entity_name)) if Net.hole("names") else Net.child_named(entities, entity_name)
+	if e == null or e.is_queued_for_deletion() or who == multiplayer.get_unique_id() or Net.hole("others"):
+		return e
+	if in_use_by_other(e, who):
+		return null
+	var p := players.get_node_or_null(str(who)) as Node3D
+	if p == null or not e is Node3D or p.global_position.distance_to((e as Node3D).global_position) > HAND_REACH:
+		return null
+	return e
+
+
+## True if `e` is in the use of a player other than `who`.
+func in_use_by_other(e: Node, who: int) -> bool:
+	for key in ["driver_id", "holder", "rider"]:
+		var v = e.get(key)
+		if (v is int) and v != 0 and v != who:
+			return true
+	var r = e.get("riders")
+	if r is Array and r.any(func(x): return int(x) != 0 and int(x) != who):
+		return true
+	var by := int(e.get_meta("spawned_by", 0))
+	return by != 0 and by != who and players.get_node_or_null(str(by)) != null
+
+
 ## A player asks the host to create something.
 @rpc("any_peer", "call_local", "reliable")
 func request_spawn(id: String, xform: Transform3D) -> void:
@@ -1172,6 +1240,8 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 		return
 	var def: Dictionary = Mods.defs.get(id, {})
 	if def.is_empty() or def.get("hidden", false):
+		return
+	if not Net.hole("spawn") and not guest_may(Net.sender(), xform, SPAWN_REACH, "spawn", 8):
 		return
 	# The object limit counts what players have spawned, not what the city came with.
 	var made := 0
@@ -1203,7 +1273,10 @@ func request_teleport(x: float, z: float) -> void:
 	var p: Node = players.get_node_or_null(str(who))
 	if p == null or combat.is_dead(who):
 		return
-	var spot: Vector2 = city.free_spot(x, z)                 # never inside a building with no way in (its walls would not hold them)
+	if not Net.hole("teleport") and not guest_may(who, Vector2(x, z), 0.0, "teleport", 4, TELEPORT_EDGE):
+		Net.refuse("teleport")
+		return                   # (a NaN or a place past the world's edge: the finder below has no answer for it)
+	var spot: Vector2 = city.free_spot(x, z)                # never inside a building with no way in (its walls would not hold them)
 	var to: Vector3 = ground(Vector3(spot.x, 0.0, spot.y))
 	to.y = maxf(to.y, float(city.water_at(spot.x, spot.y))) + 1.0     # onto the land, or onto the water where there is none
 	p.teleport.rpc_id(who, to)
@@ -1234,7 +1307,7 @@ func _process(delta: float) -> void:
 func request_remove(entity_name: String) -> void:
 	if not multiplayer.is_server():
 		return
-	var e := entities.get_node_or_null(entity_name)
+	var e := entity_for(Net.sender(), entity_name, "remove")
 	if e:
 		Hooks.emit("entity_removed", {"entity": e, "by": Net.sender()})
 		e.queue_free()
@@ -4210,10 +4283,17 @@ var _car_volume_db := -3.0        # --car-volume=DB
 func request_weld(a_name: String, b_name: String) -> void:
 	if not multiplayer.is_server():
 		return
-	var a := entities.get_node_or_null(a_name) as RigidBody3D
-	var b := entities.get_node_or_null(b_name) as RigidBody3D
+	var a := entity_for(Net.sender(), a_name, "weld") as RigidBody3D
+	var b := entity_for(Net.sender(), b_name, "weld") as RigidBody3D
 	if a == null or b == null or a == b:
 		return
+	if not Net.hole("weld"):
+		if not guest_may(Net.sender(), Vector3.ZERO, 0.0, "weld", 8):
+			return
+		for j in welds.get_children():            # (the same two again: a hundred clicks made a hundred joints)
+			var ends: Array = j.get_meta("ends", [])
+			if a in ends and b in ends and not j.is_queued_for_deletion():
+				return
 	var joint := Generic6DOFJoint3D.new()
 	welds.add_child(joint)
 	joint.global_position = a.global_position
@@ -4238,7 +4318,7 @@ func request_weld(a_name: String, b_name: String) -> void:
 func request_unweld(entity_name: String) -> void:
 	if not multiplayer.is_server():
 		return
-	var e := entities.get_node_or_null(entity_name)
+	var e := entity_for(Net.sender(), entity_name, "weld")
 	if e == null:
 		return
 	for joint in welds.get_children():

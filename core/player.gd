@@ -253,6 +253,9 @@ func setup(id: int) -> void:
 func _ready() -> void:
 	_main = get_tree().current_scene
 	is_local = is_multiplayer_authority()
+	if not is_local:
+		_good_at = Transform3D(Basis.from_euler(rotation), position)
+		get_node("Sync").synchronized.connect(_check_shared)
 	if multiplayer.is_server() and not is_local:       # see core/vehicle.gd _ready
 		for v in get_tree().get_nodes_in_group("vehicles"):
 			v.add_collision_exception_with(self)
@@ -2402,6 +2405,38 @@ func _weld_click() -> void:
 func ask_back() -> void:
 	if dead and _main and _main.get("combat"):
 		_main.combat.ask_back.rpc_id(1)
+
+
+## Another player's body, as their game shares it (the Sync above), is their game's word: on
+## every other machine each share is checked as it lands, before anything reads it. A place that
+## is NaN, infinite or past any map's edge stays where it last was; a word too long for what it
+## names is dropped. (tools/troll.gd, "body"; a NaN place in the physics breaks it for everyone.)
+var _good_at := Transform3D()
+var shared_refused := 0          # shares put right (tests)
+
+func _check_shared() -> void:
+	if Net.hole("body"):
+		return
+	var bad := false
+	if Net.finite(position, 1.0e5) and Net.finite(rotation, 1.0e3):
+		_good_at = Transform3D(Basis.from_euler(rotation), position)
+	else:
+		position = _good_at.origin
+		rotation = _good_at.basis.get_euler()
+		bad = true
+	if not Net.finite(pitch, 10.0):
+		pitch = 0.0
+		bad = true
+	if not Net.finite(aboard_at, 1.0e4) or not Net.finite(aboard_yaw, 1.0e3):
+		aboard_at = Vector3.ZERO
+		aboard_yaw = 0.0
+		bad = true
+	for key in ["weapon", "stance", "aboard"]:
+		if str(get(key)).length() > 128:
+			set(key, "")
+			bad = true
+	if bad:
+		shared_refused += 1
 
 
 ## The host throws this player (hit by a car, an explosion a mod adds).

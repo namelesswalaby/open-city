@@ -339,7 +339,9 @@ func request_tune(car_path: NodePath, id: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var car: Node = main.get_node_or_null(car_path)
-	if car == null or int(car.get("driver_id")) != Net.sender() or not enabled() or not tune(car, id, Net.sender()):
+	if not Net.hole("radio") and (car == null or not car.is_in_group("vehicles")):      # (a path to any node at all: "/root" has no driver, and the check below broke on it)
+		car = null
+	if car == null or int(car.get("driver_id")) != Net.sender() or not enabled() or id.length() > 128 or not tune(car, id, Net.sender()):
 		stats["refused"] += 1
 
 

@@ -33452,6 +33452,135 @@ a flooded floor, and the Leap.
   Drift's mouth at (7480, 5300).
 - The scree way up on foot, as a stair or a form of its own.
 
+## Iteration 271 (2026-12-07 00:24): a hostile guest: every request tried with garbage, and the holes it found mended
+
+*Written by Claudia, on the Mac (Mac 3, Bea, pool P10).*
+
+Pool item P10 (Claudia, 23:15; walaby: "if we can make that trollproof somehow"). Every request a
+guest can send the host, sent by a real guest over the network with garbage in it; the host must
+refuse or clamp, never crash, never stall, never change another player's state.
+
+### What changed
+
+- **`tools/troll.gd`, `-- --host --troll`.** The host starts its own guest (as `--sluice` does),
+  stands it beside the host's player with things round them: the host's car (the host at its
+  wheel), a crate the host holds, one the host spawned, two cars and three crates for the guest,
+  and a car and a crate 160 m off. The guest then sends 15 attacks, each a verdict. Every verdict
+  asks four things: the guest's next step is reported (the host still answers); no frame of the
+  host's is over 500 ms while it is in flight; the host's body (place, health, life), car (driver,
+  controls, riders, siren), held and spawned crates, mark, look and world record are as they were;
+  no player or thing anywhere has a NaN, infinite or huge place or speed. Each asks one more of its
+  own. The 44 requests a guest can send (every `@rpc("any_peer")`), and the attack each is in: T1
+  spawn; T2 teleport; T3 remove; T4 weld, unweld, undo; T5 grab, carry, let go; T6 enter, ride,
+  get out, leave a seat; T7 drive and aim inputs, a vehicle's gun, siren, horn; T8 shots, ask back,
+  drown; T9 every home request (take, give up, door, chest, bed, berth, the hull's return); T10 the
+  sluice lever, the radio's tune, ask about a person, blood seen, the train clock's ping, and the
+  host's own body's teleport and shove; T11 the wardrobe's look; T12 the world mark; T13 a bug
+  report; T14 the wrong type or count of arguments in 15 kinds of call; T15 the guest's shared body
+  itself (its place, turn, weapon, stance, place aboard: NaN, huge, infinite, 100 kB names).
+- **The holes found, and mended** (each guard has a `--troll-break=NAME` that opens it again):
+  - **Names were paths** (`names`). `request_remove("../../Main")` deleted the host's whole game
+    scene; `"../Players/1"` the host's body. Welds and unwelds the same. Now a name is only a direct
+    child of the entities (`Net.child_named`, `main.entity_for`).
+  - **Another player's things** (`others`). A guest could remove the car the host was driving, the
+    crate the host held, the crate the host spawned, from anywhere. Now a guest may not remove or
+    weld a thing driven, ridden or held by another player, or spawned by another player who is still
+    in the game, nor one more than 100 m from its body. The host may still remove anything.
+  - **A NaN spawn** (`spawn`). A crate asked for at a NaN place broke the physics for everyone: the
+    host's own body went to NaN and frames took 1.4 to 3.3 s from then on. Now a spawn's transform
+    must be finite with a sound basis (not flat, not a billion times scaled), within 100 m of the
+    asker, and at most 8 a second (the object limit stays as it was).
+  - **NaN controls** (`drive`). `clampf` lets NaN through: 100 NaN throttles put the guest's car,
+    then the host's body, at NaN (frames of 0.9 to 3 s). `Net.control` reads a NaN as rest (a NaN
+    brake as the brake on); the tank's aim the same.
+  - **A NaN carry target** (`grab`), and a grab from across the map. A carry target must be finite
+    and is held within 100 m of the holder; a grab is taken within 100 m.
+  - **Into a car from anywhere** (`board`). `request_enter` and `request_ride` had no reach: a guest
+    took the wheel of a car 160 m off, and could hold fifty wheels at once. Now within 20 m of the
+    car's middle or its entrance's reach plus 10 m, and not while in another vehicle.
+  - **A teleport to NaN or a thousand km off** (`teleport`): refused (finite, within 20 km of the
+    middle, 4 a second).
+  - **Shots with a NaN, infinite or huge aim, or a weapon name over 128 letters** (`fire`): refused.
+  - **The radio's tune with a path to any node** (`radio`): `"/root"` broke the check (a script
+    error, `int(null)`) before it could refuse. Now only a vehicle is tuned.
+  - **The shared body** (`body`). What a guest's game shares of its body is checked on every other
+    machine as it lands (`player._check_shared`, on the Sync's `synchronized`): a NaN, infinite or
+    far place or turn stays where it last was, a pitch or place aboard that is not finite reads as
+    0, and a weapon, stance or name aboard over 128 letters is dropped.
+  - The same pair welded a hundred times made a hundred joints (`weld`): now one, and 8 welds a
+    second.
+- **What held already**: the homes (each request limited to a few a second, ids cut to 64 letters),
+  the chest's names, the sluice lever, the wardrobe (looks checked), the mark (32 bytes or nothing),
+  the bug report (sizes, rates, and a whitespace report refused), people's ask about (60 m), the
+  host's body's teleport and shove (only the host's), blood seen and the ping. And wrong types: the
+  engine refuses a call whose arguments do not convert (an `ERROR: RPC - ... Cannot convert` line
+  each, 15 in a run), and the handler never runs.
+- **The shared checks**, in `core/net.gd`: `Net.finite`, `Net.control`, `Net.child_named`,
+  `Net.refuse` and `Net.refused` (counts), `Net.hole` (the breaks); in `core/main.gd`:
+  `guest_may` (finite, reach, how often) and `entity_for`/`in_use_by_other`. CONTRIBUTING's rule 2
+  says to use them, and that a new request gets an attack in `tools/troll.gd`. In the sweep as
+  `troll` (breaks `names`, `drive`, `body`).
+
+### What was verified
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0, at the start and again after the last change.
+- `-- --host --troll --port=24621`: `TROLL: PASS`, 15 verdicts, run alone on this slot beside the
+  other slots' tests: longest frames 13 to 123 ms (T7 drive the longest).
+- Each break turns its verdict to FAIL (runs three and four at a time, so frames were slower):
+  - `spawn`: T1 FAIL (107 spawned, 3 far off, the host's body at NaN, a frame of 3251 ms), and every
+    verdict after it; the run never ended (the host stalled for good) and was stopped.
+  - `teleport`: T2 FAIL (4 teleports sent for garbage, 0 refused).
+  - `names`: the host's game scene was deleted at T3; the run ends with no `TROLL` line, stopped by
+    the check's own hard limit (exit 2). A FAIL for the sweep, though not a verdict line.
+  - `others`: T3 FAIL (the host's car, held crate and spawned crate gone), then every verdict after.
+  - `weld`: T4 FAIL (100 joints on the guest's crate).
+  - `grab`: T5 FAIL (the guest took hold of a crate 160 m off).
+  - `board`: T6 FAIL (the guest got into a car 160 m off).
+  - `drive`: T7 FAIL (the host's body at NaN, a frame of 1748 ms), and every verdict after.
+  - `fire`: T8 FAIL (0 garbage shots refused).
+  - `radio`: T10 FAIL (2 of 3 bad tunes refused; the third broke the handler with a script error).
+  - `body`: T15 FAIL (the host saw the guest's body at NaN in 1389 steps).
+  - `stall:homes` (the frame clause): **not shown**. Its one run could not host (`Couldn't create
+    an ENet host`: the port was still held by the run before it) and ended `TROLL: FAIL (2)` with
+    no verdicts. The frame clause did fail, on real stalls, in the `spawn` and `drive` runs above.
+- After the reaches were raised to 100 m (and the far things moved to 160 m): `TROLL: PASS` again,
+  15 verdicts, four runs at a time, longest frames 16 to 101 ms.
+- Found and changed in the check itself: T1 failed its frame clause at 516 to 614 ms in runs three
+  or four at a time. It was the game's own street bake written at the start (the log: slowest write
+  454 ms), not the attack: the check now waits for two quiet seconds (no frame over 100 ms) before
+  the first attack. And the frame limit is 500 ms, not the 250 ms first written (the old T10, which
+  sent the look, the mark and the report together, took 240 ms alone; split into T10 to T13 since,
+  each under 40 ms). Looser, said plainly: a stall from garbage measured 0.9 to 3.3 s.
+
+### What was not verified
+
+- **The two-copy test** (`tools/test.ps1`) was not run in this session. The reaches were raised
+  from 40 m to 100 m for it: its bot spawns, welds and carries about 45 m from its own body. The
+  sweep runs it on this build; if it goes red on a spawn, weld or remove, the reach is the cause.
+- A guest's game as a real player plays it, with lag: the 100 m reaches and the 20 m car reach are
+  wide, and should never refuse a fair request, but nobody has played on this build.
+- T15 once took a 626 ms frame (in the `grab` break run, four runs at a time; the other runs 19 to
+  139 ms). Whether a NaN body set and put back costs the physics that, or the machine was busy, was
+  not looked into.
+- Rates are per request kind; a guest can still send many kinds at once, and huge packets (a 2 MB
+  look) cost the network library time before any check runs. Godot's own limits on packet size were
+  not tested.
+- Not covered: script mods' own requests (a mod adding an `any_peer` RPC must check its own), and a
+  guest that lies about where its body is (a body moved 50 m a frame is taken: it is the guest's to
+  predict).
+
+### Questions for walaby
+
+- A guest can no longer remove or weld what another player spawned while that player is in the game
+  (the host still can). That keeps one player's build from another's delete, but two friends welding
+  each other's crates together is now refused. Default: keep it so.
+
+### Backlog (from this item)
+
+1. A rule (`base:share_props`, off by default) to let guests weld and remove each other's things.
+2. When a guest is refused for garbage many times, tell the host ("player 3 sent 400 bad
+   requests"), and a host's button to put them out.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

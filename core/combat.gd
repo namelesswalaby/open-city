@@ -853,8 +853,12 @@ func speed_peak(peer: int) -> float:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_fire(weapon_id: String, aim: Vector3, number: int = 0) -> void:
-	if multiplayer.is_server():
-		fire(Net.sender(), weapon_id, aim, number)
+	if not multiplayer.is_server():
+		return
+	if not Net.hole("fire") and (not Net.finite(aim) or weapon_id.length() > 128):     # (a NaN aim is a NaN ray, and a NaN push on whatever it meets)
+		Net.refuse("fire")
+		return
+	fire(Net.sender(), weapon_id, aim, number)
 
 
 ## A guest's own shot, shown on its own machine without waiting. Nothing is hurt by it:

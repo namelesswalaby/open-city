@@ -66,6 +66,56 @@ func sender() -> int:
 	return id if id != 0 else multiplayer.get_unique_id()
 
 
+# --- a hostile guest (tools/troll.gd, -- --host --troll) ---
+# A guest's game may not be ours: every number, name and path in a request is the sender's
+# word, and the host checks it before it acts on it. These are the checks the requests share.
+
+## Testing only (--troll-break=NAME): the host's guard of that name is left open, so the
+## verdict that guards it can be shown to fail.
+var troll_hole := ""
+
+func hole(guard: String) -> bool:
+	return troll_hole == guard
+
+
+## How many requests of each kind the host has refused for what was in them (tests read it).
+var refused: Dictionary = {}
+
+func refuse(what: String) -> void:
+	refused[what] = int(refused.get(what, 0)) + 1
+
+
+## A number, vector or transform with no NaN or infinity in it, and nothing past `big` (a
+## place a million metres off is as bad as an infinite one: physics loses all precision there).
+static func finite(v, big: float = 1.0e6) -> bool:
+	match typeof(v):
+		TYPE_FLOAT, TYPE_INT:
+			return is_finite(float(v)) and absf(float(v)) <= big
+		TYPE_VECTOR2:
+			return v.is_finite() and absf(v.x) <= big and absf(v.y) <= big
+		TYPE_VECTOR3:
+			return v.is_finite() and absf(v.x) <= big and absf(v.y) <= big and absf(v.z) <= big
+		TYPE_TRANSFORM3D:
+			return finite(v.origin, big) and v.basis.x.is_finite() and v.basis.y.is_finite() and v.basis.z.is_finite() and absf(v.basis.determinant()) > 0.001 and absf(v.basis.determinant()) < 1000.0
+	return false
+
+
+## A guest's number for a control: NaN or infinity reads as `rest`, the rest is clamped.
+## (clampf lets NaN through, and a NaN in a car's throttle is a NaN in its body.)
+static func control(x: float, lo: float, hi: float, rest: float = 0.0) -> float:
+	return clampf(x, lo, hi) if is_finite(x) else rest
+
+
+## A thing the guest names by its node name: only a direct child of `parent` (a name is never a
+## path: "../Players/1" would be another player's body), or null.
+static func child_named(parent: Node, node_name) -> Node:
+	var s := str(node_name)
+	if parent == null or s == "" or s.length() > 128 or s.contains("/") or s.contains(":") or s.begins_with(".") or s.begins_with("@"):
+		return null
+	var n := parent.get_node_or_null(NodePath(s))
+	return n if n != null and n.get_parent() == parent else null
+
+
 # --- values the host shares with every player ---
 # For script mods: Net.share("score", 12) on the host; everyone can read
 # Net.shared["score"] and listen to Net.shared_changed. Late joiners get them all.

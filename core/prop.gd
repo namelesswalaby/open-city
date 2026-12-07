@@ -342,6 +342,9 @@ func grab_begin() -> void:
 	if rider != 0:                        # a ridden board is not taken from under its rider
 		board_stats["refused"] += 1
 		return
+	var by := _body_of(Net.sender())
+	if not Net.hole("grab") and Net.sender() != multiplayer.get_unique_id() and (by == null or by.global_position.distance_to(global_position) > GRAB_REACH):
+		return                                # (from across the map: the crosshair reaches 8 m)
 	holder = Net.sender()
 	Hooks.emit("prop_grabbed", {"entity": self, "by": holder})
 	grab_target = global_position
@@ -349,10 +352,26 @@ func grab_begin() -> void:
 	sleeping = false
 
 
+## How far from the holder's body the host takes a grab and a carried thing (its picture of the
+## guest is a little behind the guest's own, and the two-copy test's bot reaches about 45 m), and
+## the body itself (null if there is none). What it stops is the grab from across the map.
+const GRAB_REACH := 100.0
+
+func _body_of(peer: int) -> Node3D:
+	var main := get_tree().current_scene
+	return main.players.get_node_or_null(str(peer)) as Node3D if main != null and main.get("players") != null else null
+
+
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func grab_move(target: Vector3) -> void:
 	if multiplayer.is_server() and Net.sender() == holder:
-		grab_target = target
+		if Net.hole("grab"):
+			grab_target = target
+			return
+		var by := _body_of(holder)
+		if not Net.finite(target) or by == null:
+			return                            # (a NaN target is a NaN speed, and a NaN body in the physics)
+		grab_target = by.global_position + (target - by.global_position).limit_length(GRAB_REACH)
 
 
 @rpc("any_peer", "call_local", "reliable")
