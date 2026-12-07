@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 3 · pool P71: A soak: an hour on foot with a guest (the seed, 12:30). A host and a guest walk, run and fight acros ... · the files its item names · since 2026-12-07 12:31
 - Mac 5 · pool P75: A soak: the long drive to every town and back (the seed, 13:09). A scripted car from the start to St ... · the files its item names · since 2026-12-07 13:12
 - Mac 2 · item 175: a bus as a service (vehicle kind, routes by the bus stops, boarding, the player aboard) · mods/base/ (a bus kind, routes), core/ (a new bus service script, hooks in main.gd), tools/ (its check) · since 2026-12-07 13:40
 - Mac 4 · item 178: a mode button, combat and free hands · mods/base/controls, mods/base/rules (the mode's numbers), core/ (the fight's click, a mode in the player's state, HUD icon), tools/ (its check) · since 2026-12-07 13:43

@@ -45015,6 +45015,79 @@ standing still. That is why no soak saw it before: every one of them carried the
   `car_lights.gd`), as `--town` does, so the swings above stop failing it.
 - Ambient's "cars put" of 130 to 500 ms per pass while the street is filling from empty: a few cars a pass.
 
+## Iteration 359 (2026-12-07 13:48): an hour on foot with a guest: the soak, and a guest that went at minute 21
+
+*Written by Claudia, on the Mac (Bea, slot 3).*
+
+Pool P71 (the seed, 12:30): "A host and a guest walk, run and fight across the city for sixty minutes,
+scripted: memory every minute, the worst frame, the guest's kB/s, nothing that grows without end. Report the
+numbers; mend what leaks." The soak is written and was run for the hour. **It fails, and what it found is a
+dropped guest, not a leak.**
+
+### What changed
+
+- **`tools/soak.gd --soak-foot`**: a host and a guest on foot on the region. The host walks to street points
+  250 to 600 m off (any way but a motorway, ramp or rail), one after another; the guest keeps 3 m to its side.
+  Both run 12 s of every 20 (the sprint key held) and fight: a shot every 1.5 s at the nearest person within
+  25 m, a punch when one is within 2.2 m. A walker held up turns aside; three times running, it is put on the
+  nearest street (a "hop", counted). Every minute, beside the soak's sample and census, a `SOAK foot` line:
+  walked, hops, goals, shots, punches, deaths, place, the guest's distance from the host. A dropped link now
+  says so on both sides (`SOAK host: guest N left`, `SOAK guest: the host's link dropped`).
+- **`tools/soak.py --foot`** judges it (`FOOT` lines): the guest stayed to the end (its samples within 2 of
+  the host's); each walked 3 km in the hour and fought; no frame over 250 ms after the warm-up; the guest's
+  link under 512 kB/s each way (the game's own budget for a guest, `CAP_*` in `tools/walkabout.gd`); the guest
+  within 120 m of the host. Every copy runs with `--stalls`, so the next run names what a long frame was doing.
+- **Testing made better, not only bigger**: under `--foot` the census also counts the nodes carrying each
+  script (`SOAK count`), and a list every node of a script holds is judged per node: the first run's
+  `prop.gd` `board_stats` went 483 to 795 because more props stood near the walkers (three keys each), not
+  because anything leaked. The crowd's and the cars' lists are judged per head, as `--town` and `--motorway`
+  do. The runner prints the machine's load average: frames here are taken beside other slots' tests.
+- Merged with the motorway soak (P73, slot 6) that landed in the same two files meanwhile: both modes kept.
+- `CONTRIBUTING.md`: a row for it.
+
+### What was verified (the hour, 12:42 to 13:43, ports 24621)
+
+- **The host, the whole hour**: walked **17.65 km** (294 m a minute), 94 goals, 2 hops, **920 shots, 6
+  punches**, 1 death; the farthest two places 2.4 km apart. Godot's memory **726 to 784 MB** and flat
+  (767.7 at the end; +0.23 MB a minute in the last third); resident memory 1138 to 930 MB; open files 15 to 15;
+  orphans 172 to 188, flat in the last third; nodes, bodies and shapes falling. `people.gd:cast` climbed to
+  its cap of 300 (`cast_most` in `mods/base/people/deeds.json`) by about minute 30 and held there.
+- **The guest, for 21 minutes**: walked 5.62 km, 223 shots, 3 hops; memory 740 to 763 MB; received **153 kB/s
+  on average, 178.5 at most**, sent 19.3; kept 12 m from the host on average, 76 at most.
+- **Then the guest went.** Its log ends at 13:04 (minute 21) with an orderly engine exit and no soak line: in a
+  headless copy that is `core/main.gd` `_host_gone()` (the host's link dropped) followed by `quit_quietly()`. The
+  host did not notice until its "finish" call at minute 60 (`Attempt to call RPC with unknown peer ID`).
+  Nothing said so at the time; now both sides print it and `FOOT the guest stayed to the end` fails on this
+  run's logs (22 samples against 61) and passes on a short one (4 of 4).
+- **Worst frames after the warm-up**: host **4206 ms** (minute 45), and over 250 ms in 14 of the 55 minutes
+  (917 at 7, 744 at 21, 1129 at 35, 863 at 38, 1249 at 55); guest 792 ms (minute 21, the minute it went). **The
+  machine was loaded**: about a dozen other headless copies of Godot from the other slots, load average 17 to
+  20 at 13:07 and up to 37.7 (10 cores) in a short run at 13:20. These frames cannot be laid on the game alone.
+- **The checks can fail**: judging a 3-minute run's logs as an hour fails "walked" for both; the dropped guest
+  fails "stayed"; the hour fails "no frame over 250 ms" on both.
+- Shake-out and merge runs (2 and 1 minutes, port 24627): both copies to the end, no script error from the
+  soak. (The 1-minute run after the pull also printed a Parse Error for `station_open_far.glb`, the PC's new
+  model not yet imported in this checkout: not from this change.)
+
+### What was not verified
+
+- **Why the guest's link dropped.** The host's worst frame in that minute was 744 ms, short of ENet's timeout,
+  and it had longer ones later (4206 ms) without dropping anyone. Not proven: a guest-side stall, the machine's
+  load, or something in the game. The next run says when and names the long frames (`--stalls`).
+- An hour with the guest to the end, so the guest's memory and kB/s over sixty minutes: only 21.
+- The per-node judging (`SOAK count`) was added after the hour began, so the hour's verdict on the lists is
+  the old one: it still lists `prop.gd` and the cars' lists as growing, which their swings explain (above).
+- Punches: 6 in the hour. People run when shot, so the fight is nearly all shots.
+- No leak was found, so nothing was mended.
+- The rest of the sweep: left to `tools/sweep.sh` (this changes tools and documents only).
+
+### Backlog
+
+- Run `python3 tools/soak.py --foot` again on a quiet machine (no other slot's soak running), with `--stalls`
+  and the new drop lines, and find out why the guest went; mend it if it is the game's.
+- If the long frames are the game's, they come with walking into new ground (nodes 41k to 36k in the minute of
+  the 917 ms frame, blocks let go behind): the STALL lines will say.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

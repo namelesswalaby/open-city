@@ -32,6 +32,19 @@ extends Node
 ## its own clock). The host breaks one shut shop's lock every BREAK_EVERY seconds, so the bell rings
 ## and the lock mends at the next opening. stuck: town people, alive and on their feet, with a path to
 ## walk, who have walked under STUCK_M in the last STUCK_S seconds. soak.py judges these lines.
+##
+## --soak-foot (pool P71, "an hour on foot with a guest"; tools/soak.py --foot starts it): one host and
+## one guest, both on foot, crossing the city together. The host walks to a street point FOOT_NEAR to
+## FOOT_FAR metres off (any way but a motorway, ramp or rail), then the next; both run for RUN_ON
+## seconds out of every RUN_EVERY (the sprint key held, stamina spent and won back). The guest follows
+## the host, a few metres to its side. Both fight as they go: every SHOT_EVERY seconds a shot at the
+## nearest person within 25 m, or a punch when one is within PUNCH_M. Held up (under FOOT_STUCK_M in
+## FOOT_STUCK_S seconds) a walker turns aside for a moment, the host picks another point; held up
+## FOOT_HOPS times running, or the guest more than FOOT_LOST metres from the host, it is put on the
+## nearest street point (a "hop", counted). Beside the minute's sample each copy prints
+##     SOAK foot <min> role <r> walked <m> hops <n> goals <n> shots <n> punches <n> deaths <n> x <m> z <m> host_off <m>
+## (walked: metres covered on its own feet since the start, hops left out; host_off: on the guest, its
+## distance from the host's body as this machine has it).
 
 ##
 ## --soak-motorway (pool P73, "an hour beside the motorway"; tools/soak.py --motorway starts it): the
@@ -70,6 +83,15 @@ const TOWN_EVERY := 7.0      # seconds between the town's samples (2.8 game hour
 const BREAK_EVERY := 300.0   # seconds between locks broken by the host (--soak-town)
 const STUCK_S := 60.0
 const STUCK_M := 1.0
+const FOOT_NEAR := 250.0     # --soak-foot: the next street point at least this far off
+const FOOT_FAR := 600.0      # and at most this
+const RUN_EVERY := 20.0      # seconds: running RUN_ON of every RUN_EVERY
+const RUN_ON := 12.0
+const PUNCH_M := 2.2
+const FOOT_STUCK_S := 6.0
+const FOOT_STUCK_M := 3.0
+const FOOT_HOPS := 3
+const FOOT_LOST := 90.0
 
 var main: Node
 var me: Node3D
@@ -107,6 +129,17 @@ var _stacked_most := 0
 var _car_look := {"alive": 0, "near": 0, "stuck": 0, "stacked": 0, "strays": 0}
 var _was := {}              # --soak-motorway: the last frame's counts (_long_frame)
 var _stuck_told := {}        # cars already printed as stuck (each once)
+var foot := false            # --soak-foot
+var _goal := Vector3.ZERO
+var _streets := PackedVector3Array()   # --soak-foot: every street point a walker may be sent to
+var _rng := RandomNumberGenerator.new()
+var _foot := {"walked": 0.0, "hops": 0, "shots": 0, "punches": 0, "deaths": 0, "goals": 0}
+var _was_at := Vector3.ZERO
+var _held_at := Vector3.ZERO
+var _held_clock := 0.0
+var _held_times := 0
+var _aside := 0.0            # seconds left of turning aside after being held up
+var _was_dead := false
 
 
 func run(m: Node) -> void:
@@ -121,11 +154,16 @@ func run(m: Node) -> void:
 			town = true
 		elif a == "--soak-motorway":
 			motorway = true
+		elif a == "--soak-foot":
+			foot = true
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
 	city = main.city
 	_last_us = Time.get_ticks_usec()
+	# (a link that drops says so: Iteration 356's guest went quietly at minute 21, core/main.gd _host_gone)
+	multiplayer.peer_disconnected.connect(func(id): print("SOAK host: guest %d left at %.1f min" % [id, _clock / 60.0]))
+	multiplayer.server_disconnected.connect(func(): print("SOAK guest: the host's link dropped at %.1f min" % (_clock / 60.0)))
 	if OS.get_cmdline_user_args().has("--soak-trim"):
 		_trim_check()
 		return
@@ -134,7 +172,7 @@ func run(m: Node) -> void:
 		Rules.set_value("base:police", 0)
 		Rules.set_value("base:fall_harm", false)
 		var waited := 0.0
-		while multiplayer.get_peers().size() < (0 if motorway else 1 if town else 2) and waited < 150.0:
+		while multiplayer.get_peers().size() < (0 if motorway else 1 if town or foot else 2) and waited < 150.0:
 			await _wait(0.5)
 			waited += 0.5
 		_guests = multiplayer.get_peers()
@@ -203,6 +241,22 @@ func _start_role() -> void:
 			str(_park.snapped(Vector3.ONE * 0.1)), PARK_SIDE, str(mid.snapped(Vector3.ONE * 0.1)), length,
 			float(Rules.get_value("base:time_of_day", 13.0)), int(Rules.get_value("base:traffic", 0))])
 		return
+	if foot:
+		_rng.seed = 7100 + role
+		for w in city.ways.list:
+			if not (str(w["kind"]) in ["motorway", "ramp", "rail"]):
+				for k in w["keys"]:
+					var p: Vector2 = city.ways.flat(k)       # (grid junctions are not in ways.place: flat() has both)
+					_streets.append(Vector3(p.x, 0.0, p.y))
+		print("SOAK foot: role %d, %d street points" % [role, _streets.size()])
+		me.weapon = "base:pistol"
+		me.auto_move = true
+		_was_at = me.global_position
+		_held_at = me.global_position
+		_held_clock = 0.0
+		if role == 0:
+			_next_goal()
+		return
 	if role == 0 or role == 2:
 		line = _motorway()
 		for i in line.size() - 1:
@@ -231,6 +285,8 @@ func _physics_process(delta: float) -> void:
 	elif _carried:
 		_along += DRIVE * delta
 		_place()
+	elif foot:
+		_foot_step(delta)
 	elif town:
 		if _clock >= _next_turn:
 			me.rotation.y += randf_range(-1.5, 1.5)
@@ -304,6 +360,118 @@ func _long_frame(gap: float) -> void:
 	_was = {"res": res, "nodes": nodes, "keep": keep, "idle": idle}
 
 
+## --soak-foot, every physics step: walk (and run) towards the goal, fight what is near, and count.
+func _foot_step(delta: float) -> void:
+	var here := me.global_position
+	if me.dead:
+		if not _was_dead:
+			_foot["deaths"] += 1
+		_was_dead = true
+		Input.action_release("sprint")
+		_was_at = here
+		return
+	_was_dead = false
+	var step := (here - _was_at) * Vector3(1, 0, 1)
+	if step.length() < 8.0:          # (a respawn or a hop is not walking)
+		_foot["walked"] += step.length()
+	_was_at = here
+	me.auto_move = true
+	if fmod(_clock, RUN_EVERY) < RUN_ON:
+		Input.action_press("sprint")
+	else:
+		Input.action_release("sprint")
+	var lead: Node3D = null
+	if role == 0:
+		if (_goal - here * Vector3(1, 0, 1)).length() < 6.0:
+			_next_goal()
+	else:
+		lead = main.players.get_node_or_null("1") as Node3D
+		if lead != null:
+			_goal = lead.global_position * Vector3(1, 0, 1) + lead.global_basis.x * 3.0 * role
+			if (lead.global_position - here).length() > FOOT_LOST:
+				_hop(lead.global_position + lead.global_basis.x * 3.0)
+	var d := (_goal - here) * Vector3(1, 0, 1)
+	if _aside > 0.0:
+		_aside -= delta
+	elif d.length() > 0.5:
+		me.rotation.y = atan2(-d.x, -d.z)
+	if role != 0 and lead != null and d.length() < 2.0:
+		me.auto_move = false         # (beside the host: wait for it)
+	# Held up: turn aside for a moment; the host tries another point; again and again, a hop.
+	if _clock - _held_clock >= FOOT_STUCK_S:
+		var moved := ((here - _held_at) * Vector3(1, 0, 1)).length()
+		var waiting := role != 0 and lead != null and d.length() < 4.0
+		if moved < FOOT_STUCK_M and not waiting:
+			_held_times += 1
+			if _held_times >= FOOT_HOPS:
+				_hop(_nearest_street(here + me.global_basis.z * -12.0))
+				_held_times = 0
+			else:
+				me.rotation.y += _rng.randf_range(1.2, 2.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
+				_aside = 2.5
+				if role == 0:
+					_next_goal()
+		else:
+			_held_times = 0
+		_held_at = me.global_position
+		_held_clock = _clock
+	if _clock >= _next_shot and me.vehicle == null:
+		_next_shot = _clock + SHOT_EVERY
+		var near := _nearest_person(25.0)
+		if near != null:
+			if near.global_position.distance_to(here) < PUNCH_M and main.combat.bare != "":
+				main.combat.pull_trigger(main.combat.bare, near.global_position + Vector3.UP)
+				_foot["punches"] += 1
+			else:
+				main.combat.pull_trigger("base:pistol", near.global_position + Vector3.UP)
+				_foot["shots"] += 1
+
+
+func _next_goal() -> void:
+	var here := me.global_position * Vector3(1, 0, 1)
+	for tries in 200:
+		var p: Vector3 = _streets[_rng.randi() % _streets.size()]
+		var far := p.distance_to(here)
+		if far >= FOOT_NEAR and far <= FOOT_FAR:
+			_goal = p
+			_foot["goals"] += 1
+			return
+	_goal = _streets[_rng.randi() % _streets.size()]
+	_foot["goals"] += 1
+
+
+func _nearest_street(to: Vector3) -> Vector3:
+	var best := to
+	var bd := INF
+	for p in _streets:
+		var dd := p.distance_squared_to(to * Vector3(1, 0, 1))
+		if dd < bd:
+			bd = dd
+			best = p
+	return best
+
+
+func _hop(to: Vector3) -> void:
+	me.global_position = main.ground(to * Vector3(1, 0, 1)) + Vector3.UP
+	me.velocity = Vector3.ZERO
+	_was_at = me.global_position
+	_foot["hops"] += 1
+	if role == 0:
+		_next_goal()
+
+
+func _nearest_person(within: float) -> Node3D:
+	var best: Node3D = null
+	var bd := within
+	for p in get_tree().get_nodes_in_group("npcs"):
+		if p is Node3D and is_instance_valid(p) and not p.get("dead"):
+			var d: float = p.global_position.distance_to(me.global_position)
+			if d < bd:
+				bd = d
+				best = p
+	return best
+
+
 ## The nearest person within 25 m, else the ground 6 m ahead.
 func _target() -> Vector3:
 	var best: Node3D = null
@@ -359,12 +527,22 @@ func _sample() -> void:
 			int(st.get("faded_out", 0)), int(st.get("cars_wanted", 0)), _car_look["stuck"], _stuck_most, _car_look["stacked"],
 			_stacked_most, _car_look["strays"], get_tree().get_nodes_in_group("vehicles").size(), _worst])
 		_stacked_most = 0
+	if foot:
+		var lead: Node3D = main.players.get_node_or_null("1") as Node3D
+		print("SOAK foot %.1f role %d walked %.0f hops %d goals %d shots %d punches %d deaths %d x %.0f z %.0f host_off %.0f" % [
+			_clock / 60.0, role, _foot["walked"], _foot["hops"], _foot["goals"], _foot["shots"], _foot["punches"], _foot["deaths"],
+			me.global_position.x, me.global_position.z, lead.global_position.distance_to(me.global_position) if lead != null else -1.0])
 	_worst = 0.0
 	var lists := {}
-	_census(get_tree().root, lists)
+	var made := {}
+	_census(get_tree().root, lists, made)
 	for k in lists:
 		if int(lists[k]) > LIST_LEAST:
 			print("SOAK list %.1f %s %d" % [_clock / 60.0, k, lists[k]])
+	if foot:                         # (how many nodes carry each script: soak.py --foot judges a list per node)
+		for f in made:
+			if int(made[f]) > 1:
+				print("SOAK count %.1f %s %d" % [_clock / 60.0, f, made[f]])
 	print("SOAK took %.0f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 	_last_us = Time.get_ticks_usec()       # (the sample's own time is not a frame of the game's)
 	_n += 1
@@ -563,10 +741,11 @@ func _break_one() -> void:
 
 
 ## Every list a script holds, under `n`: lists[script file:var] += its size.
-func _census(n: Node, lists: Dictionary) -> void:
+func _census(n: Node, lists: Dictionary, made: Dictionary = {}) -> void:
 	var s: Script = n.get_script()
 	if s != null and n != self:
 		var file := str(s.resource_path).get_file()
+		made[file] = int(made.get(file, 0)) + 1
 		for p in n.get_property_list():
 			if not (int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE):
 				continue
@@ -577,7 +756,7 @@ func _census(n: Node, lists: Dictionary) -> void:
 					var key := "%s:%s" % [file, p["name"]]
 					lists[key] = int(lists.get(key, 0)) + v.size()
 	for k in n.get_children():
-		_census(k, lists)
+		_census(k, lists, made)
 
 
 func _count(n: Node, c: Dictionary) -> Dictionary:

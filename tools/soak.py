@@ -39,6 +39,12 @@ settle on their own time).
         the vehicles counted in the tree not growing (judged, as the script lists are).
         --soak-break=cars: the soak itself takes every tenth car it sees out of ambient's list and leaves
         it driving, so "no strays" must FAIL.
+    python3 tools/soak.py --foot [--port=24651] [--mins=60]      (pool P71, "an hour on foot with a guest")
+        one host and one guest on foot crossing the region together, running and fighting (tools/soak.gd
+        --soak-foot), both with --stalls; logs in .test/soak_foot/. Judged as well (FOOT lines): each walked
+        FOOT_WALK_KM in the hour and fought, no frame over FOOT_WORST_MS after the warm-up, the guest's link
+        under FOOT_KBS each way, the guest within FOOT_LOST_M of the host. Reading a short run's logs with
+        --read --mins=60 must FAIL "walked".
 Logs go to .test/soak/host.log, guest1.log, guest2.log (--out=NAME: .test/NAME/ instead).
 """
 import os
@@ -237,6 +243,63 @@ def judge_motorway(out: str) -> bool:
     return ok
 
 
+FOOT_WORST_MS = 250.0  # --foot: no frame longer after the warm-up (the city built ahead of walkers; reported, judged)
+FOOT_KBS = 512.0       # --foot: the guest's link, kB/s each way, at most in any minute after the warm-up (the
+                       # game's own budget for a guest, 4 Mbit/s: CAP_* in tools/walkabout.gd)
+FOOT_WALK_KM = 3.0     # --foot: each copy must cover this much on its own feet in the hour (pro rata for --mins)
+FOOT_LOST_M = 120.0    # --foot: the guest's distance from the host at a sample, at most, after the warm-up
+
+
+def judge_foot(out: str, mins: float) -> bool:
+    """The walk's lines (tools/soak.gd --soak-foot): prints the numbers and returns whether they hold."""
+    ok = True
+    rows, samples = {}, {}
+    for n in ("host", "guest1"):
+        lines = open(os.path.join(out, n + ".log"), errors="replace").read().splitlines()
+        rows[n] = _rows(lines, "SOAK foot")
+        samples[n] = _rows(lines, "SOAK sample")
+    if len(rows["host"]) < 3 or len(rows["guest1"]) < 3:
+        print("FOOT: too few samples (host %d, guest %d)" % (len(rows["host"]), len(rows["guest1"])))
+        return False
+    need = FOOT_WALK_KM * 1000.0 * min(1.0, mins / 60.0)
+    checks = [("the guest stayed to the end (its samples %d, the host's %d)" % (len(samples["guest1"]), len(samples["host"])),
+               len(samples["guest1"]) >= len(samples["host"]) - 2)]
+    for n, r in rows.items():
+        last = r[-1]
+        walked = float(last["walked"])
+        print("FOOT %-6s walked %.2f km in %.0f min (%.0f m a minute); hops %s, goals %s; shots %s, punches %s; deaths %s" % (
+            n, walked / 1000.0, last["min"], walked / max(1.0, last["min"]), last["hops"], last["goals"], last["shots"], last["punches"], last["deaths"]))
+        spots = [(float(x["x"]), float(x["z"])) for x in r]
+        span = max(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a in spots for b in spots)
+        print("FOOT %-6s places sampled %d, the farthest two %.0f m apart (x+z)" % (n, len(spots), span))
+        checks.append(("%s walked %.1f km at least" % (n, need / 1000.0), walked >= need))
+        checks.append(("%s fought (shots and punches)" % n, int(last["shots"]) + int(last["punches"]) > 0))
+        late = [s for s in samples[n] if s["min"] >= WARM]
+        if late:
+            worst = max(float(s["worst"]) for s in late)
+            at = [s["min"] for s in late if float(s["worst"]) == worst][0]
+            over = sum(1 for s in late if float(s["worst"]) > 100.0)
+            mem = [float(s["mem"]) for s in late]
+            print("FOOT %-6s worst frame after warm-up %.0f ms (the minute to %.0f); minutes with a frame over 100 ms: %d of %d; Godot's memory %.1f to %.1f MB" % (
+                n, worst, at, over, len(late), min(mem), max(mem)))
+            checks.append(("%s no frame over %.0f ms" % (n, FOOT_WORST_MS), worst <= FOOT_WORST_MS))
+    late = [s for s in samples["guest1"] if s["min"] >= WARM]
+    if late:
+        recv = [float(s["recv"]) for s in late]
+        sent = [float(s["sent"]) for s in late]
+        print("FOOT guest link: received %.1f kB/s on average, %.1f at most; sent %.1f on average, %.1f at most" % (
+            sum(recv) / len(recv), max(recv), sum(sent) / len(sent), max(sent)))
+        checks.append(("the guest's link under %.0f kB/s each way" % FOOT_KBS, max(recv) <= FOOT_KBS and max(sent) <= FOOT_KBS))
+    offs = [float(x["host_off"]) for x in rows["guest1"] if x["min"] >= WARM]
+    if offs:
+        print("FOOT guest from the host: %.0f m on average, %.0f at most" % (sum(offs) / len(offs), max(offs)))
+        checks.append(("the guest kept with the host (within %.0f m)" % FOOT_LOST_M, max(offs) <= FOOT_LOST_M and min(offs) >= 0))
+    for name, good in checks:
+        print("FOOT %s: %s" % (name, "ok" if good else "FAIL"))
+        ok = ok and good
+    return ok
+
+
 def godot(given: str) -> str:
     if given:
         return given
@@ -287,12 +350,16 @@ def main() -> int:
     port, mins, given, outname, read = "24651", "30", "", "soak", False
     town = "--town" in sys.argv[1:]
     motorway = "--motorway" in sys.argv[1:]
+    foot = "--foot" in sys.argv[1:]
     if town:
         NAMES = ["host", "guest1"]
         mins, outname = "60", "soak_town"
     if motorway:
         NAMES = ["host"]
         mins, outname = "60", "soak_motorway"
+    if foot:
+        NAMES = ["host", "guest1"]
+        mins, outname = "60", "soak_foot"
     extra = []
     for a in sys.argv[1:]:
         if a.startswith("--port="):
@@ -305,7 +372,7 @@ def main() -> int:
             outname = a.split("=", 1)[1]
         elif a == "--read":
             read = True
-        elif a in ("--town", "--motorway"):
+        elif a in ("--town", "--motorway", "--foot"):
             pass
         else:
             extra.append(a)          # (passed on to every copy: a --soak-break=... for instance)
@@ -313,9 +380,12 @@ def main() -> int:
         extra = ["--soak-town", "--rule=base:weather=1", "--rule=base:day_length=1"] + extra
     if motorway:
         extra = ["--soak-motorway", "--time=17", "--rule=base:traffic=40"] + extra
+    if foot:
+        extra = ["--soak-foot", "--stalls"] + extra       # (--stalls: a STALL line says what a long frame was doing)
     out = os.path.join(ROOT, ".test", outname)
     os.makedirs(out, exist_ok=True)
     seen = {n: [] for n in NAMES}       # [(minute since start, rss MB, open files)]
+    loads = []                          # [(minute since start, the machine's load average over a minute)]
     if read:
         codes, took = {n: 0 for n in NAMES}, 0.0
     else:
@@ -341,6 +411,7 @@ def main() -> int:
                         deadline = min(deadline, time.time() + 20.0)
             if time.time() >= next_look:
                 next_look += SAMPLE
+                loads.append(((time.time() - began) / 60.0, os.getloadavg()[0]))
                 for n in NAMES:
                     if n not in codes:
                         rss, files = outside(procs[n].pid)
@@ -362,6 +433,7 @@ def main() -> int:
         text = open(os.path.join(out, n + ".log"), errors="replace").read()
         lines = text.splitlines()
         series = {}
+        made = {}           # --foot: script file -> {minute: nodes carrying it} (SOAK count lines)
         for line in lines:
             if line.startswith("SOAK sample"):
                 w = line.split()
@@ -385,18 +457,35 @@ def main() -> int:
             m = re.match(r"SOAK list ([\d.]+) (\S+) (\d+)$", line)
             if m:
                 series.setdefault("list " + m.group(2), []).append((float(m.group(1)), float(m.group(3))))
+            m = re.match(r"SOAK count ([\d.]+) (\S+) (\d+)$", line)
+            if m:
+                made.setdefault(m.group(2), {})[float(m.group(1))] = float(m.group(3))
             if line.startswith(("SOAK host", "SOAK guest")) or "SCRIPT ERROR" in line or "Parse Error" in line:
                 print("%s: %s" % (n, line))
-        if town:
+        normed = set()
+        if foot and made:
+            # (--foot, Iteration 354: a list every node of a script holds, a prop's fixed stats for instance,
+            # is judged per node of that script, scaled to the mean count: 483 to 795 for prop.gd's
+            # board_stats on the first run's guest was the props near the walkers, three keys each.)
+            for key in [k for k in series if k.startswith("list ")]:
+                count = made.get(key[5:].split(":")[0])
+                if not count:
+                    continue
+                mean = sum(count.values()) / len(count)
+                series[key] = [(t, v / count[t] * mean) for t, v in series[key] if count.get(t)]
+                normed.add(key)
+        if town or foot:
+            # (--foot: the crowd and the cars swing with the district the walkers are in, 49 to 78 people in
+            # its first ten minutes, Iteration 354; judged the same way.)
             # In the town the people out (and the cars) swing with the hour and the weather (49 to 68 at
             # the same hour, Iteration 342): a list each person or car holds is judged per head, scaled
             # to the mean head count, so a list that grows per person still GROWS and a crowd does not.
-            for per, heads in (("list figure.gd:", "people"), ("list npc.gd:", "people"), ("list vehicle.gd:", "vehicles")):
+            for per, heads in (("list figure.gd:", "people"), ("list npc.gd:", "people"), ("list vehicle.gd:", "vehicles"), ("list car_lights.gd:", "vehicles")):
                 count = dict(series.get(heads, []))
                 if not count:
                     continue
                 mean = sum(count.values()) / len(count)
-                for key in [k for k in series if k.startswith(per)]:
+                for key in [k for k in series if k.startswith(per) and k not in normed]:
                     series[key] = [(t, v / count[t] * mean) for t, v in series[key] if count.get(t)]
         series["rss"] = [(p[0], p[1]) for p in seen[n] if p[1] >= 0]
         series["files"] = [(p[0], p[2]) for p in seen[n] if p[2] >= 0]
@@ -424,9 +513,10 @@ def main() -> int:
             if r is None:
                 continue
             first, last, s_all, s_last, grows = r
-            if (town or motorway) and grows and key.startswith("list "):
+            if (town or motorway or foot) and grows and key.startswith("list "):
                 # (--town: the crowd and the cars swing with the hour and the weather; --motorway: walkers
-                # come by in nines, 0 to 18, and each passing car has its driver; a list that only
+                # come by in nines, 0 to 18, and each passing car has its driver; --foot: the crowd and the
+                # cars swing with the district the walkers cross; a list that only
                 # swings in its own range is not growing. It GROWS when its last third also reaches
                 # above everything before it, as a leak does.)
                 warm = [p for p in series[key] if p[0] >= WARM]
@@ -469,6 +559,13 @@ def main() -> int:
     if town and not judge_town(out):
         ok = False
     if motorway and not judge_motorway(out):
+        ok = False
+    if loads:
+        # (other copies of Godot on the same machine, a teammate's tests, lengthen frames too: the worst
+        # frame is read beside this. Not kept for --read.)
+        print("SOAK the machine's load average (1 min): %.1f to %.1f, %.1f on average (%d cores)" % (
+            min(l[1] for l in loads), max(l[1] for l in loads), sum(l[1] for l in loads) / len(loads), os.cpu_count() or 0))
+    if foot and not judge_foot(out, float(mins)):
         ok = False
     print("SOAK took %.0f s" % took)
     print("SOAK: %s" % ("PASS" if ok else "FAIL"))
