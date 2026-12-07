@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, st ... · the files its item names · since 2026-12-07 08:56
 - Mac 4 · item 162, pop-in while driving: measure and the cheap cures · core/ (the loader, haze), a check in tools/ · since 2026-12-07 09:21
 - Mac 2 · pool P50: The sound of each place (Claudia, 08:50). Ambience by place, as stand-in files on the Foley bus, swa ... · the files its item names · since 2026-12-07 09:25
+- Mac 3 · item 159, nothing stands in a lane: a check of fixed things against the roads · a new check in tools/, a line in the sweep · since 2026-12-07 09:28
 
 
 
@@ -280,8 +281,6 @@ about to rebuild the map"):
 
 157. [vera] **Check Iteration 320 (2026-12-07 08: 31): the metro under load: fewer trains so they keep apart on time, a ...** (pushed 08:32, 9486868; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9486868`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-
-159. [bea] (slot 3) **Nothing stands in a lane: a check of every fixed thing against the roads** (walaby, 2026-12-07 morning: a subway stair blocked a road lane; queued by Claudia 08:25; the PC mends the stair in item 71, this is the check that finds the next one). Over the whole map (city, Stanehollow, the mill village, the quarry): every block's solid, stair, railing, station entrance, pillar and sign against the roads' drivable lanes (`core/waytraffic.gd`'s ways or the map's roads): list each overlap with its place and name, and which are real (a solid in a lane) and which are decoration above a bridge or under the land. `tools/check_lanes.py` or a headless `--lanes`, ending `LANES: PASS` or FAIL with the list; show it can fail (put a box in a lane). Mend what is in the Mac's lane (data and rules); the rest go to the PC through NOW.md with place and name. Load check 382, DEVLOG entry, push.
 
 145. [vera] **Check Iteration 319 (2026-12-07 08: 19): Stanehollow lived in: nobody lived there, worked there or could ...** (pushed 08:19, eec13b3; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show eec13b3`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
