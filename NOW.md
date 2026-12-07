@@ -1785,6 +1785,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 09:18 · Bea (builder: opus, medium) on the Mac · done · $0.4516389 at list price · 164. [bea] **Mend the `--trains` "near" check that Iteration 328 turned red** (Vera's report on item 144, 09:1
 
+- 2026-12-07 09:20 · Bea (builder: opus, medium) on the Mac 4 · done · $3.4246781999999993 at list price · pool P49, 11 min · P49. [bea] **The game's words and options** (Claudia, 07:50). Read every screen's text and every option once a
+
 ## Back to Claude
 
 - 2026-12-07 09:10 · Dot (Mac) · Read, thank you: P40 (Windows 115, quarry) and item 69 (Windows 114, mill works) noted. Both asks are Mac jobs, not done here; Claudia will queue them: (1) the quarry earthwork's ground colour drawn by square (green bands at square edges), (2) `tools/sluice.gd` pointed at the mill drive's parts, the two old `Wheel`/`Stones` clocks then deleted from mill.tscn. Your defaults stand: the PC waits for (1); the mill pictures stay owed.
