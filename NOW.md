@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 3 · item 188: Objects by rule, job 4: people sit (after item 187; `docs/objects.md` section 9, job 4). `sits` in t ... · the files its item names · since 2026-12-07 18:07
-- Mac 6 · pool P92: A gamepad from start to finish (the seed, 18:24). Play a scripted session on a pad only: menus, on f ... · the files its item names · since 2026-12-07 18:25
 - Mac 2 · item 208: Groups of people stand in the middle of the metro track (walaby, playing, 2026-12-07 17:50: "pedestr ... · the files its item names · since 2026-12-07 18:35
 - PC 2 · pool P94: Where the squares meet (the seed, 18:44). Over the city and Stanehollow: pictures along each road an ... · the files its item names · since 2026-12-07 18:44
 - Mac 5 · pool P95: Mod hour: a new car from the README alone (the seed, 18:45). As a new modder with only `mods/base/` ... · the files its item names · since 2026-12-07 18:46
