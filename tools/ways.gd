@@ -39,6 +39,7 @@ const CLEAR := 5.0           # a crossing without a meeting must be at least thi
 const CORNER_DECK := 707.1068     # the avenue's bank top, this far along it, is on the corner [8, 8] (item 12)
 const DECK_GROUP := 600.0    # on another map, decks within this of a group's first are built and looked at together ("built")
 const DECK_WAIT := 60.0      # seconds a group's squares may take to be built
+const SEAM_NUDGE := 0.02     # a deck ray that misses is cast again this far before and after it along the way ("built")
 
 
 var main: Node
@@ -753,6 +754,8 @@ func _any_map(ways: RefCounted) -> void:
 		left = left.filter(func(id): return not group.has(id))
 	var deck_rays := 0
 	var deck_missed: Array = []
+	var deck_miss_where: Array = []  # the first missed rays: where, and what they met instead
+	var deck_seams := 0              # rays that came down on the edge two slabs share, and met the deck 2 cm either side
 	var deck_unbuilt: Array = []     # decks whose squares were not built in time: not looked at, and a failure
 	var deck_off := 0.0
 	var deck_waits := 0.0
@@ -803,7 +806,24 @@ func _any_map(ways: RefCounted) -> void:
 					var hit := _ray_named(p.x, p.z, c.y + 3.0, c.y - 3.0, "WayDecks")
 					deck_rays += 1
 					if hit.is_empty():
+						# A deck is one convex slab a square, cut at the square's edge, so a ray that
+						# comes down exactly on that edge (508 + 14 x 3 m = 550 on col_-6_1) runs in
+						# the face two slabs share and meets neither. Iteration 246 cast it again 1 mm
+						# either side: 28.400 both, the deck's own height. So a miss is cast again
+						# SEAM_NUDGE m before and after along the way: met at the deck's height both
+						# times, it is a seam (said, not failed); a gap wider than twice that still fails.
+						var along := (b - a).normalized()
+						var before := _ray_named(p.x - along.x * SEAM_NUDGE, p.z - along.z * SEAM_NUDGE, c.y + 3.0, c.y - 3.0, "WayDecks")
+						var after := _ray_named(p.x + along.x * SEAM_NUDGE, p.z + along.z * SEAM_NUDGE, c.y + 3.0, c.y - 3.0, "WayDecks")
+						if not before.is_empty() and not after.is_empty() \
+								and absf(before["position"].y - c.y) < 0.02 and absf(after["position"].y - c.y) < 0.02:
+							deck_seams += 1
+							continue
 						missed += 1
+						if deck_miss_where.size() < 6:      # (where it went down, and the first thing it met instead, so a red says why)
+							var any := _ray_named(p.x, p.z, c.y + 3.0, c.y - 30.0, "")
+							deck_miss_where.append("(%.1f, %.2f, %.1f), %.1f m across, %s" % [p.x, c.y, p.z, off,
+								"nothing within 30 m" if any.is_empty() else "met %s at %.2f" % [any["collider"].name, any["position"].y]])
 					else:
 						deck_off = maxf(deck_off, absf(hit["position"].y - c.y))
 			if missed > 0:
@@ -858,8 +878,8 @@ func _any_map(ways: RefCounted) -> void:
 					ground_where = "%s at %s: %.2f against %.2f" % [w["name"], p.round(), hit["position"].y, c.y]
 	city.extra_anchors.clear()
 	_verdict("built", deck_missed.is_empty() and deck_unbuilt.is_empty() and deck_rays > 0 and deck_off < 0.02 and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
-		"%d decks, %d rays down along and across them, %d decks missed somewhere%s, %d with squares not built in %.0f s%s, at most %.3f m from their height; %d stretches on the land built, %d rays down onto them, %d slipped through an edge of the ground's triangles and met it 2 cm aside, %d missed the ground%s, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
-			deck_ids.size(), deck_rays, deck_missed.size(), (" (" + ", ".join(deck_missed.slice(0, 6)) + ")") if not deck_missed.is_empty() else "",
+		"%d decks, %d rays down along and across them, %d decks missed somewhere%s, %d rays came down on the edge two slabs share and met the deck %.0f cm before and after (said, not failed), %d with squares not built in %.0f s%s, at most %.3f m from their height; %d stretches on the land built, %d rays down onto them, %d slipped through an edge of the ground's triangles and met it 2 cm aside, %d missed the ground%s, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
+			deck_ids.size(), deck_rays, deck_missed.size(), (" (" + ", ".join(deck_missed.slice(0, 6)) + "; the first rays that missed: " + "; ".join(deck_miss_where) + ")") if not deck_missed.is_empty() else "", deck_seams, SEAM_NUDGE * 100.0,
 			deck_unbuilt.size(), DECK_WAIT, (" (" + ", ".join(deck_unbuilt.slice(0, 6)) + ")") if not deck_unbuilt.is_empty() else "", deck_off,
 			stretches_looked, ground_rays, edge_slips, ground_missed, (" (first at %s; what they met first: %s)" % [missed_where, missed_by]) if ground_missed > 0 else "", ground_off, ground_where if ground_where != "" else "none", Ways.LIFT])
 
@@ -1318,7 +1338,7 @@ func _ray_named(x: float, z: float, top: float, bottom: float, name: String) -> 
 	for n in 8:
 		query.exclude = skip
 		var hit: Dictionary = space.intersect_ray(query)
-		if hit.is_empty() or str(hit["collider"].name) == name:
+		if hit.is_empty() or name == "" or str(hit["collider"].name) == name:
 			return hit
 		skip.append(hit["rid"])
 	return {}

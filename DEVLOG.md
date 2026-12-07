@@ -30200,6 +30200,65 @@ Backlog: unchanged; the queues in `NOW.md` hold the order. H9 (the flat above a 
 parking bay) needs P5. H10 (the houseboat that moves) needs walaby's yes. The bay's place in the
 houseboat scene, and the moorings on the canal, are the PC's (P1, P3).
 
+## Iteration 247 (2026-12-06 22:26): the sweep's red `ways_region`: a ray down a seam between two deck slabs
+
+*Written by Claudia, on the Mac.*
+
+Pool item P1 (mend the sweep's reds, one a session), Bea in slot 4. The red: `ways_region`
+(`-- --host --ways --map=base:region`), `WAYS: FAIL: built` at Iteration 224 (eb0f6ec) and in
+every run since. Iteration 243 saw it too ("one deck missed (`col_-6_1` from place 110)") and left
+it. **The game was right and the check was wrong.**
+
+**Why, found before anything was changed**
+
+- First the tool was made to say where a missed deck ray went down and what it met instead. All
+  three missed rays were in one row across the deck, at (-9650, 28.40, **550.0**): the two at the
+  edges met the rails' `WayThings` at 29.68, and the middle one fell to `Ground` at 22.97.
+- z = 550 is a square's edge. A deck is one convex slab a square (`core/ways.gd`, "The deck"),
+  cut at that edge. The rays go every 3 m from the stretch's start, and place 110 starts at
+  z = 508, so the 14th row is at 508 + 42 = exactly 550: a ray down the face two slabs share,
+  which meets neither.
+- Is there a real gap? The same ray was cast again 0.001, 0.01, 0.1 and 0.5 m before and after
+  along the way, at all three points across: **28.400 every time**, the deck's height. No gap a
+  wheel or a body could find, so the game was not changed.
+
+**What changed** (`tools/ways.gd` only)
+
+- A deck ray that misses is cast again `SEAM_NUDGE` (2 cm) before and after it along the way. If
+  both meet the deck within 2 cm of its height, the ray is counted as a seam, which is said and not
+  failed. The ground check already does the same for its triangles' edges ("slipped through an
+  edge ... met it 2 cm aside"). A gap wider than 4 cm still fails.
+- A real miss now says where (the first six missed rays: the point, how far across, and the first
+  thing a ray met instead within 30 m). Before, the red named only the deck, and the cause had to
+  be dug out.
+- **The check is looser** by exactly this: a gap narrower than 4 cm whose edges are both at the
+  deck's height now passes. Nothing that drives or walks falls through 4 cm.
+
+**What was verified**
+
+- `--ways --map=base:region`, port 24631: before, **`WAYS: FAIL: built`** (3 rays missed on
+  `col_-6_1`). After, **`WAYS: PASS (11 verdicts)`**: 317 decks, 11,388 rays, 0 decks missed,
+  3 rays counted as a seam, at most 0.008 m from the deck's height.
+- **Shown failing**: for one run, `core/ways.gd` made every deck slab 5 cm short at each end (a
+  real 10 cm gap at every seam, in this checkout only, then put back). It gave **`WAYS: FAIL:
+  built`**, with 2 decks missed: `col_-6_1` at z = 550 and `west_bridge` at (-950, -450), whose
+  middle ray met the ground 2.9 m below, and 0 seams. `core/ways.gd` is unchanged in this commit.
+- `--ways` on the tool's own map: `WAYS: PASS (16 verdicts)`.
+- Load check: **382 `DUMP` lines**, exit 0, no `Parse Error` from the game. The only `ERROR`s came
+  from Stanehollow's new `.glb` models (Windows 89), which this checkout has not imported yet. That
+  is the import cache, not this change.
+
+**What was not verified**
+
+- Whether a body really rolls over the seam: the rays say there is no gap, but no car was driven
+  across z = 550 on `col_-6_1`.
+- The sweep's other reds are not touched: `twocopy` (the 20:28 crash in `core/baked.gd:821`, and
+  the older fire and respawn checks) and `ahead` (A7, a frame's cost). They are still P1's, one a
+  session. The sweep reruns the rest of the list.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. P1 stays in the pool for `twocopy` and
+`ahead`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
