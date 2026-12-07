@@ -55,6 +55,8 @@ about to rebuild the map"):
 
 
 
+174. [vera] **Check Iteration 396 (2026-12-07 17: 52): two metro riders no longer stand inside each other** (pushed 17:52, 7cb2914; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7cb2914`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 175. [vera] **Check Iteration 395 (2026-12-07 17: 42): every sound file has a use, every use a file, every file a line ...** (pushed 17:42, ef8fd31; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ef8fd31`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 

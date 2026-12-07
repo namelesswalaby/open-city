@@ -1,4 +1,4 @@
-Written 2026-12-07 17:48 by `tools/manage.py` from `origin/main` (c9b3dee), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 17:52 by `tools/manage.py` from `origin/main` (892c9e4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -28,27 +28,27 @@ Written 2026-12-07 17:48 by `tools/manage.py` from `origin/main` (c9b3dee), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 391 (2026-12-07 17: 27): the sweep's `options` red: the platform chimes · since 17:35
+- **Mac** · Vera · Check Iteration 395 (2026-12-07 17: 42): every sound file has a use, every use a file, e · since 17:53
 - **Mac 2** · Bea · Two metro riders stand inside each other (walaby, playing, 2026-12-07 17:40, a picture of a car: ... · since 17:40
 - **Mac 3** · Bea · Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · since 17:14
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · A train hits a person and nothing happens (walaby, playing, 2026-12-07 17:50: "when they are hit ... · since 17:48
 - **Mac 6** · Bea · A local model as the builders' helper, tried on this Mac (Claudia, 2026-12-07 17:35; walaby, 17:30: ... · since 17:34
 - **PC** · Bea · `tools/watch.ps1` loads only each role's tools, as the Mac's w · since 17:30
-- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 96 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 100 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 13 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 17:35
+- **Mac**: busy · in a session (verifier) since 17:53
 - **Mac 2**: busy · in hand: Two metro riders stand inside each other (walaby, playing, ...
 - **Mac 3**: busy · in hand: Objects by rule, job 3: seated, and something happens ...
-- **Mac 4**: idle 6 min · idle since 17:41 (its last session ended)
+- **Mac 4**: idle 10 min · idle since 17:41 (its last session ended)
 - **Mac 5**: busy · in hand: A train hits a person and nothing happens (walaby, playing, ...
 - **Mac 6**: busy · in hand: A local model as the builders' helper, tried on this Mac ...
 - **PC**: busy · running (heartbeat 17:30)
-- **PC 2**: can't tell · its heartbeat is 96 min old
+- **PC 2**: can't tell · its heartbeat is 100 min old
 
-**Next for the Mac:** [vera] Check Iteration 395 (2026-12-07 17: 42): every sound file has a use, ever · [vera] Check Iteration 391 (2026-12-07 17: 27): the sweep's `options` red: the p · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che · [vera] Check Iteration 376 (2026-12-07 15: 15): people on a moving train walk at
+**Next for the Mac:** [vera] Check Iteration 395 (2026-12-07 17: 42): every sound file has a use, ever · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che · [vera] Check Iteration 376 (2026-12-07 15: 15): people on a moving train walk at · [vera] Check Iteration 374 (2026-12-07 15: 06): the gore switch checked end to e
 
 **Next for the PC:** [bea] Stanehollow's station in the town, not the pit (walaby, playing, 2026-12-0 · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -86,12 +86,13 @@ Written 2026-12-07 17:48 by `tools/manage.py` from `origin/main` (c9b3dee), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 17:52 · Iteration 396 (2026-12-07 17:52): two metro riders no longer stand inside each other · the Mac (builder)
 - 17:42 · Iteration 395 (2026-12-07 17:42): every sound file has a use, every use a file, every file · the Mac (builder)
 - 17:40 · Iteration 394 (2026-12-07 17:40): the sweep's red hours_doors: the tool stood the player 4 · the Mac (builder, the sweep covers it)
 - 17:33 · Iteration 393 (2026-12-07 17:33): the country check's rays went past the land to the world · the Mac (builder, the sweep covers it)
 - 17:32 · Windows 141 (2026-12-07 17:32): the PC's sessions load only their role's tools too · the PC (builder, the sweep covers it)
 - 17:29 · Iteration 392 (2026-12-07 17:29): each session loads only its role's tools: some 27,000 to · the Mac (builder, the sweep covers it)
-- 17:28 · Iteration 391 (2026-12-07 17:27): the sweep's `options` red: the platform chimes never fal · the Mac (builder)
+- 17:28 · Iteration 391 (2026-12-07 17:27): the sweep's `options` red: the platform chimes never fal · the Mac (builder) · Vera: PASS
 - 17:20 · Iteration 390 (2026-12-07 17:19): the one-window check counts only the copies it started · the Mac (builder, the sweep covers it)
 - 17:19 · Windows 140 (2026-12-07 17:18): effects close and far, and the three worst mended · the PC (builder) · Vera: PASS
 - 17:05 · Windows 139 (2026-12-07 17:04): the second recordings read, round corners settled in three · the PC (builder, nothing to test)
@@ -351,7 +352,6 @@ Written 2026-12-07 17:48 by `tools/manage.py` from `origin/main` (c9b3dee), the 
 - 17:59 · Iteration 203 (2026-12-06 17:57): the kept city, step 4, fourth part: the buildings' mater · the Mac (builder) · Vera: PASS
 - 17:57 · Iteration 202 (2026-12-06 17:57): a person beside a car's corner no longer takes its side  · the Mac (builder) · Vera: PASS
 - 17:53 · Windows 74 (2026-12-06 17:53): the mill village, step 4: banks that meet the falls set · the PC (builder) · **Vera: FAIL**
-- 17:51 · Iteration 201 (2026-12-06 17:51): the kept city, step 4, third part: a square's trees kept · the Mac (builder) · **Vera: FAIL**
 
 ## Failed or stalled
 
@@ -361,33 +361,33 @@ Written 2026-12-07 17:48 by `tools/manage.py` from `origin/main` (c9b3dee), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $17.87
-- Bea (opus, mac): $563.43
+- Bea (opus, mac): $565.04
 - Bea (opus, pc): $231.80
 - Dot (sonnet, mac): $1.82
-- Vera (opus, mac): $67.44
-- In all: $882.37, of which Fable $17.87. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $68.00
+- In all: $884.53, of which Fable $17.87. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 15.0% used (last reading 2026-12-07 17:43); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($882.37); rate 0.015% a dollar, measured from 480 readings.
+- Weekly, all models: about 15.0% used (last reading 2026-12-07 17:52); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($884.53); rate 0.014% a dollar, measured from 482 readings.
 - Weekly, Fable: about 0.0% used (last reading 2026-12-07 14:53); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($17.87); rate 0.040% a dollar, measured from 9 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 17:43", "rate": 0.0147, "share": 3.86, "source": "measured from 480 readings", "spent": 0.0, "usd_today": 882.37, "week": 15.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 17:52", "rate": 0.014, "share": 3.86, "source": "measured from 482 readings", "spent": 0.0, "usd_today": 884.53, "week": 15.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:47)
+## Process (today since 00:00, measured to the newest commit, 17:48)
 
-- **Mac**: 4 min idle with an item it may take in the queue, of 35 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 2 min idle with an item it may take in the queue, of 35 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 35 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 35 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 35 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 35 min watched (longest 1 min, from 17:34)
+- **Mac**: 4 min idle with an item it may take in the queue, of 36 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 2 min idle with an item it may take in the queue, of 36 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 36 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 36 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 36 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 36 min watched (longest 1 min, from 17:34)
 
 Items unclaimed over 10 minutes after they were queued: 186 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1068 min unclaimed, **1068 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 802 min unclaimed, **802 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1069 min unclaimed, **1069 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 803 min unclaimed, **803 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -397,9 +397,10 @@ Items unclaimed over 10 minutes after they were queued: 186 today. Of them, the 
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 - PC 72. The ground round the mill is not solid in places (slot 1): queued 08:31, taken 08:42, 10 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
 
 - Mac 2, 17:21-17:28, builder: The sweep: `options` went red
+- Mac 2, 17:40-17:52, builder: Two metro riders stand inside each other
 - Mac 4, 17:21-17:41, builder: The sweep: `hours_doors` went red
 - Mac 5, 17:14-17:20, builder: `tools/one_window.py` counts other people's Godot copies as the game's own
 - Mac 5, 17:34-17:43, builder: Every sound file has a use, every use a file
