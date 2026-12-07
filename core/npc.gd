@@ -368,6 +368,11 @@ func _ride(delta: float) -> bool:
 			var away: Vector3 = car.global_transform.affine_inverse() * _danger
 			var dir := 1.0 if aboard_at.z >= away.z else -1.0
 			var z := clampf(aboard_at.z + dir * run_speed * delta, box.position.z + 0.5, box.end.z - 0.5)
+			for o in get_parent().get_children():       # (item 204: they stop short of anyone in their way, a body's width off)
+				if o != self and o.get("aboard") == aboard and absf(float(o.aboard_at.x) - aboard_at.x) < 0.7:
+					var oz := float(o.aboard_at.z)
+					if (oz - aboard_at.z) * dir > 0.0:
+						z = minf(z, maxf(aboard_at.z, oz - 0.7)) if dir > 0.0 else maxf(z, minf(aboard_at.z, oz + 0.7))
 			walked += absf(z - aboard_at.z)
 			aboard_at.z = z
 			aboard_yaw = 0.0 if dir < 0.0 else PI

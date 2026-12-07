@@ -54,6 +54,7 @@ var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
 var break_patience := false         # made fault (--lines-break=patience): a train held by something heavy never ploughs
 var break_cars := false             # made fault (--trainwalk-break=old): the cars as they were before item 174, shut ends and solid sides (tools/train_walk.gd must FAIL)
+var break_stands := false           # made fault (--lines-break=stands): riders stood by the formula before item 204 (two in one spot; tools/metro_people.gd must FAIL)
 var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
 ## L8, the host's: the people standing in each train's cars, "line/n" -> [npc], made with the cars and put away with them
 var riders: Dictionary = {}
@@ -97,6 +98,8 @@ func _ready() -> void:
 			break_clock = 1.0
 		elif arg == "--lines-break=patience":
 			break_patience = true
+		elif arg == "--lines-break=stands":
+			break_stands = true
 		elif arg == "--lines-break=police":
 			break_police = true
 
@@ -1225,24 +1228,59 @@ func _make_riders(line: String, n: int, bodies: Array) -> Array:
 	if each <= 0 or not Mods.defs.has(kind):
 		return out
 	var car: Dictionary = circuits[line]["car"]
-	var length := float(car["length"])
-	var doors := maxi(int(car["doors"]), 1)
-	var spots: Array = []              # between the doorways and at the ends, never in one
-	for i in doors + 1:
-		spots.append(clampf(length * i / doors - length / 2.0, -length / 2.0 + 1.2, length / 2.0 - 1.2))
 	for k in bodies.size():
 		var body: Node3D = bodies[k]
 		var floor_y := Aboard.inside_of(body).position.y
-		for i in each:
-			var z: float = spots[(i * 2 + k) % spots.size()] + (0.6 if i >= spots.size() else 0.0)
-			var x := 0.55 if (i + k) % 2 == 0 else -0.55
-			var at := Vector3(x, floor_y, z)
+		var here := rider_spots(car, each, k, break_stands)    # (item 204: a spot each; a full car takes no more)
+		for i in here.size():
+			var x: float = here[i].x
+			var at := Vector3(x, floor_y, here[i].y)
 			var yaw := PI * 0.5 if x < 0.0 else -PI * 0.5        # (facing across the car, as people stand)
 			var who := 700_000_000 + absi(hash("%s/%d/%d/%d" % [line, n, k, i])) % 100_000_000
 			var npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * 0.95),
 				"path": [], "pick": who, "aboard": String(body.name), "aboard_at": at, "aboard_yaw": yaw})
 			if npc != null:
 				out.append(npc)
+	return out
+
+
+## Item 204: where people stand in a car of this kind, [Vector2(x, z)] in the car's space, each
+## at least a body's width (0.7 m) from every other: the car file's `stands` ([[x, z], ...]), or
+## when it has none, two a gap (one each side of the aisle) between the doorways and at the ends.
+static func stand_spots(car: Dictionary) -> Array:
+	var out: Array = []
+	if car.get("stands") is Array:
+		for s in car["stands"]:
+			out.append(Vector2(float(s[0]), float(s[1])))
+		return out
+	var length := float(car["length"])
+	var doors := maxi(int(car["doors"]), 1)
+	for i in doors + 1:
+		var z := clampf(length * i / doors - length / 2.0, -length / 2.0 + 1.75, length / 2.0 - 1.75)
+		for x in [0.8, -0.8]:
+			out.append(Vector2(x, z))
+	return out
+
+
+## The spots of the `each` people standing in car `k`: a different start in the list for each car
+## (so the cars do not all look alike), never one spot twice, and never more people than spots.
+## `old` (made fault, --lines-break=stands) is the formula before item 204, which put two in one.
+static func rider_spots(car: Dictionary, each: int, k: int, old := false) -> Array:
+	var spots := stand_spots(car)
+	var out: Array = []
+	if spots.is_empty():
+		return out
+	if old:
+		var length := float(car["length"])
+		var doors := maxi(int(car["doors"]), 1)
+		var zs: Array = []
+		for i in doors + 1:
+			zs.append(clampf(length * i / doors - length / 2.0, -length / 2.0 + 1.2, length / 2.0 - 1.2))
+		for i in each:
+			out.append(Vector2(0.55 if (i + k) % 2 == 0 else -0.55, zs[(i * 2 + k) % zs.size()] + (0.6 if i >= zs.size() else 0.0)))
+		return out
+	for i in mini(each, spots.size()):
+		out.append(spots[(i + k * 3) % spots.size()])
 	return out
 
 

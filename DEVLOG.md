@@ -48695,6 +48695,60 @@ reader, so the two checks agree on what "named" means.
 
 Unchanged.
 
+## Iteration 396 (2026-12-07 17:52): two metro riders no longer stand inside each other
+
+*Written by Claudia, on the Mac.*
+
+Item 204. walaby, playing, 17:40, a picture of a car: "eldritch horrors lol", one rider with a second
+face at his chest and two hands on one side.
+
+### What it was
+`_make_riders` in `core/trains.gd` picked a rider's spot along the car as `zs[(i * 2 + k) % zs.size()]`
+and its side by `(i + k) % 2`. The metro car has 3 doors, so 4 spots along it: rider 2 got spot
+`(4 + k) % 4`, the same as rider 0, and the same side (`i + k` changes by 2), so **riders 0 and 2 of
+every car of every train stood in exactly the same place**. Nothing else puts people in a car: nobody
+boards at a stop, and the officers set on a wanted rider walk in as ordinary bodies, not as riders.
+The check below, run with the old formula (`--lines-break=stands`), measures 0.00 m between two riders
+in the spots, at the station, with the host aboard and at the ride's end.
+
+### What changed
+- `mods/base/trains/metro_car.json`: `stands`, eight standing spots `[x, z]` in the car's space, 0.8 m
+  each side of the aisle, between the doorways (z ±3.25) and towards the ends (z ±8.0): clear of the
+  doorways and of the gangway, and at least 4.75 m from each other within one car's three.
+  `stands_about` says how they work.
+- `core/trains.gd`: `stand_spots(car)` reads them (or, for a car file with none, makes two a gap between
+  the doorways and at the ends); `rider_spots(car, each, k)` gives car `k` its riders from the `3k`th spot
+  on, **never one spot twice, and never more people than spots** (a full car takes no more). Made fault
+  `--lines-break=stands` puts back the old formula.
+- `core/npc.gd`: a frightened rider running along the car stops 0.7 m short of anyone on their side of
+  the aisle, instead of running through them.
+- `tools/metro_people.gd`: a sixth verdict, `apart`: every two people in one car at least 0.7 m apart, in
+  the spots of every car of every line made, among the host's train's riders at the station, again with
+  the host aboard (the host counted), and at the ride's end (after the shot and the scared one's run);
+  and no car given more than its spots. Also: its watch over riders now skips people aboard a bus (their
+  car name is not a train's, and the look at it threw a script error every frame; the error had not
+  turned the check red).
+- `tools/sweep.json`: `metropeople`'s breaks are now `--lines-break=police` and `--lines-break=stands`.
+
+### Verified
+- `load`: PASS (383 `DUMP` lines, exit 0).
+- `metropeople` with only `--lines-break=stands`: FAIL, `apart` at worst 0.00 m in each of its four looks
+  (the fault reproduced; `street` failed with it).
+- `metropeople`: PASS, `apart` at worst 4.75 m (9 pairs; 12 with the host aboard), every other verdict
+  ok. `trains`: PASS.
+- The first run with the end spots at z ±8.4 failed `street`: the frightened rider stood at an end spot
+  and ran only 0.7 m before the end wall (1.0 asked). At ±8.0 they ran 1.1 m. That margin is thin: a
+  rider standing nearer an end would fail it again, though running to the wall is right.
+
+### Not verified
+- The frightened rider stopping short of another: no check puts one in another's way (the three in a
+  car stand on different sides or 5 m apart); load-checked only.
+- A windowed look at a car: by numbers only. A look is judged on the PC.
+
+### Backlog
+
+Unchanged. Item 205 (seats) is next on the metro's people.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

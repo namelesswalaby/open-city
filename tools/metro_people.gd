@@ -15,15 +15,21 @@ extends Node
 ##   police    the host's player rides with wanted level 1: officers are stood on the platform of
 ##             the train's next stop within 1 s, standing there (within 0.4 m of its floor) when the
 ##             train comes in, and one is within 12 m of the rider by 2 s after its doors open
+##   apart     item 204: every two people standing in a car at least 0.7 m apart (a body's width):
+##             the spots core/trains.gd gives every car of every line made here (rider_spots), the
+##             riders of the host's train when it stands at the station, again once the host has
+##             stepped aboard (the host counted too), and at the end of the ride (after the scared
+##             one's run); and no car given more people than it has spots
 ##   guest     the guest's looks at the riders, while their train runs at 20 m/s or more: each in
 ##             their car's space, at worst 0 m outside its inside; the station's card on the guest
 ## Made fault: --lines-break=police (the host): no officer is placed; police FAILS.
+## Made fault: --lines-break=stands (the host): riders stood by the formula before item 204; apart FAILS.
 ## Ends with METROPEOPLE: PASS or METROPEOPLE: FAIL.
 
 const NAME := "tool_line"
 const STATION := "tool_station"
 const TITLE := "Tool Station"
-const VERDICTS := 5
+const VERDICTS := 6
 
 var main: Node
 var trains: Node
@@ -60,7 +66,7 @@ func _physics_process(_delta: float) -> void:
 	if not watching or trains == null or trains.circuits.is_empty():
 		return
 	for npc in get_tree().get_nodes_in_group("npcs"):
-		if not is_instance_valid(npc) or str(npc.get("aboard")) == "":
+		if not is_instance_valid(npc) or not str(npc.get("aboard")).begins_with("Train_"):     # (a bus's riders are aboard too)
 			continue
 		var car: Node3D = Aboard.find(get_tree(), str(npc.aboard))
 		if car == null:
@@ -135,7 +141,7 @@ func _ride(c: Dictionary) -> void:
 				n = k
 				at = a
 	if n < 0 or cops == null:
-		for v in ["riders", "street", "police"]:
+		for v in ["riders", "street", "police", "apart"]:
 			_verdict(v, false, "no train stood at the station in 150 s" if n < 0 else "no police script")
 		return
 	var key := "%s/%d" % [NAME, n]
@@ -144,15 +150,17 @@ func _ride(c: Dictionary) -> void:
 	var each := int(trains.lines.list[NAME]["form"]["aboard"]["each_car"])
 	var mid: Node3D = bodies[1] if bodies.size() > 1 else null
 	if mid == null:
-		for v in ["riders", "street", "police"]:
+		for v in ["riders", "street", "police", "apart"]:
 			_verdict(v, false, "train %d has no cars made" % n)
 		return
 	var length := float(car["length"])
 	var doors := int(car["doors"])
 	var gap_z := length * 1.0 / doors - length / 2.0 + 0.6        # (between the first two doorways, off the riders' spots)
+	var apart_start := _worst_apart(made, null)
 	_stand(me, mid.global_transform * Vector3(0.0, float(car["floor"]) + 0.1, gap_z))
 	await _until(func(): return str(me.aboard) == String(mid.name), 3.0)
 	var aboard_ok := str(me.aboard) == String(mid.name)
+	var apart_boarded := _worst_apart(made, me)
 	# Wanted, and kept wanted (the police script lets heat drain where no officer is near).
 	var level_heat := float(cops.response["level_at"][0]) + 0.5
 	cops.heat[1] = level_heat
@@ -219,10 +227,60 @@ func _ride(c: Dictionary) -> void:
 		n, made.size(), bodies.size(), each, looks["n"], looks["worst"], looks["drawn_off"], looks["slow"]])
 	_verdict("street", street_done and was_dead and dead_inside and ran >= 1.0 and scared_inside, "one shot dead: dead %s, on the car's floor inside it 3 s later at speed %s; one who heard a shot ran %.1f m along the car (1.0) and is inside it %s" % [
 		was_dead, dead_inside, ran, scared_inside])
+	var apart_end := _worst_apart(made, null)
+	var data_apart := _data_apart()
+	_verdict("apart", float(data_apart[0]) >= 0.7 and int(data_apart[2]) == 0 and float(apart_start[0]) >= 0.7 and int(apart_start[1]) > 0 and float(apart_boarded[0]) >= 0.7 and float(apart_end[0]) >= 0.7, "two people in one car at least 0.7 m apart: the spots of every car of every line, at worst %.2f m (%d pairs; %d cars given more people than spots); train %d's riders at the station %.2f m (%d pairs), with the host aboard %.2f m (%d pairs), at the ride's end %.2f m (%d pairs, the dead and the scared one included)" % [
+		data_apart[0], data_apart[1], data_apart[2], n, apart_start[0], apart_start[1], apart_boarded[0], apart_boarded[1], apart_end[0], apart_end[1]])
 	var count: int = rec.get("officers", []).size() if not rec.is_empty() else 0
 	_verdict("police", aboard_ok and count >= 1 and placed_in >= 0.0 and placed_in <= 1.0 and stood <= 0.4 and met_in >= 0.0 and met_in <= 2.0, "the host aboard %s %s, wanted at level %d: %d officer(s) on %s's platform (%s), placed %.2f s after (1.0); the train there %.1f s later; at its arrival they stood at worst %.2f m off the platform's floor (0.4); one within 12 m of the rider %.2f s after it came in (2.0); %d set on the rider" % [
 		String(mid.name), aboard_ok, int(cops.level_of(1)), count, rec.get("station", "?"), rec.get("leg", "?"), placed_in, arrive - sent_at if arrive >= 0.0 else -1.0, stood, met_in, int(trains.police_stats["set_on"])])
 	cops.heat.erase(1)
+
+
+## Item 204: [the least distance (m, across the floor) between two people in one car, pairs
+## looked at]: the riders `made` (in their car's space, aboard_at), and `me` too when given.
+func _worst_apart(made: Array, me: Node3D) -> Array:
+	var by_car: Dictionary = {}
+	for r in made:
+		if is_instance_valid(r):
+			var at: Vector3 = r.aboard_at
+			by_car.get_or_add(str(r.aboard), []).append(Vector2(at.x, at.z))
+	if me != null and str(me.aboard) != "":
+		var car: Node3D = Aboard.find(get_tree(), str(me.aboard))
+		if car != null:
+			var at: Vector3 = car.global_transform.affine_inverse() * me.global_position
+			by_car.get_or_add(str(me.aboard), []).append(Vector2(at.x, at.z))
+	var worst := INF
+	var pairs := 0
+	for key: String in by_car:
+		var ps: Array = by_car[key]
+		for i in ps.size():
+			for j in range(i + 1, ps.size()):
+				worst = minf(worst, (ps[i] as Vector2).distance_to(ps[j]))
+				pairs += 1
+	return [worst, pairs]
+
+
+## Item 204: [the least distance between two spots core/trains.gd gives one car, pairs, cars
+## given more people than they have spots], over every car of every line made here.
+func _data_apart() -> Array:
+	var worst := INF
+	var pairs := 0
+	var over := 0
+	for line: String in trains.circuits:
+		var car: Dictionary = trains.circuits[line]["car"]
+		var form: Dictionary = trains.lines.list[line]["form"]
+		var each := int(form["aboard"].get("each_car", 0)) if form.get("aboard") is Dictionary else 0
+		var room: int = trains.stand_spots(car).size()
+		for k in int(form.get("cars", 1)):
+			var ps: Array = trains.rider_spots(car, each, k, trains.break_stands)
+			if ps.size() > room:
+				over += 1
+			for i in ps.size():
+				for j in range(i + 1, ps.size()):
+					worst = minf(worst, (ps[i] as Vector2).distance_to(ps[j]))
+					pairs += 1
+	return [worst, pairs, over]
 
 
 ## Living riders of a train made near the host that runs at 20 m/s or more, [] when none does.
