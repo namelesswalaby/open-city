@@ -1,4 +1,4 @@
-Written 2026-12-07 00:38 by `tools/manage.py` from `origin/main` (900e6bf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:42 by `tools/manage.py` from `origin/main` (d9f5f3d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 00:38 by `tools/manage.py` from `origin/main` (900e6bf), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 59, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 40, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,9 +28,9 @@ Written 2026-12-07 00:38 by `tools/manage.py` from `origin/main` (900e6bf), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 271 (2026-12-07 00: 24): a hostile guest: every request tried with garba · since 00:32
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · pool P14: A modder's first hour: make a mod with data only, and write down what was hard (Claudia, ... · since 00:37
-- **Mac 3** · Bea · item 114, the people's day T2: people on foot by the hour · since 00:28
+- **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · item 116, the people's day T4: where, the draw and the evening · since 00:22
 - **Mac 5** · Bea · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot ... · since 23:58
 - **Mac 6** · Bea · item 110, the metro L8: police, people aboard, station names · since 00:19
@@ -68,11 +68,11 @@ Written 2026-12-07 00:38 by `tools/manage.py` from `origin/main` (900e6bf), the 
 - Mac 4 · item 116, the people's day T4: where, the draw and the evening · since 00:22
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · since 00:22
 - PC 2 · item 40, a block for the new city: a shopping mall · since 00:27
-- Mac 3 · item 114, the people's day T2: people on foot by the hour · since 00:28
 - Mac 2 · pool P14: A modder's first hour: make a mod with data only, and write  · since 00:37
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 00:41 · Iteration 273 (2026-12-07 00:40): the people's day T2: people on foot by the hour · the Mac (builder)
 - 00:36 · Iteration 272 (2026-12-07 00:35): the people's day T5: shops open and shut · the Mac (builder)
 - 00:26 · Iteration 271 (2026-12-07 00:24): a hostile guest: every request tried with garbage, and t · the Mac (builder)
 - 00:25 · Windows 96 (2026-12-07 00:25): Stanehollow's pit in the map: the Old Hole cut into the lan · the PC (builder)
@@ -331,40 +331,40 @@ Written 2026-12-07 00:38 by `tools/manage.py` from `origin/main` (900e6bf), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $4.41
-- Bea (opus, mac): $31.39
+- Bea (opus, mac): $35.23
 - Bea (opus, pc): $10.39
-- Vera (opus, mac): $2.38
-- In all: $48.56, of which Fable $4.41. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $3.61
+- In all: $53.63, of which Fable $4.41. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 68.0% used (last reading 2026-12-07 00:36); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 1.0% ($48.56); rate 0.054% a dollar, measured from 264 readings.
+- Weekly, all models: about 70.0% used (last reading 2026-12-07 00:42); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 3.0% ($53.63); rate 0.054% a dollar, measured from 266 readings.
 - Weekly, Fable: about 20.0% used (last reading 2026-12-07 00:10); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($4.41); rate 0.243% a dollar, measured from 7 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:36", "rate": 0.0545, "share": 3.86, "source": "measured from 264 readings", "spent": 1.0, "usd_today": 48.56, "week": 68.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:42", "rate": 0.0545, "share": 3.86, "source": "measured from 266 readings", "spent": 3.0, "usd_today": 53.63, "week": 70.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:37)
+## Process (today since 00:00, measured to the newest commit, 00:41)
 
-- **Mac**: 4 min idle with an item it may take in the queue, of 38 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 2 min idle with an item it may take in the queue, of 38 min watched (longest 1 min, from 00:13)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 38 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 38 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 38 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 38 min watched
+- **Mac**: 4 min idle with an item it may take in the queue, of 42 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 2 min idle with an item it may take in the queue, of 42 min watched (longest 1 min, from 00:13)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 42 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 42 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 42 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 42 min watched
 
-Items unclaimed over 10 minutes after they were queued: 33 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 34 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 37 min unclaimed, **38 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 42 min unclaimed, **42 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (0 of 7 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 8 builder and architect sessions on the Mac):
 
 - None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $38.18 over 7 landed Iteration entries: $5.45 each, of which builders and architects $5.11 each
+- The Mac: $38.18 over 8 landed Iteration entries: $4.77 each, of which builders and architects $4.47 each
 - The PC: $10.39 over 2 landed Windows entries: $5.19 each, of which builders and architects $5.19 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)

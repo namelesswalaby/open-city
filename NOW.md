@@ -112,6 +112,8 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
+106. [vera] **Check Iteration 273 (2026-12-07 00: 40): the people's day T2: people on foot by the hour** (pushed 00:41, 6a9764f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6a9764f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 107. [vera] **Check Iteration 272 (2026-12-07 00: 35): the people's day T5: shops open and shut** (pushed 00:36, 8fb983a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8fb983a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
