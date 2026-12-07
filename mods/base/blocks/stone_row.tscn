@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_cottage.glb" id="cottage"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_cottage_open.glb" id="open"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_privy.glb" id="privy"]
@@ -23,10 +24,22 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="Cottage2" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage2"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Cottage3" parent="Buildings" instance=ExtResource("open")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22.0, 0, -34.0)
@@ -34,50 +47,110 @@ metadata/pad = "stanehollow"
 metadata/walk_in = true
 metadata/height = 7.1
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage3"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="Cottage4" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage4"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Cottage5" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage5"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="Cottage6" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage6"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Cottage7" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage7"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="Cottage8" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage8"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Cottage9" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage9"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="Cottage10" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage10"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Cottage11" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage11"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="Cottage12" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage12"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Yards" type="Node3D" parent="."]
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/field_barn.glb" id="barn"]
 [ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall.tscn" id="dry_wall"]
 [ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall_gateposts.tscn" id="dry_wall_gateposts"]

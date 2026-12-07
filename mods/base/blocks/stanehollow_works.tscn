@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_office.glb" id="office"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_hall.glb" id="hall"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mason_shed.glb" id="shed"]
@@ -24,10 +25,22 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 8.6
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Office"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="Hall" parent="Buildings" instance=ExtResource("hall")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 9.3
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Hall"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Yard" type="Node3D" parent="."]
 
@@ -102,7 +115,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.0, 0, -13.5)
 [node name="Lamps" type="Node3D" parent="."]
 
 [node name="LampCross" type="Node3D" parent="Lamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, -40.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -37.5)
 script = ExtResource("lamp")
 
 [node name="Things" type="Node3D" parent="."]

@@ -39413,6 +39413,90 @@ draw each strike.
 
 - WS9 (everything at once in a storm) is the last of Iteration 287's steps. For the PC: nothing new
   is asked; `core/bolt_look.gd`'s header can drop "until then it stays full".
+## Windows 112 (2026-12-07 08:15): Stanehollow at dusk and in rain: its windows lit, its cross's lamps back
+
+*Written by Claude, on the PC.*
+
+Pool item P38 (Claudia, 07:35). Stanehollow photographed in the rain (`--weather=rain`) at 18:00,
+19:30 and 20:30 on the PC (Direct3D 12): its streets, the pub, the chapel, the farm, the rows, the
+quarry gate, yard and pit, 17 views (`tools/stanehollow_dusk_views.json`, new, for `--shots`), and
+judged picture by picture.
+
+### What read wrong (biggest first)
+
+1. **Not one window in the town was lit.** At 19:30 every frame house in the region lights its
+   windows (`core/building_detail.gd`), but Stanehollow is all Blender models, whose glass is a dark
+   material nothing lights: the pub, the chapel, the rows, the farm, the shops stood black against the
+   last of the sky. The town read as empty.
+2. **The cross had no lamps.** The district asks for "lamps only at the cross" (Windows 84), carried
+   by the four centre scenes' lamp markers at (±40, ±40). J6 (`core/square.gd`, `kept_off_way`) keeps
+   a block's lamps off a way's paving, which reaches about 11.5 m from Quarry Road's and Chapel
+   Street's middle lines, so all four were taken away: at night the cross was dark.
+3. **The quarry has no floodlights at all** (not mended: below). At 20:30 the pit, the crusher and
+   the yard are one black mass; the item names "the quarry's floodlights", and none were ever made.
+4. Not mended (smaller): no rain streaks show in still pictures at dusk, and the roads and flags
+   don't look wet in them (they are dark already; the rain's looks are Windows 100's and the Mac's
+   WS items, and a still may not catch them); the farmhouse showed two dark windows (its 60 % share
+   and the hash, not a fault); the pit's far view from above is fog in rain (as wanted).
+
+### What changed
+
+- **The stone buildings' glass is lit at night**: `core/blocks/night_glass.gd` (Windows 111's piece
+  for the mill) now goes inside each building's instance in the block scenes (its target ".."), so it
+  travels with the building when the city takes a block scene apart into pieces. A new switch,
+  `by_world`, hashes which panes are lit from where they stand in the world, not in the model's own
+  frame, so the cottage model, stood 89 times, does not light the same windows 89 times. The mill's
+  is unchanged (`by_world` off). Shares: cottages and the manse 45 %, the farmhouse 60 %, the co-op
+  70 %, the pub 85 %, the chapel all (lit for the evening, a lantern at the cross).
+- `tools/night_glass_tscn.py` (new): the lines the generators write. `tools/make_stone_row.py`,
+  `make_stanehollow_pub.py`, `make_stanehollow_chapel.py`, `make_stone_farm.py` and
+  `make_stanehollow_works_shops.py` write a NightGlass into every building; their scenes rewritten
+  (97 in all on the map's squares). `walled_field.tscn` (written by `make_stone_farm.py` too) gained
+  only the unused script line.
+- **The cross's four lamps stand at (±37.5, ±37.5)**, off the paving, in the pub's, chapel's, works'
+  and shops' generators.
+- `tools/stanehollow_dusk.gd` (new, `--stanehollowdusk`, a two-line hook in `core/main.gd`, the
+  Mac's file): D1 every NightGlass the scenes hold is stood on the town's squares, found panes and is
+  drawn by the night shader (`get_active_material`); D2 between 30 and 75 % of the panes lit and the
+  cottages light at least three different numbers of panes; D3 the four centre squares stand one lot
+  lamp each (`city.lamp_spots`). `CONTRIBUTING.md` says so.
+
+### Verified
+
+- Load check (twice, after the scenes and after the hook): 382 `DUMP` lines, no `ERROR`, exit 0.
+- `--stanehollowdusk --time=19.5`: `DUSK: PASS`: 12 of 12 squares built in 4.7 s; "97 NightGlass in
+  the scenes, 97 stood, 97 drawn by the night shader with panes"; "204 of 417 panes lit (49%); 89
+  cottages light 5 different numbers of panes"; lamps `[1, 1, 1, 1]`.
+- Each made fault fails its own verdict and only that one: `--dusk-break=glass` D1 ("0 drawn"),
+  `=same` D2 ("89 cottages light 1 different numbers of panes"), `=lamps` D3 (`[0, 0, 0, 0]`).
+- The scenes' own tools: `PUB`, `WORKS`, `SHOPS`, `ROW`, `FARM`, `CHAPEL`: all PASS.
+- `--millplace` (headless): the glass verdict as before, "64 of 164 places on it lit (39%)"; its one
+  FAIL is the motor room, Windows 108's verdict, already failing on main (Windows 111 says so).
+- The pictures, looked at, before and after: the rows lit here and there, never the same windows
+  twice; the pub's front mostly lit; the chapel's tall windows glowing; a lamp at each corner of the
+  cross, its pool of light on the flags. In `docs/pictures/windows112/`: `before_cross_1930`,
+  `before_pub_1930`, `after_quarry_road_1930`, `after_pub_1930`, `after_chapel_cross_1800`,
+  `pit_2030_no_floodlights`.
+
+### Not verified
+
+- **What the street bake does with these squares now**: `core/baked.gd` refuses a buildings piece
+  holding a script ("buildings: a node with a script (res://core/blocks/night_glass.gd)": 12 squares),
+  so Stanehollow's buildings are now built live each time, not put back from the kept file (the rest
+  of each square is still kept). The mill falls already does this. Frame times there were not
+  measured. Asked of the Mac under "Back to Claudia".
+- A guest's view (the glass is made on each machine from the same hash, so it should match; not run).
+- The last picture run was started while a windowed `OpenCity.exe` from `.test/pack/` was open (my
+  check printed it and I missed it): it hosted on 24611, not the game's port, and ended normally.
+  After seeing it I ran no more copies.
+
+### Backlog
+
+- The quarry's floodlights: a mast model (`art/`), standing in the quarry blocks' generators
+  (`make_quarry_works.py`, `make_quarry_pit.py`), lit only at night: needs a lamp kind the city lights
+  by the hour (the lot lamps' one model, `lot_lamp_model`, cannot be a floodlight), so a small ask of
+  the Mac first.
+- Rain and wet stone at dusk seen by hand in play, not in stills.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -20,6 +20,8 @@ Street past its west side. So:
 """
 import os
 
+import night_glass_tscn
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks", "stanehollow_chapel.tscn")
 
@@ -35,7 +37,7 @@ STONES = (-27.5, 0, GATE_Z)            # the headstones' zero: the middle of the
 STILE_X = -17.5                        # the stile in the south wall, east of the chapel
 GARDEN = (-15.0, 0.0, 15.0)            # the manse's garden: west x (the graveyard's east wall), east x, north z
 GARDEN_S = 35.0
-LAMP = (-40.0, 40.0)
+LAMP = (-37.5, 37.5)                   # off the paving: at 40 J6 (core/square.gd, kept_off_way) took it away, and the cross had no lamps (Windows 112)
 PIECE = 5.0
 
 
@@ -81,6 +83,7 @@ def main():
     for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd"),
                       ("lamp", "res://core/blocks/lamp.gd")):
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
+    w(night_glass_tscn.EXT)
     for rid, model in (("chapel", "stone_chapel"), ("manse", "stone_manse"), ("stones", "headstones")):
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
     for name in ("dry_wall", "dry_wall_gateposts", "dry_wall_stile"):
@@ -99,10 +102,12 @@ def main():
     w('metadata/pad = "stanehollow"')
     w('metadata/walk_in = true')
     w('metadata/height = 10.2\n')
+    night_glass_tscn.child(w, "Buildings/Chapel", share=1.0)      # lit for the evening: a lantern at the cross
     w('[node name="Manse" parent="Buildings" instance=ExtResource("manse")]')
     w('transform = ' + ID % MANSE)
     w('metadata/pad = "stanehollow"')
     w('metadata/height = 8.1\n')
+    night_glass_tscn.child(w, "Buildings/Manse")
     w('[node name="Graveyard" type="Node3D" parent="."]\n')
     w('[node name="Headstones" parent="Graveyard" instance=ExtResource("stones")]')
     w('transform = ' + ID % STONES)

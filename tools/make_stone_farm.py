@@ -31,6 +31,8 @@ No lamps ("lamps only at the cross"), "pavement_ring": false, "roads": false.
 """
 import os
 
+import night_glass_tscn
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
 
@@ -102,6 +104,7 @@ def header(w, name, title, about, models):
     w('[gd_scene format=3]\n')
     for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")):
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
+    w(night_glass_tscn.EXT)
     for rid, model in models:
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
     for piece in ("dry_wall", "dry_wall_gateposts", "dry_wall_stile"):
@@ -123,6 +126,8 @@ def building(w, name, rid, xf, at, height, walk_in):
     if walk_in:
         w('metadata/walk_in = true')
     w('metadata/height = %s\n' % height)
+    if rid == "house":
+        night_glass_tscn.child(w, "Buildings/" + name, share=0.6)
 
 
 def tail(w, walls, props):

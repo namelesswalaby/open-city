@@ -23,6 +23,8 @@ town is a cross and a ring: Windows 84, Part 3).
 """
 import os
 
+import night_glass_tscn
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
 
@@ -120,6 +122,7 @@ def write():
     w('[gd_scene format=3]\n')
     for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")):
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
+    w(night_glass_tscn.EXT)
     for rid, model in (("cottage", "stone_cottage"), ("open", "stone_cottage_open"), ("privy", "stone_privy"), ("line", "washing_line")):
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
     ws = walls()
@@ -142,6 +145,7 @@ def write():
         if rid == "open":
             w('metadata/walk_in = true')
         w('metadata/height = %s\n' % COTTAGE_H)
+        night_glass_tscn.child(w, "Buildings/" + node)
     w('[node name="Yards" type="Node3D" parent="."]\n')
     for node, x in privies():
         w('[node name="%s" parent="Yards" instance=ExtResource("privy")]' % node)

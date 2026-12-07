@@ -1,0 +1,19 @@
+[
+  {"name": "s01_town_from_above", "from": [6930, 45, 5660], "at": [7160, 0, 5430], "hour": 18.0, "settle": 6.0},
+  {"name": "s02_quarry_road_west", "from": [6965, 1.7, 5453], "at": [7150, 2, 5450], "hour": 18.0, "settle": 5.0},
+  {"name": "s03_pub_front", "from": [7104, 1.7, 5460], "at": [7124, 3, 5432], "hour": 18.0, "settle": 4.0},
+  {"name": "s04_chapel_from_cross", "from": [7156, 1.7, 5458], "at": [7205, 5, 5415], "hour": 18.0, "settle": 4.0},
+  {"name": "s05_back_walls_north", "from": [7060, 1.7, 5352], "at": [7250, 2, 5348], "hour": 18.0, "settle": 4.0},
+  {"name": "s06_row_wall_close", "from": [7232, 1.7, 5456], "at": [7262, 1.2, 5466], "hour": 18.0, "settle": 4.0},
+  {"name": "s07_farm", "from": [7048, 3, 5458], "at": [6995, 1, 5505], "hour": 18.0, "settle": 4.0},
+  {"name": "s08_quarry_gate", "from": [7330, 2, 5452], "at": [7420, 1, 5420], "hour": 18.0, "settle": 4.0},
+  {"name": "s09_pit_from_rim", "from": [7440, 6, 5330], "at": [7620, 0, 5300], "hour": 18.0, "settle": 5.0},
+  {"name": "s10_pit_from_above", "from": [7450, 70, 5480], "at": [7650, 0, 5320], "hour": 18.0, "settle": 6.0},
+  {"name": "s11_quarry_yard", "from": [7360, 3, 5560], "at": [7440, 1, 5500], "hour": 18.0, "settle": 4.0},
+  {"name": "s12_cross_night", "from": [7130, 1.7, 5470], "at": [7170, 2.5, 5430], "hour": 19.5, "settle": 4.0},
+  {"name": "s13_quarry_road_night", "from": [6965, 1.7, 5453], "at": [7150, 2, 5450], "hour": 19.5, "settle": 4.0},
+  {"name": "s14_pub_front_night", "from": [7104, 1.7, 5460], "at": [7124, 3, 5432], "hour": 19.5, "settle": 4.0},
+  {"name": "s15_farm_night", "from": [7048, 3, 5458], "at": [6995, 1, 5505], "hour": 19.5, "settle": 4.0},
+  {"name": "s16_cross_lamps_night", "from": [7112, 1.7, 5482], "at": [7150, 3, 5445], "hour": 20.5, "settle": 4.0},
+  {"name": "s17_pit_night", "from": [7440, 6, 5330], "at": [7620, 0, 5300], "hour": 20.5, "settle": 4.0}
+]

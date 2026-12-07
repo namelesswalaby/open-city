@@ -23,6 +23,8 @@ Chapel Street past its east side. So:
 """
 import os
 
+import night_glass_tscn
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks", "stanehollow_pub.tscn")
 
@@ -37,7 +39,7 @@ GATE_Z = 18.5                          # the gateway in the east wall
 STILE_Z = 13.5                         # the stile in the west wall
 GARDEN_N = 14.0                        # the cottages' gardens' north wall
 GARDEN_W = -20.0                       # ...and their west wall
-LAMP = (40.0, 40.0, 0)
+LAMP = (37.5, 37.5, 0)                 # off the paving: at 40 J6 (core/square.gd, kept_off_way) took it away, and the cross had no lamps (Windows 112)
 PIECE = 5.0
 
 
@@ -92,6 +94,7 @@ def main():
     for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd"),
                       ("lamp", "res://core/blocks/lamp.gd")):
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
+    w(night_glass_tscn.EXT)
     w('[ext_resource type="PackedScene" path="res://mods/base/models/stone_pub.glb" id="pub"]')
     w('[ext_resource type="PackedScene" path="res://mods/base/models/stone_cottage.glb" id="cottage"]')
     for name in ("dry_wall", "dry_wall_gateposts", "dry_wall_stile"):
@@ -110,11 +113,13 @@ def main():
     w('metadata/pad = "stanehollow"')
     w('metadata/walk_in = true')
     w('metadata/height = 8.7\n')
+    night_glass_tscn.child(w, "Buildings/Pub", share=0.85)       # open of an evening: most of its windows lit
     for i, at in enumerate(COTTAGES):
         w('[node name="Cottage%d" parent="Buildings" instance=ExtResource("cottage")]' % (i + 1))
         w('transform = ' + ID % at)
         w('metadata/pad = "stanehollow"')
         w('metadata/height = 7.1\n')
+        night_glass_tscn.child(w, "Buildings/Cottage%d" % (i + 1))
     w('[node name="Walls" type="Node3D" parent="."]\n')
     for name, piece, xf, at in walls():
         w('[node name="%s" parent="Walls" instance=ExtResource("%s")]' % (name, piece))

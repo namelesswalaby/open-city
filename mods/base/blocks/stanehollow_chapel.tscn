@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_chapel.glb" id="chapel"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_manse.glb" id="manse"]
 [ext_resource type="PackedScene" path="res://mods/base/models/headstones.glb" id="stones"]
@@ -25,10 +26,22 @@ metadata/pad = "stanehollow"
 metadata/walk_in = true
 metadata/height = 10.2
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Chapel"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 1.0
+by_world = true
+
 [node name="Manse" parent="Buildings" instance=ExtResource("manse")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 0, 34.0)
 metadata/pad = "stanehollow"
 metadata/height = 8.1
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Manse"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Graveyard" type="Node3D" parent="."]
 
@@ -130,7 +143,7 @@ omni_range = 12.0
 [node name="Lamps" type="Node3D" parent="."]
 
 [node name="LampCross" type="Node3D" parent="Lamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, 40.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, 37.5)
 script = ExtResource("lamp")
 
 [node name="Things" type="Node3D" parent="."]

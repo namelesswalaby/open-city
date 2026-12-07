@@ -18,6 +18,10 @@ extends Node3D
 @export var lamp := Color(1.0, 0.82, 0.52)
 ## How bright a lit pane is at full night.
 @export var power := 1.0
+## Which panes are lit is hashed from where each stands in the world, not in the model's own
+## frame: for a model used many times (Stanehollow's cottages, P38), so that twelve cottages in
+## a row do not light the same windows. Put the node inside the model (target "..").
+@export var by_world := false
 var _was := {}               # each changed MeshInstance3D -> its mesh as the model had it
 var panes := 0               # how many panes were found (the checks read these)
 var lit := 0                 # how many of them are lit at night
@@ -135,7 +139,7 @@ func _pane_colours(arrays: Array, mi: MeshInstance3D) -> PackedColorArray:
 		sums[r][1] += 1
 	var on := {}
 	for r in sums:
-		var mid: Vector3 = mi.transform * (sums[r][0] / float(sums[r][1]))
+		var mid: Vector3 = (mi.global_transform if by_world and mi.is_inside_tree() else mi.transform) * (sums[r][0] / float(sums[r][1]))
 		var h := _hash(mid)
 		on[r] = Color(1.0 if h < share else 0.0, _hash(mid + Vector3(3.1, 7.7, 1.3)), 0.0, 1.0)
 		panes += 1

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_coop.glb" id="coop"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_post_office.glb" id="post"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_cottage.glb" id="cottage"]
@@ -23,20 +24,44 @@ metadata/pad = "stanehollow"
 metadata/walk_in = true
 metadata/height = 7.5
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Coop"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.7
+by_world = true
+
 [node name="PostOffice" parent="Buildings" instance=ExtResource("post")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.8
+
+[node name="NightGlass" type="Node3D" parent="Buildings/PostOffice"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Cottage1" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
 
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="Cottage2" parent="Buildings" instance=ExtResource("cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.0, 0, -34.0)
 metadata/pad = "stanehollow"
 metadata/height = 7.1
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Cottage2"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="Walls" type="Node3D" parent="."]
 
@@ -66,7 +91,7 @@ omni_range = 10.0
 [node name="Lamps" type="Node3D" parent="."]
 
 [node name="LampCross" type="Node3D" parent="Lamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, -40.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, -37.5)
 script = ExtResource("lamp")
 
 [node name="Things" type="Node3D" parent="."]

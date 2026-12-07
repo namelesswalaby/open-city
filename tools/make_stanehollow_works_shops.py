@@ -26,6 +26,8 @@ Each carries one lamp, at its corner by the cross ("lamps only at the cross"), a
 """
 import os
 
+import night_glass_tscn
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
 
@@ -41,14 +43,14 @@ MASON_YARD = (-35.0, -10.0, -36.0, -11.0)   # the yard's walls: west x, east x, 
 MASON_GATE_X = -17.5                   # the field gateway in the north wall
 SHED = (-24.0, 0, -16.0)               # the shed, open to the north (to the yard)
 STONES = (-27.0, 0, -24.0)             # the headstones' front row's middle
-WORKS_LAMP = (40.0, -40.0)
+WORKS_LAMP = (37.5, -37.5)             # off the paving: at 40 J6 (core/square.gd, kept_off_way) took it away (Windows 112)
 
 # --- the shops, on [72, 55]
 COOP = (-24.0, 0, -34.0)
 POST_OFFICE = (-8.0, 0, -34.0)
 SHOP_COTTAGES = [(4.0, 0, -34.0), (10.0, 0, -34.0)]
 GARDENS = (1.0, 16.0, -14.0)           # the cottages' gardens: west x, east x, back z (from the fronts' backs)
-SHOPS_LAMP = (-40.0, -40.0)
+SHOPS_LAMP = (-37.5, -37.5)            # (the same)
 
 
 def works_walls():
@@ -102,6 +104,7 @@ def write(name, title, about, models, buildings, walls, room_lights, lamp, props
     for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd"),
                       ("lamp", "res://core/blocks/lamp.gd")):
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
+    w(night_glass_tscn.EXT)
     for rid, model in models:
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
     for piece in sorted({p for _, p, _, _ in walls}):
@@ -122,6 +125,7 @@ def write(name, title, about, models, buildings, walls, room_lights, lamp, props
         if walk_in:
             w('metadata/walk_in = true')
         w('metadata/height = %s\n' % height)
+        night_glass_tscn.child(w, "Buildings/" + node, share=0.7 if walk_in else 0.45)   # the shop that is open of an evening, more
     if name == "stanehollow_works":           # the mason's shed (8 x 5 m: the city counts it a building) and his stones (2.5 m deep: not one)
         w('[node name="Yard" type="Node3D" parent="."]\n')
         w('[node name="MasonShed" parent="Yard" instance=ExtResource("shed")]')
