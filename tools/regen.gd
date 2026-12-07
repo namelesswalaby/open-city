@@ -158,12 +158,12 @@ func run(m: Node) -> void:
 	var have_ui: bool = main.get("vitals") != null and main.get("weapons_panel") != null
 	if have_ui:
 		combat.build_hud()
-		var off_absent: bool = combat._health_bar == null and main.vitals.find_child("HealthBar", true, false) == null
+		var off_absent: bool = combat.health_mode == "relevant"      # (item 193: the base game's bar is built, and seen only while it means something; tools/first_minutes.gd checks when)
 		combat.show_health_bar(true)
 		var on_present: bool = combat._health_bar != null and main.vitals.find_child("HealthBar", true, false) != null
 		combat.show_health_bar(false)
 		var off_again: bool = main.vitals.find_child("HealthBar", true, false) == null
-		_say(off_absent and on_present and off_again, "bar: no health bar as the base game has it (%s), one once turned on (%s), none once off again (%s)" % [off_absent, on_present, off_again])
+		_say(off_absent and on_present and off_again, "bar: the base game's bar is seen when relevant (%s), one once turned on (%s), none once off again (%s)" % [off_absent, on_present, off_again])
 	else:
 		_say(false, "bar: no overlay to look in")
 

@@ -186,7 +186,20 @@ var _health_bar: Ui.Bar
 var _health_label: Label
 var _weapon_row: HBoxContainer
 var _hud_health := -1
-var health_bar_on := false         # hud/health.json "show_health_bar": the health bar on the screen (off: the hurt vignette's low-health state says how hurt you are)
+var health_bar_on := false         # hud/health.json "show_health_bar" is not false: the health bar is built (whether it is seen: health_mode)
+## When the health bar is seen (item 193: a guest could not find their health on foot):
+## hud/health.json "show_health_bar" true is always, false never, and "relevant" (the base
+## game's) while it means something: hurt, dead, or in combat (fists or a weapon out, or a
+## fight forced on them). Once it stops meaning anything it stays "linger" seconds, then fades
+## over "fade" seconds, as the rest of the HUD does (core/hud_focus.gd).
+const HEALTH_HUD := {"show_health_bar": "relevant", "linger": 3.0, "fade": 0.6}
+var health_conf: Dictionary = HEALTH_HUD.duplicate()
+var health_mode := "relevant"      # "always", "never" or "relevant", from the file
+var health_wanted := false         # (for tests) the bar means something now
+var health_shown := 0.0            # (for tests) how much of the bar is seen, 0 gone to 1 full
+var _health_quiet := 1.0e9         # seconds since the bar last meant something (a new player at full health: long ago)
+var _health_read := false
+static var HEALTH_OLD := OS.get_cmdline_user_args().has("--healthbar-break")     # made fault: the bar as before item 193 (never on foot); tools/first_minutes.gd must FAIL
 var _back_label: Label             # dead: how to come back, in the middle of the screen
 var _dead_since := -1              # when this machine saw its own player die (ms), -1 alive
 var _hud_text := ""
@@ -1695,17 +1708,34 @@ func build_hud() -> void:
 		_weapon_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		main.weapons_panel.add_child(_weapon_row)
 		main.weapons_panel.show()
-	var on := false
+	_read_health_hud()
+
+
+## hud/health.json: when the health bar is seen (HEALTH_HUD says what each key does).
+func _read_health_hud() -> void:
+	health_conf = HEALTH_HUD.duplicate()
 	var found: Dictionary = Mods.data("hud")
 	for id in found:
 		if str(id).get_slice(":", 1) == "health":
-			on = bool(found[id].get("show_health_bar", false))
-	show_health_bar(on)
+			health_conf = HEALTH_HUD.duplicate()
+			health_conf.merge(found[id], true)
+	var said = health_conf.get("show_health_bar")
+	if said is bool:
+		health_mode = "always" if said else "never"
+	else:
+		health_mode = str(said) if str(said) in ["always", "never", "relevant"] else "relevant"
+	if HEALTH_OLD:
+		health_mode = "never"
+	show_health_bar(health_mode != "never")
 
 
 ## Put the health bar on the screen, or take it off (a script mod can call this too).
 func show_health_bar(on: bool) -> void:
 	health_bar_on = on
+	if on and health_mode == "never":
+		health_mode = "always"       # (a script mod's call: on means seen)
+	elif not on:
+		health_mode = "never"
 	if on and _health_bar == null:
 		_health_bar = main.vital("HEALTH", 100, 8, Ui.TEXT)
 		_health_bar.name = "HealthBar"
@@ -1725,6 +1755,42 @@ func show_health_bar(on: bool) -> void:
 			main.vitals_panel.hide()
 
 
+## The health bar's number and colour, and whether it is seen (HEALTH_HUD): every frame, on
+## every machine for its own player, headless too.
+func _health_hud(delta: float) -> void:
+	if main == null or main.get("vitals") == null or not main.get("in_game"):
+		return
+	var me: Node = main.local_player()
+	if me == null:
+		return
+	if not _health_read:
+		_health_read = true
+		_read_health_hud()
+	if _health_bar == null or not is_instance_valid(_health_bar):
+		health_wanted = false
+		health_shown = 0.0
+		return
+	var left := health_of(me.peer_id)
+	var hp := int(ceil(left))
+	_health_bar.value = left / maxf(max_health(), 1.0)          # (the most health is a rule, and can change)
+	if hp != _hud_health:
+		_hud_health = hp
+		_health_bar.colour = Ui.WARN if hp <= 30 else Ui.TEXT
+		_health_label.text = str(hp) if hp > 0 else "DEAD"
+		_health_label.add_theme_color_override("font_color", Ui.WARN if hp <= 30 else Ui.TEXT)
+	var hurt := left < max_health() - 0.5
+	health_wanted = health_mode == "always" or (health_mode == "relevant" and (hurt or bool(me.get("dead")) or armed_of(me.peer_id)))
+	_health_quiet = 0.0 if health_wanted else _health_quiet + delta
+	var on := _health_quiet <= float(health_conf.get("linger", 3.0))
+	var secs := 0.2 if on else float(health_conf.get("fade", 0.6))
+	health_shown = move_toward(health_shown, 1.0 if on else 0.0, delta / maxf(secs, 0.001))
+	var group := _health_bar.get_parent() as Control
+	if group != null:
+		group.modulate.a = health_shown
+		if group.visible != (health_shown > 0.0):
+			group.visible = health_shown > 0.0      # (core/hud_focus.gd fades the whole panel once nothing in it is seen)
+
+
 func _process(_delta: float) -> void:
 	var at := Time.get_ticks_msec()
 	while not _later.is_empty() and at >= float(_later[0][0]):
@@ -1734,6 +1800,7 @@ func _process(_delta: float) -> void:
 		if at - int(_mine[number]) > 3000:         # the host never spoke of it: refused, or its word was lost on the way
 			_mine.erase(number)
 			stats["own_unanswered"] += 1
+	_health_hud(_delta)          # (headless too: tools/first_minutes.gd reads it)
 	if main == null or main.get("hud") == null or not main.get("in_game") or DisplayServer.get_name() == "headless":
 		return
 	var me: Node = main.local_player()
@@ -1741,14 +1808,6 @@ func _process(_delta: float) -> void:
 		return
 	if _weapon_row == null:
 		build_hud()
-	var hp := int(ceil(health_of(me.peer_id)))
-	if _health_bar != null:
-		_health_bar.value = hp / maxf(max_health(), 1.0)          # (the most health is a rule, and can change)
-		if hp != _hud_health:
-			_hud_health = hp
-			_health_bar.colour = Ui.WARN if hp <= 30 else Ui.TEXT
-			_health_label.text = str(hp) if hp > 0 else "DEAD"
-			_health_label.add_theme_color_override("font_color", Ui.WARN if hp <= 30 else Ui.TEXT)
 	_back_prompt(me, at)
 	# The weapons in a row, the one in hand lifted. With keys each has its number; with a
 	# pad the bumpers that step through them stand at the ends.

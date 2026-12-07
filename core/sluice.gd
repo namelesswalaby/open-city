@@ -29,6 +29,7 @@ extends Node
 ## the hour and writes the same record as a flip when the answer changes, so the machines start
 ## and stop by the clock on every machine as they do by the lever.
 
+const Controls := preload("res://core/controls.gd")
 const Hours := preload("res://core/hours.gd")
 const DEFAULT_EASE := 2.5
 ## The drive's eases when no MillDrive of that id stands on the host (core/blocks/mill_drive.gd has its own).
@@ -237,9 +238,9 @@ func _process(delta: float) -> void:
 		_tap = InputMap.has_action("use") and Input.is_action_pressed("use")
 		return
 	var on := running(str(n.id))
-	_prompt.text = "Sluice lever. Press Use to shut the water off the wheel." if on else "Sluice lever. Press Use to let the water on to the wheel."
+	_prompt.text = Controls.say_keys("Sluice lever. Press <use> to shut the water off the wheel." if on else "Sluice lever. Press <use> to let the water on to the wheel.")
 	if str(n.get("prompt_on")) not in ["", "<null>"]:
-		_prompt.text = str(n.prompt_on) if on else str(n.prompt_off)     # (P55: a lever's own words, the quarry's)
+		_prompt.text = Controls.say_keys(str(n.prompt_on) if on else str(n.prompt_off))     # (P55: a lever's own words, the quarry's)
 	_prompt.show()
 	var down := InputMap.has_action("use") and Input.is_action_pressed("use")
 	if down and not _tap:

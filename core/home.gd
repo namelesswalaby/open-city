@@ -35,6 +35,7 @@ extends Node
 ## (core/combat.gd asks truce()); the town's people, the police, falls and a player's own blasts hurt
 ## as before.
 
+const Controls := preload("res://core/controls.gd")
 const DoorMark := preload("res://core/homes/door.gd")
 const DoorBox := preload("res://core/door_box.gd")
 const WakeMark := preload("res://core/homes/wake.gd")
@@ -714,9 +715,9 @@ func _process(delta: float) -> void:
 	if int(Rules.get_value("base:homes_each", 1)) <= 0:
 		_prompt.text = "Homes are off in this game."
 	elif mine:
-		_prompt.text = "Your %s, %s. Tap Use to %s it, hold to give it up." % [name_of, "locked" if is_locked(pid) else "open", "open" if is_locked(pid) else "lock"]
+		_prompt.text = Controls.say_keys("Your %s, %s. Tap <use> to %s it, hold to give it up.") % [name_of, "locked" if is_locked(pid) else "open", "open" if is_locked(pid) else "lock"]
 	elif st == FREE:
-		_prompt.text = "A free %s. Hold Use to take it." % name_of
+		_prompt.text = Controls.say_keys("A free %s. Hold <use> to take it.") % name_of
 	else:
 		_prompt.text = "Taken (%s)." % ("away" if st == AWAY else "player %d" % st)
 	_prompt.show()

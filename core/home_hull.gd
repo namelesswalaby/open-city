@@ -18,6 +18,7 @@ extends Node
 ## The sound of it being brought back is a stand-in, a swappable file: sounds/home_hull_return.wav
 ## in the mod (made by tools/make_home_hull_sound.py).
 
+const Controls := preload("res://core/controls.gd")
 const ASKS_A_SECOND := 4
 const AWAY_FROM := 3.0               # metres from its berth that count as away
 const SOUND := "sounds/home_hull_return.wav"
@@ -193,7 +194,7 @@ func _process(delta: float) -> void:
 	if pid == "":
 		_prompt.hide()
 	else:
-		_prompt.text = "Your %s is away. Press Use to bring it back to its mooring." % str(main.homes.moving[pid]["vehicle"]).get_slice(":", 1)
+		_prompt.text = Controls.say_keys("Your %s is away. Press <use> to bring it back to its mooring.") % str(main.homes.moving[pid]["vehicle"]).get_slice(":", 1)
 		_prompt.show()
 		if down and not _was_down and not Net.ui_open:
 			request_return.rpc_id(1, pid)

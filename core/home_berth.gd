@@ -22,6 +22,7 @@ extends Node
 ## a wreck, a kind the berth does not take, a vehicle not in the berth, a second asking within the
 ## minute, and more than a few requests a second (the homes' own limit).
 
+const Controls := preload("res://core/controls.gd")
 const BerthMark := preload("res://core/homes/berth.gd")
 const REACH := 4.0                   # metres from the marker that are in the berth (the home's file may say)
 const EVERY := 60.0                  # seconds between two askings back (the home's file may say)
@@ -364,7 +365,7 @@ func _process(_delta: float) -> void:
 		_prompt.show()
 		_tap = false
 		return
-	_prompt.text = "Your berth. Press Use to have your %s brought." % kept_name
+	_prompt.text = Controls.say_keys("Your berth. Press <use> to have your %s brought.") % kept_name
 	_prompt.show()
 	var down := InputMap.has_action("use") and Input.is_action_pressed("use")
 	if down and not _tap:

@@ -244,6 +244,44 @@ static func def_of(action: String) -> Dictionary:
 	return def
 
 
+## The key or button an action is on now, as a prompt shows it (item 193: a new player asked
+## what "Use" is): "[E]" from the keyboard's binding, or on a pad (the last thing touched, or
+## `on_pad` 1; 0 the keyboard) the pad's own name for its button, "[Y]" or "[Triangle]". An action with neither
+## falls back to its key_route's words or its name, so a prompt never goes blank.
+static func key_cap(action: String, on_pad: int = -1) -> String:
+	var use_pad: bool = pad if on_pad < 0 else on_pad == 1
+	var def := def_of(action)
+	var buttons: Array = def.get("buttons", []) if def.get("buttons") is Array else []
+	var keys: Array = def.get("keys", []) if def.get("keys") is Array else []
+	if use_pad and not buttons.is_empty():
+		return "[%s]" % plain("{%s}" % str(buttons[0]))
+	if not keys.is_empty():
+		return "[%s]" % str(keys[0])
+	if not buttons.is_empty():
+		return "[%s]" % plain("{%s}" % str(buttons[0]))
+	return "[%s]" % str(def.get("key_route", action))
+
+
+## A prompt's line with every <action> in it written as the key or button it is on now:
+## "Hold <use> to take it" reads "Hold [E] to take it", and "Hold [Y] to take it" on a pad.
+## Every prompt a player reads in the world goes through this (tools/prompt_keys.py checks
+## that none says "Use" or "Interact" with no key), so a mod that moves a control moves it
+## in every prompt too.
+static func say_keys(line: String, on_pad: int = -1) -> String:
+	var out := ""
+	var i := 0
+	while i < line.length():
+		var end := line.find(">", i + 1) if line[i] == "<" else -1
+		var name := line.substr(i + 1, end - i - 1) if end > i + 1 else ""
+		if name != "" and name.is_valid_identifier() and (bound.has(name) or user.has(name)):
+			out += key_cap(name, on_pad)
+			i = end + 1
+		else:
+			out += line[i]
+			i += 1
+	return out
+
+
 ## The player's own controls: read user_path if `use_file` (a window's run), else none.
 static func load_user(use_file: bool) -> void:
 	user = {}

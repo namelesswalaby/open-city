@@ -8,6 +8,22 @@ const MAX_PLAYERS := 16
 var ui_open := true
 var no_capture := false      # set by automated windowed runs so they do not grab the real mouse
 var look_from := 0            # mouse-look is ignored until this time (ms), see main._set_ui_open
+
+## The click that takes the mouse into the game is never a blow or a shot (item 193: a guest's
+## first click into the window threw a punch at a passer-by, and they were wanted at 0:20).
+## Clicks start disarmed in a window, and are disarmed again whenever the window or the game
+## loses the focus. A left or right press that comes disarmed (or while the mouse is not the
+## game's) only takes the mouse: it is swallowed, its release too, and clicks are armed. Moving
+## the mouse in the focused game (a moment after the focus came back, past the jump grabbing it
+## makes) arms them as well, so someone who comes back by the keyboard and looks round is not
+## made to click twice. Headless runs (the tests) start armed, and automated windowed runs
+## (no_capture) are never disarmed: their clicks are made up. `-- --firstclick-break` lets
+## every click through, as before (tools/first_minutes.gd must FAIL).
+var clicks_armed := DisplayServer.get_name() == "headless"
+var clicks_swallowed := 0     # (for tests) clicks that only took the mouse
+var _swallowed: Dictionary = {}    # mouse button -> true: its press was swallowed, so its release is too
+var _focus_at := 0
+var _click_old := OS.get_cmdline_user_args().has("--firstclick-break")
 var title_note := ""          # a line for the title screen after leaving a game ("The host left the game")
 var been_to_title := false    # a game was left for the title screen: --host and --join on the command line are spent
 
@@ -170,6 +186,51 @@ func _send_shared_to(peer: int) -> void:
 func _share(key: String, value) -> void:
 	shared[key] = value
 	shared_changed.emit(key, value)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if not no_capture:
+			disarm_clicks()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		_focus_at = Time.get_ticks_msec()
+
+
+## The next click only takes the mouse (the window lost the focus; a test calls it too).
+func disarm_clicks() -> void:
+	clicks_armed = false
+
+
+## Does this mouse button event reach the game? False for the click that takes the mouse into
+## it, and for that click's release (see clicks_armed). Other buttons (the wheel) always pass.
+func click_passes(event: InputEventMouseButton) -> bool:
+	var b := event.button_index
+	if _click_old or (b != MOUSE_BUTTON_LEFT and b != MOUSE_BUTTON_RIGHT):
+		return true
+	if not event.pressed:
+		return not _swallowed.erase(b)
+	if (clicks_armed or no_capture) and _has_mouse():
+		return true
+	_swallowed[b] = true
+	clicks_armed = true
+	clicks_swallowed += 1
+	look_from = maxi(look_from, Time.get_ticks_msec() + 200)      # grabbing the mouse can fake one huge movement
+	if DisplayServer.get_name() != "headless" and not no_capture and not ui_open:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	return false
+
+
+## The mouse moved in the game: with the focus, and the mouse the game's, clicks are armed.
+func note_motion() -> void:
+	if clicks_armed or Time.get_ticks_msec() - _focus_at < 250:
+		return
+	var focused: bool = DisplayServer.get_name() == "headless" or (get_window() != null and get_window().has_focus())
+	if focused and _has_mouse():
+		clicks_armed = true
+
+
+func _has_mouse() -> bool:
+	return DisplayServer.get_name() == "headless" or no_capture or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 ## Back to how it was before any game (main.leave_to_title): no link, nothing shared.

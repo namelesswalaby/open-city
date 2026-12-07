@@ -18,6 +18,7 @@ extends Node
 ## walking away from the bed (the host lets go anybody who is no longer at it, or is dead, or gone).
 ## Every machine is told who is in bed in Net.shared["beds"] (peer -> place id).
 
+const Controls := preload("res://core/controls.gd")
 const BedMark := preload("res://core/homes/bed.gd")
 const ChestMark := preload("res://core/homes/chest.gd")
 const WardrobeMark := preload("res://core/homes/wardrobe.gd")
@@ -249,7 +250,7 @@ func _bed_prompt() -> void:
 		_tap = false
 		return
 	var lying := is_in_bed(multiplayer.get_unique_id())
-	_prompt.text = "In bed. Press Use to get up." if lying else "The bed. Press Use to lie down."
+	_prompt.text = Controls.say_keys("In bed. Press <use> to get up." if lying else "The bed. Press <use> to lie down.")
 	_prompt.show()
 	var down := InputMap.has_action("use") and Input.is_action_pressed("use")
 	if down and not _tap:

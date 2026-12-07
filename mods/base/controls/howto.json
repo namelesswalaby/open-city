@@ -1,9 +1,17 @@
 {
-  "about": "The how-to-play card (core/howto.gd): the essentials, shown the first time a player spawns, and again from the title screen and the options menu. Each row names the actions it speaks of, and its keys and pad buttons are read from what those actions are bound to, so a mod that moves a control moves it here too. 'also' and 'pad_also' add what no controls file binds (the mouse, F1). A mod's howto replaces each of these parts whole.",
+  "about": "The how-to-play card (core/howto.gd): the essentials, shown the first time a player spawns, and again from the title screen and the options menu. Each row names the actions it speaks of, and its keys and pad buttons are read from what those actions are bound to, so a mod that moves a control moves it here too. 'also' and 'pad_also' add what no controls file binds (the mouse, F1). A mod's howto replaces each of these parts whole. 'tagline' is the line under the title on the title screen (item 193: a first-timer did not know what the game is or what to do first).",
   "howto": {
     "title": "HOW TO PLAY",
-    "note": "the essentials; F1 has every control",
+    "note": "a town to play in, no missions; F1 has every control",
+    "tagline": "A town to play in. No missions: take a car, a home, a train, and see what happens.",
     "close": { "what": "put this card away", "actions": ["pause"] },
+    "start": {
+      "order": 5,
+      "title": "Where to start",
+      "rows": [
+        { "what": "the map: a free home to take, the metro, the quarry, and you; a click there sets a waypoint", "actions": ["map"] }
+      ]
+    },
     "foot": {
       "order": 10,
       "title": "On foot",
@@ -29,7 +37,7 @@
       "order": 30,
       "title": "Fighting",
       "rows": [
-        { "what": "punch, shoot; or with free hands (as you start) pick up, use; and the switch", "also": "[Left mouse]", "actions": ["hands", "fire"] },
+        { "what": "you start with free hands: a click picks up or uses, never hits. The switch puts up fists and guns: then a click punches or shoots", "also": "[Left mouse]", "actions": ["hands", "fire"] },
         { "what": "aim down the sights, guard", "also": "[Right mouse]", "actions": ["aim"] },
         { "what": "weapons", "also": "[1] to [9]", "actions": ["weapon_prev", "weapon_next"] }
       ]
@@ -39,8 +47,7 @@
       "title": "The toybox",
       "rows": [
         { "what": "spawn menu: cars, things, a skateboard", "actions": ["menu"] },
-        { "what": "on a skateboard: get on, get off", "actions": ["use"] },
-        { "what": "the map", "actions": ["map"] }
+        { "what": "on a skateboard: get on, get off", "actions": ["use"] }
       ]
     },
     "more": {

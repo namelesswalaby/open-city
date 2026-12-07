@@ -47524,6 +47524,120 @@ Mac's queue: the drawn road on bridge decks 4 to 8 cm above the deck's solid (`c
 dent error on a figure with a `CylinderMesh` part (`core/figure.gd:973`); why `--helland` sees no drawn
 tops in three of Stanehollow's block scenes. Nothing for the PC: no model was found without a solid on top.
 
+## Iteration 384 (2026-12-07 16:07): a new player's first minutes: the click into the window is only that, every prompt names its key, health shows while it matters
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Item 193, from the guest's first play (item 180, Windows 133: faults 6, 8 and 9 and the guest not knowing
+what to do first). The guest played v0.355; the click had changed since (Iteration 363 starts a player
+with free hands, where a click picks up or uses), but the first click into the window still reached the
+game, and in combat it was still a blow.
+
+### What changed
+
+- **The click that takes the mouse is swallowed** (`core/net.gd`, "clicks_armed"; one hook at the top of
+  `core/player.gd`'s `_unhandled_input`). Clicks start disarmed in a window, and are disarmed again
+  whenever the window or the game loses the focus (the system's notification, which every node gets). A
+  left or right press that comes disarmed, or while the mouse is not the game's, only takes the mouse
+  (captures it) and arms clicks; its release is swallowed too. Moving the mouse in the focused game, a
+  quarter of a second after the focus came back (past the jump grabbing it makes), also arms them, so
+  someone who comes back with Alt-Tab and looks round is not made to click twice. Headless runs start
+  armed and automated windowed runs (`no_capture`) are never disarmed: their clicks are made up, and
+  every old check that clicks first stays as it was. With free hands no click attacks (Iteration 363
+  already: it grabs, or is the use key); a trigger pulled with free hands draws first, as before.
+- **Every prompt names its key** (`core/controls.gd`, new `key_cap` and `say_keys`): a prompt is written
+  "Hold <use> to take it" and reads "Hold [E] to take it", or on a pad (the last thing touched) the
+  pad's own name, "[Y]" or "[Triangle]", from the controls data as bound now, so a rebind or a mod moves
+  it. **Mended, 16 strings in 9 files**: the home's door (free: "Hold Use to take it"; yours: "Tap Use
+  to lock/open it"), the bed (2), the chest (3), the berth, the houseboat's hull, the wardrobe, the mill's
+  sluice lever (2) and a lever's own words (now through `say_keys` too), the quarry's power lever (2, in
+  `mods/base/blocks/quarry_crusher.tscn`, the map lane's file: two words each, `Use` to `<use>`, said
+  here), and the weld toasts, which said "press F" whatever F was bound to (now `<weld>`). Looked at and
+  left: the dead player's "Press %s (jump) to come back" (it names its key already), the rules panel's
+  "the use key" in `rules/skating.json` (a rule's description, not a prompt; it says which key by name).
+- **`tools/prompt_keys.py`, new**: reads every string in `core/` and `mods/base/` (scripts, data files,
+  block scenes; not comments or "about" notes, 39322 strings) and fails one that speaks of Use or Interact
+  as a key ("Press Use", "Hold Interact", "Use to", "[Use]", "press the use key") with no `<action>`,
+  `[Key]` or `{pad}` in it.
+- **Health shows while it matters** (`core/combat.gd`, `HEALTH_HUD`; `mods/base/hud/health.json`):
+  `show_health_bar` is now `true` (always), `false` (never) or `"relevant"` (the base game): seen while
+  hurt, dead or in combat (fists or a weapon out, or a fight forced by a blow or a chase), then it stays
+  `linger` (3 s) and fades over `fade` (0.6 s), as the rest of the HUD does (Iteration 324; the vitals
+  panel fades with it when nothing else in it is up). It is worked out every frame on every machine for
+  its own player, headless too. A script mod's `show_health_bar(true)` still keeps it on.
+- **The card and the title** (`mods/base/controls/howto.json`, one label in `core/main.gd`): a line
+  under the title says what the game is ("A town to play in. No missions: take a car, a home, a train,
+  and see what happens.", the card file's new `tagline`); the card's note says "a town to play in, no
+  missions"; a first group, "Where to start", has one line: the map, with a free home to take, the
+  metro, the quarry and you, and that a click there sets a waypoint (it takes the place of the toybox's
+  bare "the map", so the card stays at 18 rows, the most `tools/howto.gd` allows); the fighting line, which read
+  "punch, shoot; or with free hands (as you start) pick up, use; and the switch", now reads "you start
+  with free hands: a click picks up or uses, never hits. The switch puts up fists and guns: then a click
+  punches or shoots".
+- **`tools/first_minutes.gd`, new** (`--firstminutes`, host and guest, ten verdicts, about two minutes),
+  its lines in `core/main.gd`, its row in `CONTRIBUTING.md` beside `prompt_keys.py`'s, and both in the
+  sweep (`firstminutes` with its two faults, `prompt_keys`). `tools/regen.gd` and `tools/ui.gd` asserted
+  "no health bar in the base game": each now asserts the base game's mode is "relevant" (looser: what is
+  seen, and when, is `first_minutes`'s to judge).
+
+### The card, read as the guest read it
+
+What a first-timer was missing, from the card and the title screen they saw:
+
+1. **What the game is.** The title said "OPEN CITY", a version and five buttons; the card's head said
+   "the essentials; F1 has every control". Nothing said it is a town to play in with no missions, so
+   "what do I do?" had no answer anywhere. *Mended*: the title's line and the card's note.
+2. **Where to go first.** Nothing pointed at anything: the cottage, the metro and the quarry were found
+   by walking. *Mended*: "Where to start", the map's line.
+3. **What a click does.** The fighting line hung the click's meaning on a mode named in brackets, and
+   the first click was a blow. *Mended*: the line, and the click itself.
+4. **What "Use" is.** The card says "use: doors, beds, chests" with [E] beside it, but the cottage's door
+   said "Hold Use" with no key, so the card and the world did not meet. *Mended*: the prompts.
+5. **Where health is.** Nowhere on foot. *Mended*: the bar, when hurt or fighting.
+6. **Not mended, for Claudia to queue if wanted**: that hitting people (or breaking traffic laws, the
+   guest's 14:30 question) brings the police; that the weather turns by itself (15:34, "is it always
+   foggy?"); that a middle click on the map teleports (1:11, they wanted to walk). Each is a line on the
+   card or a hint, not code.
+
+### Verified
+
+- **Load check**, on the final code: 383 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- **`FIRST_MINUTES: PASS (10 verdicts)`**, host and guest, 121 s: keys ("Hold [E] to take it." and
+  "Hold [Y] to take it." on a pad); health unseen at full health with free hands, seen at once after a
+  blow reading 80, still seen while hurt after the forced fight, healed: 1.00 half-way through the
+  linger, 0.43 while fading, then gone; seen with the fists up at full health; the first click after the
+  focus is lost raises no blow, no harm and no wanted, the next punches (15 harm); after a look round the
+  first click punches; on the guest, its own first click after losing the focus is swallowed (the host
+  saw no blow), and its own bar is unseen, seen after the host's blow, gone when healed.
+- **The check fails on the old behaviour**: `--firstclick-break`: `FAIL (2)`, the click verdicts: the
+  first click back threw a punch (1 blow, 15 harm) and **made the player wanted, 0 to 1**, as the guest
+  was at 0:20; the guest's own click was a blow the host saw. `--healthbar-break`: `FAIL (4)`, every health verdict
+  but the first (the bar never seen: after a blow, while hurt, with the fists up, and on the guest).
+- **`PROMPT_KEYS: PASS`** (39322 strings, 14 name `<use>`); on the code before this change (`git archive
+  HEAD`, `--root`): `FAIL (14)`, every prompt above. A first version let `%s` count as a key and missed
+  the cottage's own line; that was found by the failing run and taken out.
+- **The checks this could touch**, each run in this checkout: `HANDS: PASS (25 verdicts)` (host and
+  guest: every old click check starts armed, as meant), `REGEN: PASS` and `HUDFOCUS: PASS (5 verdicts)`
+  (the bar's new rule), `HOWTO: PASS` (host and guest; it first failed at 19 rows, one over its 18, which
+  is why the map's line moved rather than being added), `FIT: PASS (10 verdicts)` (the title's new line
+  and the card fit at every size), `HINTS: PASS`. The rest is the sweep's.
+
+### Not verified
+
+- **A real window.** No windowed run: the focus notifications were made up headless (the same ones the
+  system sends; `propagate_notification`), and a real Windows click into an unfocused window was not
+  tried (Iteration 380's watchdog frees the mouse on a stall; the next click then only takes it back).
+  On Windows the window gets the focus before the button's press; if a press ever came first it
+  would arrive with the clicks still armed and get through. Wants walaby's or a guest's first click.
+- How the title's new line and the card's new group look (a look is judged on the PC); the fit check
+  measures that they fit.
+- **`CONTRIBUTING: FAIL (1)`**, not this change's: `tools/play_review.py` (Windows 131) is not named in
+  `CONTRIBUTING.md`; the PC's tool, left to it.
+- Faults 1, 2, 4 and 10 to 13 of the guest's list are other items (190, 191 and the rest).
+
+**Backlog**: item 193 done. The card's lines for the police, the weather and the map's teleport (point 6
+above) wait for Claudia to queue them if wanted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

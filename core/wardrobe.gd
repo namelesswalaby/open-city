@@ -23,6 +23,7 @@ extends Node
 ##   use key opens a plain screen: each piece and colour stepped through with < and >, Keep (saved and
 ##   sent) or Default (everything back to the default). Anyone inside may use it; it changes only them.
 
+const Controls := preload("res://core/controls.gd")
 const WardrobeMark := preload("res://core/homes/wardrobe.gd")
 const PLAYER_CFG := "user://player.cfg"
 const TEST_DIR := "user://looks_test/"
@@ -308,7 +309,7 @@ func _wardrobe_prompt() -> void:
 		_prompt.hide()
 		_tap = false
 		return
-	_prompt.text = "The wardrobe. Press Use to change how you look."
+	_prompt.text = Controls.say_keys("The wardrobe. Press <use> to change how you look.")
 	_prompt.show()
 	var down := InputMap.has_action("use") and Input.is_action_pressed("use")
 	if down and not _tap:

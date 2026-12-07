@@ -333,6 +333,12 @@ func _slot_of(event: InputEvent) -> int:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_local or cam == null or Net.ui_open:
 		return
+	# The click that takes the mouse into the window is nothing else (core/net.gd, clicks_armed).
+	if event is InputEventMouseButton and not Net.click_passes(event):
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseMotion:
+		Net.note_motion()
 	# Dead: a click, or jump (a pad's A), asks the host to come back (base:respawn_on_click).
 	if dead and ((event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("jump") or event.is_action_pressed("fire")):
 		ask_back()
@@ -2774,11 +2780,11 @@ func _weld_click() -> void:
 	var hit := _aim()
 	if not (hit and hit.collider is RigidBody3D and hit.collider.get_parent().name == "Entities"):
 		weld_first = ""
-		scene.toast("Weld: aim at an object and press F")
+		scene.toast(Controls.say_keys("Weld: aim at an object and press <weld>"))
 		return
 	if weld_first == "" or weld_first == hit.collider.name:
 		weld_first = hit.collider.name
-		scene.toast("Weld: now aim at the second object and press F")
+		scene.toast(Controls.say_keys("Weld: now aim at the second object and press <weld>"))
 	else:
 		scene.rpc_id(1, "request_weld", weld_first, hit.collider.name)
 		weld_first = ""

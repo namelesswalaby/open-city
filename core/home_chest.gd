@@ -20,6 +20,7 @@ extends Node
 ## held to it when used.
 ## The owner is told what is in their chest (only they are): `_shown` to their machine.
 
+const Controls := preload("res://core/controls.gd")
 const BedMark := preload("res://core/homes/bed.gd")
 const ChestMark := preload("res://core/homes/chest.gd")
 const WardrobeMark := preload("res://core/homes/wardrobe.gd")
@@ -284,14 +285,14 @@ func _process(_delta: float) -> void:
 	var list: Array = seen.get(pid, [])
 	if held != null:
 		var def: Dictionary = Mods.defs.get(str(held.get("def_id")), {})
-		_prompt.text = "Your chest. Press Use to put the %s in." % str(def.get("name", "thing")).to_lower()
+		_prompt.text = Controls.say_keys("Your chest. Press <use> to put the %s in.") % str(def.get("name", "thing")).to_lower()
 	elif not list.is_empty():
 		var parts: Array = []
 		for e in list:
 			parts.append("%d %s" % [int(e["n"]), str(Mods.defs.get(e["id"], {}).get("name", e["id"]))])
-		_prompt.text = "Your chest: %s. Press Use to take one out." % ", ".join(parts)
+		_prompt.text = Controls.say_keys("Your chest: %s. Press <use> to take one out.") % ", ".join(parts)
 	else:
-		_prompt.text = "Your chest is empty. Hold something and press Use to put it in."
+		_prompt.text = Controls.say_keys("Your chest is empty. Hold something and press <use> to put it in.")
 	_prompt.show()
 	var down := InputMap.has_action("use") and Input.is_action_pressed("use")
 	if down and not _tap:

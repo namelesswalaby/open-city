@@ -548,6 +548,11 @@ func _ready() -> void:
 			hands_tool.name = "HandsTool"        # (the same path on both, for its calls between them)
 			add_child(hands_tool)
 			hands_tool.run(self)
+		elif arg == "--firstminutes":    # check, both halves (host and a guest): a new player's first minutes, the click into the window, prompts with keys, health when it matters (tools/first_minutes.gd, item 193), then quit
+			var first_tool: Node = load("res://tools/first_minutes.gd").new()
+			first_tool.name = "FirstMinutesTool"        # (the same path on both, for its calls between them)
+			add_child(first_tool)
+			first_tool.run(self)
 		elif arg == "--everything":      # check, a host and two guests (tools/everything.py starts them): five minutes through tonight's systems together (tools/everything.gd), then quit
 			var all_tool: Node = load("res://tools/everything.gd").new()
 			add_child(all_tool)
@@ -2070,6 +2075,13 @@ func _build_ui() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 40)
 	box.add_child(title)
+	var tagline := str(Controls.howto.get("tagline", ""))        # what the game is, in a line (mods/base/controls/howto.json; item 193)
+	if tagline != "":
+		var said := Ui.label(tagline, Ui.SMALL, MenuTheme.colour("text"))
+		said.name = "Tagline"
+		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(said)
 	var edition := Ui.label(version_text(), Ui.SMALL, MenuTheme.colour("text_dim"))
 	edition.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(edition)
