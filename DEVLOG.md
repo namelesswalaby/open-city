@@ -49194,6 +49194,73 @@ together.
    two in eleven get "hat" whatever they wear).
 4. The nose: a shorter wedge.
 
+## Iteration 402 (2026-12-07 18:32): every action rebound through the Keys tab and kept, and a shared key warned of
+
+*Written by Claudia, on the Mac.*
+
+Pool item P93 (the seed, 18:26): rebind each action in the Keys tab by script, restart, check it held;
+check that no two actions share a key without a warning; a check that fails on an action the tab
+cannot reach.
+
+**What changed**
+
+- **The Keys tab warns of a shared key** (`core/remap.gd`). Two actions on one key, pad button or stick
+  direction get a "Clashes" line in orange on the tab ("K is both Crouch, dive and Combat or free
+  hands"), both rows' binding turns orange with the same words as a tooltip, and the message after a
+  rebind says it too ("Crouch, dive is now K. K is also Combat or free hands. It is kept."). The change is
+  still made: a shared key is the player's choice to keep. Only a clash that matters is warned of: the
+  two actions' sections must work at the same time, and the files must not ship them together. So W for
+  walking and W for accelerating, or rb for the next weapon and the tank's gun, are the game's own and
+  stay quiet, and the horn moved onto crouch's C is not warned of either (never in a car and on foot at
+  once). `clashes()` is static, so another screen can ask the same question.
+- **Which sections work together is data**: the remap part of `mods/base/controls/default.json` gains a
+  `"with"` list on each section (on foot with hands and building; hands with on foot and building;
+  "Anywhere" and photo mode with `"*"`, every section; driving and flying with none). Either side naming
+  the other is enough; an action under "Other" (one no section names, a mod's new action) is with
+  everything. The format is in `core/controls.gd`'s header. A mod's section with no "with" is warned of
+  only against itself and the "*" sections.
+- **The check** (`tools/remap.gd`, `-- --host --remap`) gains R8 and R9:
+  - R8: all 74 actions rebound through the tab as a player does it: each row's key and pad buttons
+    scrolled into sight and checked visible, enabled, clickable and inside the scroll; a click, which must
+    set the tab waiting for that action; a key of its own (86 keys to hand) and a pad button or stick (24
+    in turn). Then the input restarted from nothing (InputMap reloaded, the file read again, setup again)
+    and a new Keys tab made: every action holds its new key and pad input, none still answers its shipped
+    key, the new tab's rows show every change, and with every key different no shared key is warned of.
+  - The audit (in R8 and three times in R9) finds every pair of actions sharing an input from Godot's
+    InputMap itself (each event of one action that another also answers), not from the tab's code, and
+    reads the "with" lists straight from the files; the tab must warn of every such pair that is not
+    shipped, and of nothing else. After R8's rebinding that is 53 pad clashes, all warned, none wrongly.
+  - R9: as shipped, nothing warned; crouch put on K (hands' key): made, warned with both names, both rows
+    orange, said in the message; the horn on C: not warned; options on the pad's A: warned twice (jump and
+    the handbrake), as options work everywhere.
+  - Faults: `OC_REMAP_FAULT=clash` hides the warning (the sweep's `--break=remap`, new in
+    `tools/sweep.json`); `=hide` leaves the tank gun's row off the tab (R1 and R8 catch it).
+
+**Verified** (all on this machine, slot 5's port)
+
+- Load check: 383 `DUMP` lines, exit 0. `remap`: PASS (R1 to R9, every line ok).
+- `python3 tools/check.py remap --break=remap` (the clash fault): FAIL (5): the R8 audit and four of R9.
+- `options`, `words`, `padmap`, `helpmap`: PASS (the new "with" key upsets none of the tools that read
+  the controls file).
+- `mod_docs` FAILs on D1, keys `count`, `lamp`, `stands` read but in no table: from the block and village
+  readers, not from this change (none of its files); left for the sweep to queue.
+
+**Not verified**
+
+- The `=hide` fault was not run: a direct Godot run with that environment needed an approval this
+  session did not have. R1's own "every action has a row" was shown failing when it was written.
+- No windowed run: the orange text and the tooltip were checked as theme overrides, not looked at.
+  Nobody has rebound a key by hand with a real keyboard or pad on this build.
+- The "with" lists are a judgement: building is taken as on foot only, hands not in a car (the code
+  fires only out of a vehicle). If a later mechanic lets you shoot from a car, `drive` needs `"hands"`.
+
+**Against the bar**: rebinding that is kept is the floor; this has it for every action, and warns of a
+clash that matters while staying quiet about one that does not. Still short: no
+second key for an action from the tab (the files allow several; the tab sets one), and the mouse's
+buttons and wheel cannot be rebound.
+
+**Backlog**: unchanged, but for P93 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

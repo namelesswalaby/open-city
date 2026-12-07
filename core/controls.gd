@@ -72,8 +72,11 @@ extends RefCounted
 ## A later mod's pad or help section of the same name replaces the earlier one whole.
 ## The how-to-play card (core/howto.gd) is the "howto" part, read the same way.
 ## The Keys tab (core/remap.gd) is the "remap" part:
-##     "remap": { "foot": { "order": 10, "title": "On foot", "actions": [["jump", "Jump, climb"]] } }
-## an action no section names is still shown, under "Other", by its own name.
+##     "remap": { "foot": { "order": 10, "title": "On foot", "with": ["hands"], "actions": [["jump", "Jump, climb"]] } }
+## an action no section names is still shown, under "Other", by its own name. "with" names the
+## sections whose controls work at the same time as this one's ("*": every section; either side
+## naming the other is enough): two of them on one key or button, where the files do not put them
+## together, is a clash the tab warns of. An action under "Other" is with every section.
 
 const BUTTONS := {
 	"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y,

@@ -65,7 +65,7 @@
     {"name": "hurtcost", "args": ["--host", "--hurtcost"], "pass": "^HURTCOST: PASS", "alone": true},
     {"name": "options", "args": ["--host", "--options"], "pass": "^OPTIONS: PASS"},
     {"name": "words", "args": ["--words"], "pass": "^WORDS: PASS"},
-    {"name": "remap", "args": ["--host", "--remap"], "pass": "^REMAP: PASS"},
+    {"name": "remap", "args": ["--host", "--remap"], "pass": "^REMAP: PASS", "break_env": {"OC_REMAP_FAULT": "clash"}},
     {"name": "hints", "args": ["--host", "--hints"], "pass": "^HINTS: PASS"},
     {"name": "minimap", "args": ["--host", "--minimap"], "pass": "^MINIMAP: PASS", "break": ["--minimap-break=jump", "--minimap-break=stuck"]},
     {"name": "arrest", "args": ["--host", "--arrest"], "pass": "^ARREST: PASS"},

@@ -99,13 +99,13 @@
   },
   "steering": { "rate": 2.5, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4 },
   "remap": {
-    "foot": { "order": 10, "title": "On foot", "actions": [
+    "foot": { "order": 10, "title": "On foot", "with": ["hands", "build"], "actions": [
       ["move_fwd", "Walk forward"], ["move_back", "Walk back"], ["move_left", "Step left"], ["move_right", "Step right"],
       ["look_left", "Look left"], ["look_right", "Look right"], ["look_up", "Look up"], ["look_down", "Look down"],
       ["jump", "Jump, climb"], ["sprint", "Run"], ["crouch", "Crouch, dive"], ["auto_move", "Walk on by itself"],
       ["use", "Use, get in, open"], ["ride", "Get in as a passenger"], ["who", "Who is that"], ["talk", "Talk to someone"], ["view", "Camera"]
     ] },
-    "hands": { "order": 20, "title": "Hands and weapons", "actions": [
+    "hands": { "order": 20, "title": "Hands and weapons", "with": ["foot", "build"], "actions": [
       ["fire", "Punch, fire, pick up (as well as the left mouse button)"], ["aim", "Aim, guard, freeze (as well as the right mouse button)"],
       ["hold_further", "Push what you hold away (as well as the wheel)"], ["hold_nearer", "Pull what you hold nearer (as well as the wheel)"],
       ["hands", "Combat or free hands"], ["weapon_next", "Next weapon"], ["weapon_prev", "Weapon before"], ["gun", "Tank: fire the gun"],
@@ -117,16 +117,16 @@
       ["handbrake", "Handbrake"], ["pitch_up", "Nose up"], ["pitch_down", "Nose down"], ["horn", "Horn"], ["siren", "Siren"],
       ["radio_next", "Radio: next station"], ["radio_prev", "Radio: station before"], ["radio_louder", "Radio louder"], ["radio_quieter", "Radio quieter"]
     ] },
-    "build": { "order": 40, "title": "Building", "actions": [
+    "build": { "order": 40, "title": "Building", "with": ["foot", "hands"], "actions": [
       ["menu", "Spawn menu"], ["weld", "Weld"], ["unweld", "Unweld"], ["undo", "Undo"], ["remove", "Remove"], ["rules", "Rules"],
       ["menu_1", "Menu: 1"], ["menu_2", "Menu: 2"], ["menu_3", "Menu: 3"], ["menu_4", "Menu: 4"], ["menu_5", "Menu: 5"],
       ["menu_6", "Menu: 6"], ["menu_7", "Menu: 7"], ["menu_8", "Menu: 8"], ["menu_9", "Menu: 9"], ["menu_back", "Menu: back a screen"]
     ] },
-    "any": { "order": 50, "title": "Anywhere", "actions": [
+    "any": { "order": 50, "title": "Anywhere", "with": ["*"], "actions": [
       ["pause", "Options (this menu)"], ["map", "Map"], ["help", "Every control"],
       ["overlay", "Frames and where you are, on the screen"], ["mark", "Mark this moment in the play log"]
     ] },
-    "photo": { "order": 60, "title": "Photo mode", "actions": [
+    "photo": { "order": 60, "title": "Photo mode", "with": ["*"], "actions": [
       ["photo", "Photo mode; again: take the picture"], ["photo_zoom_in", "Photo: narrower view (as well as the wheel)"],
       ["photo_zoom_out", "Photo: wider view (as well as the wheel)"], ["photo_earlier", "Photo: earlier hour (host)"],
       ["photo_later", "Photo: later hour (host)"], ["photo_filter", "Photo: next filter"]
