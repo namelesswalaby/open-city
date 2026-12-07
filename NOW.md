@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · pool P45: Every car, one table (Claudia, 07:50). For each car in `mods/base/`: top speed, 0 to 20 m/s time, br ... · the files its item names · since 2026-12-07 08:46
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - Mac 4 · pool P47: An old save in a new build (Claudia, 07:50). Write the save format's version rules down and test the ... · the files its item names · since 2026-12-07 08:53
+- PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, st ... · the files its item names · since 2026-12-07 08:56
 
 
 
@@ -423,7 +424,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P41. [bea] (pc) **The wet city across materials** (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, stone, grass, wood decks and the metro's concrete, wet; gloss and puddles right on each, the kept squares unchanged (W8); list and mend the worst.
 P48. [bea] **A broken mod does not break the game** (Claudia, 07:50). Mods that: name a missing model, repeat an id, replace a file with the wrong shape, add a car with no wheels, add a weather with no chain, load in the wrong order. The base game starts, says in one line what it refused and why, and a guest without the mod is told. Checks that fail when a case crashes.
 P49. [bea] **The game's words and options** (Claudia, 07:50). Read every screen's text and every option once as a new player: is each label plain, is each default sensible, does each slider do what it says (the options check of Iteration 298 found two that did not), is there a way back from every screen, are there subtitles for the sounds that matter? List and mend the small things; queue the large ones in the DEVLOG's backlog.
 P50. [bea] **The sound of each place** (Claudia, 08:50). Ambience by place, as stand-in files on the Foley bus, swappable: the mill (the race, the wheel, the belt's slap, a creak), the quarry (distant crusher, wind in the pit, a bird), a metro platform (a hum, a far train, footsteps with a hall's reverb), the pub, the chapel, the farm. Each fades with distance and is quiet when not there; `tools/sounds.py` passes; a check that fails when a place's bed plays outside its range.
