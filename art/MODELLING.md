@@ -36,6 +36,14 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
    people or many cars.
 5. **Flat shaded, no textures (yet), small polygons.** The old-console look snaps corners;
    it needs corners to snap. One huge flat face does not wobble, it swings.
+6. **A model of only boxes has no far level unless it is given one** (Windows 129). Godot's
+   importer thins a mesh by merging corners whose normals are within 60 degrees, and a box's
+   edges are 90, so it cannot thin one. Either set that mesh's `lods/normal_merge_angle` to 91 in
+   its `.import` (`_subresources`, keyed `<file>_<mesh>`) and look at it from 150 m first (thin
+   plates fold and merged corners go dark), or build a `<name>_far` model in the same script and
+   switch between them with visibility ranges in the scene (`station_open`).
+   `python tools/model_audit.py` lists every model whose far level keeps too much, and every one
+   placed in a scene with no solid.
 
 ## Budgets (seeds, to be revised as models are made)
 

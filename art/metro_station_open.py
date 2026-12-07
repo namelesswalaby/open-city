@@ -114,7 +114,7 @@ for s in (-1, 1):
 for s in (-1, 1):
     for (za, zb) in CANOPY_SPANS:
         cz, cl = (za + zb) / 2, zb - za
-        b.box((s * (EDGE + PLAT_W / 2 + 0.1), CANOPY_Y + 0.08, cz), (PLAT_W + 0.4, 0.12, cl), m["roof"])
+        b.box((s * (EDGE + PLAT_W / 2 + 0.1), CANOPY_Y + 0.08, cz), (PLAT_W + 0.4, 0.12, cl), m["roof"], solid=True)   # solid: one who hops the footbridge's parapet lands on it (pool P78)
         b.box((s * (EDGE + PLAT_W / 2 + 0.1), CANOPY_Y, cz), (PLAT_W + 0.3, 0.04, cl - 0.1), m["roof_under"])
         b.box((s * (EDGE + 0.15), CANOPY_Y - 0.15, cz), (0.1, 0.3, cl), m["roof"])     # the fascia at the track side
         k = max(1, int(round(cl / 8.0)))
@@ -146,3 +146,36 @@ b.done("The metro's open station (Yards, College Hill): two side platforms 3 m w
        "middle, 64 m flat and a ramp at each end; canopies on posts; a footbridge 6 m over the rails with a stair "
        "up from each platform. Zero on the rail's floor at the station's place; +z along the line. Solid shape: 'solid-colonly'.",
        shots=(("front", 30, 25), ("back", 210, 25)), middle=bl((0, 2.5, 0)))
+
+
+# ---------------------------------------------------------------------------------------
+# Its far level (pool P78): the same shape in a few boxes, no sleepers, rails, posts or railings.
+# Godot's importer cannot thin the near model (its boxes have hard edges; let it merge them and
+# the canopies fold into dark wedges), so station_open.tscn draws this one past FAR_FROM metres.
+m = start()
+f = Build("station_open_far", solid_name=None)
+f.box((0, 0.01, 0), (BED_W, 0.02, BED_L), m["ballast"])
+for t in (-TRACK_APART / 2, TRACK_APART / 2):
+    f.box((t, 0.04, 0), (2.6, 0.06, BED_L), m["bed"])
+for s in (-1, 1):
+    x = s * (EDGE + PLAT_W / 2)
+    f.box((x, PLAT_H / 2, 0), (PLAT_W, PLAT_H, FLAT * 2), m["slab"])
+    f.box((s * (EDGE + 0.3), PLAT_H + 0.02, 0), (0.5, 0.02, FLAT * 2), m["edge"])
+    for e in (-1, 1):
+        x0, x1 = sorted((s * EDGE, s * OUT))
+        z0, z1 = sorted((e * FLAT, e * (FLAT + RAMP)))
+        tops = [PLAT_H if abs(zz - e * FLAT) < 0.01 else 0.0 for (xx, zz) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+        f.slab([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], 0.0, PLAT_H, m["concrete"], top_y=tops)
+    x0, x1 = sorted((s * SX0, s * SX1))
+    f.slab([(x0, STAIR_Z0), (x1, STAIR_Z0), (x1, STAIR_Z1), (x0, STAIR_Z1)], PLAT_H - 0.3, DECK, m["step"],
+           top_y=[PLAT_H, PLAT_H, DECK, DECK])
+    for (za, zb) in CANOPY_SPANS:
+        cz, cl = (za + zb) / 2, zb - za
+        f.box((s * (EDGE + PLAT_W / 2 + 0.1), CANOPY_Y + 0.05, cz), (PLAT_W + 0.4, 0.18, cl), m["roof"])
+        k = max(1, int(round(cl / 8.0)))
+        for i in range(k + 1):                                                         # the posts, where the near model has them
+            f.box((s * POST_X, (PLAT_H + CANOPY_Y) / 2, za + 0.3 + (cl - 0.6) * i / k), (0.16, CANOPY_Y - PLAT_H, 0.16), m["steel"])
+f.box((0, DECK - 0.35, (DECK_Z0 + DECK_Z1) / 2), (DX * 2, 0.7, DECK_Z1 - DECK_Z0), m["deck"])
+f.box((0, DECK + 0.55, (DECK_Z0 + DECK_Z1) / 2), (DX * 2 + 0.24, 1.1, DECK_Z1 - DECK_Z0 + 0.24), m["concrete_dark"])
+f.done("The open station's far level: its bed, platforms, ramps, stairs, footbridge and canopies in a few boxes, "
+       "drawn only. Zero as station_open's.", shots=(("front", 30, 25), ("back", 210, 25)), middle=bl((0, 2.5, 0)))

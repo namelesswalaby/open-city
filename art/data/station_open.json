@@ -1,11 +1,11 @@
 {
   "model": "station_open",
   "file": "mods/base/models/station_open.glb",
-  "bytes": 356332,
+  "bytes": 358896,
   "blender": "5.3.0",
   "built": "2026-12-07",
-  "build_seconds": 0.33,
-  "triangles": 6432,
+  "build_seconds": 0.16,
+  "triangles": 6480,
   "size_m": [
     15.0,
     80.0,
@@ -76,7 +76,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 564,
+      "triangles": 612,
       "roles": [
         "ballast"
       ]

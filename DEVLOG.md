@@ -44593,6 +44593,116 @@ and on the city map those places stand in the sea.
 - The PC: the pool's doubled blue over the river's sheet (point 3). It could be mended with a less opaque pool, or
   with no river sheet under the pool.
 
+## Windows 129 (2026-12-07 13:29): models with no far level or no solid: the list, and the worst five built
+
+*Written by Claude, on the PC (Bea).*
+
+Pool P78 (the seed, 13:13): over `art/` and `mods/base/models/`, each model's levels of detail and its
+solids; list each missing one with its place on the map; build the worst five.
+
+### How a model gets a far level here, and why some had none
+
+Every model's `.import` has `meshes/generate_lods=true`, so Godot's importer makes the levels itself. It
+merges a mesh's corners only where their normals are within 60 degrees (`lods/normal_merge_angle`). Our
+models are flat-shaded boxes, and a box's edges are 90 degrees, so every face is an island. The importer
+cannot thin those, and **a model made only of boxes keeps every triangle at its farthest level**. Models
+with sloped roofs or smooth parts thin well (the mill: 14,848 down to 3,256).
+
+### The list (`python tools/model_audit.py`, new)
+
+Far levels that keep more than 75% of a model of 1,000 triangles or more, before this entry:
+
+| Model | Triangles | At its far level | Where |
+|---|---|---|---|
+| station_open | 5,868 | 4,728 (81%) | the Ditch Line's open stations, Yards and College Hill |
+| station_hall | 3,432 | 3,384 (99%) | South Ditch, under the street (`station_under.tscn`) |
+| quarry_shed | 1,848 | 1,756 (95%) | the quarry's lorry yard, square (74, 55) |
+| station_stair | 1,488 | 1,212 (81%) | South Ditch |
+| quarry_workshop | 1,308 | 1,308 (100%, no level at all) | the lorry yard, (74, 55) |
+| tank | 1,144 | 878 (77%) | a vehicle (`figures/tank.json`), not on the map |
+| loading_bank | 1,020 | 1,008 (99%) | the quarry crusher, square (74, 53) |
+
+Solids. Of the 151 models, 89 have none of their own, and all of them are accounted for. **73 get one from
+the game**: a prop's or street thing's box from its data file, a vehicle's body, a person's own, a tree's
+from the scatter, or a weapon held in a hand. **Every scene that places one of the other 16 either adds
+shapes of its own** (the three dry-wall sets) **or draws it only, on purpose** (13): the turning or swinging parts (the mill's wheel,
+shaft and stones, the crusher's flywheel and jaw, the derrick's jib and hook, the belt rollers, the
+mill's gates) and two slabs that lie on the map's own ground (the haul road's chips, the quarry slip).
+The tool now holds those as `DRAWN_ONLY`, each with why. The trees a block scene names in its scatter
+metadata are made solid by the scatter, as in a data file.
+
+**The missing solids are parts of models that are otherwise solid**, which the whole-model count cannot
+see. `--landsolid` (Iteration 333) finds them by place: the College Hill canopies (196 m2, where one who hops the
+footbridge's parapet fell 3.7 m through) and the quarry's loading bank (8 m2).
+
+### What changed: the worst five
+
+1. **The open stations' canopies are solid** (`art/metro_station_open.py`, the roof box `solid=True`).
+   `--landsolid --landsolid-at=1200,95` on College Hill's square: **0 bad points of 2,440 walkable**
+   (the Mac measured 196 m2 not solid there in item 163).
+2. **The open station has a far level, made by hand**: `station_open_far` (420 triangles: bed, tracks,
+   platforms, ramps, stairs as slopes, footbridge, canopies and their posts; no sleepers, rails or
+   railings), built by the same script. `station_open.tscn` draws the near model to 160 m and the far one
+   from 160 m (`visibility_range_end` / `_begin`, 10 m margins). Both are set on the instanced models'
+   meshes, which the scene now marks editable. This is the first block scene with a far level of its own.
+   The solid stays with the near model, which is never hidden from physics.
+3. to 5. **The station hall, the quarry shed and the workshop are thinned by the importer** with
+   `lods/normal_merge_angle` at 91 degrees, set for that one mesh in each `.import`'s `_subresources`.
+   The key is the importer's own mesh name, `<file>_<mesh>` (`quarry_shed_quarry_shed`); a key of just
+   the mesh's name is ignored without a word. Far levels now: **hall 144, shed 38, workshop 60**.
+
+**Tried and taken back**: the same 91 degrees on the open station, the loading bank and the station
+stair. Pictures at 150 m (Direct3D 12, this PC) showed the station's canopies folded into dark wedges,
+half the loading bank's track gone dark, and one face of the stair half dark. A merged corner takes one
+face's normal for all of them. On the hall, shed and workshop the 150 m pictures match the full models
+(40, 52 and 5 pixels of 518,400 differ by more than 24 levels). The pictures stay in this machine's
+`.test/p78/look/` and are not committed.
+
+### The tool
+
+`python tools/model_audit.py` runs `tools/model_audit.gd` (headless Godot, under a minute here), which measures
+every model as imported: its triangles, those of its farthest level, and its solids. A hand-made
+`<name>_far` model counts as `<name>`'s far level. The Python side finds where each model is used: the
+scenes that place it, the data files and the code that name it, and the blocks' squares on both maps.
+Two verdicts: **M1**, every model placed in a scene is solid or drawn only on purpose; **M2**, no model
+over 3,000 triangles is drawn whole far off. It ends `MODELAUDIT: PASS` or `FAIL`.
+`--json=<file>` reuses a measure.
+
+### Verified
+
+- `python tools/model_audit.py`: **MODELAUDIT: PASS** (M1 ok, M2 ok). Before this entry it was
+  `FAIL (6)`: two from M2, the open station and the hall. The other four were the tool's own mistakes,
+  mended above (the haul road and slip, and trees read from scene metadata).
+- Shown to fail, once each: `--fault=solid` (the loading bank without its solid): `FAIL`, "M1
+  loading_bank has no solid". `--fault=far` (the mill drawn whole): `FAIL`, "M2 mill keeps 14848 of
+  14848". `--fault=handfar` (the open station's far model taken away): `FAIL`, "M2 station_open keeps
+  4728 of 5868".
+- Load check (`--port=24601 --host --dump=8`): 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `--station-open --map=base:region --port=24601`: **STATION_OPEN: PASS**, both stations: stood with
+  1 solid shape, 192 of 192 platform rays, 74 of 74 track rays clear, open, the way in walked.
+- The scene, loaded alone: `Station/station_open` ends at 160 m, `StationFar/station_open_far` begins
+  at 160 m, and the one `CollisionShape3D` is the near model's.
+
+### Not verified
+
+- **The loading bank's 8 m2 is not mended.** `--landsolid-at=7428.1,5272.8` still says "drawn by
+  LoadingBank/loading_bank, the solid met: Ground, 0.54 m under". Yet the script marks the bank, its
+  steps and its buffer `solid=True`, and the model has its solid. What is drawn 0.54 m up with nothing
+  under it was not found in this session: perhaps a step, whose boxes do not reach the ground.
+- The far station was judged at 150 m in a picture of the model alone, not in the game at College Hill
+  in daylight and at night. The 10 m margin has no fade, so the switch at 160 m may be seen as a pop.
+- How the three thinned models look at night, and their shadows (`create_shadow_meshes` uses the
+  same levels).
+- No soak: what the far levels save in frame time was not measured.
+
+### Backlog
+
+- The PC: the loading bank's 8 m2 (above). Its far level (99%) and the station stair's (81%) want
+  hand-made far models like the open station's; the importer's merge darkens both.
+- The PC: a fade (`visibility_range_fade_mode`) on the open station's switch if the pop shows in play.
+- Claudia, for the sweep: `python tools/model_audit.py` is a headless check that ends `MODELAUDIT:` (Mac's
+  `tools/sweep.sh`, not touched here).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

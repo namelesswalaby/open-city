@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/board.gd" id="board"]
 [ext_resource type="Script" path="res://core/blocks/cover.gd" id="cover"]
 [ext_resource type="PackedScene" path="res://mods/base/models/station_open.glb" id="open_model"]
+[ext_resource type="PackedScene" path="res://mods/base/models/station_open_far.glb" id="open_far"]
 
 [node name="station_open" type="Node3D"]
 metadata/_about = "The metro's open station (DEVLOG Iteration 228, Part 5 and P2b; first stood at Yards and College Hill, Windows 99). Stood by core/lines.gd on the line at the station's place: zero on the rail's floor there, +z along the line, +x to its right. The model is art/metro_station_open.py's; the markers' numbers come from its constants (EDGE, PLAT_W, PLAT_H, FLAT): change both together. In the open, so no mouth (no hole in the land) and no hall (nothing here is under). drop: the footbridge's deck over the rails. way: the walk tools/station_open.gd makes, [leg, x, z, seconds] in the station's space, the first its start on the land."
@@ -11,6 +12,17 @@ metadata/drop = 6.0
 metadata/way = [["start", -3.4, -46.0, 0.0], ["to the ramp's foot", -5.7, -38.0, 12.0], ["up onto the left platform", -5.7, -28.0, 10.0], ["along it to the stair", -4.9, 6.0, 25.0], ["to the stair's foot", -6.4, 7.6, 6.0], ["up the stair", -6.4, 19.3, 15.0], ["over the footbridge", 6.4, 19.3, 15.0], ["down the other stair", 6.4, 7.6, 15.0], ["off it", 4.9, 6.0, 6.0], ["along the right platform", 5.7, -28.0, 25.0], ["down its ramp", 5.7, -38.0, 10.0], ["onto the land", 5.7, -41.0, 6.0]]
 
 [node name="Station" parent="." instance=ExtResource("open_model")]
+
+[node name="station_open" parent="Station" index="1"]
+visibility_range_end = 160.0
+visibility_range_end_margin = 10.0
+
+[node name="StationFar" parent="." instance=ExtResource("open_far")]
+metadata/_about = "The far level (pool P78, art/metro_station_open.py station_open_far): drawn past 160 m, where the near model stops."
+
+[node name="station_open_far" parent="StationFar" index="0"]
+visibility_range_begin = 160.0
+visibility_range_begin_margin = 10.0
 
 [node name="Markers" type="Node3D" parent="."]
 
@@ -61,3 +73,6 @@ script = ExtResource("cover")
 size = Vector2(2.6, 10.9)
 kind = "canopy"
 room = 5
+
+[editable path="Station"]
+[editable path="StationFar"]

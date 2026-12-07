@@ -1,0 +1,62 @@
+{
+  "model": "station_open_far",
+  "file": "mods/base/models/station_open_far.glb",
+  "bytes": 29408,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 420,
+  "size_m": [
+    15.0,
+    80.0,
+    7.1
+  ],
+  "roles": [
+    "ballast",
+    "bed",
+    "bench",
+    "board",
+    "board_frame",
+    "concrete",
+    "concrete_dark",
+    "deck",
+    "edge",
+    "lamp",
+    "nosing",
+    "rail",
+    "rail_hand",
+    "roof",
+    "roof_under",
+    "slab",
+    "sleeper",
+    "steel",
+    "step"
+  ],
+  "notes": "The open station's far level: its bed, platforms, ramps, stairs, footbridge and canopies in a few boxes, drawn only. Zero as station_open's.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "station_open_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 420,
+      "roles": [
+        "ballast",
+        "bed",
+        "slab",
+        "edge",
+        "concrete",
+        "step",
+        "roof",
+        "steel",
+        "deck",
+        "concrete_dark"
+      ]
+    }
+  ]
+}
