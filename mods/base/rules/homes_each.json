@@ -1,0 +1,1 @@
+{ "name": "Homes each", "type": "int", "default": 1, "min": 0, "max": 4, "step": 1, "help": "How many homes one player may hold at once. Taking one more gives up the oldest. 0 turns homes off." }

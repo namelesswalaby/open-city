@@ -29,6 +29,7 @@ const Daylight := preload("res://core/daylight.gd")
 const Options := preload("res://core/options.gd")
 const BugReport := preload("res://core/bug_report.gd")
 const WorldSave := preload("res://core/world_save.gd")
+const Home := preload("res://core/home.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
@@ -201,6 +202,10 @@ func _ready() -> void:
 	world_save.name = "WorldSave"            # (the same path on every machine, for its RPCs)
 	add_child(world_save)
 	world_save.setup(self)
+	homes = Home.new()                       # player homes (H3): the map's homes stood, taken and kept (core/home.gd)
+	homes.name = "Homes"                     # (the same path on every machine, for its RPCs)
+	add_child(homes)
+	homes.setup(self)
 	options_panel.report_bug = func():
 		options_panel.hide()
 		bug_report.open()
@@ -239,7 +244,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -708,6 +713,11 @@ func _ready() -> void:
 			var world_tool: Node = load("res://tools/world.gd").new()
 			add_child(world_tool)
 			world_tool.run(self)
+		elif arg == "--home":            # check, both halves (host and guest): player homes H3, taken and kept (tools/home.gd; core/home.gd)
+			var home_tool: Node = load("res://tools/home.gd").new()
+			home_tool.name = "HomeCheck"         # (the same path on both machines: the guest reports to it)
+			add_child(home_tool)
+			home_tool.run(self)
 		elif arg == "--bugreport":       # development tool, both halves (host and guest): bug reports, cleaned, limited and kept on the host only (tools/bug_report.gd), then quit
 			var bug_tool: Node = load("res://tools/bug_report.gd").new()
 			add_child(bug_tool)
@@ -902,7 +912,7 @@ var last_come_back: Dictionary = {}
 ##   1. a mode or a mod: the hook "player_comes_back" {id, why, at}. A listener that wants
 ##      the player somewhere sets info.at to a Vector3 (or [x, y, z]); that place is used as
 ##      it is, not stood on the ground (a deck may be above it). The last listener to set it wins.
-##   2. the player's home: none yet (H3 of the design answers here, under base:home_respawn).
+##   2. the player's home: its wake point (core/home.gd), under base:home_respawn.
 ##   3. the map's spawn, on the ground; on joining, a step or two from it at random, so that
 ##      players joining together do not stand in one another.
 func come_back_at(peer: int, why: String = "died") -> Vector3:
@@ -928,10 +938,9 @@ func come_back_at(peer: int, why: String = "died") -> Vector3:
 	return at
 
 
-## The wake point of the player's home, or null. No homes yet: H3 of the player homes design
-## (Iteration 216) fills this in, under the rule base:home_respawn.
-func _home_wake(_peer: int) -> Variant:
-	return null
+## The wake point of the player's home, or null (core/home.gd, under the rule base:home_respawn).
+func _home_wake(peer: int) -> Variant:
+	return homes.wake_of(peer) if homes != null else null
 
 
 func _spawn_entity(data: Variant) -> Node:
@@ -4097,6 +4106,7 @@ const NIGHT_AMBIENT := Color(0.10, 0.13, 0.22)
 var env: Environment
 var rules_panel: PanelContainer
 var options_panel: PanelContainer      # core/options.gd: Esc
+var homes: Node                         # core/home.gd: player homes, the map's homes stood, taken and kept (H3)
 var world_save: Node                    # core/world_save.gd: the world file and the player's mark (player homes H1)
 var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)

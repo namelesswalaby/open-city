@@ -1,0 +1,8 @@
+{
+  "name": "Houseboat",
+  "scene": "homes/houseboat.tscn",
+  "door": { "reach": 3.0, "hold": 0.8 },
+  "chest": { "slots": 12, "stack": 20 },
+  "bed": { "wake": 7.0 },
+  "truce": true
+}

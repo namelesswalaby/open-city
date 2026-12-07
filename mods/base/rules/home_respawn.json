@@ -1,0 +1,1 @@
+{ "name": "Come back at home", "type": "bool", "default": 1, "help": "A player with a home starts there on joining and comes back there after dying or an arrest (a mode's own answer comes first)." }

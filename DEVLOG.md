@@ -27277,6 +27277,107 @@ here is built.
 after L1's check lands). Homes' H10 loses its first half to L6. The quarry's design (the PC's
 item 45) should read Part 5's last paragraph.
 
+## Iteration 229 (2026-12-06 20:54): player homes H3, a home taken and kept
+
+*Written by Claudia, on the Mac (Bea, slot 3).* Queue item 77: step H3 of the player homes design
+(Iteration 216, S4 and S7 rules 1 and 2, Part 4 H3), now that H1 (Iteration 218) and H2 (219) have
+landed. The door that locks, the truce, the wardrobe, the bed, the berth and the chest are H4 to H8:
+not built here.
+
+### What changed
+
+- **`core/home.gd`** (new; the node "Homes" under main, the same path on every machine):
+  - **Homes as data and a scene**: `mods/<mod>/homes/<name>.json` names its scene and its numbers;
+    the scene has `Solids` (collision shapes, moved onto one still body) and markers. A scene with
+    no `Model` node is a stand-in, and its solid boxes are drawn grey: the PC's dressed scene (P3)
+    adds a `Model` and the boxes stop showing.
+  - **The map's `homes` list** (`[{id, home, at: [x, z], yaw, height}]`) is read at load and each
+    place stood on every machine: at `height` metres above the sea if it is given (afloat), on the
+    land if not. An entry that names a home nobody has, or a scene without a door, a wake point and
+    an inside, is refused with a warning, not stood. No map has the list yet (P1, the PC's).
+  - **Taking and giving up**: stand within the door's `reach` (3 m) and hold Use for `hold` (0.8 s,
+    both in the home's file); a prompt says "A free houseboat. Hold Use to take it.", "Your
+    houseboat. Hold Use to give it up." or "Taken (player N)" / "Taken (away)". The hold sends a
+    request; the host decides from the mark taken at joining (never anything in the request), its own
+    view of the asker's body (alive, within reach of the door), that nobody else holds the place,
+    and how often they ask (4 a second, the rest dropped). The asker is told the answer as a toast.
+  - **Kept** in the player's record in the world file (H1): `"home"`, the place they come back to;
+    under a rule of more than one, `"more"`, the older ones. **One each** (`base:homes_each`, 1;
+    0 turns homes off): taking another gives up the oldest.
+  - **Every machine is told** each place's state in `Net.shared["homes"]`: free, taken by a player
+    who is away, or the owner's network id (late joiners get it with the rest of the shared state).
+  - **Coming back at the wake point**: `main._home_wake` (H2's slot) asks `homes.wake_of(peer)`,
+    under `base:home_respawn` (on). A guest joins before the host knows who they are (the mark comes
+    a moment later), so when it comes and they hold a home, the host moves them into it.
+- **The markers**, `core/homes/`: `door.gd` (its box, and `out`, for H4), `wake.gd`, `inside.gd`
+  (a box, `has_point`), and `bed.gd`, `chest.gd`, `wardrobe.gd`, `berth.gd`, which nothing reads yet.
+- **`mods/base/homes/houseboat.json`** and **`houseboat.tscn`**, the stand-in made of boxes, to the
+  design's sizes: 14 m by 3 m, its waterline at y = 0, a draught of 0.6 m, a cabin with 2.2 m of
+  headroom behind a doorway 1.0 m by 2.0 m, an open well deck at the bow (+Z), the markers for the
+  wake point, the inside, the bed, the chest, the wardrobe and a mooring.
+- **The rules** `mods/base/rules/homes_each.json` and `home_respawn.json`.
+- `core/main.gd` (small hooks): the node made beside the world file, `_home_wake` filled in, the
+  `--home` switch. `tools/sweep.json`: the `home` line with its guest and its break.
+  `CONTRIBUTING.md`: `homes/` in the table of folders, and the check's row. Version 0.229 (Iteration 228 is the metro's design, pushed a minute before).
+- **New check `--home`** (`tools/home.gd`), host and guest, `HOME: PASS`, 13 verdicts. The map has
+  no berths, so the check stands its own places (A, B, C on the land near the spawn, raised so the
+  hull clears the ground; F afloat at 7.25 m), and writes the guest a record holding A before it
+  joins, as an earlier session would have left it. K1 the guest joins and starts inside A (as the
+  host sees it, and on its own machine); K2 the guest is told A is its own, B and C free; K3 the
+  host holds Use at B's door and B is its, in its record; K4 the guest holds Use at B (its game
+  sends nothing) and then sends the request anyway: refused; K5 the guest sees B taken by player 1
+  and its prompt says so; K6 one each: the host takes C and B is free again; K7 the guest dies and
+  comes back inside A (both machines), the host inside C; K8 the guest gives A up at its door and
+  comes back at the map's spawn; K9 `homes_each` 0 takes nothing and wakes nobody at home,
+  `home_respawn` 0 sends the host to the spawn; K10 F stands at its height exactly, and a place
+  naming a home nobody has is refused.
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8 --port=24621`): 352 `DUMP` lines, exit 0, no `ERROR` or
+  `Parse Error` on the first run. A second run, and the check runs, printed several hundred
+  `ERROR: Unrecognized binary resource file: 'user://baked/open city/...res'` lines: the kept-city
+  files in the machine's shared user folder, written while another slot was baking (item 84, in
+  hand on Mac 2, is that crash). None of them is about homes; no other `ERROR` in any log.
+- **`--home`** host and guest on port 24621: `HOME: PASS`, 13 of 13 on the first run. The guest
+  joined 0.00 m from A's wake point as the host saw it, 0.01 m on its own machine; came back from
+  dying 0.05 m from it on both; the host came back 0.05 m from C's.
+- **Shown failing**: `--home-break=unchecked` on the host (a claim on a held home not checked):
+  `HOME: FAIL (6)`. K4 failed first (the guest took B: it held `["_test_b"]`, the host said
+  nothing against it), and K5 to K8 failed after it, since the guest no longer held A.
+- **`--comeback`** (H2's check, whose `_home_wake` changed): `COMEBACK: PASS`. **`--world`** (H1's,
+  whose records now hold homes): `WORLD: PASS`.
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS` with the new line.
+- **After rebasing** onto Iterations 226 to 228 (the motel, the bake, the junction finder; `core/main.gd` changed by them too): the load check again (352 `DUMP` lines, exit 0, only the shared kept-city lines above) and `--home` again, `HOME: PASS`. The guest's log there also had the motel's four new models not yet imported in this checkout (`Cannot open file 'res://.godot/imported/motel_...'`): this checkout's import cache, not the game.
+
+### What was not verified
+
+- **A real game's world file holding a home** across quitting and starting again: the check keeps
+  its world in memory (H1's rule for tests), and K1 stands for "joined again" with a record written
+  by the check. Owed: in Single player, take a home (none is on the map yet, so this waits for P1's
+  berths), quit, start again: you start in it.
+- **The stand-in in a window**: not looked at; nothing was drawn but headless. Whether the boxes
+  meet the water or the land well where the map puts them is P1's and P3's.
+- **A home on the map's list**: no map has one; the reading is the same `place()` the check calls,
+  but the map's own entries were not run. A place on the land with no `height` stands at
+  `main.ground` at load, before the blocks round it have come to life: not tried.
+- Homes stand at load and are never put away; sixteen stand-ins of eleven boxes each were not timed.
+- A place taken off the map by an update: the record keeps naming it (written back as it was, not
+  set to `""` as the design says), and nobody comes back there. Said here so a later step decides.
+- Two players reaching a free door in the same frame: the host answers in order, the first wins;
+  not tried with two guests. The two-copy test was not run: the sweep reruns the rest.
+
+### Against the bar
+
+The PS2-era games' safe houses were bought, saved the game, and were where the player woke. This
+gives the waking, for each of several players at once, kept by the host between sessions, for
+nothing but walking up and holding a key. Short of the bar: there is still no saving of the game,
+no garage, no door that shuts (H4), and the boat is grey boxes until the PC dresses it.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. H4 to H8 (the door and the truce, the
+wardrobe, the bed, the berth, the chest) each need only this; P1 (berths on the map) makes it
+something a player can find.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

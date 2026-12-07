@@ -64,6 +64,7 @@
     {"name": "boarding", "args": ["--host", "--boarding"], "guest": ["--boarding"], "pass": "^BOARDING: PASS", "weight": 2, "break": ["--boarding-no-doors"]},
     {"name": "bugreport", "args": ["--host", "--bugreport"], "guest": ["--bugreport"], "pass": "^BUGREPORT: PASS", "weight": 2, "break": ["--bugreport-break=from"]},
     {"name": "world", "args": ["--host", "--world"], "guest": ["--world", "--player-secret=guest-one"], "pass": "^WORLD: PASS", "weight": 2, "break": ["--world-break=unchecked"]},
+    {"name": "home", "args": ["--host", "--home"], "guest": ["--home", "--player-secret=home-guest"], "pass": "^HOME: PASS", "weight": 2, "secs": 180, "break": ["--home-break=unchecked"]},
 
     {"name": "ways_region", "args": ["--host", "--ways", "--map=base:region"], "pass": "^WAYS: PASS", "weight": 2, "secs": 420},
     {"name": "land", "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2},
