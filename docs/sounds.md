@@ -12,19 +12,47 @@ near its kind's median below; the game's gains in the data then do the rest. The
 hears is the file's level plus its gain in the data: the sirens read hot here (about 7.5 dB over
 the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` brings them down.
 
+## The mix, as a player hears it
+
+Each sound as a player meets it, with the listener where the game puts it (3.5 m behind the body on
+foot, the vehicle's chase distance in a car): its file's K-weighted loudness (**LUFS**, BS.1770) plus
+its **gain** in the data, Godot's distance law at its **reach** (capped at +3 dB) and its **bus** as
+shipped, every bus it sends through added. **heard** is the sum, in LUFS before Master. Read from
+the data and the scripts, so a gain mended there moves it. A recording swapped in is judged here too.
+
+| who | what | file | LUFS | gain | bus | bus dB | where | heard |
+|---|---|---|---:|---:|---|---:|---|---:|
+| gun | a Pistol fired by you | sounds/pistol.wav | -20.1 | +0.0 | Gunfire | +0.0 | reach 14.0 at 3.5 m | -17.2 |
+| gun | a Shotgun fired by you | sounds/shotgun.wav | -22.7 | +0.0 | Gunfire | +0.0 | reach 22.0 at 3.5 m | -19.9 |
+| gun | a SMG fired by you | sounds/smg.wav | -19.5 | +0.0 | Gunfire | +0.0 | reach 16.0 at 3.5 m | -16.6 |
+| foley | you land hard | sounds/land.wav | -19.2 | -5.0 | Foley | +0.0 | reach 4.0 at 3.5 m | -23.6 |
+| foley | you splash into water | sounds/splash.wav | -22.9 | -6.0 | Foley | +0.0 | reach 5.0 at 3.5 m | -26.3 |
+| foley | you are hurt (flat) | sounds/hurt.wav | -19.1 | -6.0 | Foley | +0.0 | flat | -25.1 |
+| engine | your car's engine, foot down, half way up the revs | sounds/engine.wav | -15.2 | -4.5 | Engines | -3.0 | reach 9.0 at 7.0 m | -21.2 |
+| radio | your car radio, its loudest song | radio/claude_radio/three_endings.ogg | -15.4 | -2.0 | RadioMusic | -5.0 | flat | -22.4 |
+| radio | your car radio, its loudest talk | radio/claude_radio/story_001.ogg | -17.6 | -2.0 | RadioHosts | -5.0 | flat | -24.6 |
+
+| rule | the loudest under | heard | the quietest over | heard | gap (dB) | at least | |
+|---|---|---:|---|---:|---:|---:|---|
+| footsteps under the guns | you land hard | -23.6 | a Shotgun fired by you | -19.9 | 3.8 | 3.0 | ok |
+| the radio under the engine | your car radio, its loudest song | -22.4 | your car's engine, foot down, half way up the revs | -21.2 | 1.2 | 0.0 | ok |
+
+Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines -3.0, Explosions +0.0, Foley +0.0, Gunfire +0.0, Horns -3.0, Master +0.0, RadioHosts -5.0, RadioMusic -5.0, RadioOutsideMusic -9.0, Sirens -3.0, Voices +0.0.
+
 ## Kinds
 
 | kind | median loud (dBFS) | files |
 |---|---:|---:|
-| loop: place | -20.3 | 5 |
+| loop: place | -20.0 | 8 |
 | loop: vehicle | -17.3 | 13 |
 | mod | -14.6 | 1 |
 | one-shot: gun | -21.3 | 5 |
 | one-shot: hit | -18.1 | 12 |
 | one-shot: signal | -17.8 | 5 |
+| one-shot: voice | -14.6 | 6 |
 | place: bed | -24.0 | 6 |
 | radio: song | -16.0 | 35 |
-| radio: talk | -20.7 | 38 |
+| radio: talk | -20.7 | 39 |
 | weather: bed | -19.1 | 6 |
 | weather: thunder | -22.7 | 3 |
 
@@ -49,11 +77,17 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | knife.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -17.7 | -17.7 | +0.5 | 0 | 0.13 | 1 | 44100 |
 | land.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -16.3 | -16.3 | +1.8 | 0 | 0.24 | 1 | 44100 |
 | launcher.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -16.8 | -16.8 | +4.4 | 0 | 0.40 | 1 | 44100 |
-| mill_belt.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -27.1 | -27.2 | -6.9 | 0 | 4.00 | 1 | 22050 |
-| mill_falls.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -16.7 | -16.7 | +3.6 | 0 | 4.00 | 1 | 22050 |
-| mill_grind.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -20.3 | -20.3 | +0.0 | 0 | 4.00 | 1 | 22050 |
-| mill_stones.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -19.5 | -19.6 | +0.7 | 0 | 4.00 | 1 | 22050 |
-| mill_wheel.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -23.3 | -22.6 | -2.3 | 0 | 5.00 | 1 | 22050 |
+| metro_arrive_open.wav | one-shot: voice |  | -3.0 | -16.1 | -15.3 | -0.7 | 0 | 1.60 | 1 | 22050 |
+| metro_arrive_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -15.4 | -13.9 | +0.7 | 0 | 2.40 | 1 | 22050 |
+| metro_closing_open.wav | one-shot: voice |  | -3.0 | -8.1 | -7.9 | +6.8 | 0 | 1.10 | 1 | 22050 |
+| metro_closing_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -8.5 | -8.2 | +6.4 | 0 | 1.10 | 1 | 22050 |
+| metro_doors_open.wav | one-shot: voice |  | -3.0 | -17.1 | -16.8 | -2.2 | 0 | 0.96 | 1 | 22050 |
+| metro_doors_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -16.5 | -15.7 | -1.0 | 0 | 1.44 | 1 | 22050 |
+| mill_belt.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -27.1 | -27.2 | -7.2 | 0 | 4.00 | 1 | 22050 |
+| mill_falls.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -16.7 | -16.7 | +3.2 | 0 | 4.00 | 1 | 22050 |
+| mill_grind.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -20.3 | -20.3 | -0.3 | 0 | 4.00 | 1 | 22050 |
+| mill_stones.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -19.5 | -19.6 | +0.4 | 0 | 4.00 | 1 | 22050 |
+| mill_wheel.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -23.3 | -22.6 | -2.6 | 0 | 5.00 | 1 | 22050 |
 | outboard.ogg | loop: vehicle | `tools/make_boat_sound.py` | -6.0 | -17.9 | -17.8 | -0.5 | 0 | 2.00 | 2 | 44100 |
 | pistol.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.3 | -21.3 | -0.0 | 0 | 0.35 | 1 | 44100 |
 | place_chapel.wav | place: bed | `tools/make_place_sounds.py` | -6.6 | -24.0 | -23.5 | +0.5 | 0 | 8.00 | 1 | 22050 |
@@ -64,6 +98,9 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | place_quarry.wav | place: bed | `tools/make_place_sounds.py` | -9.1 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 22050 |
 | power_fist.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -17.0 | -18.6 | -0.5 | 0 | 0.50 | 1 | 44100 |
 | punch.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -16.1 | -16.1 | +2.1 | 0 | 0.16 | 1 | 44100 |
+| quarry_belt.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -25.5 | -25.6 | -5.6 | 0 | 4.00 | 1 | 22050 |
+| quarry_crusher.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.4 | 0 | 4.00 | 1 | 22050 |
+| quarry_winch.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.3 | 0 | 4.00 | 1 | 22050 |
 | rain_heavy.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -17.6 | -17.6 | +1.5 | 0 | 8.00 | 1 | 44100 |
 | rain_light.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -22.1 | -22.1 | -3.0 | 0 | 8.00 | 1 | 44100 |
 | rain_roof.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.0 | -19.0 | +0.0 | 0 | 8.00 | 1 | 44100 |
@@ -127,7 +164,7 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | base/radio/claude_radio/host_23.ogg | radio: talk |  | -1.1 | -21.0 | -20.6 | +0.1 | 0 | 27.97 | 2 | 44100 |
 | base/radio/claude_radio/host_round.ogg | radio: talk |  | -1.4 | -21.0 | -20.7 | +0.1 | 0 | 21.74 | 2 | 44100 |
 | base/radio/claude_radio/host_set_01.ogg | radio: talk |  | -1.0 | -21.2 | -20.9 | -0.2 | 0 | 34.50 | 2 | 44100 |
-| base/radio/claude_radio/host_set_02.ogg | radio: talk |  | -1.3 | -21.2 | -21.0 | -0.2 | 0 | 26.72 | 2 | 44100 |
+| base/radio/claude_radio/host_set_02.ogg | radio: talk |  | -1.3 | -21.2 | -21.0 | -0.3 | 0 | 26.72 | 2 | 44100 |
 | base/radio/claude_radio/host_set_03.ogg | radio: talk |  | -1.5 | -21.4 | -21.0 | -0.3 | 0 | 33.20 | 2 | 44100 |
 | base/radio/claude_radio/host_set_04.ogg | radio: talk |  | -0.9 | -20.9 | -20.6 | +0.2 | 0 | 31.29 | 2 | 44100 |
 | base/radio/claude_radio/host_set_05.ogg | radio: talk |  | -1.1 | -21.1 | -20.8 | -0.1 | 0 | 22.97 | 2 | 44100 |
@@ -136,8 +173,8 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | base/radio/claude_radio/host_set_08.ogg | radio: talk |  | -1.5 | -21.0 | -20.7 | +0.0 | 0 | 33.28 | 2 | 44100 |
 | base/radio/claude_radio/host_set_09.ogg | radio: talk |  | -1.3 | -21.3 | -21.0 | -0.3 | 0 | 31.48 | 2 | 44100 |
 | base/radio/claude_radio/host_set_10.ogg | radio: talk |  | -1.6 | -21.1 | -20.8 | -0.0 | 0 | 24.31 | 2 | 44100 |
-| base/radio/claude_radio/host_set_11.ogg | radio: talk |  | -1.5 | -21.1 | -20.8 | -0.0 | 0 | 25.03 | 2 | 44100 |
-| base/radio/claude_radio/host_set_12.ogg | radio: talk |  | -1.4 | -20.8 | -20.6 | +0.2 | 0 | 30.35 | 2 | 44100 |
+| base/radio/claude_radio/host_set_11.ogg | radio: talk |  | -1.5 | -21.1 | -20.8 | -0.1 | 0 | 25.03 | 2 | 44100 |
+| base/radio/claude_radio/host_set_12.ogg | radio: talk |  | -1.4 | -20.8 | -20.6 | +0.1 | 0 | 30.35 | 2 | 44100 |
 | base/radio/claude_radio/idle_process.ogg | radio: song |  | -1.0 | -16.0 | -16.0 | +0.0 | 0 | 155.11 | 2 | 44100 |
 | base/radio/claude_radio/last_call.ogg | radio: song |  | -1.2 | -16.0 | -16.0 | -0.0 | 0 | 151.09 | 2 | 44100 |
 | base/radio/claude_radio/last_ferry.ogg | radio: song |  | -0.2 | -16.0 | -15.9 | +0.1 | 0 | 150.94 | 2 | 44100 |
@@ -160,6 +197,7 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | base/radio/claude_radio/small_hours.ogg | radio: song |  | 0.0 | -16.0 | -16.0 | +0.0 | 2 | 142.40 | 2 | 44100 |
 | base/radio/claude_radio/sodium_lights.ogg | radio: song |  | -0.6 | -16.0 | -16.0 | -0.0 | 0 | 146.39 | 2 | 44100 |
 | base/radio/claude_radio/story_001.ogg | radio: talk |  | -0.4 | -18.3 | -17.6 | +3.1 | 0 | 116.41 | 2 | 44100 |
+| base/radio/claude_radio/story_002.ogg | radio: talk |  | -0.6 | -18.4 | -17.7 | +3.0 | 0 | 116.46 | 2 | 44100 |
 | base/radio/claude_radio/temperature_zero.ogg | radio: song |  | -0.4 | -16.0 | -16.0 | +0.0 | 0 | 141.77 | 2 | 44100 |
 | base/radio/claude_radio/three_endings.ogg | radio: song |  | 0.2 | -16.0 | -15.7 | +0.3 | 2 | 160.56 | 2 | 44100 |
 | base/radio/claude_radio/token_ring.ogg | radio: song |  | -0.4 | -16.0 | -16.0 | -0.0 | 0 | 149.44 | 2 | 44100 |
@@ -179,7 +217,10 @@ None.
 - clipped (reported): mods/base/radio/claude_radio/three_endings.ogg (0 runs at full scale, 2 samples over)
 - named by nothing: mods/base/radio/claude_radio/host_01.ogg
 - named by nothing: mods/base/radio/claude_radio/host_02.ogg
-- named by nothing: mods/base/sounds/mill_belt.wav
-- named by nothing: mods/base/sounds/mill_grind.wav
+- named by nothing: mods/base/radio/claude_radio/host_13.ogg
+- over on its own (reported): mods/base/radio/claude_radio/already_started.ogg peaks at +0.27 dBFS in the file, -1.73 as played, through its gain_db of -2.0
+- over on its own (reported): mods/base/radio/claude_radio/no_tricks.ogg peaks at +0.35 dBFS in the file, -1.65 as played, through its gain_db of -2.0
+- over on its own (reported): mods/base/radio/claude_radio/small_hours.ogg peaks at +0.04 dBFS in the file, -1.96 as played, through its gain_db of -2.0
+- over on its own (reported): mods/base/radio/claude_radio/three_endings.ogg peaks at +0.20 dBFS in the file, -1.80 as played, through its gain_db of -2.0
 
-129 files on disk, 125 names in the data and the core's defaults.
+139 files on disk, 172 names in the data and the core's defaults.

@@ -74,6 +74,11 @@ LATE_VAR = ("f#5:1 a5:1/3 b5:1/3 d6:1/3 e6:1+.5 r:1 | d6:2/3 b5:1/3 a5:1 f#5:1+1
             "c#6:1 a5:1/3 c#6:1/3 e6:1/3 f#6:1 e6:1 | d6:1/3 e6:1/3 d6:1/3 b5:1 a5:1/3 b5:1/3 d6:1/3 f#6:1 | g6:1 e6:2/3 d6:1/3 b5:1 g5:1 | a5:1/3 c#6:1/3 e6:1/3 g6:1 e6:2")
 
 
+# The whole station's trim (station.json "gain_db"): -2 dB puts the loudest song under a car's engine at
+# half revs and keeps the four songs the Vorbis coder takes a little over full scale under it as played
+# (tools/sounds.py, the mix and M1; pool P89).
+STATION_GAIN_DB = -2.0
+
 def late_again():
     middle, middle_chords = up(T.MIDDLE, -2), up(T.MIDDLE_CHORDS, -2)
     return {
@@ -452,7 +457,7 @@ def write_station(station=STATION, spoken=None, tag=True):
         entry.update(make_story.fields(n, spoken) if n.startswith("story_") else {})
         listed.append(entry)
     with open(os.path.join(station, "station.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "tracks": listed}, f, indent=2)
+        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "gain_db": STATION_GAIN_DB, "tracks": listed}, f, indent=2)
         f.write("\n")
     on = {n for n, _, _, _ in tracks}
     with open(os.path.join(station, "host_script.txt"), "w", encoding="utf-8", newline="\n") as f:

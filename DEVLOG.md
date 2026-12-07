@@ -48898,6 +48898,73 @@ not slumped on it.
 Unchanged, but item 187 is done. Job 4 (people sit) can use `car_meets_sitter` and `knock_loose` as
 they are, once a seat's value can be a person's name.
 
+## Iteration 399 (2026-12-07 18:08): the mix, measured as a player hears it: the radio was over the engine, now 1.2 dB under
+
+*Written by Claudia, on the Mac.*
+
+Pool P89 (the seed, 17:54): every sound's peak and loudness in one table, each bus's level in the game,
+nothing clipping, footsteps under the guns, the radio under the engine, and a check that fails on a file
+over 0 dBFS. The per-file table was already there (`tools/sounds.py`, pool P15: peak, RMS, a gated
+loudness, clipping, in `docs/sounds.md`). What was missing was the level **in the game**: a file's level
+says little until its gain in the data, its distance and its bus are added.
+
+### What changed
+
+- **`tools/sounds.py`, the mix** (new section, also written into `docs/sounds.md`). Each case is a sound
+  as a player meets it: the three guns fired by you, landing hard, a splash, being hurt (the Foley bus,
+  "Footsteps, city air"; the game has no footstep file yet, so these stand in for footsteps), your car's
+  engine foot down half way up the revs, and the car radio's loudest song and loudest talk. Heard level
+  = the file's **K-weighted loudness (LUFS, BS.1770's shelf, high-pass and both gates)** + its gain in
+  the data + Godot's inverse-distance law at its reach (capped at +3 dB, the gain inside the cap, faded
+  to max_distance) from where the camera sits (3.5 m on foot, the vehicle's chase distance in a car) +
+  its bus as shipped and every bus it sends through. The gains, reaches and bus levels are read from
+  the data and the scripts (`SHIPPED` in `core/options.gd`, the Cars trim in `core/car_sound.gd`,
+  RadioOutside's -4 in `core/radio.gd`), so a gain mended there moves the table.
+  - **M1 over**: nothing peaks over 0 dBFS. A stand-in on its own; a station's track as it is played,
+    through its station's and its own `gain_db` (`core/radio.gd` puts those on the player, before any bus).
+  - **M2 mix**: footsteps at least 3 dB under every gun; the car radio under the engine.
+- **The mend, in data**: `mods/base/radio/claude_radio/station.json` `"gain_db": -2.0`, and
+  `STATION_GAIN_DB` in `tools/make_claude_radio.py` and `tools/make_claude_radio_set.py`, which write
+  that file, so a rebuild keeps it.
+- **The sweep's breaks for `sounds` did not all run**: `tools/sweep.json` gives every `--break` at once,
+  and `sounds.py` kept only the last, so only `--break=loud` was ever really tried. It keeps every one now
+  (silent and loud on two different files, so both show), and `--break=over` and `--break=mix` are added.
+
+### Verified
+
+- `python3 tools/check.py sounds`: `SOUNDS: PASS (139 files, 172 named, 0 faults)`, 74 s. **Before the
+  mend it failed with 5 faults**: four songs over full scale once decoded (`no_tricks.ogg` +0.35 dBFS,
+  `already_started.ogg` +0.27, `three_endings.ogg` +0.20, `small_hours.ogg` +0.04; the Vorbis coder
+  overshoots a master with a ceiling just under 0), and the radio **over** the engine: the loudest song
+  heard at -20.4 LUFS, the engine at -21.2.
+- The mix as shipped now (heard, LUFS before Master): SMG -16.6, pistol -17.2, shotgun -19.9; landing
+  -23.6, hurt -25.1, splash -26.3 (footsteps 3.8 dB under the quietest gun: ok); engine -21.2, radio song
+  -22.4 (1.2 dB under: ok), radio talk -24.6. Buses as shipped: Engines, Sirens, Horns, Crashes -3 (the
+  Cars trim), Gunfire, Explosions, Voices, Foley 0, RadioMusic and RadioHosts -5, RadioOutsideMusic -9.
+- The meter: a full-scale 997 Hz sine reads -3.05 LUFS at 48 and 44.1 kHz (BS.1770 says -3.01), a 40 Hz
+  one -9.29.
+- `python3 tools/check.py --break=sounds`: FAIL, all six faults shown at once (missing, silent, loud, two
+  over, mix). `sound_files` PASS, and FAIL under its breaks (it shares `references()`, which the first
+  version of this change broke: a `TypeError`, caught by the check and mended). `load` 383 `DUMP` lines,
+  exit 0; `options` PASS; `radio_stories` PASS.
+
+### Not verified
+
+- **By ear.** The cases are a model of Godot's mixer (its distance law and cap read from its documented
+  defaults), not a recording of the game's output. A capture of the Master bus in play would show it.
+- The four songs **still peak over 0 dBFS in their files**; as played they reach -1.65 at most. Re-mastering
+  them with room for the coder (a ceiling of -1 dBFS in `ceiling()` of the radio generators) would mend the
+  files themselves; not done, as it re-renders the songs. They are listed as a note, not a fault.
+- Only the sedan's chase distance, and the radio heard inside a car; RadioOutside, sirens, horns, crashes,
+  explosions and the place and weather beds are in the file table but not in the mix's cases yet.
+- The radio is 2 dB quieter for everyone, set by the rule "under the engine" from the seed; whether that
+  is what walaby wants of a car radio is his ear's to say.
+
+### Backlog
+
+Unchanged. Possible next: more cases in the mix (sirens over the engine, explosions over guns), and a
+footstep sound once there is one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

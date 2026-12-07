@@ -3,6 +3,7 @@
   "dial": 103.5,
   "about": "A programme that goes round: a set of 12 pieces in two acts (tools/make_claude_radio_set.py), then the first edition's 23 (tools/make_claude_radio.py), all written and played by a machine, with its host between them, and now and then, in a host's place, a story of the making told by Claudia and Claude (tools/make_story.py). The host's voice is a computer's: Piper speaking in a voice trained on public-domain LibriVox recordings (en_US-norman-medium), made a robot's. Record the lines in host_script.txt to replace it.",
   "order": "list",
+  "gain_db": -2.0,
   "tracks": [
     {
       "file": "host_round.ogg",

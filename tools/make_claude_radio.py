@@ -63,6 +63,11 @@ CHORDS = {
 }
 
 
+# The whole station's trim (station.json "gain_db"): -2 dB puts the loudest song under a car's engine at
+# half revs and keeps the four songs the Vorbis coder takes a little over full scale under it as played
+# (tools/sounds.py, the mix and M1; pool P89).
+STATION_GAIN_DB = -2.0
+
 def pitch(name):
     """ "f#5" -> 78. c4 is middle C (60)."""
     pc, i = NOTE[name[0]], 1
@@ -1614,7 +1619,7 @@ def write_station():
     about = ("A programme that goes round: %d pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. " % songs +
              WHO["credit"])
     with open(os.path.join(out, "station.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "tracks": listed}, f, indent=2)
+        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "gain_db": STATION_GAIN_DB, "tracks": listed}, f, indent=2)
         f.write("\n")
     with open(os.path.join(out, "host_script.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(("What the host says on Claude Radio, in order. Each line is played before the song it names.\n"
