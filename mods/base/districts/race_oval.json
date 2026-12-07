@@ -1,5 +1,6 @@
 {
   "_about": "A district: The Oval: a racing club's grounds of the 1930s, gravel lanes and no kerbs; a fairground on its car park now. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "map_color": "#c4766a",
   "era": "streetcar",
   "year": 1935,
   "wear": 0.4,

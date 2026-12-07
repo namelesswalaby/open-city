@@ -2050,8 +2050,22 @@ def build():
         "cells": HAND_CELLS + town_cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
+        "map_view": {"places": map_places(pit, hole), "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
     }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes, "quarry_line": q_notes, "old_hole": hole_notes}
+
+
+def map_places(pit, hole):
+    """Places the big map names (core/map_view.gd, "map_view": {"places"}; P62): the mill falls on the
+    Wend, and each earthwork at the middle of its rim. A place: {"name", "at": [x, z], "kind"}; the
+    kind picks its symbol ("mill", "pit"; anything else a dot)."""
+    def middle(e):
+        line = e["levels"][0]["line"]
+        return [round(sum(p[0] for p in line) / len(line), 1), round(sum(p[1] for p in line) / len(line), 1)]
+    mill = HAND_CELLS[0]["at"]
+    return [{"name": "The mill", "at": [mill[0] * CELL, mill[1] * CELL], "kind": "mill"},
+            {"name": "The old pit", "at": middle(pit), "kind": "pit"},
+            {"name": "The Old Hole", "at": middle(hole), "kind": "pit"}]
 
 
 def old_pit(land, out_ways):

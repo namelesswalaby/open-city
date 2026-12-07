@@ -1,5 +1,6 @@
 {
   "_about": "A town (a town is a district: Part 4, rule 7): The mill village (walaby, 2026-12-06: a working grist mill, its dam and waterfall, the covered bridge over the crest): a dozen houses, a store and a church round the mill. Its row in Windows 57's table was rewritten in Windows 70; this file gives its streets their look. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "map_color": "#b8925a",
   "era": "towns",
   "year": 1820,
   "wear": 0.4,

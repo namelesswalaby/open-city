@@ -60,6 +60,18 @@ extends Node
 ##               0 = it follows at once)
 ## Script mods read mini_shows (metres across it now) and may set mini_base (the base view).
 ##
+## Roads are drawn by kind (P62): "motorway" (a way of kind motorway or ramp, the widest, edged dark),
+## "main_road" (a main road of the grid, a way of rank 2 and up or an avenue, edged dark), "road" (every
+## other street) and "track" (a dirt track); each colour is the map file's "map_view", as above, and
+## "road_edge" the dark edge. A district's squares are tinted towards its file's "map_color"
+## (mods/<mod>/districts/) by "district_tint" (0 = not at all). The map file's "map_view" may name
+## places: "places": [{"name": "The mill", "at": [x, z], "kind": "mill" | "pit" | anything (a dot)}],
+## and "picture_most": the picture's longest side in dots (2048 if not said; 256 to 8192): a big map
+## wants more, or its streets are a dot wide on the corner map.
+## The big map's labels (districts' names, places', stations') never cover each other: each is put
+## beside its mark where there is room, the districts' first, and one with no room is left off until
+## the map is closer (label_boxes() says where each went).
+##
 ## The big map also draws, from the records the game itself reads: every line of the map's
 ## "lines" (core/lines.gd) in its colour (the record's "color", else its kind's "map_color" in
 ## mods/<mod>/lines/), paler where it runs under the land, each station its symbol with its
@@ -82,7 +94,8 @@ const ROUTE_COLOUR := Color(1.0, 0.3, 0.78, 0.9)
 const ZOOM_MOST := 8.0
 const PAD_PAN := 0.8           # a pad: the left stick held over moves the whole map this many sheets a second
 const PAD_ZOOM := 1.6          # ...and a trigger held down zooms by e to this power a second
-const STYLE := {"sea": "#3d6f8c", "road": "#e9e5da", "main_road": "#f0c66a", "paper": "#d9d3c2", "soften": 0.35, "buildings": "",
+const STYLE := {"sea": "#3d6f8c", "road": "#e9e5da", "main_road": "#f0c66a", "motorway": "#e8823f", "track": "#b39a72", "road_edge": "#3c3a32",
+	"paper": "#d9d3c2", "soften": 0.35, "district_tint": 0.4, "buildings": "", "places": [],
 	"last_car": {"color": "#f4f4f4", "shape": "square", "size": 3.5, "edge": true},
 	"beam": {"color": "#ff40bf", "alpha": 0.5, "radius": 0.9, "height": 140.0, "far_width": 0.012}}
 
@@ -137,6 +150,7 @@ func setup(m: Node) -> void:
 	if OS.get_cmdline_user_args().has("--mapmarks-break=line"):
 		leave_out_line = "ditch_line"
 	all_open = OS.get_cmdline_user_args().has("--mapmarks-break=symbol")
+	lay_as_they_come = OS.get_cmdline_user_args().has("--mapshots-break=overlap")
 	_paint()
 	_font = ThemeDB.fallback_font
 	if DisplayServer.get_name() != "headless":
@@ -186,7 +200,7 @@ func _paint() -> void:
 	var hi: Vector2i = city.hi
 	from = (Vector2(lo) - Vector2(0.5, 0.5)) * cs
 	extent = Vector2(hi - lo + Vector2i.ONE) * cs
-	per_metre = minf(2.0, float(PICTURE_MOST) / maxf(extent.x, extent.y))
+	per_metre = minf(2.0, float(clampi(int(style.get("picture_most", PICTURE_MOST)), 256, 8192)) / maxf(extent.x, extent.y))
 	var sea := Color(str(style["sea"]))
 	image = Image.create_empty(maxi(1, ceili(extent.x * per_metre)), maxi(1, ceili(extent.y * per_metre)), false, Image.FORMAT_RGB8)
 	image.fill(sea)
@@ -215,6 +229,7 @@ func _paint() -> void:
 				var x0 := (i - 0.5) * cs
 				var z0 := (j - 0.5) * cs
 				var own: Color = open if not city.has_lands() else city.land_color(k, unsoftened).lerp(paper, soften)      # (its field, wood or moor, when the country has land by rule)
+				own = _tinted(own, k)
 				if minf(minf(a, b), minf(c, d)) > water:
 					_fill(x0, z0, x0 + cs, z0 + cs, own)
 					stats["land"] += 1
@@ -231,7 +246,7 @@ func _paint() -> void:
 	for k: Vector2i in city.cells:
 		var block: Dictionary = city.cells[k]["block"]
 		water = city.water_of(k)                  # (the sea, or the map's own water standing in this cell)
-		var ground := Color(str(block.get("map_color", block.get("ground_color", city.map.get("lot_color", "#77736b"))))).lerp(paper, soften)
+		var ground := _tinted(Color(str(block.get("map_color", block.get("ground_color", city.map.get("lot_color", "#77736b"))))).lerp(paper, soften), k)
 		var x0 := (k.x - 0.5) * cs
 		var z0 := (k.y - 0.5) * cs
 		var wet := 0
@@ -261,27 +276,36 @@ func _paint() -> void:
 			_fill(k.x * cs + float(p[0]) - float(size[0]) * 0.5, k.y * cs + float(p[2]) - float(size[2]) * 0.5,
 				k.x * cs + float(p[0]) + float(size[0]) * 0.5, k.y * cs + float(p[2]) + float(size[2]) * 0.5, c)
 			stats["painted"] += 1
-	# Roads, the main ones last so that they run unbroken through the junctions.
-	var road := Color(str(style["road"]))
-	var main_road := Color(str(style["main_road"]))
-	for pass_n in 2:
+	# Roads by kind (road_kind): first the dark edge of the main roads and motorways, then the
+	# streets, the tracks, the main roads and the motorways, each over the last, so that the ones
+	# that matter run unbroken through the junctions.
+	var edge_px := 1.0 / per_metre
+	var edge_c := Color(str(style["road_edge"]))
+	for pass_n in 5:
 		for seg in city.road_segments():
-			var rank: int = city.road_rank(seg[0], seg[1])
 			var way = city.way_of(seg[0], seg[1])
-			if way != null:
-				# A way lies anywhere, so it is drawn as a line of its own width, the ones that
-				# matter (rank 2 and up) in the main roads' colour and after the rest.
-				if (int(way["rank"]) > 1) == (pass_n == 1):
-					_stroke(city.corner_flat(seg[0]), city.corner_flat(seg[1]), maxf(float(way["width"]) * 0.5, 0.5 / per_metre), main_road if int(way["rank"]) > 1 else road)
-					stats["ways"] = int(stats.get("ways", 0)) + 1
+			var kind := road_kind(way) if way != null else ("main_road" if city.road_rank(seg[0], seg[1]) > 0 else "road")
+			var order: int = ROAD_ORDER.find(kind)
+			if pass_n == 0:
+				if kind != "main_road" and kind != "motorway":
+					continue
+			elif order != pass_n - 1:
 				continue
-			if (rank > 0) != (pass_n == 1):
+			var grow := edge_px if pass_n == 0 else 0.0
+			var c := edge_c if pass_n == 0 else road_colour(kind)
+			if way != null:
+				# A way lies anywhere, so it is drawn as a line of its own width (a motorway never under two dots wide).
+				var least := (1.0 if kind == "motorway" else 0.5) / per_metre
+				_stroke(city.corner_flat(seg[0]), city.corner_flat(seg[1]), maxf(float(way["width"]) * 0.5, least) + grow, c)
+				if pass_n > 0:
+					stats["ways"] = int(stats.get("ways", 0)) + 1
 				continue
 			var a: Vector3 = city.corner_pos(seg[0])
 			var b: Vector3 = city.corner_pos(seg[1])
-			var half: float = city.ROAD_HALF
-			_fill(minf(a.x, b.x) - half, minf(a.z, b.z) - half, maxf(a.x, b.x) + half, maxf(a.z, b.z) + half, main_road if rank > 0 else road)
-			stats["main_roads" if rank > 0 else "roads"] += 1
+			var half: float = city.ROAD_HALF + grow
+			_fill(minf(a.x, b.x) - half, minf(a.z, b.z) - half, maxf(a.x, b.x) + half, maxf(a.z, b.z) + half, c)
+			if pass_n > 0:
+				stats["main_roads" if kind == "main_road" else "roads"] += 1
 	# Buildings on top. Fences, walls and other thin or low things are left off.
 	var one_colour := str(style["buildings"])
 	for k: Vector2i in city.cells:
@@ -305,6 +329,40 @@ func _paint() -> void:
 	stats["print"] = hash(image.get_data())
 	image.generate_mipmaps()
 	stats["ms"] = Time.get_ticks_msec() - began
+
+
+const ROAD_ORDER := ["road", "track", "main_road", "motorway"]
+
+## The kind a way is drawn as on the map: "motorway", "main_road", "road" or "track" (see above).
+func road_kind(way: Dictionary) -> String:
+	var kind := str(way.get("kind", ""))
+	if kind == "motorway" or kind == "ramp":
+		return "motorway"
+	if kind == "dirt_track":
+		return "track"
+	if int(way.get("rank", 1)) > 1 or kind == "avenue":
+		return "main_road"
+	return "road"
+
+
+## The colour a kind of road is drawn in.
+func road_colour(kind: String) -> Color:
+	return Color(str(style.get(kind, style["road"])))
+
+
+## A colour on square k, tinted towards its district's "map_color" (none: as it is).
+func _tinted(c: Color, k: Vector2i) -> Color:
+	var d = city.get("districts")
+	if d == null:
+		return c
+	var id: String = d.of_square(k)
+	if id == "":
+		return c
+	var tint := str((d.defs.get(id, {}) as Dictionary).get("map_color", ""))
+	if tint == "":
+		return c
+	stats["district_squares"] = int(stats.get("district_squares", 0)) + 1
+	return c.lerp(Color(tint), clampf(float(style["district_tint"]), 0.0, 1.0))
 
 
 func _fill(x0: float, z0: float, x1: float, z1: float, c: Color) -> void:
@@ -779,14 +837,7 @@ func _draw_sheet() -> void:
 			line.append(to_sheet(p.x, p.z))
 		sheet.draw_polyline(line, ROUTE_COLOUR, 3.0, true)
 	var inside := Rect2(Vector2.ZERO, sheet.size)
-	if main.get("lore") != null:            # the districts' names, from the lore (core/lore.gd)
-		for l in main.lore.labels():
-			var at := to_sheet(l["x"], l["z"])
-			if inside.has_point(at):
-				var w := _font.get_string_size(l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-				sheet.draw_string_outline(_font, at - Vector2(w / 2.0, 0), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0.05, 0.05, 0.07, 0.8))
-				sheet.draw_string(_font, at - Vector2(w / 2.0, 0), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.95, 0.8))
-	_draw_overlay(inside)                  # the lines and their stations, the earthworks' rims, the homes taken (below)
+	_draw_overlay(inside)                  # the lines and their stations, the earthworks' rims, the places, the homes taken, and every label (below)
 	for mark in _marks_now(int(me.get("id", 0))):
 		var p := to_sheet(mark["pos"].x, mark["pos"].z)
 		if inside.has_point(p):
@@ -802,7 +853,7 @@ func _draw_sheet() -> void:
 			sheet.draw_string(_font, tag, "%d m" % int(far), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 	# A scale bar: a round number of metres about a sixth of the sheet wide.
 	var metres := 50.0
-	for step in [100.0, 200.0, 500.0, 1000.0]:
+	for step in [100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0]:
 		if step * s < sheet.size.x / 5.0:
 			metres = step
 	var bar := Vector2(14, sheet.size.y - 14)
@@ -825,6 +876,8 @@ func _draw_sheet() -> void:
 
 var leave_out_line := ""       # tools/mapmarks.gd --mapmarks-break=line: this line is dropped (MAPMARKS must FAIL)
 var all_open := false          # --mapmarks-break=symbol: every station drawn as open (MAPMARKS must FAIL)
+var lay_as_they_come := false  # tools/mapshots.gd --mapshots-break=overlap: every label where it first wants to be (MAPSHOTS must FAIL)
+const PLACE_R := 6.0           # a place's symbol on the big map, pixels from its middle to its rim
 var _lines_cache = null
 var _rims_cache = null
 
@@ -928,10 +981,11 @@ func _draw_overlay(inside: Rect2) -> void:
 		for st: Dictionary in line["stations"]:
 			var at := to_sheet(st["x"], st["z"])
 			if inside.has_point(at):
-				var r: float = line["symbol"]
-				_draw_station(at, r, line["color"], st["under"], dark)
-				sheet.draw_string_outline(_font, at + Vector2(r + 3, 5), st["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, dark)
-				sheet.draw_string(_font, at + Vector2(r + 3, 5), st["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.92, 1.0))
+				_draw_station(at, line["symbol"], line["color"], st["under"], dark)
+	for p: Dictionary in map_places():
+		var at := to_sheet(p["x"], p["z"])
+		if inside.has_point(at):
+			_draw_place(at, p["kind"], dark)
 	for h: Dictionary in map_homes():
 		var at := to_sheet(h["x"], h["z"])
 		if inside.has_point(at):
@@ -942,6 +996,116 @@ func _draw_overlay(inside: Rect2) -> void:
 			sheet.draw_colored_polygon(PackedVector2Array([at + Vector2(-7.5, -0.4), at + Vector2(0, -8.6), at + Vector2(7.5, -0.4)]), dark)
 			sheet.draw_rect(body, c)
 			sheet.draw_colored_polygon(roof, c)
+	if _zoom >= FREE_HOMES_FROM:            # a home nobody holds: a pale outline, once the map is close enough to want one
+		for h: Dictionary in map_free_homes():
+			var at := to_sheet(h["x"], h["z"])
+			if inside.has_point(at):
+				var house := PackedVector2Array([at + Vector2(-4, 5), at + Vector2(-4, -1), at + Vector2(0, -5), at + Vector2(4, -1), at + Vector2(4, 5), at + Vector2(-4, 5)])
+				sheet.draw_polyline(house, dark, 3.5, true)
+				sheet.draw_polyline(house, Color(0.92, 0.92, 0.88), 1.6, true)
+	for b: Dictionary in label_boxes():
+		var r: Rect2 = b["rect"]
+		var base := r.position + Vector2(0, _font.get_ascent(b["size"]))
+		sheet.draw_string_outline(_font, base, b["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, b["size"], 4 if b["size"] > 13 else 3, dark)
+		sheet.draw_string(_font, base, b["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, b["size"], b["color"])
+
+
+const FREE_HOMES_FROM := 2.0   # the big map shows the homes nobody holds from this zoom in
+
+## Every home nobody holds yet: [{id, x, z}] (core/home.gd's FREE places).
+func map_free_homes() -> Array:
+	var out: Array = []
+	var homes = main.get("homes")
+	if homes == null:
+		return out
+	for pid: String in homes.places:
+		if homes.state_of(pid) != homes.FREE:
+			continue
+		var node = homes.places[pid].get("node")
+		if node == null or not is_instance_valid(node):
+			continue
+		var at: Vector3 = node.global_position if node.is_inside_tree() else node.position
+		out.append({"id": pid, "x": at.x, "z": at.z})
+	return out
+
+
+## The places the map file names ("map_view": {"places"}): [{name, x, z, kind}].
+func map_places() -> Array:
+	var out: Array = []
+	for p in style.get("places", []):
+		if p is Dictionary and p.get("at") is Array and (p["at"] as Array).size() >= 2:
+			out.append({"name": str(p.get("name", "")), "x": float(p["at"][0]), "z": float(p["at"][1]), "kind": str(p.get("kind", ""))})
+	return out
+
+
+## Where each label of the big map goes in the view just now: [{text, rect (on the sheet), size, color}].
+## The districts' names first, centred on their middles; then each place's and station's name beside
+## its mark (right, left, above, below: the first with room). A label never covers another, nor a mark
+## not its own; one with no room is left off (a district's name never: it takes its middle regardless).
+func label_boxes() -> Array:
+	var inside := Rect2(Vector2.ZERO, sheet.size)
+	var marks_at: Array = []          # the marks' squares: a name keeps off them
+	var wanted: Array = []            # [text, point, gap from the point to the label, font size, colour, a district's]
+	if main.get("lore") != null:
+		for l in main.lore.labels():
+			wanted.append([l["name"], to_sheet(l["x"], l["z"]), 0.0, 15, Color(1.0, 0.95, 0.8), true])
+	for p: Dictionary in map_places():
+		var at := to_sheet(p["x"], p["z"])
+		marks_at.append(Rect2(at - Vector2.ONE * (PLACE_R + 2.0), Vector2.ONE * (PLACE_R + 2.0) * 2.0))
+		wanted.append([p["name"], at, PLACE_R + 4.0, 13, Color(1.0, 0.88, 0.7), false])
+	for line: Dictionary in map_lines():
+		var r: float = line["symbol"]
+		for st: Dictionary in line["stations"]:
+			var at := to_sheet(st["x"], st["z"])
+			marks_at.append(Rect2(at - Vector2.ONE * (r + 2.0), Vector2.ONE * (r + 2.0) * 2.0))
+			wanted.append([st["title"], at, r + 4.0, 13, Color(0.85, 0.92, 1.0), false])
+	var out: Array = []
+	for w: Array in wanted:
+		var at: Vector2 = w[1]
+		if not inside.has_point(at):
+			continue
+		var sz := _font.get_string_size(w[0], HORIZONTAL_ALIGNMENT_LEFT, -1, w[3])
+		var g: float = w[2]
+		var tries: Array = [Vector2(-sz.x * 0.5, -sz.y * 0.5), Vector2(-sz.x * 0.5, -sz.y * 1.5), Vector2(-sz.x * 0.5, sz.y * 0.5)] if w[5] \
+			else [Vector2(g, -sz.y * 0.5), Vector2(-g - sz.x, -sz.y * 0.5), Vector2(-sz.x * 0.5, -g - sz.y), Vector2(-sz.x * 0.5, g)]
+		var placed = null
+		for t: Vector2 in tries:
+			var box := Rect2(at + t, sz)
+			if lay_as_they_come:
+				placed = box
+				break
+			if not inside.encloses(box) or out.any(func(o): return (o["rect"] as Rect2).intersects(box)):
+				continue
+			if marks_at.any(func(m): return (m as Rect2).intersects(box)):
+				continue
+			placed = box
+			break
+		if placed == null and w[5]:
+			placed = Rect2(at + tries[0], sz)      # a district's name is never left off
+		if placed != null:
+			out.append({"text": w[0], "rect": placed, "size": w[3], "color": w[4]})
+	return out
+
+
+## A place's symbol on the big map: the mill a wheel, a pit a ring round a hollow, anything else a dot.
+func _draw_place(at: Vector2, kind: String, dark: Color) -> void:
+	var r := PLACE_R
+	match kind:
+		"mill":
+			sheet.draw_circle(at, r + 2.0, dark)
+			sheet.draw_circle(at, r + 1.0, Color.WHITE)
+			sheet.draw_circle(at, r, Color(0.55, 0.36, 0.18))
+			for n in 4:
+				var d := Vector2.RIGHT.rotated(PI * 0.25 * n) * (r - 1.0)
+				sheet.draw_line(at - d, at + d, Color.WHITE, 1.4, true)
+		"pit":
+			sheet.draw_circle(at, r + 2.0, dark)
+			sheet.draw_circle(at, r + 1.0, Color.WHITE)
+			sheet.draw_circle(at, r, Color(0.45, 0.39, 0.3))
+			sheet.draw_colored_polygon(PackedVector2Array([at + Vector2(-r * 0.6, -r * 0.3), at + Vector2(r * 0.6, -r * 0.3), at + Vector2(0, r * 0.55)]), Color.WHITE)
+		_:
+			sheet.draw_circle(at, r * 0.6 + 1.5, dark)
+			sheet.draw_circle(at, r * 0.6, Color.WHITE)
 
 
 ## A station's symbol on the big map, r pixels from its middle to a side: a tile in the line's

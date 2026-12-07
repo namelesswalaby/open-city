@@ -1,5 +1,6 @@
 {
   "_about": "A district: the Yards, built by the railway company and the mill owners (DEVLOG, Windows 57, Part 4 and Part 5). The form and the rules are in README.md beside this file. The map says which squares are in it (its \"districts\"); until then nothing is drawn from this file. The game reads \"year\" and \"ways\" so far; the rest is the form, read as Part 9's later steps land. A look named under \"ways\" that is not installed yet is drawn as the kind itself.",
+  "map_color": "#8a8478",
   "era": "rail",
   "year": 1880,
   "wear": 0.7,

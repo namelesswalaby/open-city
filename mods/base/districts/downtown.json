@@ -1,5 +1,6 @@
 {
   "_about": "A district: The Plat, the capital drawn on a drained square by the state's surveyors (1831 to 1855); glass towers round the circle came later. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "map_color": "#c98f6a",
   "era": "plat",
   "year": 1843,
   "wear": 0.2,

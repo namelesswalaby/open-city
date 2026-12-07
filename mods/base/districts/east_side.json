@@ -1,5 +1,6 @@
 {
   "_about": "A district: Eastfield, laid out by a dozen landowners (1856 to 1905) on grids turned 7 degrees that do not meet; a corner cleared for slab towers in the 1970s. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "map_color": "#b07a8a",
   "era": "rail",
   "year": 1885,
   "wear": 0.5,

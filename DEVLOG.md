@@ -43395,6 +43395,81 @@ stall over 100 ms, the guest's numbers within tolerance of the host's. Report th
 **Backlog.** Unchanged, except: the doorway markers in Stanehollow's shops and pub (the PC's); the town hour run
 again alone.
 
+## Windows 123 (2026-12-07 11:56): the big map's look: roads by kind, the mill and the pits named, labels that never overlap, a sharper corner map
+
+*Written by Claude, on the PC.*
+
+Pool item P62 (Claudia, 09:55): "Open the big map and the minimap: legible district colours, roads by kind, the metro's
+lines and stations with their symbol, the quarry and the mill, homes, labels that do not overlap; pictures at three zoom
+levels; mend the worst of it in the map's drawing and say what code the Mac would need."
+
+**What was wrong, from the first pictures** (region map, 1600x900): every road of rank 2 and up, motorway or avenue, was
+the same yellow, with no edge against the khaki land; ramps were drawn as streets; the mill was not on the map at all, and
+the quarry was a small rim with no name; at the whole-map view "Stanehollow" (the district) was printed over "Stanehollow
+Quarry" (the station) and South Ditch's title sat under the player's ring; free homes were never shown; and the corner map
+at rest was a blur, because the picture of a 20 km map was 2048 dots across (10 m to a dot: a street was one dot).
+
+**What changed**
+- **`core/map_view.gd`** (the Mac's lane, said here as the lanes ask; drawing only, nothing sent or simulated):
+  - **Roads by kind** (`road_kind()`, `road_colour()`): `motorway` (a way of kind motorway or ramp, orange `#e8823f`, never
+    under two dots wide), `main_road` (the grid's main roads, ways of rank 2 and up, avenues: yellow as before), `road`
+    (every other street: pale as before) and `track` (a dirt track: brown `#b39a72`). Main roads and motorways get a dark
+    edge (`road_edge`) drawn first, and the kinds are laid street, track, main, motorway, so the ones that matter run
+    unbroken through the junctions. Every colour is the map file's `map_view` to change.
+  - **District tints**: a square in a district is tinted towards its file's new `"map_color"` by `district_tint` (0.4).
+  - **Places** (`map_places()`): the map file's `map_view.places`, each a symbol (the mill a spoked wheel, a pit a ring
+    round a hollow, anything else a dot) and its name.
+  - **Labels never overlap** (`label_boxes()`): the districts' names first, centred; then each place's and station's
+    name beside its mark, right, left, above or below, the first with room; a name never covers another or a mark not its
+    own; one with no room waits until the map is closer (a district's name is never left off).
+  - **Free homes**: from zoom x2, a pale outline of a house at every home nobody holds (`map_free_homes()`); held homes as
+    before.
+  - **`picture_most`** in the map file's `map_view` (the picture's longest side in dots, 2048 if not said).
+  - The scale bar goes on to 2 km and 5 km (the whole region read "1000 m" on a bar a tenth of the sheet).
+- **`tools/make_region.py`** (the PC's map) writes `"map_view": {"places": [the mill, the old pit, the Old Hole], "picture_most": 4096}`
+  into `mods/base/maps/region.json`; run, its only change to the file is that one line (checked: the generator reproduced
+  the file byte for byte before it).
+- **`mods/base/districts/*.json`**: each of the 15 gets a `"map_color"`.
+- **`tools/mapshots.gd`** (new; `--mapshots`, with `--map=base:region`; `core/main.gd` gets the switch, two lines): the
+  pictures, and verdicts **overlap** (no two labels cover each other at x1, x3, x7), **kept** (every district named at
+  the whole map), **roads** (each kind's colour found in the picture where a way of that kind lies), **homes** (every
+  home of the map file drawn, free or held). `--mapshots-break=overlap` lays every label where it first wants to go.
+
+**What was verified**
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (after the last change).
+- `--mapshots --map=base:region`, with a window and headless: `MAPSHOTS: PASS` (7 labels at x1, 3 at x3 and x7, 0
+  overlapping; 4 kinds of road each at its colour; 4 free homes of 4). Headless the whole map has 6 labels: its sheet is
+  smaller, so the Old Hole's name waits for a closer view, as it should.
+- **It can fail**: `--mapshots-break=overlap` gives `MAPSHOTS: FAIL (1)`, 5 overlapping at x1 (Stanehollow / The Old
+  Hole, Stanehollow / Stanehollow Quarry, The Old Hole / Stanehollow Quarry, Yards / South Ditch, South Ditch / College Hill).
+- `--mapmarks --map=base:region`: `MAPMARKS: PASS`; `--minimap`: `MINIMAP: PASS (20 verdicts, 0 failed)`.
+- The picture at 4096 dots paints in 1091 ms on this PC (861 ms at 2048), and holds about 50 MB more (RGB, with mipmaps).
+- Pictures, in `docs/pictures/windows123/`: `big_1_whole` (the region: orange motorways and ring, the mill on the Wend,
+  the old pit, Stanehollow and its station's names apart), `big_2_city` (x3: the city, the Ditch Line's three stations,
+  the free homes), `big_3_station` (x7 at South Ditch: the under-the-land symbol, motorway ramps in orange),
+  `mini_280m` and `mini_900m` (the corner map at rest and at its widest: streets and blocks readable at rest now).
+
+**What was not verified**
+- **The city's districts are not on this map's data, so they cannot be coloured**: `region.json`'s `"districts"` holds
+  Stanehollow's 16 squares and nothing else, so on the region map only Stanehollow is tinted (and named), and the
+  tint is faint at the whole view. Naming the Plat, the Circle and the rest needs their squares in `districts_record()`
+  in `tools/make_region.py` (the PC's map), which also changes how those blocks are dressed (Part 4's rules 3 to 5) and
+  which district cards fire: a job of its own, not done here. The old `city.json` map's districts get the tints, unseen.
+- The old `city.json` map was not pictured; its roads are grid roads only, drawn as before plus the edge on main roads.
+  The host's `_map_test` (`tools/test.ps1`) reads grid roads' colours, which did not change; not rerun here (the sweep's).
+- No guest run: the picture is worked out from the files on each machine alike; `sync_line()`'s fingerprint changes
+  with this build on every machine together.
+- By hand: nobody has opened [M] and dragged or zoomed it with the mouse since the change.
+
+**What the Mac would need** (none of it blocks; for Claudia to queue if wanted):
+- The corner map draws neither the metro lines nor places: `_draw_mini()` would want the same overlay as the big map
+  (lines turned with the view, a station symbol when it is near), sized for a 150 px map.
+- Street names and the ways' own names (`"name"` on a way) are not drawn at any zoom: a label pass along a way, using
+  `label_boxes()`'s rule, from zoom x4.
+- The picture is painted once at the start; homes held, and doors that shut by the hour, show only through the overlay.
+
+**Backlog**: the city's districts in `region.json` (above, the PC's map); the corner map's overlay and street names (the Mac).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
