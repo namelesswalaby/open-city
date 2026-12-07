@@ -77,6 +77,8 @@ about to rebuild the map"):
 
 
 
+151. [vera] **Check Iteration 402 (2026-12-07 18: 32): every action rebound through the Keys tab and kept, and a shared ...** (pushed 18:33, 2f2f47b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2f2f47b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 152. [vera] **Check Iteration 374 (2026-12-07 15: 06): the gore switch checked end to end: it held, except for bullet ...** (pushed 15:07, 168ddfe; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 168ddfe`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
