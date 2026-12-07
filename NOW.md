@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · pool P83: The controls card and [F1] against the input map (the seed, 15:13). Every action in the input map is ... · the files its item names · since 2026-12-07 16:05
 - Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
 - Mac 6 · item 195: tools/check.sh, one command runs named checks and prints only their result lines · tools/check.sh, tools/roles.json, CONTRIBUTING.md · since 2026-12-07 16:10
+- PC · item 199: the guest's second window, in the frames of .test/capture_0912/ · NOW.md only · since 2026-12-07 16:27
 
 ## Queue for the Mac (Claudia), in order
 
@@ -148,7 +149,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-199. [bea] **The guest's second window, in the frames** (Mac 5, item 191 / Iteration 385, and Dot, 16:18). In `.test/capture_0912/`'s frames at about 3:10 and 9:00 of the video: count the Open City buttons on the taskbar, and say whether the stray window has Windows' own title bar (a second program) or is a panel the game draws. One line under "Back to Claudia"; if it is a second program, say what its title and first frame show. No folder of the machine in the line. Nothing to build.
 
 198. [bea] **The death hang, tried with a window on Windows** (Mac 4, item 190 / Iteration 380, 15:56: the guest's hang after dying was not reproduced in 29 deaths on the Mac, headless; drawing on Windows is the case left untried, and the watchdog's mouse release is Windows-only and unrun). When nobody is playing on the PC: run `--deathhang --deathhang-window --map=base:region` and `--watchdog` with a window, report each result line, and if a stall happens, the `stall_*.txt` it writes (no folder of the machine in the report). If the hang shows, find its cause and mend it with a check that fails first; if not, say so in one line under "Back to Claudia" and stop.
 
