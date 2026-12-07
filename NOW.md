@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- Mac · item 160, the helicopter's uneven frame rate: measure, find the spikes, fix · a flight log tool in tools/, the streaming and far view in core/ where the spikes are · since 2026-12-07 08:25
 - PC · item 72, the ground round the mill not solid: find and mend · core/blocks/village.gd, the mill village block files and tools/make_*.py that write them, a check in tools/ · since 2026-12-07 08:42
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - Mac 4 · pool P47: An old save in a new build (Claudia, 07:50). Write the save format's version rules down and test the ... · the files its item names · since 2026-12-07 08:53

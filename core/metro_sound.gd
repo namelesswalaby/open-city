@@ -55,6 +55,16 @@ func _ready() -> void:
 
 func setup(m: Node) -> void:
 	main = m
+	# Every train's sounds read now, with the game, not in the frame the first train is made
+	# (a frame of 171 ms over the city, item 160).
+	var confs: Array = [DEFAULT_SOUNDS]
+	var cars: Dictionary = Mods.data("trains")
+	for id in cars:
+		if cars[id] is Dictionary:
+			confs.append(sounds_of(cars[id]))
+	for conf: Dictionary in confs:
+		for what: String in ["roar", "squeal", "brake", "chime"]:
+			_stream(str(conf[what]))
 
 
 ## The reverb's numbers: the rule file's "reverb" over the defaults.

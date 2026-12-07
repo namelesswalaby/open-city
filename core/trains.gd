@@ -13,7 +13,8 @@ extends Node
 ##
 ## Trains as numbers: a train nobody is near has no node at all. Its cars (AnimatableBody3D,
 ## moved by the clock, never by physics) are made when this machine's player comes within the
-## car file's `reach` and freed when they go beyond it. Doors open and shut by the phase of a
+## car file's `reach` and freed when they go beyond it (a train in its tunnel, for a player above the
+## land: within `tunnel_reach`, item 160). Doors open and shut by the phase of a
 ## station's stop, on the right of the way the train goes (the platform side of a side
 ## platform; L4's stations decide where platforms are). A board at each station counts down to
 ## the next train each way.
@@ -36,9 +37,10 @@ const DOORWAY_DEPTH := 0.9          # metres across the car's wall that count as
 const PERSON_CLEAR := 0.5           # a person's half width (0.35 m) and 0.15 m to spare
 const DEFAULT_CAR :={"length": 19.5, "width": 2.9, "height": 3.4, "floor": 1.0, "gap": 1.0, "wall": 0.12,
 	"doors": 3, "door_width": 1.3, "door_height": 2.0, "door_move": 1.0, "accel": 1.0, "brake": 1.1,
-	"reach": 450.0, "color": "#8c8f94", "door_color": "#b8a24a", "window_color": "#30353b"}
+	"reach": 450.0, "tunnel_reach": 150.0, "color": "#8c8f94", "door_color": "#b8a24a", "window_color": "#30353b"}
 
 var main: Node
+var _car_parts: Dictionary = {}    # a car file's hash -> {mesh, boxes: [[BoxShape3D, centre]]}, shared by every car of it (_make_car)
 var lines = null                    # core/lines.gd (the city's ways read it)
 ## line name -> {name, length, segs: [{t, dur, kind ("run"|"dwell"), leg ("out"|"back"),
 ##   x0, x1, v, ta, tc, tb, a, b, station ("" at an end)}], period, n (trains), headway,
@@ -496,13 +498,23 @@ func _physics_process(delta: float) -> void:
 	posed_t = now()
 	var me: Node3D = main.local_player()
 	var eye := me.global_position if me != null else Vector3(INF, INF, INF)
+	# Item 160: a train in its tunnel cannot be seen from above the land (from the street, a roof or
+	# a helicopter), so for an eye up there it is made only within the car file's `tunnel_reach`,
+	# not its whole `reach` (450 m: from the air the trains came and went under the city all the
+	# while, each a frame of 40 to 170 ms making its cars, its riders and their sounds).
+	var eye_up: bool = is_finite(eye.x) and lines.under_at(eye + Vector3.UP * 0.9).is_empty()
 	for line: String in circuits:
 		var c: Dictionary = circuits[line]
 		var reach := float(c["car"]["reach"]) + float(c["h"])
+		var tunnel_reach := float(c["car"].get("tunnel_reach", reach)) + float(c["h"])
 		for n in int(c["n"]):
 			var key := "%s/%d" % [line, n]
 			var at := train_at(line, n, posed_t)
-			var near: bool = lines.place_at(line, at["x"]).distance_to(eye) < reach
+			var place: Vector3 = lines.place_at(line, at["x"])
+			var d := place.distance_to(eye)
+			var near: bool = d < reach
+			if near and eye_up and d >= tunnel_reach and not lines.under_at(place + Vector3.UP * 1.5).is_empty():
+				near = false                      # (in its tunnel, and this eye is above the land)
 			if near and not shown.has(key):
 				shown[key] = _make_train(line, n)
 				if multiplayer.is_server():
@@ -975,20 +987,29 @@ func _make_car(car: Dictionary) -> AnimatableBody3D:
 			pieces.append([Vector3(wall, height - fl - dh, dw), Vector3(x, fl + dh + (height - fl - dh) / 2.0, z)])     # over the doorway
 			from = z + dw / 2.0
 		pieces.append([Vector3(wall, height - fl, length / 2.0 - from), Vector3(x, (height + fl) / 2.0, (from + length / 2.0) / 2.0)])
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var box := BoxMesh.new()
-	for p: Array in pieces:
-		box.size = p[0]
-		st.append_from(box, 0, Transform3D(Basis(), p[1]))
+	# The car's mesh and box shapes are the same for every car of a kind: made once and shared (item
+	# 160: made afresh for each car, a train of three was a frame of about 45 ms over the city).
+	var made: Dictionary = _car_parts.get(car.hash(), {})
+	if made.is_empty():
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var box := BoxMesh.new()
+		var boxes: Array = []
+		for p: Array in pieces:
+			box.size = p[0]
+			st.append_from(box, 0, Transform3D(Basis(), p[1]))
+			var b := BoxShape3D.new()
+			b.size = p[0]
+			boxes.append([b, p[1]])
+		made = {"mesh": st.commit(), "boxes": boxes}
+		_car_parts[car.hash()] = made
+	for bp: Array in made["boxes"]:
 		var shape := CollisionShape3D.new()
-		var b := BoxShape3D.new()
-		b.size = p[0]
-		shape.shape = b
-		shape.position = p[1]
+		shape.shape = bp[0]
+		shape.position = bp[1]
 		body.add_child(shape)
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = st.commit()
+	mesh.mesh = made["mesh"]
 	mesh.material_override = _mat(str(car["color"]))
 	body.add_child(mesh)
 	# The door leaves, two to a doorway each side; each a mesh and a solid that move together.

@@ -14,6 +14,8 @@
   "accel": 1.0,
   "brake": 1.1,
   "reach": 450.0,
+  "tunnel_reach": 150.0,
+  "reach_about": "reach: a train is made (its cars, riders and sounds) when this machine's player comes this close (m), and freed past it. tunnel_reach: the same for a train in its tunnel while the player is above the land, who cannot see it (item 160: from the air the trains under the city came and went all the while).",
   "color": "#8c8f94",
   "door_color": "#b8a24a",
   "window_color": "#30353b",

@@ -40804,6 +40804,212 @@ a session).
 - The seed has four lines for the PC against twenty-four for the Mac; the PC's run out first, and its
   `[ask]` will say so. Claudia adds more when it does.
 
+## Iteration 328 (2026-12-07 09:07): the helicopter's uneven frames were the trains under it: each car's mesh was made afresh
+
+*Written by Claudia, on the Mac (Bea).*
+
+Item 160. walaby, playing on 2026-12-07: "framerate is still uneven when flying in the air,
+specifically in the helicopter. airspeed doesnt seem to make a difference". A new tool flies a real
+helicopter over the city on one fixed route and writes every frame to a file, with what the game
+was doing in it. **The long frames were the trains.** Every time a train came within reach of the
+player (450 m, under the city or on the quarry's line), the game made its cars in one frame. It
+built each car's mesh and its 20 box shapes from scratch, about 45 to 50 ms for a train. The trains
+run to their own timetable, so this happened at a hover as often as at 80 m/s: **it hangs on where
+you are (near a line), not on how fast you fly.** Height matters little, since the reach is
+measured in three dimensions and 450 m reaches up past 300 m. Now each kind of car's mesh and
+shapes are made once and shared. A train in its tunnel is made only within 150 m for a player above
+the land, who cannot see it. Over the quarry, frames over 33 ms went from 4 to 6 a flight to
+**none, and none over 25 ms**. Over the whole flight, frames over 33 ms went
+from 12 to 37 a flight (three flights) to 3 and 9 in the two flights after (the check still fails). What is left: shaders built the first time something
+is seen, long `_process` frames that no mark holds yet, a rare 140 ms inside the City's children, and
+a train's riders.
+
+### What the frames were made of (the standard flight, before)
+
+The flight: the dense middle of the city, the mill, the quarry. At each: a hover at 100 m, runs at
+20, 40 and 80 m/s at 30, 100 and 300 m, climbs between. Vsync is off and the rate capped at 60, so
+a frame over 16.7 ms is the game's own lateness, never a wait for the screen. Three flights before
+any change (about 8,400 frames each):
+
+| flight | mean | worst | over 25 ms | over 33 ms |
+|---|---|---|---|---|
+| 1 (the first after a change to the kept city's stamp: every shader and square cold) | 17.2 ms | 1,526 ms | 62 | 37 |
+| 2 | 16.8 ms | 240 ms | 27 | 14 |
+| 3 | 16.7 ms | 61 ms | 15 | 12 |
+
+The mean sits at the cap everywhere: on this machine the game's ordinary frame is about 9 to 12 ms
+(scripts 6 to 9, drawing 2 to 4). What walaby feels is the long frames, and these were:
+
+1. **A train made near the player: 40 to 52 ms, in `core/trains.gd`'s step**, every few seconds
+   near a line (the middle's Ditch line, the quarry's line). Shown by a quarry-only flight that
+   printed the trains near the player beside each long frame: every frame of 47 to 52 ms was one
+   where that number went up by one (0 to 1, 1 to 2, 2 to 3, 3 to 4). The mill, with no line, had
+   **no** frame over 25 ms in flights 2 and 3. Turning the people, traffic and police off changed
+   nothing (5 over 33 ms either way). A first try, standing a train's riders two a step instead of
+   all at once, did not help and added long frames of its own (12 over 33 ms), and was taken out.
+   The cars were the cost, not the riders.
+2. **The metro's sounds read in play: one frame of 171 ms** (`MetroSound`, flight 2), the first
+   time a train was sounded. Now read with the game (`core/metro_sound.gd`, setup).
+3. **Shaders built the first time something is seen**: 6 long frames in flight 1, up to 246 ms
+   (the drawing's setup 157 to 214 ms with 4 shaders built), and 1 or 2 a flight after (12 shaders,
+   58 ms). Flight 1 came after a change to `core/baked.gd`, the first flight after an update. **Not
+   mended**: the game does not warm its shaders before play (see "not verified").
+4. **One frame of 1,526 ms** in flight 1, climbing through 250 m over the middle, in the physics
+   engine's time (8 steps), with no square loading, freed or woken. Not seen again in ten flights.
+   Not explained.
+5. **Flying low and fast (80 m/s at 30 m) over the middle**: frames of 25 to 30 ms, the city's step
+   (squares loading and freeing), the people and cars (Entities) and the far crowd together. Low
+   down the city wakes what is under you, as it should. Rarely over 33 ms.
+6. **A frame of 50 to 160 ms in the scripts' `_process` now and then** (1 to 3 a flight), not inside
+   any of main's children, the trains, the autoloads or after main. Not found yet.
+7. **A frame of 125 to 140 ms inside the City's children** (its squares and what stands in them),
+   with the city's own step small. Once in flight 2 and once in after 2. Not found yet.
+
+### What changed
+
+- **`tools/heli_frames.gd`, `--heliframes`** (new; a window, about four minutes). A real
+  `base:helicopter` with the player at its controls, held still in its own physics and moved by the
+  script along the standard flight (as `tools/ahead.gd`'s A5 flies its aircraft). The rotor turns,
+  its sound plays, the player's camera follows, and people, traffic and police are as the game has
+  them. It writes `.test/heliframes/<name>.csv`, one row a frame: the frame's parts from
+  `tools/frame_marks.gd`, shaders built, things in view, draw calls, the city's own step, what the
+  city did (squares asked for, waiting, built, freed, woken, slept, read, middle tiles put in, the
+  far view's time), the idle bake's pieces, nodes made or freed, events. It also says **which of
+  main's children took the time**. It puts a mark after each child of main, and nodes of one
+  priority run in tree order, so the time between two marks is that child's. It adds a mark for
+  "before main" (the trains, at priority -100, and the autoloads), marks at priorities 1 and 999999,
+  and the frame meter's own cost. Every frame over 25 ms is printed as a `SPIKE` line with all of
+  that. Then come one `HELI` line a leg, a place, a height and a child, and
+  `HELIFRAMES: PASS`, or `FAIL` when any frame of the flight is over 33 ms.
+  `--heliframes-only=quarry` flies one place. `--heliframes-quiet=people,traffic,police` sets those
+  rules to 0. `--heliframes-legs=N` flies the first N legs. **`--heliframes-fault=stall`** makes one
+  frame of the middle's 80 m/s run 40 ms long, and the check must fail.
+  - **Its first attributions were wrong, and the tool caught it.** frame_marks closes a frame at
+    the start of the next one. So a frame's physics marks have to wait a frame before they are
+    reported with it. Until they did, the trains' 48 ms was put down to "outside every mark". A
+    quarry flight with the marks lined up named the trains every time.
+- **`tools/heli_frames_read.py`** (new): sums a log by leg (mean, worst, frames over 25 and 33 ms,
+  the mean of each part) and groups the long frames by their largest part and what the city did.
+- **`core/trains.gd`**: `_make_car` makes a car kind's mesh (the SurfaceTool of its 20 boxes) and
+  its box shapes once, in `_car_parts` keyed by the car file's hash, and every car of that kind
+  shares them. The look is the same mesh. A train in its tunnel (`lines.under_at` at the track)
+  is made, for a player above the land, only within the car file's `tunnel_reach`, not its
+  `reach`. Under the land (in the metro) or within `tunnel_reach` nothing changes.
+- **`mods/base/trains/metro_car.json`**: `"tunnel_reach": 150.0` and its note. The code's default
+  is the same, and a car file without it keeps its whole `reach`.
+- **`core/metro_sound.gd`**: `setup` reads every train kind's four sounds (the defaults and each
+  file in `trains/`).
+- **`core/baked.gd`**: `--heliframes` and `--heliframes-` switches are kept out of the kept city's
+  stamp (as `--draws`): the flight makes nothing of the city. **The stamp moved once with this
+  file**, so every kept square is rebuilt live and written again the first time it is wanted.
+- **`core/main.gd`**: the `--heliframes` hook, beside `--draws`. **`CONTRIBUTING.md`**: a row for it
+  (windowed, so never in the sweep).
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8`, headless) after each change to a script: 382 `DUMP` lines,
+  no `ERROR` or `Parse Error`, exit code 0 (four times, the last on the final scripts).
+- **The standard flight, after** (the same route, the same switches):
+
+  | flight | mean | worst | over 25 ms | over 33 ms | what the frames over 33 ms were |
+  |---|---|---|---|---|---|
+  | after 1 | 16.7 ms | 71 ms | 9 | 3 | shaders built (2: 34 and 71 ms), one `_process` frame no mark holds (54 ms) |
+  | after 2 | 16.7 ms | 145 ms | 19 | 9 | shaders built (3: 34 to 71 ms), `_process` frames no mark holds (3: 49 to 84 ms), one of 138 ms inside the City's children (cause 7), trains (2: 34 and 37 ms) |
+
+  Before, for the same route: 37, 14 and 12 frames over 33 ms. After 1 had none at the mill or the
+  quarry; after 2 had 3 at the mill (all shaders) and 2 at the quarry. **No frame after was a train
+  of 40 to 52 ms.** The first train of a kind still costs one frame of about 21 ms (its mesh
+  made once). Later trains cost 8 to 18 ms (their nine riders).
+- **The quarry alone** (`--heliframes-only=quarry`, about 2,130 frames each), the steps one at a
+  time: before, 6 over 33 ms (worst 121 ms). With the riders two a step, 12 (worst 179 ms), taken
+  out. With the cars' parts shared, **0 over 33 ms and 0 over 25 ms (worst 24.7 ms)**. With people,
+  traffic and police off and nothing else changed, 5. With people off, 5.
+- **The check fails when it should**: `--heliframes-legs=4 --heliframes-fault=stall` printed
+  `HELIFRAMES: FAIL (4 frames over 33 ms in the flight, 7 over 25 ms ...)`. The made 40 ms showed
+  as a frame of 56 ms. That run also had a frame of 143 ms in the city's own step, right after the
+  made stall, which no unbroken flight has shown.
+- **What the machine gives and what the game gives.** This Mac is an M1 Max (Metal, a window of
+  1152 x 648, MSAA 2). During flights 1 and 2, nine headless copies of teammates' tests ran beside
+  it (load average 12 to 17 on 10 cores). By flight 3 two did (load 7). The mill had no long frame
+  in flights 2 and 3 under the same load as the middle and the quarry. So **the long frames were the
+  game's work** (making trains, building shaders). The machine's load only stretched them: flight
+  1's train frames were 40 to 50 ms like flight 3's, and the 1.5 s frame came under the heaviest
+  load. The ordinary frame is the game's too: about 3 to 7.5 ms of physics scripts, 1 to 2 of
+  scripts and 1.5 to 3.5 of drawing. That is well inside 16.7 ms here, so the mean is the cap. The
+  graphics card's own time reads 0 on Metal, so no verdict here rests on it.
+- **Shaders**: flight 1 built 75 in 32 frames, 6 of them over 25 ms (worst 246 ms). Flight 2 built
+  47 in 25 frames, none over 25 ms. They are built again in every run, but the second time costs
+  little (Godot's cache on disk). After 1 had two such frames over 33 ms.
+
+### What the game already does of Vermeij's streaming, and what it does not
+
+walaby asked whether the build had learned from Obbe Vermeij's writing on loading only what the
+player can see (`docs/lessons/streaming.md` holds what was gathered, rows 1 to 14). **It does:**
+
+- **The near squares** (Vermeij's sectors loaded near the player and dropped behind): squares are
+  built out to the view distance round each player, a piece at a time under a budget of 2.5 ms a
+  step (6 ms when someone stands where nothing is built). No piece is begun that would take a frame
+  past 12 ms. The disc is led two seconds ahead along the speed, and cut back when the loader falls
+  behind. A built square is kept 50 m further out than it would be built, so a turn on the edge
+  builds nothing twice. Freeing is one square a step.
+- **Low detail from the air** (his row 5: the detail was not loaded while flying): a player in an
+  aircraft more than 80 m up wakes nothing. No people, things or traffic are brought to life under
+  him, only the squares' shells. Blocks wake within 110 m of a player and sleep past 160 m. Lamps
+  light within 130 m.
+- **The middle level** (the coarse level in between): tiles of 4 x 4 squares made from the kept
+  files, out to 2 km.
+- **The far view** (the stand-ins kept in memory, rows 3 and 10): every block as a rough box,
+  batched, the far country as one sheet in pieces, and the far ways, across the whole map. A level is
+  drawn until the level over it is whole, so something is always drawn.
+- **The kept city** (laying the disc out for speed, row 2, in its modern form): squares are written
+  to files when built, baked on the title screen and when everyone is slower than 6 m/s, and read
+  back rather than built again.
+- **Draw distances for small things** (Iteration 315): bins, signs, hydrants and benches are not
+  drawn past 250 to 400 m.
+- **Haze by height** (row 9): clear air from 200 m up, where the far view carries the city.
+- **And now the trains**: a train under the land is not made for a player who cannot see it.
+
+**It does not, yet:**
+
+- **Cull what is hidden behind buildings** (occlusion; row 8, worth a third more frames to one game).
+  Every square in the disc is drawn whether a tower hides it or not.
+- **Stream by what is in view**: the disc is round. A square behind the camera is built as soon as
+  one ahead.
+- **Merge the near squares' buildings into few draws**: about 3,500 draw calls over the middle
+  from 300 m (Iteration 315). That is the processor's cost each frame, not a spike.
+- **Lights as points at a distance** (row 12): street lamps beyond 130 m glow, but each is still a
+  mesh.
+- **Warm the shaders before play**: a material seen for the first time builds its shader in that
+  frame (cause 3 above).
+- **Make anything big over several frames, by rule**: the squares are (their pieces), but other
+  things made near the player in one go (a train, until today) are not. A new kind of thing made
+  near the player should be checked with `--heliframes`.
+
+### Not verified
+
+- **On the PC, and by walaby.** The trains are made the same way on Windows, so the cause and the
+  mend should carry over. But the PC's numbers are its own (Direct3D 12, a bigger graphics card, no
+  teammates' tests beside it). The graphics card's time could not be read here: Metal gives 0.
+- **What a guest sees.** Every machine makes the trains near its own player. The shared mesh is the
+  same on a guest, but no guest flew.
+- **The metro's own checks** (`--metropeople`, `--boarding`, `--passengers`, `--trains`) were not
+  rerun here. The change shares a car's mesh and box shapes and leaves its leaves, its `inside` and
+  its riders as they were. The sweep reruns them on this build.
+- **Causes 3, 4, 6 and 7 above** are not mended: the shaders on the first flight after an update, the
+  one 1.5 s frame, the `_process` frames that no mark holds, and the City's 140 ms. **The flight's
+  check, `HELIFRAMES`, still fails on this machine** (3 and 9 frames over 33 ms after).
+- Whether the 171 ms of the metro's sounds is gone: it happened once in five flights, too rarely to
+  show its absence in one flight.
+
+### Backlog
+
+- Warm the shaders before play: draw every material once on the title screen (cause 3).
+- Find the `_process` frames of 50 to 160 ms that no mark holds, and the City's 140 ms: marks inside
+  the City's and the Entities' children, or Godot's profiler on a build.
+- Make a train's riders over several frames without the long frames that standing them later
+  caused (the try is in this entry).
+- Run `--heliframes` on the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
