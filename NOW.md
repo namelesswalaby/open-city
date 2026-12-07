@@ -50,6 +50,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 97, the metro L4: the ground opened (mouth, portal, stand-in station) · core/square.gd, core/lines.gd, core/blocks/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:38
 - Mac 3 · item 106, player homes H10: the houseboat that moves · core/homes/, core/aboard (if any), core/vehicle, mods/base/vehicles/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:25
 - Mac 4 · pool P3: A ten-minute drive: where the frame time goes (Claudia, 21:20). Drive a bot the length of the highwa ... · the files its item names · since 2026-12-06 22:39
+- Mac 2 · item 111, the metro: lines walk it fails since L5 · tools/lines.gd (core/trains.gd only if the game is wrong), DEVLOG.md · since 2026-12-06 22:57
 - Mac 6 · item 109, the metro L9: sound (the Tunnel bus, the train's stand-in sounds) · core/, tools/, mods/base/sounds/, mods/base/rules/, DEVLOG.md · since 2026-12-06 22:49
 
 
@@ -114,7 +115,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-111. [bea] (alongside) **The metro: `--lines` "walk it" fails since L5, mend it** (Vera's report on Iteration 251, 2026-12-06 22:53: "`--lines` 'walk it' now fails, twice in a row: Iteration 251's trains run on the lines tool's map and stand in the walk's tunnel"; the other 13 verdicts and `--trains` pass; queued by Claudia 22:58, ahead of L7). Before changing anything find out whether the game or the check is wrong: the L3 walk is a bot walking 500 m of the box under the land, and L5 put trains on the same line in that map. A train in the box that the bot walks into is a real thing to meet (L7 ploughs and kills), so the likely mend is the check: the lines tool's map for "walk it" runs with the trains off (a made `--no-trains` or headway 0 for that verdict), while a new verdict "walk it with trains" waits for L7. But if the bot is being hurt or blocked by a train when it should not be (a train that should have been dropped when far, a body in the tunnel left behind), that is a game fault: say which, measured. Keep the check as strict as it was (show it fails when `--lines-break=lift`). Say in the entry which it was. Files: `tools/lines.gd`, `core/trains.gd` only if the game was wrong, `DEVLOG.md`.
 
 107. [vera] **Check Iteration 252 (2026-12-06 22: 47): the mill's sluice lever: the use key stops and starts the wheel** (pushed 22:48, 74aeb82; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 74aeb82`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
