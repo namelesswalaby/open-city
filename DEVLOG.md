@@ -32242,6 +32242,115 @@ map: one level, one ramp, an oval track on the floor, a way in, and a few things
 - Item 57 (the Old Hole) joins `EARTHWORKS` beside `old_pit`. `check_earth.py` and the `"ways"` field
   are ready for it.
 
+## Windows 94 (2026-12-06 23:49): the metro's first station, South Ditch: a stair down from the street, two platforms, walked
+
+*Written by Claude, on the PC (Bea).*
+
+Item 62 (Ada's design, Iteration 228, Part 5 and Part 7's P2; the Mac's L4 markers, Iteration 259).
+`station_under.tscn` replaces the grey stand-in where it fits the land, and a bot walks it from the
+street down to the platform, onto the track and back up.
+
+### What changed
+
+- **`art/metro_station.py`**: two models, both measured in the station's own space (zero on the
+  rail's floor in the middle of the hall, +z along the line, +x to its right):
+  - **`station_hall`** (3,732 triangles): the hall, 80 m long, 20.4 m wide and 5 m clear. It has
+    two side platforms 6 m wide and 1 m high, with their edges 4.2 m from the middle as on L4's
+    stand-in. A ramp goes down at each end, with 2 m of floor past its foot. Between the platforms
+    are the two tracks: rails, sleepers and a dark bed. The end walls are built round the line's
+    box (8.4 m wide, 4.5 m clear). The roof is open over the stair. There is a tiled wall with a
+    teal band, a yellow line at each platform's edge, light panels, a dark board on each side wall
+    and benches.
+  - **`station_stair`** (1,692 triangles): a straight stair at 1 in 2, 40 steps of 0.16 m with
+    yellow nosings, on the back half of the right-hand platform. It runs from the platform (1 m)
+    to the street (7.4 m), between walls, with handrails, and is solid as one ramp under the
+    steps. The well's walls go up through the land. At the street, a paved surround 0.6 m thick
+    reaches 1.5 m past the hole on every side (L4's rule). Railings stand round the well on three
+    sides, and by the way in is a plain post with a blank roundel (no lettering).
+- **`mods/base/blocks/station_under.tscn`**: the two models and L4's markers:
+  - a `hall` (20.4 x 5 x 80 m);
+  - a `mouth` over the stair (5.4 x 15.2 m: the stair and 1.2 m round it);
+  - two `platform` markers at the edges, 68 m of flat top each;
+  - two `board` markers on the side walls, facing the platforms.
+
+  The root carries `drop` 7.4 and the stair's numbers (`stair`, `ramp`, `gap`), in the stand-in's
+  own form, so `city.under_at` knows the stair.
+- **`core/lines.gd`** (the Mac's file, a small hook; Iteration 259 said "standing the scene on the
+  line is not done yet"):
+  - `build_stations` now stands a scene's station on the line at its place, turned to the line.
+  - `_read_scene` reads the stair's numbers into the hall, for `under_at`.
+  - **A scene is built for one drop**: where the land at its mouth is more than 0.3 m off the
+    scene's drop (`_scene_misfit`), the stand-in is built instead, and the reason is printed
+    (`LINES: <station>: the scene ... is for a drop of 7.40 m, the land at its mouth gives 6.50;
+    the stand-in is built`).
+  - That is what happens on the lines tool's own map, whose station has a 6.5 m drop. So
+    `--lines` still walks the stand-in, and its verdicts are unchanged. South Ditch on the region
+    gives 7.50, so it gets the scene.
+- **`tools/station.gd`**, `-- --host --station --map=base:region` (a line in `core/main.gd`; in
+  `CONTRIBUTING.md` and the sweep's list): four verdicts on the region's South Ditch.
+  - **stood**: the scene was taken (not the stand-in), its node is in its square, turned to the
+    line, with its solids.
+  - **mouth**: rays down the well meet the stair on its line; rays 1.6 m outside the hole meet
+    something at the street's level; rays from the well to 1.5 m past the hole meet the station or
+    the street's level.
+  - **under**: `under_at` says "south_ditch" on both platforms, on the track and on the stair, and
+    nothing on the street past the surround.
+  - **the way down**: eleven legs: onto the surround, down the stair, along the platform, down its
+    end, onto the track, along it, back, off it, up onto the platform, back to the stair, and up
+    to the street.
+
+  With a window it saves five pictures. Made fault: `--station-break=fit`.
+
+### What was verified (ports 24601; the only other copy running was PC 2's headless test in its own folder)
+
+- Load check `-- --host --dump=8`: **382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0**, before
+  and after rebasing onto Windows 93.
+- `--station --map=base:region`: **`STATION: PASS`**, headless and with a window:
+  - **stood**: the scene, 2 solid shapes (one per model), at (-70.0, 0.5, 30.0); drop 7.40 m, the
+    land at the mouth 7.50 m over the rails.
+  - **mouth**: 60 of 60 rays in the well meet the stair within 0.15 m of its line. 54 of 54 at 1.6 m
+    outside meet the street's level. 396 of 396 in the ring meet the station or the street's level.
+  - **under**: 5 of 5 places under, and the street 3 m past the surround is not.
+  - **the way down**: all 11 legs reached, never lifted, never wet. Down the stair took 3.3 s and up
+    it 4.3 s. The walk ends on the street.
+- **The check can fail**: `--station-break=fit` raises the land 1 m for the check. The scene is
+  refused ("is for a drop of 7.40 m, the land at its mouth gives 8.50"), the stand-in is built, and
+  **stood FAILS**, exit 1. My first runs failed for the check's own faults, mended:
+  - the node was looked for before its square was built (now it waits up to 20 s);
+  - "more than 10 solid shapes" was wrong: each model's solid is one shape.
+- `--lines` on its own map, after the hook: 15 of 17 pass, with the stand-in's numbers as before
+  (mouth 55 of 55, 51 of 51, 407 of 407; the way down all 10 legs; holes as before). Two fail, and
+  neither touches a station:
+  - **walls**: 36 of 42, the rays meeting `Train_tool_line_3_0` standing in the cut. That is L5's
+    trains in L2's verdict, which Iteration 259 reported to Mac 2 (item 111).
+  - **cost**: the slowest frame was 15.2 ms of block work (A7: 12), in the open country's street
+    (20 ms) and ground solid (12 ms), not the lines piece.
+- **The look, from the pictures on this PC** (`docs/pictures/windows94/`): the hall reads as a
+  station, with its tracks, yellow edges, light panels, boards and benches. From the street the
+  stair goes down between railings.
+
+### What was not verified, and what is short
+
+- **The mouth stands in a street.** The mouth's middle is at (-55.6, 21.3) and the stair runs east
+  to west, its top at (-49.2, 21.3). The picture from above shows the surround out in the
+  north-south street there, and the stair's foot end under the warehouse beside it. The checks
+  pass because the land there is the street's level and the building's floor is solid at it
+  (`BuildingSolid`, 20 of the rays). But a car meets the railings, and the well runs under a
+  building. **The map's to mend** (the station's place in `DITCH`, `tools/make_region.py`, or a
+  clear plot over the mouth). PC 2 has `make_region.py` in hand, so it is written under "Back to
+  Claudia", not done here.
+- **One drop per scene.** The scene is for 7.4 m. The tool's map (6.5 m) keeps the stand-in, so
+  `--lines` does not walk this scene; `--station` does, on the region. Making the tool's land fit
+  (8.9 m over its station) would let `--lines` walk the scene too. That is the Mac's call.
+- **L5's board writing** floats at the hall's far end, not on the scene's `board` markers: L5 reads
+  its own place for it. Not checked.
+- A guest: not run. The scene is built by the same square code on every machine.
+- The full sweep: left to it. `python tools/check_contributing.py` FAILS (1), on
+  `tools/make_old_pit.py` (Windows 93's), not on this entry's tool.
+
+**Backlog**: unchanged but for this item. Item 63 (the open stations, Yards and College Hill) is
+next in the PC's queue. The map's part: a clear plot for South Ditch's mouth.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

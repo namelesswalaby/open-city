@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/mouth.gd" id="mouth"]
+[ext_resource type="Script" path="res://core/blocks/hall.gd" id="hall"]
+[ext_resource type="Script" path="res://core/blocks/platform.gd" id="platform"]
+[ext_resource type="Script" path="res://core/blocks/board.gd" id="board"]
+[ext_resource type="PackedScene" path="res://mods/base/models/station_hall.glb" id="hall_model"]
+[ext_resource type="PackedScene" path="res://mods/base/models/station_stair.glb" id="stair_model"]
+
+[node name="station_under" type="Node3D"]
+metadata/_about = "The metro's under station (DEVLOG Iteration 228, Part 5 and P2; first stood at South Ditch, Windows 94). Stood by core/lines.gd on the line at the station's place: zero on the rail's floor in the middle of the hall, +z along the line, +x to its right. The models are art/metro_station.py's; the numbers here come from its constants (DROP, the stair, the hole): change both together. drop: the street over the rails at the mouth. stair: where the stair runs (for city.under_at: its foot y0 at z0, rising at slope to top at z1, between x0 and x1); ramp and gap: the platforms' end ramps and the floor past them."
+metadata/drop = 7.4
+metadata/stair = {"x0": 7.2, "x1": 10.2, "z0": 8.0, "z1": 20.8, "y0": 1.0, "slope": 0.5, "top": 7.4}
+metadata/ramp = 4.0
+metadata/gap = 2.0
+
+[node name="Hall" parent="." instance=ExtResource("hall_model")]
+
+[node name="Stair" parent="." instance=ExtResource("stair_model")]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="HallSpace" type="Node3D" parent="Markers"]
+script = ExtResource("hall")
+size = Vector3(20.4, 5, 80)
+
+[node name="Mouth" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 7.4, 14.4)
+script = ExtResource("mouth")
+size = Vector2(5.4, 15.2)
+
+[node name="PlatformRight" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1, 0)
+script = ExtResource("platform")
+size = Vector2(68, 6)
+
+[node name="PlatformLeft" type="Node3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.2, 1, 0)
+script = ExtResource("platform")
+size = Vector2(68, 6)
+
+[node name="BoardRight" type="Node3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.1, 3.4, -20)
+script = ExtResource("board")
+size = Vector2(2, 0.6)
+
+[node name="BoardLeft" type="Node3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.1, 3.4, -20)
+script = ExtResource("board")
+size = Vector2(2, 0.6)

@@ -526,6 +526,10 @@ func _ready() -> void:
 			var lines_tool: Node = load("res://tools/lines.gd").new()
 			add_child(lines_tool)
 			lines_tool.run(self)
+		elif arg == "--station":         # check: the metro's under station as a scene, South Ditch on the region: stood, its mouth, under_at, walked (tools/station.gd; Windows 94), then quit
+			var station_tool: Node = load("res://tools/station.gd").new()
+			add_child(station_tool)
+			station_tool.run(self)
 		elif arg == "--popin":           # development tool: traffic popping in and out of sight on the motorway, host and guest (tools/popin.gd; item 64), then quit
 			var popin_tool: Node = load("res://tools/popin.gd").new()
 			add_child(popin_tool)

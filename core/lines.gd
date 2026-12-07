@@ -430,6 +430,14 @@ func _make(cell_size: float) -> void:
 			if path != "":
 				made["source"] = "scene " + path
 				_read_scene(made, path)
+				var fit := _scene_misfit(made)
+				if fit != "" and lie_at(name, float(st["dist"])) == "under":
+					# (the PC's scene is built for one drop, Windows 94: where the land at its mouth does not fit it, the stand-in, which reaches any land)
+					print("LINES: %s: the scene %s %s; the stand-in is built" % [made["name"], path, fit])
+					made["source"] = "stand-in (the scene %s)" % fit
+					made["scene"] = ""
+					made["markers"] = {"mouth": [], "hall": [], "platform": [], "board": []}
+					_stand_in(made, form)
 			elif lie_at(name, float(st["dist"])) != "under":
 				made["source"] = "open: none"          # (an open station's stand-in is not made: Part 5's station_open is the PC's)
 			else:
@@ -441,8 +449,8 @@ func _make(cell_size: float) -> void:
 				_hole("mouth", made["name"], at.origin, at.basis, m["size"] * 0.5)
 			for m: Dictionary in made["markers"]["hall"]:
 				var at: Transform3D = xf * m["at"]
-				var hall := {"line": name, "station": made["name"], "xf": at, "inv": at.affine_inverse(), "size": m["size"], "stair": made["stand"].get("stair", {}),
-					"ramp": float(made["stand"].get("ramp", 0.0)), "gap": float(made["stand"].get("gap", 0.0))}
+				var hall := {"line": name, "station": made["name"], "xf": at, "inv": at.affine_inverse(), "size": m["size"], "stair": made["stand"].get("stair", made.get("stair", {})),
+					"ramp": float(made["stand"].get("ramp", made.get("ramp", 0.0))), "gap": float(made["stand"].get("gap", made.get("gap", 0.0)))}
 				halls.append(hall)
 				# the line's box is not built where the hall stands: the stretch of it the hall's length covers
 				var mid := nearest(name, at.origin.x, at.origin.z)
@@ -531,7 +539,26 @@ func _read_scene(made: Dictionary, path: String) -> void:
 			stack.append([c, cat])
 	var more = top.get("more")
 	made["drop"] = float(top.get_meta("drop", more.get("drop", 0.0) if more is Dictionary else 0.0))
+	made["scene"] = path
+	# the stair, for under_at (Windows 94): the scene says where it runs, as the stand-in's own numbers
+	var sr = top.get_meta("stair", {})
+	if sr is Dictionary and not sr.is_empty():
+		made["stair"] = sr
+		made["ramp"] = float(top.get_meta("ramp", 0.0))
+		made["gap"] = float(top.get_meta("gap", 0.0))
 	top.free()
+
+
+## Why a scene's station does not fit the land where it stands ("" if it does): its drop against the
+## land over each mouth, to 0.3 m (the surround is 0.6 m thick, level with the land).
+func _scene_misfit(made: Dictionary) -> String:
+	var xf: Transform3D = made["xf"]
+	for m: Dictionary in made["markers"]["mouth"]:
+		var at: Vector3 = xf * (m["at"] as Transform3D).origin
+		var land_drop := float(land.call(at.x, at.z)) - xf.origin.y
+		if absf(land_drop - float(made["drop"])) > 0.3:
+			return "is for a drop of %.2f m, the land at its mouth gives %.2f" % [made["drop"], land_drop]
+	return ""
 
 
 ## The stand-in's markers, from the kind's "stand_in" and the land at the stair's top.
@@ -589,8 +616,24 @@ func build_stations(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> 
 		said["shapes"] += _build_portal(p, holder, o)
 		said["portals"] += 1
 	for s: Dictionary in stations:
-		if s["k"] != k or s["stand"].is_empty():
-			continue                  # (a scene's station: P2's, stood by the block reader when it lands; not built here yet)
+		if s["k"] != k:
+			continue
+		if str(s.get("scene", "")) != "":
+			# a scene's station (the PC's P2, Windows 94): stood on the line at its place, turned to the line
+			var packed := load(str(s["scene"])) as PackedScene
+			if packed == null:
+				continue
+			holder = _holder(root, holder)
+			var made: Node3D = packed.instantiate()
+			made.name = "Station_" + str(s["name"])
+			var f: Transform3D = s["xf"]
+			f.origin -= o
+			made.transform = f
+			holder.add_child(made)
+			said["stations"] += 1
+			continue
+		if s["stand"].is_empty():
+			continue
 		holder = _holder(root, holder)
 		said["shapes"] += _build_stand_in(s, holder, o)
 		said["stations"] += 1

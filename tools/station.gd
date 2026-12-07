@@ -1,0 +1,297 @@
+extends Node
+## The metro's under station as a scene (Windows 94; the metro's P2, DEVLOG Iteration 228, Part 7):
+## South Ditch on the region, from mods/base/blocks/station_under.tscn (art/metro_station.py's models,
+## L4's markers, Iteration 259). Run: -- --host --station --map=base:region --port=24601.
+## Verdicts:
+##   stood     core/lines.gd took the scene (not the stand-in) and stood it in its square: the node
+##             Station_south_ditch is there, with its solid shapes, turned to the line
+##   mouth     rays down inside the stair's well meet the stair within 0.15 m of its line (1 m at its
+##             foot to the drop at its top); rays 1.6 m outside the hole meet the ground; rays from the
+##             well out to 1.5 m past the hole meet the station or the ground at the street's level
+##   under     city.under_at says "south_ditch" on the platforms, in the hall and on the stair, and
+##             nothing on the street 3 m past the surround
+##   the way down  a bot (the host's own player) walks from the street down the stair, along the
+##             platform, down its end, onto the track, back off it, up onto the platform, up the stair
+##             and onto the street: every leg reached, never lifted, never wet
+##   Made fault: --station-break=fit (the scene is told its drop is 1 m more, so the land does not fit
+##   it and the stand-in is built: stood FAILS).
+## With a window (not --headless) it also saves pictures to .test/station/.
+## Ends with STATION: PASS or STATION: FAIL.
+
+const Lines := preload("res://core/lines.gd")
+const NAME := "south_ditch"
+
+var main: Node
+var failed: Array = []
+
+
+func run(m: Node) -> void:
+	main = m
+	while not main.in_game:
+		await get_tree().physics_frame
+	for i in 10:
+		await get_tree().physics_frame
+	var city: Node = main.city
+	var lines = city.ways.lines if city.ways != null and city.ways.lines != null else null
+	if lines == null:
+		print("STATION: FAIL (no lines on this map: run with --map=base:region)")
+		get_tree().quit()
+		return
+	if OS.get_cmdline_user_args().has("--station-break=fit"):
+		lines._made = false
+		lines.holes.clear()
+		lines.halls.clear()
+		lines.stations.clear()
+		lines.portals.clear()
+		lines._carve.clear()
+		var keep: Callable = lines.land
+		lines.land = func(x: float, z: float) -> float: return float(keep.call(x, z)) + 1.0
+		lines._make(city.cell_size)
+		lines.land = keep
+	lines._make(city.cell_size)
+	var s: Dictionary = {}
+	for st: Dictionary in lines.stations:
+		if st["name"] == NAME:
+			s = st
+	if s.is_empty():
+		print("STATION: FAIL (no station %s on the map's lines)" % NAME)
+		get_tree().quit()
+		return
+	var xf: Transform3D = s["xf"]
+	var k: Vector2i = s["k"]
+	var sr: Dictionary = s.get("stair", {})
+	var drop := float(s["drop"])
+	var start: Vector3 = xf * Vector3(8.7, drop + 0.4, 26.0)
+	for c: Vector2i in [k, city.cell_of(xf * Vector3(8.7, 0, 14.4)), city.cell_of(start), city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40))]:
+		if not city.is_loaded(c):
+			city._load(c)
+	var node: Node3D = null
+	var waited := 0
+	while waited < 1200 and node == null:          # (a square is built over several frames: up to 20 s)
+		await get_tree().physics_frame
+		waited += 1
+		if waited % 30 == 0:
+			node = _find_station(get_tree().root, "Station_" + NAME)
+	for i in 30:
+		await get_tree().physics_frame
+
+	# stood
+	var shapes := 0
+	if node != null:
+		for b in node.find_children("*", "CollisionShape3D", true, false):
+			shapes += 1
+	var turned := node != null and node.global_transform.basis.z.normalized().dot(xf.basis.z) > 0.999 and node.global_position.distance_to(xf.origin) < 0.05
+	_verdict("stood", str(s.get("source", "")).begins_with("scene") and node != null and shapes >= 2 and turned and not sr.is_empty(),
+		"%s; the node %s, %d solid shapes, %s; at (%.1f, %.1f, %.1f), drop %.2f m, the land at the mouth %.2f m over the rails" % [
+		s.get("source", "?"), "there" if node != null else "NOT THERE", shapes, "turned to the line" if turned else "NOT turned to the line",
+		xf.origin.x, xf.origin.y, xf.origin.z, drop, float(lines.land.call((xf * Vector3(8.7, 0, 14.4)).x, (xf * Vector3(8.7, 0, 14.4)).z)) - xf.origin.y])
+	if failed.has("stood"):
+		_end()
+		return
+
+	# mouth
+	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+	var cast := func(lx: float, lz: float) -> Dictionary:
+		var w: Vector3 = xf * Vector3(lx, drop + 3.0, lz)
+		return space.intersect_ray(PhysicsRayQueryParameters3D.create(w, w + Vector3.DOWN * (drop + 6.0)))
+	var inside := 0
+	var inside_of := 0
+	var bad: Array = []
+	var lx := float(sr["x0"]) + 0.3
+	while lx <= float(sr["x1"]) - 0.3:
+		var lz := float(sr["z0"]) + 0.5
+		while lz <= float(sr["z1"]) - 0.5:
+			inside_of += 1
+			var hit: Dictionary = cast.call(lx, lz)
+			var want: float = xf.origin.y + float(sr["y0"]) + (lz - float(sr["z0"])) * float(sr["slope"])
+			if not hit.is_empty() and node.is_ancestor_of(hit["collider"]) and absf(hit["position"].y - want) < 0.15:
+				inside += 1
+			elif bad.size() < 3:
+				bad.append("inside (%.1f, %.1f): %s (want %.2f)" % [lx, lz, "nothing" if hit.is_empty() else "%s at %.2f" % [hit["collider"].name, hit["position"].y], want])
+			lz += 1.0
+		lx += 0.6
+	var mk: Dictionary = s["markers"]["mouth"][0]
+	var mc: Vector3 = (mk["at"] as Transform3D).origin
+	var half: Vector2 = mk["size"] * 0.5
+	var street := xf.origin.y + drop
+	var mw: Vector3 = xf * mc
+	print("STATION the mouth's middle in the world: (%.1f, %.1f), the stair's top end at (%.1f, %.1f), its foot end at (%.1f, %.1f)" % [mw.x, mw.z,
+		(xf * Vector3(8.7, 0, float(sr["z1"]))).x, (xf * Vector3(8.7, 0, float(sr["z1"]))).z, (xf * Vector3(8.7, 0, float(sr["z0"]))).x, (xf * Vector3(8.7, 0, float(sr["z0"]))).z])
+	var outside := 0
+	var outside_of := 0
+	var ring := 0
+	var ring_of := 0
+	var others := {}
+	var gx := -half.x - 1.6
+	while gx <= half.x + 1.6 + 0.001:
+		var gz := -half.y - 1.6
+		while gz <= half.y + 1.6 + 0.001:
+			var ax := mc.x + gx
+			var az := mc.z + gz
+			var edge := maxf(absf(gx) - half.x, absf(gz) - half.y)
+			var in_well: bool = ax >= float(sr["x0"]) - 0.35 and ax <= float(sr["x1"]) + 0.35 and az >= float(sr["z0"]) - 0.35 and az <= float(sr["z1"])
+			var hit: Dictionary = cast.call(ax, az)
+			var nm := "" if hit.is_empty() else str(hit["collider"].name)
+			var ours: bool = not hit.is_empty() and node.is_ancestor_of(hit["collider"])
+			if edge >= 1.55:
+				outside_of += 1
+				if not hit.is_empty() and absf(hit["position"].y - city.height(hit["position"].x, hit["position"].z)) < 0.3:
+					outside += 1               # (the ground, or a block's solid at the street's level: something to stand on, no hole)
+					if nm != "Ground":
+						others[nm] = int(others.get(nm, 0)) + 1
+				elif bad.size() < 6:
+					bad.append("1.6 m out (%.1f, %.1f): %s" % [ax, az, "nothing" if hit.is_empty() else "%s at %.2f" % [nm, hit["position"].y]])
+			elif not in_well:
+				ring_of += 1
+				if not hit.is_empty() and (ours or absf(hit["position"].y - street) < 0.3) and hit["position"].y > street - 0.7:
+					ring += 1
+					if not ours and nm != "Ground":
+						others[nm] = int(others.get(nm, 0)) + 1
+				elif bad.size() < 9:
+					bad.append("the ring (%.1f, %.1f), %.1f m past the hole: %s (the street %.2f)" % [ax, az, edge, "NOTHING" if hit.is_empty() else "%s at %.2f" % [nm, hit["position"].y], street])
+			gz += 0.5
+		gx += 0.5
+	_verdict("mouth", inside_of > 0 and inside == inside_of and outside_of > 0 and outside == outside_of and ring_of > 0 and ring == ring_of,
+		"the mouth %.1f x %.1f m, the street %.2f m over the rails; inside the well %d of %d rays meet the stair on its line; 1.6 m outside the hole %d of %d meet the ground; from the well to 1.5 m past the hole %d of %d meet the station or the ground at the street's level (of these, a block's solids at the street's level: %s)%s" % [
+		half.x * 2.0, half.y * 2.0, drop, inside, inside_of, outside, outside_of, ring, ring_of, others if others else "none", ("; " + "; ".join(bad)) if bad else ""])
+
+	# under
+	var asks := {"the right platform": Vector3(5.5, 1.1, -10.0), "the left platform": Vector3(-6.0, 1.1, 10.0), "the track": Vector3(1.8, 0.1, 0.0),
+		"the stair halfway": Vector3(8.7, 1.0 + (14.4 - 8.0) * 0.5 + 0.1, 14.4), "the stair's top": Vector3(8.7, drop - 0.2, 20.4)}
+	var u_ok := 0
+	var u_said: Array = []
+	for key: String in asks:
+		var u: Dictionary = city.under_at(xf * asks[key])
+		if str(u.get("station", "")) == NAME:
+			u_ok += 1
+		u_said.append("%s %s" % [key, u.get("station", "NOT under") if not u.is_empty() else "NOT under"])
+	var past: Vector3 = xf * Vector3(8.7, drop + 0.2, 31.0)
+	var u_street: Dictionary = city.under_at(past)
+	u_said.append("the street 3 m past the surround %s" % ("not under" if u_street.is_empty() else "UNDER " + str(u_street)))
+	_verdict("under", u_ok == asks.size() and u_street.is_empty(), "; ".join(u_said))
+
+	# the way down
+	var me: Node = main.local_player()
+	var lw := func(x: float, z: float) -> Vector3: return xf * Vector3(x, 0.0, z)
+	var legs: Array = [
+		["onto the surround", lw.call(8.7, 22.0), 10.0],
+		["down the stair", lw.call(8.7, 6.0), 25.0],
+		["along the platform", lw.call(8.7, -30.0), 25.0],
+		["down its end", lw.call(8.7, -39.0), 10.0],
+		["onto the track", lw.call(1.8, -39.0), 10.0],
+		["along the track", lw.call(1.8, 0.0), 30.0],
+		["back to the end", lw.call(1.8, -39.0), 30.0],
+		["off the track", lw.call(8.7, -39.0), 10.0],
+		["up onto the platform", lw.call(8.7, -30.0), 10.0],
+		["along it to the stair", lw.call(8.7, 7.0), 25.0],
+		["up the stair to the street", lw.call(8.7, 25.0), 25.0],
+	]
+	var trains: Node = main.get("trains")
+	if trains != null:
+		trains.process_mode = Node.PROCESS_MODE_DISABLED
+		for key in trains.shown.keys():
+			for body: Node in trains.shown[key]:
+				body.queue_free()
+		trains.shown.clear()
+	var held := 0
+	while held < 30:
+		me.global_position = start
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		held += 1
+	var lifted0: int = me.lifted
+	var wet := 0
+	var said_l: Array = []
+	var ok := true
+	var lowest := INF
+	for leg: Array in legs:
+		var target: Vector3 = leg[1]
+		var t0 := Time.get_ticks_msec()
+		var frames := 0
+		var reached := false
+		Input.action_press("move_fwd")
+		while frames < int(float(leg[2]) * 60.0):
+			var p: Vector3 = me.global_position
+			var to := Vector2(target.x - p.x, target.z - p.z)
+			if to.length() < 0.6:
+				reached = true
+				break
+			me.rotation.y = atan2(-to.x, -to.y)
+			me.stamina = 1.0
+			await get_tree().physics_frame
+			frames += 1
+			lowest = minf(lowest, me.global_position.y)
+			if str(me.stance) in ["swim", "dive"] or me.global_position.y < city.water_at(me.global_position.x, me.global_position.z):
+				wet += 1
+			if me.lifted != lifted0 or me.global_position.y < xf.origin.y - 3.0:
+				break
+		Input.action_release("move_fwd")
+		for i in 3:
+			me.velocity = Vector3.ZERO
+			await get_tree().physics_frame
+		var p2: Vector3 = me.global_position
+		said_l.append("%s %s in %.1f s (at %.2f m over the rails)" % [leg[0], "reached" if reached else "NOT REACHED (%.1f m short)" % Vector2(target.x - p2.x, target.z - p2.z).length(),
+			(Time.get_ticks_msec() - t0) / 1000.0, p2.y - xf.origin.y])
+		if not reached or me.lifted != lifted0:
+			ok = false
+			break
+	var end: Vector3 = me.global_position
+	var on_street: bool = absf(end.y - city.height(end.x, end.z)) < 0.7 and city.under_at(end + Vector3.UP * 0.1).is_empty()
+	_verdict("the way down", ok and on_street and wet == 0 and me.lifted == lifted0,
+		"from (%.0f, %.0f) %.2f m up; %s; lifted %d times, wet %d frames; the lowest %.2f m over the rails; ends %s" % [
+		start.x, start.z, start.y, "; ".join(said_l), me.lifted - lifted0, wet, lowest - xf.origin.y, "on the street" if on_street else "NOT on the street (%.2f m over the land)" % (end.y - city.height(end.x, end.z))])
+
+	if DisplayServer.get_name() != "headless":
+		await _pictures(xf, drop)
+	_end()
+
+
+func _find_station(root: Node, nm: String) -> Node3D:
+	if root == null:
+		return null
+	var found := root.find_children(nm, "Node3D", true, false)
+	return found[0] as Node3D if not found.is_empty() else null
+
+
+## Pictures from a camera of our own: the street over the mouth, down the stair, the hall both ways.
+func _pictures(xf: Transform3D, drop: float) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/station"))
+	var me: Node = main.local_player()
+	me.global_position = xf * Vector3(-8.0, 1.2, 30.0)          # (out of the way, on the far platform)
+	var cam := Camera3D.new()
+	cam.fov = 70.0
+	add_child(cam)
+	cam.current = true
+	var hud: Array = []
+	for c in main.get_children():
+		if c is CanvasLayer and c.visible:
+			c.visible = false
+			hud.append(c)
+	var views := {
+		"above": [Vector3(0.5, drop + 60.0, 0.0), Vector3(0.0, drop, 0.0)],
+		"street": [Vector3(15.5, drop + 2.2, 31.0), Vector3(8.7, drop - 1.5, 15.0)],
+		"stair": [Vector3(8.7, drop + 1.6, 22.0), Vector3(8.7, 1.5, 6.0)],
+		"hall": [Vector3(-6.5, 2.7, -36.0), Vector3(2.0, 1.5, 20.0)],
+		"platform": [Vector3(6.0, 2.6, 34.0), Vector3(7.0, 1.4, -20.0)],
+	}
+	for key: String in views:
+		cam.global_transform = Transform3D(Basis(), xf * views[key][0]).looking_at(xf * views[key][1], Vector3.UP)
+		for i in 40:
+			await get_tree().process_frame
+		var img := get_viewport().get_texture().get_image()
+		img.save_png("res://.test/station/%s.png" % key)
+		print("STATION picture: .test/station/%s.png" % key)
+	for c in hud:
+		c.visible = true
+	cam.queue_free()
+
+
+func _verdict(name: String, ok: bool, text: String) -> void:
+	if not ok:
+		failed.append(name)
+	print("STATION %s: %s %s" % [name, "ok." if ok else "FAILED.", text])
+
+
+func _end() -> void:
+	print("STATION: PASS" if failed.is_empty() else "STATION: FAIL: " + "; ".join(failed))
+	get_tree().quit(0 if failed.is_empty() else 1)

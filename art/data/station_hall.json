@@ -1,0 +1,80 @@
+{
+  "model": "station_hall",
+  "file": "mods/base/models/station_hall.glb",
+  "bytes": 211296,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.31,
+  "triangles": 3732,
+  "size_m": [
+    21.0,
+    80.6,
+    5.8
+  ],
+  "roles": [
+    "bed",
+    "bench",
+    "board",
+    "board_frame",
+    "concrete",
+    "concrete_dark",
+    "edge",
+    "floor",
+    "light",
+    "nosing",
+    "paving",
+    "rail",
+    "rail_hand",
+    "roundel",
+    "sleeper",
+    "steel",
+    "step",
+    "tile",
+    "tile_band"
+  ],
+  "notes": "South Ditch's hall: 80 m long, 20.4 m wide, 5 m clear, two side platforms 6 m wide at 1 m, the edges 4.2 m from the middle. Zero on the rail's floor in the middle; +z along the line. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "station_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3432,
+      "roles": [
+        "floor",
+        "bed",
+        "rail",
+        "sleeper",
+        "concrete",
+        "tile",
+        "edge",
+        "concrete_dark",
+        "tile_band",
+        "light",
+        "board_frame",
+        "board",
+        "bench",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 300,
+      "roles": [
+        "floor"
+      ]
+    }
+  ]
+}
