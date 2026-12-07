@@ -748,6 +748,82 @@ def state_save(s):
     json.dump(s, open(os.path.join(TEST, "manage_state.json"), "w"), indent=1)
 
 
+# ---------------------------------------------------------------- the inboxes kept short (item 179)
+# Builders reread NOW.md on every turn; "Back to Claudia" had reached 627 KB (about 150,000 tokens). Once every
+# TRIM_HOURS the manager looks at NOW.md's size and, over TRIM_BYTES, runs tools/trim_inbox.py (lines over 8 hours
+# old go to docs/archive/inbox_<day>.md), commits "NOW: old inbox lines archived" and pushes. The readings that
+# look back further than 8 hours (Vera's verdicts for the day's landed builds, her open failures, the day's pool
+# minutes) read the archive's last ARCHIVE_DAYS days as well (with_archive).
+
+TRIM_HOURS, TRIM_BYTES, ARCHIVE_DAYS = 6, 250 * 1000, 2
+TRIM_MSG = "NOW: old inbox lines archived"
+
+
+def trim_step(root, now, st, push=True):
+    """Once every TRIM_HOURS: NOW.md's size into the state, and, over TRIM_BYTES, the trim run in `root` (this
+    checkout: its own tools/trim_inbox.py), committed and pushed. Returns one line for the log, or None when it
+    is not yet time. With push, it fetches first and starts from origin/main; a push that fails is undone and the
+    look not recorded, so the next run tries again."""
+    if not on("trim"):
+        return None
+    last = st.get("trim_look")
+    if last and now - dt.datetime.strptime(last, NOW_FMT) < dt.timedelta(hours=TRIM_HOURS):
+        return None
+    g = lambda *a: subprocess.run(("git",) + a, cwd=root, capture_output=True, text=True).returncode == 0
+    # only in a manager's own checkout (tools/mo.sh and tools/watch.sh make one, detached at origin/main, clean):
+    # never a reset in a folder someone works in
+    if push and (g("symbolic-ref", "-q", "HEAD") or sh("git", "-C", root, "status", "--porcelain", "--untracked-files=no").strip()):
+        return None
+    if push and not (g("fetch", "-q", "origin") and g("reset", "-q", "--hard", "origin/main")):
+        return "the inbox trim could not fetch; tried again next run"
+    p = os.path.join(root, "NOW.md")
+    size = os.path.getsize(p) if os.path.exists(p) else 0
+    moved, after = 0, size
+    if size > TRIM_BYTES:
+        keep_pc_costs(open(p, encoding="utf-8").read())   # the PC's costs are kept before their lines move
+        r = subprocess.run([sys.executable, os.path.join(root, "tools", "trim_inbox.py")], cwd=root, capture_output=True, text=True)
+        m = re.search(r"moved (\d+) lines, NOW.md (\d+) -> (\d+) bytes", r.stdout)
+        if r.returncode or not m or "TRIM_INBOX: PASS" not in r.stdout:
+            return "the inbox trim failed: " + (r.stdout + r.stderr).strip().splitlines()[-1:][0][:120] if (r.stdout + r.stderr).strip() else "the inbox trim failed"
+        moved, after = int(m.group(1)), os.path.getsize(p)
+        if moved and push:
+            ok = g("add", "NOW.md", "docs/archive") and g("commit", "-q", "-m", TRIM_MSG)
+            ok = ok and (g("push", "-q", "origin", "HEAD:main") or (g("pull", "--rebase", "-q", "origin", "main") and g("push", "-q", "origin", "HEAD:main")))
+            if not ok:
+                g("rebase", "--abort")
+                g("reset", "-q", "--hard", "origin/main")
+                return "the inbox trim's push failed; tried again next run"
+    st.update({"trim_look": now.strftime(NOW_FMT), "trim_size": size, "trim_moved": moved, "trim_after": after})
+    return "the inbox trim: NOW.md %d KB, %s" % (size // 1000, "moved %d lines, now %d KB" % (moved, after // 1000) if size > TRIM_BYTES else "under %d KB, nothing moved" % (TRIM_BYTES // 1000))
+
+
+def trim_line(st):
+    """STATUS.md's one line on NOW.md's size, from the last look (so it changes only when the manager looks)."""
+    if not st.get("trim_look"):
+        return "**NOW.md's size:** not looked at yet (`tools/manage.py` looks every %d hours and archives the old inbox lines over %d KB)." % (TRIM_HOURS, TRIM_BYTES // 1000)
+    s = "**NOW.md's size:** %d KB at the last look (%s); over %d KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every %d hours" % (
+        st["trim_size"] // 1000, st["trim_look"], TRIM_BYTES // 1000, TRIM_HOURS)
+    return s + (": that look moved %d lines, leaving %d KB." % (st["trim_moved"], st["trim_after"] // 1000) if st.get("trim_moved") else ".")
+
+
+def with_archive(now_text, git, now, days=ARCHIVE_DAYS):
+    """NOW.md with the archived inbox lines of the last `days` days (docs/archive/inbox_<day>.md, at git's ref) put
+    back at the top of 'Back to Claudia', for the readings that look back further than the trim's 8 hours. Only a
+    real archive file counts (it starts with trim_inbox.py's header), and a line still in NOW.md is not doubled."""
+    if not on("archive") or git is None:
+        return now_text
+    m = re.search(r"^## Back to Claudia.*\n", now_text, re.M)
+    if not m:
+        return now_text
+    have = set(now_text.splitlines())
+    old = []
+    for i in range(days - 1, -1, -1):
+        t = git.text(git.ref, "docs/archive/inbox_%s.md" % (now - dt.timedelta(days=i)).strftime("%Y-%m-%d"))
+        if t.startswith("# Inbox lines of "):
+            old += [l for l in t.splitlines() if l.startswith("- ") and l not in have]
+    return now_text[:m.end()] + ("\n" + "\n".join(old) + "\n" if old else "") + now_text[m.end():]
+
+
 def verdicts(now_text):
     """{"Iteration 125": "PASS"|"FAIL"|"no verdict"} from Vera's reports under 'Back to Claudia' (the newest wins).
     The watcher puts her VERDICT line first in the note (2026-12-06; before, it was cut off at the end)."""
@@ -1144,8 +1220,9 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     b = budget(now, usage_rows(), plan_readings())
     loose = loose_ends(devlog, now_text, day_ago)
     # a report counts as failed by its VERDICT line (the PC's older reports were flagged by any FAIL in them)
-    reports = open_failures(now_text, devlog)
-    verd = verdicts(now_text)
+    inbox_text = with_archive(now_text, git, now)   # item 179: what looks back past the trim's 8 hours
+    reports = open_failures(inbox_text, devlog)
+    verd = verdicts(inbox_text)
     priv = []
     for t, h, subj, files in commits:
         if t > dt.datetime.strptime(st.get("private_checked", "2000-01-01 00:00"), NOW_FMT) and t > day_ago:
@@ -1176,7 +1253,8 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     for mach in ("Mac", "PC"):
         nxt = list(queue_items(now_text, mach).values())[:4]
         L += ["**Next for the %s:** " % mach + (" · ".join(re.sub(r"\*\*", "", x)[:80] for x in nxt) or "its queue is empty"), ""]
-    L += [pool_status(now_text, now), ""] if on("pool") else []
+    L += [pool_status(inbox_text, now), ""] if on("pool") else []
+    L += [trim_line(st), ""]
     sw, sw_run = sweep_latest()
     L += [sweep_line(sw, sw_run), ""]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
@@ -2091,6 +2169,57 @@ def selftest():
     check("idle minutes: from the last session's end (Mac 3: 110), a session or a claim is busy, a PC's from its beat (110), a stale beat can't tell",
           idl == {"Mac 3": 110, "Mac 4": 0, "Mac 5": 0, "PC": 110, "PC 2": None})
     check("a seed line holding a failure phrase is a fault", any("failure phrase" in f for f in seed_faults("- [ ] [bea] **x** then STOP: here\n")))
+    # item 179: the inbox trim, on a copy of NOW.md at 300 KB (OC_MANAGE_BREAK=trim or =archive shows it failing)
+    import shutil
+    keep, TEST = TEST, tempfile.mkdtemp()
+    try:
+        tr = tempfile.mkdtemp()
+        os.makedirs(os.path.join(tr, "tools"))
+        shutil.copy(os.path.join(HERE, "trim_inbox.py"), os.path.join(tr, "tools", "trim_inbox.py"))
+        tn = dt.datetime.now().replace(second=0, microsecond=0)
+        old_t, new_t = (tn - dt.timedelta(hours=20)).strftime(NOW_FMT), (tn - dt.timedelta(hours=1)).strftime(NOW_FMT)
+        pad = "x" * 290
+        olds = ["- %s · Bea (builder: opus, medium) on the Mac · done · old line %d %s" % (old_t, i, pad) for i in range(820)]
+        vera = "- %s · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 900. [vera] **Check Iteration 900 (x)** · fine" % old_t
+        news = ["- %s · Bea (builder: opus, medium) on the Mac 2 · done · new line A" % new_t, "- %s · new line B [ask]" % new_t]
+        tq = ("# Who is doing what, now\n\n## In hand\n\n- Mac 2 · item 9: x · `core/x.gd` · since %s\n\n## Queue for the Mac (Claudia), in order\n\n9. [bea] **queued**\n\n"
+              "## Back to Claudia\n\n%s\n\n%s\n\n%s\n\n## Back to Claude\n\n- %s · a line for the PC, old\n\n- %s · a line for the PC, new\n\n## Waiting\n\n- a held line\n") % (
+                  new_t, "\n\n".join(olds), vera, "\n\n".join(news), old_t, new_t)
+        np_ = os.path.join(tr, "NOW.md")
+        open(np_, "w", encoding="utf-8").write(tq)
+        b0 = os.path.getsize(np_)
+        ts = {}
+        r1 = trim_step(tr, tn, ts, push=False)
+        t1 = open(np_, encoding="utf-8").read()
+        check("trim: the copy starts over 250 KB (%d)" % b0, b0 > TRIM_BYTES and b0 < 400 * 1000)
+        check("trim: the first run brings NOW.md under 250 KB and says so (%s)" % r1, r1 is not None and os.path.getsize(np_) < TRIM_BYTES and ts.get("trim_moved", 0) >= len(olds) + 1)
+        check("trim: the new lines, the claims, the queue and the other sections are kept",
+              all(l in t1 for l in news) and "a line for the PC, new" in t1 and "9. [bea] **queued**" in t1 and "- a held line" in t1 and "item 9: x" in t1)
+        check("trim: the old lines went to docs/archive/, none lost",
+              all(l in open(os.path.join(tr, "docs", "archive", "inbox_%s.md" % old_t[:10]), encoding="utf-8").read() for l in olds[:3] + olds[-3:] + [vera])
+              if os.path.isdir(os.path.join(tr, "docs", "archive")) else False)
+        check("trim: not looked at again within 6 hours", trim_step(tr, tn + dt.timedelta(hours=5), dict(ts), push=False) is None and open(np_, encoding="utf-8").read() == t1)
+        ts2 = dict(ts)
+        trim_step(tr, tn + dt.timedelta(hours=7), ts2, push=False)
+        check("trim: the second run, 7 hours on, moves nothing", ts2.get("trim_moved") == 0 and ts2.get("trim_look") != ts.get("trim_look") and open(np_, encoding="utf-8").read() == t1)
+        check("trim: STATUS.md's line gives the size", "**NOW.md's size:** %d KB" % (b0 // 1000) in trim_line(ts) and "moved" in trim_line(ts))
+        small = tq.replace("\n\n".join(olds[:600]) + "\n\n", "")
+        open(np_, "w", encoding="utf-8").write(small)
+        ts3 = {}
+        trim_step(tr, tn, ts3, push=False)
+        check("trim: under 250 KB nothing moves, old lines and all", open(np_, encoding="utf-8").read() == small and ts3.get("trim_moved") == 0)
+
+        class ArchGit:
+            ref = "x"
+
+            def text(self, h, path="NOW.md"):
+                p = os.path.join(tr, path)
+                return open(p, encoding="utf-8").read() if path != "NOW.md" and os.path.exists(p) else ""
+        check("trim: Vera's verdict on a build landed 20 hours ago is still read, from the archive",
+              verdicts(with_archive(t1, ArchGit(), tn)).get("Iteration 900") == "PASS" and "Iteration 900" not in verdicts(t1))
+        check("trim: a line both in NOW.md and the archive is read once", with_archive(tq, ArchGit(), tn).count(vera) == 1)
+    finally:
+        TEST = keep
     print("MANAGE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
     return 0 if not bad else 1
 
@@ -2111,6 +2240,12 @@ def main(argv):
         history(int(argv[2]) if len(argv) > 2 else 24)
         return 0
     if cmd == "write":
+        # item 179: the old inbox lines archived (its own fetch, commit and push) before the report reads NOW.md
+        st = state_load()
+        tl = trim_step(os.getcwd(), dt.datetime.now().replace(second=0, microsecond=0), st)
+        if tl:
+            state_save(st)
+            print("MANAGE: " + tl)
         old = open("STATUS.md", encoding="utf-8").read() if os.path.exists("STATUS.md") else ""
         # write reads this checkout (HEAD), never the shared origin/main ref: another fetch in the same
         # repository can move that ref mid-run, and then a [vera] line was skipped while its build was

@@ -45088,6 +45088,70 @@ dropped guest, not a leak.**
 - If the long frames are the game's, they come with walking into new ground (nodes 41k to 36k in the minute of
   the 917 ms frame, blocks let go behind): the STALL lines will say.
 
+## Iteration 360 (2026-12-07 13:49): the manager keeps NOW.md's inboxes short, and reads the archive where it looks back
+
+*Written by Claudia, on the Mac.*
+
+Item 179 (Claudia, 14:00 plan note: builders reread NOW.md every turn, "Back to Claudia" had reached 627 KB,
+and 96% of the plan's spend is builder cache reads). `tools/trim_inbox.py` (7bbde86a) moves inbox lines over 8
+hours old to `docs/archive/inbox_<day>.md`; until now only by hand.
+
+### What changed (`tools/manage.py` only)
+
+- **`trim_step`**: at the start of `manage.py write`, once every 6 hours (the time kept in
+  `.test/manage_state.json`, `trim_look`), the manager fetches, resets its own checkout to `origin/main`,
+  measures `NOW.md`, and only when it is over 250 KB runs that checkout's `tools/trim_inbox.py`, commits
+  `NOW: old inbox lines archived` (NOW.md and `docs/archive/`) and pushes (one `pull --rebase` retry). A push
+  that fails is undone and the look not recorded, so the next run (a minute later under `tools/mo.sh`) tries
+  again. It runs only in a manager's own checkout (detached, nothing changed): in a folder someone works in
+  (on a branch, or with edits) it does nothing, so it never resets anyone's work. The PC's costs are copied to
+  `.test/usage_pc.csv` before their lines move.
+- **STATUS.md** gets one line after the pool's: `**NOW.md's size:** N KB at the last look (time) ...`, and how
+  many lines that look moved. It is written from the last look, so it changes every 6 hours, not every run.
+- **What looks back further than 8 hours** (grep of `tools/` for the inboxes): in the manager, three readings:
+  Vera's verdicts beside the last 24 hours' landed builds; her open failures under "Needs walaby" (no limit
+  back, with `settled_by`); the day's pool minutes (since midnight). They now read NOW.md with the archive's
+  last 2 days (today's and yesterday's files) put back at the top of "Back to Claudia" (`with_archive`; a line
+  in both is read once). The PC's cost lines were already copied to `.test/usage_pc.csv` on every run.
+  **Nothing else looks back**: the "failed twice" count is in the watch logs (`watch_logs`), not NOW.md; the
+  Process section replays old NOW.md versions from git, which keep every line; `tools/watch.sh`'s mail reads
+  only new `[ask]` lines (a hash file says which were delivered); `watch_role.py` only appends and drops; the
+  sweep (`sweep.py`, `sweep.sh`, `sweep_audit.py`) and `tools/mo.sh` do not read the inboxes. There is no
+  wake script in `tools/`.
+
+### What was verified
+
+- `python3 tools/manage.py selftest`: **MANAGE: PASS**, with 10 new checks on a copy of NOW.md of about 300 KB
+  (820 lines 20 hours old, a Vera verdict among them, two new lines, an old and a new line for the PC, a claim,
+  a queue item, a Waiting line): the first run brings it under 250 KB and moves every old line (822); new
+  lines, claim, queue and Waiting kept; the old lines found in `docs/archive/`; not looked at again within 6
+  hours; **the second run, 7 hours on, moves nothing**; STATUS's line names the size; under 250 KB nothing
+  moves, old lines and all; Vera's verdict on the 20-hour-old build still read, from the archive; a line in
+  both read once.
+- **The checks can fail**: with the step off (`OC_MANAGE_BREAK=trim`) 6 of them fail ("the first run brings
+  NOW.md under 250 KB ... (None)", the archive, the second run, STATUS's line, the under-250 case, the
+  verdict); with the archive reading off (`OC_MANAGE_BREAK=archive`) the verdict check fails.
+- **Against real git** (a throwaway origin and checkout in the scratchpad, not GitHub): a 265 KB NOW.md,
+  detached at `origin/main`: one run moved 800 lines, and origin then held the commit `NOW: old inbox lines
+  archived` with an 86-byte NOW.md and `docs/archive/inbox_2026-12-06.md`, the checkout left clean; the run
+  7 hours on moved nothing; on a branch it did nothing.
+
+### What was not verified
+
+- A real run under `tools/mo.sh` against GitHub: NOW.md is 200 KB now, so the first real look (on the next
+  manager run after this lands) only records the size; the first real trim comes when it passes 250 KB.
+- I did not run `manage.py write` here: it would have marked builds as seen in the shared state without
+  queuing their checks.
+- An `[ask]` line left undelivered for over 8 hours would be archived unanswered (a watcher delivers asks at
+  the end of the job in hand, 90 minutes at most, so only if the watchers are down that long). An open Vera
+  failure older than yesterday drops out of "Needs walaby" (the archive is read 2 days back).
+- No load check (tools only, as the item says); the rest left to the sweep.
+
+### Backlog
+
+- If an `[ask]` ever goes missing after a long stop of the watchers, make `tools/trim_inbox.py` keep `[ask]`
+  lines that no hash in `.test/watch_*.mail` has marked delivered.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
