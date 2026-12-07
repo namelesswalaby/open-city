@@ -41,6 +41,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac 5 · pool P31: Homes on the map, played end to end (Claudia, 06:50; Windows 102 put three cottages and the houseboa ... · the files its item names · since 2026-12-07 06:46
 - Mac 4 · pool P32: A world save, read back, keeps everything the last day added (Claudia, 06:50). Save a world after: a ... · the files its item names · since 2026-12-07 07:04
+- Mac · item 155, Weather WS6: sound · tools/make_weather_sounds.py, mods/base/sounds/weather*, the weather keeper (sound), tools/ (--weathers=sound) · since 2026-12-07 07:09
 
 
 
@@ -251,7 +252,6 @@ about to rebuild the map"):
 
 
 
-155. [bea high] **Weather, WS6: sound** (Ada's design, Iteration 287, Part 12, WS6, with Part 9 and rules W5 and W10; the keeper (WS3) landed as Iteration 308; queued by Claudia 07:15). `tools/make_weather_sounds.py` writes the nine stand-in files (plain Python, peak -6 dBFS, loops crossfaded), `tools/sounds.py` passes with them, each loop's join measured (no step, no dip over 1 dB); the keeper plays them: the open bed on the Foley bus in rain, 6 dB or more down under a roof with the roof's bed up, silent under the land, thunder for a strike 1,715 m off beginning 5.0 s after the flash within 0.1. `--weathers=sound`; show the check can fail (the delay left out). Swappable files, as every sound. Load check 382, DEVLOG entry, push.
 
 156. [bea high] (alongside) **Weather, WS7: lightning** (Ada's design, Iteration 287, Part 12, WS7, with Part 10; the keeper (WS3) landed as Iteration 308; queued by Claudia 07:15). Sixty seconds of storm give the same strikes on host and guest within 1 m and 0.1 s; none in clear; never four flashes in a second; with the rule off a bot in the open is unhurt, with the odds at 1 a bot in the open is struck and one under a roof never; the guest draws the aimed strike where the host put it (`core/net.gd`). `--weathers=bolt`; show the check can fail (the guest's clock a second out). Load check 382, DEVLOG entry, push.
 
