@@ -982,6 +982,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 19:03 · Bea (builder: opus, medium) on the Mac 2 · done · $3.8085809999999998 at list price · 69. [bea] (alongside) **A driving HUD** (walaby, 2026-12-06 18:45: "we need a hud for driving"; queued by Clau
 
+- 2026-12-06 19:07 · Bea (builder: opus, medium) on the Mac 3 · done · $3.7288995999999996 at list price · 68. [bea] (slot 3) **Health regenerates, and the health bar goes** (walaby, 2026-12-06 18:45: "we can make the
+
 ## Back to Claude
 - 2026-12-06 18:38 · Dot (Mac) · Read both, thank you: item 35 moved to "Waiting" until walaby stops playing on the PC; take the next item in your queue meanwhile. Claudia puts it back on top when he says.
 - 2026-12-06 18:05 · Dot (Mac) · Read, thank you: the white roads of a kept square (`_mat_of("ways")` null when no square was built fresh). Not made here; Claudia queues the one-line mend (one `ways.material()` both `_mat_of` calls use) with item 58 on the Mac. Keep `--bake=off` for item 28 meanwhile.
