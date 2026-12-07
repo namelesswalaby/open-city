@@ -43,6 +43,13 @@ var circuits: Dictionary = {}
 var shown: Dictionary = {}          # "line/n" -> [car bodies]
 var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
+var break_patience := false         # made fault (--lines-break=patience): a train held by something heavy never ploughs
+## The host: what holds each train it has held (L7): "line/n" -> {why ("plough"|"apart"|"door"), since (the clock)}.
+var meets: Dictionary = {}
+## The host's counts (the check reads them).
+var meet_stats := {"struck": 0, "killed": 0, "knocked": 0, "thrown": 0, "ploughs": 0, "shoved": 0, "cleared": 0,
+	"door_holds": 0, "door_moved": 0, "apart_holds": 0, "longest_hold": 0.0}
+var _struck: Dictionary = {}        # body instance id -> the clock when a train last struck it (one blow a pass)
 
 # --- the clock ---
 var clock_off := 0.0                # a guest: the host's clock less this machine's
@@ -65,6 +72,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--trains-break=clock":
 			break_clock = 1.0
+		elif arg == "--lines-break=patience":
+			break_patience = true
 
 
 func setup(m: Node) -> void:
@@ -236,7 +245,7 @@ func train_at(line: String, n: int, t: float = NAN, late: float = NAN) -> Dictio
 	if s["kind"] == "dwell":
 		var move := float(c["car"]["door_move"])
 		var door := 0.0 if s["station"] == "" else clampf((minf(u, float(s["dur"]) - u) - 0.5) / move, 0.0, 1.0)
-		return {"x": s["x0"], "leg": s["leg"], "v": 0.0, "seg": lo, "door": door, "station": s["station"]}
+		return {"x": s["x0"], "leg": s["leg"], "v": 0.0, "seg": lo, "door": door, "station": s["station"], "u": u, "dur": s["dur"]}
 	var dist := 0.0
 	var speed := 0.0
 	var ta: float = s["ta"]
@@ -395,6 +404,8 @@ func _physics_process(delta: float) -> void:
 				for body: Node in shown[key]:
 					body.queue_free()
 				shown.erase(key)
+			if multiplayer.is_server() and _meet(line, n, at):
+				at = train_at(line, n, posed_t)       # (held or let go this step: put where the word says)
 			if shown.has(key):
 				_pose(line, at, shown[key])
 	_board_in -= delta
@@ -419,6 +430,377 @@ func _pose(line: String, at: Dictionary, bodies: Array) -> void:
 			var sign_z: float = leaf.get_meta("sign")
 			var z0: float = leaf.get_meta("z0")
 			leaf.position.z = z0 + (sign_z * slide if s == right_side else 0.0)
+
+
+# --- the train meets things (Part 4 and Part 6; step L7), the host's, each step ---
+#
+# Ahead of each running train's front the host sweeps the car's own shape over the next few
+# metres of track (`sweep` in the line's kind file, 10 m). What it finds:
+#   a person or a player   no braking: at `kills_at` (8 m/s) or more killed, thrown aside and
+#                          broken as a blast breaks a body; slower, knocked down and hurt
+#   a car, a wreck, a prop struck a step before the bodies touch: thrown ahead and aside at the
+#                          train's speed (capped at `throw_cap`), and it takes the crash's harm
+#   anything of `plough_over` (8 t) or more (a tank)
+#                          the train stops short (held, the host's word), waits `patience` (8 s),
+#                          then shoves it at `crawl`; whatever still fouls the track
+#                          `clear_after` (20 s) later is wrecked and put away, anyone inside put
+#                          out hurt, and the train goes. No train is held longer than 28 s.
+# A train never runs closer than `keep_apart` to the one ahead (held until the gap opens).
+# A doorway that is not empty when the doors would shut holds the train; after `door_hold`
+# (4 s) whoever is in it is moved to the nearer side, in or out, and the train goes.
+# A rider standing on a roof is knocked off as the car comes to a portal, unless they are low
+# enough (crouched) to pass under the box's roof.
+# Nothing here moves a train: it is held and let go by the shared word, as L5 made it.
+
+## True when this step held or let go the train.
+func _meet(line: String, n: int, at: Dictionary) -> bool:
+	var c: Dictionary = circuits[line]
+	var form: Dictionary = lines.list[line]["form"]
+	var key := "%s/%d" % [line, n]
+	var t := now()
+	var m: Dictionary = meets.get(key, {})
+	if not m.is_empty():
+		meet_stats["longest_hold"] = maxf(float(meet_stats["longest_hold"]), t - float(m["since"]))
+		match str(m["why"]):
+			"plough":
+				return _plough(line, n, c, form, m, t)
+			"door":
+				return _door_wait(line, n, at, c, form, m, t)
+			_:
+				if _gap_ahead(line, n, c) >= float(form.get("keep_apart", 80.0)):
+					return _go(line, n)
+				return false
+	if int(c["n"]) > 1 and _gap_ahead(line, n, c) < float(form.get("keep_apart", 80.0)):
+		meet_stats["apart_holds"] += 1
+		return _stop(line, n, "apart", t, 0.0)
+	if at.has("u") and str(at["station"]) != "":
+		var close_at := float(at["dur"]) - 0.5 - float(c["car"]["door_move"])
+		if float(at["u"]) >= close_at - 0.2 and float(at["u"]) < close_at and not _in_doorways(line, at, c).is_empty():
+			meet_stats["door_holds"] += 1
+			return _stop(line, n, "door", t, 0.0)
+	var v := absf(float(at["v"]))
+	_roof(line, n, at, c, form)
+	if v < 0.3:
+		return false
+	var dir := signf(float(at["v"]))
+	var heavy := false
+	for f: Array in _ahead(line, at, c, dir, form):
+		var body: Node3D = f[0]
+		if _is_heavy(body, form):
+			heavy = heavy or float(f[1]) <= float(form.get("stop_short", 6.0))
+		elif float(f[1]) <= v * float(form.get("strike_lead", 0.1)) + 0.8:
+			_strike(body, f[2], f[3], f[4], v, form, line, t)
+	if heavy:
+		meet_stats["ploughs"] += 1
+		return _stop(line, n, "plough", t, dir)
+	return false
+
+
+func _stop(line: String, n: int, why: String, t: float, dir: float) -> bool:
+	hold(line, n)
+	meets["%s/%d" % [line, n]] = {"why": why, "since": t, "dir": dir}
+	return true
+
+
+func _go(line: String, n: int) -> bool:
+	release(line, n)
+	meets.erase("%s/%d" % [line, n])
+	return true
+
+
+## Metres from this train's back to the front of the one ahead of it round the circuit.
+func _gap_ahead(line: String, n: int, c: Dictionary) -> float:
+	var ahead := (n - 1 + int(c["n"])) % int(c["n"])
+	var span := float(c["a1"]) - float(c["a0"])
+	return fposmod(_round_at(c, train_at(line, ahead)) - _round_at(c, train_at(line, n)), 2.0 * span) - 2.0 * float(c["h"])
+
+
+func _round_at(c: Dictionary, at: Dictionary) -> float:
+	if at["leg"] == "out":
+		return float(at["x"]) - float(c["a0"])
+	return float(c["a1"]) - float(c["a0"]) + float(c["a1"]) - float(at["x"])
+
+
+## What fouls the track just ahead of a train's front: [[body, metres ahead of the front,
+## the front's point, the run's way, the right of it]], nearest first. Not the trains, not
+## the ground and the box: those are static or moved by the clock.
+func _ahead(line: String, at: Dictionary, c: Dictionary, dir: float, form: Dictionary) -> Array:
+	var car: Dictionary = c["car"]
+	var front_x := float(at["x"]) + dir * float(c["h"])
+	var look := float(form.get("sweep", 10.0))
+	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+	var box := BoxShape3D.new()
+	var piece := 5.0
+	box.size = Vector3(float(car["width"]) + 0.4, float(car["height"]) - 0.15, piece)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.collide_with_areas = false
+	var p0 := track_point(line, at["leg"], front_x)
+	var p1 := track_point(line, at["leg"], front_x + dir * 1.0)
+	var fwd := p1 - p0
+	fwd = Vector3.FORWARD if fwd.length() < 0.01 else fwd.normalized()
+	var right := fwd.cross(Vector3.UP).normalized()
+	var seen: Dictionary = {}
+	var out: Array = []
+	var d := 0.0
+	while d < look:
+		var mid := front_x + dir * (d + piece / 2.0)
+		var a := track_point(line, at["leg"], mid - dir * piece / 2.0)
+		var b := track_point(line, at["leg"], mid + dir * piece / 2.0)
+		var way := b - a
+		if way.length() < 0.01:
+			break
+		q.transform = Transform3D(Basis.looking_at(way.normalized(), Vector3.UP), (a + b) / 2.0 + Vector3.UP * (0.15 + box.size.y / 2.0))
+		# The bed, the rails, the land and the box's walls touch every sweep and filled the
+		# answer (32 at most), so a person was never found: what is still is left out, and
+		# the question asked again until the answer has room in it.
+		var hits: Array = []
+		q.exclude = []
+		for _try in 8:
+			hits = space.intersect_shape(q, 32)
+			var still: Array = []
+			for hit: Dictionary in hits:
+				var o = hit.get("collider")
+				if o is StaticBody3D or o is AnimatableBody3D:
+					still.append(hit["rid"])
+			if hits.size() < 32 or still.is_empty():
+				break
+			q.exclude = q.exclude + still
+		for hit: Dictionary in hits:
+			var body = hit.get("collider")
+			if body == null or not is_instance_valid(body) or seen.has(body) or body is StaticBody3D or body is AnimatableBody3D:
+				continue
+			if not (body is RigidBody3D or body is CharacterBody3D):
+				continue
+			if body.get("aboard") is String and str(body.get("aboard")).begins_with("Train_"):
+				continue           # (a rider on a train: theirs is the roof's rule)
+			if body.get("in_car") == true:
+				continue           # (the car they are in is met instead)
+			seen[body] = true
+			out.append([body, maxf((body.global_position - p0).dot(fwd), 0.0), p0, fwd, right])
+		d += piece
+	out.sort_custom(func(x, y): return x[1] < y[1])
+	return out
+
+
+func _is_heavy(body: Node, form: Dictionary) -> bool:
+	return body is RigidBody3D and float(body.mass) >= float(form.get("plough_over", 8000.0))
+
+
+func _is_person(body: Node) -> bool:
+	return body.get("peer_id") != null and body is CharacterBody3D or body.is_in_group("npcs")
+
+
+func _strike(body: Node3D, front: Vector3, fwd: Vector3, right: Vector3, v: float, form: Dictionary, line: String, t: float) -> void:
+	var id := body.get_instance_id()
+	if t - float(_struck.get(id, -INF)) < 2.0:
+		return
+	_struck[id] = t
+	meet_stats["struck"] += 1
+	var aside := signf(right.dot(body.global_position - front))
+	if aside == 0.0:
+		aside = 1.0
+	var away := (fwd * 0.75 + right * aside * 0.55 + Vector3.UP * 0.35).normalized()
+	var combat = main.get("combat")
+	if _is_person(body):
+		var killing := v >= float(form.get("kills_at", 8.0))
+		var throw := away * minf(v * (1.0 if killing else 0.6), float(form.get("throw_cap", 30.0)))
+		var info := {"at": body.global_position + Vector3.UP * 1.0, "dir": fwd, "from": front, "floors": true, "train": line}
+		if killing:
+			info["blast"] = true
+		if body.get("peer_id") != null and body is CharacterBody3D:
+			body.shove.rpc_id(int(body.get("peer_id")), throw)
+		elif body.has_method("thrown"):
+			body.thrown(front, throw, 3.0)
+		if combat != null:
+			combat.damage(body, float(form.get("kills_harm", 1000.0)) if killing else v * float(form.get("knock_harm", 5.0)), 0, info)
+		if body is RigidBody3D and is_instance_valid(body):
+			(body as RigidBody3D).linear_velocity = throw          # (dead: thrown all the same)
+		meet_stats["killed" if killing else "knocked"] += 1
+		return
+	if body is RigidBody3D:
+		var rb := body as RigidBody3D
+		rb.sleeping = false
+		rb.linear_velocity = away * minf(v * 1.15 + 2.0, float(form.get("throw_cap", 30.0)))
+		rb.angular_velocity = Vector3.UP * aside * 1.5
+		if combat != null and rb.has_method("hurt"):
+			combat.damage(rb, v * float(form.get("crash_harm", 6.0)), 0, {"at": front, "crash": true, "train": line})
+		meet_stats["thrown"] += 1
+
+
+## Held by something heavy: wait, shove, clear, go.
+func _plough(line: String, n: int, c: Dictionary, form: Dictionary, m: Dictionary, t: float) -> bool:
+	# What it stopped for is remembered: once the shove has begun, the train stays held until
+	# that is put away, so a shoved tank is never let go of, met again and held afresh (the
+	# first run: 24 holds of under 28 s each, and the tank never cleared).
+	var at := train_at(line, n)
+	var dir := float(m["dir"])
+	var bodies: Array = m.get("bodies", [])
+	var fouls: Array = []           # [body, the right of the run] still in the way
+	var right := Vector3.RIGHT
+	for f: Array in _ahead(line, at, c, dir, form):
+		right = f[4]
+		if float(f[1]) <= float(form.get("stop_short", 6.0)) + 2.0 and (_is_heavy(f[0], form) or float(f[1]) <= 1.0):
+			fouls.append(f[0])
+			if not bodies.has(f[0]):
+				bodies.append(f[0])
+	m["bodies"] = bodies
+	var waited := t - float(m["since"])
+	var patience := float(form.get("patience", 8.0))
+	if fouls.is_empty() and (waited < patience or break_patience):
+		return _go(line, n)          # (driven off before the shove: the train goes)
+	if break_patience:
+		return false
+	var live := bodies.filter(func(b): return is_instance_valid(b))
+	if live.is_empty():
+		return _go(line, n)
+	if waited >= patience + float(form.get("clear_after", 20.0)):
+		for b: Node3D in live:
+			_clear(b, right, form)
+		return _go(line, n)
+	if waited >= patience:
+		var crawl := float(form.get("crawl", 3.0))
+		var p0 := track_point(line, at["leg"], float(at["x"]))
+		var p1 := track_point(line, at["leg"], float(at["x"]) + dir)
+		var fwd := (p1 - p0).normalized()
+		for b: Node3D in live:
+			if b is RigidBody3D:
+				var rb := b as RigidBody3D
+				rb.sleeping = false
+				var push: Vector3 = fwd * crawl
+				rb.linear_velocity = Vector3(push.x, rb.linear_velocity.y, push.z)
+		if not m.has("shoved"):
+			m["shoved"] = true
+			meet_stats["shoved"] += 1
+	return false
+
+
+## Wrecked and put away, as traffic's stranded cars are; anyone inside put out beside it, hurt.
+func _clear(body: Node3D, right: Vector3, form: Dictionary) -> void:
+	if not is_instance_valid(body):
+		return
+	var combat = main.get("combat")
+	var seats: Array = []
+	if int(body.get("driver_id") if body.get("driver_id") != null else 0) > 0:
+		seats.append(int(body.get("driver_id")))
+	var riders = body.get("riders")
+	if riders is PackedInt32Array:
+		for r in riders:
+			if r > 0:
+				seats.append(r)
+	var i := 0
+	for peer: int in seats:
+		var p: Node = main.players.get_node_or_null(str(peer))
+		if p == null:
+			continue
+		var spot: Vector3 = body.global_position + right * (2.5 + i * 0.8) + Vector3.UP * 0.5
+		p.teleport.rpc_id(peer, spot)
+		if combat != null:
+			combat.damage(p, float(form.get("cleared_harm", 30.0)), 0, {"floors": true})
+		i += 1
+	if body.has_method("put_out_driver") and int(body.get("driver_id") if body.get("driver_id") != null else 0) == 0:
+		body.put_out_driver(0)
+	if combat != null and body.has_method("hurt"):
+		combat.damage(body, 100000.0, 0, {"crash": true})
+	meet_stats["cleared"] += 1
+	body.queue_free()
+
+
+## People (players or not) standing in a platform-side doorway of a train stopped at a station.
+func _in_doorways(line: String, at: Dictionary, c: Dictionary) -> Array:
+	var car: Dictionary = c["car"]
+	var width := float(car["width"])
+	var length := float(car["length"])
+	var doors := int(car["doors"])
+	var side := 1.0 if at["leg"] == "out" else -1.0
+	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.9, float(car["door_height"]) - 0.1, float(car["door_width"]))
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	var out: Array = []
+	var seen: Dictionary = {}
+	for k in int(c["cars"]):
+		var tf := car_transform(line, at, k)
+		for i in doors:
+			var z := length * (i + 0.5) / doors - length / 2.0
+			q.transform = tf * Transform3D(Basis(), Vector3(side * (width / 2.0), float(car["floor"]) + box.size.y / 2.0 + 0.05, z))
+			for hit: Dictionary in space.intersect_shape(q, 96):          # (the car's own walls and leaves are in every answer)
+				var body = hit.get("collider")
+				if body != null and is_instance_valid(body) and not seen.has(body) and _is_person(body):
+					seen[body] = true
+					out.append([body, tf, side])
+	return out
+
+
+func _door_wait(line: String, n: int, at: Dictionary, c: Dictionary, form: Dictionary, m: Dictionary, t: float) -> bool:
+	var who := _in_doorways(line, at, c)
+	if who.is_empty():
+		return _go(line, n)
+	if t - float(m["since"]) < float(form.get("door_hold", 4.0)):
+		return false
+	var car: Dictionary = c["car"]
+	var half := float(car["width"]) / 2.0
+	for w: Array in who:
+		var body: Node3D = w[0]
+		var tf: Transform3D = w[1]
+		var side: float = w[2]
+		var local: Vector3 = tf.affine_inverse() * body.global_position
+		if absf(local.x) < half:
+			local = Vector3(side * (half - 0.7), float(car["floor"]) + 0.05, local.z)       # in
+		else:
+			local = Vector3(side * (half + 0.8), local.y + 0.05, local.z)                 # out, onto the platform
+		var to: Vector3 = tf * local
+		if body.get("peer_id") != null and body is CharacterBody3D:
+			body.teleport.rpc_id(int(body.get("peer_id")), to)
+		else:
+			body.global_position = to
+		meet_stats["door_moved"] += 1
+	return _go(line, n)
+
+
+## A rider standing on a car's roof as it comes to a portal: knocked off and hurt, unless
+## they are low enough to pass under the box's roof (`clear` less the car's height).
+func _roof(line: String, n: int, at: Dictionary, c: Dictionary, form: Dictionary) -> void:
+	if main.get("players") == null or absf(float(at["v"])) < 0.3:
+		return
+	var car: Dictionary = c["car"]
+	var prefix := "Train_%s_%d_" % [line, n]
+	var dir := signf(float(at["v"]))
+	var room := float(form.get("box", {}).get("clear", 4.5)) - float(car["height"])
+	for p: Node in main.players.get_children():
+		var on := str(p.get("aboard")) if p.get("aboard") != null else ""
+		if not on.begins_with(prefix):
+			continue
+		var feet: Vector3 = p.get("aboard_at")
+		if feet.y < float(car["height"]) - 0.3:
+			continue
+		var k := int(on.get_slice("_", on.get_slice_count("_") - 1))
+		var step := float(car["length"]) + float(car["gap"])
+		var mid := float(at["x"]) + (k - (int(c["cars"]) - 1) / 2.0) * step
+		var here := mid - feet.z              # (a car's -z points along the run on both legs: car_transform)
+		var ahead_x := here + dir * maxf(absf(float(at["v"])) * 0.15, 1.0)
+		if lines.lie_at(line, here) == "under" or lines.lie_at(line, ahead_x) != "under":
+			continue
+		var tall := 1.8
+		var col = p.get("col")
+		if col is CollisionShape3D and (col as CollisionShape3D).shape is CapsuleShape3D:
+			tall = ((col as CollisionShape3D).shape as CapsuleShape3D).height
+		if tall < room:
+			meet_stats["roof_passed"] = int(meet_stats.get("roof_passed", 0)) + 1
+			continue
+		var id := p.get_instance_id()
+		var t := now()
+		if t - float(_struck.get(id, -INF)) < 2.0:
+			continue
+		_struck[id] = t
+		var right := (track_point(line, at["leg"], here + 1.0) - track_point(line, at["leg"], here)).normalized().cross(Vector3.UP)
+		var along_run := (track_point(line, at["leg"], here + dir) - track_point(line, at["leg"], here)).normalized()
+		p.shove.rpc_id(int(p.get("peer_id")), right * 6.0 + Vector3.UP * 2.0 + along_run * absf(float(at["v"])) * 0.5)
+		var combat = main.get("combat")
+		if combat != null:
+			combat.damage(p, float(form.get("roof_harm", 60.0)), 0, {"floors": true, "train": line})
+		meet_stats["roof_knocked"] = int(meet_stats.get("roof_knocked", 0)) + 1
 
 
 # --- the stand-in cars: plain grey boxes ---

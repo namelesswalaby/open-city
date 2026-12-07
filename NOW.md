@@ -35,7 +35,6 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 108, the metro L7: the train meets things · core/trains.gd, core/lines.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 23:18
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; walaby: "if we ... · the files its item names · since 2026-12-06 23:25
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
 - Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers start from the ... · the files its item names · since 2026-12-06 23:59

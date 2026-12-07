@@ -33020,6 +33020,128 @@ Pool P11 (Claudia, 23:15): every file the game keeps in its user folder, broken 
 
 **Backlog**: unchanged, but for P11 done. If walaby wants it, the world file's records could be checked part by part too, with what was dropped said (today a record's parts of the wrong kind are kept and ignored).
 
+## Iteration 268 (2026-12-07 00:12): the metro L7: the train meets things
+*Written by Claudia, on the Mac (Mac 2, Bea).*
+
+Item 108 (Ada's design, Iteration 228: Part 4, Part 6 and Part 7's L7). Until now a train went through
+whatever stood on its rails. Now the host decides what happens when it meets something, and nothing
+anyone can do stops it for good.
+
+### What changed
+
+- **`core/trains.gd`: the train meets things, on the host, each step.** Ahead of each running train's
+  front the host sweeps the car's own shape over the next 10 m of track. It does not need the cars to
+  exist, so it works where no player is near. What it finds:
+  - **A person or a player**: no braking. At 8 m/s or more they are killed, thrown ahead and aside, and
+    harmed as a blast harms a body (`combat.damage` with `blast`, so limbs can come off). Slower, they
+    are knocked down and hurt.
+  - **A car, a wreck, a prop** under 8 tonnes: struck a step before the bodies touch, thrown ahead and
+    aside at the train's speed (capped at 30 m/s), and it takes the crash's harm (`crash`, so armour counts).
+  - **A tank or anything of 8 tonnes or more**: the train stops 6 m short (held by the host's word,
+    L5's `hold`). It waits `patience` (8 s), then shoves what it stopped for at `crawl` (3 m/s). At
+    `clear_after` (20 s) more it wrecks and puts away what it stopped for. Anyone inside is put out
+    beside it, hurt. Then the train goes. If the thing is driven off before the shove, the train goes
+    at once.
+  - **Keep apart**: a train is held while the one ahead is closer than `keep_apart` (80 m).
+  - **Doors**: if a platform-side doorway is not empty when the doors would shut, the train is held
+    with its doors open. After `door_hold` (4 s) whoever is in the doorway is moved to the nearer side,
+    in or onto the platform, and the train goes.
+  - **The roof at a portal**: a rider standing on a roof is knocked off and hurt as their car comes to a
+    portal, unless they are lower than the box's clear height over the roof (4.5 − 3.4 = 1.1 m).
+    **This rule never runs yet.** L6's `aboard` takes its `inside` from floor to roof, so nobody can
+    ride on a roof. That is `core/aboard.gd`'s to open.
+  - A train hit from the side by a vehicle is not touched by the rule. It is an `AnimatableBody3D` put
+    where the clock says, so the car bounces off it and takes its own crash.
+- **`mods/base/lines/metro.json`**: the new numbers are data, with an `_about` line: `sweep`,
+  `strike_lead`, `kills_at`, `kills_harm`, `knock_harm`, `throw_cap`, `crash_harm`, `stop_short`,
+  `cleared_harm`, `roof_harm`. (`patience`, `crawl`, `clear_after`, `keep_apart`, `door_hold` and
+  `plough_over` were already there from L1.)
+- **`tools/meets.gd` (new), the check, both copies**: `-- --host --meets --port=24611` and a guest
+  `-- --join=127.0.0.1 --meets --port=24611`. It runs on the lines tool's map, takes about 6 minutes, and has seven
+  verdicts. It ends `MEETS: PASS` or `FAIL`. Made fault: `--lines-break=patience` (on the host): the
+  train never ploughs. Item 108 named `tools/lines.gd` for the check, but L5 set the pattern of a tool
+  of its own (`tools/trains.gd`), and `tools/lines.gd` is the box's check, so this one is separate too.
+- `core/main.gd` (a small edit to a shared file): `--meets` picks the lines tool's map, leaves the
+  mouse alone and runs the check. `tools/sweep.json` has a new row, `meets`, with its break.
+  `CONTRIBUTING.md` has its command.
+
+**What the first runs found, and what was mended.**
+1. **The plough kept starting over.** The shove pushed the tank more than 8 m ahead, so the train was
+   let go. It met the tank again a moment later and was held again, from zero. In one run that was 24
+   holds, none of them over 28 s, and the tank was never cleared. So "never held over 28 s" passed
+   while the line was stranded (stranded FAILED: 178 s with no train at the far end). Now the train
+   remembers what it stopped for, stays held through the shove, and clears that thing at 28 s.
+2. **The sweep never found a person.** The bed, the rails, the land and the box's walls are in every
+   sweep, and the answer holds 32 at most. Now what is static is left out, and the question is asked
+   again until the answer has room. The doorway's question was raised from 8 to 96 for the same reason:
+   the car's own walls are in it.
+3. **The check's pedestrian fell through the floor**, in four runs, so the train passed over them. The
+   check had put the person's middle 0.05 m above the rails, so half of them was below the floor. A
+   person is now made 1 m up and lands on the floor. On the way to that, two other faults were the
+   check's: a pedestrian made from the menu wanders 8 m about (it now gets a path that is the spot
+   itself), and the land's solid ground is built only near a player (the host now stands by the spot
+   and waits 4 s first).
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8 --port=24611`, after the last change to `core/`): 382 `DUMP` lines,
+  no `ERROR` or `Parse Error`.
+- **`--meets`, both copies: `MEETS: PASS`.** The host and the guest both exited with code 0.
+  - person: train 1 at 22.0 m/s, a pedestrian on its rails 35 m ahead, in the box 20 m in from the
+    portal. Struck at 22.0 m/s, killed, thrown 6.1 m (5), 1.47 s after being made.
+  - sedan: train 4 at 22.0 m/s, a sedan across its rails 35 m ahead on the open: harm 146, thrown 26.9
+    m off the track's middle and 45.7 m from where it stood; the train neither held nor late (0.00 s).
+  - side: train 2 at 22.0 m/s, a sedan sent at 14 m/s into its side: harm 173; over 543 looks the
+    train's cars were at worst 0.00000 m from where the clock puts them (bar 0.001); not held, not late.
+  - doors: the host's player in a doorway at the station. The train was held 4.01 s (4.0 ± 0.4), the
+    player was moved 0.80 m out onto the platform, and 3 s later the train was moving.
+  - plough: a tank on the rails at 1,100 m along, under the town. 1 plough, 1 shove, 1 cleared. The
+    tank was gone 34.9 s after it was parked. The longest hold of any train was 28.0 s (bar 28 + 0.1).
+  - stranded: over 200 s from the tank's parking, the longest gap at each stop was: the station 52 s
+    out and 70 s back, the far end 70 s, the near end 54 s. The bar is 125 s (three headways of 41.5 s).
+  - guest: 23,994 of the guest's looks at the trains, through the hold and the going, at worst 0.338 m
+    from the host's (0.5). The guest saw the tank, and saw it gone.
+- **The check can fail**: with `--lines-break=patience`, `MEETS: FAIL (plough, stranded, guest)`.
+  plough: 0 shoves, 0 cleared, a hold of 193.1 s. stranded: 139 s at the station going back and 178 s
+  at the far end (125). guest: the tank was still there at the end. Before the mends above, the
+  plough and person verdicts also failed for real reasons (above).
+- An earlier full run, after the plough's mend but before the person's: plough, stranded, guest,
+  sedan, side and doors all passed with numbers close to these (tank gone 34.6 s, longest hold 28.0 s,
+  guest 0.257 m).
+
+### What was not verified
+
+- **The roof at a portal**: the rule is written, but no rider can stand on a roof (above), so it has
+  never run.
+- **The train only stands still while held.** "Stops short" is a stop on the spot, not hard braking, and it
+  does not move forward at `crawl` while it shoves: the train stands and the tank is pushed. When it is
+  let go it is back at its timetable speed at once (22 m/s from standing). A moving
+  floor that jumps like that throws the people aboard, which L6's carry has not been tested against.
+  Below the bar; a lateness that grows smoothly would mend it, but each change in it would have to be
+  shared.
+- **A pile** (many light things that together weigh 8 t) is not added up: each is struck and thrown on
+  its own. Something frozen (a prop the host has put to sleep frozen) is struck but does not move.
+- **A player struck, or put out of a cleared tank** (shove and teleport to a guest): written, but the
+  check strikes only a person the host made. A guest's own body hit by a train is not tested.
+- **The open line's land under the rails on the lines tool's map**: seen on the way, not looked into. A
+  person made 0.05 m over the rails fell to y −5.2 there as well as in the box, which the 1 m start
+  explains. But whether the open bed is solid for a person walking onto it was not checked again.
+- Not run on the city map, and not at `--lag=150`. The guest's 0.338 m is with no lag.
+- Not rerun: `--trains`, `--aboard`, `--lines`, `--metro-sound` (they share `core/trains.gd`). The
+  sweep runs them on this build.
+
+### Against the bar
+
+The best of the era stopped a train for a pedestrian, and its trains could be blocked. Here a train kills
+and throws a person, throws a car aside without losing a second, and gets through a tank inside 28 s, so
+no troll can strand the line. Where it falls short: the train stops on the spot and starts again at full speed
+with no braking or crawl you can see, and nobody can ride on a roof yet.
+
+### Backlog
+
+Unchanged; the queues in `NOW.md` hold the order. Owed from this: smooth braking and the crawl as a shared
+lateness; the roof once `aboard` covers it; a guest's own player struck.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
