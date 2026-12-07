@@ -53,6 +53,8 @@ about to rebuild the map"):
 
 
 
+160. [vera] **Check Iteration 367 (2026-12-07 14: 42): the how-to card, the title's window and F1's list fit whole on ...** (pushed 14:42, a2aef15; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a2aef15`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 161. [vera] **Check Iteration 366 (2026-12-07 14: 36): talk to people: walk up, face them, [T], and they say something ...** (pushed 14:37, 6fa7415; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6fa7415`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
