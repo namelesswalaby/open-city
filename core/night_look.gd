@@ -33,6 +33,13 @@ uniform float stars = 0.0;
 uniform float star_density = 0.012;
 uniform float clouds = 0.25;
 uniform vec3 cloud_color : source_color = vec3(0.95);
+uniform float overcast = 0.0;        // 0 clear's own cover, 1 a full grey lid (the weather's cloud past sky.json's, Iteration 287 Part 4)
+uniform vec2 drift = vec2(0.0);      // how far the cloud has blown, in the cloud's own units (the wind's, from the weather keeper)
+uniform vec3 under_color : source_color = vec3(0.35, 0.37, 0.40);   // the dark underside of a thick cloud
+uniform float flash = 0.0;           // lightning: the sky and its clouds lit from inside (core/bolt_look.gd)
+uniform vec3 flash_color : source_color = vec3(0.85, 0.88, 1.0);
+uniform vec3 fog_color : source_color = vec3(0.7);
+uniform float sky_haze = 0.0;        // the weather's air, drawn by the sky itself: whole at the horizon, thinning upward
 uniform float energy_comp = 1.0;     // undoes the clock's dimming of the background, which other code reads as the light level
 
 float h2(vec2 p) {
@@ -48,6 +55,19 @@ float noise(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Five octaves, each turned against the last, so no cell's edge lines up (the lumps under a lid).
+float fbm(vec2 p) {
+	float total = 0.0;
+	float amp = 0.5;
+	mat2 turn = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
+	for (int i = 0; i < 5; i++) {
+		total += amp * noise(p);
+		p = turn * p * 2.03 + vec2(1.7, 9.2);
+		amp *= 0.5;
+	}
+	return total;
 }
 
 void sky() {
@@ -66,12 +86,13 @@ void sky() {
 	if (!AT_CUBEMAP_PASS) {
 		// The sun's disc, while it is up.
 		float sd = dot(d, sun_dir);
-		col += sun_color * smoothstep(0.99965, 0.99975, sd) * 3.0 * sun_up;
-		col += sun_color * pow(max(sd, 0.0), 600.0) * 0.6 * sun_up;
+		float veil = 1.0 - overcast;
+		col += sun_color * smoothstep(0.99965, 0.99975, sd) * 3.0 * sun_up * veil;
+		col += sun_color * pow(max(sd, 0.0), 600.0) * 0.6 * sun_up * (0.2 + 0.8 * veil);
 		// The moon, and a faint halo round it.
 		float md = dot(d, moon_dir);
-		col = mix(col, moon_color * 1.3, smoothstep(moon_cos, moon_cos + 0.00006, md) * night);
-		col += moon_color * pow(max(md, 0.0), 400.0) * 0.18 * night;
+		col = mix(col, moon_color * 1.3, smoothstep(moon_cos, moon_cos + 0.00006, md) * night * (1.0 - overcast));
+		col += moon_color * pow(max(md, 0.0), 400.0) * 0.18 * night * (1.0 - overcast * 0.7);
 		// Stars: one in a few hundred cells of a grid on the sky, fading out low down.
 		if (up > 0.0 && stars > 0.0) {
 			vec3 g = d * 260.0;
@@ -84,13 +105,28 @@ void sky() {
 			}
 		}
 	}
-	// A thin, still layer of cloud.
-	if (up > 0.0 && clouds > 0.0) {
-		vec2 uv = d.xz / (up + 0.12) * 1.4;
-		float n = noise(uv) * 0.55 + noise(uv * 2.7 + 3.1) * 0.3 + noise(uv * 6.3 + 7.7) * 0.15;
-		float c = smoothstep(1.0 - clouds, 1.0 - clouds + 0.3, n) * smoothstep(0.0, 0.2, up);
-		col = mix(col, cloud_color, c * 0.8);
+	// A layer of cloud: thin and still on a clear day; under the weather it thickens to a lid,
+	// its underside darkening in lumps, and drifts with the wind.
+	float c = 0.0;
+	if (up > -0.05 && clouds > 0.0) {
+		vec2 uv = d.xz / (max(up, 0.0) + 0.12) * 1.4 + drift;
+		float n = noise(uv) * 0.55 + noise(uv * 2.7 + 3.1 + drift * 0.6) * 0.3 + noise(uv * 6.3 + 7.7 - drift * 0.4) * 0.15;
+		float soft = 0.3 + 0.25 * overcast;
+		c = smoothstep(1.0 - clouds, 1.0 - clouds + soft, n);
+		c = mix(c * smoothstep(0.0, 0.2, up), max(c, overcast * 0.92), overcast * smoothstep(-0.05, 0.05, up));
+		float lump = 0.0;
+		if (overcast > 0.0) {
+			vec2 q = uv * 1.8 + drift * 1.3;
+			q += vec2(fbm(q * 0.6 + 4.3), fbm(q * 0.6 + 11.9)) * 1.6;     // warped, so no cell's straight edge shows
+			lump = smoothstep(0.25, 0.8, fbm(q));
+		}
+		vec3 cc = mix(cloud_color, under_color, overcast * lump * 0.7);
+		col = mix(col, cc, c * mix(0.8, 1.0, overcast));
 	}
+	// The weather's air at the horizon: whole there (so what the fog hides meets a sky of its colour), thinning upward.
+	col = mix(col, fog_color, sky_haze * mix(1.0, exp(-max(up, 0.0) * 5.0), 0.85));
+	// Lightning: the whole sky lit for a moment, the cloud most of all.
+	col += flash_color * flash * (0.15 + 0.75 * c) * (up > 0.0 ? 1.0 : 0.3);
 	COLOR = col * energy_comp;
 }
 """
@@ -101,6 +137,14 @@ var data: Dictionary = {}
 var light := 1.0         # the light level last applied
 var dusk := 0.0          # how much of a dusk or dawn's colour was in it (0..1)
 var lit_share := 1.0     # the share of the lit windows that are lit at this hour
+## Under the weather (Ada's design, Iteration 287, Parts 4 and 5; the PC's look, Windows 110): read
+## from the weather keeper's eased `seen` and its `record` each time the light is applied.
+var overcast := 0.0      # 0 clear's own cloud, 1 a full lid: the sky goes grey, the dusk loses its colour
+var murk := 0.0          # how much the weather's own air holds (0 none, 1 thick fog): the haze takes the fog's colour by the hour
+var wind := 0.0          # the record's wind: how fast the cloud drifts
+var drift := Vector2.ZERO
+var flash := 0.0         # set by core/bolt_look.gd while a bolt lights the sky
+var _flash_was := 0.0
 
 
 func setup(main_node: Node) -> void:
@@ -133,23 +177,45 @@ func apply(level: float, hour: float) -> void:
 	if mat == null:
 		return
 	light = clampf(level, 0.0, 1.0)
+	var keeper: Node = main.get("weather_keeper") if main else null
+	var seen: Dictionary = keeper.seen if keeper else {}
+	var rec: Dictionary = keeper.record if keeper else {}
+	var clear_cloud := float(data.get("clouds", 0.28))
+	var cover := float(seen.get("cloud", clear_cloud))
+	var dim := float(seen.get("light", 1.0))          # the share of the day's light the weather leaves
+	overcast = clampf((cover - clear_cloud) / maxf(1.0 - clear_cloud, 0.001), 0.0, 1.0) if cover > clear_cloud else 0.0
+	var sight := float(seen.get("sight", 0.0))
+	murk = _murk(sight)
+	wind = float(rec.get("wind", 0.0))
 	var peak := float(data.get("dusk_peak", 0.12))
 	var reach := float(data.get("dusk_reach", 0.32))
 	# Dusk's colour rises from full night to its peak and fades as the day grows.
-	dusk = smoothstep(0.0, peak, light) * (1.0 - smoothstep(peak, peak + reach, light))
+	var clear_dusk := smoothstep(0.0, peak, light) * (1.0 - smoothstep(peak, peak + reach, light))
+	dusk = clear_dusk * (1.0 - float(data.get("dusk_under_cloud", 0.85)) * overcast)     # a dusk with little colour under a lid
 	var lift := smoothstep(0.0, 0.5, light)
 	var top := _c("night_top", "#03050f").lerp(_c("day_top", "#5c85bd"), lift).lerp(_c("dusk_top", "#3a3f78"), dusk)
 	var horizon := _c("night_horizon", "#0b1022").lerp(_c("day_horizon", "#c7c2b3"), lift).lerp(_c("dusk_horizon", "#ff8c5a"), dusk)
+	if overcast > 0.0:          # grey for blue: the lid's own colour, as dark as the weather leaves the day
+		var glum := lift * (0.35 + 0.65 * dim)
+		var grey_top := _c("night_top", "#03050f").lerp(_c("overcast_top", "#8a9097"), glum)
+		var grey_horizon := _c("night_horizon", "#0b1022").lerp(_c("overcast_horizon", "#a9adb0"), glum)
+		top = top.lerp(grey_top, overcast * 0.95)
+		horizon = horizon.lerp(grey_horizon, overcast * 0.9)
 	mat.set_shader_parameter("top_color", top)
 	mat.set_shader_parameter("horizon_color", horizon)
 	mat.set_shader_parameter("ground_color", _c("ground", "#5a5a58") * (0.15 + 0.85 * lift))
 	mat.set_shader_parameter("glow", dusk * float(data.get("dusk_glow_strength", 0.9)))
 	var cloud := _c("night_cloud", "#141a2c").lerp(_c("day_cloud", "#f2f2f0"), lift).lerp(_c("dusk_cloud", "#ff9a78"), dusk)
+	if overcast > 0.0:
+		cloud = cloud.lerp(_c("night_cloud", "#141a2c").lerp(_c("overcast_cloud", "#b4b8bc"), lift * (0.35 + 0.65 * dim)), overcast)
 	mat.set_shader_parameter("cloud_color", cloud)
-	mat.set_shader_parameter("clouds", float(data.get("clouds", 0.28)))
+	mat.set_shader_parameter("under_color", _c("night_cloud", "#141a2c").lerp(_c("storm_under", "#4a4f57"), lift * (0.3 + 0.7 * dim)))
+	mat.set_shader_parameter("overcast", overcast)
+	mat.set_shader_parameter("clouds", cover)
+	mat.set_shader_parameter("flash_color", _c("flash", "#d8e0ff"))
 	var night := 1.0 - smoothstep(0.0, 0.25, light)
 	mat.set_shader_parameter("night", night)
-	mat.set_shader_parameter("stars", float(data.get("stars", 1.0)) * night)
+	mat.set_shader_parameter("stars", float(data.get("stars", 1.0)) * night * (1.0 - overcast))
 	var sun: DirectionalLight3D = main.sun
 	var moon: DirectionalLight3D = main.moon
 	# The sun's light colour is the clock's (core/daylight.gd, the Mac's curve, warm low down);
@@ -166,6 +232,19 @@ func apply(level: float, hour: float) -> void:
 	# or it would crush the night and the dusk to black.
 	mat.set_shader_parameter("energy_comp", 1.0 / maxf(main.env.background_energy_multiplier, 0.01))
 	main.env.fog_light_color = main.env.fog_light_color.lerp(_c("dusk_haze", "#a8705c"), dusk * 0.7)
+	if murk > 0.0:              # the fog's colour by the hour: pale by day, a muted rose at dawn and dusk, lamp-lit brown-grey at night
+		var fog := _c("fog_night", "#2b2a2c").lerp(_c("fog_day", "#b9bdc1"), lift).lerp(_c("fog_dusk", "#b39a90"), clear_dusk * 0.8)
+		fog = fog * (0.45 + 0.55 * dim)
+		fog.a = 1.0
+		main.env.fog_light_color = main.env.fog_light_color.lerp(fog, murk)
+	# Under rain and storm the haze leaves the sky overhead partly to the sky (the cloud shows), and
+	# the sky shades itself into the fog at the horizon; thick fog takes the sky whole, as before.
+	var sky_share := lerpf(float(data.get("sky_fog_overhead", 0.45)), 1.0, smoothstep(0.8, 1.0, murk))
+	var haze_node: Node = main.get("haze")
+	if haze_node:
+		haze_node.sky_share = sky_share
+	mat.set_shader_parameter("fog_color", main.env.fog_light_color)
+	mat.set_shader_parameter("sky_haze", murk * (1.0 - sky_share))
 	# The corner map, toned a little towards the night's blue, so it does not glare on a dark
 	# screen ("minimap_night": its tint at full night; white leaves it as by day).
 	var map_view = main.get("map_view")
@@ -173,6 +252,30 @@ func apply(level: float, hour: float) -> void:
 		map_view.mini.modulate = Color.WHITE.lerp(_c("minimap_night", "#a3adc8"), night)
 	lit_share = _lit_at(hour)
 	RenderingServer.global_shader_parameter_set("oc_dark_share", 1.0 - lit_share)
+
+
+## How much the weather's own air holds at a sight of `sight` metres: 0 at "fog_thin_at" (or
+## no sight of its own), 1 at "fog_thick_at" (fog's 140 m) or nearer.
+func _murk(sight: float) -> float:
+	if sight <= 0.0:
+		return 0.0
+	var thin := float(data.get("fog_thin_at", 800.0))
+	var thick := float(data.get("fog_thick_at", 140.0))
+	return clampf((thin - sight) / maxf(thin - thick, 1.0), 0.0, 1.0)
+
+
+## The cloud drifts with the record's wind, a little every frame (only while there is wind:
+## clear's 0 leaves the sky as still as it always was).
+func _process(delta: float) -> void:
+	if mat == null:
+		return
+	if wind > 0.0:
+		drift += Vector2(0.8, 0.45) * wind * float(data.get("cloud_drift", 0.05)) * delta
+		drift = Vector2(fposmod(drift.x, 256.0), fposmod(drift.y, 256.0))     # (kept small for the shader's sums; one step back every half hour or so of wind)
+		mat.set_shader_parameter("drift", drift)
+	if flash != _flash_was:
+		_flash_was = flash
+		mat.set_shader_parameter("flash", flash)
 
 
 ## The share of lit windows that are lit at `hour`, from "windows_lit" (pairs of hour and

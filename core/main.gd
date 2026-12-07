@@ -527,6 +527,11 @@ func _ready() -> void:
 			night_look_tool.name = "NightLookCheck"
 			add_child(night_look_tool)
 			night_look_tool.run(self)
+		elif arg == "--skylook":         # check: the PC's weather looks, the sky under cloud, the fog's look, the bolt (tools/sky_look.gd), then quit
+			var sky_look_tool: Node = load("res://tools/sky_look.gd").new()
+			sky_look_tool.name = "SkyLookCheck"
+			add_child(sky_look_tool)
+			sky_look_tool.run(self)
 		elif arg == "--blood":           # development tool, both halves (host and a guest): blood on the ground and a round through a car door (tools/blood.gd), then quit
 			var blood_tool: Node = load("res://tools/blood.gd").new()
 			add_child(blood_tool)
@@ -1658,6 +1663,12 @@ func _build_environment() -> void:
 	weather_keeper.name = "WeatherKeeper"
 	weather_keeper.main = self
 	add_child(weather_keeper)
+	fog_glow = load("res://core/fog_glow.gd").new()       # the PC's weather looks (Windows 109): a glow round each lamp in the murk...
+	fog_glow.setup(self, night_look.data)
+	world.add_child(fog_glow)
+	bolt_look = load("res://core/bolt_look.gd").new()     # ...and lightning's bolt, flash and scorch (the keeper calls strike(), WS7)
+	bolt_look.setup(self)
+	world.add_child(bolt_look)
 
 
 ## Every key and pad button, from the mods' controls/ folder (core/controls.gd).
@@ -4634,6 +4645,8 @@ func toast(text: String) -> void:
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
 var night_look: Node                    # core/night_look.gd: the sky and the colour of the light
+var fog_glow: Node                      # core/fog_glow.gd: lamps' glow in the weather's murk
+var bolt_look: Node                     # core/bolt_look.gd: a lightning strike's look (bolt, flash, scorch)
 const HAZE := Color(0.78, 0.76, 0.70)
 const FAR_HAZE := 0.8            # how much the haze hides at its thickest on the ground (core/haze.gd thins it in the air); the rest is the far view showing through
 const NIGHT_HAZE := Color(0.035, 0.04, 0.06)

@@ -46,6 +46,8 @@ var weather_top := 0.0
 var held := 0.0            # how much of the weather's air holds at this eye (0 to 1), this frame
 var _weathered := false
 var hide_beyond := INF     # beyond this many metres the air hides everything (the keeper hides what is wholly past it); INF: nothing
+var sky_share := 1.0       # how much of the weather's fog the sky takes overhead (core/night_look.gd sets it: under rain and storm
+						   # the sky shades itself into the fog's colour at the horizon, so a tower's outline still goes, and the cloud shows above)
 
 
 ## Take the map's own numbers, if it gives any.
@@ -98,7 +100,7 @@ func apply_at(cam: Camera3D) -> float:
 		end = lerpf(end, minf(ground_end, s), held)
 		density = lerpf(density, lerpf(THICK, 1.0, k), held)
 		env.fog_depth_begin = lerpf(view * 0.25, minf(view * 0.25, s / 5.0), held)
-		env.fog_sky_affect = held * k
+		env.fog_sky_affect = held * k * sky_share
 		if held >= 1.0 and k >= 1.0:
 			hide_beyond = end
 	env.fog_depth_end = end

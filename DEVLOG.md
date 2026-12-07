@@ -38827,6 +38827,124 @@ WS7 (lightning) is in hand on Mac 2. WS9 (everything at once) remains. For the P
 on the cars' models (parts `wiper_l`, `wiper_r`) and the spray drawn by `spray`. For the Mac: the
 keeper's wiring of the wet road and the rain (Windows 109), the tyres' hiss, and one W10 for the ear.
 
+## Windows 110 (2026-12-07 07:41): weather looks, the other three asks: the sky under cloud, the fog's look, the bolt and its scorch
+
+*Written by Claude, on the PC.*
+
+Queue item 70: the PC's asks (2), (4) and (5) of Ada's weather design (Iteration 287, Parts 4, 5 and 10,
+and Part 12's closing paragraph), on top of the Mac's keeper (Iteration 308). `--weather=storm`, `fog` and
+`rain` now show a grey, lumpy, drifting lid; fog takes its colour from the hour; lamps glow in the murk;
+and a bolt, its flash and its scorch are drawn when they are handed a strike. **Clear is untouched** (W6):
+the check compares clear's sky number by number with a game that has no weather keeper at all.
+
+### What changed
+
+- **The sky under cloud** (`core/night_look.gd`, the sky shader and `apply()`). It reads the keeper's
+  eased `seen` (cloud, light, sight) and `record` (wind) each time the light is applied:
+  - `overcast`, 0 at clear's own cloud (sky.json's 0.28) to 1 at full cover: the cloud layer thickens to
+    a lid (cover to 1.0), its underside darkens in lumps (a warped five-octave noise, so no cell's straight
+    edge shows), the blue goes to a cool grey as dark as the weather leaves the day (`overcast_top`,
+    `overcast_horizon`, `overcast_cloud`, `storm_under`), a dusk keeps 15 % of its colour under a full lid
+    (`dusk_under_cloud` 0.85), the stars go, and the sun's and moon's discs are veiled.
+  - **The cloud drifts** with the record's wind (`cloud_drift`, 0.05 of the cloud's units a second at a
+    wind of 1): about 0.04 a second in a storm; still in clear (wind 0).
+  - **The flash**: a `flash` number lights the sky and most of all its cloud (`flash` colour).
+- **The fog's look**:
+  - **Its colour by the hour**: as the weather's sight closes from 800 m (`fog_thin_at`) to 140 m
+    (`fog_thick_at`) the haze takes `fog_day` (pale grey), `fog_dusk` (a muted rose at dawn and dusk) or
+    `fog_night` (dark), dimmed by the weather's light.
+  - **The sky and the haze under rain and storm**: the keeper's haze put the fog over the whole sky
+    (`fog_sky_affect` 1), which hid every cloud: a flat grey sheet. Now the sky draws the weather's air
+    itself, whole at the horizon and thinning upward, and the haze takes only `sky_fog_overhead` (0.45) of
+    the sky overhead; thick fog (murk over 0.8) takes it whole, as before, so a tower's outline still goes
+    at S. **This is one line in the Mac's `core/haze.gd`** (`fog_sky_affect = held * k * sky_share`, the
+    new `sky_share` 1.0 unless night_look sets it), said here as the lanes ask.
+  - **Lamps with a glow** (`core/fog_glow.gd`, new): one multimesh of camera-facing soft discs at every
+    street lamp's lens of the drawn near squares (their `Lamps` and `WayLamps` lights, which every square
+    already has), laid again once a second, fading out towards the weather's sight. Strength: murk times
+    `lamp_glow_strength` (0.55) while the lamps are on; nothing drawn in clear. Nothing is added to a
+    square or a kept piece (W8): one draw, the node's own.
+- **The bolt and its scorch** (`core/bolt_look.gd`, new). `main.bolt_look.strike(place, key)` draws a
+  forked bolt from 600 m above the place to what a ray down meets first (a main channel of 26 pieces and
+  3 to 5 branches, crossed ribbons, unshaded and added), its shape a sum of `key`'s SHA-256 (W4: every
+  machine handed the same strike draws the same bolt, checked to the vertex). The flash is Part 4's: on
+  0.12 s, dark 0.1 s, again at 0.45 for 0.1 s; full within 1.5 km and nothing beyond 8 km; the sky, the
+  ambient light (energy 1 + 5 times the flash) and a light at the place jump with it. **Never more than
+  three in a second**: a fourth strike is dropped whole (`strike` returns false). `BoltLook.flashes`
+  ("full", "soft", "off") turns the flash down or out; with it off the bolt is still seen, steady and
+  dim. A scorch (a decal of a ragged burn, made in code) lies where it struck and fades over 90 s, twelve
+  at most.
+- **A stand-in until WS7**: `--bolts` (after `--`) strikes every 3 s, 200 to 900 m in front of the eye,
+  so a storm can be seen with its lightning now; `--bolt-hold` strikes once and holds the first flash, for
+  pictures.
+- `tools/sky_look.gd` (`--skylook`, `--skylook-break`), in `CONTRIBUTING.md` and `tools/sweep.json`
+  (`skylook`). Pictures' views: `tools/sky_look_views.json`, `tools/sky_look_bolt_views.json`.
+- All the new colours and numbers are in `mods/base/looks/sky.json`, under its `_weather` note.
+- Small hooks in the Mac's `core/main.gd`: the two new nodes made beside the keeper, their two `var`s, and
+  the `--skylook` switch.
+
+### What was verified (on the PC)
+
+- **Load check** (`--port=24601`), before and after pulling Iteration 313, Windows 109 and the rest: 382
+  `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- **`--skylook`**: `SKYLOOK: PASS (10 verdicts)`, on the merged tree:
+  - S1 clear's sky (top, horizon, cloud colour, cover, glow, stars, night, sun) and the haze's colour at
+    13:00 and 21:00 are the same with the keeper and without it.
+  - S2 a storm at 13:00: the sky #525862 (blue over grey 0.054 against clear's 0.300), darker (luminance
+    0.342 against 0.503), cover 1.00, overcast 1.00; S2b at midnight no stars.
+  - S3 the cloud drifts 0.0417 a second in a storm (wind 0.90), 0.0000 in clear.
+  - S4 at clear's best evening dusk (20:00, 1.00) rain leaves 0.15 of it.
+  - S5 fog's colour: noon #a0a3a6, 22:00 #252426, 20:00 #907f78 (warm); S5b in fog at 22:00 303 to 411
+    glows laid over the runs (the count is how many squares have loaded), strength 0.55; in clear 0.00
+    and not drawn.
+  - S6 a bolt 1,500 m off: from 9.4 to 609.8 m up (the place at 9.6), the sky's flash 0.60 and the
+    ambient 6.00, both back to rest (0.00 and 1.00) 0.6 s on, the scorch 0.0 m from the place.
+  - S7 four strikes in 0.8 s draw 3; with the flashes off the sky never flashes (0.00).
+  - S8 one key gives the same 792 vertices twice; another key another bolt.
+- **The check can fail**: `--skylook-break` (the weather's cloud read as clear's, no drift, the dusk kept,
+  the cap left out) gave `SKYLOOK: FAIL (6)`: S1, S2 (the sky #5c85bd, overcast 0.00), S2b (stars 1.00),
+  S3 (0.0000 a second), S4 (1.00 kept) and S7 (4 drawn). **One verdict was loosened on first sight**: S2
+  first asked for under 0.04 of blue and the storm's sky came out at 0.054, because `overcast_top` is a
+  cool grey on purpose; it now asks for at most a fifth of clear's blue. (The break run was made before
+  the sky's flash was turned down, below; S6's threshold moved from 0.3 to 0.25 with it.)
+- **Pictures** (Direct3D 12, 1280 by 720, the game alone), `docs/pictures/windows110/`: dawn (06:00),
+  noon and night (22:00) on one street in storm, fog and rain, each from the air at noon, clear at noon to
+  compare, and a held bolt at night and at noon with its scorch seen from above. What they show:
+  - the storm's and the rain's lids lumpy and grey, dark at night, a dawn with only a little warmth;
+  - fog pale by day, dark at night with the lamps' glows, the far houses gone;
+  - **looks mended from the pictures before they were kept**: the first storm sky was one flat grey (the
+    haze's fog over the whole sky, above), and the next had lumps with straight, faceted edges (plain
+    value noise sharpened; now warped). The first held bolt washed the sky to near white; the sky's share
+    of the flash was cut from 1.4 to 0.6.
+
+### What was not verified, and what is short
+
+- **No strike has come from the keeper yet**: WS7 (Mac 2's item 156, in hand) works the strikes out and
+  is to call `main.bolt_look.strike(place, key)` for each one within 8 km of the eye, with its key
+  `"bolt/<seed>/<cell x>/<cell z>/<tick>"`, and the host's aimed strike the same. The cap of three a
+  second is in `strike()`, so the keeper's maker can also count on its `false`.
+- **The "Lightning flashes" option** (full, soft, off) is `BoltLook.flashes`, a static; its line in the
+  options menu (`core/options.gd`, the Mac's) and keeping it in `options.cfg` are WS7's to add.
+- **No thunder is played here**: WS6's sound (Iteration 312) plays it from the strike; the bolt only draws.
+- **A fog bank seen from the air is not done**: from 160 m up over fog the picture is the haze thinning,
+  as Part 5 said it would be. A cheap bank (a flat sheet at `top` with the fog's colour, faded by the eye's
+  height) is possible later; not started.
+- **The flash's faint shapes**: at the flash's peak the clear-weather cloud layer's own large shapes show
+  faintly in the lit sky (the same value noise); it lasts 0.12 s.
+- **The glow's cost** was not measured with a frame counter: one draw of at most 600 discs, laid once a
+  second by walking the near squares' lamp lights (300 to 400 of them in this town).
+- **The drift steps back once** each time it passes 256 of the cloud's units (about 100 minutes of a
+  storm's wind), so the shader's sums stay small: a single jump of the cloud's pattern.
+- **The storm's street at noon is very dark** (the road near black under light 0.35): that is the Mac's
+  number in `states.json`, and walaby's eye to judge; the sky itself follows it.
+- No guest was run: everything here is a look each machine works out for itself from the keeper, which
+  WS3 already checked is the same on a guest.
+
+### Backlog
+
+The PC's weather asks still open after this and Windows 109: (6) the wipers on the cars' models and the
+spray; a fog bank from the air if wanted. WS7 wires the bolt; its option line goes in the menu.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

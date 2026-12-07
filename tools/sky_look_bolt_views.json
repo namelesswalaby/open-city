@@ -1,0 +1,5 @@
+[
+  {"name": "5_bolt_night", "from": [-4, 1.7, 16], "at": [4, 30, -8], "hour": 22.0, "settle": 4.0},
+  {"name": "6_bolt_noon", "from": [-4, 1.7, 16], "at": [4, 30, -8], "hour": 13.0, "settle": 3.0},
+  {"name": "7_scorch_noon", "from": [34, 45, -50], "at": [34, 0, -100], "hour": 13.0, "settle": 3.0}
+]

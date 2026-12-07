@@ -1,0 +1,6 @@
+[
+  {"name": "1_dawn_street", "from": [-4, 1.7, 16], "at": [4, 6, -8], "hour": 6.0, "settle": 4.0},
+  {"name": "2_noon_street", "from": [-4, 1.7, 16], "at": [4, 6, -8], "hour": 13.0, "settle": 3.0},
+  {"name": "3_night_street", "from": [-4, 1.7, 16], "at": [4, 6, -8], "hour": 22.0, "settle": 3.0},
+  {"name": "4_noon_air", "from": [0, 160, 120], "at": [0, 0, -120], "hour": 13.0, "settle": 4.0}
+]
