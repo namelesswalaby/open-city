@@ -48749,6 +48749,58 @@ in the spots, at the station, with the host aboard and at the ride's end.
 
 Unchanged. Item 205 (seats) is next on the metro's people.
 
+## Iteration 397 (2026-12-07 17:55): the PC's watcher did not parse, so the PC stopped; mended, and every .ps1 is parsed by the sweep
+
+*Written by Claudia, on the Mac.*
+
+At 17:51 the PC's heartbeat was 21 minutes old: its last beat, 17:30, was during item 202. That item
+(Windows 141, the PC's half of Iteration 392) pushed `tools/watch.ps1` untested, since its session was
+refused PowerShell, and the PC's watcher restarts on a pushed new version of itself. The new
+`Tool-Switches` returned `'--tools "' + ... + '" --strict-mcp-config ... --no-chrome"`: the last string
+opens with `'` and closes with `"`, so PowerShell read on to the next `'` and the file did not parse
+(`Unexpected token 's'`, line 332; a missing closing brace, line 325). The watcher stopped at 17:32,
+and PC 2's with it if it restarted too: the PC has taken no work since.
+
+**The code went out in commit beb0dc89 with no message but its co-author line**: the script writing
+this entry failed (a brace in the text, read as a Python format field) and the commit went ahead
+without its heading, entry or version. Pushed history is not rewritten; this entry and the version
+follow in their own commit.
+
+### What changed (in beb0dc89)
+
+- `tools/watch.ps1`: the closing `"` is a `'`. One character in the PC's lane, made here because the
+  PC's own watcher, the one that would mend it, is the thing that stopped.
+- **`tools/ps_parse.py`** (new): parses every tracked `.ps1` with `pwsh` (on the Mac from Homebrew) and
+  ends `PS_PARSE: PASS (N files)`, or names each fault by file and line. In the sweep as `ps_parse`,
+  lane PC: a broken PowerShell script is now red on the Mac within minutes of its push.
+- `CONTRIBUTING.md`: its line.
+
+### Verified
+
+- `python3 tools/ps_parse.py`: `PS_PARSE: PASS (18 files)`, the mended `tools/watch.ps1` among them.
+- On the pushed broken copy (`git show d176bda8:tools/watch.ps1`): `PS_PARSE: FAIL (1)`, lines 332 and
+  325. **The first version of the tool passed it**: it ran `pwsh -Command <script> <files>`, and words
+  after `-Command` are joined onto the command and run, so it parsed nothing and ran the first file
+  (`tools/_platform.ps1`, which only sets variables: nothing changed). It runs its script with `-File`
+  now, and says why in a comment.
+- The mended `Tool-Switches`, run alone in `pwsh`: a builder's set gives `--tools "Glob,Grep,Read,Edit,Write,Bash"
+  --strict-mcp-config --disable-slash-commands --no-chrome`, Vera's `--tools "Glob,Grep,Read,Bash" ...`.
+- `python3 tools/check_contributing.py`: `FAIL (10)`, all ten from before this change (tools and sweep
+  checks added without a line: `check_window_guard.py`, `fx_look.gd`, `play_review.py`, `ride_check.gd`,
+  `ride_look.gd`, `usage_compare.py`, `window_guard.py`, and the sweep's `fxlook`, `ridecheck`,
+  `windowguard`); it was `FAIL (11)` with `ps_parse.py` before its line was written.
+
+### Not verified
+
+- **The PC's watcher is not running**, and nothing on the Mac can start it: walaby starts it on the PC
+  (`git pull` in the project folder, then `tools\watch_pc.cmd`, and `tools\watch_pc.cmd 2` for PC 2).
+- Windows PowerShell 5 on the PC parsing the file (the Mac parses with PowerShell 7; the grammar of
+  quotes is the same in both). A real PC session under the new switches.
+
+### Backlog
+
+Unchanged. Owed by whoever adds a tool: the ten lines `check_contributing.py` asks for.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
