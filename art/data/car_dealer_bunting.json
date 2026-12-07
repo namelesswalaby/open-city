@@ -1,0 +1,71 @@
+{
+  "model": "car_dealer_bunting",
+  "file": "mods/base/models/car_dealer_bunting.glb",
+  "bytes": 82796,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 1452,
+  "size_m": [
+    29.7,
+    0.5,
+    6.5
+  ],
+  "roles": [
+    "band",
+    "concrete",
+    "dark",
+    "door_roll",
+    "flag_a",
+    "flag_b",
+    "flag_c",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_stripe",
+    "roof",
+    "shed",
+    "sign",
+    "trim",
+    "wall"
+  ],
+  "notes": "A car dealer's bunting: five flagpoles 6.5 m tall along 28 m with a flag on each and sagging strings of pennants between. Zero on the ground at the middle pole; the row along x.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "car_dealer_bunting",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1332,
+      "roles": [
+        "metal",
+        "concrete",
+        "flag_a",
+        "flag_b",
+        "flag_c",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "metal"
+      ]
+    }
+  ]
+}

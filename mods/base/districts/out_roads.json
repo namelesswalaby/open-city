@@ -42,6 +42,7 @@
     "jobs": 0.3
   },
   "blocks": {
-    "base:motel": 1
+    "base:motel": 1,
+    "base:car_dealer": 1
   }
 }

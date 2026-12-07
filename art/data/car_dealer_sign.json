@@ -1,0 +1,71 @@
+{
+  "model": "car_dealer_sign",
+  "file": "mods/base/models/car_dealer_sign.glb",
+  "bytes": 84672,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 1476,
+  "size_m": [
+    0.9,
+    5.6,
+    8.5
+  ],
+  "roles": [
+    "band",
+    "concrete",
+    "dark",
+    "door_roll",
+    "flag_a",
+    "flag_b",
+    "flag_c",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_stripe",
+    "roof",
+    "shed",
+    "sign",
+    "trim",
+    "wall"
+  ],
+  "notes": "A car dealer's pylon sign: two legs, a 5.4 x 2.6 m panel at 6.8 m facing east and west with CARS in tubes on both faces and a tube round its edge. Tube roles 'neon', 'neon_edge' glow (core/blocks/glow.gd). Zero on the ground between the legs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "car_dealer_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1404,
+      "roles": [
+        "metal",
+        "concrete",
+        "sign",
+        "band",
+        "neon",
+        "neon_edge"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "metal"
+      ]
+    }
+  ]
+}

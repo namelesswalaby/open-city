@@ -1,0 +1,75 @@
+{
+  "model": "car_dealer_showroom",
+  "file": "mods/base/models/car_dealer_showroom.glb",
+  "bytes": 97140,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.23,
+  "triangles": 1656,
+  "size_m": [
+    30.4,
+    16.65,
+    11.7
+  ],
+  "roles": [
+    "band",
+    "concrete",
+    "dark",
+    "door_roll",
+    "flag_a",
+    "flag_b",
+    "flag_c",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_stripe",
+    "roof",
+    "shed",
+    "sign",
+    "trim",
+    "wall"
+  ],
+  "notes": "A car dealer's showroom: 30 x 16 x 7 m, a full glass front with an open double door, a red fascia with CARS in tubes, a red fin 11.5 m tall at the east end, a glazed sales office inside. Walk-in. Zero on the ground at its middle; glass front at z +8. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "car_dealer_showroom",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1212,
+      "roles": [
+        "glass",
+        "dark",
+        "trim",
+        "wall",
+        "band",
+        "sign",
+        "neon",
+        "roof",
+        "neon_stripe",
+        "floor"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 444,
+      "roles": [
+        "glass"
+      ]
+    }
+  ]
+}

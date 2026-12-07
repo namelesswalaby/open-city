@@ -1,0 +1,73 @@
+{
+  "model": "car_dealer_shed",
+  "file": "mods/base/models/car_dealer_shed.glb",
+  "bytes": 43244,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 708,
+  "size_m": [
+    16.5,
+    12.5,
+    7.4
+  ],
+  "roles": [
+    "band",
+    "concrete",
+    "dark",
+    "door_roll",
+    "flag_a",
+    "flag_b",
+    "flag_c",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_stripe",
+    "roof",
+    "shed",
+    "sign",
+    "trim",
+    "wall"
+  ],
+  "notes": "A car dealer's service shed: 16 x 12 x 6 m, two open bays 4.2 m wide in its south face (doors rolled up), a low gable roof. Zero on the ground at its middle; bays at x -4 and +4. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "car_dealer_shed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 492,
+      "roles": [
+        "shed",
+        "door_roll",
+        "band",
+        "dark",
+        "roof",
+        "concrete",
+        "sign",
+        "metal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 216,
+      "roles": [
+        "shed"
+      ]
+    }
+  ]
+}

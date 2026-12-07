@@ -27500,6 +27500,89 @@ and Mac 6's headless tests in their own folders)
 is for testers. New, for Claudia to queue: the two-copy test's three failing host checks (the gearbox
 never changing up, the car's and the aircraft's engine sounds), and the board scenario's basis error.
 They are why `twocopy` stays red.
+## Windows 83 (2026-12-06 20:58): a block for the new city: the car dealer
+
+*Written by Claude, on the PC.*
+
+The PC's item 41 (Ada's design, Windows 57 Part 9 step 8, one block each; walaby, 2026-12-06 18:55:
+the map shows only houses and offices, no businesses). A car dealer you know at a glance: a long glass
+showroom with a red fascia and a red fin, rows of cars on the forecourt facing the road, bunting, a
+pylon sign by the kerb and a service shed at the back. Made the motel's way (Windows 82).
+
+### What changed
+
+- **`art/car_dealer.py`** (new; `python art/build.py car_dealer`): four models in `mods/base/models/`:
+  `car_dealer_showroom` (30 x 16 x 7 m, a full-height glass front with mullions every 3 m and an open
+  double door, a red fascia with CARS in tubes on a white panel, a red fin 11.5 m tall at the east end
+  with a lit stripe, glass down half the west side, a glazed sales office inside), `car_dealer_shed`
+  (16 x 12 x 6 m, two open bays 4.2 m wide with the doors rolled up, a low gable roof),
+  `car_dealer_sign` (two legs, a 5.4 x 2.6 m panel at 6.8 m facing along the street with CARS in tubes
+  on both faces and a tube round its edge) and `car_dealer_bunting` (five 6.5 m flagpoles along 28 m, a
+  flag on each, sagging strings of pennants). Solid: the glass, walls, mullions, door frames, fin, roofs,
+  the shed's walls and bay frames, the sign's legs and panel, the poles.
+- **`mods/base/blocks/car_dealer.tscn`** (new), written by **`tools/make_car_dealer.py`** (new): the
+  showroom at (-8, -14), its glass front facing the street, walk-in (seamless, no loading); the shed at
+  (26, -22), walk-in, a car can be driven into either bay; the forecourt between: two rows of five
+  (sedans, two pickups, a van), noses to the street, x -4 left clear as the walk to the door; two more
+  sedans on show inside; bunting along the kerb with the way in (x 4 to 10) open; the pylon at
+  (-36, 36). The showroom and the sign carry `core/blocks/glow.gd` (Windows 82), so the fascia, the fin's
+  stripe and the pylon glow day and night. As data: 4 lot lamps (`lamp.gd`, lit by the city at night),
+  12 painted bay lines, 12 vehicles, the office's desk, chairs and cabinet, tyres, a barrel and a shelf
+  in the shed, cones at the way in, a dumpster; five `RoomLight*` (the showroom, the shed, the sign).
+- **The district**: Part 5 puts "motels and car dealers on the old highway" past the ring, so it is
+  **`out_roads`**: `mods/base/districts/out_roads.json` gets `"base:car_dealer": 1` beside the motel.
+  Nothing places district blocks yet (the fill, Part 9 step 7).
+- **New check, `tools/car_dealer.gd`** (`-- --host --cardealer`; the switch is three lines in
+  `core/main.gd`, the Mac's lane, as for the motel): D1 the scene is read (named Car dealer; showroom
+  and shed as buildings, both walk-in; lamps, bays, 12 vehicles and the things as data, each installed;
+  `out_roads` uses the block); D2 the pylon's and the showroom's tubes glow; D3 solids: the glass front
+  away from the door, the sides and back, the door open, the fin and roof, the shed's walls with its
+  bays open and its roof, the sign's legs and the bunting's ten poles; a car driven north off the street
+  stops at the glass, one driven into a bay stops at the shed's back wall; D4 a person walks from the
+  street through the showroom's door into the sales office to the desk, walks into the shed through a
+  bay, and cannot walk through the glass. Breaks: `--cardealer-fat`, `--cardealer-noglow`.
+  `--cardealer-shots`, with a window, saves pictures to `.test/car_dealer/`. In the sweep as
+  `cardealer` (`tools/sweep.json`, one line), its break `--cardealer-noglow`.
+
+### Verified (own checkout, port 24611)
+
+- `--cardealer`: **`CARDEALER: PASS`**, 15 checks, on the first run. The showroom 18 of 18 places solid;
+  the fin's top at 11.50 m, the roof at 7.00 m; the shed 12 of 12, both bays open, its roof at 7.40 m;
+  legs 2 of 2, poles 10 of 10; the car stopped with its middle at z -3.70 (the glass at -6.15, the car
+  4.6 m long) and in the bay at -25.40 (the back wall's face at -27.7); the person at the desk at
+  (2.23, -18.08) with feet at 0.00 m; in the shed at z -24.75; stopped at the glass at z -5.65.
+- The checks can fail: `--cardealer-fat --cardealer-noglow` gives 3 FAILs: 0 surfaces lit (D2), the
+  person blocked at the showroom's door (D4), and stopped short of the glass at z -4.75 (D4). The fat
+  body still gets into the shed (a 4.2 m bay is wider than it), as it should.
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`.
+- Pictures (`.test/car_dealer/`, the game alone, from the street, by day and at night): it reads as a
+  car dealer from across the road (the glass box with its red band and fin, the rows of cars, the
+  bunting); at night CARS glows red on the fascia and the pylon, the fin's stripe white, the shed's bays
+  lit.
+- **A mistake of mine**: the picture run (with a window) was started in the same breath as the check
+  for other copies, which found a windowed `OpenCity.exe` running from `.test/pack/` (the first slot's
+  pack test or walaby's game; it restarted with `--path .test/pack/OpenCity` while mine ran, which looks
+  like a test). Mine was on port 24611, so it did not touch the game's port, but it may have put a
+  window on the screen for a minute. No Godot was started after that.
+
+### Not verified
+
+- **After the pictures the display rows were turned round** (they showed their tails to the street):
+  `tools/make_car_dealer.py` now writes the ten forecourt cars at yaw 0, not 180. Only those ten
+  transforms changed in the scene (checked with a diff); no check depends on where the cars stand, but
+  the check and the pictures were not run again (a windowed copy was running), so the noses-to-the-road
+  look is unseen. The sweep reruns `cardealer`.
+- Not on the map yet (the fill, step 7), so not seen on real land, under the kept city (whether
+  `core/baked.gd` keeps a glow piece's glow, as for the motel), or with the city's own spawned cars:
+  twelve vehicles on one block may be many when the fill repeats it; `out_roads` gives it a share of 1.
+- **Against the bar**: the glass is opaque dark in the picture, so the cars on show inside are not seen
+  from outside, as they would be at a real dealer; a see-through glass material is the PC's own work
+  for later. The fascia's CARS is small for a 30 m front. The cars on show are ordinary, unlocked
+  vehicles: a player can drive one off the lot, which is the toybox's way, but nobody minds yet (no
+  salesman, no price, no alarm).
+
+**Backlog**: unchanged. Item 41 is done. Two looks for later, the PC's: see-through showroom glass
+(this block, the motel's office), and a bigger fascia sign.
 
 ## Iteration 231 (2026-12-06 20:59): kerbs and pavements over the whole map, worst first
 *Written by Claudia, on the Mac.*
