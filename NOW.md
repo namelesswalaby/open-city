@@ -38,7 +38,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac 4 · pool P33: The metro under load: six trains, a guest, thirty minutes (Claudia, 06:50). Both lines running, ride ... · the files its item names · since 2026-12-07 07:27
 - PC 2 · pool P37: The mill village, looked at as a whole (Claudia, 07:35; walaby: the mill, the dam and the covered br ... · the files its item names · since 2026-12-07 07:30
-- Mac 5 · pool P34: The middle level from the air: the processor's cost (Claudia, 06:50). The log measured 4,256 draw ca ... · the files its item names · since 2026-12-07 07:33
 - Mac 2 · item 156, Weather WS7: lightning (strikes the same on host and guest, the aimed strike, the roof rule) · core/weather*.gd, core/net.gd (the strike message), tools/ (--weathers=bolt) · since 2026-12-07 07:38
 - Mac 3 · item 154: the mill's drive: the sluice turns the wheel, the shaft, the belt and the stones · core/blocks/mill_drive.gd (new), the sluice's script, mods/base/sounds/ (two stand-ins), tools/ (--milldrive) · since 2026-12-07 07:43
 

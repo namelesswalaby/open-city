@@ -1,6 +1,7 @@
 {
   "name": "Road sign",
   "model": "models/sign.glb",
+  "seen_to": 300,
   "line": "kerb",
   "faces": "traffic",
   "share": 2,

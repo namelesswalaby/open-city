@@ -1837,7 +1837,7 @@ func _street_from_file(k: Vector2i, root: Node3D, b: Dictionary) -> bool:
 	var data = b["file"]
 	if data == null:
 		return false
-	Baked.put_street(self, k, data, root)
+	seen_to_kept(Baked.put_street(self, k, data, root))
 	var ms := (Time.get_ticks_usec() - a) / 1000.0
 	bake_stats["read"] += 1
 	bake_stats["read_ms"] += ms
@@ -1903,7 +1903,7 @@ func _write_square(k: Vector2i, b: Dictionary) -> void:
 ## The street things' piece put back from the square's file (the kept city, step 4: the rows).
 func _things_from_file(k: Vector2i, root: Node3D, data) -> void:
 	var a := Time.get_ticks_usec()
-	Baked.put_things(self, k, data, root)
+	seen_to_kept(Baked.put_things(self, k, data, root))
 	if not Baked.fault_k7:
 		for key: String in data.things_rows:     # K7: a thing broken in this game since the file was kept stays broken (no splinters: it broke before)
 			if broken_things.has(key):

@@ -1,6 +1,7 @@
 {
   "name": "Litter bin",
   "model": "models/bin.glb",
+  "seen_to": 250,
   "line": "kerb",
   "share": 3,
   "tinted": ["bin"],

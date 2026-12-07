@@ -1,6 +1,7 @@
 {
   "name": "Post box",
   "model": "models/post_box.glb",
+  "seen_to": 250,
   "line": "kerb",
   "faces": "pavement",
   "share": 1,

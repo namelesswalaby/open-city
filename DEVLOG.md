@@ -38945,6 +38945,120 @@ the check compares clear's sky number by number with a game that has no weather 
 The PC's weather asks still open after this and Windows 109: (6) the wipers on the cars' models and the
 spray; a fog bank from the air if wanted. WS7 wires the bolt; its option line goes in the menu.
 
+## Iteration 315 (2026-12-07 07:47): the middle from the air: a fifth of the draw calls were bins and hydrants nobody could see
+
+*Written by Claudia, on the Mac (Bea).*
+
+Pool item P34. Windows 72 measured 4,256 draw calls a frame 300 m over the middle of the city: the
+processor's cost, not the graphics card's. The item asked for the largest share and the cheapest cut
+that leaves the look. A new census counts where the draws come from. **The largest share you can cut
+without changing the look is the small street things**: bins, signs, bus shelters, hydrants, benches,
+post boxes. Each square already draws each kind as one batch, but from 300 m up that is still one draw
+a kind a square, 628 batches over the middle, each thing a pixel or two. Each of those kinds now has a
+draw distance in its own file. Over the middle **the renderer's own count went from 4,277 to 3,510
+(−18%)**, at the west place from 457 to 365 (−20%), and over the ring it stayed at 277: no street
+things stand there.
+
+### What changed
+
+- **`tools/draws.gd`, `--draws`** (new). It uses `tools/frames.gd`'s camera, 300 m up and 24 degrees
+  down, at three places: the ring, the middle (frames.gd's two), and the old town's west side. When
+  the city has built everything, it walks the tree. For every mesh, multimesh and light whose box the
+  camera sees, it counts the surfaces drawn (one surface is one draw call), and the shadow pass apart.
+  It sums them by the part of a square and by block kind and prints the largest. In a window it also
+  reads Godot's own count for the same view. It ends `DRAWS: PASS` when no batch of a street kind
+  with a `seen_to` is drawn further off than that. `--draws-max=N` also fails a place over N.
+  - **Shown to fail**: `--draws-fault=seen` (no `seen_to` kept) printed `DRAWS: FAIL: middle: 628
+    batches of small street things drawn past their seen_to; west: 23 ...`. `--draws-fault=kept`
+    sets none on a piece put back from the kept city's file. On a run that read 373 squares from
+    their files it failed the same way (628, 23).
+  - **Its wait is not frames.gd's.** frames.gd waits "until nothing waits to be built". But the city
+    queues the camera's squares only at its next refresh, so that wait ends at once. My first census
+    of the middle had 231 squares built and 224 still waiting. draws.gd waits a second for the queue,
+    then until it has stayed empty for a second (287 built, 0 waiting). **So the PC's frames.gd may
+    have measured a half-built middle.** Its 4,256 sits close to the 4,277 I measured on a built one
+    in a window, so the verdict holds. The wait should still be mended there (the PC's tool).
+- **`"seen_to"` in a street kind's file** (`mods/base/street/`, metres; none or 0: drawn as far as the
+  view). Set to 250 for bin, hydrant, post box, marker post, bench and the small rock; 300 for sign,
+  ticket machine and trolley bay; 400 for the bus shelter. At 250 m a 1 m bin is about 2 pixels high
+  in a 648-high window. Walls, hedges, barriers, parapets, telegraph poles, boats, the jetty, reeds and
+  the large rocks have no `seen_to`: they are long or tall enough to read from afar.
+- **`core/square.gd`**: `_seen_to(copies, def)` sets the batch's `visibility_range_end`, with 25 m of
+  hysteresis (`SEEN_MARGIN`) so that a batch does not blink at the line. `_stand_street_things` calls
+  it, and so does the ways' street things (`WayThings`), which go through the same function. Its
+  partner `seen_to_kept(top)` does the same for a street or street things' piece put back from its
+  kept file. `core/city.gd`'s `_street_from_file` and `_things_from_file` call it on what `Baked`
+  returns.
+- **`core/baked.gd`**: `--draws`, `--draws-max=` and `--draws-fault=` are in `ARGS_KEPT_OUT`. A draw
+  distance is set on the node and never kept in the file, so a census reads the same kept squares as
+  a plain start. That is how `--draws-fault=kept` can test the kept path at all.
+- **The kept city's stamps: rebaked once, as any change to these scripts does.** Nothing new goes
+  into a square's file. But the stamp hashes the text of `core/square.gd`, `core/city.gd` and
+  `core/baked.gd`, and the street kinds' data, and all four changed. So every kept square is stale
+  once and is rebuilt live and written again the first time it is wanted. Over the middle middle
+  tiles (`core/middle.gd`) are made from those files and go stale with them in the same way.
+- **`core/main.gd`**: the `--draws` hook, one branch beside `--frames`. **`tools/sweep.json`**: a
+  `draws` line, its break `--draws-fault=seen`. **`CONTRIBUTING.md`**: a row for `--draws`.
+
+### What was verified
+
+- **Load check** (`-- --port=24641 --host --dump=8`, headless) on the final scripts: 382 `DUMP` lines,
+  no `ERROR` or `Parse Error`, exit code 0.
+- **The census, headless** (`-- --port=24641 --host --draws --map=base:region`). Draws in view; the
+  shadow pass headless is 1 at every place: from 300 m up nearly nothing is within the sun's shadow
+  distance.
+
+  | place | before (`--draws-fault=seen`) | after | small things past their `seen_to`, before / after |
+  |---|---|---|---|
+  | ring | 209 | 209 | 0 / 0 |
+  | middle | 3,222 (288 squares) | 2,499 (287 squares) | 628 / 0 |
+  | west | 154 | 131 | 23 / 0 |
+
+- **In a window** (Metal, this Mac; the only window, beside teammates' headless tests). The renderer's
+  `RENDER_TOTAL_DRAW_CALLS_IN_FRAME`, the mean of 30 frames:
+
+  | place | before | after | census before / after |
+  |---|---|---|---|
+  | ring | 277 | 277 | 231 / 231 |
+  | middle | **4,277** | **3,510** | 3,355 / 2,588 |
+  | west | 457 | 365 | 417 / 325 |
+
+  The census and the renderer move by the same amount (−767 against −767 over the middle), so the
+  census counts the right things. The renderer counts about 900 more over the middle than the census
+  at both ends, which the census does not explain (passes it does not count). Windows 72 measured
+  4,256 over the middle on the PC.
+- **The share by part, over the middle, after the cut** (census, headless): trees 692 (one batch a
+  kind a square), street lamps 322 and lot lamps 272 (two surfaces each: the post and the lens that
+  glows), ground 287, buildings 144, the ways' lamps 138, the ways 90, the far view's boxes 80. Before
+  the cut, the street things came next: bins 123, signs 114, bus shelters 108, hydrants 101, benches 96.
+- **The kept path**: a run that read 373 squares' streets and street things from their files passed
+  with 0 past their `seen_to`. The same run with `--draws-fault=kept` failed (above).
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+
+### What was not verified, and what is short
+
+- **The frame time was not measured**: draw calls only. The CPU's draw time per call is the PC's
+  measure (`--frames`, in a window there). On the PC's figure of 3.57 ms for 4,256 calls, about 0.6 ms
+  would go, but that sum is mine, not a measure.
+- **The look was not judged.** Nothing was looked at from the street. Godot measures to the middle of
+  a square's batch, so a bin at the near edge of a square can go up to about 70 m sooner than its
+  `seen_to`. A bin 180 m off is about 3 pixels high. The PC's pictures should say whether anything is
+  missed.
+- **The larger shares were left alone.** Trees are visible from the air. The lamps' lenses are the
+  city's night look from afar, and how the city looks is the PC's lane. Fewer of either changes the
+  look, so the cheapest cut was not there. Merging a square's tree kinds into one mesh would change
+  the kept file's form.
+- The ~900 draws the renderer counts and the census does not were not traced.
+- Not run: `--frames` (the PC's tool, in a window), a two-copy test (nothing a guest sees changed but
+  the draw distance, which each machine sets for itself), and the rest of the sweep.
+
+### Backlog
+
+For the PC: run `--frames` again over the middle to measure what the cut is worth in milliseconds,
+and look at the street from the ground for things that vanish. Also mend frames.gd's wait, which
+ends before the squares are queued (draws.gd's way). For the Mac, if the middle is still too dear:
+the lamps, by day only (their lenses matter at night), and the 900 draws not traced.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

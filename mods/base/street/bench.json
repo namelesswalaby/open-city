@@ -1,6 +1,7 @@
 {
   "name": "Bench",
   "model": "models/bench.glb",
+  "seen_to": 250,
   "line": "back",
   "faces": "road",
   "share": 2,

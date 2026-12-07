@@ -709,6 +709,10 @@ func _ready() -> void:
 			var frames_tool: Node = load("res://tools/frames.gd").new()
 			add_child(frames_tool)
 			frames_tool.run(self)
+		elif arg == "--draws":           # development tool and check: where the draw calls over the city come from, by part and block (tools/draws.gd), then quit
+			var draws_tool: Node = load("res://tools/draws.gd").new()
+			add_child(draws_tool)
+			draws_tool.run(self)
 		elif arg == "--farways":         # check: the far view has the ways (tools/far_ways.gd; with --map=base:region; Ada's A6), then quit
 			var far_ways_tool: Node = load("res://tools/far_ways.gd").new()
 			add_child(far_ways_tool)

@@ -2117,6 +2117,43 @@ func street_mesh(id: String) -> ArrayMesh:
 
 ## Builds a cell's street things: one draw for each kind, and boxes to bump into.
 ## (core/ways.gd hands it the things along a way, with a body name of its own.)
+## A street thing's batch drawn only as far as its kind's "seen_to" (metres, in its file in
+## mods/base/street/; none or 0: as far as the view). From 300 m up the city's middle drew every
+## square's bins, hydrants and benches, a draw a kind a square, each a pixel or two (P34). Godot
+## measures to the batch's middle, so a copy at the square's near edge goes up to half a square
+## sooner. SEEN_MARGIN is the hysteresis, so that one does not blink at the line.
+const SEEN_MARGIN := 25.0
+static var seen_fault := false        # --draws-fault=seen: no kind's seen_to is kept (tools/draws.gd must FAIL)
+static var seen_kept_fault := false   # --draws-fault=kept: none for a piece put back from its file (FAILs once the files are kept)
+
+static func _seen_to(copies: GeometryInstance3D, def: Dictionary) -> void:
+	var to := float(def.get("seen_to", 0.0))
+	if to <= 0.0 or seen_fault:
+		return
+	copies.visibility_range_end = to
+	copies.visibility_range_end_margin = SEEN_MARGIN
+
+
+## The same for a street or street things' piece put back from its kept file (core/baked.gd keeps
+## nodes, not this setting, so the kept city's stamps are not touched): every batch under a body
+## named Street or WayThings whose name is a street kind's.
+func seen_to_kept(top: Array) -> void:
+	if seen_kept_fault:
+		return
+	var by_name: Dictionary = {}
+	var kinds: Dictionary = Mods.data("street")
+	for id: String in kinds:
+		var short := id.get_slice(":", 1)
+		if not by_name.has(short):
+			by_name[short] = kinds[id]
+	for n in top:
+		if not (n is StaticBody3D and (String(n.name).begins_with("Street") or String(n.name).begins_with("WayThings"))):
+			continue
+		for c in (n as Node).get_children():
+			if c is MultiMeshInstance3D and by_name.has(String(c.name)):
+				_seen_to(c, by_name[String(c.name)])
+
+
 func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Street") -> void:
 	var things: Array = given if given is Array else street_things(k)
 	if things.is_empty():
@@ -2147,6 +2184,7 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 			continue                         # (flat_model has said which file is missing)
 		var copies := Batch.many(mesh, by_kind[id][0], by_kind[id][1])
 		copies.name = id.get_slice(":", 1)
+		_seen_to(copies, def)
 		body.add_child(copies)
 		if not _solid_shapes.has(id):
 			var made: Array = []

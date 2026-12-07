@@ -1,6 +1,7 @@
 {
   "name": "Trolley bay",
   "model": "models/trolley_bay.glb",
+  "seen_to": 300,
   "share": 0,
   "holds": true,
   "tinted": ["sign"],

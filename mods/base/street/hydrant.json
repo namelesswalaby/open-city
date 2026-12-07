@@ -1,6 +1,7 @@
 {
   "name": "Hydrant",
   "model": "models/hydrant.glb",
+  "seen_to": 250,
   "line": "kerb",
   "faces": "road",
   "share": 2,

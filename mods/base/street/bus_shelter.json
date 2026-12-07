@@ -1,6 +1,7 @@
 {
   "name": "Bus shelter",
   "model": "models/bus_shelter.glb",
+  "seen_to": 400,
   "line": "kerb",
   "faces": "road",
   "share": 0.7,

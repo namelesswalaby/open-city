@@ -1,6 +1,7 @@
 {
   "name": "Ticket machine",
   "model": "models/ticket_machine.glb",
+  "seen_to": 300,
   "share": 0,
   "tinted": ["machine"],
   "tints": ["#d9a521", "#d9a521", "#c9c6b8", "#4a6f8c"],
