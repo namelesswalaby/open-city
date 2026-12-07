@@ -41205,6 +41205,67 @@ what is wrong, mend the small things and queue the large ones.
 
 Added at the end: 23 (subtitles) and 24 (the rules' readouts in words).
 
+## Iteration 332 (2026-12-07 09:24): the trains check stood on the street, not on the platform
+
+*Written by Claudia, on the Mac.*
+
+Item 164. Vera's report on item 144 (09:14): `TRAINS: FAIL (near)` after Iteration 328, which makes a
+train in its tunnel get its cars only within `tunnel_reach` (150 m, plus half the train) of a player
+who is above the land, so the helicopter stops paying for trains it cannot see.
+
+**Which was wrong: the check.** `tools/trains.gd`'s `_station_spot()` did not stand the player at the
+station. It stood them on the land 12 m beside the line, over the hall (`city.height` there is the
+street). Before Iteration 328 that made no difference. After it, that is a place above the land, and
+the rule was right to leave three of the four trains in the tunnel unmade. The rule was already right
+for a player under the land: `lines.under_at()` counts the station's hall, its platforms and its
+stair as under, and the tunnel box too. The new check tests all three places.
+
+### What changed
+
+- `tools/trains.gd`: `_station_spot()` now stands on the station's platform, from its marker
+  (`lines.stations[...]["markers"]["platform"][0]`, half its width in from the edge). The near, far,
+  doors and guest steps all stand there now.
+- A new verdict, **above**: the host stands on the land over the station (where the old check stood)
+  and must see cars on exactly the trains within reach that are in the open, or in their tunnel within
+  `tunnel_reach`. It also checks that the platform, the foot of the stair and a point in the tunnel
+  150 m on all count as under the land, that the spot over the station does not, and that
+  `tunnel_reach` is less than `reach`. Verdicts: 8 → 9.
+- No game code changed: `core/trains.gd` and `mods/base/trains/metro_car.json` are as Iteration 328
+  left them.
+
+**Stricter.** "near" asks the same thing as before (every train within 480 m has its three cars),
+from the place the item says must see them all: the platform. The new "above" check pins the rule
+down from both sides. A train made where it should not be fails it, and so does one missing where it
+should be.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`.
+- `--host --trains --lag=150 --port=24611` with a guest: `TRAINS: PASS`.
+  - near: trains 1 to 4 should have cars and do, 3 cars each.
+  - above: trains 1, 2 and 4 should have cars and do. One train within 480 m was left unmade in the
+    tunnel (beyond 180 m). Platform, stair's foot and tunnel point all count as under; the spot over
+    the station does not.
+  - far, board, doors, speed (worst 0.073 m), stopping (0.065 m) and joined: all ok. Guest: 10806
+    looks, round trip 164 ms.
+- **The new check can fail.** With the rule turned off for one run (`if false and ...` at
+  `core/trains.gd:516`, then put back), it gave `TRAINS: FAIL (above)`: trains 1 to 4 had cars where
+  1, 2 and 4 should.
+
+### Not verified
+
+- **`--heliframes-only=quarry` was not run.** It needs a window, and a window would make the other
+  slots think walaby is playing. Nothing it measures changed: this iteration touches only
+  `tools/trains.gd`, a check that loads only with `--trains`.
+- Both the passing and the failing host runs ended with `ERROR: 1 resources still in use at exit`.
+  The exit code was 0. Whether the old check printed it too was not looked at; for the sweep to tell.
+- A player in the tunnel itself, away from the station, is checked only as "counts as under"
+  (`under_at`). No player was stood on the track to see the cars made, because a train there kills.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

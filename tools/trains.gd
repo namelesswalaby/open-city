@@ -11,8 +11,13 @@ extends Node
 ##             jumps (0.05 s apart, no step longer than the line's speed allows), never faster
 ##             than the line's speed, at least two trains evenly spaced; the cars' places the
 ##             same on both legs where a train turns round (the crossover lands on the track)
-##   near      with the host at the station, exactly the trains whose middle is within the car
-##             file's reach have cars, three each, named alike
+##   near      with the host on the station's platform (under the land), exactly the trains
+##             whose middle is within the car file's reach have cars, three each, named alike
+##   above     with the host on the land over the station (item 164): exactly the trains within
+##             reach that are out in the open, or in their tunnel within the car file's
+##             tunnel_reach, have cars (Iteration 328: a train in its tunnel is not made for an
+##             eye above the land that cannot see it); the platform, its stair's foot and a
+##             point in the tunnel all count as under the land, the spot over the station not
 ##   far       taken 3 km off, no car is left; back, they are made again
 ##   doors     a train stopped at the station: the platform side's leaves slid apart by half a
 ##             doorway, the other side's shut; running, every leaf shut
@@ -29,7 +34,7 @@ extends Node
 const NAME := "tool_line"
 const STATION := "tool_station"
 const BAR := 0.5
-const VERDICTS := 8
+const VERDICTS := 9
 const SAMPLE_FOR := 30.0          # seconds the guest watches
 
 var main: Node
@@ -76,6 +81,9 @@ func _host() -> void:
 	_stand(me, st)
 	await _wait(1.0)
 	_near(c, me, "near")
+	_stand(me, _over_spot())
+	await _wait(1.0)
+	_above(c, me)
 	_stand(me, st + Vector3(0, 0, 3000))
 	await _wait(1.0)
 	var left := get_tree().get_nodes_in_group("walkable").filter(func(b): return str(b.name).begins_with("Train_")).size()
@@ -95,7 +103,26 @@ func _host() -> void:
 	_finish()
 
 
+## On the station's platform, half its width in from the edge (item 164: until then this stood
+## on the land 12 m beside the line, which Iteration 328 made a place that cannot see the tunnel).
 func _station_spot() -> Vector3:
+	var p: Dictionary = _platform()
+	if p.is_empty():
+		return _over_spot()
+	return (p["xf"] as Transform3D) * Vector3(float(p["size"].y) * 0.5, 0.1, 0.0)
+
+
+## The platform's marker in the world, {xf, size}, or {} if the station has none.
+func _platform() -> Dictionary:
+	for s: Dictionary in trains.lines.stations:
+		if s["name"] == STATION and not s["markers"]["platform"].is_empty():
+			var m: Dictionary = s["markers"]["platform"][0]
+			return {"xf": (s["xf"] as Transform3D) * (m["at"] as Transform3D), "size": m["size"]}
+	return {}
+
+
+## On the land over the station, 12 m beside the line (where the near check stood before item 164).
+func _over_spot() -> Vector3:
 	var s: Dictionary = trains.lines.list[NAME]["stations"][0]
 	var p: Vector3 = trains.lines.place_at(NAME, float(s["dist"]))
 	return Vector3(p.x, float(main.city.height(p.x, p.z + 12.0)) + 0.1, p.z + 12.0)
@@ -165,6 +192,45 @@ func _near(c: Dictionary, me: Node3D, what: String) -> void:
 		for k in trains.shown[key].size():
 			three = three and str(trains.shown[key][k].name) == "Train_%s_%d_%d" % [NAME, int(key.get_slice("/", 1)), k]
 	_verdict(what, want == have and three and not want.is_empty(), "within %.0f m of the station: trains %s should have cars, %s have; %d cars each, named alike: %s" % [reach, str(want), str(have), c["cars"], three])
+
+
+## Item 164: on the land over the station, a train in its tunnel has cars only within tunnel_reach;
+## one in the open, within reach. And what counts as under the land: the platform, the stair's
+## foot, a point in the tunnel; not the spot over the station.
+func _above(c: Dictionary, me: Node3D) -> void:
+	var lines = trains.lines
+	var reach := float(c["car"]["reach"]) + float(c["h"])
+	var tunnel_reach := float(c["car"].get("tunnel_reach", c["car"]["reach"])) + float(c["h"])
+	var eye := me.global_position
+	var want: Array = []
+	var hidden := 0
+	for n in int(c["n"]):
+		var place: Vector3 = lines.place_at(NAME, trains.train_at(NAME, n)["x"])
+		var d := place.distance_to(eye)
+		var in_tunnel: bool = not lines.under_at(place + Vector3.UP * 1.5).is_empty()
+		if d < reach and in_tunnel and d >= tunnel_reach:
+			hidden += 1
+		elif d < reach:
+			want.append("%s/%d" % [NAME, n])
+	var have: Array = trains.shown.keys()
+	want.sort()
+	have.sort()
+	# where the rule's eye counts as under the land
+	var s: Dictionary = lines.list[NAME]["stations"][0]
+	var deep_at := float(s["dist"]) + 150.0
+	var deep: Vector3 = lines.place_at(NAME, deep_at)
+	var foot := false
+	for st: Dictionary in lines.stations:
+		if st["name"] == STATION and st["stand"].has("stair"):
+			var sr: Dictionary = st["stand"]["stair"]
+			var at: Vector3 = (st["xf"] as Transform3D) * Vector3((float(sr["x0"]) + float(sr["x1"])) * 0.5, float(sr["y0"]) + 0.1, float(sr["z0"]) + 0.5)
+			foot = not lines.under_at(at + Vector3.UP * 0.9).is_empty()
+	var under_plat: bool = not lines.under_at(_station_spot() + Vector3.UP * 0.9).is_empty()
+	var under_deep: bool = lines.lie_at(NAME, deep_at) == "under" and not lines.under_at(deep + Vector3.UP * 0.9).is_empty()
+	var under_over: bool = not lines.under_at(eye + Vector3.UP * 0.9).is_empty()
+	_verdict("above", want == have and under_plat and under_deep and foot and not under_over and tunnel_reach < reach,
+		"on the land over the station: trains %s should have cars (in the open within %.0f m, or in the tunnel within %.0f m), %s have; %d within reach left unmade in the tunnel; under the land: the platform %s, the stair's foot %s, the tunnel 150 m on %s (all true), the spot over the station %s (false)" % [
+		str(want), reach, tunnel_reach, str(have), hidden, under_plat, foot, under_deep, under_over])
 
 
 func _board() -> void:

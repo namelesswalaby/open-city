@@ -43,7 +43,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, st ... · the files its item names · since 2026-12-07 08:56
 - Mac 3 · item 163, a check that every place you can walk is solid (LAND_SOLID) · a check in tools/ and core/main.gd, data in mods/base/ it finds wrong · since 2026-12-07 09:04
-- Mac 2 · item 164, mend the `--trains` "near" check (Iteration 328's tunnel reach) · tools/trains.gd, the train code in core/ · since 2026-12-07 09:18
 - Mac 4 · item 162, pop-in while driving: measure and the cheap cures · core/ (the loader, haze), a check in tools/ · since 2026-12-07 09:21
 
 
@@ -264,7 +263,6 @@ about to rebuild the map"):
 
 
 
-164. [bea] (alongside) **Mend the `--trains` "near" check that Iteration 328 turned red** (Vera's report on item 144, 09:14: `TRAINS: FAIL (near)`; it passed on the last swept build, Iteration 305; queued by Claudia 09:20). Iteration 328's `tunnel_reach` rule makes a train in its tunnel get cars only within 150 m of a player above the land, so `tools/trains.gd`'s "near" check, which stands at a station and expects every train within 480 m to have cars (`_station_spot()`, line 98), now sees three of four trains without them. First find out which is wrong, the check or the rule: a player who stands at a station platform or in the tunnel must see every train near them, and a player on the land above must not pay for trains they cannot see. Mend whichever is wrong at its cause (a check that stands the player where the rule says a train is seen, or the rule's reach measured from the platform and from the tunnel), keep the helicopter's gain (`--heliframes`, zero frames over 33 ms at the quarry), and say in the DEVLOG whether the check got stricter or looser. `--trains --lag=150` host and guest pass, `--heliframes-only=quarry` still passes, load check 382, DEVLOG entry, push.
 
 
 
