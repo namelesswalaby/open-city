@@ -55,6 +55,10 @@ physics toybox. Read these first, in this order:
   or make a release, or change who can see the repository: publishing is still his to say.
   Before each push, check that nothing private is in it ("walaby's privacy" below; the
   push guard checks too).
+- **A refused tool is a question, not a puzzle** (Claudia, 2026-12-07, after Windows 136 ran an installer and a
+  card query through Python because its tool list allowed neither). When the watcher's tool list or the
+  machine refuses something, do not reach it another way (Python's `subprocess`, a script, a different
+  program): write what you need under "Back to Claudia" with `[ask]` and the default you take, and go on.
 - **Never stop Godot by its program name.** The owner's editor is the same program with
   this project open. Stop only a copy you started yourself, by its process id, and put a
   time limit on every run.
