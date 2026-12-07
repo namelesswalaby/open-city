@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
-- Mac 2 · pool P66: The police against the bar, one star to five (the seed, 10:51). Raise the wanted level step by step ... · the files its item names · since 2026-12-07 10:52
 - Mac 4 · pool P67: Car damage against the bar (the seed, 11:24). Crash each class of car at 10, 20 and 40 m/s into a wa ... · the files its item names · since 2026-12-07 11:24
 - Mac 3 · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and a gunfight on a busy pavement, at the p ... · the files its item names · since 2026-12-07 11:26
 - PC 2 · pool P61: Cars at night and in rain (Claudia, 09:55). Headlight cones that light the road and wet shine on pai ... · the files its item names · since 2026-12-07 11:29

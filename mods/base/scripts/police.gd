@@ -82,6 +82,11 @@ extends Node
 ##                                    speed.) seconds 0 is the old choice, with no regard to it.
 ##     "weapon", "fire_range", "fire_every", "spread", "damage"
 ##                                    shots from a moving vehicle, at someone who is in one
+##     "wanted_words": "WANTED %d / 5", "lost_words": "out of sight: it is falling"
+##                                    the wanted line in the panel at the top left, on every player's
+##                                    own screen; while nobody sees them and their heat is draining,
+##                                    lost_words is added after it (P66: the line used not to say
+##                                    whether the police had lost them)
 ##
 ## A level is a whole number, 0 to 5. Stay out of sight of every unit and officer and heat
 ## drains. Caught: heat resets and you go back to the start, healed. Killing an officer is
@@ -96,6 +101,11 @@ const BRAKING := 5.0          # m/s2 a unit counts on when it slows for someone 
 const ON_THE_WAY := 25.0      # a unit that has not reached its quarry yet keeps their heat up for this long
 
 var heat: Dictionary = {}          # peer id -> heat (host only)
+var lost: Dictionary = {}          # peer id -> true while out of sight and their heat draining (host only)
+var lost_unshared := OS.get_cmdline_user_args().has("--wanted-break=lost")    # (tools/wanted.gd's break: never sent)
+var _lost_sent: Dictionary = {}
+var _own_level := 0                # this machine's player, as last shared
+var _own_lost := false
 var units: Array = []              # [{node, target, row, crew_in, crew, stuck, reverse, idle, path, fire}]
 var strays: Array = []             # officers left behind by their vehicle: [npc, when to clear them away]
 var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": [], "roadblocks": 0, "seen_far": 0}
@@ -109,6 +119,7 @@ var response := {
 	"ahead": {"from_speed": 9.0, "seconds": 6.0, "half_width": 30.0, "spread": 0.6, "smooth": 3.0, "in_view": 150.0},
 	"ladder": [{"units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer"}],
 	"lose_seconds": [], "sight": 0.0, "roadblock": {},
+	"wanted_words": "WANTED %d / 5", "lost_words": "out of sight: it is falling",
 }
 var seen: Dictionary = {}          # peer id -> a unit or officer has a clear line to them within "sight" (host, each half second)
 var _last_block: Dictionary = {}   # peer id -> when a roadblock was last put up for them
@@ -343,6 +354,7 @@ func _physics_process(delta: float) -> void:
 		if p == null:
 			heat.erase(peer)
 			arrest.erase(peer)
+			lost.erase(peer)
 			continue
 		var here: Vector3 = p.global_position
 		var step: Vector3 = here - (_was_at.get(peer, here) as Vector3)
@@ -387,7 +399,8 @@ func _physics_process(delta: float) -> void:
 				_last_crime[peer] = _now()
 				stats["armour_calls"] += 1
 		in_sight = in_sight or bool(seen.get(peer, false))
-		if not in_sight and _now() - float(_last_crime.get(peer, 0.0)) > GRACE:
+		lost[peer] = not in_sight and _now() - float(_last_crime.get(peer, 0.0)) > GRACE
+		if lost[peer]:
 			heat[peer] = float(heat[peer]) - _drain_at(peer) * delta
 		# An officer who has hold of someone for long enough has caught them; let go, the hold wears off twice as fast.
 		arrest[peer] = float(arrest.get(peer, 0.0)) + delta if held and level_of(peer) >= 1 else maxf(0.0, float(arrest.get(peer, 0.0)) - delta * 2.0)
@@ -396,6 +409,7 @@ func _physics_process(delta: float) -> void:
 		elif float(heat[peer]) <= 0.0:
 			heat.erase(peer)
 			arrest.erase(peer)
+			lost.erase(peer)
 
 	_tick -= delta
 	if _tick <= 0.0:
@@ -940,6 +954,14 @@ func _share_levels() -> void:
 		_sent = levels.duplicate()
 		Net.share("heat", levels)
 		Hooks.emit("heat_changed", {"levels": levels})
+	# Whom the police have lost sight of, their heat falling (the wanted line says so: P66).
+	var gone: Dictionary = {}
+	for peer in levels:
+		if bool(lost.get(peer, false)) and not lost_unshared:
+			gone[peer] = 1
+	if gone != _lost_sent:
+		_lost_sent = gone.duplicate()
+		Net.share("heat_lost", gone)
 	# How far along an arrest is, in quarters: enough to draw, little enough to send.
 	var holds: Dictionary = {}
 	for peer in arrest:
@@ -954,7 +976,7 @@ func _share_levels() -> void:
 ## Runs on every player's machine: this player's own wanted level, an officer's hold on
 ## them, and being caught.
 func _on_shared(key: String, value) -> void:
-	if key != "heat" and key != "arrest" and key != "busted":
+	if key != "heat" and key != "arrest" and key != "busted" and key != "heat_lost":
 		return
 	var main := get_tree().current_scene
 	if main == null or main.get("hud") == null:
@@ -970,10 +992,16 @@ func _on_shared(key: String, value) -> void:
 		_busted.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_busted.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	match key:
-		"heat":
-			var mine := int(value.get(own, 0))
-			main.status_line("wanted", "WANTED %d / 5" % mine if mine > 0 else "", Color(1.0, 0.45, 0.38))       # (in the panel at the top left)
-			preload("res://core/hints.gd").flags["wanted"] = mine > 0       # (a situation the control hints know about)
+		"heat", "heat_lost":
+			if key == "heat":
+				_own_level = int(value.get(own, 0))
+			else:
+				_own_lost = value.has(own)
+			var words := str(response.get("wanted_words", "WANTED %d / 5")) % _own_level if _own_level > 0 else ""
+			if words != "" and _own_lost:
+				words += "  " + str(response.get("lost_words", ""))
+			main.status_line("wanted", words, Color(1.0, 0.72, 0.5) if _own_lost else Color(1.0, 0.45, 0.38))       # (in the panel at the top left)
+			preload("res://core/hints.gd").flags["wanted"] = _own_level > 0       # (a situation the control hints know about)
 		"arrest":
 			var part := int(value.get(own, 0))
 			_held.text = "An officer has hold of you: get away!  [%s%s]" % ["#".repeat(part), "-".repeat(4 - mini(part, 4))] if part > 0 else ""

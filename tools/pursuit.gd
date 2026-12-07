@@ -55,7 +55,7 @@ func run(m: Node) -> void:
 	for level in range(1, 6):
 		_clear()
 		cops._last_unit.clear()
-		var shots_was := shots + int(cops.stats["shots"])
+		var shots_was := int(cops.stats["shots"])      # (police.gd counts an officer's shot on foot there too: P66 found them counted twice)
 		var busts_was := busts
 		var dism_was := int(cops.stats["dismounts"])
 		var began := _now()
@@ -77,7 +77,7 @@ func run(m: Node) -> void:
 			if busts > busts_was and level == 1:
 				break             # (higher up the count goes on: an arrest does not stop the rest coming)
 		table.append({"level": level, "first": first, "most": most, "kinds": kinds.keys(), "out": int(cops.stats["dismounts"]) - dism_was,
-			"shots": shots + int(cops.stats["shots"]) - shots_was, "caught": busts > busts_was, "after": _now() - began})
+			"shots": int(cops.stats["shots"]) - shots_was, "caught": busts > busts_was, "after": _now() - began})
 		me.global_position = home + Vector3.UP
 	for r in table:
 		print("PURSUIT level %d: first unit after %.1f s, %d units at most (%s), %d crews out, %d police shots, %s after %.1f s" % [r["level"], r["first"], r["most"], ", ".join(r["kinds"]), r["out"], r["shots"], "CAUGHT" if r["caught"] else "not caught", r["after"]])

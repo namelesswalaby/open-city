@@ -43207,6 +43207,119 @@ moment).
 
 **Backlog**: the coat as a model piece (art); wardrobe colours for players reading the same outfits, if wanted.
 
+## Iteration 346 (2026-12-07 11:29): the police one star to five in the city and in Stanehollow; the wanted line now says when they have lost you
+
+*Written by Claudia, on the Mac.* (Bea, slot 2, pool P66.)
+
+P66 (the seed, 10:51): raise the wanted level step by step in the city and in Stanehollow, and
+look at who comes, how fast, how they search, how the level falls, and what a guest sees. Report
+where it falls short of the bar, and mend what is small with checks that can fail.
+
+### What changed
+- **The wanted line says when the police have lost you** (`mods/base/scripts/police.gd`). On
+  every player's own screen the line used to read "WANTED 3 / 5" whether four units were on top
+  of you or none had seen you for a minute. The host now keeps `lost` for each wanted player
+  (out of sight and past the grace, so the heat is draining) and shares the set as `heat_lost`.
+  Each machine adds the response's `lost_words` after the line ("WANTED 2 / 5  out of sight:
+  it is falling") and draws it in a paler colour. Both strings are data (`wanted_words`,
+  `lost_words` in `mods/base/police/response.json`), so a mod can reword them. At the bar, the
+  stars flash in the same moment. A drawn star or a flash is the PC's to make, if wanted.
+- **A new check, `tools/wanted.gd`** (`--wanted`, host and guest; `--wanted-at=stanehollow`
+  with `--map=base:region`; `--wanted-break=lost` is its break). It runs the ladder one level at
+  a time, 20 s at each, with the player standing still and arrests put off. Then come W1 to W4
+  on the host and G1 to G4 on the guest, as listed under "What was verified". Its row is in
+  CONTRIBUTING.md.
+- **`tools/pursuit.gd` counted an officer's shot twice**: once from its own `npc_fired` hook,
+  and again in `stats["shots"]`, which police.gd already adds the same event into. It now reads
+  `stats["shots"]` alone. Its verdict asks only for more than none from level three, so it is
+  as strict as before; the numbers it prints halve.
+
+### What was verified
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0 (after the police.gd change).
+- **The city** (`--wanted`, host and guest, slot 2's port): `WANTED: PASS` (4 verdicts) and
+  `WANTED guest: PASS` (4).
+
+  | level | first new unit sent | from | a unit at the player | units at most (ladder) | kinds | police shots in 20 s |
+  |---|---|---|---|---|---|---|
+  | 1 | 0.3 s | 67 m | 4.6 s | 1 (1) | car | 0 |
+  | 2 | 0.5 s | 50 m | 3.2 s | 2 (2) | car | 63 |
+  | 3 | 0.5 s | 57 m | 8.7 s | 3 (3) | car, van | 107 |
+  | 4 | 0.1 s | 57 m | 8.2 s | 4 (4) | car, van | 128 |
+  | 5 | 0.2 s | 57 m | 8.8 s | 5 (5) | car, van, army truck | 187 |
+
+  W3: put 297 m off, hidden from every unit's eyes, a unit was within 60 m of the player again
+  after 5.3 s. W4: from just inside three with nobody about, the level went 3 (0 s), 2 (12.2 s),
+  1 (20.5 s), none (26.2 s), out of sight all the way, with the heat gone at 32.7 s
+  (lose_seconds 12 + 8 + 6, and 6.7 s below one: 33 s). On the guest's screen the line went
+  '' → 'WANTED 3 / 5' → 'WANTED 3 / 5  out of sight: it is falling' → 2 → 1 → '', and it saw
+  3 police vehicles with sirens going within 200 m at once.
+- **The break**: with `--wanted-break=lost` on the host, the guest's line went 3, 2, 1 with no
+  words, and **G2 FAILED** (`WANTED guest: FAIL (1)`). G1, G3 and G4 still passed.
+- **Stanehollow** (`--map=base:region --wanted-at=stanehollow`, by the cross, 25 road points
+  within 170 m). Guest: `WANTED guest: PASS`, with the same line in the same order as in the
+  city. Host, last run:
+
+  | level | first new unit sent | from | a unit at the player | units at most (ladder) | kinds | police shots in 20 s |
+  |---|---|---|---|---|---|---|
+  | 1 | 0.2 s | 56 m | 3.5 s | 1 (1) | car | 0 |
+  | 2 | 0.4 s | 94 m | 6.5 s | 2 (2) | car | 61 |
+  | 3 | 0.4 s | 106 m | 8.9 s | 3 (3) | car, van | 101 |
+  | 4 | 0.4 s | 104 m | 8.7 s | 4 (4) | car, van | 228 |
+  | 5 | 0.5 s | 56 m | 4.6 s | 5 (5) | car, van, army truck | 495 |
+
+  `WANTED: PASS`. W1, W2 and W4 passed, W4 with the same steps and times as in the city
+  (32.7 s). **W3 is skipped in the town, and the tool says why.** Of the 32 road points within
+  330 m of the cross, 23 are within 150 m and 8 lie more than 40 m above or below it, so there
+  is no road out there to hide on. It is printed as "skipped", not judged.
+  **Once in five town runs a unit sent at level two never reached the player in 20 s**
+  (W1 FAILED, "met inf"). The run after it, which printed where such a unit was, did not see
+  it again. Not understood: the tool now prints such a unit's place, speed, route and "stuck"
+  whenever it happens.
+- How each verdict was shown to fail: G2 by the break above. W4 failed before its own mends, on
+  the real tail below one (32.7 s against 26). W3 is not shown to fail: no run of it has been
+  broken on purpose.
+
+### Where it falls short of the bar
+1. **They always know where you are.** A unit's route is worked out every half second to the
+   player's true place, seen or not (`_manage_units`: `find_path(car, quarry)`). W3 shows it:
+   297 m off, behind buildings, a unit was back within 60 m in 5.3 s. The bar's games mostly
+   did this too, so it is not below the floor. But no unit drives to the place you were last
+   seen and searches there, so hiding round a corner never pays.
+2. **Getting out of sight is undone by units on their way** (read from the code, not measured
+   in a chase). A unit that has not yet reached you keeps your heat up for 25 s
+   (`ON_THE_WAY`). While you are short of the ladder's count, a new unit is sent every 5 s
+   (`reinforce_every`). So someone on foot at level three or more drains heat only once every
+   unit has reached them, which brings them back into sight. `tools/pursuit.gd` measures the
+   drain with new units turned off. A chase that loses them by running has never been measured:
+   the next item should be one.
+3. **They shoot a lot, and early.** From level 2 (`shoot_level`), at a player standing still
+   with no weapon out: 60 shots in 20 s at two, 107 to 112 at three, 187 to 454 at five (the
+   tool heals the player every 0.1 s, or they would be dead). Whether two stars should mean
+   shooting at an unarmed person is walaby's to say (Questions).
+4. **Below level one the heat lingers, and nothing shows it**: the last unit of heat drains at
+   `cool` (6.7 s) after the line has gone. This is how small crimes add up to a level, so it
+   stays. Said here so that nobody takes it for a fault.
+5. **Who comes is the same everywhere.** The station in town is never where a unit sets out
+   from. Every unit appears on a road 45 to 170 m away, in the city as on the moor road into
+   Stanehollow (`_arrival_point`). The army truck comes to a village of stone cottages as it
+   would to the city. The backlog's 22 (a) to (f) still stand (a cost to being caught, boxing
+   a car in, a garage, a helicopter, roadblocks by the road, crews in cover).
+
+### What was not verified
+- A chase: the player stands still (or is moved by the tool) in every verdict here.
+- The new words in a window. The line's text is read on a headless guest, but its paler colour
+  and its fit in the panel were never looked at.
+- In the town runs `mods/base/sounds/quarry_*.wav` would not load (no import in this checkout:
+  Iteration 343's sounds). That is not the police, and nothing here depended on it.
+- The sweep reruns the rest; only `--pursuit` was run again here (its level table and first two
+  verdicts passed, then my 240 s limit stopped it in the drain part, on a machine running five
+  other tests).
+
+### Backlog
+Unchanged, except that 22 gains: (g) **a search where you were last seen**: units not in sight
+drive to that place and look about, rather than to where you are; (h) **a chase on foot that
+loses them** as a measured check, with reinforcements on (finding 2 above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -43901,6 +44014,9 @@ moment).
   walaby to try".
 
 ## Questions for walaby
+- **Should the police shoot at someone unarmed at two stars?** (Iteration 346.) From level 2 they fire at a
+  player standing still with no weapon out: about 60 shots in 20 s at two, about 100 at three. Default: as
+  it is (`shoot_level` 2 in `mods/base/police/response.json`); a mod can set it to 3.
 - **Money, so that being caught costs something?** (Iteration 295.) Today an arrest only sends you back to
   the start, healed. The bar's police take money (and in some games weapons), and a respray costs money too.
   The game has no money and no inventory. Default: none until you say so, and an arrest stays a trip back.
@@ -44649,6 +44765,10 @@ its items are done when a block reaches them, or when a test fails.
     by their heading; on a bending road or at a junction it can stand on the wrong arm. Spike strips.
     (f) **Roadblock crews take cover** behind their vehicles and fire from there; today they stand
     near them (within about 8 m) and give chase once you have passed.
+    (g) **A search where you were last seen** (Iteration 346): units not in sight drive to that place
+    and look about, instead of being routed to where you are. (h) **A chase on foot that loses them**, as a
+    measured check with reinforcements on: a unit on its way keeps the heat up for 25 s, and one is sent
+    every 5 s, so getting out of sight may never pay (read from the code, not measured).
 23. **Subtitles for the sounds that matter** (Iteration 331, P49): there are none. A choice in the
     options (off as shipped, or on: walaby's to say), and short captions for what tells a player
     something they may not see: a siren coming and from which side, a shot or a blast off screen,
