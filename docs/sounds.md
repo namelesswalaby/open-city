@@ -16,12 +16,13 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 
 | kind | median loud (dBFS) | files |
 |---|---:|---:|
-| loop: place | -19.6 | 3 |
+| loop: place | -20.3 | 5 |
 | loop: vehicle | -17.3 | 13 |
 | mod | -14.6 | 1 |
 | one-shot: gun | -21.3 | 5 |
 | one-shot: hit | -18.1 | 12 |
 | one-shot: signal | -17.8 | 5 |
+| place: bed | -24.0 | 6 |
 | radio: song | -16.0 | 35 |
 | radio: talk | -20.7 | 38 |
 | weather: bed | -19.1 | 6 |
@@ -48,11 +49,19 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | knife.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -17.7 | -17.7 | +0.5 | 0 | 0.13 | 1 | 44100 |
 | land.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -16.3 | -16.3 | +1.8 | 0 | 0.24 | 1 | 44100 |
 | launcher.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -16.8 | -16.8 | +4.4 | 0 | 0.40 | 1 | 44100 |
-| mill_falls.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -16.7 | -16.7 | +2.8 | 0 | 4.00 | 1 | 22050 |
-| mill_stones.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -19.5 | -19.6 | +0.0 | 0 | 4.00 | 1 | 22050 |
-| mill_wheel.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -23.3 | -22.6 | -3.0 | 0 | 5.00 | 1 | 22050 |
+| mill_belt.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -27.1 | -27.2 | -6.9 | 0 | 4.00 | 1 | 22050 |
+| mill_falls.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -16.7 | -16.7 | +3.6 | 0 | 4.00 | 1 | 22050 |
+| mill_grind.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -20.3 | -20.3 | +0.0 | 0 | 4.00 | 1 | 22050 |
+| mill_stones.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -19.5 | -19.6 | +0.7 | 0 | 4.00 | 1 | 22050 |
+| mill_wheel.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -23.3 | -22.6 | -2.3 | 0 | 5.00 | 1 | 22050 |
 | outboard.ogg | loop: vehicle | `tools/make_boat_sound.py` | -6.0 | -17.9 | -17.8 | -0.5 | 0 | 2.00 | 2 | 44100 |
 | pistol.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.3 | -21.3 | -0.0 | 0 | 0.35 | 1 | 44100 |
+| place_chapel.wav | place: bed | `tools/make_place_sounds.py` | -6.6 | -24.0 | -23.5 | +0.5 | 0 | 8.00 | 1 | 22050 |
+| place_farm.wav | place: bed | `tools/make_place_sounds.py` | -8.9 | -24.0 | -23.9 | +0.0 | 0 | 8.00 | 1 | 22050 |
+| place_metro.wav | place: bed | `tools/make_place_sounds.py` | -13.9 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 22050 |
+| place_mill.wav | place: bed | `tools/make_place_sounds.py` | -9.9 | -24.0 | -24.0 | +0.0 | 0 | 8.00 | 1 | 22050 |
+| place_pub.wav | place: bed | `tools/make_place_sounds.py` | -6.6 | -24.0 | -24.0 | -0.1 | 0 | 8.00 | 1 | 22050 |
+| place_quarry.wav | place: bed | `tools/make_place_sounds.py` | -9.1 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 22050 |
 | power_fist.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -17.0 | -18.6 | -0.5 | 0 | 0.50 | 1 | 44100 |
 | punch.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -16.1 | -16.1 | +2.1 | 0 | 0.16 | 1 | 44100 |
 | rain_heavy.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -17.6 | -17.6 | +1.5 | 0 | 8.00 | 1 | 44100 |
@@ -170,5 +179,7 @@ None.
 - clipped (reported): mods/base/radio/claude_radio/three_endings.ogg (0 runs at full scale, 2 samples over)
 - named by nothing: mods/base/radio/claude_radio/host_01.ogg
 - named by nothing: mods/base/radio/claude_radio/host_02.ogg
+- named by nothing: mods/base/sounds/mill_belt.wav
+- named by nothing: mods/base/sounds/mill_grind.wav
 
-121 files on disk, 119 names in the data and the core's defaults.
+129 files on disk, 125 names in the data and the core's defaults.

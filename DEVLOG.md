@@ -41573,6 +41573,110 @@ about under the village with ground all round you that you could see through and
 **Backlog.** The city's height to know block-scene ground (Mac, Windows 73's ask), so that a car,
 a boat, a person or the traffic are never stood under the banks. Questions for walaby: none.
 
+## Iteration 335 (2026-12-07 09:36): the sound of each place: the mill, the quarry, a metro platform, the pub, the chapel and the farm each have a bed
+*Written by Claudia, on the Mac.*
+
+Pool P50 ("the sound of each place", Claudia, 08:50). Built by Bea in the second slot.
+
+### What changed
+
+- **`core/place_sound.gd`** (new, node "PlaceSound", a child of main, made beside the metro's
+  sound): every place a mod lists in its new **`ambience/`** folder gets one bed, a loop played
+  flat on the **Foley** bus (the options' "Footsteps, city air"). It plays at its `gain_db` within
+  `full_within` metres of the nearest of its spots, falls on an equal-power curve (cos) to silence
+  at `reach`, and is **stopped** past it, so a place is quiet when you are not there. `"where":
+  "above"` beds are silent under the land, and `"under"` beds are heard only there (`city.under_at`).
+  Changes of level take `ease_s` (0.5 s), so going down into a station crosses over rather than
+  stepping. Each machine works this out from its own listener; nothing is sent.
+- **`mods/base/ambience/`**: six files, each with the place's spots, file, level and range, plus a
+  README for modders. Spots are `{"blocks": [...]}` (the middle of every square holding one) or
+  `{"stations": "metro"}` (every metro station whose rail is under the land).
+  - mill: `base:mill_falls` (and `base:mill` if it is ever placed on its own); -6 dB, full 45 m,
+    reach 120 m
+  - quarry: the seven quarry blocks and the old pit; -6 dB, 50 / 140 m
+  - metro: the stations under the land; -8 dB, 25 / 70 m, measured in three dimensions
+  - pub: -10 dB, 20 / 60 m
+  - chapel: -10 dB, 25 / 70 m
+  - farm: `base:stone_farm` and `base:farm`; -8 dB, 45 / 120 m
+- **Six stand-in loops** (`mods/base/sounds/place_*.wav`, 8 s, mono, 22.05 kHz, RMS -24 dBFS), made
+  by **`tools/make_place_sounds.py`**. Each place's layers are mixed into its one file:
+  - mill: the race, the belt's slap twice a second, the frame's creak (the wheel and stones keep
+    their own placed sounds)
+  - quarry: a far crusher thudding 1.5 times a second, wind in the pit, a bird
+  - metro: a 50 Hz hum and its harmonics, a far train swelling, footsteps with a baked 1.4 s hall tail
+  - pub: four voices of speech-band babble and glasses set down, low-passed at 3 kHz as if heard
+    through the walls
+  - chapel: low air, one bell strike, pigeons
+  - farm: grass wind, hens, one cow, a songbird
+
+  A recording of the same name replaces any of them. `mods/base/sounds/README.txt` says so under
+  "Places".
+- **`tools/sounds.py`**: a new kind, "place: bed", for the six, which is also in `JOINED`, so S6
+  measures each join for a step and a dip. `mill_belt.wav` and `mill_grind.wav` joined "loop:
+  place". They had no kind, so **`SOUNDS` was red on main before this change** (2 faults: "has no
+  kind"). `docs/sounds.md` was rewritten with `--write`.
+- **`tools/place_sound.gd`**, `--placesound` (with `--map=base:region`), in `tools/sweep.json`:
+  - A1: every place is read, loads its loop, is on the Foley bus and has a spot on the map.
+  - A2: at its spot, each bed plays at its gain_db (to 0.5 dB).
+  - A3: between full and reach, it plays at least 1 dB quieter than full, at `level_at`'s level.
+  - A4: past its reach, it is **stopped**. From every place's spot, every other place's bed that
+    does not reach there is stopped too.
+  - A5: the metro bed is stopped on the street above its station, and every "above" bed is
+    stopped down in the station.
+
+  The made fault `--placesound-break=range` plays every bed at full however far away its place is.
+- `core/main.gd`: two small hooks (the node and the switch).
+
+### Verified
+
+- Load check, `--host --dump=8 --port=24611`: 382 `DUMP` lines, no `ERROR`, exit 0.
+- `--placesound --map=base:region`: **PLACESOUND: PASS**, 66 verdicts. The places have 1 spot
+  each for the chapel, farm, mill and pub, 8 for the quarry and 1 for the metro (the only one of
+  the region's 4 stations under the land). Mid-range levels: chapel -13.0 dB at 47.5 m, farm -11.0
+  at 82.5 m, metro -11.0 at 47.5 m along the tunnel, mill -9.0 at 82.5 m, pub -13.0 at 40 m,
+  quarry -9.0 at 95 m. Each was stopped at reach + 30 m.
+- **The check can fail**, shown three ways:
+  - With `--placesound-break=range`, A3 and A4 failed for every place: each was heard at full
+    100 to 18,000 m away. Exit 1.
+  - On the test map (`city.json`, without `--map`), A1 failed for the five places that map does
+    not have.
+  - The first real run failed A2 for the metro: its first station is an open one, a scene by the
+    PC, standing on the surface. Spots now count only stations whose rail is under the land.
+    Before the fix, the run also failed A3 twice. Those were the check's own fault: it looked for
+    its mid-range spot off to the side of a station, which is rock, and at the quarry it found a
+    spot too near another quarry square to show a fade. It now looks along the line, and tries
+    more distances.
+- `python3 tools/sounds.py`: **SOUNDS: PASS** (129 files, 0 faults). The six beds are -23.5 to
+  -24.0 loud, peaks -6.6 to -13.9 dBFS, no clipping. Joins: every step is under its file's 99.9th
+  percentile, and no dip is over the 1 dB limit.
+  - The first take of the metro read -3.6 dB. That is a **bump**, not a dip: the hum turns a
+    whole number of times in the loop, so the equal-power crossfade summed it with itself. It is
+    now added after the crossfade, and reads -0.97.
+  - Pub (-5.1) and quarry (-3.3) still read louder at the head than round it. That is their
+    content (a voice's phrase, the crusher's thud falling in the measured window), not the join.
+    Their steps are 105 and 199 against 6857 and 3711.
+
+### Not verified
+
+- **Nobody has listened to them.** These are synthesised stand-ins checked by numbers, not by ear.
+  Whether the pub reads as a pub, or the hens as hens, is walaby's to say. The levels (-6 to
+  -10 dB) were chosen, not balanced against the weather's beds or the mill's own placed sounds.
+- The beds are flat (no side). A place you walk round sounds the same on either side. Each place's
+  sound has a single spot per square, its middle, so at the corner of a 100 m square the mill is
+  already a few dB down.
+- No windowed run: other slots' headless tests were running, so nothing with a window was started.
+- Only one of the region's metro stations is under the land. The other three (open, on the surface)
+  have no bed: an open platform's own sound is for later.
+- A guest's bed was not tested. The node uses only the guest's own listener and the map, the same
+  as on the host.
+
+### Backlog
+
+- A bed with a side: a 3D player at the place's spot instead of flat, if walaby wants to hear
+  where the pub is.
+- A sound for an open metro platform (wind, birds, the rails ticking).
+- More places: the docks, the airfield, the reservoir's outfall, the woods.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

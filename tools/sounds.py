@@ -33,7 +33,7 @@ Verdicts (each fault names the file):
                 reported: they are not this check's to re-render)
   S5 level      no stand-in is more than 10 dB louder or quieter than the median of its kind
                 (KINDS below; the radio's are reported against theirs, not judged)
-  S6 join       each loop of a kind in JOINED (the weather's beds) meets its own start cleanly:
+  S6 join       each loop of a kind in JOINED (the weather's and the places' beds) meets its own start cleanly:
                 no step (the jump from the last sample to the first no bigger than the file's
                 99.9th percentile of sample-to-sample jumps) and no dip (the first 250 ms, where
                 the tail is crossfaded into the head: its middle half no more than 1 dB under
@@ -80,7 +80,9 @@ KINDS = {
                       "outboard.ogg", "fire.wav", "siren_wail.wav", "siren_hi_lo.wav",
                       "train_roar.wav", "train_squeal.wav", "skateboard_roll.ogg",
                       "skateboard_grind.ogg"],
-    "loop: place": ["mill_falls.wav", "mill_stones.wav", "mill_wheel.wav"],
+    "loop: place": ["mill_falls.wav", "mill_stones.wav", "mill_wheel.wav", "mill_belt.wav", "mill_grind.wav"],
+    "place: bed": ["place_mill.wav", "place_quarry.wav", "place_metro.wav", "place_pub.wav",
+                   "place_chapel.wav", "place_farm.wav"],
     "one-shot: hit": ["bat.wav", "knife.wav", "punch.wav", "power_fist.wav", "crash_1.wav",
                       "crash_2.wav", "crash_3.wav", "glass.wav", "land.wav", "splash.wav",
                       "skateboard_land.ogg", "hurt.wav"],
@@ -91,8 +93,9 @@ KINDS = {
                      "tyres_wet.wav"],
     "weather: thunder": ["thunder_near.wav", "thunder_mid.wav", "thunder_far.wav"],
 }
-# Loops whose join is measured (S6): the weather's beds, made by tools/make_weather_sounds.py.
-JOINED = ("weather: bed",)
+# Loops whose join is measured (S6): the weather's beds (tools/make_weather_sounds.py) and the
+# places' (tools/make_place_sounds.py, core/place_sound.gd).
+JOINED = ("weather: bed", "place: bed")
 JOIN_S = 0.25          # the crossfade's length at the head of the file
 JOIN_DIP_DB = 1.0
 KIND_OF = {name: kind for kind, names in KINDS.items() for name in names}

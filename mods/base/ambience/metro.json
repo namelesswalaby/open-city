@@ -1,0 +1,9 @@
+{
+  "title": "A metro platform: the hall's hum, a far train, footsteps in the hall",
+  "at": {"stations": "metro"},
+  "sound": "sounds/place_metro.wav",
+  "gain_db": -8.0,
+  "full_within": 25.0,
+  "reach": 70.0,
+  "where": "under"
+}

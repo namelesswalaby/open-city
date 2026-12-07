@@ -1,0 +1,10 @@
+{
+  "title": "The quarry: the crusher far off, wind in the pit, a bird",
+  "at": {"blocks": ["base:quarry_crusher", "base:quarry_bench", "base:quarry_crane", "base:quarry_gate",
+                    "base:quarry_yard", "base:quarry_slip", "base:quarry_leap", "base:old_pit_track"]},
+  "sound": "sounds/place_quarry.wav",
+  "gain_db": -6.0,
+  "full_within": 50.0,
+  "reach": 140.0,
+  "where": "above"
+}

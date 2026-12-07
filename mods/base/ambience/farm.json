@@ -1,0 +1,9 @@
+{
+  "title": "The farm: wind in the grass, hens, a cow, a songbird",
+  "at": {"blocks": ["base:stone_farm", "base:farm"]},
+  "sound": "sounds/place_farm.wav",
+  "gain_db": -8.0,
+  "full_within": 45.0,
+  "reach": 120.0,
+  "where": "above"
+}

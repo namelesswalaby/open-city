@@ -1,0 +1,9 @@
+{
+  "title": "The chapel: stillness, a bell, pigeons on the roof",
+  "at": {"blocks": ["base:stanehollow_chapel"]},
+  "sound": "sounds/place_chapel.wav",
+  "gain_db": -10.0,
+  "full_within": 25.0,
+  "reach": 70.0,
+  "where": "above"
+}

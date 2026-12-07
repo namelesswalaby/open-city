@@ -1,0 +1,9 @@
+{
+  "title": "The mill yard: the race, the belt's slap, the frame's creak",
+  "at": {"blocks": ["base:mill_falls", "base:mill"]},
+  "sound": "sounds/place_mill.wav",
+  "gain_db": -6.0,
+  "full_within": 45.0,
+  "reach": 120.0,
+  "where": "above"
+}

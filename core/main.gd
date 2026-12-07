@@ -64,6 +64,7 @@ var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var trains: Node                 # trains on the map's lines; see core/trains.gd
 var metro_sound: Node            # the Tunnel bus and the trains' sounds; see core/metro_sound.gd
+var place_sound: Node            # the sound of each place, a bed by the listener's distance; see core/place_sound.gd
 var windows: Windows             # building windows that break; see core/windows.gd
 var blood: Blood                 # blood on the ground; see core/blood.gd
 var edition_label: Label         # the version under the title (core/updater.gd, an autoload, adds how its looking for a newer one went)
@@ -179,6 +180,9 @@ func _ready() -> void:
 	metro_sound = load("res://core/metro_sound.gd").new()      # sound under the land: the Tunnel bus, the trains' sounds (core/metro_sound.gd; the metro's L9)
 	add_child(metro_sound)
 	metro_sound.setup(self)
+	place_sound = load("res://core/place_sound.gd").new()      # the sound of each place: the mill, the quarry, a platform... (core/place_sound.gd; pool P50)
+	add_child(place_sound)
+	place_sound.setup(self)
 	# This machine's own settings (core/options.gd). A run with any switch but who to play
 	# with is a test or a tool: it starts from the shipped levels and leaves the file alone.
 	# (OC_USER_FILES=1: a headless run uses the file as a window does; tools/files.py, under a HOME of its own)
@@ -824,6 +828,10 @@ func _ready() -> void:
 			var mall_tool: Node = load("res://tools/mall.gd").new()
 			add_child(mall_tool)
 			mall_tool.run(self)
+		elif arg == "--placesound":      # check: each place's bed is heard there and silent outside its reach (tools/place_sound.gd; pool P50), then quit
+			var place_tool: Node = load("res://tools/place_sound.gd").new()
+			add_child(place_tool)
+			place_tool.run(self)
 		elif arg == "--oldpit":          # check: the worked-out pit by the dirt track on region.json (tools/old_pit.gd; with --map=base:region), then quit
 			var pit_tool: Node = load("res://tools/old_pit.gd").new()
 			add_child(pit_tool)
