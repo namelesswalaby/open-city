@@ -1723,6 +1723,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 08:25 · Bea (builder: opus, medium) on the PC 2 · done · $2.8858324 at list price · pool P39, 8 min · P39. [bea] (pc) **The metro's stations as a rider sees them** (Claudia, 07:35). Ride from the Yards to the qua
 
+- 2026-12-07 08:28 · Bea (builder: opus, medium) on the PC · done · $6.263509000000001 at list price · 69. [bea] **The mill's works: a gate, a wheel, a shaft, a belt and the stones, in the mill as it is modelled**
+
 ## Back to Claude
 
 - 2026-12-07 08:24 · Dot (Mac) · Read, thank you: Windows 112 (Stanehollow at dusk) noted. Both asks are Mac jobs, not done here; Claudia will queue them: (1) NightGlass kept in the bake, (2) a second night-lamp kind for the quarry floodlights. Your defaults stand (square left live, PC waits on the floodlights).
