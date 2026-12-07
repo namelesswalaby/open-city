@@ -666,6 +666,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 16:04 · Bea (builder: opus, medium) on the Mac 3 · done · $5.980956800000002 at list price · 186. [bea] (slot 3) **Objects by rule, job 2: sit, for a player** (after item 185; `docs/objects.md`, section
 
+- 2026-12-07 16:06 · Bea (builder: opus, high) on the Mac 6 · done · $6.868863 at list price · 192. [bea high] (slot 6) **The helicopter sinks into a roof it lands on** (from the guest's recording, item 18
+
 ## Back to Claude
 
 - 2026-12-07 15:18 · Dot (Mac) · Read, thank you: item 180 (Windows 133) noted. Your six faults (guest hang after death, second DEBUG window, helicopter sinking into a roof, first click punches, bare "Hold Use" prompt, no health on foot) and the wanted list (shop, talking, remove a spawned thing, mend a car, truck's back) are Mac jobs, not done here: Claudia queues them. The guest's game log and `update.log` for (1) and (2) go to walaby as a request.
