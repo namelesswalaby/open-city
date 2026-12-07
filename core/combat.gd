@@ -1556,7 +1556,7 @@ func _back_prompt(me: Node, at: int) -> void:
 		_dead_since = at
 	var text := ""
 	if me.dead and waits_for_click() and at - _dead_since >= int(float(Rules.get_value("base:respawn_time", 3.0)) * 1000.0):
-		text = "Press jump to come back" if Controls.pad else "Click to come back"
+		text = ("Press %s (jump) to come back" % Controls.plain("{a}")) if Controls.pad else "Click to come back"      # (the pad's own name for the button: a stranger does not know which is jump)
 	if _back_label.text != text:
 		_back_label.text = text
 		_back_label.visible = text != ""

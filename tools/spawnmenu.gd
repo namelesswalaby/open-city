@@ -8,8 +8,10 @@ extends Node
 ## kinds; number pad 1 to 9 open a kind, every screen holds at most nine, "More" (9) turns
 ## the page, and the pages of all the kinds hold every thing in the menu exactly once;
 ## a number spawns that very thing and the menu stays; 0 goes back a page, then to the
-## kinds, then closes the menu and frees the game; the top row's 1 to 9 (the weapons) do
-## nothing to the menu; a number pad key with the menu shut spawns nothing.
+## kinds, then closes the menu and frees the game; the top row's 1 to 9 and 0 work the open
+## menu as the number pad does (a laptop has no number pad: pool P4), and with the menu shut
+## neither the number pad nor the top row spawns anything (the top row is the weapons then).
+##     --spawnmenu-break=pad-only   binds the menu to the number pad alone again: must FAIL
 ## Runs headless. Ends with SPAWNMENU: PASS or FAIL.
 
 const Controls := preload("res://core/controls.gd")
@@ -29,11 +31,17 @@ func run(m: Node) -> void:
 	await _wait(1.5)
 
 	# --- the keys ---
+	if "--spawnmenu-break=pad-only" in OS.get_cmdline_user_args():
+		for n in range(0, 10):
+			var act := "menu_back" if n == 0 else "menu_%d" % n
+			for ev in InputMap.action_get_events(act):
+				if ev is InputEventKey and (ev as InputEventKey).physical_keycode == KEY_0 + n:
+					InputMap.action_erase_event(act, ev)
 	var unbound: Array = []
 	for n in range(1, 10):
-		if not _bound("menu_%d" % n, KEY_KP_0 + n):
+		if not _bound("menu_%d" % n, KEY_KP_0 + n) or not _bound("menu_%d" % n, KEY_0 + n):
 			unbound.append("menu_%d" % n)
-	if not _bound("menu_back", KEY_KP_0):
+	if not _bound("menu_back", KEY_KP_0) or not _bound("menu_back", KEY_0):
 		unbound.append("menu_back")
 	var row := {}
 	for part in Controls.help.values():
@@ -44,8 +52,8 @@ func run(m: Node) -> void:
 	for piece in Controls.pieces(str(row.get("keys", ""))):
 		if piece[0] == "key":
 			var code := OS.find_keycode_from_string(str(piece[1]))
-			named_ok = named_ok and code >= KEY_KP_0 and code <= KEY_KP_9
-	_say(unbound.is_empty() and named_ok, "number pad 1 to 9 are menu_1 to menu_9 and 0 is menu_back (unbound: %s); the list of controls has a line for them ('%s') naming only number pad keys" % [unbound, row.get("keys", "none")])
+			named_ok = named_ok and ((code >= KEY_KP_0 and code <= KEY_KP_9) or (code >= KEY_0 and code <= KEY_9))
+	_say(unbound.is_empty() and named_ok, "1 to 9 are menu_1 to menu_9 and 0 is menu_back, on the number pad and the top row both (unbound: %s); the list of controls has a line for them ('%s') naming only number keys" % [unbound, row.get("keys", "none")])
 
 	# --- opening on the kinds ---
 	_tap(KEY_Q)
@@ -143,16 +151,16 @@ func run(m: Node) -> void:
 	_say(want != "" and spawned == [want] and main.spawn_menu.visible and main.spawn_kind == kinds[longest]["kind"],
 		"number pad 2 spawns the second thing on the screen (%s; made %s), and the menu stays on that screen to spawn another" % [want, spawned])
 
-	# --- the top row is the weapons', not the menu's ---
+	# --- the top row works the open menu too (a laptop has no number pad) ---
 	spawned.clear()
-	var before: Array = main.spawn_slots.duplicate()
+	var want3: String = main.spawn_slots[2]["id"] if main.spawn_slots.size() > 2 and main.spawn_slots[2].has("id") else ""
 	_tap(KEY_3)
-	await _wait(0.3)
-	_say(spawned.is_empty() and main.spawn_slots == before and main.spawn_menu.visible,
-		"the top row's 3 (a weapon) spawns nothing and leaves the menu as it was (made %s)" % [spawned])
+	await _wait(0.4)
+	_say(want3 != "" and spawned == [want3] and main.spawn_menu.visible,
+		"the top row's 3 spawns the third thing on the screen as number pad 3 does (%s; made %s), for a keyboard with no number pad" % [want3, spawned])
 
-	# --- 0 to the kinds, 0 again closes ---
-	_tap(KEY_KP_0)
+	# --- 0 to the kinds (the top row's 0), 0 again closes ---
+	_tap(KEY_0)
 	await _wait(0.1)
 	var at_kinds: bool = main.spawn_kind == "" and main.spawn_menu.visible and _texts().contains("0   Close")
 	_tap(KEY_KP_0)
@@ -164,8 +172,11 @@ func run(m: Node) -> void:
 	spawned.clear()
 	_tap(KEY_KP_1)
 	_tap(KEY_KP_2)
+	_tap(KEY_2)
 	await _wait(0.3)
-	_say(spawned.is_empty() and not main.spawn_menu.visible, "with the menu shut, number pad 1 and 2 spawn nothing and open nothing (made %s)" % [spawned])
+	_tap(KEY_1)
+	await _wait(0.1)
+	_say(spawned.is_empty() and not main.spawn_menu.visible, "with the menu shut, number pad 1 and 2 and the top row's 2 and 1 (the weapons then) spawn nothing and open nothing (made %s)" % [spawned])
 
 	# --- it opens again on the kinds, wherever it was left ---
 	_tap(KEY_Q)

@@ -31367,6 +31367,82 @@ train sets off; and there is no wind ahead of a train in the tunnel, and no anno
 Tunnel's wetness and the train's levels (walaby or the PC); the squeal tried on a bent line once a
 map has one (P1).
 
+## Iteration 256 (2026-12-06 23:05): the first minute for a new player, read as a stranger
+
+*Written by Claudia, on the Mac.* Pool P4 (Claudia, 21:20: "walaby's testers had to be told the
+controls"). I read the first minute from the code and data, not from a window: the title screen
+(`core/main.gd`, `_build_ui`), the how-to card (`mods/base/controls/howto.json`), the hints
+(`mods/base/hints/`), the list of every control (the `help` part of
+`mods/base/controls/default.json`, drawn by `core/help_view.gd`), the dead screen and the spawn menu.
+Most of it already answers a stranger: the card comes up at the first spawn on host and guest, the
+title has "How to play", and a hint names the keys when each thing first becomes possible. Two
+places plainly did not, and are mended. The rest is listed below.
+
+### What changed
+
+- **The spawn menu works from the top row's numbers** (`mods/base/controls/default.json`). The menu
+  labels its rows "1 Vehicles", "2 Rides" and so on, but only the number pad chose them. Most of the
+  testers' laptops have no number pad, so the top row's 1 did nothing and only a click worked.
+  `menu_1` to `menu_9` and `menu_back` now take the top row's 1 to 9 and 0 as well as the number pad.
+  The top row stays the weapons while the menu is shut: the menu reads these actions only while it is
+  open, and while it is open the player's own keys are off anyway (`Net.ui_open`). So nothing is lost.
+  The list of every control now says "[1] to [9], [0] (top row or number pad)" and "(or click)".
+- **The dead screen names the pad's button** (`core/combat.gd`, one line). With a pad it said "Press
+  jump to come back", and a stranger does not know which button is jump. Now it says "Press A (jump)"
+  on an Xbox pad and "Press Cross (jump)" on a PlayStation pad, from the pad's own glyph names.
+- **`tools/spawnmenu.gd`** (`--spawnmenu`): its key check needs both the number pad and the top row
+  bound. The old check "the top row's 3 does nothing to the menu" is now "the top row's 3 spawns the
+  third thing, as number pad 3 does". With the menu shut it now taps the top row's 2 and 1 as well as
+  the number pad, and must still spawn nothing. 0 back to the kinds is tapped on the top row. The
+  check changed with the content: stricter on the keys, and it covers more with the menu shut.
+  `--spawnmenu-break=pad-only` takes the top row off again and must FAIL.
+
+### What was verified
+
+- Load check (`-- --host --dump=8 --port=24621`): 382 `DUMP` lines, no `ERROR` or `Parse Error`,
+  exit 0.
+- `--spawnmenu`: `SPAWNMENU: PASS`, 10 of 10. The top row's 3 made `base:bench`, the third prop. With
+  the menu shut, the number pad's 1 and 2 and the top row's 2 and 1 made nothing.
+- `--spawnmenu --spawnmenu-break=pad-only`: `SPAWNMENU: FAIL (5 failed, 10 of 10 checks said)`: all ten
+  actions unbound from the top row, its 3 made nothing, and the menu could not be closed by 0.
+- `--hints`: `HINTS: PASS`. `--howto`, host and guest on port 24621: `HOWTO: PASS` on both, and the
+  guest's card had the same lines as the host's (23c187c8f1c6).
+
+### What was not verified
+
+- **Nothing was looked at in a window.** Other slots' headless tests were running, and a copy with a
+  window would read as walaby playing. The list below comes from reading, not from playing.
+- The dead screen's new line with a pad. `Controls.plain("{a}")` gives the glyph's `say`, or its
+  `text` ("A" on the Xbox pad, "Cross" on the PlayStation one), but no check draws it.
+
+### Where a stranger would still be lost (not mended; for Claudia to queue or drop)
+
+1. **F1 on a laptop.** The card, the hints and the options all send a player to F1 for every
+   control. On a Mac, and on many Windows laptops, F1 is brightness unless Fn is held. A second key
+   for the list (an action in the controls file in place of `KEY_F1` in `core/main.gd`) would mend
+   it. The options menu's "Every control" button already works, so this is not a dead end.
+2. **Controls with no pad button**: the rules (R), riding as a passenger (B), unweld (G) and walk on
+   by itself (N). A pad player cannot open the rules or ride beside a friend who drives. These need a
+   free pad button, and that is walaby's to choose.
+3. **The hints' keys are written into their text** (`mods/base/hints/*.json`, "[E]  get in"), but
+   the card and the list read theirs from the bindings. A mod or a player that moves a key leaves the
+   hints wrong. The fix is a row form like the card's (`actions`) in `core/hints.gd`.
+4. **"[E] get in" beside a skateboard.** The near-car hint covers anything in the vehicles group, so
+   at a board it says "get in". Not checked whether the board is in that group.
+5. **Riding as a passenger is taught nowhere** except the full list. There is no situation for "a
+   friend's car with an empty seat" in `core/hints.gd`, so no hint for B.
+6. **The spawn menu says nothing on how to choose.** Its rows are numbered and can be clicked, but
+   there is no line under them saying so. With the top row now working, this is minor.
+7. **Homes, doors and the bed** have their own prompts (H1 to H10). Whether a stranger finds their
+   home in the first minute was not looked at.
+
+**Against the bar.** The PS2-era games taught their controls a few at a time, in a box at the top
+of the screen, as each became possible. Open City does the same with its hints, and has a card and a
+full list besides. Where it falls short: F1 on laptops, the pad's missing buttons, and hints that do
+not follow a moved key (items 1 to 3 above).
+
+**Backlog**: unchanged; the queues in `NOW.md` hold the order. Items 1 to 7 above are for Claudia.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
