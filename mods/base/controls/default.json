@@ -71,6 +71,8 @@
     "radio_louder":  { "keys": ["Up"], "pad_route": "options (Start), the Radio slider" },
     "radio_quieter": { "keys": ["Down"], "pad_route": "options (Start), the Radio slider" },
     "help":        { "keys": ["F1"], "pad_route": "options (Start), then Every control; Start puts the how-to-play card away" },
+    "overlay":     { "keys": ["F3"], "pad_gap": "the frames and place line is for a tester at a keyboard (core/play_info.gd)" },
+    "mark":        { "keys": ["F8"], "pad_gap": "a mark in the play log is for a tester at a keyboard (core/play_info.gd)" },
     "ui_accept":   { "buttons": ["a"], "key_route": "Enter and Space, Godot's own" },
     "ui_cancel":   { "buttons": ["b"], "key_route": "Escape, Godot's own" }
   },
@@ -117,7 +119,8 @@
       ["menu_6", "Menu: 6"], ["menu_7", "Menu: 7"], ["menu_8", "Menu: 8"], ["menu_9", "Menu: 9"], ["menu_back", "Menu: back a screen"]
     ] },
     "any": { "order": 50, "title": "Anywhere", "actions": [
-      ["pause", "Options (this menu)"], ["map", "Map"], ["help", "Every control"]
+      ["pause", "Options (this menu)"], ["map", "Map"], ["help", "Every control"],
+      ["overlay", "Frames and where you are, on the screen"], ["mark", "Mark this moment in the play log"]
     ] },
     "photo": { "order": 60, "title": "Photo mode", "actions": [
       ["photo", "Photo mode; again: take the picture"], ["photo_zoom_in", "Photo: narrower view (as well as the wheel)"],
@@ -240,6 +243,8 @@
       { "what": "in a menu: choose, go back (Esc)", "keys": "click", "pad": "{a} {b}", "actions": ["ui_accept", "ui_cancel"] },
       { "what": "photo mode: the HUD hidden, mouse and move keys for the camera, wheel for the view, [ ] the hour (host), Tab a filter; again: the picture, saved in the game's own folder; Esc: leave", "keys": "[P]", "pad": "no button yet", "actions": ["photo", "photo_zoom_in", "photo_zoom_out", "photo_earlier", "photo_later", "photo_filter"] },
       { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control", "actions": ["help", "pause"] },
+      { "what": "frames a second and where you are, at the top left: on, off", "keys": "[F3]", "pad": "no button yet", "actions": ["overlay"] },
+      { "what": "mark this moment in the play log (for a report: the lag at my second mark)", "keys": "[F8]", "pad": "no button yet", "actions": ["mark"] },
       { "what": "change any key or button: options, then the Keys tab", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] }
     ] }
   }

@@ -77,6 +77,7 @@ var map_view: MapView            # the corner map and the whole map on M; see co
 var lore: Lore                   # the map's story: the district's name card, names on the map (core/lore.gd)
 var stamina_view: StaminaView    # the stamina bar; see core/stamina_view.gd
 var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
+var play_info: Node              # the F3 line (frames a second, where you are) and the play log; see core/play_info.gd
 var drive_hud: DriveHud          # speed, gear, the vehicle's health, handbrake, radio, while driving; see core/drive_hud.gd
 var hud_focus: HudFocus          # each part of the bottom row shown only while it is relevant; see core/hud_focus.gd
 var photo: PhotoMode             # photo mode: the HUD hidden, a camera on a leash, a picture saved; see core/photo_mode.gd
@@ -225,6 +226,10 @@ func _ready() -> void:
 	flight_view.setup(self)
 	drive_hud = DriveHud.new()
 	drive_hud.setup(self)
+	play_info = load("res://core/play_info.gd").new()     # F3: frames and where you are; the play log, F8 marks it (core/play_info.gd; item 168)
+	play_info.name = "PlayInfo"
+	add_child(play_info)
+	play_info.setup(self)
 	hud_focus = HudFocus.new()
 	hud_focus.setup(self)
 	photo = PhotoMode.new()
@@ -1047,6 +1052,11 @@ func _ready() -> void:
 			var dash: Node = load("res://tools/drivehud.gd").new()
 			add_child(dash)
 			dash.run(self)
+		elif arg == "--playinfo" or arg.begins_with("--playinfo-break="):     # test: the F3 line and the play log (see tools/playinfo.gd)
+			Net.no_capture = true
+			var teller: Node = load("res://tools/playinfo.gd").new()
+			add_child(teller)
+			teller.run(self)
 		elif arg == "--handbrake":       # test: the handbrake swings a car's tail out, and lets go (see tools/handbrake.gd)
 			var puller: Node = load("res://tools/handbrake.gd").new()
 			add_child(puller)

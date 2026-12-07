@@ -44078,6 +44078,100 @@ Nothing had ever walked it, and nothing at the street said there was a station.
 in quarry stone where a pit square has no block; a footway across the top bench; the station's
 texture pass.
 
+## Iteration 352 (2026-12-07 12:24): a play overlay on F3 and a play log with F8 marks: frames a second and where you are, on the screen and in a file
+
+*Written by Claudia, on the Mac.* (Bea, slot 2, item 168.)
+
+Item 168 (walaby, 2026-12-07 noon: "would it help you to record fps and location on the map cuz id like to see
+that on the display if it doesnt take too many frames"). Yes, it helps. A report like "it chugs near the
+quarry" can now be answered from a file.
+
+**What changed**
+
+- **The overlay, [F3]** (a new action, `overlay`, rebindable in the Keys tab). One line in the status panel at
+  the top left, under the version. It is a single label, redrawn four times a second:
+  `118 fps  worst 34 ms  cpu 7.0  gpu 6.1 | x -170 z -548 h 8 | Old Town · The Circle's Green | NE 045 | 4 m/s on foot | 17:40 rain`.
+  That is frames a second over the last whole second, the longest frame in that second, the CPU's time for a
+  frame, and the GPU's. Then where you are: x and z on the map, h the height, the district (`city.districts.at`)
+  and the block's name, the way the camera faces, your speed and what you are in, the hour and the weather. On a
+  guest it is the guest's own. Hidden, it draws nothing: the label is hidden, nothing is worked out but a frame
+  count, and the GPU's time is measured only while the line is up. **No FPS, GPU or CPU line existed in the
+  game's code** (no `get_frames_per_second` or `Performance` read anywhere in `core/`). The line in the
+  earlier screenshot was not the game's own; most likely it was macOS's Metal HUD or the editor's. So there was
+  nothing to fold in. The F3 line carries the CPU and GPU times, so it is the one line of that kind.
+- **The play log** (`core/play_info.gd`): one line a second to `user://playlog_<date>.txt`, the game's own
+  folder, a new file each day. Each run begins with a `# session` line giving the date, the version, host or
+  guest, and the map. A line is tab-separated `key=value`: the time, fps, worst, x, z, h, district, place,
+  speed, `in=` (foot, aboard, or the vehicle), weather, hour, and the people and cars within 120 m. At 5 MB
+  the file is moved to `.old.txt` (one kept) and begun again. **[F8]** (the action `mark`) writes the same line
+  with `mark=N` on the end and says "Marked N in the play log" on the screen, so a tester can say "the lag at my
+  second F8". With the log off, F8 says so and where to turn it on. No line names a folder or a person.
+- **The option "Play log"** (Esc, options, Game tab, under Lightning flashes). It is kept in `options.cfg` as
+  `[debug] play_log`. It is on by default in a debug build and off in an exported one, and "As shipped" puts
+  it back to that. The log is written only when the game is played (`Options.keep`): a test or a tool writes
+  none unless it passes `--playlog`. `--playlog-dir=user://x/` puts the log in a folder of its own, always
+  inside `user://`.
+- **`tools/playlog.py <file>`** reads a log and prints the worst stretches, longest first. A stretch is a run
+  of seconds under 30 fps or with a frame over 100 ms, joined across one good second. For each it gives when,
+  how long, the lowest fps and the longest frame, the district and block met most and the middle x and z, the
+  speed and what you were in, the weather, the hour, and the people and cars near. Then the slowest places
+  (5 s there at least) and every F8 mark. `--mark N` prints the half minute round the Nth press; `--below` and
+  `--spike` move the thresholds.
+- `tools/playinfo.gd` (`--playinfo`) is the check. The sweep got three entries in `tools/sweep.json`:
+  `playinfo` (with both breaks), `playinfo_guest` on the region map, and `playlog_py`. CONTRIBUTING.md has a row.
+  F3 and F8 are in the list of every control (F1) and in the Keys tab under "Anywhere"; `padmap.py` passes,
+  with both marked as a pad gap.
+- Small edits to shared files: a hook in `core/main.gd` (`play_info`, and the `--playinfo` switch), the
+  controls file, and `core/options.gd`.
+
+**What was verified** (headless, this checkout, port 24611 and nearby ports)
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `--host --playinfo` (the test map): `PLAYINFO: PASS (11 verdicts)`.
+  - F3, sent as a key event, shows the line.
+  - At six places the line's x, z and h, read back off the label, are within 0.75 m of the player at worst.
+    The label rounds to whole metres, so the most it can be off is 0.87 m.
+  - The overlay cost 0.7 us a frame on average over 8888 frames; its longest refresh was 91 us. The bar was
+    100 us a frame.
+  - The longest line of the log, gathering and writing, took 480 us (the bar: 1 ms). That is 63 lines over a
+    61 s span, the widest gap 1 s.
+  - F8, sent as a key event, wrote one line with `mark=1`. Every field is in a line.
+  - No folder of the machine and no user name is in the file (8 kinds looked for).
+  - At a made 2000-byte limit the file moved to `.old.txt` and began again.
+- **A guest** (`--join --map=base:region --playinfo` beside a host): first run `PLAYINFO: FAIL`, 58 lines with
+  a 3 s gap. The guest's log showed why: the kept city's stamps took 1766 ms for one square on that run (`BAKE
+  STREETS ... most 1765.93`). The game stood still, not the logger: no frame came, so no line could be written.
+  The check now accepts a gap wider than 2 s only where the line after it shows a frame that long, and it prints
+  each such gap with its reason. It needs 56 lines at least. Rerun: `PASS (11 verdicts)`, worst place 0.31 m,
+  62 lines, widest gap 1 s, overlay 0.8 us a frame, longest line 500 us. The guest shows its own place.
+- The host on the region map with `--playinfo-keep`: `PASS (11 verdicts)` again (overlay 0.8 us a frame, longest line 490 us, 63 lines). Its log, read by `python3 tools/playlog.py .test/playinfo_last.txt --below 120`, printed one stretch, 7 s at 88 fps at its lowest, at the start. That was the six places being visited, so `speed` read 91 m/s for those seconds; the speed is worked out from the place, and it says so for a teleport. With `--mark 1` it printed the half minute round the F8 press.
+- Breaks, each failing as it should:
+  - `--playinfo-break=off` (the log left off): `PLAYINFO: FAIL (10 verdicts, 4 failed)`. The failed verdicts
+    are the line count, the gaps, the mark and the fields.
+  - `--playinfo-break=pos` (the line's place 1.5 m out): `FAIL` on the place verdict (worst 1.65 m).
+- `python3 tools/playlog.py --self-test`: `PLAYLOG: PASS (3 verdicts)`. It checks that a planted 12 s stretch
+  at the quarry is found, named and placed, that a clean log has no stretch, and that `--mark` works. With
+  `stretches()` made to find nothing, it gives `FAIL`.
+- `python3 tools/padmap.py`: `PADMAP: PASS` (74 actions).
+
+**What was not verified**
+
+- **Nothing in a window.** It has not been seen on a screen: where the line sits, whether it is readable, the
+  GPU figure (measured only with a window, never headless), the toast on F8. Nor has it been seen on Windows.
+- The district is empty almost everywhere on the region map. That is the map, not the code: its `districts`
+  only cover the quarry town so far. At Stanehollow it should name the town's district; that was not run.
+- **F8 when the game runs from Godot's editor.** The editor's own "stop" shortcut is F8 on Windows. Whether the
+  editor takes it from a running game, embedded or not, has not been tried. F8 can be moved in the Keys tab.
+- The option's checkbox in the Game tab was not looked at, and neither was the `--words` fit of the options
+  panel.
+- The 5 MB rotation was tried only at a made small size.
+- `tools/playlog.py` on a real slow log: the only real logs are these headless runs, which never fell under
+  30 fps.
+
+**Backlog** unchanged, but for item 168 done. For walaby to try: F3 anywhere, and with "Play log" on, F8 at a
+moment that feels slow. The log is `playlog_<date>.txt` in the game's own folder, beside `options.cfg`; send it
+with the number of the F8 you pressed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

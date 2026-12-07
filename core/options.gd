@@ -47,6 +47,9 @@ extends PanelContainer
 ## "flashes": how lightning lights the world on this machine (core/lightning.gd), "full", "soft"
 ## or "off": flashing light harms some people, and a look is each player's to turn down.
 ##
+## "play_log": the play log (core/play_info.gd), a line a second of frames, place and what is
+## going on, to user://playlog_<date>.txt. On by default in a debug build, off in an exported one.
+##
 ## A sound joins in by playing on one of the buses in MIX (a mod's sound too: pick the
 ## name that says what it is). `-- --host --options` fails if any sound plays elsewhere.
 
@@ -100,6 +103,7 @@ static var pad_kind := ""                # draw this kind of pad's buttons ("" =
 static var run_toggle := false           # the run key switches running on and off instead of being held
 static var speed_unit := ""              # the driving HUD's speed: "km/h", "mph", "" = the HUD file's
 static var flashes := "full"             # lightning's flash: "full", "soft", "off" (core/lightning.gd)
+static var play_log := OS.is_debug_build()   # write the play log (core/play_info.gd)
 static var writes := 0                   # times the file was written (for tests)
 static var _buses: Dictionary = {}       # bus name -> [group, the level it has with the group at 0]
 
@@ -114,6 +118,7 @@ var _light_box: CheckBox
 var _run_box: CheckBox
 var _mph_box: CheckBox
 var _flash_pick: OptionButton
+var _log_box: CheckBox
 var _kind_pick: OptionButton
 var show_help: Callable                  # called when "Every control" is pressed
 var show_howto: Callable                 # called when "How to play" is pressed
@@ -143,6 +148,7 @@ static func start(use_file: bool) -> void:
 	run_toggle = false
 	speed_unit = ""
 	flashes = "full"
+	play_log = OS.is_debug_build()
 	keep = use_file
 	if use_file:
 		var file := ConfigFile.new()
@@ -189,6 +195,7 @@ static func start(use_file: bool) -> void:
 			flashes = _text(file, "look", "flashes", "full")
 			if not flashes in FLASHES:
 				flashes = "full"
+			play_log = _flag(file, "debug", "play_log", OS.is_debug_build())
 			var text := FileAccess.get_file_as_string(path)
 			if text != "" and not text.ends_with("\n") and OS.get_environment("OC_FILES_FAULT") != "options":     # (the game writes whole lines: one not whole was cut short)
 				print("FILES dropped: options.cfg: its end (the last line is not whole, so it was cut short): what was read is used, the shipped value for the rest")
@@ -295,6 +302,7 @@ static func save() -> void:
 	file.set_value("controls", "run_toggle", run_toggle)
 	file.set_value("hud", "speed_unit", speed_unit)
 	file.set_value("look", "flashes", flashes)
+	file.set_value("debug", "play_log", play_log)
 	file.save(path)
 	writes += 1
 
@@ -379,6 +387,13 @@ static func set_run_toggle(on: bool, write: bool = true) -> void:
 ## The driving HUD's speed: "km/h", "mph", or "" for what hud/driving.json says.
 static func set_speed_unit(u: String, write: bool = true) -> void:
 	speed_unit = u if u in ["km/h", "mph"] else ""
+	if write:
+		save()
+
+
+## The play log on this machine (core/play_info.gd).
+static func set_play_log(on: bool, write: bool = true) -> void:
+	play_log = on
 	if write:
 		save()
 
@@ -531,6 +546,13 @@ func _ready() -> void:
 	_flash_pick.item_selected.connect(func(i: int): set_flashes(FLASHES[i]))
 	flash_row.add_child(_flash_pick)
 	list.add_child(flash_row)
+	_log_box = CheckBox.new()
+	_log_box.text = "Play log: a line a second of frames a second and where you are, kept in the game's own folder (F8 marks a moment; F3 shows it on the screen)"
+	_log_box.focus_mode = Control.FOCUS_ALL
+	_log_box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_log_box.custom_minimum_size.x = WRAP_WIDE
+	_log_box.toggled.connect(func(on: bool): set_play_log(on))
+	list.add_child(_log_box)
 	var auto := Label.new()
 	auto.text = "N walks on by itself; forward or back stops it. With the run switch on, it runs."
 	auto.add_theme_font_size_override("font_size", 12)
@@ -667,6 +689,7 @@ static func as_shipped() -> void:
 	set_run_toggle(false, false)
 	set_speed_unit("", false)
 	set_flashes("full", false)
+	set_play_log(OS.is_debug_build(), false)
 	hints_on = true
 	save()
 
@@ -700,6 +723,8 @@ func refresh() -> void:
 		_mph_box.set_pressed_no_signal(speed_unit == "mph")
 	if _flash_pick != null:
 		_flash_pick.select(FLASHES.find(flashes))
+	if _log_box != null:
+		_log_box.set_pressed_no_signal(play_log)
 	if keys_tab != null:
 		keys_tab.refresh()
 	if _kind_pick != null:
