@@ -164,8 +164,19 @@ session_args() {   # role model effort
   CARGS=(--model "$2" --effort "$3" --output-format stream-json --verbose)
   [ -n "$OC_WATCH_BUDGET" ] && CARGS+=(--max-budget-usd "$OC_WATCH_BUDGET")
   [ "${turns:-0}" -gt 0 ] 2>/dev/null && CARGS+=(--max-turns "$turns")
-  CARGS+=(--permission-mode acceptEdits --allowedTools)
-  while IFS= read -r t; do CARGS+=("$t"); done < <(python3 "$ROOTDIR/tools/watch_role.py" tools "$1")
+  # Iteration 392 (walaby, 2026-12-07: "find ways to save tokens on development cost"): --tools loads only
+  # the built-in tools the role's set allows, plus Glob and Grep (read-only). Without it every session
+  # carried every tool's definition, some 27,000 tokens more context on every turn (measured: 47k to 20k
+  # at the start, in a slot's checkout, CLAUDE.md still read), and a median builder takes ~100 turns.
+  # No MCP servers, skills or Chrome: none of them is in any role's set.
+  local bt="Glob,Grep" ab=() hasbash=0
+  while IFS= read -r t; do
+    ab+=("$t")
+    case "$t" in Read|Edit|Write) bt="$bt,$t" ;; Bash*) hasbash=1 ;; esac
+  done < <(python3 "$ROOTDIR/tools/watch_role.py" tools "$1")
+  [ "$hasbash" = 1 ] && bt="$bt,Bash"
+  CARGS+=(--tools "$bt" --strict-mcp-config --disable-slash-commands --no-chrome)
+  CARGS+=(--permission-mode acceptEdits --allowedTools "${ab[@]}")
 }
 
 run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2 not logged in, 3 hit the turn cap

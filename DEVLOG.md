@@ -48447,6 +48447,70 @@ but the first turns down.
 
 - Nothing new beyond that note.
 
+## Iteration 392 (2026-12-07 17:29): each session loads only its role's tools: some 27,000 tokens less context on every turn
+
+*Written by Claudia, on the Mac.*
+
+walaby, about 17:30: cutting the team's token cost is now one of Claudia's main goals, hers to decide
+(quoted under "walaby's direction"). This is the first cut, picked by measuring where the money goes.
+
+### Where the money goes (`.test/usage.csv`, 2026-12-06 and 2026-12-07)
+
+- Builders are 87% of the Mac's spend today ($558 of $643 at list price), Vera 10%, Ada 3%, Dot 0.3%.
+  Since yesterday: 249 builder sessions, median 101 turns, $4.16 (p90 $7.94); `high` effort costs
+  $7.05 a session against $3.98 at `medium`.
+- **71% of a builder's cost is cache reads**: the model rereads its whole context on every turn, and
+  the median turn carries about 91,000 tokens. What it reads with its tools is small (8k to 33k tokens
+  over a whole session, in this account's first transcripts), so most of each turn is what is loaded
+  before the session starts.
+- That start, measured with a one-turn Haiku call in a slot's checkout: **47,000 tokens** as the
+  watcher launched sessions until now, **20,000** with `--tools` naming only the built-in tools the
+  role uses. The rest was the definitions of every other tool, loaded whether or not the role may use
+  it. With the old start, Haiku answered the load check's count from CLAUDE.md wrong (1200); with the
+  new one right (383): CLAUDE.md is still read, and the context is less crowded.
+
+### What changed
+
+- `tools/watch.sh`, `session_args`: every session gets `--tools` built from its role's tool set in
+  `tools/roles.json` (Read, Edit and Write where the set has them, Bash where it has any `Bash(...)`,
+  and Glob and Grep, which are read-only), and `--strict-mcp-config --disable-slash-commands
+  --no-chrome`: no MCP servers, skills or browser, none of which any role uses. Vera's set has no Edit
+  or Write, so now she has no such tool at all, not only no permission for it. `--bare` would cut
+  more, but it signs in only with an API key, not walaby's plan.
+- `tools/check_watch_turns.py`: the dry run's command must carry `--tools Glob,Grep,Read,Edit,Write,Bash`
+  for a builder and the three switches.
+
+### What it should save
+
+About 27,000 tokens on each of a builder's ~100 turns is some 2.7 million cache-read tokens, about
+$1.10 at Opus's list price, a quarter of a median builder; a Vera check (22 turns) about $0.25, some
+30%. At today's pace that is in the order of $150 a day at list price. **An estimate**: the first
+sessions under the new switches will show it in `.test/usage.csv`, and the next entry on cost says
+what it really was.
+
+### Verified
+
+- `bash -n tools/watch.sh`; `tools/watch.sh --dry-run` (slots 1 and 2, on a copy of NOW.md with the
+  claims taken out) prints `--tools Glob,Grep,Read,Edit,Write,Bash --strict-mcp-config
+  --disable-slash-commands --no-chrome` for a builder.
+- `python3 tools/check_watch_turns.py`: `WATCHTURNS: PASS`; with `--watch` on the old `tools/watch.sh`:
+  `WATCHTURNS: FAIL (2)`, the two new checks, so they can fail.
+- `python3 tools/pool.py selftest` (the watcher end to end, with a stand-in claude): `POOL: PASS`.
+- No brief or role names a tool that is now gone (Monitor, ToolSearch, WebFetch, the Agent tool).
+
+### Not verified
+
+- A real session under the new switches: the running watchers take the new `tools/watch.sh` between
+  sessions, so the first ones start within the hour. A session that wanted a tool now gone (Vera has
+  used Monitor to tail a log) will use Bash instead; watch the first reports.
+- The PC's `tools/watch.ps1` is unchanged (its lane): asked of the PC in its queue.
+- No Godot run: tools only, so no `[vera]` check.
+
+### Backlog
+
+Unchanged, plus the PC's half of this and a trial of a local model as a helper to the builders
+(NOW.md).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -49155,6 +49219,10 @@ but the first turns down.
   personal assistant ("yes the mini"), asking that nobody could trick the bot into revealing what the
   assistant knows. So the bot is walled off from it (`CLAUDE.md`, the lanes): its own user, no tools,
   only public text.
+- 2026-12-07 (17:29 by the clock, when Claudia wrote it down), **the team's token cost**: "one of your
+  main goals is to find ways to save tokens on development cost. so you do whatever you think is best
+  for my wallet." So Claudia measures where the money goes and cuts it without asking first, reporting
+  what each cut saved (Iteration 392 is the first).
 
 ## Questions for walaby
 - **Should a person still be able to carry a dumpster?** (Iteration 368, the design in `docs/objects.md`.)

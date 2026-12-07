@@ -7,7 +7,8 @@
 In temporary folders whose origin is a bare repository there (nothing real is pushed, no claude is
 called: a stand-in takes its place), as in tools/check_watch_claim.py:
   1. `tools/watch.sh --dry-run --fixture=F` as slot 2 prints the command it would run, with
-     `--max-turns 150` for a builder, and the prompt tells the session it has 150 turns.
+     `--max-turns 150` for a builder, only the builder's tools (`--tools`, Iteration 392) and no MCP
+     servers, skills or Chrome; and the prompt tells the session it has 150 turns.
   2. `tools/watch.sh --once`: the stand-in sees `--max-turns 150` among its switches, pushes work and
      ends as the claude program does at the cap (a result with subtype error_max_turns). The watcher
      posts "hit the turn cap" (none of tools/manage.py's FAIL_PHRASES, no "FAILED"), counts no try,
@@ -84,6 +85,11 @@ def main(argv):
             prompt = "".join(l.split("WATCH: DRY: prompt: ", 1)[1] for l in said.splitlines() if "WATCH: DRY: prompt: " in l)
             check("the dry run prints the command it would run", bool(cmd))
             check("... with --max-turns 150 for a builder", "--max-turns 150" in cmd)
+            # Iteration 392: only the role's own tools are loaded (some 27k tokens of context a turn less)
+            check("... loading only the builder's tools (--tools Glob,Grep,Read,Edit,Write,Bash)",
+                  "--tools Glob,Grep,Read,Edit,Write,Bash " in cmd)
+            check("... and no MCP servers, skills or Chrome",
+                  all(s in cmd for s in ("--strict-mcp-config", "--disable-slash-commands", "--no-chrome")))
             check("the prompt tells the session it has 150 turns and to hand on what is left",
                   "You also have 150 turns" in prompt and "what is left as one line for Claudia" in prompt)
 
