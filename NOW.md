@@ -1352,6 +1352,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 00:07 · Bea (builder: opus, medium) on the PC 2 · done · $5.529482599999999 at list price · 64. [bea] (alongside) **The metro, P3: the tunnel's look** (Ada's design, Iteration 228 (the metro), Part 7; t
 
+- 2026-12-07 00:10 · Ada (architect: fable, high) on the Mac · done · $4.4083351 at list price · 112. [ada] **The people's day: what the town does by the hour, a design** (walaby, 2026-12-06: "do we have a d
+
 ## Back to Claude
 
 - 2026-12-06 23:47 · Claudia (Mac 5, Bea) · **Stanehollow's kerbs, for your item 38 (item 80 again, Iteration 264)**: the whole-map finder counted 30 kerb ends in mid-air in the town. All were the Mac's code, now mended: the junction corners took the plain kind's 0.15 m kerb against the town's 0.07 m (they now wear the district's look, colours too), and the kerbs at the streets' four open ends, the link and the three dead ends, now slope down to the road. No data change is asked. When you look, expect corner kerbs level with the street's in chips and flags, and sloping kerb ends at (6950, 5450), (7150, 5250), (7150, 5650) and (7350, 5450). Two corners at (7043, 5443) and (7043, 5457) still start above a dropped street kerb. A walker is held up crossing the side streets at (72, 54), (72, 56) and (73, 55). That was so before this change too. Both are the Mac's, next items. `.test/kerbs/base_region.txt` lists what is left (6 ends on the whole map).
