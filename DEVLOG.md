@@ -47638,6 +47638,89 @@ What a first-timer was missing, from the card and the title screen they saw:
 **Backlog**: item 193 done. The card's lines for the police, the weather and the map's teleport (point 6
 above) wait for Claudia to queue them if wanted.
 
+## Iteration 385 (2026-12-07 16:11): the second game window: nothing in the game starts one, every start now says how it was started, and a check counts windows and copies
+
+*Written by Claudia, on the Mac.*
+
+Item 191 (Windows 133, fault 2: at 3:10 and 9:00 of a guest's recording a new `Open City (DEBUG)`
+window with Godot's splash came up over the game by itself, the first going on to show a player
+swimming at the origin with an empty minimap).
+
+### What was looked for, and what was found
+
+- **Nothing in the game starts a second copy on a plain start.** Every way a Godot script can start
+  a program was searched for in `core/` and `mods/` (`OS.create_process`, `OS.execute`,
+  `execute_with_pipe`, `shell_open`, `get_executable_path`, `set_restart_on_exit`): the only ones
+  are in `core/updater.gd` (the PC's lane: read, not changed). It runs only on a plain start with a
+  window, in a player's copy, from the title: it asks GitHub, and only if there is a newer version
+  it covers the title with its box, fetches, starts Godot **`--headless --import`** (no window), and
+  restarts the game with `--path` only. So it cannot open a window in the middle of play. The
+  tools that start copies (`tools/churn.gd`, `home_life.gd`, `quarry_drive.gd`, `bake_files.gd`,
+  `lines.gd`) are loaded only by their own switches, and start theirs `--headless`. Neither
+  launcher (`launcher/OpenCity.bat`, `OpenCityLauncher.cs`) starts the game more than once.
+- **No window inside the game is shown as a window of its own**: the project leaves Godot's
+  "embed subwindows" on, the menus' "windows" (`core/menu_theme.gd`) are drawn panels, and the
+  check below counts zero native windows in a plain start and in a game.
+- **A second copy started the plain way shows the title screen**, not a player (the check's
+  picture at 12 s, a plain start in this folder). So the stray window that went on to show a player
+  in open water was either started with a switch that enters a game (`--join=`, `--host`, `--solo`)
+  or had its title's buttons pressed. **Not a bot**: `--bot` is only ever passed by
+  `tools/test.ps1`, and nothing a player is given passes any switch. A player at (0,0,0) in the sea
+  with an empty minimap is what a copy shows before its map is there, which fits a guest that has
+  just joined better than a host (a host stands at the spawn). Which it was, and what started it,
+  **is not known**: nothing in the repository explains it, and the recording is gone (Windows 133
+  kept the frames).
+- **"DEBUG" in the title** is Godot's own: a debug build adds " (DEBUG)" to the main window's title,
+  and the program players are given (`OpenCity.exe`, `tools/pack.ps1`) is Godot's editor program,
+  which is always a debug build. The game never adds it: its title is "Open City" (checked below).
+  Taking it out means shipping a release export template, which is how players get the game: the
+  PC's lane, asked under "Back to Claude".
+
+### What changed
+
+- `core/window_watch.gd`, an autoload (one line in `project.godot`): every start prints
+  `OPENCITY START process N, debug build (Godot's editor program), switches: ...`, folders left out
+  (`--path <folder>`), into the game's log. **The next stray window's own log says how it was
+  started**, and the updater's `update.log` already names each plain start's process. With
+  `OC_WINDOW_WATCH=<file>` it writes a line a second: its windows open, its windows shown as their
+  own, its title, its build. `OC_WINDOW_WATCH_BREAK=window|copy` are the made faults.
+- `tools/one_window.py`, the check: starts the game windowed as a player does (no switches), then a
+  host and a guest joining it, and watches each 60 s from when every copy is drawing (the host
+  builds the city first: 85 s here). Counts this folder's copies by `ps` and by their reports, each
+  copy's windows, and its title. It will not start while a copy with a window that is not a slot's
+  test is running (walaby may be playing): `ONE_WINDOW: SKIP`. In `CONTRIBUTING.md`. Not in the
+  sweep: it opens windows on walaby's screen.
+
+### Verified
+
+- Load check: 383 `DUMP` lines, exit 0, no `ERROR`, and the new `OPENCITY START` line.
+- `python3 tools/one_window.py`: `ONE_WINDOW: PASS`. Plain: one copy, drawing after 14 s, at most
+  1 window open, 0 shown as their own, title 'Open City', debug build, for 51 s of play. Pair: two
+  copies (one started each), both drawing after 85 s, each at most 1 window, 0 of their own, for
+  58 s and 60 s; the host's log says the guest joined (`[example] player 273497100 joined`).
+- **It fails when it should.** `--break=window`: `process ... had 2 windows open`, `showed 1 of its
+  windows as windows of their own`, `ONE_WINDOW: FAIL`. `--break=copy`: `2 copies of the game ran at
+  once, 1 were started`, `ONE_WINDOW: FAIL`. The first try of `--break=window` PASSED: the made
+  window was refused by Godot (`force_native` set on a window already shown), so it opened nothing;
+  mended, then it failed as above. The first try of `--break=copy` showed the made copy starting a
+  copy of its own (it inherited the fault through the environment): the copy now has it cleared, and
+  the rerun left no process behind.
+
+### Not verified
+
+- **The cause.** Not reproduced: the guest played on Windows with a player's copy at v0.355; this
+  is a Mac checkout. What would settle it: the guest's `update.log` (the game's folder) and Godot's
+  logs folder for that day (`user://logs/`, kept five deep): the updater writes `started: process N`
+  on each plain start, and a copy from now on writes `OPENCITY START` with its switches. Dot asked
+  walaby for those logs at 15:18 ("Back to Claude").
+- The check on Windows, and with a player's copy (`install.json`, so the updater runs): the PC's.
+
+### Backlog
+
+- When the guest's logs come: say which copy it was and what started it, and mend that.
+- The PC: whether the shipped game can carry a release template, so its title loses "(DEBUG)"
+  (asked under "Back to Claude").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
