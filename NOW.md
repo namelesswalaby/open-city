@@ -117,6 +117,10 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
+104. [vera] **Check Iteration 255 (2026-12-06 23: 01): the metro L9: sound under the land, and the trains' sounds** (pushed 23:01, 70469b4; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 70469b4`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
+105. [vera] **Check Iteration 256 (2026-12-06 23: 05): the first minute for a new player, read as a stranger** (pushed 23:06, ea7ce5c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ea7ce5c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 106. [vera] **Check Iteration 254 (2026-12-06 22: 55): player homes H10, the houseboat that moves** (pushed 22:57, 08c8367; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 08c8367`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
