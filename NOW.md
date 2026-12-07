@@ -55,6 +55,8 @@ about to rebuild the map"):
 
 
 
+176. [vera] **Check Iteration 391 (2026-12-07 17: 27): the sweep's `options` red: the platform chimes never fall back ...** (pushed 17:28, d93f5f8; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d93f5f8`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 177. [vera] **Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's name every machine works out, ...** (pushed 16:04, 7c9f76d; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7c9f76d`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
