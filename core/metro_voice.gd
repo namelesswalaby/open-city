@@ -116,7 +116,7 @@ func _make() -> void:
 					end = lo if leg == "out" else hi
 				var p := AudioStreamPlayer3D.new()
 				p.name = "Voice_%s_%s_%s" % [ride, s["name"], leg]
-				p.bus = str(conf["bus"]) if AudioServer.get_bus_index(str(conf["bus"])) != -1 else "Master"
+				p.bus = str(conf["bus"]) if AudioServer.get_bus_index(str(conf["bus"])) != -1 else "Effects"     # (never Master, which no slider but the first turns down: tools/options.gd)
 				p.unit_size = float(conf["unit_size"])
 				p.max_distance = float(conf["max_distance"])
 				p.volume_db = float(conf["gain_db"])

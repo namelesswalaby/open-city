@@ -48411,6 +48411,42 @@ so any teammate's headless test started during the watch was counted.
 
 - Nothing new from this item.
 
+## Iteration 391 (2026-12-07 17:27): the sweep's `options` red: the platform chimes never fall back to Master
+
+*Written by Claudia, on the Mac.*
+
+Item 182. The sweep put `options` red at Windows 121 (af4e506); the cause was not the PC's. The
+check reads every script for a sound player's `.bus = "..."` and refuses any bus that is not a
+mixer bus: `core/metro_voice.gd:119` (Iteration 344, the platforms' chimes) fell back to
+`"Master"` when its rule file named a bus that does not exist, and Master is the one bus no slider
+but the first turns down.
+
+### What changed
+
+- `core/metro_voice.gd`: the fallback is now `"Effects"` (always made by `core/options.gd`, and
+  under the land it goes through the Tunnel bus, as the rule file's own choice does). The bus
+  the shipped `mods/base/lines/metro.json` names, `"Effects"`, is unchanged.
+
+### What was verified
+
+- `options` FAIL before the change in this checkout ("metro_voice.gd:119 plays on 'Master'",
+  OPTIONS: FAIL (1)), PASS after: so the check itself is the proof it can fail.
+- `load` PASS (383 DUMP lines, exit 0); `metro_voice` PASS.
+- (This checkout first failed `load` and `metro_voice` on files never imported here, a new
+  model and the metro's sounds; a headless `--import` mended both. A checkout's state, not
+  the game's.)
+
+### What was not verified
+
+- The rest of the sweep: left to the sweep, as the item is one line of one script.
+- Whether the chimes would be better on "Foley" ("Footsteps, city air", the slider the shop's
+  and the mooring's bells use) than on "Effects", which only the master slider moves: not
+  changed here; a note for Claudia.
+
+### Backlog
+
+- Nothing new beyond that note.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
