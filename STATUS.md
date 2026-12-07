@@ -1,4 +1,4 @@
-Written 2026-12-07 06:29 by `tools/manage.py` from `origin/main` (214cde4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 06:40 by `tools/manage.py` from `origin/main` (5bf7acb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -335,7 +335,6 @@ Written 2026-12-07 06:29 by `tools/manage.py` from `origin/main` (214cde4), the 
 - 07:17 · Windows 31 (2026-12-06 07:16): the low crossing, col_-3_1 over east_west · the PC (builder)
 - 07:03 · Windows 30 (2026-12-06 07:02): a bridge over the river to the mill town · the PC (builder) · Vera: checked (no verdict line)
 - 06:40 · Iteration 122 (2026-12-06 06:40): breaking things is a crime only if they are somebody's a · the Mac (builder) · Vera: checked (no verdict line)
-- 06:37 · Windows 29 (2026-12-06 06:36): fields, hedges and woods: the rules in the map file, their  · the PC (architect)
 
 ## Failed or stalled
 
@@ -358,19 +357,19 @@ Written 2026-12-07 06:29 by `tools/manage.py` from `origin/main` (214cde4), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 06:18", "rate": 0.0536, "share": 3.86, "source": "measured from 334 readings", "spent": 13.0, "usd_today": 257.74, "week": 80.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:19)
+## Process (today since 00:00, measured to the newest commit, 06:29)
 
-- **Mac**: 34 min idle with an item it may take in the queue, of 380 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 380 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 380 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 380 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 380 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 380 min watched (longest 1 min, from 00:45)
+- **Mac**: 34 min idle with an item it may take in the queue, of 390 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 390 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 390 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 390 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 390 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 390 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 70 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 379 min unclaimed, **380 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 113 min unclaimed, **114 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 390 min unclaimed, **390 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 124 min unclaimed, **124 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
