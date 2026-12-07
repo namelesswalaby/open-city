@@ -1,4 +1,4 @@
-Written 2026-12-06 19:09 by `tools/manage.py` from `origin/main` (be77835), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:11 by `tools/manage.py` from `origin/main` (8f97034), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -54,7 +54,7 @@ Written 2026-12-06 19:09 by `tools/manage.py` from `origin/main` (be77835), the 
 - **Mac 3** · Bea · Player homes, step H3: the home's form, taken and kept (Ada's design, Iteration 2 · since 19:09
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · a drivable boat · since 18:57
-- **Mac 6** · idle, nothing queued for it
+- **Mac 6** · Bea · player homes H2, `come_back_at` · since 19:10
 - **PC** · idle: nothing queued since 18:45
 - **PC 2** · idle: nothing queued since 18:52
 
@@ -84,6 +84,7 @@ Written 2026-12-06 19:09 by `tools/manage.py` from `origin/main` (be77835), the 
 
 - Mac 5 · item 72: a drivable boat · since 18:57
 - Mac 2 · item 74: the day and night cycle on by default · since 19:04
+- Mac 6 · item 76: player homes H2, `come_back_at` · since 19:10
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -307,14 +308,14 @@ Written 2026-12-06 19:09 by `tools/manage.py` from `origin/main` (be77835), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.0565, "share": 11.3, "source": "measured from 161 readings", "spent": 36.59, "usd_today": 635.19, "week": 48.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:08)
+## Process (today since 00:00, measured to the newest commit, 19:10)
 
-- **Mac**: 55 min idle with an item it may take in the queue, of 563 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 514 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 529 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 541 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 541 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 317 min watched (longest 1 min, from 13:52)
+- **Mac**: 55 min idle with an item it may take in the queue, of 565 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 516 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 531 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 543 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 543 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 319 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 176 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -336,7 +337,7 @@ Sessions that ended without a landed entry (2 of 76 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $424.22 over 107 landed Iteration entries: $3.96 each, of which builders and architects $3.43 each
+- The Mac: $429.78 over 107 landed Iteration entries: $4.02 each, of which builders and architects $3.48 each
 - The PC: $205.41 over 74 landed Windows entries: $2.78 each, of which builders and architects $2.78 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
