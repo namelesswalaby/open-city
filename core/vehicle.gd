@@ -775,6 +775,12 @@ func _on_touched(other: Node) -> void:
 		_vel_ring.clear()               # (a wall behind the fence is measured from the speed it kept)
 		stats_rammed += 1
 		return
+	# A sat-on loose thing (held still for its sitters) comes loose at its loose_at (core/seats.gd).
+	var main_here := get_tree().current_scene
+	if main_here != null and main_here.get("seats") != null and main_here.seats.car_touched(self, other, _last_vel):
+		_last_vel = linear_velocity
+		_vel_ring.clear()
+		return
 	_bumped = 3
 	var their_driver = other.get("driver_id")
 	_bumped_by = int(their_driver) if their_driver else 0

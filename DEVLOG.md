@@ -48800,6 +48800,103 @@ follow in their own commit.
 ### Backlog
 
 Unchanged. Owed by whoever adds a tool: the ten lines `check_contributing.py` asks for.
+## Iteration 398 (2026-12-07 18:03): seated, and something happens: shot, killed, run over, the chair held still under you
+
+*Written by Claudia, on the Mac (Bea, slot 3).*
+
+Item 187, job 3 of the objects design (`docs/objects.md`, section 5, "While seated"; section 9, job 3).
+What happens to someone sitting when the world does something to them. Everything is decided on the
+host, in `core/seats.gd`; `docs/objects.md` has a new "As built in job 3".
+
+### What changed
+
+- **Shot**: hurt as on foot, still seated (nothing had to change for that). A blow that floors stands the
+  sitter up and throws them: `shove` (`core/player.gd`) now gets a sitter up first, from where there is
+  room by the seat. The host frees the seat as before.
+- **Killed seated**: every machine lets the body off the seat before the limbs go limp
+  (`_off_seat_dead`), at the place getting up would stand it. A seated body's feet sit 0.82 m under
+  the seat's top, so a ragdoll started there began 0.4 m in the ground. The design says "the ragdoll
+  starts from the seated pose", but `core/limp.gd` straightens every figure before it goes limp, so I
+  changed where it starts, the smaller change, and left the pose alone.
+- **Run over**: `core/combat.gd`'s run-over asks the seats first (`car_meets_sitter`). Under the seat's
+  thing's `loose_at`, the sitter is not run over (the thing stops the car). At or over it, `knock_loose`
+  throws every sitter on that thing off, with the push and the harm a car gives someone standing at
+  that speed (the run-over is now one function, `run_over_player`, for both). A loose thing is let go
+  with the car's way. A car touching a held loose thing at or over its `loose_at` knocks it loose too
+  (`core/vehicle.gd`), and keeps the speed the two share by mass. Where the design gives no number I
+  took the smaller change: a loose thing has no `loose_at` of its own (0), so any car moves a chair
+  someone sits on and throws them off; a street bench's is the anchored rule's, 9.02 m/s. **A street
+  bench itself does not move until job 8**; its sitters are thrown all the same.
+- **Held still**: a sat-on loose thing is frozen on the host while anyone sits on it. It is let go as it
+  was 0.5 s after the last sitter leaves: a thing a player froze stays frozen, and the half second lets
+  the host's late picture of a guest's body get clear of it. It cannot be picked up (`core/prop.gd`
+  refuses the grab). Carried off, or moved more than 0.25 m by anything else (a mod, a blast), its
+  sitters are stood up (`put_off`, to the sitter's own machine) and it is let go. The host refuses a seat
+  whose thing is being carried.
+- **A fault from job 2, found here**: getting up's room test left out the seat's own thing, so a body
+  could be stood 5 cm inside a loose bench. The bench was never frozen before, so it did not show. Once
+  it was let go with a body inside it, it flew 15 m across the street and lay on its side. The test now
+  counts the seat's thing like any other solid.
+- **`tools/sit.gd`** grows from 7 verdicts to 12 (S8 to S12; S7 grown) with five new faults, and the
+  sweep runs them all with `table` (`tools/sweep.json`). The check finds itself an open, flat lane 14 to 46
+  m from the street bench, with the car driving away from it, for a loose bench D it spawns. D has the
+  street bench's `loose_at`: the test's own copy of the bench file (`base:sitcheck_bench`, only while
+  the check runs) stands in for a street bench until job 8. `CONTRIBUTING.md`'s row is updated.
+
+### What was verified
+
+- **`SIT: PASS`, 12 verdicts**, two runs since the last change to the code (one alone, one beside the
+  load and fences checks), and three before it (the last fix was getting up's room test and the half
+  second's wait). The numbers, from those runs: S8 shot seated,
+  health 100 to 80 (20, as on foot), still seated; the guest sees him 0.0 m from A with health 80; a blow
+  that floors stands him up and frees A. S9 a car at 5.95 m/s (two thirds of 9.02) into D: the guest still
+  on it and unhurt, D moved 0.000 m and held, the car's middle stopped 2.38 m short; both machines put the
+  guest 0.000 m from the seat. S10 a car at 12.18 m/s: D knocked loose and thrown 10 to 13 m; the guest
+  thrown off and hurt 55.1, exactly the run-down harm for 12.18 m/s ((12.18 - 4 + 1) x 6), on the ground and
+  clear of every solid; the host's picture of the guest 0.000 m from the guest's own. S11 the guest on C:
+  C held, the host's grab refused (holder 0, one refusal); C moved 2 m: the guest stood up on the ground,
+  C let go (not frozen). S7 the host dies seated: A freed, limp, the limbs' lowest point 0.70 m over the
+  ground as they go limp, the body clear and on the ground 0.81 m from A; the guest sees the body
+  0.000 m from where the host has it. S12 the guest leaves: B freed. The table is empty after each case.
+- **Each case fails without its work** (two runs with job 3's faults, run apart so that one case's
+  failure does not hide another's): `shield` and `loose` together failed S9 (the guest run over: thrown,
+  hurt 15.6) and S10 (nothing knocked loose). `freeze`, `moved` and `ragdoll` together failed S9 (D not
+  held: the car shoved it 3.8 m with the guest still on it), S11 (not held, the grab not refused, the
+  guest left on it) and S7: the limbs started 0.40 m in the ground. Before the limb test was added, S7
+  passed with `ragdoll` broken, because the dead body's own physics pushes it out of the ground within
+  0.4 s. So the check now looks at the limbs at the moment they go limp. The committed fault list (all
+  six) is in the sweep; run whole it gives `SIT: FAIL (10)`, every verdict but S3 and S12.
+- **Two of my own mistakes found by the check failing, worth knowing for the next car test**:
+  `main.ground(v)` adds the land's height to `v.y`, so the car must be given 0.6, not a place on the
+  ground (the first car was dropped from 6 m and "hit" the bench at its falling speed). A copied entity
+  file keeps its own `id`, so a copy must be given the new one, or the game spawns the original.
+- Load check: 383 `DUMP` lines, exit 0, run alone. Run at the same time as two other checks it once
+  read 384, and the extra line was ambient traffic and people spawning at a different moment (61 people
+  instead of 60, a different mix of cars), not this change. Alone it reads 383 again.
+- The people and car checks named in the item: `harm` PASS, `cardamage` PASS; and, because the car's
+  touch and the run-over changed, `crash`, `dodge` and `fences` PASS.
+
+### What was not verified
+
+- **A blast**: the design says any blow that would move a sat-on thing frees it and stands the sitter
+  up *first*. Here a blast is caught only after the thing has moved 0.25 m. Nothing tried a blast.
+- **A street bench coming loose** is job 8; until then a car at any speed stops at one and throws its
+  sitters if it is fast enough.
+- **How it looks**: the throw, the fall from a seat, and the chair held still were measured, never seen.
+- A guest shot or killed while seated was not played; the host was the one shot and killed. The code
+  is the same for both (the guest's own machine runs `shove` and `_off_seat_dead` for its own body), and
+  S10 shows a guest being thrown off.
+- The sweep's whole list was left to the sweep.
+
+**Against the bar**: the PS2-era games had no benches to be knocked off, so this is past the bar in
+kind. It falls short of a good one in that being thrown off is the plain run-down throw, with no
+stumble or fall from the seat, and a killed sitter starts their ragdoll standing in front of the seat,
+not slumped on it.
+
+### Backlog
+
+Unchanged, but item 187 is done. Job 4 (people sit) can use `car_meets_sitter` and `knock_loose` as
+they are, once a seat's value can be a person's name.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

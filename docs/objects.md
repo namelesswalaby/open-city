@@ -392,6 +392,35 @@ sitter at the seat's place, so the host's picture of a sitter is always on the s
 faces the way the seat looks while the view turns freely; a seat with no way (`any`) faces the thing's
 own -Z. `tools/sit.gd` (`--sit`) is the check; the host starts the late joiner itself.
 
+### As built in job 3 (item 187)
+
+Seated, and something happens, all decided on the host in `core/seats.gd`:
+
+- **Shot**: harm as on foot (nothing changed: `core/combat.gd` already hurt a sitter as anyone). A
+  blow that floors throws a player by `shove`, and `shove` now stands a sitter up first (from where
+  there is room by the seat). Killed seated: every machine lets the body off the seat before the limbs
+  go limp, at the place getting up would stand them (`core/player.gd`, `_off_seat_dead`): a seated
+  body's feet are 0.82 m under the seat's top, so a ragdoll started there began 0.4 m in the ground.
+  The design says "the ragdoll starts from the seated pose"; `core/limp.gd` straightens every figure
+  before it goes limp, so the smaller change was the place, not the pose.
+- **Run over**: the run-over in `core/combat.gd` asks the seats first (`car_meets_sitter`). Under the
+  seat's thing's `loose_at` the sitter is not run over at all (the thing stops the car); at or over it
+  `knock_loose` throws every sitter on that thing off with the run-down push and harm for the car's
+  speed (`combat.run_over_player`, the same as for someone standing) and lets a loose thing go with
+  the car's way. A car that touches a held loose thing at or over its `loose_at` knocks it loose too
+  (`core/vehicle.gd`, `_on_touched`), and keeps the speed the two share by mass. A loose thing has no
+  `loose_at` of its own (0), so any car moves a sat-on chair and throws its sitter; a street bench's is
+  the anchored rule's (9.02 m/s for the bench). **A street bench itself stays put until job 8**: its
+  sitters are thrown all the same.
+- **Held still**: a sat-on loose thing is frozen while anyone sits on it, and let go as it was (a thing
+  a player froze stays frozen) 0.5 s after the last sitter leaves, so no body is still inside it then.
+  It cannot be picked up (`core/prop.gd`, `grab_begin`). Carried off or moved by anything else more
+  than 0.25 m (a mod, a blast), its sitters are stood up (`put_off`) and it is let go.
+- Getting up's room test no longer leaves out the seat's own thing: a body left 5 cm inside a loose
+  bench threw it across the street the moment it was let go.
+- Not done here: a blast moving a sat-on thing frees it only by the 0.25 m test above, not "first";
+  people sitting (job 4).
+
 ### What every later verb copies from this
 
 1. The rule finds where the verb applies, from data; a kind or a thing can say otherwise.

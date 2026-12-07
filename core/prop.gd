@@ -342,6 +342,10 @@ func grab_begin() -> void:
 	if rider != 0:                        # a ridden board is not taken from under its rider
 		board_stats["refused"] += 1
 		return
+	var scene_now := get_tree().current_scene
+	if scene_now != null and scene_now.get("seats") != null and scene_now.seats.sat_on(self):
+		scene_now.seats.grabs_refused += 1   # nor a seat from under its sitter (docs/objects.md, section 5)
+		return
 	var by := _body_of(Net.sender())
 	if not Net.hole("grab") and Net.sender() != multiplayer.get_unique_id() and (by == null or by.global_position.distance_to(global_position) > GRAB_REACH):
 		return                                # (from across the map: the crosshair reaches 8 m)

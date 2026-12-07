@@ -782,13 +782,25 @@ func _run_over() -> void:
 				continue
 			if at.z < -half.z - 0.45 + minf(ahead, 0.0) or at.z > half.z + 0.45 + maxf(ahead, 0.0):
 				continue
-			_hit_at[peer] = now
-			var by: int = v.driver_id if v.driver_id != peer else 0
-			p.shove.rpc_id(peer, v.linear_velocity * 0.9 + Vector3.UP * 3.0)
-			Hooks.emit("player_run_over", {"id": peer, "by": by, "vehicle": v, "speed": speed})
-			var amount := (speed - RUN_OVER_FROM + 1.0) * RUN_OVER_DAMAGE * float(Rules.get_value("base:damage", 1.0))
-			if amount > 0.0:
-				_hurt_player(peer, amount, by, {"vehicle": v})
+			# Someone seated (docs/objects.md, section 5, "Run over"): the car meets the seat's thing
+			# first. Under its loose_at the thing stops the car and the sitter is unhurt; at or over
+			# it, the thing comes loose and every sitter on it is thrown off (core/seats.gd).
+			if main.get("seats") != null and main.seats.car_meets_sitter(p, v, speed):
+				continue
+			run_over_player(p, v, speed)
+
+
+## Host: a car (`v`, going `speed` m/s) hits a player on foot: thrown along the car's way and hurt by
+## the speed. (core/seats.gd throws a sitter off a seat knocked loose with this too.)
+func run_over_player(p: Node, v: Node, speed: float) -> void:
+	var peer: int = p.peer_id
+	_hit_at[peer] = _now()
+	var by: int = v.driver_id if v.driver_id != peer else 0
+	p.shove.rpc_id(peer, v.linear_velocity * 0.9 + Vector3.UP * 3.0)
+	Hooks.emit("player_run_over", {"id": peer, "by": by, "vehicle": v, "speed": speed})
+	var amount := (speed - RUN_OVER_FROM + 1.0) * RUN_OVER_DAMAGE * float(Rules.get_value("base:damage", 1.0))
+	if amount > 0.0:
+		_hurt_player(peer, amount, by, {"vehicle": v})
 
 
 ## The rule file rules/health_regen.json (its value is how fast; its other fields the rest).

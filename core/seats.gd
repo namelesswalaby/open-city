@@ -26,13 +26,24 @@ const GRACE := 1.0                   # seconds after a seat is given before the 
 const FACE := 55.0                   # degrees: a seat is offered only if the body faces it (as talking)
 const UPRIGHT := 20.0                # degrees: a loose thing offers seats only this near upright
 const STILL := 0.3                   # m/s: ...and this still
+const LET_GO := 0.5                  # seconds a sat-on loose thing stays held after its last sitter leaves (their bodies, on the host a moment late for a guest, are clear of it by then)
 
 var main: Node
 var taken: Dictionary = {}           # host: seat name -> peer
 var given_at: Dictionary = {}        # host: seat name -> msec it was given
 var granted := 0                     # host: seats given (for the checks)
 var refused := 0                     # host: asks refused (for the checks)
+var grabs_refused := 0               # host: grabs of a sat-on loose thing refused (for the checks)
+var knocked := 0                     # host: seats' things knocked loose by a car (for the checks)
+var knock_speed := 0.0               # host: the speed of the last car that did it (for the checks)
+var put_off_count := 0               # host: sitters stood up because their seat's thing was carried or moved
 var no_table := false                # tools/sit.gd --sit-break=table: no table kept (the check must FAIL)
+## tools/sit.gd --sit-break=<what> (objects job 3; each must make its case FAIL): "shield" (a sitter is
+## run over as if standing), "loose" (a car never knocks a seat's thing loose), "freeze" (a sat-on loose
+## thing is not held still, and can be picked up), "ragdoll" (a sitter killed stays where the seat put
+## them), "moved" (a seat's thing carried or moved leaves its sitter on it).
+var breaks: Dictionary = {}
+var _held: Dictionary = {}           # host: a sat-on loose thing's name -> {"was": its freeze before, "at": where it was held}
 var offered := ""                    # this machine: the seat the prompt offers now, "" for none
 var _look_in := 0.0
 var _offer_in := 0.0
@@ -233,11 +244,9 @@ func stand_spot(seat: String, body: CharacterBody3D) -> Vector3:
 	cap.height = 1.6
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = cap
-	var exclude: Array = [body.get_rid()]
-	var e = _thing(seat)
-	if e is CollisionObject3D:
-		exclude.append(e.get_rid())
-	q.exclude = exclude
+	# (Not the seat's own thing either: a loose seat is let go once nobody sits on it, and a body left
+	# a hand's breadth inside it then throws it across the street. Item 187.)
+	q.exclude = [body.get_rid()]
 	var first := Vector3.INF
 	for off: Vector3 in offs:
 		var p: Vector3 = base + off
@@ -258,6 +267,146 @@ func _thing(seat: String) -> Node:
 
 
 # --- the host ---
+
+## The speed (m/s) at which a car knocks a seat's thing loose: its record's loose_at (a street bench's
+## from the anchored rule; a loose thing has none, 0: any car moves it).
+func loose_at(seat: String) -> float:
+	var e := _thing(seat)
+	if seat.begins_with("p:"):
+		return float(Kinds.of("props/" + str(e.get("def_id"))).get("loose_at", 0.0)) if e != null else 0.0
+	if seat.begins_with("s:"):
+		var p := seat.substr(2, seat.rfind(":") - 2).split(",")
+		var things := _things(Vector2i(int(p[0]), int(p[1]))) if p.size() == 3 and main.city != null else []
+		var n := int(p[2]) if p.size() == 3 else -1
+		if n >= 0 and n < things.size():
+			return float(Kinds.of("street/" + str(things[n]["id"])).get("loose_at", 0.0))
+	return 0.0
+
+
+## Host, from core/combat.gd's run-over: car `v` going `speed` has reached player `p`. True if p is
+## seated, so the seat decides (docs/objects.md, section 5, "Run over"): under the thing's loose_at
+## the thing stops the car and the sitter is unhurt; at or over it, the thing is knocked loose.
+func car_meets_sitter(p: Node, v: Node, speed: float) -> bool:
+	if breaks.has("shield"):
+		return false
+	var on := seat_of(int(p.peer_id))
+	if on == "" or str(p.get("stance")) != "sit":
+		return false
+	if speed >= loose_at(on):
+		knock_loose(on, v, speed)
+	return true
+
+
+## Host, from core/vehicle.gd's touch: car `v` touched `other` going `vel` (the step before). A sat-on
+## loose thing held still for its sitters is knocked loose at or over its loose_at (and the car goes on
+## with the speed the two share); under it, it stays put and stops the car. True if it was one.
+func car_touched(v: Node, other: Node, vel: Vector3) -> bool:
+	if not other is RigidBody3D or not _held.has(str(other.name)) or other.get_parent() != main.entities:
+		return false
+	var seat := ""
+	for s in taken:
+		if str(s).begins_with("p:%s:" % other.name):
+			seat = str(s)
+	if seat == "" or vel.length() < loose_at(seat):
+		return false
+	var m: float = (v as RigidBody3D).mass
+	(v as RigidBody3D).linear_velocity = vel * (m / (m + (other as RigidBody3D).mass))
+	knock_loose(seat, v, vel.length())
+	return true
+
+
+## Host: a car (`v`, going `speed`) has knocked a seat's thing loose. Every sitter on that thing is
+## thrown off by the run-down push and harm for that speed, and freed in the table; a loose thing is
+## let go with the car's way. A street thing stays where it is until objects job 8 (anchored things
+## come loose): its sitters are thrown all the same.
+func knock_loose(seat: String, v: Node, speed: float) -> void:
+	if breaks.has("loose"):
+		return
+	var e := _thing(seat)
+	var thing := seat.substr(0, seat.rfind(":") + 1)          # "p:<name>:" or "s:<cx,cz,n>:": every seat of it
+	knocked += 1
+	knock_speed = speed
+	print("SIT knocked loose: %s by a car at %.1f m/s (its loose_at %.2f)" % [thing, speed, loose_at(seat)])
+	for s in taken.keys():
+		if not str(s).begins_with(thing):
+			continue
+		var body: Node = main.players.get_node_or_null(str(int(taken[s])))
+		taken.erase(s)
+		given_at.erase(s)
+		if body != null:
+			main.combat.run_over_player(body, v, speed)
+	if e is RigidBody3D:
+		_let_go(e)
+		var way: Vector3 = (v as RigidBody3D).linear_velocity if (v as RigidBody3D).linear_velocity.length() > 1.0 else (v as RigidBody3D).get("_last_vel")
+		(e as RigidBody3D).linear_velocity = way * 1.1 + Vector3.UP * 1.5
+		(e as RigidBody3D).angular_velocity = Vector3(randf_range(-2, 2), randf_range(-3, 3), randf_range(-2, 2))
+	Hooks.emit("seat_knocked_loose", {"seat": seat, "vehicle": v, "speed": speed})
+	_publish()
+
+
+## Is a loose thing sat on just now (by the host's table)? A sat-on thing cannot be picked up.
+func sat_on(e: Node) -> bool:
+	if breaks.has("freeze"):
+		return false
+	var head := "p:%s:" % e.name
+	for s in taken:
+		if str(s).begins_with(head):
+			return true
+	return false
+
+
+## Host: hold every sat-on loose thing still (a chair does not skid out from under someone), and let
+## each go as it was once nobody sits on it.
+func _hold_things() -> void:
+	if breaks.has("freeze"):
+		return
+	var want: Dictionary = {}
+	for s in taken:
+		if str(s).begins_with("p:"):
+			var e := _thing(str(s))
+			if e is RigidBody3D:
+				want[str(e.name)] = e
+	var now := Time.get_ticks_msec()
+	for n in want:
+		if not _held.has(n):
+			var e: RigidBody3D = want[n]
+			_held[n] = {"was": e.freeze, "at": e.global_position}
+			e.linear_velocity = Vector3.ZERO
+			e.angular_velocity = Vector3.ZERO
+			e.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+			e.freeze = true
+		_held[n].erase("free_at")
+	for n in _held.keys():
+		if not want.has(n):
+			var e: Node = main.entities.get_node_or_null(NodePath(n))
+			if not e is RigidBody3D:
+				_held.erase(n)
+			elif not _held[n].has("free_at"):
+				_held[n]["free_at"] = now + int(LET_GO * 1000.0)
+			elif now >= int(_held[n]["free_at"]):
+				_let_go(e)
+
+
+static func _holder(e: Node) -> int:
+	var h = e.get("holder")
+	return int(h) if h != null else 0
+
+
+func _let_go(e: RigidBody3D) -> void:
+	var h: Dictionary = _held.get(str(e.name), {})
+	_held.erase(str(e.name))
+	if not bool(h.get("was", false)) and _holder(e) == 0:
+		e.freeze = false
+		e.sleeping = false
+
+
+## The sitter's own machine: the host stood us up (our seat's thing was carried off or moved).
+@rpc("authority", "call_remote", "reliable")
+func put_off(seat: String) -> void:
+	var me: Node = main.local_player() if main != null else null
+	if me != null and str(me.get("seat")) == seat:
+		me.unseat(true, false)
+
 
 ## A player asks to sit. The host's own player calls it directly.
 @rpc("any_peer", "call_remote", "reliable")
@@ -284,6 +433,7 @@ func request_sit(seat: String) -> void:
 			taken.erase(s)
 	taken[seat] = who
 	given_at[seat] = Time.get_ticks_msec()
+	_hold_things()
 	_publish()
 
 
@@ -300,6 +450,9 @@ func _may_sit(who: int, seat: String) -> String:
 	var body: Node3D = main.players.get_node_or_null(str(who))
 	if body == null or main.combat.is_dead(who) or body.get("vehicle") != null:
 		return "not on foot"
+	var e := _thing(seat)
+	if e != null and _holder(e) != 0:
+		return "its thing is being carried"
 	return ""
 
 
@@ -313,6 +466,7 @@ func request_stand() -> void:
 	for s in taken.keys():
 		if int(taken[s]) == who:
 			taken.erase(s)
+	_hold_things()
 	_publish()
 
 
@@ -344,9 +498,21 @@ func _look() -> void:
 		var gone: bool = body == null or main.combat.is_dead(who) or body.get("vehicle") != null or place(s) == null
 		if not gone and now - int(given_at.get(s, 0)) > int(GRACE * 1000.0) and str(body.get("stance")) != "sit":
 			gone = true
+		# Its loose thing carried off, or moved by anything but sitting on it (a mod, a blast): the
+		# sitter is stood up, never left floating on a seat that is going.
+		var e := _thing(str(s))
+		if not gone and e != null and not breaks.has("moved") and (_holder(e) != 0 or (_held.has(str(e.name)) and (e as Node3D).global_position.distance_to(_held[str(e.name)]["at"]) > 0.25)):
+			gone = true
+			put_off_count += 1
+			print("SIT put off %s: its thing was %s" % [s, "carried" if _holder(e) != 0 else "moved"])
+			if who == multiplayer.get_unique_id():
+				put_off(str(s))
+			elif body != null:
+				put_off.rpc_id(who, str(s))
 		if gone:
 			taken.erase(s)
 			given_at.erase(s)
+	_hold_things()
 	_publish()
 
 

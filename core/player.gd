@@ -201,6 +201,7 @@ var _seat_from := Vector3.ZERO  # where the body stood when it sat (refused, it 
 var _seat_hold := 0.0           # seconds a direction has been held while seated (getting up)
 var _seat_prop: Node = null     # the loose thing sat on, whose collision with this body is off (every machine)
 var _seat_turned := false       # the body is turned to its seat (every machine)
+var _seat_drawn := ""           # the seat it was last drawn on (every machine; a death lets the body off it)
 var _ride_v := Vector3.ZERO     # a moving thing's speed, kept after stepping off it (its own machine)
 var _off_floor := 0.0           # seconds since the feet were last on the ground (a step up is taken only just off it)
 var stepped_up := 0.0           # metres stepped up onto things so far, all told (its own machine; read by tools/step_over.gd)
@@ -536,6 +537,8 @@ func _physics_process(delta: float) -> void:
 		if not dead:
 			body_mesh.rotation.x = 0.0
 			body_mesh.position.y = 0.9
+		else:
+			_off_seat_dead()
 		if _limp:
 			if dead:
 				_limp.start()
@@ -1834,6 +1837,7 @@ func _seat_draw() -> void:
 	if body_mesh:
 		body_mesh.rotation.y = wrapf(atan2(-look.x, -look.z) - rotation.y, -PI, PI)
 	_seat_turned = true
+	_seat_drawn = on
 	var thing: Node = _main.seats._thing(on)
 	if thing != _seat_prop:
 		if is_instance_valid(_seat_prop) and _seat_prop is PhysicsBody3D:
@@ -1841,6 +1845,24 @@ func _seat_draw() -> void:
 		_seat_prop = thing
 		if thing is PhysicsBody3D:
 			add_collision_exception_with(thing)
+
+
+## Every machine, as this player dies: someone seated is let off the seat before the limbs go limp.
+## A seated body's feet are under the seat's top (by "drop"), so a ragdoll started there would start
+## inside the seat's thing and the ground; it starts where getting up would stand them (room found by
+## the seat, clear of every solid) and falls from there (docs/objects.md, section 5, "Shot").
+func _off_seat_dead() -> void:
+	var on := seat if is_local else (_seat_drawn if _seat_turned else "")
+	if on == "" or _main == null or _main.get("seats") == null or _main.seats.breaks.has("ragdoll"):
+		return
+	global_position = _main.seats.stand_spot(on, self)
+	velocity = Vector3.ZERO
+	if is_local:
+		seat = ""
+		if stance == "sit":
+			stance = ""
+	_seat_undraw()
+	Hooks.emit("player_stood", {"id": peer_id, "seat": on, "dead": true})
 
 
 func _seat_undraw() -> void:
@@ -2842,6 +2864,8 @@ func shove(v: Vector3) -> void:
 	# Not while in a vehicle: driving never spends a throw, so it was kept, and thrown them
 	# on getting out, or on coming back from dying in it (walaby, 2026-12-06, the army).
 	if Net.sender() == 1 and is_local and vehicle == null:
+		if seat != "":
+			unseat(true)                # thrown off a seat: from where there is room by it (core/seats.gd)
 		_knock = v
 
 
