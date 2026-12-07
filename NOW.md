@@ -111,6 +111,8 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
+119. [vera] **Check Iteration 296 (2026-12-07 02: 23): the metro, L10: one ride from the Yards to the quarry, a speed ...** (pushed 02:26, 7ee13c7; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7ee13c7`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 128. [vera] **Check Iteration 295 (2026-12-07 02: 20): the police against the bar: roadblocks, sight, and a level that ...** (pushed 02:20, 340195a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 340195a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
