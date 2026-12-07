@@ -782,6 +782,10 @@ func _ready() -> void:
 			var qr_tool: Node = load("res://tools/quarry_ride.gd").new()
 			add_child(qr_tool)
 			qr_tool.run(self)
+		elif arg == "--trainapart":      # check: trains never run into or through each other, every ride, one train held 60 s at a station, the clock run fast (tools/train_apart.gd; item 206), then quit
+			var ta_tool: Node = load("res://tools/train_apart.gd").new()
+			add_child(ta_tool)
+			ta_tool.run(self)
 		elif arg == "--boards":          # check: the metro's boards written on the stations' own panels, readable, inside them, not over a track; pictures with a window (tools/boards.gd; the PC's P39), then quit
 			var bd_tool: Node = load("res://tools/boards.gd").new()
 			add_child(bd_tool)

@@ -57,6 +57,7 @@ var break_aboard := false           # made fault (--trainharm-break=aboard): any
 var break_cars := false             # made fault (--trainwalk-break=old): the cars as they were before item 174, shut ends and solid sides (tools/train_walk.gd must FAIL)
 var break_stands := false           # made fault (--lines-break=stands): riders stood by the formula before item 204 (two in one spot; tools/metro_people.gd must FAIL)
 var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
+var break_round := false            # made fault (--trainapart-break=round): trains kept apart by the round gap alone, as before item 206 (tools/train_apart.gd must FAIL)
 ## L8, the host's: the people standing in each train's cars, "line/n" -> [npc], made with the cars and put away with them
 var riders: Dictionary = {}
 ## L8, the host's: officers sent for a wanted rider, peer -> {line, n, station, leg, officers: [npc], at, arrive, placed (the clock)}
@@ -103,6 +104,8 @@ func _ready() -> void:
 			break_stands = true
 		elif arg == "--lines-break=police":
 			break_police = true
+		elif arg == "--trainapart-break=round":
+			break_round = true
 
 
 func setup(m: Node) -> void:
@@ -240,17 +243,26 @@ func circuit_of(line: Dictionary) -> Dictionary:
 
 
 ## The closest the front of a train comes to the back of the one ahead over a whole circuit, every
-## train on time (looked at every 0.5 s; the trains are alike, so one pair is all of them).
+## train on time (looked at every 0.5 s; the trains are alike, so a train against the one and the two
+## ahead of it is all of them): round the circuit, and on the track it will be on (item 206: at each
+## end the train coming in crosses onto the track the one going out is still on).
 func closest_on_time(name: String, c: Dictionary) -> float:
 	if int(c["n"]) < 2:
 		return INF
 	var span := float(c["a1"]) - float(c["a0"])
+	var keep := 80.0
+	if lines != null and lines.list.has(name):
+		keep = float(lines.list[name]["form"].get("keep_apart", 80.0))
 	var worst := INF
 	var t := 0.0
 	while t < float(c["period"]):
 		var lead := train_at(name, 0, t, 0.0)
 		var follow := train_at(name, 1, t, 0.0)
 		worst = minf(worst, fposmod(_round_at(c, lead) - _round_at(c, follow), 2.0 * span) - 2.0 * float(c["h"]))
+		if not break_round:
+			worst = minf(worst, _clear_between(c, follow, lead, keep))
+			if int(c["n"]) > 2:
+				worst = minf(worst, _clear_between(c, train_at(name, 2, t, 0.0), lead, keep))
 		t += 0.5
 	return worst
 
@@ -602,15 +614,18 @@ func _meet(line: String, n: int, at: Dictionary) -> bool:
 	if not m.is_empty():
 		meet_stats["longest_hold"] = maxf(float(meet_stats["longest_hold"]), t - float(m["since"]))
 		match str(m["why"]):
+			"hold":                          # (held from outside, a check's or a mod's, until it lets go)
+				return false
 			"plough":
 				return _plough(line, n, c, form, m, t)
 			"door":
 				return _door_wait(line, n, at, c, form, m, t)
 			_:
-				if _gap_ahead(line, n, c) >= float(form.get("keep_apart", 80.0)):
+				var go_at := maxf(float(form.get("let_go_apart", form.get("keep_apart", 80.0))), float(form.get("keep_apart", 80.0)))
+				if _room_ahead(line, n, c, go_at) >= go_at:
 					return _go(line, n)
 				return false
-	if int(c["n"]) > 1 and _gap_ahead(line, n, c) < float(form.get("keep_apart", 80.0)):
+	if int(c["n"]) > 1 and _room_ahead(line, n, c, float(form.get("keep_apart", 80.0))) < float(form.get("keep_apart", 80.0)):
 		meet_stats["apart_holds"] += 1
 		return _stop(line, n, "apart", t, 0.0)
 	if at.has("u") and str(at["station"]) != "":
@@ -653,6 +668,64 @@ func _gap_ahead(line: String, n: int, c: Dictionary) -> float:
 	var ahead := (n - 1 + int(c["n"])) % int(c["n"])
 	var span := float(c["a1"]) - float(c["a0"])
 	return fposmod(_round_at(c, train_at(line, ahead)) - _round_at(c, train_at(line, n)), 2.0 * span) - 2.0 * float(c["h"])
+
+
+## Item 206: the room ahead of train n, the less of the gap round the circuit to the next train and the
+## clear track ahead of its front (clear_ahead: any train ahead of it on the track it is on or will be on).
+func _room_ahead(line: String, n: int, c: Dictionary, keep: float) -> float:
+	var room := _gap_ahead(line, n, c)
+	if break_round:
+		return room
+	return minf(room, clear_ahead(line, n, keep))
+
+
+## Item 206 (walaby, playing: "trains pass thru each other on the same track"): metres from train n's
+## front to the nearest car of a train ahead of it on the circuit whose cars are on the track n is on or
+## is coming to, within `look` metres of its front (INF when none). The round gap alone (_gap_ahead)
+## counts the way round each end, so a train coming in crossed over onto the track the one going out was
+## still leaving on, and they met head on in the crossover with the round gap near 100 m. A train behind
+## on the circuit is never waited for (it waits for this one), so two trains never wait for each other.
+func clear_ahead(line: String, n: int, look: float, t: float = NAN) -> float:
+	var c: Dictionary = circuits[line]
+	var span := float(c["a1"]) - float(c["a0"])
+	var me := train_at(line, n, t)
+	var mine := _round_at(c, me)
+	var best := INF
+	for k in int(c["n"]):
+		if k == n:
+			continue
+		var at := train_at(line, k, t)
+		if fposmod(_round_at(c, at) - mine, 2.0 * span) >= span:
+			continue                     # (behind this one on the circuit)
+		best = minf(best, _clear_between(c, me, at, look))
+	return best
+
+
+## Metres from train a's front, along its track, to the first metre where train b's cars stand on the
+## same track (their middles nearer side to side than a car's width and 0.3 m): a's own length and
+## `look` ahead of its front are looked at, a metre at a time; 0 where b is beside a's own cars; INF if
+## b is nowhere on it. Both on one ride, so a place is a distance along its run and an offset.
+func _clear_between(c: Dictionary, a: Dictionary, b: Dictionary, look: float) -> float:
+	var h := float(c["h"])
+	var dir := 1.0 if a["leg"] == "out" else -1.0
+	var front := float(a["x"]) + dir * h
+	var back := float(a["x"]) - dir * h
+	var far := front + dir * look
+	var lo := maxf(minf(back, far), float(b["x"]) - h)
+	var hi := minf(maxf(back, far), float(b["x"]) + h)
+	if lo > hi:
+		return INF
+	var wide := float(c["car"]["width"]) + 0.3
+	# From the end of the overlap nearest a's back, towards its front and beyond: the first metre found is the nearest.
+	var x := lo if dir > 0.0 else hi
+	var stop := hi if dir > 0.0 else lo
+	while true:
+		if absf(offset_at(c, a["leg"], x) - offset_at(c, b["leg"], x)) < wide:
+			return maxf((x - front) * dir, 0.0)
+		if (stop - x) * dir <= 0.0:
+			return INF
+		x += dir * minf(1.0, absf(stop - x))
+	return INF
 
 
 func _round_at(c: Dictionary, at: Dictionary) -> float:

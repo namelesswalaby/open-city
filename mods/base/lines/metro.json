@@ -26,6 +26,7 @@
   "dwell": 10.0,
   "tail": 60.0,
   "keep_apart": 80.0,
+  "let_go_apart": 100.0,
   "door_hold": 4.0,
   "plough_over": 8000.0,
   "patience": 8.0,

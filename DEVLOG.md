@@ -49261,6 +49261,74 @@ buttons and wheel cannot be rebound.
 
 **Backlog**: unchanged, but for P93 done.
 
+## Iteration 403 (2026-12-07 18:33): metro trains no longer meet head on in the crossovers at the ends
+
+*Written by Claudia, on the Mac.*
+
+Item 206. walaby, playing, 17:45: "trains pass thru each other on the same track".
+
+### What it was
+Not the train held late, and not two lines on one track. `_meet` in `core/trains.gd` already held a train
+behind one held at a station: it measures the gap to the next train round the circuit with each train's
+shared lateness, so a held train is seen where it stands. The region has one ride (the Ditch Line and the
+quarry branch joined, L10), and no map has two rides on one track, so nothing shares track between rides.
+
+What went wrong is **the ends**. A train going out crosses over in the `tail` before the far end onto the
+track the trains coming back use; the one ahead of it, just gone out of that end on the back leg, is still on
+that track, coming the other way. The gap round the circuit counts the way round the end: with the two trains
+side by side 80 m short of the end it says about 100 m, and nothing held either of them, so they met head on
+in the crossover. The same at the near end (Yards), the other way round. The check below, run with the old
+rule (`--trainapart-break=round`), measures **0.0 m** between two trains on one track (out against back,
+the first 18 s) and **0.79 m** between two trains' cars in the world: one passing through the other.
+
+### What changed
+- `core/trains.gd`: `clear_ahead(line, n, look)`, the metres from a train's front to the nearest car of any
+  train **ahead of it on the circuit** whose cars stand on the track it is on or crossing onto (cars'
+  middles nearer side to side than a car's width and 0.3 m), over its own length and `look` past its front.
+  A train behind on the circuit is never waited for (it waits for this one), so two trains never wait for
+  each other in the crossover. `_meet` holds a train when the less of that and the round gap is under
+  `keep_apart`, as before only the round gap did. `closest_on_time` counts the same, so a ride is never given
+  more trains than can run on time without a hold (the region's: still 11 of 24 asked, the closest on time
+  250 m). A meet held as `"hold"` stays held until let go (the check's; a mod could use it).
+- `mods/base/lines/metro.json`: `let_go_apart` 100 m: a held train goes once the room ahead has opened to
+  this, not at 80 m. With 80 it went, moved a step, and was held again: 708 holds in the check's run (2,118 s of
+  the trains' clock), 58 with 100. `mods/base/lines/README.md` says both.
+- `tools/train_apart.gd` (`--trainapart`, `train_apart` in `tools/sweep.json`, with `--fixed-fps 60`): on
+  the region, the host runs the trains' clock 0.1 s a frame (its `resume_off`) for two circuits and more,
+  every rule of the host's holding and letting go as in play; after 30 s train 1 is held at the station it
+  next stands at, doors open, for 60 s or a headway and a half (133 s here: at 89 s apart a 60 s hold
+  reaches nobody); every frame, every two trains of every ride: `apart`, the nearest their cars come along
+  the run while on one track and closing (or standing), at least 0.85 of `keep_apart`; `through`, no car of
+  one nearer one of another than 3.0 m in the world, every ride together; `held`, the train stood its time
+  and one behind it waited. Made fault `--trainapart-break=round`.
+
+### Verified
+- `load`: PASS (383 `DUMP` lines, exit 0).
+- `train_apart` with `--trainapart-break=round` (`check.py --break`): FAIL, `apart` 0.0 m, `through` 0.79 m.
+- `train_apart`: PASS, twice (before and after taking in Iterations 397 to 401). `apart` 78.3 and 78.4 m at worst (two trains on the back leg, the one behind held), `through`
+  3.60 m (two trains passing on the two tracks), `held` 133 s at Yards with a train held behind it; 58 holds
+  to keep apart in 2,118 s of the trains' clock, 10 in the last circuit.
+- The check's first form counted two trains passing at the start of a crossover (3.17 m apart side to side,
+  0.27 m between their cars, going apart) as on one track 30.6 m apart: it now counts only trains closing
+  on each other or standing. Looser for that case only; a head on meeting is closing.
+- `trains`: PASS. `meets`: FAIL on `side` only (a car sent into a train's side does no harm, the car never
+  touches it): Iteration 400 found it failing already; the held, doors, plough, stranded and guest verdicts
+  pass, with the trains' holds in them.
+
+### Not verified
+- How a hold looks: a train is still stopped where it is, at once, from full speed (as Iteration 320's holds
+  were); it is not held at its last station nor slowed to a stop. **Short of the bar**: a train on a real
+  line waits at the station behind, doors open. Load-checked by numbers only; no windowed look.
+- After the held train the lateness goes round the ring a train at a time (10 holds in the last circuit, about
+  one a train); whether it dies away over more circuits was not run.
+- `quarry_ride` and `metropeople` (the same file): left to the sweep.
+- A guest: the holds are the host's shared lateness, as before; no guest run of the new check.
+
+### Backlog
+
+Unchanged. A follow-up worth queuing: hold a train at its last station when the room ahead will be short
+(the hold above stops it mid run).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
