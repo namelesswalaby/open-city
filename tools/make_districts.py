@@ -245,7 +245,17 @@ works = {
         {"pos": [0, 0, 22], "size": [74, 0, 0.25], "color": YELLOW},
         {"pos": [-22, 0, 9.5], "size": [8, 0, 7], "color": "#5a5a5e"}, {"pos": [-6, 0, 9.5], "size": [8, 0, 7], "color": "#5a5a5e"},      # aprons at the shed doors
         {"pos": [24, 0, 30], "size": [22, 0, 10], "color": TARMAC},
+        # P59: rough grass where a works keeps none of its yard (behind the shed, the corner inside
+        # the south fence, the east edge), so the block is not one sheet of grey from the street
+        {"pos": [-12, 0, -36.5], "size": [46, 0, 5], "color": "#5d7448"},
+        {"pos": [-21, 0, 31.5], "size": [20, 0, 7], "color": "#5d7448"},
+        {"pos": [38.3, 0, -6], "size": [3.2, 0, 26], "color": "#5d7448"},
     ] + bays(14, 34, 30, 8, 6),
+    "scatter": [      # one for each grass bed, drawn inside it (drawn over the whole cell, most tries fall on tarmac)
+        {"kind": "tree", "count": n, "area": [x - w / 2 + 0.6, z - d / 2 + 0.6, x + w / 2 - 0.6, z + d / 2 - 0.6], "gap": 6, "height": [6, 10],
+         "seed": 59 + i, "models": ["models/tree_poplar.glb", "models/tree_oak.glb"]}
+        for i, (x, z, w, d, n) in enumerate(((-12, -36.5, 46, 5, 6), (-21, 31.5, 20, 7, 3), (38.3, -6, 3.2, 26, 4)))
+    ],
     "buildings": [
         {"id": "shed", "pos": [-12, 0, -13], "size": [50, 12, 38], "color": "#7c8288", "windows": False, "facade": "base:sheet", "roof": "pitched",
          "roof_color": "#5d6268", "front": "none"},
@@ -270,6 +280,11 @@ works = {
         {"id": "base:crate", "pos": [5, 0.5, 9]}, {"id": "base:barrel", "pos": [-25, 0.45, 20]}, {"id": "base:barrel", "pos": [-24, 0.45, 20.6]},
         {"id": "base:barrel", "pos": [-25.3, 0.45, 21.4]}, {"id": "base:dumpster", "pos": [14, 0.7, 4]}, {"id": "base:barrier", "pos": [-2, 0.45, 36]},
         {"id": "base:tire", "pos": [12, 0.11, 12]}, {"id": "base:tire", "pos": [12, 0.33, 12]}, {"id": "base:plank", "pos": [-34, 0.2, 32]},
+        # P59: the yard at work, not swept: a pickup at the shed door, stock waiting by the boiler house
+        car(-4, 13, 0, "base:pickup"),
+        {"id": "base:crate", "pos": [16, 0.5, -14]}, {"id": "base:crate", "pos": [16, 0.5, -12.7]}, {"id": "base:crate", "pos": [16, 1.5, -13.3]},
+        {"id": "base:barrel", "pos": [17.5, 0.45, -2]}, {"id": "base:barrel", "pos": [17.6, 0.45, -1]}, {"id": "base:barrel", "pos": [16.7, 0.45, -1.5]},
+        {"id": "base:plank", "pos": [8, 0.2, 14]},
     ],
 }
 save("works", works)

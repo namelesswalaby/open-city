@@ -110,6 +110,7 @@
     {"name": "place_sound", "args": ["--host", "--placesound", "--map=base:region"], "pass": "^PLACESOUND: PASS", "secs": 180, "weight": 1, "break": ["--placesound-break=range"]},
     {"name": "sounds", "cmd": ["python3", "tools/sounds.py", "--godot={godot}", "--jobs=2"], "pass": "^SOUNDS: PASS", "secs": 300, "weight": 2, "break": ["--break=missing", "--break=silent", "--break=loud"]},
     {"name": "check_earth", "cmd": ["python3", "tools/check_earth.py"], "pass": "^CHECK_EARTH: PASS", "secs": 60, "break": ["--break=open", "--break=cross", "--break=near", "--break=loose", "--break=steep", "--break=shallow", ["--break=nest", "--on=stanehollow_quarry"], "--break=sump", ["--break=bench", "--on=stanehollow_quarry"]]},
+    {"name": "check_block_dress", "cmd": ["python3", "tools/check_block_dress.py"], "pass": "^BLOCK_DRESS: PASS", "secs": 60, "break": ["--break=bare", "--break=wide", "--break=inside"]},
     {"name": "check_quarry_ground", "cmd": ["python3", "tools/check_quarry_ground.py"], "pass": "^QUARRY_GROUND: PASS", "secs": 120, "break": ["--break=lift", "--break=belt", "--break=water"]},
     {"name": "padmap", "cmd": ["python3", "tools/padmap.py"], "pass": "^PADMAP: PASS", "secs": 60, "break": ["--break=unmarked", "--break=raw"]},
     {"name": "release_check", "cmd": ["python3", "tools/release_check.py"], "pass": "^RELEASE: PASS", "secs": 60},

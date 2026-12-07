@@ -10,7 +10,25 @@
  "paint": [
   { "pos": [ 0, 0, 0 ], "size": [ 10, 0, 76 ], "color": "#9c978c" },
   { "pos": [ 0, 0, 0 ], "size": [ 76, 0, 10 ], "color": "#9c978c" },
-  { "pos": [ 0, 0, 0 ], "size": [ 6, 0, 6 ], "color": "#6f8f6a" }
+  { "pos": [ 0, 0, 0 ], "size": [ 6, 0, 6 ], "color": "#6f8f6a" },
+  { "pos": [ -21, 0, -37.4 ], "size": [ 22, 0, 3.2 ], "color": "#557a48" },
+  { "pos": [ -37.4, 0, -21 ], "size": [ 3.2, 0, 22 ], "color": "#557a48" },
+  { "pos": [ 21, 0, -37.4 ], "size": [ 22, 0, 3.2 ], "color": "#557a48" },
+  { "pos": [ -37.4, 0, 21 ], "size": [ 3.2, 0, 22 ], "color": "#557a48" },
+  { "pos": [ -21, 0, 37.4 ], "size": [ 22, 0, 3.2 ], "color": "#557a48" },
+  { "pos": [ 37.4, 0, -21 ], "size": [ 3.2, 0, 22 ], "color": "#557a48" },
+  { "pos": [ 21, 0, 37.4 ], "size": [ 22, 0, 3.2 ], "color": "#557a48" },
+  { "pos": [ 37.4, 0, 21 ], "size": [ 3.2, 0, 22 ], "color": "#557a48" }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 3, "area": [ -31.4, -38.4, -10.6, -36.4 ], "gap": 6.5, "height": [ 6, 9 ], "seed": 59, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ -38.4, -31.4, -36.4, -10.6 ], "gap": 6.5, "height": [ 6, 9 ], "seed": 60, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ 10.6, -38.4, 31.4, -36.4 ], "gap": 6.5, "height": [ 6, 9 ], "seed": 61, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ -38.4, 10.6, -36.4, 31.4 ], "gap": 6.5, "height": [ 6, 9 ], "seed": 62, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ -31.4, 36.4, -10.6, 38.4 ], "gap": 6.5, "height": [ 6, 9 ], "seed": 63, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ 36.4, -31.4, 38.4, -10.6 ], "gap": 6.5, "height": [ 6, 9 ], "seed": 64, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ 10.6, 36.4, 31.4, 38.4 ], "gap": 6.5, "height": [ 6, 9 ], "seed": 65, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ 36.4, 10.6, 38.4, 31.4 ], "gap": 6.5, "height": [ 6, 9 ], "seed": 66, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] }
  ],
  "paths": {
   "pavement": [ [ -3, 0, -34 ], [ -3, 0, 34 ], [ 3, 0, 34 ], [ 3, 0, -34 ] ]

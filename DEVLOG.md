@@ -42771,6 +42771,82 @@ the check, not of the game:
   flywheel, drums and belt, and the foot's belt, as above, and give the lever a `Model`.
 - The quarry's floodlights (Windows 112) could follow the same hours.
 
+## Windows 120 (2026-12-07 10:50): the five weakest blocks in the town, by picture, and mended
+
+*Written by Claude, on the PC.*
+
+Pool item P59 (Claudia, 09:55): picture one of each kind of block by day, pick the five that read
+worst, and mend them with what the lane already has. Every kind in `city.json`'s legend (48) was
+photographed at 13:00 from the air (60 m off its south-east corner, 45 m up) and from the street
+(its south kerb), 96 pictures, with `--shots --views=` on the PC (Direct3D 12).
+
+### The five, and why
+
+Judged against the rest of the town (the houses, terrace, shops, estate and park read well enough):
+
+1. **block_one** (Shop Row, by the spawn): four sheds in one strip and the rest of the 84 m square
+   bare grey, front and back. The worst: flat and empty, and the first block a player sees.
+2. **depot**: one shed in an acre of tarmac, three cars in its bays, nothing at its edges.
+3. **towers**: four glass towers standing straight on grey paving; from the street, a hydrant.
+4. **offices**: grey everywhere between the buildings, four cars in eighteen bays, and the four open
+   corners outside the buildings the same grey as the road.
+5. **works**: from the street a blank fence and a blank shed side, and grey to every edge.
+
+Seen and left: the police station's long blank wall on its street (a scene, and the station's own
+work), the hospital's wide tarmac, the filling station's view across a neighbour's blank shed.
+
+### What changed
+
+- **block_one** (`mods/base/blocks/block_one.json`, edited by hand as the table says): a back row
+  of four houses (brick and render, 7 to 9 m) on the north street, gardens between them and the
+  shops, a yard at the east end, and a small green across the front with a path, all with trees.
+- **depot** (by hand): grass verges on its south, west and north edges and a brick workshop with a
+  pitched roof in its east corner, with an apron; trees on the verges.
+- **towers** (`tools/make_blocks.py`): a grass bed between each tower and each street (eight), with
+  street trees.
+- **offices** (`tools/make_blocks.py`): grass beds between the car park and the buildings and in the
+  four open corners, with trees; six more parked cars (ten of eighteen bays).
+- **works** (`tools/make_districts.py`): rough grass behind the shed, inside the south fence and on
+  the east edge, with trees; a pickup at the shed door, stock by the boiler house.
+- A fault found on the way, not a block's: a block's tree `scatter` drawn over the whole cell plants
+  only where it lands on green paint (`core/square.gd`, `scatter_spots`), so the first towers try put
+  4 trees of 18 asked. Each bed now has a scatter of its own drawn inside it (`bed_trees` in
+  `make_blocks.py`, the same in the others).
+- block_one and depot were also given parked cars and stock at first, but they load at the spawn,
+  so the load check counted them (404 `DUMP` lines, exactly the 22 added). Taken out again rather
+  than move the 382 that every session checks against; their trees, grass and buildings are not counted.
+- New check `tools/check_block_dress.py` (in the sweep, `tools/sweep.json`; `CONTRIBUTING.md` says
+  so): D1 a share of each of the five blocks' open ground is green, D2 every tree scatter is drawn
+  inside a green bed, D3 nothing loose stands inside a building.
+
+### Verified
+
+- `python tools/check_block_dress.py`: `BLOCK_DRESS: PASS` (15 verdicts; planted 34 %, 11 %, 13 %,
+  16 %, 10 % of open ground). `--break=bare` FAILs 10, `--break=wide` 5, `--break=inside` 5. On main's
+  old five block files it FAILs 10 (0 %, 0 %, 1 %, 0 %, 0 % planted; no tree scatters).
+- `make_blocks.py` and `make_districts.py` rerun before any change wrote files identical to main's,
+  so the other blocks they write are unchanged (the diff touches only the five).
+- Load check (after the last change): exit 0, 382 `DUMP` lines, no `ERROR`.
+- The after pictures, looked at: block_one a row of houses and a green where the lot was; the depot's
+  verges and workshop; a ring of street trees round the towers; trees and grass in the offices'
+  court and corners (a close look at the south-east corner, as the air view hides it); the works'
+  trees behind and beside the shed. In `docs/pictures/windows120/`: before and after of each of the
+  five, and the offices' corner after.
+
+### Not verified
+
+- A guest's view (the blocks are data, built the same on both; not run with a guest).
+- The far view's boxes for the new houses and workshop, and the minimap, were not looked at.
+- The other cells of the same kinds (each kind was pictured at one cell; trees are placed per cell).
+- The Mac's look (Metal). The sweep reruns the rest.
+
+### Backlog
+
+- The next weakest by the same pictures: the police station's blank wall on its street (a scene),
+  the hospital's tarmac, the works' blank shed side (no room for trees between it and its fence:
+  a window band or a lean-to would do it).
+- block_one and depot could take parked cars once someone moves the load check's number with them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

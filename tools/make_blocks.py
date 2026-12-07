@@ -27,6 +27,25 @@ def bays(x0, x1, z, depth, count):
 
 
 # --- towers: four office towers round a small square ---
+# Grass beds between each tower and the street (P59, Windows 120:"flat, bare" by picture),
+# two along each side, the square's cross left open; trees grow only on green paint.
+BED = "#557a48"
+TOWER_BEDS = []
+for _s in (-1, 1):
+    for _c in (-21, 21):
+        TOWER_BEDS.append({"pos": [_c, 0, _s * 37.4], "size": [22, 0, 3.2], "color": BED})
+        TOWER_BEDS.append({"pos": [_s * 37.4, 0, _c], "size": [3.2, 0, 22], "color": BED})
+
+
+def bed_trees(beds, count, seed, gap=6.0, height=(6, 9)):
+    """One scatter for each bed, drawn inside that bed: a scatter over the whole cell lands
+    most of its tries on paving, where nothing is planted (P59: 4 trees of 18 asked)."""
+    out = []
+    for i, b in enumerate(beds):
+        (x, _, z), (w, _, d) = b["pos"], b["size"]
+        out.append({"kind": "tree", "count": count, "area": [x - w / 2 + 0.6, z - d / 2 + 0.6, x + w / 2 - 0.6, z + d / 2 - 0.6],
+                    "gap": gap, "height": list(height), "seed": seed + i, "models": ["models/tree_oak.glb", "models/tree_poplar.glb"]})
+    return out
 towers = {
     "name": "Towers",
     "ground_color": "#8a8a86",
@@ -35,7 +54,8 @@ towers = {
         {"pos": [0, 0, 0], "size": [10, 0, 76], "color": "#9c978c"},
         {"pos": [0, 0, 0], "size": [76, 0, 10], "color": "#9c978c"},
         {"pos": [0, 0, 0], "size": [6, 0, 6], "color": "#6f8f6a"},
-    ],
+    ] + TOWER_BEDS,
+    "scatter": bed_trees(TOWER_BEDS, 3, 59, 6.5),      # P59: street trees along the four streets; the towers stood on bare paving
     "paths": {"pavement": [[-3, 0, -34], [-3, 0, 34], [3, 0, 34], [3, 0, -34]]},
     "buildings": [
         {"id": "tower_nw", "pos": [-21, 0, -21], "size": [28, 46, 28], "color": "#7f8a94", "floor_height": 3.6, "window_spacing": 3.2},
@@ -57,13 +77,23 @@ towers = {
 save("towers", towers)
 
 # --- offices: mid-rise blocks round a car park ---
+# P59: grass between the car park and the buildings, and in the four open corners outside them
+# (seen from the street they were the bare grey of the whole block)
+OFFICE_BEDS = [
+    {"pos": [-13, 0, 19], "size": [16, 0, 6], "color": BED},
+    {"pos": [13, 0, 19], "size": [16, 0, 6], "color": BED},
+    {"pos": [-13.5, 0, -20.5], "size": [13, 0, 4.5], "color": BED},
+    {"pos": [13.5, 0, -20.5], "size": [13, 0, 4.5], "color": BED},
+] + [{"pos": [sx * 31.5, 0, sz * 31.5], "size": [11, 0, 11], "color": BED} for sx in (-1, 1) for sz in (-1, 1)]
 offices = {
     "name": "Offices",
     "ground_color": "#55555a",
     "lamps": [[-14, 0], [14, 0], [0, -12], [0, 12]],
     "paint": bays(-18, 18, -7, 8, 9) + bays(-18, 18, 7, 8, 9) + [
         {"pos": [0, 0, -34], "size": [8, 0, 10], "color": "#3a3a3d"},
-    ],
+        # P59: grass between the car park and the buildings, where there was only grey
+    ] + OFFICE_BEDS,
+    "scatter": bed_trees(OFFICE_BEDS, 3, 59, 5.5, (5, 8)),
     "paths": {"pavement": [[-22, 0, -13], [22, 0, -13], [22, 0, 13], [-22, 0, 13]]},
     "buildings": [
         {"id": "office_w", "pos": [-31, 0, 0], "size": [12, 18, 44], "color": "#8f8478"},
@@ -86,6 +116,13 @@ offices = {
         {"id": "base:sedan", "pos": [2, 0.3, -7], "yaw": 180, "asleep": False, "color": "#7a3b3b"},
         {"id": "base:sedan", "pos": [10, 0.3, 7], "asleep": False, "color": "#c9c6b8"},
         {"id": "base:sedan", "pos": [-6, 0.3, 7], "yaw": 180, "asleep": False, "color": "#2f4f6b"},
+        # P59: a car park in working hours is mostly full (four cars in eighteen bays read as empty)
+        {"id": "base:sedan", "pos": [-10, 0.3, -7], "yaw": 180, "asleep": False, "color": "#3d6b4a"},
+        {"id": "base:pickup", "pos": [6, 0.3, -7], "asleep": False, "color": "#8f7a2f"},
+        {"id": "base:sedan", "pos": [14, 0.3, -7], "yaw": 180, "asleep": False, "color": "#2b2f3a"},
+        {"id": "base:van", "pos": [-14, 0.3, 7], "yaw": 180, "asleep": False, "color": "#c9c6b8"},
+        {"id": "base:sedan", "pos": [2, 0.3, 7], "asleep": False, "color": "#a85a2a"},
+        {"id": "base:sedan", "pos": [14, 0.3, 7], "yaw": 180, "asleep": False, "color": "#56606b"},
         {"id": "base:dumpster", "pos": [-22, 0.7, 20]},
         {"id": "base:trash_can", "pos": [20, 0.4, -13]},
         {"id": "base:cone", "pos": [-3, 0.35, -24]},

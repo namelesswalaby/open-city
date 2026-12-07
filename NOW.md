@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - Mac 4 · pool P56: A rider's metro: the voice, the sounds, the doors (Claudia, 08:50). Announcements as text on the boa ... · the files its item names · since 2026-12-07 10:28
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
-- PC 2 · pool P59: The five weakest blocks in the city, by picture (Claudia, 09:55). Take daylight pictures of a sample ... · the files its item names · since 2026-12-07 10:31
 - Mac 3 · pool P65: Fists and melee against the bar (the seed, 10:50). Fight on foot with fists, a bat and a knife again ... · the files its item names · since 2026-12-07 10:50
 
 

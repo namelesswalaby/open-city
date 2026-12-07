@@ -28,7 +28,25 @@
   { "pos": [ 10.0, 0, 7 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
   { "pos": [ 14.0, 0, 7 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
   { "pos": [ 18.0, 0, 7 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
-  { "pos": [ 0, 0, -34 ], "size": [ 8, 0, 10 ], "color": "#3a3a3d" }
+  { "pos": [ 0, 0, -34 ], "size": [ 8, 0, 10 ], "color": "#3a3a3d" },
+  { "pos": [ -13, 0, 19 ], "size": [ 16, 0, 6 ], "color": "#557a48" },
+  { "pos": [ 13, 0, 19 ], "size": [ 16, 0, 6 ], "color": "#557a48" },
+  { "pos": [ -13.5, 0, -20.5 ], "size": [ 13, 0, 4.5 ], "color": "#557a48" },
+  { "pos": [ 13.5, 0, -20.5 ], "size": [ 13, 0, 4.5 ], "color": "#557a48" },
+  { "pos": [ -31.5, 0, -31.5 ], "size": [ 11, 0, 11 ], "color": "#557a48" },
+  { "pos": [ -31.5, 0, 31.5 ], "size": [ 11, 0, 11 ], "color": "#557a48" },
+  { "pos": [ 31.5, 0, -31.5 ], "size": [ 11, 0, 11 ], "color": "#557a48" },
+  { "pos": [ 31.5, 0, 31.5 ], "size": [ 11, 0, 11 ], "color": "#557a48" }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 3, "area": [ -20.4, 16.6, -5.6, 21.4 ], "gap": 5.5, "height": [ 5, 8 ], "seed": 59, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ 5.6, 16.6, 20.4, 21.4 ], "gap": 5.5, "height": [ 5, 8 ], "seed": 60, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ -19.4, -22.15, -7.6, -18.85 ], "gap": 5.5, "height": [ 5, 8 ], "seed": 61, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ 7.6, -22.15, 19.4, -18.85 ], "gap": 5.5, "height": [ 5, 8 ], "seed": 62, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ -36.4, -36.4, -26.6, -26.6 ], "gap": 5.5, "height": [ 5, 8 ], "seed": 63, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ -36.4, 26.6, -26.6, 36.4 ], "gap": 5.5, "height": [ 5, 8 ], "seed": 64, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ 26.6, -36.4, 36.4, -26.6 ], "gap": 5.5, "height": [ 5, 8 ], "seed": 65, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] },
+  { "kind": "tree", "count": 3, "area": [ 26.6, 26.6, 36.4, 36.4 ], "gap": 5.5, "height": [ 5, 8 ], "seed": 66, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] }
  ],
  "paths": {
   "pavement": [ [ -22, 0, -13 ], [ 22, 0, -13 ], [ 22, 0, 13 ], [ -22, 0, 13 ] ]
@@ -46,6 +64,12 @@
   { "id": "base:sedan", "pos": [ 2, 0.3, -7 ], "yaw": 180, "asleep": false, "color": "#7a3b3b" },
   { "id": "base:sedan", "pos": [ 10, 0.3, 7 ], "asleep": false, "color": "#c9c6b8" },
   { "id": "base:sedan", "pos": [ -6, 0.3, 7 ], "yaw": 180, "asleep": false, "color": "#2f4f6b" },
+  { "id": "base:sedan", "pos": [ -10, 0.3, -7 ], "yaw": 180, "asleep": false, "color": "#3d6b4a" },
+  { "id": "base:pickup", "pos": [ 6, 0.3, -7 ], "asleep": false, "color": "#8f7a2f" },
+  { "id": "base:sedan", "pos": [ 14, 0.3, -7 ], "yaw": 180, "asleep": false, "color": "#2b2f3a" },
+  { "id": "base:van", "pos": [ -14, 0.3, 7 ], "yaw": 180, "asleep": false, "color": "#c9c6b8" },
+  { "id": "base:sedan", "pos": [ 2, 0.3, 7 ], "asleep": false, "color": "#a85a2a" },
+  { "id": "base:sedan", "pos": [ 14, 0.3, 7 ], "yaw": 180, "asleep": false, "color": "#56606b" },
   { "id": "base:dumpster", "pos": [ -22, 0.7, 20 ] },
   { "id": "base:trash_can", "pos": [ 20, 0.4, -13 ] },
   { "id": "base:cone", "pos": [ -3, 0.35, -24 ] },

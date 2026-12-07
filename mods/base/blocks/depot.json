@@ -20,10 +20,22 @@
   { "pos": [ 6, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
   { "pos": [ 12, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
   { "pos": [ 18, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
-  { "pos": [ 24, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" }
+  { "pos": [ 24, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ -28.5, 0, 35.5 ], "size": [ 19, 0, 5 ], "color": "#5d7448" },
+  { "pos": [ 8, 0, 35.5 ], "size": [ 34, 0, 5 ], "color": "#5d7448" },
+  { "pos": [ -37.5, 0, -14 ], "size": [ 4, 0, 34 ], "color": "#5d7448" },
+  { "pos": [ 4, 0, -36.5 ], "size": [ 50, 0, 5 ], "color": "#5d7448" },
+  { "pos": [ 33, 0, 13 ], "size": [ 6, 0, 10 ], "color": "#5a5a5e" }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 4, "area": [ -37.4, 33.6, -19.6, 37.4 ], "gap": 6.5, "height": [ 6, 10 ], "seed": 59, "models": [ "models/tree_poplar.glb", "models/tree_oak.glb" ] },
+  { "kind": "tree", "count": 4, "area": [ -8.4, 33.6, 24.4, 37.4 ], "gap": 6.5, "height": [ 6, 10 ], "seed": 60, "models": [ "models/tree_poplar.glb", "models/tree_oak.glb" ] },
+  { "kind": "tree", "count": 4, "area": [ -38.9, -30.4, -36.1, 2.4 ], "gap": 6.5, "height": [ 6, 10 ], "seed": 61, "models": [ "models/tree_poplar.glb", "models/tree_oak.glb" ] },
+  { "kind": "tree", "count": 4, "area": [ -20.4, -38.4, 28.4, -34.6 ], "gap": 6.5, "height": [ 6, 10 ], "seed": 62, "models": [ "models/tree_poplar.glb", "models/tree_oak.glb" ] }
  ],
  "buildings": [
   { "id": "warehouse", "pos": [ 4, 0, -20 ], "size": [ 44, 9, 24 ], "color": "#6b6f5e", "windows": false },
+  { "id": "workshop", "pos": [ 33, 0, 2.2 ], "size": [ 11, 5.5, 12 ], "color": "#8a5a48", "facade": "base:brick", "roof": "pitched", "roof_color": "#5d6268" },
   { "id": "office", "pos": [ -26, 0, 12 ], "size": [ 12, 4, 9 ], "color": "#a39a86", "enterable": true, "floor_color": "#6f6a60", "openings": [ { "wall": "east", "center": 2, "width": 1.4, "height": 2.2 }, { "wall": "south", "center": 0, "width": 5, "height": 1.6, "sill": 0.9, "glass": "base:glass_pane" } ], "interior": [ { "id": "base:desk", "pos": [ -2, 0.385, -3.85 ] }, { "id": "base:chair", "pos": [ -2.2, 0.46, -3.23 ], "yaw": 180 }, { "id": "base:desk", "pos": [ 1, 0.385, -3.85 ] }, { "id": "base:chair", "pos": [ 0.8, 0.46, -3.23 ], "yaw": 180 }, { "id": "base:cabinet", "pos": [ -5.4, 0.67, -3.0 ], "yaw": 90 }, { "id": "base:cabinet", "pos": [ -5.4, 0.67, -2.35 ], "yaw": 90 }, { "id": "base:shelf", "pos": [ -5.2, 0.91, 1.5 ], "yaw": 90 }, { "id": "base:table", "pos": [ 2.5, 0.39, 1 ] }, { "id": "base:chair", "pos": [ 2.15, 0.46, 0.34 ] }, { "id": "base:chair", "pos": [ 2.15, 0.46, 1.66 ], "yaw": 180 }, { "id": "base:chair", "pos": [ 2.85, 0.46, 0.34 ] }, { "id": "base:chair", "pos": [ 2.85, 0.46, 1.66 ], "yaw": 180 } ] }
  ],
  "entities": [
