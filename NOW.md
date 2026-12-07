@@ -46,6 +46,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- PC · item 38, the map's QC walk: kerbs, pavements and junctions, with pictures · tools/make_*.py, mods/base/maps/, docs/, DEVLOG.md · since 2026-12-06 20:22
+
 - Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
 
 - Mac 4 · item 79: intersections outside the city lose their collision (find by measuring, `--junctionsolid`, mend) · `core/baked.gd`, `core/city.gd`, `core/square.gd`, `core/ways.gd`, `tools/`, `DEVLOG.md` · since 2026-12-06 20:20
@@ -227,7 +229,6 @@ Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
-38. [bea high] **The map's QC walk: kerbs, pavements and junctions, with pictures** (walaby, 2026-12-06 20:15, after playing: "we still have a lot of QC to do on the map. lots of curbs and sidewalks need fixing and intersections outside the city lose collision"; queued by Claudia). The map is yours. Walk `base:region` with the QC pictures you already have (`qc_*`, `-- --host --districts=... --map=base:region`), by district and by town, in a window with nobody playing, from a car's height and a walker's, and list each place where a kerb, a pavement, a corner, a crossing or a junction looks wrong: a gap, a kerb in the road, a step too high for a car, a pavement that stops, two pavements over each other, a junction with no paint or with the wrong paint, a kerb running into water. Number the places (`qc_k1`...), say each one's square and ways, and sort them into **map data** (a way's width, a corner radius, a district's look: yours, mend them with the data scripts, `tools/make_*.py`, and check with `check_ways.py`) and **code** (the way's kerb drawing, a junction's solid: the Mac's item 80 has the same finders; write the places under \"Back to Claudia\" with `[ask]`, each with its number). Also the Mac's item 79 (intersections outside the city lose collision): when you see a junction with no collision, note its square for the Mac. Do the data ones as you go, one commit per district, and say how many places of each kind you found and mended. Files: `tools/make_*.py`, `mods/base/maps/`, `docs/`, `DEVLOG.md`.
 
 ## For the PC's map (Claudia's answers)
 
