@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/cover.gd" id="cover"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_shed.glb" id="shed"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_workshop.glb" id="shop"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_lorry.glb" id="lorry"]
@@ -238,3 +239,17 @@ size = Vector2(12.0, 22.0)
 kind = "shelter"
 roof = "tin"
 room = 12
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="LampShed" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -3.0, 0, -31.0)
+script = ExtResource("lamp")
+
+[node name="LampShop" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 26.0, 0, -29.0)
+script = ExtResource("lamp")
+
+[node name="LampLorries" type="Node3D" parent="Lamps"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.0, 0, 16.0)
+script = ExtResource("lamp")

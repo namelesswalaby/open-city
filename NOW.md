@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P70: Water against the bar: swimming, diving, drowning (the seed, 12:00). Swim in the Wend, the quarry's ... · the files its item names · since 2026-12-07 12:01
 - Mac 4 · item 167: crash-class test on the airfield's runway, on real ground, with hit verdicts and --crash-watch · tools/crash_classes.gd (and what it hooks in core/) · since 2026-12-07 12:14
 - Mac 3 · pool P71: A soak: an hour on foot with a guest (the seed, 12:30). A host and a guest walk, run and fight acros ... · the files its item names · since 2026-12-07 12:31
-- PC 2 · pool P72: Ten places at night, against the bar (the seed, 12:30). Pictures of the game alone at 23:00 at ten p ... · the files its item names · since 2026-12-07 12:31
 - Mac 6 · pool P73: A soak: an hour beside the motorway (the seed, 12:32). A host parked by the motorway for sixty minut ... · the files its item names · since 2026-12-07 12:33
 - Mac 2 · pool P74: A soak: three guests for thirty minutes of chaos (the seed, 12:41). A host and three guests in one s ... · the files its item names · since 2026-12-07 12:42
 

@@ -44238,6 +44238,87 @@ ten put out in the rain, a quarryman on his way to work in his work clothes wher
 - The metro's riders, a shop's keeper and the crowd far off (`core/far_crowd.gd`) dressed the same way.
 - Clothes that differ in shape (a coat over the body, short sleeves, a skirt, a bag): the PC's models.
 
+## Windows 127 (2026-12-07 12:46): ten places at night against the bar, and the worst three mended
+
+*Written by Claude, on the PC (Bea).*
+
+Pool P72 (the seed, 12:30): pictures of the game alone at 23:00 at ten places (the start, Stanehollow's
+cross, the mill, the quarry, a metro hall, the motorway, the docks, a home, the pub, the dirt track):
+lamps, windows, the sky. List and mend the worst three.
+
+### The ten, against the bar
+
+The bar for a city at night is a crime sandbox of that era: the streets readable by their lamps, lit
+windows, and anywhere people work or wait lit by its own light. The pictures were taken in clear
+weather at 23:00 on `base:region` by the new views file `tools/night_ten_views.json`.
+
+| Place | What the picture showed | Verdict |
+|---|---|---|
+| The start | Lamps along the avenue, each with its pool; a fair share of windows lit; stars | meets it |
+| Stanehollow's cross | Lit cottage windows and the chapel's glass; one cross lamp in sight. The house nearest the camera is dark except its door | fair |
+| The mill | From above: the village's windows and the covered bridge's lantern, the river dark, the motorway's deck beyond | fair |
+| The quarry (lorry yard) | **Not one light**: the shed, the shop and the lorries black on a grey yard | **worst: mended** |
+| A metro hall (South Ditch) | **The platform as dark as the night outside**: its ceiling panels drawn as grey paint, and the hall lit only by the night's fill | **worst: mended** |
+| The motorway | Lamps on the deck in a row; the deck's underside unlit, which is right | meets it |
+| The docks | Lamps along the quay road, the cranes and containers dark with a few lights | fair |
+| A home (the cottage by the start) | **A black box**: no window, no lamp at the door, the only thing on its lot | **worst: mended** |
+| The pub | Lit windows, the chapel's glass, a lamp at the corner: the best of the ten | meets it |
+| The dirt track | Dark, and its hut's window dark. Nobody is there at night, so dark is defensible, but the hut could have a lamp | short |
+
+### What changed
+
+- **The metro hall** (`mods/base/blocks/station_under.tscn`): the `Hall` model now carries
+  `core/blocks/glow.gd` with the role `light`, so its ceiling panels glow. A new `Lights` node holds six
+  warm-white `OmniLight3D`s, one over each platform at three places along it (range 14 m, energy 1.4, no
+  shadows). They are on at every hour, because neither the sun nor the moon reaches under the land.
+  Every under station on the map is this scene, so all of them change.
+- **A home** (`mods/base/homes/cottage.tscn`): a new `NightLights` node holds a lamp over the door (a
+  glowing box and a light outside it, range 7 m) and a light in the room, seen through the doorway.
+  They come on with the street lamps and go off by day. That is done by **`core/blocks/night_light.gd`**, a
+  new small script for block and home scenes: its Light3D children are shown, and its meshes glow,
+  while `Daylight.lamps` is on. Homes stand all the time rather than per square, so both lights fade
+  out with distance (from 90 m and 60 m). The room light is named `InsideLight`, not `RoomLight`:
+  `core/city.gd` turns on every `RoomLight*` it finds whenever a player is near, at any hour.
+- **The quarry's lorry yard** (`tools/make_quarry_works.py`, `YARD_LAMPS`, and `write()` gains
+  `lamps`): three lot lamps (`core/blocks/lamp.gd`) at the shed's mouth, the shop's front and by the
+  lorries. The game lights them with the street's lamps. `quarry_yard.tscn` was written again from the
+  generator; the gate's and the crusher's scenes were written again too, and came out the same.
+- **`tools/night_ten.gd`**, the check `-- --host --map=base:region --nightten`, which stands the three in
+  the game itself: N1 the hall's six lights shown and its panels glowing at 23:00, N2 the cottage's two
+  lights on at 23:00 and off at 13:00, N3 the yard's three lamps stood and lit. It is hooked in
+  `core/main.gd` with five lines, next to `--nightlook` (the Mac's file: a small hook, as the lanes
+  allow), and listed in `tools/sweep.json` and in `CONTRIBUTING.md`'s table.
+
+### What was verified
+
+- `NIGHTTEN: PASS`: the hall had 6 lights shown and 1 glowing surface, the cottage 2 of 2 lights on at
+  23:00 and 0 at 13:00, the yard 3 lamps, all 3 lit.
+- Each made fault fails its own check and only that one. `--nightten-break=hall` (the lights taken
+  away) gave 0 lights and failed N1. `=home` (the lamp stops following the clock) left 2 lights on at
+  13:00 and failed N2. `=yard` (the lamps taken away) gave 0 lamps and failed N3.
+- Pictures before and after, with a window: the hall now reads as a lit station, the platform and the
+  tracks seen end to end; the cottage has a warm lamp over its door, its pool on the path and its
+  front wall lit; the yard, seen from inside (`t04b`, added after the first set), has a lamp and its
+  pool by the lorries, and the shop's lamp farther off.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit code 0. `QUARRY: PASS` (`--quarryyard`),
+  `STATION: PASS` (`--station`), and `HOME: PASS` with a host and a guest (13 verdicts).
+
+### What was not verified
+
+- The guest's view of the three: a guest builds the same scenes from the same files, but no guest was run
+  with `--nightten`.
+- The cost of the hall's six lights against the frame time on a slow machine. No `--longdrive` was run past a station.
+- The other two stations' scenes (`station_open`, the quarry's station) have no lights of their own. They
+  stand in the open under the street lamps, so they were not among the worst three.
+- The cottage's inside light seen from inside, and the houseboat home (another scene, unchanged).
+- The pictures are not committed. The command to take them is in `CONTRIBUTING.md`.
+
+### Backlog (the night)
+
+1. The dirt track's hut and the quarry's crusher and gate: one lamp each, the yard's way.
+2. Stanehollow's cross: the house nearest the cross dark but for its door.
+3. The cottage is still a stand-in box; a model with windows would let its room light show.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

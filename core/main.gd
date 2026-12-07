@@ -582,6 +582,11 @@ func _ready() -> void:
 			night_look_tool.name = "NightLookCheck"
 			add_child(night_look_tool)
 			night_look_tool.run(self)
+		elif arg == "--nightten":        # check: P72, the three places the night pass mended: the metro hall lit, a home's lamps by the clock, the quarry yard's lamps (tools/night_ten.gd; with --map=base:region), then quit
+			var night_ten_tool: Node = load("res://tools/night_ten.gd").new()
+			night_ten_tool.name = "NightTenCheck"
+			add_child(night_ten_tool)
+			night_ten_tool.run(self)
 		elif arg == "--palettelook":     # check: sunrise, noon and sunset, the dusk's ambient and the fog's glow by day (tools/palette_look.gd, Windows 125), then quit
 			var palette_tool: Node = load("res://tools/palette_look.gd").new()
 			palette_tool.name = "PaletteLookCheck"

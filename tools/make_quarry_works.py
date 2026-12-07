@@ -78,6 +78,9 @@ YARD_THINGS = [
     ("YardDumpster", "base:dumpster", ID, 30.0, 0.7, -20.0),
     ("YardCone", "base:cone", ID, -2.0, 0.35, -28.0),
 ]
+# P72 (the night pass): the yard had no light at all at 23:00. Lot lamps (core/blocks/lamp.gd), lit with
+# the street's: (node, x, z, yaw of the arm). One at the shed's mouth, one at the shop's front, one by the lorries.
+YARD_LAMPS = [("LampShed", -3.0, -31.0, 90.0), ("LampShop", 26.0, -29.0, 90.0), ("LampLorries", 10.0, 16.0, 0.0)]
 
 
 def west_fence(skip=None):
@@ -134,7 +137,7 @@ def haul_road():
     return out
 
 
-def write(name, title, about, models, buildings, pieces, things, covers=(), tin=(), machines=()):
+def write(name, title, about, models, buildings, pieces, things, covers=(), tin=(), machines=(), lamps=()):
     """buildings: (node, model id, transform, at, height); pieces: (folder, node, model id, transform, at, pad).
     covers: (node, kind, (x, y, z), (across x, deep z), roof): where people shelter from the rain
     (core/blocks/cover.gd; Windows 100). tin: the buildings whose roof is corrugated, so the rain
@@ -145,6 +148,8 @@ def write(name, title, about, models, buildings, pieces, things, covers=(), tin=
     scripts = [("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")]
     if covers:
         scripts.append(("cover", "res://core/blocks/cover.gd"))
+    if lamps:
+        scripts.append(("lamp", "res://core/blocks/lamp.gd"))
     scripts += [(rid, path) for rid, path in qm.SCRIPTS if any('ExtResource("%s")' % rid in m for m in machines)]
     for rid, path in scripts:
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
@@ -200,6 +205,14 @@ def write(name, title, about, models, buildings, pieces, things, covers=(), tin=
             if roof:
                 w('roof = "%s"' % roof)
             w('room = 12\n')
+    if lamps:                           # (P72: lot lamps, lit at night with the street's)
+        w('[node name="Lamps" type="Node3D" parent="."]\n')
+        for node, x, z, yaw in lamps:
+            r = math.radians(yaw)
+            c, n = round(math.cos(r), 5), round(math.sin(r), 5)
+            w('[node name="%s" type="Node3D" parent="Lamps"]' % node)
+            w('transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s, 0, %s)' % (c, n, -n, c, x, z))
+            w('script = ExtResource("lamp")\n')
     for m in machines:                  # (P55: the quarry's drive and lever, tools/quarry_machines.py; item 73: its moving parts)
         if not m.startswith("[sub_resource"):
             w(m)
@@ -289,7 +302,8 @@ def main():
           YARD_THINGS,
           # Under the lorry shed (open at its north end, the shed to the south of it: 14 x 24 m).
           covers=[("ShedFloor", "shelter", (SHED[0], 0, SHED[2] + 12.0), (12.0, 22.0), "tin")],
-          tin=("Shed", "Workshop"))
+          tin=("Shed", "Workshop"),
+          lamps=YARD_LAMPS)
 
 
 if __name__ == "__main__":
