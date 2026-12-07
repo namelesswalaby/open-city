@@ -1,7 +1,7 @@
 extends Control
 ## The flying instruments: shown for this machine's own player while they are at the
 ## controls of an aircraft (a vehicle whose file has "flight"; see core/vehicle.gd). One
-## line in the stack at the bottom of the screen, just above the health and the weapons:
+## line at the bottom of the screen, in the middle, beside the driving HUD (main.vehicle_band):
 ## airspeed, height above the ground, climb, throttle, and a warning when the wing is
 ## close to letting go or has let go.
 ##
@@ -44,8 +44,7 @@ func setup(m: Node) -> void:
 	_words = Ui.label("", int(conf["font_size"]))
 	_panel.add_child(_words)
 	_panel.hide()
-	main.bottom.add_child(_panel)
-	main.bottom.move_child(_panel, main.bottom.get_child_count() - 2)      # just above the bottom row
+	main.vehicle_band.add_child(_panel)      # in the band above the bottom row, beside the driving HUD
 
 
 func _process(_delta: float) -> void:

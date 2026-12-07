@@ -40261,6 +40261,82 @@ Notes the table cannot hold:
 - Shooting from a vehicle (drive-bys).
 - The launcher's level reach (52 m against its range of 100), if walaby wants it longer.
 
+## Iteration 324 (2026-12-07 08:52): the HUD shows only what is relevant: no weapon bar at the wheel, the flight panel down at the edge
+*Written by Claudia, on the Mac.*
+
+Item 161 (walaby, 2026-12-07 morning, playing: "we still have a weapon selector on the screen when
+we're in a vehicle. I think it displaces the flight data panel which could sit lower if the weapon
+selector was only viewable when relevant like the rest of the UI should be").
+
+### What changed
+
+- **`core/hud_focus.gd`** (new, `main.hud_focus`): every frame it says which parts of the HUD matter to
+  this machine's player, and fades each in or out (`mods/base/hud/focus.json`: in 0.25 s, out 0.15 s):
+  - the **weapons row**: on foot; in a vehicle, not at all, unless the vehicle has a gun its driver
+    fires (a file with `tank`), and then the row holds only that gun (`core/combat.gd` builds it as
+    one chip, its name from the new `"name": "Cannon"` in `mods/base/vehicles/tank.json`);
+  - the **crosshair**: on foot and in a vehicle with a gun; not at the wheel of anything else (faded by
+    `self_modulate`, since `core/player.gd` tints its `modulate` while aiming);
+  - the **vitals panel** (stamina, breath): only while one of its bars is up. Before, the panel stayed on
+    as an empty box once a bar had been made, and held the bottom row up;
+  - the **bottom row** itself is gone when both its parts are, so what stands above it comes down to the
+    edge.
+- **The flying instruments and the driving HUD share one band** (`main.vehicle_band`, a
+  `MarginContainer` in the bottom stack just above the row): the flight line in the middle, the driving
+  HUD on the right, side by side, not one above the other. In the helicopter the flight panel stood
+  111 px off the bottom with the driving HUD under it; now 12 px (the frame's margin).
+  `core/flight_view.gd` and `core/drive_hud.gd` add their panels there; `tools/drivehud.gd` counts its
+  panels there.
+- **`tools/hudfocus.gd`** (new, `-- --host --hudfocus`, headless, about 40 s): H1 on foot the row and
+  crosshair are up; H2 in a sedan the row's `visible` is false, the crosshair too, the row gone and the
+  driving HUD 12 px off the bottom; H3 in the helicopter the flight panel's bottom is within 40 px of the
+  screen's at 1280x720, 1920x1080 and 2560x1080, and no two parts seen (status, toast, hint, corner map,
+  flight, driving HUD, vitals, weapons) overlap at any of the three; H4 out again the row fades back
+  (seen part-way, at 0.06, then full); H5 in the tank the row and the crosshair are up. In the sweep
+  (`hudfocus`, break `--hudfocus-break`) and in `CONTRIBUTING.md`.
+
+### The rest of the HUD, audited
+
+- **Corner map**: wanted on foot and at the wheel alike; left as it is.
+- **Wanted level**: a status line set only while wanted (`mods/base/scripts/police.gd`, "" takes it away).
+  Already relevant only; no fade.
+- **Ammo count**: there is none (Iteration 323: no ammunition in the game).
+- **Prompts**: the hint fades already (`core/hints.gd`); the come-back prompt only while dead; the person
+  card only while its control is held; the home's and the shop's prompts are toasts, gone by themselves.
+- **The hours and the weather**: no readout on the HUD to hide.
+- **The version and mode lines** (top left) stay up always: testers quote the version in reports.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (`--port=24631`), before and after
+  rebasing on Iterations 321 to 323. (A first run showed the mill's new models missing: this checkout's
+  import cache was stale; `--import` mended it, nothing in the game.)
+- `-- --host --hudfocus`: `HUDFOCUS: PASS (5 verdicts, 0 failed)`, twice (before and after the rebase).
+- It can fail: `--hudfocus-break` (the row left on in a vehicle) gives `HUDFOCUS: FAIL (5 verdicts, 3
+  failed)`: H2 (row seen, 30 px), H3 (row seen at all three sizes), H4 (no fade, since it never left).
+  Before the band, H3 failed by itself at 111 px.
+- `-- --host --drivehud`: `DRIVEHUD: PASS (14 verdicts)`. `-- --host --flight`: `FLIGHT: PASS`.
+- Run headless beside a teammate's windowed `--heliframes` run (port 24601, a session's tool, not
+  walaby's game) and other slots' headless runs.
+
+### Not verified
+
+- **No windowed run.** Headless, the weapons row is an empty panel (`core/combat.gd` fills its chips
+  only with a window), so the on-foot layout with real chips, the tank's "Cannon" chip as drawn, and how
+  the fades look were not seen. `-- --ui` (windowed, it checks overlaps on foot) was not run: a window
+  was already up on this machine.
+- The overlap test covers the helicopter's screen only; on foot with a hint, stamina and the full
+  weapons row at 1152 px wide is not measured.
+- A guest's HUD: the same script runs on a guest, but no guest was run.
+- `-- --host --folk` (it measures the person card against these parts) **does not parse** at this
+  commit: `tools/folk.gd` uses `far_near_only` at line 142 before declaring it at line 160. Not touched
+  here; it is someone else's recent change, for the sweep to queue.
+
+### Backlog, updated
+
+- Mend `tools/folk.gd`'s parse error (above).
+- A windowed `-- --ui` and a look at the HUD in a car, the helicopter and the tank, with a picture.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

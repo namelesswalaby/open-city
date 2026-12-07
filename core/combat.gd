@@ -1686,6 +1686,11 @@ func _process(_delta: float) -> void:
 			if me.weapon == order[i]:
 				held = i + 1
 	var device: String = Controls.kind_now() if Controls.pad else "keys"
+	var focus: Node = main.get("hud_focus")
+	if focus != null and is_instance_valid(me.vehicle) and focus.armed(me.vehicle):
+		names = [str(me.vehicle.tank.get("name", "Gun"))]      # in a vehicle with a gun, only that gun (core/hud_focus.gd)
+		held = 0
+		device = "vehicle"
 	var text := "%s|%d|%s" % [device, held, "|".join(names)]
 	if text == _hud_text:
 		return
@@ -1695,13 +1700,13 @@ func _process(_delta: float) -> void:
 	for old in _weapon_row.get_children():
 		_weapon_row.remove_child(old)
 		old.queue_free()
-	if device != "keys" and names.size() > 1:
+	if device != "keys" and device != "vehicle" and names.size() > 1:
 		_weapon_row.add_child(Ui.line("{lb}", Ui.SMALL))
 	for i in names.size():
 		var chip := Ui.panel(7, 2, Ui.LIFT if i == held else Color(0, 0, 0, 0))
 		chip.add_child(Ui.label(str(names[i]) if device != "keys" else "%d  %s" % [i + 1, names[i]], Ui.SMALL, Ui.TEXT if i == held else Ui.DIM))
 		_weapon_row.add_child(chip)
-	if device != "keys" and names.size() > 1:
+	if device != "keys" and device != "vehicle" and names.size() > 1:
 		_weapon_row.add_child(Ui.line("{rb}", Ui.SMALL))
 
 

@@ -207,8 +207,7 @@ func _make(car: Node) -> void:
 	stack.add_child(rrow)
 	stack.add_child(_song)
 	Ui.hush(panel)
-	main.bottom.add_child(panel)
-	main.bottom.move_child(panel, main.bottom.get_child_count() - 2)      # just above the bottom row
+	main.vehicle_band.add_child(panel)      # in the band above the bottom row, beside the flying instruments
 	stats["made"] += 1
 
 

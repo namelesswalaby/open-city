@@ -23,6 +23,7 @@ const PersonCard := preload("res://core/person_card.gd")
 const StaminaView := preload("res://core/stamina_view.gd")
 const FlightView := preload("res://core/flight_view.gd")
 const DriveHud := preload("res://core/drive_hud.gd")
+const HudFocus := preload("res://core/hud_focus.gd")
 const Weather := preload("res://core/weather.gd")
 const Movement := preload("res://core/movement.gd")
 const Look := preload("res://core/look.gd")
@@ -73,6 +74,7 @@ var lore: Lore                   # the map's story: the district's name card, na
 var stamina_view: StaminaView    # the stamina bar; see core/stamina_view.gd
 var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
 var drive_hud: DriveHud          # speed, gear, the vehicle's health, handbrake, radio, while driving; see core/drive_hud.gd
+var hud_focus: HudFocus          # each part of the bottom row shown only while it is relevant; see core/hud_focus.gd
 var water_view: WaterView        # the view and the sound under water, and the breath bar; see core/water_view.gd
 var person_card: PersonCard      # who somebody is, while a button is held; see core/person_card.gd
 var _host_hurts: Array = []      # the test's own: hurts to the host's player, kept to print when no check is counting frames
@@ -212,6 +214,8 @@ func _ready() -> void:
 	flight_view.setup(self)
 	drive_hud = DriveHud.new()
 	drive_hud.setup(self)
+	hud_focus = HudFocus.new()
+	hud_focus.setup(self)
 	_build_rules_panel()
 	options_panel = Options.new()
 	MenuTheme.apply(options_panel)          # (dressed like a late-nineties desktop: core/menu_theme.gd, mods/base/ui/)
@@ -319,7 +323,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg.begins_with("--drivehud") or arg.begins_with("--weathers"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -919,6 +923,10 @@ func _ready() -> void:
 			var tester: Node = load("res://tools/brakes.gd").new()
 			add_child(tester)
 			tester.run(self)
+		elif arg == "--hudfocus":        # test: the bottom row of the HUD only while relevant (see tools/hudfocus.gd)
+			var focus_test: Node = load("res://tools/hudfocus.gd").new()
+			add_child(focus_test)
+			focus_test.run(self)
 		elif arg == "--drivehud" or arg == "--drivehud-host":     # test: the driving HUD, alone or both halves with a guest (see tools/drivehud.gd)
 			var dash: Node = load("res://tools/drivehud.gd").new()
 			add_child(dash)
@@ -1829,8 +1837,11 @@ func _build_ui() -> void:
 	#     top left      the status panel: version, mode, and lines scripts add (status_line)
 	#     top middle    short messages (toast)
 	#     middle        the list of every control (F1)
-	#     bottom        a stack: the hint, the flying instruments, then a row with the
-	#                   vitals (health, stamina, breath) on the left and the weapons on the right
+	#     bottom        a stack: the hint, a band with the flying instruments (middle) and the
+	#                   driving HUD (right), then a row with the
+	#                   vitals (health, stamina, breath) on the left and the weapons on the right;
+	#                   each part only while relevant, and the row gone when both are, so the
+	#                   flying instruments and the driving HUD sit at the edge (core/hud_focus.gd)
 	# (The corner map keeps the top right: core/map_view.gd.)
 	hud = Control.new()
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1879,6 +1890,11 @@ func _build_ui() -> void:
 	bottom.size_flags_vertical = Control.SIZE_SHRINK_END
 	frame.add_child(bottom)
 	help.covers = [status_panel, toast_panel, bottom]      # hidden while the list is up: the screen is its (core/help_view.gd)
+	vehicle_band = MarginContainer.new()      # the flying instruments and the driving HUD side by side, each where its Ui.place puts it
+	vehicle_band.name = "Vehicle"
+	vehicle_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vehicle_band.hide()
+	bottom.add_child(vehicle_band)
 	var row := HBoxContainer.new()
 	row.name = "Row"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -4920,6 +4936,7 @@ var frame: MarginContainer             # everything on the overlay sits in this;
 var status_panel: PanelContainer       # top left
 var status_box: VBoxContainer          # ...and its lines
 var bottom: VBoxContainer              # the stack along the bottom; its last child is the row of vitals and weapons
+var vehicle_band: MarginContainer      # in the stack, just above that row: the flying instruments and the driving HUD
 var vitals_panel: PanelContainer       # bottom left
 var vitals: HBoxContainer              # ...health, then whatever vital() adds
 var weapons_panel: PanelContainer      # bottom right: core/combat.gd fills it

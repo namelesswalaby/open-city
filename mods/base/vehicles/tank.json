@@ -52,6 +52,7 @@
   "crash_damage": 10,
   "wade": 1.6,
   "tank": {
+    "name": "Cannon",
     "turn": 0.7,
     "turn_gain": 2.5,
     "traverse": 0.9,

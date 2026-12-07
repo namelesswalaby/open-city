@@ -63,7 +63,7 @@ func _speed_kmh(read: Dictionary) -> float:
 
 
 func _panels() -> int:
-	return main.bottom.get_children().filter(func(c): return c.name == "DrivingHud" and not c.is_queued_for_deletion()).size()
+	return main.vehicle_band.get_children().filter(func(c): return c.name == "DrivingHud" and not c.is_queued_for_deletion()).size()
 
 
 ## One drawn frame: the HUD has read the car (it runs in _process).
