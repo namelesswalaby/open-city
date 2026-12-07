@@ -19,6 +19,12 @@ uniform float puddles = 0.3;
 uniform float puddle_darken = 0.42;
 uniform float rings = 2.0;
 uniform float ring_speed = 0.55;
+uniform float grass_gloss = 0.15;
+
+// How much a colour is grass, 0 to 1: green over both red and blue (the verges, a park's lawn).
+float wet_grassy(vec3 col) {
+	return smoothstep(0.02, 0.07, col.g - max(col.r, col.b));
+}
 
 float wet_h21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -66,18 +72,26 @@ vec2 wet_rings(vec2 xz, float time) {
 // What the wet does to a spot of open ground: its colour, its roughness and its normal (in
 // view space, as the fragment's NORMAL is). `pools` is how readily water lies here, 0 to 1:
 // 1 on a road, less on paving and on grass (where it soaks in), 0 for no puddles at all.
-void wet_ground(vec3 wpos, float time, mat4 view, float pools, inout vec3 albedo, inout float roughness, inout vec3 normal) {
+// `gloss`: how far a surface goes towards the soaked road's darkening and shine, 0 to 1
+// (Windows 117). Asphalt, paving and planks hold a film of water and shine (1); grass soaks it
+// up and stays matt, only a little darker (wet.json's "grass_gloss"): at 1 a wet lawn read as a
+// sheet of grey plastic under a storm's sky. wet_ground() below is the same at gloss 1.
+void wet_surface(vec3 wpos, float time, mat4 view, float pools, float gloss, inout vec3 albedo, inout float roughness, inout vec3 normal) {
 	if (oc_wet <= 0.0) {
 		return;
 	}
 	float p = wet_puddle(wpos.xz) * pools;
-	albedo *= mix(1.0, wet_darken, oc_wet);
+	albedo *= mix(1.0, wet_darken, oc_wet * mix(0.45, 1.0, gloss));
 	albedo *= mix(1.0, puddle_darken / max(wet_darken, 0.01), p);
-	roughness = mix(roughness, wet_roughness, oc_wet);
+	roughness = mix(roughness, mix(roughness, wet_roughness, gloss), oc_wet);
 	roughness = mix(roughness, 0.03, p);
 	vec2 s = wet_rings(wpos.xz, time) * p;
 	if (p > 0.0) {
 		vec3 n_world = normalize(vec3(-s.x, 1.0, -s.y));
 		normal = normalize(mix(normal, normalize((view * vec4(n_world, 0.0)).xyz), p));
 	}
+}
+
+void wet_ground(vec3 wpos, float time, mat4 view, float pools, inout vec3 albedo, inout float roughness, inout vec3 normal) {
+	wet_surface(wpos, time, view, pools, 1.0, albedo, roughness, normal);
 }

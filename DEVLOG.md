@@ -41677,6 +41677,118 @@ Pool P50 ("the sound of each place", Claudia, 08:50). Built by Bea in the second
 - A sound for an open metro platform (wind, birds, the rails ticking).
 - More places: the docks, the airfield, the reservoir's outfall, the woods.
 
+## Windows 117 (2026-12-07 09:48): the wet city across materials: in a storm nothing was wet at all
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+Pool item P41 (Claudia, 07:35): with `--weather=storm`, pictures of asphalt, stone, grass, wood
+decks and the metro's concrete, wet; gloss and puddles right on each; the kept squares unchanged
+(W8); list the worst and mend them. Pictures by `-- --host --shots --views=tools/wet_city_views.json
+--map=base:region --weather=storm` (and the same views without `--weather` for clear), with a window,
+Direct3D 12, on this PC.
+
+### What was wrong, worst first
+
+1. **Nothing was wet at all, and no rain fell.** The keeper (`core/weather_keeper.gd`) never called
+   `WetLook.apply` or stood the rain node: Windows 109 left both for the Mac, and the keeper's header
+   still said "Not here yet: oc_wet and oc_rain". So `--weather=storm`, and the morning list's
+   "judge the wet road", showed a dry road under a grey sky. **Mended** (a small edit to the Mac's
+   file, which the lanes allow for a hook; said here): the keeper's `_wet_and_rain()` puts the
+   record's wet and rain on every shader and makes one `core/rain.gd` node at the first rain, with the
+   record's rain and wind and the ear's `open` (W10: no rain under a roof or in the metro). Clear
+   sets both to 0 and makes no node (W6).
+2. **Grass turned into grey plastic.** The ground's wet took verges and lawns to the road's shine
+   (roughness 0.22), so a park under a storm read as a pale grey sheet. **Mended**: the ground's
+   shader asks how grassy each spot is (green over red and blue, `wet_grassy()` in
+   `core/wet.gdshaderinc`) and takes grass only `grass_gloss` (0.15, `mods/base/looks/wet.json`) of
+   the way: a little darker, still matt, no puddles. Pictures `before_storm_4_grass_noon` and
+   `storm_4_grass_noon`.
+3. **No model ever wetted.** The station's platforms, steps and edges, stone walls, slate roofs and
+   ballast are the models' own materials, and the wet lay only on the ground and the ways. In a storm
+   the platforms stood pale and dry beside a black road. **Mended**: `WetLook.models()` lays the wet
+   pass on each model material whose name (its role: `art/lib/oc_build.py` names materials after
+   them) is in wet.json's new `"surfaces"` (concrete, slab, step, edge, nosing, stone, slate,
+   ballast), each with its own `pools` and `gloss`, and takes it off when dry. A glb's materials are
+   shared by every copy, so this is once a material; while wet, every node added to the tree is
+   looked at as it comes, so a square streamed in during rain wets too. `core/wet_pass.gdshader`
+   now puts puddles only on what faces up, so a wall darkens and shines but shows none.
+4. **The day's wet road was matt black, its rain rings big scribbled ovals.** **Mended in wet.json
+   only**: roughness 0.22 to 0.16 (0.10 made a lamp's reflection a pin-point at night), darken 0.5
+   to 0.6 (less black), puddles 0.3 to 0.4, rings smaller and closer (`ring_speed` 0.55 to 0.22 m/s,
+   so a ring grows to about a quarter of a metre, not 0.6 m; `rings` 2 to 5 a square metre).
+5. **Wood decks: not mended, and none found in the open.** The one wooden deck on the map I could
+   find is the covered bridge's, which is under its own roof and should stay dry. A material cannot
+   tell whether a roof is over it, so `deck` and `timber` are deliberately **not** in the surfaces
+   list. The views aimed at it missed (the camera fell into the creek); `6_mill_and_covered_bridge`
+   sees it from above.
+6. **The same limit on the platforms**: the part of a platform under its canopy wets like the rest.
+   And the stone listed in surfaces is any material called "stone", so if a building uses the same
+   stone indoors, those inside walls darken a little in rain too (gloss 0.45, no puddles on walls).
+   Not seen in a picture; not mended.
+
+### What changed
+
+- `core/weather_keeper.gd` (the Mac's file, a hook): `_wet_and_rain(worked)`, called in the step;
+  the wet only when the record is worked (four times a second), the rain's `open` every frame.
+- `core/wet.gdshaderinc`: `wet_surface()` with `gloss`, `wet_grassy()`, `grass_gloss`;
+  `wet_ground()` is `wet_surface()` at gloss 1, so the ways are as before.
+- `core/wet_look.gd`: the ground's wet asks for grass; `models()`, `surface_of()`; settings looked
+  up once, not every frame.
+- `core/wet_pass.gdshader`: `pools` and `gloss` uniforms, puddles only on what faces up.
+- `mods/base/looks/wet.json`: the numbers above, `grass_gloss`, `surfaces`.
+- `tools/weather_look.gd`: verdicts G4, G5, G6; G3 reads the darkening from wet.json (it had 0.5
+  written in, so it **failed** when the number changed: looser in no way, it now follows the data).
+- `tools/wet_city_views.json`: the views.
+- Pictures in `docs/pictures/windows117/`: `storm_*` and `clear_*` for asphalt by day and at night,
+  Stanehollow's stone, the park's grass, the river bridge's approach, Yards station's concrete; and
+  `before_storm_*` (the first storm pictures, before the mends) for asphalt, grass and the station.
+
+### Verified
+
+- **Load check** (`--host --dump=8 --port=24617`): 382 `DUMP` lines, no `ERROR` or `Parse Error`,
+  exit 0 (after every script change; the first run needed `--import` for the mill's new models).
+  With `--weather=storm`: 338 `DUMP` lines (fewer people and cars out in a storm, Iteration 325),
+  no error, exit 0, `SYNC weather storm 1.000`.
+- **`--weatherlook`**: `WEATHERLOOK: PASS (14 verdicts)` in clear and with `--weather=storm`:
+  - G4: grass_gloss 0.15 written into the ground's shader, which asks how grassy each spot is.
+  - G5: a material named `concrete_dark` already in the tree and a `slab` added while wet both take
+    the pass (the slab's pools 0.6, gloss 0.8); a `wall` does not; both are off when dry.
+  - G6 in the storm: the record's wet 1.00 and rain 1.00, the looks' oc_wet 1.00 and oc_rain 1.00,
+    the rain node falling at 1.00. In clear: all 0, no rain node made.
+- **The checks can fail**: `--weatherlook-break --weather=storm` gave `WEATHERLOOK: FAIL`, failed
+  R2, G4, G5, U1 and G6 (G6: the record's wet 1.00, the looks' 0.00 with the keeper stopped). Its
+  first version did not fail G6, because the keeper's earlier frames had already set the storm;
+  the check now dries the looks first.
+- **W8**: none of the changed files is in `core/baked.gd`'s `SHAPERS`, and `looks` is not among
+  the data the stamp reads; G2 passes (the plain material still "ways" while wet).
+- **The pictures**, judged here: the road dark with lamps' streaks at night and small rings in
+  puddles by day; grass a darker green, matt; the platforms, steps and ramp darker beside the wet
+  road; Stanehollow's setts dark; slate roofs and stone walls a little darker.
+- **`--weathers=light`** (the keeper's own check, host and guest on port 24617): the guest's three
+  verdicts pass and the host's L0 to L5, L7, G1 and G2 pass. **L6, the keeper's step under 300 us
+  in fog, FAILS on this PC both with and without this change**: without the hook 385 us (980 us
+  in an earlier, busier run), with it 443 to 468 us, then 397 us in a run that printed the step's
+  parts. That run puts my hook, with lightning, at 23 us a frame. So the step is over its bar here
+  anyway, mostly the hiding (180 us) and the light (102 us), and this change adds at most about
+  20 us. Teammates' headless tests were running during all of these.
+
+### Not verified
+
+- A guest's wet look and rain (each machine works out its own from the shared record; not run).
+- The cost of the model pass in frames with a window (a second draw for each wet material while it
+  rains), and the one walk of the tree when the wet first comes (its worst frame: the 4 ms worst
+  step in `--weathers=light` may be it).
+- Wood decks (none in the open found), the indoor stone question (item 6), a platform's dry
+  patch under its canopy.
+- `tools/storm.py` and `--weathers=` other than `light` were not rerun (the sweep reruns them).
+
+### Backlog
+
+- For the Mac: L6 fails on this PC before this change; the keeper's hiding and light are most of it.
+- Dry under roofs for models: a canopy's floor could read `core/blocks/cover.gd`'s markers, or the
+  rain node's height field could be handed to the wet pass.
+- A wet look for planks once there is an open deck or jetty on the map.
+
 ## Iteration 336 (2026-12-07 09:49): photo mode: P hides the HUD, a camera on a leash, the hour and a filter, and P again saves the picture
 
 *Written by Claudia, on the Mac.*

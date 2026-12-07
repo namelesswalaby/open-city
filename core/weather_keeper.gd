@@ -23,11 +23,14 @@ extends Node
 ##     of rain and wind, under a roof and under the land, and the thunder of a strike.
 ##   - **lightning** (WS7): its child core/lightning.gd ("Lightning"), stepped here with the record:
 ##     the worked-out strikes, the flash, their thunder, and the host's aimed strike.
-## Not here yet: oc_wet and oc_rain for the PC's shaders, far walkers.
+##   - **the wet and the rain seen** (Windows 117): oc_wet and oc_rain for the PC's shaders
+##     (core/wet_look.gd) and the rain round the camera (core/rain.gd).
+## Not here yet: far walkers.
 ##
 ## Checked by `--weathers=light` (tools/weathers.gd).
 
 const Weather := preload("res://core/weather.gd")
+const WetLook := preload("res://core/wet_look.gd")
 
 const EVERY := 0.25        # seconds between workings of the record
 const EASE := 1.2          # the seen numbers close this share of the gap a second (exponentially): most of it in about 2 s
@@ -43,6 +46,7 @@ var record: Dictionary = {}      # the pure record (W5)
 var seen: Dictionary = {}        # light, sun, cloud, sight, top: eased (only what is seen)
 var hidden: Dictionary = {}      # Node3D -> [kind, key]: what this keeper switched off
 var sound: Node                  # core/weather_sound.gd (WS6): the beds and the thunder, made at the first step
+var rain_node: Node3D            # core/rain.gd (Windows 109): the streaks round the camera, made at the first rain
 var lightning: Node              # core/lightning.gd (WS7): the strikes, the flash, the host's aimed strike
 var step_usec := 0               # the last frame's step, in microseconds
 var worst_usec := 0              # the slowest since `reset_cost()`
@@ -69,9 +73,11 @@ func _process(delta: float) -> void:
 	var began := Time.get_ticks_usec()
 	var settling := _settling(delta)
 	_since += delta
+	var worked := false
 	if _since >= EVERY or settling:
 		_since = 0.0
 		record = Weather.now()
+		worked = true
 	if record.is_empty():
 		return
 	var t := Time.get_ticks_usec()
@@ -88,6 +94,7 @@ func _process(delta: float) -> void:
 		lightning.keeper = self
 		add_child(lightning)
 	lightning.step(delta, record)
+	_wet_and_rain(worked)
 	t = Time.get_ticks_usec()
 	parts_usec["lightning"] += t - t2
 	var moved := _ease(delta, settling)
@@ -111,6 +118,27 @@ func _process(delta: float) -> void:
 	worst_usec = maxi(worst_usec, step_usec)
 	total_usec += step_usec
 	steps += 1
+
+
+## The PC's looks (Windows 109, wired in Windows 117): the record's wet and rain go to every
+## shader (core/wet_look.gd: the ground, the ways, and what the wet pass is laid on), and one rain
+## node (core/rain.gd) round the camera takes the rain, the wind and the ear's `open` (W10). Clear
+## sets both to 0 and the rain node is never made, so a dry day draws what it drew before (W6).
+## The record changes only when it is worked (`worked`, four times a second); the ear's `open` is
+## eased every frame, so only that is set on the frames between.
+func _wet_and_rain(worked: bool) -> void:
+	if worked:
+		var rain_now := float(record.get("rain", 0.0))
+		WetLook.apply(main.city if main else null, float(record.get("wet", 0.0)), rain_now)
+		if rain_node == null and rain_now > 0.0 and main:
+			rain_node = load("res://core/rain.gd").new()
+			rain_node.name = "Rain"
+			main.add_child(rain_node)
+		if rain_node:
+			rain_node.rain = rain_now
+			rain_node.wind = float(record.get("wind", 0.0))
+	if rain_node:
+		rain_node.open = sound.open if sound else 1.0
 
 
 ## Is this machine still coming into its world? True until its own player has stood in the world

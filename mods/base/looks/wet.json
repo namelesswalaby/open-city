@@ -1,10 +1,45 @@
 {
-  "_about": "How the open ground looks wet (core/wet_look.gd, core/ways_pattern.gdshader; DEVLOG Iteration 287, Part 6, and Windows 100). Two numbers every shader reads drive it: oc_wet (0 dry to 1 soaked) and oc_rain (how hard it falls, 0 to 1), set by the weather's keeper. 'darken' is the share of the road's colour left when soaked; 'roughness' is the soaked road's (0.95 dry: a mirror is 0); 'puddle_size' is the metres across a puddle's pattern, 'puddles' the share of the road that is puddle when soaked, 'puddle_darken' the colour left in a puddle; 'rings' how many rain rings a square metre of puddle shows at rain 1, 'ring_speed' the metres a second a ring grows. A mod's looks/wet.json replaces this one's keys.",
-  "darken": 0.5,
-  "roughness": 0.22,
+  "_about": "How the open ground looks wet (core/wet_look.gd, core/ways_pattern.gdshader; DEVLOG Iteration 287, Part 6, and Windows 100). Two numbers every shader reads drive it: oc_wet (0 dry to 1 soaked) and oc_rain (how hard it falls, 0 to 1), set by the weather's keeper. 'darken' is the share of the road's colour left when soaked; 'roughness' is the soaked road's (0.95 dry: a mirror is 0); 'puddle_size' is the metres across a puddle's pattern, 'puddles' the share of the road that is puddle when soaked, 'puddle_darken' the colour left in a puddle; 'rings' how many rain rings a square metre of puddle shows at rain 1, 'ring_speed' the metres a second a ring grows. A mod's looks/wet.json replaces this one's keys. 'grass_gloss' is how far grass goes towards the road's darkening and shine (0 matt, 1 like asphalt; Windows 117), and 'surfaces' the models' materials the wet pass is laid on while it rains, by a word in the material's name: each with its 'pools' (puddles on what faces up) and 'gloss'.",
+  "darken": 0.6,
+  "roughness": 0.16,
   "puddle_size": 7.0,
-  "puddles": 0.3,
+  "puddles": 0.4,
   "puddle_darken": 0.42,
-  "rings": 2.0,
-  "ring_speed": 0.55
+  "rings": 5.0,
+  "ring_speed": 0.22,
+  "grass_gloss": 0.15,
+  "surfaces": {
+    "concrete": {
+      "pools": 0.6,
+      "gloss": 0.8
+    },
+    "slab": {
+      "pools": 0.6,
+      "gloss": 0.8
+    },
+    "step": {
+      "pools": 0.3,
+      "gloss": 0.8
+    },
+    "edge": {
+      "pools": 0.0,
+      "gloss": 0.7
+    },
+    "nosing": {
+      "pools": 0.0,
+      "gloss": 0.7
+    },
+    "stone": {
+      "pools": 0.2,
+      "gloss": 0.45
+    },
+    "ballast": {
+      "pools": 0.0,
+      "gloss": 0.5
+    },
+    "slate": {
+      "pools": 0.0,
+      "gloss": 0.7
+    }
+  }
 }

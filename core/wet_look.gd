@@ -22,7 +22,8 @@ extends RefCounted
 const Look := preload("res://core/look.gd")
 const PASS := preload("res://core/wet_pass.gdshader")
 const NUMBERS := {"darken": "wet_darken", "roughness": "wet_roughness", "puddle_size": "puddle_size",
-	"puddles": "puddles", "puddle_darken": "puddle_darken", "rings": "rings", "ring_speed": "ring_speed"}
+	"puddles": "puddles", "puddle_darken": "puddle_darken", "rings": "rings", "ring_speed": "ring_speed",
+	"grass_gloss": "grass_gloss"}
 
 static var wet := 0.0
 static var rain := 0.0
@@ -37,7 +38,9 @@ const GROUND_WET := """	float oc_rough = 0.95;
 	vec3 oc_n = NORMAL;
 	bool oc_road = corner ? junction > 0.5 : (on_x || on_z);
 	float oc_pools = oc_road ? 1.0 : (m < lot_half ? 0.15 : (ring > 0.5 && m < half_size - road_half ? 0.45 : 0.0));
-	wet_ground((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, TIME, VIEW_MATRIX, oc_pools, col, oc_rough, oc_n);   // the wet (core/wet_look.gd)
+	float oc_grass = oc_road ? 0.0 : wet_grassy(col);
+	oc_pools *= 1.0 - oc_grass;
+	wet_surface((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, TIME, VIEW_MATRIX, oc_pools, mix(1.0, grass_gloss, oc_grass), col, oc_rough, oc_n);   // the wet (core/wet_look.gd)
 	ALBEDO = col;
 	ROUGHNESS = oc_rough;
 	NORMAL = oc_n;
@@ -60,8 +63,13 @@ static func data() -> Dictionary:
 	return _data
 
 
+static var _registered := false
+
+
 static func apply(city: Node, wet_now: float, rain_now: float) -> void:
-	register()
+	if not _registered:                 # (the keeper calls this every frame: ask the settings once)
+		register()
+		_registered = true
 	wet_now = clampf(wet_now, 0.0, 1.0)
 	rain_now = clampf(rain_now, 0.0, 1.0)
 	if wet_now != wet:
@@ -85,6 +93,92 @@ static func apply(city: Node, wet_now: float, rain_now: float) -> void:
 	if laid != null and laid != _pattern_done:
 		_numbers(laid)
 		_pattern_done = laid
+	models(city, wet > 0.0)
+
+
+## The models' outdoor materials (Windows 117): a platform's concrete and slabs, a stone wall, a
+## slate roof. (Not a deck or timber: the covered bridge's are under its own roof, and a material
+## does not know whether a roof is over it.) Each model's materials are named after their role (art/lib/oc_build.py,
+## mat()), and a glb's materials are one set shared by every copy of it, so the wet pass is laid
+## once on each material whose name holds a word of wet.json's "surfaces", with that word's pools
+## and gloss, and taken off again when it is dry. While wet, every node added to the tree is
+## looked at as it comes (a square streamed in, a block's scene), so a model first loaded in the
+## rain wets too. The kept squares are not touched (W8): only the material resources change.
+static var _surface_passes: Dictionary = {}    # word -> ShaderMaterial
+static var _wetted: Dictionary = {}            # Material -> the pass laid on it
+static var _watching := false
+static var _tree: SceneTree
+
+
+static func models(city: Node, on: bool) -> void:
+	if on and not _watching and city != null and city.is_inside_tree():
+		_watching = true
+		_tree = city.get_tree()
+		_walk(city.get_tree().root)
+		_tree.node_added.connect(_on_added)
+	elif not on and _watching:
+		_watching = false
+		if _tree and _tree.node_added.is_connected(_on_added):
+			_tree.node_added.disconnect(_on_added)
+		for m: Material in _wetted:
+			if is_instance_valid(m) and m.next_pass == _wetted[m]:
+				m.next_pass = null
+		_wetted.clear()
+
+
+static func _on_added(node: Node) -> void:
+	if node is MeshInstance3D:
+		_wet_mesh(node)
+
+
+static func _walk(node: Node) -> void:
+	if node is MeshInstance3D:
+		_wet_mesh(node)
+	for child in node.get_children():
+		_walk(child)
+
+
+static func _wet_mesh(mi: MeshInstance3D) -> void:
+	var mesh := mi.mesh
+	if mesh == null:
+		return
+	for s in mesh.get_surface_count():
+		_wet_material(mesh.surface_get_material(s))
+		_wet_material(mi.get_surface_override_material(s))
+
+
+static func _wet_material(m: Material) -> void:
+	if m == null or not m is BaseMaterial3D or _wetted.has(m) or m.next_pass != null:
+		return
+	var word := surface_of(m.resource_name)
+	if word == "":
+		return
+	var layer: ShaderMaterial = _surface_passes.get(word)
+	if layer == null:
+		var conf: Dictionary = data().get("surfaces", {}).get(word, {})
+		layer = ShaderMaterial.new()
+		layer.shader = PASS
+		layer.render_priority = 1
+		_numbers(layer)
+		layer.set_shader_parameter("pools", float(conf.get("pools", 0.0)))
+		layer.set_shader_parameter("gloss", float(conf.get("gloss", 1.0)))
+		_surface_passes[word] = layer
+	m.next_pass = layer
+	_wetted[m] = layer
+
+
+## The word of wet.json's "surfaces" a material's name holds ("" for none): the role is the
+## name, or its first part before an underscore or a dot ("concrete_dark", "deck.001").
+static func surface_of(material_name: String) -> String:
+	var surfaces: Dictionary = data().get("surfaces", {})
+	var n := material_name.to_lower()
+	if surfaces.has(n):
+		return n
+	for cut in ["_", ".", " "]:
+		var first := n.get_slice(cut, 0)
+		if surfaces.has(first):
+			return first
+	return ""
 
 
 ## Puts the wet into the squares' shared ground shader (once; every square's ground material

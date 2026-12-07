@@ -22,7 +22,16 @@ extends Node
 ##   C1 cover markers: every cover marker in the blocks' scenes has a dry floor and a kind; at least
 ##      six of them; the lorry shed is tin (its building and its marker); a station built joins
 ##      the group "cover", and covers() says yes under it and no beside it.
-## --weatherlook-break makes the rain ignore the wind and holds the umbrella unturned: R2 and U1 must FAIL.
+##   G4 grass stays matt in the wet (Windows 117): the ground's shader asks how grassy each spot is
+##      and takes it at most 0.4 of the way to the road's shine (wet.json's grass_gloss).
+##   G5 the models' outdoor materials (Windows 117): a material named for a role in wet.json's
+##      "surfaces" takes the wet pass while wet, whether it was in the tree before or added during
+##      it; a role not listed (a wall) does not; all taken off when dry.
+##   G6 the keeper puts the record on the looks: oc_wet and oc_rain are the record's, and its rain
+##      node falls by the record's rain (with --weather=storm: in clear all are 0).
+## --weatherlook-break makes the rain ignore the wind, holds the umbrella unturned, gives grass the
+## road's shine, lists no surfaces and stops the keeper: R2, U1, G4, G5 (and with --weather=storm
+## G6) must FAIL.
 
 const Rain := preload("res://core/rain.gd")
 const WetLook := preload("res://core/wet_look.gd")
@@ -51,6 +60,7 @@ func run(m: Node) -> void:
 	_wet_checks()
 	await _umbrella_checks()
 	await _cover_checks()
+	await _keeper_check()
 	if "--weatherlook-shots" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
 		await _pictures()
 	WetLook.apply(main.city, 0.0, 0.0)
@@ -126,15 +136,37 @@ func _wet_checks() -> void:
 		var key := "null" if m == null else ("ways._material" if m == plain else m.get_class())
 		drawn[key] = int(drawn.get(key, 0)) + 1
 	print("WEATHERLOOK the plain ways' meshes and their materials: %s (ways._material %s)" % [drawn, plain])
+	if breaking:
+		WetLook.data()
+		WetLook._data["grass_gloss"] = 1.0       # grass shines like the road again...
+		WetLook._data["surfaces"] = {}           # ...and no model's material wets: G4 and G5 must FAIL
+	# G5's models: one already in the tree when it turns wet, one added while it is wet, and a wall.
+	var before := _model("concrete_dark")
+	var wall := _model("wall")
 	WetLook.apply(city, 1.0, 0.7)
+	var after := _model("slab")
+	var models_on: bool = before.mesh.surface_get_material(0).next_pass != null and after.mesh.surface_get_material(0).next_pass != null
+	var wall_dry: bool = wall.mesh.surface_get_material(0).next_pass == null
+	var slab_pass: ShaderMaterial = after.mesh.surface_get_material(0).next_pass
+	var slab_numbers := "pools %s, gloss %s" % [slab_pass.get_shader_parameter("pools"), slab_pass.get_shader_parameter("gloss")] if slab_pass else "no pass"
 	# (the numbers as WetLook set them: reading them back from the renderer is for the editor only)
 	var wet_now: float = WetLook.wet
 	var rain_now: float = WetLook.rain
 	var ground: Shader = city.get("_ground_shader")
-	var ground_wet: bool = WetLook.ground_done and ground != null and ground.code.contains("wet_ground(") and ground.code.contains("uniform float wet_darken = 0.5000;")
+	var ground_wet: bool = WetLook.ground_done and ground != null and ground.code.contains("wet_ground(") and ground.code.contains("uniform float wet_darken = %.4f;" % float(WetLook.data().get("darken", -1.0)))
 	var laid_on: bool = plain != null and plain.next_pass == WetLook.wet_pass()
 	var name_wet: String = Baked._mat_name(city, plain)
 	WetLook.apply(city, 0.0, 0.0)
+	var models_off: bool = before.mesh.surface_get_material(0).next_pass == null and after.mesh.surface_get_material(0).next_pass == null
+	for mi in [before, wall, after]:
+		mi.queue_free()
+	var grass_gloss := float(WetLook.data().get("grass_gloss", 1.0))
+	var grass_matt: bool = ground != null and ground.code.contains("wet_surface(") and ground.code.contains("wet_grassy(col)") \
+		and ground.code.contains("uniform float grass_gloss = %.4f;" % grass_gloss) and grass_gloss <= 0.4
+	_verdict("G4", grass_matt,
+		"grass stays matt in the wet (the squares' ground, verges and lawns): grass_gloss %.2f written in (at most 0.40), the ground asks how grassy each spot is: %s" % [grass_gloss, grass_matt])
+	_verdict("G5", models_on and models_off and wall_dry and WetLook.surface_of("concrete_dark") == "concrete" and WetLook.surface_of("slab.001") == "slab",
+		"the models' outdoor materials: a concrete in the tree before the wet and a slab added during it take the wet pass %s (the slab's %s), a wall does not (%s), both off when dry %s" % [models_on, slab_numbers, wall_dry, models_off])
 	var laid_off: bool = plain != null and plain.next_pass == null
 	var pattern := (load("res://core/ways_pattern.gdshader") as Shader).code
 	var reads := pattern.contains("wet.gdshaderinc") and FileAccess.get_file_as_string("res://core/wet.gdshaderinc").contains("global uniform float oc_wet")
@@ -150,6 +182,38 @@ func _wet_checks() -> void:
 			in_stamp.append(p)
 	_verdict("G2", name_wet == "ways" and in_stamp.is_empty() and not Baked.SHAPERS.has("res://core/weather.gd"),
 		"while wet the kept squares still name the plain material \"%s\"; the weather's looks among the stamp's files: %s" % [name_wet, in_stamp if not in_stamp.is_empty() else "none"])
+
+
+## G6: the keeper puts the record on the looks (Windows 117): a few frames on, WetLook's numbers are
+## the record's wet and rain, and while it rains the keeper's rain node falls by the record. Run it
+## with --weather=storm for it to mean anything (in clear every number is 0); the break stops the keeper.
+func _keeper_check() -> void:
+	var keeper: Node = main.weather_keeper
+	WetLook.apply(main.city, 0.0, 0.0)          # dry, as a keeper that never calls it would leave them...
+	if breaking:
+		keeper.set_process(false)
+	await _wait(0.6)                            # ...and the keeper's own steps put the record back
+	var rec: Dictionary = keeper.record
+	var wet := float(rec.get("wet", 0.0))
+	var rain := float(rec.get("rain", 0.0))
+	var node: Node3D = keeper.get("rain_node")
+	var rain_ok := (rain <= 0.0 and node == null) or (node != null and absf(float(node.rain) - rain) < 0.001)
+	_verdict("G6", absf(WetLook.wet - wet) < 0.001 and absf(WetLook.rain - rain) < 0.001 and rain_ok,
+		"the keeper's record %s: wet %.2f, rain %.2f; the looks' oc_wet %.2f, oc_rain %.2f; the rain node %s" % [
+			rec.get("state", "?"), wet, rain, WetLook.wet, WetLook.rain, ("falling at %.2f" % float(node.rain)) if node else "not made"])
+	keeper.set_process(true)
+
+
+## A box in the world whose one material is named after a model's role, as art/lib/oc_build.py names them.
+func _model(role: String) -> MeshInstance3D:
+	var box := BoxMesh.new()
+	var m := StandardMaterial3D.new()
+	m.resource_name = role
+	box.material = m
+	var mi := MeshInstance3D.new()
+	mi.mesh = box
+	main.city.add_child(mi)
+	return mi
 
 
 func _figure(number: int, at: Vector3) -> Node3D:

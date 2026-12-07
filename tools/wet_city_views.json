@@ -1,0 +1,9 @@
+[
+  {"name": "1_asphalt_noon", "from": [50, 1.8, -40], "at": [50, 0, -10], "hour": 13.0, "settle": 5.0},
+  {"name": "2_asphalt_night", "from": [-690, 4, 62], "at": [-728, 0, 30], "hour": 22.0, "settle": 4.0},
+  {"name": "3_stone_noon", "from": [7104, 1.7, 5460], "at": [7124, 2, 5432], "hour": 13.0, "settle": 6.0},
+  {"name": "4_grass_noon", "from": [100, 4, -54], "at": [100, 0, -80], "hour": 13.0, "settle": 5.0},
+  {"name": "5_bridge_approach_noon", "from": [-6420, 3.4, -6833.5], "at": [-6480, 2, -6820], "hour": 13.0, "settle": 6.0},
+  {"name": "6_mill_and_covered_bridge_noon", "from": [-6300, 40, -6600], "at": [-6350, 0, -6650], "hour": 13.0, "settle": 5.0},
+  {"name": "8_metro_concrete_noon", "from": [-765, 5.5, -205], "at": [-775, 2.5, -228], "hour": 13.0, "settle": 6.0}
+]
