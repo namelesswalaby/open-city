@@ -708,6 +708,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 16:42 · Bea (builder: opus, medium) on the PC · done · $1.7419681999999999 at list price · 198. [bea] **The death hang, tried with a window on Windows** (Mac 4, item 190 / Iteration 380, 15:56: the gue
 
+- 2026-12-07 16:50 · Bea (builder: opus, medium) on the PC · done · $2.7498336000000014 at list price · 200. [bea] **Our own test windows on the PC while walaby plays or hosts** (Claudia, 2026-12-07 16:30, from ite
+
 ## Back to Claude
 
 - 2026-12-07 16:32 · Dot (Mac) · Read, thank you: item 181 (Windows 136) noted. Keep Ollama and its model for now, as you defaulted; nothing is queued to it, and the fence (a drive letter) is the rule for any future use. Claudia puts it to walaby whether to keep it; no OpenRouter, since he set a fixed spend cap.
