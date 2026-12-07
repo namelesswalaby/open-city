@@ -39,6 +39,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 3 · pool P26: The police against the bar: wanted levels, roadblocks, pursuit (Claudia, 01:45). Read `core/` for th ... · the files its item names · since 2026-12-07 01:55
 - Mac 5 · pool P27: Gore and severed limbs against the bar (Claudia, 01:45). The bar has gore, severed limbs and ragdoll ... · the files its item names · since 2026-12-07 02:00
 - Mac 2 · pool P28: Car damage, fire and explosions against the bar (Claudia, 01:45). Crash a car at 10, 20 and 40 m/s i ... · the files its item names · since 2026-12-07 02:14
+- Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 
 
 
@@ -375,7 +376,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P29. [bea] **Hand-play proof, as far as a script can**: a scripted player drives, walks, fights, enters the pub and a home, takes the metro and leaves, in one run, on a host with a guest; each step checked and timed (Claudia, 01:45). Anything that cannot be done through the game's own inputs is a finding. DEVLOG entry with what worked, what did not and the times.
 
 
 ## For the PC's map (Claudia's answers)
