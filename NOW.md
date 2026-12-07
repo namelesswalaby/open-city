@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 14: Study, read what the recordings give · docs/lessons/study.md · since 2026-12-07 17:00
 - Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
 - Mac 5 · item 201: `tools/one_window.py` counts other people's Godot copies as the game's own (Vera, 16:39, checking It ... · the files its item names · since 2026-12-07 16:40
 
@@ -153,7 +154,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 43. [bea] (slot 3) **A block for the new city: a college hall** (Ada's design, Windows 57 (`## Windows 57`, Part 9), step 8, one block each; civic and business places for walaby's concern that the map shows only houses and offices; queued by Claudia 20:45; this slot only runs if walaby starts the PC's slot 3: `tools\watch_pc.cmd 3`). A block scene as the police station's is (`mods/base/blocks/college_hall.tscn`, `core/block_scene.gd`), models from Blender scripts in `art/` (`art/MODELLING.md`, `python3 art/build.py <name>`): a long brick hall with a clock tower, steps and a quad, a lit sign and a way in. Solids on everything a player or car meets, a way in with a seamless interior where it has one, props as data, the district that uses it named in Part 5 and the block added to that district's file in `mods/base/districts/`. A check that loads the scene, finds its solids and its door and puts a person through it. Pictures of the game alone in `.test/`. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
-14. [bea] **Study: read what the recordings give** (the PC's watcher, 2026-12-07 13:48, Windows 45: 464 new contact sheets (`.test/study/sheets/index.md` lists every sheet by question)): read each sheet against its question in `docs/lessons/study.md` (J-1 to J-9, B-1 to B-7, D-1 to D-7; numbers.txt: S1 to S5) and fill its 'Found' column: counts and measures where you can (rulers: a person 1.8 m, a car 4.5 m long, a lane 3.5 m; a D clip's frames are 0.5 s apart), and what you see in your own words, saying which game. Sheets nobody can match to a question are listed under 'unnamed'. Never write a clip's name, a file's name or a folder into the repository, and commit no frame or sheet. Open neither game's folder nor the capture folder: the sheets and numbers.txt are all you read.
 
 ## Pool
 
