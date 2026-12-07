@@ -1,4 +1,4 @@
-Written 2026-12-07 09:25 by `tools/manage.py` from `origin/main` (1e97a50), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 09:26 by `tools/manage.py` from `origin/main` (7928897), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -29,7 +29,7 @@ Written 2026-12-07 09:25 by `tools/manage.py` from `origin/main` (1e97a50), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 326 (2026-12-07 09: 01): every car, one table: the ambulance was the van · since 09:25
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · pool P50: The sound of each place (Claudia, 08:50). Ambience by place, as stand-in files on the ... · since 09:25
 - **Mac 3** · Bea · item 163, a check that every place you can walk is solid (LAND_SOLID) · since 09:04
 - **Mac 4** · Bea · item 162, pop-in while driving: measure and the cheap cures · since 09:21
 - **Mac 5** · Bea · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with ... · since 08:47
@@ -40,7 +40,7 @@ Written 2026-12-07 09:25 by `tools/manage.py` from `origin/main` (1e97a50), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 28 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 09:25
-- **Mac 2**: busy · idle since 09:24 (its last session ended)
+- **Mac 2**: busy · in hand: pool P50: The sound of each place (Claudia, 08:50). ...
 - **Mac 3**: busy · in hand: item 163, a check that every place you can walk is solid ...
 - **Mac 4**: busy · in hand: item 162, pop-in while driving: measure and the cheap cures
 - **Mac 5**: busy · in hand: pool P46: Guests joining and leaving, twenty times in ten ...
@@ -51,7 +51,7 @@ Written 2026-12-07 09:25 by `tools/manage.py` from `origin/main` (1e97a50), the 
 
 **Next for the PC:** [vera] Check Windows 115 (2026-12-07 08: 54): the old quarry from the rim: the c · [bea] A subway stair that blocks a road lane (walaby, 2026-12-07 morning, playin · [vera] Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: i · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 8 lines (the Mac's 8, the PC's 0), next: P50 The sound of each place (Claudia, 08:50). Ambience by place, as stand- .... Today 36 pool sessions took up 961 min a slot would have sat idle (the Mac 877, the PC 84).
+**The pool** (work any idle slot may take, `tools/pool.py`): 7 lines (the Mac's 7, the PC's 0), next: P51 Photo mode (Claudia, 08:50; walaby: the mill is a landmark people phot .... Today 36 pool sessions took up 961 min a slot would have sat idle (the Mac 877, the PC 84).
 
 **The sweep:** at Iteration 305 (6ee0701), 157 of 161 passing, 99 min; also red: `ahead`, `lines`, `sounds`, `twocopy`; now sweeping f0d469e.
 
@@ -82,6 +82,7 @@ Written 2026-12-07 09:25 by `tools/manage.py` from `origin/main` (1e97a50), the 
 - PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weat · since 08:56
 - Mac 3 · item 163, a check that every place you can walk is solid (LAND_SOLID) · since 09:04
 - Mac 4 · item 162, pop-in while driving: measure and the cheap cures · since 09:21
+- Mac 2 · pool P50: The sound of each place (Claudia, 08:50). Ambience by place, · since 09:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -367,7 +368,6 @@ Written 2026-12-07 09:25 by `tools/manage.py` from `origin/main` (1e97a50), the 
 - 09:38 · Windows 38 (2026-12-06 09:36): the roads judged in a window; the avenue squares and the ci · the PC (builder)
 - 09:29 · Iteration 134 (2026-12-06 09:28): room for every solid thing: the physics limit raised · the Mac (builder) · Vera: checked (no verdict line)
 - 09:28 · Iteration 133 (2026-12-06 09:27): the launcher's shell lifted alike at every angle · the Mac (builder) · Vera: checked (no verdict line)
-- 09:25 · Windows 37 (2026-12-06 09:24): the four axes come into the circle · the PC (builder) · Vera: checked (no verdict line)
 
 ## Failed or stalled
 
@@ -391,19 +391,19 @@ Written 2026-12-07 09:25 by `tools/manage.py` from `origin/main` (1e97a50), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 09:24", "rate": 0.0534, "share": 3.86, "source": "measured from 374 readings", "spent": 23.0, "usd_today": 447.3, "week": 90.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:24)
+## Process (today since 00:00, measured to the newest commit, 09:25)
 
-- **Mac**: 48 min idle with an item it may take in the queue, of 565 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 11 min idle with an item it may take in the queue, of 565 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 565 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 11 min idle with an item it may take in the queue, of 565 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 6 min idle with an item it may take in the queue, of 565 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 161 min idle with an item it may take in the queue, of 565 min watched (longest 158 min, from 06:47)
+- **Mac**: 49 min idle with an item it may take in the queue, of 566 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 12 min idle with an item it may take in the queue, of 566 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 566 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 11 min idle with an item it may take in the queue, of 566 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 6 min idle with an item it may take in the queue, of 566 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 162 min idle with an item it may take in the queue, of 566 min watched (longest 159 min, from 06:47)
 
 Items unclaimed over 10 minutes after they were queued: 104 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (7; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 565 min unclaimed, **565 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 299 min unclaimed, **299 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 566 min unclaimed, **566 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 300 min unclaimed, **300 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
