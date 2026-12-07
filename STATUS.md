@@ -1,4 +1,4 @@
-Written 2026-12-07 03:23 by `tools/manage.py` from `origin/main` (b258452), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 03:31 by `tools/manage.py` from `origin/main` (a40f04f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 03:23 by `tools/manage.py` from `origin/main` (b258452), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 53, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 45, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,13 +28,13 @@ Written 2026-12-07 03:23 by `tools/manage.py` from `origin/main` (b258452), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · 133: Weather WS2: `core/weather.gd`, `mods/base/weather/`, `--weathers`, the pin (Iteration 287 ... · since 03:20
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
-- **PC** · Vera · Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: t · since 03:13
+- **PC** · Vera · Check Windows 83 (2026-12-06 20: 58): a block for the new cit · since 03:23
 - **PC 2** · idle: nothing queued since 02:10
 
 **Next for the Mac:** [vera] Check Iteration 292 (2026-12-07 01: 58): the people's day T8a: people com · [vera] Check Iteration 291 (2026-12-07 01: 55): weather WS1: the day's number an · [vera] Check Iteration 289 (2026-12-07 01: 51): the people's day T8b: a keeper i · [vera] Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers am
@@ -65,10 +65,10 @@ Written 2026-12-07 03:23 by `tools/manage.py` from `origin/main` (b258452), the 
 ## In hand
 
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19 (1 h)
-- Mac · 133: Weather WS2: `core/weather.gd`, `mods/base/weather/`, `--weathers · since 03:20
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 03:31 · Iteration 300 (2026-12-07 03:31): weather WS2: the sums, the files, the two rules and the  · the Mac (builder)
 - 03:02 · Windows 104 (2026-12-07 03:01): Stanehollow, step 7: the farm and the walled fields; T1 tu · the PC (builder) · Vera: PASS
 - 02:43 · Windows 103 (2026-12-07 02:41): Stanehollow, step 5: the chapel, its graveyard and the man · the PC (builder) · Vera: PASS
 - 02:41 · Iteration 299 (2026-12-07 02:40): car crashes, fire and bursts against the bar: a hard kno · the Mac (builder) · Vera: PASS
@@ -348,38 +348,38 @@ Written 2026-12-07 03:23 by `tools/manage.py` from `origin/main` (b258452), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $10.50
-- Bea (opus, mac): $145.77
+- Bea (opus, mac): $149.64
 - Bea (opus, pc): $54.08
 - Vera (opus, mac): $13.98
-- In all: $224.33, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $228.20, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 78.0% used (last reading 2026-12-07 03:19); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 11.0% ($224.33); rate 0.054% a dollar, measured from 304 readings.
+- Weekly, all models: about 78.0% used (last reading 2026-12-07 03:31); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 11.0% ($228.20); rate 0.054% a dollar, measured from 305 readings.
 - Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 03:19", "rate": 0.0537, "share": 3.86, "source": "measured from 304 readings", "spent": 11.0, "usd_today": 224.33, "week": 78.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 03:31", "rate": 0.0537, "share": 3.86, "source": "measured from 305 readings", "spent": 11.0, "usd_today": 228.2, "week": 78.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Process (today since 00:00, measured to the newest commit, 03:23)
 
-- **Mac**: 14 min idle with an item it may take in the queue, of 203 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 203 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 203 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 203 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 203 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 203 min watched (longest 1 min, from 00:45)
+- **Mac**: 14 min idle with an item it may take in the queue, of 204 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 204 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 204 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 204 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 204 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 204 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 64 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 203 min unclaimed, **203 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 204 min unclaimed, **204 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (0 of 34 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (1 of 35 builder and architect sessions on the Mac):
 
-- None.
+- Mac, 03:19-03:31, builder: Weather, WS2: `core/weather.gd`, `mods/base/weather/`, `--weathers`, the pin
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
