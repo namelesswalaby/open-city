@@ -5,7 +5,8 @@ extends VehicleBody3D
 ## Someone at the wheel. A vehicle file can say who is seen driving it:
 ##     "driver": { "model": "models/driver.glb", "seat": [0.38, 0.95, 0.33],
 ##                 "looks": "base:pedestrian", "colors": { "shirt": "#27324d" } }
-##   model    a model in the same mod: a driver from the waist up, its zero at the seat
+##   model    a model in the same mod ("models/driver.glb"), or in another, its id first
+##            ("base:models/driver.glb", the base game's): a driver from the waist up, its zero at the seat
 ##            point, facing +Z (art/driver.py makes the base game's)
 ##   seat     where that zero goes in the vehicle's own space: on the waist line (where
 ##            the glass starts), under the driver's spine. +X is the vehicle's left.
@@ -926,7 +927,7 @@ func _show_driver(who: int) -> void:
 	_driver = null
 	if who < 0 or not _driver_def.has("model"):
 		return
-	_driver = Mods.model(_mod_dir.path_join(str(_driver_def["model"])))
+	_driver = Mods.model(Mods.model_path(_mod_dir, str(_driver_def["model"])))
 	if _driver == null:
 		return
 	_driver.name = "Driver"
@@ -992,7 +993,7 @@ func _show_riders() -> void:
 		var model_path := str(_rider_def.get("model", _driver_def.get("model", "")))
 		if who <= 0 or model_path == "":
 			continue
-		var fig: Node3D = Mods.model(_mod_dir.path_join(model_path))
+		var fig: Node3D = Mods.model(Mods.model_path(_mod_dir, model_path))
 		if fig == null:
 			continue
 		fig.name = "Rider%d" % i

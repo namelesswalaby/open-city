@@ -7,6 +7,8 @@ earlier one.
 - **To make one**: copy `example/` and read its `README.md`. It is a car, a block on a map of its own,
   a rule, a sound and a script, all data, and says how to change the base game's sounds and lore
   without touching `base/`.
+- **Just a car**: `base/vehicles/README.md` walks through it, and `example_car/` is the result (one
+  car file, using the base game's model, sounds and driver).
 - **What each folder in a mod holds**: `CONTRIBUTING.md`, "Where things are", has the table and the
   script whose comment documents each file's form.
 - **To check yours loads**: start a host and look in the log for `Mods: N loaded, ..., R refused` and

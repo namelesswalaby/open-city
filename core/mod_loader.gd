@@ -151,7 +151,7 @@ func _load_mod(dir: String, info: Dictionary) -> void:
 					if why != "":
 						why = "replaces %s with the wrong shape: %s" % [id, why]
 				if why == "" and mod_id != "base":
-					why = Guard.model_missing(def, dir)
+					why = Guard.model_missing(def, dir, mods)
 				if why == "":
 					why = Guard.wheels_wrong(def)
 				if why != "":
@@ -357,6 +357,12 @@ func data_by_id(folder: String) -> Dictionary:
 
 
 ## The folder a mod was loaded from, or "" if there is no such mod.
+## The file of a model a thing in mod_dir names: its own mod's, or another's ("base:models/driver.glb";
+## core/mod_guard.gd model_file).
+func model_path(mod_dir: String, given: String) -> String:
+	return Guard.model_file(given, mod_dir, mods)
+
+
 func dir_of(mod_id: String) -> String:
 	for m in mods:
 		if m["id"] == mod_id:

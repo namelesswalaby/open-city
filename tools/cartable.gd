@@ -2,7 +2,11 @@ extends Node
 ## Development tool (pool P45): every car, one table.
 ##     -- --port=24601 --host --cartable                 every car (headless; with --fixed-fps 60 it runs faster than real time)
 ##     -- --port=24601 --host --cartable=sedan,van       only those
+##     -- --port=24601 --host --cartable=example_car:kestrel   a mod's car, by its whole id (with
+##                                                       sedan beside it, to compare)
 ##     --cartable-break=same   gives the van every number of the sedan before it is driven: C2 must FAIL
+##     --cartable-break=driver every driver's model is a file that is not there, so nobody is seen at
+##                             the wheel of a car whose file names a driver: C1 must FAIL
 ## A car is every file in mods/base/vehicles/ that has wheels and is not a bike, a tank, a boat or an
 ## aircraft. Each is spawned on the airport runway (level, 976 m by 46 m), the player gets in, and a
 ## script works the same controls a keyboard has (player.auto_drive), on a fresh car for each run:
@@ -60,6 +64,16 @@ func run(m: Node, which: String) -> void:
 	var cars := _cars()
 	if which != "":
 		cars = cars.filter(func(c): return Array(which.split(",", false)).has(c))
+		for c in which.split(",", false):      # a mod's car, named by its whole id, if it is a car
+			if c.contains(":") and Mods.defs.get(c, {}).has("engine_force"):
+				cars.append(c)
+			elif c.contains(":"):
+				print("CARTABLE %s: no such car (Mods.defs has no %s with an engine_force)" % [c, c])
+	if _break == "driver":      # every car's driver is a model that is not there: C1 must FAIL for a car that names one
+		print("CARTABLE break: every driver's model is a file that is not there")
+		for c in cars:
+			if Mods.defs.get(_id(c), {}).get("driver") is Dictionary:
+				Mods.defs[_id(c)]["driver"]["model"] = "base:models/no_such_driver.glb"
 	if _break == "same" and Mods.defs.has("base:van") and Mods.defs.has("base:sedan"):
 		var sedan: Dictionary = Mods.defs["base:sedan"]
 		for key in ["mass", "center_of_mass", "engine_force", "brake", "max_steer", "grip", "wheel_radius", "wheel_base", "track", "suspension_stiffness"]:
@@ -119,9 +133,9 @@ func _board(name: String, where: Vector3 = Vector3(RUNWAY_EAST - 40.0, 0.0, RUNW
 	me.position = main.ground(Vector3(where.x + 15.0, 1.0, where.z + 20.0))
 	await _wait(0.5)
 	var at: Vector3 = main.ground(Vector3(where.x, 0.8, where.z))
-	main.rpc_id(1, "request_spawn", "base:" + name, Transform3D(Basis(Vector3.UP, yaw), at))
+	main.rpc_id(1, "request_spawn", _id(name), Transform3D(Basis(Vector3.UP, yaw), at))
 	await _wait(3.0)
-	car = main.find_entity("base:" + name, at, 6.0)
+	car = main.find_entity(_id(name), at, 6.0)
 	if car == null:
 		print("CARTABLE %s: could not be spawned" % name)
 		return false
@@ -130,6 +144,11 @@ func _board(name: String, where: Vector3 = Vector3(RUNWAY_EAST - 40.0, 0.0, RUNW
 	await _wait(1.0)
 	if me.vehicle != car:
 		print("CARTABLE %s: the player could not get in" % name)
+		return false
+	# A car whose file names a driver shows one at the wheel (a mod's car may name another mod's
+	# model, "base:models/driver.glb": core/mod_guard.gd model_file).
+	if Mods.defs.get(_id(name), {}).get("driver") is Dictionary and not is_instance_valid(car.get("_driver")):
+		print("CARTABLE %s: its file names a driver, and nobody is seen at the wheel" % name)
 		return false
 	return true
 
@@ -398,8 +417,13 @@ func _lap(name: String, row: Dictionary) -> bool:
 	return true
 
 
+## A car's id: a name with a colon is a mod's car as it is ("example_car:kestrel"), else the base game's.
+func _id(name: String) -> String:
+	return name if name.contains(":") else "base:" + name
+
+
 func _from_data(name: String, row: Dictionary) -> void:
-	var def: Dictionary = Mods.defs.get("base:" + name, {})
+	var def: Dictionary = Mods.defs.get(_id(name), {})
 	row["mass"] = float(def.get("mass", 1100.0))
 	var com: Array = def.get("center_of_mass", [0, 0, 0])
 	row["com_y"] = float(com[1]) if com.size() > 1 else 0.0

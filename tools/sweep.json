@@ -84,6 +84,7 @@
     {"name": "blaze", "args": ["--host", "--blaze", "--blaze-mins=4"], "guest": ["--blaze=guest", "--blaze-mins=4"], "pass": "^BLAZE: PASS", "fail": "ERROR|Parse Error", "secs": 480, "weight": 3, "alone": true, "break": ["--blaze-break=fire", "--blaze-break=body", "--wrecks-kept"]},
     {"name": "vehicles", "godot": ["--fixed-fps", "60"], "args": ["--host", "--vehicles"], "pass": "^VEHICLES: PASS", "secs": 600},
     {"name": "cartable", "godot": ["--fixed-fps", "60"], "args": ["--host", "--cartable"], "pass": "^CARTABLE: PASS", "fail": "ERROR|Parse Error", "secs": 600, "break": ["--cartable-break=same"]},
+    {"name": "modcar", "godot": ["--fixed-fps", "60"], "args": ["--host", "--cartable=example_car:kestrel"], "pass": "^CARTABLE: PASS", "fail": "ERROR|Parse Error", "secs": 240, "break": ["--skip-mod=example_car", "--cartable-break=driver"]},
     {"name": "shells", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shells"], "pass": "^SHELLS: PASS"},
     {"name": "roadscene", "args": ["--host", "--roadscene"], "pass": "^ROADSCENE: PASS", "secs": 120, "break": ["--roadscene-break=nojoin", "--roadscene-break=far", "--roadscene-break=sharp", "--roadscene-break=flat"]},
     {"name": "ways", "args": ["--host", "--ways"], "pass": "^WAYS: PASS", "break": ["--ways-break-mouth"]},

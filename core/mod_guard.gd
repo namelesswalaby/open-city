@@ -73,11 +73,28 @@ static func models_named(def: Dictionary) -> Array:
 	return out
 
 
-## "" if every model the thing names is a file in mod_dir.
-static func model_missing(def: Dictionary, mod_dir: String) -> String:
+## Where a model a thing names is: a path inside the thing's own mod ("models/driver.glb"), or in
+## another mod already loaded, its id before a colon ("base:models/driver.glb": the base game's
+## driver, so a mod car can show one without shipping a model). mods: the loader's [{id, dir}].
+## "" if it names a mod that is not loaded.
+static func model_file(m: String, mod_dir: String, mods: Array) -> String:
+	if m.contains(":") and not m.contains("://"):
+		var other := m.get_slice(":", 0)
+		for info in mods:
+			if str(info["id"]) == other:
+				return str(info["dir"]).path_join(m.substr(other.length() + 1))
+		return ""
+	return mod_dir.path_join(m)
+
+
+## "" if every model the thing names is a file (model_file). Only a section's model (a vehicle's
+## "driver", "passengers") may be another mod's; the thing's own "model" is in its own mod.
+static func model_missing(def: Dictionary, mod_dir: String, mods: Array = []) -> String:
+	var own: String = str(def["model"]) if def.get("model") is String else ""
 	for m: String in models_named(def):
-		if not FileAccess.file_exists(mod_dir.path_join(m)):
-			return "names the model %s, which is not in the mod" % m
+		var at := model_file(m, mod_dir, [] if m == own else mods)
+		if at == "" or not FileAccess.file_exists(at):
+			return "names the model %s, which is not in the mod" % m + (" or the mod it names" if m.contains(":") else "")
 	return ""
 
 

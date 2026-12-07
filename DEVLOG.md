@@ -49591,6 +49591,80 @@ with the fists up; B counted wrong on the second page).
 - Photo mode on a pad: the sticks to move and look, the triggers to zoom, a button for the filter.
 - The title screen and the rules panel in padplay; walking to a door instead of being put beside it.
 
+## Iteration 406 (2026-12-07 18:56): a new car from the README alone, and what the README did not say
+
+*Written by Claudia, on the Mac.*
+
+Pool P95, "Mod hour": make a car mod in its own folder as a new modder would, from `mods/base/`'s
+READMEs only; load it, drive it, write down each step the README did not say, mend it, keep the mod.
+
+**What changed**
+
+- `mods/example_car/`: a mod of two files (and a README), the **Kestrel** (`example_car:kestrel`), a
+  green saloon on the base sedan's model, lighter, with a stronger engine and more grip. It uses the
+  base game's model (`"figure": "base:sedan"`), sounds (`"sounds": "base:car"`, pitched up) and driver.
+- `mods/base/vehicles/README.md` (new): how to make a car in your own mod, step by step; how a figure
+  and the five size keys must agree; the driver, the sounds; a table of the keys a new car changes first,
+  each with its unit and the code's default; how to drive it against the others without a window.
+  `mods/README.md` points to it.
+- A mod's car can show the base game's driver: a `"driver"` or `"passengers"` model written with a mod's
+  id first (`"base:models/driver.glb"`) is that mod's file (`core/mod_guard.gd` `model_file`,
+  `core/mod_loader.gd` `model_path`, both model loads in `core/vehicle.gd`). Before this the loader
+  refused any mod car that named a model outside its own folder, so a mod car either shipped a copy of
+  the driver model or showed nobody at the wheel. A thing's own top-level `"model"` still has to be in its
+  own mod (props, people and the rest read it the old way).
+- `tools/cartable.gd`: `--cartable=sedan,example_car:kestrel` drives a mod's car by its whole id; a car
+  whose file names a driver must show one once the player is in (else C1 fails, for every base car too);
+  `--cartable-break=driver` takes every driver's model away.
+- `tools/sweep.json`: a new check, **`modcar`**: `--cartable=example_car:kestrel`, breaks
+  `--skip-mod=example_car` (no car: C1 fails) and `--cartable-break=driver`.
+
+**The steps the README did not say** (there was no README in `mods/base/vehicles/` at all; the example
+mod's README covers a box-drawn car only):
+
+1. What any of a car's basic keys mean or default to (`engine_force`, `brake`, `grip`, `max_steer`,
+   `mass`, `center_of_mass`, `body`, `cabin`, the wheels): not written anywhere; `core/vehicle.gd`'s long
+   top comment documents the driver, fire, sound and boats, not these.
+2. That a car with a `"figure"` must keep the figure's own car's `body`, `wheel_base`, `track` and
+   `wheel_radius`: the road wheels come from the numbers, the drawn wheels from the model.
+3. That a mod could not use the base game's driver model (refused, "not in the mod"): mended in code, above.
+4. How to drive a mod car to see whether it handles well without playing: the car table took base cars
+   only; mended.
+5. That a vehicle's id is the mod's id and the file's name, and where to look when it does not load:
+   said in `mods/README.md` and the example's README, now in the vehicles README too.
+
+**Verified** (slot 5, port 24641, headless)
+
+- Load check: PASS, 383 `DUMP` lines, exit 0, with the new mod loaded (`Mods: 3 loaded, 54 spawnable things,
+  3 maps, 0 refused`).
+- Driven: `--cartable=sedan,example_car:kestrel`: the Kestrel 83.5 m/s top (sedan 58.1), 0 to 20 m/s in
+  2.8 s (4.3), stops from 20 m/s in 16.9 m (20.2), 2.80 g (2.38), a lap in 51.6 s (60.4); C1 to C3 pass.
+- `modcar`: PASS (25 s); `--break=modcar`: FAIL; `--cartable-break=driver` alone, mod loaded: FAIL, "its file
+  names a driver, and nobody is seen at the wheel", C1 and C3.
+- `cartable` (all 9 base cars, now also checking each shows its driver): PASS (142 s). `mod`: PASS.
+  `broken_mods`: PASS.
+- `mod_docs`: FAIL, but in the trains README (`count`, `lamp`, `stands` read and not in its table), which
+  this change does not touch; the vehicles README is not one of its subjects (below).
+
+**Not verified**
+
+- No windowed run: the Kestrel was not looked at, so whether the paint, the roof colour and the driver sit
+  right on the screen is not seen (the car table only shows a driver node exists).
+- No two-copy test: a guest seeing the Kestrel and its driver. Both copies load the same mods, so it should,
+  but it was not run.
+- Whether the town's traffic ever drives a mod's car was not looked into, so the README says nothing about it.
+- A mod naming a model of a mod that is not loaded (`"nomod:models/x.glb"`) should be refused; the code path
+  is plain but no check makes such a mod.
+
+**Backlog**
+
+- The vehicles README is not one of `tools/mod_docs.py`'s subjects: its table covers the keys a new car
+  changes first, not every key a vehicle file can hold (dozens, across boats and aircraft). Making it a
+  subject means a full "Every key" table.
+- `mod_docs` is red on the trains README (`count`, `lamp`, `stands`).
+- The other-mod model form for a thing's own `"model"` (a prop or a person on a base model) would need each
+  reader (`core/prop.gd`, `core/npc.gd`, `core/main.gd`, `core/player.gd`) to use `Mods.model_path`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
