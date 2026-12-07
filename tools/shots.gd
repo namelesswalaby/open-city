@@ -29,6 +29,21 @@ const VIEWS := [
 	{"name": "15_rules_panel", "player": true, "ui": "rules"},
 ]
 
+## --nightshots: the town from dusk to dawn (Iteration 217, walaby: "Ive never seen the map at
+## night"). Pictures go to .test/night/.
+const NIGHT_VIEWS := [
+	{"name": "n01_dusk_overview", "from": [0, 55, 70], "at": [0, 0, 0], "hour": 18.25},
+	{"name": "n02_night_overview", "from": [0, 55, 70], "at": [0, 0, 0], "hour": 21.5},
+	{"name": "n03_night_street", "from": [-4, 1.7, 16], "at": [4, 2, -8], "hour": 21.5},
+	{"name": "n04_night_junction", "from": [38, 3, 38], "at": [70, 1, 70], "hour": 22.0, "settle": 4.0},
+	{"name": "n05_night_road", "from": [50, 2.5, -40], "at": [50, 1, 60], "hour": 22.0, "settle": 4.0},
+	{"name": "n06_night_terrace", "from": [66, 7, 46], "at": [100, 2, 0], "hour": 23.0},
+	{"name": "n07_night_far", "from": [0, 14, 0], "at": [200, 0, 200], "hour": 22.0},
+	{"name": "n08_night_sky", "from": [0, 2, 0], "at": [-60, 70, 100], "hour": 0.0},
+	{"name": "n09_night_player", "player": true, "hour": 22.0},
+	{"name": "n10_dawn_overview", "from": [0, 55, 70], "at": [0, 0, 0], "hour": 6.25},
+]
+
 ## The wider island, one view per kind of district:  -- --host --districts
 ## Some of them only, by part of their names:           -- --host --districts=park,woods
 const DISTRICTS := [

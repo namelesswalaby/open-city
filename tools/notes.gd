@@ -177,7 +177,7 @@ func run(m: Node) -> void:
 	await _wait(3.3)
 	var moved := float(Rules.get_value("base:time_of_day")) - 13.0
 	Rules.set_value("base:day_length", 0.0)
-	_say(is_equal_approx(still, 13.0) and moved > 0.75 and moved < 1.7, "the clock stands still by default (%.2f), and with a day a minute long moves on %.2f hours in 3.3 s" % [still, moved])
+	_say(is_equal_approx(still, 13.0) and moved > 0.75 and moved < 1.7, "a test's clock stands still (%.2f; the game's own runs from 17:00 since Iteration 217, tools/night_join.gd N1), and with a day a minute long moves on %.2f hours in 3.3 s" % [still, moved])
 	Rules.set_value("base:real_clock", true)
 	await _wait(1.3)
 	var t: Dictionary = Time.get_time_dict_from_system()

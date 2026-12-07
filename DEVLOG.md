@@ -25636,6 +25636,98 @@ berth) are stand-ins made with each item, each a swappable file.
 
 Backlog: unchanged; the queues in `NOW.md` hold the order. Claudia queues H1 to H10 and P1 to P5.
 
+## Iteration 217 (2026-12-06 19:16): the day moves by default, so night is seen
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-06 19:00: "yeah Ive never seen the map at night". Item 74, done by Bea in the second slot.
+
+### What changed
+
+- **The clock runs by default**: `mods/base/rules/day_length.json` is now 24 (a whole day takes 24 real
+  minutes, an hour of the game a real minute), and `time_of_day.json` 17 (a game starts at 17:00). Both
+  are still data: a host sets either in the rules panel (day length 0 stops the clock), and a mod's file
+  of the same name wins as before. "Leave to the title" puts both back to these defaults (`Rules.reset`).
+- **Every test and tool stands its clock at 13:00**, in one place rather than in 50 tools: `core/main.gd`,
+  where a run with any switch other than `--host`, `--solo`, `--join=`, `--name=` (`plays_only()`, the
+  same test that turns off click-to-respawn for tests) sets `day_length` 0 and `time_of_day` 13 before the
+  switches are read. 13:00 standing was the old default, so every check sees what it saw before; none
+  got looser or stricter. `--rule=` still wins, and a new **`--time=HOUR`** stands the clock at that hour
+  (for a test's or a picture's hour).
+- Which tools read the hour (`grep -rn "time_of_day\|day_length" core tools`): 37 tools set
+  `time_of_day` themselves (13, or 22/23/3 for their night checks: `crowd`, `folk`, `playtest`,
+  `windows`, `shots`, `blockscene`), none set `day_length`, so all of them would have drifted an hour a
+  minute without the pin; with it they stand where they put it. `tools/notes.gd` sets the clock going on
+  purpose (a day a minute, for 3.3 s) and stops it again: unchanged, its label now says "a test's clock".
+  The PC's picture tools (`tools/shots.gd`, `tools/blockscene.gd`) set the hour per view and stand still
+  under the pin; a picture taken from a plain play run (no switch) would now be at a moving hour.
+- **New check, `tools/night_join.gd`** (`--host --nightjoin` and a guest `--join=... --nightjoin`;
+  in the sweep as `nightjoin`, with its break): N1 the rule files say 24 and 17; N2 a test's clock stands
+  at 13:00; N3 the host at 23:00 with the clock going has no sun, the moon up and the lamps lit; N4 a guest
+  who joins then shows the host's hour (within 0.1 h) and night, not its own; N5 the guest's clock moves on
+  with the host's; N6 the lamps go on and off at dusk and dawn (17:24 off, 17:36 on, 06:24 on, 06:36 off).
+  `--nightjoin-break` puts 23:00 on the host's machine only: N4 and N5 must fail.
+- **New pictures, `--nightshots`** (needs a window; `tools/shots.gd`, `NIGHT_VIEWS`): ten views from
+  18:15 to 06:15, to `.test/night/`.
+
+### What was verified
+
+- Load check (`--host --dump=8 --port=24611`), after the rebase onto Iteration 216: exit 0, 352 `DUMP`,
+  no `ERROR`.
+- `--nightjoin`, host and guest: **`NIGHTJOIN: PASS`**, 6 of 6. The guest showed 23.117 against the
+  host's 23.117, its clock moved 0.050 h in 3 s (0.05 expected), no sun, the moon, lamps lit.
+  **Shown to fail**: `--nightjoin-break` gave `NIGHTJOIN: FAIL (2)`, the guest at 13.000 against the
+  host's 23.000 with the sun up and lamps off (N4), its clock still (N5).
+- `--notes` (the clock check that sets it going): `NOTES: PASS`; "a test's clock stands still (13.00) ...
+  moves on 1.21 hours in 3.3 s", and the real-clock check 19.22 against 19.22.
+- Two-copy test (`pwsh -File tools/test.ps1 -Port 24611`), before the rebase and again after it (the same
+  both times): 201 `CHECK ok`, 0
+  `CHECK FAIL`, 451 objects on both, no stalls; `RESULT: FAIL` from one line alone, the board scenario's
+  known `Basis ... must be normalized` (Vera's Iteration 173 finding). It is not this change's: the same
+  pair run on the files from before it (`--skatenet`, host and guest, lag 150) printed the same error.
+  The host's `--autotest` half ran inside it: "time of day rule moved the sun" ok.
+- **A night look, in a window** (no other copy had one; `--nightshots`, pictures of the game alone in
+  `.test/night/` of the second slot's checkout, made again anywhere with `-- --host --nightshots`):
+  - **Street lamps**: on, a bright head on every post; faint lighter patches on the pavement round each,
+    no real pool of light on the road.
+  - **Windows**: houses and terraces have some windows lit and some dark (a mix, warm white); the office
+    towers and the far town are full of lit windows, and from above (`n02`) the town reads as a lit town.
+    Shop fronts show their lit insides through open fronts.
+  - **Headlights**: the code turns them on by the hour, not by the driver: a car with a driver (a player
+    or the game) has `lights_on` from 17:30 to 06:30 (`core/vehicle.gd`), the same hours as the lamps. No
+    moving car was in frame in any picture, so a headlight at night was **not seen**.
+  - **The minimap and HUD**: readable; the minimap is drawn the same by day and night (light tiles), which
+    stands out against the dark screen but reads well.
+  - **The sky**: a flat dark navy overhead going to a brown-grey band at the horizon; no stars.
+  - **The moon**: there is a moon light (it shades the town a cool blue) but no moon in the sky.
+  - **Dusk**: there is none to speak of. The light (`core/main.gd`, `_apply_rule`) is a sine from 06:00
+    to 18:00, so it is full night at 18:00: the 18:15 picture is the same as 21:30. With the new default,
+    a game starts at 17:00 in a dim late afternoon and is dark one real minute later, not "in a few
+    minutes". Day and night each last 12 real minutes.
+
+### What was not verified
+
+- A headlight seen at night, and a car's lights going on at 17:30 in a picture.
+- A plain play run left going through a whole dusk: the clock's pace was checked by number (N5), the
+  look only at fixed hours.
+- How it looks on the PC (Direct3D 12): these pictures are Metal's.
+
+### Against the bar
+
+The PS2-era bar has a day that turns, and this now does, with lamps, lit windows and headlights tied to
+the hour. Short of it, for the PC (how the game looks is its lane): **(1)** a dusk and a dawn with colour
+(an orange-pink sky, long light) instead of a fade to dark that is over by 18:00; **(2)** headlights that
+light the road ahead (a cone and a pool, not only lit lamps on the car); **(3)** pools of lamplight on the
+road and pavement under each lamp; **(4)** a moon in the sky and stars; **(5)** lit shop signs, and lit
+windows that change through the night (most dark in the small hours); **(6)** a minimap toned down a little
+at night, maybe. None of these is built here.
+
+### Backlog
+
+Item 74 is done. For the PC, the night list above. For walaby, under "Questions for walaby": is a night
+that comes one minute after the start what he wants, or should the day start earlier (15:00: dusk in three
+minutes) or the light fade later? Default: as asked, 17:00 and 24 minutes, until he plays it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -26330,6 +26422,10 @@ Backlog: unchanged; the queues in `NOW.md` hold the order. Claudia queues H1 to 
   walaby to try".
 
 ## Questions for walaby
+- **Night comes one minute into a game** (Iteration 217, 2026-12-06 19:16). The day now runs (24 real
+  minutes from 17:00, as asked), but the light fades to full dark by 18:00, so a game is night after one
+  real minute and stays night for twelve. Start the day earlier (15:00: dusk after about three minutes),
+  or have the PC move the dusk later? Default: as it is, until you have played it.
 - **Player homes: five things that are yours to say** (Iteration 216, 2026-12-06 19:08; the design is that entry).
   (1) A home costs nothing: walk up to a free one and hold the use key, one each (the game has
   no money). Default: yes. (2) A home is for good in the game it was taken in, kept on that

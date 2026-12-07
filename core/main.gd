@@ -211,6 +211,11 @@ func _ready() -> void:
 	# click (Iteration 151). The host's own check turns the click on for its part; --rule= wins.
 	if not plays_only():
 		Rules.set_value("base:respawn_on_click", false)
+		# The day moves on by default (24 real minutes from 17:00, Iteration 217); a test or a
+		# tool stands the clock at 13:00, the hour every check was written at, so that nothing
+		# it measures depends on how long it took. --time=HOUR, or --rule=, sets another.
+		Rules.set_value("base:day_length", 0.0)
+		Rules.set_value("base:time_of_day", 13.0)
 
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
@@ -226,7 +231,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
+		elif arg == "--wounds" or arg == "--nightjoin" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -244,6 +249,9 @@ func _ready() -> void:
 			_port_arg = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--rule="):     # --rule=base:traffic=0 starts with a rule already changed
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
+		elif arg.begins_with("--time="):     # --time=22.5 starts at that hour with the clock standing (a test's or a picture's hour); --rule=base:day_length=N after it sets it going
+			Rules.set_value("base:day_length", 0.0)
+			Rules.set_value("base:time_of_day", float(arg.get_slice("=", 1)))
 	var solo_arg := "--solo" in OS.get_cmdline_user_args()      # single player: host with no network (--solo alone, or with --host)
 	var hosted := false
 	for arg in OS.get_cmdline_user_args():
@@ -277,6 +285,10 @@ func _ready() -> void:
 			var tour: Node = load("res://tools/shots.gd").new()
 			add_child(tour)
 			tour.run(self)
+		elif arg == "--nightshots":      # development tool: pictures of the town from dusk to dawn (.test/night/), then quit
+			var night_tour: Node = load("res://tools/shots.gd").new()
+			add_child(night_tour)
+			night_tour.run(self, night_tour.NIGHT_VIEWS, "night")
 		elif arg.begins_with("--travel"):    # development tool: drive a long route across the island, then quit
 			var trip: Node = load("res://tools/travel.gd").new()
 			add_child(trip)
@@ -353,6 +365,11 @@ func _ready() -> void:
 			regen_tool.name = "RegenTool"          # (the same path on both, for its report from the guest)
 			add_child(regen_tool)
 			regen_tool.run(self)
+		elif arg == "--nightjoin":       # development tool, both halves (host and a guest): a guest joining at night sees the host's night (tools/night_join.gd), then quit
+			var night_tool: Node = load("res://tools/night_join.gd").new()
+			night_tool.name = "NightJoin"
+			add_child(night_tool)
+			night_tool.run(self)
 		elif arg == "--blood":           # development tool, both halves (host and a guest): blood on the ground and a round through a car door (tools/blood.gd), then quit
 			var blood_tool: Node = load("res://tools/blood.gd").new()
 			add_child(blood_tool)
