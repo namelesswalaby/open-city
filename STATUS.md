@@ -1,4 +1,4 @@
-Written 2026-12-07 00:36 by `tools/manage.py` from `origin/main` (6f43a31), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:38 by `tools/manage.py` from `origin/main` (900e6bf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -29,7 +29,7 @@ Written 2026-12-07 00:36 by `tools/manage.py` from `origin/main` (6f43a31), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 271 (2026-12-07 00: 24): a hostile guest: every request tried with garba · since 00:32
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · pool P14: A modder's first hour: make a mod with data only, and write down what was hard (Claudia, ... · since 00:37
 - **Mac 3** · Bea · item 114, the people's day T2: people on foot by the hour · since 00:28
 - **Mac 4** · Bea · item 116, the people's day T4: where, the draw and the evening · since 00:22
 - **Mac 5** · Bea · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot ... · since 23:58
@@ -37,11 +37,11 @@ Written 2026-12-07 00:36 by `tools/manage.py` from `origin/main` (6f43a31), the 
 - **PC** · Bea · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · since 00:19
 - **PC 2** · Bea · item 40, a block for the new city: a shopping mall · since 00:26
 
-**Next for the Mac:** [vera] Check Iteration 271 (2026-12-07 00: 24): a hostile guest: every request t · [vera] Check Iteration 270 (2026-12-07 00: 20): the people's day T1: the town's  · [vera] Check Iteration 267 (2026-12-07 00: 11): broken files on disk, and the ga · [bea] (slot 3) The people's day, step T3: traffic by the hour (Ada's design, Ite
+**Next for the Mac:** [vera] Check Iteration 272 (2026-12-07 00: 35): the people's day T5: shops open  · [vera] Check Iteration 271 (2026-12-07 00: 24): a hostile guest: every request t · [vera] Check Iteration 270 (2026-12-07 00: 20): the people's day T1: the town's  · [vera] Check Iteration 267 (2026-12-07 00: 11): broken files on disk, and the ga
 
 **Next for the PC:** [vera] Check Windows 96 (2026-12-07 00: 25): Stanehollow's pit in the map: the O · [bea] The metro's quarry branch on the map, and the quarry's station (Ada's desi · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design, · [bea] Player homes on the map: somewhere to take one (Ada's design, Iteration 21
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 5 lines (the Mac's 5, the PC's 0), next: P14 A modder's first hour: make a mod with data only, and write down what .... Today 3 pool sessions took up 125 min a slot would have sat idle (the Mac 125, the PC 0).
+**The pool** (work any idle slot may take, `tools/pool.py`): 4 lines (the Mac's 4, the PC's 0), next: P15 Every sound: is it there, is it loud enough, is it the same loudness a .... Today 3 pool sessions took up 125 min a slot would have sat idle (the Mac 125, the PC 0).
 
 **The sweep:** at Iteration 239 (86e190b), 92 of 96 passing, 88 min; **went red: `kerbs`**; also red: `ahead`, `twocopy`, `ways_region`; now sweeping 1ed42f3.
 
@@ -69,6 +69,7 @@ Written 2026-12-07 00:36 by `tools/manage.py` from `origin/main` (6f43a31), the 
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · since 00:22
 - PC 2 · item 40, a block for the new city: a shopping mall · since 00:27
 - Mac 3 · item 114, the people's day T2: people on foot by the hour · since 00:28
+- Mac 2 · pool P14: A modder's first hour: make a mod with data only, and write  · since 00:37
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -343,27 +344,27 @@ Written 2026-12-07 00:36 by `tools/manage.py` from `origin/main` (6f43a31), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:36", "rate": 0.0545, "share": 3.86, "source": "measured from 264 readings", "spent": 1.0, "usd_today": 48.56, "week": 68.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:34)
+## Process (today since 00:00, measured to the newest commit, 00:37)
 
-- **Mac**: 4 min idle with an item it may take in the queue, of 35 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 35 min watched (longest 1 min, from 00:13)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 35 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 35 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 35 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 35 min watched
+- **Mac**: 4 min idle with an item it may take in the queue, of 38 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 2 min idle with an item it may take in the queue, of 38 min watched (longest 1 min, from 00:13)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 38 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 38 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 38 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 38 min watched
 
-Items unclaimed over 10 minutes after they were queued: 31 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 33 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 34 min unclaimed, **35 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 37 min unclaimed, **38 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (1 of 7 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 7 builder and architect sessions on the Mac):
 
-- Mac 2, 00:13-00:36, builder: The people's day, step T5: shops and the pub, open and shut
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $32.37 over 6 landed Iteration entries: $5.39 each, of which builders and architects $5.00 each
+- The Mac: $38.18 over 7 landed Iteration entries: $5.45 each, of which builders and architects $5.11 each
 - The PC: $10.39 over 2 landed Windows entries: $5.19 each, of which builders and architects $5.19 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
