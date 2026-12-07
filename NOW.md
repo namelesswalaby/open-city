@@ -136,7 +136,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-119. [bea] (slot 5) **The people's day, step T7: cruisers and the beat** (Ada's design, Iteration 266 (the people's day), Part 10, T7; walaby, 2026-12-06: "do we have a day/night cycle?"; queued by Claudia 00:15). Read Part 5 first. `police.gd`, `ambient.gd`: a cruiser among the traffic at 02:00 with the cars still inside the rule; a window broken 20 m from a cruiser with nobody about raises heat, and with the cruiser gone does not; an adopted patrol reaches the player sooner than a unit sent. `--hours=police`. Break: the cruisers' curve ignored. **After T3 (item 115) has landed** (same file, `ambient.gd`): if it has not, take the next free item of this slot or the pool. Files: `core/police.gd`, `core/ambient.gd`, `tools/hours.gd`, `mods/base/hours/`, `DEVLOG.md`.
+119. [bea] (slot 5) **The people's day, step T7: cruisers and the beat** (Ada's design, Iteration 266 (the people's day), Part 10, T7; walaby, 2026-12-06: "do we have a day/night cycle?"; queued by Claudia 00:15). Read Part 5 first. `police.gd`, `ambient.gd`: a cruiser among the traffic at 02:00 with the cars still inside the rule; a window broken 20 m from a cruiser with nobody about raises heat, and with the cruiser gone does not; an adopted patrol reaches the player sooner than a unit sent. `--hours=police`. Break: the cruisers' curve ignored. **T3 landed as Iteration 278: take it now** (same file, `ambient.gd`): if it has not, take the next free item of this slot or the pool. Files: `core/police.gd`, `core/ambient.gd`, `tools/hours.gd`, `mods/base/hours/`, `DEVLOG.md`.
 
 
 
