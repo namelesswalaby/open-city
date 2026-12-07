@@ -1,4 +1,4 @@
-Written 2026-12-07 11:11 by `tools/manage.py` from `origin/main` (681c566), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 11:12 by `tools/manage.py` from `origin/main` (1136046), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -35,22 +35,22 @@ Written 2026-12-07 11:11 by `tools/manage.py` from `origin/main` (681c566), the 
 - **Mac 5** · Bea · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with ... · since 08:47
 - **Mac 6** · Bea · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty ... · since 10:30
 - **PC** · Vera · Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk an · since 11:03
-- **PC 2** · Bea · the quarry's machines get their moving parts (quarry_jib, quarry_hook, quarry_jaw, quarry_flywheel, ... · since 10:53
+- **PC 2** · Bea · The quarry's machines get their moving parts, name · since 10:53
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 26 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 11:05
 - **Mac 2**: busy · in hand: pool P66: The police against the bar, one star to five (the ...
-- **Mac 3**: busy · idle since 11:10 (its last session ended)
-- **Mac 4**: idle 4 min · idle since 11:06 (its last session ended)
+- **Mac 3**: idle 1 min · idle since 11:10 (its last session ended)
+- **Mac 4**: idle 5 min · idle since 11:06 (its last session ended)
 - **Mac 5**: busy · in hand: pool P46: Guests joining and leaving, twenty times in ten ...
 - **Mac 6**: busy · in hand: pool P57: A day in the town, in an hour (Claudia, 08:50). ...
 - **PC**: busy · running (heartbeat 11:07)
-- **PC 2**: busy · in hand: the quarry's machines get their moving parts (quarry_jib, ...
+- **PC 2**: busy · running (heartbeat 11:08)
 
-**Next for the Mac:** [vera] Check Iteration 344 (2026-12-07 11: 01): the metro's platforms speak in w · [vera] Check Iteration 340 (2026-12-07 10: 19): people get out of the way: of a  · [vera] Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relev · [vera] Check Iteration 323 (2026-12-07 08: 45): every weapon, one table: three g
+**Next for the Mac:** [bea] (alongside) The quarry's drive against the PC's real parts (the PC's Windo · [vera] Check Iteration 345 (2026-12-07 11: 09): fists, a bat and a knife against · [vera] Check Iteration 344 (2026-12-07 11: 01): the metro's platforms speak in w · [vera] Check Iteration 340 (2026-12-07 10: 19): people get out of the way: of a 
 
-**Next for the PC:** [bea] (alongside) The quarry's machines get their moving parts, named so the Mac · [vera] Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: i · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [vera] Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: i · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 5 lines (the Mac's 0, the PC's 5), next: P60 People's clothes by place and hour (Claudia, 09:55). The people on foo .... Today 49 pool sessions took up 1373 min a slot would have sat idle (the Mac 1173, the PC 200).
 
@@ -69,7 +69,7 @@ Written 2026-12-07 11:11 by `tools/manage.py` from `origin/main` (681c566), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 
 ## Needs attention
 
@@ -77,7 +77,6 @@ Written 2026-12-07 11:11 by `tools/manage.py` from `origin/main` (681c566), the 
 
 ## In hand
 
-- PC 2 · item 73: the quarry's machines get their moving parts (quarry_jib, qua · since 10:55
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Cla · since 08:47 (2 h)
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at · since 10:30
 - Mac 2 · pool P66: The police against the bar, one star to five (the seed, 10:5 · since 10:52
@@ -85,6 +84,7 @@ Written 2026-12-07 11:11 by `tools/manage.py` from `origin/main` (681c566), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:12 · Windows 121 (2026-12-07 11:10): the quarry's machines get their moving parts, named for th · the PC (builder)
 - 11:09 · Iteration 345 (2026-12-07 11:09): fists, a bat and a knife against the bar: the people you · the Mac (builder)
 - 11:05 · Iteration 344 (2026-12-07 11:01): the metro's platforms speak in words and chimes: a train · the Mac (builder)
 - 10:52 · Windows 120 (2026-12-07 10:50): the five weakest blocks in the town, by picture, and mende · the PC (builder) · Vera: PASS
@@ -389,19 +389,19 @@ Written 2026-12-07 11:11 by `tools/manage.py` from `origin/main` (681c566), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 11:10", "rate": 0.0531, "share": 3.86, "source": "measured from 400 readings", "spent": 28.0, "usd_today": 558.17, "week": 95.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:10)
+## Process (today since 00:00, measured to the newest commit, 11:11)
 
-- **Mac**: 59 min idle with an item it may take in the queue, of 671 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 13 min idle with an item it may take in the queue, of 671 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 10 min idle with an item it may take in the queue, of 671 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 13 min idle with an item it may take in the queue, of 671 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 47 min idle with an item it may take in the queue, of 671 min watched (longest 40 min, from 09:51)
-- **Mac 6**: 180 min idle with an item it may take in the queue, of 671 min watched (longest 176 min, from 06:47)
+- **Mac**: 59 min idle with an item it may take in the queue, of 672 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 13 min idle with an item it may take in the queue, of 672 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 10 min idle with an item it may take in the queue, of 672 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 13 min idle with an item it may take in the queue, of 672 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 47 min idle with an item it may take in the queue, of 672 min watched (longest 40 min, from 09:51)
+- **Mac 6**: 180 min idle with an item it may take in the queue, of 672 min watched (longest 176 min, from 06:47)
 
 Items unclaimed over 10 minutes after they were queued: 116 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (9; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 671 min unclaimed, **671 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 405 min unclaimed, **405 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 672 min unclaimed, **672 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 405 min unclaimed, **406 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -431,7 +431,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
 - Iteration 198 (2026-12-06 17: So: the heights are where the file pays, and a square wanted at once (`_load`) no longer waits for a job.
 - Iteration 218 (2026-12-06 19: The write when the game quits, through `_exit_tree`: W1 to W6 call `save()` themselves, and G1 waits for the timed write.
-- Iteration 223 (2026-12-06 20: it failed only the three parts not yet made (the empty card's words, the hint, the how-to row).
 - Iteration 228 (2026-12-06 20: The ground opened: a mouth, a portal, and a stand-in station.** M5's holes in `core/square.gd`, the kept city's refusal for those squares, the markers, a station of plain grey boxes made on the Mac so that nothing waits for the PC (the PC's
 - Windows 83 (2026-12-06 20: **Against the bar**: the glass is opaque dark in the picture, so the cars on s ... a see-through glass material is the PC's own work for later.
 - Windows 84 (2026-12-06 20: **A derrick crane** on the north rim: a mast of 18 m, a jib of 22 m out over t ... a swinging block is a toy for later.
@@ -444,5 +443,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 335 (2026-12-07 09: The other three (open, on the surface) have no bed: an open platform's own sound is for later.
 - Iteration 341 (2026-12-07 10: **H6 metro**: on the Ditch line's platform at Yards, it waits for a train with its doors open and walks in.
 - Iteration 345 (2026-12-07 11: `tools/handplay.gd` H2, a guest's view: after the guest's three clicks the host waits for the person to be up again, has them block a blow from in front, and tells the guest.
+- Windows 121 (2026-12-07 11: a `Model` child would stand still where the stand-in moves, so it is left for when the lever can throw a model's handle (a small change in the Mac's `sluice.gd`: find `Model/Handle`).
 
 Claudia queues each one or says why not.
