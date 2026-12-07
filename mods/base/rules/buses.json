@@ -1,0 +1,1 @@
+{ "name": "Buses", "type": "int", "default": 1, "min": 0, "max": 3, "step": 1, "help": "How many buses each bus route keeps awake near the players (mods/base/buses/), at most. They stop at the bus shelters, open their doors, and people get on and off; B takes a seat as a passenger. 0 turns the service off." }

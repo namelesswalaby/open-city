@@ -45299,6 +45299,185 @@ This entry lands the pipeline that reads a recording once it is in `.test/`.
 
 **Backlog**: unchanged, apart from item 180, which waits on the copy of the recording.
 
+## Iteration 362 (2026-12-07 14:12): a bus: a service on the streets, stopping at the shelters, people on and off
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Queue item 175 (walaby, 2026-12-07 13:50: "We have a bus stop but we don't have a bus"). The city now
+runs a bus. It is a vehicle like the others, driven by the traffic script, so it keeps to its lane,
+stops at the lights and lines, and waits behind whatever is ahead. Its route is a loop through the bus
+shelters the map already stands on the kerbs. At each shelter it pulls in, opens its doors for at least
+five seconds, lets people off, waits for the people at the stop to walk to the door and get on, and
+carries on. A player can take a seat with B or the wheel with E, as in any car.
+
+### What changed
+
+- **The vehicle, `mods/base/vehicles/bus.json`**: 11 m long and 2.5 m wide, 8 t, 1,600 health, 12
+  passenger seats, three entrances (two doors on the kerb side, the driver's on the other), slow
+  cornering, a lower engine and horn. Its sounds are `mods/base/car_sounds/bus.json`: it points at the
+  same swappable `engine.wav`, `horn.wav` and crash files as the cars, pitched down
+  (`sound_pitch` 0.62, `horn_pitch` 0.6), so a modder can give the bus its own sounds by changing one
+  file. **No model yet**: it is the plain stand-in that `core/vehicle.gd` builds from the file's
+  `body` and `cabin` boxes (blue, a cream roof), with flat dark window bands and two yellow doors
+  added as "panels". The PC makes the real look (a PC item follows). This is not the `art/` script
+  the item asked for: the boxes need no Blender run.
+- **`core/vehicle.gd`**: two small things any vehicle file can now use. `"panels"` are boxes that are
+  seen and not bumped into; one with `"door": true` is hidden while the new shared `doors_open` is
+  set, on every machine. A vehicle whose `"service"` gives an `"inside"` (two corners) becomes
+  "walkable" (`core/aboard.gd`), so the people riding it are drawn in its own space on every machine.
+  This is the same rule the metro uses (item 173: someone carried by a moving thing is posed in its
+  space, not left to run after it).
+- **The service, `mods/base/scripts/buses.gd`** (new; the host's): a route is a file in `buses/`
+  (`mods/base/buses/town_line.json`: up to 6 stops within 800 m of the middle, at least 5 s at each,
+  at most 12 s while people are still walking to the door, 1 to 3 people waiting, 1 to 3 riding when
+  a bus is sent out, each person riding 1 to 3 stops). The stops are found from the map
+  (`city.street_things`, the same on every machine). Each shelter belongs to the street that has it
+  on its right (traffic keeps right), and shelters within 26 m of the junction behind or 20 m of the
+  one ahead are left out, so a standing bus never blocks a junction. Between stops it takes the fewest
+  streets and never turns back. On the default map, Town line has **6 stops on a loop of 24 streets,
+  2,400 m**. The script tells the traffic script three things: which way to turn (`next_of`), where
+  to stop (`halt_for`), and when it may go on (`holding`). Everything else is the traffic's own
+  driving.
+  - **People**: those waiting stand by the shelter, put there out of sight when a bus is within 170 m.
+    When the doors open, riders whose stop it is get off onto the kerb and walk away along the
+    pavement, then the waiting people walk to the front door and get on, along with one in three of
+    any other people on foot within 9 m. Those who get on are posed inside, frozen in its space, with
+    their collisions against it turned off. **The people a bus has out count against the pedestrians
+    rule**: before it puts anyone, the service takes walkers off who are out of sight, the farthest
+    first, so the town's head count does not grow. If the rule is turned down, the service's people go
+    at once, as walkers do.
+  - **The rule `base:buses`** (`mods/base/rules/buses.json`, default 1, at most 3): how many buses each
+    route keeps awake. A bus is sent out on a street of its route between the traffic's near and far
+    reach of the players, out of sight. It is taken away past the traffic's reach of every player, as
+    traffic is. 0 turns the service off.
+  - **A hard crash** (a change of speed over 7 m/s in one step) throws everyone aboard out at the bus's
+    speed (`npc.thrown`: they fall limp).
+  - **Taken by a player**: E takes the wheel from the driver as in any car. The traffic script then
+    raises `vehicle_stolen`, which `crimes/vehicle_theft.json` already makes a police matter. The bus
+    leaves the service with its doors shut, and whoever is aboard stays aboard.
+- **`mods/base/scripts/ambient.gd`** (the traffic): a bus is in its list of cars, so every other car
+  queues behind it, gives way to it and waits for it at the lines. It is not counted as traffic or
+  taken off by the traffic's rules (`_keep_population` sets the buses aside). At a junction a bus asks
+  its route which way to go, and on its way to a stop it slows to stand with its front door by the
+  shelter. **The look ahead for something in the way** (`_ahead`) now starts 1 m behind a long
+  vehicle's nose, not 2.4 m from its middle. On the 11 m bus the old look began 3 m inside the body,
+  and someone standing just in front of a stopped bus was behind the look. For a car nothing changes
+  (it starts at 2.4 m, as before).
+- **The check, `tools/bus.gd`** (`-- --host --bus --bus-guest` and a guest with `--bus`; in the sweep
+  as `bus`, break `--buses-off`). See below.
+- **The load check is 383 `DUMP` lines, not 382**: the one bus the default rule sends out. Its people
+  are within the pedestrians rule, so it is still 60 people. Changed in `CLAUDE.md`, `CONTRIBUTING.md`,
+  `tools/sweep.json` (`load`, `load_solo`) and `tools/cold_start.py`. Neither stricter nor looser: one
+  more thing in the world. `CONTRIBUTING.md` has a row for the bus check.
+
+### Verified
+
+- **The bus check, host and guest** (`tools/bus.gd`, port 24611, beside three teammates' headless
+  runs): **`BUS: PASS`**. The bus was sent out two streets before Town line's first stop, with traffic on
+  at its default 10 and 60 people on foot. It stood with its doors open at **three stops, the front door
+  2.3, 2.3 and 2.2 m from the shelter**, at 29, 121 and 203 s. **5 people got on and 3 got off.** 14
+  people waiting were put at the stops (the rest of those who got on were already aboard, or arrived
+  late and walked off again), and nobody got on who was not within 4 m of the door. It touched nothing:
+  no car, person or player (it brushed no ball or debris either in this run). **`BUSGUEST: PASS`**: the
+  guest saw the doors open 3 times, 2 riders drawn inside the bus each time, all of them within its
+  inside (0.00 m out), and the bus come 947 m. No `SCRIPT ERROR` in either log.
+- **The check fails when it should**: with `--buses-off` on the host, `BUS: FAIL (no bus route is
+  running (service true, off true, routes 0))`.
+- **The first run found a fault, now mended**: turning right at junction (1, 0) the bus swung into the
+  other lane and hit a sedan waiting at the line, at 3.5 m/s, then stood for 50 s among the debris
+  before it got going again. With a 6.2 m wheelbase and the cars' steering lock of 0.5 rad it turned on
+  an 11 m radius. It now has 5.8 m and 0.72 rad (about 41 degrees, a real bus's lock: a 6.7 m radius)
+  and takes its corners at 0.7 of a car's speed (`"corner"` in its `"service"`). In the second run the
+  same corner was taken twice without touching anything. That is one run, not a measure of how often
+  (see where it falls short).
+- **A second fault the load check found, mended**: the first load runs had **385 to 388** `DUMP` lines,
+  with 62 to 65 people against the rule's 60. Riders and people waiting at a stop were on top of the
+  pedestrians rule. Once that was mended, two were still uncounted: the people walking to the door, and
+  those who did not make it before the doors shut were nobody's. Now they are counted, and those who
+  miss the bus go back to the walkers. After that, **383 `DUMP` lines, 60 of them people**, twice, no
+  `ERROR` but four about `station_open_far.glb`. Those are in this checkout's import cache, and the same
+  four are there with the service off: not this change.
+- **The traffic**: `TRAFFIC: PASS`; `WRECK: PASS ([roof] 4 of 4 went round (3 waited for the way to
+  clear first); [across] 4 of 4 went round (4 waited for the way to clear first))`.
+- **The two-copy test** (`tools/test.ps1`): `RESULT: FAIL`, five checks red: patrol cars went home, the
+  light aircraft, car sounds, a driven car is heard, a crash strips the nose. **The same five are red on
+  origin/main without this change**, run the same way in this checkout just after (and a sixth there,
+  "traffic appeared and drove"). So they come from this machine as it is now (busy with five other
+  copies of Godot), not from the bus. Not looked into here. "Ambient life removed when switched off" is
+  green with the bus about: its people go with the pedestrians rule.
+
+### Not verified
+
+NOT- **The bus check, host and guest** (`tools/bus.gd`, port 24611, beside three teammates' headless
+  runs): **`BUS: PASS`**. The bus was sent out two streets before Town line's first stop, with traffic on
+  at its default 10 and 60 people on foot. It stood with its doors open at **three stops, the front door
+  2.3, 2.3 and 2.2 m from the shelter**, at 29, 121 and 203 s. **5 people got on and 3 got off.** 14
+  people waiting were put at the stops (the rest of those who got on were already aboard, or arrived
+  late and walked off again), and nobody got on who was not within 4 m of the door. It touched nothing:
+  no car, person or player (it brushed no ball or debris either in this run). **`BUSGUEST: PASS`**: the
+  guest saw the doors open 3 times, 2 riders drawn inside the bus each time, all of them within its
+  inside (0.00 m out), and the bus come 947 m. No `SCRIPT ERROR` in either log.
+- **The check fails when it should**: with `--buses-off` on the host, `BUS: FAIL (no bus route is
+  running (service true, off true, routes 0))`.
+- **The first run found a fault, now mended**: turning right at junction (1, 0) the bus swung into the
+  other lane and hit a sedan waiting at the line, at 3.5 m/s, then stood for 50 s among the debris
+  before it got going again. With a 6.2 m wheelbase and the cars' steering lock of 0.5 rad it turned on
+  an 11 m radius. It now has 5.8 m and 0.72 rad (about 41 degrees, a real bus's lock: a 6.7 m radius)
+  and takes its corners at 0.7 of a car's speed (`"corner"` in its `"service"`). In the second run the
+  same corner was taken twice without touching anything. That is one run, not a measure of how often
+  (see where it falls short).
+- **A second fault the load check found, mended**: the first load runs had **385 to 388** `DUMP` lines,
+  with 62 to 65 people against the rule's 60. Riders and people waiting at a stop were on top of the
+  pedestrians rule. Once that was mended, two were still uncounted: the people walking to the door, and
+  those who did not make it before the doors shut were nobody's. Now they are counted, and those who
+  miss the bus go back to the walkers. After that, **383 `DUMP` lines, 60 of them people**, twice, no
+  `ERROR` but four about `station_open_far.glb`. Those are in this checkout's import cache, and the same
+  four are there with the service off: not this change.
+- **The traffic**: `TRAFFIC: PASS`; `WRECK: PASS ([roof] 4 of 4 went round (3 waited for the way to
+  clear first); [across] 4 of 4 went round (4 waited for the way to clear first))`.
+- **The two-copy test** (`tools/test.ps1`): `RESULT: FAIL`, five checks red: patrol cars went home, the
+  light aircraft, car sounds, a driven car is heard, a crash strips the nose. **The same five are red on
+  origin/main without this change**, run the same way in this checkout just after (and a sixth there,
+  "traffic appeared and drove"). So they come from this machine as it is now (busy with five other
+  copies of Godot), not from the bus. Not looked into here. "Ambient life removed when switched off" is
+  green with the bus about: its people go with the pedestrians rule.
+
+### Where it falls short of the bar
+
+- **You cannot walk about inside it.** The body you bump into is two solid boxes, as on every
+  vehicle, so the player rides in a seat (B) and looks out from there: the camera inside the box sees
+  out because a box is not drawn from inside. Standing in the aisle, walking to the back and stepping
+  off at a stop on foot need a hollow body (walls, floor and roof as separate boxes, and the doorways
+  open). That is the metro car's way (`core/trains.gd`) and the next step.
+- **Its people are not seen from outside**: the window bands are painted, not glass, so the riders posed
+  inside are hidden by the body. Real windows wait for the PC's model.
+- **People step onto it rather than climbing in**: once at the door they are inside. Nobody sits; they
+  stand in two rows, frozen.
+- **One route**, found automatically near the middle of the default map. On the region map it finds
+  whatever shelters lie within 800 m of [0, 0]. There are no timetables or headways, no bus numbers or
+  signs, no stop names on the shelters, and nobody waits for a particular line.
+- **A bus is driven as a car**: it brakes and corners by the car's rules, with a slower cornering speed
+  and a real bus's steering lock. It does not swing out before a tight corner as a bus driver does,
+  and no check yet measures how often it clips a car waiting at a corner (the first run did, below).
+- **The crash**: the riders are thrown out by one threshold. There are no injuries from a bus's mass
+  beyond what any car's crash does, and no check of a crash yet.
+
+### Item 172 and item 173
+
+- **Item 173** (people on a moving train running in place): the bus does not have that fault. Its
+  riders are frozen in its own space through `core/aboard.gd`, the rule item 173 is about. Whatever
+  item 173 changes in that rule, the bus gets with it.
+- **Item 172** (the interaction design): the bus uses the verbs that are there now (B a seat, E the
+  wheel, the vehicle's entrances). Whatever item 172 settles for getting on and off, the bus's doors
+  and entrances are where it will apply.
+
+### Backlog
+
+- PC: the bus's model and look (body with real windows, doors that open, a destination sign) in
+  `art/`, to replace the boxes; the file's `panels` and `entrances` say where the doors are.
+- Mac: a hollow bus that you can walk inside (as the metro car is), riders seen through glass, and a
+  check of a bus crash with riders thrown out.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

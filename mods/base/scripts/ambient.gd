@@ -321,8 +321,13 @@ func _keep_population(main: Node) -> void:
 	stats["weather_on_foot"] = float(sky.get("on_foot", 1.0))
 	var want_walkers := mini(roundi(rule_walkers * share), rule_walkers)
 	stats["walkers_share"] = share
+	# The people a bus service has waiting at its stops or riding (mods/base/scripts/buses.gd) are
+	# out on foot too, and count against the rule: the service makes room before it puts any.
+	var carried := _carried()
+	stats["people_wanted"] = want_walkers
+	want_walkers = maxi(0, want_walkers - carried)
 	# A host turning the rule down by hand: gone at once, as ever (R6 leaves that alone).
-	while walkers.size() > (want_walkers if free_in_view else rule_walkers):
+	while not walkers.is_empty() and walkers.size() > (want_walkers if free_in_view else maxi(0, rule_walkers - carried)):
 		walkers.pop_back()["node"].queue_free()
 	# The hour turned and fewer are wanted (R6): those who walk out of range are not replaced,
 	# and of the rest a few at a time are taken off, the farthest first, only where no player
@@ -398,6 +403,10 @@ func _keep_population(main: Node) -> void:
 	anchor_speed = fastest if fastest < 400.0 else anchor_speed      # (a teleport is not a speed)
 	var gone := _r("gone")
 	cars = cars.filter(func(c): return is_instance_valid(c["node"]))
+	# A bus (mods/base/scripts/buses.gd) drives with the traffic, by its rules, but is not counted
+	# as traffic, nor taken off by it: its service keeps its own number and takes it off itself.
+	var bus_cars: Array = cars.filter(func(c): return c.has("bus"))
+	cars = cars.filter(func(c): return not c.has("bus"))
 	for c in cars.duplicate():
 		var d_car := _nearest(c["node"].global_position, anchors)
 		if not city.is_loaded(city.cell_of(c["node"].global_position)):
@@ -523,6 +532,7 @@ func _keep_population(main: Node) -> void:
 				cars.append(car)
 			break
 
+	cars.append_array(bus_cars)       # (the buses back among the traffic it drives with)
 	parts["cars put"] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	for node in _at_lights.keys():
@@ -546,6 +556,12 @@ func _keep_population(main: Node) -> void:
 		stats["car_moved"] = maxf(stats["car_moved"], c["node"].global_position.distance_to(c["from"]))
 	parts["queues, stats"] = Time.get_ticks_usec() - part_began
 	stats["keep_parts"] = parts
+
+
+## How many people the bus service has out (waiting at its stops, or riding): 0 with no service.
+func _carried() -> int:
+	var service: Node = Hooks.get_node_or_null("base_buses")
+	return int(service.people_out()) if service != null and service.has_method("people_out") else 0
 
 
 ## Put one walker somewhere on `loop`, no nearer a player than `near_limit`. `who`: the
@@ -702,7 +718,7 @@ func _drive(main: Node, delta: float) -> void:
 			c["came"] = c["a"]            # (the tests ask which way a car in a junction came from)
 			c["a"] = c["b"]
 			c["b"] = onward
-			c["next"] = _pick_next(city, c["a"], c["b"])
+			c["next"] = c["bus"].next_of(c) if c.has("bus") else _pick_next(city, c["a"], c["b"])      # (a bus keeps to its route)
 			c["line"] = ""
 			c["through"] = false
 			c["over"] = false
@@ -834,6 +850,13 @@ func _drive(main: Node, delta: float) -> void:
 		c["stopping"] = stop_for < INF
 		if stop_for < INF:            # (aiming a good metre short: a car is still rolling a little when its plan says stop)
 			want = minf(want, sqrt(2.0 * SLOWING * maxf(0.0, stop_for - 1.3 - 0.08 * speed)))
+		if c.has("bus"):              # a bus: in to its stop, and standing there while its doors are open (mods/base/scripts/buses.gd)
+			var to_stop: float = c["bus"].halt_for(c, done)
+			if to_stop < INF:
+				want = minf(want, sqrt(2.0 * SLOWING * maxf(0.0, to_stop - 0.3 - 0.08 * speed)))
+			if c["bus"].holding(c):
+				hold = true
+				waiting = true
 		# The wreck: round it now if the way is clear and it is near enough; otherwise come
 		# to a stand WRECK_SHORT m short of it and wait for the way to clear (not stuck: it
 		# does not back up into the car behind).
@@ -1387,10 +1410,13 @@ func _ahead(v: Node3D, speed: float, city: Node, c: Dictionary = {}) -> Object:
 	var forward: Vector3 = (v.global_basis.z * Vector3(1, 0, 1)).normalized()
 	var reach := maxf(4.0, speed * 1.1)
 	var space := v.get_world_3d().direct_space_state
-	var from: Vector3 = v.global_position + forward * 2.4
+	var nose := 2.4                   # (from near the nose: a bus is long, and someone at its front was behind a look begun 2.4 m from its middle)
+	if v.get("body_size") is Vector3:
+		nose = maxf(2.4, v.body_size.z * 0.5 - 1.0)
+	var from: Vector3 = v.global_position + forward * nose
 	from.y = _road_y(city, c, from) + 0.7
 	for part in 2:
-		var to: Vector3 = v.global_position + forward * (2.4 + reach * (part + 1) * 0.5)
+		var to: Vector3 = v.global_position + forward * (nose + reach * (part + 1) * 0.5)
 		to.y = _road_y(city, c, to) + 0.7
 		var q := PhysicsRayQueryParameters3D.create(from, to)
 		q.exclude = [v.get_rid()]

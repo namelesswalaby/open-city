@@ -1,0 +1,20 @@
+{
+  "name": "Bus",
+  "engine": "sounds/engine.wav",
+  "engine_rpm": 2200,
+  "idle_rpm": 650,
+  "redline_rpm": 2800,
+  "gears": [6, 11, 17, 24],
+  "engine_gain_db": -1,
+  "engine_reach": 14.0,
+  "skid": "sounds/skid.wav",
+  "skid_from": 3.0,
+  "skid_turn": 10.0,
+  "skid_brake": 10.0,
+  "skid_gain_db": -4,
+  "horn": "sounds/horn.wav",
+  "horn_gain_db": 2,
+  "crash": ["sounds/crash_1.wav", "sounds/crash_2.wav", "sounds/crash_3.wav"],
+  "crash_heavy": 10,
+  "crash_gain_db": 2
+}

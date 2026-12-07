@@ -1,0 +1,621 @@
+extends Node
+## Buses: a service along the streets, stopping at the bus shelters (queue item 175; walaby,
+## 2026-12-07: "We have a bus stop but we don't have a bus"). The host's.
+##
+## A route is a file in a mod's buses/ folder:
+##     { "name": "Town line", "vehicle": "base:bus", "stop_kind": "base:bus_shelter",
+##       "from": [0, 0], "within": 800, "stops": 6,      its stops: the shelters of that kind within
+##                                                       that many metres of "from", the nearest first
+##       "dwell": 5.0,          seconds a bus stands with its doors open at each stop, at least
+##       "wait_most": 12.0,     ...and at most, while people are still walking to its door
+##       "waiting": [1, 3],     how many people wait at a stop a bus is coming to (when none are)
+##       "riding": [1, 3],      how many are aboard a bus when it is sent out
+##       "off_after": [1, 3],   how many stops a person rides
+##       "color": "#2f6d9e" }
+## The stops are found from the map (city.street_things, the same on every machine): a shelter
+## stands on the kerb of a street, and the bus stops in the lane beside it, the street driven the
+## way that has the shelter on its right (traffic keeps right). Shelters too near a junction for a
+## bus to stand clear of it are left out, and so are the motorways. Between two stops the bus takes
+## the fewest streets, never turning back; the last stop leads back to the first, so a route is a
+## loop of junctions.
+##
+## A bus is a vehicle (mods/base/vehicles/bus.json) driven by the traffic script with the other
+## cars (mods/base/scripts/ambient.gd), so it keeps to its lane, stops at the lights and lines,
+## gives way and waits behind what is ahead, as they do. This script only says which way it turns
+## at each junction (next_of), where it is to stop (halt_for) and when it may go on (holding).
+## Its "service" in the vehicle file says where people stand inside it ("inside") and its doors
+## are the vehicle's shared `doors_open`. The people riding are kept in its space by core/aboard.gd
+## and core/npc.gd ("aboard"), as on the metro (item 173: carried, not running in place).
+##
+## The rule base:buses is how many buses each route keeps awake: each is sent out on its route
+## where no player is near enough to see it appear (the traffic's reach), and is taken away when
+## it is past the traffic's reach of every player. 0: no buses.
+## A player takes a seat with B (core/player.gd, the vehicle's "passengers") and the wheel with E,
+## as in any car: then it is the player's (a theft, as any car taken from its driver) and leaves
+## the service; whoever is aboard stays aboard. A hard crash throws the people aboard out.
+##
+## Tests: `--buses-off` keeps the service from running (tools/bus.gd must then FAIL).
+## Events: bus_stopped {vehicle, stop, boarded, left}.
+
+const THROW_DV := 7.0         # m/s: a change of speed in one step this big throws the people aboard out
+const DOOR_NEAR := 1.6        # metres from the door at which someone walking to it gets on
+const WALK_MOST := 9.0        # seconds anyone is given to walk to the door
+const ALIGHT_CLEAR := 2.5     # seconds before someone who got off can touch the bus again
+
+var off := OS.get_cmdline_user_args().has("--buses-off")
+var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
+var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
+var stats := {"routes": 0, "stops": 0, "buses_sent": 0, "buses_gone": 0, "doors_opened": 0, "boarded": 0, "left": 0,
+	"missed": 0, "thrown": 0, "stolen": 0, "waiting_put": 0}
+var _built := false
+var _warm := 1.5
+var _timer := 0.0
+var _clear_later: Array = []  # [[npc, bus, seconds left]]: someone who got off, kept from touching it for a moment
+
+
+func _physics_process(delta: float) -> void:
+	var main := get_tree().current_scene
+	if off or main == null or not multiplayer.is_server() or not main.get("in_game"):
+		return
+	var ambient: Node = Hooks.get_node_or_null("base_ambient")
+	if ambient == null or main.get("city") == null:
+		return
+	if _warm > 0.0:
+		_warm -= delta
+		return
+	if not _built:
+		_built = true
+		build(main.city, ambient)
+	_step(main, ambient, delta)
+	_timer -= delta
+	if _timer <= 0.0:
+		_timer = 0.5
+		_keep(main, ambient)
+
+
+# --- the routes ---
+
+func build(city: Node, ambient: Node) -> void:
+	routes.clear()
+	var all: Dictionary = Mods.data("buses")
+	for id in all:
+		var r: Dictionary = all[id]
+		var made := _route(city, ambient, str(id), r)
+		if made.is_empty():
+			print("BUSES route %s: not enough stops found" % id)
+			continue
+		routes.append(made)
+		stats["routes"] += 1
+		stats["stops"] += (made["stops"] as Array).size()
+		print("BUSES route %s (%s): %d stops, a loop of %d streets, %.0f m" % [id, r.get("name", id), made["stops"].size(), made["path"].size(), float(made["length"])])
+
+
+func _route(city: Node, ambient: Node, id: String, r: Dictionary) -> Dictionary:
+	var vid := str(r.get("vehicle", "base:bus"))
+	if not Mods.defs.has(vid):
+		return {}
+	var kind := str(r.get("stop_kind", "base:bus_shelter"))
+	var f: Array = r.get("from", [0, 0])
+	var centre := Vector3(float(f[0]), 0, float(f[1]))
+	var within := float(r.get("within", 800.0))
+	var kc: Vector2i = city.cell_of(centre)
+	var n := ceili(within / float(city.cell_size))
+	var found: Array = []
+	var legs_seen: Dictionary = {}
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			var k := kc + Vector2i(dx, dz)
+			if not city.in_map(k) or not city.cells.has(k):
+				continue
+			var o: Vector3 = city.origin(k)
+			for t in city.street_things(k):
+				if str(t["id"]) != kind:
+					continue
+				var at: Vector3 = o + (t["xform"] as Transform3D).origin
+				if Vector2(at.x - centre.x, at.z - centre.z).length() > within:
+					continue
+				var leg := _kerb_leg(city, ambient, at)
+				if leg.is_empty() or legs_seen.has([leg["a"], leg["b"]]):
+					continue
+				legs_seen[[leg["a"], leg["b"]]] = true
+				found.append(leg)
+	if found.size() < 2:
+		return {}
+	found.sort_custom(func(x, y): return Vector2(x["at"].x - centre.x, x["at"].z - centre.z).length() < Vector2(y["at"].x - centre.x, y["at"].z - centre.z).length())
+	# The nearest stop first, then each time the nearest of the rest that can be driven to.
+	var order: Array = [found.pop_front()]
+	var legs: Array = []          # the junctions from each stop to the next
+	while order.size() < int(r.get("stops", 6)) and not found.is_empty():
+		var last: Dictionary = order[-1]
+		found.sort_custom(func(x, y): return last["at"].distance_to(x["at"]) < last["at"].distance_to(y["at"]))
+		var took := false
+		for i in mini(found.size(), 6):
+			var way := _streets(city, last["a"], last["b"], found[i]["a"], found[i]["b"])
+			if not way.is_empty():
+				legs.append(way)
+				order.append(found[i])
+				found.remove_at(i)
+				took = true
+				break
+		if not took:
+			break
+	var home := _streets(city, order[-1]["a"], order[-1]["b"], order[0]["a"], order[0]["b"])
+	if order.size() < 2 or home.is_empty():
+		return {}
+	legs.append(home)
+	# One loop: a0, b0, ..., a1, b1, ... ; the street after the last junction is back to a0.
+	var path: Array = []
+	var stops: Array = []
+	for i in order.size():
+		var way: Array = legs[i]          # from a_i (way[0]) to b_next (way[-1])
+		stops.append({"leg": path.size(), "along": float(order[i]["along"]), "at": order[i]["at"], "waiting": [], "name": "%s %d" % [r.get("name", id), i + 1]})
+		path.append_array(way.slice(0, way.size() - 2))      # (the next stop's a and b begin the next part)
+	var length := 0.0
+	for i in path.size():
+		length += city.corner_flat(path[i]).distance_to(city.corner_flat(path[(i + 1) % path.size()]))
+	return {"id": id, "def": r, "vehicle": vid, "path": path, "stops": stops, "length": length}
+
+
+## The street a shelter at `at` is the stop of: {a, b, along, at}, driven from a to b with the
+## shelter on its right, or {} (none near, or too near a junction).
+func _kerb_leg(city: Node, ambient: Node, at: Vector3) -> Dictionary:
+	var best := {}
+	var nearest := INF
+	for seg in city.road_segments_near([at], 160.0):
+		for pair in [[seg[0], seg[1]], [seg[1], seg[0]]]:
+			var a: Vector2i = pair[0]
+			var b: Vector2i = pair[1]
+			if not city.roads.get(a, []).has(b) or city.way_of(a, b) != null:
+				continue
+			var from: Vector3 = city.corner_pos(a)
+			var flat: Vector3 = (city.corner_pos(b) - from) * Vector3(1, 0, 1)
+			var len := flat.length()
+			var dir := flat / maxf(len, 0.01)
+			var rel: Vector3 = (at - from) * Vector3(1, 0, 1)
+			var along := rel.dot(dir)
+			var side: float = rel.dot(ambient._right(dir))
+			if side < 2.0 or side > 14.0 or along < 26.0 or along > len - 20.0:
+				continue
+			if side < nearest:
+				nearest = side
+				best = {"a": a, "b": b, "along": along, "at": at}
+	return best
+
+
+## The junctions from the street a0 > b0 to the street a1 > b1, both included, by the fewest
+## streets and never turning back: [a0, b0, ..., a1, b1], or [] if there is no such way near.
+func _streets(city: Node, a0: Vector2i, b0: Vector2i, a1: Vector2i, b1: Vector2i) -> Array:
+	var start := [a0, b0]
+	var came: Dictionary = {start: null}
+	var queue: Array = [start]
+	var head := 0
+	while head < queue.size() and head < 6000:
+		var s: Array = queue[head]
+		head += 1
+		if s[0] == a1 and s[1] == b1 and head > 1:
+			var out: Array = []
+			var cur = s
+			while cur != null:
+				out.push_front(cur[1])
+				var prev = came[cur]
+				if prev == null:
+					out.push_front(cur[0])
+				cur = prev
+			return out
+		for nx: Vector2i in city.roads.get(s[1], []):
+			if nx == s[0] or city.way_of(s[1], nx) != null:
+				continue
+			var st := [s[1], nx]
+			if not came.has(st):
+				came[st] = s
+				queue.append(st)
+	if a0 == a1 and b0 == b1:
+		return []
+	return []
+
+
+# --- what the traffic script asks ---
+
+## The junction after the one a bus has just reached (its entry's b), and the leg it is now on.
+func next_of(c: Dictionary) -> Vector2i:
+	var path: Array = c["route"]["path"]
+	c["leg"] = (int(c["leg"]) + 1) % path.size()
+	return path[(int(c["leg"]) + 2) % path.size()]
+
+
+## Metres from a bus's nose to where its nose stands at its next stop, if that is on the street it
+## is on and ahead (INF otherwise). `done`: metres along the street its middle is.
+func halt_for(c: Dictionary, done: float) -> float:
+	var s: Dictionary = c["route"]["stops"][int(c["stop_i"])]
+	if int(s["leg"]) != int(c["leg"]) or c.get("served", false):
+		return INF
+	return float(s["along"]) + float(c["door_ahead"]) - done - float(c["half"])
+
+
+func holding(c: Dictionary) -> bool:
+	return c.get("open", false)
+
+
+# --- the buses ---
+
+func _keep(main: Node, ambient: Node) -> void:
+	var city: Node = main.city
+	var anchors: Array = []
+	for p in main.players.get_children():
+		anchors.append(p.global_position)
+	buses = buses.filter(func(c): return is_instance_valid(c["node"]))
+	var want := int(Rules.get_value("base:buses", 1))
+	# The pedestrians rule turned down below the people this service has out: gone at once, as the
+	# traffic script's walkers are (those waiting first, then those riding).
+	var over: int = people_out() - int(Rules.get_value("base:pedestrians", 0))
+	for r in routes:
+		for st in r["stops"]:
+			while over > 0 and not (st["waiting"] as Array).is_empty():
+				var w = st["waiting"].pop_back()
+				if is_instance_valid(w):
+					w.queue_free()
+					over -= 1
+	for c in buses:
+		while over > 0 and not (c["riders"] as Array).is_empty():
+			var rd: Dictionary = c["riders"].pop_back()
+			if is_instance_valid(rd["node"]):
+				rd["node"].queue_free()
+				over -= 1
+	for c in buses.duplicate():
+		var v: Node3D = c["node"]
+		if not ambient.cars.has(c):
+			continue                       # (taken by a player, or wrecked: no longer the service's to take away)
+		var d: float = ambient._nearest(v.global_position, anchors)
+		var count_here: int = buses.filter(func(o): return is_same(o["route"], c["route"]) and ambient.cars.has(o)).size()
+		if d > ambient._r("gone") and (ambient._in_view(main, v.global_position) == INF or d > float(ambient.reach["gone_seen"])) or (count_here > want and not c.get("kept", false)) or not city.is_loaded(city.cell_of(v.global_position)):
+			_take_away(ambient, c)
+	if anchors.is_empty() or want <= 0:
+		return
+	for r in routes:
+		var awake: int = buses.filter(func(o): return is_same(o["route"], r) and ambient.cars.has(o)).size()
+		if awake < want:
+			_send_out(main, ambient, r, anchors)
+
+
+## A bus put on its route: on a street of it between the traffic's near and far reach of the
+## players, out of their sight, already under way.
+func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: int = -1, along_share: float = 0.3) -> Dictionary:
+	var city: Node = main.city
+	var path: Array = r["path"]
+	var tries: Array = []
+	if leg >= 0:
+		tries = [leg]
+	else:
+		for i in path.size():
+			tries.append(i)
+		tries.shuffle()
+	for i in tries:
+		var a: Vector2i = path[i]
+		var b: Vector2i = path[(i + 1) % path.size()]
+		var from: Vector3 = city.corner_pos(a)
+		var flat: Vector3 = (city.corner_pos(b) - from) * Vector3(1, 0, 1)
+		var dir := flat.normalized()
+		var spot: Vector3 = Vector3(1, 0, 1) * from + flat * along_share + ambient._right(dir) * ambient._lane_off(city, a, b, 0)
+		var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.08, spot.z)
+		if leg < 0:
+			var d: float = ambient._nearest(at, anchors)
+			if d < ambient._r("near") or d > ambient._r("far") or not city.ground_ready(at) or not ambient._space_is_clear(at, 22.0):
+				continue
+			if ambient._in_view(main, at) < ambient._r("seen_near"):
+				continue
+		var node: Node = main.spawn_entity({"id": r["vehicle"], "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "transient": true, "color": str(r["def"].get("color", "#2f6d9e"))})
+		if node == null:
+			return {}
+		node.autopilot = true
+		node.linear_velocity = dir * ambient.CAR_STARTS_AT
+		var c := {"node": node, "a": a, "b": b, "next": path[(i + 2) % path.size()], "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": 0}
+		c.merge(ambient._new_driver(node))
+		c["speed"] = float(Mods.defs[r["vehicle"]].get("traffic_speed", 0.8))      # (a bus driver is steady: no speeders)
+		var service: Dictionary = Mods.defs[r["vehicle"]].get("service", {})
+		c["corner"] = float(c["corner"]) * float(service.get("corner", 1.0))      # (a long vehicle takes its corners slower: "corner" in its "service")
+		var door: Vector3 = node.entrances[0] if not node.entrances.is_empty() else Vector3(-1.9, 0, float(c["half"]) - 1.0)
+		c.merge({"bus": self, "route": r, "leg": i, "stop_i": _stop_after(r, i, along_share * flat.length()), "open": false, "served": false,
+			"door_ahead": float(c["half"]) - door.z, "door": door, "riders": [], "boarding": [], "dwell": float(r["def"].get("dwell", service.get("dwell", 5.0))),
+			"board_reach": float(service.get("board_reach", 9.0)), "last_vel": node.linear_velocity, "stops_made": 0})
+		ambient.cars.append(c)
+		buses.append(c)
+		stats["buses_sent"] += 1
+		var span: Array = r["def"].get("riding", [1, 3])
+		for k in _make_room(main, ambient, randi_range(int(span[0]), int(span[1]))):
+			var npc := _new_rider(main, c)
+			if npc != null:
+				_seat(c, npc, randi_range(1, int(r["def"].get("off_after", [1, 3])[1])))
+		return c
+	return {}
+
+
+## The first stop at or after a place on the route (a leg, metres along it).
+func _stop_after(r: Dictionary, leg: int, along: float) -> int:
+	var stops: Array = r["stops"]
+	var best := 0
+	var best_d := INF
+	var n: int = (r["path"] as Array).size()
+	for i in stops.size():
+		var d: float = fposmod(float(int(stops[i]["leg"]) - leg), float(n))
+		if d == 0.0 and float(stops[i]["along"]) < along + 12.0:
+			d = float(n)           # (behind it on this street: round the loop)
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
+
+
+func _take_away(ambient: Node, c: Dictionary) -> void:
+	for rd in c["riders"]:
+		if is_instance_valid(rd["node"]):
+			rd["node"].queue_free()
+	for s in c["route"]["stops"]:
+		s["waiting"] = (s["waiting"] as Array).filter(func(n): return is_instance_valid(n))
+	ambient.let_go(c["node"])
+	c["node"].queue_free()
+	buses.erase(c)
+	stats["buses_gone"] += 1
+
+
+func _step(main: Node, ambient: Node, delta: float) -> void:
+	for i in range(_clear_later.size() - 1, -1, -1):
+		var e: Array = _clear_later[i]
+		e[2] -= delta
+		if e[2] <= 0.0 or not is_instance_valid(e[0]) or not is_instance_valid(e[1]):
+			if is_instance_valid(e[0]) and is_instance_valid(e[1]):
+				e[0].remove_collision_exception_with(e[1])
+			_clear_later.remove_at(i)
+	for c in buses.duplicate():
+		var v = c["node"]
+		if not is_instance_valid(v):
+			buses.erase(c)
+			continue
+		# A hard crash: the people aboard are thrown out, at the speed the bus had.
+		var dv: float = (v.linear_velocity - c["last_vel"]).length()
+		if dv > THROW_DV and not c["riders"].is_empty():
+			_throw_all(c, c["last_vel"])
+		c["last_vel"] = v.linear_velocity
+		var in_service: bool = ambient.cars.has(c)
+		if not in_service:
+			if v.doors_open:
+				v.doors_open = false
+			if v.driver_id != 0 and not c.get("stolen", false):
+				c["stolen"] = true
+				stats["stolen"] += 1
+			c["open"] = false
+			continue
+		var r: Dictionary = c["route"]
+		var s: Dictionary = r["stops"][int(c["stop_i"])]
+		var city: Node = main.city
+		var from: Vector3 = city.corner_pos(c["a"])
+		var dir: Vector3 = ((city.corner_pos(c["b"]) - from) * Vector3(1, 0, 1)).normalized()
+		var done: float = ((v.global_position - from) * Vector3(1, 0, 1)).dot(dir)
+		var to_stop := halt_for(c, done)
+		# Waiting people at the stop it is coming to, out of sight of the players.
+		if (s["waiting"] as Array).filter(func(n): return is_instance_valid(n)).is_empty() and not s.get("filled", false) and v.global_position.distance_to(s["at"]) < 170.0:
+			s["filled"] = true
+			_put_waiting(main, ambient, r, s)
+		if not c["open"]:
+			if to_stop < 1.6 and to_stop > -2.5 and v.linear_velocity.length() < 0.5:
+				_open(main, ambient, c, s)
+			elif to_stop < -6.0 and to_stop > -INF and int(s["leg"]) == int(c["leg"]):
+				stats["missed"] += 1             # (past it without stopping: on to the next)
+				_next_stop(c)
+			if c.get("served", false) and int(s["leg"]) != int(c["leg"]):
+				c["served"] = false
+			continue
+		# The doors are open: people walk to them and get on; when the time is up and nobody is
+		# still coming, the doors shut and it goes on.
+		c["dwell_left"] = float(c["dwell_left"]) - delta
+		c["open_for"] = float(c["open_for"]) + delta
+		var door_at: Vector3 = v.to_global(c["door"])
+		for npc in c["boarding"].duplicate():
+			if not is_instance_valid(npc) or npc.dead or npc.limp:
+				c["boarding"].erase(npc)
+				continue
+			var gap := Vector2(npc.global_position.x - door_at.x, npc.global_position.z - door_at.z).length()
+			if gap < DOOR_NEAR or float(c["open_for"]) > WALK_MOST:
+				c["boarding"].erase(npc)
+				if gap < 4.0:
+					_board(ambient, c, npc)
+				else:
+					_hand_back(ambient, npc)      # (did not make it: on foot again)
+		var most := float(r["def"].get("wait_most", 12.0))
+		if c["dwell_left"] <= 0.0 and (c["boarding"].is_empty() or float(c["open_for"]) > most):
+			for npc in c["boarding"]:
+				if is_instance_valid(npc):
+					_hand_back(ambient, npc)
+			c["boarding"] = []
+			v.doors_open = false
+			c["open"] = false
+			c["served"] = true
+			c["stops_made"] = int(c["stops_made"]) + 1
+			Hooks.emit("bus_stopped", {"vehicle": v, "stop": s["name"], "boarded": c.get("on_here", 0), "left": c.get("off_here", 0)})
+			_next_stop(c)
+
+
+func _next_stop(c: Dictionary) -> void:
+	var n: int = (c["route"]["stops"] as Array).size()
+	var was: int = int(c["stop_i"])
+	c["stop_i"] = (was + 1) % n
+	# (Served stays true while the next stop is on this same street behind it: halt_for asks the leg.)
+	c["served"] = int(c["route"]["stops"][int(c["stop_i"])]["leg"]) == int(c["leg"]) and float(c["route"]["stops"][int(c["stop_i"])]["along"]) < float(c["route"]["stops"][was]["along"])
+
+
+func _open(main: Node, ambient: Node, c: Dictionary, s: Dictionary) -> void:
+	var v = c["node"]
+	v.doors_open = true
+	c["open"] = true
+	c["dwell_left"] = float(c["dwell"])
+	c["open_for"] = 0.0
+	c["on_here"] = 0
+	c["off_here"] = 0
+	stats["doors_opened"] += 1
+	# Off first: whoever has ridden their stops.
+	for rd in c["riders"].duplicate():
+		rd["off"] = int(rd["off"]) - 1
+		if int(rd["off"]) <= 0:
+			_alight(main, ambient, c, rd)
+	# Then on: those waiting here, and anybody else on foot close by who is going its way (one in three).
+	var door_at: Vector3 = v.to_global(c["door"])
+	var coming: Array = (s["waiting"] as Array).filter(func(n): return is_instance_valid(n) and not n.dead and not n.limp and n.aboard == "")
+	for n in s["waiting"]:
+		if is_instance_valid(n) and not coming.has(n):
+			_hand_back(ambient, n)          # (hurt or frightened off: not coming, but still out)
+	for w in ambient.walkers:
+		var npc = w["node"]
+		if is_instance_valid(npc) and not coming.has(npc) and npc.aboard == "" and not npc.dead and npc.global_position.distance_to(door_at) < float(c["board_reach"]) and randf() < 0.34:
+			coming.append(npc)
+	s["waiting"] = []
+	s["filled"] = false
+	for npc in coming:
+		npc.path = [door_at, door_at]
+		npc.path_i = 0
+		c["boarding"].append(npc)
+
+
+func _board(ambient: Node, c: Dictionary, npc: Node) -> void:
+	var span: Array = c["route"]["def"].get("off_after", [1, 3])
+	_seat(c, npc, randi_range(int(span[0]), int(span[1])))
+	for w in ambient.walkers.duplicate():
+		if is_same(w["node"], npc):
+			ambient.walkers.erase(w)
+	stats["boarded"] += 1
+	c["on_here"] = int(c.get("on_here", 0)) + 1
+
+
+## Someone put aboard, standing in a free place inside, for `off` stops.
+func _seat(c: Dictionary, npc: Node, off: int) -> void:
+	var v = c["node"]
+	npc.add_collision_exception_with(v)
+	var box: AABB = v.get_meta("inside", AABB(Vector3(-0.9, 0.45, -4.0), Vector3(1.8, 2.0, 8.0)))
+	var k: int = c["riders"].size()
+	var x := box.position.x + 0.25 if k % 2 == 0 else box.end.x - 0.25
+	var z := box.end.z - 0.8 - fmod(float(k / 2) * 1.3, maxf(1.0, box.size.z - 1.2))
+	npc.aboard_at = Vector3(x, box.position.y, z)
+	npc.aboard_yaw = PI * 0.5 if x < 0.0 else -PI * 0.5
+	npc.aboard = String(v.name)
+	npc.path = []
+	c["riders"].append({"node": npc, "off": off})
+
+
+func _new_rider(main: Node, c: Dictionary) -> Node:
+	var v: Node3D = c["node"]
+	var kind := "base:pedestrian"
+	if not Mods.defs.has(kind):
+		return null
+	var npc: Node = main.spawn_entity({"id": kind, "xform": v.global_transform * Transform3D(Basis(), Vector3(0, 1.4, 0)), "path": [], "transient": true,
+		"pick": 800_000_000 + randi() % 100_000_000})
+	return npc
+
+
+## Off at the door, onto the kerb, and away along the pavement.
+func _alight(main: Node, ambient: Node, c: Dictionary, rd: Dictionary) -> void:
+	c["riders"].erase(rd)
+	var npc = rd["node"]
+	if not is_instance_valid(npc):
+		return
+	var v: Node3D = c["node"]
+	var out: Vector3 = v.to_global(c["door"] + Vector3(-0.8 if c["door"].x < 0.0 else 0.8, 0, 0))
+	out = main.city.ground(out) + Vector3.UP * 0.95
+	npc.aboard = ""
+	npc.freeze = false
+	npc.global_position = out
+	npc.linear_velocity = Vector3.ZERO
+	var back: Vector3 = -v.global_basis.z * Vector3(1, 0, 1)
+	npc.path = [out, out + back.normalized() * 25.0]
+	npc.path_i = 1
+	_clear_later.append([npc, v, ALIGHT_CLEAR])
+	ambient.walkers.append({"node": npc, "from": out, "age": 0.0})
+	stats["left"] += 1
+	c["off_here"] = int(c.get("off_here", 0)) + 1
+
+
+## Someone the service had (waiting, walking to a door) given back to the traffic script's people on foot.
+func _hand_back(ambient: Node, npc: Node) -> void:
+	for w in ambient.walkers:
+		if is_same(w["node"], npc):
+			return
+	ambient.walkers.append({"node": npc, "from": npc.global_position, "age": 0.0})
+
+
+func _throw_all(c: Dictionary, vel: Vector3) -> void:
+	var v: Node3D = c["node"]
+	for rd in c["riders"]:
+		var npc = rd["node"]
+		if not is_instance_valid(npc):
+			continue
+		npc.aboard = ""
+		npc.freeze = false
+		_clear_later.append([npc, v, 0.6])
+		npc.thrown(v.global_position, vel * 0.9 + Vector3.UP * 2.5, 2.5)
+		stats["thrown"] += 1
+	c["riders"] = []
+
+
+## People waiting at a stop: on the pavement by the shelter, pacing a step or two.
+func _put_waiting(main: Node, ambient: Node, r: Dictionary, s: Dictionary) -> void:
+	var span: Array = r["def"].get("waiting", [1, 3])
+	var city: Node = main.city
+	for k in _make_room(main, ambient, randi_range(int(span[0]), int(span[1]))):
+		var at: Vector3 = city.ground(s["at"] + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6))) + Vector3.UP * 0.95
+		if ambient._in_view(main, at) < ambient.WALKER_SEEN_NEAR:
+			continue                       # (nobody pops up in plain view)
+		var npc: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at, at + Vector3(0.6, 0, 0.4)], "transient": true,
+			"pick": 810_000_000 + randi() % 100_000_000})
+		if npc != null:
+			s["waiting"].append(npc)
+			stats["waiting_put"] += 1
+
+
+## The people this service has out: waiting at its stops, or riding its buses. They count against
+## the pedestrians rule (mods/base/scripts/ambient.gd, _carried).
+func people_out() -> int:
+	var n := 0
+	for c in buses:
+		for rd in c["riders"]:
+			if is_instance_valid(rd["node"]):
+				n += 1
+		for w in c["boarding"]:
+			if is_instance_valid(w):
+				n += 1
+	for r in routes:
+		for s in r["stops"]:
+			for w in s["waiting"]:
+				if is_instance_valid(w):
+					n += 1
+	return n
+
+
+## Room for `k` more people out on foot, under the pedestrians rule: as many as there is room for,
+## after taking off walkers nobody can see, the farthest first (the same people, put where the
+## bus wants them). How many may be put.
+func _make_room(main: Node, ambient: Node, k: int) -> int:
+	var free: int = int(ambient.stats.get("people_wanted", 0)) - ambient.walkers.size() - people_out()
+	if free >= k:
+		return k
+	var anchors: Array = []
+	for p in main.players.get_children():
+		anchors.append(p.global_position)
+	var far: Array = ambient.walkers.filter(func(w): return is_instance_valid(w["node"]))
+	far.sort_custom(func(x, y): return ambient._nearest(x["node"].global_position, anchors) > ambient._nearest(y["node"].global_position, anchors))
+	for w in far.slice(0, 12):
+		if free >= k:
+			break
+		if ambient._in_view(main, w["node"].global_position) == INF:
+			ambient.walkers.erase(w)
+			w["node"].queue_free()
+			free += 1
+			stats["made_room"] = int(stats.get("made_room", 0)) + 1
+	return clampi(free, 0, k)
+
+
+## For the tests: send out a bus on a route at a given street of its loop.
+func send_for_test(main: Node, route: int, leg: int, along_share: float) -> Dictionary:
+	var ambient: Node = Hooks.get_node_or_null("base_ambient")
+	if route >= routes.size():
+		return {}
+	var c := _send_out(main, ambient, routes[route], [], leg, along_share)
+	if not c.is_empty():
+		c["kept"] = true                  # (not taken off for the rule's number: the test sets it to 0 so no other bus is sent)
+	return c

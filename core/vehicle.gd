@@ -119,6 +119,18 @@ var _rider_shown: Array = []       # the figures seen in the seats, one per seat
 var _rider_for := PackedInt32Array()   # who each was made for
 var autopilot := false             # the game is driving (traffic, police, tests), not a player. Set by the host, shared with everyone.
 var lights_on := false            # headlights and tail lights. Set by the host, shared with everyone.
+## A vehicle that runs a service (a bus: mods/base/scripts/buses.gd). Its file's "service" says
+## where people stand inside it ("inside": two corners in its own space; the vehicle is then
+## "walkable", core/aboard.gd, so the people riding are drawn in its space on every machine) and
+## its "panels" (boxes seen and not bumped into: windows, and with "door": true the doors, which
+## are not drawn while `doors_open`).
+var doors_open := false:          # Set by the host, shared with everyone.
+	set(v):
+		doors_open = v
+		for p in _door_panels:
+			if is_instance_valid(p):
+				p.visible = not v
+var _door_panels: Array = []
 # The weather on a car (Ada's design, Iteration 287, Part 7; WS8). Worked out on every machine from
 # the weather's record, the roof over it and how fast it moves; nothing sent (W1).
 var wipers := 0                   # 0 off, 1 slow, 2 fast: the record's, while somebody (or the game) drives it
@@ -484,6 +496,24 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	# [{"size": [x, y, z], "pos": [x, y, z]}], measured like the model, front towards +Z.
 	for extra in def.get("solid", []):
 		_add_box(_v3(extra.get("size"), Vector3.ONE * 0.2), _v3(extra.get("pos"), Vector3.ZERO), color, true, figure == null)
+	for pn in def.get("panels", []):      # (seen, not bumped into: windows, doors; see doors_open)
+		if not pn is Dictionary:
+			continue
+		var panel := MeshInstance3D.new()
+		var panel_mesh := BoxMesh.new()
+		panel_mesh.size = _v3(pn.get("size"), Vector3.ONE * 0.2)
+		panel.mesh = panel_mesh
+		panel.position = _v3(pn.get("pos"), Vector3.ZERO)
+		panel.material_override = Look.mat(pn.get("color", "#203040"), {"rough": 0.3})
+		add_child(panel)
+		if pn.get("door", false):
+			_door_panels.append(panel)
+	var service = def.get("service")
+	if service is Dictionary and service.get("inside") is Array and (service["inside"] as Array).size() == 2:
+		var lo := _v3(service["inside"][0], Vector3(-0.9, 0.4, -4.0))
+		var hi := _v3(service["inside"][1], Vector3(0.9, 2.5, 4.0))
+		set_meta("inside", AABB(lo, hi - lo))
+		add_to_group("walkable")
 	for l in def.get("lights", []):
 		var lamp := MeshInstance3D.new()
 		var lamp_mesh := BoxMesh.new()
@@ -634,6 +664,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty() or not boat.is_empty():
 		shared.append(".:air_seen")
+	if def.get("service") is Dictionary:
+		shared.append(".:doors_open")
 	if not tank.is_empty():
 		shared.append(".:turret_at")
 		shared.append(".:shots")

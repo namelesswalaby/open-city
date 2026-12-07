@@ -360,7 +360,7 @@ func _ready() -> void:
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
 			_radio_volume_db = float(arg.get_slice("=", 1))
-		elif arg == "--aboard" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
+		elif arg == "--aboard" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
 			Net.no_capture = true
 		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
 			Net.predict = false
@@ -1003,6 +1003,11 @@ func _ready() -> void:
 			come_back.name = "ComeBack"          # (the same path on both machines: the guest reports to it)
 			add_child(come_back)
 			come_back.run(self)
+		elif arg == "--bus":             # check, both halves (host and guest): the bus service through three stops (tools/bus.gd; queue item 175), then quit
+			var bus_tool: Node = load("res://tools/bus.gd").new()
+			bus_tool.name = "BusCheck"           # (the same path on both machines: the guest reports to it)
+			add_child(bus_tool)
+			bus_tool.run(self)
 		elif arg == "--wreck":           # check: traffic goes round a wreck in its lane, or waits short of it (tools/wreck.gd), then quit
 			var wreck_tool: Node = load("res://tools/wreck.gd").new()
 			add_child(wreck_tool)
