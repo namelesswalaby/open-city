@@ -1,4 +1,4 @@
-Written 2026-12-07 00:14 by `tools/manage.py` from `origin/main` (4142c36), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:17 by `tools/manage.py` from `origin/main` (12a112a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -29,7 +29,7 @@ Written 2026-12-07 00:14 by `tools/manage.py` from `origin/main` (4142c36), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 268 (2026-12-07 00: 12): the metro L7: the train meets things (pushed 00 · since 00:14
-- **Mac 2** · Bea · The people's day, step T5: shops and the pub, open and shut (Ada's design, It · since 00:13
+- **Mac 2** · Bea · item 118, the people's day T5: shops and the pub, open and shut (the keeper in its own file, ... · since 00:16
 - **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
 - **Mac 4** · Bea · item 113, the people's day T1: core/hours.gd and the hours file · since 00:12
 - **Mac 5** · Bea · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot ... · since 23:58
@@ -68,6 +68,7 @@ Written 2026-12-07 00:14 by `tools/manage.py` from `origin/main` (4142c36), the 
 - Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia,  · since 23:59
 - PC 2 · item 57, Stanehollow's pit in the map · since 00:09
 - Mac 4 · item 113, the people's day T1: core/hours.gd and the hours file · since 00:12
+- Mac 2 · item 118, the people's day T5: shops and the pub, open and shut (the k · since 00:16
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -328,35 +329,35 @@ Written 2026-12-07 00:14 by `tools/manage.py` from `origin/main` (4142c36), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $4.41
-- Bea (opus, mac): $12.42
+- Bea (opus, mac): $15.23
 - Bea (opus, pc): $5.53
 - Vera (opus, mac): $0.89
-- In all: $23.25, of which Fable $4.41. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $26.06, of which Fable $4.41. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 68.0% used (last reading 2026-12-07 00:13); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 1.0% ($23.25); rate 0.055% a dollar, measured from 259 readings.
+- Weekly, all models: about 67.0% used (last reading 2026-12-07 00:17); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($26.06); rate 0.055% a dollar, measured from 260 readings.
 - Weekly, Fable: about 20.0% used (last reading 2026-12-07 00:10); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($4.41); rate 0.243% a dollar, measured from 7 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:13", "rate": 0.0547, "share": 3.86, "source": "measured from 259 readings", "spent": 1.0, "usd_today": 23.25, "week": 68.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:17", "rate": 0.0546, "share": 3.86, "source": "measured from 260 readings", "spent": 0.0, "usd_today": 26.06, "week": 67.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:13)
+## Process (today since 00:00, measured to the newest commit, 00:16)
 
-- **Mac**: 2 min idle with an item it may take in the queue, of 14 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 14 min watched (longest 1 min, from 00:13)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 14 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 14 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 14 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 14 min watched
+- **Mac**: 3 min idle with an item it may take in the queue, of 17 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 17 min watched (longest 1 min, from 00:13)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 17 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 17 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 17 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 17 min watched
 
 Items unclaimed over 10 minutes after they were queued: 22 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 14 min unclaimed, **14 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 16 min unclaimed, **17 min of them next for a free slot**
 
-Sessions that ended without a landed entry (0 of 3 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (1 of 4 builder and architect sessions on the Mac):
 
-- None.
+- Mac 6, 23:59-00:17, builder: A cold clone: does a stranger's first start work?
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
