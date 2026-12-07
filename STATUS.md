@@ -1,4 +1,4 @@
-Written 2026-12-07 00:17 by `tools/manage.py` from `origin/main` (12a112a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:18 by `tools/manage.py` from `origin/main` (b1a3eee), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -33,7 +33,7 @@ Written 2026-12-07 00:17 by `tools/manage.py` from `origin/main` (12a112a), the 
 - **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
 - **Mac 4** · Bea · item 113, the people's day T1: core/hours.gd and the hours file · since 00:12
 - **Mac 5** · Bea · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot ... · since 23:58
-- **Mac 6** · Bea · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers ... · since 23:59
+- **Mac 6** · Bea · The metro, step L8: the police, people aboard, and the map's marks (Ada's design · since 00:18
 - **PC** · Vera · Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look · since 00:12
 - **PC 2** · Bea · item 57, Stanehollow's pit in the map · since 00:08
 
@@ -41,7 +41,7 @@ Written 2026-12-07 00:17 by `tools/manage.py` from `origin/main` (12a112a), the 
 
 **Next for the PC:** [vera] Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleepers,  · [bea] (alongside) Stanehollow's pit in the map (Ada's design, Windows 83/84 (Sta · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design, · [bea] Player homes on the map: somewhere to take one (Ada's design, Iteration 21
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 44 min a slot would have sat idle (the Mac 44, the PC 0).
+**The pool** (work any idle slot may take, `tools/pool.py`): 5 lines (the Mac's 5, the PC's 0), next: P14 A modder's first hour: make a mod with data only, and write down what .... Today 2 pool sessions took up 63 min a slot would have sat idle (the Mac 63, the PC 0).
 
 **The sweep:** at Iteration 239 (86e190b), 92 of 96 passing, 88 min; **went red: `kerbs`**; also red: `ahead`, `twocopy`, `ways_region`; now sweeping 1ed42f3.
 
@@ -55,7 +55,7 @@ Written 2026-12-07 00:17 by `tools/manage.py` from `origin/main` (12a112a), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2
 
 ## Needs attention
 
@@ -65,13 +65,13 @@ Written 2026-12-07 00:17 by `tools/manage.py` from `origin/main` (12a112a), the 
 
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with  · since 23:25
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15).  · since 23:58
-- Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia,  · since 23:59
 - PC 2 · item 57, Stanehollow's pit in the map · since 00:09
 - Mac 4 · item 113, the people's day T1: core/hours.gd and the hours file · since 00:12
 - Mac 2 · item 118, the people's day T5: shops and the pub, open and shut (the k · since 00:16
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 00:17 · Iteration 269 (2026-12-07 00:16): a stranger's first start, from a cold clone · the Mac (builder, the sweep covers it)
 - 00:12 · Iteration 268 (2026-12-07 00:12): the metro L7: the train meets things · the Mac (builder)
 - 00:11 · Iteration 267 (2026-12-07 00:11): broken files on disk, and the game starts anyway · the Mac (builder)
 - 00:10 · Iteration 266 (2026-12-07 00:10): the people's day: what the town does by the hour (a desi · the Mac (architect, the sweep covers it)
@@ -342,26 +342,26 @@ Written 2026-12-07 00:17 by `tools/manage.py` from `origin/main` (12a112a), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:17", "rate": 0.0546, "share": 3.86, "source": "measured from 260 readings", "spent": 0.0, "usd_today": 26.06, "week": 67.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:16)
+## Process (today since 00:00, measured to the newest commit, 00:17)
 
-- **Mac**: 3 min idle with an item it may take in the queue, of 17 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 17 min watched (longest 1 min, from 00:13)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 17 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 17 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 17 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 17 min watched
+- **Mac**: 3 min idle with an item it may take in the queue, of 18 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 18 min watched (longest 1 min, from 00:13)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 18 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 18 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 18 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 18 min watched
 
 Items unclaimed over 10 minutes after they were queued: 22 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 16 min unclaimed, **17 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 18 min unclaimed, **18 min of them next for a free slot**
 
-Sessions that ended without a landed entry (1 of 4 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 4 builder and architect sessions on the Mac):
 
-- Mac 6, 23:59-00:17, builder: A cold clone: does a stranger's first start work?
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $17.72 over 3 landed Iteration entries: $5.91 each, of which builders and architects $5.61 each
+- The Mac: $20.53 over 4 landed Iteration entries: $5.13 each, of which builders and architects $4.91 each
 - The PC: $5.53 over 1 landed Windows entries: $5.53 each, of which builders and architects $5.53 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
