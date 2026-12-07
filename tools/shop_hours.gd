@@ -156,7 +156,12 @@ func run(m: Node) -> void:
 	var witness: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), _v(place["in"]) + _inward() * 1.5 + Vector3(0, 0.1, 0)), "path": [_v(place["in"])], "transient": true})
 	await _wait(2.5)
 	var heat2 := float(cops.heat.get(1, 0.0)) if cops != null else -1.0
-	_check(witness != null and heat2 >= 1.0, "S10 trespass seen: a town person stood inside with the host: heat %.1f (at least 1)" % heat2)
+	if heat2 < 1.0 or heat0 != 0.0:          # (what to look at when S9 or S10 fails: Iteration 289 found a keeper seeing the closing tick this way)
+		for body: Node3D in get_tree().get_nodes_in_group("npcs"):
+			print("SHOPHOURS note: S10 a person %s at %.1f m, dead %s, knocked %.1f, frozen %s, keeper %s" % [body.name, body.global_position.distance_to(me.global_position), body.dead, body.knocked, body.freeze, body.get_meta("keeper", "-")])
+		print("SHOPHOURS note: S10 the keepers %s, the host at %s, inside %s" % [str(keeper.stats), me.global_position, not keeper.place_at(me.global_position).is_empty()])
+	_check(witness != null and heat2 >= 1.0, "S10 trespass seen: a town person stood inside with the host: heat %.1f (at least 1); the witness %s m from the host; the police's last \"%s\"" % [heat2,
+		("%.1f" % witness.global_position.distance_to(me.global_position)) if is_instance_valid(witness) else "gone", str(cops.stats.get("last_unseen", "")) if cops != null else ""])
 	if cops != null:
 		cops.heat.erase(1)
 	if is_instance_valid(witness):

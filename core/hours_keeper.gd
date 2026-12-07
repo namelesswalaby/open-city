@@ -17,6 +17,20 @@ extends Node
 ## - **Trespass.** The host raises the event "trespass" {by} for a player inside a shut one, once a
 ##   second; mods/base/crimes/trespass.json makes it a crime only when somebody sees (R8: at 03:00
 ##   nobody does).
+## - **A keeper** (T8b): while a shop is open and stood near a player, the host puts one town person
+##   (the file's "keeper": "npc", stood "back" metres off the wall across from the door) behind the
+##   counter: an ordinary spawned person, so every guest sees them and they are a witness like any
+##   other. When the shop shuts they are gone. One a shop; one killed or run off is not replaced
+##   until the shop has shut and opened again.
+## - **Breaking in** (T8b): the shutter is a lock (core/shop_lock.gd). On the host a shot or a hard
+##   hit (the file's "lock": "least" harm or more a hit, "health" in all) or a car at "rammed" m/s
+##   breaks it: the door is no longer solid on any machine (the broken doors are shared, Net.shared
+##   "hours_broken", the one thing this sends), the shutter is not drawn, and the bell rings for
+##   "bell" seconds: the host raises "break_in" {by, place, trade, at} at once and every 2 s while it
+##   rings, and mods/base/crimes/break_in.json makes it a crime only when somebody is within hearing
+##   of the bell (a person, an officer, a cruiser: police.gd, "heard"). Every machine rings it too,
+##   from the shared list: the lock's "sound" (sounds/shop_bell.wav, a swappable file) over and over
+##   at the door for "bell" seconds. The lock is whole again when the shop next opens.
 ## - The rule base:town_hours at 0 opens every door (R9). Doors are stood within the file's "near"
 ##   metres of a player and taken away past "far".
 ##
@@ -24,6 +38,9 @@ extends Node
 
 const Hours := preload("res://core/hours.gd")
 const DoorBox := preload("res://core/door_box.gd")
+const ShopLock := preload("res://core/shop_lock.gd")
+const BROKEN := "hours_broken"   # Net.shared: door key -> trade, the locks broken and not yet mended
+const RING_EVERY := 2.0          # the host raises "break_in" this often while a bell rings
 const MapBuilder := preload("res://core/map_builder.gd")
 
 const EVERY := 0.25              # seconds between looks
@@ -39,6 +56,15 @@ var doors: Dictionary = {}       # key -> {key, cell, building, trade, rect, flo
 var shut_on_host_only := false   # tools/shop_hours.gd --shophours-break=hostonly: a guest never shuts (the check must fail)
 var no_let_out := false          # tools/shop_hours.gd --shophours-break=trap: nobody inside is let through (the check must fail)
 var trespass_raised := 0         # host: "trespass" events raised (for the checks)
+var keeper_def: Dictionary = {}  # the file's "keeper": {"npc", "back"} (none: no keepers)
+var lock_def: Dictionary = {"health": 50.0, "least": 20.0, "rammed": 5.0, "bell": 60.0}
+var keepers: Dictionary = {}     # host: building key -> the keeper's node (a freed one is not replaced till shut)
+var always_keeper := false       # tools/hours.gd --hours=keeper --hours-keeper-always: the keeper stays at night (the check must fail)
+var stats := {"keepers_in": 0, "keepers_out": 0, "break_ins": 0, "bells": 0}
+var _harm: Dictionary = {}       # host: door key -> the lock's harm so far
+var _bells: Dictionary = {}      # host: door key -> {until, by, at, building, trade, next}
+var _ringing: Dictionary = {}    # every machine: door key -> {until, player}: the bell heard here
+var _rung: Dictionary = {}       # every machine: door keys whose bell has rung for this break (till it is mended)
 var _look := 0.0
 var _trespass_at: Dictionary = {}
 var _shutter: StandardMaterial3D
@@ -53,6 +79,11 @@ func setup(m: Node) -> void:
 	places = f.get("places", {})
 	near = float(f.get("near", near))
 	far = float(f.get("far", far))
+	if not Net.shared_changed.is_connected(_on_shared):
+		Net.shared_changed.connect(_on_shared)
+	keeper_def = f.get("keeper", {})
+	if f.get("lock") is Dictionary:
+		lock_def.merge(f["lock"], true)
 	if f.has("shutter"):
 		_shutter_look().albedo_color = Color.from_string(str(f["shutter"]), Color(0.35, 0.36, 0.38))
 
@@ -119,12 +150,14 @@ func _physics_process(delta: float) -> void:
 	var hour := hour_now()
 	var keep := keeping()
 	var host := multiplayer.is_server()
+	var broken: Dictionary = Net.shared.get(BROKEN, {})
 	for key in doors:
 		var d: Dictionary = doors[key]
 		var shut := keep and not open_at(d["trade"], hour)
 		if shut_on_host_only and not host:
 			shut = false
-		DoorBox.set_shut(d["box"], shut)
+		d["closed"] = shut
+		DoorBox.set_shut(d["box"], shut and not broken.has(key))
 		_light_sign(d, not shut)
 		for p in main.players.get_children():
 			var at: Vector3 = (p as Node3D).global_position
@@ -133,7 +166,10 @@ func _physics_process(delta: float) -> void:
 			elif not _inside(d, at, LET_OUT_PAST):
 				DoorBox.let_through(d["box"], p, false)
 	if host:
+		_keepers()             # (first: a keeper is gone before the trespass is looked at, so the closing tick's keeper never sees a shopper at closing)
 		_trespass()
+		_mend(broken, hour, keep)
+		_ring()
 
 
 ## Is a point on this place's floor (its building's rectangle grown by `grow`, between floor and roof)?
@@ -149,9 +185,183 @@ func place_at(at: Vector3) -> Dictionary:
 	return {}
 
 
-## Is this place shut now, on this machine?
+## Is this place shut now, on this machine? (Shut by the hour, its lock broken or not.)
 func is_shut(d: Dictionary) -> bool:
-	return bool((d["box"] as Dictionary)["shut"])
+	return bool(d.get("closed", (d["box"] as Dictionary)["shut"]))
+
+
+## Is this door's lock broken (on this machine, from what the host shared)?
+func is_broken(key: String) -> bool:
+	return (Net.shared.get(BROKEN, {}) as Dictionary).has(key)
+
+
+## The building's key ("cx,cz:i") of a door's key ("cx,cz:i:j").
+static func building_key(key: String) -> String:
+	return key.substr(0, key.rfind(":"))
+
+
+## Host: a keeper behind the counter of every open shop stood near a player; gone when it shuts.
+func _keepers() -> void:
+	var npc := str(keeper_def.get("npc", ""))
+	var open_now: Dictionary = {}       # building key -> its first door's record
+	for key in doors:
+		var d: Dictionary = doors[key]
+		if (not bool(d.get("closed", false)) or always_keeper) and not open_now.has(building_key(key)):
+			open_now[building_key(key)] = d
+	for bk in keepers.keys():
+		if not open_now.has(bk):
+			var n = keepers[bk]
+			if is_instance_valid(n) and not bool(n.get("dead")):
+				(n as Node).remove_from_group("npcs")      # (no longer a witness this frame: queue_free waits for its end)
+				(n as Node).queue_free()
+				stats["keepers_out"] += 1
+			keepers.erase(bk)
+	if npc == "" or not Mods.defs.has(npc):
+		return
+	for bk in open_now:
+		if keepers.has(bk):
+			continue
+		var d: Dictionary = open_now[bk]
+		var at := behind_counter(d)
+		var face := Vector3(d["door_at"].x, at.y, d["door_at"].z)
+		var xf := Transform3D(Basis(), at)
+		if face.distance_to(at) > 0.1:
+			xf = xf.looking_at(face, Vector3.UP, true)
+		var n: Node = main.spawn_entity({"id": npc, "xform": xf, "path": [at], "transient": true, "armed": false})
+		keepers[bk] = n
+		if n != null:
+			n.set_meta("keeper", bk)
+			n.set_meta("role", "keeper")
+			stats["keepers_in"] += 1
+
+
+## Where a place's keeper stands: across the floor from its door, "back" metres off the far wall.
+func behind_counter(d: Dictionary) -> Vector3:
+	var r: Rect2 = d["rect"]
+	var c := r.get_center()
+	var door := Vector2(d["door_at"].x, d["door_at"].z)
+	var dir := (c - door).normalized() if c.distance_to(door) > 0.01 else Vector2(0, 1)
+	var half := absf(dir.x) * r.size.x * 0.5 + absf(dir.y) * r.size.y * 0.5
+	var p := c + dir * maxf(half - float(keeper_def.get("back", 1.2)), 0.0)
+	return Vector3(p.x, float(d["floor"]) + 0.95, p.y)
+
+
+## Host: a lock hit (core/shop_lock.gd). Harm under "least" a hit does nothing; "health" in all breaks it.
+func lock_hit(key: String, amount: float, by: int) -> void:
+	var d: Dictionary = doors.get(key, {})
+	if d.is_empty() or not bool(d.get("closed", false)) or is_broken(key) or amount < float(lock_def["least"]):
+		return
+	_harm[key] = float(_harm.get(key, 0.0)) + amount
+	if float(_harm[key]) >= float(lock_def["health"]):
+		break_lock(key, by)
+
+
+## Host: a car into a shut shutter: at "rammed" m/s or faster it breaks and the car goes through.
+func lock_rammed(key: String, way: Vector3, by: int) -> bool:
+	var d: Dictionary = doors.get(key, {})
+	if d.is_empty() or not bool(d.get("closed", false)) or is_broken(key) or way.length() < float(lock_def["rammed"]):
+		return false
+	break_lock(key, by)
+	return true
+
+
+## Host: the lock broken: the door open on every machine, the bell rung.
+func break_lock(key: String, by: int) -> void:
+	var d: Dictionary = doors.get(key, {})
+	if d.is_empty() or not multiplayer.is_server():
+		return
+	var broken: Dictionary = (Net.shared.get(BROKEN, {}) as Dictionary).duplicate()
+	broken[key] = d["trade"]
+	Net.share(BROKEN, broken)
+	DoorBox.set_shut(d["box"], false)
+	_harm.erase(key)
+	stats["break_ins"] += 1
+	_bells[key] = {"until": _now() + float(lock_def["bell"]), "by": by, "at": d["door_at"], "building": d["building"], "trade": d["trade"], "next": 0.0}
+	Hooks.emit("bell_rung", {"at": d["door_at"], "place": d["building"], "seconds": float(lock_def["bell"])})
+
+
+## Host: every ringing bell raises "break_in" now and then (the crime file's cooldown keeps it to one).
+func _ring() -> void:
+	var now := _now()
+	for key in _bells.keys():
+		var b: Dictionary = _bells[key]
+		if now > float(b["until"]):
+			_bells.erase(key)
+			continue
+		if now >= float(b["next"]):
+			b["next"] = now + RING_EVERY
+			stats["bells"] += 1
+			Hooks.emit("break_in", {"by": int(b["by"]), "place": b["building"], "trade": b["trade"], "at": b["at"]})
+
+
+## Host: a broken lock is whole again once its shop is open (or the town keeps no hours).
+func _mend(broken: Dictionary, hour: float, keep: bool) -> void:
+	var left := broken.duplicate()
+	for key in broken:
+		if not keep or open_at(str(broken[key]), hour):
+			left.erase(key)
+			_bells.erase(key)
+	if left.size() != broken.size():
+		Net.share(BROKEN, left)
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## Every machine: a lock newly broken (the host's shared list) rings its bell here for "bell"
+## seconds, the lock's "sound" played over and over at the door; a mended one is quiet.
+func _on_shared(k: String, value) -> void:
+	if k != BROKEN or not value is Dictionary:
+		return
+	for key in value:
+		if not _rung.has(key):
+			_start_bell(str(key))
+	for key in _rung.keys():
+		if not (value as Dictionary).has(key):
+			_rung.erase(key)
+			_stop_bell(key)
+
+
+## Is this door's bell ringing on this machine?
+func bell_ringing(key: String) -> bool:
+	return _ringing.has(key)
+
+
+func _start_bell(key: String) -> void:
+	_rung[key] = true
+	var ring := {"until": _now() + float(lock_def["bell"]), "player": null}
+	_ringing[key] = ring
+	var d: Dictionary = doors.get(key, {})
+	if d.is_empty() or DisplayServer.get_name() == "headless" or not is_instance_valid((d["box"] as Dictionary)["body"]):
+		return
+	var stream: AudioStream = Mods.sound(Mods.dir_of("base").path_join(str(lock_def.get("sound", "sounds/shop_bell.wav"))))   # (read from the file: swap it for a recording)
+	if stream == null:
+		return
+	var s := AudioStreamPlayer3D.new()
+	s.name = "Bell"
+	s.stream = stream
+	s.bus = "Effects" if AudioServer.get_bus_index("Effects") >= 0 else "Master"
+	((d["box"] as Dictionary)["body"] as Node3D).get_parent().add_child(s)
+	s.finished.connect(func():
+		if _ringing.has(key) and is_instance_valid(s):
+			s.play())
+	s.play()
+	ring["player"] = s
+
+
+func _stop_bell(key: String) -> void:
+	var ring: Dictionary = _ringing.get(key, {})
+	_ringing.erase(key)
+	if is_instance_valid(ring.get("player")):
+		(ring["player"] as Node).queue_free()
+
+
+func _process(_delta: float) -> void:
+	var now := _now()
+	for key in _ringing.keys():
+		if now > float(_ringing[key]["until"]):
+			_stop_bell(key)
 
 
 ## Host: a player inside a shut place is trespassing; the crime file says whether anybody saw.
@@ -234,7 +444,9 @@ func _make(key: String, k: Vector2i, b: Dictionary, trade: String, c: Vector2) -
 		holder.name = "Shop_%s_%d" % [key.replace(",", "_").replace(":", "_").replace("-", "m"), j]
 		add_child(holder)
 		holder.global_position = list[j]["at"]
-		var box := DoorBox.make(holder, list[j]["size"], _shutter_look(), "Shutter")
+		var box := DoorBox.make(holder, list[j]["size"], _shutter_look(), "Shutter", ShopLock)
+		(box["body"] as Node).set("keeper", self)
+		(box["body"] as Node).set("key", "%s:%d" % [key, j])
 		var sign := _make_sign(holder, list[j]["size"], trade)
 		doors["%s:%d" % [key, j]] = {"key": "%s:%d" % [key, j], "cell": k, "building": str(b.get("id", "")), "trade": trade, "rect": rect,
 			"floor": origin.y, "top": origin.y + float(size[1]), "box": box, "sign": sign, "at": Vector2(list[j]["at"].x, list[j]["at"].z),

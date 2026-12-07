@@ -9,9 +9,11 @@ extends RefCounted
 ##     DoorBox.set_shut(d, true)
 ##     DoorBox.let_through(d, body, true)
 
-## A new doorway box under `parent`, open (not solid, not drawn). `size` is the gap's box.
-static func make(parent: Node3D, size: Vector3, look: Material, name: String = "DoorLeaf") -> Dictionary:
-	var body := StaticBody3D.new()
+## A new doorway box under `parent`, open (not solid, not drawn). `size` is the gap's box. `body_script`
+## (a script extending StaticBody3D, or null) makes the body something more: a shop's lock that a shot
+## or a ram breaks (core/shop_lock.gd).
+static func make(parent: Node3D, size: Vector3, look: Material, name: String = "DoorLeaf", body_script: Script = null) -> Dictionary:
+	var body: StaticBody3D = StaticBody3D.new() if body_script == null else body_script.new()
 	body.name = name
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()

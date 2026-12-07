@@ -15,6 +15,8 @@ extends Node
 ##   prop_grabbed    {entity, by}
 ##   prop_released   {entity, by, frozen}
 ##   prop_broken     {entity, cause}
+##   bell_rung       {at, place, seconds}   a shut shop's lock was broken and its bell rings (host; core/hours_keeper.gd)
+##   break_in        {by, place, trade, at} raised at once and every 2 s while that bell rings (host; crimes/break_in.json)
 ##   thing_broken    {key, id, at, by}   a street thing that "breaks" (a wooden fence) was broken (host; core/street_piece.gd)
 ##   vehicle_entered {vehicle, driver}
 ##   vehicle_exited  {vehicle, driver}

@@ -35879,6 +35879,129 @@ bench. The Mac's trains already run on it: they are in the rim picture.
 **Backlog**: item 66 is done. Next for the quarry is the Mac's L10: the branch's trains, the change at
 College Hill, and the cut at the face.
 
+## Iteration 289 (2026-12-07 01:51): the people's day T8b: a keeper in a shop, breaking in, and the bell
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Pool P23, step T8b of Iteration 266's design (Part 4). An open shop now has somebody behind the counter,
+and they are gone when it shuts. A shut shop's shutter can be broken by shots, a hard blow or a car.
+Then its door stays open until morning, a bell rings on every machine, and it is a crime only if
+somebody is near enough to hear the bell.
+
+### What changed
+
+- **The keeper** (`core/hours_keeper.gd`, `hours/shops.json`'s new `keeper`: `npc`, `back`). While a
+  shop is open and stood near a player, the host spawns one ordinary town person (`base:pedestrian`,
+  unarmed, `role` and `keeper` metas) 1.2 m off the wall across from the door, facing it. Being an
+  ordinary spawned person, they reach every guest by the usual spawner and count as a witness like
+  anybody else. When the shop shuts, the keeper is freed. There is one keeper a shop. A keeper who is
+  killed or runs off is not replaced until the shop has shut and opened again.
+  - The item named the shop scene's `trade` marker; that marker is still the PC's to place
+    (Iteration 272). So keepers stand where the keeper already finds doors: blocks made from data.
+- **Breaking in** (new `core/shop_lock.gd`; `shops.json`'s new `lock`). The shutter's body is now a
+  lock, through a new optional script argument to `core/door_box.gd`'s `make` (the home door is
+  unchanged). On the host:
+  - a shot or blow (`combat.damage` calls its `hurt`) of 20 harm or more (`least`) adds to its harm,
+    and 50 in all (`health`: two pistol rounds) breaks it;
+  - a car into it at 5 m/s or more (`rammed`, through `core/vehicle.gd`'s existing `rammed` call)
+    breaks it at once, and the car goes through.
+
+  A broken lock goes into `Net.shared["hours_broken"]`, the one thing this sends. On every machine the
+  door is then no longer solid and the shutter is not drawn, but the shop still counts as shut, so
+  being inside is still trespass when seen. When the shop next opens, the host takes the lock off the
+  list.
+- **The bell**:
+  - **The crime.** The host raises the new `break_in` event {by, place, trade, at} at once, and every
+    2 s for 60 s (the lock's `bell`). The new `mods/base/crimes/break_in.json` gives heat 2 with a 60 s
+    cooldown, so one break-in adds heat once.
+  - **Who hears it.** The crime file's new `"heard": 45` makes it a crime only when somebody is within
+    45 m of the door: a person on foot, an officer, a unit or a patrol. No clear line is needed. This
+    is a new key in `mods/base/scripts/police.gd` (`_unheard`), documented with the others at the top
+    of that script. The bell rings for a minute, so a cruiser that comes within hearing during that
+    minute still raises heat.
+  - **The sound.** Every machine rings the bell itself from the shared list:
+    `mods/base/sounds/shop_bell.wav`, the lock's `sound`, played over and over at the door for the
+    bell's minute. It is a synthesized stand-in, written by the new `tools/make_shop_bell_sound.py`:
+    an electric bell, its hammer striking an 1180 Hz gong 18 times a second, a seamless one-second
+    loop. Replace it with a recording of the same name and the game uses it. Listed in the sounds'
+    README.
+  - The new hooks `bell_rung` and `break_in` are added to `core/hooks.gd`'s list.
+- **A bug found and fixed on the way: a shopper at closing time got heat.** The first `--shophours`
+  run with keepers failed S10. On the closing tick, the keeper was still in the shop when the player
+  inside was first counted as trespassing, so the keeper "saw" it: heat 1. Its 30 s cooldown then hid
+  S10's real witness. Two changes fix it:
+  - the keepers are now dismissed before the trespass is looked at;
+  - a dismissed keeper leaves the `npcs` group at once, because `queue_free` waits for the end of the
+    frame.
+
+  `tools/shop_hours.gd`'s S10 line now gives the witness's distance and the police's last word, and
+  lists the people about when S9 or S10 fails.
+- **The check, `tools/hours.gd --hours=keeper`**, host and guest, 7 verdicts. It is described at the
+  top of the tool, has a row in `CONTRIBUTING.md` and a line in `tools/sweep.json`. Its breaks are:
+  - `--hours-keeper-always`: the keeper stays at night;
+  - `--hours-bell-deaf`: `heard` taken out of the crime file.
+
+### What was verified
+
+- **`--hours=keeper`, host and guest: `HOURS: PASS (7 verdicts)`**, both copies exit 0, after the rebase
+  onto Iteration 288:
+  - keeper at 12:00: 1 alive inside the shop (shop_s4, square (3, 0)), role `keeper`.
+  - the guest's own machine: 1 inside, open.
+  - shopper at closing: inside with the keeper at 17:54; at 18:30 shut, trespass raised 3 times, heat
+    +0.0.
+  - 03:00: no keeper on the host or on the guest (keepers in 2, out 2).
+  - heard: a 10-harm blow left the lock whole; two 25-harm rounds broke it, the bell raised once, heat
+    +2.0, with a cruiser 20.1 m off and 0 people within 45 m.
+  - the guest's machine after the break: shut, broken, the box not solid, the bell ringing. The bell
+    rang on the host too, and the sound file read.
+  - unheard: the lock mended at 12:00, the bell quiet, and the box solid again at 03:00. Rammed at
+    7 m/s it broke, heat +0.0 with 0 people, 0 patrols and 0 units about; the police said "unheard:
+    nobody within 45 m of the bell".
+- **Each break fails where it should:**
+  - `--hours-keeper-always`: FAIL, 3 of 6 (gone, heard, unheard). This run was before the closing
+    verdict was added.
+  - `--hours-bell-deaf`: FAIL, 1 of 6 (unheard, heat +2.0 with nobody near).
+  - The closing verdict itself, with the old order put back for one run (trespass before the keepers,
+    no group removal): FAIL, 1 of 7, heat +1.0.
+- **`--shophours`, host and guest: `SHOPHOURS: PASS`, 14 verdicts** with the fix. Before the fix it
+  failed S10 (heat 0.0) and, in a run with more printing, S9 (heat already 1.0, four officers about),
+  both explained above. With the keeper turned off in the data, it passed.
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after the rebase. The
+  first try after the rebase had `ERROR` lines for Windows 100's new models (`quarry_platform.glb` and
+  others), which were not yet imported in this checkout. After `--import` there were none.
+
+### What was not verified
+
+- **One unexplained run.** In 1 of 6 passing-code runs of `--hours=keeper`, two people stood within
+  45 m of the door at 03:00. That failed "heard" and "unheard", with heat +2.0 in the unheard case.
+  They were not identified: the people's rule is 0 and the keeper had gone. The verdicts now print
+  everybody near by name, so the next failure says who they are.
+- **`--homedoor` fails V11** ("the guest opened E (false)"), three runs out of three. It fails the same
+  way on the code as pulled, with this item's changes set aside, so it is not from this item. Its
+  home E now has a hull (`GunwaleLeft` in the guest's log), so it may come from the houseboat work.
+  Left for Claudia to queue.
+- **Nothing heard or seen in a window**: the bell is not played headless. Its loop's join, its level
+  and its 3D falloff were not listened to. The keeper standing behind the counter was not looked at.
+- A real shot from a player's gun at the shutter was not fired: the check calls `combat.damage` on
+  the shutter, which is what a shot's hit calls. A car's ram calls `rammed` directly. A blow from a
+  fist is under `least` by design. Whether the heaviest hand weapon breaks the lock was not tried.
+- The keeper is not out of the Pedestrians number (Part 4 wanted that): they are on top of it.
+- Shops that are scenes (Stanehollow's) get no keeper and no lock until they carry the doorway
+  marker (Iteration 272, for the PC).
+- A shop's glass front at floor level is still not a door, so breaking the glass gets you in without
+  a bell.
+- The two-copy test, and every other check, are left to the sweep.
+
+### Backlog (from this item)
+
+1. `--homedoor` V11 (above): find out why the guest's tap no longer opens E.
+2. A keeper's day: they come in through the door at opening and leave by it at closing, out of the
+   Pedestrians number (T8's "people who come out of a door").
+3. Something to take from a broken-into shop (there is no money yet), and the keeper's reaction to a
+   gun (they flee now, like anybody).
+4. The bell, the shutter and the sign drawn and heard properly (the PC's look; walaby's recording if
+   he wants one).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

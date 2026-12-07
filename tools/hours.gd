@@ -97,6 +97,24 @@ extends Node
 ##   sooner    the adopted patrol is there (within reach, or its crew out) sooner than a unit sent
 ##             for the same level with no patrol about
 ## Break: --hours-no-cruisers (the cruisers' curve ignored: wanted, 02:00, seen and sooner fail).
+##
+## --hours=keeper (T8b, a keeper in a shop, breaking in, and the bell), host and one guest, at the
+## nearest shop with a door to the spawn, nobody else about (the rules' people and traffic at 0):
+##     host:  -- --host --hours=keeper --port=N         (ends HOURS: PASS or FAIL)
+##     guest: -- --join=127.0.0.1 --hours=keeper --port=N
+##   keeper at 12:00   the host's keeper for the shop alive, inside its floor, role "keeper", alone
+##   guest sees        the guest's own machine: one person alive inside the shop, open
+##   closing           the host inside at 17:54 with the keeper; at 18:30 shut, trespass raised, no
+##                     heat (the keeper gone before the trespass is looked at), nobody left inside
+##   gone at 03:00     no keeper on the host or on the guest's machine
+##   heard             a 10 harm blow leaves the lock; two pistol rounds (combat.damage on the
+##                     shutter, as a shot's hit) break it, a cruiser (a police car in "patrols")
+##                     20 m off and nobody on foot within 45 m: heat
+##   guest's door      the guest's own machine: shut, its lock broken, the box no longer solid
+##   unheard           the lock whole again at 12:00 and solid at 03:00; rammed at 7 m/s with
+##                     nobody, no cruiser and no unit about: broken, no heat
+## Breaks (on the host): --hours-keeper-always (the keeper stays when the shop shuts: gone, heard
+## and unheard fail) and --hours-bell-deaf (crimes/break_in.json's "heard" taken out: unheard fails).
 
 const Hours := preload("res://core/hours.gd")
 const People := preload("res://core/people.gd")
@@ -134,6 +152,9 @@ func run(m: Node) -> void:
 			await _people_guest()
 			return
 		await _shift()
+		return
+	if OS.get_cmdline_user_args().has("--hours=keeper"):
+		await _keeper()
 		return
 	var mode := ""
 	for arg: String in OS.get_cmdline_user_args():
@@ -1776,3 +1797,271 @@ func _watch_walk(city: Node, marks: Dictionary, secs: float) -> void:
 				m["moving"] += 1
 			if _in_the_road(city, n.global_position):
 				m["road"] += 1
+
+
+# --- step T8b: a keeper in a shop, breaking in, and the bell (--hours=keeper) ------------------
+
+var _kplace: Dictionary = {}        # {key, block, building, trade, aside: [x, y, z], out: [x, z]}
+var _kn := 0
+var _kfrom_guest: Dictionary = {}
+
+
+## Who (people not dead) are within `r` of `at`, by name, keeper or not, and how far.
+func _who_near(at: Vector3, r: float) -> String:
+	var out: Array = []
+	for body: Node3D in get_tree().get_nodes_in_group("npcs"):
+		if is_instance_valid(body) and not body.dead and body.global_position.distance_to(at) <= r:
+			out.append("%s %.1f m%s" % [body.name, body.global_position.distance_to(at), " (keeper)" if body.has_meta("keeper") else ""])
+	return ", ".join(out)
+
+
+## The nearest shop with a door to the spawn, from the blocks' records (host).
+func _keeper_place(keeper: Node) -> Dictionary:
+	var s: Array = main.map.get("spawn", [0, 1, 6])
+	var spawn := Vector2(float(s[0]), float(s[2]))
+	var cs: float = main.city.cell_size
+	var best := {}
+	var best_d := INF
+	for k: Vector2i in main.city.cells:
+		var cell: Dictionary = main.city.cells[k]
+		var block_id := str(cell.get("block_id", ""))
+		if not keeper.places.has(block_id) or Vector2(k.x * cs, k.y * cs).distance_to(spawn) > 1500.0:
+			continue
+		var bs: Array = cell["block"].get("buildings", [])
+		for i in bs.size():
+			var b: Dictionary = bs[i]
+			if keeper.trade_of(block_id, b) != "shop":
+				continue
+			var p: Array = b["pos"]
+			var c := Vector2(k.x * cs + float(p[0]), k.y * cs + float(p[2]))
+			var list: Array = keeper.doors_of(b, Vector3(c.x, main.city.surface(c.x, c.y), c.y))
+			if list.is_empty() or c.distance_to(spawn) >= best_d:
+				continue
+			best_d = c.distance_to(spawn)
+			var door: Vector3 = list[0]["at"]
+			var out := Vector2(door.x - c.x, door.z - c.y).normalized()
+			var side := Vector2(out.y, -out.x)
+			var aside := Vector2(door.x, door.z) + out * 4.0 + side * 3.0
+			best = {"key": "%d,%d:%d:0" % [k.x, k.y, i], "block": block_id, "building": str(b.get("id", "")), "trade": "shop",
+				"aside": [aside.x, main.city.surface(aside.x, aside.y) + 1.0, aside.y], "out": [out.x, out.y]}
+	return best
+
+
+## Town people alive inside the place's floor, on this machine (-1: the place is not stood here).
+func _inside_place(keeper: Node) -> int:
+	var d: Dictionary = keeper.doors.get(str(_kplace.get("key", "")), {})
+	if d.is_empty():
+		return -1
+	var alive := 0
+	for body: Node3D in get_tree().get_nodes_in_group("npcs"):
+		if is_instance_valid(body) and not body.dead and keeper._inside(d, body.global_position, 0.0):
+			alive += 1
+	return alive
+
+
+## What this machine sees of the place: people inside, shut, broken, the box solid.
+func _keeper_see(keeper: Node) -> Dictionary:
+	var key := str(_kplace.get("key", ""))
+	var d: Dictionary = keeper.doors.get(key, {})
+	if d.is_empty():
+		return {"stood": false}
+	var shape: CollisionShape3D = (d["box"] as Dictionary)["shape"]
+	return {"stood": true, "inside": _inside_place(keeper), "shut": keeper.is_shut(d), "broken": keeper.is_broken(key),
+		"solid": not shape.disabled, "ringing": keeper.bell_ringing(key), "hour": keeper.hour_now()}
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func keeper_guest_says(step: String, report: Dictionary) -> void:
+	if multiplayer.is_server():
+		_kfrom_guest[step] = report
+
+
+func _kstep(step: String) -> Dictionary:
+	_kn += 1
+	_kfrom_guest.erase(step)
+	Net.share("hourscheck_keeper_step", {"step": step, "n": _kn})
+	var t := 0.0
+	while not _kfrom_guest.has(step) and t < 15.0:
+		await _pause(0.1)
+		t += 0.1
+	return _kfrom_guest.get(step, {})
+
+
+func _keeper() -> void:
+	var keeper: Node = main.hours_keeper
+	if not multiplayer.is_server():
+		await _keeper_guest(keeper)
+		return
+	var args := OS.get_cmdline_user_args()
+	keeper.always_keeper = args.has("--hours-keeper-always")
+	if keeper.always_keeper:
+		print("HOURS: the break: --hours-keeper-always (the keeper stays when the shop shuts)")
+	if args.has("--hours-bell-deaf"):
+		print("HOURS: the break: --hours-bell-deaf (breaking in is a crime whoever is near: 'heard' taken out)")
+		var crimes: Dictionary = Mods.data("crimes")
+		for id in crimes:
+			if str(crimes[id].get("event", "")) == "break_in":
+				(crimes[id] as Dictionary).erase("heard")      # (the police hold the same dictionary)
+	var police: Node = Hooks.get_node("base_police")
+	var me: Node3D = main.local_player()
+	Rules.set_value("base:respawn_on_click", false)
+	Rules.set_value("base:police", 1)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 12.0)
+	_kplace = _keeper_place(keeper)
+	if _kplace.is_empty():
+		_verdict("a shop", false, "no shop with a door near the spawn")
+		_keeper_end()
+		return
+	Net.share("hourscheck_keeper_place", _kplace)
+	var aside := Vector3(float(_kplace["aside"][0]), float(_kplace["aside"][1]), float(_kplace["aside"][2]))
+	me.teleport(aside)
+	var t := 0.0
+	while main.players.get_child_count() < 2 and t < 60.0:
+		await _pause(0.25)
+		t += 0.25
+	if main.players.get_child_count() < 2:
+		_verdict("a guest", false, "no guest joined in 60 s")
+		_keeper_end()
+		return
+	t = 0.0
+	while _inside_place(keeper) < 1 and t < 30.0:
+		await _pause(0.25)
+		t += 0.25
+	await _pause(2.0)
+	print("HOURS keeper: the place is %s, building %s, door %s" % [_kplace["block"], _kplace["building"], _kplace["key"]])
+	var bk: String = keeper.building_key(_kplace["key"])
+
+	# noon: the keeper behind the counter, on the host and as the guest sees it
+	var n = keeper.keepers.get(bk)
+	var here := _inside_place(keeper)
+	var role := str(n.get_meta("role", "")) if is_instance_valid(n) else ""
+	_verdict("keeper at 12:00", is_instance_valid(n) and not n.dead and here == 1 and role == "keeper",
+		"keeper %s (role '%s'), %d alive inside the shop on the host (waited %.1f s)" % [n.name if is_instance_valid(n) else "none", role, here, t])
+	var told := await _kstep("see")
+	_verdict("guest sees the keeper", bool(told.get("stood", false)) and int(told.get("inside", 0)) == 1 and not bool(told.get("shut", true)),
+		"the guest's own machine: %s" % str(told))
+
+	# a shopper inside at closing, the keeper there until then: shut, trespass raised, nobody sees
+	var rec: Dictionary = keeper.doors[_kplace["key"]]
+	var mid: Vector2 = (rec["rect"] as Rect2).get_center()
+	Rules.set_value("base:time_of_day", 17.9)
+	await _pause(1.0)
+	me.teleport(Vector3(mid.x, float(rec["floor"]) + 1.0, mid.y))
+	await _pause(1.0)
+	police.heat.clear()
+	police._crime_at.clear()
+	var with_keeper := _inside_place(keeper)
+	var raised: int = keeper.trespass_raised
+	Rules.set_value("base:time_of_day", 18.5)
+	await _pause(2.5)
+	var closing_heat := float(police.heat.get(1, 0.0))
+	_verdict("shopper at closing", with_keeper == 1 and keeper.trespass_raised > raised and closing_heat == 0.0 and _inside_place(keeper) == 0,
+		"inside with %d keeper at 17:54; at 18:30 shut %s, trespass raised %d times, heat %+.1f, %d left inside (%s)" % [with_keeper, keeper.is_shut(rec), keeper.trespass_raised - raised, closing_heat, _inside_place(keeper), str(police.stats.get("last_unseen", ""))])
+	me.teleport(aside)
+	police.heat.clear()
+	police._crime_at.clear()
+	await _pause(1.0)
+
+	# three in the morning: gone
+	Rules.set_value("base:time_of_day", 3.0)
+	await _pause(2.0)
+	here = _inside_place(keeper)
+	told = await _kstep("see")
+	_verdict("keeper gone at 03:00", not keeper.keepers.has(bk) and here == 0 and bool(told.get("shut", false)) and int(told.get("inside", -1)) == 0,
+		"host: %d alive inside, keeper listed %s (in %d, out %d); the guest: %s" % [here, keeper.keepers.has(bk), int(keeper.stats["keepers_in"]), int(keeper.stats["keepers_out"]), str(told)])
+
+	# the lock: a light blow does nothing; two pistol rounds break it, with a cruiser 20 m off
+	var d: Dictionary = keeper.doors[_kplace["key"]]
+	var body: Node = (d["box"] as Dictionary)["body"]
+	var door: Vector3 = d["door_at"]
+	var out := Vector3(float(_kplace["out"][0]), 0, float(_kplace["out"][1]))
+	var car: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), main.ground(door + out * 20.0 + Vector3.UP)), "transient": true})
+	if car != null:
+		car.add_to_group("patrols")
+		car.set_meta("patrol", true)
+	await _pause(1.0)
+	police.heat.clear()
+	police._crime_at.clear()
+	main.combat.damage(body, 10.0, 1, {"weapon": "base:fists"})
+	var light_broke: bool = keeper.is_broken(_kplace["key"])
+	main.combat.damage(body, 25.0, 1, {"weapon": "base:pistol", "at": door, "dir": -out})
+	main.combat.damage(body, 25.0, 1, {"weapon": "base:pistol", "at": door, "dir": -out})
+	await _pause(1.0)
+	var heat := float(police.heat.get(1, 0.0))
+	var people := _people_near(door, 45.0)
+	var cdist: float = car.global_position.distance_to(door) if car != null else INF
+	_verdict("break-in heard by a cruiser", not light_broke and keeper.is_broken(_kplace["key"]) and heat > 0.0 and cdist <= 45.0 and people == 0,
+		"a 10 harm blow broke it %s; two rounds: broken %s, bells %d, heat %+.1f with a cruiser %.1f m from the door and %d people within 45 m [%s]" % [light_broke, keeper.is_broken(_kplace["key"]), int(keeper.stats["bells"]), heat, cdist, people, _who_near(door, 45.0)])
+	told = await _kstep("see")
+	var sound_path := Mods.dir_of("base").path_join(str(keeper.lock_def.get("sound", "")))
+	var sound_read: bool = Mods.sound(sound_path) != null
+	_verdict("guest's door open and its bell ringing after the break", bool(told.get("broken", false)) and not bool(told.get("solid", true)) and bool(told.get("shut", false))
+		and bool(told.get("ringing", false)) and keeper.bell_ringing(_kplace["key"]) and sound_read,
+		"the guest's own machine: %s; ringing on the host %s; the bell's sound %s read %s" % [str(told), keeper.bell_ringing(_kplace["key"]), keeper.lock_def.get("sound", ""), sound_read])
+
+	# mended when it opens; then rammed at 03:00 with nobody near: no heat
+	Rules.set_value("base:time_of_day", 12.0)
+	await _pause(1.0)
+	var mended: bool = not keeper.is_broken(_kplace["key"])
+	var quiet: bool = not keeper.bell_ringing(_kplace["key"])
+	if car != null:
+		car.remove_from_group("patrols")
+		for u in police.units.duplicate():
+			if u["node"] == car:
+				police.units.erase(u)
+		car.queue_free()
+	police.heat.clear()
+	police._crime_at.clear()
+	Rules.set_value("base:time_of_day", 3.0)
+	t = 0.0
+	while not police.units.is_empty() and t < 15.0:
+		await _pause(0.5)
+		t += 0.5
+	await _pause(2.0)
+	police.heat.clear()
+	var solid_again: bool = keeper.is_shut(d) and not ((d["box"] as Dictionary)["shape"] as CollisionShape3D).disabled
+	var rammed: bool = body.rammed(-out * 7.0, 1)
+	await _pause(1.0)
+	heat = float(police.heat.get(1, 0.0))
+	people = _people_near(door, 45.0)
+	var patrols := get_tree().get_nodes_in_group("patrols").size()
+	_verdict("break-in unheard with nobody near", mended and quiet and solid_again and rammed and keeper.is_broken(_kplace["key"]) and heat == 0.0 and people == 0 and patrols == 0 and police.units.is_empty(),
+		"mended at 12:00 %s (the bell quiet %s), solid again at 03:00 %s; rammed at 7 m/s: broken %s, heat %+.1f, %d people within 45 m, %d patrols, %d units (%s) [%s]" % [mended, quiet, solid_again, keeper.is_broken(_kplace["key"]), heat, people, patrols, police.units.size(), str(police.stats.get("last_unseen", "")), _who_near(door, 45.0)])
+	_keeper_end()
+
+
+func _keeper_end() -> void:
+	Net.share("hourscheck_keeper_step", {"step": "done", "n": _kn + 1})
+	await _pause(0.5)
+	if fails == 0:
+		print("HOURS: PASS (%d verdicts)" % verdicts)
+	else:
+		print("HOURS: FAIL (%d of %d verdicts)" % [fails, verdicts])
+	main.quit_quietly()
+
+
+func _keeper_guest(keeper: Node) -> void:
+	while not Net.shared.has("hourscheck_keeper_place"):
+		await get_tree().physics_frame
+	_kplace = Net.shared["hourscheck_keeper_place"]
+	var me: Node3D = main.local_player()
+	var aside := Vector3(float(_kplace["aside"][0]), float(_kplace["aside"][1]), float(_kplace["aside"][2]))
+	var out := Vector3(float(_kplace["out"][0]), 0, float(_kplace["out"][1]))
+	me.teleport(aside - Vector3(out.z, 0, -out.x) * 6.0)
+	var done := 0
+	while multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		var st: Dictionary = Net.shared.get("hourscheck_keeper_step", {})
+		if st.is_empty() or int(st.get("n", 0)) <= done:
+			await get_tree().physics_frame
+			continue
+		done = int(st["n"])
+		if str(st["step"]) == "done":
+			break
+		var report := _keeper_see(keeper)
+		print("HOURS guest: %s: %s" % [st["step"], str(report)])
+		keeper_guest_says.rpc_id(1, str(st["step"]), report)
+	print("HOURS guest: done")
+	get_tree().quit(0)

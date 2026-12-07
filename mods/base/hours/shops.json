@@ -1,5 +1,5 @@
 {
-  "about": "Shops and the pub, open and shut (core/hours.gd reads it, core/hours_keeper.gd acts on it; Iteration 266, the people's day, Part 4). 'trades': each trade's 'open' span, [from, until] by the game's clock (a pair past midnight is a night span; [0, 24] is always open), the pub's 'last_orders' hour (said, not yet acted on) and the colour of each trade's 'sign', the board over the door, lit while open. 'places': a kind of block -> which trade each of its buildings is ('*' for any building with a way in not named). Opening hours are looked up here by the block's kind and the building's id, never written into block files. A shut door is solid on every machine, drawn as a plain shutter ('shutter' is its colour), and lets out anybody inside; being inside a shut one is trespass when seen (crimes/trespass.json). Doors are stood for buildings within 'near' metres of a player and taken away past 'far'. A mod's shops.json replaces only the keys it names, whole. The rule base:town_hours off: every door open.",
+  "about": "Shops and the pub, open and shut (core/hours.gd reads it, core/hours_keeper.gd acts on it; Iteration 266, the people's day, Part 4). 'trades': each trade's 'open' span, [from, until] by the game's clock (a pair past midnight is a night span; [0, 24] is always open), the pub's 'last_orders' hour (said, not yet acted on) and the colour of each trade's 'sign', the board over the door, lit while open. 'places': a kind of block -> which trade each of its buildings is ('*' for any building with a way in not named). Opening hours are looked up here by the block's kind and the building's id, never written into block files. A shut door is solid on every machine, drawn as a plain shutter ('shutter' is its colour), and lets out anybody inside; being inside a shut one is trespass when seen (crimes/trespass.json). Doors are stood for buildings within 'near' metres of a player and taken away past 'far'. A mod's shops.json replaces only the keys it names, whole. The rule base:town_hours off: every door open. 'keeper' (the people's day T8b): the town person ('npc', a file in npcs/) the host stands behind the counter of each open shop near a player, 'back' metres off the wall across from the door; gone when it shuts. 'lock': a shut shutter breaks on the host under hits of 'least' harm or more adding up to 'health' (a pistol round does 25), or a car at 'rammed' m/s; the door is then open on every machine until the shop next opens, and its bell rings for 'bell' seconds (crimes/break_in.json: a crime when somebody is within hearing), its 'sound' (a file of the base mod, played over and over at the door on every machine; swap it for a recording).",
   "trades": {
     "shop":    { "open": [8, 18], "sign": "#ffe6a0" },
     "baker":   { "open": [5, 13], "sign": "#ffd080" },
@@ -13,6 +13,8 @@
     "base:stanehollow_pub": { "*": "pub" },
     "base:stanehollow_shops": { "*": "shop" }
   },
+  "keeper": { "npc": "base:pedestrian", "back": 1.2 },
+  "lock": { "least": 20, "health": 50, "rammed": 5.0, "bell": 60, "sound": "sounds/shop_bell.wav" },
   "shutter": "#5a5d60",
   "near": 110,
   "far": 160

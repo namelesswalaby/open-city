@@ -93,6 +93,11 @@ The metro train's files (made by tools/make_train_sounds.py, named in ../trains/
   train_chime.wav   One-shot, 1.4 s: the doors-closing chime, two notes (E5, B4), played as
                 the doors begin to shut. Peak -3 dBFS.
 
+shop_bell.wav  a loop, one second: an electric alarm bell, its hammer at 18 strikes a second on a
+                1180 Hz gong, with the coil's buzz. Rung at a shut shop's door while its broken
+                lock's bell rings (the people's day T8b; "bell" seconds in ../hours/shops.json's
+                "lock"), on every machine. Written by tools/make_shop_bell_sound.py. Peak -6 dBFS.
+
 Under the land: while the listener is in a metro tunnel or a station's hall, the buses "Cars"
 and "Effects" (every sound in the world) go through the bus "Tunnel": a reverb (about 1.8 s of
 tail, 20 ms pre-delay, its top damped) and a low-pass at 5 kHz. Its numbers are in

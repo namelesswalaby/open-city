@@ -15,6 +15,8 @@ extends Node
 ##                      "seen_within" metres (in police/, default 25) with a clear line to them,
 ##                      or a police vehicle that near; or somebody was in the thing (a car the
 ##                      game was driving, a car another player was in)
+##     "heard": 45      nothing unless somebody was within that many metres of the event's "at" (a
+##                      shop's bell): a person, an officer, a unit or a patrol, no clear line needed
 ## A crime against a person (hurt, knocked down, killed, a car taken from its driver) needs
 ## neither: the victim suffers it.
 ##
@@ -172,6 +174,8 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var by := int(info.get("by", 0))
 	if bool(crime.get("owned", false)) and thing != null and thing.has_meta("spawned_by"):
 		return "nobody's: player %d spawned it" % int(thing.get_meta("spawned_by"))
+	if crime.has("heard"):
+		return _unheard(info, float(crime["heard"]))
 	if not bool(crime.get("seen", false)):
 		return ""
 	if thing != null and thing.get("autopilot") == true and int(thing.get("driver_id")) == 0:
@@ -205,6 +209,30 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 		if space.intersect_ray(q).is_empty():
 			return ""
 	return "unseen: nobody within %d m saw player %d" % [int(within), by]
+
+
+## A crime file's "heard": metres. Why nobody heard it ("" if somebody did): a person on foot (an
+## officer too), a unit or a patrol among the traffic within that many metres of the event's "at"
+## (a shop's bell, core/hours_keeper.gd), no clear line needed; the doer's own place if it has none.
+func _unheard(info: Dictionary, within: float) -> String:
+	var at = info.get("at")
+	if not at is Vector3:
+		var main := get_tree().current_scene
+		var doer: Node3D = main.players.get_node_or_null(str(int(info.get("by", 0)))) if main != null and main.get("players") != null else null
+		if doer == null:
+			return "no doer"
+		at = doer.global_position
+	for u in units:
+		if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(at) <= within:
+			return ""
+	for car in get_tree().get_nodes_in_group("patrols"):
+		if is_instance_valid(car) and not car.wrecked and car.global_position.distance_to(at) <= within:
+			stats["patrol_heard"] = int(stats.get("patrol_heard", 0)) + 1
+			return ""
+	for body in get_tree().get_nodes_in_group("npcs"):
+		if is_instance_valid(body) and not body.dead and body.knocked <= 0.0 and body.global_position.distance_to(at) <= within:
+			return ""
+	return "unheard: nobody within %d m of the bell" % int(within)
 
 
 ## How much heat a second drains at this heat, out of sight: a level's worth in 1 / cool seconds.

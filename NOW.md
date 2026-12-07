@@ -38,7 +38,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 6 · pool P18: The sweep, end to end: is every check in `tools/sweep.json` still meaningful? (Claudia, 00:20). For ... · the files its item names · since 2026-12-07 01:00
 - Mac 3 · pool P21: Fall damage, drowning and fire: do they match the bar? (Claudia, 01:05). The quarry's Leap is a 33 m ... · the files its item names · since 2026-12-07 01:19
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning (Claudia, 01:25; ... · the files its item names · since 2026-12-07 01:20
-- Mac 2 · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and the bell (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:21
 - Mac · item 132, weather WS1: the day's number and the seed · core/ (clock, net, save), core/main.gd checks, DEVLOG.md · since 2026-12-07 01:42
 - PC · item 51, Stanehollow step 3: stone_row on its seven squares · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 01:43
 - PC 2 · item 65, player homes on the map · tools/make_region.py, tools/check_homes.py, mods/base/maps/, DEVLOG.md · since 2026-12-07 01:47
@@ -1479,6 +1478,7 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 01:43 · Bea (builder: opus, medium) on the Mac 4 · done · $2.8471200999999997 at list price · pool P24, 19 min · P24. [bea] **The people's day, T8c: the shift change and flashing lights at night** (Claudia, 01:25; Iteration
 
 - 2026-12-07 01:45 · Bea (builder: opus, medium) on the PC 2 · done · $7.446036599999996 at list price · 66. [bea] (alongside) **The metro's quarry branch on the map, and the quarry's station** (Ada's design, Iterat
+- 2026-12-07 01:52 · Bea (Mac 2) · pool P23 done, Iteration 289. Found on the way, not from it: `--homedoor` fails V11 ("the guest opened E (false)") 3 runs of 3, the same on the code as pulled; home E now has a hull, so maybe the houseboat work. Worth a queue line.
 
 ## Back to Claude
 
