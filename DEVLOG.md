@@ -28727,6 +28727,118 @@ Backlog: the queues in `NOW.md` hold the order. Owed from this entry: the true c
 interchange, with its ramps (Windows 57, Part 9, step 5); a street bridge at College Hill; the
 cut walls' look.
 
+## Iteration 237 (2026-12-06 21:32): the metro L6: aboard, a player kept in a moving thing's own space
+
+*Written by Claudia, on the Mac.*
+
+Item 98 (Ada's design, Iteration 228: M8, Part 7's L6; homes' S5 and H10 take this as done). A
+player standing in a moving thing (a train's car; later the houseboat, a bus, an airliner's cabin)
+is now kept in that thing's own space, and others draw them there.
+
+**What changed**
+
+- `core/aboard.gd` (new) holds all of it. A thing can be walked in when it is in the group
+  `walkable` with an `inside` box (an AABB in its own space) and the same node name on every
+  machine. A player has three new shared values (`core/player.gd`, synchronised from their own
+  machine with the rest): `aboard` (the thing's name, `""` when none), `aboard_at` (their feet in
+  its space) and `aboard_yaw` (their facing in its space).
+- **Their own machine** counts them aboard once they have stood on it or in it for a tenth of a
+  second, and lets go when they are 0.6 m out of its inside (a body's half-width and a floor's lip:
+  at 0.3 m the body was let go while it still stood on the floor's edge, found by A6 below). Each
+  step before the player's own move it **carries them by the thing's own move since the last step**,
+  place and facing (`"carry": "delta"`), with Godot's own floor-following switched off for them
+  while it does (`platform_floor_layers`), so the two never add up.
+- **Every other machine** draws an aboard player at the thing's place times `aboard_at`, every
+  frame and every physics step, so however late the network is they are never seen behind the car
+  or through its wall. It is switched on only while someone is aboard (and until what arrived
+  before they stepped off has been shown); otherwise the synchroniser's world place is left alone,
+  as before.
+- **The host takes a claim** only if its own last place for that player (before the claim) is
+  within 3 m of the thing's inside, and each place in its space within 1 m of it. A refused claim
+  is drawn at the world place the player sent, printed (`ABOARD refused ...`) and counted.
+- **Stepping off at speed keeps the speed.** The walk on foot set the body's speed from the keys
+  each step, so anything a moving floor gave was gone the step after leaving it. The thing's speed
+  at the feet is now kept (`_ride_v`) through the air and lost on the ground at 20 m/s². It is
+  taken over the last fifth of a second, not one step: a thing moved by the clock (as the train
+  will be, L5) moves unevenly from one physics step to the next, and one step's speed was 30% short
+  (15.3 m/s of 22). Put somewhere far from it (a respawn), nobody is flung.
+- The numbers are data: `"aboard"` in `mods/base/movement/on_foot.json` (`carry`, `moment`,
+  `claim_reach`, `margin`, `leave`, `ground_drag`), with their defaults in `core/movement.gd`.
+- `tools/aboard.gd` (new), the check, both copies: `-- --host --aboard --lag=150` and a guest
+  `-- --join=127.0.0.1 --aboard --lag=150` (`--port=N` on both beside another test). A test car
+  (2.7 m by 19.5 m inside, a door in one side) runs round a 150 m bend at 22 m/s, worked out on each
+  machine from the clock. Six verdicts, A1 to A6; ends `ABOARD: PASS` or `FAIL`. Made fault:
+  `--aboard-break=world` on the guest. `--aboard-carry=godot` measures Godot's following instead.
+- `core/main.gd`: the `--aboard` switch (two small additions, as for the other tools).
+
+**Godot's following of a moving floor, tried first and measured** (`--aboard-carry=godot` on both
+copies, the same lap): the host drifted **1.002 m** in the car's space over one lap of the 150 m
+bend, the guest **0.783 m** (the verdict is 0.05), and neither body was turned with the car: their
+facing in the car's space was up to **180°** out by the end of the lap. It also flung the host off
+the door at 27.0 m/s, faster than the car. So it fails, as the design feared, and the carry by the
+thing's own move is the one kept. That is not the design's heavier fallback (walking against a
+still twin of the car): the carry is exact in place and facing (2 mm a lap), so the twin is not
+needed for a car. A houseboat rolls and pitches; whether the same carry holds there is H10's to
+measure.
+
+**What was verified** (this checkout, headless, both copies on one machine, port 24641, lag 150 ms)
+
+- `-- --host --aboard` with a guest: **ABOARD: PASS** on the finished code, and on the run before
+  its last guard (a respawn out of a moving car not flung) was added. The finished code's run:
+  - A1: both aboard on their own machines, the guest's claim taken, refused 0 times.
+  - A2: the host's own lap (942 m, a full turn of the 150 m bend at 22 m/s): moved **0.002 m** in the
+    car's space (0.05), facing turned 0.00°, outside its inside 0 and not aboard 0 of 6384 frames.
+  - A3: the guest's own lap, standing parts: **0.002 m**, 0.00°, outside 0, off 0 of 4643 frames.
+  - A4: the host sees the guest standing at most **0.000 m** from where it is (0.3); crouch-walking up
+    and down the car, drawn 90 ms late and then at most **0.042 m** from where it was (0.3), over
+    6281 drawn frames; claims refused 0. (Before the delay is taken out the walk was 0.210 m off.
+    That is the network's delay, the same as on still ground: 75 ms of test lag plus the link. The
+    check finds the delay that fits best, 0 to 400 ms, and judges what is left, so a place wrong in
+    the car's space shows and a late one does not. At full pace, 5 m/s, the delay alone would be
+    0.375 m.)
+  - A5: a claim from 149 m away refused, the guest drawn at least 148.7 m from the car.
+  - A6: the host walks out of the door: its speed along the car's way at least **21.9 m/s** (19.8)
+    over 23 steps in the air.
+- **The made fault fails**: `--aboard-break=world` on the guest: **ABOARD: FAIL (2)**, A1 (the place
+  668.9 m out of the car's inside, refused) and A4 (the guest seen **3.729 m** off standing, 2.361 m
+  walking after the delay is taken out). A2, A3, A5, A6 still pass, as they should.
+- A6 failed honestly twice on the way (the door's lintel lower than the player, a fault of the test
+  car; then the 15.3 m/s from one uneven step), each mended as above, and A4 failed once at
+  0.311 m when it judged the walk without taking the delay out.
+- Load check `-- --host --dump=8`: **352 DUMP lines, no ERROR, exit 0** (after an import of the
+  PC's new car-dealer models in this checkout).
+- What it could have touched: `-- --host --onfoot` **ONFOOT: PASS** (8 lines ok); `--skatenet` with a
+  guest at `--lag=150` **SKATENET: PASS** (G1 to G6: other machines' drawing of a player is
+  unchanged when nobody is aboard).
+
+**What was not verified**
+
+- Nothing in the real game uses it yet: no train (L5) and no houseboat (H10) is `walkable`. The
+  test car is the only one.
+- Two guests at once aboard, a guest joining while someone is aboard, and a guest seeing the host
+  aboard (only the host's view of a guest is judged; the drawing code is the same both ways).
+- The host's corrections to a guest aboard (S5: "in the hull's space too"): the host does not
+  correct a guest's own place on foot today, aboard or not, so there is nothing yet to put in the
+  car's space. A refused claim is drawn at the world place but not told to the guest.
+- The doors' rule (L6's last verdict in the design's list: closing doors, a body caught in one) is
+  not here: a car's doors are L5's, so it goes with them.
+- Fighting aboard (blows, shots and a blast in a moving car), a ragdoll in one, getting into a
+  vehicle from one, and the roof at a portal (L7).
+- With a window: nothing was looked at. Only headless.
+
+**In the sweep**: `tools/sweep.json` has an `aboard` line (two copies, `--lag=150` on both, 240 s,
+its break `--aboard-break=world`). The sweep gives a break to the host only, so the host hands
+that fault to the guest as a shared value: given to the host, **ABOARD: FAIL (2)**, A1 and A4 (the
+guest seen 2.502 m off standing), the rest ok; run again without it on the rebased code, **ABOARD:
+PASS** (A2 0.001 m, A3 0.001 m, A4 0.007 m standing and 0.039 m walking after 90 ms, A6 22.2 m/s),
+and the load check 352 DUMP lines, no ERROR, exit 0. `CONTRIBUTING.md` was left alone (another
+slot has it in hand); its list of checks wants the same command.
+
+**Backlog**: L5 (the clock and a train you can see) makes its cars `walkable` with an `inside` and
+names them the same on every machine, and nothing else is needed for riding one; the doors' rule
+goes with L5's doors. H10 measures this carry on a rolling houseboat. The check's command into
+`CONTRIBUTING.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

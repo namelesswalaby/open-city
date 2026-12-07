@@ -61,6 +61,7 @@
     {"name": "cardealer", "args": ["--host", "--cardealer"], "pass": "^CARDEALER: PASS", "secs": 90, "weight": 1, "break": ["--cardealer-noglow"]},
     {"name": "dusk", "args": ["--host", "--dusk"], "pass": "^DUSK: PASS", "secs": 120, "weight": 1, "break": ["--dusk-break"]},
     {"name": "skatenet", "args": ["--host", "--skatenet"], "guest": ["--skatenet"], "pass": "^SKATENET: PASS", "weight": 2},
+    {"name": "aboard", "args": ["--host", "--aboard", "--lag=150"], "guest": ["--aboard", "--lag=150"], "pass": "^ABOARD: PASS", "secs": 240, "weight": 2, "break": ["--aboard-break=world"]},
     {"name": "regen", "args": ["--host", "--regen"], "guest": ["--regen"], "pass": "^REGEN: PASS", "weight": 2, "break": ["--regen-break"]},
     {"name": "boarding", "args": ["--host", "--boarding"], "guest": ["--boarding"], "pass": "^BOARDING: PASS", "weight": 2, "break": ["--boarding-no-doors"]},
     {"name": "bugreport", "args": ["--host", "--bugreport"], "guest": ["--bugreport"], "pass": "^BUGREPORT: PASS", "weight": 2, "break": ["--bugreport-break=from"]},

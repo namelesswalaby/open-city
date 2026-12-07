@@ -64,7 +64,15 @@ extends RefCounted
 ##         "spread": 0.75,                  the share of the weapon's spread left (more accurate)
 ##         "time": 0.2,                     seconds to ease all the way in, and out again
 ##         "shoulder": [0.6, 2.2],          the camera over the shoulder: metres to the right, and behind (0.5 and 3.5 at the hip)
-##         "cross": 0.8 } }                 the crosshair's size, a share of its size at the hip
+##         "cross": 0.8 },                  the crosshair's size, a share of its size at the hip
+##       "aboard": {                        standing in a moving thing (a train's car, later a houseboat): core/aboard.gd
+##         "carry": "delta",                "delta": your own machine moves you with the thing's own move each step;
+##                                          "godot": Godot's following of a moving floor (measured worse: DEVLOG, Iteration of L6)
+##         "moment": 0.1,                   seconds stood on it or in it before you count as aboard
+##         "claim_reach": 3.0,              the host takes a claim only if its own last place for you is this near the thing's inside
+##         "margin": 1.0,                   ...and each place in the thing's space within this of its inside (more than "leave")
+##         "leave": 0.6,                    metres out of its inside before you are off it (more than a body's half-width and a floor's lip)
+##         "ground_drag": 20.0 } }          stepping off at speed you keep the speed in the air; on the ground it goes at this many m/s²
 ##
 ##     const Movement := preload("res://core/movement.gd")
 ##     Movement.conf()["climb"]["most"]
@@ -82,7 +90,8 @@ const DEFAULTS := {
 		"thud": "sounds/land.wav", "thud_gain_db": -5.0, "poses": {"fall": "fall"}, "land_pose": "crouch"},
 	"stamina": {"sprint": 14.0, "back": 7.0, "rest": 0.8, "again": 0.25},
 	"guard": {"range": 9.0, "keep": 13.0, "arc": 75.0, "turn": 12.0, "speed": 0.6, "marker": "#ffd866"},
-	"sights": {"zoom": 1.2, "speed": 0.7, "spread": 0.75, "time": 0.2, "shoulder": [0.6, 2.2], "cross": 0.8}}
+	"sights": {"zoom": 1.2, "speed": 0.7, "spread": 0.75, "time": 0.2, "shoulder": [0.6, 2.2], "cross": 0.8},
+	"aboard": {"carry": "delta", "moment": 0.1, "claim_reach": 3.0, "margin": 1.0, "leave": 0.6, "ground_drag": 20.0}}
 
 static var _conf: Dictionary = {}
 

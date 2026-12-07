@@ -52,6 +52,7 @@ const Skate := preload("res://core/skate.gd")
 const Controls := preload("res://core/controls.gd")
 const Options := preload("res://core/options.gd")
 const Rumble := preload("res://core/rumble.gd")
+const Aboard := preload("res://core/aboard.gd")
 
 const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
 
@@ -162,6 +163,12 @@ var _next_fire := 0.0
 var _knock := Vector3.ZERO      # being thrown by something (a car); fades out
 var _held_for_ground := 0       # steps spent waiting for the ground here to be built (see _physics_process)
 var _solid_in := 0              # physics frames until the body is solid again after leaving a car
+var aboard := ""                # the walkable thing (a train's car) this player stands in, "" when none. Shared: core/aboard.gd
+var aboard_at := Vector3.ZERO   # ...their feet in its own space. Shared
+var aboard_yaw := 0.0           # ...their facing in its own space. Shared
+var aboard_refused := 0         # the host: claims to be aboard it did not take (tests)
+var _aboard_state := {}         # core/aboard.gd's own (the thing carried in, or the late queue drawn)
+var _ride_v := Vector3.ZERO     # a moving thing's speed, kept after stepping off it (its own machine)
 # On a board (core/skate.gd; DEVLOG Iteration 147). The board is a prop the host says we
 # ride (its `rider`); the body is moved here, on this machine, as walking is.
 var board: Node3D               # the board this machine's own player rides, or null
@@ -229,7 +236,7 @@ func setup(id: int) -> void:
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	var cfg := SceneReplicationConfig.new()
-	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance", ".:aiming"]:
+	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance", ".:aiming", ".:aboard", ".:aboard_at", ".:aboard_yaw"]:
 		var np := NodePath(p)
 		cfg.add_property(np)
 		cfg.property_set_spawn(np, true)
@@ -487,7 +494,12 @@ func _physics_process(delta: float) -> void:
 		body_mesh.rotation.x = -PI * 0.5 * tip
 		body_mesh.position.y = lerpf(0.9, 0.15 if figure else 0.35, tip)
 	if not is_local:
+		if Aboard.drawing(self):
+			Aboard.draw(self)
 		return
+	if in_car and aboard != "":
+		aboard = ""
+		_aboard_state.erase("body")
 	# Put somewhere whose ground is not built yet (a respawn a long way off): wait for it
 	# without falling. It is the next thing the city builds; a few frames, and never more
 	# than two seconds whatever happens.
@@ -693,14 +705,21 @@ func _physics_process(delta: float) -> void:
 		speed *= figure.speed_factor()      # a lost leg slows you down
 	if depth > 0.3:                         # wading: slower the deeper it gets
 		speed *= lerpf(1.0, float(swim["wade"]), clampf((depth - 0.3) / maxf(0.1, float(swim["deep"]) - 0.3), 0.0, 1.0))
-	velocity.x = dir.x * speed + _knock.x
-	velocity.z = dir.z * speed + _knock.z
+	velocity.x = dir.x * speed + _knock.x + _ride_v.x
+	velocity.z = dir.z * speed + _knock.z + _ride_v.z
+	if _ride_v.y != 0.0:
+		velocity.y += _ride_v.y
+		_ride_v.y = 0.0
+	if _ride_v != Vector3.ZERO and is_on_floor():        # stepped off a moving thing: kept in the air, lost on the ground
+		_ride_v = _ride_v.move_toward(Vector3.ZERO, float(Aboard.conf()["ground_drag"]) * delta)
 	if _knock.y > 0.0:
 		velocity.y = _knock.y
 		_knock.y = 0.0
 	_knock = _knock.move_toward(Vector3.ZERO, delta * 18.0)
 	var coming_down: float = -velocity.y if not is_on_floor() else 0.0
+	Aboard.carry(self, delta)
 	move_and_slide()
+	Aboard.look(self, delta)
 	if is_on_floor() and (coming_down > 0.0 or stance == "fall"):
 		_touch_down(coming_down, fall, depth)
 
@@ -1220,6 +1239,8 @@ func _seat_view() -> void:
 
 
 func _process(delta: float) -> void:
+	if not is_local and Aboard.drawing(self):
+		Aboard.draw(self)
 	if is_local and cam != null:
 		_pad_step(delta)
 	_sight_step(delta)

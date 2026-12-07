@@ -78,5 +78,13 @@
     "time": 0.2,
     "shoulder": [0.6, 2.2],
     "cross": 0.8
+  },
+  "aboard": {
+    "carry": "delta",
+    "moment": 0.1,
+    "claim_reach": 3.0,
+    "margin": 1.0,
+    "leave": 0.6,
+    "ground_drag": 20.0
   }
 }
