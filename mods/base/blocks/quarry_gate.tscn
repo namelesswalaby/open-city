@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/quarry_gates.glb" id="gates"]
+[ext_resource type="PackedScene" path="res://mods/base/models/weighbridge.glb" id="bridge"]
+[ext_resource type="PackedScene" path="res://mods/base/models/weighbridge_hut.glb" id="hut"]
+[ext_resource type="PackedScene" path="res://mods/base/models/quarry_fence.glb" id="fence"]
+[ext_resource type="PackedScene" path="res://mods/base/models/haul_road.glb" id="road"]
+
+[node name="quarry_gate" type="Node3D"]
+script = ExtResource("block")
+title = "The Quarry Gate"
+ground_color = Color(0.42, 0.41, 0.37, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Stanehollow's pit, [74, 54]: the gateway, the weighbridge and its hut, the fence, the start of the haul road (DEVLOG Windows 84, Part 3). Written by tools/make_quarry_works.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Hut" parent="Buildings" instance=ExtResource("hut")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, 37.0)
+metadata/pad = "quarry"
+metadata/height = 3.0
+
+[node name="Road" type="Node3D" parent="."]
+
+[node name="HaulRoad" parent="Road" instance=ExtResource("road")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 44.0)
+metadata/pad = false
+
+[node name="Weighbridge" parent="Road" instance=ExtResource("bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, 41.5)
+metadata/pad = false
+
+[node name="Gates" parent="Road" instance=ExtResource("gates")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.0, 0, 44.0)
+metadata/pad = false
+
+[node name="Fence" type="Node3D" parent="."]
+
+[node name="FenceWest1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -47.5)
+metadata/pad = false
+
+[node name="FenceWest2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -42.5)
+metadata/pad = false
+
+[node name="FenceWest3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -37.5)
+metadata/pad = false
+
+[node name="FenceWest4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -32.5)
+metadata/pad = false
+
+[node name="FenceWest5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -27.5)
+metadata/pad = false
+
+[node name="FenceWest6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -22.5)
+metadata/pad = false
+
+[node name="FenceWest7" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -17.5)
+metadata/pad = false
+
+[node name="FenceWest8" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -12.5)
+metadata/pad = false
+
+[node name="FenceWest9" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -7.5)
+metadata/pad = false
+
+[node name="FenceWest10" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -2.5)
+metadata/pad = false
+
+[node name="FenceWest11" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 2.5)
+metadata/pad = false
+
+[node name="FenceWest12" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 7.5)
+metadata/pad = false
+
+[node name="FenceWest13" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 12.5)
+metadata/pad = false
+
+[node name="FenceWest14" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 17.5)
+metadata/pad = false
+
+[node name="FenceWest15" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 22.5)
+metadata/pad = false
+
+[node name="FenceWest16" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 27.5)
+metadata/pad = false
+
+[node name="FenceWest17" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 32.5)
+metadata/pad = false
+
+[node name="FenceWestToGate" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 36.0)
+metadata/pad = false
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="GateCone1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0.35, 49.0)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="GateCone2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.0, 0.35, 49.0)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="HutBarrel" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0.5, 35.5)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="HutBench" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0.45, 38.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="ApronBarrier1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0.5, 36.0)
+script = ExtResource("spawn")
+thing = "base:barrier"
+
+[node name="ApronCrate" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0.4, 20.0)
+script = ExtResource("spawn")
+thing = "base:crate"

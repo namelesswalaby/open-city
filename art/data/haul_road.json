@@ -1,0 +1,56 @@
+{
+  "model": "haul_road",
+  "file": "mods/base/models/haul_road.glb",
+  "bytes": 28360,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.02,
+  "triangles": 492,
+  "size_m": [
+    100.0,
+    10.0,
+    0.04
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's haul road: 100 x 10 m of grey chips with ruts, drawn only. Zero at its middle, along x.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "haul_road",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 492,
+      "roles": [
+        "chips",
+        "concrete_dark"
+      ]
+    }
+  ]
+}

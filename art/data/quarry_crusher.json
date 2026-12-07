@@ -1,0 +1,78 @@
+{
+  "model": "quarry_crusher",
+  "file": "mods/base/models/quarry_crusher.glb",
+  "bytes": 163072,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.05,
+  "triangles": 2856,
+  "size_m": [
+    43.582,
+    12.439,
+    17.745
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's crusher: a corrugated tower on four concrete legs (5 to 14 m), a hopper on its roof, a chute down between the legs, a stair to a gantry along its south face, and the conveyor's head falling east at 25 degrees on a trestle. Zero on the ground between the legs. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_crusher",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2544,
+      "roles": [
+        "concrete",
+        "concrete_dark",
+        "sheet",
+        "sheet_light",
+        "sheet_rust",
+        "paint",
+        "door",
+        "steel",
+        "steel_light",
+        "belt"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

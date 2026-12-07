@@ -1,0 +1,75 @@
+{
+  "model": "quarry_workshop",
+  "file": "mods/base/models/quarry_workshop.glb",
+  "bytes": 82164,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 1416,
+  "size_m": [
+    12.5,
+    8.5,
+    5.7
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's fitting shop: corrugated, 12 x 8 m, a roller door and a side door, both shut. Zero at the middle of its front face; the shop to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_workshop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1308,
+      "roles": [
+        "sheet",
+        "sheet_light",
+        "steel_light",
+        "steel",
+        "door",
+        "sheet_rust",
+        "paint"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "sheet"
+      ]
+    }
+  ]
+}

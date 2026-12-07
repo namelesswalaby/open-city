@@ -1,0 +1,73 @@
+{
+  "model": "weighbridge",
+  "file": "mods/base/models/weighbridge.glb",
+  "bytes": 17524,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 240,
+  "size_m": [
+    21.8,
+    4.6,
+    0.54
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's weighbridge: a steel deck 3.4 x 16 m, 0.3 m up, a ramp at each end (1 in 8), low kerbs. Zero at the middle of the deck on the ground, along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "weighbridge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "steel",
+        "steel_light",
+        "concrete",
+        "paint",
+        "concrete_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}

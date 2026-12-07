@@ -1,0 +1,74 @@
+{
+  "model": "loading_bank",
+  "file": "mods/base/models/loading_bank.glb",
+  "bytes": 63956,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.04,
+  "triangles": 1092,
+  "size_m": [
+    6.3,
+    60.0,
+    1.513
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's loading bank: concrete, 1.1 m high, 3 x 22 m, steps at its south end, beside 60 m of the wagons' track. Zero at the middle of the track on the ground, the track along z, the bank to the west. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "loading_bank",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1020,
+      "roles": [
+        "concrete",
+        "paint",
+        "concrete_dark",
+        "steel_light",
+        "timber",
+        "chips"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

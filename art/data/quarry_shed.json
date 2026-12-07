@@ -1,0 +1,74 @@
+{
+  "model": "quarry_shed",
+  "file": "mods/base/models/quarry_shed.glb",
+  "bytes": 112248,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.04,
+  "triangles": 1980,
+  "size_m": [
+    14.6,
+    24.6,
+    9.2
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's lorry shed: corrugated, 14 x 24 m, 7 m to the eaves, open at its south end. Zero at the middle of the opening; the shed to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_shed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1848,
+      "roles": [
+        "sheet",
+        "sheet_light",
+        "steel",
+        "sheet_rust",
+        "concrete_dark",
+        "steel_light"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "sheet"
+      ]
+    }
+  ]
+}

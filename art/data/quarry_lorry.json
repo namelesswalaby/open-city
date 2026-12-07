@@ -1,0 +1,76 @@
+{
+  "model": "quarry_lorry",
+  "file": "mods/base/models/quarry_lorry.glb",
+  "bytes": 20708,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 276,
+  "size_m": [
+    2.55,
+    8.325,
+    2.9
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's tipper lorry, parked: a cab and a steel body, 8.2 m. Zero on the ground at its middle, its front to the south (+z). Solid as one box. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_lorry",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "steel",
+        "rubber",
+        "steel_light",
+        "cab",
+        "glass",
+        "frame",
+        "paint",
+        "chips"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}

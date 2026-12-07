@@ -30773,6 +30773,152 @@ standing through a station stop and a lap), L7 (the train meets things, which ne
 `release` from here), and the PC's car model to replace `metro_car.json`'s boxes. A line on the
 game's own map is the PC's (Part 5).
 
+## Windows 91 (2026-12-06 22:47): Stanehollow's pit: the gate, the crusher, the yard
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 58 (Windows 83/84, Part 2 and Part 3's table, Part 5 item 10; queued by
+Claudia 21:50). The three blocks at the top of the pit, on the land west of the rim: `quarry_gate`
+on `[74, 54]`, `quarry_crusher` on `[74, 53]` and `quarry_yard` on `[74, 55]`. All three are on the
+map now.
+
+### What changed
+
+- **`art/quarry_works.py`** (new; `python art/build.py quarry_works`) builds eleven models in
+  `mods/base/models/`. Colours and signs are the town's own: no firm's name, mark or lettering.
+  - `quarry_fence`: a 5 m piece of chain link on steel posts, 2.2 m tall, with a strand of wire
+    on top. 624 triangles.
+  - `quarry_gates`: two concrete posts 11 m apart, two mesh leaves swung open, and a blank board
+    with painted bands. 1,440 triangles.
+  - `weighbridge`: a steel deck 3.4 x 16 m, 0.3 m up, with a 1 in 8 ramp at each end and kerbs.
+  - `weighbridge_hut`: brick, 4 x 3 m, a window onto the deck, the door shut, a flat roof.
+  - `quarry_crusher`: a corrugated tower on four concrete legs (its box from 5 to 14 m), with rust
+    runs and the company's band. A hopper on its roof, and a chute down between the legs to 3.4 m.
+    A stair (solid, 29 degrees) up to a gantry along the south face at 5 m. The conveyor's head
+    falls east from the hopper at 25 degrees for 26 m, on a concrete trestle. Its belt is a solid
+    slope and its rail is drawn for the grind. 2,856 triangles.
+  - `loading_bank`: concrete, 1.1 m high, 3 x 22 m, steps at its south end, beside 60 m of track
+    (drawn only) with a buffer at the north end.
+  - `stone_wagon`: a steel tub of stone on a chassis and four wheels, 4.6 m long.
+  - `quarry_shed`: the lorry shed. Corrugated, 14 x 24 m, 7 m to the eaves, open at one end.
+  - `quarry_workshop`: the fitting shop. Corrugated, 12 x 8 m, a roller door and a side door, both
+    shut.
+  - `quarry_lorry`: a parked tipper, solid as one box (a prop of the block, not a car). Item 59's
+    drowned lorry can use it.
+  - `haul_road`: 100 x 10 m of grey chips with ruts, drawn only (the ground is the map's, F2).
+- **`tools/make_quarry_works.py`** (new) writes the three scenes. Each has `"roads": false` and no
+  pavement ring, with a fence on its west side towards the town. Every model except the real
+  buildings carries `pad = false`, so the road, the deck, the gateway, the bank, the wagons, the
+  lorries and the fence get no level ground or far box of their own.
+  - The gate: the haul road along the square's south edge (its middle at z 44), coming in through
+    the gateway in the west fence at Pit Lane's end (the corner at 7350, 5450). The weighbridge is
+    on the inbound lane with the hut looking over it. Things: cones, a barrel, a bench, a barrier,
+    a crate.
+  - The crusher: the tower at x 28, with the track running north and south between its legs. The
+    loading bank is north of it, one wagon stands under the chute and two by the bank. The stair
+    is on the south side, and the conveyor's head goes east to x 58 (8 m over the square's edge,
+    inside F4's 30 m).
+  - The yard: the lorry shed and the fitting shop face north onto the haul road. Two lorries are
+    parked, with fences on the west and south. Things: tyres, barrels, a dumpster, a cone.
+- **`tools/make_region.py`**: the three squares were added to Stanehollow's plan `blocks`, so
+  `town_cells()` puts each on the map now that its scene exists. They are outside the plan's
+  squares, so they get no district letter, and T1 does not count them. `region.json` changes only
+  in `cells`.
+- **A new check, `tools/quarry_works.gd`**: `-- --host --quarrygate`, `--quarrycrusher` and
+  `--quarryyard`, each ending `QUARRY: PASS`. The switches are five lines in `core/main.gd` (the
+  Mac's lane, said here as the lanes ask). There are three sweep lines in `tools/sweep.json`.
+  - P1: each scene is read under its name; its buildings are only the hut / the crusher / the shed
+    and the shop; no streets, no ring; the things are installed; the map's square holds it; the
+    count of fence pieces.
+  - P2: every fence piece is solid.
+    - The gate: the gateway is open between solid posts. The hut's front is solid (window and
+      door). The deck is at 0.3 m. A car on the haul road goes through the gateway and past the
+      deck, and a car driven at the fence stops there.
+    - The crusher: the legs; the floor over the track at 5 m; the four walls, the roof and the
+      hopper; the belt at the trestle; the bank's top; the wagons. A car up the track stops at the
+      wagon under the chute.
+    - The yard: the shed's back and sides solid and its end open, its roof; a car driven in stops
+      at the back wall; the shop's front and roof; the lorries.
+  - P3:
+    - The gate: a person walks from Pit Lane through the gateway up onto the deck, and the hut's
+      door stops them.
+    - The crusher: a person walks in under the tower between the legs, and climbs the stair to
+      the gantry.
+    - The yard: a person walks into the lorry shed, and the shop's side door stops them.
+  - Breaks: `--quarry-nofence` and `--quarry-fat`. `--quarry-shots` (needs a window) saves pictures
+    to `.test/quarry_works/`.
+
+### Verified (own checkout, port 24611)
+
+- Load check after `--import` of the eleven models (no error): **382 `DUMP` lines**, no `ERROR`,
+  exit 0. Run again after the rebase onto the Mac's middle level and trains: the first try printed
+  22 `ERROR` lines, all from Windows 90's new mill sounds, which this checkout had not imported.
+  After `--import`: 382 lines, no error, exit 0, and `--quarrycrusher` PASS again.
+- `--quarrygate`: **`QUARRY: PASS`**, 14 verdicts.
+  - The fence: 54 of 54 places. The hut: 6 of 6. The deck at 0.30 m.
+  - The car at the fence stopped with its middle at x -48.30 (the fence at -46.0).
+  - The person stood on the deck with their feet at 0.30 m. At the hut door they stopped at z 37.27
+    (the front at 37.0).
+- `--quarrycrusher`: **`QUARRY: PASS`**, 17 verdicts.
+  - Legs 4 of 4. The ceiling at 5.00 m. Walls 24 of 24. The roof at 14.30 m, the hopper's side at
+    15.44 m.
+  - The belt at 9.14 m (9.14 wanted). The bank at 1.10 m.
+  - The car stopped at z 3.80 (3.80 wanted). The climber's feet were at 5.00 m on the gantry.
+- `--quarryyard`: **`QUARRY: PASS`**, 14 verdicts.
+  - The fence: 117 of 117. The shed: 9 of 9, its ridge at 8.60 m.
+  - The car stopped at z -3.40 (-3.42 wanted). The shop: 6 of 6, its ridge at 5.70 m.
+  - The person walked to (-15.00, -13.25) in the shed. At the side door they stopped at z -22.40.
+- **The first crusher run found a fault in the model.** The climber was blocked at the stair's
+  head, feet at 4.59 m: a landing plate started 0.6 m before the stair ended and left a 0.26 m lip.
+  The plate was taken out and the slope lowered by its half-thickness, so it meets the ground and
+  the gantry flush. The check then passed.
+- Shown to fail:
+  - Gate `--quarry-nofence`: **`FAIL (2)`**, with 0 fence places and the car never stopped (x 99).
+  - Crusher `--quarry-fat`: **`FAIL (2)`**, blocked by the legs at x 16.44 and on the stair.
+  - Yard `--quarry-fat`: **`FAIL (2)`**, blocked at the shed's end at z -32.30. The side door verdict
+    also failed.
+  - Gate `--quarry-fat`: **`FAIL (2)`**, but not for the reason meant. The 14 m capsule rode over
+    the gate leaves and the hut rather than being stopped. That is why the sweep's break for the
+    gate is `--quarry-nofence`.
+- Pictures, taken in a window and looked at (`docs/pictures/windows91/`, ten of them):
+  - gate: from Pit Lane, the weighbridge, the air;
+  - crusher: from the fence, under the tower, the bank, the air;
+  - yard: from the haul road, in the shed, the air.
+  - Only a teammate's headless test was running while they were taken.
+  - From Pit Lane the fence, the blank board, the posts, the hut and the deck read. The crusher
+    reads on its legs, with the stair and the conveyor. From the air the yard's sheds and lorries
+    read.
+
+### Not verified
+
+- **On the map itself.** The checks and pictures stand each block on a patch of ground of the
+  tool's own, not on `base:region`. Not run with the blocks in: `--ways`, `--tighten` and
+  `--waytraffic`. The sweep runs `ways` and `tighten` on the map as pushed.
+- **Where the pit is not yet.** Item 57 (the Old Hole in the map) has not landed, so the land east
+  of these squares is still flat. Two things to fit when it does:
+  1. The haul road here ends at the square's east edge (x 7450) with its middle at z 5444, 6 m
+     north of Ada's line at z 5450, so that it lies wholly in one square. The earthwork's first
+     ramp should start there.
+  2. The conveyor's head ends 6.6 m up at x 7458 (the trestle at 7446). The rest of the 70 m truss
+     (item 59's `quarry_bench`) falling at 25 degrees reaches the land's height about 14 m further
+     east, near x 7472. That is close to the rim's north-west corner (7480, 5300), so item 59 may
+     need the rim there a few metres west, or a head set higher.
+- **The siding.** Ada's design puts the loading bank and wagons on the station bench in the pit,
+  under the chute. These scenes put them by the crusher on the rim's land, on a short track of the
+  block's own (drawn only, not a line). The metro's siding in the pit is still to come.
+- Whether the props settle where they are put. The look at night.
+- The rest of the sweep's list.
+
+### Against the bar
+
+The PS2-era crime sandboxes' quarries were mostly ground and a few sheds. This one has a gate you
+drive through, a deck you stand on, a tower you walk under and climb, and a belt to walk or grind.
+What falls short: the gate's leaves do not move, the belt does not run, nothing at the crusher
+makes a sound, and the pit itself is not dug yet.
+
+**Backlog.** Item 59 (`quarry_bench`, `quarry_crane`, `quarry_slip`, `quarry_leap`, the conveyor's
+second length), after item 57.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -157,6 +157,7 @@ TOWN_PLANS = {
             "72,53": "base:stone_row", "71,56": "base:stone_row", "72,56": "base:stone_row",
             "70,55": "base:stone_farm",
             "70,53": "base:walled_field", "73,53": "base:walled_field", "70,56": "base:walled_field", "73,56": "base:walled_field",
+            "74,53": "base:quarry_crusher", "74,54": "base:quarry_gate", "74,55": "base:quarry_yard",     # the pit's top, outside the plan's squares (no letter)
         },
     },
 }

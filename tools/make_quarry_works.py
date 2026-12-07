@@ -1,0 +1,180 @@
+"""Writes the top of Stanehollow's pit, three block scenes (DEVLOG Windows 84, Part 2 and Part 3's
+table; Part 5, item 10; the PC's item 58):
+
+  mods/base/blocks/quarry_gate.tscn      on [74, 54]: the gateway, the weighbridge and its hut,
+                                         the fence, the start of the haul road
+  mods/base/blocks/quarry_crusher.tscn   on [74, 53]: the crusher on its legs, the conveyor's head,
+                                         the loading bank and its track, three stone wagons
+  mods/base/blocks/quarry_yard.tscn      on [74, 55]: the lorry yard, the lorry shed, the fitting
+                                         shop, two tipper lorries
+
+    python tools/make_quarry_works.py
+
+The models are art/quarry_works.py's (python art/build.py quarry_works). This only places them:
+change the numbers here and run it, do not hand-edit the scenes. tools/quarry_works.gd checks
+all three and reads its numbers from the same capitals.
+
+Block metres: x east, z south, the square's edge 50 m from the middle. None of the three has
+streets of its own ("roads": false, no pavement ring): Pit Lane, the map's way, ends at the
+gate square's south-west corner (7350, 5450), and the haul road runs east from there along the
+gate square's south edge to the rim (Windows 84, Part 2). The pit's rim lies east of these squares
+(the Old Hole, item 57). Each square is fenced on its west side, towards the town; the gateway
+is in the gate square's fence, where the haul road comes in.
+"""
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
+
+ID = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)"
+TURN = "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, %s, %s)"       # a quarter turn: a fence piece's length runs north-south
+BACK = "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, %s, %s)"      # a model's front (its +z) turned to face north
+PIECE = 5.0
+FENCE_X = -46.0                        # each square's fence, on its west side
+
+# --- the gate, on [74, 54]
+HAUL_Z = 44.0                          # the haul road's middle line (10 m wide)
+GATES = (-46.0, 0, HAUL_Z)             # the gateway's middle (11 m between its posts, along z)
+WEIGHBRIDGE = (-24.0, 0, 41.5)         # the deck's middle: on the road's north (inbound) lane
+HUT = (-24.0, 0, 37.0)                 # the hut's front face, looking south over the deck
+GATE_THINGS = [  # (name, thing, transform, x, y, z)
+    ("GateCone1", "base:cone", ID, -40.0, 0.35, 49.0),
+    ("GateCone2", "base:cone", ID, -36.0, 0.35, 49.0),
+    ("HutBarrel", "base:barrel", ID, -20.5, 0.5, 35.5),
+    ("HutBench", "base:bench", ID, -27.5, 0.45, 38.0),
+    ("ApronBarrier1", "base:barrier", ID, -10.0, 0.5, 36.0),
+    ("ApronCrate", "base:crate", ID, -30.0, 0.4, 20.0),
+]
+
+# --- the crusher, on [74, 53]
+CRUSHER = (28.0, 0, 0.0)               # between its legs, the track along z through them
+WAGONS = [(28.0, 0, 0.0), (28.0, 0, -13.0), (28.0, 0, -18.5)]     # one under the chute, two by the bank
+CRUSHER_THINGS = [
+    ("BankBarrel1", "base:barrel", ID, 22.0, 0.5, -30.0),
+    ("BankBarrel2", "base:barrel", ID, 21.0, 0.5, -30.5),
+    ("StairCrate", "base:crate", ID, 12.0, 0.4, 9.0),
+    ("TrackTire", "base:tire", ID, 34.0, 0.3, -24.0),
+]
+
+# --- the yard, on [74, 55]
+SHED = (-12.0, 0, -25.0)               # the lorry shed's open end, facing north onto the haul road
+WORKSHOP = (16.0, 0, -22.0)            # the fitting shop's front, facing north
+LORRIES = [((6.0, 0, 6.0), ID), ((14.0, 0, 6.0), ID)]             # parked, fronts to the south
+YARD_FENCE_Z = 46.0                    # the yard's south fence
+YARD_THINGS = [
+    ("YardTire1", "base:tire", ID, -24.0, 0.3, -20.0),
+    ("YardTire2", "base:tire", ID, -24.0, 0.3, -18.5),
+    ("YardBarrel1", "base:barrel", ID, 24.0, 0.5, -12.0),
+    ("YardBarrel2", "base:barrel", ID, 25.2, 0.5, -12.0),
+    ("YardDumpster", "base:dumpster", ID, 30.0, 0.7, -20.0),
+    ("YardCone", "base:cone", ID, -2.0, 0.35, -28.0),
+]
+
+
+def west_fence(skip=None):
+    """The fence on the square's west side, north to south; `skip` (z0, z1) is left open."""
+    out = []
+    z = -50.0
+    k = 0
+    while z + PIECE <= 50.0 + 1e-6:
+        mid = z + PIECE / 2
+        if skip is None or mid + PIECE / 2 <= skip[0] or mid - PIECE / 2 >= skip[1]:
+            k += 1
+            out.append(("FenceWest%d" % k, "fence", TURN, (FENCE_X, 0, mid)))
+        z += PIECE
+    if skip is not None:                       # close the fence right up to the gateway's posts
+        if skip[0] > -50.0 and (skip[0] - (-50.0)) % PIECE:
+            out.append(("FenceWestToGate", "fence", TURN, (FENCE_X, 0, skip[0] - PIECE / 2)))
+    return out
+
+
+def yard_fence():
+    out = west_fence()
+    x = FENCE_X
+    k = 0
+    while x + PIECE <= 50.0 + 1e-6:
+        k += 1
+        out.append(("FenceSouth%d" % k, "fence", ID, (x + PIECE / 2, 0, YARD_FENCE_Z)))
+        x += PIECE
+    return out
+
+
+def write(name, title, about, models, buildings, pieces, things):
+    """buildings: (node, model id, transform, at, height); pieces: (folder, node, model id, transform, at, pad)."""
+    s = []
+    w = s.append
+    w('[gd_scene format=3]\n')
+    for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")):
+        w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
+    for rid, model in models:
+        w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
+    w('')
+    w('[node name="%s" type="Node3D"]' % name)
+    w('script = ExtResource("block")')
+    w('title = "%s"' % title)
+    w('ground_color = Color(0.42, 0.41, 0.37, 1)')
+    w('more = {"pavement_ring": false, "roads": false}')
+    w('metadata/_about = "%s Written by tools/make_quarry_works.py: do not edit by hand."' % about)
+    w('')
+    w('[node name="Buildings" type="Node3D" parent="."]\n')
+    for node, rid, xf, at, height in buildings:
+        w('[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (node, rid))
+        w('transform = ' + xf % at)
+        w('metadata/pad = "quarry"')
+        w('metadata/height = %s\n' % height)
+    folders = []
+    for folder, *_ in pieces:
+        if folder not in folders:
+            folders.append(folder)
+    for folder in folders:
+        w('[node name="%s" type="Node3D" parent="."]\n' % folder)
+        for f, node, rid, xf, at, pad in pieces:
+            if f != folder:
+                continue
+            w('[node name="%s" parent="%s" instance=ExtResource("%s")]' % (node, folder, rid))
+            w('transform = ' + xf % at)
+            if not pad:
+                w('metadata/pad = false')
+            w('')
+    w('[node name="Things" type="Node3D" parent="."]\n')
+    for node, thing, xf, x, y, z in things:
+        w('[node name="%s" type="Node3D" parent="Things"]' % node)
+        w('transform = ' + xf % (x, y, z))
+        w('script = ExtResource("spawn")')
+        w('thing = "%s"\n' % thing)
+    out = os.path.join(BLOCKS, name + ".tscn")
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(s).rstrip() + "\n")
+    print("wrote %s (%d buildings, %d pieces, %d things)" % (os.path.relpath(out, os.path.join(HERE, "..")), len(buildings), len(pieces), len(things)))
+
+
+def main():
+    gate_gap = (GATES[2] - 5.5, GATES[2] + 5.5)
+    write("quarry_gate", "The Quarry Gate",
+          "Stanehollow's pit, [74, 54]: the gateway, the weighbridge and its hut, the fence, the start of the haul road (DEVLOG Windows 84, Part 3).",
+          [("gates", "quarry_gates"), ("bridge", "weighbridge"), ("hut", "weighbridge_hut"), ("fence", "quarry_fence"), ("road", "haul_road")],
+          [("Hut", "hut", ID, HUT, 3.0)],
+          [("Road", "HaulRoad", "road", ID, (0.0, 0, HAUL_Z), False),
+           ("Road", "Weighbridge", "bridge", ID, WEIGHBRIDGE, False),
+           ("Road", "Gates", "gates", ID, GATES, False)]
+          + [("Fence", n, r, xf, at, False) for n, r, xf, at in west_fence(gate_gap)],
+          GATE_THINGS)
+    write("quarry_crusher", "The Crusher",
+          "Stanehollow's pit, [74, 53]: the crusher on its legs, the conveyor's head, the loading bank, the wagons (DEVLOG Windows 84, Part 3).",
+          [("crusher", "quarry_crusher"), ("bank", "loading_bank"), ("wagon", "stone_wagon"), ("fence", "quarry_fence")],
+          [("Crusher", "crusher", ID, CRUSHER, 17.0)],
+          [("Siding", "LoadingBank", "bank", ID, CRUSHER, False)]
+          + [("Siding", "Wagon%d" % (i + 1), "wagon", ID, at, False) for i, at in enumerate(WAGONS)]
+          + [("Fence", n, r, xf, at, False) for n, r, xf, at in west_fence()],
+          CRUSHER_THINGS)
+    write("quarry_yard", "The Lorry Yard",
+          "Stanehollow's pit, [74, 55]: the lorry yard, the lorry shed, the fitting shop, two tipper lorries (DEVLOG Windows 84, Part 3).",
+          [("shed", "quarry_shed"), ("shop", "quarry_workshop"), ("lorry", "quarry_lorry"), ("fence", "quarry_fence")],
+          [("Shed", "shed", BACK, SHED, 8.6), ("Workshop", "shop", BACK, WORKSHOP, 5.7)],
+          [("Lorries", "Lorry%d" % (i + 1), "lorry", xf, at, False) for i, (at, xf) in enumerate(LORRIES)]
+          + [("Fence", n, r, xf, at, False) for n, r, xf, at in yard_fence()],
+          YARD_THINGS)
+
+
+if __name__ == "__main__":
+    main()

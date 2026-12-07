@@ -1,0 +1,72 @@
+{
+  "model": "quarry_fence",
+  "file": "mods/base/models/quarry_fence.glb",
+  "bytes": 37712,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.24,
+  "triangles": 624,
+  "size_m": [
+    5.3,
+    0.3,
+    2.46
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's quarry fence: a 5 m piece of chain link on steel posts, 2.2 m tall. Zero at its middle on the ground, along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_fence",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 612,
+      "roles": [
+        "steel",
+        "concrete",
+        "mesh",
+        "steel_light"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}

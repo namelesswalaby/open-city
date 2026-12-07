@@ -1,0 +1,75 @@
+{
+  "model": "weighbridge_hut",
+  "file": "mods/base/models/weighbridge_hut.glb",
+  "bytes": 28548,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 432,
+  "size_m": [
+    4.5,
+    3.5,
+    3.0
+  ],
+  "roles": [
+    "belt",
+    "board",
+    "brick",
+    "cab",
+    "chips",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "frame",
+    "glass",
+    "mesh",
+    "paint",
+    "paint_dark",
+    "rubber",
+    "sheet",
+    "sheet_light",
+    "sheet_rust",
+    "steel",
+    "steel_light",
+    "stone",
+    "timber"
+  ],
+  "notes": "Stanehollow's weighbridge hut: brick, 4 x 3 m, a window onto the deck, the door shut, a flat roof. Zero at the middle of its front face; the hut to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "weighbridge_hut",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 240,
+      "roles": [
+        "brick",
+        "glass",
+        "concrete",
+        "door",
+        "concrete_dark",
+        "paint",
+        "timber"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 192,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
