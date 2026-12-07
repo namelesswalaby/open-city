@@ -157,7 +157,7 @@ func run(m: Node) -> void:
 			var plug := (load("res://mods/base/models/quarry_fence.glb") as PackedScene).instantiate() as Node3D
 			holder.add_child(plug)
 			plug.transform = Transform3D(Basis(leap_u, Vector3.UP, leap_u.cross(Vector3.UP)), _leap(s, 2.5))
-	var fence_wanted: int = {"bench": 21, "crane": 16, "slip": 0, "leap": 18}[kind]
+	var fence_wanted: int = {"bench": 13, "crane": 16, "slip": 0, "leap": 18}[kind]     # (the bench's 21 less the 8 over the quarry branch's cut: the PC's item 66)
 	_say(no_fence or fence.size() == fence_wanted, "P1 the fence pieces: %d (%d wanted)" % [fence.size(), fence_wanted])
 	if kind == "leap":
 		_leap_ground()
@@ -201,7 +201,8 @@ func run(m: Node) -> void:
 				looked += 1
 				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(O + Vector3(face_x + 4.0, y, HEADWALL.z + z), O + Vector3(face_x - 4.0, y, HEADWALL.z + z)))
 				hits += 1 if not hit.is_empty() and absf(hit["position"].x - O.x - face_x) < 0.3 else 0
-		_say(hits == looked, "P2 the Drift's headwall is solid across its bricked arch, its face at x %.1f: %d of %d places" % [face_x, hits, looked])
+		# (the bricked-up headwall was taken down when the metro reached the pit: the Drift is the quarry station's now, open over the line's cut; the PC's item 66)
+		_say(hits == 0, "P2 the bricked-up headwall is gone from the bench (the Drift is the quarry station's, item 66): %d of %d places at its old face, x %.1f, are solid" % [hits, looked, face_x])
 		var top := _down(STACK + Vector3(1.0, 0, 0.6), 20.0)          # (0.6 m off the joint between its two rows)
 		_say(absf(top - 3.0) < 0.05, "P2 the cut blocks' top step is at %.2f m (3.0 wanted)" % top)
 		_say(_hit(RIG + Vector3(0, 1.2, 4), RIG + Vector3(0, 1.2, -4)), "P2 the drill rig is solid")

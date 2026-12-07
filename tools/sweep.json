@@ -128,6 +128,7 @@
     {"name": "lines", "args": ["--host", "--lines"], "pass": "^LINES: PASS", "weight": 2, "break": ["--lines-break=road"], "alone": true},
     {"name": "station", "args": ["--host", "--station", "--map=base:region"], "pass": "^STATION: PASS", "secs": 240, "break": ["--station-break=fit"]},
     {"name": "station_open", "args": ["--host", "--station-open", "--map=base:region"], "pass": "^STATION_OPEN: PASS", "secs": 300, "break": ["--station-open-break=low"]},
+    {"name": "quarry_station", "args": ["--host", "--quarrystation", "--map=base:region"], "pass": "^QUARRY_STATION: PASS", "secs": 240, "break": ["--quarrystation-break=gone"]},
     {"name": "footways", "godot": ["--fixed-fps", "60"], "args": ["--host", "--footways", "--map=base:region"], "pass": "^FOOTWAYS: PASS", "weight": 2, "secs": 420, "break": ["--footways-unguarded"]},
     {"name": "bodies", "args": ["--host", "--bodies", "--map=base:region"], "pass": "^BODIES: PASS", "weight": 2},
     {"name": "standing", "args": ["--host", "--standing", "--map=base:region"], "pass": "^STANDING: PASS", "weight": 2, "secs": 360, "alone": true},

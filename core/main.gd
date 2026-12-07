@@ -575,6 +575,10 @@ func _ready() -> void:
 			var station_open_tool: Node = load("res://tools/station_open.gd").new()
 			add_child(station_open_tool)
 			station_open_tool.run(self)
+		elif arg == "--quarrystation":   # check: the quarry branch's station on the Old Hole's bench: stood, its platforms, the Drift's headwall (tools/quarry_station.gd; the PC's item 66), then quit
+			var qs_tool: Node = load("res://tools/quarry_station.gd").new()
+			add_child(qs_tool)
+			qs_tool.run(self)
 		elif arg == "--tunnel-look":     # check: the metro tunnel's look, its bays, its portal; pictures with a window (tools/tunnel_look.gd; the PC's P3), then quit
 			var tl_tool: Node = load("res://tools/tunnel_look.gd").new()
 			add_child(tl_tool)

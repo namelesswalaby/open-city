@@ -320,6 +320,19 @@ for rec in records:
             thin.append("%s at (%.0f, %.0f): %.2f m" % (name, px, pz, c))
     # a way's stretch on the land within a crossing's reach of an open stretch's trench (said; step L2)
     reach_line = box["inside_width"] / 2 + 3.0      # the bed and the level shelf each side (core/ways.gd, LEVEL)
+    # (the open stretches by 50 m cell, each in every cell its box grown by the widest reach touches, so a
+    # way's sample asks only the stretches near it: the same answers, in seconds rather than an hour on
+    # a line of 8 km; the PC's item 66)
+    GRID = 50.0
+    grow = reach_line + max([int(w.get("lanes", 2)) * 3.5 / 2 + float(w.get("median", 0)) / 2 + 1.0 for w in ways] + [0.0]) + 1.0
+    near_open = {}
+    for n in range(len(P) - 1):
+        if lie_of(rec, n) != "open":
+            continue
+        a, b = P[n], P[n + 1]
+        for gi in range(int(math.floor((min(a[0], b[0]) - grow) / GRID)), int(math.floor((max(a[0], b[0]) + grow) / GRID)) + 1):
+            for gj in range(int(math.floor((min(a[1], b[1]) - grow) / GRID)), int(math.floor((max(a[1], b[1]) + grow) / GRID)) + 1):
+                near_open.setdefault((gi, gj), []).append(n)
     for w in ways:
         wr = w["run"]
         half_w = int(w.get("lanes", 2)) * 3.5 / 2 + float(w.get("median", 0)) / 2 + 1.0
@@ -332,9 +345,7 @@ for rec in records:
             for q in range(steps + 1):
                 f = q / steps
                 x, z = p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f
-                for n in range(len(P) - 1):
-                    if lie_of(rec, n) != "open":
-                        continue
+                for n in near_open.get((int(math.floor(x / GRID)), int(math.floor(z / GRID))), ()):
                     a, b = P[n], P[n + 1]
                     dx, dz = b[0] - a[0], b[1] - a[1]
                     u = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)))

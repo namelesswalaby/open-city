@@ -1,0 +1,58 @@
+{
+  "model": "quarry_platform",
+  "file": "mods/base/models/quarry_platform.glb",
+  "bytes": 33916,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.32,
+  "triangles": 576,
+  "size_m": [
+    3.0,
+    68.0,
+    1.06
+  ],
+  "roles": [
+    "coping",
+    "dark",
+    "flag",
+    "iron",
+    "slate",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow Quarry's platform: stone flags on a stone wall 3 m wide and 1 m over the rail's floor, 60 m level and a 4 m ramp at each end, a pale coping on its track edge. Zero on the rail's floor at the track edge's middle; it lies to +x, along z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_platform",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 540,
+      "roles": [
+        "stone_dark",
+        "flag",
+        "coping"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "stone_dark"
+      ]
+    }
+  ]
+}

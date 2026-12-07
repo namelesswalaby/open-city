@@ -1,0 +1,60 @@
+{
+  "model": "quarry_shelter",
+  "file": "mods/base/models/quarry_shelter.glb",
+  "bytes": 13464,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 168,
+  "size_m": [
+    3.1,
+    9.6,
+    2.9
+  ],
+  "roles": [
+    "coping",
+    "dark",
+    "flag",
+    "iron",
+    "slate",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow Quarry's shelter: rough stone walls at the back and ends, a slate roof falling to the back, a timber bench. Zero on the platform's top at the middle of its open front; it lies to +x, 9 m long along z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_shelter",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "stone",
+        "slate",
+        "stone_dark",
+        "timber",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

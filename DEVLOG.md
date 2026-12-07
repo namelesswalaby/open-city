@@ -35733,6 +35733,151 @@ cruiser's roof lights flashing only when it is at work.
 - The beat (officers on foot, `beat` and `beat_at`), which the shift change should then also thin.
 - For the PC, through Claudia: a look at the roof lights' glow at night (`"beacon_reach"`, the light's
   energy in `core/vehicle.gd`).
+## Windows 100 (2026-12-07 01:44): the metro's quarry branch on the map, and Stanehollow Quarry's station on the bench
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 66 (Ada's design, Iteration 228, Part 5 "Stanehollow"; Windows 84, Part 2, the
+station bench; walaby, 2026-12-06: "id like to focus on the mill town and the old quarry and getting
+the metro up"). The metro now runs out from the Ditch Line's east end to the Old Hole. It enters
+through the pit's north-west face under the Drift's headwall and stops at a stone platform on the top
+bench. The Mac's trains already run on it: they are in the rim picture.
+
+### What changed
+
+- **`tools/make_region.py`: a second line record, `quarry_line` ("The Quarry Branch"), not the Ditch
+  Line made longer.** The design wants 40 m/s in the open, and a record has one `speed`
+  (`core/lines.gd`). A second record runs at 40 while the Ditch Line keeps 22, with no change to the
+  Mac's code. `QUARRY` holds its numbers, and `quarry_line()` writes it and holds it to Part 3's rules
+  before the map is written:
+  - **Where it runs.** It starts at the Ditch Line's last place and height, (1318.7, 91.3) at 2.0 m,
+    and carries straight on beside the motorway in its true cut. A 600 m bend at (1800, 65.2) takes it
+    over the motorway. From there it runs straight south-east for 5.5 km across country. A 250 m bend
+    at (7466.9, 5284.3) brings it onto the bench's own line. It is 8,461 m long, with 428 places 20 m
+    apart.
+  - **Its height.** The floor follows the land, no steeper than 3.5 in 100. Over every way it crosses,
+    it is 6.4 m over the road for 30 m each side, which leaves 5 m clear under a 1 m deck. It is 1.5 m
+    over any water. From the face on it is level at 58.0.
+  - **How it lies.** It is a deck where it stands more than 2.5 m over the land or is over water, and
+    open everywhere else (M4: no box). It crosses seven ways, every one on a deck:
+
+    | Way | Where | The road |
+    |---|---|---|
+    | `east_west` (the motorway) | (1716, 94) | 4.3 m |
+    | `ring` | (3220, 1373) | 8.2 m |
+    | `col_3_2` | (4750, 2782) | 10.9 m |
+    | `row_2_2` | (5150, 3150) | 12.9 m |
+    | `col_4_3` | (6350, 4256) | 34.9 m |
+    | `row_3_1` | (6887, 4750) | 50.7 m |
+
+    The east river is crossed on a deck at about (2080, 450).
+  - **The ride.** It is 8.3 km from its first place to the station, so about 3.5 minutes at 40 m/s. The
+    record has `headway` 240, which gives two trains on its circuit.
+- **Why it comes in through an open cut, not a tunnel.** The land outside the north-west face is only
+  62 to 63 m. The box needs 5.8 m and 0.8 m of cover over a floor at 58.0, so it would have no cover.
+  So the line comes in through an open cut 5.2 m deep at most. The Drift's headwall spans the cut's
+  mouth where it meets the face.
+  - The line's last bend keeps 22.5 m from the crusher's loading bank, wagons and barrels on
+    [74, 53]. A 400 m bend passed 4 m from them, so `make_region.py` now refuses anything nearer than
+    14 m.
+  - It meets the rim at (7516.6, 5284.5), 30 m east of the bricked-up headwall's old place: that is
+    where the bench's line, carried west, leaves the pit.
+- **`stanehollow_quarry_station.tscn`**, written by **`tools/make_stanehollow_quarry_station.py`** from
+  the map (where the line crosses the rim) and from the art script's numbers. The models are
+  **`art/stanehollow_quarry_station.py`** (`python art/build.py stanehollow_quarry_station`):
+  - `quarry_platform`: stone flags on a stone wall, 3 m wide and 1 m over the rail floor, 60 m level
+    with a 4 m ramp at each end, and a pale coping. There are two, at 4.2 m either side of the line,
+    because a train going out opens its doors on the right and one coming back on the left
+    (`core/trains.gd`).
+  - `quarry_shelter`: a rough stone shelter on the north platform, with a slate roof and a timber
+    bench. The countdown board is on its back wall.
+  - `drift_portal`: the Drift's headwall, built again open. It is 18 m wide and 8.6 m high, with a
+    round arch 9.2 m wide over the cut, wing walls and a coping. It stands 98.6 m back along the line
+    from the station's middle.
+  - **The markers**: `platform` twice and `board` once, with `drop` 0. There is no `mouth` and no
+    `hall`. A station in the open has no stair's hole in the land, and a hall would make the platforms
+    count as under the land (M1), with the tunnel's sound and its rules. I left both out on purpose.
+- **`tools/make_quarry_pit.py`**: `quarry_bench` loses the bricked-up headwall. It also loses the 8
+  pieces of the rim's fence that stood within 10 m of the line's middle; the generator reads that from
+  the map.
+- **`tools/quarry_pit.gd`** changed to match:
+  - Its headwall verdict now says the bricked-up wall is gone: 0 of 9 places at its old face are solid.
+  - The bench's fence count is 13, not 21. That is looser, for the pieces taken out of the line's way.
+- **A new check, `tools/quarry_station.gd`** (`-- --host --quarrystation --map=base:region`; the switch
+  is a three-line hook in `core/main.gd`, beside Windows 99's). It has four verdicts:
+  - **stood**: the scene was taken, not a stand-in, it is turned to the line, and it has 2 platforms
+    and a board.
+  - **bench**: the land and the floor are at 58.0.
+  - **platforms**: 6 rays down meet the platforms' tops.
+  - **drift**: both piers are solid, the arch is open at 6 m, and the wall is met at 7.8 m.
+
+  Made fault: `--quarrystation-break=gone`. It is in `tools/sweep.json` (one line), with a row in
+  `CONTRIBUTING.md`. With a window it saves the pictures.
+- **`tools/check_lines.py`** (the Mac's file; a small change, said here): the check of ways on the land
+  near an open stretch now looks up only the stretches within 50 m. It gives the same answers. With an
+  8 km line it went from more than 20 minutes (stopped) to 5 seconds for the whole check.
+- `docs/pictures/windows100/`: four pictures.
+  - `platform.png`: along the north platform towards the Drift.
+  - `drift.png`: the headwall over the cut, from the south platform.
+  - `rim_east.png`: from the east rim, with a train standing on the bench.
+  - `rim_north.png`: over the pit from the land north of the rim.
+
+### What was verified
+
+- **`python tools/check_lines.py`: `CHECK_LINES: PASS (2 lines on region.json, 0 failed)`.**
+  - The steepest stretch on either line is 3.51 in 100, and the tightest bend 160 m (the Ditch Line's).
+  - Both stations are straight and level for 80 m.
+  - The floor is at least 0.50 m over the water (the Ditch Line's under stretch).
+  - There are 11 crossings and none is on the level.
+- **It fails when spoiled**, on the quarry line itself:
+  - The deck over `row_2_2` lowered 6 m: `crossing` FAILS (-0.60 m clear), and so does `slope`.
+  - One place by the station raised 1 m: `station` FAILS (not level at place 419), and so does `slope`.
+- **`--quarrystation`: `QUARRY_STATION: PASS`.**
+  - stood: a scene with 4 solid shapes, at (7614.9, 58.00, 5293.9).
+  - bench: 58.00.
+  - platforms: 6 of 6 rays at 59.00.
+  - drift: 2 of 2 piers, the arch open, the wall met.
+- **`--quarrystation-break=gone`**: platforms (0 of 6) and drift FAIL.
+- **`--quarrybench`: `PIT: PASS`.** `python tools/check_pit_places.py`: `CHECK_PIT: PASS`.
+  `python tools/check_earth.py`: `CHECK_EARTH: PASS (11 verdicts, 2 earthworks)`.
+- **`--station`** (South Ditch, on the region that now has two lines): `STATION: PASS`.
+- **Load check** after the rebase onto Windows 99: 382 `DUMP` lines, no `ERROR`, exit 0. The first try
+  had three `ERROR` lines, because Windows 99's `station_open.glb` was not yet imported in this
+  checkout; after `--import` it had none.
+- The pictures were looked at. The station stands on the bench, the cut runs out under the arch, and
+  a train of the quarry line stands at the platform in `rim_east.png`.
+
+### What was not verified
+
+- **The trains on the branch.** I only saw them in a picture: their timing, their doors at the two
+  platforms, and what they meet on the decks were not checked. That is the Mac's L10.
+- **No change of trains at College Hill.** The branch starts 120 m east of College Hill station and
+  turns its trains back at its first place, where nobody can get on or off. To make it one ride, the
+  Mac can either join the two records (a speed for each stretch, in `core/lines.gd`) or give the branch
+  a platform there. Until then the station can only be walked to.
+- **The cut where it meets the face.** On the first run one pier's ray met something before the
+  headwall, probably the cut's wall or the face's land. The check now starts that ray 1 m in front of
+  the face. How the line's cut walls meet the earthwork's face and the headwall was seen in one picture
+  only. L10's "portal in a face an earthwork made" is not needed while the line is open, but the joint
+  wants a look.
+- The decks' look over the river and the roads, and the open stretches on the land, were not looked
+  at.
+- A guest was not run. The sweep's other checks (ways, town, the kept city's fingerprint) were left to
+  the sweep.
+- The models are plain stone. The flags, the shelter and the arch's ring want a texture pass.
+
+### For the Mac's L10: the places
+
+- **The line**: `quarry_line` in `mods/base/maps/region.json`, 428 places.
+  - It starts at (1318.71, 91.27, 2.0), the Ditch Line's last place.
+  - Its lie: decks over places 15 to 29 (the motorway), 42 to 52 (the river), 113 to 127, 217 to 231,
+    244 to 258, 317 to 338 and 352 to 375; open everywhere else.
+- **The face**: (7516.6, 5284.5) at 58.0, 98.6 m before the station.
+- **The station**: place 418, (7614.87, 5293.9, 58.0), 8,300 m along the line.
+- **The end**: (7775.0, 5304.35, 58.0).
+
+**Backlog**: item 66 is done. Next for the quarry is the Mac's L10: the branch's trains, the change at
+College Hill, and the cut at the face.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

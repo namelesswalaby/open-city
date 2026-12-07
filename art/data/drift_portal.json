@@ -1,0 +1,57 @@
+{
+  "model": "drift_portal",
+  "file": "mods/base/models/drift_portal.glb",
+  "bytes": 41980,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 732,
+  "size_m": [
+    25.221,
+    4.388,
+    9.0
+  ],
+  "roles": [
+    "coping",
+    "dark",
+    "flag",
+    "iron",
+    "slate",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "The Drift's headwall at Stanehollow's pit, opened for the metro: stone, 18 m wide, 8.6 m high, a round arch 9.2 m wide over the line's cut, wing walls, a coping. Zero on the rail's floor in the middle of the arch, the face at z = 0 looking along +z; the cut behind. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "drift_portal",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 444,
+      "roles": [
+        "stone",
+        "stone_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 288,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

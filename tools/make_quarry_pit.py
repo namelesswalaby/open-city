@@ -27,6 +27,7 @@ _stand_pieces), so each zero is put where the level it belongs to is level:
   - the Leap: the land east of the rim, and the rim itself under the ledge.
 None of the four has streets of its own ("roads": false, no pavement ring).
 """
+import json
 import math
 import os
 
@@ -34,6 +35,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
 
 ID = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)"
+BENCH_AT = (7500.0, 5300.0)             # [75, 53]'s middle in the map
+LINE_CLEAR = 10.0                       # no fence piece within this of the quarry branch's middle line (its bed, shelf and cut)
+
+
+def off_line(pieces, at):
+    """The pieces not standing in the metro quarry branch's cut (mods/base/maps/region.json, "quarry_line";
+    the PC's item 66): the line comes in through the north-west face, and the Drift's headwall is its station's."""
+    m = json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8"))
+    run = next((l["run"] for l in m.get("lines", []) if l["name"] == "quarry_line"), [])
+    def near(x, z):
+        best = 1e9
+        for a, b in zip(run, run[1:]):
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            u = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)))
+            best = min(best, math.hypot(x - a[0] - dx * u, z - a[1] - dz * u))
+        return best
+    return [p for p in pieces if near(at[0] + p[3][0], at[1] + p[3][2]) >= LINE_CLEAR]
 TURN = "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, %s, %s)"       # a fence piece's length runs north-south
 BACK = "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, %s, %s)"      # a model's +z turned to face north
 PIECE = 5.0
@@ -235,14 +253,14 @@ def main():
     corner = BENCH_RIM[1]
     west = fence_along(BENCH_RIM[0], corner, 1, "FenceWest", skip=[(0.0, 100.0 - 0.0), (136.0, 152.0)])
     west = [p for p in west if p[3][2] <= 50.0 - PIECE / 2 + 0.01]
-    north = fence_along(corner, BENCH_RIM[2], 1, "FenceNorth", skip=[(0.0, 5.0)])
+    north = off_line(fence_along(corner, BENCH_RIM[2], 1, "FenceNorth", skip=[(0.0, 5.0)]), BENCH_AT)
+    west = off_line(west, BENCH_AT)
     write("quarry_bench", "The Top Bench",
-          "Stanehollow's pit, [75, 53]: the conveyor's foot, the Drift's headwall (bricked up), the magazine, cut blocks, a wrecked drill rig (DEVLOG Windows 84, Part 3).",
-          [("foot", "conveyor_foot"), ("headwall", "drift_headwall"), ("magazine", "quarry_magazine"), ("rig", "drill_rig"),
+          "Stanehollow's pit, [75, 53]: the conveyor's foot, the magazine, cut blocks, a wrecked drill rig (DEVLOG Windows 84, Part 3). The Drift's headwall is the quarry station's now (stanehollow_quarry_station, the PC's item 66), open over the metro's cut; the fence stops either side of it.",
+          [("foot", "conveyor_foot"), ("magazine", "quarry_magazine"), ("rig", "drill_rig"),
            ("stack", "cut_stack"), ("fence", "quarry_fence")],
           [("Magazine", "magazine", ID, (MAGAZINE[0], 0, MAGAZINE[1]), 3.0)],
           [("Conveyor", "ConveyorFoot", "foot", yaw(HEAD[0] - FOOT[0], HEAD[1] - FOOT[1]), (FOOT[0], 0, FOOT[1]), [grind]),
-           ("Drift", "Headwall", "headwall", ID, (HEADWALL[0], 0, HEADWALL[1]), []),
            ("Rock", "DrillRig", "rig", turned(20.0), (RIG[0], 0, RIG[1]), [])]
           + [("Rock", "Stack%d" % (i + 1), "stack", turned(t), (x, 0, z), []) for i, (x, z, t) in enumerate(STACKS_BENCH)]
           + [("Fence", n, r, xf, at, []) for n, r, xf, at in north + west],

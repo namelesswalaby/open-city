@@ -908,6 +908,165 @@ def ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut):
     return record, notes
 
 
+# The metro's quarry branch (DEVLOG, Iteration 228, Part 5 "Stanehollow"; Windows 84, Part 2, the
+# station bench; the PC's item 66). A second line record, not the Ditch Line made longer: its speed in
+# the open is 40 m/s, and a record has one speed (core/lines.gd), so the Ditch Line keeps its 22.
+# From the Ditch Line's east end (it carries straight on from that line's last place and height) east
+# beside the motorway, round over it, across the east river and the ring on decks, across country to
+# the Old Hole, in at its north-west face and along the station bench (OLD_HOLE's "station") at 58.0.
+# Open and deck only (M4): the floor follows the land within "climb" a metre, over each way crossed it
+# is "over" metres above the road for "over_reach" metres each side, and it is a deck where it stands
+# more than "deck_from" over the land or over water. The last arc ends at "face_x" (the face) so the
+# line is straight and level from there along the bench; the station stands "station_in" past it.
+# The land outside the north-west face is 62 to 63 m, too thin for the box (5.8 m and 0.8 of cover
+# over 58.0), so the line comes in through an open cut, and the Drift's headwall (the station's scene)
+# spans the cut's mouth in the face.
+QUARRY = {
+    "name": "quarry_line", "title": "The Quarry Branch", "kind": "metro", "headway": 240, "speed": 40,
+    "turn_x": 1800.0, "radius": [600.0, 250.0], "face_x": 7555.0, "end_x": 7775.0, "step": 20.0,
+    "climb": 0.035, "over": 6.4, "over_reach": 30.0, "deck_from": 2.5, "water_over": 1.5,
+    "station_in": 60.0,
+    "station": {"name": "stanehollow_quarry", "title": "Stanehollow Quarry", "block": "base:stanehollow_quarry_station"},
+    "keep_off": [(7428.0, 5270.0), (7428.0, 5281.0), (7422.0, 5270.0)],     # the crusher's loading bank, wagons and barrels ([74, 53])
+}
+
+
+def quarry_line(land, out_ways, ditch, waters):
+    """The quarry branch's record and its notes (QUARRY). ditch: the Ditch Line's record (it starts
+    where that ends); waters: {(i, j): level} of the map's held waters."""
+    Q = QUARRY
+    st_bench = OLD_HOLE["station"]
+    b0, b1 = tuple(st_bench["run"][0]), tuple(st_bench["run"][1])
+    bd = unit(sub(b1, b0))
+    level = st_bench["y"]
+    def bench_at(x):
+        return add(b0, mul(bd, (x - b0[0]) / bd[0]))
+    e1, e0 = ditch["run"][-1], ditch["run"][-2]
+    c0 = (e1[0], e1[1])
+    d0 = unit(sub(c0, (e0[0], e0[1])))
+    c1 = add(c0, mul(d0, (Q["turn_x"] - c0[0]) / d0[0]))
+    # The last corner on the bench's line, so placed that its arc ends at face_x.
+    cx = Q["face_x"] - 150.0
+    for _ in range(40):
+        c2 = bench_at(cx)
+        dd = unit(sub(c2, c1))
+        turn = math.atan2(dd[0] * bd[1] - dd[1] * bd[0], dot(dd, bd))
+        t = Q["radius"][1] * math.tan(abs(turn) / 2)
+        cx += Q["face_x"] - (c2[0] + bd[0] * t)
+    c2 = bench_at(cx)
+    face = bench_at(Q["face_x"])
+    st_at = add(face, mul(bd, Q["station_in"]))
+    pts, arcs = filleted([c0, c1, c2, bench_at(Q["end_x"])], Q["radius"], Q["step"], keep=[st_at])
+    s_of = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        s_of.append(s_of[-1] + dist(a, b))
+    st_n = min(range(len(pts)), key=lambda n: dist(pts[n], st_at))
+    assert dist(pts[st_n], st_at) < 0.01, "the quarry station not on a straight"
+    s_face = s_of[arcs[1][1]]
+    def water_at(p):
+        return waters.get((int(round(p[0] / CELL)), int(round(p[1] / CELL))), WATER)
+
+    # What the floor may not go under: the water, and each way crossed.
+    floor_lo = [water_at(p) + Q["water_over"] for p in pts]
+    crossed = []
+    for w in out_ways:
+        wr = w["run"]
+        for q0, q1 in zip(wr, wr[1:]):
+            for n in range(len(pts) - 1):
+                hit = meet(pts[n], pts[n + 1], q0, q1)
+                if hit is None:
+                    continue
+                tt, u = hit
+                at = s_of[n] + (s_of[n + 1] - s_of[n]) * tt
+                p = add(pts[n], mul(sub(pts[n + 1], pts[n]), tt))
+                h0 = q0[2] if len(q0) > 2 else land(q0)
+                h1 = q1[2] if len(q1) > 2 else land(q1)
+                road = h0 + (h1 - h0) * u
+                crossed.append([w["name"], round(p[0]), round(p[1]), round(road, 2), at])
+                for m, s in enumerate(s_of):
+                    if abs(s - at) <= Q["over_reach"]:
+                        floor_lo[m] = max(floor_lo[m], road + Q["over"])
+    # The floor: the land, or what it may not go under; then no steeper than "climb" (raised only),
+    # then capped from the Ditch Line's end height (it starts in the motorway's true cut) and down to
+    # the bench's level at the face, level from there on.
+    g = Q["climb"]
+    ys = [max(land(p), lo) for p, lo in zip(pts, floor_lo)]
+    for n in range(len(ys)):
+        if s_of[n] >= s_face - 1e-6:
+            ys[n] = level
+    for n in range(1, len(ys)):
+        ys[n] = max(ys[n], ys[n - 1] - g * (s_of[n] - s_of[n - 1]))
+    for n in range(len(ys) - 2, -1, -1):
+        ys[n] = max(ys[n], ys[n + 1] - g * (s_of[n + 1] - s_of[n]))
+    for n in range(len(ys)):
+        ys[n] = min(ys[n], e1[2] + g * s_of[n])
+        ys[n] = min(ys[n], level + g * max(0.0, s_face - s_of[n])) if s_of[n] < s_face - 1e-6 else level
+    run = [[round(p[0], 2), round(p[1], 2), round(y, 2)] for p, y in zip(pts, ys)]
+
+    # How each stretch lies: a deck over water or high over the land, else open; an open run of
+    # fewer than 3 stretches between decks is decked too.
+    def high(n):
+        for k in range(5):
+            f = k / 4.0
+            p = add(pts[n], mul(sub(pts[n + 1], pts[n]), f))
+            y = ys[n] + (ys[n + 1] - ys[n]) * f
+            if land(p) < water_at(p) + 0.2 or y - land(p) > Q["deck_from"]:
+                return True
+        return False
+    how = ["deck" if high(n) else "open" for n in range(len(run) - 1)]
+    n = 0
+    while n < len(how):
+        k = n
+        while k < len(how) and how[k] == how[n]:
+            k += 1
+        if how[n] == "open" and k - n < 3 and n > 0 and k < len(how):
+            for m in range(n, k):
+                how[m] = "deck"
+        n = k
+    lie = []
+    for n, h in enumerate(how):
+        if lie and lie[-1][0] == h:
+            lie[-1][2] = n + 1
+        else:
+            lie.append([h, n, n + 1])
+
+    # The checks the map can hold it to here (tools/check_lines.py holds it again, with the rest).
+    bad = []
+    for n in range(len(run) - 1):
+        if abs(run[n + 1][2] - run[n][2]) / dist(run[n], run[n + 1]) > 0.04:
+            bad.append("slope over 4 in 100 at place %d" % n)
+    for n in range(1, len(run) - 1):
+        a, b, c = run[n - 1], run[n], run[n + 1]
+        cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+        if abs(cross) > 1e-6 and dist(a, b) * dist(b, c) * dist(a, c) / (2 * abs(cross)) < 150.0:
+            bad.append("a bend under 150 m at place %d" % n)
+    for m in range(len(run)):
+        if abs(s_of[m] - s_of[st_n]) <= 40.0 + 1e-6 and abs(run[m][2] - level) > 0.005:
+            bad.append("the station not level at place %d" % m)
+    for name, x, z, road, at in crossed:
+        n = max(m for m in range(len(s_of)) if s_of[m] <= at)
+        y = ys[n] + (ys[min(n + 1, len(ys) - 1)] - ys[n]) * (at - s_of[n]) / max(s_of[min(n + 1, len(ys) - 1)] - s_of[n], 0.01)
+        if y - 1.0 - road < 5.0:
+            bad.append("%s crossed %.2f m under the deck at (%d, %d)" % (name, y - 1.0 - road, x, z))
+    for k in Q["keep_off"]:
+        near = min(dist(k, p) for p in pts)
+        if near < 14.0:
+            bad.append("%.1f m from the crusher's things at (%.0f, %.0f)" % (near, k[0], k[1]))
+    if abs(run[0][2] - e1[2]) > 0.005 or dist(run[0], e1) > 0.01:
+        bad.append("does not start at the Ditch Line's end")
+    assert not bad, "the quarry branch: " + "; ".join(bad[:12])
+    record = {"name": Q["name"], "title": Q["title"], "kind": Q["kind"], "run": run, "lie": lie,
+              "stations": [dict(Q["station"], at=st_n)], "headway": Q["headway"], "speed": Q["speed"]}
+    notes = {"length": round(s_of[-1]), "places": len(run), "face": [round(face[0], 1), round(face[1], 1), round(s_face)],
+             "station": [st_n, run[st_n], round(s_of[st_n])], "end": run[-1],
+             "corners": [[round(v, 1) for v in c] for c in (c0, c1, c2)],
+             "lie": lie, "crossed": [c[:4] for c in crossed],
+             "highest_over_land": round(max(y - land(p) for p, y in zip(pts, ys)), 1),
+             "deepest_cut": round(max(land(p) - y for p, y in zip(pts, ys)), 1),
+             "from_crusher": round(min(dist(k, p) for k in Q["keep_off"] for p in pts), 1)}
+    return record, notes
+
+
 def build():
     lay = json.load(open(LAYOUT, encoding="utf-8"))
     west, north, east, south = lay["edge"]
@@ -1815,6 +1974,7 @@ def build():
     line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
     out_ways += pit_ways
+    q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -1834,11 +1994,11 @@ def build():
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
-        "lines": [line],
+        "lines": [line, q_line],
         "cells": HAND_CELLS + town_cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []),
         "districts": districts_record(),
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
-    }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes, "old_hole": hole_notes}
+    }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes, "quarry_line": q_notes, "old_hole": hole_notes}
 
 
 def old_pit(land, out_ways):
