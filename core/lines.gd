@@ -191,3 +191,141 @@ func under_at(p: Vector3) -> Dictionary:
 		if p.y >= floor_y - 0.05 and p.y <= floor_y + u[4]:
 			return {"line": u[0], "floor": floor_y, "roof": floor_y + u[4]}
 	return {}
+
+
+# --- L3: the box under the land, by squares (M6) ---
+
+## Build the under stretches' box that lie in square k (x and z within half a square of its
+## middle) under a child `Lines` of the square's root `root` (placed at o): one mesh in two
+## surfaces (the lining; the rails) and one solid body, `LineBox`, of four boxes a stretch
+## (floor, two walls, roof). Each stretch's middle line is clipped to the square as a way's strips
+## are, so a stretch that crosses a square's edge is built half by each. Returns what it made:
+## {pieces, shapes, surfaces}. Nothing at all (no `Lines`) in a square no box reaches.
+## Built after the square's own pieces whichever way they were made (live or from the kept
+## file), and never read into the file: core/city.gd's "lines" piece.
+func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dictionary:
+	var lo := Vector2(k.x * cell_size - cell_size * 0.5, k.y * cell_size - cell_size * 0.5)
+	var hi := lo + Vector2(cell_size, cell_size)
+	var sq := Rect2(lo, hi - lo)
+	var lining := SurfaceTool.new()
+	var rails := SurfaceTool.new()
+	var body: StaticBody3D = null
+	var pieces := 0
+	var shapes := 0
+	for u: Array in _under:
+		if not (u[6] as Rect2).intersects(sq):
+			continue
+		var a3: Vector3 = u[1]
+		var b3: Vector3 = u[2]
+		var t := _clip(Vector2(a3.x, a3.z), Vector2(b3.x, b3.z), lo, hi)
+		if t.is_empty():
+			continue
+		var line: Dictionary = list[u[0]]
+		var form: Dictionary = line["form"]
+		var box: Dictionary = form["box"]
+		var look: Dictionary = form.get("look", {}) if form.get("look") is Dictionary else {}
+		var a := a3.lerp(b3, t[0]) - o
+		var b := a3.lerp(b3, t[1]) - o
+		if a.distance_to(b) < 0.01:
+			continue
+		if pieces == 0:
+			lining.begin(Mesh.PRIMITIVE_TRIANGLES)
+			rails.begin(Mesh.PRIMITIVE_TRIANGLES)
+			body = StaticBody3D.new()
+			body.name = "LineBox"
+		pieces += 1
+		var half := float(box["inside_width"]) * 0.5
+		var clear := float(box["clear"])
+		var wall := float(box["wall"])
+		var roof := float(box["roof"])
+		var z := (b - a).normalized()
+		var x := Vector3(z.z, 0.0, -z.x).normalized()
+		var y := z.cross(x)
+		var basis := Basis(x, y, z)
+		var mid := (a + b) * 0.5
+		var length := a.distance_to(b) + 0.2       # (a little past each end: no seam at a bend's inside)
+		var outer := half * 2.0 + wall * 2.0
+		for part: Array in [[Vector3(outer, wall, length), -y * wall * 0.5], [Vector3(wall, clear, length), x * (half + wall * 0.5) + y * clear * 0.5],
+				[Vector3(wall, clear, length), -x * (half + wall * 0.5) + y * clear * 0.5], [Vector3(outer, roof, length), y * (clear + roof * 0.5)]]:
+			var shape := BoxShape3D.new()
+			shape.size = part[0]
+			var cs := CollisionShape3D.new()
+			cs.shape = shape
+			cs.transform = Transform3D(basis, mid + part[1])
+			body.add_child(cs)
+			shapes += 1
+		# The lining, seen from inside: the floor, the two walls, the roof's underside.
+		var bed := Color(str(look.get("bed_color", "#57524a")))
+		var side := Color(str(look.get("wall_color", "#8a877f")))
+		var c := [a - x * half, a + x * half, b + x * half, b - x * half]     # the floor's corners
+		_quad(lining, c[0], c[1], c[2], c[3], y, bed)
+		_quad(lining, c[1], c[1] + y * clear, c[2] + y * clear, c[2], -x, side)
+		_quad(lining, c[3], c[3] + y * clear, c[0] + y * clear, c[0], x, side)
+		_quad(lining, c[3] + y * clear, c[2] + y * clear, c[1] + y * clear, c[0] + y * clear, -y, side)
+		# The rails: each track's two, 7 cm wide and 15 cm high, their tops and both faces.
+		var steel := Color(str(look.get("rail_color", "#6f6e6a")))
+		var tracks := int(form.get("tracks", 2))
+		var apart := float(form.get("track_apart", 3.6))
+		var gauge := float(form.get("track_gauge", 1.435))
+		for n in tracks:
+			var at := (n - (tracks - 1) * 0.5) * apart
+			for s: float in [-0.5, 0.5]:
+				var r := x * (at + s * gauge)
+				var w := x * 0.035
+				var h := y * 0.15
+				_quad(rails, a + r - w + h, a + r + w + h, b + r + w + h, b + r - w + h, y, steel)
+				_quad(rails, a + r - w, a + r - w + h, b + r - w + h, b + r - w, -x, steel)
+				_quad(rails, b + r + w, b + r + w + h, a + r + w + h, a + r + w, x, steel)
+	if pieces == 0:
+		return {"pieces": 0, "shapes": 0, "surfaces": 0}
+	var holder := Node3D.new()
+	holder.name = "Lines"
+	var mesh := ArrayMesh.new()
+	lining.commit(mesh)
+	rails.commit(mesh)
+	for i in mesh.get_surface_count():
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 0.95 if i == 0 else 0.5
+		m.metallic = 0.0 if i == 0 else 0.6
+		mesh.surface_set_material(i, m)
+	var mi := MeshInstance3D.new()
+	mi.name = "Box"
+	mi.mesh = mesh
+	holder.add_child(mi)
+	holder.add_child(body)
+	root.add_child(holder)
+	return {"pieces": pieces, "shapes": shapes, "surfaces": mesh.get_surface_count()}
+
+
+## Two triangles, a b c d round, facing `n`.
+static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
+	var tri := [a, b, c, a, c, d]
+	if (b - a).cross(c - a).dot(n) > 0.0:
+		tri = [a, c, b, a, d, c]          # (Godot's front faces wind clockwise seen from the front)
+	for v: Vector3 in tri:
+		st.set_color(col)
+		st.set_normal(n)
+		st.add_vertex(v)
+
+
+## The part [t0, t1] of the segment a-b inside the rectangle lo-hi (in x and z), or [] (Liang-Barsky).
+static func _clip(a: Vector2, b: Vector2, lo: Vector2, hi: Vector2) -> Array:
+	var t0 := 0.0
+	var t1 := 1.0
+	var d := b - a
+	for e: Array in [[-d.x, a.x - lo.x], [d.x, hi.x - a.x], [-d.y, a.y - lo.y], [d.y, hi.y - a.y]]:
+		var p: float = e[0]
+		var q: float = e[1]
+		if absf(p) < 1e-9:
+			if q < 0.0:
+				return []
+			continue
+		var r := q / p
+		if p < 0.0:
+			t0 = maxf(t0, r)
+		else:
+			t1 = minf(t1, r)
+		if t0 > t1:
+			return []
+	return [t0, t1]

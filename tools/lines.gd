@@ -34,10 +34,32 @@ extends Node
 ##             copy run on the same map without the line (-- --lines-without, on port + 1:
 ##             the sweep hands out every second port): equal.
 ##             -- --lines-break=road lays the line as a way, and this must FAIL
+## L3's verdicts (the box under the land, by squares, and what asks under_at):
+##   walk it   the host's own player is put in the box at the portal and walks (move_fwd and
+##             sprint held, its stamina topped up) 496 m along it to 2 m short of its end: never
+##             lifted, never wet, its feet never more than 0.3 m off the box's floor; a crate
+##             asked for from the spawn menu's call (request_spawn) at the far end lands on the
+##             box's floor (within 0.6 m over it, inside the box)
+##   kept      one square over the box (KEPT) taken down and built again twice: its file taken
+##             away first (cold, the box built after a live build), then from the file it has just
+##             written (warm): the box there both times, as many shapes, the second from the file
+##   unchanged above  every square over the box (BOX_CELLS): the ground's solid triangles, its
+##             drawn mesh's points and the kept file's ground piece (heights and look), each an
+##             md5, equal to the second copy's (run without the line)
+##   cost      each box square's "lines" piece against 1.5 ms of main thread, its draws (2) and
+##             shapes; the slowest frame of block work while walking against A7's 12 ms
+##   Made faults: --lines-break=lift (the lift blind to the box, as before: walk it FAILS),
+##   --lines-break=box (no box built: walk it, kept and cost FAIL).
 ## Ends with LINES: PASS or LINES: FAIL.
 
 const Lines := preload("res://core/lines.gd")
 const WaysTool := preload("res://tools/ways.gd")
+const Baked := preload("res://core/baked.gd")
+const BOX_CELLS := [Vector2i(-4, -1), Vector2i(-3, -1), Vector2i(-2, -1), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]   # the squares the box (x -420 to 80, z -60) runs under
+const KEPT := Vector2i(-2, -1)
+const PORTAL := Vector2i(-4, -1)       # the portal (x -420) is in it: its land is shaped by the open stretch before it
+const BAR_MS := 1.5             # a square's box, main thread (Part 3)
+const FRAME_MS := 12.0          # A7: no frame of block work over this
 
 const NAME := "tool_line"
 const Z := -60.0                # off the squares' corners
@@ -49,7 +71,7 @@ const UNDER := 49               # x -420: the portal; under to the end
 const STATION := 61             # x -180
 const DECK_Y := 11.0
 const UNDER_Y := 1.5
-const VERDICTS := 10
+const VERDICTS := 14
 const WITHOUT := "--lines-without"     # the second copy: the map without its line, prints the road print and quits
 const FAULTS := {"height": "height", "water": "water", "bend": "bend", "cover": "cover", "road": "crossing"}     # made fault -> the rule that must refuse it
 
@@ -62,6 +84,15 @@ var said := 0
 static func made_map(base: Dictionary) -> Dictionary:
 	var m: Dictionary = WaysTool.made_map(base)
 	m["name"] = "Lines (the lines tool's own map)"
+	# A kept city of its own for each copy and port (unless --bake-dir= is given): the second copy's
+	# files, and another run's beside this one, never overwrite this one's (two runs at once in one
+	# checkout made "unchanged above" read the other's files: 4 of 5 squares "no file").
+	var port := "24600"
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--port="):
+			port = a.substr(7)
+	if Baked.tag == "":
+		Baked.tag = "lines_%s%s" % ["without_" if OS.get_cmdline_user_args().has(WITHOUT) else "", port]
 	if OS.get_cmdline_user_args().has(WITHOUT):
 		return m
 	var run: Array = []
@@ -88,6 +119,7 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	if OS.get_cmdline_user_args().has(WITHOUT):
 		print("LINES_ROAD_PRINT " + JSON.stringify(road_print(main.city)))
+		print("LINES_GROUND_PRINT " + JSON.stringify(ground_print(main.city)))
 		get_tree().quit()
 		return
 	var recs: Array = main.map.get("lines", [])
@@ -242,7 +274,11 @@ func run(m: Node) -> void:
 
 	_floor(lines, line)
 	await _walls(lines, line, form)
-	_not_a_road()
+	var roads := road_print(main.city)       # (taken before the walk and the kept square load more squares: the junction record's hash moved with them)
+	var walk_frame := await _walk()
+	await _kept()
+	_not_a_road(roads)
+	_cost(walk_frame)
 	_finish()
 
 
@@ -363,8 +399,8 @@ func _walls(lines, line: Dictionary, form: Dictionary) -> void:
 
 
 ## not a road: this copy's road print against a second copy's, run without the line.
-func _not_a_road() -> void:
-	var mine := road_print(main.city)
+func _not_a_road(mine: Dictionary) -> void:
+	var ground_mine := ground_print(main.city)
 	var port := 24600
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--port="):
@@ -373,9 +409,35 @@ func _not_a_road() -> void:
 	var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--host", "--lines", WITHOUT, "--port=%d" % (port + 1)])
 	var code := OS.execute(OS.get_executable_path(), args, said_back, true)
 	var theirs := {}
+	var ground_theirs = {}
 	for l: String in "\n".join(said_back).split("\n"):
 		if l.begins_with("LINES_ROAD_PRINT "):
 			theirs = JSON.parse_string(l.substr(17))
+		elif l.begins_with("LINES_GROUND_PRINT "):
+			ground_theirs = JSON.parse_string(l.substr(19))
+	# unchanged above (L3): every square over the box, its ground and its kept ground piece
+	var g_same := 0
+	var g_differ: Array = []
+	var no_file := 0
+	var portal := ""
+	for key: String in ground_mine:
+		var a: Array = ground_mine[key]
+		var b = ground_theirs.get(key) if ground_theirs is Dictionary else null
+		var parts: Array = []
+		for i in 4:
+			if not (b is Array and b.size() > i and (str(b[i]) == str(a[i]) or (i == 0 and int(b[0]) == int(a[0])))):
+				parts.append(["triangles", "solid", "drawn", "kept file"][i])
+		if key == str(PORTAL):            # M5's exception: L2's open stretch shapes the land into the portal; L4 opens it
+			portal = "the portal's square %s (M5's exception, L4's) %s" % [key, ("differs: " + ", ".join(parts)) if parts else "the same"]
+			continue
+		if a[3] == "no file":
+			no_file += 1
+		if parts.is_empty():
+			g_same += 1
+		else:
+			g_differ.append("%s: %s (with the line %s, without %s)" % [key, ", ".join(parts), a[3], b[3] if b is Array and b.size() > 3 else "?"])
+	_verdict("unchanged above", g_same == BOX_CELLS.size() - 1 and no_file == 0, "%d of %d squares over the box the same with the line and without (the ground's solid triangles, %s of them in each; its drawn points; the kept file's heights and look); %s%s%s" % [
+		g_same, BOX_CELLS.size() - 1, ground_mine.values()[1][0] if ground_mine.size() > 1 else "?", portal, ("; %d with no fresh kept file" % no_file) if no_file else "", ("; DIFFER: " + "; ".join(g_differ)) if g_differ else ""])
 	var same: Array = []
 	var differ: Array = []
 	for part: String in ["graph", "junctions", "strips"]:
@@ -385,6 +447,233 @@ func _not_a_road() -> void:
 			differ.append("%s: with the line %s, without %s" % [part, mine[part], theirs.get(part, "?") if theirs is Dictionary else "?"])
 	_verdict("not a road", differ.is_empty() and mine["lines"] > 0, "the second copy (no line) exit %d; %d of the line's stretches laid; the same: %s%s" % [
 		code, mine["lines"], ", ".join(same) if same else "nothing", ("; DIFFER: " + "; ".join(differ)) if differ else ""])
+
+
+# --- L3 ---
+
+## walk it: the host's own player through the box, then a crate asked for at its far end.
+## Returns the slowest frame of block work while it walked (ms), for cost.
+func _walk() -> Array:
+	var city: Node = main.city
+	var me: Node = main.local_player()
+	var x0 := X0 + UNDER * STEP + 2.0
+	var x1 := X0 + (PLACES - 1) * STEP - 2.0
+	var top := UNDER_Y + float(lines_of(city).list[NAME]["form"]["box"]["clear"]) + float(lines_of(city).list[NAME]["form"]["box"]["roof"])
+	var blend := 0.0                   # (from the portal the land comes down to the floor, over the open stretch's blend: L4 opens it; the walk starts where the land is over the roof)
+	while x0 < x1 and city.height(x0, Z) < top + 0.1:
+		x0 += 1.0
+		blend += 1.0
+	var start := Vector3(x0, UNDER_Y + 0.2, Z)
+	var lifted0: int = me.lifted
+	_fw = {"work": _block_work(city), "slowest": 0.0, "log": [], "box": 0.0, "box_frames": 0, "box_log": []}
+	get_tree().process_frame.connect(_frame_work)       # (block work is done in process frames: measured at each, not at physics frames, which can hold several)
+	var held := 0
+	var waited := 0
+	while waited < 900 and held < 20:          # held at the portal until its square is built (and 20 frames more)
+		me.global_position = start
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		waited += 1
+		if city.is_loaded(city.cell_of(start)):
+			held += 1
+	var arrival: float = _fw["slowest"]   # (the arrival's frames: the squares built at once round someone put down from nowhere, A4/A7's, not the box's)
+	_fw["slowest"] = 0.0
+	_fw["log"] = []
+	var dir := Vector2(1.0, 0.0)
+	me.rotation.y = atan2(-dir.x, -dir.y)
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	var lo := INF
+	var hi := -INF
+	var wet := 0
+	var frames := 0
+	var t0 := Time.get_ticks_msec()
+	var far: float = me.global_position.x
+	var stuck := 0
+	while me.global_position.x < x1 and frames < 60 * 150:
+		me.rotation.y = atan2(-dir.x, -dir.y)
+		me.stamina = 1.0
+		await get_tree().physics_frame
+		frames += 1
+		var p: Vector3 = me.global_position
+		var u: Dictionary = lines_of(city).under_at(p + Vector3.UP * 0.1)
+		var fl: float = u["floor"] if not u.is_empty() else UNDER_Y
+		lo = minf(lo, p.y - fl)
+		hi = maxf(hi, p.y - fl)
+		if str(me.stance) in ["swim", "dive"] or p.y < city.water_at(p.x, p.z):
+			wet += 1
+		if me.lifted != lifted0 or p.y - fl > 1.0 or p.y - fl < -0.5:
+			break                                 # (lifted onto the street, or fallen out: no use walking on)
+		if p.x > far + 0.05:
+			far = p.x
+			stuck = 0
+		else:
+			stuck += 1
+			if stuck > 120:
+				break
+	Input.action_release("move_fwd")
+	Input.action_release("sprint")
+	var walked: float = me.global_position.x - x0
+	var end: Vector3 = me.global_position
+	# The crate, asked for as the spawn menu asks (request_spawn, to the host), 3 m behind and 2 m to the side.
+	var ents: Node = main.entities
+	var had := ents.get_child_count()
+	main.rpc_id(1, "request_spawn", "base:crate", Transform3D(Basis(), Vector3(end.x - 3.0, UNDER_Y + 1.0, Z + 2.0)))
+	for i in 150:
+		await get_tree().physics_frame
+	var crate: Node3D = null              # (the nearest thing to where it was asked for: ambient things come and go in Entities, so not by its place in the list)
+	var want := Vector2(end.x - 3.0, Z + 2.0)
+	var best := 4.0
+	for n in ents.get_children():
+		if n is RigidBody3D:
+			var d := Vector2((n as Node3D).global_position.x, (n as Node3D).global_position.z).distance_to(want)
+			if d < best:
+				best = d
+				crate = n
+	print("  walk it: Entities %d before the crate, %d after" % [had, ents.get_child_count()])
+	var crate_y: float = crate.global_position.y - UNDER_Y if crate != null else INF
+	var crate_in: bool = crate != null and not lines_of(city).under_at(crate.global_position).is_empty()
+	var ok: bool = walked >= x1 - x0 - 0.5 and me.lifted == lifted0 and wet == 0 and lo > -0.3 and hi < 0.3 and crate_in and crate_y > 0.0 and crate_y < 0.6
+	_verdict("walk it", ok and blend < 40.0, "from x %.0f (%.0f m in from the portal, where the land first stands over the roof): %.1f m walked of %.1f in %.1f s (%d frames), to x %.1f; lifted %d times; wet %d frames; the feet %.2f to %.2f m over the box's floor; the slowest frame of block work on arriving %.1f ms; the crate %s" % [
+		x0, blend + 2.0, walked, x1 - x0, (Time.get_ticks_msec() - t0) / 1000.0, frames, end.x, me.lifted - lifted0, wet, lo, hi, arrival,
+		"NOT FOUND" if crate == null else "at %.2f m over the floor, %s the box" % [crate_y, "inside" if crate_in else "NOT inside"]])
+	get_tree().process_frame.disconnect(_frame_work)
+	return [_fw["box"], _fw["slowest"], _fw["log"], _fw["box_frames"], _fw["box_log"]]
+
+
+var _fw: Dictionary = {}
+
+## Each process frame while walking: its block work (the loader's pieces' ms since the last
+## frame), the slowest, and the slowest of those that built a box, with what each held.
+func _frame_work() -> void:
+	var city: Node = main.city
+	var w := _block_work(city)
+	var dw: float = w - float(_fw["work"])
+	_fw["work"] = w
+	var log: Array = city.frame_log.duplicate() if dw > 0.0 else []
+	if dw > float(_fw["slowest"]):
+		_fw["slowest"] = dw
+		_fw["log"] = log
+	if log.any(func(s): return str(s).begins_with("lines ")):
+		_fw["box_frames"] = int(_fw["box_frames"]) + 1
+		if dw > float(_fw["box"]):
+			_fw["box"] = dw
+			_fw["box_log"] = log
+
+
+## The map's lines as the city has them (core/ways.gd reads them).
+static func lines_of(city: Node):
+	return city.ways.lines if city.ways != null and city.ways.lines != null else Lines.new()
+
+
+## All the block work done so far, ms (the sum over the loader's pieces).
+static func _block_work(city: Node) -> float:
+	var t := 0.0
+	for p: Array in (city.stats.get("pieces", {}) as Dictionary).values():
+		t += float(p[1])
+	return t
+
+
+## kept: KEPT built cold (its file taken away) and warm (from the file it wrote), the box both times.
+func _kept() -> void:
+	var city: Node = main.city
+	var path: String = Baked.path_of(city, KEPT)
+	var said_kept: Array = []
+	var ok: bool = city.bake
+	for warm in [false, true]:
+		if not warm:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		var cell: Dictionary = city.cell_at(KEPT)
+		if cell.has("building"):
+			city._load(KEPT)                    # (finished as it was begun, then taken down)
+		if city.is_loaded(KEPT):
+			city._unload(KEPT)
+		city._load(KEPT)
+		var root: Node3D = city.cell_at(KEPT)["root"]
+		var m: Dictionary = root.get_meta("lines_box", {}) if root != null else {}
+		var body: Node = root.get_node_or_null("Lines/LineBox") if root != null else null
+		var shapes := body.get_child_count() if body != null else 0
+		var here: bool = body != null and shapes > 0 and shapes == int(m.get("shapes", -1))
+		var from_file: bool = m.get("from_file", false)
+		ok = ok and here and from_file == warm
+		said_kept.append("%s: %s, %d shapes, the rest %s" % ["warm" if warm else "cold", "the box there" if here else "NO BOX", shapes,
+			"from the file" if from_file else "built live"])
+		await get_tree().physics_frame
+	_verdict("kept", ok, "square %s, %s%s" % [KEPT, "; ".join(said_kept), "" if city.bake else "; the kept city is off (--bake=off)"])
+
+
+## cost: the box's piece in each square over it, its draws and shapes, and the slowest frame.
+func _cost(walk_frame: Array) -> void:
+	var city: Node = main.city
+	var worst := 0.0
+	var worst_at := Vector2i.ZERO
+	var n := 0
+	var draws := 0
+	var shapes := 0
+	var said_cost: Array = []
+	for k: Vector2i in BOX_CELLS:
+		var root = city.cell_at(k)["root"] if city.cell_at(k) != null else null
+		if root == null or not root.has_meta("lines_box"):
+			said_cost.append("%s none" % k)
+			continue
+		var m: Dictionary = root.get_meta("lines_box")
+		n += 1
+		draws = maxi(draws, int(m["surfaces"]))
+		shapes = maxi(shapes, int(m["shapes"]))
+		if float(m["ms"]) > worst:
+			worst = float(m["ms"])
+			worst_at = k
+		said_cost.append("%s %.2f ms %d shapes" % [k, float(m["ms"]), int(m["shapes"])])
+	var p: Array = (city.stats.get("pieces", {}) as Dictionary).get("lines", [0, 0.0, 0.0, ""])
+	_verdict("cost", n == BOX_CELLS.size() and worst <= BAR_MS and draws <= 2 and int(walk_frame[3]) > 0 and float(walk_frame[0]) <= FRAME_MS,
+		"%d of %d squares over the box have it; the slowest box %.2f ms at %s (bar %.1f); %d draws and up to %d shapes (one body) a square; the \"lines\" piece %d times in all, %.2f ms, slowest %.2f; the slowest of the %d frames that built a box, arriving and walking, %.2f ms of block work (A7: %.0f) [%s]; the slowest frame of any block work while walking %.2f ms [%s] [%s]" % [
+		n, BOX_CELLS.size(), worst, worst_at, BAR_MS, draws, shapes, int(p[0]), float(p[1]), float(p[2]), int(walk_frame[3]), float(walk_frame[0]), FRAME_MS,
+		", ".join(walk_frame[4]), float(walk_frame[1]), ", ".join(walk_frame[2]), ", ".join(said_cost)])
+
+
+## Every square over the box: [its ground's solid triangles, md5 of them, md5 of the drawn
+## ground's points, md5 of the kept file's heights and look (or "no file" if it has none fresh)].
+static func ground_print(city: Node) -> Dictionary:
+	var out := {}
+	for k: Vector2i in BOX_CELLS:
+		if city.cell_at(k) == null:
+			out[str(k)] = ["no square"]
+			continue
+		if not city.is_loaded(k):
+			city._load(k)
+		var root: Node3D = city.cell_at(k)["root"]
+		var g := root.get_node_or_null("Ground")
+		var faces := PackedVector3Array()
+		var points := PackedVector3Array()
+		if g != null:
+			for c in g.get_children():
+				if c is CollisionShape3D and c.shape is ConcavePolygonShape3D:
+					faces.append_array(c.shape.get_faces())
+				elif c is MeshInstance3D and c.mesh != null and c.mesh.get_surface_count() > 0:
+					points.append_array(c.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+		var kept := "no file"
+		if city.bake:
+			var f = Baked.load_file(Baked.path_of(city, k))
+			if f != null and str(f.stamp) == Baked.expected(city, k):
+				kept = _md5([f.heights, _plain(f.ground)])
+		out[str(k)] = [faces.size() / 3, _md5(faces), _md5(points), kept]
+	return out
+
+
+## A value with its objects named by class (a texture's id differs from run to run), keys in order.
+static func _plain(v):
+	if v is Dictionary:
+		var keys: Array = v.keys()
+		keys.sort()
+		var o: Array = []
+		for k in keys:
+			o.append([k, _plain(v[k])])
+		return o
+	if v is Array:
+		return v.map(func(e): return _plain(e))
+	if v is Object:
+		return (v as Object).get_class()
+	return v
 
 
 ## The road graph, the junction record and traffic's strips, each as [how many, an md5 of every bit].

@@ -97,7 +97,7 @@ const WORK_BUDGET_USEC := 2500   # each step, pieces of block work are done unti
 const THINGS_BUDGET_USEC := 2000 # a block's things come out a few at a time, this long each step
 const HURRY_BUDGET_USEC := 6000  # ...and this much block work each step while someone stands where nothing is built or alive yet (they arrived from nowhere: a respawn, a guest joining)
 const RIDING_NEEDS := 20.0       # a block this close to a player in a vehicle is built at once if it is still missing: a car cannot wait for its ground
-const BUILD_PIECES := ["heights", "heights 2", "ground", "solid", "street", "street things", "buildings", "trees"]
+const BUILD_PIECES := ["heights", "heights 2", "ground", "solid", "street", "street things", "buildings", "trees", "lines"]   # "lines": the metro's box under the land (core/lines.gd, M6), after the rest whichever way it was made
 # Loading ahead of speed (iteration 135, Part 1; docs/lessons/streaming.md rows 3, 5 and 7). A
 # map may give any of these its own under "stream": {"feed": 8, "least_reach": 400, ...}.
 const STREAM := {
@@ -197,6 +197,7 @@ var fault_street_whole := false  # tools/ahead.gd --ahead-fault=street: a square
 var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old with any tool: the lead, the reach and the budget by the second turned off (the loader as before item 8)
 var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
 var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadPool id, "job": its copies and, once done, its "out"}: a square's heights being worked out on another thread (item 23; _heights_start)
+var lines_box_off := OS.get_cmdline_user_args().has("--lines-break=box")   # made fault: no square builds the metro's box (tools/lines.gd's "walk it", "kept" and "cost" must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var bake_stats := {"read": 0, "kept": 0, "stale": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
@@ -425,6 +426,22 @@ func _physics_process(delta: float) -> void:
 ## The same point, lifted onto the ground: y becomes "this far above the ground here".
 func ground(v: Vector3) -> Vector3:
 	return Vector3(v.x, v.y + height(v.x, v.z), v.z)
+
+
+## M1 (the metro): is this point inside a line's box? {} if not, else {line, floor, roof}.
+## city.height() and surface() go on meaning the land's top; only what puts a thing where a
+## body is asks this, or stand_on.
+func under_at(p: Vector3) -> Dictionary:
+	if ways == null or ways.lines == null:
+		return {}
+	return ways.lines.under_at(p)
+
+
+## The floor someone at this point stands over: a line's box's floor if the point is inside
+## one, else the built surface (M1).
+func stand_on(p: Vector3) -> float:
+	var u := under_at(p)
+	return float(u["floor"]) if not u.is_empty() else surface(p.x, p.z)
 
 
 ## How high the ground you actually stand on is: the built surface, which is flat between
@@ -1623,6 +1640,11 @@ func _build_step(k: Vector2i) -> bool:
 					else:
 						b["trees_keep"] = true
 						more = true
+		"lines":                     # the metro's box (M6): never read into the kept file, built after it either way
+			if ways != null and ways.lines != null and not lines_box_off:
+				var made: Dictionary = ways.lines.build_box(k, root, root.position, cell_size)
+				if int(made["pieces"]) > 0:      # (what it made, its time, and whether the rest came from the kept file: tools/lines.gd)
+					root.set_meta("lines_box", made.merged({"from_file": b.get("file") != null, "ms": (Time.get_ticks_usec() - began) / 1000.0}))
 	var ms := _piece_took(piece, k, began)
 	b["ms"] += ms
 	b["parts"].append("%s %.1f" % [piece, ms])

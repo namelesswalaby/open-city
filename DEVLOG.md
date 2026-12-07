@@ -30258,7 +30258,6 @@ it. **The game was right and the check was wrong.**
 
 Backlog: unchanged; the queues in `NOW.md` hold the order. P1 stays in the pool for `twocopy` and
 `ahead`.
-
 ## Iteration 248 (2026-12-06 22:28): the kept city, step 6: the middle level, one tile of 4 x 4 squares made from their files, out to 2 km
 
 *Written by Claudia, on the Mac (Mac 6, Bea).* Queue item 90 (Ada's design, Iteration 175, section 7 and
@@ -30455,6 +30454,120 @@ no name, lettering or sign.
 Part 4: item 2 (the town onto the mill's bank, its roads to the bridge), item 3 (the banks and the
 village onto the land, after Stanehollow's pit), the sluice lever, the store walked into, the mill
 pond to swim in; the porch ramps, garden millstones and boardwalk from the reference.
+
+## Iteration 249 (2026-12-06 22:33): the metro L3: under, the box, and what asks `under_at`
+
+*Written by Claudia, on the Mac.*
+
+Item 96 (Ada's design, Iteration 228, Part 7, L3; M1 and M6). A line's under stretches are now a
+box under the land: a floor, two walls and a roof, solid, lined and railed, built square by square
+after the square's own pieces. A player walks the tool line's tunnel end to end without the lift
+putting them on the street. The land over the box is left exactly as it is.
+
+**The callers, by reading (M1's list).** I looked at what puts a thing where a body is:
+- **The under-the-ground lift** (`core/player.gd`, `_under_ground_check`): it put back on the street
+  anyone more than a metre under the land with the ground's solid overhead, which is every player in
+  a tunnel. **Changed**: inside a line's box (`city.under_at`) it does nothing.
+- **`exit_spot`** (`core/player.gd`): it raised each place to get out at onto `city.surface`, the
+  street over a tunnel. **Changed**: `city.stand_on`, the box's floor inside one.
+- **The spawn menu** (`spawn_transform`, `request_spawn`): the place is where the aim ray meets
+  something, else 4 m ahead at chest height, and the host moves only boats (to water). In a tunnel the
+  ray meets the box. **Unchanged**; the walk's crate is asked for this way and lands on the floor.
+- **Blood pools** (`core/blood.gd`, `ground_under`): a ray down onto layer 1, which meets the box's
+  floor. **Unchanged**. **Dropped things**: there is no such code; what falls, falls by physics onto
+  the box. **Unchanged**.
+- **Where a player comes back** (`come_back_at`: a hook, a home, else the map's spawn put on the
+  land), `_spawn_player` and `request_teleport`: never inside a tunnel, as M1 says. **Unchanged**.
+- `main.ground()` for script mods goes on meaning the land's top (M1). Not read: vehicles' and
+  people's own height checks (`core/vehicle.gd`, `core/npc.gd`); until L8 nobody but players goes under.
+
+**What changed**
+
+- `core/lines.gd`: `build_box(k, root, o, cell_size)`. Each under stretch's middle line is clipped to
+  the square (Liang-Barsky), and each clipped piece is a floor, two walls and a roof, four
+  `BoxShape3D` in one `StaticBody3D` (`LineBox`, layer 1), and a lining (floor, walls, the roof's
+  underside) and two tracks of rails in one mesh of two surfaces, coloured from the kind's `"look"`.
+  It all hangs under a child `Lines` of the square's root. A piece runs 0.1 m past each end, so no seam
+  opens on a bend's inside.
+- `core/city.gd`: a ninth build piece, `"lines"`, after `"trees"`: the box is built there whichever
+  way the square's pieces were made, and is never read into the kept file (the bake reads its pieces
+  before it). The root gets a `lines_box` meta (pieces, shapes, surfaces, whether the rest came from
+  the file, its ms) for the tool. `under_at(p)` and `stand_on(p)` (M1). Made fault
+  `--lines-break=box`: no box is built.
+- `core/player.gd`: the lift and `exit_spot` as above. Made fault `--lines-break=lift`: the lift as
+  before, blind to the box.
+- `tools/lines.gd`: four verdicts more (14 in all):
+  - **walk it**: the host's own player is held at the tunnel's start until its square is built, then
+    walks (move_fwd and sprint held, stamina topped up) to 2 m short of the far end. It must never be
+    lifted, never wet, its feet within 0.3 m of the box's floor. Then a crate asked for with
+    `request_spawn` 3 m back must lie inside the box, under 0.6 m over the floor.
+  - **kept**: square (-2, -1) taken down and built again twice, its file deleted first (cold), then
+    from the file it has just written (warm): the box there both times, the same shapes, the second
+    from the file.
+  - **unchanged above**: for every square over the box, the ground's solid triangles, its drawn points
+    and the kept file's heights and look are each hashed (md5) and compared with the second copy's,
+    which runs without the line.
+  - **cost**: each box square's piece against 1.5 ms, its draws and shapes, and the slowest process
+    frame that built a box against A7's 12 ms. Block work is measured at each process frame: my first
+    try measured at physics frames, which can hold several, and gave 12.2 ms.
+  - Each copy of the tool keeps its own kept city (`Baked.tag` = `lines_<port>` or
+    `lines_without_<port>`, unless `--bake-dir=` is given). Two runs at once in one checkout made
+    "unchanged above" read the other run's files (4 of 5 squares "no file"); and the second copy,
+    sharing the folder, had made the first's files stale on every run.
+  - The road print for "not a road" is now taken before the walk. Taken after it, the junction
+    record's hash came out different from the second copy's (51 records both): **the record's contents
+    change as squares are built**. Not looked into; the comparison is made where L2 made it.
+- `tools/sweep.json`: `lines` is `"alone"`: it now judges frame time, and its walk is 60 s.
+
+**What was verified** (in this checkout, ports 24641 to 24646; no copy of the game with a window was running)
+
+- Load check `-- --host --dump=8`: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. After
+  rebasing onto Iterations 242 to 248 (248, the kept city's step 6, also changed `core/city.gd`; run
+  again after it): 382 `DUMP` lines (the count those entries give), exit 0, no
+  error, once the PC's new models had been imported in this checkout (before the import, 63 `ERROR`
+  lines, all of them `dry_wall`, `stone_cottage` and other new `.glb` files not imported yet).
+- `-- --host --lines`: `LINES: PASS (14 verdicts)`, four times: before the rebase (twice, the second
+  with the tool's own kept folder), after rebasing onto 247, and after rebasing onto 248:
+  - walk it: 489.0 m of 489.0 in 60.0 s (3,452 frames), lifted 0 times, wet 0 frames, the feet 0.00 to
+    0.19 m over the floor; the crate 0.49 m over the floor, inside the box.
+  - kept: cold, the box there, 24 shapes, the rest built live; warm, the box there, 24 shapes, the
+    rest from the file.
+  - unchanged above: 5 of 5 squares the same (5,000 solid triangles each, the drawn points, the kept
+    file's heights and look).
+  - cost: the slowest box 0.77 ms (bar 1.5), at (-3, -1); 2 draws, up to 24 shapes and one body a
+    square; the slowest of 229 frames that built a box, 9.94 ms of block work (A7: 12).
+- **Each new verdict can fail**:
+  - `--lines-break=lift`: walk it FAILED, lifted once after 1.7 m, the feet 6.95 m over the floor (on
+    the street).
+  - `--lines-break=box`: walk it FAILED (lifted once; the crate fell 7 m, out of the box), kept FAILED
+    (no box, cold and warm), cost FAILED (0 of 6 squares).
+  - unchanged above has no made fault of its own. It shows that it can see a change at the portal's
+    square (-4, -1), where L2's open stretch shapes the land: there the solid, the drawn points and
+    the kept file all differ, and that square is reported apart (see below).
+
+**What was not verified, and what is short**
+
+- **The portal is L4's.** From the portal (x -420) the land comes down to the floor over the open
+  stretch's blend and cuts into the box for 9 m. So the walk starts 11 m in, where the land first
+  stands over the roof, and walks 489 m, not 500. The portal's square is M5's exception (its ground
+  will be built live with a hole), so "unchanged above" leaves it out and says how it differs.
+- **How it looks**: no picture. The Mac draws with Metal; the lining and rails are the kind's plain
+  colours, and how dark a tunnel reads is the PC's (P3).
+- **A box is not kept in the file**: it is built live after the square each time, 0.2 to 0.8 ms a
+  square. Keeping it is not worth it at that cost (Part 3 left it to this measure).
+- **A box piece hangs under the square its middle line is in**, and the walls reach 4.7 m to each side.
+  A line near a square's edge has part of its box in the next square, built and freed with this one.
+  That is the same as a way's strips.
+- **The region's Ditch Line**: its 44 under stretches now have a box, but nobody walked it there;
+  only the tool line was walked. The region was not loaded in this session.
+- **The slowest frame of any block work** while walking was 9.64 ms in one run. In another, a frame
+  of 88 ms was the host waking the police station's things (`things: a few 88`), not block building.
+  It is not A7's, not the box's, and was not looked into.
+- A guest in a tunnel: not run. The guest's own lift is the same code, but nothing showed it.
+- **The full sweep**: left to it.
+
+**Backlog**: unchanged but for this item: L4 (item 97: the ground opened at the mouth and the portal,
+and a stand-in station), next in slot 5's queue.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

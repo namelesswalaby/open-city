@@ -156,6 +156,8 @@ var _pad_fire := false          # the pad's fire trigger is down (read each fram
 var _gun_click := false         # the left mouse button went down in a vehicle with a gun (fired in _tank_gun)
 var _pad_aim := false           # the pad's left trigger is down
 var _under := 0.0               # seconds spent under the ground (see _under_ground_check)
+const LIFT_OLD_ARG := "--lines-break=lift"   # made fault: the lift as before the metro's L3, blind to a line's box (tools/lines.gd's "walk it" must FAIL)
+static var LIFT_OLD := OS.get_cmdline_user_args().has(LIFT_OLD_ARG)
 var auto_move := false          # walking on by itself (the auto_move key); forward or back stops it
 var _run_on := false            # running is switched on (only with the options' run toggle)
 var _still := 0.0               # seconds with no push on the keys or stick (the run toggle drops after a moment)
@@ -1896,6 +1898,9 @@ func _under_ground_check(delta: float) -> void:
 	if global_position.y > top - 1.0:
 		_under = 0.0
 		return
+	if not LIFT_OLD and not city.under_at(global_position).is_empty():
+		_under = 0.0                  # in a line's box (the metro, M1): under the land, and meant to be
+		return
 	_under += delta
 	if _under < 0.5:
 		return
@@ -1950,7 +1955,7 @@ func exit_spot(v: Node3D, first_side: float = 1.0) -> Vector3:
 	for off in offs:
 		var p: Vector3 = v.global_position + off
 		if city != null:
-			p.y = maxf(p.y, float(city.surface(p.x, p.z)) + 0.05)
+			p.y = maxf(p.y, float(city.stand_on(p)) + 0.05)     # (a line's box's floor in a tunnel, not the street over it: M1)
 		if first == Vector3.INF:
 			first = p
 		if space == null:

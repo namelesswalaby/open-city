@@ -50,7 +50,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 106, player homes H10: the houseboat that moves · core/homes/, core/aboard (if any), core/vehicle, mods/base/vehicles/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:25
 - PC 2 · item 58, Stanehollow's pit: the gate, the crusher, the yard · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 22:25
 - Mac 2 · item 99, the metro L5: the clock and a train you can see · core/trains.gd, mods/base/trains/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:16
-- Mac 5 · item 96, the metro L3: under, the box, and what asks `under_at` · core/lines.gd, core/square.gd, core/city.gd, core/player.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 21:55
 - Mac 4 · pool P2: Walaby's list from 2026-12-06: has each thing landed and does it work? (Claudia, 21:20). His asks: m ... · the files its item names · since 2026-12-06 22:27
 
 
@@ -135,7 +134,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-96. [bea] (slot 5) **The metro, step L3: under, the box, and what asks `under_at`** (Ada's design, Iteration 228 (the metro), Part 7, L3, M1 and M6; queued by Claudia 21:00). After L2 (item 95). The list of callers first, by reading (the under-the-ground lift in `core/player.gd`, `exit_spot`, the spawn menu, blood and dropped things, where a player comes back), then the box by squares as the `Lines` child, `city.stand_on`. Verdicts: "unchanged above" (the ground's triangles and the kept file's ground piece of every square over the box, equal with and without the line), "walk it" (a bot walks 500 m: never lifted, never wet, a crate asked for lands on the box's floor), "kept" (the box is there with the kept city warm and cold), "cost" (ms a square against 1.5 ms, draws, shapes, slowest frame against A7's 12 ms). Made fault `--lines-break=lift`. Files: `core/lines.gd`, `core/square.gd`, `core/city.gd`, `core/player.gd`, `tools/lines.gd`, `DEVLOG.md`.
 
 97. [bea] (slot 5) **The metro, step L4: the ground opened: a mouth, a portal, a stand-in station** (Ada's design, Iteration 228 (the metro), Part 7, L4, M5; queued by Claudia 21:00). After L3 (item 96). M5's holes in `core/square.gd`, the kept city refusing those squares' ground piece, the markers `mouth`, `hall`, `platform`, `board` in `core/blocks/`, a station of plain grey boxes made on the Mac so nothing waits for the PC (the PC's scene of the same name wins when it lands). Verdicts: rays down inside the mouth reach the stair, rays 1.5 m outside meet ground, no gap at the surround; a bot walks street, stair, platform, track, portal and back; the kept city refuses exactly the holed squares. Made fault `--lines-break=hole`. Say in the entry the markers' names and sizes: the PC's P2 reads them. Files: `core/square.gd`, `core/lines.gd`, `core/blocks/`, `tools/lines.gd`, `DEVLOG.md`.
 
