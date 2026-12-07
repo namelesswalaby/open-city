@@ -36,6 +36,7 @@ extends Node
 ## as before.
 
 const DoorMark := preload("res://core/homes/door.gd")
+const DoorBox := preload("res://core/door_box.gd")
 const WakeMark := preload("res://core/homes/wake.gd")
 const InsideMark := preload("res://core/homes/inside.gd")
 
@@ -260,25 +261,9 @@ func attach(pid: String, hull: PhysicsBody3D) -> void:
 ## owner's body excepted. Its leaf is drawn while it is locked, so a locked door is seen to be shut.
 func _make_door(p: Dictionary) -> void:
 	var door: Node3D = p["door"]
-	var body := StaticBody3D.new()
-	body.name = "DoorLeaf"
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = door.size
-	shape.shape = box
-	shape.disabled = true
-	body.add_child(shape)
-	var leaf := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = door.size
-	leaf.mesh = mesh
-	leaf.material_override = _door_look()
-	leaf.visible = false
-	body.add_child(leaf)
-	door.add_child(body)
-	p["leaf"] = body
-	p["leaf_shape"] = shape
-	p["leaf_mesh"] = leaf
+	var d := DoorBox.make(door, door.size, _door_look())      # (the shops' shut doors use the same box: core/door_box.gd)
+	p["door_box"] = d
+	p["leaf"] = d["body"]
 	p["excepted"] = null
 	p["locked"] = false
 
@@ -518,17 +503,16 @@ func _set_doors() -> void:
 		var locked := is_locked(pid)
 		var st := state_of(pid)
 		var owner_body: Node = main.players.get_node_or_null(str(st)) if st > 0 else null
-		var leaf: StaticBody3D = p["leaf"]
+		var d: Dictionary = p["door_box"]
 		if p["excepted"] != owner_body:
 			if is_instance_valid(p["excepted"]):
-				(p["excepted"] as PhysicsBody3D).remove_collision_exception_with(leaf)
-			if owner_body is PhysicsBody3D:
-				(owner_body as PhysicsBody3D).add_collision_exception_with(leaf)
+				DoorBox.let_through(d, p["excepted"], false)
+			if owner_body != null:
+				DoorBox.let_through(d, owner_body, true)
 			p["excepted"] = owner_body
 		if p["locked"] != locked:
 			p["locked"] = locked
-			(p["leaf_shape"] as CollisionShape3D).set_deferred("disabled", not locked)
-			(p["leaf_mesh"] as MeshInstance3D).visible = locked
+			DoorBox.set_shut(d, locked)
 
 
 ## The host takes a request to take a place. "" when it was taken; otherwise why not.

@@ -7,7 +7,7 @@ The schedules of the people's day (DEVLOG, Iteration 266). One file for each sub
 |---|---|---|
 | `people.json` | `on_foot`: share of the Pedestrians rule out on foot | nothing yet (step T2) |
 | `traffic.json` | `cars`: share of the Traffic rule's cars | nothing yet (step T3) |
-| `shops.json` | `trades` (opening spans), `places` (block kind and building -> trade) | nothing yet (step T5) |
+| `shops.json` | `trades` (opening spans, each trade's `sign` colour), `places` (block kind and building -> trade), `shutter`, `near`, `far` | `core/hours_keeper.gd` (step T5): a shut place's door is a solid shutter on every machine; inside one is trespass when seen |
 | `police.json` | `cruisers`, `beat`, `beat_at`, `shift` | nothing yet (step T7) |
 
 ## The two shapes

@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
-- Mac 2 · item 118, the people's day T5: shops and the pub, open and shut (the keeper in its own file, core/hours_keeper.gd, so it does not meet T1's core/hours.gd) · core/hours_keeper.gd, core/door_box.gd, core/home.gd, core/main.gd (a hook), mods/base/hours/shops.json, mods/base/crimes/, tools/shop_hours.gd, CONTRIBUTING.md, DEVLOG.md · since 2026-12-07 00:16
 - Mac 6 · item 110, the metro L8: police, people aboard, station names · core/lines.gd, core/trains.gd, core/npc.gd, core/people.gd, tools/lines.gd, DEVLOG.md · since 2026-12-07 00:19
 - Mac 4 · item 116, the people's day T4: where, the draw and the evening · core/people.gd, mods/base/people/evenings.json, core/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:22
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · art/, mods/base/blocks/, mods/base/models/, tools/make_quarry_*.py, tools/quarry_*.gd, core/main.gd (a hook), tools/sweep.json, DEVLOG.md (tools/make_region.py's square line only once item 57 has landed) · since 2026-12-07 00:22

@@ -36,6 +36,7 @@ const SluiceNode := preload("res://core/sluice.gd")
 const HomeBerth := preload("res://core/home_berth.gd")
 const HomeHull := preload("res://core/home_hull.gd")
 const Home := preload("res://core/home.gd")
+const HoursKeeper := preload("res://core/hours_keeper.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
@@ -237,6 +238,10 @@ func _ready() -> void:
 	homes.name = "Homes"                     # (the same path on every machine, for its RPCs)
 	add_child(homes)
 	homes.setup(self)
+	hours_keeper = HoursKeeper.new()         # the people's day T5: shops and the pub, open and shut (core/hours_keeper.gd)
+	hours_keeper.name = "HoursKeeper"
+	add_child(hours_keeper)
+	hours_keeper.setup(self)
 	wardrobe = Wardrobe.new()                # player homes (H5): the look chosen, kept, sent on joining, checked by the host (core/wardrobe.gd)
 	wardrobe.name = "Wardrobe"               # (the same path on every machine, for its RPCs)
 	add_child(wardrobe)
@@ -302,7 +307,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -889,6 +894,11 @@ func _ready() -> void:
 			wardrobe_tool.name = "WardrobeCheck"     # (the same path on both machines: the guest reports to it)
 			add_child(wardrobe_tool)
 			wardrobe_tool.run(self)
+		elif arg == "--shophours":       # check, both halves (host and guest): the people's day T5, shops and the pub open and shut (tools/shop_hours.gd; core/hours_keeper.gd)
+			var shop_tool: Node = load("res://tools/shop_hours.gd").new()
+			shop_tool.name = "ShopHoursCheck"    # (the same path on both machines: the guest reports to it)
+			add_child(shop_tool)
+			shop_tool.run(self)
 		elif arg == "--homedoor":        # check, both halves (host and guest): player homes H4, the door, the inside and the truce (tools/home_door.gd; core/home.gd)
 			var door_tool: Node = load("res://tools/home_door.gd").new()
 			door_tool.name = "HomeDoorCheck"     # (the same path on both machines: the guest reports to it)
@@ -4370,6 +4380,7 @@ const NIGHT_AMBIENT := Color(0.10, 0.13, 0.22)
 var env: Environment
 var rules_panel: PanelContainer
 var options_panel: PanelContainer      # core/options.gd: Esc
+var hours_keeper: Node                  # core/hours_keeper.gd: shops and the pub, open and shut (the people's day T5)
 var homes: Node                         # core/home.gd: player homes, the map's homes stood, taken and kept (H3)
 var world_save: Node                    # core/world_save.gd: the world file and the player's mark (player homes H1)
 var home_bed: Node                      # core/home_bed.gd: the bed (player homes H6)

@@ -86,6 +86,7 @@
     {"name": "world", "args": ["--host", "--world"], "guest": ["--world", "--player-secret=guest-one"], "pass": "^WORLD: PASS", "weight": 2, "break": ["--world-break=unchecked"]},
     {"name": "home", "args": ["--host", "--home"], "guest": ["--home", "--player-secret=home-guest"], "pass": "^HOME: PASS", "weight": 2, "secs": 180, "break": ["--home-break=unchecked"]},
     {"name": "homedoor", "args": ["--host", "--homedoor"], "guest": ["--homedoor", "--player-secret=homedoor-guest"], "pass": "^HOMEDOOR: PASS", "weight": 2, "secs": 180, "break": ["--homedoor-break=putout"]},
+    {"name": "shophours", "args": ["--host", "--shophours"], "guest": ["--shophours"], "pass": "^SHOPHOURS: PASS", "weight": 2, "secs": 180, "break": ["--shophours-break=hostonly"]},
     {"name": "wardrobe", "args": ["--host", "--wardrobe"], "guest": ["--wardrobe", "--player-secret=wardrobe-guest", "--look-file=wardrobe-guest"], "pass": "^WARDROBE: PASS", "weight": 2, "secs": 180, "break": ["--wardrobe-break=unchecked"]},
     {"name": "bedchest", "args": ["--host", "--bedchest"], "guest": ["--bedchest", "--player-secret=bedchest-guest"], "pass": "^BEDCHEST: PASS", "weight": 2, "secs": 180, "break": ["--bedchest-break=one", "--bedchest-break=hands"]},
     {"name": "sluice", "args": ["--host", "--sluice"], "pass": "^SLUICE: PASS", "weight": 3, "secs": 300, "break": ["--sluice-break=reach"]},

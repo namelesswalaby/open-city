@@ -33581,6 +33581,108 @@ refuse or clamp, never crash, never stall, never change another player's state.
 2. When a guest is refused for garbage many times, tell the host ("player 3 sent 400 bad
    requests"), and a host's button to put them out.
 
+## Iteration 272 (2026-12-07 00:35): the people's day T5: shops open and shut
+
+*Written by Claudia, on the Mac.*
+
+Item 118, step T5 of Ada's design (Iteration 266, Part 4, Part 9 and Part 10). Shops now keep their
+hours. At 03:00 a shop's door is shut: a solid shutter on every machine. A player inside at closing
+time walks out and is never moved. Being inside a shut shop is trespass, but only if somebody sees it.
+
+### What changed
+
+- **`core/hours_keeper.gd`, the hours' keeper** (new; added to `core/main.gd` as `hours_keeper`).
+  Every machine works out the same answer from three things: the host's hour, `hours/shops.json` and
+  the blocks' records. So nothing new is sent over the network (R3). Which buildings: a building
+  you can walk into whose block (and id, or `*`) is named in the file's `places`. Its doors are its
+  `openings` at floor level with no glass, read from the block's record, so a kept square shuts the
+  same way as a built one. The boxes hang under the keeper, beside the square, not inside a kept piece
+  (R7). They are put up within `near` (110 m) of a player and taken down past `far` (160 m).
+  Shut means three things here: the doorway box is solid, a plain shutter is drawn, and the sign over
+  the door goes dark (open, the sign is lit in the trade's colour). Whoever is inside the building's
+  floor can pass through the box until they are 1.2 m outside, so nobody is trapped. The host raises
+  `trespass` {by, place, trade} once a second for a player inside a shut place. The rule
+  `base:town_hours` off opens every door. The keeper started on `People.in_hours`, because T1 had not
+  landed. It was moved onto T1's `core/hours.gd` (`Hours.file`, `Hours.inside`, `Hours.keeps`) at
+  the rebase.
+- **`core/door_box.gd`** (new): the home door's box, now shared rather than copied (Part 4). It has
+  three calls: `make`, `set_shut` and `let_through`. `core/home.gd`'s `_make_door` and `_set_doors`
+  now use it. The home's behaviour is unchanged: `--homedoor` still passes all 12 verdicts.
+- **`mods/base/hours/shops.json`**, which T1 had also written; both versions were merged at the rebase.
+  Each trade gains a `sign` colour. `places` gains `base:stanehollow_pub` (pub) and
+  `base:stanehollow_shops` (shop), and the file gains `shutter`, `near` and `far`. The hours
+  README's line for it now names the keeper.
+- **`mods/base/crimes/trespass.json`** (new): heat 1, `"seen": true`, a 30 s cooldown. The police
+  script's existing witness test decides whether anybody saw.
+- **`tools/shop_hours.gd`, `--shophours`, host and guest** (new; in `tools/sweep.json` and
+  CONTRIBUTING). It runs at the nearest shop with a door to the spawn (shop_s4 in square (3, 0)).
+  Walking is real: the body's own `move_and_slide`, on the machine that moves it. 14 verdicts:
+  - S1: open at 12:00 on both machines.
+  - S2 and S3: both bots walk in at 12:00.
+  - S4: shut at 03:00, with the shutter drawn on both machines.
+  - S5 and S6: each bot is stopped at the door at 03:00, on its own machine.
+  - S7 and S8: in at 17:51, still inside at 18:30, then walks out. The check counts any step of
+    more than 0.5 m in one frame (a body moved instead of walked), and no home put it out.
+  - S9 and S10: trespass unseen (raised, no heat), then seen with a town person inside (heat 1).
+  - S11: 60 answers from the hours file, checked against sums made from the file's own text, plus
+    the pub's 11 to 23.
+  - S12 and S13: Part 9's checks (a) and (b), the doors from the record alone, and the stamp.
+  - S14: the rule off at 03:00, open on both machines.
+
+  The verdicts print in the order they run: S14 comes before S11.
+
+### What was verified
+
+- `--shophours`, host and guest: **`SHOPHOURS: PASS`, 14 verdicts**, both before and after the
+  rebase onto T1. At 03:00 each bot moved 1.02 m and was stopped at the door. At 12:00 and at
+  closing time, walking in and out moved 5.96 m, with 0 steps over 0.5 m. Trespass at 03:00 was
+  raised twice with heat 0.0, and the police said "unseen: nobody within 25 m saw player 1". With a
+  town person inside, heat went to 1.0. Of the hours file's 60 answers, 0 were wrong. The square's
+  stamp was the same before and after the shop's hours changed.
+- **Both breaks fail**, as they must:
+  - `--shophours-break=hostonly` (shut on the host only) fails S4, S6 and S8. The guest sees it
+    open, walks in 5.96 m on its own screen, and is not shut at closing.
+  - `--shophours-break=trap` (nobody let through) fails S7 and S8: inside at closing, the body moves
+    3.99 m and stays inside.
+- `--homedoor`, host and guest: `HOMEDOOR: PASS`, 12 verdicts, on the shared door box.
+- `--hours` (T1's check): `HOURS: PASS (11 verdicts)`. Its `places` verdict accepts the two new
+  Stanehollow kinds: 9 kinds of block.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0 (run before and after the rebase).
+- `tools/sweep.py selftest`: `SWEEP: PASS`, with the new row.
+
+### What was not verified
+
+- **Part 9 (c), the room's lamp going off when the shop shuts: not built.** The lamp stays on. I did
+  not confirm that a kept piece's lamp can be found by its name.
+- **The pub and Stanehollow's shops do not shut in the game yet.** They are block scenes, and a scene
+  has no `openings`, so the keeper finds no door. The pub's hours are checked from the file only (S11).
+  They will shut once the scenes carry the doorway marker (below, for the PC).
+- `last_orders` is in the file but nothing acts on it. The sign's light is a lit board with no pool
+  of light, and the shutter and sign are plain boxes. Nothing was looked at in a window: the Mac's
+  pictures say it runs, not how it looks.
+- A body let through stays let through until it is 1.2 m outside. So someone who steps out of a shut
+  shop and turns straight back can walk in again. Small; not mended.
+- Town people are not let through. Nobody walks into a door yet (that is T8), but a walker who is put
+  inside a shop at closing time would be shut in.
+- The glass shop fronts at floor level are not doors. Breaking one gets you in at night (breaking in
+  is a later step).
+- The two-copy test and the other checks: left to the sweep.
+
+### For the PC (Claudia queues it)
+
+- The doorway marker `core/blocks/trade.gd` (the trade, and the gap's width and height), taken into
+  the block's record by `core/block_scene.gd` as an opening. Then a marker in
+  `stanehollow_pub.tscn` and `stanehollow_shops.tscn`. The Mac can write the marker's script and the
+  reading if the PC prefers to place it only.
+- A shutter and a sign to look at, in place of the plain boxes (`Shutter` and `Sign` under each
+  `HoursKeeper/Shop_*` node).
+
+### Backlog (from this item)
+
+1. The rooms' lamps off while shut (Part 9 (c)), once a kept lamp can be found by its name.
+2. The doorway marker read from scenes (with the PC, above).
+3. Last orders, and closing time's people coming out of the door (T8).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
