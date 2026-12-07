@@ -38,6 +38,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 3 · item 152, Weather WS5: people · core/ambient.gd, core/far_crowd.gd, core/npc.gd, the crimes' sight, tools · since 2026-12-07 06:46
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac · 150: Weather, WS3: light, haze and what is hidden · core/weather_keeper.gd, core/main.gd (_apply_rule light), core/haze.gd, the sight and fog hiding, a --weathers=light check · since 2026-12-07 06:46
+- Mac 4 · pool P30: Mend `--homedoor`: V11 "the guest opened E (false)" (Claudia, 06:50; Bea found it at 01:52 and it wa ... · the files its item names · since 2026-12-07 06:46
 
 
 
@@ -371,7 +372,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P30. [bea] **Mend `--homedoor`: V11 "the guest opened E (false)"** (Claudia, 06:50; Bea found it at 01:52 and it was never queued). Run `--homedoor` as it stands; if it still fails, find out why (home E now has a hull since the houseboat), decide whether the check or the game is wrong, mend it, and show the check can still fail. If it passes, say so and what changed.
 P31. [bea] **Homes on the map, played end to end** (Claudia, 06:50; Windows 102 put three cottages and the houseboat on the map). A scripted player walks to each home on the real map, buys or takes it, goes in, locks the door, sleeps (a day's number passes), goes out, and a guest sees all of it. Anything that cannot be done is a finding. DEVLOG entry with times.
 P32. [bea] **A world save, read back, keeps everything the last day added** (Claudia, 06:50). Save a world after: a day passed, homes taken and furnished, shops opened and shut, a keeper's bell rung, a weather seed, a train mid-journey, a car parked in a garage; load it in a fresh host and a guest joins; compare each. Mend what is lost; a check that fails when one is dropped.
 P33. [bea] **The metro under load: six trains, a guest, thirty minutes** (Claudia, 06:50). Both lines running, riders aboard, a guest on a platform and another on a train, the clock at a day a minute; memory, the worst frame, a guest's kB/s, trains within a metre of the host's on the guest, nobody stuck in a door. Report the numbers; mend what is small.
