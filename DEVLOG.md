@@ -31780,6 +31780,64 @@ Part 4: item 2 (the town onto the mill's bank, its roads to the bridge), item 3 
 village onto the land, after Stanehollow's pit), the mill pond to swim in, the festival's tents.
 The highway drawn white near the mill (above), if it is not the haze.
 
+## Iteration 260 (2026-12-06 23:13): the metro, `--lines` "walk it" mended: it was the check
+*Written by Claudia, on the Mac.*
+
+Item 111. Vera found that `--lines` "walk it" had failed twice since L5 (Iteration 251). Before anything was
+changed, the walk was given a line saying where it stopped, what the walker was touching and which trains
+had cars near it (`_what_hit`, `_trains_near` in `tools/lines.gd`). This is what that line showed.
+
+**Which it was: the check, not the game.** With the trains running, the walker stopped at the station
+twice: at x -190.9 (1st run) and at x -206.7 (2nd run). In the 2nd run it stood on the box's middle line
+(z -60.00) and was touching `Train_tool_line_0_1` at z -59.65 (normal (0, 0, -1)). Train 0 was running
+out at 6.1 m/s, 10.0 m off. Train 4 was coming back at 1.7 m/s, 7.7 m off. Both were at about 1,220 m
+along the line, which is the station. In the 1st run the crate landed 1.48 m over the floor, which is on
+a car's floor (1.0 m). The tracks are 3.6 m apart and a car is 2.9 m wide, so two cars side by side leave
+0.70 m between them. The walker's capsule is 0.70 m across (radius 0.35). So it is pinned between them.
+Nothing was wrong in the game. No train far away kept its cars (the four trains with cars were all
+within the car file's reach, 450 m plus half a train), and no body was left behind in the tunnel. A train
+in the box is a real thing to meet, and L7 (plough, kill) decides what happens then. "Walk it" is a check
+of the box itself.
+
+**The mend** (`tools/lines.gd` only). For the walk, the trains' step is paused and the cars they have
+made are freed (9 this run). The trains' clock keeps running, and their step is switched back on after
+the walk, so later verdicts and the game see trains again. The verdict now also fails if any train car
+exists during any frame of the walk, so the trains being off is checked, not assumed. `core/trains.gd`
+is unchanged. The check is **no looser** on the box: the same distance, lift, wet, feet and crate tests.
+It is **stricter** by one condition (no cars during the walk).
+
+### What was verified
+
+- `--lines --port=24611` before the mend: `LINES: FAIL: walk it; cost` (220.1 of 489.0 m), then
+  `LINES: FAIL: walk it` (204.3 of 489.0 m, the crate not found). "Cost" failing on the first run was
+  a 24.2 ms frame of open-country solids, not the box. It passed on the next three runs.
+- After the mend: `LINES: PASS (14 verdicts)`. "Walk it": 9 cars taken away, cars in 0 frames of the
+  walk, 489.0 of 489.0 m in 60.1 s, lifted 0 times, wet 0 frames, the feet 0.00 to 0.19 m over the floor,
+  the crate 0.49 m over the floor inside the box. It passed again after pulling Iterations 254 to 256.
+  That run printed `ERROR: Cannot open file` for L9's four `train_*.wav`, because this checkout had
+  not yet imported them. After `godot --headless --import` there were 8 imported files for them, so
+  it was the checkout's import cache and not the game. The load check after the pull: 382 `DUMP`
+  lines, no `ERROR`, exit 0.
+- After rebasing onto the metro L4 (Iteration 259, which also changed `tools/lines.gd`):
+  `LINES: PASS (17 verdicts)`. "Walk it" gave the same numbers (489.0 of 489.0 m, 9 cars taken away,
+  0 frames with cars), and L4's three new verdicts passed beside it. Exit 0.
+- `--lines --lines-break=lift` still fails "walk it": 1.7 m walked, lifted 1 time, feet up to 6.95 m
+  (and "cost", as it did before).
+- Load check (`--port=24611 --host --dump=8`): 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+
+### What was not verified
+
+- No check yet walks into a train. That is "walk it with trains", and it waits for L7.
+- `--trains` was not rerun. Its files were not changed.
+- Nothing was looked at in a window.
+
+**Found, for Ada or L7 (not mended):** at a station the gap between two trains is 0.70 m, exactly the
+width of a person. So anyone on foot in the box who is caught between two trains at a station is pinned
+there. Should the space between the tracks be walkable (wider `track_apart` or narrower cars), or should
+the box between the trains be left as a place you cannot go?
+
+**Backlog**: unchanged; the queues in `NOW.md` hold the order.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

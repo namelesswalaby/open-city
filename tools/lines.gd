@@ -39,7 +39,10 @@ extends Node
 ##             sprint held, its stamina topped up) 496 m along it to 2 m short of its end: never
 ##             lifted, never wet, its feet never more than 0.3 m off the box's floor; a crate
 ##             asked for from the spawn menu's call (request_spawn) at the far end lands on the
-##             box's floor (within 0.6 m over it, inside the box)
+##             box's floor (within 0.6 m over it, inside the box). The trains are off for the
+##             walk (their cars taken away, none made while it walks: item 111); a walk that
+##             meets them waits for L7. Where it stopped, what it touched and the trains near
+##             are printed on a "walk it: stopped" line.
 ##   kept      one square over the box (KEPT) taken down and built again twice: its file taken
 ##             away first (cold, the box built after a live build), then from the file it has just
 ##             written (warm): the box there both times, as many shapes, the second from the file
@@ -481,6 +484,20 @@ func _walk() -> Array:
 		blend += 1.0
 	var start := Vector3(x0, UNDER_Y + 0.2, Z)
 	var lifted0: int = me.lifted
+	# The trains off for this walk (item 111): since L5 they run on this map, and at the station
+	# a car on each track leaves 0.70 m between them, the walker's own width, so it is pinned
+	# there (measured: Iteration 260). Meeting a train in the box is L7's (plough, kill); this
+	# verdict is the box itself. Their clock runs on; their cars are made again after the walk.
+	var tr: Node = main.get_node_or_null("Trains")
+	var taken := 0
+	if tr != null:
+		tr.set_physics_process(false)
+		for key: String in tr.shown:
+			for body: Node in tr.shown[key]:
+				body.queue_free()
+				taken += 1
+		tr.shown.clear()
+	var cars_seen := 0
 	_fw = {"work": _block_work(city), "slowest": 0.0, "log": [], "box": 0.0, "box_frames": 0, "box_log": []}
 	get_tree().process_frame.connect(_frame_work)       # (block work is done in process frames: measured at each, not at physics frames, which can hold several)
 	var held := 0
@@ -512,6 +529,8 @@ func _walk() -> Array:
 		await get_tree().physics_frame
 		frames += 1
 		var p: Vector3 = me.global_position
+		if tr != null and not tr.shown.is_empty():
+			cars_seen += 1
 		var u: Dictionary = lines_of(city).under_at(p + Vector3.UP * 0.1)
 		var fl: float = u["floor"] if not u.is_empty() else UNDER_Y
 		lo = minf(lo, p.y - fl)
@@ -529,6 +548,7 @@ func _walk() -> Array:
 				break
 	Input.action_release("move_fwd")
 	Input.action_release("sprint")
+	print("  walk it: stopped at x %.1f z %.2f; %s; %s" % [me.global_position.x, me.global_position.z, _what_hit(me), _trains_near(me.global_position)])
 	var walked: float = me.global_position.x - x0
 	var end: Vector3 = me.global_position
 	# The crate, asked for as the spawn menu asks (request_spawn, to the host), 3 m behind and 2 m to the side.
@@ -549,12 +569,45 @@ func _walk() -> Array:
 	print("  walk it: Entities %d before the crate, %d after" % [had, ents.get_child_count()])
 	var crate_y: float = crate.global_position.y - UNDER_Y if crate != null else INF
 	var crate_in: bool = crate != null and not lines_of(city).under_at(crate.global_position).is_empty()
-	var ok: bool = walked >= x1 - x0 - 0.5 and me.lifted == lifted0 and wet == 0 and lo > -0.3 and hi < 0.3 and crate_in and crate_y > 0.0 and crate_y < 0.6
-	_verdict("walk it", ok and blend < 40.0, "from x %.0f (%.0f m in from the portal, where the land first stands over the roof): %.1f m walked of %.1f in %.1f s (%d frames), to x %.1f; lifted %d times; wet %d frames; the feet %.2f to %.2f m over the box's floor; the slowest frame of block work on arriving %.1f ms; the crate %s" % [
+	if tr != null:
+		tr.set_physics_process(true)
+	var ok: bool = walked >= x1 - x0 - 0.5 and me.lifted == lifted0 and wet == 0 and lo > -0.3 and hi < 0.3 and crate_in and crate_y > 0.0 and crate_y < 0.6 and cars_seen == 0
+	_verdict("walk it", ok and blend < 40.0, ("the trains off (%d cars taken away, cars made in %d frames of the walk); " % [taken, cars_seen]) + "from x %.0f (%.0f m in from the portal, where the land first stands over the roof): %.1f m walked of %.1f in %.1f s (%d frames), to x %.1f; lifted %d times; wet %d frames; the feet %.2f to %.2f m over the box's floor; the slowest frame of block work on arriving %.1f ms; the crate %s" % [
 		x0, blend + 2.0, walked, x1 - x0, (Time.get_ticks_msec() - t0) / 1000.0, frames, end.x, me.lifted - lifted0, wet, lo, hi, arrival,
 		"NOT FOUND" if crate == null else "at %.2f m over the floor, %s the box" % [crate_y, "inside" if crate_in else "NOT inside"]])
 	get_tree().process_frame.disconnect(_frame_work)
 	return [_fw["box"], _fw["slowest"], _fw["log"], _fw["box_frames"], _fw["box_log"]]
+
+
+## What the walker last slid against (its collider's name and its parent's), for the log.
+func _what_hit(me: Node) -> String:
+	var said: Array = []
+	if me is CharacterBody3D:
+		var cb := me as CharacterBody3D
+		for i in cb.get_slide_collision_count():
+			var k := cb.get_slide_collision(i)
+			var o: Object = k.get_collider()
+			if o is Node:
+				var s := "%s (in %s) at %s, normal %s" % [(o as Node).name, (o as Node).get_parent().name if (o as Node).get_parent() else "-", k.get_position().snapped(Vector3.ONE * 0.01), k.get_normal().snapped(Vector3.ONE * 0.01)]
+				if not said.has(s):
+					said.append(s)
+	return "touching: " + (", ".join(said) if said else "nothing")
+
+
+## The trains with cars made, each with its leg, place, speed and the nearest car's distance (m).
+func _trains_near(p: Vector3) -> String:
+	var tr: Node = main.get_node_or_null("Trains")
+	if tr == null:
+		return "no Trains node"
+	var said: Array = []
+	for key: String in tr.shown:
+		var line: String = key.get_slice("/", 0)
+		var at: Dictionary = tr.train_at(line, int(key.get_slice("/", 1)))
+		var best := INF
+		for b: Node3D in tr.shown[key]:
+			best = minf(best, Vector2(b.global_position.x - p.x, b.global_position.z - p.z).length())
+		said.append("train %s %s at x %.1f (%s, %.1f m/s, doors %.1f), nearest car's middle %.1f m off" % [key, at["leg"], float(at["x"]), at["station"] if at["station"] != "" else "running", float(at["v"]), float(at["door"]), best])
+	return "trains made: " + (", ".join(said) if said else "none")
 
 
 var _fw: Dictionary = {}
