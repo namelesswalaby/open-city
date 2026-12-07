@@ -42,6 +42,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac · item 132, weather WS1: the day's number and the seed · core/ (clock, net, save), core/main.gd checks, DEVLOG.md · since 2026-12-07 01:42
 - PC · item 51, Stanehollow step 3: stone_row on its seven squares · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 01:43
 - PC 2 · item 65, player homes on the map · tools/make_region.py, tools/check_homes.py, mods/base/maps/, DEVLOG.md · since 2026-12-07 01:47
+- Mac 4 · item 134, metro L10: the quarry branch's trains, College Hill, the cut at the face · core/trains.gd, core/lines.gd, core/main.gd checks, tools/, DEVLOG.md · since 2026-12-07 01:47
 
 
 
@@ -114,7 +115,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-134. [bea high] (slot 4) **The metro, L10: the quarry branch's trains, the change at College Hill, and the cut at the face** (Ada's design, Iteration 228, L10; the PC's map landed as Windows 100 (`## Windows 100`, "For the Mac's L10: the places" and "What was not verified"); walaby, 2026-12-06: "id like to focus on the mill town and the old quarry and getting the metro up"; queued by Claudia 01:50). `quarry_line` ("The Quarry Branch", 428 places, 40 m/s, 8,461 m) is a second record in `mods/base/maps/region.json`: run trains on it in `core/trains.gd` and `core/lines.gd` as on the Ditch Line (host's seconds, a guest asks every half second), doors at the quarry platform (place 418) and at College Hill. Make it one ride: either join the two records with a speed for each stretch, or give the branch a platform at College Hill; say which and why. The decks are the line's own (M4); check what a train meets on each. Look at the joint of the cut's walls with the earthwork's face and the headwall and mend it if it leaks light or a gap. Checks that can fail: a ride from the Yards to the quarry in the time the speeds give, a guest's train within a metre of the host's, `--lines` and `--metro` pass, the walk-it check. Load check stays 382, DEVLOG entry, version, push.
 
 133. [bea high] (slot 5) **Weather, WS2: `core/weather.gd`, `mods/base/weather/`, `--weathers`, the pin** (Ada's design, Iteration 287 (`## Iteration 287`), Part 12, WS2, with Parts 2 and 3 and rules W1 to W8; queued by Claudia 01:40). Take it once WS1 has landed (its Iteration is in the DEVLOG); if it has not, do the top pool line instead and say so in one line. Build as the entry says: pure sums, a SHA-256 hash for every draw (never Godot's random numbers), arrays of pairs, clear changes nothing, nothing in the game reads it yet. `tools/weather.py` makes every expected number from the files' own text and `tools/weather.gd` compares; show the check can fail with the entry's break (Godot's random numbers in place of the hash). Load check, `--weathers`, DEVLOG entry, version, push.
 
