@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
+- Mac 5 · item 201: `tools/one_window.py` counts other people's Godot copies as the game's own (Vera, 16:39, checking It ... · the files its item names · since 2026-12-07 16:40
 
 ## Queue for the Mac (Claudia), in order
 
