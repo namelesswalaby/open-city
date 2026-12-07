@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · pool P53: Fire and explosions with a crowd, ten minutes (Claudia, 08:50). A host and a guest, a crowd at 300, ... · the files its item names · since 2026-12-07 09:52
 - PC 2 · pool P58: The mill village at night (Claudia, 09:55; walaby: the mill is a landmark). Walk it after dark, clea ... · the files its item names · since 2026-12-07 09:52
 - Mac 4 · pool P54: People react to aircraft and boats (Claudia, 08:50). A helicopter low over a street, a boat at a pie ... · the files its item names · since 2026-12-07 09:54
+- PC · item 71, a subway stair that blocks a road lane · station blocks in mods/base/blocks/ and tools/make_map.py, a new check in tools/ · since 2026-12-07 10:13
 
 
 
@@ -417,8 +418,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-
-71. [bea] **A subway stair that blocks a road lane** (walaby, 2026-12-07 morning, playing, with a picture: "the stairs for the subway extends into the road blocking the lane"; queued by Claudia 08:25). The open stations' stairs and railings (`station_open`, Yards and College Hill; check the under station's stair too) stand on the carriageway: a stairwell with a lit floor and two railings runs out over the kerb into a lane, with a car stuck against it. Find every station entrance and stair on the map, measure each footprint against the road's lanes and kerbs, and move the stair, the entrance or the block so none touches a lane (inside the pavement, or the road narrowed with a proper kerb, as the street's design has it). Say which stations were wrong. A check that fails when any entrance footprint overlaps a lane, run over every station on the map. Pictures before and after from the same place. DEVLOG entry.
 
 42. [vera] **Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: its windows lit, its cross's ...** (pushed 08:16, fc162f8; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show fc162f8`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
