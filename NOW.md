@@ -36,6 +36,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
+- Mac · item 114: the sweep, `models` red at Iteration 296 (M2: tunnel_bay, tunnel_portal read on the main thread) · core/ model loader, tools/ · since 2026-12-07 03:43
 
 
 
@@ -117,7 +118,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-114. [bea] **The sweep: `models` went red** at Iteration 296 (7ee13c7; it last passed at 1ed42f3, so the cause is in `git log 1ed42f3..7ee13c7`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7ee13c7`, its log `.test/sweep/logs/7ee13c7/models.log`. Why: 0 lines match ^MODELS: PASS, 1 wanted; MODELS: FAIL (1 of 3): M2 the loader's own. The log's tail: `MODELS M3 the fallback: PASS (model tree_oak.glb: fell back 1, read on the thread 0, the same as before true; block scene circle_monument.tscn: fell back 1, loaded true) / MODELS at the end: { "asked": 24, "thread": 23, "thread_ms": 18.197, "main": 32, "main_ms": 11.367, "fallback": 1, "fallback_ms": 0.565, "waited": 2, "missing": 0 }; block scenes { "asked": 3, "thread": 2, "main": 0, "main_ms": 0.0, "fallback": 1, "fallback_ms": 1.092, "waited": 1 }; squares waited 1 (6 frames) / MODELS: FAIL (1 of 3): M2 the loader's own / BAKE GROUNDS: 0 squares' heights read from their files (files opened`
 
 115. [bea] **The sweep: `land` went red** at Iteration 296 (7ee13c7; it last passed at 1ed42f3, so the cause is in `git log 1ed42f3..7ee13c7`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7ee13c7`, its log `.test/sweep/logs/7ee13c7/land.log`. Why: 0 lines match ^LAND: PASS, 1 wanted; LAND: FAIL: table. The log's tail: `LAND ok   planted: a wood square deep in its patch (-71, -104): 49 of 60 tries stand; a field square the wood patch never reaches (-97, -104): 0 wood trees; 8013 trees by rule in 200 wooded squares by a way, 0 nearer its edge than their band lets; 6 rocks, 0 off the moor; 6028 hedge pieces (155 gates) in 286 of 700 farm squares, 0 off the squares' lines, 0 within 2.0 m of a way's edge / LAND ok   colour: field square (-100, -104): ground 8a8a4a (its land 8a8a4a); rough square (-56, -104): ground 5f6e48 (the block's 5f6e48); far sheet: 32231 squares in their land's colour (want 32231); map at (`
 
