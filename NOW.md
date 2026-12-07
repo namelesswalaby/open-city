@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 206: Metro trains pass through each other on the same track (walaby, playing, 2026-12-07 17:45: "trains p ... · the files its item names · since 2026-12-07 17:53
 - Mac 4 · pool P89: The mix, measured (the seed, 17:54). Every stand-in sound's peak and loudness in one table (LUFS-sty ... · the files its item names · since 2026-12-07 17:55
 - PC · item 207: Stanehollow's station in the town, not the pit (walaby, playing, 17:47) · tools/make_region.py, the station's block, tools/quarry_station.gd, the lanes and ground checks · since 2026-12-07 17:59
+- Mac 3 · item 188: Objects by rule, job 4: people sit (after item 187; `docs/objects.md` section 9, job 4). `sits` in t ... · the files its item names · since 2026-12-07 18:07
 
 ## Queue for the Mac (Claudia), in order
 
