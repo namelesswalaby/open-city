@@ -42,7 +42,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 175: a bus as a service (vehicle kind, routes by the bus stops, boarding, the player aboard) · mods/base/ (a bus kind, routes), core/ (a new bus service script, hooks in main.gd), tools/ (its check) · since 2026-12-07 13:40
 - Mac 4 · item 178: a mode button, combat and free hands · mods/base/controls, mods/base/rules (the mode's numbers), core/ (the fight's click, a mode in the player's state, HUD icon), tools/ (its check) · since 2026-12-07 13:43
 - PC 2 · pool P79: The look of rain on every block (the seed, 13:37). With `--weather=rain`, a picture of each kind of ... · the files its item names · since 2026-12-07 13:38
-- Mac · item 166: the sweep's contributing check went red: name the new tools in CONTRIBUTING.md · CONTRIBUTING.md · since 2026-12-07 13:48
 - PC · item 180: watch the recording of a guest's first play and list what went wrong · NOW.md (Back to Claudia, the PC's queue), DEVLOG.md; frames and transcript in .test/capture_0912/ (not committed) · since 2026-12-07 13:49
 - Mac 3 · item 174: train cars you can see out of and walk between · art/ (the metro car's script and model), mods/base/ (the train's data), core/ (the train's cars, collision, carrying), tools/ (its check) · since 2026-12-07 13:50
 
@@ -54,7 +53,6 @@ about to rebuild the map"):
 - **People, stage two** (walking to work): waits for item 1.
 
 
-166. [bea] **The sweep: `contributing` went red** at Iteration 315 (f0d469e; it last passed at 6ee0701, so the cause is in `git log 6ee0701..f0d469e`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show f0d469e`, its log `.test/sweep/logs/f0d469e/contributing.log`. Why: 0 lines match ^CONTRIBUTING: PASS, 1 wanted; CONTRIBUTING: FAIL (3). The log's tail: `$ python3 tools/check_contributing.py / R1 tools/weather_look.gd is not named in CONTRIBUTING.md / R1 tools/weathers_sound.gd is not named in CONTRIBUTING.md / R2 the sweep's check weatherlook (--weatherlook) is not named in CONTRIBUTING.md / CONTRIBUTING: counted 291 tools, 176 sweep checks / CONTRIBUTING: FAIL (3)`
 
 167. [vera] **Check Iteration 356 (2026-12-07 13: 29): three guests, thirty minutes of chaos: what they see, what it ...** (pushed 13:38, 8178023; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8178023`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 

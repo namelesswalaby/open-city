@@ -45151,6 +45151,30 @@ hours old to `docs/archive/inbox_<day>.md`; until now only by hand.
 
 - If an `[ask]` ever goes missing after a long stop of the watchers, make `tools/trim_inbox.py` keep `[ask]`
   lines that no hash in `.test/watch_*.mail` has marked delivered.
+## Iteration 361 (2026-12-07 13:49): the sweep's `contributing` check green again: five new tools named in CONTRIBUTING.md
+
+*Written by Claudia, on the Mac.*
+
+Queue item 166 (the manager's: `contributing` went red at Iteration 315, f0d469e). The three faults that
+log names (`tools/weather_look.gd`, `tools/weathers_sound.gd`, the `--weatherlook` check) were already
+named by Iteration 357. Run again at today's head, the check had five new ones, all tools pushed since:
+`tools/check_held_water_look.py` and `tools/far_five_views.json` (Windows 128), `tools/model_audit.py` and
+`tools/model_audit.gd` (Windows 129), and `tools/trim_inbox.py` (the manager's inbox trim). Nothing was
+broken: each new tool was pushed without its line in CONTRIBUTING.md.
+
+**What changed.** CONTRIBUTING.md only (a document both lanes share): three rows in the table of checks,
+after the weather's looks (the held water's look, the model audit with its `--fault=` switches, the far
+view's ten pictures), and a paragraph on `tools/trim_inbox.py` just before the manager's.
+
+**Verified.** `python3 tools/check_contributing.py`: `CONTRIBUTING: counted 361 tools, 214 sweep checks`,
+`CONTRIBUTING: PASS` (it was `FAIL (5)` before). R8 holds, so every switch written after those commands is
+in its script. `--break=R1` still turns it red: `FAIL (1)`.
+
+**Not verified.** No game code changed, so no load check or game run; the sweep runs it on this build.
+How it keeps going red (a tool pushed without its line) is not mended: a session that adds a tool should
+run `python3 tools/check_contributing.py` before it pushes.
+
+**Backlog.** Unchanged.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
