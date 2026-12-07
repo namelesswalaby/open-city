@@ -380,13 +380,20 @@ func _shots() -> void:
 		views = [["crusher_01_from_the_fence", Vector3(-20, 1.7, 30), Vector3(26, 7.0, 0)],
 			["crusher_02_under_the_tower", Vector3(20, 1.7, -2), Vector3(32, 2.5, 0)],
 			["crusher_03_the_bank", Vector3(12, 2.0, -34), Vector3(28, 1.5, -12)],
-			["crusher_05_from_the_air", Vector3(-30, 40, 55), Vector3(30, 5, 0)]]
+			["crusher_05_from_the_air", Vector3(-30, 40, 55), Vector3(30, 5, 0)],
+			["crusher_06_jaw_at_rest", Vector3(29.2, 2.4, 6.0), Vector3(28, 4.0, 0.2), "rest"],     # (the PC's item 73: quarry_jaw, quarry_flywheel, by hand)
+			["crusher_07_jaw_moved", Vector3(29.2, 2.4, 6.0), Vector3(28, 4.0, 0.2), "moved"],
+			["crusher_08_belt_at_rest", Vector3(41, 15.5, 3.0), Vector3(43, 10.6, 0), "rest"],      # (quarry_belt and its rollers)
+			["crusher_09_belt_moved", Vector3(41, 15.5, 3.0), Vector3(43, 10.6, 0), "moved"]]
 	else:
 		views = [["yard_01_from_the_haul_road", Vector3(-30, 1.7, -55), Vector3(0, 3.0, -20)],
 			["yard_02_in_the_shed", Vector3(-12, 1.7, -27), Vector3(-12, 2.0, -2)],
 			["yard_05_from_the_air", Vector3(-60, 45, -70), Vector3(0, 0, -5)]]
 	for v in views:
 		Rules.set_value("base:time_of_day", 13.0)
+		if v.size() > 3:                     # (the PC's item 73: the moving parts at rest or moved by hand, tools/quarry_parts_pose.gd)
+			var posed: int = load("res://tools/quarry_parts_pose.gd").pose(get_tree(), holder, v[3] == "moved")
+			_say(posed > 0, "%d moving parts posed %s for %s" % [posed, v[3], v[0]])
 		cam.look_at_from_position(O + v[1], O + v[2], Vector3.UP)
 		cam.current = true
 		for i in 40:

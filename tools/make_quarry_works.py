@@ -150,6 +150,9 @@ def write(name, title, about, models, buildings, pieces, things, covers=(), tin=
     for rid, model in models:
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
     w('')
+    for m in machines:                  # (item 73: the belt's mesh and material, before the nodes)
+        if m.startswith("[sub_resource"):
+            w(m)
     w('[node name="%s" type="Node3D"]' % name)
     w('script = ExtResource("block")')
     w('title = "%s"' % title)
@@ -196,12 +199,37 @@ def write(name, title, about, models, buildings, pieces, things, covers=(), tin=
             if roof:
                 w('roof = "%s"' % roof)
             w('room = 12\n')
-    for m in machines:                  # (P55: the quarry's drive and lever, tools/quarry_machines.py)
-        w(m)
+    for m in machines:                  # (P55: the quarry's drive and lever, tools/quarry_machines.py; item 73: its moving parts)
+        if not m.startswith("[sub_resource"):
+            w(m)
     out = os.path.join(BLOCKS, name + ".tscn")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(s).rstrip() + "\n")
     print("wrote %s (%d buildings, %d pieces, %d things)" % (os.path.relpath(out, os.path.join(HERE, "..")), len(buildings), len(pieces), len(things)))
+
+
+def crusher_parts():
+    """Item 73: the crusher's moving parts, children of its model's node (so in the crusher's
+    metres), from art/quarry_works.py's numbers (read from its text: the art script needs Blender)."""
+    nums = {}
+    for line in open(os.path.join(HERE, "..", "art", "quarry_works.py"), encoding="utf-8"):
+        key, _, rest = line.partition(" = ")
+        if key in ("CR_BOX", "CR_TOP", "HEAD_RUN", "JAW_HALF", "JAW_SHAFT", "HEAD_PITCH"):
+            text = rest.split("#")[0].strip()
+            nums[key] = eval(text.replace("math.radians", ""), {})     # (numbers and tuples only; HEAD_PITCH in degrees)
+    x0, y0 = nums["CR_BOX"] / 2 - 0.5, nums["CR_TOP"] + 1.6          # art/quarry_works.py HEAD_X0, HEAD_Y0
+    dy = nums["HEAD_RUN"] * math.tan(math.radians(nums["HEAD_PITCH"]))
+    shaft = nums["JAW_SHAFT"]
+    parent = "Buildings/Crusher"
+    subs, belt = qm.conveyor(parent, (x0, y0), (x0 + nums["HEAD_RUN"], y0 - dy), 0.55, 1.6, math.hypot(nums["HEAD_RUN"], dy) - 0.6, 6,
+                             "head_belt_mesh",
+                             "Item 73: the conveyor's head, its belt's surface (a MeshInstance3D with no mesh of its own, so the block keeps it whole; its piece Run carries the belt's own striped material, laid along this node's x). QuarryDrive (core/blocks/quarry_drive.gd) scrolls its uv offset while the machines run.")
+    parts = [qm.part("quarry_jaw", "jaw", parent, ID % shaft,
+                     "Item 73: the jaw crusher's swing jaw (art/quarry_machines.py crusher_jaw) under the tower's floor, its origin on the eccentric shaft; QuarryDrive rocks it about its own x.")]
+    for i, side in enumerate((-1, 1)):
+        parts.append(qm.part(qm.numbered("quarry_flywheel", i), "flywheel", parent, ID % (side * (nums["JAW_HALF"] + 0.5), shaft[1], shaft[2]),
+                             "Item 73: a flywheel on the crusher's eccentric shaft (art/quarry_machines.py crusher_flywheel), its origin at the axle; QuarryDrive turns it about its own x."))
+    return [qm.BELT_SUBS, subs] + parts + belt
 
 
 def main():
@@ -217,7 +245,8 @@ def main():
           GATE_THINGS)
     write("quarry_crusher", "The Crusher",
           "Stanehollow's pit, [74, 53]: the crusher on its legs, the conveyor's head, the loading bank, the wagons (DEVLOG Windows 84, Part 3).",
-          [("crusher", "quarry_crusher"), ("bank", "loading_bank"), ("wagon", "stone_wagon"), ("fence", "quarry_fence")],
+          [("crusher", "quarry_crusher"), ("bank", "loading_bank"), ("wagon", "stone_wagon"), ("fence", "quarry_fence"),
+           ("jaw", "crusher_jaw"), ("flywheel", "crusher_flywheel"), ("roller", "belt_roller")],
           [("Crusher", "crusher", ID, CRUSHER, 17.0)],
           [("Siding", "LoadingBank", "bank", ID, CRUSHER, False)]
           + [("Siding", "Wagon%d" % (i + 1), "wagon", ID, at, False) for i, at in enumerate(WAGONS)]
@@ -225,7 +254,8 @@ def main():
           CRUSHER_THINGS,
           machines=[qm.drive(CRUSHER, "P55: the crusher's machines (core/blocks/quarry_drive.gd): the jaw rocks, the flywheel and the head drum turn, the belt scrolls, found by their names (quarry_jaw, quarry_flywheel, quarry_roller, quarry_belt) in the crusher's model; the crusher's rumble in its box, the belt's run at the head. Driven by QuarryLever and the working hours (hours/works.json).",
                              crusher=(0, 9, 0), belt=(8, 16, 0)),
-                    qm.lever((CRUSHER[0] - 6.5, 0, CRUSHER[2] - 6.5), "P55: the quarry's power lever (core/blocks/sluice.gd, id quarry), by the crusher's north-west leg: the use key stops or starts the crusher, the belts and the crane (core/sluice.gd). A stand-in is drawn until a child named Model is put in.")])
+                    qm.lever((CRUSHER[0] - 6.5, 0, CRUSHER[2] - 6.5), "P55: the quarry's power lever (core/blocks/sluice.gd, id quarry), by the crusher's north-west leg: the use key stops or starts the crusher, the belts and the crane (core/sluice.gd). A stand-in is drawn until a child named Model is put in.")]
+                   + crusher_parts())
     write("quarry_yard", "The Lorry Yard",
           "Stanehollow's pit, [74, 55]: the lorry yard, the lorry shed, the fitting shop, two tipper lorries (DEVLOG Windows 84, Part 3).",
           [("shed", "quarry_shed"), ("shop", "quarry_workshop"), ("lorry", "quarry_lorry"), ("fence", "quarry_fence")],

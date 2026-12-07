@@ -261,28 +261,14 @@ for lx, lz in LEGS:
     r.box((lx, 0.5, lz), (2.4, 1.0, 2.4), m["concrete"], solid=True)                        # its sleeper block
     r.box((lx, 1.25, lz), (2.0, 0.5, 2.0), m["stone_dark"], solid=True)                     # weighted with cut stone
 r.beam((LEGS[0][0], 0.9, LEGS[0][1]), (LEGS[1][0], 0.9, LEGS[1][1]), 0.25, 0.25, m["steel"], solid=True)
-tip = (0.0, JIB_FOOT + JIB_LEN * math.sin(JIB_PITCH), JIB_LEN * math.cos(JIB_PITCH))
-for dx in (-0.35, 0.35):
-    r.beam((dx, JIB_FOOT, 0.3), (dx * 0.3, tip[1], tip[2]), 0.18, 0.18, m["paint"])
-r.beam((0, JIB_FOOT, 0.3), tip, 0.7, 0.7, m["paint"], solid=True, seen=False)
-for k2 in range(10):
-    t0, t1 = k2 / 10, (k2 + 1) / 10
-    p0 = (0.35 * (1 - t0 * 0.7), JIB_FOOT + (tip[1] - JIB_FOOT) * t0, 0.3 + (tip[2] - 0.3) * t0)
-    p1 = (-0.35 * (1 - t1 * 0.7), JIB_FOOT + (tip[1] - JIB_FOOT) * t1, 0.3 + (tip[2] - 0.3) * t1)
-    r.beam(p0, p1, 0.05, 0.05, m["paint"])
-r.beam((0, MAST_H, 0), tip, 0.04, 0.04, m["rope"])                                         # the luffing ropes
-r.beam((0, MAST_H - 0.6, 0), tip, 0.04, 0.04, m["rope"])
-hook = (tip[0], tip[1] - HOOK_DROP, tip[2])
-r.beam(tip, (hook[0], hook[1] + 0.3, hook[2]), 0.05, 0.05, m["rope"])
-r.box((hook[0], hook[1], hook[2]), (0.4, 0.6, 0.3), m["iron"])
-for s in (-1, 1):
-    r.beam((hook[0], hook[1] - 0.2, hook[2]), (hook[0] + s * 0.9, hook[1] - 1.2, hook[2]), 0.03, 0.03, m["iron"])
-r.box((hook[0], hook[1] - 1.7, hook[2]), (2.0, 1.0, 1.0), m["stone"], solid=True)           # the block hanging
+# The jib, its ropes and the hook are art/quarry_machines.py's (derrick_jib, derrick_hook): they move
+# (the PC's item 73), stood by tools/make_quarry_pit.py as quarry_jib and quarry_hook.
+r.box((0, JIB_FOOT, 0.55), (1.2, 0.5, 0.3), m["iron"])                                     # the jib's pin bracket on the mast
 r.box((-2.2, 1.3, -2.6), (2.2, 2.6, 2.6), m["rust"], solid=True)                           # the winch house
 r.gable((-2.2, 2.6, -2.6), (2.4, 2.8), 0.5, m["slate"], ridge="x")
 r.box((-1.09, 1.0, -2.6), (0.02, 1.9, 0.8), m["iron"])
-r.done("Stanehollow's derrick crane: a lattice mast of 18 m on two stiff legs, a jib of 22 m raised 30 degrees along +z, a cut block "
-       "hanging, a winch house. Zero on the ground at the mast's foot. Solid shape: 'solid-colonly'.",
+r.done("Stanehollow's derrick crane: a lattice mast of 18 m on two stiff legs and a winch house; its jib and hook are "
+       "art/quarry_machines.py's (they move). Zero on the ground at the mast's foot. Solid shape: 'solid-colonly'.",
        shots=(("front", 60, 15), ("back", 240, 15)), middle=bl((0, 9, 6)))
 
 

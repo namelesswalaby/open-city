@@ -1,0 +1,47 @@
+{
+  "model": "derrick_hook",
+  "file": "mods/base/models/derrick_hook.glb",
+  "bytes": 7000,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 72,
+  "size_m": [
+    2.0,
+    1.0,
+    5.9
+  ],
+  "roles": [
+    "band",
+    "iron",
+    "manganese",
+    "paint",
+    "red",
+    "rope",
+    "rubber",
+    "steel",
+    "steel_light",
+    "stone"
+  ],
+  "notes": "Stanehollow's derrick, its hook: the hook block, two slings and a cut block, with 3.4 m of rope above. Zero where the rope meets the block; it drops 3 m along its own down axis. No solid shape: it moves.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "derrick_hook",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "rope",
+        "iron",
+        "paint",
+        "stone"
+      ]
+    }
+  ]
+}

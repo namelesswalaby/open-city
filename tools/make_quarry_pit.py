@@ -195,6 +195,9 @@ def write(name, title, about, models, buildings, pieces, things, machines=()):
     for rid, model in models:
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
     w('')
+    for m in machines:                  # (item 73: the belt's mesh and material, before the nodes)
+        if m.startswith("[sub_resource"):
+            w(m)
     w('[node name="%s" type="Node3D"]' % name)
     w('script = ExtResource("block")')
     w('title = "%s"' % title)
@@ -230,8 +233,9 @@ def write(name, title, about, models, buildings, pieces, things, machines=()):
         w('transform = ' + xf % (x, y, z))
         w('script = ExtResource("spawn")')
         w('thing = "%s"\n' % thing)
-    for m in machines:                  # (P55: the quarry's drive and lever, tools/quarry_machines.py)
-        w(m)
+    for m in machines:                  # (P55: the quarry's drive and lever, tools/quarry_machines.py; item 73: its moving parts)
+        if not m.startswith("[sub_resource"):
+            w(m)
     out = os.path.join(BLOCKS, name + ".tscn")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(s).rstrip() + "\n")
@@ -250,6 +254,21 @@ def main():
         for key in ("FOOT_RUN", "FOOT_RISE", "TAIL_Y", "RAIL_HALF"):
             if line.startswith(key + " = "):
                 nums[key] = float(line.split("=")[1].split("#")[0])
+    parts = {}                          # (item 73) the derrick's numbers as art/quarry_machines.py has them, checked against art/quarry_pit.py's
+    for src in ("quarry_pit", "quarry_machines"):
+        for line in open(os.path.join(HERE, "..", "art", src + ".py"), encoding="utf-8"):
+            for key in ("MAST_H", "JIB_FOOT", "HOOK_DROP", "HOOK_REST"):
+                if line.startswith(key + " = "):
+                    parts[(src, key)] = float(line.split("=")[1].split("#")[0])
+            if line.startswith("JIB_LEN, JIB_PITCH = "):
+                bits = line.split("=")[1].split("#")[0].split(",", 1)
+                parts[(src, "JIB_LEN")] = float(bits[0])
+                parts[(src, "JIB_PITCH")] = float(bits[1].split("(")[-1].split(")")[0])
+    for key, other in (("MAST_H", "MAST_H"), ("JIB_FOOT", "JIB_FOOT"), ("JIB_LEN", "JIB_LEN"), ("JIB_PITCH", "JIB_PITCH"), ("HOOK_DROP", "HOOK_REST")):
+        assert parts[("quarry_pit", key)] == parts[("quarry_machines", other)], "art/quarry_pit.py %s and art/quarry_machines.py %s differ" % (key, other)
+    jib_foot = parts[("quarry_pit", "JIB_FOOT")]
+    pitch = math.radians(parts[("quarry_pit", "JIB_PITCH")])
+    tip = (0.0, parts[("quarry_pit", "JIB_LEN")] * math.sin(pitch), parts[("quarry_pit", "JIB_LEN")] * math.cos(pitch))
     run = math.hypot(HEAD[0] - FOOT[0], HEAD[1] - FOOT[1])
     assert abs(run - nums["FOOT_RUN"]) < 0.05, "FOOT_RUN in art/quarry_pit.py (%.2f) is not the run from FOOT to HEAD (%.2f)" % (nums["FOOT_RUN"], run)
     rail = nums["TAIL_Y"] + 0.9
@@ -263,10 +282,14 @@ def main():
     west = [p for p in west if p[3][2] <= 50.0 - PIECE / 2 + 0.01]
     north = off_line(fence_along(corner, BENCH_RIM[2], 1, "FenceNorth", skip=[(0.0, 5.0)]), BENCH_AT)
     west = off_line(west, BENCH_AT)
+    subs, belt_nodes = qm.conveyor("Conveyor/ConveyorFoot", (0.0, nums["TAIL_Y"]), (nums["FOOT_RUN"], nums["TAIL_Y"] + nums["FOOT_RISE"]),
+                                   0.55, 0.3, nums["FOOT_RUN"] - 1.0, 6, "foot_belt_mesh",
+                                   "Item 73: the conveyor's lower belt, its surface (a MeshInstance3D with no mesh of its own, so the block keeps it whole; its piece Run carries the belt's own striped material, laid along this node's x). QuarryDrive (core/blocks/quarry_drive.gd) scrolls its uv offset while the machines run.")
+    belt_subs = [qm.BELT_SUBS, subs]
     write("quarry_bench", "The Top Bench",
           "Stanehollow's pit, [75, 53]: the conveyor's foot, the magazine, cut blocks, a wrecked drill rig (DEVLOG Windows 84, Part 3). The Drift's headwall is the quarry station's now (stanehollow_quarry_station, the PC's item 66), open over the metro's cut; the fence stops either side of it.",
           [("foot", "conveyor_foot"), ("magazine", "quarry_magazine"), ("rig", "drill_rig"),
-           ("stack", "cut_stack"), ("fence", "quarry_fence")],
+           ("stack", "cut_stack"), ("fence", "quarry_fence"), ("roller", "belt_roller")],
           [("Magazine", "magazine", ID, (MAGAZINE[0], 0, MAGAZINE[1]), 3.0)],
           [("Conveyor", "ConveyorFoot", "foot", yaw(HEAD[0] - FOOT[0], HEAD[1] - FOOT[1]), (FOOT[0], 0, FOOT[1]), [grind]),
            ("Rock", "DrillRig", "rig", turned(20.0), (RIG[0], 0, RIG[1]), [])]
@@ -274,20 +297,25 @@ def main():
           + [("Fence", n, r, xf, at, []) for n, r, xf, at in north + west],
           BENCH_THINGS,
           [qm.drive((FOOT[0], 0, FOOT[1]), "P55: the conveyor's foot (core/blocks/quarry_drive.gd): its belt scrolls and its drum turns, found by their names (quarry_belt, quarry_roller) in the model; the belt's sound there. The quarry's lever (in the crusher's square) and its working hours (hours/works.json) drive it.",
-                    belt=(0, 1.5, 0))])
+                    belt=(0, 1.5, 0))]
+          + belt_subs + belt_nodes)
 
     # the crane
     fence = fence_along(CRANE_RIM[0], CRANE_RIM[1], 1, "FenceRimW") + fence_along(CRANE_RIM[1], CRANE_RIM[2], 1, "FenceRimE", skip=[(14.0, 26.0)])
     write("quarry_crane", "The Derrick",
           "Stanehollow's pit, [77, 53]: the derrick crane on the north rim, its jib out over the station bench, cut blocks (DEVLOG Windows 84, Part 3).",
-          [("derrick", "derrick"), ("stack", "cut_stack"), ("fence", "quarry_fence")],
+          [("derrick", "derrick"), ("stack", "cut_stack"), ("fence", "quarry_fence"), ("jib", "derrick_jib"), ("hook", "derrick_hook")],
           [],
           [("Crane", "Derrick", "derrick", ID, (DERRICK[0], 0, DERRICK[1]), [])]
           + [("Rock", "Stack%d" % (i + 1), "stack", turned(t), (x, 0, z), []) for i, (x, z, t) in enumerate(STACKS_CRANE)]
           + [("Fence", n, r, xf, at, []) for n, r, xf, at in fence],
           CRANE_THINGS,
           [qm.drive((DERRICK[0], 0, DERRICK[1]), "P55: the derrick's machines (core/blocks/quarry_drive.gd): the jib slews and the hook rises and falls, found by their names (quarry_jib, quarry_hook) in the derrick's model; the winch's sound at the jib. The quarry's lever (in the crusher's square) and its working hours (hours/works.json) drive it.",
-                    winch=(0, 2, 0))])
+                    winch=(0, 2, 0)),
+           qm.part("quarry_jib", "jib", "Crane", ID % (DERRICK[0], jib_foot, DERRICK[1]),
+                   "Item 73: the derrick's jib (art/quarry_machines.py derrick_jib), its origin on the mast's line at the jib's foot; QuarryDrive slews it about its own up axis. The hook is its child, so it swings with it."),
+           qm.part("quarry_hook", "hook", "Crane/quarry_jib", ID % (tip[0], tip[1] - parts[("quarry_pit", "HOOK_DROP")] + 0.3, tip[2]),
+                   "Item 73: the hook block and its cut block (art/quarry_machines.py derrick_hook), its block's middle at rest 7 m under the jib's tip (art/quarry_pit.py HOOK_DROP, as before it moved), its origin 0.3 m over that, where the rope meets the block; QuarryDrive lowers it 3 m along its own down axis and back.")])
 
     # the slip
     a = math.atan(SLIP_FALL)

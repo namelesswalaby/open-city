@@ -1,0 +1,46 @@
+{
+  "model": "derrick_jib",
+  "file": "mods/base/models/derrick_jib.glb",
+  "bytes": 14112,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.21,
+  "triangles": 204,
+  "size_m": [
+    1.0,
+    19.403,
+    16.719
+  ],
+  "roles": [
+    "band",
+    "iron",
+    "manganese",
+    "paint",
+    "red",
+    "rope",
+    "rubber",
+    "steel",
+    "steel_light",
+    "stone"
+  ],
+  "notes": "Stanehollow's derrick, its jib: 22 m raised 30 degrees along +z, the luffing ropes up to the mast's head, the hoist rope down 7 m from the tip. Zero on the mast's line at the jib's foot; it slews about its own up axis. No solid shape: it moves.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "derrick_jib",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "paint",
+        "iron",
+        "rope"
+      ]
+    }
+  ]
+}

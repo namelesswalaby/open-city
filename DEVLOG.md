@@ -43061,6 +43061,80 @@ Against the best PS2-era crime sandbox's fist fights:
 - A sound for a blow taken on a guard (`sounds/block.wav`, a stand-in from `tools/make_sounds.py`).
 - Gangs (the map's lane for where, the Mac's for how they fight).
 
+## Windows 121 (2026-12-07 11:10): the quarry's machines get their moving parts, named for the Mac's drive
+
+*Written by Claude, on the PC.*
+
+The PC's item 73 (queued by Claudia 10:45): the Mac's Iteration 343 drive (`core/blocks/quarry_drive.gd`) turns any node of
+the quarry's crane, crusher and bench named for one of its parts; until now there were none, so nothing moved.
+
+**What changed**
+
+- **`art/quarry_machines.py`** (new) builds the five moving parts as models of their own, no solid shape (they move), each
+  with its zero at its pivot and its mesh named otherwise so only the scene's node carries the drive's name:
+  `derrick_jib` (the jib, the luffing ropes up to the mast's head, the hoist rope down to the hook's rest; zero on the
+  mast's line at the jib's foot), `derrick_hook` (the hook block, slings, the cut block, and 3.4 m of rope above it that
+  overlaps the jib's rope at rest and fills the gap as it drops; zero where the rope meets the block),
+  `crusher_jaw` (a ribbed swing jaw and its toggle plate; zero on the eccentric shaft), `crusher_flywheel` (1.2 m, six
+  spokes, a red counterweight so a turn reads; zero at the axle), `belt_roller` (a return idler with two pale strakes;
+  zero at its middle, axle along x).
+- **The parts, by name, in the scenes** (written by the generators through new helpers in `tools/quarry_machines.py`:
+  `part`, `conveyor`, `xf`):
+
+  | Scene | Node | Model | Pivot | Moves |
+  |---|---|---|---|---|
+  | `quarry_crane` | `quarry_jib` (in `Crane`) | `derrick_jib` | on the mast's line, 1.5 m up | slews about its own up |
+  | `quarry_crane` | `quarry_hook` (child of `quarry_jib`, so it swings with it) | `derrick_hook` | rope meets block, block's middle 7 m under the tip | drops 3 m along its own down |
+  | `quarry_crusher` | `quarry_jaw` (child of `Buildings/Crusher`) | `crusher_jaw` | the eccentric shaft, (0, 4.3, 0.35) in the crusher | rocks about its own x |
+  | `quarry_crusher` | `quarry_flywheel`, `quarry_flywheel_001` | `crusher_flywheel` | the shaft's ends, x -1.2 and 1.2 | turn about their own x |
+  | `quarry_crusher` | `quarry_belt` (the head's surface) and `quarry_roller` to `quarry_roller_005` | scene meshes, `belt_roller` | the belt's line; each idler 0.35 m under it, its x across the belt | uv scroll; idlers about their own x |
+  | `quarry_bench` | `quarry_belt` and `quarry_roller` to `quarry_roller_005` (children of `Conveyor/ConveyorFoot`) | as above | as above | as above |
+
+  A belt is the mill's way (item 69): a MeshInstance3D with no mesh of its own, its piece `Run` a thin box carrying its own
+  striped material (dark rubber, a pale cleat every 1.25 m, triplanar in its own frame along x), which the drive scrolls.
+- **The derrick** (`art/quarry_pit.py`) keeps its mast, legs and winch house and loses the jib, the ropes and the hook to
+  the new models; a pin bracket is drawn where the jib meets the mast. The jib's solid and the hanging block's are gone
+  (nothing that moves is solid).
+- **The crusher** (`art/quarry_works.py`): the plain chute between the legs is now a jaw crusher hung open under the
+  tower's floor, seen from the track: a feed chute out of the floor, two cheek plates, the fixed jaw with its ribs, the
+  shaft's bearings and the shaft end to end, the toggle's seat, the mouth's lip over the wagons at 3.4 m as before
+  (`JAW_SHAFT`, `JAW_HALF`).
+- **The lever's post** (the north-west leg's `QuarryLever`): **not modelled**. `core/blocks/sluice.gd` throws only its own
+  stand-in's handle; a `Model` child would stand still where the stand-in moves, so it is left for when the lever can
+  throw a model's handle (a small change in the Mac's `sluice.gd`: find `Model/Handle`).
+- **In the Mac's lane, small** (said here, as the lanes ask): `tools/quarry_pit.gd`'s crane check looked for the hanging
+  block as a solid; it now finds `quarry_hook`, checks it is a child of `quarry_jib`, reads both at rest (the drive keeps
+  each rest as `drive_rest`), and the block's bottom is where it was (3.30 m, 3.30 wanted); a new line checks the jib's
+  origin is on the mast's line at its foot. Both tools' pictures (`--pit-shots`, `--quarry-shots`) take new views with the
+  parts at rest and moved by hand, through `tools/quarry_parts_pose.gd` (new: stops the drive, poses each part by the
+  drive's own axis: jib 30 degrees, hook 3 m, jaw 4 degrees, flywheels and rollers 90, belt half a cycle).
+
+**What was verified**
+
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0.
+- `--quarrycrane`: `PIT: PASS`. **The new check failed first, for a real reason**: the drive was already turning the parts
+  in the test (the hook at x 10.8, its block 0.38 m off the ground), which is how it was found that a check must read the
+  rest; it passes on the rest. `--quarrybench` `PIT: PASS`; `--quarrycrusher` `QUARRY: PASS` (the legs, the floor at 5 m,
+  a car driven up the track still stops at the wagon under the mouth).
+- The Mac's `--quarrydrive` (host and a guest it starts, on port 24611): `QUARRYDRIVE: PASS`; the guest's list of parts
+  found is now all six (`quarry_jaw`, `quarry_flywheel`, `quarry_belt`, `quarry_roller`, `quarry_jib`, `quarry_hook`),
+  where before there were none; host and guest agree on the jib to 0.1 degrees and the flywheel within its turning.
+- Pictures, in `docs/pictures/windows121/`: `crane_06_parts_at_rest`, `crane_07_parts_moved` (the jib slewed 30 degrees
+  about the mast, the hook on its tip and 3 m lower, its rope whole), `crusher_06_jaw_at_rest`, `crusher_07_jaw_moved`
+  (the flywheels' counterweights a quarter turn on), `crusher_08_belt_at_rest`, `crusher_09_belt_moved` (the cleats half a
+  cycle along), `bench_06_belt_at_rest` (the idlers under the lower belt).
+
+**What was not verified**
+
+- **On the map**: every picture is the block checks' own flat ground, not the pit; the hook's 3 m drop over the station
+  bench is not seen in place (on flat ground the dropped block stops 0.3 m over it).
+- **The jaw's rock reads weakly**: 4 degrees on a 1 m jaw, seen between the cheeks from the track; the flywheels and the
+  rumble carry the crusher. A wider swing is the Mac's number (`jaw_swing`).
+- No windowed run of the whole game, and nobody has watched them move at speed (the drive's hours are 07 to 17).
+
+**Backlog**: the lever's model, once `sluice.gd` throws a model's handle (above); the head drum and tail drum stay inside
+their housings (only the idlers turn where seen).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

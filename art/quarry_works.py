@@ -54,7 +54,7 @@ COLOURS = {
     "sheet_light": "#a9b1ab", "steel": "#4c5156", "steel_light": "#7b8186", "mesh": "#9aa0a2",
     "paint": "#c98f26", "paint_dark": "#3a3f2f", "brick": "#8a4b3a", "glass": "#1f2a30", "frame": "#e6e1d4",
     "door": "#3e4a3c", "rubber": "#1b1b1c", "belt": "#2a2826", "chips": "#8d887d", "timber": "#5a4532",
-    "board": "#d9d4c6", "cab": "#b8602a", "stone": "#a7a49c",
+    "board": "#d9d4c6", "cab": "#b8602a", "stone": "#a7a49c", "iron": "#2f3133",
 }
 
 
@@ -217,7 +217,9 @@ CR_FLOOR = 5.0                         # the tower's floor (the ceiling over the
 CR_TOP = 14.0                          # its eaves
 CR_BOX = 9.0                           # the box's side (overhangs the legs)
 CHUTE_LOW = 3.4                        # the chute's mouth over the track
-HOPPER_Y = CR_TOP + 2.2                # the hopper's rim
+JAW_SHAFT = (0.0, 4.3, 0.35)           # the jaw crusher's eccentric shaft (x, y, z): the swing jaw's pivot, the flywheels' axle
+JAW_HALF = 0.7                         # half the jaws' width; the flywheels turn at x = +-(JAW_HALF + 0.5)
+HOPPER_Y = CR_TOP + 2.2               # the hopper's rim
 GANTRY = (CR_FLOOR, 2.0)               # the gantry along the south face: its floor, its width
 STAIR = (-4.5 - 9.0, -4.5)             # the stair: from x, to x, along the gantry's line (south of the box)
 HEAD_X0, HEAD_Y0 = CR_BOX / 2 - 0.5, CR_TOP + 1.6     # where the belt leaves the hopper
@@ -254,9 +256,23 @@ c.slab([(-2.4, -2.4), (2.4, -2.4), (2.4, 2.4), (-2.4, 2.4)], HOPPER_Y - 0.15, HO
 for s in (-1, 1):
     c.beam((0, CR_TOP + 0.3, s * 1.0), (0, HOPPER_Y, s * 2.4), 2.0 + 2.8, 0.06, m["sheet_rust"], solid=True)
     c.beam((s * 1.0, CR_TOP + 0.3, 0), (s * 2.4, HOPPER_Y, 0), 0.06, 2.0 + 2.8, m["sheet_rust"], solid=True)
-# the chute: from under the floor down between the legs to the wagons
-c.box((0, (CR_FLOOR + CHUTE_LOW) / 2, 0), (1.4, CR_FLOOR - CHUTE_LOW, 1.4), m["sheet_rust"], solid=True)
-c.box((0, CHUTE_LOW - 0.1, 0.3), (1.6, 0.2, 2.0), m["steel"])
+# the jaw crusher, hung open under the floor between the legs (the PC's item 73): a feed chute down
+# from the floor, two cheek plates, the fixed jaw, bearings for the eccentric shaft, and the mouth
+# over the wagons. The swing jaw and the two flywheels move: art/quarry_machines.py's crusher_jaw
+# and crusher_flywheel, stood at JAW_SHAFT by tools/make_quarry_works.py (quarry_jaw, quarry_flywheel).
+c.box((0, CR_FLOOR - 0.2, -0.1), (1.4, 0.4, 1.4), m["sheet_rust"], solid=True)            # the feed chute out of the floor
+for s in (-1, 1):
+    c.box((s * (JAW_HALF + 0.06), (JAW_SHAFT[1] + CHUTE_LOW) / 2 + 0.05, -0.15), (0.12, JAW_SHAFT[1] - CHUTE_LOW + 0.5, 1.6),
+          m["steel"], solid=True)                                                         # the cheek plates
+    c.box((s * (JAW_HALF + 0.2), JAW_SHAFT[1], JAW_SHAFT[2]), (0.28, 0.36, 0.5), m["iron"])     # the shaft's bearings
+    c.box((s * (JAW_HALF + 0.06), JAW_SHAFT[1] - 0.45, -0.95), (0.2, 0.2, 0.2), m["paint"])     # the frame's corner, painted
+c.box((0, JAW_SHAFT[1], JAW_SHAFT[2]), (2 * JAW_HALF + 1.3, 0.12, 0.12), m["steel_light"])     # the eccentric shaft, end to end
+c.box((0, (JAW_SHAFT[1] + CHUTE_LOW) / 2, -0.85), (2 * JAW_HALF, JAW_SHAFT[1] - CHUTE_LOW, 0.25), m["steel"], solid=True)  # the fixed jaw
+for k in range(6):                                                                           # its ribs, facing the swing jaw
+    x = -JAW_HALF + (k + 0.5) * 2 * JAW_HALF / 6
+    c.box((x, (JAW_SHAFT[1] + CHUTE_LOW) / 2, -0.7), (0.1, JAW_SHAFT[1] - CHUTE_LOW - 0.1, 0.08), m["sheet_rust"])
+c.box((0, JAW_SHAFT[1] - 0.95, 0.75), (2 * JAW_HALF, 0.3, 0.3), m["iron"])                  # the toggle's seat behind the swing jaw
+c.box((0, CHUTE_LOW - 0.1, -0.4), (1.6, 0.2, 1.4), m["steel"])                             # the mouth's lip over the wagons
 # the stair (a solid slope, its treads drawn) up the south side to the gantry
 sx0, sx1 = STAIR
 gz = B + GANTRY[1] / 2 + 0.1
@@ -300,7 +316,7 @@ for z in (-1.0, 1.0):
     c.box((TRESTLE_X, ty / 2, z), (0.6, ty, 0.6), m["concrete"], solid=True)
 c.box((TRESTLE_X, ty, 0), (0.8, 0.5, 2.6), m["concrete"], solid=True)
 c.box((HEAD_X0 + 0.6, HEAD_Y0 + 0.4, 0), (1.6, 1.6, 2.4), m["steel"], solid=True)   # the head drum's housing
-c.done("Stanehollow's crusher: a corrugated tower on four concrete legs (5 to 14 m), a hopper on its roof, a chute down between the legs, "
+c.done("Stanehollow's crusher: a corrugated tower on four concrete legs (5 to 14 m), a hopper on its roof, a jaw crusher's frame hung open between the legs (its jaw and flywheels are art/quarry_machines.py's), "
        "a stair to a gantry along its south face, and the conveyor's head falling east at 25 degrees on a trestle. Zero on the ground "
        "between the legs. Solid shape: 'solid-colonly'.", shots=(("front", 35, 15), ("back", 215, 15)), middle=bl((6, 8, 0)))
 

@@ -1,0 +1,47 @@
+{
+  "model": "crusher_flywheel",
+  "file": "mods/base/models/crusher_flywheel.glb",
+  "bytes": 23964,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 384,
+  "size_m": [
+    0.5,
+    1.208,
+    1.208
+  ],
+  "roles": [
+    "band",
+    "iron",
+    "manganese",
+    "paint",
+    "red",
+    "rope",
+    "rubber",
+    "steel",
+    "steel_light",
+    "stone"
+  ],
+  "notes": "Stanehollow's crusher, a flywheel: 1.2 m across, six spokes, a red counterweight. Zero at the axle; it turns about its own x. No solid shape: it turns.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "crusher_flywheel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 384,
+      "roles": [
+        "iron",
+        "red",
+        "steel",
+        "steel_light"
+      ]
+    }
+  ]
+}

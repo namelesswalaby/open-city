@@ -8,6 +8,27 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/drill_rig.glb" id="rig"]
 [ext_resource type="PackedScene" path="res://mods/base/models/cut_stack.glb" id="stack"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_fence.glb" id="fence"]
+[ext_resource type="PackedScene" path="res://mods/base/models/belt_roller.glb" id="roller"]
+
+[sub_resource type="Gradient" id="belt_gradient"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.82)
+colors = PackedColorArray(0.15, 0.145, 0.14, 1, 0.45, 0.43, 0.39, 1)
+
+[sub_resource type="GradientTexture2D" id="belt_texture"]
+gradient = SubResource("belt_gradient")
+width = 64
+height = 4
+
+[sub_resource type="StandardMaterial3D" id="belt_mat"]
+albedo_texture = SubResource("belt_texture")
+roughness = 0.9
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="foot_belt_mesh"]
+material = SubResource("belt_mat")
+size = Vector3(25.600, 0.012, 1.100)
 
 [node name="quarry_bench" type="Node3D"]
 script = ExtResource("block")
@@ -137,3 +158,42 @@ belt_sound = "res://mods/base/sounds/quarry_belt.wav"
 winch_sound = ""
 belt_at = Vector3(0.0, 1.5, 0.0)
 metadata/about = "P55: the conveyor's foot (core/blocks/quarry_drive.gd): its belt scrolls and its drum turns, found by their names (quarry_belt, quarry_roller) in the model; the belt's sound there. The quarry's lever (in the crusher's square) and its working hours (hours/works.json) drive it."
+
+[node name="quarry_belt" type="MeshInstance3D" parent="Conveyor/ConveyorFoot"]
+transform = Transform3D(0.98803, -0.15426, 0.00000, 0.15426, 0.98803, -0.00000, 0.00000, 0.00000, 1.00000, 12.93270, 8.08806, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: the conveyor's lower belt, its surface (a MeshInstance3D with no mesh of its own, so the block keeps it whole; its piece Run carries the belt's own striped material, laid along this node's x). QuarryDrive (core/blocks/quarry_drive.gd) scrolls its uv offset while the machines run."
+
+[node name="Run" type="MeshInstance3D" parent="Conveyor/ConveyorFoot/quarry_belt"]
+mesh = SubResource("foot_belt_mesh")
+material_override = SubResource("belt_mat")
+
+[node name="quarry_roller" parent="Conveyor/ConveyorFoot" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 2.45820, 6.02957, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_001" parent="Conveyor/ConveyorFoot" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 6.67379, 6.68776, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_002" parent="Conveyor/ConveyorFoot" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 10.88938, 7.34596, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_003" parent="Conveyor/ConveyorFoot" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 15.10498, 8.00416, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_004" parent="Conveyor/ConveyorFoot" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 19.32057, 8.66235, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_005" parent="Conveyor/ConveyorFoot" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 23.53616, 9.32055, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."

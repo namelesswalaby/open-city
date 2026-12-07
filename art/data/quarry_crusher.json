@@ -1,11 +1,11 @@
 {
   "model": "quarry_crusher",
   "file": "mods/base/models/quarry_crusher.glb",
-  "bytes": 163072,
+  "bytes": 175528,
   "blender": "5.3.0",
-  "built": "2026-12-06",
-  "build_seconds": 0.05,
-  "triangles": 2856,
+  "built": "2026-12-07",
+  "build_seconds": 0.08,
+  "triangles": 3072,
   "size_m": [
     43.582,
     12.439,
@@ -22,6 +22,7 @@
     "door",
     "frame",
     "glass",
+    "iron",
     "mesh",
     "paint",
     "paint_dark",
@@ -34,7 +35,7 @@
     "stone",
     "timber"
   ],
-  "notes": "Stanehollow's crusher: a corrugated tower on four concrete legs (5 to 14 m), a hopper on its roof, a chute down between the legs, a stair to a gantry along its south face, and the conveyor's head falling east at 25 degrees on a trestle. Zero on the ground between the legs. Solid shape: 'solid-colonly'.",
+  "notes": "Stanehollow's crusher: a corrugated tower on four concrete legs (5 to 14 m), a hopper on its roof, a jaw crusher's frame hung open between the legs (its jaw and flywheels are art/quarry_machines.py's), a stair to a gantry along its south face, and the conveyor's head falling east at 25 degrees on a trestle. Zero on the ground between the legs. Solid shape: 'solid-colonly'.",
   "markers": [],
   "parts": [
     {
@@ -46,7 +47,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2544,
+      "triangles": 2724,
       "roles": [
         "concrete",
         "concrete_dark",
@@ -57,6 +58,7 @@
         "door",
         "steel",
         "steel_light",
+        "iron",
         "belt"
       ]
     },
@@ -69,7 +71,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 312,
+      "triangles": 348,
       "roles": [
         "concrete"
       ]

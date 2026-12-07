@@ -209,9 +209,22 @@ func run(m: Node) -> void:
 	elif kind == "crane":
 		_say(_hit(DERRICK + Vector3(-3, 9, 0), DERRICK + Vector3(3, 9, 0)), "P2 the derrick's mast is solid")
 		var tip := DERRICK + Vector3(0, JIB_FOOT + JIB_LEN * sin(deg_to_rad(JIB_PITCH)), JIB_LEN * cos(deg_to_rad(JIB_PITCH)))
-		var under := _up(Vector3(tip.x, 0.5, tip.z), 40.0)
+		# (the PC's item 73: the jib and the hook are moving parts now, quarry_jib with quarry_hook its child, not solid; so the hook
+		# node is looked for where the block used to be hit, and its block's bottom is 2.5 m under it, art/quarry_machines.py)
+		var hook := holder.find_child("quarry_hook", true, false) as Node3D
+		var jib := holder.find_child("quarry_jib", true, false) as Node3D
+		var at := Vector3(0, -99, 0)
+		if hook != null and jib != null:     # (at rest: the drive may already be turning them, and keeps each rest as "drive_rest")
+			var jib_rest: Transform3D = jib.get_meta("drive_rest", jib.transform)
+			var hook_rest: Transform3D = hook.get_meta("drive_rest", hook.transform)
+			at = holder.global_transform.affine_inverse() * (jib.get_parent() as Node3D).global_transform * jib_rest * hook_rest.origin
+		var under := at.y - 2.5
 		var want := tip.y - HOOK_DROP - 2.2
-		_say(absf(under - want) < 0.1, "P2 the block hangs from the jib's tip: its bottom at %.2f m (%.2f wanted), %.1f m out from the mast" % [under, want, tip.z - DERRICK.z])
+		_say(jib != null and hook != null and hook.get_parent() == jib and absf(under - want) < 0.1 and Vector2(at.x - tip.x, at.z - tip.z).length() < 0.1,
+			"P2 the block hangs from the jib's tip: quarry_hook (a child of quarry_jib) at %s, the block's bottom at %.2f m (%.2f wanted), %.1f m out from the mast" % [str(at), under, want, at.z - DERRICK.z])
+		var jib_at := (jib.global_position - holder.global_position) if jib != null else Vector3(0, -99, 0)
+		_say(Vector2(jib_at.x - DERRICK.x, jib_at.z - DERRICK.z).length() < 0.05 and absf(jib_at.y - JIB_FOOT) < 0.05,
+			"P2 the jib's origin, its slewing pivot, is on the mast's line at its foot: %s (the mast at %s, the foot %.1f m up)" % [str(jib_at), str(DERRICK), JIB_FOOT])
 		_say(absf(_down(Vector3(-12, 0, -14) + Vector3(1, 0, 0.6), 20.0) - 3.0) < 0.05, "P2 the cut blocks on the bench: the top step at 3 m")
 	elif kind == "slip":
 		var nose: Vector3 = (turns.get("DrownedLorry", Basis()) as Basis).z
@@ -472,11 +485,15 @@ func _shots() -> void:
 	var views := []
 	if kind == "bench":
 		views = [["bench_01_the_conveyor_and_headwall", Vector3(5, 3.0, 30), Vector3(-30, 4.0, 5)],
+			["bench_06_belt_at_rest", Vector3(-26, 4.0, 22), Vector3(-34, 8.0, 10), "rest"],     # (the PC's item 73: quarry_belt and its rollers, by hand)
+			["bench_07_belt_moved", Vector3(-26, 4.0, 22), Vector3(-34, 8.0, 10), "moved"],
 			["bench_02_the_magazine", Vector3(36, 2.0, 22), Vector3(30, 1.5, 12)],
 			["bench_05_from_the_air", Vector3(40, 45, 70), Vector3(-5, 0, 10)]]
 	elif kind == "crane":
 		views = [["crane_01_from_the_bench", Vector3(14, 2.0, -2), Vector3(0, 9.0, -30)],
-			["crane_05_from_the_air", Vector3(40, 40, 30), Vector3(0, 5, -25)]]
+			["crane_05_from_the_air", Vector3(40, 40, 30), Vector3(0, 5, -25)],
+			["crane_06_parts_at_rest", Vector3(22, 9.0, -6), Vector3(0, 8.0, -26), "rest"],     # (the PC's item 73: quarry_jib and quarry_hook, by hand)
+			["crane_07_parts_moved", Vector3(22, 9.0, -6), Vector3(0, 8.0, -26), "moved"]]
 	elif kind == "slip":
 		views = [["slip_01_from_the_floor", Vector3(-30, 2.0, -40), Vector3(0, 0.5, 5)],
 			["slip_05_from_the_air", Vector3(35, 35, -45), Vector3(-5, 0, 0)]]
@@ -486,6 +503,9 @@ func _shots() -> void:
 			["leap_05_from_the_air", _leap(10.0, 45.0) + Vector3(0, 35, 0), _leap(30.0, 0.0)]]
 	for v in views:
 		Rules.set_value("base:time_of_day", 13.0)
+		if v.size() > 3:                     # (the PC's item 73: the moving parts at rest or moved by hand, tools/quarry_parts_pose.gd)
+			var posed: int = load("res://tools/quarry_parts_pose.gd").pose(get_tree(), holder, v[3] == "moved")
+			_say(posed > 0, "%d moving parts posed %s for %s" % [posed, v[3], v[0]])
 		cam.look_at_from_position(O + v[1], O + v[2], Vector3.UP)
 		cam.current = true
 		for i in 40:

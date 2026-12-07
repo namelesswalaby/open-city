@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/derrick.glb" id="derrick"]
 [ext_resource type="PackedScene" path="res://mods/base/models/cut_stack.glb" id="stack"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_fence.glb" id="fence"]
+[ext_resource type="PackedScene" path="res://mods/base/models/derrick_jib.glb" id="jib"]
+[ext_resource type="PackedScene" path="res://mods/base/models/derrick_hook.glb" id="hook"]
 
 [node name="quarry_crane" type="Node3D"]
 script = ExtResource("block")
@@ -130,3 +132,13 @@ belt_sound = ""
 winch_sound = "res://mods/base/sounds/quarry_winch.wav"
 winch_at = Vector3(0.0, 2.0, 0.0)
 metadata/about = "P55: the derrick's machines (core/blocks/quarry_drive.gd): the jib slews and the hook rises and falls, found by their names (quarry_jib, quarry_hook) in the derrick's model; the winch's sound at the jib. The quarry's lever (in the crusher's square) and its working hours (hours/works.json) drive it."
+
+[node name="quarry_jib" parent="Crane" instance=ExtResource("jib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.5, -37.0)
+metadata/pad = false
+metadata/about = "Item 73: the derrick's jib (art/quarry_machines.py derrick_jib), its origin on the mast's line at the jib's foot; QuarryDrive slews it about its own up axis. The hook is its child, so it swings with it."
+
+[node name="quarry_hook" parent="Crane/quarry_jib" instance=ExtResource("hook")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.299999999999998, 19.052558883257653)
+metadata/pad = false
+metadata/about = "Item 73: the hook block and its cut block (art/quarry_machines.py derrick_hook), its block's middle at rest 7 m under the jib's tip (art/quarry_pit.py HOOK_DROP, as before it moved), its origin 0.3 m over that, where the rope meets the block; QuarryDrive lowers it 3 m along its own down axis and back."

@@ -8,6 +8,29 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/loading_bank.glb" id="bank"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_wagon.glb" id="wagon"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_fence.glb" id="fence"]
+[ext_resource type="PackedScene" path="res://mods/base/models/crusher_jaw.glb" id="jaw"]
+[ext_resource type="PackedScene" path="res://mods/base/models/crusher_flywheel.glb" id="flywheel"]
+[ext_resource type="PackedScene" path="res://mods/base/models/belt_roller.glb" id="roller"]
+
+[sub_resource type="Gradient" id="belt_gradient"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.82)
+colors = PackedColorArray(0.15, 0.145, 0.14, 1, 0.45, 0.43, 0.39, 1)
+
+[sub_resource type="GradientTexture2D" id="belt_texture"]
+gradient = SubResource("belt_gradient")
+width = 64
+height = 4
+
+[sub_resource type="StandardMaterial3D" id="belt_mat"]
+albedo_texture = SubResource("belt_texture")
+roughness = 0.9
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="head_belt_mesh"]
+material = SubResource("belt_mat")
+size = Vector3(26.488, 0.012, 1.100)
 
 [node name="quarry_crusher" type="Node3D"]
 script = ExtResource("block")
@@ -171,3 +194,57 @@ told_on = "Power on: the crusher, the belt and the crane run."
 told_off = "Power off: the machines run down."
 told_waiting = "They wait for the shift to begin."
 metadata/about = "P55: the quarry's power lever (core/blocks/sluice.gd, id quarry), by the crusher's north-west leg: the use key stops or starts the crusher, the belts and the crane (core/sluice.gd). A stand-in is drawn until a child named Model is put in."
+
+[node name="quarry_jaw" parent="Buildings/Crusher" instance=ExtResource("jaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.3, 0.35)
+metadata/pad = false
+metadata/about = "Item 73: the jaw crusher's swing jaw (art/quarry_machines.py crusher_jaw) under the tower's floor, its origin on the eccentric shaft; QuarryDrive rocks it about its own x."
+
+[node name="quarry_flywheel" parent="Buildings/Crusher" instance=ExtResource("flywheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 4.3, 0.35)
+metadata/pad = false
+metadata/about = "Item 73: a flywheel on the crusher's eccentric shaft (art/quarry_machines.py crusher_flywheel), its origin at the axle; QuarryDrive turns it about its own x."
+
+[node name="quarry_flywheel_001" parent="Buildings/Crusher" instance=ExtResource("flywheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.3, 0.35)
+metadata/pad = false
+metadata/about = "Item 73: a flywheel on the crusher's eccentric shaft (art/quarry_machines.py crusher_flywheel), its origin at the axle; QuarryDrive turns it about its own x."
+
+[node name="quarry_belt" type="MeshInstance3D" parent="Buildings/Crusher"]
+transform = Transform3D(0.90631, 0.42262, -0.00000, -0.42262, 0.90631, 0.00000, 0.00000, 0.00000, 1.00000, 17.48189, 9.38832, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: the conveyor's head, its belt's surface (a MeshInstance3D with no mesh of its own, so the block keeps it whole; its piece Run carries the belt's own striped material, laid along this node's x). QuarryDrive (core/blocks/quarry_drive.gd) scrolls its uv offset while the machines run."
+
+[node name="Run" type="MeshInstance3D" parent="Buildings/Crusher/quarry_belt"]
+mesh = SubResource("head_belt_mesh")
+material_override = SubResource("belt_mat")
+
+[node name="quarry_roller" parent="Buildings/Crusher" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 7.30269, 13.67375, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_001" parent="Buildings/Crusher" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 11.30371, 11.80804, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_002" parent="Buildings/Crusher" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 15.30473, 9.94234, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_003" parent="Buildings/Crusher" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 19.30575, 8.07663, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_004" parent="Buildings/Crusher" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 23.30677, 6.21092, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
+
+[node name="quarry_roller_005" parent="Buildings/Crusher" instance=ExtResource("roller")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 27.30779, 4.34522, 0.00000)
+metadata/pad = false
+metadata/about = "Item 73: a return idler under the belt (art/quarry_machines.py belt_roller), turned about its own x (across the belt) by QuarryDrive."
