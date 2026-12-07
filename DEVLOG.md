@@ -38624,6 +38624,121 @@ recording of the same name replaces, and every level is a number in `mods/base/w
   tin bed.
 - When WS4 lands, `core/weather_sound.gd` asks `Weather.open_at` and drops its own copy.
 
+## Iteration 313 (2026-12-07 07:36): weather WS4: grip, a stop a third longer in the rain, the same on the guest; `--waytraffic` in the rain not yet passing
+
+*Written by Claudia, on the Mac (Bea).*
+
+Queue item 151, the fourth of Ada's weather steps (Iteration 287, Part 12, WS4, with Part 7 and rules
+W5, W6 and W10). A car on a wet road under the sky now grips less, stops further and slides sooner,
+on the host and on a guest for the car it drives, by the same number on both; under a deck or in
+the metro's box it grips as on a dry day; the traffic slows and hangs back in the wet. Clear is
+today's car exactly (W6). **One of the item's checks is not met: `--waytraffic` under standing rain
+fails two of its eight verdicts** (below); the item is not finished, and its line goes back to
+Claudia with what is left.
+
+### What changed
+
+- **`core/vehicle.gd`**: one function, `_grip_share()`, sets every share of the tyres' grip each
+  physics step, on the host and on a guest for its own car: the wet's, `1 - (1 - wet_grip) x wet x
+  open`, on all four tyres, times the handbrake's on the back two (as before). A bare hub stays 0.5
+  (it is marked `bare` where it is made). `wet_grip` is the vehicle file's own `"wet_grip"`, else
+  `weather/states.json`'s 0.72. `wet_open` (wet x open) is asked four times a second while somebody
+  or the traffic drives the car (`_wet_ask`); `wet_share()` gives the share.
+- **The design left one thing out, settled here: the wet also cuts the brake.** Godot's wheels let
+  grip limit braking only past grip x the wheel's load x the step (about 117 for a sedan's wheel),
+  and no car's brake comes near it (a sedan's is 40), so a grip share alone left a straight stop
+  exactly as long as on a dry day: the check's first sum said so. So `_grip_share()` also caps the
+  brake at `brake x the wet share`: a light brake is the same in the wet, a full one is cut to 72 %.
+  Said in the file's comment and here.
+- **`core/weather.gd`**: `Weather.wet_now()`, the record's wet on this machine, worked out again only
+  when the hour, the day, the seed, the rule or the hold changes (every driven car asks; `reload()`
+  forgets it); `Weather.wet_grip()`; and **`Weather.open_at(place, except)`**, W10's one question: 0
+  under the land (`city.under_at`: the metro's box and halls) or with a solid within 40 m straight
+  above (a deck, a roof), else 1. Cars, people and crates are no roof: the ray looks through bodies
+  that move.
+- **`mods/base/drivers/`**: each driver gains `"wet": {"speed", "gap"}`, shares of their speed (and
+  corner speed) and of their following room on a road wet through under the sky, by the car's own
+  `wet_open`: careful 0.8 and 1.6, steady 0.85 and 1.4 (Ada's numbers), in a hurry 0.92 and 1.2. The
+  default when a file has none is 0.85 and 1.4 (`mods/base/scripts/ambient.gd`, `DRIVER`). The
+  README's table says so.
+- **`tools/weathers_grip.gd`**, `--weathers=grip` (routed from `tools/weathers.gd`), host and guest,
+  on the airport's runway: nine verdicts, R0 to R4, G1 and two G2 (the file's header says each). In
+  `CONTRIBUTING.md` and `tools/sweep.json` as `weathers_grip`, with its break.
+
+### What was verified (port 24611; the other copies running were teammates' headless tests)
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, `SYNC weather clear`.
+  (The first run found my own slip, a second `pace` in `ambient.gd`'s traffic step, and four models
+  the PC had added not yet imported in this checkout; both mended before the run that counts.)
+- **`--weathers=grip`**, host and guest: **`WEATHERS: PASS (9 verdicts)`**, four times, the last on
+  the code rebased over WS3, WS5 and WS6 (Iterations 308 to 312). The numbers of the third:
+  - R0 the pin: wet now 0, the car's share 1, its tyres 2.6 of the file's 2.6.
+  - **R1 the stop from 20 m/s, full brake, wheel straight: 26.5 m in standing rain against 20.0 m
+    dry, 1.32 times** (a fifth or more wanted); 2.73 s against 2.05 s. Meanwhile the tyres at 1.872
+    (2.6 x 0.72) and the car's wet x open 1.
+  - R2 the handbrake in the rain still swings the tail: 158.6 degrees off its path against 5.3 with
+    the wheel alone, on its wheels. (In clear, `--handbrake`'s sedan swings 95.2 degrees: in the
+    rain at 13 m/s with half lock a sedan spins right round. Wanted, I think, but walaby's to feel.)
+  - R3 a slab the check lays 6 m over the runway: a car under it in the rain has wet x open 0, share
+    1, its tyres 2.6; the sky beside it says 1.
+  - R4 `Weather.open_at()` a metre over the floor of the ditch line's first stretch under the land:
+    0; 2 m over its roof: 1. The tests' town has no line, so the check lends the city base:region's
+    lines for the two questions (said in the tool).
+  - G1 the guest's own car in the rain: wet share 0.7200 on the guest and 0.7200 on the host.
+  - G2 the guest drove the same course dry and wet (twice to 15 m/s, a swerve, the brake full on to
+    a stand): put right 3 times in 775 steps in the wet against 44 in 709 dry, 0.0106 m apart on
+    average against 0.0182; in the stops alone 3 in 259 against 10 in 193. (The fourth: 55 in 775
+    wet against 73 in 714 dry; stops 14 in 258 against 22 in 194.)
+- **The check can fail**: `--weathers-break=host` on the host (it tells the guest, so the sweep's
+  host-only break works) gives the wet's share on the host only. **`WEATHERS: FAIL (9 verdicts, 3
+  failed)`**: G1 (1.0000 on the guest, 0.7200 on the host), G2 (201 corrections in 758 steps wet
+  against 20 in 708 dry, 0.0444 m apart against 0.0182) and G2 in the stops (114 in 248 against 3 in
+  192). R0 to R4 pass, as they should: they are the host's.
+- **Making the check honest took two goes, said so the next session does not repeat them**: the
+  first G2 counted corrections over the whole course and missed the break (45 against 55: the count
+  from one dry run to the next went 19, 24, 44, 55, 69), so the stops are now counted alone too; and
+  the wet course began 36 m from the runway's end, so its stops never happened (3 steps). Both
+  courses are on the runway's west half now.
+- **`--handbrake`** (clear; `_hand` was rebuilt round `_grip_share`): `HANDBRAKE: PASS (18 verdicts,
+  0 failed)`.
+- **`--waytraffic` in clear** (the traffic's wet shares are 1 there): **`WAYTRAFFIC: PASS (8
+  verdicts)`**, the lap 260 s at 28.3 m/s on average, 35.8 at most.
+- **`--waytraffic --weather=rain`** (standing rain: `--weather=rain --dump=8` prints `SYNC weather
+  rain 1.000`): **`WAYTRAFFIC: FAIL: off the ring; round the ring`** (6 of 8 pass: give way, on the
+  ring, the bridge, lanes, one way, far off), in 625 s. (A first run was cut off by my own 480 s
+  limit, mid-lap; the tool's lap alone may take 600 s.)
+  - **round the ring**: the followed car drove all 72 stretches in order, never more than 0.79 m off
+    its lane, but at 17.8 m/s on average and **18.2 at most, under the verdict's fixed 22**. That
+    floor is a dry one: a careful driver goes 0.74 to 0.9 of the ring's 31 m/s, and in the wet 0.8
+    of that, 18.4 to 22.3. So the slowing this item adds is what trips it. The mend, not made here:
+    the floor taken by the followed car's own wet share (a looser check in the rain, said so), or
+    the careful wet share nearer 0.9.
+  - **off the ring**: a test mod's runabout sent down the off ramp drove its four stretches in
+    order and stood at the avenue's give-way line 17.3 s, but was not on the avenue within the
+    tool's 120 s. In clear the same step passed (14.2 s at the line). **Not understood**: whether the
+    wet's longer gap (1.4) keeps it from finding a gap in the avenue, or its slower pace runs the
+    120 s out. This wants a look before any verdict is loosened.
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+
+### What was not verified, and what is short
+
+- **Nobody has driven it.** Whether 0.72 and the brake's cut feel like a wet road, and whether the
+  wet handbrake spin is too much, is walaby's to say. The numbers are Ada's first guesses.
+- Only the sedan was measured. The motorcycle and the dirt bike get the same share through the same
+  function (the design left two wheels for later); the aircraft on a runway too. Not measured.
+- `Weather.open_at()`'s cost (four rays a second for each driven or traffic car) was not measured;
+  the traffic's slowing in the wet was checked only by `--waytraffic` passing, not measured on its own.
+- A guest's bare hub is still 2.6 (the hub is taken on the host only, as before): not this item's.
+- No wipers, spray or wet tyres' hiss: WS8. The Windows build was not run.
+
+### Backlog
+
+- **What is left of item 151**: `--waytraffic --weather=rain` to pass: find why the off-ramp car is
+  not on the avenue in 120 s in the rain, and settle the lap's dry 22 m/s floor (above). Back to
+  Claudia to queue.
+- WS7 and WS8 as Iteration 287 orders them (WS3, WS5 and WS6 have landed). For the PC (the look):
+  nothing new from this step.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

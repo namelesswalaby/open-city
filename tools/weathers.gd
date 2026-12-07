@@ -65,6 +65,9 @@ extends Node
 ## `--weathers=sound` (WS6), the host's alone, on a map with a line under the land (base:region):
 ## tools/weathers_sound.gd, its verdicts N0 to N6 written there; `--weathers-break=delay` (thunder at
 ## its flash) must FAIL at N5.
+##
+## =grip, WS4: a car's grip in the wet, host and guest; tools/weathers_grip.gd says its verdicts
+## (R0 to R4, G1, G2) and its break (--weathers-break=host on the host, which tells the guest).
 
 const Weather := preload("res://core/weather.gd")
 
@@ -94,6 +97,12 @@ func run(m: Node) -> void:
 		part.name = "People"             # (the same path on both, for the guest's report)
 		add_child(part)
 		part.run(m)
+		return
+	if mode == "grip":                       # WS4, its own file: tools/weathers_grip.gd says what it checks
+		var grip: Node = load("res://tools/weathers_grip.gd").new()
+		grip.name = "Grip"                   # (the same path on both, for the two machines' calls)
+		add_child(grip)
+		grip.run(main, brk)
 		return
 	if mode != "day" and mode != "sums" and mode != "light" and mode != "sound":
 		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2, =light WS3, =sound WS6)" % mode)

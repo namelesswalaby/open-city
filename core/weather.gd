@@ -118,6 +118,7 @@ static func files() -> Dictionary:
 
 static func reload() -> void:
 	_files = {}
+	_wet_key = []
 
 
 ## A set of files from their parts (the check builds one with a mod's key laid over).
@@ -328,3 +329,63 @@ static func sync_text() -> String:
 	var born: Array = sd.get("born", [0, 0.0])
 	var text := "%d/%s/%s/%s" % [int(sd.get("seed", 0)), str(born[0]), str(born[1]), ",".join(day_states(f, int(sd.get("seed", 0)), born, wd)["states"])]
 	return "%s %.3f %s" % [r["state"], float(r["wet"]), text.sha256_text().substr(0, 8)]
+
+
+# --- WS4: what a car reads (Iteration 287, Part 7 and rules W5, W10) ---
+
+static var _wet_key: Array = []
+static var _wet := 0.0
+
+
+## How wet the open ground is now on this machine (the record's "wet", the pure sum: W5), worked
+## out again only when the hour, the day, the seed, the rule or the hold has changed, since every
+## driven car asks. 0 with the rule off (W6).
+static func wet_now() -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rules: Node = tree.root.get_node_or_null("Rules") if tree else null
+	if rules == null or float(rules.get_value(RULE, 0.0)) == 0.0:
+		return 0.0
+	var net: Node = tree.root.get_node_or_null("Net")
+	var shared: Dictionary = net.shared if net else {}
+	var sd = shared.get("seed", {})
+	var key := [float(rules.get_value("base:time_of_day", 13.0)), int(shared.get("day", 0)), int(rules.get_value(HOLD, 0)),
+		var_to_str(sd)]
+	if key != _wet_key:             # (reload() forgets it too)
+		_wet = float(now()["wet"])
+		_wet_key = key
+	return _wet
+
+
+## A car's grip on open road wet through, as a share (states.json's "wet_grip"; a vehicle's own
+## file may say another).
+static func wet_grip() -> float:
+	return float(files()["states"].get("wet_grip", 1.0))
+
+
+## W10: is this place under the sky? 0 under the land (city.under_at: the metro's box and its
+## halls) or with a solid within 40 m straight above it (a deck, a roof), else 1. Bodies that move
+## are no roof (cars, people, crates). `except`: RIDs to look through (the asker's own body).
+## Each thing that needs it asks at most four times a second.
+static func open_at(place: Vector3, except: Array = []) -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node = tree.current_scene if tree else null
+	if scene == null:
+		return 1.0
+	var city = scene.get("city")
+	if city != null and city.has_method("under_at") and not (city.under_at(place) as Dictionary).is_empty():
+		return 0.0
+	var world: World3D = scene.get_viewport().find_world_3d()
+	if world == null:
+		return 1.0
+	var q := PhysicsRayQueryParameters3D.create(place + Vector3.UP * 0.3, place + Vector3.UP * 40.0)
+	q.exclude = except.duplicate()
+	for i in 6:
+		var hit := world.direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			return 1.0
+		if not (hit["collider"] is RigidBody3D or hit["collider"] is CharacterBody3D):
+			return 0.0
+		var ex: Array[RID] = q.exclude
+		ex.append(hit["rid"])
+		q.exclude = ex
+	return 1.0

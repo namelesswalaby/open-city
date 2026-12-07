@@ -44,7 +44,7 @@ const AMBER_STOP := 3.0         # on amber a driver stops if slowing this hard (
 const ACROSS_LIMIT := 12.0      # seconds a car turning across oncoming traffic waits for a gap before edging out anyway
 const STRANDED_MOST := 9.0      # seconds from its light leaving green that a car left in the junction is waited for by the next green (amber 3 s and all red 1.5 s, then some 4 s of the green)
 const STAY_ON := 3.0            # on a main road, carrying straight on is this many times likelier than each turning
-const DRIVER := {"speed": [1.0, 1.0], "corner": 1.0, "stop": "full", "pause": [0.5, 1.0], "gap": 1.0}     # when no mod has any drivers
+const DRIVER := {"speed": [1.0, 1.0], "corner": 1.0, "stop": "full", "pause": [0.5, 1.0], "gap": 1.0, "wet": {"speed": 0.85, "gap": 1.4}}     # when no mod has any drivers
 const CAR_NEAR := 45.0          # cars appear at least this far from every player...
 const CAR_SEEN_NEAR := 100.0    # ...and at least this far where a player is looking with nothing in between (nobody watches one appear)
 const VIEW_HALF := 65.0         # degrees either side of where a player faces that count as looking
@@ -598,6 +598,9 @@ func _drive(main: Node, delta: float) -> void:
 			Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
 			cars.erase(c)
 			continue
+		# On a wet road under the sky (the car's own wet_open, WS4) a driver goes slower and hangs back further.
+		var wet_k: float = v.wet_open
+		var wet_pace: float = c["speed"] * lerpf(1.0, c["wet_speed"], wet_k)
 		# Steer for a point a little way ahead in its own lane, not for the far junction:
 		# aiming at the junction made a turning car cut across the oncoming lane.
 		var from: Vector3 = city.corner_pos(c["a"])
@@ -652,7 +655,7 @@ func _drive(main: Node, delta: float) -> void:
 			if c.get("through", false):       # it had the right of way and went straight on: how fast?
 				stats["through"] += 1
 				stats["through_slowest"] = minf(stats["through_slowest"], v.linear_velocity.length())
-				stats["through_share"] += v.linear_velocity.length() / maxf(0.1, city.road_speed(c["a"], c["b"]) * c["speed"])
+				stats["through_share"] += v.linear_velocity.length() / maxf(0.1, city.road_speed(c["a"], c["b"]) * wet_pace)
 			var onward: Vector2i = c["next"]
 			c["came"] = c["a"]            # (the tests ask which way a car in a junction came from)
 			c["a"] = c["b"]
@@ -672,7 +675,7 @@ func _drive(main: Node, delta: float) -> void:
 		# Not moving for a while: back up, then go round, one side and then the other.
 		# Behind another traffic car going the same way, it simply queues: only the car at
 		# the front of a queue tries to get round whatever is stopping it.
-		var thing: Object = _ahead(v, speed * c["gap"], city, c if on_way or city.is_way(c["b"], c["next"]) else {})
+		var thing: Object = _ahead(v, speed * c["gap"] * lerpf(1.0, c["wet_gap"], wet_k), city, c if on_way or city.is_way(c["b"], c["next"]) else {})
 		if thing != null and ((c.get("round") != null and is_same(thing, c["round"])) or (not block.is_empty() and is_same(thing, block["node"]))):
 			thing = null                  # the wreck it is going round, or coming up to: dealt with below, not by standing on the brakes where the look first met it
 		var queued: bool = thing != null and thing.get("autopilot") == true and not thing.wrecked and thing.global_basis.z.dot(v.global_basis.z) > 0.5
@@ -692,8 +695,8 @@ func _drive(main: Node, delta: float) -> void:
 			queued = true                 # (standing or creeping behind it: waiting in a queue, not stuck)
 			thing = leader["node"] if thing == null else thing
 		# How fast for this road, this driver and this car; slowing in good time for the junction.
-		var cruise: float = city.road_speed(c["a"], c["b"]) * c["speed"]
-		var corner: float = CORNER * c["corner"]
+		var cruise: float = city.road_speed(c["a"], c["b"]) * wet_pace
+		var corner: float = CORNER * c["corner"] * lerpf(1.0, c["wet_speed"], wet_k)
 		# Going straight on where it has the right of way (or the road simply carries on),
 		# a car keeps its speed. Otherwise it is down to cornering speed by the junction.
 		var straight: bool = _straight_on(city, c["a"], c["b"], c["next"])
@@ -778,7 +781,7 @@ func _drive(main: Node, delta: float) -> void:
 		if on_way or city.is_way(c["b"], c["next"]):
 			# Off a motorway onto a ramp, or off a ramp onto a slower road: down to the next
 			# road's speed by the junction, as a driver slows for a sign.
-			var next_speed: float = city.road_speed(c["b"], c["next"]) * c["speed"]
+			var next_speed: float = city.road_speed(c["b"], c["next"]) * wet_pace
 			want = minf(want, sqrt(next_speed * next_speed + 2.0 * SLOWING * maxf(0.0, dist - 6.0)))
 		if absf(angle) >= 0.3:
 			want = minf(want, corner)
@@ -1036,6 +1039,8 @@ func _new_driver(v: Node) -> Dictionary:
 		"roll": str(driver["stop"]) == "roll",
 		"pause_range": driver["pause"],
 		"gap": float(driver["gap"]),
+		"wet_speed": float((driver["wet"] as Dictionary).get("speed", 0.85)),    # shares of speed and following room on a road wet through
+		"wet_gap": float((driver["wet"] as Dictionary).get("gap", 1.4)),
 		"half": float(body[2]) * 0.5,      # from the middle of the car to its nose
 		"hw": float(body[0]) * 0.5,        # from the middle of the car to its side
 		"line": "",                        # at a stop line: "" coming up to it, "held" standing at it, "go" let across

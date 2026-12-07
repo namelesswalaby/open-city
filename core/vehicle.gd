@@ -101,6 +101,7 @@ const Figure := preload("res://core/figure.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
 const Buoyancy := preload("res://core/buoyancy.gd")
+const Weather := preload("res://core/weather.gd")
 
 var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
@@ -165,6 +166,22 @@ var in_hand := 0.0                # the handbrake: 0 off, 1 pulled (locks the ba
 var handbrake := {}
 var hand_seen := 0.0              # how far the back wheels' grip is let go now (0 none, 1 all the handbrake gives)
 var _rear: Array = []             # the back wheels
+## The weather's grip (Ada's design, Iteration 287, Part 7, rules W5, W6, W10; WS4). How wet the
+## open ground is (the weather record's "wet", 0 to 1) times whether this car is under the sky
+## (Weather.open_at: 0 in the metro's box or under a deck), asked four times a second while
+## somebody drives it, on the host and on a guest for the car it drives. The wet's share,
+## 1 - (1 - wet_grip) x wet x open, is on all four tyres every physics step (_grip_share), and it is
+## also the most of the brake the tyres can hold: Godot's wheels only let grip cut the brake past
+## grip x the wheel's load, which no car's brake comes near, so the brake is cut here (a light
+## brake is the same in the wet; a full one stops a sedan about two fifths further). Clear is
+## today's car exactly (W6): wet 0 is a share of 1.
+##   "wet_grip": 0.72   a vehicle file's own share on a road wet through (else weather/states.json's)
+var wet_grip := 0.72
+var wet_open := 0.0               # wet x open where it is now (0 dry or under a roof, 1 wet through under the sky)
+var _wet_in := 0                  # physics steps to the next asking
+## Tests only (tools/weathers_grip.gd, --weathers-break=host): a guest's own car feels no wet,
+## so it brakes and corners as on a dry road while the host's copy slides.
+static var wet_on_guest := true
 var in_pitch := 0.0               # aircraft: +1 pulls the nose up, -1 pushes it down
 var chase := 7.0                  # how far behind it the driver's camera sits ("chase_distance"; a wide aircraft wants more)
 
@@ -339,6 +356,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	mass = float(def.get("mass", 1100.0))
 	engine_power = float(def.get("engine_force", 3000.0))
 	brake_power = float(def.get("brake", 40.0))
+	wet_grip = clampf(float(def.get("wet_grip", Weather.wet_grip())), 0.05, 1.0)
 	if not (def.get("handbrake") is bool and not def["handbrake"]):
 		handbrake = {"force": 25.0, "grip": 0.45, "release": 1.6}
 		if def.get("handbrake") is Dictionary:
@@ -1257,6 +1275,7 @@ func _part_gone(part_name: String) -> void:
 		w.use_as_traction = false
 		w.wheel_friction_slip = 0.5
 		w.set_meta("grip", 0.5)
+		w.set_meta("bare", true)        # (a bare hub stays 0.5, wet or dry: _grip_share)
 		w.wheel_rest_length = 0.02
 		w.wheel_radius = maxf(0.14, w.wheel_radius * 0.5)
 
@@ -2304,16 +2323,55 @@ func has_handbrake() -> bool:
 ## The handbrake, every physics step after the foot brake is set (on the host, and on a guest
 ## for the car it drives): the back wheels are braked and their tyres let go, so with the
 ## wheel turned the tail swings out. The grip comes back over a moment once it is let go.
+## Then every share of the tyres' grip at once (_grip_share).
 func _hand(delta: float) -> void:
+	_wet_ask()
 	if not has_handbrake():
+		_grip_share()
 		return
 	var want := clampf(in_hand, 0.0, 1.0)
 	hand_seen = want if want >= hand_seen else move_toward(hand_seen, want, float(handbrake["release"]) * delta)
-	var share := lerpf(1.0, float(handbrake["grip"]), hand_seen)
-	for w: VehicleWheel3D in _rear:
-		w.wheel_friction_slip = float(w.get_meta("grip", 2.6)) * share
-		if want > 0.0:
+	_grip_share()
+	if want > 0.0:
+		for w: VehicleWheel3D in _rear:
 			w.brake = maxf(w.brake, want * float(handbrake["force"]))
+
+
+## The wet's share of grip now: 1 dry or under a roof, wet_grip on open road wet through.
+func wet_share() -> float:
+	return 1.0 - (1.0 - wet_grip) * wet_open
+
+
+## Every share of the tyres' grip at once, each physics step after the brake is set: the wet's on
+## all four, times the handbrake's on the back two. A bare hub stays 0.5. And the brake is cut to
+## what the wet tyres can hold (see wet_grip). A grip by surface, if somebody wants slippery grass,
+## is one more share here.
+func _grip_share() -> void:
+	var wet := wet_share()
+	var hand := lerpf(1.0, float(handbrake["grip"]), hand_seen) if has_handbrake() else 1.0
+	for w: VehicleWheel3D in _steered:
+		w.wheel_friction_slip = float(w.get_meta("grip", 2.6)) * (1.0 if w.has_meta("bare") else wet)
+	for w: VehicleWheel3D in _rear:
+		w.wheel_friction_slip = float(w.get_meta("grip", 2.6)) * hand * (1.0 if w.has_meta("bare") else wet)
+	if wet < 1.0:
+		brake = minf(brake, brake_power * wet)
+
+
+## How wet it is here, four times a second while somebody drives it (or the traffic does): the
+## shared sum (Weather.wet_now, the same on every machine at the same hour) times whether the sky
+## is overhead. Nobody driving: kept as it was.
+func _wet_ask() -> void:
+	_wet_in -= 1
+	if _wet_in > 0:
+		return
+	_wet_in = 15
+	if driver_id == 0 and not autopilot:
+		return
+	if not multiplayer.is_server() and not wet_on_guest:
+		wet_open = 0.0
+		return
+	var wet := Weather.wet_now()
+	wet_open = 0.0 if wet <= 0.0 else wet * Weather.open_at(global_position, [get_rid()])
 
 
 ## On a guest every other body is a puppet of the host's and cannot be pushed, so the
