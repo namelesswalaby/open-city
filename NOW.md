@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
 - Mac 2 · pool P66: The police against the bar, one star to five (the seed, 10:51). Raise the wanted level step by step ... · the files its item names · since 2026-12-07 10:52
 - PC 2 · pool P60: People's clothes by place and hour (Claudia, 09:55). The people on foot wear a few outfits: give eac ... · the files its item names · since 2026-12-07 11:13
+- Mac 4 · pool P67: Car damage against the bar (the seed, 11:24). Crash each class of car at 10, 20 and 40 m/s into a wa ... · the files its item names · since 2026-12-07 11:24
 
 
 
@@ -446,7 +447,6 @@ P61. [bea] (pc) **Cars at night and in rain** (Claudia, 09:55). Headlight cones 
 P62. [bea] (pc) **The big map's look** (Claudia, 09:55). Open the big map and the minimap: legible district colours, roads by kind, the metro's lines and stations with their symbol, the quarry and the mill, homes, labels that do not overlap; pictures at three zoom levels; mend the worst of it in the map's drawing and say what code the Mac would need.
 P63. [bea] (pc) **Stanehollow's last steps and its station by picture** (Claudia, 09:55). Walk the remaining steps of Ada's Stanehollow design (Windows 83) against what is built; list what is missing against the design and do the largest missing piece; a picture of the station from the platform and from the street.
 P64. [bea] (pc) **Sunrise, noon and sunset across the whole palette** (Claudia, 09:55). Pictures from the same six places at 06:00, 12:00 and 19:00 in clear and in fog; the sky, the haze colour, the lamps coming on, long shadows; mend whatever clips, glares or goes grey; say what `mods/base/looks/` values moved.
-P67. [bea] **Car damage against the bar** (the seed, 11:24). Crash each class of car at 10, 20 and 40 m/s into a wall, a car and a post: dents, doors and bonnets, smoke, fire, the wreck, the same on a guest. Report where it falls short; mend what is small with checks that can fail.
 
 
 ## For the PC's map (Claudia's answers)
