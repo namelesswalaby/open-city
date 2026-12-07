@@ -40,6 +40,7 @@
     {"name": "cardamage", "args": ["--host", "--cardamage"], "pass": "^CARDAMAGE: PASS"},
     {"name": "carfire", "args": ["--host", "--carfire"], "pass": "^CARFIRE: PASS"},
     {"name": "crash", "args": ["--host", "--crash"], "pass": "^CRASH: PASS"},
+    {"name": "crashclasses", "args": ["--host", "--crashclasses"], "guest": ["--crashclasses=guest"], "pass": "^CRASHCLASSES: PASS", "fail": "ERROR|Parse Error", "secs": 420, "weight": 2, "break": ["--crash-late-old", "--vehicle-no-ccd", "--crashclasses-break=post"]},
     {"name": "windows", "args": ["--host", "--windows"], "pass": "^WINDOWS: PASS"},
     {"name": "fences", "args": ["--host", "--fences"], "pass": "^FENCES: PASS"},
     {"name": "monument", "args": ["--host", "--monument", "--map=base:region"], "pass": "^MONUMENT: PASS", "secs": 180, "break": ["--monument-bare"]},

@@ -260,7 +260,10 @@ var _kerb_turn := 0.0             # radians a kerb has turned the steered wheels
 var _kerb_given := 0.0            # ...of which this much is in `steering` now
 var _last_vel := Vector3.ZERO
 var stats_rammed := 0             # wooden fences this car has driven through (host; the tests read it)
-var _older_vel := Vector3.ZERO     # the speed two steps ago: from before a blow whose touch is reported a step late
+var _older_vel := Vector3.ZERO     # the speed two steps ago (kept for mods; the crash measure uses _vel_ring)
+var _vel_ring: Array = []          # host: the speed at each of the last LOOK_BACK steps, oldest first, since the last blow measured
+static var _late_touch_old = null  # true with --crash-late-old (read once)
+const LOOK_BACK := 12             # steps a touch can be reported late and its blow still found: up to 8 were seen (pool P67: Godot reports a new touch only when one of max_contacts_reported is free, so a car already touching the floor with its body hears of the wall late)
 var _touch_from = null            # host: the speed before the touch now being measured (null: none)
 var _touch_peak := Vector3.ZERO    # the largest change of speed from that, so far
 var _touch_steps := 0              # steps it has been measured: TOUCH_STEPS, long enough for a 40 m/s car to be pushed out of another, short enough that scraping along a wall under power is not one long blow
@@ -268,6 +271,7 @@ const TOUCH_STEPS := 6
 var _bumped := 0                  # physics frames since something touched the body
 var _bumped_by := 0
 var _age := 0
+const SETTLE_STEPS := 60           # a car just put down is not hurt by landing: 30 was too few once a late touch was measured from LOOK_BACK steps (a saloon set down from 0.6 m took 2.2, pool P67)
 var _beam: SpotLight3D
 var lights_look: Node3D = null     # core/car_lights.gd: brake lights, headlight cones, wet paint (Windows 124)
 var _lamp_mats: Array = []
@@ -635,6 +639,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 
 func _ready() -> void:
+	# Swept, not stepped: a motorcycle at 20 m/s moves 0.33 m a step and went through a 0.22 m
+	# lamp post as if it were not there (pool P67, tools/crash_classes.gd P3). --vehicle-no-ccd: as before.
+	continuous_cd = not OS.get_cmdline_user_args().has("--vehicle-no-ccd")
 	# On the host, other players' bodies arrive a moment late over the network. Cars ignore
 	# them physically; being hit is handled in core/combat.gd, which throws the player clear.
 	if multiplayer.is_server():
@@ -655,6 +662,7 @@ func _on_touched(other: Node) -> void:
 		var keep := 1.0 - float(Mods.data("street").get(other.thing_id, {}).get("breaks", {}).get("slows", 0.2))
 		linear_velocity = _last_vel * keep
 		_last_vel = linear_velocity
+		_vel_ring.clear()               # (a wall behind the fence is measured from the speed it kept)
 		stats_rammed += 1
 		return
 	_bumped = 3
@@ -1421,9 +1429,18 @@ func _physics_process(delta: float) -> void:
 	# late, and a fast car that sinks into another is pushed apart over several steps, so a car
 	# T-boned at 40 m/s took less than one hit at 20, or nothing at all (tools/crash.gd).
 	# The measure runs TOUCH_STEPS steps from the first touch, whatever else touches meanwhile.
+	# "The speed before" is the one of the last LOOK_BACK steps furthest from now, not the one
+	# two steps back: a touch can be reported up to eight steps late, by when the car has long
+	# stopped, and a van run into a post at 20 m/s took nothing (pool P67, tools/crash_classes.gd).
 	if _bumped > 0 or _touch_from != null:
 		if _touch_from == null:
 			_touch_from = _older_vel
+			if _late_touch_old == null:
+				_late_touch_old = OS.get_cmdline_user_args().has("--crash-late-old")      # (the break: the old measure, for tools/crash_classes.gd to fail)
+			if not _late_touch_old:
+				for v: Vector3 in _vel_ring:
+					if (linear_velocity - v).length() > (linear_velocity - _touch_from).length():
+						_touch_from = v
 			_touch_peak = Vector3.ZERO
 		var change: Vector3 = linear_velocity - _touch_from
 		if change.length() > _touch_peak.length():
@@ -1433,11 +1450,16 @@ func _physics_process(delta: float) -> void:
 			_bumped = 0
 			_touch_steps = 0
 			_touch_from = null
-			if _age > 30 and _touch_peak.length() > crash_from:
+			_vel_ring.clear()           # (a bounce after it is measured from after it)
+			if _age > SETTLE_STEPS and _touch_peak.length() > crash_from:
 				_crash(_touch_peak)
 				_trip(_touch_peak)
 	_older_vel = _last_vel
 	_last_vel = linear_velocity
+	if _touch_from == null:
+		_vel_ring.append(linear_velocity)
+		if _vel_ring.size() > LOOK_BACK:
+			_vel_ring.pop_front()
 	_age += 1
 	if _age % 6 == 3 and (not autopilot or fly.has("rotor")):      # (traffic is left out; a police helicopter's rotor is not)
 		warn_walkers(linear_velocity)

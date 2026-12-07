@@ -43750,6 +43750,85 @@ shot (`draws_at`).
 - Fights between people the game runs drawing crowds; bystanders who break a fight up.
 - The sight line through vehicles' windows (trains, buses), and `_alarm` moved to the eye line.
 
+## Iteration 350 (2026-12-07 12:11): car damage against the bar, every class: two missed blows mended
+
+*Written by Claudia, on the Mac.* (Bea, slot 4, pool P67.)
+
+The item: crash each class of car at 10, 20 and 40 m/s into a wall, a car and a post, and look at the dents,
+doors, bonnet, smoke, fire and wreck, on the host and on a guest; report where it falls short, mend what is small.
+
+### What changed
+
+- **`tools/crash_classes.gd`, `-- --host --crashclasses`** (a guest with `--crashclasses=guest`): the saloon,
+  pickup, van, army truck and motorcycle, each at 10, 20 and 40 m/s into a wall, a parked saloon side on and a
+  lamp post the game's size (0.22 m by 5.2 m, as `core/square.gd` makes them): 45 crashes on a floor of their
+  own, a table of each, ten kinds of verdict, then the guest's picture of all 60 cars set beside the host's.
+  In `tools/sweep.json` (`crashclasses`, with a guest and three faults) and in `CONTRIBUTING.md`.
+- **Mended: a blow could be lost when its touch was reported late** (`core/vehicle.gd`). The crash measure took
+  "the speed before" from two steps back, but Godot can report the touch up to eight steps after the car has
+  stopped. It reports a new touch only when one of the four reported contacts is free, so a body already on the
+  floor hears about the wall late. Measured with `--crashclasses-why`: the van into a post at 20 m/s stopped in
+  one step, and the touch came eight steps later. It took **0 harm**; so did the pickup into a wall at 20 and
+  the motorcycle into a wall at 40. The touch now measures from whichever of the last 12 steps' speeds is
+  furthest from the speed now (`_vel_ring`, `LOOK_BACK`). That history is cleared after each measured blow,
+  so a bounce is not counted twice, and after a fence is broken through.
+- **Mended: a motorcycle went through a lamp post.** At 20 m/s a bike moves 0.33 m a step, and the post is 0.22 m
+  thick: it came out 4 m past the post's face, still at 17 m/s, with 19 harm. Vehicles now use swept collision
+  (`continuous_cd`, Jolt). Afterwards: 123 harm, the same as into a wall.
+- **A car just set down settles for 60 steps, not 30** (`SETTLE_STEPS`): with the longer look-back, a saloon set
+  down from 0.6 m took 2.2 harm from its landing, and `--carfire` failed twice running (the car 15 m off at
+  298 of 300). With the old measure it passed. At 60: none, and `--carfire` passes.
+- Faults for the checks: `--crash-late-old` (the old measure), `--vehicle-no-ccd`, `--crashclasses-break=post`.
+
+### The table (the last run, after the rebase; harm, then what showed)
+
+| | 10 m/s wall | 20 m/s wall | 40 m/s wall | post at 20 | rammed saloon 20 / 40 |
+|---|---|---|---|---|---|
+| saloon (300) | 49: bumper, both lamps off, bonnet dented | 179: bonnet and windscreen off, body dented, smoke | 501: wreck, burns, bursts | 180 | struck door crumpled, the other off / doors and a wheel off |
+| pickup (380) | 32: bumper, lamps off | 135: bonnet, windscreen off | 410: wreck, burns, bursts | 134 | |
+| van (400) | 30: bumper, lamps off | 126: bonnet, windscreen off | 405: wreck, burns, bursts | 126 | |
+| army truck (1200) | 32 | 134 | 410: body crumpled, **drives on, no smoke** | 137 | |
+| motorcycle (160) | 59: fork crumpled | 123: fork and front wheel off, thick smoke | 235: wreck, burns, bursts | 123 | |
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after the rebase onto Iteration 349
+  and Windows 124 (this checkout first needed `--import` for the PC's new models).
+- `--crashclasses` with a guest: **PASS** twice (before and after the rebase), 26 verdicts, the guest 60 of 60 cars
+  the same (parts on, dents, cracks, smoke, fire, wreck, marks). The first run, before the mends: FAIL (8).
+- Each fault fails it: `--crash-late-old` FAIL (5: the pickup's C1 and C3, the motorcycle's C1 and C2, and G1 with no
+  guest); `--vehicle-no-ccd` FAIL on the motorcycle's C1 and P3; `--crashclasses-break=post` FAIL on C1 and P3.
+  S1 failed (2.2 harm on every saloon) before `SETTLE_STEPS`.
+- `--crash` PASS (twice), `--carfire` PASS after `SETTLE_STEPS`. Its FAIL before that is above.
+
+### Where it falls short of the bar
+
+- **A lamp post never gives**: a car at 40 m/s stops dead against it, as against a wall (500 harm). In the bar a
+  car snaps a post and drives on. The posts are one batched mesh and one static body a square
+  (`_stand_lamps`), so a post that falls needs a body of its own once hit: not small, not done.
+- **Bonnets and doors go from dented straight to gone**: they never hang open or swing before they come off. A
+  nose-first crash rightly takes no doors (0 in every wall and post crash); a side hit takes doors off whole.
+- **The army truck at 40 m/s into a wall** loses 410 of its 1200, does not smoke, and drives on. That comes from its
+  file (`health` 1200, `crash_damage` 14, the van's figure). Whether that is right is a call on the data.
+- **At 10 m/s a car loses its bumper and both headlights at once** (the blow works through the nose's parts in
+  order). That reads harsher than the bar's knock, which leaves the bumper hanging.
+- The motorcycle's tests had no rider on it: how the rider is thrown is `--crash`'s and `--harm`'s, not this.
+
+### Not verified
+
+- No windowed look: the dents, smoke and fire were read from the shared values and the figure's state, not seen.
+  How it looks is the PC's to judge.
+- What swept collision costs with a full town of traffic: not measured (the sweep's frame checks will show it).
+- Traffic and police cars crashing into each other in play.
+- The rest of the sweep (left to `tools/sweep.sh`).
+
+### Backlog
+
+- Lamp posts that snap under a car going fast enough (the fence's `rammed` way, `core/street_piece.gd`), with
+  a body each once hit.
+- Doors and bonnets that hang and swing before they fall off.
+- A look at the army truck's crash numbers in its file.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

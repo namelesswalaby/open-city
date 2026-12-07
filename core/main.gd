@@ -936,6 +936,11 @@ func _ready() -> void:
 			var crash: Node = load("res://tools/crash.gd").new()
 			add_child(crash)
 			crash.run(self)
+		elif arg.begins_with("--crashclasses") and not arg.begins_with("--crashclasses-"):      # development tool: every class of car into a wall, a car and a post at 10, 20 and 40 m/s, and a guest's picture of the wrecks (tools/crash_classes.gd), then quit; --crashclasses=guest on the guest
+			Net.no_capture = true
+			var crashes: Node = load("res://tools/crash_classes.gd").new()
+			add_child(crashes)
+			crashes.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg.begins_with("--carfire"):      # development tool: a wrecked vehicle burns and bursts (tools/carfire.gd), then quit; --carfire=street does only the traffic driver
 			var carfire: Node = load("res://tools/carfire.gd").new()
 			carfire.only = arg.get_slice("=", 1) if arg.contains("=") else ""
