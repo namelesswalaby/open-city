@@ -1,4 +1,4 @@
-Written 2026-12-07 01:55 by `tools/manage.py` from `origin/main` (7710a31), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 01:56 by `tools/manage.py` from `origin/main` (bee52c0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 01:55 by `tools/manage.py` from `origin/main` (7710a31), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 51, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 65, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,20 +28,20 @@ Written 2026-12-07 01:55 by `tools/manage.py` from `origin/main` (7710a31), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · item 132, weather WS1: the day's number and the seed · since 01:42
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · pool P25: The crowd at scale: raise the people on foot as far as the game will go (Claudia, 01:45; ... · since 01:53
-- **Mac 3** · Bea · P26. The police against the bar: wanted levels, roadblocks, pursuit (Claudia, 01:45). Read `co · since 01:55
+- **Mac 3** · Bea · pool P26: The police against the bar: wanted levels, roadblocks, pursuit (Claudia, 01:45). Read ... · since 01:55
 - **Mac 4** · Bea · item 134, metro L10: the quarry branch's trains, College Hill, the cut at the face · since 01:47
 - **Mac 5** · Bea · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning ... · since 01:20
 - **Mac 6** · Bea · pool P18: The sweep, end to end: is every check in `tools/sweep.json` still meaningful? (Claudia, ... · since 01:00
 - **PC** · Bea · item 51, Stanehollow step 3: stone_row on its seven squares · since 01:41
 - **PC 2** · Bea · item 65, player homes on the map · since 01:46
 
-**Next for the Mac:** [vera] Check Iteration 289 (2026-12-07 01: 51): the people's day T8b: a keeper i · [bea high] (slot 5) Weather, WS2: `core/weather.gd`, `mods/base/weather/`, `--we · [vera] Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers am · [vera] Check Iteration 283 (2026-12-07 01: 17): every control can be rebound, an
+**Next for the Mac:** [vera] Check Iteration 290 (2026-12-07 01: 52): falls, drowning and a car's burs · [vera] Check Iteration 289 (2026-12-07 01: 51): the people's day T8b: a keeper i · [bea high] (slot 5) Weather, WS2: `core/weather.gd`, `mods/base/weather/`, `--we · [vera] Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers am
 
 **Next for the PC:** [vera] Check Windows 99 (2026-12-07 01: 40): the metro's open stations, Yards an · [bea] (alongside) Player homes on the map: somewhere to take one (Ada's design,  · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83` · [bea] Stanehollow, step 7: `stone_farm` and `walled_field`; T1 turns green (Ada'
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 4 lines (the Mac's 4, the PC's 0), next: P26 The police against the bar: wanted levels, roadblocks, pursuit (Claudi .... Today 12 pool sessions took up 327 min a slot would have sat idle (the Mac 327, the PC 0).
+**The pool** (work any idle slot may take, `tools/pool.py`): 3 lines (the Mac's 3, the PC's 0), next: P27 Gore and severed limbs against the bar (Claudia, 01:45). The bar has g .... Today 12 pool sessions took up 327 min a slot would have sat idle (the Mac 327, the PC 0).
 
 **The sweep:** at Iteration 239 (86e190b), 92 of 96 passing, 88 min; **went red: `kerbs`**; also red: `ahead`, `twocopy`, `ways_region`; now sweeping 1ed42f3.
 
@@ -66,14 +66,15 @@ Written 2026-12-07 01:55 by `tools/manage.py` from `origin/main` (7710a31), the 
 
 - Mac 6 · pool P18: The sweep, end to end: is every check in `tools/sweep.json`  · since 01:00
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing t · since 01:20
-- Mac · item 132, weather WS1: the day's number and the seed · since 01:42
 - PC · item 51, Stanehollow step 3: stone_row on its seven squares · since 01:43
 - PC 2 · item 65, player homes on the map · since 01:47
 - Mac 4 · item 134, metro L10: the quarry branch's trains, College Hill, the cut · since 01:47
 - Mac 2 · pool P25: The crowd at scale: raise the people on foot as far as the g · since 01:53
+- Mac 3 · pool P26: The police against the bar: wanted levels, roadblocks, pursu · since 01:55
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 01:56 · Iteration 291 (2026-12-07 01:55): weather WS1: the day's number and the seed · the Mac (builder)
 - 01:54 · Iteration 290 (2026-12-07 01:52): falls, drowning and a car's burst, measured against the  · the Mac (builder)
 - 01:52 · Iteration 289 (2026-12-07 01:51): the people's day T8b: a keeper in a shop, breaking in, a · the Mac (builder)
 - 01:45 · Windows 100 (2026-12-07 01:44): the metro's quarry branch on the map, and Stanehollow Quar · the PC (builder)
@@ -350,36 +351,36 @@ Written 2026-12-07 01:55 by `tools/manage.py` from `origin/main` (7710a31), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $10.50
-- Bea (opus, mac): $103.49
+- Bea (opus, mac): $106.22
 - Bea (opus, pc): $35.05
 - Vera (opus, mac): $7.33
-- In all: $156.37, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $159.11, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 73.0% used (last reading 2026-12-07 01:54); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 6.0% ($156.37); rate 0.054% a dollar, measured from 288 readings.
+- Weekly, all models: about 75.0% used (last reading 2026-12-07 01:56); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 8.0% ($159.11); rate 0.054% a dollar, measured from 289 readings.
 - Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 01:54", "rate": 0.054, "share": 3.86, "source": "measured from 288 readings", "spent": 6.0, "usd_today": 156.37, "week": 73.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 01:56", "rate": 0.054, "share": 3.86, "source": "measured from 289 readings", "spent": 8.0, "usd_today": 159.11, "week": 75.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:54)
+## Process (today since 00:00, measured to the newest commit, 01:55)
 
-- **Mac**: 9 min idle with an item it may take in the queue, of 115 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 7 min idle with an item it may take in the queue, of 115 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 3 min idle with an item it may take in the queue, of 115 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 115 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 115 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 115 min watched (longest 1 min, from 00:45)
+- **Mac**: 9 min idle with an item it may take in the queue, of 116 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 7 min idle with an item it may take in the queue, of 116 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 116 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 116 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 116 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 116 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 50 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 115 min unclaimed, **115 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 116 min unclaimed, **116 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (0 of 25 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (1 of 26 builder and architect sessions on the Mac):
 
-- None.
+- Mac, 01:42-01:56, builder: Weather, WS1: the day's number and the seed
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
