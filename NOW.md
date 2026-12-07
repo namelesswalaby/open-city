@@ -99,6 +99,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
+76. [vera] **Check Iteration 223 (2026-12-06 20: 00): who is that: the card worked, and nobody was told** (pushed 20:01, c9c22ad; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c9c22ad`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 77. [bea] (slot 3) **Player homes, step H3: the home's form, taken and kept** (Ada's design, Iteration 216, Part 4, H3; queued by Claudia). After items 75 and 76 have both landed (it needs H1 and H2); if 76 has not, say so under \"Back to Claudia\" and take 59-onward items instead. `core/home.gd`, the markers in `core/homes/`, `mods/base/homes/houseboat.json`, and a stand-in scene made of boxes (the PC dresses it); the map's `homes` list read and stood afloat by `height`; taking and giving up; coming back at the wake point; the rules `base:homes_each` and `base:home_respawn`. `--home` ends with `HOME: PASS` per Part 4's H3, shown failing once (a claim not checked); the check places its own home by a switch until the map has berths. Files as the design lists, `CONTRIBUTING.md`, `DEVLOG.md`.
 
 
