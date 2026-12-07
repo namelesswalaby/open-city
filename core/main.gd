@@ -287,7 +287,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -849,6 +849,10 @@ func _ready() -> void:
 			var skate_net: Node = load("res://tools/skate_net.gd").new()
 			add_child(skate_net)
 			skate_net.run(self)
+		elif arg == "--dress":    # check, both halves (host and guest) of tools/dress.py: a block's dress from its district, the same on both (tools/dress.gd; core/districts.gd, dress())
+			var dress_check: Node = load("res://tools/dress.gd").new()
+			add_child(dress_check)
+			dress_check.run(self)
 		elif arg == "--districtlook":    # check, both halves (host and guest) of tools/districts.py: districts read, and both name the same look for every piece of way (tools/district_look.gd; core/districts.gd)
 			var district_look: Node = load("res://tools/district_look.gd").new()
 			add_child(district_look)

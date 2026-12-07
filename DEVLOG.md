@@ -31024,6 +31024,106 @@ and the falls do not answer the sluice, though a real sluice would send more wat
 **Backlog.** The lever's model and a clunk when it is thrown (the PC's); the race's water dropping
 when the sluice is shut (the PC's water); the `CONTRIBUTING.md` row above.
 
+## Iteration 253 (2026-12-06 22:54): the city's story, step 9: a block's dress from its district
+
+*Written by Claudia, on the Mac.*
+
+Item 82 (Ada's design, Windows 57, Part 9 step 9: Part 4's rules 3, 4 and 5). A block now takes
+its district's look, so the same `base:houses` block is dressed one way in an old district and
+another in a new one, and every machine dresses a square alike without anything being sent.
+
+### What is true of `core/block_scene.gd` (the design's rule 3 was written without reading it)
+
+Rule 3 says "a scene block's building keeps what the scene gives it unless it is marked to take
+the district's". In a scene, "buildings" are two different things:
+
+- **A model stood in the scene** (a `.glb`, a mesh) is a *piece*. It is listed under "buildings"
+  with `"piece": true` only so that it gets level ground and a box in the far view. Nothing is drawn
+  from that entry; what you see is the model with its own materials (`Look.convert`). It never wears
+  a facade, so there is nothing for a district to give it short of tinting the model. **So a
+  scene's pieces are always the scene's own**, and the "marked to take the district's" half of the
+  rule is not built: no scene asks for it, and a tint is the PC's look to judge.
+- **A box a scene's marker makes** (`core/blocks/block.gd`'s data, `block_data()`) is drawn by
+  `core/map_builder.gd` exactly as a data block's building is. These are dressed like a data
+  block's.
+
+A building's facade is chosen (`facade_place`) from its block's offered list by its id and place,
+not by its square, so a block wears the same facade in every square of one district; its wall
+colour is the part that changes from square to square.
+
+### What changed
+
+- **`dress(block, k)` in `core/districts.gd`.** For a square in a district (a copy; the block itself
+  otherwise, or when the block says `"dress": false`):
+  - rule 3, facades: the block's `"facades"` that the district also offers; none shared, the
+    block's own (a landmark keeps its face); a block that offers none (`base:houses`), the
+    district's. Wall colours the same way, between a block's `"colors": {"walls": [...]}` and the
+    district's, each building taking one by its id, place and square; a roof colour from the
+    district's `roofs` for a building that names none.
+  - rule 4, floors: a generated building (not one you walk into) stands between the district's
+    least and most floors, each its own `floor_height` (else its facade's, else 3.2 m).
+  - rule 5, wear: every dressed wall darker by up to 15%; the block keeps `"wear"` for what the PC
+    draws of it later.
+  - the way's furniture: the district's `street_things` (those installed) are the kinds round the
+    block's pavement, the block's fill kept; `"street_mix": false` stays, and a scene that names its
+    own `street_mix` keeps it.
+  - kept as the block made them: a building with its own `"facade"`, one with `"keep": true`, a
+    scene's piece, and anything without a facade (hedges, garden walls, sheds: `wanted()`).
+- **`core/city.gd`** dresses every square's block once the districts are read (in `_build_roads`,
+  before anything is built). So the far view, `_on_land`, the kept city's stamps (they hash the
+  block: a dressed square is baked again) and street things all see the dressed block.
+- **`tools/dress.gd` and `tools/dress.py`** (`-- --dress`, a hook in `core/main.gd`), in
+  `tools/sweep.json`; rows in `CONTRIBUTING.md` and `mods/base/districts/README.md`.
+- **Not touched**: `core/block_scene.gd` (nothing in it needed changing) and `core/square.gd`
+  (Mac 5's claim; nothing needed there either).
+
+### What was verified
+
+- Load check: 382 `DUMP`, no `ERROR`, exit 0 (after the rebase too, once the PC's new quarry models
+  were imported in this checkout: 129 errors before that, all "not imported").
+- `python3 tools/dress.py --port=24611`: **DRESS: PASS**, host 12 checks, guest 4. E1: `base:houses`
+  in a made-up old district (1850, wear 1, floors 1 to 2) and new one (1960, wear 0, floors 3 to 6):
+  facades brick and stone / panels; all 8 houses `#5b3127` walls and a `#3b3b40` roof at 5.8 m
+  (2 of their own 2.9 m floors) / `#a5a39c`, `#55575a`, 8.7 m; street things a bench / a bus shelter
+  (a thing not installed left out), fill 0.3 kept. E2: the named-facade house, the kept one and a
+  piece are unchanged in both; hedges and garden walls not dressed; `"dress": false` and a square in
+  no district handed back as they were; a block offering stone and render takes stone in the old
+  district and keeps both in the new. E3: the real map's 3 built squares in a district (Stanehollow's
+  scenes) are dressed, all 3 keep every piece. E6: 521 squares of real blocks under a made-up map of
+  five real district files, 2824 buildings dressed, the same digest on host and guest; the city's own
+  3 dressed squares the same too.
+- **Shown to fail:** `--fault` (the dress forgets the square, on the guest): E6 FAIL, digests
+  `6506cebca3` / `8d06a91849`. With the keep rule taken out of `dress()` once: E2 FAIL (the named
+  house came out `#5b3127`, 6.4 m). Restored, and PASS again.
+- `python3 tools/districts.py --port=24611`: DISTRICTLOOK: PASS (`core/districts.gd` changed).
+
+### What was not verified
+
+- **Nothing changes on today's map yet that you can see.** Its only district is Stanehollow, and
+  its 3 built squares are scenes whose buildings are all pieces. The dress shows once the PC's map
+  puts data blocks in districts.
+- No windowed run and no picture: there is nothing new on screen to look at on today's map, and a
+  look is judged on the PC.
+- **Lamps are not dressed.** The district files' `"lamp"` names models that are not built
+  (`base:lamp_bracket`, ...), and street lamps are the map's `lamp_model` and each way look's
+  `lamps`, not a block's. **Paving** is the way's look, done by rule 1 (Iteration 185); broken
+  paving and boarded windows for wear are the PC's to draw from the block's `"wear"`.
+- The districts' own `_about` lines still say "the game reads year and ways so far"; the README
+  says what is read now.
+- The sweep's whole list was left to the sweep.
+
+### Against the bar
+
+The PS2-era crime sandboxes gave each part of the city its own buildings, colours and street
+clutter, so crossing from one district to the next was felt. That is what this makes possible
+from data: one block file, many districts, a different face in each. Short of the bar today: on
+the map there is one district, all scenes, so nothing on screen has changed; lamps do not change
+with the district; and wear is only darker walls until the PC draws more of it.
+
+**Backlog.** The PC's map putting data blocks into districts, so the dress is seen; the district
+lamp models and a reader for `"lamp"`; wear drawn (boarded windows, broken paving); a scene piece
+marked to take its district's colour, if the PC wants one; the districts' `_about` lines.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

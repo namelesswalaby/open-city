@@ -55,6 +55,7 @@
     {"name": "blood", "args": ["--host", "--blood"], "guest": ["--blood"], "pass": "^BLOOD: PASS", "weight": 2},
     {"name": "bake_all", "off": "until item 84 lands: several copies reading and writing the one kept-city cache gave unreadable files (Iteration 226); then turn it on", "cmd": ["python3", "tools/bake.py", "--parts", "1", "--nice", "--godot={godot}", "--port={port}", "--secs", "900"], "pass": "^BAKEALL: PASS", "secs": 1000},
     {"name": "districts", "cmd": ["python3", "tools/districts.py", "--godot={godot}", "--port={port}"], "pass": "^DISTRICTLOOK: PASS", "secs": 300, "weight": 2},
+    {"name": "dress", "cmd": ["python3", "tools/dress.py", "--godot={godot}", "--port={port}"], "pass": "^DRESS: PASS", "secs": 300, "weight": 2},
     {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},
     {"name": "nightjoin", "args": ["--host", "--nightjoin"], "guest": ["--nightjoin"], "pass": "^NIGHTJOIN: PASS", "secs": 150, "weight": 2, "break": ["--nightjoin-break"]},
     {"name": "lore", "args": ["--host", "--lore", "--map=base:region"], "guest": ["--lore", "--map=base:region"], "pass": "^LORE: PASS", "secs": 180, "weight": 2, "break": ["--lore-break"]},

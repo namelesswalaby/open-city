@@ -24,8 +24,17 @@ like any other.
   in `out_roads`, Windows 82). Written now so each new block names its district; the fill
   (Windows 57, Part 9 step 7) is what will read it.
 
-The rest of the form (`era`, `wear`, `lamp`, `street_things`, `facades`, `colors`, `floors`,
-`trees`, `use`) is DEVLOG Windows 57, Part 4 (b); the game reads it as Part 9's later steps land.
+- From Iteration 252 a district dresses the blocks in its squares (`dress()` in
+  `core/districts.gd`): `"facades"` (those the block also offers; none shared, the block's own;
+  the block offering none, these), `"colors"` (`walls` chosen the same way, `roofs` for a building
+  that names none), `"floors"` ([least, most]: the height of a building a block generates, never
+  one you walk into or a scene's model), `"wear"` (0 to 1: walls up to 15% darker; the block keeps
+  the number for what is drawn of it later) and `"street_things"` (the kinds round the block's
+  pavement). A building with its own `"facade"` or `"keep": true`, a scene's pieces, and a block
+  with `"dress": false` keep their own. `python3 tools/dress.py` checks it.
+
+The rest of the form (`era`, `lamp`, `trees`, `use`) is DEVLOG Windows 57, Part 4 (b); the game
+reads it as Part 9's later steps land.
 
 ## In a mod
 

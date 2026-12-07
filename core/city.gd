@@ -2443,6 +2443,19 @@ func _build_roads() -> void:
 	districts.setup(map.get("districts", {}), Mods.data_by_id("districts"), cell_size, func(n: String) -> bool: return not ways.look_of(n).is_empty())
 	for fault in districts.faults:
 		push_warning("City: districts: %s." % fault)
+	# Each square's block wears its district's dress (rules 3, 4 and 5; Iteration 252), before
+	# anything of it is built, stood on the land or stamped for the kept city.
+	districts.fault_dress = "--dress-fault" in OS.get_cmdline_user_args()
+	var street_defs: Dictionary = Mods.data("street")
+	districts.has_thing = func(id: String) -> bool: return street_defs.has(id)
+	districts.mix_default = map.get("street_mix", {}) if map.get("street_mix", {}) is Dictionary else {}
+	if districts.count() > 0:
+		for k: Vector2i in cells:
+			var cell: Dictionary = cells[k]
+			var worn: Dictionary = districts.dress(cell["block"], k)
+			if not is_same(worn, cell["block"]):
+				cell["block"] = worn
+				cell.erase("on_land")
 	# Traffic lights where main roads meet, if the map wants them.
 	signals.clear()
 	signal_ways.clear()

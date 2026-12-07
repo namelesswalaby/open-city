@@ -24,7 +24,12 @@ extends RefCounted
 ##   6. Every machine chooses the same: everything here comes from the map, the district
 ##      files and the piece's own numbers. Nothing is sent to a guest.
 ##   7. A town is a district, with a file like any other: nothing here tells them apart.
-## Rules 3, 4 and 5 (a block's facades, floors and wear) are Part 9's step 9.
+## Rules 3, 4 and 5 (a block's facades, colours, floors and wear) are dress() below (Part 9's
+## step 9, Iteration 252): core/city.gd hands each square's block to it once the districts are
+## read, before anything is built, so the far view, the kept city's stamps and every machine
+## see the same dressed block.
+
+const BuildingDetail := preload("res://core/building_detail.gd")
 
 const NEVER := ["motorway", "ramp", "country"]   # rule 1: kinds that keep their own look everywhere
 const REACH := 2.0          # metres past a piece's lanes where its two sides are looked at (rule 2)
@@ -36,6 +41,9 @@ var _has_look: Callable          # (look name) -> bool: is that look installed
 var _warned: Dictionary = {}
 var fault_younger := false       # --districtlook-fault: rule 2 backwards, so the check can be seen to fail
 var faults: Array = []           # what the map or the files got wrong, for the city to warn about
+var fault_dress := false         # --dress-fault: the dress forgets the square, so every square of a block and district looks alike and a guest's choice can be seen to differ
+var mix_default: Dictionary = {}  # the map's "street_mix", the fill a block with none of its own takes
+var has_thing: Callable          # (street thing id) -> bool: is it installed (the city passes Mods.data("street")'s); unset: every one is
 
 
 ## map_part: the map's "districts" (or {}); files: Mods.data_by_id("districts");
@@ -146,3 +154,88 @@ func look_name(piece: Dictionary) -> String:
 			push_warning("Districts: '%s' gives %s the look '%s', which is not installed: drawn as %s." % [d, kind, given, kind])
 		return kind
 	return str(given)
+
+
+## A block as its district dresses it (Part 4, rules 3, 4 and 5; Iteration 252): a copy, or the
+## block itself when square k is in no district or the block says "dress": false (a landmark).
+## Everything comes from the block, the district's file, the square and each building's own
+## numbers, so every machine dresses a square alike and nothing is sent (rule 6).
+##   rule 3, facades: the block's "facades" that the district also offers; none shared, the
+##       block's own (a landmark keeps its face); a block that offers none, the district's.
+##       Wall colours the same way, between the block's "colors": {"walls": [...]} and the
+##       district's: a building takes one of them, chosen by its id, place and square. A
+##       roof colour from the district's "roofs" when the building names none.
+##   rule 4, floors: a building the block generates (not one you walk into) stands between the
+##       district's least and most floors of 3.2 m (its facade's floor_height if it has one).
+##   rule 5, wear: every dressed wall darker by up to 15% (wear 1); the block keeps "wear" for
+##       what the PC draws of it later (boarded windows, broken paving, lamps missing).
+##   the way's furniture: the district's "street_things" (those installed) are the kinds round
+##       the block's pavement, in place of the block's "street_mix" kinds; "street_mix": false
+##       (no furniture) stays.
+## What a block names for itself wins: a building with its own "facade", or "keep": true,
+## keeps everything; a scene's piece (a model in it, "piece": true) is the scene's own and is
+## never touched; a scene that names its own "street_mix" keeps it. Only the boxes a scene's
+## markers generate are dressed, as a data block's are.
+func dress(block: Dictionary, k: Vector2i) -> Dictionary:
+	var d := of_square(k)
+	if d == "" or not defs.has(d) or (block.get("dress", true) is bool and not block.get("dress", true)):
+		return block
+	var def: Dictionary = defs[d]
+	var out: Dictionary = block.duplicate(true)
+	out["district"] = d
+	out["facades"] = _offer(block.get("facades", []), def.get("facades", []), func(id) -> bool: return BuildingDetail._places.has(str(id)))
+	var colours = def.get("colors", {})
+	var own_colours = block.get("colors", {})
+	var walls := _offer((own_colours as Dictionary).get("walls", []) if own_colours is Dictionary else [],
+		(colours as Dictionary).get("walls", []) if colours is Dictionary else [], func(_c) -> bool: return true)
+	var roofs: Array = (colours as Dictionary).get("roofs", []) if colours is Dictionary else []
+	var wear := clampf(float(def.get("wear", 0.0)), 0.0, 1.0)
+	out["wear"] = wear
+	var floors: Array = def.get("floors", []) if def.get("floors", []) is Array else []
+	var dressed := 0
+	for b: Dictionary in out.get("buildings", []):
+		if b.get("piece", false) or b.has("facade") or b.get("keep", false):
+			continue
+		var s: Array = b.get("size", [10, 4, 10])
+		var size := Vector3(float(s[0]), float(s[1]), float(s[2]))
+		if not BuildingDetail.wanted(b, size):
+			continue
+		var key := "%s|%s|%s|%s" % [d, b.get("id", ""), str(b.get("pos", "")), "" if fault_dress else str(k)]
+		var wall := Color.from_string(str(walls[hash(key + "|wall") % walls.size()]) if not walls.is_empty() else str(b.get("color", "#9a8f7d")), Color.GRAY)
+		b["color"] = "#" + wall.darkened(wear * 0.15).to_html(false)
+		if not roofs.is_empty() and not b.has("roof_color"):
+			b["roof_color"] = str(roofs[hash(key + "|roof") % roofs.size()])
+		if floors.size() == 2 and not b.get("enterable", false):
+			var place := BuildingDetail.facade_place(b, size, out["facades"])
+			var storey := float(b.get("floor_height", (BuildingDetail._facades[place] as Dictionary).get("floor_height", 3.2) if place < BuildingDetail._facades.size() else 3.2))
+			s = s.duplicate()
+			s[1] = clampf(size.y, float(floors[0]) * storey, maxf(float(floors[0]), float(floors[1])) * storey)
+			b["size"] = s
+		dressed += 1
+	out["dressed"] = dressed
+	var things = def.get("street_things", {})
+	var mix = block.get("street_mix", null)
+	if things is Dictionary and not things.is_empty() and not (mix is bool) and not (block.has("scene") and mix != null):
+		var kinds := {}
+		for id in things:
+			if not has_thing.is_valid() or bool(has_thing.call(str(id))):
+				kinds[str(id)] = float(things[id])
+		if not kinds.is_empty():
+			var m: Dictionary = (mix as Dictionary).duplicate() if mix is Dictionary else mix_default.duplicate()
+			m["kinds"] = kinds
+			out["street_mix"] = m
+	return out
+
+
+## Rule 3's choice between what a block offers and what its district offers: those both offer;
+## none shared, the block's own; the block offering none, the district's (those `ok` allows).
+static func _offer(own, theirs, ok: Callable) -> Array:
+	var mine: Array = own if own is Array else []
+	var given: Array = []
+	for x in (theirs if theirs is Array else []):
+		if ok.call(x):
+			given.append(x)
+	if mine.is_empty():
+		return given
+	var both: Array = mine.filter(func(x): return given.has(x))
+	return both if not both.is_empty() else mine.duplicate()
