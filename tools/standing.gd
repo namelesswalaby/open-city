@@ -22,6 +22,8 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	var me: Node3D = main.local_player()
+	# The start's cost, from the program's first moment (tools/cold_start.py reads it).
+	print("STANDING in game after %.1f s" % (Time.get_ticks_msec() / 1000.0))
 	var city: Node = main.city
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--standing-at="):

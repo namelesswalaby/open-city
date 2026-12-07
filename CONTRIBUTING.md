@@ -314,13 +314,23 @@ entry is written.
 
 ## Checking a change
 
+**First, in a fresh clone: import once.** A copy that has never been opened in the editor
+has no imported models, and the blocks that are scenes are assembled from them. Started from
+the command line, such a copy still runs, but prints hundreds of
+`Cannot open file 'res://.godot/imported/...'` errors and those blocks are missing. Open the
+project in the editor once, or run `godot --headless --path . --import` (about 15 s), before
+the first test run. `godot` here is the Godot 4.7 program: on a Mac
+`/Applications/Godot.app/Contents/MacOS/Godot`, on Windows the `.exe` you downloaded.
+`python3 tools/cold_start.py` checks the whole first start a stranger makes (below).
+
 Everything below prints a last line that says PASS or FAIL. Logs and pictures go to
 `.test/`, which git ignores. The PowerShell scripts take `-Godot "C:\path\to\godot.exe"`
-if yours is not where the scripts expect.
+if yours is not where the scripts expect (on a Mac they need PowerShell, `pwsh`).
 
 | What | Command | Looks for |
 |---|---|---|
-| Does it load? | `godot --headless --path . -- --host --dump=8` | no `ERROR` or `Parse Error` lines, and an exit code of 0 (a crash while quitting comes after everything it prints) |
+| Does it load? | `godot --headless --path . -- --host --dump=8` | 382 `DUMP` lines, no `ERROR` or `Parse Error` lines, and an exit code of 0 (a crash while quitting comes after everything it prints) |
+| Does a stranger's first start work? (pool P13) | `python3 tools/cold_start.py` (about two minutes, then the clone's time; any OS with git, Python 3 and Godot): clones the repository fresh into `$TMPDIR/oc_cold` with a home folder of its own there (so `user://`, the kept city and Godot's editor settings start empty, and nothing is written outside it), then, timing each: C1 the clone, C2 the import, C3 the load check, C4 a host and a guest (the `--comeback` pair), C5 the game's own map with the title's bake on an empty `user://` (seconds to in game, from `STANDING in game after`), C6 the same again, warm. `--from=https://github.com/namelesswalaby/open-city` clones what testers get (default: this folder's HEAD commit); `--out=DIR`, `--port=N`, `--godot=PATH`; `--break=import` skips C2 and must FAIL C3 to C6 | `COLDSTART: PASS`, a `COLDSTART C1` ... `C6` line each and `COLDSTART TIMES:` |
 | Single player (no network, no port) | `godot --headless --path . -- --title=solo --port=N` (seconds; headless, unlike the other `--title` runs); also `-- --host --dump=8 --solo` (382 `DUMP` lines, as the load check) and `-- --autotest --dump=14 --solo` (the same `CHECK` verdicts as `--host --autotest`) | `TITLE: PASS`, 4 verdicts: the title's first button is Single player and has the focus; with the port already taken, Host fails and Single player starts on Godot's offline peer as the host; back at the title, Host hosts on the network again. One `ERROR: Couldn't create an ENet host.` is expected (the Host it makes fail). `--solo` alone, or with `--host`, starts single player (`Net.host_offline()`), and `--port=` is ignored by it |
 | Do host and guest agree? | `powershell -File tools/test.ps1` (on the Mac: `pwsh -File tools/test.ps1 -Godot godot`, and `-Port N` beside another run) | `RESULT: PASS` (two copies, no windows, a scripted run, then every object's position compared) |
 | The same, several times | `powershell -File tools/test_many.ps1 -Runs 8` | `PASSED 8 of 8` (for a check that fails only now and then: each run's logs are kept in `.test/runs/`) |
@@ -441,12 +451,8 @@ The scripts in `tools/` that are not checks:
 | Other | `tools/_platform.ps1` (dot-sourced by every PowerShell script, so one set serves Windows and macOS); `tools/make_compare.py` (comparison pictures from two screenshot folders); `tools/arm_pose.py` (an arm pose's angles from where the hand should be); `tools/roadscene/` (the stub road scene `--roadscene` loads); `tools/updater_server.py` and `tools/updater_held.py` (a stand-in for GitHub and a held file, for `tools/updater_test.ps1`; the PC's lane) |
 
 You need Godot 4.7, Python 3 for the generators (`tools/map_picture.py` also needs
-Pillow), and Blender only if you build models.
-
-A copy that has never been opened in the editor has no imported models, and a block that is a
-scene (the police station) is assembled from them: started from the command line it prints
-`Failed loading resource` errors and that block is missing. Open the project in the editor
-once, or run `godot --headless --path . --import`, before the first test run.
+Pillow), and Blender only if you build models. A fresh clone is imported once before its
+first test run (the top of "Checking a change").
 
 ## Bug reports from players: untrusted text
 

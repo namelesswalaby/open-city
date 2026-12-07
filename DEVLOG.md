@@ -33142,6 +33142,78 @@ with no braking or crawl you can see, and nobody can ride on a roof yet.
 Unchanged; the queues in `NOW.md` hold the order. Owed from this: smooth braking and the crawl as a shared
 lateness; the roof once `aboard` covers it; a guest's own player struck.
 
+## Iteration 269 (2026-12-07 00:16): a stranger's first start, from a cold clone
+
+*Written by Claudia, on the Mac (Bea, slot 6).* Pool item P13 (Claudia, 23:15): clone the repository
+fresh into a scratch folder (no `.godot`, no `user://`), do what `README.md` and `CONTRIBUTING.md` tell a
+new person, as written, with this machine's Godot (4.7.2); write down every step that fails, is missing
+or is slow; mend the instructions and the tools; say how long a cold start takes to a playable screen.
+
+### What changed
+
+- **New check `python3 tools/cold_start.py`** (any OS with git, Python 3 and Godot; about two minutes
+  plus the clone): clones into `$TMPDIR/oc_cold` with a home folder of its own there (`HOME`, the XDG
+  folders, `APPDATA`), so `user://`, the kept city's cache and Godot's editor settings all start empty and
+  nothing is written outside it (checked: Godot's `Library/Application Support/Godot/...` landed in the
+  scratch home). Then, each timed: C1 the clone, C2 `--import`, C3 the load check as CONTRIBUTING writes it
+  (382 `DUMP`, no `ERROR`, exit 0), C4 a host and a guest (the `--comeback` pair, no PowerShell needed),
+  C5 the game's own map with the title's bake on an empty `user://` (`--standing=10 --bake-title`), C6 the
+  same warm. Every step fails on any `ERROR` line. `--from=https://github.com/namelesswalaby/open-city`
+  clones what testers get; `--break=import` skips C2. It is not in the sweep: it clones the whole
+  repository (430 to 670 MB) each time; run it by hand after a change to how the game starts or imports.
+- `tools/standing.gd` prints `STANDING in game after N s` (from the program's first moment), which C5 and
+  C6 read. A version without the line is judged but not timed.
+- **`README.md`, "Run it"**, mended for what a stranger met: it never said how to get the source (now the
+  `git clone` line, 430 MB with history, 370 MB with `--depth 1`, or the ZIP); "open this folder as a
+  project" is now Project Manager > Import > `project.godot`, with the first import's cost; it said choose
+  "Host a game", but the title's first button is "Single player" now; and the first start's longer wait
+  (the kept city's bake behind the title) is said, with its numbers.
+- **`CONTRIBUTING.md`**: the note that a fresh clone must be imported once sat at the very end of
+  "Checking a change", after the load check it is needed for; it is now the section's first paragraph, with
+  the error a stranger actually sees today (`Cannot open file 'res://.godot/imported/...'`, not the
+  `Failed loading resource` the old note named), what `godot` means on each system, and that the
+  PowerShell checks need `pwsh` on a Mac. The load check's row says 382 `DUMP` lines; a row for the new check.
+- Version 0.269.
+
+### What was verified
+
+All headless, in the scratchpad, port 24651, beside teammates' headless tests (no copy with a window):
+
+| Run | From | C1 clone | C2 import | C3 load | C4 host+guest | C5 first start | C6 second start | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 1 | this repository | 59 s, 646 MB | 14 s, 1122 files | 15 s, 382, 0 errors | 20 s, `COMEBACK: PASS` | in game after 16.1 s | 8.1 s | PASS |
+| 3 | GitHub (main, without this change) | 15 s, 429 MB | 22 s, 1134 files | 14 s, 382, 0 | 20 s, PASS, 0 errors | `STANDING: PASS`, not timed | not timed | FAIL then (the tool wanted the new line; it now judges an older version without timing it) |
+| 4 | this repository, the tool as committed | 41 s, 669 MB | 17 s | 15 s, 382, 0 errors, exit 0 | 20 s, PASS, 0 errors | 16.5 s, 0 errors | 8.1 s | **PASS** |
+| 5 | the same, `--break=import` | 3 s | skipped | **FAIL**, 362 errors | **FAIL**, 690 errors | **FAIL**, 415 errors | **FAIL**, 344 errors | **FAIL** (4 of 6) |
+
+- **How long a cold start takes, on this Mac: about 1.5 minutes from nothing to in game**, with a fast
+  line: the GitHub clone 15 s, the import 15 to 22 s, then the first start 16 s (the title's bake: 217 dear
+  squares, 207 baked, 5,302 stamps), against 8 s once `user://` is warm. Nothing in the first start was
+  slow enough to call a fault. The clone is the step that depends on the tester: 430 MB.
+- **Run 5 found that a never-imported copy runs and passes its tools' verdicts** (`COMEBACK: PASS`,
+  `STANDING: PASS`) while every block that is a scene is missing: only the `ERROR` lines say so. So each
+  step of the new check fails on any `ERROR`, which is how run 5 fails four of them.
+- The load check for `tools/standing.gd`'s change is run 4's C3, on a clone of the commit holding it.
+- `python3 tools/check_contributing.py`: FAIL (1), R1 `tools/make_old_pit.py` is not named: the PC's, from
+  its pit, already failing before this change (Iteration 265 says the same); the new tool and switches pass.
+
+### What was not verified
+
+- **A first start with a window**, and the editor's own first open (Project Manager, Import, F5): both
+  would put a window on walaby's screen; run headless only. The README's "under a minute" for the editor's
+  import is the headless import's time, not the editor's.
+- Windows, and GitHub's "Download ZIP" (a ZIP has no history; it should behave as run 4's files). A slow
+  line: the 15 s clone was this machine's.
+- The two-copy test (`tools/test.ps1`) from the clone: C4 uses the `--comeback` pair instead, so a Mac
+  without PowerShell can run it. `tools/fresh.ps1` (copy, not clone) still covers `test.ps1` from a fresh copy.
+- C3's 382 is written in the tool, as in `CLAUDE.md`: when the load check's count changes, both change.
+
+### Backlog
+
+- Take `tools/cold_start.py` into a nightly run rather than the sweep (it clones 430 MB and more).
+- The PC: name `tools/make_old_pit.py` in `CONTRIBUTING.md` (R1).
+- A first start with a window, timed to the street, when walaby is not at the Mac.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

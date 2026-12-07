@@ -28,8 +28,18 @@ host-and-join network play. There are no missions, no money and no saved games.
 ## Run it
 
 1. Install [Godot 4.7](https://godotengine.org/) (the standard build, not .NET).
-2. Open this folder as a project and press F5.
-3. Choose "Host a game". A second copy can "Join a game" at the host's address (port 24565).
+2. Get the source: `git clone https://github.com/namelesswalaby/open-city.git` (about 430 MB
+   with its history; about 370 MB with `--depth 1`, the newest version alone), or GitHub's
+   "Code > Download ZIP".
+3. In Godot's Project Manager choose "Import" and pick `project.godot` in that folder. The
+   first time, Godot imports the models (under a minute on a recent machine; it does it once).
+   Then press F5.
+4. On the title screen, "Single player" plays alone. "Host a game" plays on the network, and
+   a second copy can "Join a game" at the host's address (port 24565; 127.0.0.1 on the same
+   computer). The very first start on a machine takes longer: the game keeps a copy of the
+   town it builds in its own user folder, and makes the part round the start while the
+   title shows (a count under the buttons). On the Mac the game is made on, that work
+   and the start take about 16 s the first time and 8 s after (measured with no window).
 
 **On Windows, with nothing installed:** use the zip under "Play it" above. The
 [launcher/OpenCity.bat](launcher/OpenCity.bat) in it is plain text you can read first: it

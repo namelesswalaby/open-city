@@ -37,7 +37,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 ## In hand
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; walaby: "if we ... · the files its item names · since 2026-12-06 23:25
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
-- Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers start from the ... · the files its item names · since 2026-12-06 23:59
 - PC 2 · item 57, Stanehollow's pit in the map · tools/make_region.py, tools/check_earth.py, mods/base/maps/, DEVLOG.md · since 2026-12-07 00:09
 - Mac 4 · item 113, the people's day T1: core/hours.gd and the hours file · core/hours.gd, mods/base/hours/, mods/base/rules/, tools/hours.gd, CONTRIBUTING.md, DEVLOG.md · since 2026-12-07 00:12
 - Mac 2 · item 118, the people's day T5: shops and the pub, open and shut (the keeper in its own file, core/hours_keeper.gd, so it does not meet T1's core/hours.gd) · core/hours_keeper.gd, core/door_box.gd, core/home.gd, core/main.gd (a hook), mods/base/hours/shops.json, mods/base/crimes/, tools/shop_hours.gd, CONTRIBUTING.md, DEVLOG.md · since 2026-12-07 00:16
