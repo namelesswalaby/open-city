@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 181: experiment, a local model on the PC's graphics card against 10 finished items · .test/localmodel/ (not committed), NOW.md, DEVLOG.md; installs a local runner · since 2026-12-07 15:17
 - Mac 2 · item 193: a new player's first minutes (first click swallowed, prompts name their key, health on foot when it matters, the how-to's first lines) · core/ (input, HUD, prompts, how-to), mods/base/ (controls, prompt text), tools/ (its checks) · since 2026-12-07 15:14
-- Mac 6 · item 192: the helicopter sinks into a roof it lands on (landing on roofs, decks, bridge, car park, train, bus; solids and the landing rule; --heli_land check) · core/ (aircraft, solids), tools/ (its check) · since 2026-12-07 15:17
 - Mac 5 · item 191: a second game window opened by itself while a guest played (find what opens it, one window and one process check) · core/ (whatever starts a window or a copy), tools/ (its check) · since 2026-12-07 15:46
 - Mac 4 · pool P83: The controls card and [F1] against the input map (the seed, 15:13). Every action in the input map is ... · the files its item names · since 2026-12-07 16:05
 

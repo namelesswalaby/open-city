@@ -17,7 +17,7 @@
   "suspension_stiffness": 70,
   "suspension_max_force": 40000,
   "body": [2.5, 1.1, 11.0],
-  "cabin": [2.5, 1.75, 10.8],
+  "cabin": [2.5, 1.58, 10.8],
   "cabin_at": 0.0,
   "body_at": 0.35,
   "wheel_radius": 0.5,

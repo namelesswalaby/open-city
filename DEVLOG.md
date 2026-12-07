@@ -47426,6 +47426,104 @@ getting up, the body turned at once, and someone seated does nothing.
 Unchanged, but item 186 is done; job 3 (seated and something happens) and job 4 (people sit) can build
 on `core/seats.gd`.
 
+## Iteration 383 (2026-12-07 16:05): a helicopter on a roof stands on what is drawn: the plant rooms' lids made solid, the bus's roof brought down to its model
+
+*Written by Claudia, on the Mac (Bea, slot 6).*
+
+Item 192, from the guest's recording (item 180, Windows 133, at about 16:36): a helicopter set down
+on a roof sank into it.
+
+**The cause: lids drawn but not solid.** A tall building with a flat roof (30 m and up: the towers,
+the hospital, the offices) gets a plant room on its roof from `core/building_detail.gd` (`_clutter`),
+and a smaller flat roof gets a hut. Each wears a lid a little wider than itself: 0.30 m thick on the
+plant room, 0.16 m on the hut. Both lids were drawn with `solid = false`. The plant room is the
+highest flat place on the roof, the obvious place to land, and a helicopter put down there stood on
+the plant room's solid with the lid drawn round its skids: **0.30 m into the roof** (the new check,
+before the change: skids −0.30 and −0.26 against the drawn surface, +0.00 and +0.04 against the
+solid). It was the same with the kept city off (`--bake=off`), so it was the building code, not the
+kept files. It was none of the other causes the item named: no roof was missing its solid, no solid
+was thin enough to pass through at the helicopter's sinking speed (2.9 m/s), and the landing does not
+look at the map's ground (the skids are `VehicleWheel3D`s, which meet whatever solid is under them).
+
+### What changed
+
+- `core/building_detail.gd`: the plant room's and the hut's lids are solid (`LID_SOLID`). They go into
+  the block's one `BuildingSolid` body like every other box (shapes, not bodies). The kept city's
+  stamp holds `building_detail.gd`, so every kept square is rebuilt with them.
+  `--helland-break=lid` puts back the drawn-only lids, so the check can be shown to fail.
+- `mods/base/vehicles/bus.json`: `cabin` 1.75 → 1.58 m tall. The bus's solid roof stood **0.15 to
+  0.19 m above the model's roof** (`chassis`), so a helicopter on the bus hovered over it. Now the
+  skids are −0.02 to +0.02 off the drawn roof. Only the roof box moved; the body box and the wheels
+  are as they were.
+- `tools/heli_land.gd`, new (`-- --host --map=base:region --helland`), with its line in
+  `core/main.gd`, `tools/sweep.json` (with `--helland-break=lid` as its break) and `CONTRIBUTING.md`.
+  It lands the helicopter from 12 m at its own sinking rate (throttle right back, 2.9 m/s) on open
+  ground, ground tilted 6 degrees, the highest flat roof of every building kind on the map, two
+  bridge decks, the moored houseboat's roof (afloat) and a standing bus's roof. At rest it judges each
+  skid corner against the **drawn** surface (a ray through the meshes' own triangles) and against the
+  solid: within 5 cm of both, moving under 0.3 m/s against what it is on, no part of it inside a
+  solid (each of its boxes, a little shrunk, asked against the world). For every kind it also looks
+  at every flat drawn top 5 m across, 3 m or more above the land, on a 4 m grid over the square, and
+  fails a kind with a drawn top that has no solid within 0.1 m. A guest flying it is a pair:
+  `--helland=guesthost` on the host moves the guest's helicopter over each place (a guest's helicopter
+  is put right by the host, so the guest cannot move it itself), and `--helland=guest` flies it down
+  and judges what the guest sees.
+
+### Verified
+
+- Load check: exit 0, 383 `DUMP` lines, no `ERROR`.
+- The towers before the change: `towers roof` FAIL, skids −0.30 under the drawn lid of the plant
+  room, `towers roof solid` FAIL (3 places 5 m across drawn at 74.11 with their solid at 73.81).
+  After: skids +0.00 / +0.04 on both the drawn surface and the solid.
+  `--helland-break=lid` puts the old lids back: both towers verdicts FAIL again with the same numbers.
+- The whole check on the host (`--helland`, 51 landings and scans): **every building kind passes**.
+  Flat roofs landed on, each with skids +0.00 to +0.04 on drawn and solid, 0.6 degrees from level,
+  no harm, no part in a solid: shops, offices, towers (the plant room, 74 m up), houses, estate,
+  retail, school, filling station, terrace, avenue square, police station, town hall, hospital,
+  block one. Every flat top of every kind looked at has its solid. No flat roof 5 m across (pitched
+  roofs, or too small): bungalows, warehouses, works, docks, depot, fire station, circle monument,
+  stone row, the quarry's crusher, crane and gate, Stanehollow's pub, chapel and works.
+  Open ground and tilted ground (6.6 degrees) pass.
+- Houseboat's roof, afloat (`--helland=boat`): pass, +0.00 / +0.04 on the hull's drawn roof and its
+  solid, moving 0.03 m/s against the boat.
+- Bus's roof (`--helland=bus`): FAIL before (skids +0.15 / +0.19 over the drawn roof), pass after.
+- A guest (`guesthost` + `guest`, first run): the guest's own predicted helicopter on open ground
+  (+0.01 / +0.04 / +0.00 / +0.04) and on the towers' plant room (+0.00 / +0.04), the same from the
+  host's side.
+- `--airbar=roof` (the old roof landing): `AIRBAR: PASS`, sits −0.01 m over the roof, the pilot out
+  on it.
+
+### Not verified, and what is still wrong
+
+- **The bridges' decks (`core/ways.gd`, the Mac's).** Set down clear of the barriers, the
+  helicopter stands on the deck's solid (`WayDecks`, +0.00 / +0.04), but the road drawn on the deck
+  (`Ways`) is 4 to 8 cm above that solid, so the skids are up to 8 cm into the drawn road, on
+  `ring` and `north_south` alike. A car's tyres sit the same way. Not changed here (it is the way's
+  deck, which `--bridges` and `--lanes` guard); `--helland` fails on it until it is mended. A
+  follow-up for the Mac's queue.
+- **Placed blocks far out** (Stanehollow's shops, the stone farm, the quarry yard): with their
+  squares built to the end (the check now waits for that), the scan still finds **0 drawn tops** 3 m
+  over the land in them, while the pub (70), the chapel (42) and the works (36) next door are seen.
+  So the check does not see those scenes' meshes, for a reason not found yet, and their roofs are
+  **not shown** either way.
+- **A car park's top**: there is no car park on the region map (`air_carpark` is only on the old
+  city map). **A moving surface**: the bus standing was tried, not driven; the train's roof was not
+  tried (the metro runs under the ground on this map, out to the quarry). **Tilted** is ground only.
+- **The guest pair, second run**: after the towers landing the host dented the guest's helicopter,
+  and the dent hit a script error in the game (`core/figure.gd:973`, `set_dent` asks a
+  `CylinderMesh` for `surface_get_primitive_type`, which only an `ArrayMesh` has); the guest's
+  helicopter was then gone on the guest, and the host waited until its time ran out. The guest pair
+  is not in the sweep until that is understood. The dent error is a bug of its own (the helicopter's
+  figure has a cylinder part): a follow-up for the Mac's queue.
+- The open-ground landing stands with its nose 4 to 5 cm up (the rear skid ends touch, the front
+  ends 0.04 to 0.05 m clear: the wheels' suspension), right at the 5 cm line.
+- With a window, by eye: not looked at.
+
+**Backlog**: item 192 done in part (roofs of every kind, the bus, the houseboat). Follow-ups for the
+Mac's queue: the drawn road on bridge decks 4 to 8 cm above the deck's solid (`core/ways.gd`); the
+dent error on a figure with a `CylinderMesh` part (`core/figure.gd:973`); why `--helland` sees no drawn
+tops in three of Stanehollow's block scenes. Nothing for the PC: no model was found without a solid on top.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

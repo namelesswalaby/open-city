@@ -1003,6 +1003,11 @@ func _ready() -> void:
 			var panes: Node = load("res://tools/windows.gd").new()
 			add_child(panes)
 			panes.run(self)
+		elif arg == "--helland" or arg.begins_with("--helland="):     # check: the helicopter set down on ground, roofs of each kind, bridges, a boat and a bus stands on them (tools/heli_land.gd; item 192), then quit
+			Net.no_capture = true
+			var helland: Node = load("res://tools/heli_land.gd").new()
+			add_child(helland)
+			helland.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--airbar" or arg.begins_with("--airbar="):     # development tool: the aircraft against the bar: a roof landing, hard landings, a crash into a building, a ditching, a guest riding (tools/airbar.gd), then quit
 			Net.no_capture = true
 			var airbar: Node = load("res://tools/airbar.gd").new()

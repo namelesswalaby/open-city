@@ -9,6 +9,7 @@
 
     {"name": "flight", "godot": ["--fixed-fps", "60"], "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS"},
     {"name": "airbar", "godot": ["--fixed-fps", "60"], "args": ["--host", "--airbar"], "pass": "^AIRBAR: PASS", "secs": 400, "break": ["--airbar-break=seabed", "--airbar-break=at_once"]},
+    {"name": "helland", "godot": ["--fixed-fps", "60"], "args": ["--host", "--map=base:region", "--helland"], "pass": "^HELLAND: PASS", "secs": 900, "break": ["--helland-break=lid"]},
     {"name": "airbar_ride", "args": ["--host", "--airbar=pilot"], "guest": ["--airbar=ride"], "pass": "^AIRBAR: PASS", "secs": 300, "weight": 2},
     {"name": "slopes", "godot": ["--fixed-fps", "60"], "args": ["--host", "--slopes"], "pass": "^SLOPES: PASS"},
     {"name": "traffic", "args": ["--host", "--traffic"], "pass": "^TRAFFIC: PASS"},

@@ -532,6 +532,11 @@ static func _pitched(m: Dictionary, size: Vector3, top: float, wall: Color, roof
 
 
 ## Things on a flat roof: air conditioners, a stair hut; on a tower, a plant room and a mast.
+## The lids on roof huts and plant rooms are solid (item 192); with --helland-break=lid they are
+## drawn only, as before, and tools/heli_land.gd's towers roof must FAIL.
+static var LID_SOLID := not OS.get_cmdline_user_args().has("--helland-break=lid")
+
+
 static func _clutter(m: Dictionary, size: Vector3, top: float, wall: Color, rng: RandomNumberGenerator) -> void:
 	var span := minf(size.x, size.z)
 	if span < 8.0:
@@ -540,7 +545,9 @@ static func _clutter(m: Dictionary, size: Vector3, top: float, wall: Color, rng:
 	if size.y >= 30.0:
 		var room := Vector3(size.x * rng.randf_range(0.45, 0.62), rng.randf_range(3.5, 5.5), size.z * rng.randf_range(0.45, 0.62))
 		_box(m, Vector3(0, top + room.y * 0.5, 0), room, wall.darkened(0.18), true)
-		_box(m, Vector3(0, top + room.y + 0.15, 0), Vector3(room.x + 0.3, 0.3, room.z + 0.3), wall.darkened(0.35), false)
+		# Its lid is solid too: a helicopter set down on the plant room stands on what is drawn,
+		# not 0.3 m inside it (item 192: everything a helicopter can be landed on is a solid).
+		_box(m, Vector3(0, top + room.y + 0.15, 0), Vector3(room.x + 0.3, 0.3, room.z + 0.3), wall.darkened(0.35), LID_SOLID)
 		if rng.randf() < 0.7:
 			var tall := rng.randf_range(6.0, 11.0)
 			_box(m, Vector3(room.x * 0.3, top + room.y + tall * 0.5, room.z * -0.3), Vector3(0.28, tall, 0.28), Color.from_string("#3a3d42", Color.BLACK), false)
@@ -549,7 +556,7 @@ static func _clutter(m: Dictionary, size: Vector3, top: float, wall: Color, rng:
 		var hut := Vector3(2.6, 2.5, 2.4)
 		var at := Vector3(rng.randf_range(-0.3, 0.3) * size.x, top + hut.y * 0.5, rng.randf_range(-0.3, 0.3) * size.z)
 		_box(m, at, hut, wall.darkened(0.2), true)
-		_box(m, at + Vector3(0, hut.y * 0.5 + 0.08, 0), Vector3(hut.x + 0.2, 0.16, hut.z + 0.2), wall.darkened(0.4), false)
+		_box(m, at + Vector3(0, hut.y * 0.5 + 0.08, 0), Vector3(hut.x + 0.2, 0.16, hut.z + 0.2), wall.darkened(0.4), LID_SOLID)      # (solid: item 192)
 	for n in 1 + rng.randi() % 3:
 		var unit := Vector3(rng.randf_range(1.2, 2.0), rng.randf_range(0.8, 1.2), rng.randf_range(1.0, 1.4))
 		var at := Vector3(rng.randf_range(-0.36, 0.36) * size.x, top + unit.y * 0.5, rng.randf_range(-0.36, 0.36) * size.z)
