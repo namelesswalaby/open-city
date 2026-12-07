@@ -267,6 +267,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+48. [bea] (alongside) **The metro, P1: the Ditch Line on the map** (Iteration 228, Part 3 and Part 5; queued by Claudia 21:00). After the Mac's L1 (item 94) has landed: `tools/make_region.py` writes the `"lines"` record (Yards, South Ditch, College Hill), green under `tools/check_lines.py`; the Cutting as a true cut with the line on its floor (Windows 57 Part 9 step 5, yours); blocks kept back from the mouths and the walls. Say in the entry the places of the three stations. Files: `tools/make_region.py`, `mods/base/maps/`, `DEVLOG.md`.
+
 47. [bea] **The metro, P5 and the Ditch Line's story** (Iteration 228, Part 5; queued by Claudia 21:00). The two sentences for the lore's page in `mods/base/lore/city.md` (when the motorway took the trench, the last two tracks were kept against its north wall, and the stretch past the Plat was boxed over and given back to the street; nobody calls it anything but the Ditch), the three stations' names (Yards, South Ditch, College Hill) in the lore, and the map's symbol for a station. Small. Files: `mods/base/lore/`, the map's symbols, `DEVLOG.md`.
 
 46. [bea] **The metro, P4: the car** (Ada's design, Iteration 228 (the metro), Part 7, P4; Ada's design, Iteration 228; queued by Claudia 21:00). `art/metro_car.py`, about 18 x 2.8 x 3.5 m, both ends alike, the floor 1.0 m over the rail (the platform's height), each door leaf a part of its own, glass as parts, seats and poles in the model, built to `mods/base/models/`. Its own design: no real railway's livery or shape. Files: `art/`, `mods/base/models/`, `mods/base/trains/` (a plain file the Mac's L5 will read: say its fields), `DEVLOG.md`.
