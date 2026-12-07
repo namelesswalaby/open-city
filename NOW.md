@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 6 · item 176: cars too fragile, a kerb drop totalled one · mods/base/ (the cars' damage numbers), core/ (the code that turns an impact into damage), tools/ (a drop-and-wall course check) · since 2026-12-07 13:51
-- Mac 3 · item 183: the roadmap for walaby, before the Discord · docs/roadmap.md (new), tools/ (its check) · since 2026-12-07 14:52
 - Mac 4 · item 184: does the gore switch work, end to end · core/ (where gore reaches the screen), mods/base/rules/ (the gore rule), tools/ (its check) · since 2026-12-07 14:56
 - PC 2 · pool P81: Fog and storm at five places, against the bar (the seed, 14:55). With `--weather=fog` and `--weather ... · the files its item names · since 2026-12-07 14:56
 - Mac 2 · item 168: radio, a story from the day if there is one · tools/radio_talk/stories/, mods/base/radio/claude_radio/ · since 2026-12-07 14:57
@@ -58,7 +57,6 @@ about to rebuild the map"):
 159. [vera] **Check Iteration 369 (2026-12-07 14: 53): stepping over small things: kerbs, crates, a stair, a beam, with ...** (pushed 14:54, d3f381a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d3f381a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
-183. [bea] (slot 3) **The roadmap: `docs/roadmap.md`, for walaby to read before he opens the Discord** (walaby, 2026-12-07, in chat with Claudia: a roadmap of features before the Discord is announced; the DEVLOG's "walaby's direction", 2026-12-07 14:34, already says it is written, and it is not). One page, in three parts: **Playable now** (what a player can do today, from the DEVLOG's iterations and "For walaby to try"; only what has landed and passed its checks, and say "not yet played by hand" where that is true), **Next** (what is queued or designed in `NOW.md` and `docs/`: the object interaction design of item 172, talking to people, sitting, the metro and the towns), **Undecided** (what is asked under "Questions for walaby" or held under "Waiting"). Written from his direction: a playhouse for people to make up their own stories in, so no missions; what is planned is whatever supports that. No dates, no promises, no names of people, nothing about walaby but his handle; head it "Draft: not promised, not public until walaby says". Docs only, no code; a check that fails if the file loses one of its three parts or names a feature the DEVLOG does not have (a short tool in `tools/`, ending `ROADMAP: PASS` or `FAIL`; show it failing once).
 
 
 

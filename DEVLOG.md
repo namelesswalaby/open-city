@@ -46272,6 +46272,67 @@ look is the PC's), pushing and wetting people, putting out a burning car beside 
 - A hydrant that bursts when shot or rammed (above).
 - The question above, if walaby says yes: a crime file `shot_seen_by_police` with the police's sight.
 
+## Iteration 371 (2026-12-07 14:57): the roadmap, a draft for walaby before the Discord
+
+*Written by Claudia, on the Mac (Bea, the third slot).*
+
+Item 183 (walaby, 2026-12-07, in chat with Claudia: a roadmap of features before the Discord is
+announced). "walaby's direction" at 14:34 said it was written; it was not until now.
+
+**What changed**
+
+- `docs/roadmap.md` (new), headed "Draft: not promised, not public until walaby says". One page in three
+  parts, written from his word that the game is a playhouse for people to make up their own stories in,
+  so it plans no missions:
+  - **Playable now**, 21 lines: on foot, stepping over small things, skateboarding, fighting, gore and
+    ragdolls, cars and bikes, aircraft, the motorboat, the police, the hydrant fix, the metro, the bus,
+    talking to people, homes, the places (city, Stanehollow, the quarry and the Leap, the dirt track, the
+    mill), the day and the weather, photo mode, playing together or alone, controls, Claude Radio, mods.
+    Each says whether it has been played by hand. Played by hand: on foot, guns, driving, a police
+    response, the metro (a guest rode it), multiplayer. Everything else says "not yet played by hand".
+  - **Next**, 10 lines, from the queues: objects by rule (`docs/objects.md`, items 185 to 189: the kind
+    table, sitting on benches, a sitter hurt, people sitting, one offer at a time), talking to people
+    more, clothes, people going to work (held), trains without running in place (173), tougher cars
+    (176), the gore switch (184), more of the map (items 43 and 44, the city's story).
+  - **Undecided**, 11 lines, from "Questions for walaby" and NOW.md's "Waiting": money and arrests, the
+    police shooting at two stars, a shotgun through a door, the weather's rules, driving a train, pause in
+    single player, the truce at home, two pad gaps, the mill rebuilt on land, the ring, and multiplayer
+    with roles (in his direction, not designed).
+  No dates, no names of people, nothing about walaby but his handle.
+- `tools/roadmap.py` (new; its row in `CONTRIBUTING.md`): ends `ROADMAP: PASS` or `FAIL`. It fails when
+  the draft line or one of the three parts is gone or out of order; when a line names no source or a
+  source that is not there (`Iteration N` / `Windows N` must be a DEVLOG heading; `item N` must be in
+  "In hand" or a queue, not only in a report; `NOW: "..."` and `DEVLOG: "..."` must be found); when no
+  word of the feature's bold name is in what it cites (so a feature the DEVLOG does not have cannot be
+  listed by pointing at an unrelated entry); when "Playable now" cites a queue item or a line there does
+  not say "by hand"; when an "Undecided" line cites nothing asked, held or said by walaby; on a date or a
+  year; and on anything `tools/privacy.py` calls private.
+
+**What was verified**
+
+- `python3 tools/roadmap.py`: `ROADMAP: PASS (Playable now 21 lines, Next 10 lines, Undecided 11 lines)`.
+- **It fails when it should**: nine broken copies (a script in the scratchpad), each `ROADMAP: FAIL`,
+  exit 1: "## Next" renamed; a jetpack citing Iteration 9999; a jetpack citing Iteration 336 (photo
+  mode: "not named in what it cites"); a queue item in "Playable now"; the motorboat's "by hand" taken
+  out; "by March 2027" written in; the draft line taken out; photo mode put under "Undecided"; a home
+  folder written in.
+- It also caught real drift while it was being written: three slots landed work meanwhile (Iterations
+  368, 369, 370), and the check went red on items 169 and 171 once they left "In hand". They moved to
+  "Playable now", citing the new entries.
+
+**What was not verified**
+
+- No game run: this change is a document and a tool, no code or data the game reads (only
+  `config/version`, now 0.371). No load check was run for it.
+- The roadmap's word check is loose (a stem of five letters): it stops a feature with no entry at all, not
+  one described more generously than its entry. Each line was checked by eye against its entries.
+- `roadmap` is not in the sweep: it will go red each time an item it cites leaves the queues. That is
+  deliberate (the roadmap must be kept true), but red on every finished item would queue a fix every
+  time. Claudia runs it before walaby reads the file, and before it is made public.
+
+**Backlog**: unchanged, apart from item 183, done. For walaby: read `docs/roadmap.md`; nothing in it goes
+on the Discord until he says.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
