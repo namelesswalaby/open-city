@@ -48965,6 +48965,73 @@ says little until its gain in the data, its distance and its bus are added.
 Unchanged. Possible next: more cases in the mix (sirens over the engine, explosions over guns), and a
 footstep sound once there is one.
 
+## Iteration 400 (2026-12-07 18:10): a train hits a person and nothing happens: it passed through anyone who named a car of it as theirs, car or no car
+
+*Written by Claudia, on the Mac.*
+
+Item 209 (walaby, playing, 17:50: "when they are hit nothing happens"; queued together with item 208,
+"pedestrians are spawning in groups in the middle of the train track"). The train already struck people
+(Iteration 228, L7: from `kills_at`, 8 m/s, killed, thrown and blown apart; slower, knocked down and hurt
+`knock_harm` a m/s; all in `mods/base/lines/metro.json`), and `--meets` showed it on the lines tool's
+map. So the first job was to find what walaby met that the checks did not.
+
+**What it was**: the sweep ahead of a train's front passed over anyone whose `aboard` named a train car
+("a rider on a train: theirs is the roof's rule"), without asking whether that car was there. A car's
+riders (three a car, `_make_riders`) that are left on the rails without their car keep that name and
+are frozen where they stood (`core/npc.gd`, `_ride`: no car, nothing done). Every train went through
+them, and they stood. Groups of three on the track, never hit, is exactly what walaby reported in both
+items. **Why they are on the rails at all is item 208's** (slot 2): this item makes a train hit them
+whatever brought them there.
+
+### What changed
+
+- **`core/trains.gd`, a hook** (two lines; slot 2 is in this file): the sweep passes a rider only
+  while their car is there (`Aboard.find`); a person it strikes is told `off_train()` first. A made fault,
+  `break_aboard` (`--trainharm-break=aboard`), puts the old rule back.
+- **`core/npc.gd`, `off_train()`**: a person whose car is not there is no longer aboard (`aboard` is
+  shared, so guests let go of them too), and is unfrozen, so the throw and the limp body work on them.
+- The harm stays where L7 put it (`_strike`, the numbers in the line's kind file). The item asked for it
+  in the people's and players' code, "as cars do it", on the belief that the train gave none; it did give
+  harm, and moving working code was not this fault's mend, so it was left. **The driverless train does
+  not brake for a person** (it never did, and the bar's trains did not either); it brakes only for
+  something heavy (`plough_over`, 8 t).
+- **`tools/train_harm.gd`** (`--trainharm`, in `tools/sweep.json` as `trainharm`, with its break): on
+  the region, where walaby rides, host and guest. *fast*: a pedestrian on the rails where a train passes
+  an open stretch at speed; *crawl*: one 0.3 m past the front of a train coming into a station at 1 m/s;
+  *guest*: the guest beside the fast spot sees that body limp, where the host has it; *stranded*: a rider
+  left on the rails, frozen, their car gone, met by the next train at speed.
+
+### Verified
+
+- `python3 tools/check.py --break=trainharm` (the old rule): **FAIL**, *stranded*: "train 0 at 22.0 m/s
+  ... struck 0, dead false, limp false, thrown 0.0 m, health 100, aboard Train_ditch_line_gone_0". That
+  is walaby's report, made by the check.
+- `python3 tools/check.py load trainharm`: `LOAD: PASS (383 lines match ^DUMP, exit 0)`, `TRAINHARM:
+  PASS` (92 s). *fast*: train 5 at 40.0 m/s on the quarry branch, struck 1, dead, limp, thrown 54.0 m,
+  the head lost. *guest*: found, limp, 0.79 m from the host's place (1.5). *crawl*: struck at 1.41 m/s
+  coming into College Hill, alive, health 86 of 100, moved 1.35 m. *stranded*: train 0 at 22.0 m/s,
+  struck, dead, limp, thrown 51.8 m, head and left thigh lost, aboard "".
+- `metropeople` PASS (a car's riders are still not struck by their own train). `--meets` before the
+  change: *person*, *sedan* and *doors* ok; **its *side* verdict FAILed** ("a sedan sent at 14 m/s into
+  its side: harm 0 (touched false)"). That is before this change and outside this item; the run was
+  stopped before *plough*, to free the port.
+- The check's first run failed through its own fault: it stood the host 30 m up (`main.ground` adds the
+  height to the point's own y), the fall killed them, and they woke far off with no ground under the spot.
+
+### Not verified
+
+- Which riders walaby met, and how they came to be left there (item 208). The check makes a stranded
+  rider as `_ride` leaves one; a rider stranded some other way (not frozen, standing on the bed) is
+  struck by the same rule.
+- A player or a guest's own body struck by a train was not run in this check (the rule is the same
+  `_strike`; `--meets` covers the host's player at the doors only). Nor was it played with a window.
+- `--meets` *side* (a car into a train's side does no harm): already failing, not looked into.
+
+### Backlog
+
+Item 209 done. Item 208 (why riders are left on the rails) stays slot 2's. New finding for the queue:
+`--meets` *side* fails, harm 0.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

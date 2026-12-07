@@ -53,6 +53,7 @@ var shown: Dictionary = {}          # "line/n" -> [car bodies]
 var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
 var break_patience := false         # made fault (--lines-break=patience): a train held by something heavy never ploughs
+var break_aboard := false           # made fault (--trainharm-break=aboard): anyone who names a train car as theirs is passed through, car or no car, as before item 209 (tools/train_harm.gd must FAIL)
 var break_cars := false             # made fault (--trainwalk-break=old): the cars as they were before item 174, shut ends and solid sides (tools/train_walk.gd must FAIL)
 var break_stands := false           # made fault (--lines-break=stands): riders stood by the formula before item 204 (two in one spot; tools/metro_people.gd must FAIL)
 var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
@@ -711,8 +712,9 @@ func _ahead(line: String, at: Dictionary, c: Dictionary, dir: float, form: Dicti
 				continue
 			if not (body is RigidBody3D or body is CharacterBody3D):
 				continue
-			if body.get("aboard") is String and str(body.get("aboard")).begins_with("Train_"):
-				continue           # (a rider on a train: theirs is the roof's rule)
+			if body.get("aboard") is String and str(body.get("aboard")).begins_with("Train_") and (break_aboard or Aboard.find(get_tree(), str(body.get("aboard"))) != null):
+				continue           # (a rider on a train: theirs is the roof's rule. Item 209: only while that car is
+				                   # there; a rider left on the rails without it was passed through, unharmed)
 			if body.get("in_car") == true:
 				continue           # (the car they are in is met instead)
 			seen[body] = true
@@ -742,6 +744,8 @@ func _strike(body: Node3D, front: Vector3, fwd: Vector3, right: Vector3, v: floa
 	var away := (fwd * 0.75 + right * aside * 0.55 + Vector3.UP * 0.35).normalized()
 	var combat = main.get("combat")
 	if _is_person(body):
+		if body.has_method("off_train"):
+			body.off_train()           # (item 209: a rider stranded on the rails, its car gone, is loose again)
 		var killing := v >= float(form.get("kills_at", 8.0))
 		var throw := away * minf(v * (1.0 if killing else 0.6), float(form.get("throw_cap", 30.0)))
 		var info := {"at": body.global_position + Vector3.UP * 1.0, "dir": fwd, "from": front, "floors": true, "train": line}

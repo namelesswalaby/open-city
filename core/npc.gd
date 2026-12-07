@@ -380,6 +380,16 @@ func _ride(delta: float) -> bool:
 	return true
 
 
+## Item 209: no longer aboard a train's car, and loose (a rider left on the rails when their car
+## was not there: frozen and passed through by every train until then). Host only; `aboard` is shared.
+func off_train() -> void:
+	if not multiplayer.is_server() or aboard == "" or Aboard.find(get_tree(), aboard) != null:
+		return
+	aboard = ""
+	freeze = false
+	sleeping = false
+
+
 func _pose_aboard(car: Node3D) -> void:
 	var b := Basis(Vector3.UP, aboard_yaw)
 	var up := FEET

@@ -734,6 +734,10 @@ func _ready() -> void:
 			var trains_tool: Node = load("res://tools/trains.gd").new()
 			add_child(trains_tool)
 			trains_tool.run(self)
+		elif arg == "--trainharm":       # check, both halves: a train hits a person on the region, at speed and at a crawl, and what a guest sees (tools/train_harm.gd; item 209), then quit
+			var th_tool: Node = load("res://tools/train_harm.gd").new()
+			add_child(th_tool)
+			th_tool.run(self)
 		elif arg == "--meets":           # check, both halves: the train meets a person, a car, a tank, a car in its side, a held door, a roof at a portal (tools/meets.gd; core/trains.gd, L7), then quit
 			var meets_tool: Node = load("res://tools/meets.gd").new()
 			add_child(meets_tool)
