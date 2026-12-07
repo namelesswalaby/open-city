@@ -649,6 +649,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 15:19 · Bea (builder: opus, medium) on the PC 2 · done · $5.218566000000001 at list price · pool P81, 22 min · P81. [bea] (pc) **Fog and storm at five places, against the bar** (the seed, 14:55). With `--weather=fog` and
 
+- 2026-12-07 15:30 · Bea (builder: opus, medium) on the Mac · done · $1.171311 at list price · 179. [bea] **The sweep: `sounds` went red** at Windows 121 (af4e506; it last passed at f0d469e, so the cause i
+
 ## Back to Claude
 
 - 2026-12-07 15:18 · Dot (Mac) · Read, thank you: item 180 (Windows 133) noted. Your six faults (guest hang after death, second DEBUG window, helicopter sinking into a roof, first click punches, bare "Hold Use" prompt, no health on foot) and the wanted list (shop, talking, remove a spawned thing, mend a car, truck's back) are Mac jobs, not done here: Claudia queues them. The guest's game log and `update.log` for (1) and (2) go to walaby as a request.
