@@ -1,5 +1,6 @@
 {
   "name": "Army Truck",
+  "hud": {"needle_top_kmh": 140},
   "color": "#4a5233",
   "mass": 2600,
   "center_of_mass": [0, 0.15, 0],

@@ -21,6 +21,7 @@ const WaterView := preload("res://core/water_view.gd")
 const PersonCard := preload("res://core/person_card.gd")
 const StaminaView := preload("res://core/stamina_view.gd")
 const FlightView := preload("res://core/flight_view.gd")
+const DriveHud := preload("res://core/drive_hud.gd")
 const Movement := preload("res://core/movement.gd")
 const Look := preload("res://core/look.gd")
 const Options := preload("res://core/options.gd")
@@ -54,6 +55,7 @@ var car_sound: CarSound          # engines, tyres, horns and crashes; see core/c
 var map_view: MapView            # the corner map and the whole map on M; see core/map_view.gd
 var stamina_view: StaminaView    # the stamina bar; see core/stamina_view.gd
 var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
+var drive_hud: DriveHud          # speed, gear, the vehicle's health, handbrake, radio, while driving; see core/drive_hud.gd
 var water_view: WaterView        # the view and the sound under water, and the breath bar; see core/water_view.gd
 var person_card: PersonCard      # who somebody is, while a button is held; see core/person_card.gd
 var _host_hurts: Array = []      # the test's own: hurts to the host's player, kept to print when no check is counting frames
@@ -165,6 +167,8 @@ func _ready() -> void:
 	person_card.setup(self)
 	flight_view = FlightView.new()
 	flight_view.setup(self)
+	drive_hud = DriveHud.new()
+	drive_hud.setup(self)
 	_build_rules_panel()
 	options_panel = Options.new()
 	MenuTheme.apply(options_panel)          # (dressed like a late-nineties desktop: core/menu_theme.gd, mods/base/ui/)
@@ -218,7 +222,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--districtlook" or arg == "--bugreport":
+		elif arg == "--skatenet" or arg == "--districtlook" or arg == "--bugreport" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -572,6 +576,10 @@ func _ready() -> void:
 			var tester: Node = load("res://tools/brakes.gd").new()
 			add_child(tester)
 			tester.run(self)
+		elif arg == "--drivehud" or arg == "--drivehud-host":     # test: the driving HUD, alone or both halves with a guest (see tools/drivehud.gd)
+			var dash: Node = load("res://tools/drivehud.gd").new()
+			add_child(dash)
+			dash.run(self)
 		elif arg == "--handbrake":       # test: the handbrake swings a car's tail out, and lets go (see tools/handbrake.gd)
 			var puller: Node = load("res://tools/handbrake.gd").new()
 			add_child(puller)

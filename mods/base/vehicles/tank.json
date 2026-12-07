@@ -1,5 +1,6 @@
 {
   "name": "Tank",
+  "hud": {"needle_top_kmh": 80},
   "color": "#59633f",
   "no_ambient": true,
   "mass": 30000,

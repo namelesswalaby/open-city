@@ -131,7 +131,7 @@ var wade := 0.9                   # metres of water over its floor that drown th
 var _flood_shown := false
 var radio := "?"                  # the station its radio is on: a station id, "" = off, "?" = never switched on. Set by the host, shared with everyone (core/radio.gd).
 var has_radio := true             # "radio": false in the vehicle's file = it has none
-var health := 300.0
+var health := 300.0                # Set by the host, shared with everyone (the driving HUD shows it: core/drive_hud.gd).
 var _wet := -INF                  # host: metres of water over the floor, as last measured
 var shot_through := 0.35          # share of a shot's damage that reaches the driver ("shot_through")
 var doors: Dictionary = {}         # a round through the bodywork goes on into whoever sits on its line ("doors"; see core/combat.gd, _through_door)
@@ -548,7 +548,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
-	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:marks", ".:smoke", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
+	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty():
 		shared.append(".:air_seen")
 	if not tank.is_empty():

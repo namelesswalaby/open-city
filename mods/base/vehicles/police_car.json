@@ -1,6 +1,7 @@
 {
   "siren": "sounds/siren_wail.wav", "siren_gain_db": -12, "siren_reach": 18,
   "name": "Patrol Car",
+  "hud": {"needle_top_kmh": 220},
   "doors": {"least": 15, "keeps": 0.55, "sitter": [0.28, 0.8], "depth": 3.0},
   "color": "#1f2a44",
   "no_ambient": true,

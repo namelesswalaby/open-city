@@ -1,5 +1,6 @@
 {
   "name": "Motorcycle",
+  "hud": {"needle_top_kmh": 220},
   "color": "#7a1f1f",
   "no_ambient": true,
   "mass": 230,

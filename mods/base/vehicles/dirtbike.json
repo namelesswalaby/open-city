@@ -1,5 +1,6 @@
 {
   "name": "Dirt Bike",
+  "hud": {"needle_top_kmh": 140},
   "color": "#d6a21c",
   "no_ambient": true,
   "mass": 120,

@@ -47,7 +47,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
-- Mac 2 · item 69: a driving HUD · `core/` the HUD, `mods/base/hud/driving.json`, `mods/base/vehicles/`, `tools/`, `DEVLOG.md` · since 2026-12-06 18:45
 - Mac 3 · item 68: health regenerates, the health bar goes · `core/` player health and the HUD's bar and hurt vignette, `mods/base/rules/health_regen.json`, `mods/base/hud/`, `mods/base/sounds/`, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:49
 - Mac 5 · item 72: a drivable boat · `core/` the vehicle's water code (`core/buoyancy.gd`), `mods/base/vehicles/motorboat.json`, `art/` the boat's model, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:57
 - Mac · item 73 (Ada): player homes, the houseboat first, a design · `DEVLOG.md` (the entry), nothing else · since 2026-12-06 18:57

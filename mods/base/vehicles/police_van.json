@@ -1,5 +1,6 @@
 {
   "name": "Police Van",
+  "hud": {"needle_top_kmh": 180},
   "doors": {"least": 20, "keeps": 0.35, "sitter": [0.28, 0.8], "depth": 3.0},
   "color": "#1f2a44",
   "mass": 1700,

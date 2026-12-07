@@ -41,6 +41,9 @@ extends PanelContainer
 ## And how running works: "run_toggle" off, the run key is held; on, a press switches
 ## running on and another switches it off (it also drops when you stand still).
 ##
+## "speed_unit": the driving HUD's speed (core/drive_hud.gd), "km/h" or "mph"; "" = what
+## hud/driving.json says.
+##
 ## A sound joins in by playing on one of the buses in MIX (a mod's sound too: pick the
 ## name that says what it is). `-- --host --options` fails if any sound plays elsewhere.
 
@@ -90,6 +93,7 @@ static var pad_rumble := 1.0             # the rumble's strength, 0 off to 1.5 (
 static var pad_light := true             # a light bar shows the wanted level
 static var pad_kind := ""                # draw this kind of pad's buttons ("" = the pad in use)
 static var run_toggle := false           # the run key switches running on and off instead of being held
+static var speed_unit := ""              # the driving HUD's speed: "km/h", "mph", "" = the HUD file's
 static var writes := 0                   # times the file was written (for tests)
 static var _buses: Dictionary = {}       # bus name -> [group, the level it has with the group at 0]
 
@@ -100,6 +104,7 @@ var _hints_box: CheckBox
 var _pad_sliders: Dictionary = {}         # "look" / "dead" -> [slider, readout]
 var _invert_box: CheckBox
 var _run_box: CheckBox
+var _mph_box: CheckBox
 var _kind_pick: OptionButton
 var show_help: Callable                  # called when "Every control" is pressed
 var show_howto: Callable                 # called when "How to play" is pressed
@@ -123,6 +128,7 @@ static func start(use_file: bool) -> void:
 	pad_light = true
 	pad_kind = ""
 	run_toggle = false
+	speed_unit = ""
 	keep = use_file
 	if use_file:
 		var file := ConfigFile.new()
@@ -147,6 +153,9 @@ static func start(use_file: bool) -> void:
 			pad_light = bool(file.get_value("pad", "light", true))
 			pad_kind = str(file.get_value("pad", "kind", ""))
 			run_toggle = bool(file.get_value("controls", "run_toggle", false))
+			speed_unit = str(file.get_value("hud", "speed_unit", ""))
+			if not speed_unit in ["", "km/h", "mph"]:
+				speed_unit = ""
 	Controls.kind_forced = pad_kind
 	_pad_apply()
 	bus("Cars", "", float(_buses.get("Cars", ["", -3.0])[1]))
@@ -214,6 +223,7 @@ static func save() -> void:
 	file.set_value("pad", "light", pad_light)
 	file.set_value("pad", "kind", pad_kind)
 	file.set_value("controls", "run_toggle", run_toggle)
+	file.set_value("hud", "speed_unit", speed_unit)
 	file.save(path)
 	writes += 1
 
@@ -291,6 +301,13 @@ static func set_pad_kind(k: String, write: bool = true) -> void:
 
 static func set_run_toggle(on: bool, write: bool = true) -> void:
 	run_toggle = on
+	if write:
+		save()
+
+
+## The driving HUD's speed: "km/h", "mph", or "" for what hud/driving.json says.
+static func set_speed_unit(u: String, write: bool = true) -> void:
+	speed_unit = u if u in ["km/h", "mph"] else ""
 	if write:
 		save()
 
@@ -408,6 +425,13 @@ func _ready() -> void:
 	_run_box.custom_minimum_size.x = WRAP_WIDE
 	_run_box.toggled.connect(func(on: bool): set_run_toggle(on))
 	list.add_child(_run_box)
+	_mph_box = CheckBox.new()
+	_mph_box.text = "Speed in miles an hour (instead of km/h) while driving"
+	_mph_box.focus_mode = Control.FOCUS_ALL
+	_mph_box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mph_box.custom_minimum_size.x = WRAP_WIDE
+	_mph_box.toggled.connect(func(on: bool): set_speed_unit("mph" if on else "km/h"))
+	list.add_child(_mph_box)
 	var auto := Label.new()
 	auto.text = "N walks on by itself; forward or back stops it. With the run switch on, it runs."
 	auto.add_theme_font_size_override("font_size", 12)
@@ -480,6 +504,7 @@ func _ready() -> void:
 		set_pad("invert", 0.0)
 		set_pad_kind("")
 		set_run_toggle(false)
+		set_speed_unit("")
 		refresh())
 	buttons.add_child(reset)
 	var resume := Button.new()
@@ -539,6 +564,8 @@ func refresh() -> void:
 		_invert_box.set_pressed_no_signal(pad_invert)
 	if _run_box != null:
 		_run_box.set_pressed_no_signal(run_toggle)
+	if _mph_box != null:
+		_mph_box.set_pressed_no_signal(speed_unit == "mph")
 	if _kind_pick != null:
 		for i in _kind_pick.item_count:
 			if str(_kind_pick.get_item_metadata(i)) == pad_kind:

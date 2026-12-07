@@ -1,0 +1,285 @@
+extends Node
+## The driving HUD: shown for this machine's own player while they drive a vehicle, and
+## gone (the node freed) the moment they are not at the wheel. It sits in the stack at the
+## bottom of the screen, above the health and the weapons, on the right as shipped:
+##   the speed       a number in km/h or mph (the options' "Speed in miles an hour", else
+##                   the file's "units") and a bar that fills as a needle would sweep, to
+##                   the vehicle's own "needle_top_kmh"
+##   the gear        R moving backwards, N standing with no throttle, else 1, 2, 3...: the
+##                   same make-believe gearbox the engine sound runs (core/car_sound.gd rev),
+##                   so the number changes when the engine is heard to shift. Not on an
+##                   aircraft, a bike, or a vehicle whose file says "gears": false
+##   the vehicle's health   a bar that falls with damage, with a warning while it smokes
+##                   and another while it burns
+##   the handbrake   a light, lit while it is pulled (only on a vehicle that has one)
+##   the radio       the station and the song (core/radio.gd), with the key or the pad's
+##                   button that turns the dial (from the controls file's list of every control)
+## The wanted level stays where it is (main.status_line).
+##
+## What a guest sees: its own car is simulated on its own machine (core/vehicle.gd,
+## "predicting"), so the speed shown is the speed it feels; health and fire are the host's,
+## shared with everyone.
+##
+## The settings are a data file, hud/driving.json in a mod (a later mod's replaces an
+## earlier one's), and each vehicle's own file may say:
+##     "hud": { "needle_top_kmh": 180, "gears": false }
+## Nothing about one vehicle is in this script.
+##
+## For script mods and tests, through get_tree().current_scene.drive_hud:
+##     drive_hud.panel       the HUD itself (a PanelContainer named "DrivingHud"), null when not driving
+##     drive_hud.read        what it shows: {speed (in its units), units, speed_ms, needle (0..1),
+##                           gear ("" none), health (0..1), warn ("", "smoke", "fire"), hand, station, song, key}
+##     drive_hud.units()     "km/h" or "mph" as chosen now
+
+const Ui := preload("res://core/ui.gd")
+const CarSound := preload("res://core/car_sound.gd")
+const Controls := preload("res://core/controls.gd")
+const Options := preload("res://core/options.gd")
+const PER := {"km/h": 3.6, "mph": 2.236936}
+const DEFAULTS := {"units": "km/h", "h": "end", "needle_top_kmh": 200.0, "font_size": 15, "speed_size": 30,
+	"needle_size": [170, 8], "health_size": [170, 6], "low_at": 0.3, "still_kmh": 1.5, "radio_action": "radio_next",
+	"colours": {"text": "#ffffff", "dim": "#ffffff8c", "back": "#0d0f1499", "needle": "#ffd866", "needle_back": "#ffffff24",
+		"health": "#6cd06a", "health_low": "#ff5a4a", "hand_on": "#ff5a4a", "hand_off": "#ffffff30", "fire": "#ff7a2a"},
+	"words": {"health": "CAR", "hand": "(P)", "fire": "ON FIRE: GET OUT", "smoke": "SMOKING", "radio_off": "Radio off"},
+	"show": {"speed": true, "gear": true, "health": true, "handbrake": true, "radio": true}}
+
+var main: Node
+var conf: Dictionary = DEFAULTS.duplicate(true)
+var panel: PanelContainer = null
+var read: Dictionary = {}
+var shown_for: Node = null          # the vehicle the HUD was made for
+var stats := {"made": 0, "freed": 0}
+
+var _speed: Label
+var _unit: Label
+var _gear: Label
+var _needle: Ui.Bar
+var _health: Ui.Bar
+var _warn: Label
+var _hand: Label
+var _radio: Label
+var _song: Label
+var _key_box: HBoxContainer
+var _key_for := ""                  # the markup the key box was drawn for
+var _rev := {}                      # the gearbox's state for the car shown (CarSound.rev)
+var _top_ms := 55.0
+var _gears := true
+var _broken := false               # `-- --drivehud-break`: the speed shown in m/s, labelled as km/h (tools/drivehud.gd D2 must FAIL)
+
+
+func setup(m: Node) -> void:
+	main = m
+	name = "DriveHud"
+	var found: Dictionary = Mods.data("hud")
+	for id in found:
+		if str(id).get_slice(":", 1) == "driving":
+			conf = DEFAULTS.duplicate(true)
+			for k in found[id]:
+				if conf.get(k) is Dictionary and found[id][k] is Dictionary:
+					(conf[k] as Dictionary).merge(found[id][k], true)
+				else:
+					conf[k] = found[id][k]
+	_broken = "--drivehud-break" in OS.get_cmdline_user_args()
+	main.add_child(self)
+
+
+func units() -> String:
+	var u := Options.speed_unit if Options.speed_unit != "" else str(conf["units"])
+	return u if PER.has(u) else "km/h"
+
+
+func _colour(key: String) -> Color:
+	return Color.from_string(str(conf["colours"].get(key, "#ffffff")), Color.WHITE)
+
+
+func _on(part: String) -> bool:
+	return bool(conf["show"].get(part, true))
+
+
+## The vehicle this machine's player is driving, or null.
+func driving() -> Node:
+	var me: Node = main.local_player() if main and main.get("in_game") == true else null
+	if me == null or not is_instance_valid(me.vehicle):
+		return null
+	var car: Node = me.vehicle
+	if not car.is_in_group("vehicles") or int(car.get("driver_id")) != multiplayer.get_unique_id():
+		return null        # a passenger sees no HUD
+	return car
+
+
+func _process(delta: float) -> void:
+	var car := driving()
+	if car != shown_for or (car != null and panel == null):
+		_free()
+		if car != null:
+			_make(car)
+	if panel != null:
+		_refresh(car, delta)
+
+
+func _free() -> void:
+	if panel != null:
+		panel.queue_free()
+		panel = null
+		stats["freed"] += 1
+	shown_for = null
+	read = {}
+
+
+func _make(car: Node) -> void:
+	shown_for = car
+	_rev = {}
+	var def: Dictionary = Mods.data("vehicles").get(str(car.get("def_id")), {})
+	var own: Dictionary = def["hud"] if def.get("hud") is Dictionary else {}
+	var fly: Dictionary = car.get("fly") if car.get("fly") is Dictionary else {}
+	var bike: Dictionary = car.get("bike") if car.get("bike") is Dictionary else {}
+	_top_ms = float(own.get("needle_top_kmh", float(fly["top_speed"]) * 3.6 if fly.has("top_speed") else conf["needle_top_kmh"])) / 3.6
+	_gears = _on("gear") and fly.is_empty() and bike.is_empty() and bool(own.get("gears", true))
+	var size := int(conf["font_size"])
+	panel = Ui.panel(12, 8, _colour("back"))
+	panel.name = "DrivingHud"
+	panel.size_flags_horizontal = {"begin": Ui.BEGIN, "mid": Ui.MID, "end": Ui.END}.get(str(conf["h"]), Ui.END)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 4)
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(stack)
+	# The speed and the gear.
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 6)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_speed = Ui.label("0", int(conf["speed_size"]), _colour("text"))
+	_speed.custom_minimum_size.x = int(conf["speed_size"]) * 2.0
+	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_unit = Ui.label(units(), size, _colour("dim"))
+	_unit.size_flags_vertical = Control.SIZE_SHRINK_END
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gear = Ui.label("", int(conf["speed_size"]), _colour("text"))
+	_hand = Ui.label(str(conf["words"]["hand"]), size, _colour("hand_off"))
+	_hand.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for n in [_speed, _unit, gap, _hand, _gear]:
+		top.add_child(n)
+	_speed.visible = _on("speed")
+	_unit.visible = _on("speed")
+	_gear.visible = _gears
+	_hand.visible = _on("handbrake") and car.has_method("has_handbrake") and car.has_handbrake()
+	stack.add_child(top)
+	var ns: Array = conf["needle_size"]
+	_needle = Ui.Bar.new().setup(float(ns[0]), float(ns[1]), _colour("needle"))
+	_needle.back = _colour("needle_back")
+	_needle.value = 0.0
+	_needle.visible = _on("speed")
+	stack.add_child(_needle)
+	# The vehicle's health.
+	var hrow := HBoxContainer.new()
+	hrow.add_theme_constant_override("separation", 6)
+	hrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hname := Ui.label(str(conf["words"]["health"]), Ui.SMALL, _colour("dim"))
+	var hs: Array = conf["health_size"]
+	_health = Ui.Bar.new().setup(float(hs[0]) - 40.0, float(hs[1]), _colour("health"))
+	_health.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hrow.add_child(hname)
+	hrow.add_child(_health)
+	hrow.visible = _on("health")
+	stack.add_child(hrow)
+	_warn = Ui.label("", Ui.SMALL, _colour("fire"))
+	_warn.hide()
+	stack.add_child(_warn)
+	# The radio.
+	var rrow := HBoxContainer.new()
+	rrow.add_theme_constant_override("separation", 6)
+	rrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_key_box = HBoxContainer.new()
+	_key_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_key_for = ""
+	_radio = Ui.label("", Ui.SMALL, _colour("dim"))
+	_radio.clip_text = true
+	_radio.custom_minimum_size.x = float(ns[0]) - 50.0
+	rrow.add_child(_key_box)
+	rrow.add_child(_radio)
+	_song = Ui.label("", Ui.SMALL, _colour("dim"))
+	_song.clip_text = true
+	_song.custom_minimum_size.x = float(ns[0])
+	var radio_on: bool = _on("radio") and car.get("has_radio") != false and main.get("radio") != null and main.radio.enabled()
+	rrow.visible = radio_on
+	_song.visible = radio_on
+	stack.add_child(rrow)
+	stack.add_child(_song)
+	Ui.hush(panel)
+	main.bottom.add_child(panel)
+	main.bottom.move_child(panel, main.bottom.get_child_count() - 2)      # just above the bottom row
+	stats["made"] += 1
+
+
+## The key or the pad's button that turns the radio's dial, as the list of every control
+## gives it ("" if the list has none).
+func radio_key() -> String:
+	var action := str(conf["radio_action"])
+	for section in Controls.help:
+		for row in (Controls.help[section] as Dictionary).get("rows", []):
+			if row is Dictionary and action in (row.get("actions", []) as Array):
+				return str(row.get("pad" if Controls.pad else "keys", row.get("keys", "")))
+	return ""
+
+
+func _refresh(car: Node, delta: float) -> void:
+	# What this machine knows of the speed: its own sums on the host and for a guest's own
+	# (predicted) car; what the host says for one it does not simulate.
+	var vel: Vector3 = car.net_vel if (car.freeze and not multiplayer.is_server()) else car.linear_velocity
+	var ms := vel.length()
+	var forward: float = vel.dot(car.global_basis.z)
+	var u := units()
+	var shown := ms * (1.0 if _broken else float(PER[u]))
+	var gear := ""
+	if _gears:
+		var s: Dictionary = main.car_sound.set_of(car) if main.get("car_sound") != null else {}
+		if s.is_empty() or str(s.get("revs", "gears")) == "throttle":
+			s = {"gears": [10.0, 18.0, 28.0, 42.0], "idle_rpm": 850.0, "redline_rpm": 5600.0, "revs": "gears"}
+		CarSound.rev(_rev, absf(forward), maxf(float(car.in_throttle), 0.0), delta, s)
+		if forward < -float(conf["still_kmh"]) / 3.6:
+			gear = "R"
+		elif ms < float(conf["still_kmh"]) / 3.6 and absf(float(car.in_throttle)) < 0.05:
+			gear = "N"
+		elif ms < float(conf["still_kmh"]) / 3.6 and float(car.in_throttle) < 0.0:
+			gear = "R"
+		else:
+			gear = str(int(_rev.get("gear", 0)) + 1)
+	var full: float = maxf(float(car.get("full_health")), 1.0)
+	var health: float = clampf(float(car.get("health")) / full, 0.0, 1.0)
+	if car.get("wrecked") == true:
+		health = 0.0
+	var warn := "fire" if int(car.get("fire")) == 1 else ("smoke" if int(car.get("smoke")) >= 2 else "")
+	var hand: bool = maxf(float(car.get("in_hand")), 0.0 if multiplayer.is_server() else float(car.get("_want_hand"))) > 0.5
+	var station := ""
+	var song := ""
+	if main.get("radio") != null:
+		var id: String = main.radio.station_of(car)
+		if id != "":
+			station = str(main.radio.stations[id].get("name", id))
+			var on: Dictionary = main.radio.what_is_on(id)
+			if not on.is_empty():
+				song = str(on["title"]) + ((", " + str(on["by"])) if str(on["by"]) != "" else "")
+	var key := radio_key()
+	read = {"speed": shown, "units": u, "speed_ms": ms, "needle": clampf(ms / _top_ms, 0.0, 1.0), "gear": gear,
+		"health": health, "warn": warn, "hand": hand, "station": station, "song": song, "key": key}
+	# Put it on the screen.
+	_speed.text = "%d" % roundi(shown)
+	_unit.text = u
+	_gear.text = gear
+	_needle.value = read["needle"]
+	_health.value = health
+	_health.colour = _colour("health_low" if health <= float(conf["low_at"]) else "health")
+	_warn.visible = warn != ""
+	_warn.text = str(conf["words"].get(warn, "")) if warn != "" else ""
+	_hand.add_theme_color_override("font_color", _colour("hand_on" if hand else "hand_off"))
+	_radio.text = station if station != "" else str(conf["words"]["radio_off"])
+	_song.text = song
+	if key != _key_for:
+		_key_for = key
+		for c in _key_box.get_children():
+			c.queue_free()
+		if key != "":
+			var line := Ui.line(key, Ui.SMALL)
+			Ui.hush(line)
+			_key_box.add_child(line)

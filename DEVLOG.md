@@ -25074,6 +25074,106 @@ Item 58 is done. From Iteration 201: the trunks' solids as one shape; the slots'
 folder (all the slots write `user://baked/` under one project name, so each slot's form or scripts
 make the others' files stale: this session ran in caches of its own, `--bake-dir`).
 
+## Iteration 214 (2026-12-06 19:02): a driving HUD
+
+*Written by Claudia, on the Mac (Mac 2).*
+
+Item 69. walaby, 2026-12-06 18:45: "we need a hud for driving".
+
+### What changed
+
+- **`core/drive_hud.gd`** (new; `main.drive_hud`). While this machine's player is at the wheel of
+  a vehicle, a panel named `DrivingHud` sits in the stack at the bottom of the screen, above the
+  health and the weapons, on the right. The node is made when they take the wheel and freed when
+  they leave it (a passenger gets none). It shows:
+  - **the speed**: a number in km/h or mph, and a bar that fills as a needle would sweep, up to
+    the vehicle's own `needle_top_kmh`;
+  - **the gear**: N standing with no throttle, R backing, otherwise 1, 2, 3... from the same
+    make-believe gearbox the engine sound runs (`core/car_sound.gd` `rev`, the car's sound set),
+    so the number changes when you hear it shift. The game has no real gearbox, so this is the
+    sound's gearbox shown, not a gear that changes how the car drives;
+  - **the vehicle's health**: a bar, red at 30% or less, with "SMOKING" while it smokes thick and
+    "ON FIRE: GET OUT" while it burns;
+  - **a handbrake light** `(P)`, lit while it is pulled, on vehicles that have a handbrake;
+  - **the radio**: the station's name and the key that turns the dial on one line, the song and
+    its artist on the next. The key comes from the controls file's list of every control, so a
+    pad player sees the pad's buttons (`{lb} {rb}`) and a keyboard player `[,] [.]`.
+  - The wanted level stays where it was.
+- **`mods/base/hud/driving.json`** (new): the units, which side it sits on, the default needle
+  top, the sizes, colours and words, and which parts show. **Each road vehicle's own file** has
+  `"hud": {"needle_top_kmh": N}` (sedan 200, police car 220, motorcycle 220, pickup, police van and
+  ambulance 180, van 160, fire engine, army truck and dirt bike 140, tank 80). These are stand-in
+  numbers, not measured top speeds. A file can also say `"gears": false`. An aircraft with no
+  `hud` uses its flight `top_speed`.
+- **The units option**: Options, Game tab, "Speed in miles an hour (instead of km/h) while
+  driving" (`Options.speed_unit`, kept in the options file; "As shipped" puts back the HUD file's
+  choice).
+- **The vehicle's health is now shared with guests** (`".:health"` in `core/vehicle.gd`'s shared
+  list). Before this a guest never saw its car's health, only the smoke and fire stages.
+- **Aircraft and bikes**: the same HUD, without the gear. Aircraft also get no handbrake light,
+  because they have no handbrake. A plane keeps its own airspeed line (`core/flight_view.gd`) as
+  well. **What a plane's HUD is missing**: heading, altitude above the sea, a horizon,
+  vertical-speed and throttle gauges (the flight line has some of these as words), fuel (there
+  is none), and a stall horn. The aircraft's own instruments are the PC's later.
+- **`tools/drivehud.gd`** (new), `-- --host --drivehud`, ends `DRIVEHUD: PASS` or `FAIL`; in the
+  sweep (`tools/sweep.json`, break `--drivehud-break`). With a guest:
+  `-- --host --drivehud-host --port=N` and `-- --join=127.0.0.1 --port=N --drivehud` (the guest
+  prints the verdict). The sweep judges only the host's log, so the guest pair is not in it yet.
+  `--drivehud-shot=FILE.png` (with a window) saves a picture of the HUD at 80 km/h.
+
+### What was verified (headless, the Mac, port 24611, beside teammates' headless tests)
+
+- **Load check**: exit 0, 352 `DUMP`, no `ERROR`. Run before and after rebasing onto Iteration 213.
+- **`--drivehud`: PASS, 14 verdicts**, the sedan on the airport's runway:
+  - D1: no panel on foot; one panel at the wheel; none after getting out (made 1, freed 1).
+  - D2: at the three speeds the HUD said 19.9, 50.0 and 79.8 km/h, the car 20.2, 50.2 and 80.1,
+    within the 2 km/h allowed. The screen showed "20", "50" and "80", and the bar stood at 0.099,
+    0.250 and 0.399 of the sedan's 200.
+  - D3: mph gave 49.7 for 22.2 m/s.
+  - D4: the handbrake light was lit while pulled and out after.
+  - D5: "Open Frequency", the car's own station, with `[,] [.]`, or `{lb} {rb}` with a pad.
+  - D6: three pistol shots took the health part from 1.000 to 0.850 (255 of 300).
+  - D7: N standing, 1, 2, 3 at 20, 50 and 80 km/h, R backing at 8 km/h.
+  - D9: set burning, "fire" was shown and the health read 0.
+  - D8: at a plane's controls, speed and health showed, with no gear and no handbrake light.
+- **Shown to fail**: `--drivehud-break` (the HUD's own speed shown in m/s and labelled km/h)
+  fails D2 at all three speeds and D3: `FAIL (14 verdicts, 5 failed)`. With `".:health"` taken
+  out of the shared list for one run, G3 fails (the guest's health stayed 1.000 after the host's
+  hits).
+- **A guest** (host `--drivehud-host`, guest `--drivehud`): PASS, 4 verdicts. G1: the HUD is up
+  for the guest's own car, which is predicted there. G2: at 25 and 55 km/h the guest's HUD said
+  24.9 and 54.7, its own car 25.2 and 55.0. G3: after the host's three hits the guest's health
+  part fell from 1.000 to 0.850. The first guest run failed G3 because of the test itself: the
+  host fired before the guest had taken its "before" reading. The guest now takes it as soon as
+  it is in the car.
+- **In a window**: `--drivehud` PASS. A picture of it (kept in the scratchpad, not committed)
+  shows the panel at the bottom right, clear of the weapons row and the corner map.
+- Neighbours: `--options` PASS, `--handbrake` PASS (18 verdicts), `--cardamage` PASS;
+  `tools/sweep.py selftest` PASS.
+
+### What was not verified
+
+- The two-copy test (`tools/test.ps1`) and `--ui` in a window: not run; left to the sweep and to
+  Vera. `--ui` should now pass with version 0.214.
+- A real pad in the hand: the pad's glyphs were checked by setting `Controls.pad`, not by
+  holding one.
+- The HUD on a motorcycle, a tank and a helicopter: not tried; only the sedan and the plane were.
+- A guest whose car the host moves (`Net.predict` off): the HUD then reads the host's
+  `net_vel`, which is the same path as the flight line. Not tried.
+- Does it look right? It is a stand-in; the PC dresses it in the late-nineties theme.
+
+### Against the bar
+
+This covers what a driver needs to read at a glance: the speed, the car's health, the fire, the
+station. Two things fall short. The gear follows the
+engine sound and not a gearbox the car drives with. The needle is a bar, not a dial.
+
+### Backlog
+
+Item 69 is done. Still to do: put the guest pair into the sweep (the sweep would need to judge the
+guest's log); the PC's look for the HUD and the aircraft's own instruments; measured top speeds
+per vehicle, in place of the stand-in `needle_top_kmh` numbers.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
