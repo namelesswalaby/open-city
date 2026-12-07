@@ -1,4 +1,4 @@
-Written 2026-12-07 17:35 by `tools/manage.py` from `origin/main` (7d674ce), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 17:39 by `tools/manage.py` from `origin/main` (90f40f1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -29,24 +29,24 @@ Written 2026-12-07 17:35 by `tools/manage.py` from `origin/main` (7d674ce), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 391 (2026-12-07 17: 27): the sweep's `options` red: the platform chimes · since 17:35
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · Two metro riders stand inside each other (walaby, playing, 2026-12-07 17:40, · since 17:40
 - **Mac 3** · Bea · Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · since 17:14
 - **Mac 4** · Bea · The sweep: `hours_doors` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause ... · since 17:20
 - **Mac 5** · Bea · pool P88: Every sound file has a use, every use a file (the seed, 17:33). Over `mods/base/`: each ... · since 17:34
 - **Mac 6** · Bea · A local model as the builders' helper, tried on this Mac (Claudia, 2026-12-07 17:35; walaby, 17:30: ... · since 17:34
 - **PC** · Bea · `tools/watch.ps1` loads only each role's tools, as the Mac's w · since 17:30
-- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 83 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 87 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 13 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 17:35
-- **Mac 2**: idle 6 min · idle since 17:28 (its last session ended)
+- **Mac 2**: busy · in a session (builder) since 17:40
 - **Mac 3**: busy · in hand: Objects by rule, job 3: seated, and something happens ...
 - **Mac 4**: busy · in hand: The sweep: `hours_doors` went red at Windows 121 (af4e506; ...
 - **Mac 5**: busy · in hand: pool P88: Every sound file has a use, every use a file (the ...
 - **Mac 6**: busy · in hand: A local model as the builders' helper, tried on this Mac ...
 - **PC**: busy · running (heartbeat 17:30)
-- **PC 2**: can't tell · its heartbeat is 83 min old
+- **PC 2**: can't tell · its heartbeat is 87 min old
 
 **Next for the Mac:** [vera] Check Iteration 391 (2026-12-07 17: 27): the sweep's `options` red: the p · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che · [bea] (slot 4) The sweep: `hours_doors` went red at Windows 121 (af4e506; it las · [vera] Check Iteration 376 (2026-12-07 15: 15): people on a moving train walk at
 
@@ -70,7 +70,7 @@ Written 2026-12-07 17:35 by `tools/manage.py` from `origin/main` (7d674ce), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 5
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 5
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -352,7 +352,6 @@ Written 2026-12-07 17:35 by `tools/manage.py` from `origin/main` (7d674ce), the 
 - 17:51 · Iteration 201 (2026-12-06 17:51): the kept city, step 4, third part: a square's trees kept · the Mac (builder) · **Vera: FAIL**
 - 17:44 · Iteration 200 (2026-12-06 17:43): a lane change no longer tips a car; a hard hit does not  · the Mac (builder) · Vera: PASS
 - 17:41 · Iteration 199 (2026-12-06 17:36): the kept city, step 4, second part: a square's street th · the Mac (builder) · Vera: PASS
-- 17:37 · Windows 73 (2026-12-06 17:35): the mill village, step 3: the falls set stands on the Wend, · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -376,19 +375,19 @@ Written 2026-12-07 17:35 by `tools/manage.py` from `origin/main` (7d674ce), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 17:34", "rate": 0.0154, "share": 3.86, "source": "measured from 478 readings", "spent": 0.0, "usd_today": 878.84, "week": 15.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:34)
+## Process (today since 00:00, measured to the newest commit, 17:35)
 
-- **Mac**: 4 min idle with an item it may take in the queue, of 22 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 22 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 22 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 22 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 22 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 22 min watched (longest 1 min, from 17:34)
+- **Mac**: 4 min idle with an item it may take in the queue, of 23 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 23 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 23 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 23 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 23 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 23 min watched (longest 1 min, from 17:34)
 
 Items unclaimed over 10 minutes after they were queued: 184 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1055 min unclaimed, **1055 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 789 min unclaimed, **789 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1056 min unclaimed, **1056 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 790 min unclaimed, **790 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -422,7 +421,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 289 (2026-12-07 01: a dismissed keeper leaves the `npcs` group at once, because `queue_free` waits for the end of the frame.
 - Iteration 313 (2026-12-07 07: The motorcycle and the dirt bike get the same share through the same function (the design left two wheels for later);
 - Iteration 323 (2026-12-07 08: Raising the loft would change how every shot arcs, so that is left for walaby to say (below).
-- Iteration 335 (2026-12-07 09: The other three (open, on the surface) have no bed: an open platform's own sound is for later.
 - Iteration 341 (2026-12-07 10: **H6 metro**: on the Ditch line's platform at Yards, it waits for a train with its doors open and walks in.
 - Iteration 345 (2026-12-07 11: `tools/handplay.gd` H2, a guest's view: after the guest's three clicks the host waits for the person to be up again, has them block a blow from in front, and tells the guest.
 - Windows 121 (2026-12-07 11: a `Model` child would stand still where the stand-in moves, so it is left for when the lever can throw a model's handle (a small change in the Mac's `sluice.gd`: find `Model/Handle`).
