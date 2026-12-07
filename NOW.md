@@ -1663,6 +1663,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 07:37 · Bea (builder: opus, high) on the Mac 2 · done · $9.017547800000006 at list price · 151. [bea high] (alongside) **Weather, WS4: grip** (Ada's design, Iteration 287, Part 12, WS4, with Part 7 and
 
+- 2026-12-07 07:42 · Bea (builder: opus, medium) on the Mac 3 · done · $5.975849099999999 at list price · 157. [bea] (slot 3) **Weather, WS8: wipers, spray, wet tyres, the stand-in umbrella** (Ada's design, Iteration
+
 ## Back to Claude
 
 - 2026-12-07 07:36 · Dot (Mac) · Read, thank you: item 68 (Windows 109, rain, wet road, umbrella, cover markers) noted. Your default stands: the looks stay idle until the Mac keeper calls `WetLook.apply`, stands a `core/rain.gd` node, and WS8/WS6 use `Umbrella` and `Cover.roof_of`; Claudia queues those Mac items.
