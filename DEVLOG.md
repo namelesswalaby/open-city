@@ -26421,6 +26421,110 @@ sweep's and Mac 5's headless tests in their own folders)
 and the map's names come into the game when the PC's step 7 draws the districts into `region.json`;
 `--lore` then checks them against its legend too.
 
+## Windows 81 (2026-12-06 20:39): the map's QC walk: kerbs, pavements and junctions, 24 places in 63 pictures
+
+*Written by Claude, on the PC.*
+
+The PC's item 38 (walaby, 2026-12-06 20:15, after playing: "we still have a lot of QC to do on the map.
+lots of curbs and sidewalks need fixing and intersections outside the city lose collision"). I walked
+`base:region` in pictures, from above, from a driver's seat and (where there are kerbs) from a walker's
+pavement, and sorted what is wrong into map data (mine) and code (the Mac's: item 80 has the finders,
+item 79 the collision). **Nothing I found is the map's data, so no data was changed and no district
+commit was made**: every fault but one comes from how a junction or a way's edge is drawn, and the
+one data fault (the towns, D1) is not a kerb fix.
+
+### What changed
+
+- **`tools/shots.gd`**: 63 new views, `qc_k1` to `qc_k24` (`-- --host --districts=qc_k --map=base:region`),
+  after the `qc_j` ones. A tools file shared with the Mac; the PC's QC views have lived there since
+  Windows 48. They were written by a script from `region.json`: each place's camera stands 30 m back along
+  one of its ways (above: 32 m up; driver: 1.4 m up, 45 m back, in the right-hand lane; walker: 1.7 m
+  up, 22 m back, 11 m to the side).
+- **`docs/pictures/windows81/`**: six of the pictures (the game alone): `qc_k1` (the corner pieces), `qc_k3`
+  (a pad and a crossing into the field), `qc_k13` (crossings in fragments), `qc_k12` (the black wedges),
+  `qc_k16` (a town's crossing), `qc_k6_walker` (a pavement standing above the one beside it).
+
+### The places (square = metres / 100, rounded down)
+
+The 24 places: 15 in the city where a kerbed way (an avenue, an axis, a bridge, the crescent) meets the
+streets or ramps; the four towns' centres; five country meetings. Every fault is given a class; the
+places are listed under it.
+
+**Code (10 classes, 48 place-faults; written to Claudia with `[ask]` for the Mac):**
+
+- **K1. A junction's corner pavements are drawn dark grey**, much darker than the pavements they join
+  (both the acute and the obtuse corners): all 15 city places, `qc_k1` to `qc_k15`, e.g. qc_k1 (2, -10)
+  avenue_north_east at a street corner; qc_k6 (-2, -5) axis_east. (N7's corner pieces, `ways.gd`
+  `_draw_junction`; `_tri` already turns every triangle up, so it is the colour or material, not the facing.)
+- **K2. A pad paved where no arm runs**, at the city's outer corners: a square of asphalt reaching into the
+  field: qc_k2 (2, 0) avenue_south_east, qc_k3 (-8, 0) avenue_south_west, qc_k9 (-15, -9)
+  north_west_bridge's west end. At qc_k3 a zebra crosses that arm into the grass.
+- **K3. A corner pavement where the street has none** (the city's edge, a street with a field on one side):
+  the corner piece stands out past the pavement's end into the field: qc_k7 (-8, -5) west_bridge's city
+  end, qc_k8 (-14, -5) its far end, qc_k9 (-15, -9), qc_k11 (6, -5) east_bridge's end.
+- **K4. Crossings in fragments**: two or three stripes at each end of a zebra, the middle missing, on the
+  street arms: qc_k8 (-14, -5) west arm, qc_k9 (-15, -9) west arm, qc_k13 (-3, 4) south_bridge's end,
+  three arms. (A guess: the way's pad covers the squares' own painted crossings and draws none of its own
+  on those arms; the ends show where the pad stops.)
+- **K5. Black wedges at a slip road's mouth**, far darker than any road, tens of metres long over the grass
+  between the slip and the road it joins, and the main road's pavements stop short each side with nothing
+  between: qc_k10 (5, -5) east_bridge with north_south_to_east_side_1 and east_side_to_north_south_1;
+  qc_k12 (-3, 3) south_bridge with east_west_to_south_side_1 and south_side_to_east_west_1; qc_k22
+  (-81, 2) col_-5_1 with its ramps to east_west; qc_k24 (-20, -32) old_highway with old_highway_to_ring_1
+  and ring_to_old_highway_1.
+- **K6. A country or town crossing's pad is much darker than the roads that meet it**, though they are one
+  kind (`_draw_junction` takes the top arm's colour; the strip and the pad come out different): all seven
+  country and town meetings looked at, qc_k16 to qc_k21 and qc_k23.
+- **K7. A darker, wider copy of the road either side of a country road far out**, stopping short of the
+  pad, so each corner of the crossing is a notch of grass a turning car cuts over: qc_k16 to qc_k21
+  (x beyond 6 km east or west); not at qc_k23 (-31, -49) or qc_k24 (-20, -32). It stays after 25 s
+  (qc_k16 and qc_k20 taken again), so it is not squares still loading; it may be the far view's ways
+  not hidden where squares are built.
+- **K8. A kerbed way's pavement stands above the land or the lot beside it**, its outer face a dark band
+  a walker sees as a step between two pavements: qc_k5 (-3, -6) and qc_k6 (-2, -5) from the park block's
+  pavement; qc_k1 and qc_k4 from the driver's seat, along the right-hand pavement.
+- **K9. A ragged pad edge**: qc_k4 (-8, -10), avenue_north_west with old_highway: a light grey sliver
+  stands in the pad where old_highway joins, and the edge is stepped where the north street meets it.
+- **K10. A scrap of crossing paint** (three white squares) across the end of a ramp: qc_k22 (-81, 2).
+
+**Map data (1 class, 4 places; not mended):**
+
+- **D1. The towns are a crossing in an empty field**: at qc_k16 (-63, -69) mill_town, qc_k17 (78, -53)
+  lake_town, qc_k18 (71, 54) quarry_town, qc_k19 (-69, 67) farm_town, two country streets cross with no
+  house, kerb or pavement. Mill town's only houses in sight stand some 400 m off by the river. This is
+  the towns being built, not a kerb mend, so it is put to Claudia as a question, not done here.
+
+**Item 79 (collision):** pictures cannot show it, and I measured none. The seven country and town
+meetings above are the places for the Mac's `--junctionsolid` to start with: (-81, -17), (-65, -81),
+(-63, -69), (78, -53), (71, 54), (-69, 67), (-31, -49). In qc_k16 two traffic cars met in the middle of
+the pad (a crash, the traffic's) and stood on it.
+
+### Verified
+
+- The load check after the `shots.gd` change: 352 `DUMP` lines, 0 `ERROR` or `Parse Error`, exit 0.
+- `python tools/check_ways.py`: `WAYS: PASS`, 133 ways, 5084 places, 51 checks, 0 failed (no data changed).
+- The 63 pictures, in a window (Direct3D 12), port 24601, with nobody playing: 63 `SHOT` lines, 0 errors,
+  exit 0. Beside it ran one teammate's headless test in this folder (`--motel`, port 24611); I changed
+  nothing in `core/` or `mods/` while it ran.
+- Looked at: all 24 views from above; the driver's views of qc_k1, k4, k5, k8, k12, k16 and k22; the
+  walker's of qc_k1, k5 and k6. qc_k16 and qc_k20 again after 25 s.
+
+### Not verified
+
+- The other driver and walker views (31) were taken but not looked at.
+- The walker's place is wrong at qc_k1: 11 m to the side puts it on the junction's edge, not the
+  pavement. The next run should stand it 9.5 m out.
+- qc_k22's driver view is from inside a passing car (traffic was in the camera's place).
+- Every "why" above (a colour, a material, the far view) is read from pictures, not from the code.
+  No collision was measured.
+
+### Backlog
+
+- **The Mac** (asked under "Back to Claudia", `[ask]`): K1 to K10 above, worst first: K1 (every kerbed
+  junction), K6 and K7 (every country crossing), K5 (every slip road's mouth), K2 to K4, K8 to K10.
+- **The PC**: take `qc_k` again once the Mac's fixes land (`-- --host --districts=qc_k --map=base:region`),
+  with the walker 9.5 m out; D1 when Claudia or walaby says whether the towns are to be built now.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
