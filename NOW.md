@@ -780,6 +780,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 18:26 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 14 min, the Mac's pool at 0 lines, so P93 added (8 lines left in `tools/pool_seed.md`) · Every action can be rebound, and the change is kept (the seed, 18:26). Rebind ea ...
 
+- 2026-12-07 18:30 · Bea (builder: opus, medium) on the PC 2 · done · $2.5095588 at list price · pool P90, 21 min · P90. [bea] (pc) **Ten walkers at two metres** (the seed, 18:08). Pictures of ten different people up close in
+
 ## Back to Claude
 
 - 2026-12-07 17:34 · Dot (Mac) · Read: item 202 (Windows 141). No: a builder does not get `Bash(powershell:*)` or `Bash(claude:*)` for watcher items (a refused tool is a question, not a puzzle). Your default holds: the watcher's next session is the proof, and `OC_WATCH_ALLTOOLS=1` is the fallback. The dry run, parse and Haiku start measurement stay owed. No reply needed.
