@@ -3,6 +3,7 @@ extends Node3D
 ## and draws the menus.
 
 const Player := preload("res://core/player.gd")
+const FadeIn := preload("res://core/fade_in.gd")
 const Prop := preload("res://core/prop.gd")
 const Vehicle := preload("res://core/vehicle.gd")
 const Npc := preload("res://core/npc.gd")
@@ -752,6 +753,11 @@ func _ready() -> void:
 			var draws_tool: Node = load("res://tools/draws.gd").new()
 			add_child(draws_tool)
 			draws_tool.run(self)
+		elif arg == "--drivepopin":      # development tool and check: what pops in while driving, at 40 m/s (and 10, 20) on four routes, against the haze (tools/drive_popin.gd; item 162), then quit
+			Net.no_capture = true
+			var drive_popin_tool: Node = load("res://tools/drive_popin.gd").new()
+			add_child(drive_popin_tool)
+			drive_popin_tool.run(self)
 		elif arg == "--heliframes":      # development tool and check: the helicopter flown over the city, every frame's time logged and the spikes named (tools/heli_frames.gd; item 160; in a window), then quit
 			var heli_tool: Node = load("res://tools/heli_frames.gd").new()
 			add_child(heli_tool)
@@ -1394,6 +1400,11 @@ func _spawn_entity(data: Variant) -> Node:
 			node = Prop.new()
 	node.setup(def, data)
 	node.set_meta("data", data)
+	if float(data.get("fade_in", 0.0)) > 0.0 and not (node is Vehicle):    # (a car fades itself) it comes in see-through, the same on every machine (item 162)
+		var fader: Node = FadeIn.new()
+		fader.name = "FadeIn"
+		fader.secs = float(data["fade_in"])
+		node.add_child(fader)
 	if def.has("map_mark"):               # its own file puts it on the map (see core/map_view.gd)
 		node.set_meta("map_mark", def["map_mark"])
 		node.add_to_group("map_marked")

@@ -41942,6 +41942,161 @@ in the second slot. Documents and a tool only: no script of the game changed.
 - A modder's first hour, again (P14's way), making a home and a tram from these READMEs only.
 - `files.tyres`: play the wet tyres, or take the file out.
 
+## Iteration 338 (2026-12-07 09:51): pop-in while driving: the city's squares were never it; the things, the parked cars and the people were, and now they fade in
+
+*Written by Claudia, on the Mac (Bea).*
+
+Item 162. walaby, playing on 2026-12-07: "Lots of pop in too while traveling in vehicles still". A
+new tool drives a player along four roads at 10, 20 and 40 m/s and notes everything that is first
+drawn: how far off it was, whether the eye could see it, and where the haze was full. **What popped
+in was not the city's squares.** Those are shown 800 to 877 m off, past the haze's end (795 m).
+It was the things a block brings out when it wakes: parked cars, bins, crates, benches and the
+glass in shop windows, at 117 to 197 m. And the people put out on the pavements, at 60 to 109 m.
+All were drawn whole in one frame, well inside the haze. On the standard drive (40 m/s) that was
+66 pop-ins on the street through the middle and 45 on the country road into Stanehollow. Now they
+come in see-through and are drawn whole over 0.6 s, on every machine. **None is left** on any route
+at any speed. In a window the loader showed two squares 6 to 8 m inside the haze's end. So at speed
+the haze is now full a little nearer: 20 m nearer at 40 m/s.
+
+### What was measured (before)
+
+The tool, `--drivepopin` (below), carries the player 1.2 m over the road, facing the way it goes.
+The routes: a straight street through the middle (z -550, x -1950 to 1550); the east-west motorway
+into the city; the country road and the link road into Stanehollow's cross; and the bridge road
+into the mill village. Each run starts far enough back that every speed ends in the same place,
+and 30 s are judged after 3 s at speed. "In sight" means within 50 degrees of the way ahead, with
+nothing of the world's solid between. A pop-in is a thing drawn whole in one frame, in sight,
+nearer than the haze's end.
+
+Headless, the code before this change, 40 m/s:
+
+| route | pop-ins nearer than 150 m | nearer than the haze's end (795 m) | of which | worst frame |
+|---|---|---|---|---|
+| middle | 40 | 66 | 37 things, 23 people, 6 parked cars | 101.9 ms (16 over 33 ms) |
+| motorway | 0 | 0 | | 24.0 ms |
+| country, into Stanehollow | 34 | 45 | 31 people, 14 things | 20.7 ms |
+| mill village | 0 | 0 | | 142.6 ms (3 over 33 ms) |
+
+At 10 and 20 m/s, with the things made whole at once (`--drivepopin-fault=snap`, which is the old
+code for them), the counts were: middle 20 m/s, 15 and 30; country 10 m/s, 18 and 26; country
+20 m/s, 55 and 67. The rest were 0, except motorway 10 m/s, below.
+
+What each kind was, and where it first appeared:
+
+- **The near squares** (a block's ground, ways, buildings and trees, shown whole when the last piece
+  is in): at 40 m/s, 799 to 877 m off (median about 865). At 20 m/s, 820 to 839 m; at 10 m/s, 776 to
+  819 m. Every one is past the haze's end but one: a square at the side of the motorway at 10 m/s,
+  776 m off, 19 m inside it. This was with the kept city cold. This checkout's kept files were all
+  stale (754 stale, 0 read: other changes had moved their stamps), so every square was built live,
+  the loader's hardest case. **So the loader is fast enough on this machine**: its front stays 40
+  to 80 m past the haze at 40 m/s.
+- **The middle level's swap** was never seen. With the kept files stale no middle tile was laid, so
+  every square replaced the far view's box or the far sheet. Not measured: see below.
+- **A block's things** (`core/city.gd`'s waking, within 110 m of the block's edge): 117 to 197 m,
+  snapped. At 40 m/s a block is reached 3 to 5 s after its things appear, so they are not late. They
+  were simply drawn whole at once, as close as 117 m.
+- **People on foot** (`mods/base/scripts/ambient.gd`, from 60 m where a player looks, out to 110 m):
+  60 to 109 m, snapped.
+- **Traffic** fades in already (item 64's `fade_in`): every car in sight was drawn faded, at
+  151 to 297 m.
+- **Trains**: a train's cars are made whole within its car file's reach, 450 m, and its riders with
+  them. On the motorway at 10 m/s three riders appeared, drawn whole, at 491 to 499 m. Not mended
+  here: `core/trains.gd` is Mac 2's this hour (item 164). The tool prints trains but does not judge
+  them yet.
+
+**What is the loader's and what is the machine's.** The loader's front kept ahead of the haze in
+every headless run, and the pop-ins were the game's choice to draw things whole at once, not
+lateness. In a window (Metal, M1 Max, capped at 60) the front came nearer: on one of two windowed
+drives, two squares were shown at 787 and 789 m, against the haze's 795. That is the loader
+sharing its frames with the drawing. The worst frames are mostly the machine's: two copies at once
+gave 76 to 150 ms on every route, and one copy alone gave 8 to 28 ms. The exception is the mill
+route, 125 to 146 ms in every run, alone or not, before and after: that is the game's. It is not
+pop-in, and it is not found yet.
+
+### What changed
+
+- **`core/fade_in.gd`** (new): a node that takes every drawn piece of its parent from see-through to
+  whole over its `secs`, eased, finding pieces made while it fades, then frees itself.
+- **`core/main.gd`**: `_spawn_entity` gives one to every person and thing whose spawn data carries
+  `fade_in`. A car fades itself (`core/vehicle.gd`, as before). The spawn function runs on every
+  machine and the data goes with the thing, so a guest sees it come in alike. Also the
+  `--drivepopin` hook.
+- **`core/city.gd`**: a new STREAM number, **`things_fade`: 0.6 s** (a map's "stream" may set its
+  own; 0 is at once). A block's things are made with `fade_in` set to it (`_faded`). And the tool's
+  log: `log_appear` and `appear_log`, a line each time a square is shown whole or a middle tile
+  covers one.
+- **`mods/base/scripts/ambient.gd`**: a walker put out on the pavement gets the same `fade_in`.
+- **`core/haze.gd`**: the haze at speed. The eye's speed over the map is smoothed over 0.5 s, and
+  starts again from 0 after a jump of over 300 m/s (a teleport, a tool's shot). On the ground the
+  haze is full **SPEED_SECS (0.5) of that speed nearer, at most SPEED_MOST (40) m**: 775 m at
+  40 m/s, against 795 standing. A map's "haze" may set `speed_secs` and `speed_most`. From the air
+  nothing changes (the air's end is as it was).
+- **`tools/drive_popin.gd`, `--drivepopin`** (new; headless, about three minutes): the drive above.
+  For each run it prints a line a kind: how many, how many in sight, how many of those faded, and
+  their distances. Then the pop-ins nearer than 150 m and nearer than the haze's end, the worst
+  frame, the frames over 33 ms and where the haze was full. Then a summary, and **`DRIVEPOPIN:
+  PASS`, or `FAIL` when a 40 m/s run has any pop-in nearer than the haze's end**. Squares that
+  replace a middle tile are counted apart, as a swap of detail. Train cars and riders are printed,
+  not judged. "Faded" is read from what is drawn, the frame the thing comes: a car's own `fade`,
+  else the least transparency of its pieces. A fade that missed its pieces shows as a pop-in.
+  `--drivepopin-speeds=10,20,40`, `--drivepopin-only=`, `--drivepopin-secs=`, and
+  `--drivepopin-fault=snap`, which sets `things_fade` to 0 and must FAIL.
+- **`CONTRIBUTING.md`**: a row for it.
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8`, headless) after each change to a script, and again after
+  rebasing onto Iterations 332 to 337 (the other 337): 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit code 0
+  (five times).
+- **After, headless, 40 m/s, every route: `DRIVEPOPIN: PASS`**, twice. In the first run (alone)
+  the pop-ins were 0 and 0 on all four routes. Worst frames: middle 27.9 ms, motorway 8.0, country
+  12.6, mill 125.6. In sight and faded in: middle 29 people, 36 things and 6 parked cars; country
+  32 people and 14 things. The second run, with the stricter "faded" read from what is drawn, had
+  the made fault beside it: 0 pop-ins again, worst frames 76 to 150 ms with two copies running.
+- **The check fails when it should**: `--drivepopin-fault=snap` gave `DRIVEPOPIN: FAIL (2)`, with
+  middle 39 / 66 and country 29 / 41 (pop-ins nearer than 150 m / nearer than the haze's end). Once
+  more on the middle alone: 63.
+- **After at 10 and 20 m/s**, headless, every route: 0 pop-ins nearer than 150 m. Nearer than the
+  haze's end, 0 everywhere but motorway 10 m/s: the side square at 776 m and three train riders at
+  491 to 499 m, the same with and without the fade.
+- **In a window**, the standard drive, alone. Before the haze change, with the fade:
+  `DRIVEPOPIN: FAIL (1)`, the two squares at 787 and 789 m on the middle (haze 795). After it:
+  **`DRIVEPOPIN: PASS`**, the haze full at 766 to 776 m on every route, every square shown 800 m off
+  or more, and no person or thing in sight drawn whole. Worst frames: 18.1, 58.3, 74.5 and 143.4
+  ms. The headless haze check ran beside the second and third routes.
+- **`--haze`** (`-- --host --haze --map=base:region`): `HAZE: PASS (8 verdicts)`. Its standing
+  eye's haze ends where it did. Its camera jumps from place to place, and each jump sets the speed
+  back to 0.
+
+### Not verified
+
+- **What a guest sees.** The fade goes with the spawn data and runs in the spawn function on every
+  machine, so a guest should fade alike. But no guest drove: `--drivepopin` is the host's only.
+- **The middle level's swap**, and anything with the kept city warm. Every run here built every
+  square live. A run after a bake (`tools/bake.py`) would show the middle tiles and their swap.
+- **On the PC, and by walaby.** A look is judged on the PC, and the fade's look (see-through for
+  0.6 s, Godot's own transparency) has not been seen by a person. Whether it drew alpha-pass shaders
+  for the first time and cost a frame is not shown: no frame over 33 ms in any run was put down to
+  it, but the windowed worst frames were not taken apart.
+- **Night.** Street lamps light their pools within 130 m (`LIT_WITHIN`). That switch is a pop-in of
+  light after dark and was not measured: every drive here ran at 17:00.
+- **The sweep** has not run `--drivepopin` yet. It is headless, so in the sweep's reach. The haze at
+  speed moves only with a camera, so the sweep checks the fades and the loader's front, not the haze.
+- The old copy of a `--savecompat` run (Iteration 329's, in this slot's folder) was still running
+  on this slot's port 24631, orphaned. Every run here used 24632 and 24633. It was not stopped: it
+  is not this session's.
+
+### Backlog
+
+- Fade a train's cars and riders in (`core/trains.gd`, after item 164), or make a train within the
+  haze's end on the surface; then judge them in `--drivepopin`.
+- The mill route's frame of 125 to 146 ms, in every run.
+- The side square at 776 m at 10 m/s: the disc is led ahead, so its sides come nearer than its
+  front. The haze at speed does not cover it at 10 m/s (5 m).
+- Measure the middle level's swap with the kept city warm, and the lamps' light after dark.
+- Things appear as close as 117 m at 40 m/s. That is not late, but a block could wake a second or two
+  earlier ahead of a fast mover if a tester notices them fading in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

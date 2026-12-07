@@ -128,6 +128,7 @@ const STREAM := {
 	"idle_speed": 6.0,     # ...and in play bakes a piece a frame when the loader has nothing to do and nobody is faster than this (m/s)
 	"middle_far": 2000.0,  # the middle level (core/middle.gd; the kept city, step 6) is drawn out to this many metres; 0: none
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
+	"things_fade": 0.6,    # seconds a block's things (parked cars, bins, benches, glass) and the walkers put out near a player come in over, see-through to whole, instead of snapping into sight (item 162: they were the pop-in while driving, 60 to 200 m off, well inside the haze; core/fade_in.gd); 0: at once
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
 const ROUTES_PENDING := 1        # a waking block's stage while its routes are worked out on another thread
@@ -255,6 +256,8 @@ var middle: Dictionary = {}      # the middle level's state (core/middle.gd, beg
 var _mask_stale := false
 var far_ways: Dictionary = {}    # the map's ways seen from far off, one mesh (FarView.build_ways); {} for none
 var far_groups: Dictionary = {}  # a group of cells (FarView.group_of) -> [the node of its cells' own stand-ins, the node of the group drawn whole, its cells]
+var log_appear := false          # tools/drive_popin.gd: while true, appear_log gets [what, square, a middle tile held it, its far box showed] each time a near square is shown whole ("square") or a middle tile covers one ("middle")
+var appear_log: Array = []
 
 
 func setup(m: Node, map_def: Dictionary) -> void:
@@ -1817,6 +1820,8 @@ func _build_step(k: Vector2i) -> bool:
 	if float(b["ms"]) > float(stats.get("slowest_ms", 0.0)):
 		stats["slowest_ms"] = float(b["ms"])
 		stats["slowest"] = "%s at %s: %s ms" % [cell["block_id"], k, ", ".join(b["parts"])]
+	if log_appear:
+		appear_log.append(["square", k, mid_on.has(k), far.has(k) and far[k].visible])
 	_far_show(k, false)
 	stats["loads"] += 1
 	_note_job("built %s %s in %.0f ms" % [cell["block_id"], k, float(b["ms"])])
@@ -1838,6 +1843,8 @@ func _far_show(k: Vector2i, show: bool) -> void:
 ## while one does (core/middle.gd).
 func middle_cover(k: Vector2i, on: bool) -> void:
 	if on:
+		if log_appear and not mid_on.has(k) and not _near_in.has(k):
+			appear_log.append(["middle", k, false, far.has(k) and far[k].visible])
 		mid_on[k] = true
 	else:
 		mid_on.erase(k)
@@ -2193,7 +2200,7 @@ func _activate(k: Vector2i) -> void:
 	cell.erase("waking")                 # (routes still being worked out on another thread are thrown away when they arrive)
 	var todo: Array = w["todo"]
 	for n in range(int(w["next"]), todo.size()):
-		main.spawn_entity(todo[n])
+		main.spawn_entity(_faded(todo[n]))
 		if w["restoring"]:
 			stats["restored"] += 1
 	var ended := Time.get_ticks_usec()
@@ -2233,7 +2240,7 @@ func _wake_step(k: Vector2i) -> void:
 	var todo: Array = w["todo"]
 	while int(w["next"]) < todo.size() and Time.get_ticks_usec() - began < THINGS_BUDGET_USEC:
 		var one := Time.get_ticks_usec()
-		main.spawn_entity(todo[int(w["next"])])
+		main.spawn_entity(_faded(todo[int(w["next"])]))
 		var took := (Time.get_ticks_usec() - one) / 1000.0
 		if took > 5.0:               # (tools/ahead.gd, A7: which things are slow to make)
 			var slow: Dictionary = stats.get("slow_spawns", {})
@@ -2248,6 +2255,17 @@ func _wake_step(k: Vector2i) -> void:
 	if int(w["next"]) >= todo.size():
 		cell.erase("waking")
 		_woke(k, float(w["ms"]), "routes %.1f, things %.1f ms" % [float(w["routes_ms"]), float(w["ms"]) - float(w["routes_ms"])])
+
+
+## A block's thing as it is made near a player: with "fade_in" (STREAM.things_fade seconds) so that
+## it comes in see-through on every machine (core/fade_in.gd; a car fades itself, core/vehicle.gd).
+func _faded(data):
+	var secs := float(stream.get("things_fade", 0.0))
+	if secs <= 0.0 or not (data is Dictionary) or (data as Dictionary).has("fade_in"):
+		return data
+	var d: Dictionary = (data as Dictionary).duplicate()
+	d["fade_in"] = secs
+	return d
 
 
 ## A block whose routes have come back from the other thread is carried on with, on the

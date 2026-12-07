@@ -562,6 +562,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			return false
 		stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
 	var data := {"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true}
+	if float(city.stream.get("things_fade", 0.0)) > 0.0:
+		data["fade_in"] = float(city.stream["things_fade"])     # (comes in see-through, not snapping into sight: item 162)
 	if people != null:
 		if who == 0:
 			who = int(people.who_for(city.cell_of(at)))

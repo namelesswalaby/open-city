@@ -4,14 +4,15 @@ extends Node
 ##
 ## On the ground the haze is as it always was: it begins at a quarter of the view distance
 ## R and is at its thickest (THICK) at R - 5, where real squares stop being built, so a
-## square is never seen being built. As the eye rises above the ground under it, from LOW to
+## square is never seen being built; at speed it is thickest SPEED_SECS of the eye's speed
+## nearer still (at most SPEED_MOST metres: 20 m at 40 m/s), as the loader's front lags. As the eye rises above the ground under it, from LOW to
 ## HIGH metres (eased), the haze's end moves out to FAR x R and its thickest thins to
 ## THIN_AIR: the far view (core/far_view.gd, with the ways since iteration 138) is what is
 ## seen out there, and from that height it carries the city.
 ##
 ## Each machine works this out for its own camera, every drawn frame: it is a look, not a
 ## world setting, so the host decides nothing here. A map may give its own numbers under
-## "haze" (keys "low", "high", "far", "thin_air"), as it does its "stream" numbers.
+## "haze" (keys "low", "high", "far", "thin_air", "speed_secs", "speed_most"), as it does its "stream" numbers.
 ## The end is held a little short of the camera's far clip, so that the clip is never seen
 ## as an edge in clear air (at R over about 830 m the end is the clip's, not FAR x R).
 ##
@@ -23,6 +24,11 @@ const FAR := 3.0           # the haze's end in the air, in view distances (walab
 const THICK := 0.8         # how much the haze hides at its thickest, on the ground (main.gd's FAR_HAZE)
 const THIN_AIR := 0.55     # the same, in the air
 const CLIP_ROOM := 5.0     # metres the haze's end stays short of the camera's far clip
+const SPEED_SECS := 0.5    # at speed the ground's haze is full this many seconds of the eye's speed nearer (item 162: in a window at 40 m/s the
+						   # loader showed a few squares 6 to 8 m inside the haze's end; the PS2-era cure, the haze thicker at speed)...
+const SPEED_MOST := 40.0   # ...never more than this many metres nearer
+const SPEED_JUMP := 300.0  # an eye that moved faster than this (m/s) in one frame was put there (a teleport, a tool's shot): its speed starts again
+const SPEED_SMOOTH := 0.5  # seconds the eye's speed is smoothed over
 
 var env: Environment
 var city: Node             # core/city.gd, for the ground's height; null before a game
@@ -31,6 +37,10 @@ var low := LOW
 var high := HIGH
 var far := FAR
 var thin_air := THIN_AIR
+var speed_secs := SPEED_SECS
+var speed_most := SPEED_MOST
+var speed := 0.0           # the eye's speed over the map, smoothed (m/s), from _process
+var _eye_was := Vector3.INF
 var lift := 0.0            # the eye's height above the ground, this frame (for the check)
 var air := 0.0             # 0 on the ground, 1 from HIGH up, eased between
 
@@ -57,6 +67,8 @@ func use_map(map: Dictionary) -> void:
 	high = maxf(float(h.get("high", HIGH)), low + 1.0)
 	far = maxf(float(h.get("far", FAR)), 1.0)
 	thin_air = clampf(float(h.get("thin_air", THIN_AIR)), 0.0, 1.0)
+	speed_secs = maxf(float(h.get("speed_secs", SPEED_SECS)), 0.0)
+	speed_most = maxf(float(h.get("speed_most", SPEED_MOST)), 0.0)
 
 
 func set_view(metres: float) -> void:
@@ -66,8 +78,23 @@ func set_view(metres: float) -> void:
 	apply_at(null)
 
 
-func _process(_delta: float) -> void:
-	apply_at(get_viewport().get_camera_3d() if is_inside_tree() else null)
+func _process(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	_track_speed(cam, delta)
+	apply_at(cam)
+
+
+## The eye's speed over the map, smoothed over SPEED_SMOOTH; 0 again after a jump.
+func _track_speed(cam: Camera3D, delta: float) -> void:
+	if cam == null or delta <= 0.0:
+		return
+	var eye := cam.global_position
+	var step := Vector2(eye.x - _eye_was.x, eye.z - _eye_was.z).length() / delta if _eye_was.is_finite() else INF
+	_eye_was = eye
+	if step > SPEED_JUMP:
+		speed = 0.0
+		return
+	speed = lerpf(speed, step, minf(1.0, delta / SPEED_SMOOTH))
 
 
 ## Set the haze for an eye (a camera; null: on the ground). Returns the haze's end.
@@ -81,7 +108,7 @@ func apply_at(cam: Camera3D) -> float:
 		lift = eye.y - (city.height(eye.x, eye.z) if city != null else 0.0)
 		clip = cam.far
 	air = smoothstep(low, high, lift)
-	var ground_end := view - 5.0
+	var ground_end := view - 5.0 - minf(speed * speed_secs, speed_most)
 	var air_end := minf(view * far, clip - CLIP_ROOM)
 	var end := lerpf(ground_end, maxf(air_end, ground_end), air)
 	var density := lerpf(THICK, thin_air, air)

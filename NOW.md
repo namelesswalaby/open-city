@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
-- Mac 4 · item 162, pop-in while driving: measure and the cheap cures · core/ (the loader, haze), a check in tools/ · since 2026-12-07 09:21
 - Mac 3 · item 159, nothing stands in a lane: a check of fixed things against the roads · a new check in tools/, a line in the sweep · since 2026-12-07 09:28
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 09:42
 - Mac 2 · pool P53: Fire and explosions with a crowd, ten minutes (Claudia, 08:50). A host and a guest, a crowd at 300, ... · the files its item names · since 2026-12-07 09:52
