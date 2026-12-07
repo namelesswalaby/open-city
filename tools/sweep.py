@@ -95,8 +95,9 @@ def command(c, wt, port, gd, broken=False):
     if "cmd" in c:
         return [a.replace("{godot}", gd).replace("{port}", str(port)) for a in c["cmd"]], None
     extra = list(c.get("break", [])) if broken else []
-    host = [gd, "--headless", "--path", wt, "--", "--port=%d" % port] + c["args"] + extra
-    guest = [gd, "--headless", "--path", wt, "--", "--port=%d" % port, "--join=127.0.0.1"] + c["guest"] if c.get("guest") else None
+    pre = list(c.get("godot", []))      # Godot's own switches, before `--` (e.g. --fixed-fps 60: Iteration 232)
+    host = [gd, "--headless"] + pre + ["--path", wt, "--", "--port=%d" % port] + c["args"] + extra
+    guest = [gd, "--headless"] + pre + ["--path", wt, "--", "--port=%d" % port, "--join=127.0.0.1"] + c["guest"] if c.get("guest") else None
     return host, guest
 
 
@@ -198,31 +199,55 @@ def quiet_enough(cores, load):
     return load <= cores / 2.0
 
 
-def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_open, load=None, alone_wait=None):
-    """Run each check, as many at once as the cores allow, longest first; then the 'alone' ones (those that judge
-    time: frame costs, a fire within 6 s), one at a time with nothing else of the sweep beside them, each waiting
-    up to alone_wait seconds for the rest of the machine to quiet down. Returns {name: result}."""
+def expected(checks, earlier):
+    """{name: seconds it took in the last sweep that ran it whole} from earlier sweeps, oldest first; a check never
+    run is given its time limit. The scheduler starts the longest first by this, not by the limit (Iteration 232:
+    shells, 210 s every sweep under the default limit of 300, started 14 minutes in and was the last to end)."""
+    est = {c["name"]: c["secs"] for c in checks}
+    for r in earlier:
+        if r.get("broken"):
+            continue
+        for n, x in r.get("checks", {}).items():
+            if n in est and x.get("verdict") in ("PASS", "FAIL") and x.get("seconds"):
+                est[n] = x["seconds"]
+    return est
+
+
+def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_open, load=None, alone_wait=None, est=None):
+    """Run each check, as many at once as the cores allow, longest first (by est, its seconds last time, else its
+    limit); then the 'alone' ones (those that judge time: frame costs, a fire within 6 s), one at a time with
+    nothing else of the sweep beside them, each waiting up to alone_wait seconds for the rest of the machine to
+    quiet down. Returns {name: result}."""
     os.makedirs(logdir, exist_ok=True)
     gd = godot()
     cores = cores or os.cpu_count() or 4
     load = load or (lambda: os.getloadavg()[0])
     alone_wait = ALONE_WAIT if alone_wait is None else alone_wait
-    order = lambda c: -c["secs"] * c.get("weight", 1)
+    est = est or {}
+    order = lambda c: (-est.get(c["name"], c["secs"]), -c.get("weight", 1))
     todo = sorted([c for c in checks if not c.get("alone")], key=order)
     last = sorted([c for c in checks if c.get("alone")], key=order)
     running, done, free_ports = [], {}, list(range(PORT0, PORT0 + 400, 2))
     held = False
     waited = None
+    since = [0.0]
+    def hold(on):
+        """A window opened (on) or closed: log it, with how long the sweep was held (Iteration 232: the holds were
+        logged when they began and never when they ended, so what they cost could not be read)."""
+        if on:
+            since[0] = time.time()
+            log("SWEEP: a copy of the game with a window is running: starting nothing until it closes")
+            return True
+        log("SWEEP: the window closed: held %d s" % (time.time() - since[0]))
+        return False
     while todo or running or last:
         if not todo and not running:
             # the alone part: one check, nothing of the sweep beside it
             if window():
-                if not held:
-                    log("SWEEP: a copy of the game with a window is running: starting nothing until it closes")
-                held = True
+                held = held or hold(True)
                 time.sleep(sleep)
                 continue
-            held = False
+            held = held and hold(False)
             waited = waited if waited is not None else time.time()
             if not quiet_enough(cores, load()) and time.time() - waited < alone_wait:
                 time.sleep(sleep)
@@ -246,11 +271,9 @@ def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_op
                 log("SWEEP: %-22s %s (%d s)%s" % (r.c["name"], res["verdict"], res["seconds"], " " + res["why"] if res["why"] else ""))
         if todo:
             if window():
-                if not held:
-                    log("SWEEP: a copy of the game with a window is running: starting nothing until it closes")
-                held = True
+                held = held or hold(True)
             else:
-                held = False
+                held = held and hold(False)
                 mine = sum(r.c.get("weight", 1) for r in running)
                 room = capacity(cores, load(), mine) - mine
                 while todo and (room >= todo[0].get("weight", 1) or not running):
@@ -361,8 +384,8 @@ def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=
     on = [c for c in checks if not c.get("off")]
     log("SWEEP: %s: %d checks (%d left out), %d cores" % (commit[:7], len(on), len(checks) - len(on), cores or os.cpu_count()))
     logdir = os.path.join(out, "logs", commit[:7])
-    first = run_all(on, WT, logdir, broken, cores)
     earlier = [r for r in results(out) if r.get("commit") != commit]
+    first = run_all(on, WT, logdir, broken, cores, est=expected(on, earlier))
     again = [c for c in on if rerun and needs_rerun(c["name"], first[c["name"]], earlier)]
     second = {}
     if again:
@@ -522,7 +545,23 @@ def selftest():
     check("an alone check waits while the machine is busy", quiet_enough(8, 4.0) and not quiet_enough(8, 4.5) and len(looks2) > 8)
     stuck = run_all([mk("a3", True, 20)], d, os.path.join(d, "stuck"), cores=8, sleep=0.1, window=lambda: False, load=lambda: 99.0, alone_wait=0.5)
     check("a machine that stays busy delays an alone check, never stops it", stuck["a3"]["verdict"] == "PASS" and stuck["a3"]["load"] == 99.0)
-    timing = {"twocopy", "ahead", "arrive", "standing", "hurtcost", "country"}
+    # the order: longest first by the seconds it took last time, not by its limit (Iteration 232)
+    hist = [{"commit": "c" * 40, "finished": "1", "checks": {"lim": {"verdict": "PASS", "seconds": 300}, "late": {"verdict": "PASS", "seconds": 5}}},
+            {"commit": "d" * 40, "finished": "2", "broken": ["lim"], "checks": {"lim": {"verdict": "FAIL", "seconds": 999}}},
+            {"commit": "e" * 40, "finished": "3", "checks": {"lim": {"verdict": "PASS", "seconds": 2}, "late": {"verdict": "OFF", "seconds": 0}}}]
+    ex = expected([{"name": "lim", "secs": 300}, {"name": "late", "secs": 60}, {"name": "new", "secs": 77}], hist)
+    check("expected: the last whole sweep's seconds; a broken sweep and OFF skipped; never run, its limit", ex == {"lim": 2, "late": 5, "new": 77})
+    seq = [mk("big_limit", False, 50), mk("long_last", False, 10)]
+    got3 = run_all(seq, d, os.path.join(d, "order"), cores=3, sleep=0.1, window=lambda: False, load=lambda: 0.0, est={"big_limit": 1, "long_last": 30})
+    sp3 = {n: float(dict(l.split() for l in got3[n]["tail"] if l[:2] in ("B ", "E "))["B"]) for n in got3}
+    check("the shared checks start longest-last-time first, whatever their limits", sp3["long_last"] < sp3["big_limit"])
+    hf, gf = command({"name": "f", "args": ["--host", "--roll"], "guest": ["--roll"], "godot": ["--fixed-fps", "60"]}, "/w", 5, "g")
+    check("a check's godot switches go before `--`, on host and guest", hf[:6] == ["g", "--headless", "--fixed-fps", "60", "--path", "/w"] and gf[:4] == ["g", "--headless", "--fixed-fps", "60"])
+    check("no alone check runs faster than the clock (--fixed-fps)", not any("--fixed-fps" in c.get("godot", []) for c in checks if c.get("alone")))
+    clocked = {"skate", "traffic", "bodies"}       # they judge or wait by Time.get_ticks_msec (Iteration 232)
+    check("no check that reads the wall clock runs faster than it: " + ", ".join(sorted(clocked)),
+          not any("--fixed-fps" in c.get("godot", []) for c in checks if c["name"] in clocked))
+    timing = {"twocopy","ahead", "arrive", "standing", "hurtcost", "country"}
     check("the checks that judge time are marked alone: " + ", ".join(sorted(timing)), timing <= {c["name"] for c in checks if c.get("alone")})
     check("nothing starts while a window is open", len(looks) >= 3 and time.time() - t0 >= 0.6)
     check("the log's tail is kept", got["ok"]["tail"][-1] == "OK: PASS")

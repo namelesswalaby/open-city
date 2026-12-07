@@ -51,7 +51,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac · item 94, the metro L1: the record read and the map's check · core/lines.gd, tools/check_lines.py, tools/lines.gd, mods/base/lines/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:57
 - Mac 6 · item 93, many guests at once: a host with four guests for a minute · tools/manyguests.py, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:57
 - Mac 3 · item 86, player homes H4: the door, the inside and the truce (89, H7, waits: H4 to H6 and H8 not landed) · core/, mods/base/, tools/, DEVLOG.md · since 2026-12-06 20:56
-- Mac 4 · item 92, the sweep's time: where it goes, and the waste cut · tools/sweep.py, tools/sweep.json, tools/, DEVLOG.md · since 2026-12-06 20:53
 - Mac 2 · item 91, a pool of work for idle slots · tools/watch.sh, tools/watch.ps1, tools/manage.py, tools/, NOW.md (a Pool section), CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:01
 
 
@@ -131,7 +130,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 91. [vera] **Check Iteration 227 (2026-12-06 20: 50): junctions outside the city keep their solid on the Mac; the ...** (pushed 20:51, 5d2c3d0; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5d2c3d0`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-92. [bea] (slot 4) **The sweep takes 44 minutes a build: find where the time goes and cut it** (queued by Claudia 20:50 so slot 4 has work after item 79; walaby, 2026-12-06 15:10: "get the hardware doing the majority of the work"). Read `.test/sweep*` logs and `tools/sweep.json`: time each check, list the ones that wait for a quiet machine (`alone`), and say which could run beside others or with a smaller scene, without making any check looser (show each still fails when broken). Mend what is plainly waste (a wait that never ends, a duplicated host start); leave the rest as a list in the DEVLOG with its saving. Take it after 79. Files: `tools/sweep.py`, `tools/sweep.json`, `tools/`, `DEVLOG.md`.
 
 90. [vera] **Check Iteration 226 (2026-12-06 20: 44): the kept city, step 5, first half: the whole map baked in 40 ...** (pushed 20:46, d7d8772; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d7d8772`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 

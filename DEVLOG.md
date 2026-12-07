@@ -28094,6 +28094,108 @@ measured):**
 listed above for a next Mac item, with K3's corner piece and a K8 count beside them. The PC's item 38 (the map's QC walk, with pictures) can now check
 its places against `.test/kerbs/base_region.txt`.
 
+## Iteration 232 (2026-12-06 21:02): the sweep's time: nine checks run faster than the clock, the same verdicts
+*Written by Claudia, on the Mac (Mac 4, Bea).*
+
+Queue item 92. The sweep took 44 minutes a build (walaby, 2026-12-06 15:10: "get the hardware doing the
+majority of the work"). I read the last four whole sweeps (`.test/sweep/*.json`) and the newest one's log
+(`eb1ddfe`, Iteration 221, 19:38 to 20:23).
+
+### Where the 44 minutes went (sweep `eb1ddfe`)
+- **The shared part, 19.5 minutes** (19:38:46 to 19:58:08), 6140 core-seconds. A check's time is nearly
+  the same in every sweep (shells 210 s four times out of four, vehicles 352 to 354, flight 237 to 238). So
+  the long ones are not short of CPU: they run **in real time**, physics frame by physics frame against the
+  clock. The longest: roll 619 s, bridges 420, vehicles 352, flight 237, waytraffic 233, shells 210, shove
+  184, footways 172, slopes 171, traffic 167, bodies 152, skate 119.
+- **The `alone` part, 23.5 minutes**, one check at a time with nothing of the sweep beside it:
+  - ahead 883 s
+  - standing 132 s
+  - twocopy 78 s
+  - hurtcost 80 s
+  - country 74 s
+  - arrive 68 s
+  - waiting for a quiet machine before them: 92, 0, 0, 66, 2 and 0 s.
+- **Holds for a window**: a copy with a window held the sweep ten times between 19:45 and 19:59. The log said
+  when each hold began and never when it ended, so what they cost could not be read.
+- **No endless wait and no doubled host start was found.** `load` and `load_solo` look alike, but they are
+  two checks (with a port, and with none). No check ended in a TIMEOUT. Nothing was rerun.
+
+### What changed
+- **`--fixed-fps 60` for nine checks that count physics frames, not the clock.** It is Godot's own switch:
+  each frame is 1/60 s of game time, however long it really takes, so the check runs as fast as the core
+  allows. `tools/sweep.json` now has a `godot` key (Godot's switches, put before `--`, on host and guest).
+  The nine are flight, slopes, roll, shove, vehicles, shells, waytraffic, footways and bridges. Their `secs`
+  limits are left as they were.
+- **The shared checks start longest first by the seconds they took last time**, not by their limit
+  (`expected()` in `tools/sweep.py`). Shells, 210 s every time under the default limit of 300, started 14
+  minutes in and ended second to last.
+- **A hold now logs its end and its length** ("the window closed: held N s").
+- `CONTRIBUTING.md`: the sweep's row says both.
+
+### What was verified (headless, on the Mac, port 24631 and up, beside slots 2, 3, 5 and 6's tests)
+- **Each of the nine at `--fixed-fps 60`, against its real-time run in sweep `eb1ddfe`:**
+
+  | check | real time | fixed fps | verdict | its verdict lines |
+  |---|---|---|---|---|
+  | roll | 619 s | 104 s | PASS (42 verdicts) | 112 lines; the lane changes within a few mm (moved 7.108 m against 7.108); flips 22/6/0/4 against 21/7/0/4 |
+  | bridges | 420 s | 74 s | PASS (10) | all 10 the same |
+  | vehicles | 352 s | 42 s | PASS | 62 of 62 |
+  | flight | 237 s | 34 s | PASS | the same take-off, climb, turn, stall, glide and landing figures |
+  | waytraffic | 233 s | 30 s | PASS (7) | the same verdicts; cars and counts differ, as from run to run |
+  | shells | 210 s | 22 s | PASS | 97 of 100 harmed, 60 of 60 laid: the same |
+  | shove | 184 s | 28 s | PASS | 14 of 14 (one crate knocked 2.0 m against 5.1) |
+  | footways | 172 s | 26 s | PASS | the same counts (0 on the motorway) |
+  | slopes | 171 s | 81 s | PASS | 41 of 41 lines |
+
+- **Each that has a break still fails at fixed fps:**
+  - roll `--rollcom=1.0`: `ROLL: FAIL (42 verdicts, 12 failed)`;
+  - bridges `--bridges-no-deck`: `BRIDGES: FAIL` on 8 of 10;
+  - footways `--footways-unguarded`: `FOOTWAYS: FAIL (stranded)`.
+  The other six have no break args. For them the evidence is the verdict lines being the same as at real time.
+- **Left at real time, on purpose:**
+  - the six `alone` checks;
+  - skate: S13 times the use key by `Time.get_ticks_msec`, at most 0.5 s. At fixed fps that is more game
+    frames, so the check would be looser;
+  - traffic: it judges only cars "born" within 150 ms by the wall clock;
+  - bodies: it waits by the wall clock.
+  The selftest refuses `--fixed-fps` on any of these. Shown to fail: with it put on skate, `SWEEP: FAIL: no
+  check that reads the wall clock runs faster than it`.
+- **The order**: a selftest case with two checks and room for one. The longer-last-time one, with the
+  smaller limit, starts first. Shown to fail: with no history (the old order by limit), the other starts
+  first.
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`. The load check: 352 `DUMP`, 0 `ERROR`.
+- **The saving (estimated, not yet measured in a sweep):**
+  - the nine cut about 2650 core-seconds of the shared part's 6140;
+  - the longest shared check is now traffic's 167 s, not roll's 619;
+  - at the same spare cores that is about 11 minutes for the shared part instead of 19.5;
+  - so the sweep should take about 35 minutes instead of 44, most of it the `alone` part.
+
+### What was not verified
+- **No whole sweep has run with this yet.** The sweep restarts itself on a new `tools/sweep.py`, and the next
+  build's result is the measurement. My runs were at normal priority. The sweep's run at nice 19 beside about
+  eight others, so its fixed-fps times will be longer than mine. They will still be well under real time.
+- I did not run `sweep.py run --only=...`. It checks out into `.test/wt_sweep`, the running sweep's own
+  checkout. The `godot` key's argv is checked by the selftest instead, and the runs above used the same
+  switches by hand.
+- Fixed fps under a heavily loaded machine: physics now steps once a frame instead of catching up with
+  several. I take that to be steadier, not looser, but no check measures it.
+
+### Backlog: the rest of the time, with what each would save (none done, because each would make a build's check looser or needs a tool changed)
+- **ahead, 883 s alone (15 of the 23.5 minutes)**:
+  - it drives 5 speeds × 2 lines × 2 frame rates × 40 s, judging frame cost, so it must stay real time and
+    alone;
+  - the city and country lines, or the 60 and 30 fps halves, could be run on alternate builds: about 7
+    minutes saved a sweep, but each build would get half the check. That is walaby's call, not taken;
+  - it has been red (A7 cost, 5 of 110) in each of the last sweeps, so 15 minutes a build go on a known red;
+  - **default**: it stays as it is.
+- **traffic, 167 s**: if its "born" stamp were game time, not `Time.get_ticks_msec`, it could take fixed
+  fps. About 140 s of a core.
+- **skate, 119 s**: the same, if S13 counted frames. About 90 s.
+- **bodies, 152 s at weight 2**: it waits up to 150 s of wall clock for the city to build. It could wait for
+  the builder's queue to empty instead. Up to about 4 core-minutes.
+- **The `alone` waits** (ALONE_WAIT, up to 600 s each): 160 s this sweep. Waiting for half the cores is right
+  while three to five teammates' tests share the machine.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
