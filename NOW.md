@@ -47,6 +47,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 - Mac · item 94, the metro L1: the record read and the map's check · core/lines.gd, tools/check_lines.py, tools/lines.gd, mods/base/lines/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:57
+- Mac 6 · item 93, many guests at once: a host with four guests for a minute · tools/manyguests.py, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:57
 - Mac 3 · item 86, player homes H4: the door, the inside and the truce (89, H7, waits: H4 to H6 and H8 not landed) · core/, mods/base/, tools/, DEVLOG.md · since 2026-12-06 20:56
 - Mac 4 · item 92, the sweep's time: where it goes, and the waste cut · tools/sweep.py, tools/sweep.json, tools/, DEVLOG.md · since 2026-12-06 20:53
 - PC 2 · item 41, a block for the new city: the car dealer · art/, mods/base/blocks/, mods/base/models/, mods/base/districts/, tools/, DEVLOG.md · since 2026-12-06 20:46
