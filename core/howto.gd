@@ -16,6 +16,9 @@ extends CanvasLayer
 ##   pad_also   the same for a pad
 ## A row with no pad binding shows its keys on a pad too, as the list of every control does.
 ## Seen once, it is remembered with the options (core/options.gd, "howto").
+## It is kept whole on the screen (item 170, core/ui.gd keep_fitted): shrunk when the screen
+## is too small for it, and past Ui.FIT_LEAST its rows scroll (the wheel, up and down)
+## instead, for a mod that adds many. tools/fit.gd checks it at every window size.
 ##
 ##     howto.visible_now()   is it up?
 ##     howto.text            what is on it, as plain words (for tests)
@@ -39,7 +42,10 @@ var shown_count := 0             # times it came up this run (for tests)
 var pending := false             # show it when this machine's player is first in the game
 var force_first := false         # (tests) show it at the next first spawn though the options say seen
 var _panel: PanelContainer
-var _body: VBoxContainer
+var _top: HBoxContainer          # the title and the note
+var _scroll: ScrollContainer     # the rows: scrolled only when there are more than a screen holds, shrunk (core/ui.gd, fit)
+var _body: VBoxContainer         # the groups and their rows
+var _foot: VBoxContainer         # the close line
 var _shown := ""                 # the device it was last built for
 
 
@@ -47,21 +53,33 @@ func setup(m: Node) -> void:
 	main = m
 	name = "HowTo"
 	layer = 6                    # over the HUD and the title (the options menu is on 5)
-	var middle := CenterContainer.new()
-	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
-	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(middle)
+	var screen := Control.new()             # (not a CenterContainer: one grows past the screen with a card taller than it, item 170)
+	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(screen)
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", Ui.box(18, 14, Color(Ui.BACK, 0.88)))
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.theme = Ui.theme()
-	middle.add_child(_panel)
+	screen.add_child(_panel)
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 6)
+	_panel.add_child(all)
+	_top = HBoxContainer.new()
+	_top.add_theme_constant_override("separation", 12)
+	all.add_child(_top)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	all.add_child(_scroll)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 6)
-	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_child(_body)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_body)
+	_foot = VBoxContainer.new()
+	all.add_child(_foot)
 	_panel.hide()
 	build()
+	Ui.keep_fitted(_panel, _scroll)
 
 
 func visible_now() -> bool:
@@ -73,7 +91,15 @@ func show_card(reason: String) -> void:
 	why = reason
 	build()
 	_panel.show()
+	_scroll.scroll_vertical = 0
+	Ui.fit(_panel, _scroll)
 	shown_count += 1
+
+
+## Whether some rows are out of sight, to be scrolled to (a mod's many rows on a small screen).
+func scrolls() -> bool:
+	var bar := _scroll.get_v_scroll_bar()
+	return _panel.visible and bar.max_value - bar.page > 1.0
 
 
 func hide_card() -> void:
@@ -107,6 +133,16 @@ func _input(event: InputEvent) -> void:
 		hide_card()                       # (and the game's F1 shows every control)
 		return
 	var on_title: bool = main == null or not main.in_game
+	if scrolls():                          # the wheel, or up and down on the keys or a pad, scroll the rows
+		var step := 0
+		if event is InputEventMouseButton and event.pressed and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			step = -1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1
+		elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			step = -1 if event.is_action_pressed("ui_up") else 1
+		if step != 0:
+			_scroll.scroll_vertical += step * 60
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("pause") or (on_title and (event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton and event.pressed))):
 		hide_card()
 		get_viewport().set_input_as_handled()
@@ -194,13 +230,12 @@ func build() -> void:
 	_shown = _device()
 	var on_pad := _shown != "keys"
 	var kind := _shown if on_pad else ""
-	for old in _body.get_children():
-		_body.remove_child(old)
-		old.queue_free()
+	for box in [_top, _body, _foot]:
+		for old in box.get_children():
+			box.remove_child(old)
+			old.queue_free()
 	var title := str(Controls.howto.get("title", "HOW TO PLAY"))
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 12)
-	_body.add_child(head)
+	var head := _top
 	head.add_child(Ui.label(title, Ui.BIG, Ui.GOLD))
 	var note := Ui.label(str(Controls.howto.get("note", "")), Ui.SMALL, Ui.DIM)
 	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -215,13 +250,13 @@ func build() -> void:
 	if Controls.howto.get("close") is Dictionary:
 		var gap := Control.new()
 		gap.custom_minimum_size.y = 4
-		_body.add_child(gap)
-		words.append(_add_row(Controls.howto["close"], on_pad, kind, Ui.DIM))
+		_foot.add_child(gap)
+		words.append(_add_row(Controls.howto["close"], on_pad, kind, Ui.DIM, _foot))
 	text = "\n".join(words)
 	Ui.hush(_panel)
 
 
-func _add_row(row: Dictionary, on_pad: bool, kind: String, colour: Color = Ui.TEXT) -> String:
+func _add_row(row: Dictionary, on_pad: bool, kind: String, colour: Color = Ui.TEXT, into: Control = null) -> String:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 10)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -230,7 +265,7 @@ func _add_row(row: Dictionary, on_pad: bool, kind: String, colour: Color = Ui.TE
 	line.add_child(what)
 	var markup := row_line(row, on_pad)
 	line.add_child(Ui.line(markup, Ui.SIZE, kind, colour))
-	_body.add_child(line)
+	(into if into != null else _body).add_child(line)
 	var plain := "%s  %s" % [str(row.get("what", "")), Controls.plain(markup, kind)]
 	lines.append(plain)
 	return plain

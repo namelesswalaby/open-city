@@ -356,7 +356,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg.begins_with("--clothes") or arg == "--mapshots":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--stonefarm" or arg == "--stanehollowdusk":
+		elif arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--remap" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -509,6 +509,10 @@ func _ready() -> void:
 			var talk_tool: Node = load("res://tools/talk.gd").new()
 			add_child(talk_tool)
 			talk_tool.run(self)
+		elif arg == "--fit":             # check: every card fits whole on the screen at every window size (tools/fit.gd), then quit
+			var fit_tool: Node = load("res://tools/fit.gd").new()
+			add_child(fit_tool)
+			fit_tool.run(self)
 		elif arg == "--howto":           # development tool, both halves (host and a guest): the how-to-play card (tools/howto.gd), then quit
 			var howto_tool: Node = load("res://tools/howto.gd").new()
 			add_child(howto_tool)
@@ -1973,7 +1977,7 @@ func _build_ui() -> void:
 	add_child(layer)
 
 	# Start menu
-	start_menu = CenterContainer.new()
+	start_menu = Control.new()               # (not a CenterContainer: one grows past the screen with a window taller than it; item 170)
 	start_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(start_menu)
 	MenuTheme.backdrop(start_menu)          # the title screen as a window on a desk (core/menu_theme.gd, its look in mods/base/ui/)
@@ -1981,8 +1985,10 @@ func _build_ui() -> void:
 	box.name = "Menu"                        # (in the window: tools find it by name)
 	box.custom_minimum_size.x = 620                 # (the pixel font runs wide: Windows 63)
 	box.add_theme_constant_override("separation", 6)
-	start_menu.add_child(MenuTheme.window("Open City", box))
+	var title_window := MenuTheme.window("Open City", box)
+	start_menu.add_child(title_window)
 	MenuTheme.apply(start_menu)
+	Ui.keep_fitted(title_window)             # centred, and shrunk to the screen when it is taller (core/ui.gd)
 	var title := Label.new()
 	title.text = "OPEN CITY"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2105,7 +2111,12 @@ func _build_ui() -> void:
 	toast_panel.add_child(toast_label)
 
 	help = HelpView.new()            # F1 shows it; what is on the screen instead is one hint at a time (core/hints.gd)
-	frame.add_child(help.setup())
+	var help_room := Control.new()    # (a plain Control, so the list can be shrunk to the screen: a container sets its children's scale back to 1; item 170)
+	help_room.name = "HelpRoom"
+	help_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(help_room)
+	help_room.add_child(help.setup())
+	Ui.keep_fitted(help)
 
 	bottom = VBoxContainer.new()
 	bottom.name = "Bottom"

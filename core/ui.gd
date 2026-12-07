@@ -141,6 +141,54 @@ class Bar extends Control:
 			over.draw(get_canvas_item(), Rect2(Vector2.ZERO, Vector2(maxf(wide, size.y), size.y)))
 
 
+## A card kept whole on the screen (item 170: the how-to card ran off the bottom of a 720p
+## screen). `card` sits in a full-screen Control that is not a container (a container would
+## size it, and grow past the screen with it); it is centred there at its own size, scaled
+## down when the screen is too small for it. With `scroll` (a ScrollContainer in the card,
+## its one child the rows), the card is scaled no smaller than FIT_LEAST: past that the
+## scroll box is cut to the screen and the rest is scrolled to. Without one, it is scaled
+## as far as it must be. It follows the screen's size, the card's rows, and being shown.
+const FIT_LEAST := 0.75
+static func keep_fitted(card: Control, scroll: ScrollContainer = null) -> void:
+	var refit := func(): fit(card, scroll)
+	card.minimum_size_changed.connect(refit)
+	card.visibility_changed.connect(refit)
+	if card.get_parent() is Control:
+		(card.get_parent() as Control).resized.connect(refit)
+	refit.call()
+
+
+## Fit `card` now (keep_fitted calls it when anything changes); returns the scale it took.
+## `-- --fit-break` leaves every card as it was before (tools/fit.gd must then FAIL).
+static var _fit_break := -1
+static func fit(card: Control, scroll: ScrollContainer = null) -> float:
+	if _fit_break < 0:
+		_fit_break = 1 if OS.get_cmdline_user_args().has("--fit-break") else 0
+	if not card.is_inside_tree() or not card.visible or _fit_break == 1:
+		return card.scale.x
+	var screen: Vector2 = (card.get_parent() as Control).size if card.get_parent() is Control else card.get_viewport_rect().size
+	var room := screen - Vector2(MARGIN, MARGIN) * 2.0
+	var want := card.get_combined_minimum_size()
+	var s := 1.0
+	if scroll != null and scroll.get_child_count() > 0:
+		var rows := (scroll.get_child(0) as Control).get_combined_minimum_size()
+		scroll.custom_minimum_size = rows          # (the card's size with every row showing: measured, then cut if it must be)
+		var whole := card.get_combined_minimum_size()
+		var rest := whole.y - rows.y               # the card without its rows
+		s = minf(1.0, minf(room.x / whole.x, room.y / whole.y))
+		if s < FIT_LEAST:                          # too tall even shrunk: shrink only so far, and scroll the rest
+			s = minf(FIT_LEAST, room.x / whole.x)
+			var bar := scroll.get_v_scroll_bar().get_combined_minimum_size().x + 4.0
+			scroll.custom_minimum_size = Vector2(rows.x + bar, maxf(48.0, floorf(room.y / s - rest)))
+		want = card.get_combined_minimum_size()
+	else:
+		s = minf(1.0, minf(room.x / want.x, room.y / want.y))
+	card.scale = Vector2(s, s)
+	card.size = want
+	card.position = ((screen - want * s) * 0.5).floor()
+	return s
+
+
 ## Nothing drawn over the game takes a click from it: say so for a thing and all inside it.
 static func hush(node: Node) -> void:
 	if node is Control:

@@ -45785,6 +45785,43 @@ Item 177 (walaby, 14:10, after watching a guest play: "a request we make the NPC
 - New, the Mac's, when walaby wants them: the `then` keys (`choices` first, then `shop` for the keepers, `favour`, `lead`). `mods/base/talk/README.md` has the plan.
 - The rest of the backlog is as the newest entry left it.
 
+## Iteration 367 (2026-12-07 14:42): the how-to card, the title's window and F1's list fit whole on every screen
+
+*Written by Claudia, on the Mac.*
+
+Item 170 (walaby, 13:20, recording a guest's play on the PC: "How to play seems cut off on the screen").
+
+**Why it was cut.** It was not a height set in pixels. The game's stretch (`canvas_items` with `expand` in `project.godot`) turns every 16:9 window, from 1280x720 to 4K, into a screen 1152x648 units across, and the same height on an ultrawide. The card's rows add up to 702 high, so it was 54 units too tall on every 16:9 screen, every ultrawide and every 4K one. It sat in a `CenterContainer`, and a container grows to fit its child: so the card started at the top and ran off the bottom. Only a 16:10 or 4:3 window, whose screen is taller, showed it all. `core/options.gd` has no screen scale: the stretch is the only scale there is.
+
+**What changed**
+
+- `core/ui.gd`: `Ui.keep_fitted(card, scroll)` and `Ui.fit`. A card sits in a plain full-screen Control (not a container) and is centred at its own size. When the screen is too small it is scaled down. It refits when the screen changes size, when its rows change, and when it is shown. With a scroll box it shrinks no smaller than `FIT_LEAST` (75%); past that the box is cut to the screen and the rest of the rows scroll. `-- --fit-break` turns all of it off.
+- `core/howto.gd`: the card is now a title line, its rows in a scroll box, and the close line under them, in a plain Control, kept fitted. On every 16:9 screen it is drawn at 89% (626x624 of 648). When a mod adds so many rows that 75% is not enough, they scroll: the wheel, or up and down on the keys or a pad, 60 units a step. The close line stays in sight.
+- `core/main.gd`: the title's window was cut too (715 high: its title bar and "The city is kept" line were off the screen). `start_menu` is now a plain Control with the window kept fitted, drawn at 87% on a 16:9 screen. F1's list was cut too, at the sides: four columns are 1291 wide on a 1152 screen. It now sits in a plain `HelpRoom` Control and is kept fitted (1104 wide). The rest of `main.gd` is the `--fit` switch.
+- `tools/fit.gd` (new, `--fit`, needs no window): at eight window sizes (1280x720, 1366x768, 1920x1080, 1280x800, 1024x768, 2560x1080, 3440x1440, 3840x2160) it shows each card and measures every part of it against the screen. The cards: the how-to card, the title's window, the options from the title and in a game (the pause menu), the options' Keys tab, the rules, the spawn menu, F1's list and the bug report. A part hidden in a scroll box counts as cut, except in the Keys tab and the rules, which are lists made to scroll: there the box must be on the screen and scroll to its end. Then comes the how-to card with 40 more rows, as a mod might add. It must fit, its words at least 70% of their size, its rows' box at least half the screen high, and a press of down must scroll it. `tools/sweep.json` runs it, with `--fit-break` as the run that must fail. `CONTRIBUTING.md` has its row.
+
+**What was verified (this Mac, headless unless said; other slots' headless copies beside it)**
+
+- **It failed on the old code**: `FIT: FAIL (10 verdicts, 4 failed)`. The how-to card was 702x702, 54 units out at six of the eight sizes (all but 1280x800 and 1024x768). The title's window was 715 high, 67 units out at the same six. F1's list was 1291x666, out at all eight (151 units at 1152 wide, 30 on the ultrawides). The 40-row card was 1885 high and 1237 units out. A run with a window gave the same sizes, so the headless layout is the real one.
+- **It passes now**: `FIT: PASS (10 verdicts, 0 failed)`, before and after the rebase onto Iteration 366. The how-to card is 626x624 at 1152x648, 698x696 at 1152x720 and 702x700 at 1152x864. The title fills 1152x648, and F1's list is 1104x570 (1163x600 on an ultrawide). The 40-row card is 536x624 at 75%, its rows' box 550 high, and down scrolled it 60.
+- **The check fails when it should**: `--fit-break` gives `FIT: FAIL (10 verdicts, 4 failed)` (the how-to card, the title, F1, the 40-row card). The first version of the check let the broken card pass: with nothing fitted, its scroll box had shrunk to nothing and hidden every row. So a card that should fit may now hide nothing in a scroll box, and the 40-row box must be at least half the screen high. Both make the check stricter.
+- **Cards that were not cut**: the options, title and in-game (630x485), the Keys tab (882x641, a scroll list), the rules (429x588, a scroll list), the spawn menu (210x186) and the bug report (560x452).
+- Load check: 383 `DUMP` lines, no `ERROR`, exit 0, before and after the rebase. `HOWTO: PASS` (12 verdicts, host alone, headless and with a window; its pictures show all 18 rows on the screen). `MENULOOK: PASS` with a window (20 checks; its picture of the title shows the whole window on the screen).
+- `UI` with a window: 5 FAIL, and **all five fail the same on the old code** (core/ put back to 365 and run again). They are the weapons row "off the screen" for keys, Xbox and PlayStation, the health line's verdict, and "15 checks ran, not 14". The old code also failed "Help off the screen", which this change mends: the F1 verdict passes now. Those five belong to whoever last changed the weapons row and the UI tool's count, not to this change; they are for the sweep to queue.
+
+**What was not verified**
+
+- **The look on the PC**, where walaby saw the fault. The Mac draws with Metal. The scaled cards were seen only in the Mac's pictures: the how-to card at 89% reads cleanly there. The title's pixel font at 87% is slightly uneven, because pixels do not scale by a fraction. That is for the PC to judge. If it is too rough, the title could lose a few lines instead of shrinking.
+- A real 4K or ultrawide window: the sizes were set by the check, and the Mac's screen clamps a window to its own size. The stretch makes every 16:9 size the same 1152x648 screen, so they are the same layout.
+- A guest's card: the same code on every machine, not run on a guest here.
+- Scrolling with a real pad, and with the mouse wheel: the check feeds `ui_down` to the card.
+
+**Backlog**
+
+- New, for Claudia: the how-to check still holds the card to 18 rows (`tools/howto.gd`). The screen no longer needs that, since a 19th row shrinks the card a little more. Whether to keep the cap as a rule for a short card, or let the talk row (Iteration 366) onto it, is hers to decide.
+- New, for the sweep or whoever owns it: `-- --host --ui` (window only) fails five verdicts on 365's code (above).
+- The rest of the backlog is as the newest entry left it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
