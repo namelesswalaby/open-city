@@ -156,7 +156,9 @@ func _at(p: Vector2, up: float) -> Array:
 ## that step faces a camera inside the built squares, and the sea plane showed through it. The
 ## far square's skirt (city.far_skirt deep) must reach below the real ground at every place.
 ## (A step the other way faces away from such a camera.) --far-skirt-fault builds no skirt:
-## must FAIL.
+## must FAIL. Where an earthwork cuts the real ground deeper than the skirt (the quarry's pit),
+## the square's skirt hangs deeper (city.far_skirt_of, item 117); --far-skirt-fault=earth makes
+## none deeper: must FAIL there.
 func _seam(city: Node) -> void:
 	if not city.has_country or not city.map.get("far_view", true):
 		print("HAZE: seam: not looked at (no far sheet of open country on this map)")
@@ -165,6 +167,9 @@ func _seam(city: Node) -> void:
 	var sb: float = city.seabed
 	var worst := 0.0
 	var where := Vector2.ZERO
+	var worst_skirt: float = city.far_skirt
+	var short := -INF          # the most any step stands below its square's skirt's foot (must stay below 0)
+	var short_at := Vector2.ZERO
 	var edges := 0
 	var stepped := 0
 	for j in range(city._ext_lo.y, city._ext_hi.y + 1):
@@ -178,6 +183,7 @@ func _seam(city: Node) -> void:
 			var x0 := (i - 0.5) * size
 			var z0 := (j - 0.5) * size
 			var c: Array = [Vector2(x0, z0), Vector2(x0 + size, z0), Vector2(x0 + size, z0 + size), Vector2(x0, z0 + size)]
+			var skirt: float = city.far_skirt_of.get(k, city.far_skirt)     # (deeper where an earthwork cuts the ground: city._far_skirt_for)
 			for n in 4:
 				edges += 1
 				var any := false
@@ -190,9 +196,16 @@ func _seam(city: Node) -> void:
 					if step > worst:
 						worst = step
 						where = p
+						worst_skirt = skirt
+					if step - skirt > short:
+						short = step - skirt
+						short_at = p
 				if any:
 					stepped += 1
-	_verdict("seam", worst < city.far_skirt, "%d far squares' edges, %d stand above the real ground somewhere; the highest by %.2f m at (%.0f, %.0f), the skirt %.1f m deep" % [edges, stepped, worst, where.x, where.y, city.far_skirt])
+	var detail := "%d far squares' edges, %d stand above the real ground somewhere; the highest by %.2f m at (%.0f, %.0f), the skirt there %.1f m deep (%.1f elsewhere; %d squares' deeper where an earthwork cuts the ground)" % [edges, stepped, worst, where.x, where.y, worst_skirt, city.far_skirt, city.far_skirt_of.size()]
+	if short >= 0.0:
+		detail += "; the skirt falls %.2f m short at (%.0f, %.0f)" % [short, short_at.x, short_at.y]
+	_verdict("seam", short < 0.0, detail)
 
 
 func _verdict(name: String, ok: bool, detail: String) -> void:

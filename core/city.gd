@@ -168,9 +168,16 @@ void fragment() {
 # hangs a skirt this deep from its four edges, in its own colour, lit as the ground is; between
 # two far squares it lies under the land and is never seen.
 const FAR_SKIRT := 14.0
+# ...but an earthwork can cut the real ground far deeper than that (Stanehollow Quarry's pit, 34 m,
+# Windows 96): a far square it reaches into hangs its skirt to below the lowest real ground along
+# its edges, measured at FAR_SKIRT_SAMPLES places on each, FAR_SKIRT_MARGIN further (_far_skirt_for).
+const FAR_SKIRT_SAMPLES := 24
+const FAR_SKIRT_MARGIN := 2.0
 
 var main: Node
 var far_skirt := FAR_SKIRT    # how deep the far squares' skirts are, as built (FAR_SKIRT; 0 with --far-skirt-fault)
+var far_skirt_of: Dictionary = {}     # Vector2i far square -> its skirt's depth where an earthwork made it deeper than far_skirt (tools/haze.gd reads it)
+var _far_skirt_earth := true          # false with --far-skirt-fault=earth: no square's skirt is made deeper (tools/haze.gd's seam must FAIL at the quarry)
 var shell_within := 240.0        # a block this close to a player has its ground and buildings built (the rule "View distance" sets it)
 var shell_beyond := 290.0        # ...and they are taken down beyond this
 var waters: Array = []           # the map's "waters": water standing above the sea, each {name, level, cells}
@@ -261,6 +268,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	heights_on_main = "--heights=main" in OS.get_cmdline_user_args()
 	bake = not "--bake=off" in OS.get_cmdline_user_args()
 	far_skirt = 0.0 if "--far-skirt-fault" in OS.get_cmdline_user_args() else FAR_SKIRT     # (tools/haze.gd: with no skirt its seam check must FAIL)
+	_far_skirt_earth = not "--far-skirt-fault=earth" in OS.get_cmdline_user_args()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bake-dir="):
 			Baked.tag = a.get_slice("=", 1)
@@ -2717,6 +2725,26 @@ func _build_sea() -> void:
 		add_child(still)
 
 
+## How deep far square k's skirt hangs: far_skirt, or, where an earthwork reaches into the square
+## and cuts the real ground lower than that under its edges, to FAR_SKIRT_MARGIN below the lowest
+## of it (kept in far_skirt_of). `top` is its four corners as drawn. With no skirt at all
+## (--far-skirt-fault) none is made deeper either.
+func _far_skirt_for(k: Vector2i, top: Array) -> float:
+	if far_skirt <= 0.0 or not _far_skirt_earth or earth == null or not earth.touch.has(k):
+		return far_skirt
+	var deepest := 0.0
+	for n in 4:
+		var e0: Vector3 = top[n]
+		var e1: Vector3 = top[(n + 1) % 4]
+		for m in FAR_SKIRT_SAMPLES + 1:
+			var p := e0.lerp(e1, float(m) / FAR_SKIRT_SAMPLES)
+			deepest = maxf(deepest, p.y - height(p.x, p.z))
+	if deepest + FAR_SKIRT_MARGIN <= far_skirt:
+		return far_skirt
+	far_skirt_of[k] = deepest + FAR_SKIRT_MARGIN
+	return far_skirt_of[k]
+
+
 ## Open country seen from far off: the land as one plain sheet, a flat piece for each
 ## square, from the map's heights alone, in the country block's ground colour. Nothing in
 ## it is solid. A square's piece is left out while its real ground is built (_far_show).
@@ -2785,11 +2813,12 @@ func _build_far_country() -> void:
 					indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
 					# The skirt (FAR_SKIRT): each edge down, its face outwards; drawn both ways by the
 					# winding of both triangles, so it hides the step from either side.
+					var skirt := _far_skirt_for(k, top)
 					for n in 4:
 						var e0: Vector3 = top[n]
 						var e1: Vector3 = top[(n + 1) % 4]
 						var s0 := verts.size()
-						verts.append_array([e0, e1, e1 - Vector3(0.0, far_skirt, 0.0), e0 - Vector3(0.0, far_skirt, 0.0)])
+						verts.append_array([e0, e1, e1 - Vector3(0.0, skirt, 0.0), e0 - Vector3(0.0, skirt, 0.0)])
 						for m in 4:
 							normals.append(up)
 							colours.append(tints[n] if m == 0 or m == 3 else tints[(n + 1) % 4])

@@ -37652,6 +37652,48 @@ comparison with the game can, which is where it is guarded.
 
 **Backlog:** unchanged, but for item 115 taken out of the Mac's queue.
 
+## Iteration 303 (2026-12-07 04:03): the sweep's red `haze`: the far sheet's skirt reaches the quarry's floor
+*Written by Claudia, on the Mac.*
+
+Item 117: the sweep's `haze` went red at Iteration 296 (7ee13c7; last green at 1ed42f3), `HAZE:
+FAIL: seam`: a far square's edge stood 33.95 m above the real ground at (7820, 5650), and the
+far sheet's skirt (Iteration 251's `FAR_SKIRT`) hangs only 14 m.
+
+**What was wrong.** The far sheet of open country is drawn from the map's corner heights alone;
+its skirt hides the step down to the real ground beside a built square. Stanehollow Quarry's pit
+(Windows 96, a bare earthwork cut 34 m into the land) made the real ground there far lower than
+any roll the 14 m was sized for, so a camera standing in the pit, at the edge of what is built,
+would have looked under the far sheet's edge at the sea plane. The check was right and so was the
+map: the far sheet (the Mac's `core/city.gd`) had not been told about earthworks.
+
+**What changed.**
+- `core/city.gd`, `_far_skirt_for`: a far square that an earthwork reaches into (`earth.touch`)
+  measures the real ground at 25 places along each edge and, where it lies lower than the skirt
+  would reach, hangs its skirt 2 m below the lowest of it (`FAR_SKIRT_SAMPLES`,
+  `FAR_SKIRT_MARGIN`); the depth is kept in `far_skirt_of`. Every other square keeps 14 m, so
+  nothing is built for the rest of the map. `--far-skirt-fault=earth` makes none deeper.
+- `tools/haze.gd`, the seam: each square's step is held to that square's own skirt
+  (`far_skirt_of`, else `far_skirt`), and the report says the skirt where the highest step is, how
+  many squares were made deeper, and how far short a skirt falls when one does. As strict as
+  before for every square without an earthwork; for the 14 with one, it now asks for what is
+  built there.
+- `tools/sweep.json`: `--far-skirt-fault=earth` joins `haze`'s breaks.
+
+**Verified** (the Mac, headless, beside the sweep's own run):
+- `--host --haze --map=base:region` (port 24611): `HAZE ok: seam: 163268 far squares' edges ...
+  the highest by 33.95 m at (7820, 5650), the skirt there 37.7 m deep (14.0 elsewhere; 14 squares'
+  deeper ...)`, `HAZE: PASS (8 verdicts)`.
+- Can it fail: the same with `--far-skirt-fault=earth`: `the skirt falls 19.95 m short at (7820,
+  5650)`, `HAZE: FAIL: seam`.
+- The load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`.
+
+**Not verified:** the load check's exit code (the run was read through a pipe; nothing wrong was
+printed). The old `--far-skirt-fault` (no skirt at all) was not rerun; its path is unchanged
+(`far_skirt` 0 returns 0 before any earthwork is looked at). How the deeper skirt looks from the
+pit's rim in a window: the PC's to judge. The rest of the sweep's list reruns on this push.
+
+**Backlog:** unchanged, but for item 117 taken out of the Mac's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
