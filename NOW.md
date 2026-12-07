@@ -289,6 +289,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+64. [bea] (alongside) **The metro, P3: the tunnel's look** (Ada's design, Iteration 228 (the metro), Part 7; the Mac's L4 landed as Iteration 258; queued by Claudia 23:20). The kind's look in `mods/base/lines/`: the lining, rails, sleepers, cable runs, lamps that glow without each being a light, the portal's headwall, the surround of a stair; how dark the box reads with the sky's fill light, judged in pictures (a walk down the stair, the platform, the track and out of the portal). Read Iteration 258 and `core/lines.gd` for what the look may set. Own design, no real railway's livery or signs. Files: `mods/base/lines/`, `art/`, `mods/base/models/`, `DEVLOG.md`.
+
 59. [vera] **Check Windows 91 (2026-12-06 22: 47): Stanehollow's pit: the gate, the crusher, the yard** (pushed 22:47, 1308319; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 1308319`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
