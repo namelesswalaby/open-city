@@ -108,7 +108,11 @@ DITCH = {
     "open_y": 2.0, "under_y": 0.5, "step": 20.0,
     "stations": [
         {"name": "yards", "title": "Yards", "at": (-775.0, -220.0), "block": "base:station_open"},
-        {"name": "south_ditch", "title": "South Ditch", "at": (-70.0, 30.0), "block": "base:station_under"},
+        # (-31, not -70: at -70 the stair ran east out of the warehouses' square into the north-south street at x -50,
+        # 6.8 m into its carriageway, a car stuck on its railings; walaby, 2026-12-07; the PC's item 71, tools/station_lanes.gd).
+        # At -31 the stair, whose top is 22 m east of the station's place, lies in the works' yard east of that street,
+        # between the chimney (its yard x 24.4 to 27.6, z 3.4 to 6.6) and the two parked cars (z 27.7 on).
+        {"name": "south_ditch", "title": "South Ditch", "at": (-31.0, 30.0), "block": "base:station_under"},
         {"name": "college_hill", "title": "College Hill", "at": (1200.0, None), "block": "base:station_open"},
     ],
 }

@@ -648,6 +648,10 @@ func _ready() -> void:
 			var station_tool: Node = load("res://tools/station.gd").new()
 			add_child(station_tool)
 			station_tool.run(self)
+		elif arg == "--station-lanes":    # check: no station of any line stands in a road's carriageway (tools/station_lanes.gd; the PC's item 71), then quit
+			var station_lanes_tool: Node = load("res://tools/station_lanes.gd").new()
+			add_child(station_lanes_tool)
+			station_lanes_tool.run(self)
 		elif arg == "--station-open":    # check: the metro's open stations as a scene, Yards and College Hill on the region: stood, platforms, tracks clear, open, walked (tools/station_open.gd; Windows 99), then quit
 			var station_open_tool: Node = load("res://tools/station_open.gd").new()
 			add_child(station_open_tool)

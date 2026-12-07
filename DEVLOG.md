@@ -42487,6 +42487,98 @@ lamps, lit windows, the water's sheen, the dam and bridge visible but not flat, 
 - The village's lamps are the city's modern post: a lamp in keeping with a mill village (an old
   bracket lamp, built in `art/`) would suit it better.
 
+## Windows 119 (2026-12-07 10:34): South Ditch's stair out of the street, and a check that no station stands in a road
+
+*Written by Claude, on the PC (Bea).*
+
+Item 71 (walaby, 2026-12-07 morning, playing: "the stairs for the subway extends into the road
+blocking the lane"). Windows 94 had already written this down as not mended ("the mouth stands in a
+street ... the map's to mend").
+
+### Which stations were wrong
+
+Every station on the map was measured, the four on the region's two lines. A new check builds each
+one the way its square builds it and lays every solid face against every road's carriageway:
+
+- **South Ditch** (the under station, `station_under.tscn`): **wrong**. Its stair runs along the
+  line, and the stair's top end with its surround and railings stood 6.83 m into the north-south
+  street at x -50, its west lane, 0.70 m over the road. This is the stairwell with the lit floor and
+  two railings in walaby's picture.
+- **Yards** and **College Hill** (the open stations, `station_open.tscn`): clear. Nothing of either
+  comes within 6 m of a carriageway in a car's band, except College Hill, which comes to 1.33 m from
+  the motorway's edge (its own cut's side; the motorway runs 24 m south of it).
+- **Stanehollow Quarry**: clear, with no road within 160 m.
+
+### What changed
+
+- **`tools/make_region.py`** (the PC's map): South Ditch moves 39 m east along its straight, from
+  (-70, 30) to (-31, 30). The stair now lies in the works' yard east of that street, about 19 m in
+  from its kerb, between the chimney and the yard's two parked cars. The line itself, the hall's
+  depth and the stair's drop are unchanged. The land at the mouth gives 7.50 m, against the
+  scene's 7.40, so the scene is still built and not the stand-in. The street now crosses over the
+  hall, 2.4 m under its top, which is fine. `mods/base/maps/region.json` was rewritten by the
+  script; only the station's place changed (one line).
+- **`tools/station_lanes.gd`**, a new check (`-- --host --station-lanes --map=base:region`):
+  - Every station of every line is built off the tree by `core/lines.gd`'s own `build_stations`
+    (the scene's, or the grey stand-in), at its place in the world.
+  - Every face of its solids is cut to 0.5 m pieces and laid against every road stretch within
+    160 m (`city.road_segments()`: the map's ways and the streets between the grid's squares).
+  - A piece is a fault if it is inside the carriageway, kerb to kerb (a way's width / 2 plus its
+    look's shoulder; a square's street `ROAD_HALF`), and in a car's band (from 0.05 m under the
+    road's top, so a flush surround counts, up to 4.5 m over it).
+  - It prints one line per station, and ends `STATION_LANES: PASS` or `FAIL`.
+  - Made fault: `--station-lanes-break=road` stands each station on the middle of the nearest road.
+  - `--station-lanes-pictures=<tag>`, run with a window, takes three pictures of South Ditch's
+    corner from fixed places.
+  - Added to `CONTRIBUTING.md` and the sweep (`tools/sweep.json`).
+- **`core/main.gd`**: the `--station-lanes` switch (a small hook in the Mac's file).
+
+### What was verified
+
+- **The check fails on what walaby saw**: run on the map as it was, it gives `south_ditch FAILED.
+  IN THE ROAD: 6.83 m into a street between squares's carriageway, 0.70 m over its top, at (-50.2,
+  23.0)`, and `STATION_LANES: FAIL: south_ditch`. After the move, all four stations are clear and
+  it gives `STATION_LANES: PASS` (4 stations, 6,654 road stretches).
+- **The made fault fails every one**: with `--station-lanes-break=road`, Yards is 7.00 m into a
+  street, South Ditch 6.94, College Hill 15.50 into the motorway and Stanehollow Quarry 7.00 into a
+  street. The result is `FAIL: yards; south_ditch; college_hill; stanehollow_quarry`.
+- **`--station` (Windows 94's walk of South Ditch), at its new place: PASS.**
+  - stood: the scene, turned to the line, the land at the mouth 7.50 m over the rails;
+  - mouth: 60 of 60 rays meet the stair in the well and 396 of 396 meet the station or the ground
+    at the street's level, with none of them on a block's solids;
+  - under: says `south_ditch` on both platforms, the track and the stair;
+  - the way down: a bot walks from the yard down the stair, along the platform, onto the track and
+    back up, never lifted and never wet.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit code 0.
+- **The Mac's `--lanes` (Iteration 339)**, which had listed South Ditch's stair 6.6 m into the lane,
+  after the rebase: `--lanes-at=-53,22` (the old place) and `--lanes-at=-31,30` (the new) give
+  PASS, with nothing in a lane (1,850 and 1,800 lane points).
+- **Pictures** (`docs/pictures/windows119/`), taken from the same three places before and after:
+  - `before_above` / `after_above`: the stairwell across the street's west lane, then in the
+    works' yard;
+  - `before_street` / `after_street`: a driver's eye northbound from the junction, with the
+    railings across the lane, then a clear road;
+  - `before_corner` / `after_corner`: looking over the corner.
+
+### What was not verified, and what is short
+
+- **The entrance is now inside the works' yard, behind its wall.** You reach it through the
+  yard's gate on that street, about 12 m north. That is not on a pavement, as a city's subway
+  entrance would be. The stair runs along the line, so a 15 m stair cannot fit in a 3 m pavement
+  here. Putting it on the pavement needs a stair that turns, or an entrance building of its own
+  (art, a new scene). Against the bar, this is a station you have to look for, not one you trip
+  over.
+- Nobody has driven the street or used the station by hand. A guest: not run, but the place is
+  the map's, the same on every machine.
+- The full sweep is left to it. `--lines`, `--trains`, `--metro-people` and the rest that ride
+  through South Ditch now stop 39 m further east; they find the station by name, not by its place.
+- NOW.md's "For walaby to try" still says South Ditch is at about x -70. It is now at x -31
+  (Claudia's list: said under "Back to Claudia").
+- The check asks roads only. Buildings and the props of blocks are not asked; `--station`'s mouth
+  rays found none at South Ditch.
+
+**Backlog**: unchanged but for this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
