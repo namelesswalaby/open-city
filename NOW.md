@@ -37,7 +37,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 ## In hand
 - Mac 2 · item 108, the metro L7: the train meets things · core/trains.gd, core/lines.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 23:18
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; walaby: "if we ... · the files its item names · since 2026-12-06 23:25
-- Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 23:15). The game now keeps `user://` file ... · the files its item names · since 2026-12-06 23:28
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
 - Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers start from the ... · the files its item names · since 2026-12-06 23:59
 - PC 2 · item 57, Stanehollow's pit in the map · tools/make_region.py, tools/check_earth.py, mods/base/maps/, DEVLOG.md · since 2026-12-07 00:09

@@ -61,6 +61,8 @@ func setup(m: Node) -> void:
 func begin(map: String) -> void:
 	if not multiplayer.is_server():
 		return
+	if OS.get_environment("OC_FILES_FAULT") == "world":      # (the made fault, tools/files.py: the file used as read, as --world-break=unchecked)
+		unchecked = true
 	if folder == "":
 		folder = WORLDS + _safe_name(map) + "/"
 	if not keep:
@@ -202,6 +204,12 @@ func save() -> bool:
 
 func _read(map: String) -> Dictionary:
 	var path := folder + "world.json"
+	if keep and not unchecked and DirAccess.dir_exists_absolute(path):
+		said = "There is a folder where the world file goes (%s): this world is kept in memory only, and lost on quitting." % path.get_file()
+		print("FILES dropped: world.json: " + said)
+		if main != null and main.has_method("toast"):
+			main.toast(said)
+		return _new_world(map)
 	if keep and FileAccess.file_exists(path):
 		var text := FileAccess.get_file_as_string(path)
 		var json := JSON.new()                # (not JSON.parse_string: a broken file is said once, on the screen, not as an engine error)
@@ -217,6 +225,8 @@ func _read(map: String) -> Dictionary:
 		if main != null and main.has_method("toast"):
 			main.toast(said)
 		push_warning("world file: " + said)
+		if not unchecked:                 # (the made fault, OC_FILES_FAULT=world: nothing said in the log)
+			print("FILES dropped: world.json: " + said)
 	return _new_world(map)
 
 
@@ -257,13 +267,28 @@ func _load_secret() -> PackedByteArray:
 	if main != null and not main.plays_only():
 		return Crypto.new().generate_random_bytes(32)     # (a test or tool: a secret of its own, nothing written)
 	var cfg := ConfigFile.new()
-	if cfg.load(PLAYER_CFG) == OK:
-		var hex := str(cfg.get_value("player", "secret", ""))
-		if hex.length() == 64 and hex.is_valid_hex_number():
-			return hex.hex_decode()
+	var why := ""                         # (said in the log when a file there could not be used: pool P11, tools/files.py)
+	if DirAccess.dir_exists_absolute(PLAYER_CFG):
+		why = "a folder where the file goes"
+	elif FileAccess.file_exists(PLAYER_CFG):
+		var err := cfg.load(PLAYER_CFG)
+		if err != OK:
+			why = "it could not be read (%s)" % error_string(err)
+			cfg = ConfigFile.new()        # (whatever a failed load left half read is not kept)
+		else:
+			var raw = cfg.get_value("player", "secret", "")
+			var hex: String = raw if raw is String else ""
+			if hex.length() == 64 and hex.is_valid_hex_number():
+				return hex.hex_decode()
+			why = "it holds no secret this game reads" if cfg.has_section_key("player", "secret") else "it holds no secret"
 	var made := Crypto.new().generate_random_bytes(32)
 	cfg.set_value("player", "secret", made.hex_encode())
-	cfg.save(PLAYER_CFG)
+	var saved := cfg.save(PLAYER_CFG)
+	if why != "" and OS.get_environment("OC_FILES_FAULT") != "player":     # (the made fault: nothing said, so tools/files.py must FAIL)
+		print("FILES dropped: player.cfg: %s; a new secret made, so this machine is a new player in every world%s" % [why,
+			"" if saved == OK else ", and it cannot be kept (%s): a new one each start" % error_string(saved)])
+	elif saved != OK:
+		print("FILES player.cfg cannot be written (%s): a new secret each start" % error_string(saved))
 	return made
 
 

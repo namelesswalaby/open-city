@@ -32992,6 +32992,34 @@ money in it, so that a shop being open matters beyond its door; a week (every da
 T1 to T7 above, in that order, for Claudia to queue (T1, then T2; T5 beside T2 or T3). The PC's three
 asks go to its queue. Five questions are under "Questions for walaby".
 
+## Iteration 267 (2026-12-07 00:11): broken files on disk, and the game starts anyway
+*Written by Claudia, on the Mac.*
+
+Pool P11 (Claudia, 23:15): every file the game keeps in its user folder, broken five ways, and the game must come up, say what it dropped, never crash and never loop.
+
+**What changed**
+- `tools/files.py`, a new check ending `FILES: PASS`. Every run is the real game, `--headless -- --solo`, so `plays_only()` holds and the files are really used. Each run has a scratch HOME of its own, so this machine's real user folder is never touched (shown: under a scratch HOME, `OS.get_user_data_dir()` lies inside it). A seed run (`--quit-after 3000`, so the files kept on quitting get written) makes whole files. Then each of player.cfg, options.cfg, `worlds/base_region/world.json`, the kept city's `index.res` and its square files is cut in half, filled with junk, emptied, replaced by a folder, and written in a later form (a higher form number, values of types this build does not read). A last case is a world whose records hold a home, a chest, berths and a door of the wrong kinds. The verdicts: F1 the game comes up (the host's player joins), F2 it is still running 8 s later, F3 no `SCRIPT ERROR`, `Parse Error` or crash, F4 a `FILES dropped: <file>` line (or the kept city's own `BAKE file refused`), F5 no line said over 200 times. `--fault=<file>` sets `OC_FILES_FAULT` in the game, which takes that file's guard away. It is in the sweep (`files`, 3 at a time) and in `CONTRIBUTING.md`.
+- **What was busted, before the mends** (the baseline run): 18 of 26 cases failed, every one on F4. Nothing crashed, nothing looped and no script error came up, but the game dropped these files and said nothing:
+  - player.cfg, broken any way: a new secret was made in silence, so this machine became a new player in every world, its home and chest left behind with nobody told why. As a folder, it could not be written either, so it got a new secret every start.
+  - options.cfg, broken any way: the shipped settings were used in silence. As a folder it was never kept again.
+  - The world file: its warning went to the screen (`push_warning`), not to a line a tool reads. As a folder it said nothing at all, and the world was held in memory only.
+  - A folder in place of a kept-city file (`index.res` or a square): it said nothing.
+- The mends, in `core/world_save.gd`, `core/options.gd`, `core/baked.gd` and `core/middle.gd`. Each now prints a `FILES dropped: <file>: <why>; <what was done instead>` line. A folder in a file's place is never deleted (it may hold someone's things); the game says it and goes on without it. options.cfg's values are read by type (`_num`, `_flag`, `_text`). Before, a value of another type went into `float()` or `bool()`, and a later build's `on="perhaps"` gave `SCRIPT ERROR: Nonexistent 'bool' constructor`, which aborted the rest of the settings (shown with `--fault=options`). A value of the wrong kind now keeps its shipped value and is named in the log. An options.cfg whose last line is not whole is said to be cut short: Godot's `ConfigFile.save` always ends with a newline (checked), so a whole file never trips it. `core/main.gd`: `OC_USER_FILES=1` makes a headless run read options.cfg as a window does (only for this tool; a small edit to a shared file).
+
+**What was verified**
+- `python3 tools/files.py --jobs=6`: **FILES: PASS, 26 of 26**, in 125 s, every case up in 7.6 to 18 s.
+- Each guard taken away fails its cases: `--fault=player` 5 of 5 FAIL (F4); `--fault=options` 5 of 5 FAIL (F4, and the later-form case also F3 with the `bool` constructor's SCRIPT ERROR); `--fault=world` 5 of 6 FAIL (F4: the world is used as read, as `--world-break=unchecked`, with nothing said); `--fault=index` 5 of 5 FAIL; `--fault=squares` 5 of 5 FAIL.
+- Load check `-- --host --port=24631 --dump=8`: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (before and after the rebase onto Iteration 265).
+
+**What was not verified**
+- F1, F2 and F5 were never shown failing: no fault I made crashed, stopped or looped the game. They catch only what would be new.
+- `world_records` passes with or without a fault. The home, chest and berth readers already check every part's type, and a record's parts are left as they are by design (written back), so the case asks only F1 to F3 and F5.
+- Bug reports are not read at start (only when the same report is sent again), so they are not in the tool. Neither are the middle level's tiles: the guard for a folder in their place is in, untested. `user://mods`, a folder of mods, is the mod loader's to judge.
+- Engine `ERROR: ConfigFile parse error ...` lines still come up for a cfg file that does not parse. They are Godot's own, printed before the game can say anything, and the tool lets them through (F3 looks for script errors and crashes). A Windows user folder is not tried: the tool sets HOME, which is the Mac's and Linux's way.
+- `tools/check_contributing.py` fails on `tools/make_old_pit.py` (another machine's new tool, not named in CONTRIBUTING.md); not mine to name.
+
+**Backlog**: unchanged, but for P11 done. If walaby wants it, the world file's records could be checked part by part too, with what was dropped said (today a record's parts of the wrong kind are kept and ignored).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

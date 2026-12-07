@@ -888,8 +888,13 @@ static func save(data: Resource, path: String) -> int:
 static func _refuse(path: String, why: String) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	refused[why] = int(refused.get(why, 0)) + 1
-	if refused[why] <= 3:
+	if refused[why] <= 3 and not _quiet():
 		print("BAKE file refused and deleted: %s: %s" % [path.get_file(), why])
+
+
+## The made fault (tools/files.py, OC_FILES_FAULT=index or squares): a file dropped is not said.
+static func _quiet() -> bool:
+	return OS.get_environment("OC_FILES_FAULT") in ["index", "squares"]
 
 
 ## The file for a square, or null (missing, or refused: see file_fault). A file is read whole, its
@@ -897,6 +902,10 @@ static func _refuse(path: String, why: String) -> void:
 ## process's own (the loader reads only from a file).
 static func load_file(path: String):
 	if not FileAccess.file_exists(path):
+		if DirAccess.dir_exists_absolute(path):      # (not deleted: a folder may hold someone's things; its square is built live, and not kept)
+			refused["a folder in its place"] = int(refused.get("a folder in its place", 0)) + 1
+			if refused["a folder in its place"] <= 3 and not _quiet():
+				print("FILES dropped: %s: a folder where the kept file goes; built live, and not kept" % path.get_file())
 		return null
 	var bytes := FileAccess.get_file_as_bytes(path)
 	var why := file_fault(bytes)

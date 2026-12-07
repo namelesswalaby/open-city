@@ -54,6 +54,7 @@
     {"name": "mapaudit", "args": ["--host", "--mapaudit"], "pass": "^MAPAUDIT: PASS", "lane": "PC"},
     {"name": "blood", "args": ["--host", "--blood"], "guest": ["--blood"], "pass": "^BLOOD: PASS", "weight": 2},
     {"name": "bake_all", "off": "until item 84 lands: several copies reading and writing the one kept-city cache gave unreadable files (Iteration 226); then turn it on", "cmd": ["python3", "tools/bake.py", "--parts", "1", "--nice", "--godot={godot}", "--port={port}", "--secs", "900"], "pass": "^BAKEALL: PASS", "secs": 1000},
+    {"name": "files", "cmd": ["python3", "tools/files.py", "--godot={godot}", "--jobs=3"], "pass": "^FILES: PASS", "secs": 480},
     {"name": "districts", "cmd": ["python3", "tools/districts.py", "--godot={godot}", "--port={port}"], "pass": "^DISTRICTLOOK: PASS", "secs": 300, "weight": 2},
     {"name": "dress", "cmd": ["python3", "tools/dress.py", "--godot={godot}", "--port={port}"], "pass": "^DRESS: PASS", "secs": 300, "weight": 2},
     {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},

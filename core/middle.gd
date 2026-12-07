@@ -310,6 +310,9 @@ static func _plain_mesh(m: ArrayMesh) -> Array:
 ## is deleted). Safe on a worker thread: no node, no resource, no static but the file system.
 static func load_tile(path: String):
 	if not FileAccess.file_exists(path):
+		if DirAccess.dir_exists_absolute(path) and refused < 3:     # (not deleted: built again, and not kept)
+			refused += 1
+			print("FILES dropped: %s: a folder where the middle tile goes; not kept" % path.get_file())
 		return null
 	var bytes := FileAccess.get_file_as_bytes(path)
 	var end := bytes.slice(0, 200).find(10)

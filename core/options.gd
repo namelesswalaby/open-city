@@ -132,30 +132,51 @@ static func start(use_file: bool) -> void:
 	keep = use_file
 	if use_file:
 		var file := ConfigFile.new()
-		if file.load(path) == OK:
+		_wrong = []
+		var why := ""                  # (said in the log when the file could not be used: pool P11, tools/files.py)
+		if DirAccess.dir_exists_absolute(path):
+			why = "a folder where the file goes; the shipped settings used, and nothing changed will be kept"
+		elif FileAccess.file_exists(path):
+			var err := file.load(path)
+			if err != OK:
+				why = "it could not be read (%s); the shipped settings used" % error_string(err)
+			elif file.get_sections().is_empty():
+				why = "it is empty; the shipped settings used"
+		if why != "" and OS.get_environment("OC_FILES_FAULT") != "options":
+			print("FILES dropped: options.cfg: " + why)
+		elif FileAccess.file_exists(path):
 			for old in OLD:            # a file from before the mixer
 				if file.has_section_key("volume", old):
 					for group in OLD[old]:
-						values[group] = clampf(float(file.get_value("volume", old)), LEAST, MOST)
+						values[group] = clampf(_num(file, "volume", old, values[group]), LEAST, MOST)
 			for group in SHIPPED:
-				values[group] = clampf(float(file.get_value("volume", group, values[group])), LEAST, MOST)
-			hints_on = bool(file.get_value("hints", "on", true))
+				values[group] = clampf(_num(file, "volume", group, values[group]), LEAST, MOST)
+			hints_on = _flag(file, "hints", "on", true)
 			var seen = file.get_value("hints", "seen", {})
 			if seen is Dictionary:
-				hints_seen = seen
-			howto_seen = bool(file.get_value("howto", "seen", false))
-			pad_look = clampf(float(file.get_value("pad", "look", 1.0)), 0.25, 2.5)
-			pad_dead = clampf(float(file.get_value("pad", "dead", 1.0)), 0.5, 3.0)
-			pad_invert = bool(file.get_value("pad", "invert", false))
-			pad_curve = clampf(float(file.get_value("pad", "curve", 1.0)), 0.5, 2.0)
-			pad_rate = clampf(float(file.get_value("pad", "rate", 1.0)), 0.5, 2.0)
-			pad_rumble = clampf(float(file.get_value("pad", "rumble", 1.0)), 0.0, 1.5)
-			pad_light = bool(file.get_value("pad", "light", true))
-			pad_kind = str(file.get_value("pad", "kind", ""))
-			run_toggle = bool(file.get_value("controls", "run_toggle", false))
-			speed_unit = str(file.get_value("hud", "speed_unit", ""))
+				for id in seen:
+					if (seen[id] is int or seen[id] is float) and str(id) != "":
+						hints_seen[str(id)] = int(seen[id])
+			elif file.has_section_key("hints", "seen"):
+				_wrong.append("hints/seen")
+			howto_seen = _flag(file, "howto", "seen", false)
+			pad_look = clampf(_num(file, "pad", "look", 1.0), 0.25, 2.5)
+			pad_dead = clampf(_num(file, "pad", "dead", 1.0), 0.5, 3.0)
+			pad_invert = _flag(file, "pad", "invert", false)
+			pad_curve = clampf(_num(file, "pad", "curve", 1.0), 0.5, 2.0)
+			pad_rate = clampf(_num(file, "pad", "rate", 1.0), 0.5, 2.0)
+			pad_rumble = clampf(_num(file, "pad", "rumble", 1.0), 0.0, 1.5)
+			pad_light = _flag(file, "pad", "light", true)
+			pad_kind = _text(file, "pad", "kind", "")
+			run_toggle = _flag(file, "controls", "run_toggle", false)
+			speed_unit = _text(file, "hud", "speed_unit", "")
 			if not speed_unit in ["", "km/h", "mph"]:
 				speed_unit = ""
+			var text := FileAccess.get_file_as_string(path)
+			if text != "" and not text.ends_with("\n") and OS.get_environment("OC_FILES_FAULT") != "options":     # (the game writes whole lines: one not whole was cut short)
+				print("FILES dropped: options.cfg: its end (the last line is not whole, so it was cut short): what was read is used, the shipped value for the rest")
+			if not _wrong.is_empty() and OS.get_environment("OC_FILES_FAULT") != "options":
+				print("FILES dropped: options.cfg: %d setting(s) of a kind this game does not read, the shipped value used: %s" % [_wrong.size(), ", ".join(_wrong)])
 	Controls.kind_forced = pad_kind
 	_pad_apply()
 	bus("Cars", "", float(_buses.get("Cars", ["", -3.0])[1]))
@@ -165,6 +186,38 @@ static func start(use_file: bool) -> void:
 			if not bus_name.begins_with("Radio"):
 				bus(bus_name, row[0], 0.0, null, "Cars" if bus_name in CAR_BUSES else "Effects")
 	_apply()
+
+
+static var _wrong: Array = []          # the settings start() found of the wrong kind (said in the log)
+
+
+## A setting read from the file: a number (or yes/no, or text) as it should be, else `fallback` and noted.
+static func _num(file: ConfigFile, section: String, key: String, fallback: float) -> float:
+	var v = file.get_value(section, key, fallback)
+	if OS.get_environment("OC_FILES_FAULT") == "options":     # (the made fault, tools/files.py: read as before P11)
+		return float(v)
+	if v is float or v is int:
+		return float(v)
+	_wrong.append(section + "/" + key)
+	return fallback
+
+
+static func _flag(file: ConfigFile, section: String, key: String, fallback: bool) -> bool:
+	var v = file.get_value(section, key, fallback)
+	if OS.get_environment("OC_FILES_FAULT") == "options":
+		return bool(v)
+	if v is bool:
+		return v
+	_wrong.append(section + "/" + key)
+	return fallback
+
+
+static func _text(file: ConfigFile, section: String, key: String, fallback: String) -> String:
+	var v = file.get_value(section, key, fallback)
+	if v is String:
+		return v
+	_wrong.append(section + "/" + key)
+	return fallback
 
 
 ## Every bus a sound may play on: the mixer's, and the two old names.

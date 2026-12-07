@@ -176,7 +176,8 @@ func _ready() -> void:
 	metro_sound.setup(self)
 	# This machine's own settings (core/options.gd). A run with any switch but who to play
 	# with is a test or a tool: it starts from the shipped levels and leaves the file alone.
-	Options.start(DisplayServer.get_name() != "headless" and plays_only())
+	# (OC_USER_FILES=1: a headless run uses the file as a window does; tools/files.py, under a HOME of its own)
+	Options.start((DisplayServer.get_name() != "headless" or OS.get_environment("OC_USER_FILES") == "1") and plays_only())
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--radio-volume="):
 			Options.set_value("radio", float(arg.get_slice("=", 1)), false)
