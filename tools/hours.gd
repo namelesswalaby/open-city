@@ -55,6 +55,21 @@ extends Node
 ##   cost      what the host sends the guest a second at 03:00 against 13:00: less
 ## Breaks (on the host): --hours-flat (the curve ignored: wanted, fall and cost must fail) and
 ## --hours-free-in-view (the old way, those over the number freed at once: in view must fail).
+##
+## --hours=traffic (T3, traffic by the hour), host and one guest:
+##     host:  -- --host --hours=traffic --port=N        (ends HOURS: PASS or FAIL)
+##     guest: -- --join=127.0.0.1 --hours=traffic --port=N
+##   wanted    the cars wanted at 03, 08, 13 and 17 (the script's own count) against
+##             min(round(rule x cars), the rule's most) summed here from the file's text
+##   rush      more traffic cars near the players at 08:00 than at 13:00 (each settled)
+##   guest     the guest's own count of cars near it at 08:00 against the host's
+##   cost      what the host sends the guest a second at 08:00 against 13:00: the rush's extra
+##             cars measured, and under 10 kB/s each
+##   in view   the clock run from 08:00 to 13:00 and then set to 03:00: no traffic car leaves the
+##             script's list where a player can see it (this tool's own look, as for people)
+##   night     no more than two cars at 03:00 once settled
+## Breaks (on the host): --hours-flat (the curve ignored: wanted, rush and night must fail) and
+## --hours-free-in-view (those over the number retired at once, faded where seen: in view must fail).
 
 const Hours := preload("res://core/hours.gd")
 const People := preload("res://core/people.gd")
@@ -77,6 +92,9 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	if OS.get_cmdline_user_args().has("--hours=people"):
 		await _people()
+		return
+	if OS.get_cmdline_user_args().has("--hours=traffic"):
+		await _traffic()
 		return
 	var mode := ""
 	for arg: String in OS.get_cmdline_user_args():
@@ -534,6 +552,202 @@ func _people_guest() -> void:
 		t += 0.5
 	print("HOURS guest: done after %.0f s" % t)
 	get_tree().quit(0)
+
+
+# --- T3: traffic by the hour (--hours=traffic) ------------------------------------------------
+
+const RULE_CARS := 10
+var _car_list: Array = []           # the script's traffic cars at the last look
+var _cars_left := 0
+var _cars_left_seen: Array = []
+var _guest_cars := -1
+
+
+func _traffic() -> void:
+	if not multiplayer.is_server():
+		await _people_guest()
+		return
+	var args := OS.get_cmdline_user_args()
+	for b in ["--hours-flat", "--hours-free-in-view"]:
+		if args.has(b):
+			print("HOURS: the break: %s" % b)
+	_read_text()
+	var curve: Array = text.get("traffic", {}).get("cars", [])
+	var most := int(Mods.rules.get("base:traffic", {}).get("max", 40))
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var me: Node3D = main.local_player()
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:pedestrians", 0)       # (so what the host sends is the cars')
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	Rules.set_value("base:traffic", RULE_CARS)
+	me.position = main.ground(Vector3(38, 1.0, 38))
+	me.rotation.y = PI * 0.25
+	main.city.refresh()
+	var waited := 0.0
+	while main.players.get_child_count() < 2 and waited < 60.0:
+		await _pause(0.5)
+		waited += 0.5
+	var guest_id := 0
+	for id in multiplayer.get_peers():
+		guest_id = id
+	print("HOURS traffic: a guest %s after %.1f s (peer %d)" % ["joined" if guest_id != 0 else "did not join", waited, guest_id])
+
+	# wanted
+	var said: Array = []
+	var right := true
+	for h: float in [3.0, 8.0, 17.0, 13.0]:
+		Rules.set_value("base:time_of_day", h)
+		await _pause(1.1)
+		var own := mini(roundi(RULE_CARS * _own(curve, h)), most)
+		var got := int(ambient.stats.get("cars_by_hour", -1))
+		right = right and got == own
+		said.append("%02d:00 %d/%d (%d after the roads' room)" % [int(h), got, own, int(ambient.stats.get("cars_wanted", -1))])
+	_verdict("traffic wanted", right and curve.size() > 0, "wanted by the script / summed from the file: " + ", ".join(said))
+
+	# 13:00 settled, and what it costs the guest
+	var at13 := await _settle(ambient, 40.0)
+	var kb13 := await _sent(6.0, guest_id)
+	print("HOURS traffic: 13:00, %d cars; the host sends the guest %.1f kB/s" % [at13, kb13])
+	# 08:00, the rush
+	Rules.set_value("base:time_of_day", 8.0)
+	var at08 := await _settle(ambient, 50.0)
+	var kb08 := await _sent(6.0, guest_id)
+	var room := int(ambient.stats.get("cars_wanted", -1))
+	_verdict("traffic rush", at08 > at13 and at13 >= RULE_CARS - 1,
+		"%d cars near at 08:00 against %d at 13:00 (the script wants %d at 08:00; the roads near have room for %d)" % [at08, at13, int(ambient.stats.get("cars_by_hour", -1)), room])
+	if guest_id != 0:
+		_guest_cars = -1
+		var host_sees := _cars_near(_guest_body())
+		_traffic_count.rpc_id(guest_id)
+		var t := 0.0
+		while _guest_cars < 0 and t < 15.0:
+			await _pause(0.25)
+			t += 0.25
+		_verdict("traffic guest", _guest_cars >= 0 and absi(_guest_cars - host_sees) <= 1 and _guest_cars >= at13,
+			"at 08:00 the guest counts %d cars within 200 m of itself on its own machine, the host %d near the guest" % [_guest_cars, host_sees])
+	else:
+		_verdict("traffic guest", false, "no guest joined")
+	var extra := at08 - at13
+	var each := (kb08 - kb13) / maxf(1.0, extra)
+	_verdict("traffic cost", guest_id != 0 and kb13 > 0.0 and extra >= 2 and each < 10.0,
+		"the host sends the guest %.1f kB/s at 08:00 (%d cars) against %.1f at 13:00 (%d cars): %.1f kB/s more, %.2f for each of the %d more cars" % [kb08, at08, kb13, at13, kb08 - kb13, each, extra])
+
+	# the rush ends (08:00 to 13:00 in about 10 s), then the night: nothing taken off in view
+	_car_list = ambient.cars.map(func(c): return c["node"])
+	Rules.set_value("base:day_length", 0.8)
+	var run := 0.0
+	while run < 20.0 and float(Rules.get_value("base:time_of_day", 8.0)) < 13.0:
+		await _pause(0.1)
+		run += 0.1
+		_look_cars(ambient)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	var after := 0.0
+	while ambient.cars.size() > int(ambient.stats.get("cars_by_hour", 0)) and after < 30.0:
+		await _pause(0.1)
+		after += 0.1
+		_look_cars(ambient)
+	print("HOURS traffic: the clock ran 08:00 to 13:00 in %.1f s; %d cars then, down to %d (wanted %d) %.1f s later" % [run, at08, ambient.cars.size(), int(ambient.stats.get("cars_by_hour", 0)), after])
+	Rules.set_value("base:time_of_day", 3.0)
+	var night := 0.0
+	var own03 := mini(roundi(RULE_CARS * _own(curve, 3.0)), most)
+	while ambient.cars.size() > own03 and night < 60.0:
+		await _pause(0.1)
+		night += 0.1
+		_look_cars(ambient)
+	for i in 30:
+		await _pause(0.1)
+		_look_cars(ambient)
+	_verdict("traffic in view", _cars_left >= 4 and _cars_left_seen.is_empty(),
+		"%d traffic cars watched leave, %d of them where a player could see them%s" % [_cars_left, _cars_left_seen.size(), "" if _cars_left_seen.is_empty() else ": " + ", ".join(_cars_left_seen.slice(0, 6))])
+	_verdict("traffic night", ambient.cars.size() <= 2 and own03 <= 2,
+		"%d cars at 03:00 (wanted %d), %.1f s after the clock was set there" % [ambient.cars.size(), own03, night])
+	_done = true
+	if guest_id != 0:
+		_people_end.rpc_id(guest_id)
+	await _pause(0.5)
+	if fails == 0:
+		print("HOURS: PASS (%d verdicts)" % verdicts)
+	else:
+		print("HOURS: FAIL (%d of %d verdicts)" % [fails, verdicts])
+	main.quit_quietly()
+
+
+## Waits until the script's cars stop changing in number (or `most` seconds); returns how many.
+func _settle(ambient: Node, most: float) -> int:
+	var t := 0.0
+	var last := -1
+	var still := 0.0
+	while t < most:
+		await _pause(0.5)
+		t += 0.5
+		var n: int = ambient.cars.size()
+		still = still + 0.5 if n == last and n >= int(ambient.stats.get("cars_wanted", 0)) else 0.0
+		last = n
+		if still >= 3.0:
+			break
+	return ambient.cars.size()
+
+
+## A car that has left the script's list since the last look: was a player looking at it?
+## (Its node is looked at as it was dropped, before any fade runs out.)
+## A car freed out of sight is gone before the next look, so each is also watched as it leaves
+## the tree; a car counts once, at whichever comes first.
+func _look_cars(ambient: Node) -> void:
+	var now: Array = ambient.cars.map(func(c): return c["node"])
+	for n in now:
+		if is_instance_valid(n) and not _watched.has(n):
+			_watched[n] = true
+			n.tree_exiting.connect(_car_gone.bind(n))
+	for n in _car_list:
+		if not now.has(n) and is_instance_valid(n):
+			_car_gone(n)
+	_car_list = now
+
+
+var _cars_counted: Dictionary = {}
+
+
+func _car_gone(n: Node) -> void:
+	if _done or _cars_counted.has(n) or n.get("driver_id") != 0 or n.get("dead") == true:
+		return
+	_cars_counted[n] = true
+	_cars_left += 1
+	var seen := _seen(n)
+	if seen != "":
+		_cars_left_seen.append(seen)
+
+
+func _guest_body() -> Node3D:
+	for p: Node3D in main.players.get_children():
+		if p != main.local_player():
+			return p
+	return null
+
+
+## Cars with nobody driving within 200 m of `body`, on this machine.
+func _cars_near(body: Node3D) -> int:
+	if body == null:
+		return -1
+	var n := 0
+	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
+		if int(v.get("driver_id") if v.get("driver_id") != null else 0) == 0 and v.global_position.distance_to(body.global_position) < 200.0:
+			n += 1
+	return n
+
+
+@rpc("authority", "call_remote", "reliable")
+func _traffic_count() -> void:
+	var n := _cars_near(main.local_player())
+	print("HOURS guest: %d cars within 200 m at %.2f" % [n, float(Rules.get_value("base:time_of_day", -1.0))])
+	_traffic_answer.rpc_id(1, n)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _traffic_answer(n: int) -> void:
+	if multiplayer.is_server():
+		_guest_cars = n
 
 
 func _pause(s: float) -> void:

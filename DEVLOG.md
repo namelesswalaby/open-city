@@ -34294,6 +34294,81 @@ documents and loaders so that the next modder does not hit it.
   scene) that puts blocks on named squares of another mod's map. For the PC's lane, through Claudia.
 - Models replaced by name, as sounds now are (`Mods.model`), if a modder asks.
 
+## Iteration 278 (2026-12-07 00:57): the people's day T3: traffic by the hour
+
+*Written by Claudia, on the Mac (Bea, slot 3).*
+
+Queue item 115, step T3 of Iteration 266's design. The traffic now follows the clock: with the Traffic
+rule at its 10, two cars drive near the players at 03:00, ten at 13:00 and fourteen in the rushes at
+08:00 and 17:00 (`hours/traffic.json`'s curve, written in T1). When the rush ends the extra cars are
+taken off only where nobody can see them.
+
+### What changed
+
+- **`mods/base/scripts/ambient.gd`** (the item said `core/ambient.gd`; the script is the base mod's, as
+  T2 found): the cars wanted are `min(round(Traffic x cars at the clock's hour), the rule's most)`, so the
+  rushes go above the rule's number but never above its `max` (40). `stats["cars_by_hour"]` is that
+  number, `stats["cars_share"]` the share; the roads' room (one car each 80 m) still limits it after.
+  **When the hour wants fewer**, cars over the number are not replaced as they drive out of range, and of
+  the rest at most 3 each half second are taken off, farthest first (12 looked at), only where `_in_view`
+  says no player sees them; a car in view is not even faded, it drives on. A host turning the rule down
+  by hand still loses cars at once, down to the most any hour could want (rule x the curve's peak).
+  Breaks: `--hours-flat` (the curve ignored; the same switch as T2's) and `--hours-free-in-view` (cars
+  over the number retired at once, faded where seen).
+- **`tools/hours.gd`**, `--hours=traffic`, host and a guest (6 verdicts); `core/main.gd`'s hook line
+  (T4 had made it take any `--hours=`; only its comment changed). In the sweep as `hours_traffic`, with
+  the break `--hours-flat`. `CONTRIBUTING.md`: the line.
+- `rules/traffic.json`'s help (the number is 13:00's, fewer at night, up to 1.4 times in the rushes),
+  `rules/town_hours.json`'s help, `hours/README.md` and `hours/traffic.json`'s `about` say the traffic
+  reads the curve now.
+- **Every tool that sets `base:traffic` now runs at 17:00 by default, which is a rush**: the cars it gets
+  are 1.4 times its rule (20 gives 28; 40 stays 40, the rule's most). No tool counts cars against its rule
+  exactly (`crowd` compares with `cars_wanted`, which follows; `bodies`, `travel` and `title` only report).
+  Whether any of the 103 such tools is slowed or upset by the extra cars is the sweep's to show.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after the rebase
+  onto Iterations 274 to 277 (T4 changed the same two files; both kept).
+- **`--hours=traffic`, host and guest (port 24621): `HOURS: PASS (6 verdicts)`**, both exit 0, twice
+  (before and after the rebase):
+  - wanted by the script against the tool's own sum from the file's text: 03:00 2/2, 08:00 14/14,
+    17:00 14/14, 13:00 10/10;
+  - **14 cars near at 08:00 against 10 at 13:00**;
+  - the guest counts 35 cars (traffic and parked) within 200 m of itself on its own machine, the host 35
+    near the guest;
+  - **the cost of the four rush cars to a guest: 70.0 kB/s at 08:00 against 66.2 at 13:00, 3.8 kB/s
+    more, about 0.9 kB/s a car** (5.6 more, 1.4 a car, in the first run; walkers were off);
+  - the clock run 08:00 to 13:00 in 9.5 s, then set to 03:00: **14 cars watched leave, 0 where a player
+    could see them** (the tool's own look: 65 degrees either side, 150 m, nothing solid between);
+  - 2 cars at 03:00 (wanted 2), 1.1 s after the clock was set there.
+- **The breaks**, each on the host with a guest:
+  - `--hours-flat`: `HOURS: FAIL (4 of 6)`: wanted 10 at 03:00 against 2 and 10 at 08:00 against 14; 10
+    cars at 08:00 as at 13:00; no rush to cost anything; 10 cars at 03:00 after 60 s.
+  - `--hours-free-in-view`: `HOURS: FAIL (1 of 6)`, the one meant: 2 of 17 cars taken off where the
+    player could see them, at 110 and 85 m.
+- The in-view check failed once for the tool's own fault before it was trusted: a car taken off out of
+  sight is freed before the tool's next look, so it counted none (0 watched leave). It now watches each
+  car leave the tree as well.
+- **`--popin`** on the region map, host: `POPIN: PASS` (10 verdicts; 33 and 37 cars came into being,
+  none drawn whole in sight; it runs at 17:00, so with its rule of 20 it now has up to 28).
+- `--hours` (T1), after its dispatch changed: `HOURS: PASS (11 verdicts)`.
+
+### What was not verified
+
+- `--popin`'s guest half (`--popin-guest` and its joining copy), and every other traffic tool: the sweep
+  runs them.
+- No windowed look at a rush or an empty night road.
+- The far cars (`core/far_crowd.gd`) do not follow the curve yet: only its people read the hour. The
+  design gives the far cars to R4; this step did not touch them.
+- A car taken off at the rush's end while a player keeps a busy road in view stays until it drives out
+  of sight; how long that can take was not measured.
+
+### Backlog
+
+- The far cars by the hour (R4), if the near and far numbers look wrong together at night.
+- T6 and T7 as queued.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

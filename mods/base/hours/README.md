@@ -6,7 +6,7 @@ The schedules of the people's day (DEVLOG, Iteration 266). One file for each sub
 | file | keys | read by |
 |---|---|---|
 | `people.json` | `on_foot`: share of the Pedestrians rule out on foot; `draw`: block kind -> a curve, `else` for any other kind, how strongly a block's pavements draw the walkers put out at that hour | `on_foot`: `mods/base/scripts/ambient.gd` (people on foot) and `core/far_crowd.gd` (the far crowd), T2; `draw`: `core/people.gd` (`draw`), `mods/base/scripts/ambient.gd` (step T4) |
-| `traffic.json` | `cars`: share of the Traffic rule's cars | nothing yet (step T3) |
+| `traffic.json` | `cars`: share of the Traffic rule's cars | `mods/base/scripts/ambient.gd`: how many traffic cars drive near the players (step T3); when the rush ends, those over the number are taken off only out of every player's sight |
 | `shops.json` | `trades` (opening spans, each trade's `sign` colour), `places` (block kind and building -> trade), `shutter`, `near`, `far` | `core/hours_keeper.gd` (step T5): a shut place's door is a solid shutter on every machine; inside one is trespass when seen |
 | `police.json` | `cruisers`, `beat`, `beat_at`, `shift` | nothing yet (step T7) |
 

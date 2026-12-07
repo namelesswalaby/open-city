@@ -306,9 +306,32 @@ func _keep_population(main: Node) -> void:
 			_retire(main, c)            # (past `gone` and nobody can see it; or past gone_seen, faded)
 	parts["cars gone"] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
-	var want_cars := int(Rules.get_value("base:traffic", 0))
-	while cars.size() > want_cars:
+	# How many by the hour (Iteration 266, the people's day, T3): the rule's number is the number
+	# at 13:00, times hours/traffic.json's cars at the clock's hour; the rushes go above it, never
+	# above the rule's most. --hours-flat: the curve ignored.
+	var rule_cars := int(Rules.get_value("base:traffic", 0))
+	var car_share := 1.0 if hours_flat else Hours.share("traffic", "cars", float(Rules.get_value("base:time_of_day", 13.0)))
+	var want_cars := mini(roundi(rule_cars * car_share), _cars_most())
+	stats["cars_share"] = car_share
+	stats["cars_by_hour"] = want_cars
+	# A host turning the rule down by hand: gone at once, as ever (the most any hour could want).
+	var cars_cap := want_cars if free_in_view else mini(roundi(rule_cars * (1.0 if hours_flat else _cars_peak())), _cars_most())
+	while cars.size() > cars_cap:
 		_retire(main, cars.back())
+	# The rush ends and fewer are wanted: cars that drive out of range are not replaced, and of
+	# the rest a few at a time are taken off, the farthest first, only where no player can see
+	# them (a car in view is not even faded: it drives on until it is out of sight or range).
+	if cars.size() > want_cars:
+		var far_cars := cars.duplicate()
+		far_cars.sort_custom(func(x, y): return _nearest(x["node"].global_position, anchors) > _nearest(y["node"].global_position, anchors))
+		var taken_cars := 0
+		for c in far_cars.slice(0, TAKE_LOOKS):
+			if cars.size() <= want_cars or taken_cars >= TAKE_EACH:
+				break
+			if _in_view(main, c["node"].global_position) == INF:
+				_retire(main, c)
+				taken_cars += 1
+		stats["cars_taken_off"] = int(stats.get("cars_taken_off", 0)) + taken_cars
 	var segments: Array = city.road_segments_near(anchors, _r("far") + city.cell_size * 0.5)
 	var car_kinds := _ids("vehicle")
 	var room := 0.0                # metres of road nearby (a street of the squares is a square long; a stretch of a way is as long as it is)
@@ -1377,6 +1400,23 @@ func _round_side(c: Dictionary, v: Node3D, from: Vector3, dir: Vector3, done: fl
 
 ## How far the nearest player who can see this spot is from it: one facing it (within
 ## VIEW_HALF degrees) with no building or hill in between. INF if nobody can.
+## The Traffic rule's most (its file's "max"): no hour wants more cars than that.
+func _cars_most() -> int:
+	var def = Mods.rules.get("base:traffic", {})
+	return int(def.get("max", 40)) if def is Dictionary else 40
+
+
+## The highest share hours/traffic.json's cars curve reaches (1 at least): the most any hour wants.
+func _cars_peak() -> float:
+	var most := 1.0
+	var points = Hours.table("traffic", "cars")
+	if points is Array:
+		for p in points:
+			if p is Array and p.size() == 2:
+				most = maxf(most, float(p[1]))
+	return most
+
+
 func _in_view(main: Node, at: Vector3) -> float:
 	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var best := INF

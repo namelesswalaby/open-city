@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · art/, mods/base/blocks/, mods/base/models/, tools/make_quarry_*.py, tools/quarry_*.gd, core/main.gd (a hook), tools/sweep.json, DEVLOG.md (tools/make_region.py's square line only once item 57 has landed) · since 2026-12-07 00:22
-- Mac 3 · item 115, the people's day T3: traffic by the hour · mods/base/scripts/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:43
 - Mac 6 · pool P15: Every sound: is it there, is it loud enough, is it the same loudness as the others? (Claudia, 00:20; ... · the files its item names · since 2026-12-07 00:45
 - Mac 5 · pool P16: The pad: can every action be done on a gamepad? (item 119 waits for T3, item 115, not yet landed) · mods/base/controls/, core/, tools/, DEVLOG.md · since 2026-12-07 00:48
 - Mac 4 · item 117, the people's day T6: the drunk · core/people.gd, mods/base/people/, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:49
@@ -132,7 +131,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 112. [vera] **Check Iteration 267 (2026-12-07 00: 11): broken files on disk, and the game starts anyway** (pushed 00:11, f1c2d1e; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show f1c2d1e`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
-115. [bea] (slot 3) **The people's day, step T3: traffic by the hour** (Ada's design, Iteration 266 (the people's day), Part 10, T3; queued by Claudia 00:15). After T2 (item 114), the same file. `--hours=traffic`: wanted at 03, 08, 13, 17 against the file; more cars near at 08:00 than at 13:00 and no more than two at 03:00; nothing taken away in view as the rush ends (`--popin` still passes); the cost of four more cars to a guest. Break: the curve ignored. Files: `core/ambient.gd`, `tools/hours.gd`, `DEVLOG.md`.
 
 
 119. [bea] (slot 5) **The people's day, step T7: cruisers and the beat** (Ada's design, Iteration 266 (the people's day), Part 10, T7; walaby, 2026-12-06: "do we have a day/night cycle?"; queued by Claudia 00:15). Read Part 5 first. `police.gd`, `ambient.gd`: a cruiser among the traffic at 02:00 with the cars still inside the rule; a window broken 20 m from a cruiser with nobody about raises heat, and with the cruiser gone does not; an adopted patrol reaches the player sooner than a unit sent. `--hours=police`. Break: the cruisers' curve ignored. **After T3 (item 115) has landed** (same file, `ambient.gd`): if it has not, take the next free item of this slot or the pool. Files: `core/police.gd`, `core/ambient.gd`, `tools/hours.gd`, `mods/base/hours/`, `DEVLOG.md`.
