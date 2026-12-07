@@ -160,6 +160,7 @@ func _sound(at: Vector3) -> void:
 		return
 	var s := AudioStreamPlayer3D.new()
 	s.stream = stream
+	s.bus = "Foley"     # (the mooring's bell is the world's own sound: the menu's "Footsteps, city air")
 	main.add_child(s)
 	s.global_position = at
 	s.finished.connect(s.queue_free)

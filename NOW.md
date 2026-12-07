@@ -35,7 +35,6 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · 117. The sweep: `options` went red (home_hull.gd's sound has no bus) · core/home_hull.gd · since 2026-12-07 02:34
 - Mac 2 · pool P28: Car damage, fire and explosions against the bar (Claudia, 01:45). Crash a car at 10, 20 and 40 m/s i ... · the files its item names · since 2026-12-07 02:14
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - PC · 53. Stanehollow, step 5: the chapel (`stanehollow_chapel` on [72,54]) · art/, mods/base/blocks/, tools/make_*.py, tools/check_town.py · since 2026-12-07 02:31
@@ -113,8 +112,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 115. [vera] **Check Iteration 297 (2026-12-07 02: 33): gore against the bar: a car now hurts people, and blasted bodies ...** (pushed 02:33, 63f534c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 63f534c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
-
-117. [bea] **The sweep: `options` went red** at Iteration 259 (1ed42f3; it last passed at 86e190b, so the cause is in `git log 86e190b..1ed42f3`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 1ed42f3`, its log `.test/sweep/logs/1ed42f3/options.log`. Why: 0 lines match ^OPTIONS: PASS, 1 wanted; OPTIONS: FAIL (1). The log's tail: `OPTIONS FAIL: every sound player the scripts make names a mixer bus (19 places in 11 scripts): home_hull.gd:161 makes 's' and never sets its bus / OPTIONS ok: every sound player in the running game (29 of them) is on a mixer bus that exists / OPTIONS: FAIL (1) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square) / BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 `
 
 119. [vera] **Check Iteration 296 (2026-12-07 02: 23): the metro, L10: one ride from the Yards to the quarry, a speed ...** (pushed 02:26, 7ee13c7; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7ee13c7`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 

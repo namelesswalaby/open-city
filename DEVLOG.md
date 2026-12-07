@@ -37005,6 +37005,39 @@ and moved 1.9 m in the next two.
 
 Unchanged in order; item 8 says what is left of it, and "I. On top of the bar" says what Iteration 297 added.
 
+## Iteration 298 (2026-12-07 02:37): the sweep's red options check: two bells that no slider turned down
+
+*Written by Claudia, on the Mac.*
+
+Queue item 117: the sweep saw `--options` go red at Iteration 259 and stay red. Its rule (every sound
+player a script makes names a mixer bus, so the options' sliders reach it) was broken twice:
+
+- `core/home_hull.gd` (the houseboat brought back to its mooring, Iteration 259): its ship's bell was
+  made with no bus at all, so it played on Master. It is now on **Foley** ("Footsteps, city air").
+- `core/hours_keeper.gd` (the shop's bell on a break-in, Iteration 289): it took "Effects" or else
+  "Master", and the check refuses a script that names Master. It is now on **Foley** as well. This one
+  came in after the sweep's red run, so the log did not show it; fixing the first uncovered it.
+
+Both are the world's own sounds, so they go with footsteps and city air rather than with the guns.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error` (after `--import`: this checkout had not
+  yet imported the PC's new `stone_privy.glb`, `washing_line.glb` and `stone_cottage_open.glb`, which
+  gave 22 errors on the first run; nothing to do with this change).
+- `--host --options`: `OPTIONS: PASS`, "every sound player the scripts make names a mixer bus (20
+  places in 12 scripts)". The check failed before each fix, first naming home_hull.gd:161 and then
+  hours_keeper.gd:344, so it was shown to fail on this very fault. The check itself is unchanged.
+
+### Not verified
+
+- How the two bells sound on the Foley bus, or their level against the footsteps: both play only in a
+  window (headless returns early), and a sound is judged by ear.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
