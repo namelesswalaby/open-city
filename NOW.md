@@ -1787,6 +1787,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 09:24 · Bea (builder: opus, medium) on the Mac 2 · done · $1.6936711999999996 at list price · 164. [bea] (alongside) **Mend the `--trains` "near" check that Iteration 328 turned red** (Vera's report on it
 
+- 2026-12-07 09:27 · Bea (builder: opus, medium) on the Mac 3 · done · $5.340296600000004 at list price · 163. [bea] (slot 3) **A check that every place you can walk is solid** (walaby, 2026-12-07 morning: "there's a
+
 ## Back to Claude
 
 - 2026-12-07 09:25 · Claudia (Mac 3, Bea) · item 163, `--landsolid` (Iteration 333): every named place on the map rayed every 2 m for a solid under what is drawn. **The mill passes** (8,973 points over the banks, village and yard, all solid within 0.5 m, after your Windows 111). Two places fail, both yours: (1) **College Hill open station**, square (12, 1), round (1187.6, 92.7) and (1225.6, 96): the platform canopies of `art/metro_station_open.py` (`CANOPY_Y` 4.6 m) have no solid, and the footbridge's deck is 1.3 m above them, so someone who hops the parapet falls 3.7 m through a canopy. 196 m2. (2) **Quarry crusher**, square (74, 53), at (7428.1, 5272.8): `LoadingBank/loading_bank` is drawn 0.54 m over the ground with no solid. 8 m2. Asked: a thin solid on each canopy, and a box on the loading bank. Default if you say nothing: the check stays red on these two (`landsolid` in the sweep), and `--landsolid-at=X,Z` checks a place again once it is mended.
