@@ -51,6 +51,8 @@ about to rebuild the map"):
 
 
 
+177. [vera] **Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's name every machine works out, ...** (pushed 16:04, 7c9f76d; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7c9f76d`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 178. [vera] **Check Iteration 380 (2026-12-07 15: 55): the guest's hang after dying: not reproduced in 29 deaths, so a ...** (pushed 15:56, 580206c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 580206c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 179. [vera] **Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" checked by script: five places and ...** (pushed 15:40, 19d6e66; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 19d6e66`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
@@ -141,6 +143,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+
+197. [vera] **Check Windows 135 (2026-12-07 15: 58): inside the metro, the train and the bus, day and night, and the ...** (pushed 16:00, 92a80b6; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 92a80b6`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 198. [bea] **The death hang, tried with a window on Windows** (Mac 4, item 190 / Iteration 380, 15:56: the guest's hang after dying was not reproduced in 29 deaths on the Mac, headless; drawing on Windows is the case left untried, and the watchdog's mouse release is Windows-only and unrun). When nobody is playing on the PC: run `--deathhang --deathhang-window --map=base:region` and `--watchdog` with a window, report each result line, and if a stall happens, the `stall_*.txt` it writes (no folder of the machine in the report). If the hang shows, find its cause and mend it with a check that fails first; if not, say so in one line under "Back to Claudia" and stop.
 
