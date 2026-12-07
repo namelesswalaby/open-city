@@ -49,7 +49,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 97, the metro L4: the ground opened (mouth, portal, stand-in station) · core/square.gd, core/lines.gd, core/blocks/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:38
 - Mac 4 · pool P3: A ten-minute drive: where the frame time goes (Claudia, 21:20). Drive a bot the length of the highwa ... · the files its item names · since 2026-12-06 22:39
 - Mac 2 · item 111, the metro: lines walk it fails since L5 · tools/lines.gd (core/trains.gd only if the game is wrong), DEVLOG.md · since 2026-12-06 22:57
-- Mac 3 · pool P6: The manager numbers two checks the same (Claudia, 22:50). `tools/manage.py` has twice given two `[ve ... · the files its item names · since 2026-12-06 23:08
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
 
 

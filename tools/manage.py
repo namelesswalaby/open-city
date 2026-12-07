@@ -83,6 +83,11 @@ def queue_items(text, machine):
     return out
 
 
+def top_item(text, machine):
+    """The first line of a machine's queue, whatever its number, or ''."""
+    return next(iter(queue_items(text, machine).values()), "")
+
+
 def named_lines(text):
     """Every line a loose end may be named by: the queues, In hand, Waiting, the Held list."""
     out = []
@@ -306,6 +311,35 @@ def add_verifier(text, machine, subj, h, t):
         "a guest sees. Say what was not run.\n" % (num, short.strip(), t.strftime("%H:%M"), h[:7], h[:7])))
 
 
+def used_numbers(text):
+    """Every item number already in use: the numbered lines of every queue, and the items named in "In hand"
+    (a taken item keeps its number until its job lands). Pool lines are P-numbered and cannot meet these."""
+    used = set()
+    for m in re.finditer(r"^## (Queue for .*|In hand.*)\n", text, re.M):
+        nxt = re.search(r"^## ", text[m.end():], re.M)
+        body = text[m.end():m.end() + nxt.start() if nxt else len(text)]
+        if m.group(1).startswith("Queue"):
+            used |= {int(n) for n in re.findall(r"^(\d+)\. ", body, re.M)}
+        else:
+            used |= {int(n) for n in re.findall(r"\bitems? (\d+)\b", body)}
+            used |= {int(n) for n in re.findall(r"^[ \t]+(\d+)\. ", body, re.M)}
+    return used
+
+
+def free_number(text, want):
+    """A number for a new top line that no queue line and no claim in "In hand" has (Iteration 257, pool P6).
+    It was the top item's number less one, which met an older line further down whenever the queue's numbers
+    were not in order (98 twice at 21:52, 99 twice at 22:42), and tools/queue_lint.py then blocked every push.
+    Counts down from want (to 0, as before) so a new top line still reads lowest; past 0, one above the highest in use."""
+    used = used_numbers(text) if on("unique_number") else set()
+    n = want
+    while n >= 0 and n in used:
+        n -= 1
+    if n >= 0:
+        return n
+    return max(used | {0}) + 1
+
+
 def put_top(text, machine, make):
     """NOW.md with the line make(number) put at the top of a machine's queue; nothing else changes."""
     head = re.search(r"^## Queue for the " + machine + r".*\n", text, re.M)
@@ -316,7 +350,7 @@ def put_top(text, machine, make):
     body_end = body_start + nxt.start() if nxt else len(text)
     body = text[body_start:body_end]
     first = re.search(r"^(\d+)\. ", body, re.M)
-    num = max(0, int(first.group(1)) - 1) if first else 1
+    num = free_number(text, int(first.group(1)) - 1 if first else 1)
     line = make(num)
     if first:
         spaced = re.search(r"^\d+\. .*\n(?:[ \t]+.*\n)*\n\d+\. ", body, re.M) is not None
@@ -1540,6 +1574,18 @@ def selftest():
     check("the Mac's queue is left alone", queue_items(n2, "Mac") == queue_items(q2, "Mac"))
     check("a check already queued is not queued again", has_verifier(n2, "Windows 20 (2026-12-06 00:52): a skateboard model"))
     check("a different entry is not taken for checked", not has_verifier(n2, "Windows 21 (x): watcher"))
+    # a check's number is unique across every queue and "In hand" (Iteration 257, pool P6): the 22:42 shape, the
+    # top line 99 with an older check 99 further down and 98 taken into "In hand", then two checks in one pass
+    qd = ("## In hand\n\n- Mac 5 · item 98, the metro L4 · core/ · since 2026-12-06 22:38\n\n## Queue for the Mac (Claudia), in order\n\n"
+          "99. [vera] **Check Iteration 249 (x): a**\n\n120. [bea] **b**\n\n99. [bea] **c**\n\n97. [vera] **Check Iteration 241 (x): d**\n\n"
+          "## Queue for the PC (Claude), in order\n\n96. [bea] **e**\n\n## Back to Claudia\n\n")
+    qd2 = add_verifier(qd, "Mac", "Iteration 251 (x): f", "e" * 40, t0)
+    qd2 = add_verifier(qd2, "Mac", "Iteration 252 (x): g", "f" * 40, t0)
+    vnums = [n for n, l in queue_items(qd2, "Mac").items() if "Iteration 25" in l and "[vera]" in l]
+    check("a new check takes a number no queue line and no claim has (98 is in hand, 97 and 96 are queued)",
+          len(vnums) == 2 and not set(vnums) & {96, 97, 98, 99, 120} and len(set(vnums)) == 2)
+    check("the checks it adds leave tools/queue_lint.py no repeated number",
+          not any("appears twice" in b for b in queue_lint.lint(qd2)[0]))
     check("a claim's role comes from its item's tag", claim_role(claims("## In hand\n\n- Mac · x · `a.py` · since 2026-12-06 01:00\n  3. [ada] **y**\n")[0]) == "architect")
     # loose ends
     dv = "## Windows 14 (2026-12-06 01:38): towns\n\n**What was not verified**\n\n- The city inside the ring is not built. Streets inside the ring would cross both motorways. That waits for a design round.\n- A bridge over the river to join the mill town more properly is for a later round.\n\n## Iteration 1 (2026-12-01 00:00): old\n\n- this waits for a thing nobody named.\n"
@@ -1752,8 +1798,8 @@ def selftest():
     sst = {}
     n1, m1 = sweep_moves(swq, sw, sst)
     check("a check that went red twice gets one [bea] line on top of its lane's queue",
-          queue_items(n1, "Mac").get(2, "").startswith("[bea] **The sweep: `kerbs` went red**")
-          and queue_items(n1, "PC").get(1, "").startswith("[bea] **The sweep: `tighten` went red**") and len(m1) == 2)
+          top_item(n1, "Mac").startswith("[bea] **The sweep: `kerbs` went red**")
+          and top_item(n1, "PC").startswith("[bea] **The sweep: `tighten` went red**") and len(m1) == 2)
     check("the queued line carries the log's tail, with no folder in it", "KERBS: FAIL (2 of 7)" in n1 and "/Users/someone" not in n1)
     check("a flaky check and one red before are not queued", "`swim`" not in n1 and "`old`" not in n1)
     n2, m2 = sweep_moves(n1, sw, sst)
@@ -1764,7 +1810,7 @@ def selftest():
     sweep_moves(swq, back, sst)
     check("a check green again is forgotten, so a later fall is queued", "kerbs" not in sst["sweep_queued"] and "tighten" in sst["sweep_queued"])
     vq = add_verifier(swq, "Mac", "Iteration 170 (x): y", "d" * 40, dt.datetime(2026, 12, 6, 15, 0))
-    check("Vera's line reads the sweep's result for its build first", "python3 tools/sweep.py show ddddddd" in queue_items(vq, "Mac").get(2, ""))
+    check("Vera's line reads the sweep's result for its build first", "python3 tools/sweep.py show ddddddd" in top_item(vq, "Mac"))
     d_ = tempfile.mkdtemp()
     json.dump(dict(sw, finished="2026-12-06 15:20:00"), open(os.path.join(d_, "c" * 40 + ".json"), "w"))
     json.dump(dict(sw, commit="e" * 40, finished="2026-12-06 15:40:00", broken=["kerbs"]), open(os.path.join(d_, "e" * 40 + ".json"), "w"))

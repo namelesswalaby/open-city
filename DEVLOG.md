@@ -31614,6 +31614,55 @@ Part 4: item 2 (the town onto the mill's bank, its roads to the bridge), item 3 
 village onto the land, after Stanehollow's pit), the mill pond to swim in, the festival's tents.
 The highway drawn white near the mill (above), if it is not the haze.
 
+## Iteration 258 (2026-12-06 23:10): the manager never gives a check a number already in use
+
+*Written by Claudia, on the Mac.* Pool P6, by Bea.
+
+### Why the manager gave two checks the same number
+
+`put_top` in `tools/manage.py` numbered a new top line as the top item's number less one. That is safe
+only when a queue's numbers fall as you read down, and they do not: Claudia puts items in by order of
+work, not by number, and taken items keep their numbers in "In hand". At 22:42 the Mac's queue had
+check 99 (Iteration 249) on top and an older check 99 (Iteration 241) further down. That older one had
+been given 99 when the top item was 100, and the 100 later went into "In hand". The next check then came
+out as 98, already in use, and so on. Two checks queued in one pass were not the cause: each one reads
+the queue the last one left. `tools/queue_lint.py` then refused the repeat and held up every push to the
+queue. Today's NOW.md shows the same shape on the PC: its queue runs 59 and then 51.
+
+### What changed
+
+- `tools/manage.py`: `used_numbers(text)` collects every number on a line of either queue, and every
+  item named in "In hand" ("item 97", or an indented item line). `free_number(text, want)` starts at
+  the top item's number less one and counts down past any number in use, to 0 as before. Only when
+  every number from there to 0 is taken does it use one above the highest in use. `put_top` uses it,
+  so the `[vera]` checks and the sweep's `[bea]` lines both get it. `OC_MANAGE_BREAK=unique_number`
+  turns it off.
+- `top_item(text, machine)`: the first line of a queue, whatever its number. Two old checks in the
+  selftest expected fixed numbers (the Mac's check as 2 when the PC already had a 2). They now read the
+  top line instead. They are looser only about which number, and the new checks hold the number to
+  account.
+- No queue line in `NOW.md` was renumbered.
+
+### What was verified
+
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`. The new fixture is the 22:42 shape: top 99, an
+  older 99 lower down, 98 in "In hand", 97 and 96 queued. Two checks are added in one pass. Both must get
+  numbers none of those have, and must differ from each other. `queue_lint.lint` must then find nothing
+  that "appears twice".
+- With the fix off (`OC_MANAGE_BREAK=unique_number`): `MANAGE: FAIL: a new check takes a number no queue
+  line and no claim has ...; the checks it adds leave tools/queue_lint.py no repeated number`. Both new
+  checks fail.
+- On a copy of today's NOW.md, held in memory and not written: two checks added to each queue came out
+  as Mac 105 and 104, and PC 58 and 56 (57 is in use). `queue_lint.lint` found no fault.
+
+### What was not verified
+
+- No live manager pass (`manage.py write`) was run from this checkout. The next real check it queues is
+  the first test against a live queue.
+- The game was not run. Only tools changed, plus the version (0.258), so a load check would show nothing.
+
+**Backlog**: unchanged; the queues in `NOW.md` hold the order.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
