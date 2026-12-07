@@ -2324,6 +2324,7 @@ func _stand_by(k: Vector2i, toward: Vector2, facing_away := true) -> void:
 		me.set("velocity", Vector3.ZERO)
 		if t == 0:
 			main.city.refresh()
+		_not_a_fall(me)
 		await _wait(0.25)
 		loops = main.city.pavement_loops().filter(func(l): return main.city.cell_of(l[0]) == k)
 		if main.city.is_loaded(k) and not loops.is_empty() and t > 4:
@@ -2338,12 +2339,23 @@ func _stand_by(k: Vector2i, toward: Vector2, facing_away := true) -> void:
 				if d >= 15.0 and d <= 60.0 and absf(d - 30.0) < best:
 					best = absf(d - 30.0)
 					at = p
-	me.position = main.ground(at + Vector3.UP)
+	me.position = main.ground(Vector3(at.x, 1.0, at.z))     # (a pavement point's y is already its height; ground() adds the land's to y, so at + UP stood the player that much up in the air: 7 m in the town, 40 m at Stanehollow, a deadly fall, item 183)
 	var away := (Vector2(at.x, at.z) - toward) * (1.0 if facing_away else -1.0)
 	me.rotation.y = atan2(-away.x, -away.y)
+	_not_a_fall(me)
 	main.city.refresh()
 	await _wait(2.0)
-	print("HOURS doors: stood at %s, %.0f m from %s, facing %s (%d pavement loops of the square)" % [me.position.snapped(Vector3.ONE * 0.1), Vector2(me.position.x, me.position.z).distance_to(toward), toward, "away" if facing_away else "it", loops.size()])
+	print("HOURS doors: stood at %s, %.0f m from %s, facing %s (%d pavement loops of the square)%s" % [me.position.snapped(Vector3.ONE * 0.1), Vector2(me.position.x, me.position.z).distance_to(toward), toward, "away" if facing_away else "it", loops.size(),
+		"; DEAD, so not stood there at all" if main.combat.is_dead(me.peer_id) else ""])
+
+
+## Being put somewhere by this tool is not a fall. The host's fall watcher (core/combat.gd
+## _watch_falls) reads speed from heights, so putting the player 34 m down at a stroke (the pub's
+## pavement to the middle of its square on base:region) read as a deadly fall: the player came back
+## at the map's spawn 9 km off and nobody was counted at the pub (item 183). core/home.gd does the same.
+func _not_a_fall(me: Node3D) -> void:
+	me.set("velocity", Vector3.ZERO)
+	main.combat._fall_of.erase(me.peer_id)
 
 
 ## The streets emptied and filled at `hour`; how many were put out. Door walkers are looked at

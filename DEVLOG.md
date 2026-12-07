@@ -48595,6 +48595,50 @@ which must find nothing before anyone goes there and after they leave.
 
 Unchanged.
 
+## Iteration 394 (2026-12-07 17:40): the sweep's red `hours_doors`: the tool stood the player 40 m up in the air at Stanehollow, and the fall killed them
+
+*Written by Claudia, on the Mac.*
+
+Item 183. The sweep had `hours_doors` red from Windows 121 on (`HOURS: FAIL (1 of 7 verdicts)`).
+The failing verdict was the pub's closing time at Stanehollow, (71, 54) on base:region, and the log
+said why once read in order: `HOURS doors: stood at (7145.3, 104.4, 5410.5)`, then `PLAYER died at
+(7145.3, 61.8, 5410.5)`, then the player came back at the map's spawn 9 km away, so nobody was ever
+counted by the pub. The fault was the test's, not the game's: `_stand_by` in `tools/hours.gd` put the
+player at `main.ground(at + Vector3.UP)` where `at` is a pavement point, whose y is already a height
+(`city.pavement_loops()` makes them with `ground()`). `ground()` adds the land's height to y, so the
+player stood that much up in the air: about 7 m in the town, harmless, and about 40 m at Stanehollow
+(its land is near 62 m), a deadly fall. It went red only now because Stanehollow had no pavement to
+stand on until Iteration 319 gave it footways; before that the pub was "not counted", and the run
+passed with 6 verdicts. (Windows 121 was only the commit the sweep happened to run.)
+
+### What changed
+- `tools/hours.gd` `_stand_by`: stands the player at `main.ground(Vector3(at.x, 1.0, at.z))`.
+- A new `_not_a_fall`, called after each time the tool puts the player somewhere: velocity nought and the
+  host's fall state forgotten (as `core/home.gd` already does on putting a player out). A second run,
+  with only the height mended, showed the need: putting the player from the pavement down 34 m to the
+  middle of the square read as a fall from heights, and killed them on the first frame.
+- The "stood at" line ends "; DEAD, so not stood there at all" when the player died there, so a death
+  is read on the verdict's own line next time.
+
+### Verified
+- `hours_doors` on this slot, before: FAIL (1 of 7) twice, the player dead both times (once from the
+  34 m put-down, once from the 40 m stand), which is the proof the check fails on this fault. After:
+  PASS (7 verdicts), stood at (7145.3, 61.8, 5410.5), "pub: 42 put at a door in three fills, 42 within
+  2 m, 42 of those 3 m or more from where they were first seen 8 s later".
+- Load check: PASS, 383 `DUMP` lines, exit 0.
+- (A first run on this checkout failed for another reason: its models had never been imported, so the
+  pub's scene had no buildings. `godot --headless --path . --import` mended that; nothing to commit.)
+
+### Not verified
+- The same doubling sits in `--hours=drunk`'s shot spot (`main.ground(at)` on an `at` already made by
+  `ground()`, `tools/hours.gd` near "shot:"); it is in the town, a few metres, and its check passes. Not
+  changed here.
+- The rest of the list is left to the sweep.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
