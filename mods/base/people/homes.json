@@ -7,7 +7,9 @@
     "base:estate": 22,
     "base:towers": 36,
     "base:farm": 3,
-    "base:block_one": 8
+    "base:block_one": 8,
+    "base:stone_row": 28,
+    "base:stone_farm": 4
   },
   "household": [1, 4]
 }

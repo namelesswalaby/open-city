@@ -963,6 +963,105 @@ func pavement_loops() -> Array:
 	return out
 
 
+## A block with "pavement_ring": false and no pavement path of its own, of a kind listed in
+## mods/*/people/footways.json (a town's blocks on the land, Stanehollow's stone flags; not the
+## airfield's or the moor's), is walked along the roads that pass it: for each stretch of a way people
+## may walk beside, or of a street of the squares, a footway FOOTWAY_OUT metres past its lanes' edge on this block's side, kept
+## inside the square and short of its corners by the same, walked out and back (a loop of two
+## points). Without it nobody at all could be put on such a town's streets (P35, Iteration 319).
+const FOOTWAY_OUT := 1.2
+const FOOTWAY_SHORTEST := 6.0
+var _footway_list = null           # the kinds of mods/*/people/footways.json, read once
+
+func _footway_kinds() -> Array:
+	if _footway_list == null:
+		_footway_list = []
+		for file in Mods.data("people").values():
+			if file is Dictionary and file.get("footways") is Array:
+				for kind in file["footways"]:
+					_footway_list.append(str(kind))
+	return _footway_list
+
+func _footways(k: Vector2i, o: Vector3) -> Array:
+	var out: Array = []
+	var kinds: Array = map.get("no_foot_kinds", NO_FOOT_KINDS)
+	var c := Vector2(o.x, o.z)
+	var half := cell_size * 0.5
+	var reach := cell_size * 1.6
+	# Every stretch of road about the square, a way's or a street of the squares (Stanehollow's
+	# Back Walls are the squares' own streets): [a, b, half width, walked beside].
+	var near_strips: Array = []
+	var seen := {}
+	for j: Vector2i in roads:
+		var fa := corner_flat(j)
+		if absf(fa.x - c.x) > reach or absf(fa.y - c.y) > reach:
+			continue
+		for n: Vector2i in arms(j):
+			var key := _road_key(j, n)
+			if seen.has(key):
+				continue
+			seen[key] = true
+			var w = way_of(j, n)
+			var walked: bool = w == null or (not kinds.has(str(w.get("kind", ""))) and not (ways != null and ways.is_deck(j, n)))
+			near_strips.append([fa, corner_flat(n), float(w["width"]) * 0.5 if w != null else ROAD_HALF, walked])
+	for st: Array in near_strips:
+		if not st[3]:
+			continue
+		var a: Vector2 = st[0]
+		var b: Vector2 = st[1]
+		if a.distance_to(b) < 0.5:
+			continue
+		var n := (b - a).normalized().orthogonal()
+		if n.dot(c - a) < 0.0:
+			n = -n
+		var off := float(st[2]) + FOOTWAY_OUT
+		var p0 := a + n * off
+		var p1 := b + n * off
+		# (kept to the square shrunk by `off`)
+		var t := _clip_box(p0 - c, p1 - c, half - off)
+		if t.y - t.x <= 0.0 or p0.distance_to(p1) * (t.y - t.x) < FOOTWAY_SHORTEST:
+			continue
+		var q0 := p0.lerp(p1, t.x)
+		var q1 := p0.lerp(p1, t.y)
+		# (each end drawn back until it is FOOTWAY_OUT clear of every road's lanes: a wider
+		# street crossing at the corner reaches further in than this one's own width)
+		var along := (q1 - q0).normalized()
+		while q0.distance_to(q1) >= FOOTWAY_SHORTEST and not _off_lanes(q0, near_strips):
+			q0 += along * 0.5
+		while q0.distance_to(q1) >= FOOTWAY_SHORTEST and not _off_lanes(q1, near_strips):
+			q1 -= along * 0.5
+		if q0.distance_to(q1) < FOOTWAY_SHORTEST:
+			continue
+		out.append([ground(Vector3(q0.x, 0, q0.y)), ground(Vector3(q1.x, 0, q1.y))])
+	return out
+
+
+static func _off_lanes(p: Vector2, strips: Array) -> bool:
+	for s: Array in strips:
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, s[0], s[1])) < float(s[2]) + FOOTWAY_OUT - 0.05:
+			return false
+	return true
+
+
+## The part [t0, t1] of the segment a..b (about the square's centre) inside the box of half side h.
+static func _clip_box(a: Vector2, b: Vector2, h: float) -> Vector2:
+	var t0 := 0.0
+	var t1 := 1.0
+	var d := b - a
+	for axis in 2:
+		var p := a[axis]
+		var v := d[axis]
+		if absf(v) < 0.000001:
+			if p < -h or p > h:
+				return Vector2(1, 0)
+			continue
+		var ta := (-h - p) / v
+		var tb := (h - p) / v
+		t0 = maxf(t0, minf(ta, tb))
+		t1 = minf(t1, maxf(ta, tb))
+	return Vector2(t0, t1)
+
+
 ## A block's pavement loops, less any that cross a way nobody walks on (no_foot): a loop is
 ## walked round and round, so one that crosses a motorway is not walked at all.
 func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
@@ -979,6 +1078,8 @@ func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
 		for p in own:
 			loop.append(o + Vector3(p[0], p[1], p[2]))
 		out.append(loop)
+	if out.is_empty() and cell["block"].get("pavement_ring", true) == false and _footway_kinds().has(str(cell.get("block_id", ""))):
+		out.append_array(_footways(k, o))
 	if ways == null or _foot_bands(k).is_empty():
 		return out
 	return out.filter(func(loop: Array) -> bool:

@@ -54,6 +54,8 @@ static var jobs: Array = []
 static var evenings: Array = []
 static var manners: Dictionary = {}        # name -> the manner's data (manners.json)
 static var manners_ignored := false        # tests only (tools/hours.gd --hours=drunk --hours-nomanner): nobody in a manner, the break
+static var near_ignored := false           # tests only (tools/town_day.gd --townday-break=far): "only_near" ignored, the break
+static var homes_ignored: Array = []       # tests only (tools/town_day.gd --townday-break=homeless): these kinds have nobody living in them
 static var _evening_total := 0
 static var reach := 6
 static var _job_total := 0
@@ -81,7 +83,7 @@ static func learn_map(cells: Dictionary) -> void:
 		first_names.append_array(file.get("first", []))
 		last_names.append_array(file.get("last", []))
 		for kind in file.get("homes", {}):
-			homes[str(kind)] = clampi(int(file["homes"][kind]), 0, MOST_IN_A_BLOCK)
+			homes[str(kind)] = 0 if homes_ignored.has(str(kind)) else clampi(int(file["homes"][kind]), 0, MOST_IN_A_BLOCK)
 		if file.get("household") is Array and file["household"].size() >= 2:
 			household = [maxi(1, int(file["household"][0])), maxi(1, int(file["household"][1]))]
 		reach = int(file.get("reach", reach))
@@ -223,8 +225,9 @@ static func describe(who: int, job: String = "") -> Dictionary:
 	out["last"] = str(last_names[Figure.number_for(cell_number(cell) * 977 + int(out["household"]), "last name") % last_names.size()])
 	out["name"] = "%s %s" % [out["first"], out["last"]]
 	if _job_total > 0:
-		var roll := Figure.number_for(who, "job") % _job_total
-		for j in jobs:
+		var open_jobs := _open_to(jobs, cell)
+		var roll := Figure.number_for(who, "job") % maxi(1, _share_of(open_jobs))
+		for j in open_jobs:
 			roll -= maxi(0, int(j.get("share", 1)))
 			if roll < 0:
 				out["job"] = str(j["name"])
@@ -237,8 +240,9 @@ static func describe(who: int, job: String = "") -> Dictionary:
 				break
 	# The evening, from the same number: the same person goes to the same pub every night.
 	if _evening_total > 0:
-		var roll := Figure.number_for(who, "evening") % _evening_total
-		for e in evenings:
+		var open_evenings := _open_to(evenings, cell)
+		var roll := Figure.number_for(who, "evening") % maxi(1, _share_of(open_evenings))
+		for e in open_evenings:
 			roll -= maxi(0, int(e.get("share", 1)))
 			if roll < 0:
 				out["evening"] = str(e["name"])
@@ -249,6 +253,34 @@ static func describe(who: int, job: String = "") -> Dictionary:
 				break
 	_known[who] = out
 	return out
+
+
+## The jobs (or pastimes) somebody living at `home` may be given: all of them but those marked
+## "only_near" that have no block of their kinds within `reach` of home (the quarry's work and
+## the chapel's evening are for the town's own people, not the city's: P35). The others keep
+## their shares among themselves.
+static func _open_to(list: Array, home: Vector2i) -> Array:
+	var out: Array = []
+	for item in list:
+		if near_ignored or not bool(item.get("only_near", false)) or is_near(item.get("at", []), home):
+			out.append(item)
+	return out
+
+
+static func _share_of(list: Array) -> int:
+	var total := 0
+	for item in list:
+		total += maxi(0, int(item.get("share", 1)))
+	return total
+
+
+## Is there a block of one of `kinds` within `reach` blocks of `home`?
+static func is_near(kinds: Array, home: Vector2i) -> bool:
+	for kind in kinds:
+		for c: Vector2i in _by_kind.get(str(kind), []):
+			if maxi(absi(c.x - home.x), absi(c.y - home.y)) <= reach:
+				return true
+	return false
 
 
 ## One block of the kinds in `kinds` for this person: one of those within `reach` blocks

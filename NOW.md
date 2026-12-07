@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac 4 · pool P33: The metro under load: six trains, a guest, thirty minutes (Claudia, 06:50). Both lines running, ride ... · the files its item names · since 2026-12-07 07:27
-- Mac 5 · pool P35: Stanehollow walked and driven by the people (Claudia, 06:50; the town's T1 hours turned green at Win ... · the files its item names · since 2026-12-07 07:49
 - Mac 3 · pool P42: Aircraft against the bar (Claudia, 07:50). Fly each aircraft in the game headless (take-off, turns, ... · the files its item names · since 2026-12-07 08:02
 - PC · item 69, the mill's works (gate, wheel, shaft, belt, stones; node names for the Mac's item 154) · the mill's block scene and its Blender model in art/ · since 2026-12-07 08:04
 - Mac 2 · item 158, weather WS9: everything at once in a storm · tools/ checks for the storm, small mends in core/ weather files · since 2026-12-07 08:13

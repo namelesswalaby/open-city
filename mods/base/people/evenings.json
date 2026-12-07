@@ -1,9 +1,10 @@
 {
-  "about": "What people do with their evening (core/people.gd; Iteration 266, the people's day, Part 3). Each resident is given one of these from their number, the likelier the bigger its 'share', so the same person has the same evening every night. 'at': the kinds of block it is spent at, in order of preference: the first kind with a block within the jobs' 'reach' of home gives it (one such block is theirs); with none so near, the nearest of any of them anywhere. 'hours': from when until when, by the game's clock. Work wins where the hours meet (bar staff are behind the bar). A pastime with no 'at' is an evening at home. 'drinks': somebody who may be the worse for it late on (step T6). A later mod's pastimes are added to these; one of the same name replaces it.",
+  "about": "What people do with their evening (core/people.gd; Iteration 266, the people's day, Part 3). Each resident is given one of these from their number, the likelier the bigger its 'share', so the same person has the same evening every night. 'at': the kinds of block it is spent at, in order of preference: the first kind with a block within the jobs' 'reach' of home gives it (one such block is theirs); with none so near, the nearest of any of them anywhere. 'hours': from when until when, by the game's clock. Work wins where the hours meet (bar staff are behind the bar). A pastime with no 'at' is an evening at home. 'only_near': true, as in jobs.json: only for people with a block of its kinds within 'reach' of home (the chapel is the town's). 'drinks': somebody who may be the worse for it late on (step T6). A later mod's pastimes are added to these; one of the same name replaces it.",
   "evenings": [
     { "name": "The pub", "at": ["base:stanehollow_pub", "base:shops"], "share": 4, "hours": [19, 23], "drinks": true },
     { "name": "A walk", "at": ["base:park", "base:village_green", "base:sports_ground"], "share": 3, "hours": [18, 20.5] },
     { "name": "The shops", "at": ["base:shops", "base:retail", "base:stanehollow_shops"], "share": 2, "hours": [17.5, 19] },
+    { "name": "Chapel", "at": ["base:stanehollow_chapel"], "share": 1, "hours": [18.5, 20], "only_near": true },
     { "name": "Stays in", "share": 11 }
   ]
 }

@@ -86,6 +86,7 @@
     {"name": "stanehollow_chapel", "args": ["--host", "--stanehollowchapel"], "pass": "^CHAPEL: PASS", "secs": 90, "weight": 1, "break": ["--chapel-nowalls"]},
     {"name": "stone_row", "args": ["--host", "--stonerow", "--map=base:region"], "pass": "^ROW: PASS", "secs": 120, "weight": 1, "break": ["--row-turn"]},
     {"name": "stone_farm", "args": ["--host", "--stonefarm"], "pass": "^FARM: PASS", "secs": 90, "weight": 1, "break": ["--farm-nowalls"]},
+    {"name": "town_day", "args": ["--host", "--townday", "--map=base:region"], "pass": "^TOWNDAY: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--townday-break=homeless"]},
     {"name": "quarry_gate", "args": ["--host", "--quarrygate"], "pass": "^QUARRY: PASS", "secs": 90, "weight": 1, "break": ["--quarry-nofence"]},
     {"name": "quarry_crusher", "args": ["--host", "--quarrycrusher"], "pass": "^QUARRY: PASS", "secs": 90, "weight": 1, "break": ["--quarry-fat"]},
     {"name": "quarry_yard", "args": ["--host", "--quarryyard"], "pass": "^QUARRY: PASS", "secs": 90, "weight": 1, "break": ["--quarry-fat"]},

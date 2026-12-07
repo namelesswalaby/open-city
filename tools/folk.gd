@@ -125,14 +125,21 @@ func _who_they_are() -> void:
 	var away_13 := 0
 	var hours_ok := true
 	var total_share := 0
+	var near_only := 0               # jobs marked "only_near" (P35): judged apart, held only near their blocks
 	for j in People.jobs:
-		total_share += int(j.get("share", 1))
+		if bool(j.get("only_near", false)):
+			near_only += 1
+		else:
+			total_share += int(j.get("share", 1))
 	var kinds_of := {}
 	for j in People.jobs:
 		kinds_of[str(j["name"])] = j.get("at", [])
 	for who in all:
 		var d: Dictionary = People.describe(who)
 		counts[d["job"]] = int(counts.get(d["job"], 0)) + 1
+		for j in People.jobs:
+			if str(j["name"]) == d["job"] and bool(j.get("only_near", false)) and maxi(absi(d["work"].x - d["home"].x), absi(d["work"].y - d["home"].y)) > People.reach:
+				far_near_only += 1
 		if d["work"] != d["home"] and not kinds_of.get(d["job"], []).has(d["work_kind"]):
 			wrong_place += 1
 		if maxi(absi(d["work"].x - d["home"].x), absi(d["work"].y - d["home"].y)) > People.reach:
@@ -150,15 +157,21 @@ func _who_they_are() -> void:
 			hours_ok = hours_ok and People.place(who, mid) == d["work"] and People.place(who, off) == off_at
 	var worst := 0.0
 	var worst_job := ""
+	var far_near_only := 0
+	var held_plain := 0
 	for j in People.jobs:
+		if bool(j.get("only_near", false)):
+			continue
+		if counts.has(str(j["name"])):
+			held_plain += 1
 		var expect: float = all.size() * float(j.get("share", 1)) / total_share
 		if expect >= 40.0:
 			var out_by: float = absf(int(counts.get(str(j["name"]), 0)) - expect) / expect
 			if out_by > worst:
 				worst = out_by
 				worst_job = str(j["name"])
-	_say(counts.size() == People.jobs.size() and worst < 0.35 and wrong_place == 0,
-		"all %d jobs are held, in the shares the data gives (the one farthest out, %s, by %.0f%%), and nobody's day is spent at the wrong kind of block (%d); %d of %d have to go more than %d blocks from home" % [People.jobs.size(), worst_job, worst * 100.0, wrong_place, far, all.size(), People.reach])
+	_say(held_plain == People.jobs.size() - near_only and worst < 0.35 and wrong_place == 0 and far_near_only == 0,
+		"all %d jobs are held, in the shares the data gives (the one farthest out, %s, by %.0f%%), and nobody's day is spent at the wrong kind of block (%d); %d of %d have to go more than %d blocks from home; %d jobs only near their blocks, %d held far from one" % [People.jobs.size() - near_only, worst_job, worst * 100.0, wrong_place, far, all.size(), People.reach, near_only, far_near_only])
 	_say(hours_ok and at_home_3 > all.size() * 0.9 and away_13 > all.size() * 0.5 and People.in_hours([21, 6], 23.0) and People.in_hours([21, 6], 3.0) and not People.in_hours([21, 6], 12.0) and not People.in_hours([8, 8], 8.0),
 		"by the clock: in the middle of their hours everyone with a place to be is there, and twelve hours later at home; at 03:00 %d of %d are at home, at 13:00 %d are out; a night shift runs past midnight" % [at_home_3, all.size(), away_13])
 

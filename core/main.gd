@@ -403,6 +403,10 @@ func _ready() -> void:
 			var trip: Node = load("res://tools/travel.gd").new()
 			add_child(trip)
 			trip.run(self, arg.get_slice("=", 1) if arg.contains("=") else "tour")
+		elif arg == "--townday":         # development tool: Stanehollow's day lived by its people, homes, work, the quarry, the evening, the streets (tools/town_day.gd; pool P35), then quit
+			var town_day: Node = load("res://tools/town_day.gd").new()
+			add_child(town_day)
+			town_day.run(self)
 		elif arg == "--census":          # development tool: count what the picture is made of, then quit
 			var counter: Node = load("res://tools/census.gd").new()
 			add_child(counter)

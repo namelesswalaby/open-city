@@ -95,11 +95,14 @@ static func made_map(base: Dictionary) -> Dictionary:
 	var taken := {}
 	for c: Dictionary in cells:
 		taken[Vector2i(int(c["at"][0]), int(c["at"][1]))] = true
+	var lent: Array = []
 	for q: Array in t["squares"]:
 		if not taken.has(Vector2i(q[0], q[1])):
 			cells.append({"at": [q[0], q[1]], "block": id})
+			lent.append(q)
 	m["cells"] = cells
-	print("WAYTRAFFIC: %s lent on %s" % [id, t["squares"]])
+	# (Since Windows 104 every square of Stanehollow has its own block, so nothing is lent: P35.)
+	print("WAYTRAFFIC: %s lent on %s" % [id, lent] if not lent.is_empty() else "WAYTRAFFIC: nothing lent, the town's own blocks stand on %s" % [t["squares"]])
 	return m
 
 

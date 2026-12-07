@@ -1257,9 +1257,13 @@ func _where() -> void:
 	var pastimes: Array = ev_text.get("evenings", []) if ev_text is Dictionary else []
 	var total := 0
 	var at_of: Dictionary = {}
+	var near_only := 0               # pastimes marked "only_near" (P35): held only near their blocks, judged apart
 	for e: Dictionary in pastimes:
-		total += int(e.get("share", 1))
 		at_of[str(e["name"])] = e.get("at", [])
+		if bool(e.get("only_near", false)):
+			near_only += 1
+		else:
+			total += int(e.get("share", 1))
 	var counts: Dictionary = {}
 	var wrong_kind: Array = []
 	for who in all:
@@ -1273,13 +1277,19 @@ func _where() -> void:
 				wrong_kind.append("")
 	var worst := 0.0
 	var said: Array = []
+	var held_plain := 0
 	for e: Dictionary in pastimes:
-		var expect: float = all.size() * float(e.get("share", 1)) / maxf(total, 1.0)
 		var got := int(counts.get(str(e["name"]), 0))
+		if bool(e.get("only_near", false)):
+			said.append("%s %d (only near)" % [e["name"], got])
+			continue
+		if got > 0:
+			held_plain += 1
+		var expect: float = all.size() * float(e.get("share", 1)) / maxf(total, 1.0)
 		said.append("%s %d (%.0f)" % [e["name"], got, expect])
 		if expect >= 40.0:
 			worst = maxf(worst, absf(got - expect) / expect)
-	_verdict("evenings", pastimes.size() >= 2 and counts.size() == pastimes.size() and worst < 0.25 and wrong_kind.is_empty(),
+	_verdict("evenings", pastimes.size() >= 2 and held_plain == pastimes.size() - near_only and worst < 0.25 and wrong_kind.is_empty(),
 		"%s; farthest from its share by %.0f%%; %d at a place not of their pastime's kinds%s" % [", ".join(said), worst * 100.0, wrong_kind.size(),
 		"" if wrong_kind.is_empty() else " (" + ", ".join(wrong_kind.slice(0, 4)) + ")"])
 

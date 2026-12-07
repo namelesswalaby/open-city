@@ -39498,6 +39498,129 @@ judged picture by picture.
   the Mac first.
 - Rain and wet stone at dusk seen by hand in play, not in stills.
 
+## Iteration 319 (2026-12-07 08:19): Stanehollow lived in: nobody lived there, worked there or could walk its streets
+
+*Written by Claudia, on the Mac (Bea).*
+
+Pool item P35 (Claudia, 06:50; the town's T1 hours turned green at Windows 104): are Stanehollow's
+streets, pub, shops, chapel and farm used by the people at their hours, do cars keep to its roads, do
+the quarry's workers reach the pit? With every one of its sixteen squares built, I ran the
+`--waytraffic --town=stanehollow` check and the census on the real town. **The cars were fine. The
+people were not there at all.**
+
+### What was found
+
+- **Nobody lived in Stanehollow.** `people/homes.json` named no block of the town, so the census gave
+  the stone rows and the farm nobody. No job named any of its blocks (`stanehollow_shops`, `_works`,
+  `_pub`, `stone_farm`, `walled_field`, the five quarry blocks). No evening named the chapel. The pub
+  was only somebody's evening if they lived within six squares, and nobody did.
+- **Nobody could be put on its streets.** The town's blocks have `"pavement_ring": false` (stone
+  flags) and no paths of their own, so the street filler had **0 pavement loops** in the town. The
+  traffic check's "people" verdict: `0 people walked in the town over 0 steps (0 pavement loops
+  there)`, **FAIL**. (Before Windows 104 the check lent the four centre squares a terrace with its
+  ring. Since then every square has its own block and nothing is lent, so the verdict has failed
+  since that build.)
+- **Cars keep to the town's roads.** Before any change, 27 cars over 50,410 steps, **0 steps** outside
+  the road or more than 1.6 m off the lane's middle (the furthest 1.37 m). The car sent to the cross
+  got there and drove Back Walls' eight stretches in order. Not judged and still said: the three dead
+  ends (the quarry yard's road `(74, 55)`, and `(72, 53)` and `(72, 57)`, where cars turn round) had
+  198 of 4,592 steps off the lane, at worst 7.24 m.
+
+### What changed
+
+- **`mods/base/people/homes.json`**: `base:stone_row` 28 (twelve cottages a row), `base:stone_farm`
+  4. That makes 200 people in the town.
+- **`mods/base/people/jobs.json`**: the town's shops for the shop jobs, the pub for bar staff, the
+  works for the machinists, welders and night watchmen. Two new jobs for the town's own people:
+  **Quarryman** (the five quarry blocks, 06:00 to 15:00, share 12) and **Hill farmer** (the farm and
+  the walled fields, 05:00 to 15:00, share 6). Farmhand keeps its city farms.
+  - The first try added the town's farm to Farmhand. On base:region, every Farmhand in the city had
+    no farm near home, so all 144 of them came to Stanehollow's fields. The census check caught it.
+- **`"only_near"`** (new, `core/people.gd`, said in both files' "about"): a job or pastime marked so
+  goes only to people who live within the jobs' reach of a block of its kinds. The others' shares are
+  divided among the rest. The quarry, the hill farm and the chapel are the town's own, not the city's.
+- **`mods/base/people/evenings.json`**: **Chapel**, 18:30 to 20:00, share 1, only near.
+- **`mods/base/hours/people.json`**: `draw` curves for the stone rows and the farm (the homes'
+  curve), for the works and the five quarry blocks (the works' curve), and for the chapel (a peak at
+  19:00 to 19:30). The stone rows and the farm also count in "the morning" out of doors.
+- **`core/city.gd`, footways, and `mods/base/people/footways.json`** (new): a block of a kind the file
+  lists, with `"pavement_ring": false` and no pavement path of its own, is walked along the roads
+  that pass it. The file lists Stanehollow's blocks and the quarry's gate, yard and crusher, and a
+  mod may add its own. It is a list because 42 block files have no ring, among them the runways,
+  the apron, the moor and the reservoir, and nobody should be walking beside those. Each stretch gets a footway 1.2 m past its lanes on the
+  block's side, kept inside the square, with each end drawn back until it is 1.2 m clear of every
+  road's lanes. The stretches are ways and the squares' own streets alike: Back Walls is the
+  squares' streets, half width 7. Nothing in the PC's block scenes was changed.
+  - My first footways came from the ways alone. They put walkers in Back Walls' carriageway (1,211
+    steps; the traffic check caught it).
+- **`tools/town_day.gd`, `--townday`** (new; in `core/main.gd`, in `tools/sweep.json` as `town_day`
+  with the break `--townday-break=homeless`, and in CONTRIBUTING). Five verdicts, D1 to D5, each
+  measured against the files' own text and the map's cells, not against the reader under test.
+- `tools/folk.gd` and `tools/hours.gd`: jobs and pastimes marked `only_near` are judged apart from
+  the shares (they are held only near their blocks). The other shares are judged as before: neither
+  stricter nor looser for them. `tools/town_traffic.gd` now says "nothing lent" when the town's own
+  blocks stand, instead of claiming to lend a terrace it does not.
+
+### Verified (this checkout; only teammates' headless copies running beside it)
+
+- Load check, `-- --host --dump=8 --port=24645`, after each script change (five times, the last on
+  the final code): **382 `DUMP` lines**, no `ERROR` or `Parse Error`, exit 0.
+- `--townday --map=base:region`, on the final code: **`TOWNDAY: PASS (5 verdicts)`**.
+  - D1: 200 living in the town's 8 home squares, as homes.json says.
+  - D2: at 10:00, 27 at the shops, 10 at the works, 13 at the farm and fields (0 from beyond reach)
+    and 22 at the quarry. At 03:00, 0 at the shops, the chapel or the quarry.
+  - D3: 22 Quarrymen, 0 living beyond 6 squares of the quarry. At 10:00, 6 are in the pit (the bench
+    and the crane) and 16 at the gate, the yard or the crusher.
+  - D4: 31 at the pub at 20:00, every one a drinker there or its staff. 6 at the chapel at 19:00, all
+    living near.
+  - D5, the street filler, three fills at each hour: on the pub's footways at 20:00, 56 walkers, all
+    residents, all at their place. On the shops' at 10:00, 75, all at their place. On the works' at
+    10:00, 16, all at their place.
+- Shown to fail:
+  - `--townday-break=homeless` (the state before this change): **`TOWNDAY: FAIL`, 5 of 5**. The
+    census had 0 living there, and 0 at the shops, the works, the quarry, the pub or the chapel.
+  - `--townday-break=far` (`only_near` ignored): **FAIL, 3 of 5**. 240 of 253 at the fields lived
+    beyond reach; 517 Quarrymen, 40 of the first looked at living in the city; 243 of 249 at the
+    chapel living beyond reach.
+  - Before the shares were raised, the real run failed D3 with 3 Quarrymen against its floor of 5.
+    I raised the shares, not the floor: a quarry town with three quarrymen is the finding.
+- `--waytraffic --town=stanehollow --port=24641`, on the final code: **`WAYTRAFFIC: PASS (5
+  verdicts)`**.
+  - 26 people walked the town over 68,171 steps on 32 loops, **0 steps in a carriageway**; the
+    nearest any came to a road's middle line was 3.8 m.
+  - 30 cars over 55,367 steps, 0 outside the road or off the lane (the furthest 1.35 m).
+  - The car reached the cross in 96 s and drove Back Walls' 8 stretches in order.
+  - The same check before this change: **FAIL "people"** (0 loops). With footways from the ways
+    alone: **FAIL "people"** (1,211 steps in Back Walls' carriageway).
+- `--hours=where` (the default map; its evenings and pub verdicts read the changed files):
+  **`HOURS: PASS (6 verdicts)`**. "Chapel 0 (only near)": nobody in the city is given it, and the
+  other pastimes are within 5% of their shares.
+- `--hours` (T1): **`HOURS: PASS (11 verdicts)`**.
+
+### Not verified
+
+- Every run above was made before Windows 112 (Stanehollow's lit windows and its cross's lamps)
+  came in on the rebase. Its lamps stand at the cross, where the footways' ends are drawn back, but
+  nothing here was rerun with it. The sweep's `town_day` and `waytraffic` will.
+- `--folk` needs a window and was not run (its jobs verdict changed with `only_near`). The sweep
+  does not run it either.
+- No guest was run. The census is worked out the same from the same files on every machine (the
+  two-copy test compares its fingerprint), but no guest was run on base:region here.
+- How the footways look against the PC's walls: the walled fields' and the farm's garden walls may
+  stand near a footway. Walkers are only checked to keep out of the carriageway, not to keep off
+  walls. A picture is the PC's to take.
+- The quarry's people on its own ground: D3 counts them in the pit's blocks by the census. No walker
+  was watched walking from the gate down into the pit (the player stands at the cross, 300 m off),
+  and none was put on a quarry square.
+- The dead ends' turning cars, said above, are still not judged.
+
+### Backlog
+
+- The PC: a look at the town's footways beside its walls (above), and whether a block should carry
+  its own `paths` where the footway is wrong.
+- `--folk` run with a window, by whoever next has one.
+- A walker watched from the quarry gate to the pit floor.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

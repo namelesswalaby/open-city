@@ -1,0 +1,5 @@
+{
+  "about": "Blocks walked along the roads that pass them (core/city.gd, footways; P35, Iteration 319). A block of one of these kinds that has no pavement ring and no pavement path of its own gets a footway beside each road past it, a little past the road's lanes on the block's side, walked out and back, so that people can be put on a town's streets that have no pavement drawn (Stanehollow's stone flags). A kind not listed is left as it is: the airfield, the moor and the fields have nobody walking their roads. A later mod's 'footways' are added to these.",
+  "footways": ["base:stone_row", "base:stone_farm", "base:stanehollow_pub", "base:stanehollow_chapel", "base:stanehollow_shops",
+               "base:stanehollow_works", "base:quarry_gate", "base:quarry_yard", "base:quarry_crusher"]
+}
