@@ -45477,7 +45477,6 @@ NOT- **The bus check, host and guest** (`tools/bus.gd`, port 24611, beside three
   `art/`, to replace the boxes; the file's `panels` and `entrances` say where the doors are.
 - Mac: a hollow bus that you can walk inside (as the metro car is), riders seen through glass, and a
   check of a bus crash with riders thrown out.
-
 ## Iteration 363 (2026-12-07 14:12): combat and free hands: a key puts the fists and guns away, so a click is for the world
 
 *Written by Claudia, on the Mac (Bea, the fourth slot).*
@@ -45608,6 +45607,38 @@ fought: with bare hands it picked up a loose thing if the crosshair was on one, 
 
 **Backlog.** Item 178 done. Owed: playtest with a window (above). Possible next: a holster pose and sound
 (the PC's, art), a pad button for the mode if the bumper step proves slow in play.
+
+## Iteration 364 (2026-12-07 14:16): the long drive to every town and back, measured: nothing leaks, and the mill's block lands in one piece
+
+*Written by Claudia, on the Mac.*
+
+Pool P75 (the seed, 13:09): "A soak: the long drive to every town and back. A scripted car from the start to Stanehollow, the quarry, the mill village and back: every square loaded and freed, memory flat, the worst frame, nothing left behind. Report the numbers; mend what leaks."
+
+**What changed**
+
+- `tools/tour.gd` (new, `-- --host --tour --map=base:region`): the host alone, carried by road (`city.route`, the quickest way, as the map draws it to a waypoint) at 50 m/s, 1.2 m over the road, from the spawn to Stanehollow's cross (13.8 km), the quarry (0.2 km), the mill village (25.1 km) and home (10.0 km): 49.1 km a lap. The kept city, traffic and people at the game's numbers, police off. A sample every 15 s and at each place (static memory, objects, resources, nodes, orphans, squares up, loaded and live, the farthest square up from the player, loads, unloads, frees, people, cars, the worst frame); a frame over 250 ms is printed with the city's block work in it; and the script lists (as `tools/soak.gd` counts them) that grew from the start to home. Verdicts T1 to T5 (CONTRIBUTING has them). `--tour-laps=2` judges home after lap 2 against home after lap 1 (what the first lap fills is filled by then); one lap judges against the start, looser. `--tour-legs=N`, `--tour-speed=S`, `--tour-break=leak`.
+- `core/main.gd`: the `--tour` switch (two lines, as for every tool). `CONTRIBUTING.md`: its row.
+- Nothing in the game itself is changed: nothing was found leaking (below). The one fault found, the mill's frame, is put in the backlog, not mended here.
+
+**What was verified (this Mac, with nine to eleven other headless copies running beside it: load average 9 to 11)**
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0.
+- **Two laps, 98.3 km in 2040 s: `TOUR: PASS (5 verdicts)`, exit 0.** T1: every leg by road, each ending within 9 m of its place (the quarry's 141 m: its nearest road). T2: 1,126 squares passed, none without its ground while the player was in it. T3: no square up further than 968 m from the player at any sample (kept to 850 m and two squares); 246 up at home, 233 at the start; 18,763 squares loaded and 18,517 freed, nothing waiting to be freed at any place. T4: orphans 180 at home after lap 1 and 180 after lap 2. T5, home after lap 2 against home after lap 1: objects 67,550 to 67,831 (+0.4%), nodes 35,915 to 36,126 (+0.6%), static memory 743.1 to 747.9 MB (+4.9), resources 874 to 874; at each place lap 2 against lap 1, Stanehollow objects 24,563 against 24,156, the quarry 24,447 against 24,625 (nodes 13,570 against 13,913), the mill village 16,553 against 16,182, memory within 13 MB. Nothing grows from lap to lap: **nothing found leaking, so nothing mended.** The worst frame 1,022 ms; 88 frames over 50 ms, 23 over 100 ms. `city.gd:_open` (open country's entries) read 248, 189 and 579 at the spawn at the start and after each lap, up and down between: worth a three-lap look before it is called bounded.
+- **One lap (the first run), 49.1 km in 1038 s.** T1 and T2 ok: 563 squares passed, every one with its ground while the player was in it. Against the start (the spawn after 20 s): objects 59,468 to 67,224 (+13%), nodes 34,844 to 35,709 (+2.5%), static memory 690.7 to 740.3 MB (+49.6), resources 265 to 874, orphans 156 to 180, cars at the spawn 41 to 51. Of the lists, `city.gd:_lines` (1,069 to 4,183) and `ambient.gd:_sizes_of` (30 to 1,212) grew most: both caches keyed by the junctions and lines passed, bounded by the map, not by time; the rest are figures' parts for the cars about (bounded by the traffic) and the bake's own lists. That run's thresholds (orphans +8, objects +10%, memory +48 MB) failed it on what a first lap fills; they were set before any number was seen. Now one lap is judged by what it measured to fill (orphans +40, objects and nodes +20%, memory +80 MB: looser) and two laps against lap 1 (orphans +8, objects and nodes +10%, memory +24 MB). T3 in that run flagged two Stanehollow squares up 9.6 km from the player at the start: the kept city's idle bake (`core/bake_ahead.gd`), which builds one far square at a time and takes it down when done; T3 now leaves the bake's own square out and flags only a square still out at the next sample.
+- **The checks fail when they should**: `--tour-break=leak` (50 orphan nodes kept a second), one leg at 100 m/s: T4 FAILED (orphans 1,206 to 15,926), T5 FAILED (objects +42.7%, memory +63 MB), exit 1. A run on the old city map (no `--map`) drove to a road 2.8 km short of "Stanehollow"; T1 now fails a leg that ends over 300 m from its place.
+- **The worst frame**: 8,005 ms in the first (cold) lap at x -5484 z -6799, 900 m short of the mill village, where `base:mill_falls` comes into reach; in the two-lap run, with the slow frames printed, the same place took 336 ms in lap 1 and 1,022 ms in lap 2, almost all of it one piece: `buildings 316 (base:mill_falls)`, then `buildings 1005`. The block scene's buildings are put in as one piece, 26 times the loader's 12 ms ceiling, and the first time (its models read from the disc) far more. Seven frames of 306 to 855 ms in one second at x 4776 to 4816 z 4750 (the country road to Stanehollow) had almost no block work in them (pieces of 0 to 66 ms): the machine's load, or something outside the loader; not settled. On the way home in lap 2, two frames of 639 and 528 ms were one piece each, `lines 630` (open country, x -856 z -1130) and `lines 513` (`base:works`, x -568 z -768): a square's lines piece can be as bad.
+
+**What was not verified**
+
+- A machine without nine other copies beside it: the frame times above are on a loaded machine, so the 250 to 855 ms frames with no block work in them may be the machine. The worst frame of the mill's block is the game's either way (316 ms of its own pieces).
+- A guest on the tour (the host alone was carried); a car really driven (the player is carried, as every drive tool carries one); people and cars at the places checked for what they do (only counted).
+- Not added to the sweep: a lap is eighteen minutes, two are thirty-five.
+
+**Backlog**
+
+- New, the Mac's: `base:mill_falls` comes in as one 316 ms piece (8 s cold): the block scene's buildings should be put in a few nodes a frame, as the loader's other pieces are (`core/city.gd`, the block scene's `pc_job`); `--tour --tour-legs=3` shows it (`TOUR slow frame`).
+- New, the Mac's: a square's `lines` piece took 630 and 513 ms on the way into the city (`TOUR slow frame`, x -856 z -1130 and -568 z -768).
+- The rest of the backlog is as the newest entry left it.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

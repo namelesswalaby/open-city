@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 169: shooting a hydrant brings the police · core/ (the crime and wanted code a shot into scenery reaches), mods/base/ (the police rules), tools/ (its check) · since 2026-12-07 14:15
-- Mac 5 · pool P75: A soak: the long drive to every town and back (the seed, 13:09). A scripted car from the start to St ... · the files its item names · since 2026-12-07 13:12
 - PC · item 180: watch the recording of a guest's first play and list what went wrong · NOW.md (Back to Claudia, the PC's queue), DEVLOG.md; frames and transcript in .test/capture_0912/ (not committed) · since 2026-12-07 13:49
 - Mac 6 · item 176: cars too fragile, a kerb drop totalled one · mods/base/ (the cars' damage numbers), core/ (the code that turns an impact into damage), tools/ (a drop-and-wall course check) · since 2026-12-07 13:51
 - Mac 3 · item 174: train cars you can see out of and walk between · art/ (the metro car's script and model), mods/base/ (the train's data), core/ (the train's cars, collision, carrying), tools/ (its check) · since 2026-12-07 13:50
