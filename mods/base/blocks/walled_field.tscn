@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/field_barn.glb" id="barn"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall.tscn" id="dry_wall"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall_gateposts.tscn" id="dry_wall_gateposts"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall_stile.tscn" id="dry_wall_stile"]
+
+[node name="walled_field" type="Node3D"]
+script = ExtResource("block")
+title = "Walled Field"
+ground_color = Color(0.36, 0.38, 0.32, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Stanehollow's four corner squares: a field walled in dry stone, a field barn, a gate (DEVLOG Windows 84, Part 3). Written by tools/make_stone_farm.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="FieldBarn" parent="Buildings" instance=ExtResource("barn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.0, 0, -15.0)
+metadata/pad = "stanehollow"
+metadata/walk_in = true
+metadata/height = 5.4
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="South1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, 42.5)
+
+[node name="South2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.0, 0, 42.5)
+
+[node name="South3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, 42.5)
+
+[node name="South4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, 42.5)
+
+[node name="South5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, 42.5)
+
+[node name="South6" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, 42.5)
+
+[node name="South7" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 42.5)
+
+[node name="South8" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 42.5)
+
+[node name="SouthGate" parent="Walls" instance=ExtResource("dry_wall_gateposts")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 42.5)
+
+[node name="South10" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, 42.5)
+
+[node name="South11" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, 42.5)
+
+[node name="South12" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, 42.5)
+
+[node name="South13" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, 42.5)
+
+[node name="South14" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.0, 0, 42.5)
+
+[node name="South15" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, 42.5)
+
+[node name="South16" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 0, 42.5)
+
+[node name="South17" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, 42.5)
+
+[node name="North1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, -42.5)
+
+[node name="North2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.0, 0, -42.5)
+
+[node name="North3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, -42.5)
+
+[node name="North4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, -42.5)
+
+[node name="NorthStile" parent="Walls" instance=ExtResource("dry_wall_stile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, -42.5)
+
+[node name="North6" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, -42.5)
+
+[node name="North7" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, -42.5)
+
+[node name="North8" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, -42.5)
+
+[node name="North9" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -42.5)
+
+[node name="North10" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, -42.5)
+
+[node name="North11" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, -42.5)
+
+[node name="North12" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, -42.5)
+
+[node name="North13" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, -42.5)
+
+[node name="North14" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.0, 0, -42.5)
+
+[node name="North15" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, -42.5)
+
+[node name="North16" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 0, -42.5)
+
+[node name="North17" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, -42.5)
+
+[node name="West1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, -40.0)
+
+[node name="West2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, -35.0)
+
+[node name="West3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, -30.0)
+
+[node name="West4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, -25.0)
+
+[node name="West5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, -20.0)
+
+[node name="West6" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, -15.0)
+
+[node name="West7" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, -10.0)
+
+[node name="West8" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, -5.0)
+
+[node name="West9" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 0.0)
+
+[node name="West10" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 5.0)
+
+[node name="West11" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 10.0)
+
+[node name="West12" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 15.0)
+
+[node name="West13" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 20.0)
+
+[node name="West14" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 25.0)
+
+[node name="West15" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 30.0)
+
+[node name="West16" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 35.0)
+
+[node name="West17" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.5, 0, 40.0)
+
+[node name="East1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -40.0)
+
+[node name="East2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -35.0)
+
+[node name="East3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -30.0)
+
+[node name="East4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -25.0)
+
+[node name="East5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -20.0)
+
+[node name="East6" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -15.0)
+
+[node name="East7" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -10.0)
+
+[node name="East8" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -5.0)
+
+[node name="East9" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 0.0)
+
+[node name="East10" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 5.0)
+
+[node name="East11" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 10.0)
+
+[node name="East12" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 15.0)
+
+[node name="East13" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 20.0)
+
+[node name="East14" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 25.0)
+
+[node name="East15" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 30.0)
+
+[node name="East16" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 35.0)
+
+[node name="East17" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, 40.0)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="BarnCrate" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0.4, -14.0)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="BarnBarrel" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0.5, -14.0)
+script = ExtResource("spawn")
+thing = "base:barrel"

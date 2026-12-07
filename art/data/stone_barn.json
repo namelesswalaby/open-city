@@ -1,0 +1,64 @@
+{
+  "model": "stone_barn",
+  "file": "mods/base/models/stone_barn.glb",
+  "bytes": 56788,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 936,
+  "size_m": [
+    16.5,
+    9.6,
+    7.92
+  ],
+  "roles": [
+    "boards",
+    "door",
+    "flags",
+    "frame",
+    "glass",
+    "hay",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "Stanehollow's farm barn: grey stone, 16 x 9 m, a tall cart doorway open in its front (a car drives in), slit vents, slate roof. One room open to the roof: hay stacked at the east end, a hay loft over the west. Zero on the ground at the middle of the front face; the barn to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 804,
+      "roles": [
+        "stone",
+        "stone_light",
+        "boards",
+        "stone_dark",
+        "slate",
+        "flags",
+        "hay"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

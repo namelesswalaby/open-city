@@ -162,7 +162,8 @@ TOWN_PLANS = {
         },
         # A block's quarter turns on its square (each takes its north side to the east): stone_row fronts the street past
         # its north side, so each of its squares is turned to bring that side round to its street (item 51).
-        "turns": {"70,54": 2, "73,54": 2, "73,55": 0, "71,53": 1, "72,53": 3, "71,56": 1, "72,56": 3},
+        "turns": {"70,54": 2, "73,54": 2, "73,55": 0, "71,53": 1, "72,53": 3, "71,56": 1, "72,56": 3,
+                  "70,56": 2, "73,56": 2},   # walled_field's gateway is in its south wall: the south corners' turned to face the town (item 55)
     },
 }
 HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"}]

@@ -1,0 +1,63 @@
+{
+  "model": "field_barn",
+  "file": "mods/base/models/field_barn.glb",
+  "bytes": 27932,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 420,
+  "size_m": [
+    8.4,
+    5.5,
+    5.51
+  ],
+  "roles": [
+    "boards",
+    "door",
+    "flags",
+    "frame",
+    "glass",
+    "hay",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "Stanehollow's field barn: a small grey stone barn, 8 x 5 m, an open doorway in its front, slit vents, slate roof, hay at the back. Zero on the ground at the middle of the front face; the barn to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "field_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 324,
+      "roles": [
+        "stone",
+        "stone_light",
+        "stone_dark",
+        "slate",
+        "flags",
+        "hay"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

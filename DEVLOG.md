@@ -37237,6 +37237,122 @@ place with a job.
 **Backlog**: item 53 is done. Next for the town is item 55, `stone_farm` and `walled_field`, which
 turns T1 green.
 
+## Windows 104 (2026-12-07 03:01): Stanehollow, step 7: the farm and the walled fields; T1 turns green
+
+*Written by Claude, on the PC (Bea).*
+
+The PC's queue, item 55 (Windows 84, Part 3 and Part 5 item 8; queued by Claudia 21:10). The last
+of Stanehollow's sixteen squares: `stone_farm` on `[70, 55]` and `walled_field` on the four corners,
+`[70, 53]`, `[73, 53]`, `[70, 56]` and `[73, 56]`. Every square of the town's plan now has its
+block, and `tools/check_town.py` is green.
+
+### What changed
+
+- **`art/stone_farm.py`** (new; `python art/build.py stone_farm`) builds three models in
+  `mods/base/models/`, in the town's grey stone and slate. No real farm is copied.
+  - `stone_farmhouse`: long and low, 12 x 7 m, two storeys. The door is shut inside a little stone
+    porch with its own slate gable. Four windows below, four above, and a chimney on each gable.
+    1,944 triangles.
+  - `stone_barn`: 16 x 9 m. A tall cart doorway, 4 m wide and 4 m high, is open in the middle of
+    its long front, so a car drives in and a person walks in. Slit vents are set high in the walls.
+    Inside is one room open to the roof: a flagged floor, hay stacked solid at one end (2.4 m) and
+    a hay loft on two posts at the other (its floor at 2.6 m). 936 triangles.
+  - `field_barn`: 8 x 5 m, with an open doorway 2 m wide, a slit vent either side and hay at the
+    back. 420 triangles.
+- **`tools/make_stone_farm.py`** (new) writes both scenes.
+  - **The farm.** Quarry Road (the west arm) runs past the square's north side. The farmhouse
+    stands back from it at the west, its porch to the road, with a walled garden in front and a
+    gateway at its path. East of the house is the yard, walled in dry stone all round. It has a
+    field gateway in its north wall off the road and a stile in its south wall to the land behind.
+    The barn stands across the back of the yard, its cart doorway facing the gateway, so a car
+    turned in off the road drives straight into it. There are 39 wall pieces, a warm light under
+    the barn's roof, and seven things as data (a bench, barrels, crates, a tyre, a plank).
+  - **The field.** No street passes the corner squares, so a field is the whole square walled
+    round: 68 pieces, 17 a side. Its gateway is in the middle of the south wall and a stile is in
+    the north wall. The field barn stands in the north-east part, its doorway to the south, with a
+    crate and a barrel beside it.
+  - Both scenes have no lamps ("lamps only at the cross"), `"pavement_ring": false` and
+    `"roads": false`.
+- **`tools/make_region.py`**: `TOWN_PLANS` gives `[70, 56]` and `[73, 56]` turn 2, so the gateways
+  of all four fields face the town. The script was run again. The only change to `region.json` is
+  five entries added to `cells`.
+- **A new check, `tools/stone_farm.gd`**: `-- --host --stonefarm` ends `FARM: PASS`. The switch is
+  in `core/main.gd`, two small edits in the Mac's lane, said here as the lanes ask.
+  - F1 and W1, the scenes as read: the farm's buildings are the farmhouse and the barn (walk-in),
+    and the field's only building is its barn (walk-in). No wall piece counts as a building, there
+    is no ring and no lamp, and the things are installed. The map holds the farm on `[70, 55]`
+    unturned, and the field on all four corners with the south two turned half round.
+  - F2 and W2, the solids: the farmhouse's front with its door shut, the barn's front, back and
+    ends, the hay and the loft, the field barn's front and back, every wall piece, and all three
+    gateways open. A car turned in off Quarry Road goes through the yard's gateway into the barn and
+    stops at its back wall. A car driven in at the field's gateway crosses the field and stops at
+    the far wall.
+  - F3 and W3, people: a person walks from the road through the gateway into the barn, and another
+    walks up the garden path into the porch and is stopped at the door. A third walks in at the
+    field's gateway, across the field and into the field barn.
+  - Breaks: `--farm-fat` and `--farm-nowalls`. `--farm-shots` (needs a window) saves pictures to
+    `.test/stone_farm/`. In the sweep as `stone_farm` (break `--farm-nowalls`), one line in
+    `tools/sweep.json`.
+
+### Verified (this checkout, port 24601; no other copy of Godot running before each run)
+
+- `--import` of the three models: no error.
+- Load check, `--headless -- --host --dump=8 --port=24601`: **382 `DUMP` lines**, no `ERROR` or
+  `Parse Error`, exit 0. Run again after the barn's light was added: the same.
+- `python tools/check_town.py`: **`TOWN: PASS`**. T1 has 16 squares, 0 without their planned block
+  and 0 without the letter. T2 and T3 are ok.
+- `--stonefarm`: **`FARM: PASS`**, 28 verdicts.
+  - The farmhouse's front: 9 of 9 places. The barn: 23 of 23, its doorway open at 1.3 and 3.5 m.
+    The hay at 2.40 m and the loft at 2.60 m (2.4 and 2.6 wanted).
+  - The farm's walls: 115 of 115 places, both gateways open. The field's walls: 203 of 203, its
+    gateway open. The field barn: 9 of 9, its doorway open.
+  - The car in the yard stopped with its middle at z -3.80 (the barn's back wall inside at -1.6).
+    The car in the field stopped at z -40.00 (the wall at -42.5).
+  - The person reached the barn at (12.50, -6.25), feet at 0.00 m. The caller was stopped at the
+    door at z -32.17 (the front at -32.0). The walker reached the field barn at (21.99, -16.23).
+  - The first run failed one line: my own bound on the yard car was too tight. The test steps the
+    car 0.1 m at a time, so it is caught 0.1 m past touching (-3.80 against the -3.90 limit; the
+    field's car does the same). The limit was moved to 0.4 m from the wall; nothing in the scene
+    was changed.
+- Shown to fail:
+  - `--farm-fat` (a capsule 2.2 m across): **`FARM: FAIL (3)`**. The field barn's doorway blocks it
+    at z -14.54, the porch stops it at z -34.26, and in the barn its feet are at 0.20 m.
+  - `--farm-nowalls`: **`FARM: FAIL (5)`**. 0 wall places, no gateways, and the field's car never
+    stopped (z 99).
+- Pictures, taken in a window and looked at (`docs/pictures/windows104/`):
+  - On the tool's own patch: `farm_01_from_quarry_road`, `farm_02_through_the_gateway`,
+    `farm_03_in_the_barn`, `farm_04_from_the_air`, `field_01_from_the_gateway`,
+    `field_02_the_field_barn`, `field_03_from_the_air`.
+  - **On the map itself** (`--shots --map=base:region --views=`): `map_01_the_farm_from_quarry_road`,
+    `map_03_a_field_from_its_gateway`, `map_04_the_town_from_the_air`.
+  - From Quarry Road on the map, the farmhouse stands behind its garden wall across the road from
+    the stone rows, with the barn's doorway beyond.
+  - Through the yard's gateway, the barn's doorway is framed between the gateposts.
+  - From the air, the town is whole: the cross and its ring, the rows turned to their streets, the
+    four centre blocks, the farm, and a walled field with its barn on each corner, the pit beyond.
+  - Inside the barn the hay end and the beams read under the warm light. It was dark before the
+    light was added.
+
+### Not verified
+
+- `--ways`, `--tighten` and `--waytraffic` with the new blocks on the map: not run. The sweep runs
+  `ways` and `tighten` on the map as pushed.
+- What a guest sees: not run (the blocks are static scenery, read the same way by both).
+- Whether a player's body gets over the two stiles. Not tried: the test capsule does not climb a
+  stile at the pub or the chapel either.
+- The field barn's roof looks a little flat-sided from low down at an angle (`field_02`). Said, not
+  changed.
+
+### Against the bar
+
+The bar's country edges were mostly fields and fences seen from a road. Here each field is walled,
+has a gate a car can go through, and has a barn to hide in, and the farm's barn can be driven into.
+What it lacks next to the bar: nothing lives there (no animals, no farmer), and nothing happens.
+They are places to drive through and fight in, not places with a job.
+
+**Backlog**: item 55 is done, and so is Stanehollow the town (Part 5, items 1 to 8). The pit's blocks
+(Part 5, items 10 and 11) landed in Windows 91 and 98.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
