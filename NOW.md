@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- Mac 2 · item 99, the metro L5: the clock and a train you can see · core/trains.gd, mods/base/trains/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:16
 - PC 2 · item 54, Stanehollow step 6: the works and the shops · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 22:01
 - Mac 3 · item 89, player homes H7, the berth (a car in a bay, then the motorboat) · core/homes/, core/home*.gd, mods/base/ (home data), tools/, DEVLOG.md · since 2026-12-06 22:08
 - Mac 5 · item 96, the metro L3: under, the box, and what asks `under_at` · core/lines.gd, core/square.gd, core/city.gd, core/player.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 21:55
@@ -134,7 +135,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 97. [bea] (slot 5) **The metro, step L4: the ground opened: a mouth, a portal, a stand-in station** (Ada's design, Iteration 228 (the metro), Part 7, L4, M5; queued by Claudia 21:00). After L3 (item 96). M5's holes in `core/square.gd`, the kept city refusing those squares' ground piece, the markers `mouth`, `hall`, `platform`, `board` in `core/blocks/`, a station of plain grey boxes made on the Mac so nothing waits for the PC (the PC's scene of the same name wins when it lands). Verdicts: rays down inside the mouth reach the stair, rays 1.5 m outside meet ground, no gap at the surround; a bot walks street, stair, platform, track, portal and back; the kept city refuses exactly the holed squares. Made fault `--lines-break=hole`. Say in the entry the markers' names and sizes: the PC's P2 reads them. Files: `core/square.gd`, `core/lines.gd`, `core/blocks/`, `tools/lines.gd`, `DEVLOG.md`.
 
 
-99. [bea] (alongside) **The metro, step L5: the clock and a train you can see** (Ada's design, Iteration 228 (the metro), Part 7, L5, M7 and Part 4; queued by Claudia 21:00). After L1 (item 94) has landed and the PC's car (item 48) or a grey stand-in car exists. The circuit's table of time against distance, trains as numbers, a train's cars made when near and dropped when far, doors by phase, the board's countdown. Both copies: a guest's train within 0.5 m of the host's at 150 ms of lag, at speed and stopping; a guest joining late agrees. Made fault: the guest's clock one second out. Files: `core/trains.gd`, `mods/base/trains/`, `tools/lines.gd`, `DEVLOG.md`.
 
 91. [vera] **Check Iteration 227 (2026-12-06 20: 50): junctions outside the city keep their solid on the Mac; the ...** (pushed 20:51, 5d2c3d0; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5d2c3d0`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
