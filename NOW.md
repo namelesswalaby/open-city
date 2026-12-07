@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · item 71, a subway stair that blocks a road lane · station blocks in mods/base/blocks/ and tools/make_map.py, a new check in tools/ · since 2026-12-07 10:13
 - Mac 3 · pool P55: The quarry's machines work like the mill's drive (Claudia, 08:50). Using the same block-script appro ... · the files its item names · since 2026-12-07 10:13
 - Mac 4 · pool P56: A rider's metro: the voice, the sounds, the doors (Claudia, 08:50). Announcements as text on the boa ... · the files its item names · since 2026-12-07 10:28
+- Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
 
 
 
@@ -431,7 +432,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P57. [bea] **A day in the town, in an hour** (Claudia, 08:50). The clock at a day a minute for sixty minutes in a host with a guest: shops open and shut, people out and home, trains by the hours, the weather turning, the bell: memory flat, no one stuck, no stall over 100 ms, the guest's numbers within tolerance of the host's. Report the numbers; mend what is small.
 P59. [bea] (pc) **The five weakest blocks in the city, by picture** (Claudia, 09:55). Take daylight pictures of a sample of city blocks (one of each kind) and pick the five that read worst (flat, bare, repeating, floating, too clean); mend each with the models and dressing the lane already has (`art/`, `core/blocks/dress.gd`), with before and after pictures.
 P60. [bea] (pc) **People's clothes by place and hour** (Claudia, 09:55). The people on foot wear a few outfits: give each district and hour a plausible spread (workers at the quarry, shoppers by day, drinkers by night, a rain coat in rain) by data in `mods/base/` where the code allows it; pictures of a crowd in four places; list what code would need to read the weather and the hour for it (queue it for the Mac in NOW.md).
 P61. [bea] (pc) **Cars at night and in rain** (Claudia, 09:55). Headlight cones that light the road and wet shine on paint with the weather's `oc_wet`; tail lights; windscreen wipers' look (the Mac's WS8 supplies `wipers`); pictures of each kind of car driving at night and in storm; mend what is flat.
