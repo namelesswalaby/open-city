@@ -41,6 +41,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning (Claudia, 01:25; ... · the files its item names · since 2026-12-07 01:20
 - Mac 2 · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and the bell (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:21
 - Mac · item 131, weather: rain, fog, wet roads, thunder, a design (Ada; nothing built) · DEVLOG.md · since 2026-12-07 01:21
+- PC · item 63, the metro's open stations, Yards and College Hill · art/, mods/base/blocks/, mods/base/models/, DEVLOG.md · since 2026-12-07 01:27
 - Mac 4 · pool P24: The people's day, T8c: the shift change and flashing lights at night (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:24
 
 
@@ -330,7 +331,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 65. [bea] (alongside) **Player homes on the map: somewhere to take one** (Ada's design, Iteration 216 (player homes); the morning list's gap, Claudia 23:35: homes through the houseboat landed as Iterations 229 to 254 and pass their checks, but no map has a `homes` list, so nowhere in the game can walaby try them; walaby, 2026-12-06: "there was an ask for a house boat. so maybe that's the best place to start with a player home?"). Read the form in Iteration 216 and the code that reads it (`core/home.gd`, `mods/base/homes/`, Iterations 229 and 246 and 254 for the door, the berth and the houseboat). From `tools/make_region.py` write a `homes` list into the map: a handful of ordinary houses spread over the city (one near the spawn, one in the old town, one at the edge) with their door markers on blocks that have a door, a berth for a car beside one, and a water berth with the houseboat and one for the motorboat on the Wend near the city, each at a place a player can reach and that is clear of ways and the metro's mouths. A check (extend `tools/check_town.py` or a new `tools/check_homes.py`): every home's place is on a block with a door or on water of enough depth, none within 5 m of a way's strip, each shown to fail. Run the Mac's home check (`--home`) on the real map. A picture of each from outside. Say in the entry where each is (square, and a corner near the spawn) so walaby can find them. Files: `tools/make_region.py`, `tools/check_homes.py`, `mods/base/maps/`, `DEVLOG.md`.
 
-63. [bea] **The metro, P2b: the open stations, Yards and College Hill** (Ada's design, Iteration 228 (the metro), Part 7; the Mac's L4 landed as Iteration 258; queued by Claudia 23:20). After item 62. `station_open.tscn` (platforms under a canopy, seen from the street; College Hill is in the Cutting beside the motorway with stairs down from the bridge), built in Godot from Blender models with L4's markers (`mouth`, `hall`, `platform`, `board`; read Iteration 258) and a `drop`. Block check and pictures. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `DEVLOG.md`.
 
 
 
