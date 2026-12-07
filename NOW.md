@@ -49,7 +49,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 96, the metro L3: under, the box, and what asks `under_at` · core/lines.gd, core/square.gd, core/city.gd, core/player.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 21:55
 - Mac 6 · item 90, the kept city step 6: the middle level (far tiles, mask, K8) · core/baked.gd, core/city.gd, a new far-tile script in core/, tools/, DEVLOG.md · since 2026-12-06 21:51
 - Mac 3 · item 88, player homes H6 the bed and H8 the chest · core/homes/bed.gd, core/homes/chest.gd, core/home.gd, core/main.gd (hooks), tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:43
-- PC 2 · item 52, Stanehollow step 4: the pub, the Plug and Feather (stanehollow_pub on [71,54]) · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 21:43
 - Mac 2 · item 102, `--waytraffic` on Stanehollow's streets · tools/, core/ways.gd (only if a fault), DEVLOG.md · since 2026-12-06 21:44
 
 
@@ -280,7 +279,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 51. [bea] **Stanehollow, step 3: `stone_row`, on its seven squares** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 3; queued by Claudia 21:10). After item 49. One scene on `[70,54]`, `[73,54]`, `[73,55]`, `[71,53]`, `[72,53]`, `[71,56]`, `[72,56]`, turned to face its street: two rows of six stone cottages, walled back yards, sheds, washing. The block items' check (loads, solids, a door, a person through it) and a picture from the street. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
-52. [bea] (alongside) **Stanehollow, step 4: the pub, the Plug and Feather** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7, the pub first; queued by Claudia 21:10). `stanehollow_pub` on `[71,54]`: one bar room walked into, three cottages, a yard. The block check and a picture. After item 50 (the dry-stone wall).
 
 53. [bea] **Stanehollow, step 5: the chapel** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7; queued by Claudia 21:10). `stanehollow_chapel` on `[72,54]`: a plain stone chapel walked into, its graveyard behind a wall, the manse. The block check and a picture. After item 52.
 

@@ -1774,7 +1774,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "lines": [line],
-        "cells": HAND_CELLS,
+        "cells": HAND_CELLS + town_cells(),
         "districts": districts_record(),
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
     }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes}
@@ -1784,6 +1784,19 @@ def plan_squares(plan):
     """Every square [i, j] of a town's plan, from one corner square to the other."""
     (i0, j0), (i1, j1) = plan["squares"]
     return [(i, j) for j in range(min(j0, j1), max(j0, j1) + 1) for i in range(min(i0, i1), max(i0, i1) + 1)]
+
+
+def town_cells():
+    """The map's "cells" for the towns' planned blocks whose scenes are installed (TOWN_PLANS):
+    a square of a plan gets its block once mods/base/blocks/<name>.tscn exists, so each block
+    item puts its own block on the map (Stanehollow's pub, item 52, was the first)."""
+    out = []
+    for plan in TOWN_PLANS.values():
+        for key, block in sorted(plan["blocks"].items(), key=lambda kv: tuple(int(n) for n in kv[0].split(",")[::-1])):
+            mod, name = block.split(":", 1)
+            if mod == "base" and os.path.exists(os.path.join(HERE, "..", "mods", "base", "blocks", name + ".tscn")):
+                out.append({"at": [int(n) for n in key.split(",")], "block": block})
+    return out
 
 
 def districts_record():

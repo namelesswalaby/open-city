@@ -29577,6 +29577,114 @@ the guests get only the people near them (below), and until the draw cost on a s
 - Each guest gets only the people near it (1 above), then measure the crowd again with four guests.
 - A frightened person makes for cover, not a straight line (2).
 - The crowd's draw cost with a window, on the PC.
+## Windows 88 (2026-12-06 21:58): Stanehollow, step 4: the pub, the Plug and Feather
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 52 (Windows 84, Part 3 and Part 5 item 4, the pub first; queued by Claudia
+21:10). `stanehollow_pub` on `[71, 54]`: the pub walked into, three cottages, a yard. It is the
+first Stanehollow block on the map.
+
+### What changed
+
+- **`art/stanehollow_pub.py`** (new; `python art/build.py stanehollow_pub`), two models in
+  `mods/base/models/`:
+  - `stone_pub`: the Plug and Feather. Two storeys of the town's grey stone, 15 x 8 m, a slate
+    roof between stone gables, a chimney on each gable, lighter quoins up the corners, stone sills
+    and lintels, a date stone over the door. The front door is open (no door hung), and the whole
+    ground floor is the one bar room: board floor, six beams, the bar along the back wall with
+    three pumps, a brass foot rail and two shelves of bottles, a fireplace in the west gable. The
+    back door to the yard is shut. The sign hangs from an iron bracket by the door, turned to be
+    read along the street: a green board, a white feather crossed over a black plug, the same on
+    both faces. The name and sign are the pub's own, made up in Windows 84. 3,444 triangles.
+  - `stone_cottage`: two low storeys of the same stone, 6 x 6.5 m, door shut, windows to the
+    street, slate roof, a chimney. 792 triangles.
+- **`mods/base/blocks/stanehollow_pub.tscn`** (new), written by **`tools/make_stanehollow_pub.py`**
+  (new). On `[71, 54]` the cross is the block's south-east corner, so the pub fronts Quarry Road at
+  the corner nearest the cross. The three cottages stand in a row along Quarry Road to its west,
+  with their gardens walled behind them. The pub's yard lies behind it, walled with 27 pieces of
+  the dry-stone wall (Windows 87's sets, their first use): a field gateway in the east wall onto
+  Chapel Street and a stile in the west wall. One lamp, at the corner by the cross (the district's
+  "lamps only at the cross"). `"pavement_ring": false`, the default Claudia confirmed at 21:46.
+  As data: tables, chairs, a bench and a barrel in the bar; barrels, crates, a table and a bench in
+  the yard; two benches out front; a warm `RoomLight` over the bar.
+- **The block goes on the map**: `tools/make_region.py` has a new `town_cells()`. A square of a
+  town's plan gets its block in `"cells"` once `mods/base/blocks/<name>.tscn` exists (the plan's
+  comment had promised this, but nothing did it). The other planned blocks will follow by
+  themselves, one item at a time. `region.json` was written again: the only key that changed is
+  `cells` (one entry added, `[71, 54]`).
+- **A new check, `tools/stanehollow_pub.gd`** (`-- --host --stanehollowpub`; the switch is in
+  `core/main.gd`, five lines in the Mac's lane, said here as the lanes ask):
+  - P1: the scene is read, and its buildings are the pub (walk-in) and three cottages, with none
+    of the wall pieces counted as one. No ring, one lamp, the things installed, and the map's
+    `[71, 54]` holds it.
+  - P2: solids. The pub's front (glass included, door open), back (door shut) and gables. The bar
+    counter's face, the ceiling, the roof. The cottages' fronts and shut doors. Every wall piece at
+    three places along it, with the gateway open. A car driven in from Chapel Street goes through
+    the gateway and stops at the yard's far wall.
+  - P3: a person walks from Quarry Road through the door to the bar, and walks from Chapel Street
+    through the gateway into the yard, but cannot walk into a cottage through its shut door.
+  - Breaks: `--pub-fat` (a person too wide for the door) and `--pub-nowalls`. `--pub-shots` (needs
+    a window) saves pictures to `.test/stanehollow_pub/`.
+  - In the sweep as `stanehollow_pub` (`tools/sweep.json`, one line), its break `--pub-nowalls`.
+
+### Verified (own checkout, port 24611; no other copy of Godot running at any run)
+
+- Load check, `--headless -- --host --dump=8 --port=24611`: **352 `DUMP` lines**, no `ERROR` or
+  `Parse Error`, exit 0 (after `--import` of the two new models, which printed no error). After the
+  rebase onto Iteration 242: **382 `DUMP` lines** (that entry's new count), no `ERROR`, exit 0, and
+  `--stanehollowpub` PASS again.
+- `--stanehollowpub`: **`PUB: PASS`**.
+  - The pub: 25 of 25 places on its walls solid; the bar's face at z 27.75 (27.75 wanted); the
+    ceiling at 3.20 m and the ridge at 8.70 m.
+  - The cottages: 12 of 12 places on their fronts solid.
+  - The dry-stone walls: 80 of 80 places solid, the gateway open.
+  - The car stopped with its middle at x 12.50 (the wall at 10, the car 4.6 m long).
+  - The person reached the bar at (2.77, -5.23) in the pub with feet at 0.00 m, and reached the
+    yard at (22.25, 14.10). At the cottage door they stopped at z 36.35 (the front at 36.0).
+- **The check found a real fault first**: on the first run the pub's front door was shut (P2) and
+  the person was blocked at it (P3). The cause: `Build.wall` (`art/lib/oc_game.py`) fills each
+  gap's column below its sill and above its head, so an upper window over the door closed the
+  doorway. The same fault filled every ground and upper window on the front: the checks still
+  passed (glass is solid too), and **the pictures showed it**, as blank stone between the sills and
+  lintels. Mended in the art script with its own `holed()`, which keeps gaps in one column apart,
+  and the models built again. `oc_game.py` itself is left alone: other models are built with it, and
+  any of them with two openings stacked in one column would have the same fault. Not looked for
+  here.
+- Shown to fail: `--pub-fat` gives **`PUB: FAIL (2)`**. The person is blocked at the pub's door at
+  (-2.50, 0.76), and the fat body stops at z 37.00 at the cottage, not against its door.
+  `--pub-nowalls` gives **`PUB: FAIL (3)`**: 0 of 0 wall places, the gateway not found, and the car
+  never stopped (x 99).
+- `python tools/check_town.py`: T1 is still red as it should be, but now with **15** squares without
+  their block (16 before; `[71, 54]` is no longer listed). T2 and T3 ok. `--selftest`: PASS.
+  `tools/check_town_look.py`: PASS.
+- Pictures, taken in a window and looked at (`docs/pictures/windows88/`): `01_from_quarry_road`,
+  `02_from_the_cross`, `03_the_bar_room` and `05_from_the_air`. The front's six windows, the open
+  door with the bar lit behind it, the sign, the quoins, the yard's walls with the gateway, and the
+  three cottages all read. The bar room is warm under its beams.
+
+### Not verified
+
+- **On the map itself**: the pictures and checks stand the block on a patch of ground of the
+  tool's own, not on `[71, 54]` in `base:region`. Not run there: `--ways` and `--tighten` with the
+  block in (Windows 86's 128 m2 overlap was the ring, which this block turns off), and the look of
+  the town's chip streets beside it. The sweep's `ways` and `tighten` run on the map as pushed.
+- The props are data and were not spawned by the check, so whether they settle where they are
+  put was not seen.
+- A player's own body through the door (the check walks a capsule of the player's size). The
+  stile: a 0.35 m capsule walked at it from the west and **did not get over** (stopped at x 9.05,
+  the wall at 10). It is said in the check's output, not judged. Whether the game's player can
+  climb it (the rises are 0.32 m) is still not known: Windows 87 left that open too.
+- The night picture (`06_the_corner_at_night`) was taken but not looked at.
+- The rest of the sweep's list (the sweep reruns it).
+
+### Backlog
+
+Item 52 is done. Next for the town: item 53, the chapel (`stanehollow_chapel` on `[72, 54]`). It
+can use `tools/make_stanehollow_pub.py`'s pattern, and `town_cells()` puts it on the map once its
+scene exists. Item 51 (`stone_row`) can reuse `stone_cottage`. Not queued: whether the game's
+player climbs the stile, and whether other models built with `Build.wall` have two openings
+stacked in one column.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -1,0 +1,79 @@
+{
+  "model": "stone_pub",
+  "file": "mods/base/models/stone_pub.glb",
+  "bytes": 199508,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.26,
+  "triangles": 3444,
+  "size_m": [
+    15.5,
+    9.78,
+    10.9
+  ],
+  "roles": [
+    "bar",
+    "beam",
+    "boards",
+    "bottle",
+    "brass",
+    "door",
+    "frame",
+    "glass",
+    "iron",
+    "sign",
+    "sign_black",
+    "sign_white",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "Stanehollow's pub, the Plug and Feather: two storeys of grey stone, 15 x 8 m, slate roof, chimneys on both gables. Front door open; the ground floor is one bar room (bar, bottles, fireplace, beams). Back door shut. The sign hangs by the door. Zero on the ground at the middle of the front face; the pub to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_pub",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2916,
+      "roles": [
+        "stone",
+        "glass",
+        "frame",
+        "stone_light",
+        "stone_dark",
+        "door",
+        "slate",
+        "boards",
+        "beam",
+        "bar",
+        "brass",
+        "sign_white",
+        "bottle",
+        "iron",
+        "sign",
+        "sign_black"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

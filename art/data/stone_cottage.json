@@ -1,0 +1,72 @@
+{
+  "model": "stone_cottage",
+  "file": "mods/base/models/stone_cottage.glb",
+  "bytes": 49780,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.03,
+  "triangles": 792,
+  "size_m": [
+    6.4,
+    7.15,
+    8.67
+  ],
+  "roles": [
+    "bar",
+    "beam",
+    "boards",
+    "bottle",
+    "brass",
+    "door",
+    "frame",
+    "glass",
+    "iron",
+    "sign",
+    "sign_black",
+    "sign_white",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "A Stanehollow cottage: two low storeys of grey stone, 6 x 6.5 m, door shut, windows to the street, slate roof, a chimney on its east gable. Zero on the ground at the middle of the front face; the cottage to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_cottage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 480,
+      "roles": [
+        "stone",
+        "door",
+        "stone_light",
+        "brass",
+        "glass",
+        "frame",
+        "boards",
+        "slate",
+        "stone_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
