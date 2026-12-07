@@ -637,5 +637,13 @@ that fails now says why (`pool: nothing taken (pool.py claim exit N): <reason>`)
 slot whose last word has been that for over 10 minutes under "Stopped" in `STATUS.md`.
 `tools/watch.sh --dry-run --fixture=<NOW.md copy>` (with `OC_SLOT`) says what a slot would take without touching git;
 `tools/check_watch_slot.ps1` has five pool cases for the PC's watcher.
+The pool's seed (item 153): `tools/pool_seed.md` holds evergreen jobs, one `- [ ] [role] **title** ...` line each. When a
+slot has sat idle over 10 minutes (a Mac slot from its watch log and claim, a PC slot from its heartbeat) and its
+machine's pool holds fewer than three lines, `tools/manage.py write` moves the next unused seed line it may take into
+the pool, numbered on from the highest P number, marks it `- [x] ... (taken as P58, <when>)` and posts one line under
+"Back to Claudia"; a seed with nothing left for a machine is said once there with `[ask]`. `STATUS.md` shows each
+slot's idle minutes under "Idle now", and under "Needs Claudia" a slot left idle 20 minutes with seed left, or a bad
+seed line. Check: `python3 tools/check_pool_seed.py` ends `POOL_SEED: PASS` (forty minutes played a minute at a time;
+`--break` or `OC_MANAGE_BREAK=seed` shows it fails). A seed line never holds `FAILED TWICE` or `STOP:`.
 
 The PC's twin is `tools/watch.ps1` (`powershell -File tools/watch.ps1`, with `-Once`, `-DryRun`, and `-Fixture <NOW.md copy>` to try a case without touching git; `OC_MACHINE` defaults to `pc`). A `[model]` or `[model effort]` tag in a queue item picks the model and effort of the session it starts, and an untagged item is Opus at medium, as in `watch.sh`. It reads only bullet lines (`- ...`) of an inbox as mail, and a session that runs over `OC_WATCH_MINUTES` is stopped by its process id; its log (`.test/watch_pc.log`) shows a `WATCH: started (pid N, ...)` line at each start, so a restart can be told from a repeated idle line. To start it on the PC, run `tools\watch_pc.cmd` (the starter): it opens the watcher minimized in a window titled "Open City watcher: do not close". Closing that window stops the watcher without a stop line; the next start then posts one line under "Back to Claudia" saying when the log was last written and that the last run was not stopped cleanly. A normal end logs `WATCH: stopped cleanly (pid N)`.

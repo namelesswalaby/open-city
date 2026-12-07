@@ -1166,6 +1166,13 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
         if b[lim]["week"] >= 100 - b["reserve"]:
             walaby.append("- The plan's weekly limit (%s) is spent down to its reserve: %.1f%% used, %.0f%% kept back; it resets %s" % (label, b[lim]["week"], b["reserve"], b["reset"]))
     L += ["## Who is doing what", ""] + who_doing(now_text, now, beats, watchers()) + [""]
+    # item 153: how long each slot has sat idle, and the pool fed from the seed when one sits too long
+    running = [slot_who(n) for n, s in watchers() if slot_who(n) and s.startswith("running")]
+    idle = idle_now(now_text, now, read_slot_logs(now), running, beats) if on("idle") else []
+    seed_text = open(SEED_FILE, encoding="utf-8").read() if os.path.exists(SEED_FILE) else None
+    left = len([1 for i, used, x in seed_lines(seed_text or "") if not used])
+    L += ["## Idle now (item 153: the pool is fed from `%s` when a slot sits idle over %d min; %d line%s left in it)" % (
+        SEED_FILE, SEED_IDLE, left, "" if left == 1 else "s"), ""] + idle_lines(idle) + [""]
     for mach in ("Mac", "PC"):
         nxt = list(queue_items(now_text, mach).values())[:4]
         L += ["**Next for the %s:** " % mach + (" · ".join(re.sub(r"\*\*", "", x)[:80] for x in nxt) or "its queue is empty"), ""]
@@ -1174,7 +1181,11 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     L += [sweep_line(sw, sw_run), ""]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
     running_slots = [int(n[3:] or 1) for n, s in watchers() if n.startswith("mac") and s.startswith("running")]
-    L += ["## Needs Claudia", ""] + (lint_lines(now_text, max(running_slots or [6])) or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
+    claudia = lint_lines(now_text, max(running_slots or [6]))
+    claudia += ["- %s has sat idle %d min with its pool under %d lines and the seed not empty: the manager did not feed it (item 153)" % (w, m, SEED_LOW)
+                for w, m in unfed(idle, now_text, seed_text)]
+    claudia += ["- The pool's seed (`%s`): %s" % (SEED_FILE, f) for f in seed_faults(seed_text or "")]
+    L += ["## Needs Claudia", ""] + (claudia or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
     L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
     L += ["- **FLAG** " + x[2] for x in flags] + [""]
@@ -1216,6 +1227,10 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
         new_now, moves = verifier_moves(now_text, fresh)
         new_now, sm = sweep_moves(new_now, sw, st)
         moves += sm
+        new_now, new_seed, fm = seed_moves(new_now, seed_text, idle, now, st, devlog)
+        moves += fm
+        if fm and new_seed != seed_text:
+            SEED_OUT[0] = new_seed      # main() writes it with NOW.md, only if NOW.md is written
         last_look = st.get("story_look")
         looked = story_look(new_now, devlog, now, dt.datetime.strptime(last_look, NOW_FMT) if last_look else None)
         if looked is not None:
@@ -1307,6 +1322,197 @@ def history(hours=24):
     for (rule, _), (a, b, msg) in sorted(seen.items(), key=lambda kv: kv[1][0]):
         print("HISTORY %s %s..%s [%s] %s" % (a.strftime("%d %H:%M"), b.strftime("%H:%M"), "" if a == b else "", rule, msg[:230]))
     print("HISTORY: %d flags over %d looks" % (len(seen), len(times)))
+
+
+# ---------------------------------------------------------------- idle slots and the pool's seed (item 153)
+# walaby, 2026-12-07 06:50: the Mac sat idle from about 04:10 to 06:45 because only Claudia refilled the queues.
+# So the manager (a script, free) says how long each slot has been idle, and when a slot has sat idle over
+# SEED_IDLE minutes with its machine's pool under SEED_LOW lines, it appends the next unused line of
+# tools/pool_seed.md to the pool, marks it used there, and says so under "Back to Claudia". A seed run out is
+# said once, with [ask]. tools/check_pool_seed.py shows a slot is never left idle 20 minutes with seed left.
+
+SEED_FILE = os.path.join("tools", "pool_seed.md")     # read from the folder it is run in, as NOW.md is
+SEED_IDLE = 10          # minutes a slot sits idle before the seed feeds its machine's pool
+SEED_LOW = 3            # the pool is fed while it holds fewer lines than this for that machine
+SEED_LINE = re.compile(r"^- \[( |x)\] (.+)$")
+# the phrases the watchers log for a failure, which tools/manage.py (watch_logs) and the wake script match on:
+# a seed line holding one would be read as a failure when its session's line is logged
+FAIL_PHRASES = ("FAILED TWICE", "STOP:")
+
+
+def seed_lines(seed_text):
+    """[(index in the file's lines, used, the line's body)] of tools/pool_seed.md."""
+    out = []
+    for i, l in enumerate(seed_text.split("\n")):
+        m = SEED_LINE.match(l)
+        if m:
+            out.append((i, m.group(1) == "x", m.group(2)))
+    return out
+
+
+def seed_faults(seed_text):
+    """What is wrong with the seed file: a body with no [role] and **title**, a failure phrase, a repeat."""
+    bad, seen = [], set()
+    for i, used, body in seed_lines(seed_text):
+        if not re.match(r"^\[\w+(?: \w+)?\] (?:\((?:pc|any)\) )?\*\*[^*]+\*\*", body):
+            bad.append("line %d is not '[role] **title** what to do'" % (i + 1))
+        for p in FAIL_PHRASES:
+            if p.lower() in body.lower():
+                bad.append("line %d holds the failure phrase '%s'" % (i + 1, p))
+        t = re.search(r"\*\*([^*]+)\*\*", body)
+        if t and t.group(1).lower() in seen:
+            bad.append("line %d repeats the title '%s'" % (i + 1, t.group(1)))
+        if t:
+            seen.add(t.group(1).lower())
+    return bad
+
+
+def idle_now(now_text, now, slot_logs_by_who, running, beats):
+    """[(who, minutes idle or None, why)] for each Mac slot whose watcher runs and each PC slot.
+    slot_logs_by_who: {'Mac 3': (first logged, [(start, end or None, role, item)])} (slot_logs);
+    running: ['Mac', 'Mac 3', ...] (watchers with a live pid); beats: [('PC', (time, words) or None), ...].
+    A slot with a claim in hand, or a session running (a check or mail too), is busy: 0 minutes."""
+    held = {c["who"]: c for c in claims(now_text)}
+    out = []
+    for who in sorted(running, key=lambda w: int(w[4:] or 1)):
+        if who in held:
+            out.append((who, 0, "in hand: %s" % plain(held[who]["job"], 60)))
+            continue
+        first, sess = slot_logs_by_who.get(who, (None, []))
+        if sess and sess[-1][1] is None:
+            out.append((who, 0, "in a session (%s) since %s" % (sess[-1][2], sess[-1][0].strftime("%H:%M"))))
+            continue
+        since = sess[-1][1] if sess else first
+        if since is None:
+            out.append((who, None, "its log says nothing yet"))
+            continue
+        out.append((who, max(0, int((now - since).total_seconds() // 60)),
+                    "idle since %s (%s)" % (since.strftime("%H:%M"), "its last session ended" if sess else "its watcher started")))
+    for who, b in beats:
+        if who in held:
+            out.append((who, 0, "in hand: %s" % plain(held[who]["job"], 60)))
+            continue
+        if not b:
+            if who == "PC":
+                out.append((who, None, "no heartbeat seen"))
+            continue
+        t, what = b
+        age = int((now - t).total_seconds() // 60)
+        if age > BEAT_FRESH:
+            out.append((who, None, "its heartbeat is %d min old" % age))
+            continue
+        pb = parse_beat(what)
+        if pb["state"] != "idle":
+            out.append((who, 0, "%s (heartbeat %s)" % (pb["state"], t.strftime("%H:%M"))))
+            continue
+        if not pb["since"]:
+            out.append((who, None, "idle, since when not said"))
+            continue
+        s = dt.datetime.combine(now.date(), dt.datetime.strptime(pb["since"], "%H:%M").time())
+        if s > now:
+            s -= dt.timedelta(days=1)
+        out.append((who, int((now - s).total_seconds() // 60), "idle since %s (heartbeat %s)" % (pb["since"], t.strftime("%H:%M"))))
+    return out
+
+
+def idle_lines(idle):
+    """STATUS.md's 'Idle now' part."""
+    if not idle:
+        return ["- No watcher is running on this Mac, and no PC heartbeat is seen."]
+    L = []
+    for who, m, why in idle:
+        L.append("- **%s**: %s · %s" % (who, "busy" if m == 0 else "can't tell" if m is None else "**idle %d min**" % m if m > SEED_IDLE else "idle %d min" % m, why))
+    return L
+
+
+def next_pool_number(*texts):
+    """One more than the highest P number anywhere in NOW.md, the seed (its 'taken as P58') and the DEVLOG."""
+    return 1 + max([int(n) for t in texts for n in re.findall(r"\bP(\d+)\b", t or "")] or [0])
+
+
+def add_pool_line(now_text, line):
+    """NOW.md with the line put at the end of the pool's lines (after its last P line, or its first paragraph)."""
+    L = now_text.split("\n")
+    try:
+        h = [x.rstrip() for x in L].index(pool.POOL)
+    except ValueError:
+        return None
+    e = next((i for i in range(h + 1, len(L)) if L[i].startswith("## ")), len(L))
+    ps = [i for i in range(h + 1, e) if pool.LINE.match(L[i])]
+    if ps:
+        at = ps[-1] + 1
+    else:                       # no line yet: after the section's first paragraph (what the pool is)
+        txt = [i for i in range(h + 1, e) if L[i].strip()]
+        at = txt[0] + 1 if txt else h + 1
+    L.insert(at, line)
+    return "\n".join(L)
+
+
+def add_note(now_text, line):
+    """NOW.md with one line added at the end of 'Back to Claudia', after a blank line, as the watchers post."""
+    m = re.search(r"^## Back to Claudia.*$", now_text, re.M)
+    if not m:
+        return now_text
+    n = re.search(r"^## ", now_text[m.end():], re.M)
+    end = m.end() + n.start() if n else len(now_text)
+    body = now_text[m.end():end].rstrip("\n")
+    return now_text[:m.end()] + body + "\n\n" + line + "\n\n" + now_text[end:]
+
+
+def seed_moves(now_text, seed_text, idle, now, st, devlog=""):
+    """(NOW.md, the seed, [moves]): for each machine with a slot idle over SEED_IDLE minutes and a pool under
+    SEED_LOW lines for it, the next unused seed line it may take goes into the pool, numbered on; one a run."""
+    moves = []
+    if not on("seed") or seed_text is None:
+        return now_text, seed_text, moves
+    for mach, label in (("mac", "Mac"), ("pc", "PC")):
+        hungry = [(w, m) for w, m, why in idle if m is not None and m > SEED_IDLE and (w.startswith("PC") == (mach == "pc"))]
+        if not hungry:
+            continue
+        have = len(pool.pool_lines(now_text, mach))
+        if have >= SEED_LOW:
+            continue
+        who, mins = max(hungry, key=lambda x: x[1])
+        free = [(i, body) for i, used, body in seed_lines(seed_text) if not used and pool.pool_for("P0. " + body, mach)]
+        key = "seed_out_" + mach
+        if not free:
+            if not st.get(key):
+                st[key] = now.strftime(NOW_FMT)
+                now_text = add_note(now_text, "- %s · Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`%s`) has no line left for the %s, and %s has been idle %d min with %d pool line%s: write more evergreen lines into it, or queue work" % (
+                    now.strftime(NOW_FMT), SEED_FILE, label, who, mins, have, "" if have == 1 else "s"))
+                moves.append("the seed is used up for the %s: said under Back to Claudia [ask]" % label)
+            continue
+        st.pop(key, None)
+        i, body = free[0]
+        taken = " ".join(b for j, used, b in seed_lines(seed_text) if used)   # the header's example is not a number
+        n = next_pool_number(now_text, taken, devlog, "P%d" % (st.get("pool_seed_last", 0)))
+        t = re.match(r"^(\[[^\]]+\] (?:\((?:pc|any)\) )?\*\*[^*]+\*\*)\s*(.*)$", body)
+        line = "P%d. %s (the seed, %s)%s" % (n, t.group(1), now.strftime("%H:%M"), (". " + t.group(2)) if t.group(2) else "") if t else "P%d. %s" % (n, body)
+        new = add_pool_line(now_text, line)
+        if new is None:
+            continue
+        now_text = new
+        sl = seed_text.split("\n")
+        sl[i] = "- [x] %s (taken as P%d, %s)" % (body, n, now.strftime(NOW_FMT))
+        seed_text = "\n".join(sl)
+        st["pool_seed_last"] = n
+        left = len([1 for j, used, b in seed_lines(seed_text) if not used])
+        now_text = add_note(now_text, "- %s · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: %s idle %d min, the %s's pool at %d line%s, so P%d added (%d line%s left in `%s`) · %s" % (
+            now.strftime(NOW_FMT), who, mins, label, have, "" if have == 1 else "s", n, left, "" if left == 1 else "s", SEED_FILE, pool.short(line, 80)))
+        moves.append("fed the pool from the seed: P%d for the %s (%s idle %d min)" % (n, label, who, mins))
+    return now_text, seed_text, moves
+
+
+def unfed(idle, now_text, seed_text, limit=20):
+    """The live check: slots idle over `limit` minutes while their machine's pool is under SEED_LOW lines and the
+    seed still holds a line for it. Anything here means the feeding failed (STATUS.md, 'Needs Claudia')."""
+    out = []
+    for who, m, why in idle:
+        mach = "pc" if who.startswith("PC") else "mac"
+        if m is not None and m >= limit and len(pool.pool_lines(now_text, mach)) < SEED_LOW and seed_text and any(
+                not used and pool.pool_for("P0. " + b, mach) for i, used, b in seed_lines(seed_text)):
+            out.append((who, m))
+    return out
 
 
 # ---------------------------------------------------------------- the manager's own process (item 57)
@@ -1518,6 +1724,20 @@ def process_lines(now, day0, versions, slots, lands, rows):
     return L
 
 
+def read_slot_logs(upto):
+    """{'Mac 3': slot_logs(...)} for each Mac watcher's log in .test/."""
+    slots = {}
+    for name in sorted(os.listdir(TEST)) if os.path.isdir(TEST) else []:
+        m = re.match(r"watch_(\w+)\.log$", name)
+        who = slot_who(m.group(1)) if m else None
+        if who:
+            slots[who] = slot_logs(open(os.path.join(TEST, name), encoding="utf-8", errors="replace").read(), upto)
+    return slots
+
+
+SEED_OUT = [None]       # the seed as seed_moves left it, for main() to write
+
+
 def process_data(git, now, day0):
     """What process_lines reads, from this checkout's git, the watch logs and the cost logs."""
     vs = [(t, h) for t, h in git.now_versions if t <= now]
@@ -1526,12 +1746,7 @@ def process_data(git, now, day0):
     if hasattr(git, "prefetch"):
         git.prefetch([h for t, h in vs])
     versions = [(t, git.text(h)) for t, h in vs]
-    slots = {}
-    for name in sorted(os.listdir(TEST)) if os.path.isdir(TEST) else []:
-        m = re.match(r"watch_(\w+)\.log$", name)
-        who = slot_who(m.group(1)) if m else None
-        if who:
-            slots[who] = slot_logs(open(os.path.join(TEST, name), encoding="utf-8", errors="replace").read(), now)
+    slots = read_slot_logs(now)
     lands = []
     for i, (t, h, subj, files) in enumerate(git.commits):
         if t < day0 - dt.timedelta(hours=2) or t > now or not HEADING.match(subj):
@@ -1866,6 +2081,16 @@ def selftest():
                           {"Mac 4": slot_logs("2026-12-06 10:00:00 WATCH: started\n", p0 + dt.timedelta(hours=2))}, [], [])
     check("a slot idle while a pool line waits counts as idle with an item it may take",
           any(l.startswith("- **Mac 4**: 60 min idle") for l in idle4))
+    # item 153: how long each slot has been idle (the feeding itself is tools/check_pool_seed.py)
+    i0 = dt.datetime(2026, 12, 7, 6, 0)
+    il = {"Mac 3": (i0 - dt.timedelta(hours=3), [(i0 - dt.timedelta(hours=2), i0 - dt.timedelta(minutes=110), "builder", "1. x")]),
+          "Mac 4": (i0 - dt.timedelta(hours=3), [(i0 - dt.timedelta(minutes=5), None, "verifier", "2. x")])}
+    inow = "## In hand\n\n- Mac 5 · item 9, a job · `core/x.gd` · since 2026-12-07 05:30\n\n## Queue for the Mac\n"
+    idl = {w: m for w, m, why in idle_now(inow, i0, il, ["Mac 3", "Mac 4", "Mac 5"],
+                                          [("PC", (i0, "idle: nothing queued since 04:10")), ("PC 2", (i0 - dt.timedelta(hours=1), "idle since 03:00"))])}
+    check("idle minutes: from the last session's end (Mac 3: 110), a session or a claim is busy, a PC's from its beat (110), a stale beat can't tell",
+          idl == {"Mac 3": 110, "Mac 4": 0, "Mac 5": 0, "PC": 110, "PC 2": None})
+    check("a seed line holding a failure phrase is a fault", any("failure phrase" in f for f in seed_faults("- [ ] [bea] **x** then STOP: here\n")))
     print("MANAGE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
     return 0 if not bad else 1
 
@@ -1909,6 +2134,8 @@ def main(argv):
             if old_now == Git("HEAD", hours=1).text("HEAD"):
                 open("NOW.md", "w", encoding="utf-8").write(new_now)
                 changed = True
+                if SEED_OUT[0] is not None:
+                    open(SEED_FILE, "w", encoding="utf-8").write(SEED_OUT[0])
                 if LOOKED in moves:
                     st = state_load()
                     st["story_look"] = dt.datetime.now().strftime(NOW_FMT)

@@ -40728,6 +40728,82 @@ Before the mend: ambulance 43.5 / 6.2 / 26.4 m / 69.3 s (the van's exactly); pol
   a sedan), with the lean in corners the bar asks for; `--cartable`'s lean column and C1 will show it.
 - Grip that differs by car (tyres), so the grip column spreads.
 
+## Iteration 327 (2026-12-07 09:04): the manager keeps the slots fed when Claudia is not looking
+
+*Written by Claudia, on the Mac (Bea, slot 2).* Item 153 (walaby, 2026-12-07 06:50: the Mac sat idle
+from about 04:10 to 06:45 because only Claudia refilled the queues; prefer free compute, a script before
+a session).
+
+### What changed
+
+- **`tools/manage.py` says how long each slot has been idle.** A new part of `STATUS.md`, "Idle now":
+  each Mac slot whose watcher runs (busy with a claim in hand or a session in its watch log, a check or
+  mail included; otherwise idle since its last session ended, or since its watcher started) and each PC
+  slot from its heartbeat (idle since the time the beat gives; a beat over 25 minutes old is "can't tell").
+- **The pool is fed from a seed.** A new file, `tools/pool_seed.md`, holds 28 evergreen jobs, one line
+  each: audits against the bar (fists, the police, car damage, crowds, gore, water), soaks (an hour on
+  foot with a guest, an hour by the motorway, three guests, the long drive), docs truth (CONTRIBUTING.md,
+  the try list, the controls card), sounds (orphan files, the mix measured, footsteps on every surface),
+  controls (a pad from start to finish, rebinding kept), mod hours (a car, a weapon, people with their own
+  nerve and temper, each from the READMEs alone), what a guest sees, every check shown to fail, a slow
+  machine, and four for the PC's lane (night at ten places, the far view, models with no far level or
+  solid, rain on every block). When a slot has sat idle over 10 minutes and its machine's pool holds fewer
+  than three lines, `manage.py write` puts the next unused seed line that machine may take at the end of
+  the pool, numbered on from the highest P number in NOW.md, the seed's taken lines and the DEVLOG,
+  marks it in the seed `- [x] ... (taken as P58, <when>)` (never taken again), and posts one line under
+  "Back to Claudia". One line a machine a run; the manager runs every minute something is pushed and
+  every ten anyway, so an empty pool is three lines again within a few runs.
+- **A seed run out is said once**, under "Back to Claudia" with `[ask]`, and again only after the seed
+  has had lines once more.
+- **No seed line may hold the two phrases the watchers log for a failure** (`FAILED TWICE`, `STOP:`,
+  which `watch_logs` in `manage.py` matches): `seed_faults` refuses one, and `STATUS.md` lists any bad
+  seed line under "Needs Claudia", as it does **a slot left idle 20 minutes with its pool short and the
+  seed not empty** (the live form of the check below).
+- `tools/mo.sh` and `tools/watch.sh` (the manager's two runners) now add `tools/pool_seed.md` to the
+  manager's commit, headed "NOW: the manager feeds the pool from the seed (item 153); STATUS". NOW.md's
+  pool note says the manager adds lines too. CONTRIBUTING.md says all of it. `tools/sweep.json` has the
+  new check, `pool_seed`, with `OC_MANAGE_BREAK=seed` as its break.
+
+### What was verified
+
+- **`python3 tools/check_pool_seed.py`: POOL_SEED: PASS (14 checks).** It plays forty minutes, a minute
+  at a time, of a NOW.md with an empty pool, an idle Mac 3 and an idle PC: the manager runs each minute,
+  each idle slot takes the top pool line it may take (`pool.look` and `pool.take`, as the watchers do) and
+  works it for 15 minutes. Neither slot is ever idle 20 minutes with seed left for it; the first feed comes
+  after ten idle minutes, not before; five lines taken, numbered P42 to P46 on from the fixture's P41, each
+  marked once with one note each; a seed of one line is taken once and its running out is said once in an
+  hour, not sixty times; the real NOW.md with its pool emptied, fed once, gets one Mac pool line and
+  `tools/queue_lint.py` finds no new fault.
+- **The check can fail:** `--break` (feeding off): **POOL_SEED: FAIL (8)**, Mac 3 and the PC idle 40 min
+  with seed left, nothing fed. A seed line with `FAILED TWICE` or `STOP:` in it is found (both).
+  It first failed for a real fault of its own: the seed's header shows `taken as P58` as an example, and
+  the numbering read it as a used number and started at P58; the number now comes only from taken lines.
+- `python3 tools/manage.py selftest`: **MANAGE: PASS**, with two new checks (idle minutes from the last
+  session's end, a session or a claim is busy, the PC's from its beat, a stale beat can't tell; a failure
+  phrase in the seed is a fault).
+- `python3 tools/manage.py` on today's NOW.md and logs: "Idle now" lists Mac, Mac 2 to 5, PC and PC 2,
+  all busy with claims in hand (true at 09:00); nothing new under "Needs Claudia".
+- `tools/queue_lint.py`: PASS. The load check: 382 `DUMP` lines, no `ERROR`, exit 0 (a game build is
+  unchanged; this touches tools and documents only). A windowed copy was running as it ran: slot 1's
+  `--heliframes` test (its arguments said so), not walaby's game.
+
+### What was not verified
+
+- **A real feed on `origin/main`.** Every slot was busy while this was built, so the manager has not yet
+  fed the pool live; the first time it does, its commit and note are the proof. The runners' new `git add`
+  and commit headings were edited, not run (no watcher was restarted for it; each restarts itself on a
+  pushed new version between sessions, and `tools/mo.sh` on a new version of itself).
+- A Mac slot whose watcher is down shows nowhere under "Idle now" (only running watchers are listed);
+  the "Failed or stalled" part already names a dead watcher.
+- A slot held by the budget gate counts as idle and may be fed a pool line it cannot take either; the
+  gate holds the pool line as it would a queue line.
+
+### Backlog
+
+- Read the PC's slots beyond PC 2 when it has more heartbeat branches.
+- The seed has four lines for the PC against twenty-four for the Mac; the PC's run out first, and its
+  `[ask]` will say so. Claudia adds more when it does.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
