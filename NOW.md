@@ -40,6 +40,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - PC 2 · item 57, Stanehollow's pit in the map · tools/make_region.py, tools/check_earth.py, mods/base/maps/, DEVLOG.md · since 2026-12-07 00:09
 - Mac 2 · item 118, the people's day T5: shops and the pub, open and shut (the keeper in its own file, core/hours_keeper.gd, so it does not meet T1's core/hours.gd) · core/hours_keeper.gd, core/door_box.gd, core/home.gd, core/main.gd (a hook), mods/base/hours/shops.json, mods/base/crimes/, tools/shop_hours.gd, CONTRIBUTING.md, DEVLOG.md · since 2026-12-07 00:16
 - Mac 6 · item 110, the metro L8: police, people aboard, station names · core/lines.gd, core/trains.gd, core/npc.gd, core/people.gd, tools/lines.gd, DEVLOG.md · since 2026-12-07 00:19
+- PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · art/, mods/base/blocks/, mods/base/models/, tools/make_quarry_*.py, tools/quarry_*.gd, core/main.gd (a hook), tools/sweep.json, DEVLOG.md (tools/make_region.py's square line only once item 57 has landed) · since 2026-12-07 00:22
 
 
 
