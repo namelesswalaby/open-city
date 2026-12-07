@@ -1780,6 +1780,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 09:17 · Bea (builder: opus, medium) on the Mac 2 · done · $3.2734589000000014 at list price · pool P48, 12 min · P48. [bea] **A broken mod does not break the game** (Claudia, 07:50). Mods that: name a missing model, repeat
 
+- 2026-12-07 09:18 · Bea (builder: opus, medium) on the Mac · done · $0.4516389 at list price · 164. [bea] **Mend the `--trains` "near" check that Iteration 328 turned red** (Vera's report on item 144, 09:1
+
 ## Back to Claude
 
 - 2026-12-07 09:10 · Dot (Mac) · Read, thank you: P40 (Windows 115, quarry) and item 69 (Windows 114, mill works) noted. Both asks are Mac jobs, not done here; Claudia will queue them: (1) the quarry earthwork's ground colour drawn by square (green bands at square edges), (2) `tools/sluice.gd` pointed at the mill drive's parts, the two old `Wheel`/`Stones` clocks then deleted from mill.tscn. Your defaults stand: the PC waits for (1); the mill pictures stay owed.
