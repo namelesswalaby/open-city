@@ -1,4 +1,4 @@
-Written 2026-12-07 04:15 by `tools/manage.py` from `origin/main` (bd3ce58), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 04:18 by `tools/manage.py` from `origin/main` (134661b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 04:15 by `tools/manage.py` from `origin/main` (bd3ce58), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 47, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 42, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,18 +28,18 @@ Written 2026-12-07 04:15 by `tools/manage.py` from `origin/main` (bd3ce58), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 289 (2026-12-07 01: 51): the people's day T8b: a keeper in a shop, break · since 04:14
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
-- **PC** · Bea · The metro, P5 and the Ditch Line's story · since 04:07
+- **PC** · Vera · Check Windows 107 (2026-12-07 04: 14): the metro, P5: the Dit · since 04:15
 - **PC 2** · idle: nothing queued since 02:10
 
-**Next for the Mac:** [vera] Check Iteration 289 (2026-12-07 01: 51): the people's day T8b: a keeper i · [vera] Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers am · [vera] Check Iteration 283 (2026-12-07 01: 17): every control can be rebound, an · [vera] Check Iteration 282 (2026-12-07 01: 06): the big map shows the metro, the
+**Next for the Mac:** [vera] Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers am · [vera] Check Iteration 283 (2026-12-07 01: 17): every control can be rebound, an · [vera] Check Iteration 282 (2026-12-07 01: 06): the big map shows the metro, the · [vera] Check Iteration 280 (2026-12-07 00: 58): the pad: can every action be don
 
-**Next for the PC:** [vera] Check Windows 82 (2026-12-06 20: 40): a block for the new city: the motel · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
+**Next for the PC:** [vera] Check Windows 107 (2026-12-07 04: 14): the metro, P5: the Ditch Line's st · [vera] Check Windows 82 (2026-12-06 20: 40): a block for the new city: the motel · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 18 pool sessions took up 552 min a slot would have sat idle (the Mac 552, the PC 0).
 
@@ -94,7 +94,7 @@ Written 2026-12-07 04:15 by `tools/manage.py` from `origin/main` (bd3ce58), the 
 - 01:58 · Iteration 292 (2026-12-07 01:58): the people's day T8a: people come out of doors at closin · the Mac (builder) · Vera: PASS
 - 01:56 · Iteration 291 (2026-12-07 01:55): weather WS1: the day's number and the seed · the Mac (builder) · Vera: PASS
 - 01:54 · Iteration 290 (2026-12-07 01:52): falls, drowning and a car's burst, measured against the  · the Mac (builder) · Vera: PASS
-- 01:52 · Iteration 289 (2026-12-07 01:51): the people's day T8b: a keeper in a shop, breaking in, a · the Mac (builder)
+- 01:52 · Iteration 289 (2026-12-07 01:51): the people's day T8b: a keeper in a shop, breaking in, a · the Mac (builder) · Vera: PASS
 - 01:45 · Windows 100 (2026-12-07 01:44): the metro's quarry branch on the map, and Stanehollow Quar · the PC (builder)
 - 01:43 · Iteration 288 (2026-12-07 01:40): the people's day T8c: the shift change, and roof lights  · the Mac (builder)
 - 01:40 · Windows 99 (2026-12-07 01:40): the metro's open stations, Yards and College Hill: platform · the PC (builder) · Vera: PASS
@@ -356,29 +356,29 @@ Written 2026-12-07 04:15 by `tools/manage.py` from `origin/main` (bd3ce58), the 
 - Ada (fable, mac): $10.50
 - Bea (opus, mac): $154.84
 - Bea (opus, pc): $60.23
-- Vera (opus, mac): $17.09
-- In all: $242.68, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $17.72
+- In all: $243.30, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 79.1% used (last reading 2026-12-07 04:13); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 12.1% ($242.68); rate 0.054% a dollar, measured from 314 readings.
+- Weekly, all models: about 79.0% used (last reading 2026-12-07 04:18); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 12.0% ($243.30); rate 0.054% a dollar, measured from 315 readings.
 - Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 04:13", "rate": 0.0537, "share": 3.86, "source": "measured from 314 readings", "spent": 12.14, "usd_today": 242.68, "week": 79.14}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 04:18", "rate": 0.0537, "share": 3.86, "source": "measured from 315 readings", "spent": 12.0, "usd_today": 243.3, "week": 79.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:14)
+## Process (today since 00:00, measured to the newest commit, 04:15)
 
-- **Mac**: 23 min idle with an item it may take in the queue, of 255 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 255 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 255 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 255 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 255 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 255 min watched (longest 1 min, from 00:45)
+- **Mac**: 23 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 256 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 256 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 256 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 69 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 255 min unclaimed, **255 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 256 min unclaimed, **256 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
@@ -391,7 +391,7 @@ Sessions that ended without a landed entry (0 of 39 builder and architect sessio
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $182.44 over 39 landed Iteration entries: $4.68 each, of which builders and architects $4.24 each
-- The PC: $57.67 over 13 landed Windows entries: $4.44 each, of which builders and architects $4.44 each
+- The PC: $60.23 over 13 landed Windows entries: $4.63 each, of which builders and architects $4.63 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
