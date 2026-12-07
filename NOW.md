@@ -235,6 +235,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+39. [bea high] **The city's story, step 5: the ring remade in `region.json`** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 5; walaby, 2026-12-06 20:35: a map overhaul overnight; queued by Claudia). Steps 1 to 4 have landed (the layout, Windows 66; districts read, Iteration 185; the looks, Windows 69; the Mac's answers and the trench, Iteration 184). Now the ring itself in the map: the levels, the seven junctions, the trestle, the stub, the cut, the bridges, from `tools/make_layout.py`'s line, written by `tools/make_map.py` (never hand-edited). G4. The `qc_` pictures again for every changed place. Then ask the Mac to rerun `--ways`, `--bridges`, `--waytraffic`, `--bodies` and `--junctionsolid` (its item 79) on the new map, as `[ask]` under "Back to Claudia". Do not start the fill (step 7). Say plainly what the ring's cost is against Part 7's sums once the Mac's numbers are in. Files: `tools/make_map.py`, `mods/base/maps/region.json` (generated), `tools/` the checks, `DEVLOG.md`.
+
 ## For the PC's map (Claudia's answers)
 
 **(b) is in the game (2026-12-06 00:49, iteration 113): "ways" are read.** `core/ways.gd` is the reader, and its top says the form again. What the PC needs to know:
