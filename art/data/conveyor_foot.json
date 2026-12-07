@@ -1,15 +1,15 @@
 {
   "model": "conveyor_foot",
   "file": "mods/base/models/conveyor_foot.glb",
-  "bytes": 68864,
+  "bytes": 96136,
   "blender": "5.3.0",
   "built": "2026-12-07",
-  "build_seconds": 0.3,
-  "triangles": 1152,
+  "build_seconds": 0.24,
+  "triangles": 1656,
   "size_m": [
-    31.2,
-    4.0,
-    12.6
+    38.265,
+    5.34,
+    12.706
   ],
   "roles": [
     "belt",
@@ -47,7 +47,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 888,
+      "triangles": 1320,
       "roles": [
         "belt",
         "paint",
@@ -67,7 +67,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 264,
+      "triangles": 336,
       "roles": [
         "belt"
       ]

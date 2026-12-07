@@ -41,8 +41,8 @@ const O := Vector3(0, 600, 0)
 const FOOT := Vector3(-22, 0, 18)
 const HEAD := Vector3(-42, 0, 0)
 const FOOT_RUN := 26.9
-const FOOT_RISE := 9.2
-const TAIL_Y := 1.0
+const FOOT_RISE := 4.2
+const TAIL_Y := 6.0
 const HEADWALL := Vector3(-18, 0, 3)
 const HEADWALL_BACK := 9.0
 const MAGAZINE := Vector3(30, 0, 12)
@@ -259,6 +259,13 @@ func run(m: Node) -> void:
 		var want := TAIL_Y + FOOT_RISE * (FOOT_RUN - 2.5) / FOOT_RUN
 		_say(up and absf(feet - want) < 0.4, "P3 a person walks up the conveyor's belt from its foot: feet at %.2f m near its top (%.2f wanted)%s" % [feet, want, "" if up else " (blocked)"])
 		walker.queue_free()
+		# the stair beside the tail's trestle (Windows 115): up from the bench to the landing by the belt
+		var across := Vector3(-dir.z, 0, dir.x)              # the model's +z, as make_quarry_pit.py's yaw turns it
+		var climber := _person(FOOT - dir * (TAIL_Y / 0.25 * 0.4 + 0.8) + across * 2.8 + Vector3(0, 0.2, 0))
+		var climbed := await _walk(climber, FOOT + dir * 0.4 + across * 2.8, 16.0)
+		var cfeet := (climber.global_position - O).y - (7.05 if fat else 0.95)
+		_say(climbed and absf(cfeet - TAIL_Y) < 0.4, "P3 a person climbs the stair from the bench to the belt's tail: feet at %.2f m (%.2f wanted)%s" % [cfeet, TAIL_Y, "" if climbed else " (blocked)"])
+		climber.queue_free()
 		var visitor := _person(MAGAZINE + Vector3(0, 0, 4.0))
 		var inside := await _walk(visitor, MAGAZINE + Vector3(0, 0, -0.2), 6.0)
 		var vat := visitor.global_position - O

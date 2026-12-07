@@ -27,7 +27,7 @@ metadata/height = 3.0
 [node name="ConveyorFoot" parent="Conveyor" instance=ExtResource("foot")]
 transform = Transform3D(-0.74329, 0, 0.66896, 0, 1, 0, -0.66896, 0, -0.74329, -22.0, 0, 18.0)
 metadata/pad = false
-metadata/grind = [[Vector3(0, 1.900, -0.900), Vector3(26.900, 11.100, -0.900)], [Vector3(0, 1.900, 0.900), Vector3(26.900, 11.100, 0.900)]]
+metadata/grind = [[Vector3(0, 6.900, -0.900), Vector3(26.900, 11.100, -0.900)], [Vector3(0, 6.900, 0.900), Vector3(26.900, 11.100, 0.900)]]
 
 [node name="Rock" type="Node3D" parent="."]
 

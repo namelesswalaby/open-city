@@ -40337,6 +40337,103 @@ selector was only viewable when relevant like the rest of the UI should be").
 - Mend `tools/folk.gd`'s parse error (above).
 - A windowed `-- --ui` and a look at the HUD in a car, the helicopter and the tank, with a picture.
 
+## Windows 115 (2026-12-07 08:54): the old quarry from the rim: the conveyor ran through the rim's lip, the haul road floated at the gate
+
+*Written by Claude, on the PC.*
+
+Pool P40, the old quarry at dawn, noon and dusk. For the first part of the session walaby's game had
+a window open on this PC (the packed `OpenCity.exe`), so I could only edit and run Python. I wrote a
+check that works out where each piece of the pit meets the ground without starting the game. It found
+two faults, and I mended both. Then the window closed, so the Godot checks and 30 pictures were taken
+too (`tools/quarry_rim_views.json`: ten places at 6.0, 12.0 and 18.0).
+
+### What changed
+
+- **The conveyor ran through the rim's lip** (`art/quarry_pit.py`, `conveyor_foot`). Its lower length
+  rose from the top bench (58.0) to the crusher's head on the land. Where it crossed the edge of the
+  bench, the belt's top was 1.1 m inside the ground and its truss 2.5 m inside it. Anyone walking up
+  the belt met earth. Now the tail stands on a 6.0 m trestle (it was 1.0 m), and the belt rises 4.2 m
+  (it was 9.2 m), so the head stays where it meets the crusher's. The truss clears the lip by 0.33 m.
+  - The feed hopper rides up with the tail.
+  - A steel stair runs up beside the trestle to a landing at the tail, so the belt is still walked up
+    from the bench. The treads are drawn only, with one unseen solid ramp under them, the same as
+    `art/mill.py`'s stairs.
+  - `tools/make_quarry_pit.py` reads the new numbers for the grind lines; `tools/quarry_pit.gd`'s
+    copies of them changed to match.
+- **The haul road floated at the gate** (`tools/make_quarry_works.py`). Its model is a 5 cm ribbon
+  100 m long, laid flat, while the land under it rises 1.3 m. It stood 0.7 m over the ground where
+  it meets Pit Lane and was 0.6 m under the grass at the ramp end. It is now laid as four 25 m
+  lengths (`HAUL_PARTS`), each tilted to the land under it. The generator reads the land from the
+  map, the same way `tools/check_earth.py` does.
+- **A new check, `tools/check_quarry_ground.py`** (plain Python). It finds every model's feet in its
+  own `.glb` and the ground under each from the map's earthwork record, with four verdicts:
+  - G1: no foot more than 0.6 m over the ground;
+  - G2: no foot more than 1.5 m under the ground;
+  - G3: every grind rail clears the ground by the depth of the truss under it;
+  - G4: the Sump's water covers every hollow lower than it.
+
+  Its made faults are `--break=lift`, `belt` and `water`. It is in `tools/sweep.json` and
+  `CONTRIBUTING.md`.
+- **`tools/quarry_pit.gd`**: a new P3 verdict, a person climbs the stair from the bench to the
+  belt's tail.
+
+### What was verified
+
+- `python tools/check_quarry_ground.py`: `QUARRY_GROUND: PASS`.
+  - 156 pieces were judged. The most hanging is 0.42 m (the crusher's loading bank). The least room
+    under a truss is 0.33 m. 1965 points under the Sump's 37.0 m are wet, none dry, none outside the
+    rim.
+  - Run on main's scenes (`--blocks=`), it gives `FAIL (2)`: the haul road 0.7 m over the ground
+    (G1) and the truss 2.54 m into the lip (G3), the two faults mended here.
+  - Each made fault FAILs its own verdict: lift (the crusher 2.3 m up, G1), belt (2.54 m, G3),
+    water (1915 dry points, G4).
+- `python tools/check_pit_places.py`: `CHECK_PIT: PASS`. `python tools/check_earth.py`: `CHECK_EARTH:
+  PASS (11 verdicts, 2 earthworks)`.
+- The load check (`--port=24611`): 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. That is
+  after `--import`, which brought in the new `conveyor_foot.glb`.
+- `-- --host --quarrybench`: `PIT: PASS`.
+  - The belt is solid at 8.16 m (8.16 wanted).
+  - A person walks up the belt to 9.78 m (9.81 wanted).
+  - A person climbs the stair to 6.01 m (6.00 wanted). That verdict failed twice before the ramp
+    and the landing were right (feet stopped at -0.05 m, then at 5.62 m), so it can fail.
+- `-- --host --quarrygate`: `QUARRY: PASS` (a car drives the haul road from Pit Lane through the
+  gateway).
+- **The haze against Iteration 303**: `-- --host --haze --map=base:region`: `HAZE: PASS (8 verdicts)`.
+  At the Leap the far sheet's step is 33.95 m and the skirt there 37.7 m deep, the same as Iteration
+  303's numbers.
+- Pictures, windowed, in `docs/pictures/windows115/` (8 of the 30). From each, what reads wrong:
+  - `noon_06_bench_conveyor.png`: the belt now crosses the lip clear of the ground; the stair and the
+    transfer tower read right.
+  - `noon_04_leap_drop.png`: the Leap's ledge stands out over the water at the fence's gap. The
+    camera looks too steeply down to show the drop's depth.
+  - `noon_05_floor_water_leap.png`: from the dry floor by the pump house, the water and the Leap's
+    face across it. Nothing floats.
+  - `dawn_02_rim_north_crane.png`: the derrick against the dawn; its block hangs, its feet are on
+    the land.
+  - `noon_10_from_above.png`, `dawn_10_from_above.png`: the water fills the hole to its edges.
+  - `noon_09_haul_road_gate.png`: the haul road through the gateway, one surface, no step.
+
+### What was not verified, and what is still wrong
+
+- **The worst look in every picture is not mine to mend**: the bare earthwork is drawn as grey
+  squares crossed by green bands about 14 m wide at every square's edge, on the benches and faces
+  alike (`noon_10_from_above.png`). It is the ground colour drawn by square (`core/city.gd`, the Mac's
+  lane), already reported in Windows 96. Asked again under "Back to Claudia".
+- The water's edge at the floor is drawn as a sandy beach band, which a flooded quarry would not
+  have. Not changed here.
+- The dusk at 18.0 is still daylight in the sky; the pit's faces darken before it. Not judged wrong.
+- G1's 0.6 m lets the loading bank's 0.42 m pass. Whether that shows as a gap was not looked at.
+- `noon_08_drift_portal.png` (committed too): the Drift's portal stands on the bench with its arch
+  open, the raised conveyor behind it. Nothing wrong seen. No view of the crane from the bench was
+  taken.
+- A guest's view: not run.
+
+### Backlog
+
+- The earthwork's ground colour by square (the Mac's), as above.
+- A quarry-floor look for the Sump's edge (wet stone, not sand).
+- A Leap picture taken from the water looking up the drop, to judge the face's height.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

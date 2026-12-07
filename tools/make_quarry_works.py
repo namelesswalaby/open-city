@@ -21,9 +21,12 @@ gate square's south edge to the rim (Windows 84, Part 2). The pit's rim lies eas
 (the Old Hole, item 57). Each square is fenced on its west side, towards the town; the gateway
 is in the gate square's fence, where the haul road comes in.
 """
+import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
 
 ID = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)"
@@ -34,6 +37,10 @@ FENCE_X = -46.0                        # each square's fence, on its west side
 
 # --- the gate, on [74, 54]
 HAUL_Z = 44.0                          # the haul road's middle line (10 m wide)
+HAUL_PARTS = 4                         # the 100 m road laid as this many lengths, each tilted to the land under
+                                       # it (Windows 115: laid flat it stood 0.7 m over the ground at Pit Lane and
+                                       # sank 0.6 m under it at the rim, the land rising 1.3 m along it)
+GATE_SQUARE = (74, 54)
 GATES = (-46.0, 0, HAUL_Z)             # the gateway's middle (11 m between its posts, along z)
 WEIGHBRIDGE = (-24.0, 0, 41.5)         # the deck's middle: on the road's north (inbound) lane
 HUT = (-24.0, 0, 37.0)                 # the hut's front face, looking south over the deck
@@ -96,6 +103,32 @@ def yard_fence():
         k += 1
         out.append(("FenceSouth%d" % k, "fence", ID, (x + PIECE / 2, 0, YARD_FENCE_Z)))
         x += PIECE
+    return out
+
+
+def haul_road():
+    """The haul road's lengths: (node, transform format, at). Each is the 100 m model squeezed to
+    100 / HAUL_PARTS along x and turned about z so that its two ends meet the land, which is read
+    from the map the way tools/check_earth.py reads it (the corner heights, then the Old Hole's cuts)."""
+    import json
+    import check_earth as E
+    m = json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json")))
+    land = E.Land(m)
+    e = next(w for w in m["earthworks"] if w["name"] == "stanehollow_quarry")
+    cell = float(m.get("cell_size", 100))
+    ox, oz = GATE_SQUARE[0] * cell, GATE_SQUARE[1] * cell
+    part = 100.0 / HAUL_PARTS
+    out = []
+    for k in range(HAUL_PARTS):
+        x0 = -50.0 + part * k
+        h0 = E.shaped(land, e, (ox + x0, oz + HAUL_Z), len(e["levels"]))
+        h1 = E.shaped(land, e, (ox + x0 + part, oz + HAUL_Z), len(e["levels"]))
+        a = math.atan2(h1 - h0, part)
+        q = 1.0 / HAUL_PARTS
+        # by rows (a scene file's way): x axis (q cos, q sin, 0), y axis (-sin, cos, 0), z axis (0, 0, 1)
+        xf = "Transform3D(%.5f, %.5f, 0, %.5f, %.5f, 0, 0, 0, 1, %%s, %%s, %%s)" % (
+            q * math.cos(a), -math.sin(a), q * math.sin(a), math.cos(a))
+        out.append(("HaulRoad%d" % (k + 1), xf, (x0 + part / 2, 0, HAUL_Z)))
     return out
 
 
@@ -173,8 +206,8 @@ def main():
           "Stanehollow's pit, [74, 54]: the gateway, the weighbridge and its hut, the fence, the start of the haul road (DEVLOG Windows 84, Part 3).",
           [("gates", "quarry_gates"), ("bridge", "weighbridge"), ("hut", "weighbridge_hut"), ("fence", "quarry_fence"), ("road", "haul_road")],
           [("Hut", "hut", ID, HUT, 3.0)],
-          [("Road", "HaulRoad", "road", ID, (0.0, 0, HAUL_Z), False),
-           ("Road", "Weighbridge", "bridge", ID, WEIGHBRIDGE, False),
+          [("Road", n, "road", xf, at, False) for n, xf, at in haul_road()]
+          + [("Road", "Weighbridge", "bridge", ID, WEIGHBRIDGE, False),
            ("Road", "Gates", "gates", ID, GATES, False)]
           + [("Fence", n, r, xf, at, False) for n, r, xf, at in west_fence(gate_gap)],
           GATE_THINGS)

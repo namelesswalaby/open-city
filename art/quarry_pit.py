@@ -87,26 +87,50 @@ def truss(b, a, c, half, m, chord, rail_up=0.9, n=10, solid_belt=True):
 # ---------------------------------------------------------------------------------------
 # The conveyor's foot: its lower length, from the top bench up to the crusher's head.
 FOOT_RUN = 26.9                       # along the ground, tail to head (tools/make_quarry_pit.py turns it)
-FOOT_RISE = 9.2                       # the belt's rise over that run
-TAIL_Y = 1.0                          # the belt's height over the ground at the tail drum
+FOOT_RISE = 4.2                       # the belt's rise over that run
+TAIL_Y = 6.0                          # the belt's height over the ground at the tail drum: high enough that the
+                                      # truss clears the rim's lip where it crosses it (Windows 115: at 1.0 the belt
+                                      # ran 1.1 m inside the lip, tools/check_quarry_ground.py G3); the head stays 10.2 up
 RAIL_HALF = 0.9
+STAIR_STEP = (0.4, 0.25)              # the stair up to the tail: each step's run and rise
+STAIR_Z = (2.3, 3.3)                  # its width, beside the belt on +z, clear of the hopper's side (z 2.0)
 
 m = start()
 c = Build("conveyor_foot")
 a = (0.0, TAIL_Y, 0.0)
 e = (FOOT_RUN, TAIL_Y + FOOT_RISE, 0.0)
 truss(c, a, e, RAIL_HALF, m, m["paint"], n=12)
-# the tail: its drum's frame on concrete footings, and the feed hopper the dumpers tipped into
+# the tail: its drum's frame on concrete footings (a trestle of four legs), and the feed hopper over it
 for z in (-1.1, 1.1):
     c.box((0.2, 0.15, z), (1.4, 0.3, 0.5), m["concrete"], solid=True)
-    c.box((0.2, TAIL_Y / 2 + 0.15, z), (0.2, TAIL_Y - 0.3, 0.2), m["steel"])
+    for x in (-0.3, 0.7):
+        c.box((x, TAIL_Y / 2 + 0.15, z), (0.2, TAIL_Y - 0.3, 0.2), m["steel"], solid=True)
+for k in range(1, 4):                                                                     # the trestle's braces
+    y = TAIL_Y * k / 4
+    for z in (-1.1, 1.1):
+        c.beam((-0.3, y - 0.6, z), (0.7, y + 0.6, z), 0.06, 0.06, m["steel"])
 c.box((-0.2, TAIL_Y, 0), (0.7, 0.7, 2.2), m["steel"], solid=True)                         # the tail drum's housing
-c.slab([(-2.6, -2.0), (1.2, -2.0), (1.2, 2.0), (-2.6, 2.0)], 1.6, 3.6, m["rust"], solid=True,
-       top_y=[3.9, 3.9, 3.9, 3.9])                                                        # the hopper's box
+HOP = TAIL_Y - 1.0                                                                        # the hopper rides up with the tail
+c.slab([(-2.6, -2.0), (1.2, -2.0), (1.2, 2.0), (-2.6, 2.0)], 1.6 + HOP, 3.6 + HOP, m["rust"], solid=True,
+       top_y=[3.9 + HOP] * 4)                                                             # the hopper's box
 for x0, x1 in ((-2.6, -2.4), (1.0, 1.2)):
     for z in (-1.8, 1.8):
-        c.box(((x0 + x1) / 2, 0.8, z), (0.2, 1.6, 0.2), m["steel"], solid=True)          # its four legs
-c.box((-0.7, 3.95, 0), (3.4, 0.1, 3.6), m["dark"])                                        # its mouth, dark
+        c.box(((x0 + x1) / 2, (1.6 + HOP) / 2, z), (0.2, 1.6 + HOP, 0.2), m["steel"], solid=True)   # its four legs
+c.box((-0.7, 3.95 + HOP, 0), (3.4, 0.1, 3.6), m["dark"])                                  # its mouth, dark
+# a steel stair up the trestle's side to a landing at the belt's tail, so the belt is still walked up from the bench
+n_steps = int(round(TAIL_Y / STAIR_STEP[1]))
+sz, sw = (STAIR_Z[0] + STAIR_Z[1]) / 2, STAIR_Z[1] - STAIR_Z[0]
+for k in range(n_steps):
+    top = STAIR_STEP[1] * (k + 1)
+    x = -n_steps * STAIR_STEP[0] + STAIR_STEP[0] * (k + 0.5)
+    c.box((x, top - 0.05, sz), (STAIR_STEP[0], 0.1, sw), m["steel_light"])               # the tread, drawn only
+c.beam((-n_steps * STAIR_STEP[0], 0.0, sz), (0.0, TAIL_Y, sz), sw, 0.12, m["steel"], solid=True, seen=False)  # the ramp a body
+                                                                                          # walks up, unseen (as art/mill.py's stairs)
+for z in STAIR_Z:                                                                         # the two stringers under the treads
+    c.beam((-n_steps * STAIR_STEP[0], 0.0, z), (0.0, TAIL_Y - 0.1, z), 0.08, 0.25, m["steel"])
+c.box((0.8, TAIL_Y - 0.05 + 0.06, (0.6 + STAIR_Z[1]) / 2), (1.6, 0.1, STAIR_Z[1] - 0.6), m["steel_light"], solid=True)   # the landing,
+                                                                                          # from where the ramp's top ends (0.06 over TAIL_Y)
+c.beam((-n_steps * STAIR_STEP[0], 0.9, STAIR_Z[1]), (0.0, TAIL_Y + 0.9, STAIR_Z[1]), 0.05, 0.05, m["steel_light"])  # its handrail
 # the transfer tower at the head: four legs to a deck round the joint, and a boxed chute
 hx, hy = e[0], e[1]
 for dx in (-1.4, 1.4):
