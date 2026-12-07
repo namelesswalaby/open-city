@@ -82,6 +82,11 @@ extends Node
 ##                        "opens" in the figure file (the torso, the hips) is laid open if the
 ##                        burst's harm to that body reaches the part's "opens" "at"
 ##                        (explode() also takes "skip": a body the burst leaves alone.)
+##                "people": { "radius": 12, "damage": 200 }
+##                        optional: what the burst does to a person (a player or someone on
+##                        foot), in place of "damage" and (when longer) "radius", so that a big burst can
+##                        hurt people further off than it hurts cars, without killing them.
+##                        A car's own burst carries one (rules/vehicle_fire.json, "blast").
 ##   bare_hands  true on one weapon: it is what a player with nothing in their hands does on
 ##            left mouse when there is nothing to pick up there (a punch). The first one in
 ##            slot order counts; with none, empty hands only pick things up. It is not in
@@ -155,7 +160,7 @@ var blocks := {"taken": 0, "last": 0.0}          # host: melee blows a guard too
 var last_move: Dictionary = {}                 # player -> the name of the last melee move they made, as this machine worked it out ("c0", "running", "ground", "")
 var _combo: Dictionary = {}                    # player -> [weapon, the step of its "combo" last thrown, when]
 var _open_until: Dictionary = {}               # host: player -> until when a blow of their own leaves their guard open
-var falls := {"taken": 0, "speed": 0.0, "harm": 0.0}     # host: hard landings that cost health, and the last one's speed and cost
+var falls := {"taken": 0, "speed": 0.0, "harm": 0.0, "water": 0.0}     # host: hard landings that cost health, the last one's speed (after the water) and cost, and the m/s the water took off the last landing
 var _fall_of: Dictionary = {}                  # host: player -> {"ys": its last few heights, "v": believed speed down, "peak": the most while falling}
 var drowned := {"taken": 0, "refused": 0}     # host: drowning harm asked for and given, and asked for and refused
 var _drown_next: Dictionary = {}   # peer id -> the earliest the host will take drowning harm from them again
@@ -578,7 +583,10 @@ func request_drown() -> void:
 ## too steeply to be running downhill. It is believed only as far as gravity could have
 ## got it there: a body moved by hand (a respawn, a mod) has not fallen. A landing harder
 ## than "safe" costs health, in proportion up to "dead" (movement/on_foot.json, "fall").
-## Water, a caught ledge and a car seat are soft. Rule base:fall_harm.
+## A caught ledge and a car seat are soft. Water softens, up to a point: deep water takes
+## "water_takes" m/s off the speed it is met at, shallower water its share of that by how
+## deep it is against "water_deep" (both in rules/fall_harm.json), so a long drop into a
+## deep pool is a splash, the same drop into a puddle is the ground. Rule base:fall_harm.
 var _watch_clock := 0.0          # seconds of the game's own time the fall watch has run (a run with no window is faster than the clock)
 
 
@@ -604,6 +612,9 @@ func _watch_falls(delta: float) -> void:
 		while not lately.is_empty() and _watch_clock - float(lately[0][0]) > 0.35:      # a third of a second of the game's time (speed_peak: what a bail is judged by)
 			lately.pop_front()
 		if soft:
+			# Into deep water: that is a landing too, met at the speed it was falling.
+			if on and (p.stance == "swim" or p.stance == "dive") and not p.in_car and not _dead.has(id) and float(st["peak"]) > 0.0:
+				_fell(p, float(st["peak"]) + p.get_gravity().length() * delta, fall)
 			st["ys"] = [y]
 			st["v"] = 0.0
 			st["peak"] = 0.0
@@ -624,15 +635,47 @@ func _watch_falls(delta: float) -> void:
 		var hit: float = float(st["peak"]) + (g * over * 0.5 if float(st["peak"]) > 0.0 else 0.0)
 		st["peak"] = 0.0
 		st["v"] = 0.0
-		if hit <= float(fall["safe"]) or p.water_depth() > 0.6:
-			continue
-		var share: float = clampf((hit - float(fall["safe"])) / maxf(0.1, float(fall["dead"]) - float(fall["safe"])), 0.0, 1.0)
-		var harm: float = float(fall["harm"]) * share * float(Rules.get_value("base:damage", 1.0))
-		falls["taken"] += 1
-		falls["speed"] = hit
-		falls["harm"] = harm
-		_hurt_player(id, harm, 0, {"fall": true})
-		Hooks.emit("player_fell", {"id": id, "speed": hit, "harm": harm, "health": health_of(id)})
+		if hit > float(fall["safe"]):
+			_fell(p, hit, fall)
+
+
+## Host: a player has landed at `hit` m/s (on the ground, or in water). Water there takes some
+## of it off; what is left over "safe" costs health. Returns the harm.
+func _fell(p: Node, hit: float, fall: Dictionary) -> float:
+	var wet := water_soaks(p)
+	falls["water"] = wet
+	hit -= wet
+	if hit <= float(fall["safe"]):
+		return 0.0
+	var id: int = p.peer_id
+	var share: float = clampf((hit - float(fall["safe"])) / maxf(0.1, float(fall["dead"]) - float(fall["safe"])), 0.0, 1.0)
+	var harm: float = float(fall["harm"]) * share * float(Rules.get_value("base:damage", 1.0))
+	falls["taken"] += 1
+	falls["speed"] = hit
+	falls["harm"] = harm
+	_hurt_player(id, harm, 0, {"fall": true})
+	Hooks.emit("player_fell", {"id": id, "speed": hit, "harm": harm, "health": health_of(id)})
+	return harm
+
+
+## How many m/s of a fall the water where this player is takes off (rules/fall_harm.json
+## "water_takes", in full where it is "water_deep" or deeper). 0 on dry ground.
+func water_soaks(p: Node) -> float:
+	var city = main.get("city")
+	if city == null:
+		return 0.0
+	var top := float(city.water_at(p.global_position.x, p.global_position.z))
+	if top <= p.global_position.y - 0.05:
+		return 0.0
+	var def: Dictionary = Mods.rules.get("base:fall_harm", {})
+	var full := maxf(0.1, float(def.get("water_deep", 3.0)))
+	# How deep it is here: from the surface down to the first solid thing under it.
+	var down := PhysicsRayQueryParameters3D.create(Vector3(p.global_position.x, top, p.global_position.z), Vector3(p.global_position.x, top - full - 1.0, p.global_position.z))
+	down.exclude = [p.get_rid()]
+	down.collide_with_areas = false
+	var floor_hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(down)
+	var deep: float = top - float(floor_hit.position.y) if not floor_hit.is_empty() else full
+	return float(def.get("water_takes", 15.0)) * clampf(deep / full, 0.0, 1.0)
 
 
 ## On the hurt player's own machine: the host's word that they were hurt.
@@ -1318,9 +1361,12 @@ func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String 
 	var push := float(b.get("push", 8000.0))
 	var throw := float(b.get("throw", 15.0))
 	var lift := float(b.get("lift", 0.5))
+	var people: Dictionary = b.get("people") if b.get("people") is Dictionary else {}
+	var people_radius := maxf(radius, float(people.get("radius", radius)))      # (never shorter than the burst itself)
+	var people_harm := float(people.get("damage", harm))
 	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var ball := SphereShape3D.new()
-	ball.radius = radius
+	ball.radius = maxf(radius, people_radius)
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = ball
 	q.transform = Transform3D(Basis.IDENTITY, at)
@@ -1344,7 +1390,8 @@ func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String 
 			mid += body.global_basis.y * size.y * 0.5
 		var reach: float = minf(size.x, size.z) * 0.5 if size is Vector3 else 0.3      # (a car is hit at its side, not its middle)
 		var gap := mid.distance_to(at)
-		var share := clampf(1.0 - maxf(0.0, gap - reach) / radius, 0.0, 1.0)
+		var person: bool = body is Player or body.is_in_group("npcs")
+		var share := clampf(1.0 - maxf(0.0, gap - reach) / (people_radius if person else radius), 0.0, 1.0)
 		if share <= 0.0:
 			continue
 		# A wall between the burst and the body shelters it.
@@ -1374,7 +1421,7 @@ func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String 
 				details["sever"] = false
 			if near <= float(b.get("opens_within", 0.0)):
 				details["opens_trunk"] = true
-		damage(body, harm * share, by, details)
+		damage(body, (people_harm if person else harm) * share, by, details)
 		if not is_instance_valid(body) or not body.is_inside_tree():
 			continue
 		if body is Player:

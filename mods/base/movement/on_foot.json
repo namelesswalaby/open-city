@@ -25,7 +25,7 @@
     "rise": 2.2,
     "dive": 2.0,
     "drift_up": 0.6,
-    "breath": 30.0,
+    "breath": 45.0,
     "breath_back": 3.0,
     "drown": 10.0,
     "wade": 0.55,

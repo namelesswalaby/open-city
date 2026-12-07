@@ -47,6 +47,8 @@ extends VehicleBody3D
 ##     "burn": { "time": 6,            seconds alight before it bursts
 ##               "blast": { "radius": 8, "damage": 600, "push": 14000, "throw": 14 },
 ##                                      the burst: as a weapon's "blast", on top of the launcher's
+##                                      and of every car's ("blast" in rules/vehicle_fire.json,
+##                                      which says what a burst does to people near it)
 ##               "inside": 1000,        harm to whoever is still at the wheel when it bursts
 ##               "hop": 4.5,            m/s it is thrown up by its own burst
 ##               "strip": [0.5, 1.3],   each panel takes between these shares of what it can
@@ -1094,6 +1096,9 @@ func _burst() -> void:
 			var share := 1.0 if figure.is_glass(part_name) else randf_range(float(strip[0]), float(strip[1]))
 			hurt(maxf(0.0, stands * share - float(_wear.get(part_name, 0.0))) + 0.01, _fire_by, {"part": part_name})
 	var blast: Dictionary = {"radius": 8.0, "damage": 600.0, "push": 14000.0, "throw": 14.0}
+	var every = Mods.rules.get("base:vehicle_fire", {}).get("blast")       # every car's burst (rules/vehicle_fire.json), under this one's own
+	if every is Dictionary:
+		blast.merge(every, true)
 	blast.merge(burn.get("blast", {}), true)
 	blast["skip"] = self
 	sleeping = false

@@ -18,6 +18,7 @@
     {"name": "onfoot", "args": ["--host", "--onfoot"], "pass": "^ONFOOT: PASS"},
     {"name": "footing", "args": ["--host", "--footing"], "pass": "^FOOTING: PASS"},
     {"name": "swim", "args": ["--host", "--swim"], "pass": "^SWIM: PASS"},
+    {"name": "harm", "args": ["--host", "--harm"], "pass": "^HARM: PASS"},
     {"name": "limp", "args": ["--host", "--limp"], "pass": "^LIMP: PASS"},
     {"name": "notes", "args": ["--host", "--notes"], "pass": "^NOTES: PASS"},
     {"name": "police", "args": ["--host", "--police"], "pass": "^POLICE: PASS", "secs": 420},

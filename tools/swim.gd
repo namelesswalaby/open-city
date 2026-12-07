@@ -102,7 +102,7 @@ func run(m: Node) -> void:
 	await _until(func(): return me.stance == "swim", 15.0)
 	var rose := (Time.get_ticks_msec() - began) / 1000.0
 	Input.action_release("jump")
-	_say(dived > float(s["float"]) + 1.5 and stance_down == "dive" and pose_down == "dive" and breath_down < 0.97 and breath_down > 0.9 and me.stance == "swim" and drifted > rose * 1.5
+	_say(dived > float(s["float"]) + 1.5 and stance_down == "dive" and pose_down == "dive" and breath_down < 1.0 - 0.5 / float(s["breath"]) and breath_down > 1.0 - 2.0 / float(s["breath"]) and me.stance == "swim" and drifted > rose * 1.5
 			and rose < 2.5 and breath_back > 0.999,
 		"C dives: %.2f m down in a second and a half, stance '%s', breath %.3f; left alone it drifts up in %.1f s, with Space in %.1f s; at the surface the breath comes back (%.3f)" % [
 			dived, stance_down, breath_down, drifted, rose, breath_back])

@@ -36002,6 +36002,97 @@ somebody is near enough to hear the bell.
 4. The bell, the shutter and the sign drawn and heard properly (the PC's look; walaby's recording if
    he wants one).
 
+## Iteration 290 (2026-12-07 01:52): falls, drowning and a car's burst, measured against the bar
+*Written by Claudia, on the Mac.*
+
+Pool P21 (the third slot): do a fall, the water and a burning car hurt a player the way the bar says
+(a long fall hurts or kills, water saves you from a high one up to a point, drowning takes about a
+minute, an explosion still hurts at 10 m)? Measured with a bot first, then the four things that were
+plainly off were mended, as data.
+
+### What it was, measured (the files before this entry)
+
+A new tool, `tools/harm.gd` (`-- --host --harm`), drops the host's player and reads the host's harm.
+With the files as they were (a player has 100 health):
+
+| What | Harm before | Harm now |
+|---|---|---|
+| onto the ground from 3 / 10 / 20 / 33 m | 0 / 33 / 75 / dead | the same |
+| into the sea's deep water (10.3 m) from 3 / 10 / 20 m | 0 / 0 / 0 | the same |
+| into deep water from 33 m (the quarry's Leap) | **0** | 7 |
+| into deep water from 75 m | **0** | dead |
+| into water 0.93 m deep from 20 m | **0** (any water over 0.6 m was as soft as the sea) | 41 (75 on dry ground) |
+| a minute's swim on the surface | 0, breath never lower than full | the same |
+| held under: breath out / drowned | **30 s / 40 s** | 45 s / 55 s |
+| a car bursting 10 m off | **0** (its reach was 8 m) | 33 |
+| a car bursting 3 m off | dead | dead |
+
+So falls onto the ground were already at the bar. Water was a cushion with no limit and no depth:
+the 33 m Leap, a 75 m drop and a dive into a puddle all did nothing. Drowning came in about a third
+short of a minute. And a car's burst could not touch anyone past 8 m.
+
+### What changed
+
+- **Water breaks a fall, up to a point** (`core/combat.gd`, `_fell` and `water_soaks`; numbers in
+  `mods/base/rules/fall_harm.json`). Water takes `water_takes` (15) m/s off the speed it is met at.
+  It takes all of that where it is `water_deep` (3) m deep or more, and its share of that where it
+  is shallower: the host measures the depth with a ray from the surface down. What is left is harm
+  as on the ground. Before, the host never saw a landing in deep water at all: going under made the
+  body "soft" (swimming), and that threw away the speed it came down at. Now that landing is judged
+  at the moment the body goes in. Results: up to about 20 m into deep water is a splash, the Leap
+  stings (7), about 75 m kills, and a metre of water hardly helps. The rule's help text says so.
+- **A car's burst reaches people further than it reaches cars** (`core/combat.gd` `explode` takes
+  an optional `"people": {radius, damage}`; `core/vehicle.gd` lays every car's burst under
+  `"blast"` in `mods/base/rules/vehicle_fire.json`, then the vehicle's own `burn.blast` on top). For
+  people the reach is 12 m and the harm 250, falling off to nothing at the edge. So 3 m off kills,
+  10 m off takes a third of a player's health, and 12 m off is untouched. Cars and loose things get
+  what they got before (8 m, 600), so how often one burning car sets off the next is unchanged. A
+  grenade's burst carries no `"people"`, so it is unchanged too. A vehicle whose own blast reaches
+  further (the army truck, 10 m) reaches people at least that far.
+- **Breath 30 s to 45 s** (`"breath"` in `mods/base/movement/on_foot.json`'s `swim`), so drowning
+  takes 55 s held under. I kept it in the movement file, where all the swimming numbers already are,
+  not in `rules/`. The same goes for the fall numbers (`fall` in that file), which were not changed.
+- `tools/harm.gd` is in `tools/sweep.json` and in `CONTRIBUTING.md`.
+
+### Verified
+
+- `--harm`: **HARM: PASS**, 11 verdicts, and the table above (the "now" column). **Shown to fail**:
+  with `core/combat.gd`, `core/vehicle.gd` and the three data files put back as they were, the same
+  tool gives **HARM: FAIL (5)**: 33 m into water unhurt, a metre of water as soft as the sea, nothing
+  at 10 m, drowned in 40 s, 75 m into water unhurt. Ground falls and the 3 m burst passed both times.
+- `--carfire`: **CARFIRE: PASS**. With people's harm at 200 (my first figure) it FAILED "someone lying
+  3.6 m from it is hurt": 99 against the check's 100. That check had been passing on the cars' 600.
+  At 250 it takes 124.
+- `--swim`: **SWIM: PASS**. **An old check changed for the new content**: "C dives" asked that the
+  breath after a second and a half's dive be under 0.97, which fits only a 30 s breath (it read
+  0.972 with 45 s). Its window is now worked out from the file's `breath`: between 1 − 2/breath and
+  1 − 0.5/breath. That is narrower than the old fixed 0.90 to 0.97, so it is a little stricter, and
+  it follows the data.
+- The load check, before and after rebasing onto Iteration 288 and Windows 100: 382 `DUMP` lines,
+  no errors, exit 0. Right after the rebase it printed three `ERROR`s for Windows 100's new
+  `quarry_platform.glb`, because this checkout had not imported it yet. After `--import` they were gone.
+
+### Not verified
+
+- **A guest.** The fall watch is the host's and reads a guest's stance from what is shared, so a
+  guest's dive into deep water should be judged the same way. No two-copy run tried it.
+- **The quarry's own pit.** The tool measures in the sea (the first water 6 m deep that it finds,
+  3.2 km out). The Leap was not dropped from in place, so the pit's earthwork floor was never met
+  by the depth ray.
+- People on foot (NPCs) falling: `_watch_falls` judges players only, as before.
+
+### Where it still falls short of the bar
+
+- **Fire does not hurt.** Standing beside a burning car does nothing until it bursts, and nobody
+  catches fire. That gap is already listed under "The bar" (D, "fire that hurts").
+- **A hard fall is a stagger, not a ragdoll.** The body is bent double for a moment. The bar's "a
+  fall that throws the body down" is still missing.
+- There is no harm from hitting the ground out of a moving car or off a bike, other than the
+  board's own bail.
+
+**Backlog**: nothing new beyond the two shortfalls above, which "The bar" already lists. A two-copy
+check of a guest diving 33 m into deep water would close the first "not verified".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

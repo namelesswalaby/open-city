@@ -1,1 +1,4 @@
-{ "name": "Cars burn", "type": "bool", "default": true, "help": "A vehicle that is wrecked catches fire and bursts a few seconds later, hurting what is near. Off: a wreck just dies." }
+{ "name": "Cars burn", "type": "bool", "default": true, "help": "A vehicle that is wrecked catches fire and bursts a few seconds later, hurting what is near. Off: a wreck just dies.",
+  "blast": { "radius": 8, "damage": 600, "push": 14000, "throw": 14,
+             "people": { "radius": 12, "damage": 250 } },
+  "blast_note": "Every vehicle's burst, under its own file's burn.blast. people: what it does to a person (3 m off is killed, 10 m off is hurt, about a third of a player's 100 health, 12 m off is untouched); the rest is what it does to cars and loose things." }
