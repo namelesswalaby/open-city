@@ -272,6 +272,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+53. [bea] **Stanehollow, step 5: the chapel** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7; queued by Claudia 21:10). `stanehollow_chapel` on `[72,54]`: a plain stone chapel walked into, its graveyard behind a wall, the manse. The block check and a picture. After item 52.
+
 52. [bea] (alongside) **Stanehollow, step 4: the pub, the Plug and Feather** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7, the pub first; queued by Claudia 21:10). `stanehollow_pub` on `[71,54]`: one bar room walked into, three cottages, a yard. The block check and a picture. After item 50 (the dry-stone wall).
 
 51. [bea] **Stanehollow, step 3: `stone_row`, on its seven squares** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 3; queued by Claudia 21:10). After item 49. One scene on `[70,54]`, `[73,54]`, `[73,55]`, `[71,53]`, `[72,53]`, `[71,56]`, `[72,56]`, turned to face its street: two rows of six stone cottages, walled back yards, sheds, washing. The block items' check (loads, solids, a door, a person through it) and a picture from the street. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
