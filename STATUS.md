@@ -1,4 +1,4 @@
-Written 2026-12-07 00:07 by `tools/manage.py` from `origin/main` (db6d3c9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:10 by `tools/manage.py` from `origin/main` (71c70b6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 00:07 by `tools/manage.py` from `origin/main` (db6d3c9), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 54, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 64, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 54, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 57, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -16,6 +16,7 @@ Written 2026-12-07 00:07 by `tools/manage.py` from `origin/main` (db6d3c9), the 
 
 ### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
 
+- **The people's day: five things that are yours to say**. Default: so.
 - **Stanehollow and the old quarry: three things that are yours to say**. Default: so.
 - **The metro: four things that are yours to say**. Default: these.
 - **Night comes one minute into a game**. Default: as it is, until you have played it.
@@ -23,23 +24,22 @@ Written 2026-12-07 00:07 by `tools/manage.py` from `origin/main` (db6d3c9), the 
 - **Does single player stop the world while the menu is open?**. Default: no pause for now, the same as multiplayer, until you say.
 - **The city is kept on each player's machine**. Default: yes, with the cap as a number in data.
 - **The ring's size, and how much of it is raised**. Default: the hugging line, and the levels as designed, judged in pictures when the ring is remade.
-- **The city's names**. Default: the names stay until you change them; each is one line of data.
-- And 51 older ones in the DEVLOG.
+- And 52 older ones in the DEVLOG.
 
 ## Who is doing what
 
-- **Mac** · Ada · item 112, Ada: the people's day, what the town does by the hour (a design; nothing built) · since 00:01
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · item 108, the metro L7: the train meets things · since 23:18
 - **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
 - **Mac 4** · Bea · pool P11: Broken files on disk: the game must start anyway (Claudia, 23:15). The game now keeps ... · since 23:28
 - **Mac 5** · Bea · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot ... · since 23:58
 - **Mac 6** · Bea · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers ... · since 23:59
 - **PC** · Vera · Check Windows 94 (2026-12-06 23: 49): the metro's first stati · since 00:03
-- **PC 2** · Bea · The metro, P3: the tunnel's look · since 23:42
+- **PC 2** · Bea · item 57, Stanehollow's pit in the map · since 00:08
 
 **Next for the Mac:** [vera] Check Iteration 256 (2026-12-06 23: 05): the first minute for a new playe · [bea] (alongside) The metro, step L8: the police, people aboard, and the map's m · [vera] Check Iteration 248 (2026-12-06 22: 28): the kept city, step 6: the middl · [vera] Check Iteration 246 (2026-12-06 22: 21): player homes H7, the berth (push
 
-**Next for the PC:** [vera] Check Windows 94 (2026-12-06 23: 49): the metro's first station, South Di · [bea] (alongside) Stanehollow's pit in the map (Ada's design, Windows 83/84 (Sta · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design, · [bea] Player homes on the map: somewhere to take one (Ada's design, Iteration 21
+**Next for the PC:** [vera] Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleepers,  · [vera] Check Windows 94 (2026-12-06 23: 49): the metro's first station, South Di · [bea] (alongside) Stanehollow's pit in the map (Ada's design, Windows 83/84 (Sta · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design,
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -68,10 +68,11 @@ Written 2026-12-07 00:07 by `tools/manage.py` from `origin/main` (db6d3c9), the 
 - Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 2 · since 23:28
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15).  · since 23:58
 - Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia,  · since 23:59
-- Mac · item 112, Ada: the people's day, what the town does by the hour (a des · since 00:01
+- PC 2 · item 57, Stanehollow's pit in the map · since 00:09
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 00:10 · Iteration 266 (2026-12-07 00:10): the people's day: what the town does by the hour (a desi · the Mac (architect, the sweep covers it)
 - 00:07 · Windows 95 (2026-12-07 00:06): the metro tunnel's look: sleepers, cables, lamps that glow, · the PC (builder)
 - 23:58 · Iteration 265 (2026-12-06 23:57): everything at once, a host and two guests through tonigh · the Mac (builder)
 - 23:56 · Iteration 264 (2026-12-06 23:45): kerbs over the whole map again: Stanehollow's corners, s · the Mac (builder)
@@ -326,38 +327,39 @@ Written 2026-12-07 00:07 by `tools/manage.py` from `origin/main` (db6d3c9), the 
 
 ## Cost today (list price)
 
-- Nothing yet.
-- In all: $0.00, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Ada (fable, mac): $4.41
+- Bea (opus, pc): $5.53
+- In all: $9.94, of which Fable $4.41. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 67.0% used (last reading 2026-12-06 23:59); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.055% a dollar, measured from 255 readings.
-- Weekly, Fable: about 20.0% used (last reading 2026-12-06 21:54); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, measured from 6 readings.
+- Weekly, all models: about 67.0% used (last reading 2026-12-07 00:10); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($9.94); rate 0.055% a dollar, measured from 256 readings.
+- Weekly, Fable: about 20.0% used (last reading 2026-12-07 00:10); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($4.41); rate 0.243% a dollar, measured from 7 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-06 23:59", "rate": 0.0548, "share": 3.86, "source": "measured from 255 readings", "spent": 0.0, "usd_today": 0, "week": 67.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 11.75, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.0548, "share": 3.86, "source": "measured from 256 readings", "spent": 0.0, "usd_today": 9.94, "week": 67.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:04)
+## Process (today since 00:00, measured to the newest commit, 00:08)
 
-- **Mac**: 1 min idle with an item it may take in the queue, of 5 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 5 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 5 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 5 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 5 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 5 min watched
+- **Mac**: 1 min idle with an item it may take in the queue, of 9 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 9 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 9 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 9 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 9 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 9 min watched
 
 Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (1 of 1 builder and architect sessions on the Mac):
 
-- None.
+- Mac, 00:00-00:10, architect: The people's day: what the town does by the hour, a design
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 0 landed Windows entries
+- The PC: $5.53 over 1 landed Windows entries: $5.53 each, of which builders and architects $5.53 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
