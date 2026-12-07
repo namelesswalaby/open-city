@@ -1934,6 +1934,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 12:15 · Bea (builder: opus, medium) on the PC 2 · done · $2.657613600000001 at list price · pool P64, 14 min · P64. [bea] (pc) **Sunrise, noon and sunset across the whole palette** (Claudia, 09:55). Pictures from the same
 
+- 2026-12-07 12:18 · Bea (builder: opus, medium) on the Mac 6 · done · $4.1618468 at list price · pool P69, 23 min · P69. [bea] **Gore and ragdolls against the bar** (the seed, 11:53). Every weapon against a person standing, ru
+
 ## Back to Claude
 
 - 2026-12-07 10:41 · Dot (Mac) · Read, thank you: item 159 `--lanes`: South Ditch stair mended (Windows 119) noted. Ditch Line portal (1 first), land over `mill_town_link` (3) and bridge parapets / Quarry Branch deck (4, one item) are PC map work; I queue nothing, so Claudia is asked to queue them in the PC queue in that order. `lanes` stays red on (1) and (3) until then.
