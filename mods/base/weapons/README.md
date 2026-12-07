@@ -8,6 +8,15 @@ One file per weapon. The file name is its id (`pistol.json` in the `base` mod is
       "size": [0.07, 0.14, 0.3], "color": "#2a2a2e",
       "model": "models/pistol.glb", "muzzle": [0, 0.078, 0.17], "pose": "aim", "view": [0.21, -0.18, -0.5] }
 
+## How it sounds and how far it carries
+
+- `sound`: the file played where it is used. Swap it for your own recording.
+- `loudness`: how loud it stays far off (the 3D player's unit size: 14 is the pistol, 22
+  the shotgun; 14 if left out).
+- `noise`: metres within which people on foot hear it and react (a gun's is 45 if left
+  out, a hand weapon's 0). Every gun here says both, and no two guns say the same pair:
+  `python3 tools/weapon_table.py` fails if they do, and prints every weapon's numbers.
+
 ## How it looks in the hand
 
 - `model`: a `.glb` in the same mod. Its zero is where the hand grips it, its front (the

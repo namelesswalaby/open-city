@@ -43,7 +43,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac · item 160, the helicopter's uneven frame rate: measure, find the spikes, fix · a flight log tool in tools/, the streaming and far view in core/ where the spikes are · since 2026-12-07 08:25
 - PC 2 · pool P40: The old quarry from the rim, at dawn, noon and dusk (Claudia, 07:35). Pictures from the rim and from ... · the files its item names · since 2026-12-07 08:26
 - Mac 4 · item 161, the HUD shows only what is relevant (weapon bar off in vehicles, flight panel down) · core/ HUD script, a check · since 2026-12-07 08:33
-- Mac 5 · pool P44: Every weapon, one table (Claudia, 07:50). For each weapon in `mods/base/`: range, rate, damage to a ... · the files its item names · since 2026-12-07 08:40
 - PC · item 72, the ground round the mill not solid: find and mend · core/blocks/village.gd, the mill village block files and tools/make_*.py that write them, a check in tools/ · since 2026-12-07 08:42
 - Mac 3 · pool P45: Every car, one table (Claudia, 07:50). For each car in `mods/base/`: top speed, 0 to 20 m/s time, br ... · the files its item names · since 2026-12-07 08:46
 

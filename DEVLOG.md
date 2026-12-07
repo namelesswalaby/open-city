@@ -40139,6 +40139,128 @@ landing. This adds the rest.
 - Crash, ditch and hard-land the jet and the airliner; a guest's own aircraft ditched.
 - Rotor strikes; a parachute; a ditched aircraft that floats a little before it sinks.
 
+## Iteration 323 (2026-12-07 08:45): every weapon, one table: three guns carried alike, and nothing reaches 100 m
+*Written by Claudia, on the Mac.*
+
+Pool item P44 (Claudia, 07:50): "For each weapon in `mods/base/`: range, rate, damage to a person and a
+car, recoil, ammo, the sound it makes and how far it carries, what it does at 1 m and at 100 m, how a
+guest sees it. Write the table into the DEVLOG, flag clones and duds, say where the set falls short of
+the bar, and mend what is small."
+
+### The table
+
+Printed by the new `python3 tools/weapon_table.py --md` from the eight files in `mods/base/weapons/`,
+after the mend below. The figures are worked out from the data by the rules in `core/combat.gd`
+(`shoot`, `_falloff`, `explode`), `core/figure.gd` (a part's `scale`: the head takes double) and
+`core/vehicle.gd` (`hurt`). A person has 100 health (`base:player_health`, and a pedestrian's). A car
+whose file gives no health (the sedan) has 300. "Harm a use" is the best case: every pellet landing,
+with no falloff. "Unit" is the 3D sound's unit size, which sets how loud it stays far off. "Heard" is
+how far away people on foot hear it and react.
+
+| Weapon | Kind | Range m | Rate | Harm a use | Harm/s | Uses to drop 100 | To a car (300) | Kick | Ammo | Sound, carry | At 1 m | At 100 m |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Fists | melee | 2.4 | 2.5/s | 15 (one) | 37 | 7 | 15, 20 to wreck | 0 | endless | punch.wav, unit 5, heard 0m | 15 body, 30 head | nothing (reach 2.4 m) |
+| Pistol | hitscan | 80 | 3.5/s | 25 (one) | 87 | 4 | 25, 12 to wreck | 1 | endless | pistol.wav, unit 14, heard 45m | 25 body, 50 head; never severs; through a limb | nothing (reach 80 m) |
+| SMG | hitscan | 60 | 11/s auto | 12 (one) | 132 | 9 | 12, 25 to wreck | 0.5 | endless | smg.wav, unit 16, heard 55m | 12 body, 24 head; never severs; through a limb | nothing (reach 60 m) |
+| Shotgun | hitscan | 35 | 1.2/s | 88 (8 pellets) | 105 | 2 | 88, 4 to wreck | 2.2 | endless | shotgun.wav, unit 22, heard 70m | 88 body, 176 head; severs, opens the trunk | nothing (reach 35 m) |
+| Bat | melee | 2.9 | 1.6/s | 28 (one) | 44 | 4 | 28, 11 to wreck | 0 | endless | bat.wav, unit 6, heard 0m | 28 body, 56 head | nothing (reach 2.9 m) |
+| Knife | melee | 2.3 | 2.6/s | 22 (one) | 57 | 5 | 22, 14 to wreck | 0 | endless | knife.wav, unit 4, heard 0m | 22 body, 44 head; x20 from behind; bleeds 2/s 8s | nothing (reach 2.3 m) |
+| Power Fist | melee | 2.8 | 1/s | 180 (one) | 180 | 1 | 180, 2 to wreck | 0 | endless | power_fist.wav, unit 10, heard 30m | 180 body, 360 head; throws 13 m/s | nothing (reach 2.8 m) |
+| Launcher | launcher | 100 aim, ~52 level | 0.8/s | 260 (burst 7m) | 208 | 1 | 260, 2 to wreck | 3 | endless | launcher.wav, unit 12, heard 45m | the burst takes the shooter too (222 to them); blown apart | shell lands ~47 m short when aimed level; must be aimed up |
+
+Notes the table cannot hold:
+
+- **Rate** is the most the host allows. It takes 0.85 of the gap as slack for the network, so a
+  modified client could fire about 18% faster than the file says. A melee combo's `wait` takes the
+  place of the rate for that blow (the bat's overhead: 0.95 s).
+- **Cars:** the figures are before the car's own parts. A part's `scale` in a vehicle's figure
+  changes the harm, and a part can come off. The tank takes nothing from any gun or blow
+  (`armour.shot` 0). Only a burst hurts it (0.4 of it). A round of 15 or more goes through a sedan's
+  door into whoever sits on its line (`doors.least`): a shotgun pellet (11) and an SMG round (12)
+  stop in the door, and a pistol round (25) and the bat (28) go through.
+- **Sounds:** each is a mono 44.1 kHz file, peak -1 dBFS: pistol 0.35 s, SMG 0.22 s, shotgun 0.70 s,
+  launcher 0.40 s, the burst 1.9 s, the hand weapons 0.13 to 0.5 s. All are on the `Gunfire` bus,
+  pitched at random by ±4%, and heard out to 250 m (`max_distance`).
+- **How a guest sees it:** all eight go by one path. The guest's own shot is shown at once with the
+  same seeded spread the host will use (`_fire_here`), and the host's echo of it is let go by. Another
+  player's shot reaches the guest as the unreliable `_fired`, so a lost packet means a shot unseen
+  (its harm and wounds come reliably). A launcher's shell is made on every machine, but only the
+  host's bursts. The kick, flash, tracer, dust and sound are drawn on each machine from the same
+  file. The guest's side is covered by `--sights` and Iteration 268's checks, not by a new run here.
+
+### Clones and duds
+
+- **A clone, now mended:** the pistol, SMG and shotgun gave no `loudness` and no `noise`. All three
+  fell back on `core/combat.gd`'s 14 and 45 m, so a shotgun was no louder far off, and drew no one
+  from further away, than a pistol. They now say their own: the pistol 14 / 45 m (as before), the
+  SMG 16 / 55 m, the shotgun 22 / 70 m. Data only, in the three files. These are stand-in numbers by
+  ear, not measured: walaby may want them by ear in a window.
+- **No clones by numbers:** no two weapons of one kind have range, rate and harm all within 15%. The
+  nearest pair, the knife and the fists, are 47% apart in harm, and the knife cuts and kills from
+  behind.
+- **One near-dud, left as it is:** the launcher's file says range 100, but at its 15° loft and
+  32 m/s a shell aimed level lands at about 52 m. It reaches 100 m only aimed up (104 m at 45°). The
+  README says so ("falls short"), and `range` only sets how far the aim ray looks, so it is not
+  broken. But nothing in the set does anything at 100 m when aimed straight. Raising the loft would
+  change how every shot arcs, so that is left for walaby to say (below).
+- **Fists alone never floor anyone** (15 is under a person's `stands_blows` of 25) except by the
+  combo's third blow, the kick, or at a run. That is as meant.
+
+### Where the set falls short of the bar
+
+- **No ammunition at all:** no magazine, no reload, no rounds to pick up or buy. Every weapon is
+  endless, and all eight are in hand from the start (keys 1 to 8). This is the biggest gap against
+  the PS2-era crime sandbox, where ammo, reloads and finding or buying guns are half the economy.
+- **Nothing reaches 100 m:** the longest gun is the pistol at 80 m. There is no rifle, no scoped
+  rifle, no heavy machine gun.
+- **No thrown weapons** (grenade, firebomb) and **no fire weapon**: fire exists for cars
+  (`rules/vehicle_fire.json`) but no weapon lights it.
+- **No shooting from a vehicle:** `fire()` refuses a player who is `in_car`, so there are no
+  drive-bys.
+- Better than the bar: wounds by part (through a limb, lodged in the trunk), severing and opening by
+  distance, a quiet kill from behind, a guard with an arc, bleeding, the power fist's throw capped by
+  weight, and a burst that walls shelter from.
+
+### What changed
+
+- **`tools/weapon_table.py`** (new): prints the table (`--md` for markdown) and fails on a file that
+  does not parse or names a missing sound or model, a dud (no harm, rate 0, a shell that cannot reach
+  its range even at 45°), a clone (one kind, range, rate and harm all within 15%), and a gun with no
+  `loudness` and `noise` of its own, or two guns with the same pair. Plain Python, files only, under a
+  second. In the sweep (`tools/sweep.json`, `weapon_table`, with its three faults as `break`) and in
+  `CONTRIBUTING.md`.
+- `mods/base/weapons/pistol.json`, `smg.json`, `shotgun.json`: `loudness` and `noise`.
+- `mods/base/weapons/README.md`: a section on sound and carry.
+
+### Verified
+
+- `python3 tools/weapon_table.py`: `WEAPON_TABLE: PASS (8 weapons, 0 faults)`. Before the mend it
+  failed with 3 faults (the three guns with no carry of their own).
+- It can fail: `--fault=clone` FAIL (2 faults: pistol and SMG clones, and carrying alike),
+  `--fault=quiet` FAIL (1), `--fault=dud` FAIL (1: the shell reaches 14 m against a range of 100).
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error` (`--port=24641`).
+- `-- --host --wounds`: `WOUNDS: PASS`. `-- --host --heavy`: `HEAVY: PASS` (18 `ok` lines). Both fire
+  these guns among people, so they cover the wider hearing not breaking them.
+- They ran beside a teammate's windowed `--heliframes` run, started from a session's shell on port
+  24601, not walaby's game, and beside other slots' headless runs.
+
+### Not verified
+
+- How the new loudness numbers sound. No window was run, and on the Mac a sound's level is only a
+  number. walaby or the PC should listen.
+- Whether a shotgun heard at 70 m makes too many people run in a crowded street: no count of
+  frightened people was made before and after.
+- The guest's side of every weapon was not run afresh (see the note above).
+
+### Backlog, updated
+
+- Ammunition: magazines, reloads, rounds found and bought. A design for Ada first: it touches the
+  HUD, the shops, the guest's prediction and every weapon file.
+- A long gun (a rifle, and one with a scope) that reaches past 100 m.
+- A thrown grenade and a firebomb that lights the fire cars already have.
+- Shooting from a vehicle (drive-bys).
+- The launcher's level reach (52 m against its range of 100), if walaby wants it longer.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -41185,6 +41307,10 @@ landing. This adds the rest.
   west to east, 1 km. Is it where and how big you pictured? Nine light aircraft stand at
   its hangars (iteration 70): how does one fly on the keyboard, and how does its engine sound?
 - Local git for the project: **answered 2026-12-04, "we're not gonna do git quite yet".** Nothing is committed anywhere.
+- **The weapons** (Iteration 323, 2026-12-07 08:45): every weapon is endless and in hand from
+  the start. Is ammunition (magazines, reloads, rounds to find and buy) wanted, as at the bar?
+  And should the launcher reach further aimed level (it lands at about 52 m)? Default if you
+  say nothing: ammunition goes to Ada for a design when it is queued; the launcher stays as it is.
 
 ## The bar, and what is missing against it (2026-12-03 21:21)
 
