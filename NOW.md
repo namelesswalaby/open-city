@@ -40,6 +40,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 3 · item 115, the people's day T3: traffic by the hour · mods/base/scripts/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:43
 - Mac 6 · pool P15: Every sound: is it there, is it loud enough, is it the same loudness as the others? (Claudia, 00:20; ... · the files its item names · since 2026-12-07 00:45
 - Mac 5 · pool P16: The pad: can every action be done on a gamepad? (item 119 waits for T3, item 115, not yet landed) · mods/base/controls/, core/, tools/, DEVLOG.md · since 2026-12-07 00:48
+- Mac 4 · item 117, the people's day T6: the drunk · core/people.gd, mods/base/people/, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:49
 
 
 
@@ -131,7 +132,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 115. [bea] (slot 3) **The people's day, step T3: traffic by the hour** (Ada's design, Iteration 266 (the people's day), Part 10, T3; queued by Claudia 00:15). After T2 (item 114), the same file. `--hours=traffic`: wanted at 03, 08, 13, 17 against the file; more cars near at 08:00 than at 13:00 and no more than two at 03:00; nothing taken away in view as the rush ends (`--popin` still passes); the cost of four more cars to a guest. Break: the curve ignored. Files: `core/ambient.gd`, `tools/hours.gd`, `DEVLOG.md`.
 
-117. [bea] (slot 4) **The people's day, step T6: the drunk** (Ada's design, Iteration 266 (the people's day), Part 10, T6; queued by Claudia 00:15). After T4 (item 116). The manner in `mods/base/people/manners.json`: at 23:30 by the pub at least one walker with it, at 13:00 none; slower, off their line and never in the road (`--walkabout` passes at 23:30); a shot that sends their 13:00 self running does not move them; the guest sees the manner. Break: the manner not applied. Files: `core/people.gd`, `mods/base/people/`, `tools/hours.gd`, `DEVLOG.md`.
 
 119. [bea] (slot 5) **The people's day, step T7: cruisers and the beat** (Ada's design, Iteration 266 (the people's day), Part 10, T7; walaby, 2026-12-06: "do we have a day/night cycle?"; queued by Claudia 00:15). Read Part 5 first. `police.gd`, `ambient.gd`: a cruiser among the traffic at 02:00 with the cars still inside the rule; a window broken 20 m from a cruiser with nobody about raises heat, and with the cruiser gone does not; an adopted patrol reaches the player sooner than a unit sent. `--hours=police`. Break: the cruisers' curve ignored. **After T3 (item 115) has landed** (same file, `ambient.gd`): if it has not, take the next free item of this slot or the pool. Files: `core/police.gd`, `core/ambient.gd`, `tools/hours.gd`, `mods/base/hours/`, `DEVLOG.md`.
 
