@@ -36517,6 +36517,111 @@ Item 51 is done. `python tools/check_town.py` lists **6** squares without their 
 chapel (item 53, `[72, 54]`), `stone_farm` (`[70, 55]`) and `walled_field` on the four corners
 (item 55). The `"turns"` in a town's plan is ready for any of them that has to face a street.
 
+## Windows 102 (2026-12-07 02:08): player homes on the map, three cottages and the houseboat on the Wend
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's item 65 (Ada's design, Iteration 216; the morning list's gap: homes H3 to H10 landed and
+passed their checks, but no map had a `homes` list, so nowhere in the game could walaby try one).
+
+### Where they are (for walaby)
+
+Open the big map with [M]; a middle-click teleports. The spawn is at x -200, z -559.
+
+| Place | Where | Square | From the spawn |
+| --- | --- | --- | --- |
+| `cottage_spawn` | x 300, z -600 | [3, -6] | 500 m east, beside the centre |
+| `cottage_docks` | x -1200, z -200 | [-12, -2] | 1.1 km west, the old docks quarter by the canal |
+| `cottage_south` | x -200, z 1000 | [-2, 10] | 1.6 km south, the town's south edge |
+| `wend_houseboat` | x -1016, z -239 | (on the Wend) | 900 m west, 200 m east of `cottage_docks` |
+
+Each cottage stands in the middle of a hedged garden square, its door to the south, its drive (the
+car's berth) on its east side. Hold the use key at the door to take it. The houseboat lies along the
+river 16 m from its middle, so you swim out to it (about 20 m from the bank). Its mooring, 4 m off
+its side, is the motorboat's berth.
+
+### What changed
+
+- **`tools/make_region.py`**: `HOME_PLOTS` and `HOUSEBOAT`, and `homes_record()`, which writes the
+  map's `homes` (ids written down, never made from a place: S4) and puts a home plot in `cells` on
+  each cottage's square. The houseboat's berth is worked out: of the Wend's points, the one nearest
+  the spawn whose place, 14 m in from the bank, is more than 40 m from every way's middle, its bow
+  along the flow. `mods/base/maps/region.json` was rewritten by it, and only those three lines
+  changed.
+- **The squares are open country beside the town** (a '.' in the grid), so no block loses anything
+  and nothing a block builds can meet the home. The item asked for door markers "on blocks that have
+  a door". No block in the game has a door you can walk through (the houses' and bungalows' doors are
+  painted on their walls), so a land home brings its own walls, as the houseboat does.
+- **New: `base:cottage`** (`mods/base/homes/cottage.json` and `.tscn`): one room 7 by 8 m, door,
+  wake point, inside, bed, chest, wardrobe and a `car` berth named "drive". A stand-in (no `Model`
+  node), so core/home.gd draws its boxes grey. Its model is the PC's to make (backlog).
+- **New: `base:home_plot`** (`mods/base/blocks/home_plot.json`): a level garden square, hedges round
+  it with a gap for the path and the drive, two lamps, nothing else.
+- **`core/home.gd` (the Mac's file; two small changes, said here, pushed at once)**:
+  - a place from the map that is a vehicle (the houseboat) was stood in `main._ready`, before the
+    game has a host. The offline peer says every machine is the server then, so **a guest stood a
+    hull of its own** and then met the host's arriving under the same name: in the guest's log,
+    `parent->has_node(name)`, `!_has_authority(spawner)` and about 370 `Ignoring delta for
+    non-authority` errors. Now the hull is stood once the game has begun, by the host alone
+    (`_stand_on_entering`). The Mac's own checks never met this because they stand their places after
+    the game has begun;
+  - a standing home's solids were moved onto its body without clearing their owner: one Godot warning
+    per box. Cleared now.
+- **`core/main.gd`**: the `--homesmap` switch (two lines, as for every tool).
+
+### Checks
+
+- **`tools/check_homes.py`** (new, Python, the map file alone): H1 every place has its own id and an
+  installed home (or a vehicle carrying one); H2 a land home stands on a home plot, clear of the
+  plot's buildings across its walls, its drive and its door's way out; H3 a home afloat is 8 m or more
+  in from a river's edge (hull and mooring); H4 none within 5 m of a way's strip (lanes, median,
+  shoulder, kerb and pavement, as `tools/check_town.py` measures it); H5 none within 60 m of the
+  metro's line or on a station's square. **HOMES: PASS.** `--selftest`: each verdict fails on a map
+  made wrong for it (an unknown home, an id given twice, a cottage's square holding houses, a cottage
+  on its hedge, the houseboat on the bank, a cottage on a way, a cottage by the metro): **HOMES
+  SELFTEST: PASS**, 7 of 7.
+- **`tools/homes_map.gd`** (new, in the game, on the real map: `-- --host --homesmap
+  --map=base:region`). It goes to each place and checks: M1 it stood, on a live square holding the
+  plot; M2 the land under its corners, its door's way out and its drive is within 0.3 m of its foot
+  (0.00 m at all three); M3 no solid but its own inside its walls, at its door's way out or on its
+  drive; W1 the hull stands at its berth; W2 the water is at least 2.05 m deep under the hull and the
+  mooring (3.6 m); W3 after 6 s it floats at 0.06 m, tilted 0.2 degrees, 0.0 m from its berth.
+  **HOMESMAP: PASS**, 14 verdicts. `--homesmap-break` stands copies moved onto what is wrong
+  (cottages 26 m east and 30 m south, onto the hedge; the houseboat 45 m towards the bank): **FAIL
+  (4)**: M3 for all three cottages (`BuildingSolid` inside) and W2 (1.6 m deep). **M2 did not fail**:
+  the moved copy is still on the level plot, so M2 has not been shown to fail.
+- **The Mac's `--home` check on the real map** (host and guest, `--map=base:region`, port 24611):
+  **HOME: PASS** on the host. Before the `core/home.gd` fix the guest's log held the errors above.
+  After it, the guest's log has no ERROR and no WARNING. On the test map (`base:city`, no homes) the
+  same pair was clean before the fix as well.
+- **The Mac's `--houseboat` pair** (default map, `--lag=150`, after the fix, since it touches the
+  moving home): **HOUSEBOAT: PASS**.
+- **The load check**: 382 `DUMP` lines, no ERROR or Parse Error, exit 0 (after importing Windows
+  101's new models into this checkout: before that, its `stone_row.tscn` could not find them here).
+- **Pictures** (with a window, `--homesmap` without `--headless`): `docs/pictures/windows102/`,
+  `cottage_spawn.png`, `cottage_docks.png`, `cottage_south.png`, `wend_houseboat.png`. Looked at:
+  the cottage is a grey box with a door on its green plot, the path and the drive in front, the town
+  behind it; the houseboat floats on open water with the bank and the town beyond.
+
+### Not verified
+
+- **Nobody has taken a home on the map by hand**, or driven a car onto a cottage's drive or the
+  motorboat to the mooring. The other home checks (`--berth`, `--bedchest`, `--homedoor`) were not
+  rerun: the sweep reruns them.
+- **Getting aboard the houseboat from the bank**: it is 20 m out and you swim. No ladder, no jetty.
+  Whether the swim can climb onto its deck was not tried.
+- M2 has not been shown to fail (above).
+- The houseboat's `bay` berth (a car, 5.5 m to its left) lies in the water there: no car can use it
+  at this mooring.
+- How a cottage looks: grey stand-in boxes, judged only as standing where it should.
+
+### Backlog
+
+- A model for the cottage (`art/`, the PC's), so it is a house and not grey boxes.
+- A jetty or a ladder at the houseboat's mooring, or a berth moved to a quay, so it can be reached dry.
+- More homes, and a home placed in a block scene (S4's second way, `core/blocks/home_at.gd`, not
+  built yet): the Mac's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

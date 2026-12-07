@@ -1,0 +1,10 @@
+{
+  "name": "Cottage",
+  "note": "A home that stands on the land (the PC's item 65): one room, 7 by 8 m, its door to the south (+Z), a bed, a chest, a wardrobe and a drive for one car on its east side. A stand-in: its scene has no Model yet, so its solid boxes are drawn (core/home.gd). Stood by the map's homes list on a home plot (mods/base/blocks/home_plot.json).",
+  "scene": "homes/cottage.tscn",
+  "door": { "reach": 3.0, "hold": 0.8 },
+  "chest": { "slots": 12, "stack": 20 },
+  "bed": { "wake": 7.0 },
+  "berth": { "reach": 4.0, "every": 60.0 },
+  "truce": true
+}

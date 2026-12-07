@@ -164,6 +164,7 @@ func _build(id: String, home_id: String, def: Dictionary, node: Node3D, hull: Ph
 		for s in solids.get_children():
 			if s is CollisionShape3D:
 				solids.remove_child(s)
+				s.owner = null                 # (it leaves the scene it was saved in: no warning about its owner)
 				var local: Transform3D = s.transform
 				if hull == null:
 					body.add_child(s)
@@ -207,9 +208,23 @@ func _place_moving(id: String, home_id: String, entry: Dictionary) -> String:
 	var at: Array = entry["at"]
 	var berth := Transform3D(Basis(Vector3.UP, deg_to_rad(float(entry.get("yaw", 0.0)))), Vector3(float(at[0]), float(entry.get("height", 0.0)), float(at[1])))
 	moving[id] = {"entry": entry, "vehicle": vid, "berth": berth, "hull": places[id]["hull"] if places.has(id) else null}
-	if multiplayer.is_server():
-		stand_hull(id)
+	if main.in_game:
+		if multiplayer.is_server():
+			stand_hull(id)
+	else:
+		_stand_on_entering(id)
 	return ""
+
+
+## A place from the map is read in main._ready, on every machine, before the game has a host: the
+## offline peer says every machine is the server then, and a guest that stood its own hull met the
+## host's arriving under the same name (the map's first moving place, the PC's item 65). The hull is
+## stood once the game has begun, by the host alone.
+func _stand_on_entering(id: String) -> void:
+	while not main.in_game:
+		await get_tree().process_frame
+	if multiplayer.is_server() and moving.has(id) and not is_instance_valid(moving[id]["hull"]):
+		stand_hull(id)
 
 
 ## Host: a new hull for a moving place, at its berth (the old one, if any, taken away).

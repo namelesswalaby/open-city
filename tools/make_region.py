@@ -166,6 +166,49 @@ TOWN_PLANS = {
     },
 }
 HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"}]
+# Player homes on the map (the PC's item 65; Ada's design, Iteration 216, S4; core/home.gd reads the
+# map's "homes"). A cottage (base:cottage, mods/base/homes/) stands in the middle of a home plot
+# (base:home_plot, a garden square with nothing else on it) set on a square of open country beside
+# the town, so nothing a block builds can meet it; its door faces +Z (south), its drive is on its
+# east side. The houseboat (the vehicle base:houseboat, which carries its home) is moored on the
+# Wend (the river "main") at the reach nearest the spawn that is clear of every way, lying along
+# the flow, its mooring (the motorboat's berth, 4 m to its +X) towards the middle of the river.
+# Ids are written here, never made from a place (S4). tools/check_homes.py checks them.
+HOME_PLOTS = [
+    {"id": "cottage_spawn", "at": [3, -6]},      # beside the centre, about 500 m east of the spawn
+    {"id": "cottage_docks", "at": [-12, -2]},    # the old west quarter, by the docks and the canal
+    {"id": "cottage_south", "at": [-2, 10]},     # the town's south edge
+]
+HOME_PLOT_BLOCK = "base:home_plot"
+HOUSEBOAT = {"id": "wend_houseboat", "vehicle": "base:houseboat", "river": "main", "clear": 40.0, "in": 14.0}
+
+
+def homes_record(out_rivers, out_ways, spawn):
+    """The map's "homes" and the plots' "cells". The houseboat's berth: of the river's points, the
+    one nearest the spawn whose place (moved HOUSEBOAT["in"] metres in from the right bank, as the
+    river runs) is more than HOUSEBOAT["clear"] metres from every way's middle."""
+    homes, cells = [], []
+    for p in HOME_PLOTS:
+        cells.append({"at": list(p["at"]), "block": HOME_PLOT_BLOCK})
+        homes.append({"id": p["id"], "home": "base:cottage", "at": [p["at"][0] * CELL, p["at"][1] * CELL], "yaw": 0})
+    hb = HOUSEBOAT
+    river = next(r for r in out_rivers if r["name"] == hb["river"])
+    run = river["run"]
+    best = None
+    for i in range(1, len(run) - 1):
+        d = unit(sub(run[i + 1], run[i - 1]))
+        side = right_of(d)
+        at = add(run[i][:2], mul(side, river["width"] / 2.0 - hb["in"]))
+        near = min(min(dist(at, q[:2]) for q in w["run"]) for w in out_ways)
+        if near <= hb["clear"]:
+            continue
+        far = dist(at, (spawn[0], spawn[2]))
+        if best is None or far < best[0]:
+            yaw = math.degrees(math.atan2(d[0], d[1]))        # its front (+Z) along the flow
+            best = (far, at, yaw)
+    homes.append({"id": hb["id"], "vehicle": hb["vehicle"], "at": [round(best[1][0], 1), round(best[1][1], 1)],
+                  "yaw": round(best[2], 1), "height": 0.0})
+    return homes, cells
 # The worked-out pit and the dirt track (the lore: "The dirt track is in a worked-out pit"; DEVLOG,
 # Windows 84, Part 2 and Part 5 item 13; the PC's item 60). An earthwork as Iteration 239 reads it:
 # one level cut 8 m into the land's middle height, a rounded oblong about 250 by 180 m, grassed over
@@ -1978,6 +2021,7 @@ def build():
     pit, pit_ways = old_pit(land, out_ways)
     out_ways += pit_ways
     q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
+    homes, home_cells = homes_record(out_rivers, out_ways, spawn)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -1998,7 +2042,8 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "lines": [line, q_line],
-        "cells": HAND_CELLS + town_cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []),
+        "cells": HAND_CELLS + town_cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "homes": homes,
         "districts": districts_record(),
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
     }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes, "quarry_line": q_notes, "old_hole": hole_notes}

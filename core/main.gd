@@ -312,7 +312,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg.begins_with("--drivehud") or arg.begins_with("--weathers"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg.begins_with("--drivehud") or arg.begins_with("--weathers"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -917,6 +917,10 @@ func _ready() -> void:
 			home_tool.name = "HomeCheck"         # (the same path on both machines: the guest reports to it)
 			add_child(home_tool)
 			home_tool.run(self)
+		elif arg == "--homesmap":        # check: the player homes on the real map (tools/homes_map.gd; tools/make_region.py HOME_PLOTS), then quit
+			var homes_map_tool: Node = load("res://tools/homes_map.gd").new()
+			add_child(homes_map_tool)
+			homes_map_tool.run(self)
 		elif arg == "--troll":           # check: a hostile guest (pool P10), the host with a guest it starts itself that sends every request with garbage (tools/troll.gd), then quit
 			var troll_tool: Node = load("res://tools/troll.gd").new()
 			troll_tool.name = "TrollCheck"         # (the same path on both machines: the guest reports to it)

@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/homes/door.gd" id="1_door"]
+[ext_resource type="Script" path="res://core/homes/wake.gd" id="2_wake"]
+[ext_resource type="Script" path="res://core/homes/inside.gd" id="3_inside"]
+[ext_resource type="Script" path="res://core/homes/bed.gd" id="4_bed"]
+[ext_resource type="Script" path="res://core/homes/chest.gd" id="5_chest"]
+[ext_resource type="Script" path="res://core/homes/wardrobe.gd" id="6_wardrobe"]
+[ext_resource type="Script" path="res://core/homes/berth.gd" id="7_berth"]
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(7, 0.2, 8)
+
+[sub_resource type="BoxShape3D" id="side"]
+size = Vector3(0.2, 2.8, 8)
+
+[sub_resource type="BoxShape3D" id="end"]
+size = Vector3(7, 2.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="jamb"]
+size = Vector3(2.9, 2.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="lintel"]
+size = Vector3(1.2, 0.5, 0.2)
+
+[sub_resource type="BoxShape3D" id="roof"]
+size = Vector3(7.6, 0.2, 8.6)
+
+[node name="Cottage" type="Node3D"]
+
+[node name="Solids" type="Node3D" parent="."]
+
+[node name="Floor" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("floor")
+
+[node name="SideLeft" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1.4, 0)
+shape = SubResource("side")
+
+[node name="SideRight" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.4, 0)
+shape = SubResource("side")
+
+[node name="Back" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -3.9)
+shape = SubResource("end")
+
+[node name="FrontLeft" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 1.4, 3.9)
+shape = SubResource("jamb")
+
+[node name="FrontRight" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 1.4, 3.9)
+shape = SubResource("jamb")
+
+[node name="Lintel" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 3.9)
+shape = SubResource("lintel")
+
+[node name="Roof" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+shape = SubResource("roof")
+
+[node name="Door" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 3.9)
+script = ExtResource("1_door")
+size = Vector3(1.2, 2.3, 0.4)
+out = Vector3(0, 0.2, 6)
+
+[node name="Wake" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.2, -1)
+script = ExtResource("2_wake")
+
+[node name="Inside" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+script = ExtResource("3_inside")
+size = Vector3(6.6, 2.4, 7.6)
+
+[node name="Bed" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0.2, -2.8)
+script = ExtResource("4_bed")
+
+[node name="Chest" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.2, -3)
+script = ExtResource("5_chest")
+
+[node name="Wardrobe" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.2, 1.5)
+script = ExtResource("6_wardrobe")
+
+[node name="Drive" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 2)
+script = ExtResource("7_berth")
+berth_name = "drive"
+takes = Array[String](["car"])
