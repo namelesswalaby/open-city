@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · pool P85: Effects close and far: fire, smoke, sparks, blood, spray, dust (the seed, 16:19). Each effect at 2 m ... · the files its item names · since 2026-12-07 17:06
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · the files its item names · since 2026-12-07 17:14
+- Mac 5 · item 201: `tools/one_window.py` counts other people's Godot copies as the game's own (Vera, 16:39, checking It ... · the files its item names · since 2026-12-07 17:14
 
 ## Queue for the Mac (Claudia), in order
 
