@@ -44399,6 +44399,128 @@ the obstacle placement".
 1. The motorcycle's blow to a parked car at 10 and 20 m/s (above).
 2. `--crash-watch` pictures of the other four classes, judged on the PC.
 
+## Iteration 355 (2026-12-07 12:59): the water against the bar in the region's own waters: out of the Sump, a car that floats before it sinks, and the mill's race made water
+*Written by Claudia, on the Mac.* (Bea, slot 5, pool P70.)
+
+Pool item P70 (the seed, 12:00): "Water against the bar: swimming, diving, drowning. Swim in the Wend, the
+quarry's pool and the mill's race: strokes, breath, climbing out at a bank and a ladder, a car sinking with a
+person inside, a guest's view. Report where it falls short; mend what is small."
+
+Every swimming check until now (`--swim`, `--harm`) ran in the test town's sea. This one runs in the region's
+own waters, and it found four things wrong there.
+
+### What was wrong
+
+- **No way out of the Sump.** The quarry's flooded pit has one way out, its slip, and a swimmer could not take it.
+  At the water's edge the ground rises at 65 degrees for about 0.9 m before it eases to 37. That is too steep to
+  wade up. The ledge finder took nothing leaning more than 24 degrees from upright as a wall, so it was not a bank
+  to climb either. A swimmer at the slip swam on the spot for good.
+- **A car dropped like a stone.** A sedan let into the mill's pool with its driver reached the bed, 5.8 m down, in
+  1.6 s. The water dragged at it but held none of it up.
+- **The mill's race was only a picture.** Its two drawn water sheets were not water to the game, and a person in
+  it stood dry.
+- **The Wend's west bank at the mill cannot be climbed.** It is the PC's, so it is asked, not mended (below).
+
+### What changed
+
+- **`core/player.gd`, `find_ledge()`**: three changes, all for a swimmer only except the last.
+  - From the water, any face too steep to wade up counts as a wall (normal's y up to 0.7, from 0.4).
+  - From the water, the top is looked for at five depths in from the face (0.08 to 1.1 m), not only at 0.08 m.
+    The face then counts from where the top was found. The finder measures from the lowest of its five wall
+    hits, and on a lip leaning back 25 degrees that point is 0.45 m nearer than the top.
+  - Where the top rises on (a sloped bank, not a thin wall), the climb ends on the ground found there, lifted
+    clear of the slope across the body's width. Before, the room check was made at a flat point inside the slope,
+    and it failed. This one holds for climbs on land too. `--footing` and `--swim` still pass with it.
+- **`core/vehicle.gd`**: a vehicle's file may have `"sink": {"first", "lift", "float"}`, the share of its weight
+  the water holds up as it goes in, the share once it has filled, and the seconds it takes to fill. With none,
+  nothing changes (aircraft, bikes, the tank, boats). Added to the sedan, pickup, van, police car, police van,
+  ambulance, fire engine and army truck: `{"first": 1.1, "lift": 0.8, "float": 4.0}`.
+- **`mods/base/sets/mill_falls.tscn`**: `metadata/water_level = 2.55` on the race's `Water0` and `Water1`. That is two
+  lines in the PC's set (its lane), small, and said here. `core/held_water.gd` reads them as it reads the pool's.
+- **`tools/water_bar.gd`** (new), `-- --host --waterbar --map=base:region`, with a guest
+  `--join=127.0.0.1 --waterbar --map=base:region`. Its checks:
+  - W1: floats and swims at the speeds set in the Wend.
+  - W2: dives and comes up.
+  - W3: climbs out at the east bank.
+  - W4: floats in the Sump and climbs out at the slip.
+  - W5: the race is water, and a person in it wades.
+  - W6: a car with its driver floods and sinks in 4 to 16 s. The driver, with no breath, is put out and comes up.
+  - W7: the guest's own copy swims at the pool's surface, and a guest held under is drowned by the host.
+
+  `--waterbar-break` lets no sheet hold water, and `--waterbar-alone` runs the host's half only. It is in the sweep
+  (`tools/sweep.json`, `waterbar`, host and guest) and in `CONTRIBUTING.md`. `core/main.gd` has the switch.
+
+### Verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR`, exit 0, before and after the rebase onto Iteration 354. This checkout
+  first needed `--import`: the PC's new models had never been imported in it.
+- **`--waterbar`, host and guest, on port 24641: `WATERBAR: PASS`**, all 9 verdicts. The numbers:
+  - W1: in the Wend 30 m below the dam (4.0 m deep), feet 1.30 m under (1.30 set). Swims 2.41 m/s (2.40 set), and
+    3.83 m/s running (3.80 set).
+  - W2: down to 3.99 m with C (the bed 4.0 m down). Breath 1.00 to 0.94. Space brings them up.
+  - W3: out at the east bank, climbing, after 13.6 s, standing 0.30 m over the water.
+  - W4: the Sump at 37.00, 4.0 m deep where the swimmer is put. Out at the slip after 4.4 s, 1.18 m over the water.
+    Before the mends: still swimming after 40 s, in every run.
+  - W5: the race at 2.25 (its sheet 2.25). A person stood in it has 0.55 m of water over their feet, and wades.
+  - W6: flooded after 0.8 s, on the bed after 5.3 s (it was 1.6 s before `sink`, and the check wants over 4).
+    Breath 0.79 after 10 s inside. With none left, the driver is put out and swims at the surface 6.5 s later.
+  - W7: the guest's copy reads the pool at 2.32 (the sheet 2.32) and swims with its feet 1.30 m under. The host sees
+    it swimming 1.30 m under. Held under with no breath, its health on the host went 100 to 95 in 5 s.
+- **Shown to fail**:
+  - `--waterbar-break`, host and guest: `WATERBAR: FAIL (4)`, failing W5, W6 and both of W7's lines. The race read
+    0.00. The car hit the bed in 1.5 s (no pool to float in). The guest read the pool at 0.00 and dived 2.17 m under.
+  - W4 failed in every run before the three `find_ledge` mends (above).
+  - W6's time check failed at 2.0 s before the bed test was tightened: the car hung 1.8 m over the bed, slowed.
+- **One wrong run, explained**: W7 first failed because the guest was started without `--map=base:region`, so it
+  loaded the test town (`MAP base:city` in its log). Iteration 321 had assumed, without running it, that a guest
+  holds the pool's sheet. With the right map it does. The sweep's line passes the map to both copies.
+- `--swim` (the test town's sea, the jetty climb): `SWIM: PASS`, 10 lines ok. `--footing` (climbing on land):
+  `FOOTING: PASS`. Both were run after the `find_ledge` change.
+
+### Against the bar: where the water stands
+
+- **Strokes and speed**: one stroke, a slow swim and a fast one, which spend stamina. There is no crawl or
+  breaststroke to choose, and there is no animation beyond the swim and dive poses. Enough for the bar's floor.
+- **Breath**: 45 s under, and 3 s to fill again, shown in the vitals panel. It is generous, and it is data
+  (`movement/on_foot.json`, `swim.breath`), so it was left alone for walaby's hands to judge.
+- **Climbing out**:
+  - At a bank or a jetty within 1.1 m of the water, Space climbs out.
+  - The Wend's east bank at the mill: yes.
+  - The Sump's slip: yes, since this change.
+  - **The Wend's west bank at the mill: no.** It is an embankment of 73 degrees (`BanksBody`, Windows 74) that rises
+    past reach. A swimmer there has to swim to the other side. Printed by W3, not judged. Asked of the PC.
+- **Ladders: none.** No ladder stands anywhere in the built world. The item names them, and the bar has them at
+  quays and pools. They are a new piece of play (climbing up a ladder from the water and on land). That is not a
+  small mend, so it goes on the backlog.
+- **The river has no current**: a swimmer left alone drifted 0.71 m in 4 s, which is the swim's own glide. The
+  water below the falls might be expected to push.
+- **A car going down**: it floats for a few seconds, then sinks in about 5 s through 5.8 m. The driver's breath runs
+  inside, and E gets them out at any time. With no breath, the game puts them out, and they come up. That holds up
+  against the bar. Not done: the car does not tip nose down (the engine's weight), and it lets out no bubbles.
+- **A guest**: swims, dives and is drowned by the host, as the host is.
+- **The race's floor is not solid**: the race's boxes have no collision. A person in it stands on the ground about
+  0.3 m below its drawn bottom, so the water is 0.55 m deep to them, not 0.3. That is the PC's set.
+
+### Not verified
+
+- No window: how the sinking car, the swimmer at the Sump's slip and the race's water look was not seen.
+- The houseboat, `--boat`, `--boatdam`, `--airbar` (ditching), `--harm`, `--crashclasses` and every other climb were
+  not rerun here; the sweep runs them on this build. Aircraft, bikes and boats have no `sink`, so they behave as
+  before. Cars driven into the sea by the police or by traffic now float for some seconds first, and nothing
+  checked how that looks in a chase.
+- The guest's own car sinking with the guest inside was not run (only the host's).
+- W3 at the east bank and W4 at the slip were judged at one place each. Other places on the Sump's rim are cliffs
+  33 m high, so there is no way out there anyway.
+
+### Backlog
+
+- Ladders: at the Sump's slip or the quarry's faces, at the mill's pool, at quays. Climbing up from the water and
+  on land, as a new piece of play.
+- The PC: the Wend's west bank at the mill (73 degrees, out of reach from the water), and the race's floor with no
+  solid (both under "Back to Claude").
+- A sinking car could tip nose down and let out bubbles.
+- A breath bar under water on the screen, if the vitals panel is not enough when the bar's games are set beside it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -139,6 +139,7 @@
     {"name": "sights", "args": ["--host", "--sights"], "guest": ["--sights"], "pass": "^SIGHTS: PASS", "weight": 2, "break": ["--sights-break"]},
     {"name": "howto", "args": ["--host", "--howto"], "guest": ["--howto"], "pass": "^HOWTO: PASS", "weight": 2},
     {"name": "boat", "args": ["--host", "--boat"], "guest": ["--boat"], "pass": "^BOAT: PASS", "weight": 2, "break": ["--boat-break"]},
+    {"name": "waterbar", "args": ["--host", "--waterbar", "--map=base:region"], "guest": ["--waterbar", "--map=base:region"], "pass": "^WATERBAR: PASS", "weight": 2, "secs": 420, "break": ["--waterbar-break"]},
     {"name": "boatdam", "args": ["--host", "--boatdam", "--map=base:region"], "pass": "^BOATDAM: PASS", "secs": 300, "break": ["--boatdam-break"]},
     {"name": "world", "args": ["--host", "--world"], "guest": ["--world", "--player-secret=guest-one"], "pass": "^WORLD: PASS", "weight": 2, "break": ["--world-break=unchecked"]},
     {"name": "storm", "cmd": ["python3", "tools/storm.py", "--godot={godot}", "--port={port}"], "pass": "^STORM: PASS", "secs": 420, "weight": 2, "break": ["--break=hour"]},

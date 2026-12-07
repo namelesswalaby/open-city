@@ -151,6 +151,8 @@ var _beacon_reach := 9.0
 static var beacons_always := OS.get_cmdline_user_args().has("--beacons-always")   # the break for tools/hours.gd --hours=shift: every roof light flashing
 var flooded := false              # went into water deeper than its "wade": the engine is dead for good. Shared with everyone.
 var wade := 0.9                   # metres of water over its floor that drown the engine ("wade" in the vehicle's file)
+var sink: Dictionary = {}         # how it goes down in deep water ("sink" in the vehicle's file, P70): {"first": the share of its weight the water holds up as it goes in, "lift": the share once it has filled, "float": seconds to fill}; none = it drops like a stone
+var _wet_for := 0.0               # host: seconds it has been in water over 0.3 m
 var _flood_shown := false
 var radio := "?"                  # the station its radio is on: a station id, "" = off, "?" = never switched on. Set by the host, shared with everyone (core/radio.gd).
 var has_radio := true             # "radio": false in the vehicle's file = it has none
@@ -382,6 +384,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	health = float(def.get("health", 300.0))
 	full_health = health
 	wade = float(def.get("wade", 0.9))
+	sink = def.get("sink", {}) if def.get("sink") is Dictionary else {}
 	siren_file = str(def.get("siren", ""))
 	_beacon_reach = float(def.get("beacon_reach", 9.0))
 	shot_through = float(def.get("shot_through", 0.35))
@@ -1486,6 +1489,14 @@ func _physics_process(delta: float) -> void:
 				_burst()
 	if _wet > 0.3:
 		apply_central_force(-linear_velocity * mass * clampf(_wet / maxf(wade, 0.1), 0.0, 1.0) * 1.6)
+		# The air in it holds it up for a while as the water comes in (P70: a car off a bank floats
+		# for a few seconds, then goes down; before, it dropped 6 m in under 2 s).
+		_wet_for += delta
+		if not sink.is_empty():
+			var held: float = lerpf(float(sink.get("first", 1.1)), float(sink.get("lift", 0.8)), clampf(_wet_for / maxf(0.1, float(sink.get("float", 4.0))), 0.0, 1.0))
+			apply_central_force(Vector3.UP * mass * float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)) * gravity_scale * held * clampf(_wet / maxf(wade, 0.1), 0.0, 1.0))
+	else:
+		_wet_for = 0.0
 	# Lights are on when someone is driving and it is dark (the light under the data's
 	# "lamps_below", worked out once per hour change by core/main.gd: core/daylight.gd).
 	lights_on = (driver_id != 0 or autopilot) and Daylight.lamps and not wrecked and not flooded

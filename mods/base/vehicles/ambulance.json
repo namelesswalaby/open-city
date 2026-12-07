@@ -1,6 +1,7 @@
 {
   "siren": "sounds/siren_hi_lo.wav", "siren_gain_db": -12, "siren_reach": 18,
   "name": "Ambulance",
+  "sink": {"first": 1.1, "lift": 0.8, "float": 4.0},
   "hud": {"needle_top_kmh": 180},
   "doors": {"least": 15, "keeps": 0.45, "sitter": [0.28, 0.8], "depth": 3.0},
   "color": "#e9e6dc",

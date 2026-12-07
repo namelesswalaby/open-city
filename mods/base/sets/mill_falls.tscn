@@ -116,6 +116,7 @@ mesh = SubResource("BoxMesh_x8rn1")
 [node name="Water0" type="MeshInstance3D" parent="Race" unique_id=81680726]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.8, 2.55, 3.15)
 mesh = SubResource("PlaneMesh_s15k3")
+metadata/water_level = 2.55
 
 [node name="Bottom1" type="MeshInstance3D" parent="Race" unique_id=364610690]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 48.9, 2.2, 12.8)
@@ -132,6 +133,7 @@ mesh = SubResource("BoxMesh_cwmue")
 [node name="Water1" type="MeshInstance3D" parent="Race" unique_id=1152884569]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 48.9, 2.55, 12.8)
 mesh = SubResource("PlaneMesh_5anb6")
+metadata/water_level = 2.55
 
 [node name="FallsSound" type="Node3D" parent="."]
 metadata/about = "The falls' sound (Windows 90): mods/base/sounds/mill_falls.wav, a loop made by tools/make_mill_sounds.py, played from three points along the straight crest, each falling off with distance. Swap the file for a recording of the same name."

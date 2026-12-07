@@ -801,7 +801,7 @@ func find_ledge() -> Dictionary:
 		var q := PhysicsRayQueryParameters3D.create(from, from + ahead * float(c["reach"]))
 		q.exclude = [get_rid()]
 		var hit: Dictionary = space.intersect_ray(q)
-		if hit.is_empty() or absf(hit["normal"].y) > 0.4:
+		if hit.is_empty() or absf(hit["normal"].y) > (0.7 if _swim else 0.4):     # (from the water any face too steep to wade up is a bank to climb: P70, the Sump's lip at 65 degrees)
 			continue
 		if wall.is_empty() or hit["position"].distance_squared_to(from) < wall["d2"]:
 			wall = hit
@@ -819,10 +819,15 @@ func find_ledge() -> Dictionary:
 	var most := float(c["most"] if is_on_floor() else c["most_in_air"])
 	if _swim:                            # from the water: a bank or a jetty this far above the surface
 		most = float(Movement.conf()["swim"]["float"]) + float(Movement.conf()["swim"]["climb_out"])
-	var above := Vector3(face.x, feet.y + most + 0.25, face.z) + into * 0.08
-	var down := PhysicsRayQueryParameters3D.create(above, Vector3(above.x, feet.y + float(c["least"]), above.z))
-	down.exclude = [get_rid()]
-	var top: Dictionary = space.intersect_ray(down)
+	var top: Dictionary = {}
+	for inset in ([0.08, 0.3, 0.55, 0.8, 1.1] if _swim else [0.08]):     # (from the water a shore's lip may slope before its top levels: P70)
+		var above: Vector3 = Vector3(face.x, feet.y + most + 0.25, face.z) + into * float(inset)
+		var down := PhysicsRayQueryParameters3D.create(above, Vector3(above.x, feet.y + float(c["least"]), above.z))
+		down.exclude = [get_rid()]
+		top = space.intersect_ray(down)
+		if not top.is_empty() and top["normal"].y >= 0.7:
+			face += into * (float(inset) - 0.08)                   # (the lip's top is the face from here on)
+			break
 	if top.is_empty() or top["normal"].y < 0.7 or top["position"].y > feet.y + most:
 		return {}
 	var height: float = top["position"].y - feet.y
@@ -842,6 +847,13 @@ func find_ledge() -> Dictionary:
 		d += 0.15
 	# Room: for the body to rise where it stands, and to be where the climb ends.
 	var target := Vector3(face.x, top["position"].y + 0.05, face.z) + into * onto
+	if not thin:                         # a top that rises on (a sloped bank, P70): the climb ends on it, where it is walkable
+		var rise := PhysicsRayQueryParameters3D.create(target + Vector3.UP * 0.6, target + Vector3.DOWN * 0.1)
+		rise.exclude = [get_rid()]
+		var on_top: Dictionary = space.intersect_ray(rise)
+		if not on_top.is_empty() and on_top["normal"].y >= 0.7 and on_top["position"].y > target.y - 0.05:
+			var ny: float = on_top["normal"].y
+			target.y = on_top["position"].y + 0.05 + 0.3 * sqrt(maxf(0.0, 1.0 - ny * ny)) / ny     # (clear of the slope across the body's width; it drops the rest)
 	if not _room_at(Vector3(feet.x, top["position"].y + 0.05, feet.z)) or not _room_at(target):
 		return {}
 	return {"top": top["position"].y, "target": target, "height": height, "vault": height <= float(c["vault"]), "thin": thin, "into": into, "face": face}
