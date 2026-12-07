@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · item 162, pop-in while driving: measure and the cheap cures · core/ (the loader, haze), a check in tools/ · since 2026-12-07 09:21
 - Mac 3 · item 159, nothing stands in a lane: a check of fixed things against the roads · a new check in tools/, a line in the sweep · since 2026-12-07 09:28
 - Mac 5 · pool P51: Photo mode (Claudia, 08:50; walaby: the mill is a landmark people photograph). A key that hides the ... · the files its item names · since 2026-12-07 09:36
+- Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 09:42
 
 
 
@@ -428,7 +429,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P29. [bea] **Hand-play proof, as far as a script can**: a scripted player drives, walks, fights, enters the pub and a home, takes the metro and leaves, in one run, on a host with a guest; each step checked and timed (Claudia, 01:45; put back at 09:40 because slot 6's watcher stopped at 02:19 on a dirty checkout and never ran it). Anything that cannot be done through the game's own inputs is a finding. DEVLOG entry with what worked, what did not and the times.
 P52. [bea] **Mod documentation for what was added since Iteration 250** (Claudia, 08:50). Write or fix the READMEs a modder needs: `mods/base/weather/`, `hours/`, the homes, the metro's lines, the drive nodes (`mill_*`), the earthworks, the pool-free parts; every key, its unit, its default and one worked example; a check that every key the code reads is in a README (and none documented that the code does not read).
 P53. [bea] **Fire and explosions with a crowd, ten minutes** (Claudia, 08:50). A host and a guest, a crowd at 300, a chain of car explosions and fires in the middle of the city in rain and in clear: memory, the worst frame, the guest's kB/s, nothing left burning for ever, bodies and wrecks cleaned up by the rules. Report; mend what leaks.
 P54. [bea] **People react to aircraft and boats** (Claudia, 08:50). A helicopter low over a street, a boat at a pier, a plane on the road: do walkers look, duck or flee, do drivers swerve, does the law answer? Say where it falls short of the bar; mend what is small with checks that can fail.
