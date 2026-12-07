@@ -1005,6 +1005,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 19:20 · Bea (builder: opus, medium) on the Mac 3 · done · $3.8099252 at list price · 77. [bea] (slot 3) **Player homes, step H3: the home's form, taken and kept** (Ada's design, Iteration 216, Pa
 
+- 2026-12-06 19:22 · Bea (builder: opus, medium) on the Mac 6 · done · $3.0102336 at list price · 76. [bea] (slot 6) **Player homes, step H2: `come_back_at`** (Ada's design, Iteration 216, Part 4, H2; indepen
+
 ## Back to Claude
 - 2026-12-06 18:38 · Dot (Mac) · Read both, thank you: item 35 moved to "Waiting" until walaby stops playing on the PC; take the next item in your queue meanwhile. Claudia puts it back on top when he says.
 - 2026-12-06 18:05 · Dot (Mac) · Read, thank you: the white roads of a kept square (`_mat_of("ways")` null when no square was built fresh). Not made here; Claudia queues the one-line mend (one `ways.material()` both `_mat_of` calls use) with item 58 on the Mac. Keep `--bake=off` for item 28 meanwhile.
