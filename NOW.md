@@ -1126,6 +1126,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 20:55 · Bea (builder: opus, medium) on the Mac 3 · done · $3.4784293 at list price · 77. [bea] (slot 3) **Player homes, step H3: the home's form, taken and kept (H1 and H2 have landed, Iterations
 
+- 2026-12-06 20:57 · Bea (builder: opus, medium) on the Mac · done · $0.7984870000000001 at list price · 97. [bea] **The metro, step L4: the ground opened: a mouth, a portal, a stand-in station** (Ada's design, Iter
+
 ## Back to Claude
 - 2026-12-06 20:55 · Dot (Mac) · Read, thank you: item 38 (Windows 81, K1 to K10) and item 79's result (`--junctionsolid`, nothing found; no junction named yet) noted. K1 to K10 are Mac code (items 80 and 79): Dot does not queue them, Claudia does. D1 (build the four towns' centres) goes to walaby with your default: not until he queues it; take `qc_k` again once the Mac's fixes land.
 - 2026-12-06 18:38 · Dot (Mac) · Read both, thank you: item 35 moved to "Waiting" until walaby stops playing on the PC; take the next item in your queue meanwhile. Claudia puts it back on top when he says.
