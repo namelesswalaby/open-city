@@ -221,6 +221,11 @@ func _ready() -> void:
 	MenuTheme.apply(options_panel)          # (dressed like a late-nineties desktop: core/menu_theme.gd, mods/base/ui/)
 	options_panel.closed = func():
 		options_panel.hide()
+		if not in_game:                      # (opened from the title screen: the mouse stays free there)
+			var back := start_menu.find_child("OptionsButton", true, false) as Control
+			if back != null:
+				back.grab_focus()
+			return
 		_set_ui_open(false)
 	options_panel.leave = func(): leave_to_title()
 	options_panel.show_help = func():        # the list of every control, for someone with no F1 under their thumb
@@ -325,7 +330,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -505,6 +510,10 @@ func _ready() -> void:
 			var hints_tool: Node = load("res://tools/hints.gd").new()
 			add_child(hints_tool)
 			hints_tool.run(self)
+		elif arg == "--words":           # development tool: the game's words and options as a new player meets them, on the title screen (tools/words.gd), then quit
+			var words_tool: Node = load("res://tools/words.gd").new()
+			add_child(words_tool)
+			words_tool.run.call_deferred(self)
 		elif arg == "--options":         # development tool: the options menu and its levels (tools/options.gd), then quit
 			var options_tool: Node = load("res://tools/options.gd").new()
 			add_child(options_tool)
@@ -1747,6 +1756,10 @@ func _input(event: InputEvent) -> void:
 	Controls.note(event)
 	if Controls.listening:          # the Keys tab is waiting for a key or button (core/remap.gd)
 		return
+	if not in_game and options_panel != null and options_panel.visible and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		options_panel.closed.call()      # (the options opened from the title screen: Esc or B is Back)
+		get_viewport().set_input_as_handled()
+		return
 	# Esc, Start or a pad's B close an open menu before the menu itself sees them: a slider
 	# or button holding the focus would otherwise keep them.
 	if in_game and (spawn_menu.visible or rules_panel.visible or map_view.is_open() or options_panel.visible or bug_report.is_open()) \
@@ -1839,6 +1852,20 @@ func _build_ui() -> void:
 	howto_btn.tooltip_text = "The essential controls on one card. F1 in a game shows every control."
 	howto_btn.pressed.connect(func(): howto.show_card("title"))
 	box.add_child(howto_btn)
+	var options_btn := Button.new()         # the sound levels, the pad and the keys before playing (pool P49)
+	options_btn.name = "OptionsButton"
+	options_btn.text = "Options"
+	options_btn.tooltip_text = "Sound levels, controls, the pad and the keys. Esc in a game opens them too."
+	options_btn.pressed.connect(func():
+		options_panel.set_title(true)
+		options_panel.show()
+		_focus_first(options_panel))
+	box.add_child(options_btn)
+	var quit_btn := Button.new()
+	quit_btn.name = "QuitButton"
+	quit_btn.text = "Quit"
+	quit_btn.pressed.connect(func(): get_tree().quit())
+	box.add_child(quit_btn)
 	status = Label.new()
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -4739,6 +4766,8 @@ var help: HelpView                     # every control at once: F1 (core/help_vi
 var hints: Hints                       # core/hints.gd: one control at a time, when it first matters
 var howto: HowTo                       # core/howto.gd: the essentials on one card, at a first spawn and from the menus
 var _rule_controls: Dictionary = {}
+var rules_help: Label                  # under the rules: what the one pointed at does
+const RULES_HELP_IDLE := "Point at a rule, or move to it with the pad, to read what it does."
 
 
 ## What each built-in rule actually does. Mods can add their own rules and
@@ -4839,7 +4868,7 @@ func _build_rules_panel() -> void:
 	note.add_theme_font_size_override("font_size", 12)
 	list.add_child(note)
 	mode_picker = OptionButton.new()
-	mode_picker.focus_mode = Control.FOCUS_NONE
+	mode_picker.focus_mode = Control.FOCUS_ALL         # (a pad reaches the rules from the options menu: every control takes the focus, pool P49)
 	var mode_ids: Array = Modes.available.keys()
 	mode_ids.sort()
 	for mode_id in mode_ids:
@@ -4849,12 +4878,31 @@ func _build_rules_panel() -> void:
 	mode_picker.item_selected.connect(func(i): Modes.start(mode_picker.get_item_metadata(i)))
 	list.add_child(mode_picker)
 
+	# The rules scroll (there are over fifty: they ran off the top and bottom of the screen),
+	# and the one pointed at, or holding the pad's focus, says what it does underneath.
+	var scroll := ScrollContainer.new()
+	scroll.name = "RulesScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	list.add_child(scroll)
+	var outer := list
+	list = VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	rules_help = Label.new()
+	rules_help.name = "RulesHelp"
+	rules_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rules_help.custom_minimum_size = Vector2(380, 48)
+	rules_help.add_theme_font_size_override("font_size", 12)
+	rules_help.text = RULES_HELP_IDLE
 	var ids: Array = Mods.rules.keys()
 	ids.sort()
 	for id in ids:
 		var def: Dictionary = Mods.rules[id]
 		var row := HBoxContainer.new()
 		list.add_child(row)
+		var say_help := func(): rules_help.text = "%s: %s" % [str(def.get("name", id)), str(def.get("help", ""))] if str(def.get("help", "")) != "" else str(def.get("name", id))
+		row.mouse_entered.connect(say_help)
 		var label := Label.new()
 		label.text = str(def.get("name", id))
 		label.tooltip_text = str(def.get("help", ""))
@@ -4863,7 +4911,9 @@ func _build_rules_panel() -> void:
 		row.add_child(label)
 		if str(def.get("type", "float")) == "bool":
 			var box := CheckBox.new()
-			box.focus_mode = Control.FOCUS_NONE
+			box.focus_mode = Control.FOCUS_ALL
+			box.focus_entered.connect(say_help)
+			box.mouse_entered.connect(say_help)
 			box.button_pressed = bool(Rules.get_value(id))
 			box.toggled.connect(func(on): Rules.set_value(id, on))
 			row.add_child(box)
@@ -4875,7 +4925,9 @@ func _build_rules_panel() -> void:
 			slider.step = float(def.get("step", 0.1))
 			slider.value = float(Rules.get_value(id, 0.0))
 			slider.custom_minimum_size.x = 180
-			slider.focus_mode = Control.FOCUS_NONE
+			slider.focus_mode = Control.FOCUS_ALL
+			slider.focus_entered.connect(say_help)
+			slider.mouse_entered.connect(say_help)
 			var readout := Label.new()
 			readout.custom_minimum_size.x = 50
 			readout.text = _rule_text(Rules.get_value(id, 0.0))
@@ -4886,6 +4938,27 @@ func _build_rules_panel() -> void:
 			row.add_child(slider)
 			row.add_child(readout)
 			_rule_controls[id] = slider
+		label.mouse_entered.connect(say_help)
+	outer.add_child(HSeparator.new())
+	outer.add_child(rules_help)
+	var back := Button.new()
+	back.name = "RulesBack"
+	back.text = "Back to the game (R, or Esc)"
+	back.focus_mode = Control.FOCUS_ALL
+	back.size_flags_horizontal = Control.SIZE_SHRINK_END
+	back.pressed.connect(func():
+		rules_panel.hide()
+		_set_ui_open(false))
+	outer.add_child(back)
+	# As tall as the rules, up to what the screen leaves (worked out each time it opens: the window may have changed).
+	rules_panel.visibility_changed.connect(func():
+		if rules_panel.visible:
+			var others: float = outer.get_combined_minimum_size().y - scroll.get_combined_minimum_size().y
+			var room: float = get_viewport().get_visible_rect().size.y - 80.0 - others
+			scroll.custom_minimum_size = Vector2(list.get_combined_minimum_size().x + 16.0, clampf(list.get_combined_minimum_size().y, 80.0, maxf(80.0, room)))
+			rules_panel.reset_size()
+			rules_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 20)
+			rules_help.text = RULES_HELP_IDLE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -4937,6 +5010,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		spawn_menu.hide()
 		rules_panel.hide()
 		map_view.close()
+		options_panel.set_title(false)
 		options_panel.visible = not any_open and not Net.ui_open
 		_set_ui_open(options_panel.visible)
 		_focus_first(options_panel)

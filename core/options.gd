@@ -110,6 +110,7 @@ var _readouts: Dictionary = {}
 var _hints_box: CheckBox
 var _pad_sliders: Dictionary = {}         # "look" / "dead" -> [slider, readout]
 var _invert_box: CheckBox
+var _light_box: CheckBox
 var _run_box: CheckBox
 var _mph_box: CheckBox
 var _flash_pick: OptionButton
@@ -119,6 +120,9 @@ var show_howto: Callable                 # called when "How to play" is pressed
 var show_rules: Callable                 # called when "Rules of the game" is pressed (a pad has no R: tools/padmap.py)
 var closed: Callable                     # called when Resume is pressed
 var leave: Callable                      # called when "Leave to the title screen" is pressed
+var on_title := false                    # opened from the title screen: no game to go back to (set_title)
+var _resume: Button
+var _game_only: Array = []               # the buttons that mean nothing on the title screen
 var report_bug: Callable                 # called when "Report a bug" is pressed (core/bug_report.gd)
 
 
@@ -491,6 +495,7 @@ func _ready() -> void:
 	rules.pressed.connect(func():
 		if show_rules.is_valid():
 			show_rules.call())
+	_game_only.append_array([how, every, rules])     # (the title has its own How to play; F1's list and the rules belong to a game)
 	var every_row := HBoxContainer.new()
 	every_row.add_child(how)
 	every_row.add_child(every)
@@ -558,6 +563,7 @@ func _ready() -> void:
 			set_pad(key, v)
 			readout.text = "x%.2f" % v)
 	var light_box := CheckBox.new()
+	_light_box = light_box
 	light_box.text = "Light bar shows the wanted level (a pad that has one)"
 	light_box.focus_mode = Control.FOCUS_ALL
 	light_box.set_pressed_no_signal(pad_light)
@@ -590,21 +596,17 @@ func _ready() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	list.add_child(buttons)
 	var reset := Button.new()
+	reset.name = "AsShipped"
 	reset.text = "As shipped"
+	reset.tooltip_text = "Every setting on the Sound and Game tabs back to how the game ships (the Keys tab has its own)."
 	reset.focus_mode = Control.FOCUS_ALL
 	reset.pressed.connect(func():
-		for group in SHIPPED:
-			set_value(group, SHIPPED[group])
-		set_pad("look", 1.0)
-		set_pad("dead", 1.0)
-		set_pad("invert", 0.0)
-		set_pad_kind("")
-		set_run_toggle(false)
-		set_speed_unit("")
-		set_flashes("full")
+		as_shipped()
 		refresh())
 	buttons.add_child(reset)
 	var resume := Button.new()
+	resume.name = "Resume"
+	_resume = resume
 	resume.text = "Back to the game (Esc, or Start)"
 	resume.focus_mode = Control.FOCUS_ALL
 	resume.pressed.connect(func():
@@ -616,6 +618,7 @@ func _ready() -> void:
 	list.add_child(quit_row)
 	var bug_btn := Button.new()
 	bug_btn.name = "ReportBug"
+	_game_only.append(bug_btn)
 	bug_btn.text = "Report a bug"
 	bug_btn.focus_mode = Control.FOCUS_ALL
 	bug_btn.pressed.connect(func():
@@ -623,6 +626,8 @@ func _ready() -> void:
 			report_bug.call())
 	quit_row.add_child(bug_btn)
 	var leave_btn := Button.new()
+	leave_btn.name = "Leave"
+	_game_only.append(leave_btn)
 	leave_btn.text = "Leave to the title screen"
 	leave_btn.focus_mode = Control.FOCUS_ALL
 	leave_btn.pressed.connect(func():
@@ -635,7 +640,35 @@ func _ready() -> void:
 	quit_btn.pressed.connect(func(): get_tree().quit())
 	quit_row.add_child(quit_btn)
 	visibility_changed.connect(refresh)
+	set_title(false)
 	refresh()
+
+
+## Opened from the title screen (on) or in a game: on the title there is no game to go back
+## to, to leave or to report on, so those buttons go and Resume says only "Back".
+func set_title(on: bool) -> void:
+	on_title = on
+	for b: Button in _game_only:
+		b.visible = not on
+	if _resume != null:
+		_resume.text = "Back (Esc)" if on else "Back to the game (Esc, or Start)"
+
+
+## Every setting of the Sound and Game tabs as the game ships ("As shipped"; the Keys tab has its own).
+## The control hints come back on, but the ones already seen stay seen ("Show them all again" forgets those).
+static func as_shipped() -> void:
+	for group in SHIPPED:
+		set_value(group, SHIPPED[group], false)
+	for key in ["look", "dead", "curve", "rate", "rumble"]:
+		set_pad(key, 1.0, false)
+	set_pad("invert", 0.0, false)
+	set_pad("light", 1.0, false)
+	set_pad_kind("", false)
+	set_run_toggle(false, false)
+	set_speed_unit("", false)
+	set_flashes("full", false)
+	hints_on = true
+	save()
 
 
 ## A heading for a group of settings.
@@ -659,6 +692,8 @@ func refresh() -> void:
 		_pad_sliders[key][1].text = "x%.2f" % pad_value(key)
 	if _invert_box != null:
 		_invert_box.set_pressed_no_signal(pad_invert)
+	if _light_box != null:
+		_light_box.set_pressed_no_signal(pad_light)
 	if _run_box != null:
 		_run_box.set_pressed_no_signal(run_toggle)
 	if _mph_box != null:

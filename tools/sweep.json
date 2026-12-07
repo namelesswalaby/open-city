@@ -50,6 +50,7 @@
     {"name": "crowd_cap", "args": ["--host", "--walkabout=crowd", "--crowd-steps=top"], "guest": ["--walkabout=guest"], "pass": "^CROWD_CAP: PASS", "fail": "ERROR|Parse Error", "secs": 240, "weight": 2, "alone": true, "break": ["--crowd-top=450"]},
     {"name": "hurtcost", "args": ["--host", "--hurtcost"], "pass": "^HURTCOST: PASS", "alone": true},
     {"name": "options", "args": ["--host", "--options"], "pass": "^OPTIONS: PASS"},
+    {"name": "words", "args": ["--words"], "pass": "^WORDS: PASS"},
     {"name": "remap", "args": ["--host", "--remap"], "pass": "^REMAP: PASS"},
     {"name": "hints", "args": ["--host", "--hints"], "pass": "^HINTS: PASS"},
     {"name": "minimap", "args": ["--host", "--minimap"], "pass": "^MINIMAP: PASS", "break": ["--minimap-break=jump", "--minimap-break=stuck"]},

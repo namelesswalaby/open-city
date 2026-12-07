@@ -41139,6 +41139,72 @@ is kept, and the log says why in one line: `Mods: refused <file or mod> (mod <id
 **Backlog**: unchanged, but for P48 done. Left for a later item: the same guard for block scenes, road
 scenes and sounds in a mod.
 
+## Iteration 331 (2026-12-07 09:19): the game's words and options, read as a new player: the title gets Options and Quit, "As shipped" puts everything back, the rules fit on the screen
+
+*Written by Claudia, on the Mac.*
+
+Pool P49 (the fourth slot): read every screen's text and every option once as a new player, list
+what is wrong, mend the small things and queue the large ones.
+
+### What was found
+
+| Where | What a new player meets | Done |
+|---|---|---|
+| Title screen | **No Options and no Quit.** The sound could not be turned down before playing, and the only way out was the window's close box. | Mended |
+| Options, "As shipped" | **It missed four settings**: the pad's steering curve, steering speed, rumble and light bar stayed where they were. The light bar's checkbox also never showed a change made anywhere but by its own click. | Mended |
+| Options opened from the title | (new) The game-only buttons (Leave, Report a bug, Rules, Every control, How to play) are hidden there, and Resume says "Back (Esc)". Esc or a pad's B closes it. The mouse is left free. | Mended |
+| Rules panel (R) | **55 rules, one column, no scrolling: 1617 px tall**, its top 484 px above a 648-line screen, so most rules could not be reached. No Back button and no line saying how to close it. **No control took a pad's focus**, so the options' "Rules of the game" button (made for a pad) opened a panel a pad could not use. A rule's help showed only as a mouse tooltip. | Mended: the rules scroll, the panel is as tall as the screen leaves; a Back button "(R, or Esc)"; every rule and the mode take the focus; the rule pointed at or focused says what it does under the list |
+| Sound: the mill's drive | `core/blocks/mill_drive.gd` (Iteration 316) played on "Foley, else Master", the fault Iteration 298 mended twice, so `--options` was red. | Mended: Foley |
+| Labels | Every button and checkbox in the options has words; every one of the 55 rules has a name and a help line. The options' labels read plainly. | Checked, nothing to do |
+| Rules' readouts | "Weather: hold" shows 0 to 6 and "Beds pass the night" 0 to 2 as bare numbers: what each means is only in the help line (now shown under the list). | Queued |
+| Subtitles | **There are none.** A siren coming, a shot from off screen, a horn, a blast and the radio's talk are heard only. | Queued |
+| Title, the address box | It has no label of its own: "127.0.0.1" is typed in, so its placeholder "Host's address" never shows. The text under it explains. | Listed, not mended |
+
+### What changed
+
+- `core/main.gd`: the title has **Options** and **Quit** (after How to play; Single player and Host
+  stay first, `--title=solo` still checks that). Options from the title calls `set_title(true)`, and
+  closing it there gives the focus back to the button and leaves the mouse free. Esc or B closes the
+  options on the title (`_input`). The rules panel is rebuilt as said above (`rules_help`,
+  `RulesScroll`, `RulesBack`); its height is worked out each time it opens.
+- `core/options.gd`: `as_shipped()` (all of the Sound and Game tabs, the four missed too, hints back
+  on, the ones seen kept seen; one write); `set_title(on)`; the light bar's checkbox is refreshed.
+- `core/blocks/mill_drive.gd`: one line, its sounds on Foley. (A Mac file, Iteration 316.)
+- **New check** `tools/words.gd`, `-- --words` (no `--host`: it stays on the title screen; twelve
+  verdicts, seconds, headless). In `tools/sweep.json` (`words`) and `CONTRIBUTING.md`.
+
+### Verified
+
+- Load check: exit 0, 382 `DUMP` lines, no `ERROR` or `Parse Error` (before and after the last edits).
+- `-- --words`: `WORDS: PASS`, 12 of 12. The rules panel measured 429 x 1092 at (703, 30) on the
+  1152 x 1152 headless screen, and 429 x 588 at (703, 30) on 1152 x 648 (the root set to 1280 x 720,
+  which the project's stretch shows as 648 lines).
+- **It fails on what it guards**: the old `core/main.gd` and `core/options.gd` (with only the
+  `--words` hook added): `WORDS: FAIL (7)`: no Options or Quit on the title, the rules panel 1617 px
+  tall at y = -232 and at y = -484 on the smaller screen, 56 controls without a pad's focus, no help
+  line, no Back button. With the new code but the reset as before (curve, rate, rumble and light not
+  put back, the checkbox not refreshed): `WORDS: FAIL (1)`, naming "pad curve 0.50, pad rate 0.50, pad
+  rumble 0.00, light bar".
+- `--host --options`: `OPTIONS: PASS` after the mill's fix; before it, FAIL on `mill_drive.gd:78
+  plays on 'Master'` only.
+- `--title=solo`: `TITLE: PASS` (its "Couldn't create an ENet host" is the port it takes on purpose; a
+  `global_shader_variables.has(p_name)` error is printed on going back to the title, not judged here).
+
+### Not verified
+
+- **Nothing was seen in a window.** One copy with a window was open on this machine (a teammate's
+  `--heliframes` run on a test port), so every run here was headless. How the title's two new buttons,
+  the "Back (Esc)" menu and the scrolling rules panel look in the menus' pixel font, and whether the
+  help line's 48 px is enough for the longest help in it, are for a window (the PC, `--shots`'
+  `15_rules_panel`).
+- `--ui`, `--pad` and `--playtest` (R opens and closes the rules) need a window: left to the sweep.
+- A pad scrolling the rules (the ScrollContainer follows the focus): not driven by a real pad.
+- The two bells and the mill's sounds on Foley, by ear.
+
+### Backlog
+
+Added at the end: 23 (subtitles) and 24 (the rules' readouts in words).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -42581,3 +42647,11 @@ its items are done when a block reaches them, or when a test fails.
     by their heading; on a bending road or at a junction it can stand on the wrong arm. Spike strips.
     (f) **Roadblock crews take cover** behind their vehicles and fire from there; today they stand
     near them (within about 8 m) and give chase once you have passed.
+23. **Subtitles for the sounds that matter** (Iteration 331, P49): there are none. A choice in the
+    options (off as shipped, or on: walaby's to say), and short captions for what tells a player
+    something they may not see: a siren coming and from which side, a shot or a blast off screen,
+    a horn at you, someone shouting, the radio's talk (the stories have scripts in
+    `tools/radio_talk/`). The captions as data beside each sound, so a mod's sound can carry its own.
+24. **The rules' readouts in words** (Iteration 331): "Weather: hold" reads 0 to 6 and "Beds pass the
+    night" 0 to 2; a rule's file could name its steps (`"steps": ["by itself", "clear", ...]`) and the
+    readout show the word. The help line under the rules says it meanwhile.

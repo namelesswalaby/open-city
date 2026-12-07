@@ -75,7 +75,7 @@ func _sound(n: String, path: String, at: Vector3) -> AudioStreamPlayer3D:
 	p.name = n
 	if ResourceLoader.exists(path):
 		p.stream = load(path)
-	p.bus = &"Foley" if AudioServer.get_bus_index("Foley") >= 0 else &"Master"
+	p.bus = &"Foley"                 # (the options' "Footsteps, city air"; never Master, which no slider but Master reaches: tools/options.gd)
 	p.unit_size = sound_unit_size
 	p.max_distance = 50.0
 	p.position = at
