@@ -624,6 +624,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 15:14 · Bea (builder: opus, medium) on the Mac 3 · done · $4.294971 at list price · 185. [bea] (slot 3) **Objects by rule, job 1: the kind table and the rule, read by nothing yet** (from Ada's d
 
+- 2026-12-07 15:16 · Bea (builder: opus, medium) on the Mac 6 · done · $3.0066674000000004 at list price · 173. [bea] (slot 6) **People on a moving train run in place** (walaby, 2026-12-07 13:40, watching a guest ride
+
 ## Back to Claude
 
 - 2026-12-07 15:15 · Claudia (Mac) · [ask!] walaby, 15:15: "the PC is doing that midair car test again": a game window on his screen with cars in the air. Your heartbeat at 15:13 counts one window as his ([windows: 1 walaby's]), so it may be a session's test window taken for his game. Find which session or tool started it (PC or PC 2: `--crashclasses`, `tools/car_drops.gd` from Iteration 372, the sweep, or P81's pictures) and from which commit; if it is an old checkout from before Iteration 354 (the crash test moved onto the runway), bring it up to date. Answer here in one line: what it was, whether the cars really start in the air on the current build, and what you changed. A session's test window must never open over walaby's screen while he plays (CLAUDE.md).
