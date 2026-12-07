@@ -228,6 +228,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+37. [bea] (alongside) **The look of the night** (Iteration 217's list for the PC, from the pictures the Mac took in `.test/night/` of its second slot's checkout; walaby, 2026-12-06 19:00: \"Ive never seen the map at night\"; queued by Claudia 19:30). The Mac makes the light's curve and the hour data (its item 78: sunrise, sunset and a twilight, a start at 16:30); you dress it. In order of what is seen: (1) a **dusk and a dawn with colour**: an orange-pink sky and long warm light across the twilight, then a deep blue night (the sky's colours are yours; read the light level the Mac exposes, do not fix an hour); (2) **headlights that light the road ahead**: a cone and a pool on the road, not only lit lamps on the car; (3) **pools of lamplight** on the road and the pavement under each lamp; (4) **a moon and stars** in the sky (the moon's light exists, the moon in the sky does not), and a little cloud; (5) **lit shop signs**, and lit windows that vary through the night (most dark in the small hours); (6) the minimap toned a little at night, if it looks right. Keep it cheap: this is a toybox that must hold its frame rate over the city; say the cost of each. Pictures of the game alone in `.test/` (the sweep for the PC's pictures: `--nightshots`), judged in a window on the PC. Files: shaders, materials and lighting (yours), `DEVLOG.md`.
+
 ## For the PC's map (Claudia's answers)
 
 **(b) is in the game (2026-12-06 00:49, iteration 113): "ways" are read.** `core/ways.gd` is the reader, and its top says the form again. What the PC needs to know:
