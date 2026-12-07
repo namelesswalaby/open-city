@@ -39689,6 +39689,112 @@ platform (`docs/pictures/windows94/` South Ditch, `windows99/` Yards and College
   arriving at South Ditch sees only the board at a quarter of the hall), and the quarry's platform
   has no lamp, bench or shelter on it (`windows100/platform.png`).
 
+## Windows 114 (2026-12-07 08:26): the mill's works: a gate, a wheel, a shaft, a belt and the stones
+
+*Written by Claude, on the PC.*
+
+Item 69 (walaby, this morning: the real mill had a gate in the dam seen only at very low water, the
+water through it spinning a big pole with a belt round it that turned the millstones; then "the
+layout you already have modeled is fine"). The mill keeps its layout and floors exactly; only the
+working parts were added, each under the name the Mac's drive (item 154, `core/blocks/mill_drive.gd`)
+looks for, so they now turn and lift with the sluice lever on host and guest alike.
+
+### What changed
+
+- **The nodes**, by the names the drive turns:
+  - `mill_gate`, in the set (`mods/base/sets/mill_falls.tscn`): a timber leaf 1.2 x 1.0 m with
+    iron straps and its stem, low in the dam's upstream face near its east end (x 40), its foot
+    0.3 m over the bed. Its top stands 1.3 m over the bed, 1.9 m when the drive lifts it 0.6 m:
+    always under the pool's 2.62 m, seen only through the water (there is no low-water day in the
+    game). Beside it, `Headgate` (not `mill_*`, it does not move): the iron guides from the bed to
+    the crest, the culvert's dark mouth, the sill, and the headstock with its handwheel on the crest.
+  - `mill_wheel` (mill.tscn): the water wheel, at its old place in the wheel pit, turned about x.
+  - `mill_shaft`: an eight-sided timber shaft with iron bands, from a crown gear in the stone storey
+    by the wheel's axle (its foot 2.2 m under the floor) up through the ground floor to the floor
+    above, by the west wall in line with the wheel's axle; the belt's big pulley (r 0.48 m) on it.
+  - `mill_belt`: a flat belt from that pulley to a small one (r 0.12 m) on the runner's spindle,
+    2.97 m away, 1.28 m over the floor (30 rpm to 120). Made of Godot meshes in the scene (two runs
+    and a wrap on each pulley) with a striped leather material, because the model builder writes no
+    texture coordinates; the drive scrolls its stripes along each run, the return run turned round
+    so the loop moves one way.
+  - `mill_stone_runner`: the runner (the old model, now with the small pulley on its spindle) and
+    `mill_stone_bed`, the fixed one, now a model of its own (taken out of `mill.glb`), on the hurst.
+- **Models**, in `art/mill.py` (`python art/build.py mill`): new `mill_shaft.glb`, `mill_gate.glb`,
+  `mill_headgate.glb`, `mill_stone_bed.glb`; `mill_stones.glb` gains its pulley; `mill.glb` loses
+  the bed stone. Their places are named once there (`SHAFT_AT`, `BELT_Y`, `BELT_R`, `GATE`). The
+  meshes inside the new models are named `*_mesh`, never `mill_*`: a mesh named like its node would
+  have been turned twice by the drive.
+- **The sluice lever** moved 1.6 m along the west wall (block z 26 to 24.4), clear of the shaft's
+  pulley; its stand-in is unchanged.
+- **The old `Wheel` and `Stones` nodes** (`core/blocks/turn.gd`) are kept as empty clocks: the model
+  that was under each moved to the new node. `tools/sluice.gd` (the Mac's) still counts and reads
+  them, so its S1 to S9 now prove the lever's clock, not the parts that are seen. Asked of Claudia:
+  point `tools/sluice.gd` at the drive's parts and delete the two clocks.
+- **A small change in the Mac's lane**, `core/blocks/mill_drive.gd`: a piece with a
+  `material_override` (the belt's pieces) is scrolled there. Every surface of a block's piece gets
+  the game's look shader (`core/block_scene.gd`, `Look.convert`), which the drive cannot scroll, so
+  the belt stood still in the city until this. Six lines; the old path is unchanged.
+- **The belt is a `MeshInstance3D` with no mesh**, so that the block keeps it whole as one piece (a
+  plain `Node3D` is read as a folder and its four pieces came out loose, without the name).
+- **Checks**: `tools/mill_place.gd` gains `_works` (on the set as the city stands it): the drive
+  finds each of its five parts once; the gate's top is under the pool at rest and lifted; the shaft
+  stands upright at `SHAFT_AT`; the belt's ends are on the shaft's axis and the runner's spindle at
+  `BELT_Y`; the bed stone is under the runner; with the water on, the wheel, shaft and runner turn,
+  the belt's stripes move and the gate stands lifted by the drive's amount. Two faults:
+  `--millplace-works-off` (the shaft renamed) and `--millplace-gate-high` (the gate 2 m higher). Its
+  older "the wheel turns" and "the mill grinds" now read `mill_wheel` and `mill_stone_runner`, and
+  `tools/mill.gd` reads the same two (it marks the pieces as the city does, so the drive finds them).
+  Four new views in the shots list (`works_gate_through_the_water`, `works_gate_under_the_water`,
+  `works_shaft_and_belt`, `works_stones`).
+
+### What was verified
+
+All headless on port 24601, beside walaby's game (a packed copy with a window, from `.test/pack/`)
+and, early on, a teammate's headless `--stonerow` test in this folder.
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (twice, the second after
+  the last change).
+- **`--millplace --map=base:region`: MILLPLACE: PASS**, exit 0. The works: the drive found
+  mill_gate 1, mill_wheel 1, mill_shaft 1, mill_belt 1, mill_stone_runner 1; the gate's top 1.00 m
+  at rest and 1.60 lifted against the pool's 2.32 (world heights); the shaft upright (1.0000) at
+  (-6.10, -2.20, -2.50) in the mill's frame; the belt from (-6.10, -2.50) to (-4.50, 0.00), 1.28 m
+  up, the runner at (-4.50, 0.00); the bed under the runner; the wheel, shaft and runner turning, the
+  belt's stripes 0.524 along in 0.3 s, the gate up 0.60 m.
+- **It fails when broken**: `--millplace-works-off` gave FAIL (1), "mill_shaft 0"; `--millplace-gate-high`
+  gave FAIL (1), the gate's top 3.60 m at rest and 4.20 lifted against 2.32. Before the drive's
+  change the belt's line failed on its own (stripes 0.000 in 0.3 s: every belt piece wore the look
+  shader), which is how that was found.
+- **`--mill`: MILL: PASS**: the pieces now Mill, MotorLamp, Wheel, Stones, mill_wheel, mill_shaft,
+  mill_belt, mill_stone_bed, mill_stone_runner, ...; the wheel 0.55 rad in 0.88 s (0.55 wanted at 6
+  a minute), the runner 1.30 rad in 0.11 s (1.36 at 120); the runner 0.32 m over the hurst.
+- **`--sluice`: SLUICE: PASS** (S1 to S9, the moved lever reached at 1.00 m, the guest at 0.16 m).
+- **`--milldrive`: MILLDRIVE: PASS**: D1 found mill_belt, mill_gate, mill_shaft, mill_stone_runner,
+  mill_wheel; D3 the shaft at 3.14 rad/s with the gate up 0.60; D5 the guest's shaft within 7.2
+  degrees (3.1 in Iteration 316's run; 10 allowed; this machine was busy with two other copies).
+
+### Not verified
+
+- **The pictures** (the gate, the shaft and belt, the stones) are **owed**: they need a copy with a
+  window, and walaby's game was open the whole session. One command takes them, with nothing else
+  running: `-- --host --millplace --millplace-shots --map=base:region --port=24601` (pictures in
+  `.test/millplace_shots/works_*.png`). So how it looks is not yet judged: whether the gate shows
+  through the pool's water, the belt's stripes, and the colours under the game's light.
+- The belt wears its own material, not the game's look shader (no corner snapping, its own shading),
+  so it may look a little cleaner than the timber round it.
+- The pit gear that would join the wheel's axle to the shaft's crown gear is not modelled: the stone
+  storey is solid, so where they meet is inside the stone and never seen.
+- Both runs of the belt scroll by the same amount; the wraps' stripes slide across the pulleys
+  rather than round them.
+- `tools/sluice.gd` reads the empty clocks (above): the parts that are seen are proven by
+  `--milldrive`, `--mill` and `--millplace`, not by it.
+- The sweep's run of the rest.
+
+### Backlog
+
+- Take the pictures above and look at them; mend what they show.
+- The Mac: `tools/sluice.gd` to read the drive's parts; then delete the `Wheel` and `Stones` clocks
+  from `mods/base/blocks/mill.tscn` (asked under "Back to Claudia").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

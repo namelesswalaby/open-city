@@ -1,0 +1,51 @@
+{
+  "model": "mill_shaft",
+  "file": "mods/base/models/mill_shaft.glb",
+  "bytes": 35948,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 692,
+  "size_m": [
+    1.54,
+    1.54,
+    5.0
+  ],
+  "roles": [
+    "bench",
+    "dark",
+    "floor",
+    "glass",
+    "iron",
+    "millstone",
+    "motor",
+    "roof",
+    "siding",
+    "sign",
+    "sign_ink",
+    "stone",
+    "stone_dark",
+    "timber",
+    "trim"
+  ],
+  "notes": "The mill's upright shaft, 5.0 m, eight-sided timber with iron bands, the crown gear at its foot (in the stone storey) and the belt's big pulley (r 0.48 m) at 1.28 m over the ground floor. Zero at its foot on its axis; it turns about its own y. In the scene it is mill_shaft (item 69).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_shaft",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 692,
+      "roles": [
+        "timber",
+        "iron",
+        "trim"
+      ]
+    }
+  ]
+}

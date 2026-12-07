@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/turn.gd" id="turn"]
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/mill.glb" id="mill"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_wheel.glb" id="wheel"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_stones.glb" id="stones"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mill_stone_bed.glb" id="bed"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mill_shaft.glb" id="shaft"]
 [ext_resource type="AudioStream" path="res://mods/base/sounds/mill_wheel.wav" id="wheel_sound"]
 [ext_resource type="AudioStream" path="res://mods/base/sounds/mill_stones.wav" id="stones_sound"]
 
@@ -17,6 +19,46 @@ roughness = 1.0
 [sub_resource type="BoxMesh" id="meal_mesh"]
 material = SubResource("meal_mat")
 size = Vector3(0.015, 0.015, 0.015)
+
+[sub_resource type="Gradient" id="belt_gradient"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.86)
+colors = PackedColorArray(0.24, 0.15, 0.09, 1, 0.78, 0.7, 0.55, 1)
+
+[sub_resource type="GradientTexture2D" id="belt_texture"]
+gradient = SubResource("belt_gradient")
+width = 64
+height = 4
+
+[sub_resource type="StandardMaterial3D" id="belt_mat"]
+albedo_texture = SubResource("belt_texture")
+roughness = 0.75
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="belt_run"]
+material = SubResource("belt_mat")
+size = Vector3(2.946, 0.15, 0.012)
+
+[sub_resource type="CylinderMesh" id="belt_wrap_big"]
+material = SubResource("belt_mat")
+top_radius = 0.49
+bottom_radius = 0.49
+height = 0.15
+radial_segments = 24
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="belt_wrap_small"]
+material = SubResource("belt_mat")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.15
+radial_segments = 12
+rings = 1
+cap_top = false
+cap_bottom = false
 
 [node name="mill" type="Node3D"]
 script = ExtResource("block")
@@ -48,7 +90,7 @@ rpm = 6.0
 metadata/pad = false
 metadata/sluice = "mill"
 
-[node name="Model" parent="Wheel" instance=ExtResource("wheel")]
+metadata/about = "Item 69: an empty clock kept for the older checks (tools/sluice.gd, tools/mill.gd, tools/mill_place.gd read its angle); the wheel that is seen is mill_wheel, turned by MillDrive."
 
 [node name="Stones" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.82, 28)
@@ -57,8 +99,51 @@ axis = Vector3(0, 1, 0)
 rpm = 120.0
 metadata/pad = false
 metadata/sluice = "mill"
+metadata/about = "Item 69: an empty clock kept for the older checks; the runner that is seen is mill_stone_runner, turned by MillDrive."
 
-[node name="Model" parent="Stones" instance=ExtResource("stones")]
+[node name="mill_wheel" parent="." instance=ExtResource("wheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, -1.7, 25.5)
+metadata/pad = false
+metadata/about = "Item 69: the water wheel (art/mill.py WHEEL_AT), turned about its own x by MillDrive (core/blocks/mill_drive.gd) as the sluice lets the water on."
+
+[node name="mill_shaft" parent="." instance=ExtResource("shaft")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, -2.2, 25.5)
+metadata/pad = false
+metadata/about = "Item 69: the upright shaft (art/mill.py SHAFT_AT), from the crown gear by the wheel's axle in the stone storey up through the ground floor; turned about its own y by MillDrive."
+
+[node name="mill_belt" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5391, 0, -0.8423, 0, 1, 0, 0.8423, 0, 0.5391, -6.1, 1.28, 25.5)
+metadata/pad = false
+metadata/about = "Item 69: the flat belt from the shaft's big pulley (r 0.48) to the runner's spindle pulley (r 0.12), 2.97 m apart along this node's x, at art/mill.py BELT_Y. A MeshInstance3D with no mesh of its own, so the block keeps it whole as one piece (a plain Node3D is read as a folder). MillDrive scrolls its surface (the uv offset of its material, triplanar in each piece's own frame; the return run is turned round so the loop moves one way)."
+
+[node name="RunOut" type="MeshInstance3D" parent="mill_belt"]
+transform = Transform3D(0.99261, 0, 0.12134, 0, 1, 0, -0.12134, 0, 0.99261, 1.5204, 0, 0.2978)
+mesh = SubResource("belt_run")
+material_override = SubResource("belt_mat")
+
+[node name="RunBack" type="MeshInstance3D" parent="mill_belt"]
+transform = Transform3D(-0.99261, 0, 0.12134, 0, 1, 0, -0.12134, 0, -0.99261, 1.5204, 0, -0.2978)
+mesh = SubResource("belt_run")
+material_override = SubResource("belt_mat")
+
+[node name="WrapShaft" type="MeshInstance3D" parent="mill_belt"]
+mesh = SubResource("belt_wrap_big")
+material_override = SubResource("belt_mat")
+
+[node name="WrapSpindle" type="MeshInstance3D" parent="mill_belt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.968, 0, 0)
+mesh = SubResource("belt_wrap_small")
+material_override = SubResource("belt_mat")
+
+[node name="mill_stone_bed" parent="." instance=ExtResource("bed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.5, 28)
+metadata/pad = false
+metadata/about = "Item 69: the bed stone, the fixed one, on the hurst (art/mill.py HURST); it does not move."
+
+[node name="mill_stone_runner" parent="." instance=ExtResource("stones")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.82, 28)
+metadata/pad = false
+metadata/about = "Item 69: the runner stone with the belt's small pulley on its spindle, turned about its own y by MillDrive."
 
 [node name="WheelSound" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, -1.7, 25.5)
@@ -99,10 +184,10 @@ metadata/sluice = "mill"
 metadata/about = "Meal at the spout (Windows 90): a fine pale trickle from the stones' tun on its street side while they turn."
 
 [node name="SluiceLever" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 26)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 24.4)
 script = ExtResource("sluice")
 metadata/pad = false
-metadata/about = "The sluice lever (item 107): on the ground floor by the wheel's wall, the use key shuts the water off the wheel or lets it on (core/blocks/sluice.gd, core/sluice.gd). What follows it has the metadata sluice = \"mill\": the wheel, the runner stone, their sounds, the meal. A stand-in is drawn until a child named Model is put in."
+metadata/about = "The sluice lever (item 107): on the ground floor by the wheel's wall, the use key shuts the water off the wheel or lets it on (core/blocks/sluice.gd, core/sluice.gd). Moved 1.6 m along the wall in item 69, clear of the shaft's pulley. What follows it has the metadata sluice = \"mill\": the wheel, the runner stone, their sounds, the meal. A stand-in is drawn until a child named Model is put in."
 
 [node name="MillDrive" type="Node3D" parent="."]
 script = ExtResource("drive")

@@ -150,7 +150,15 @@ func _pose(key: String, n: Node3D) -> void:
 
 ## The belt's surface moves on: each of its meshes' materials gets its own copy, its uv offset set.
 func _scroll(n: Node, offset: float) -> void:
-	if n is MeshInstance3D:
+	if n is MeshInstance3D and (n as MeshInstance3D).material_override is BaseMaterial3D:
+		# (item 69: a piece with its own material_override, as the mill's belt has, is drawn by it
+		# over the game's look, which block_scene.gd puts on every surface; so that one scrolls)
+		var mo := n as MeshInstance3D
+		if not mo.has_meta("drive_own_override"):
+			mo.material_override = mo.material_override.duplicate()
+			mo.set_meta("drive_own_override", true)
+		(mo.material_override as BaseMaterial3D).uv1_offset.x = offset
+	elif n is MeshInstance3D:
 		var mi := n as MeshInstance3D
 		if mi.mesh != null:
 			for i in mi.mesh.get_surface_count():

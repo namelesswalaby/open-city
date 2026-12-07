@@ -47,6 +47,9 @@ extends Node
 ##     walked into from the street, through its door to the counter, under its ceiling, its
 ##     counter and shelves solid, three lamps lit. --millplace-boxstore makes the store the old
 ##     solid box again, to see the store's checks fail.
+##   - the mill's works (item 69): the gate, the wheel, the shaft, the belt, the runner and the bed
+##     stone are there by their names and move with the water (see _works). --millplace-works-off
+##     renames the shaft, --millplace-gate-high lifts the gate 2 m, to see those checks fail.
 ## Ends with MILLPLACE: PASS or FAIL. --millplace-off stands the set 3 m too high and turned a
 ## quarter turn off the flow, to see the checks fail.
 
@@ -136,18 +139,15 @@ func run(m: Node) -> void:
 	_say(g_foot < zero.y + TAIL and g_below < zero.y + TAIL and absf(w_below - (zero.y + TAIL)) < 0.05,
 		"the river runs on under it: the ground at the dam's foot %.2f, 25 m downstream %.2f, under the water at %.2f" % [g_foot, g_below, w_below])
 
-	var wheel: Node3D = null
-	for n in set_node.find_children("*", "Node3D", true, false):
-		if n.has_method("angle") and str(n.name) == "Wheel":
-			wheel = n
+	# (item 69: the wheel that is seen is mill_wheel, turned by the mill's drive)
+	var wheel: Node3D = set_node.find_child("mill_wheel", true, false) as Node3D
 	if wheel != null:
-		var a0: float = wheel.angle()
-		var b0: Basis = wheel.get_child(0).basis if wheel.get_child_count() > 0 else Basis()
+		var b0: Basis = wheel.basis
 		await get_tree().create_timer(0.5).timeout
-		var b1: Basis = wheel.get_child(0).basis if wheel.get_child_count() > 0 else Basis()
-		_say(not b0.is_equal_approx(b1), "the wheel turns where it stands (from %.2f rad)" % a0)
+		_say(not b0.is_equal_approx(wheel.basis), "the wheel turns where it stands")
 	else:
 		_say(false, "the wheel is in the placed set")
+	await _works(set_node)
 
 	_dam_and_motor(set_node)
 	await _grinds(set_node)
@@ -231,6 +231,12 @@ func _shots(set_node: Node3D) -> void:
 		# in the tower's first floor (the mill's frame), looking from its door to the motor.
 		["dam_from_across_the_water", Vector3(-40.0, 4.5, 48.0), Vector3(44.0, 3.5, -2.0)],
 		["motor_room", mill_place * Vector3(7.75, 1.7, 0.75), mill_place * Vector3(9.6, 0.9, -3.4)],
+		# Item 69: the works. The sluice gate low in the dam's upstream face (the set's frame), from
+		# over the pool and from under its water; the shaft and belt and the stones on the ground floor.
+		["works_gate_through_the_water", Vector3(40.0, 4.0, -6.0), Vector3(40.0, 0.9, -1.3)],
+		["works_gate_under_the_water", Vector3(39.0, 1.3, -5.0), Vector3(40.0, 1.0, -1.3)],
+		["works_shaft_and_belt", mill_place * Vector3(-2.6, 1.8, 2.8), mill_place * Vector3(-5.6, 1.2, -1.6)],
+		["works_stones", mill_place * Vector3(-2.9, 1.7, 1.4), mill_place * Vector3(-4.5, 0.9, 0.0)],
 	]
 	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -294,19 +300,105 @@ func _dam_and_motor(set_node: Node3D) -> void:
 ## wheel, meal falls at the spout, and the three sounds (the falls along the crest, the wheel's
 ## beat, the stones' rumble; tools/make_mill_sounds.py) are in the placed set, playing, looping,
 ## on the Foley bus, each fading out by its own reach.
+## Item 69: the mill's works, named for its drive (core/blocks/mill_drive.gd): the sluice gate low
+## in the dam's upstream face (mill_gate, in the set), the wheel, the upright shaft rising from
+## the stone storey through the ground floor, the flat belt from the shaft's pulley to the
+## runner's spindle, the runner and the bed stone (mill.tscn). On the set as the city stood it:
+## the drive finds each of its five parts once; the gate is under the pool even lifted; the
+## shaft stands upright at art/mill.py SHAFT_AT, from under the floor to the floor above; the
+## belt's ends are on the shaft's axis and the runner's, at the runner's pulley; the bed stone is
+## under the runner; and with the water on each part moves (the wheel, the shaft and the runner
+## turn, the gate stands lifted, the belt's surface runs). --millplace-works-off renames the shaft,
+## --millplace-gate-high stands the gate 2 m higher (out of the water), to see these checks fail.
+const SHAFT_AT := Vector3(-6.1, -2.2, -2.5)   # art/mill.py SHAFT_AT: x, the foot's y, z (the model's frame)
+const BELT_Y := 1.28                          # art/mill.py BELT_Y
+const BELT_SPAN := 2.968                      # shaft to spindle, along mill_belt's x (mill.tscn)
+const GATE_H := 1.0                           # art/mill.py GATE: the leaf's height
+
+func _works(set_node: Node3D) -> void:
+	var drive: Node3D = null
+	for n in get_tree().get_nodes_in_group("mill_drives"):
+		if set_node.is_ancestor_of(n):
+			drive = n
+	var mill: Node3D = set_node.find_child("Mill", true, false) as Node3D
+	if drive == null or mill == null:
+		_say(false, "the mill's drive is in the placed set (drive %s, mill %s)" % [drive != null, mill != null])
+		return
+	if "--millplace-works-off" in OS.get_cmdline_user_args():
+		var sh := mill.find_child("mill_shaft", true, false)
+		if sh != null:
+			sh.name = "Shaft"
+	if "--millplace-gate-high" in OS.get_cmdline_user_args():
+		var gt := set_node.find_child("mill_gate", true, false) as Node3D
+		if gt != null:
+			gt.position.y += 2.0
+			gt.remove_meta("drive_rest")
+	drive.find_parts()
+	var counts: Array = []
+	var once := true
+	for key in ["mill_gate", "mill_wheel", "mill_shaft", "mill_belt", "mill_stone_runner"]:
+		var k: int = drive.parts.get(key, []).size()
+		counts.append("%s %d" % [key, k])
+		once = once and k == 1
+	_say(once, "the drive finds each of its parts once: %s" % ", ".join(counts))
+	if not once:
+		return
+	var gate: Node3D = drive.parts["mill_gate"][0]
+	var wheel: Node3D = drive.parts["mill_wheel"][0]
+	var shaft: Node3D = drive.parts["mill_shaft"][0]
+	var belt: Node3D = drive.parts["mill_belt"][0]
+	var runner: Node3D = drive.parts["mill_stone_runner"][0]
+	var bed: Node3D = mill.find_child("mill_stone_bed", true, false) as Node3D
+	var pool: Node3D = set_node.find_child("Pool", true, false) as Node3D
+	await get_tree().create_timer(2.0).timeout          # (the drive has posed them all)
+	var rest: Transform3D = gate.get_meta("drive_rest", gate.transform)
+	var top_rest: float = gate.get_parent().to_global(rest.origin).y + GATE_H
+	var top_up: float = top_rest + float(drive.gate_lift)
+	var water: float = pool.global_position.y if pool != null else -INF
+	_say(pool != null and top_up < water - 0.3, "the sluice gate is under the pool: its top %.2f m at rest, %.2f lifted, the pool's surface %.2f" % [top_rest, top_up, water])
+	var frame := mill.global_transform * Transform3D(Basis(), Vector3(0, 0, 28))    # the model's frame (the Mill node in mill.tscn)
+	var foot: Vector3 = frame.affine_inverse() * shaft.global_position
+	var upright: float = shaft.global_basis.y.normalized().dot(mill.global_basis.y.normalized())
+	_say(foot.distance_to(SHAFT_AT) < 0.05 and upright > 0.999, "the shaft stands upright (%.4f) at (%.2f, %.2f, %.2f) in the mill's frame, its foot under the ground floor (art/mill.py SHAFT_AT)" % [upright, foot.x, foot.y, foot.z])
+	var b0: Vector3 = frame.affine_inverse() * belt.global_position
+	var b1: Vector3 = frame.affine_inverse() * belt.to_global(Vector3(BELT_SPAN, 0, 0))
+	var r: Vector3 = frame.affine_inverse() * runner.global_position
+	var ends_ok := Vector2(b0.x - foot.x, b0.z - foot.z).length() < 0.05 and Vector2(b1.x - r.x, b1.z - r.z).length() < 0.05 and absf(b0.y - BELT_Y) < 0.03 and absf(b1.y - BELT_Y) < 0.03
+	_say(ends_ok, "the belt runs from the shaft's axis (%.2f, %.2f) to the runner's spindle (%.2f, %.2f, the runner at %.2f, %.2f), %.2f m over the floor" % [b0.x, b0.z, b1.x, b1.z, r.x, r.z, b0.y])
+	var under: bool = bed != null and Vector2(bed.global_position.x - runner.global_position.x, bed.global_position.z - runner.global_position.z).length() < 0.02 and runner.global_position.y - bed.global_position.y > 0.25
+	_say(under, "the bed stone lies under the runner, still")
+	var q := [wheel.basis, shaft.basis, runner.basis]
+	var uv0 := _belt_offset(belt)
+	await get_tree().create_timer(0.3).timeout
+	var moved := [not q[0].is_equal_approx(wheel.basis), not q[1].is_equal_approx(shaft.basis), not q[2].is_equal_approx(runner.basis)]
+	var uv1 := _belt_offset(belt)
+	var lift: float = gate.position.distance_to(rest.origin)
+	_say(moved[0] and moved[1] and moved[2] and absf(uv1 - uv0) > 0.0001 and absf(lift - float(drive.gate_lift) * float(drive.state["gate"])) < 0.02,
+		"with the water on the works move: the wheel %s, the shaft %s, the runner %s, the belt's surface by %.3f in 0.3 s, the gate lifted %.2f m" % [
+			"turns" if moved[0] else "STILL", "turns" if moved[1] else "STILL", "turns" if moved[2] else "STILL", absf(uv1 - uv0), lift])
+
+
+func _belt_offset(belt: Node) -> float:
+	for mi in belt.find_children("*", "MeshInstance3D", true, false):
+		var m := (mi as MeshInstance3D).material_override      # (what is drawn: over the game's look, item 69)
+		if m is BaseMaterial3D:
+			return (m as BaseMaterial3D).uv1_offset.x
+	return -1.0
+
+
 func _grinds(set_node: Node3D) -> void:
 	var stones: Node3D = null
 	var meal: CPUParticles3D = null
 	for n in set_node.find_children("*", "Node3D", true, false):
-		if str(n.name) == "Stones" and n.has_method("angle"):
+		if str(n.name) == "mill_stone_runner":
 			stones = n
 		if n is CPUParticles3D and str(n.name) == "Meal":
 			meal = n
 	var turning := false
 	if stones != null:
-		var b0: Basis = stones.get_child(0).basis
+		var b0: Basis = stones.basis
 		await get_tree().create_timer(0.3).timeout
-		turning = not b0.is_equal_approx(stones.get_child(0).basis)
+		turning = not b0.is_equal_approx(stones.basis)
 	_say(turning and meal != null and meal.emitting, "the mill grinds: the runner stone %s, meal at the spout %s" % ["turns" if turning else "DOES NOT TURN", "falls" if meal != null and meal.emitting else "MISSING"])
 	var words: Array = []
 	var good := 0

@@ -1,0 +1,51 @@
+{
+  "model": "mill_stone_bed",
+  "file": "mods/base/models/mill_stone_bed.glb",
+  "bytes": 13556,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.01,
+  "triangles": 216,
+  "size_m": [
+    1.24,
+    1.24,
+    0.306
+  ],
+  "roles": [
+    "bench",
+    "dark",
+    "floor",
+    "glass",
+    "iron",
+    "millstone",
+    "motor",
+    "roof",
+    "siding",
+    "sign",
+    "sign_ink",
+    "stone",
+    "stone_dark",
+    "timber",
+    "trim"
+  ],
+  "notes": "The mill's bed stone, 1.24 m across and 0.3 thick: the fixed stone under the runner, on the hurst. Zero at its underside's middle. In the scene it is mill_stone_bed (item 69); it does not move.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_stone_bed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 216,
+      "roles": [
+        "millstone",
+        "dark",
+        "stone_dark"
+      ]
+    }
+  ]
+}

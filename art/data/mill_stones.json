@@ -1,11 +1,11 @@
 {
   "model": "mill_stones",
   "file": "mods/base/models/mill_stones.glb",
-  "bytes": 11076,
+  "bytes": 18344,
   "blender": "5.3.0",
-  "built": "2026-12-06",
-  "build_seconds": 0.01,
-  "triangles": 156,
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 308,
   "size_m": [
     1.2,
     1.2,
@@ -18,6 +18,7 @@
     "glass",
     "iron",
     "millstone",
+    "motor",
     "roof",
     "siding",
     "sign",
@@ -27,7 +28,7 @@
     "timber",
     "trim"
   ],
-  "notes": "The mill's runner stone, 1.2 m across, with its rynd and spindle. Zero at the middle of its underside; it turns about its own y.",
+  "notes": "The mill's runner stone, 1.2 m across, with its rynd and spindle and the belt's small pulley (r 0.12 m) on the spindle. Zero at the middle of its underside; it turns about its own y. In the scene it is mill_stone_runner (item 69).",
   "markers": [],
   "parts": [
     {
@@ -39,12 +40,13 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 156,
+      "triangles": 308,
       "roles": [
         "millstone",
         "dark",
         "iron",
-        "stone_dark"
+        "stone_dark",
+        "trim"
       ]
     }
   ]

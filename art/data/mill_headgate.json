@@ -1,0 +1,50 @@
+{
+  "model": "mill_headgate",
+  "file": "mods/base/models/mill_headgate.glb",
+  "bytes": 8364,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.01,
+  "triangles": 128,
+  "size_m": [
+    1.8,
+    0.64,
+    3.34
+  ],
+  "roles": [
+    "bench",
+    "dark",
+    "floor",
+    "glass",
+    "iron",
+    "millstone",
+    "motor",
+    "roof",
+    "siding",
+    "sign",
+    "sign_ink",
+    "stone",
+    "stone_dark",
+    "timber",
+    "trim"
+  ],
+  "notes": "The mill's headgate frame: iron guides up the dam's upstream face from the bed to the crest, the culvert's dark mouth, the sill, and the headstock with its handwheel on the crest. Zero at the leaf's foot (as mill_gate). It does not move.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_headgate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 128,
+      "roles": [
+        "iron",
+        "dark"
+      ]
+    }
+  ]
+}

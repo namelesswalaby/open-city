@@ -1,0 +1,50 @@
+{
+  "model": "mill_gate",
+  "file": "mods/base/models/mill_gate.glb",
+  "bytes": 7840,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.01,
+  "triangles": 120,
+  "size_m": [
+    1.22,
+    0.145,
+    2.994
+  ],
+  "roles": [
+    "bench",
+    "dark",
+    "floor",
+    "glass",
+    "iron",
+    "millstone",
+    "motor",
+    "roof",
+    "siding",
+    "sign",
+    "sign_ink",
+    "stone",
+    "stone_dark",
+    "timber",
+    "trim"
+  ],
+  "notes": "The mill's sluice gate: a timber leaf 1.2 x 1.0 m with iron straps and its stem; zero at the leaf's foot; it lifts along its own y. In the set it is mill_gate (item 69), low in the dam's upstream face, under the pool.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "timber",
+        "iron"
+      ]
+    }
+  ]
+}

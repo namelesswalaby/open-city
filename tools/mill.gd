@@ -6,7 +6,7 @@ extends Node
 ## high over the city, on a patch of ground of its own, with the dam and the covered bridge
 ## beside it. Then checks that:
 ##   - the scene is read: the mill is a walk-in building, and the wheel and the runner
-##     stone are pieces that turn (core/blocks/turn.gd);
+##     stone are pieces (mill_wheel, mill_stone_runner; the mill's drive turns them, item 69);
 ##   - both turn at their speed (the angle each moves through in a measured time), and the
 ##     wheel's whole sweep is clear of every solid thing (it would grind into the pit);
 ##   - the runner stone sits on the bed stone, over the hurst's solid top;
@@ -95,7 +95,7 @@ func run(m: Node) -> void:
 	var ids: Array = []
 	for e in block.get("pieces", []):
 		ids.append(str(e["id"]))
-	_say("Mill" in ids and "Wheel" in ids and "Stones" in ids, "its pieces: %s" % ", ".join(ids))
+	_say("Mill" in ids and "mill_wheel" in ids and "mill_stone_runner" in ids, "its pieces: %s" % ", ".join(ids))
 	var wheel: Node3D = null
 	var stones: Node3D = null
 	for pair in BlockScene.pieces(block):
@@ -103,9 +103,10 @@ func run(m: Node) -> void:
 		var node: Node3D = pair[1]
 		holder.add_child(node)
 		node.transform = Transform3D(entry["basis"], Vector3(entry["pos"][0], entry["pos"][1], entry["pos"][2]))
-		if entry["id"] == "Wheel":
+		BlockScene._mark_grinds(node)          # (as the city does: the drive finds the mill_* parts, item 69)
+		if entry["id"] == "mill_wheel":
 			wheel = node
-		elif entry["id"] == "Stones":
+		elif entry["id"] == "mill_stone_runner":
 			stones = node
 	# The street in front of the mill: a patch of ground at the mill's street level.
 	_ground(MILL_AT + Vector3(0, -0.5, 25), Vector3(60, 1, 38))
@@ -117,7 +118,7 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 
 	# --- Turning.
-	_say(wheel != null and wheel.has_method("angle") and stones != null and stones.has_method("angle"), "the wheel and the stones are turning nodes")
+	_say(wheel != null and stones != null, "the wheel and the runner stone are pieces (mill_wheel, mill_stone_runner: the drive turns them, item 69)")
 	if wheel != null and stones != null:
 		await _turns(wheel, 6.0, 1.0, "the wheel")
 		await _turns(stones, 120.0, 0.1, "the runner stone")
@@ -333,7 +334,7 @@ func _set_checks(args: PackedStringArray) -> void:
 
 	# The mill on the creek.
 	var mill: Node3D = s.get_node("Mill")
-	var wheel: Node3D = s.get_node("Mill/Wheel")
+	var wheel: Node3D = s.get_node("Mill/mill_wheel")
 	var foot := mill.position.y - STONE_STOREY
 	var axle := s.to_local(wheel.global_position)
 	_say(absf(foot) < 0.5 and axle.y - WHEEL_R < TAIL and axle.y - WHEEL_R > -0.2,
@@ -426,7 +427,7 @@ func _patch(parent: Node3D, centre: Vector3, size: Vector3, colour: Color) -> vo
 
 
 func _turns(node: Node3D, rpm: float, seconds: float, what: String) -> void:
-	var child: Node3D = node.get_child(0)
+	var child: Node3D = node                 # (item 69: the drive turns the part itself)
 	var a: Quaternion = child.quaternion
 	var t0 := Time.get_ticks_msec()
 	await get_tree().create_timer(seconds).timeout

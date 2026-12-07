@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/covered_bridge.glb" id="3_clk2c"]
 [ext_resource type="PackedScene" path="res://mods/base/blocks/mill.tscn" id="4_25viv"]
 [ext_resource type="AudioStream" path="res://mods/base/sounds/mill_falls.wav" id="5_falls"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mill_gate.glb" id="6_gate"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mill_headgate.glb" id="7_headgate"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qlhj8"]
 transparency = 1
@@ -69,6 +71,14 @@ size = Vector2(1.4, 5.600001)
 metadata/about = "The mill village's set (DEVLOG, Windows 71): the dam, its falls, the pool behind it, the covered bridge just above the crest, the mill on the east bank with its race. Zero: the creek bed at the foot of the crest's middle; the water flows to +z; the creek below stands 0.3 m over the bed, the pool 2.62 m. Placed on the map at one point (asked of the Mac's lane)."
 
 [node name="Dam" type="Node3D" parent="." unique_id=1427289619 instance=ExtResource("1_4b73v")]
+
+[node name="Headgate" type="Node3D" parent="." instance=ExtResource("7_headgate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.3, -1.27)
+metadata/about = "Item 69: the mill's headgate in the dam's upstream face near its east end (art/mill.py, GATE): iron guides from the bed to the crest, the culvert's mouth, the headstock and handwheel on the crest. It does not move; the leaf in it is mill_gate."
+
+[node name="mill_gate" type="Node3D" parent="." instance=ExtResource("6_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.3, -1.27)
+metadata/about = "Item 69: the mill's sluice gate, low in the dam's upstream face, its top 1.3 m over the bed (1.9 m lifted), under the pool's 2.62 m: seen only through the water or on a very low day. The mill's drive (Mill/MillDrive, core/blocks/mill_drive.gd) lifts it 0.6 m when the lever lets the water on."
 
 [node name="Falls" type="Node3D" parent="." unique_id=1888333238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

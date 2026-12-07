@@ -70,6 +70,12 @@ RUNNER_Y = HURST + BED + 0.02     # where the runner stone's underside is
 WHEEL_AT = (W - 0.3 - 1.0, -1.7, -2.5)       # the wheel's axle, outside the west wall
 WHEEL_R = 2.6
 DOOR_X = -2.8                     # the main door, in the street side
+# Item 69, the works the drive turns (core/blocks/mill_drive.gd), placed in mods/base/blocks/mill.tscn
+# and the set (mods/base/sets/mill_falls.tscn) by these numbers, checked by tools/mill_place.gd:
+SHAFT_AT = (-6.1, -2.2, -2.5)     # the upright shaft: x, its foot's y (in the stone storey, by the wheel's axle), z
+BELT_Y = 1.28                     # the belt's middle over the ground floor, round the shaft and the runner's spindle
+BELT_R = 0.48                     # the shaft's pulley; the spindle's is 0.12 (30 rpm to 120)
+GATE = (1.2, 1.0, 1.8, 2.4)       # the sluice gate: width, height, its stem's length, the crest over the leaf's foot
 
 m = start()
 b = Build("mill")
@@ -436,7 +442,7 @@ for k in range(FLOORS):
 # and the hopper on its horse above it. The runner itself is mill_stones.glb.
 hx, hz = STONES_AT
 b.box((hx, HURST / 2, hz), (2.6, HURST, 2.6), m["timber"], solid=True)
-b.seen.lathe(bl((hx, 0, hz))[:2], [(HURST, 0.62), (HURST + BED, 0.62)], 16, m["millstone"])
+# (the bed stone is its own model since item 69, mill_stone_bed.glb, so the drive can name it)
 for i in range(8):
     a = math.tau * i / 8
     b.box((hx + math.cos(a) * 0.78, HURST + 0.2, hz + math.sin(a) * 0.78), (0.34, 0.4, 0.34), m["timber"], solid=True)
@@ -457,6 +463,7 @@ b.done("The grist mill: four floors of board siding 14 x 12 x 11 m on a sandston
 # --- The water wheel. Zero at the axle; it turns about x.
 m = start()
 w = Build("mill_wheel", solid_name=None)
+w.seen.obj.name = "wheel_mesh"      # (not mill_*: only the scene's node carries the drive's name, item 69)
 HALF = 0.7
 R_IN = 2.05
 for side in (-HALF, HALF):
@@ -481,10 +488,93 @@ w.done("The mill's water wheel: 5.2 m across, 1.4 m wide, 20-sided rims, 16 spok
 # --- The runner stone. Zero at the middle of its underside; it turns about y.
 m = start()
 r = Build("mill_stones", solid_name=None)
+r.seen.obj.name = "runner_mesh"
 r.seen.lathe((0, 0), [(0.0, 0.6), (0.24, 0.6), (0.28, 0.5)], 16, m["millstone"])
 r.seen.lathe((0, 0), [(0.28, 0.12), (0.30, 0.12)], 8, m["dark"])           # the eye
 r.box((0, 0.31, 0), (0.6, 0.06, 0.08), m["iron"])                           # the rynd across the eye
 r.box((0, 0.7, 0), (0.07, 0.8, 0.07), m["iron"])                            # the spindle up to the hopper's shoe
 r.box((0.52, 0.14, 0), (0.12, 0.2, 0.2), m["stone_dark"])                   # a lifting notch, so the turning shows
-r.done("The mill's runner stone, 1.2 m across, with its rynd and spindle. Zero at the middle of its underside; it turns about its own y.",
+# The belt's small pulley on the spindle (item 69): the belt from the shaft (mill_belt in the
+# scene) runs round it at BELT_Y over the floor, the runner's 120 rpm from the shaft's 30.
+PULLEY_Y = BELT_Y - RUNNER_Y
+r.seen.lathe((0, 0), [(PULLEY_Y - 0.1, 0.15), (PULLEY_Y - 0.08, 0.15), (PULLEY_Y - 0.08, 0.12), (PULLEY_Y + 0.08, 0.12),
+                      (PULLEY_Y + 0.08, 0.15), (PULLEY_Y + 0.1, 0.15)], 12, m["iron"])
+r.box((0.1, PULLEY_Y, 0), (0.06, 0.16, 0.04), m["trim"])                     # a white mark on its rim
+r.done("The mill's runner stone, 1.2 m across, with its rynd and spindle and the belt's small pulley (r 0.12 m) on the spindle. "
+       "Zero at the middle of its underside; it turns about its own y. In the scene it is mill_stone_runner (item 69).",
        shots=(("front", 30, 25), ("back", 210, 25)), middle=(0, 0, 0.3))
+
+
+# --- Item 69: the rest of the works, each its own model so the drive (core/blocks/mill_drive.gd)
+# --- can turn or lift it by its node's name in mods/base/blocks/mill.tscn and the set.
+# The bed stone: the fixed one under the runner (mill_stone_bed). Zero at its underside's middle.
+m = start()
+bs = Build("mill_stone_bed", solid_name=None)
+bs.seen.obj.name = "bed_mesh"
+bs.seen.lathe((0, 0), [(0.0, 0.62), (BED - 0.02, 0.62), (BED, 0.58)], 16, m["millstone"])
+bs.seen.lathe((0, 0), [(BED + 0.001, 0.1), (BED + 0.004, 0.1)], 8, m["dark"])      # the eye the spindle comes up through
+for k in range(8):                                                                    # its dressed furrows, seen past the runner
+    a = math.tau * k / 8
+    bs.beam((math.cos(a) * 0.15, BED + 0.003, math.sin(a) * 0.15), (math.cos(a + 0.6) * 0.6, BED + 0.003, math.sin(a + 0.6) * 0.6),
+            0.05, 0.006, m["stone_dark"])
+bs.done("The mill's bed stone, 1.24 m across and 0.3 thick: the fixed stone under the runner, on the hurst. Zero at its underside's middle. "
+        "In the scene it is mill_stone_bed (item 69); it does not move.", shots=(("front", 30, 30), ("back", 210, 30)), middle=(0, 0.15, 0))
+
+# The upright shaft (mill_shaft): from the pit gear below the floor, where the wheel's axle meets
+# it inside the stone storey, up through the ground floor to a bearing under the floor above; the
+# belt's big pulley on it at BELT_Y. Zero at its foot on its axis; it turns about its own y.
+m = start()
+sh = Build("mill_shaft", solid_name=None)
+sh.seen.obj.name = "shaft_mesh"     # (not mill_*: the drive would turn it twice)
+FOOT = SHAFT_AT[1]                                                      # the shaft's foot (game y), its zero
+top = FLOOR - 0.2 - FOOT                                                # to the underside of the floor above
+sh.seen.lathe((0, 0), [(0.0, 0.14), (top, 0.14)], 8, m["timber"])   # eight-sided, so its turning shows
+for y in (0.15 - FOOT, top - 0.15):                                      # iron bands at the floor and at the top
+    sh.seen.lathe((0, 0), [(y - 0.06, 0.16), (y + 0.06, 0.16)], 8, m["iron"])
+sh.seen.lathe((0, 0), [(0.25, 0.7), (0.4, 0.7), (0.5, 0.25)], 16, m["iron"])     # the crown gear at its foot
+for k in range(16):
+    a = math.tau * k / 16
+    sh.box((math.cos(a) * 0.72, 0.3, math.sin(a) * 0.72), (0.1, 0.12, 0.1), m["iron"])
+py = BELT_Y - FOOT                                                      # the big pulley: rim, four arms, hub
+sh.seen.lathe((0, 0), [(py - 0.1, 0.52), (py - 0.08, 0.52), (py - 0.08, BELT_R), (py + 0.08, BELT_R), (py + 0.08, 0.52), (py + 0.1, 0.52)], 20, m["iron"])
+for k in range(4):
+    a = math.tau * k / 4
+    sh.beam((math.cos(a) * 0.15, py, math.sin(a) * 0.15), (math.cos(a) * (BELT_R - 0.04), py, math.sin(a) * (BELT_R - 0.04)), 0.06, 0.05, m["iron"])
+sh.seen.lathe((0, 0), [(py - 0.12, 0.2), (py + 0.12, 0.2)], 8, m["iron"])
+sh.box((BELT_R - 0.02, py, 0), (0.05, 0.17, 0.05), m["trim"])           # a white mark on the rim
+sh.done("The mill's upright shaft, %.1f m, eight-sided timber with iron bands, the crown gear at its foot (in the stone storey) and the belt's "
+        "big pulley (r %.2f m) at %.2f m over the ground floor. Zero at its foot on its axis; it turns about its own y. In the scene it is mill_shaft "
+        "(item 69)." % (top, BELT_R, BELT_Y), shots=(("front", 30, 15), ("back", 210, 15)), middle=(0, top / 2, 0))
+
+# The sluice gate (mill_gate): a timber leaf in iron guides low in the dam's upstream face,
+# under the pool; it lifts on its iron stem. Zero at the leaf's foot, in the middle of its
+# face; it lifts along its own y. The frame it slides in is mill_headgate.glb (not named mill_*:
+# it does not move).
+m = start()
+g = Build("mill_gate", solid_name=None)
+g.seen.obj.name = "gate_mesh"       # (not mill_*: the drive would lift it twice)
+GW, GH = GATE[0], GATE[1]
+for k in range(5):                                                      # five planks, a dark joint between
+    g.box((0, GH * (k + 0.5) / 5, 0), (GW, GH / 5 - 0.012, 0.12), m["timber"])
+for y in (0.15, GH / 2, GH - 0.15):                                     # iron straps across
+    g.box((0, y, -0.065), (GW + 0.02, 0.08, 0.02), m["iron"])
+g.box((0, GH + 0.1, 0), (0.3, 0.2, 0.14), m["iron"])                   # the stem's shoe
+g.box((0, GH + 0.2 + GATE[2] / 2, 0), (0.07, GATE[2], 0.07), m["iron"])          # the stem, up to the headstock
+g.done("The mill's sluice gate: a timber leaf %.1f x %.1f m with iron straps and its stem; zero at the leaf's foot; it lifts along its own y. "
+       "In the set it is mill_gate (item 69), low in the dam's upstream face, under the pool." % (GW, GH), shots=(("front", 180, 10), ("back", 0, 10)),
+       middle=(0, GH, 0))
+
+m = start()
+hg = Build("mill_headgate", solid_name=None)
+hg.seen.obj.name = "headgate_mesh"
+for dx in (-GW / 2 - 0.08, GW / 2 + 0.08):                              # the guides, from the bed to the crest
+    hg.box((dx, (GATE[3] - 0.3) / 2, 0.05), (0.14, GATE[3] + 0.3, 0.18), m["iron"])
+hg.box((0, GH / 2, 0.08), (GW, GH, 0.04), m["dark"])                    # the culvert's mouth behind the leaf
+hg.box((0, -0.1, 0.0), (GW + 0.5, 0.2, 0.3), m["iron"])                 # the sill
+hg.box((0, GATE[3] + 0.45, 0.05), (GW + 0.6, 0.12, 0.3), m["iron"])    # the headstock on the crest, on two legs
+for dx in (-GW / 2 - 0.2, GW / 2 + 0.2):
+    hg.box((dx, GATE[3] + 0.2, 0.05), (0.1, 0.5, 0.1), m["iron"])
+hg.seen.lathe(bl((0, 0, 0.05))[:2], [(GATE[3] + 0.6, 0.32), (GATE[3] + 0.64, 0.32)], 12, m["iron"])     # the handwheel
+hg.done("The mill's headgate frame: iron guides up the dam's upstream face from the bed to the crest, the culvert's dark mouth, the sill, "
+        "and the headstock with its handwheel on the crest. Zero at the leaf's foot (as mill_gate). It does not move.",
+        shots=(("front", 180, 10), ("back", 0, 10)), middle=(0, 1.5, 0))
