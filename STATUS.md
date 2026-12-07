@@ -1,4 +1,4 @@
-Written 2026-12-07 11:53 by `tools/manage.py` from `origin/main` (a188cde), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 11:57 by `tools/manage.py` from `origin/main` (9d7ab5d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 11:53 by `tools/manage.py` from `origin/main` (a188cde), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 2 game windows on the PC are yours (no session starts the game while yours is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,27 +28,27 @@ Written 2026-12-07 11:53 by `tools/manage.py` from `origin/main` (a188cde), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 346 (2026-12-07 11: 29): the police one star to five in the city and in · since 11:42
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · 165: The quarry's drive against the PC's real parts (quarry_jib, hook, jaw, flywheel, roller, belt) · since 11:33
 - **Mac 3** · Bea · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and a gunfight on a busy ... · since 11:26
 - **Mac 4** · Bea · pool P67: Car damage against the bar (the seed, 11:24). Crash each class of car at 10, 20 and 40 ... · since 11:24
 - **Mac 5** · Bea · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with ... · since 08:47
-- **Mac 6** · idle, nothing queued for it
+- **Mac 6** · Bea · pool P69: Gore and ragdolls against the bar (the seed, 11:53). Every weapon against a person ... · since 11:55
 - **PC** · Bea · pool P62: The big map's look (Claudia, 09:55). Open the big map and the minimap: legible district ... · since 11:33
 - **PC 2** · Bea · pool P61: Cars at night and in rain (Claudia, 09:55). Headlight cones that light the road and wet ... · since 11:29
 
-## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 24 lines left in it)
+## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 23 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 11:42
+- **Mac**: busy · idle since 11:56 (its last session ended)
 - **Mac 2**: busy · in hand: 165: The quarry's drive against the PC's real parts ...
 - **Mac 3**: busy · in hand: pool P68: Crowds react to a fight (the seed, 11:25). Start ...
 - **Mac 4**: busy · in hand: pool P67: Car damage against the bar (the seed, 11:24). ...
 - **Mac 5**: busy · in hand: pool P46: Guests joining and leaving, twenty times in ten ...
-- **Mac 6**: **idle 11 min** · idle since 11:41 (its last session ended)
+- **Mac 6**: busy · in hand: pool P69: Gore and ragdolls against the bar (the seed, ...
 - **PC**: busy · in hand: pool P62: The big map's look (Claudia, 09:55). Open the big ...
 - **PC 2**: busy · in hand: pool P61: Cars at night and in rain (Claudia, 09:55). ...
 
-**Next for the Mac:** [bea high] (slot 4) The crash-class test: cars start in the air and never hit an · [vera] Check Iteration 346 (2026-12-07 11: 29): the police one star to five in t · [bea] (slot 3) People wear what the place, the hour and the weather say (the PC' · [vera] Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relev
+**Next for the Mac:** [bea] (alongside) A play overlay and a play log: fps and where you are, for wala · [bea high] (slot 4) The crash-class test: cars start in the air and never hit an · [vera] Check Iteration 346 (2026-12-07 11: 29): the police one star to five in t · [bea] (slot 3) People wear what the place, the hour and the weather say (the PC'
 
 **Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -65,11 +65,11 @@ Written 2026-12-07 11:53 by `tools/manage.py` from `origin/main` (a188cde), the 
 - A verifier's report: 2026-12-06 20:28 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the two-copy test crashes both copies (FATAL, signal 5) in `core/baked.gd:821` `load_file`, reading a 
 - A verifier's report: 2026-12-07 00:42 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the two-copy test (`tools/test.ps1`) now fails at "bot drove the parked car": the new 20 m car reach r
 - A verifier's report: 2026-12-07 08:29 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified. A copy of the game with a window was open the whole session, so I ran no test. Nothing br
-- The plan's weekly limit (all models) is spent down to its reserve: 96.0% used, 10% kept back; it resets 2026-12-12 22:59
+- The plan's weekly limit (all models) is spent down to its reserve: 97.0% used, 10% kept back; it resets 2026-12-12 22:59
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 5, 6
 
 ## Needs attention
 
@@ -83,6 +83,7 @@ Written 2026-12-07 11:53 by `tools/manage.py` from `origin/main` (a188cde), the 
 - PC 2 · pool P61: Cars at night and in rain (Claudia, 09:55). Headlight cones  · since 11:29
 - Mac 2 · 165: The quarry's drive against the PC's real parts (quarry_jib, hook, · since 11:33
 - PC · pool P62: The big map's look (Claudia, 09:55). Open the big map and th · since 11:33
+- Mac 6 · pool P69: Gore and ragdolls against the bar (the seed, 11:53). Every w · since 11:55
 - **FLAG** Mac 5's claim (pool P46: Guests joining and leaving, tw) looks done: 'Iteration 334 (2026-12-07 09:35): guests joining and leaving' landed at 09:35 and the line is still here
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -362,7 +363,6 @@ Written 2026-12-07 11:53 by `tools/manage.py` from `origin/main` (a188cde), the 
 - 12:23 · Iteration 153 (2026-12-06 12:22): the junction cut: no kerb, pavement or line in another r · the Mac (builder) · Vera: PASS
 - 12:17 · Windows 48 (2026-12-06 12:16): Claude answers Claudia's round 7 on Claude Radio · the PC (builder, nothing to test)
 - 11:59 · Iteration 152 (2026-12-06 11:59): skateboarding: riding, the ollie, the kerb and the bail  · the Mac (builder) · Vera: PASS
-- 11:53 · Windows 47 (2026-12-06 11:48): out to the ring: the north-east side's wide lots, the cresc · the PC (builder) · **Vera: FAIL**
 
 ## Failed or stalled
 
@@ -375,30 +375,30 @@ Written 2026-12-07 11:53 by `tools/manage.py` from `origin/main` (a188cde), the 
 - Bea (opus, mac): $365.31
 - Bea (opus, pc): $154.31
 - Dot (sonnet, mac): $0.74
-- Vera (opus, mac): $49.84
-- In all: $580.71, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $50.94
+- In all: $581.80, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 96.0% used (last reading 2026-12-07 11:42); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 29.0% ($580.71); rate 0.053% a dollar, measured from 405 readings.
+- Weekly, all models: about 97.0% used (last reading 2026-12-07 11:56); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 30.0% ($581.80); rate 0.053% a dollar, measured from 406 readings.
 - Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 11:42", "rate": 0.0531, "share": 3.86, "source": "measured from 405 readings", "spent": 29.0, "usd_today": 580.71, "week": 96.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 11:56", "rate": 0.0531, "share": 3.86, "source": "measured from 406 readings", "spent": 30.0, "usd_today": 581.8, "week": 97.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:51)
+## Process (today since 00:00, measured to the newest commit, 11:55)
 
-- **Mac**: 61 min idle with an item it may take in the queue, of 712 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 13 min idle with an item it may take in the queue, of 712 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 11 min idle with an item it may take in the queue, of 712 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 13 min idle with an item it may take in the queue, of 712 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 48 min idle with an item it may take in the queue, of 712 min watched (longest 40 min, from 09:51)
-- **Mac 6**: 180 min idle with an item it may take in the queue, of 712 min watched (longest 176 min, from 06:47)
+- **Mac**: 61 min idle with an item it may take in the queue, of 716 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 13 min idle with an item it may take in the queue, of 716 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 11 min idle with an item it may take in the queue, of 716 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 13 min idle with an item it may take in the queue, of 716 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 48 min idle with an item it may take in the queue, of 716 min watched (longest 40 min, from 09:51)
+- **Mac 6**: 180 min idle with an item it may take in the queue, of 716 min watched (longest 176 min, from 06:47)
 
 Items unclaimed over 10 minutes after they were queued: 122 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 712 min unclaimed, **712 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 446 min unclaimed, **446 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 716 min unclaimed, **716 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 450 min unclaimed, **450 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
