@@ -469,8 +469,10 @@ func hit_body(body: Node, fig: Node, wear: Dictionary, amount: float, info: Dict
 				_wound(body, part_name, "opened", info["at"], weapon_id)
 				r["fatal"] = r["fatal"] or bool(opens.get("fatal", false))
 				r["bleed"] = float(r["bleed"]) + float(opens.get("bleed", 0.0))
+	# Holes are gore too: with base:gore off a round hurts but leaves no mark (item 184; before it,
+	# holes were drawn whatever the rule said).
 	var w = info.get("wound")
-	if w is Dictionary and str(w.get("part", "")) != "" and r["severed"] != str(w["part"]):
+	if w is Dictionary and str(w.get("part", "")) != "" and r["severed"] != str(w["part"]) and bool(Rules.get_value("base:gore", true)):
 		_wound(body, str(w["part"]), "in" if bool(w["through"]) else "lodged", w["in"], weapon_id)
 		if bool(w["through"]):
 			_wound(body, fig.part_at(w["out"]), "out", w["out"], weapon_id)
@@ -1202,6 +1204,8 @@ func _wounded(peer: int, entity: String, part: String, kind: String, at: Vector3
 		fig.chunks_made.clear()
 		fig.pulped = false
 		return
+	if not bool(Rules.get_value("base:gore", true)):
+		return                     # (the host's rule, which every guest holds: core/rules.gd. The host sends none with it off; this keeps a guest clean of any that crossed with the switch)
 	wounds_seen += 1
 	if kind == "opened":
 		fig.open_part(part, multiplayer.is_server())       # (the host's own already burst when it happened)

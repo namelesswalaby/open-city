@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 180: watch the recording of a guest's first play, list what went wrong · .test/capture_0912/ (transcript, frames), NOW.md, DEVLOG.md · since 2026-12-07 15:05
 - Mac 6 · item 173: people on a moving train run in place (stride from speed against what carries the body) · core/ (person, player, NPC animation, footsteps), tools/ (its check) · since 2026-12-07 15:00
-- Mac 4 · item 184: does the gore switch work, end to end · core/ (where gore reaches the screen), mods/base/rules/ (the gore rule), tools/ (its check) · since 2026-12-07 14:56
 - PC 2 · pool P81: Fog and storm at five places, against the bar (the seed, 14:55). With `--weather=fog` and `--weather ... · the files its item names · since 2026-12-07 14:56
 - Mac 3 · item 185: objects by rule, job 1, the kind table and the rule (read by nothing yet) · core/kinds.gd, mods/base/kinds/, mods/base/materials/, one-word edits in props/ and street/, mods/base/movement/on_foot.json (sit), tools/kinds.gd, docs/objects.md · since 2026-12-07 14:59
 

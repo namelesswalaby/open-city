@@ -14,7 +14,7 @@ extends Node
 ## part is cut, and goes when the part does. Seen on every machine (the figure's lists are);
 ## nothing here is sent. Every size and colour is in mods/base/gore/wounds.json (a mod's own
 ## gore/wounds.json is laid over it, key by key). The rule base:gore off means nothing is
-## opened or blown apart in the first place (core/combat.gd); holes are still drawn.
+## opened, blown apart or holed in the first place (core/combat.gd; holes too, from item 184).
 ##
 ## The shapes are plain low-poly boxes, discs and lumps in the game's own look (core/look.gd),
 ## built here at run time: no model to load, nothing to swap but the numbers. For a modder who

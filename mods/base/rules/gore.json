@@ -1,1 +1,1 @@
-{ "name": "Gore", "type": "bool", "default": true, "help": "Body parts can be shot off, with blood. Off: people are hurt and die in one piece." }
+{ "name": "Gore", "type": "bool", "default": true, "help": "Body parts can come off, wounds show and blood is spilt. Off: people are hurt, die and fall in one piece, unmarked. The host's choice holds for everyone." }

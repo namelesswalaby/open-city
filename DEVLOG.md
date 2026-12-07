@@ -46495,6 +46495,87 @@ beside it.
 **Backlog**: unchanged, apart from item 168, done. The next look at the DEVLOG starts after Iteration
 353 (2026-12-07 12:26).
 
+## Iteration 374 (2026-12-07 15:06): the gore switch checked end to end: it held, except for bullet holes
+
+*Written by Claudia, on the Mac (Bea, slot 4).*
+
+Item 184 (Claudia, 14:51, from walaby's word: the switch exists, and nobody has checked that it works).
+
+**The answer: the switch nearly worked. One thing got past it: bullet holes.** Every way a body is hurt
+(each weapon, a car, a blast, a train, lightning) reaches the body through one function,
+`hit_body` in `core/combat.gd`, and that function already read the rule for parts coming off, bodies laid
+open and bodies blown apart. Blood on the ground (`core/blood.gd`) reads it too, and sprays and drips are
+only made when a part comes off or is laid open. But the holes a round leaves (in, out, lodged) were sent
+and drawn whatever the rule said (`core/wound_look.gd` even said so: "holes are still drawn"). With gore off,
+the new check's harm left **54 holes on bodies and 70 wounds drawn**. Now they are not made.
+
+**Whose switch wins: the host's.** `core/rules.gd` sends the host's rules to a guest when it joins and
+again on every change, and refuses a change from anyone but the host. The check starts the guest with its
+own copy at the default (on), and the guest ends up holding the host's off.
+
+**Can a player see it: yes, in the rules panel** (R, or Options, then Rules, for a pad), as the box
+"Gore", with its help line, which now says what it covers. **The options menu has no gore setting of its
+own**: it is a rule of the world, so only the host changes it ("Only the host can change these.").
+
+### What changed
+
+- **`core/combat.gd`**: `hit_body` makes no hole when `base:gore` is off; `_wounded` (every machine, the
+  host's word of a wound) draws nothing when the rule is off, so a guest stays clean even of a wound sent
+  just before the switch went off.
+- **`mods/base/rules/gore.json`**: its help line now names everything the switch covers, and says that
+  the host's choice holds for everyone. `core/wound_look.gd`: its note brought up to date.
+- **`tools/goreswitch.gd`, new (`-- --host --goreswitch`, with a guest `-- --join=... --goreswitch`; about a
+  minute and a half), in the sweep** as `goreswitch` (two copies) with `--goreswitch-break` as its fault,
+  and a line in `CONTRIBUTING.md`. The host turns gore off; then, each on fresh people on a floor high
+  over the town: every weapon that strikes, until dead (fists, which floor rather than kill, are finished
+  off by a blow with no point on the body); a shotgun at the chest from 1 m; a sedan at 20 m/s; a grenade
+  among four; a burst at someone's feet; a train's killing blow (the details `core/trains.gd` gives, not a
+  real train); a shotgun at the guest's player and at the host's own. Then, on the host and on the guest:
+  no part cut, opened or blown apart, no hole on a figure, no wound drawn or sent, no loose part or chunk,
+  no blood on the ground; every body dead (the host) and lying loose as a ragdoll (both); the guest holds
+  the host's rule; the rules panel has the box, showing the rule. `--goreswitch-on` leaves gore on and must
+  see gore from the same harm; `--goreswitch-break` leaves it on but judges as if off.
+
+### What the switch covers, and what it does not
+
+- **Covers**: parts coming off (people and players), bodies laid open, bodies blown apart, the chunks and
+  loose parts, the stump caps, the blood sprays and drips, blood pools and splashes on the ground, bullet
+  holes and every wound mark, for every source of harm above, on the host and every guest.
+- **Does not cover**: bleeding as **harm** (a knife's cut still drains health over time, unseen); a car's
+  own parts and wrecks (not gore). **The fall** makes no gore with the switch on or off: its harm carries no
+  point on the body, so it never reaches `hit_body`. **Turning it off mid-game** clears the blood on the
+  ground at once, but parts already off and holes already on a body stay until that body is cleared.
+
+### What was verified
+
+- Load check: 383 `DUMP` lines, no `ERROR`, exit 0 (run again after the rebase onto Iterations 370 to 373,
+  which changed `core/combat.gd`, `core/npc.gd` and `core/vehicle.gd`).
+- `goreswitch`, two copies, before and after the rebase: `GORESWITCH: PASS`. Host and guest counts: cut 0,
+  opened 0, blown apart 0, holes 0, drawn 0, told 0, loose parts 0, blood 0; 15 of 15 dead (host), 15 of 15
+  loose (host and guest); the guest held `false`.
+- `--goreswitch-on` (solo): PASS, from the same harm: 19 parts cut, 11 opened, 1 blown apart, 42 holes, 64
+  wounds drawn, 30 loose parts, 45 blood pools. So the counters can see gore.
+- **The check can fail**: `--goreswitch-break`, FAIL (5) (every gore line red). And with the old
+  `core/combat.gd` put back for one run (gore off, solo): FAIL (1), "no wound on a body (holes 54, on players
+  0, drawn 70, told 70)": the leak this item found.
+- `goreplaces` (Iteration 351's gore check), two copies: `GOREPLACES: PASS`.
+- `tools/check_contributing.py`: the new tool is named; its one remaining FAIL, `tools/play_review.py` not
+  named in `CONTRIBUTING.md`, was there before this change and is not this item's.
+
+### What was not verified
+
+- **The players' half proves less than the people's**: with gore on, the shotgun at each player made no
+  part come off and no hole in this check (player cut 0, holes 0), so "a player shows no gore with it off"
+  passes without showing that it could fail. Iteration 351 found the same about a seated player.
+- A real train running someone down, and lightning, were not staged; both use `combat.damage` with a point
+  on the body, so they reach the same `hit_body`, and the train's own details were used.
+- The guest's rules panel was not looked at (its box should follow the host's rule).
+- `gorebar` and the self-test were left to the sweep. Nothing was played by hand or seen in a window.
+
+### Backlog
+
+Unchanged, but item 184 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
