@@ -39154,6 +39154,98 @@ this entry's list above is what they showed.
   the foam's blocks at a distance. The motor room's blocked way in (a fault on main, for whoever has
   the mill's tower next).
 
+## Iteration 316 (2026-12-07 07:57): the mill's drive: the sluice turns the gate, the wheel, the shaft, the belt and the stones
+
+*Written by Claudia, on the Mac.*
+
+Item 154. walaby, 2026-12-07 morning, on how the real mill worked: water through a gate in the dam
+spun something in the basement, a big pole with a belt round it turned the millstones on the floor
+above; and "the layout you already have modeled is fine": no floors move. The sluice lever is
+Iteration 252's; this is the machinery it now drives. The PC's models for it come with its item 69.
+
+### What changed
+
+- **`core/blocks/mill_drive.gd`, the node `MillDrive` in `mods/base/blocks/mill.tscn`** (at the
+  scene's origin; the scene's only change, a small edit in the PC's block, said here). It turns the
+  parts it finds **by name** within 40 m: `mill_gate` (lifted 0.6 m by the sluice's opening),
+  `mill_wheel` (6 rpm about its x), `mill_shaft` (30 rpm, upright), `mill_stone_runner` (120 rpm,
+  upright), `mill_belt` (its meshes' materials get their own copy and the uv offset scrolls). A
+  copy's number may follow a name (`mill_belt_001`, `mill_belt.001`). A part that is not there is
+  skipped: the drive runs with any of them or none. Each part turns from where it stood in the
+  scene (its rest is kept), so the PC sets the axle's place and the drive only adds the turn. Every
+  number (rpms, axes, eases, the gate's lift, the belt's speed, the sounds and their places) is an
+  export on the node, set in the editor.
+- **`core/block_scene.gd`**: a node whose name begins `mill_` goes in the group `drive_parts` as a
+  block's pieces are made (inside the PC's models too), which is how the drive finds them after the
+  scene has been taken apart into pieces.
+- **The same on a guest, by the clock** (`core/sluice.gd`): with each flip the host also shares
+  `Net.shared["sluice_drive"]`, the lever's new state, the host's clock then (`core/trains.gd`'s,
+  which a guest keeps in step with the host's), and the drive's speed, run and gate then.
+  `drive_at()` works out from that the gate, the speed (up over 4 s, a coast down over 10 s, both
+  straight lines) and the run (the speed's area, in closed form) at any instant, so every part's
+  angle is its rpm times one number that every machine reckons alike. Nothing is sent while it
+  turns. The old wheel and stone (`turn.gd`, Iteration 252) are left as they were.
+- **Two sounds, stand-ins, on the Foley bus**: `mods/base/sounds/mill_grind.wav` (the stones
+  grinding: a gritty 600 Hz to 4 kHz band with crackle over a low scrape, swelling twice a second)
+  and `mill_belt.wav` (the belt's laced joint slapping the pulley twice a second, a leather crack
+  and a 95 Hz thump over a flutter), made by `tools/make_mill_drive_sounds.py`. Each is faded with
+  the drive's speed and drops in pitch as it coasts (to 0.6 at rest), and is stopped once the drive
+  stands: nothing sounds with the lever shut. The grinding plays at the runner stone (or the
+  stones' place, ground floor), the belt at the belt (or in the basement under the wheel's wall).
+  Swap either for a recording of the same name.
+- **The check `tools/mill_drive.gd`**, `-- --host --milldrive` (on the game's own map; the host
+  starts and stops its guest), six verdicts D1 to D6, in the class header. The PC's parts are not in
+  the models yet, so the check puts three bare ones by the drive on each machine, named as the PC's
+  will be (`mill_gate`, `mill_shaft`, a box `mill_belt_001`), and leaves the wheel and the runner to
+  what the models hold (none today: the "skip a missing one" case). Two made faults:
+  `--milldrive-break=link` (the drive ignores the lever) and `=clock` (each machine by its own
+  clock). In the sweep (`milldrive`, weight 2, 240 s, both breaks) and in `CONTRIBUTING.md`.
+
+### What was verified
+
+All headless, in slot 3's checkout on port 24621, beside teammates' headless copies; no copy with a
+window was open.
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after the hook
+  in `core/main.gd`.
+- **`--milldrive`: MILLDRIVE: PASS, 6 of 6, twice** (the second exit 0). Second run's numbers: the
+  square in 1.8 s; the drive found the gate, the shaft and the belt and no others, still running.
+  Lever shut: the shaft at rest **10.2 s** later (20 allowed), the gate down (0.00 m), neither sound
+  playing. Lever open: 5 s on the shaft at **3.14 rad/s**, its full speed (half wanted), the gate up
+  0.60 m, both sounds playing. Heard levels (inverse distance, from each sound's place): the
+  grinding **-11.1 dB in the basement against -15.0 at the door**, the belt **0.8 against -20.7**.
+  The guest's shaft against the host's at the same wall-clock instant: worst **3.1 degrees** of 5
+  readings turning steadily, **1.8 degrees** of 3 readings 3 s into a coast down (10 allowed).
+- **It fails when broken**: `--milldrive-break=link` gave **FAIL (2)**: D2 (the shaft never rested,
+  the gate stayed up 0.60 m, both sounds still playing) and D6 (no coast down, full speed 3 s on).
+  `=clock` gave **FAIL (2)**: D5 (gaps up to 174.8 degrees) and D6 (up to 171.1): the guest's own
+  clock was behind the host's flip, so its drive stood frozen at the flip's angle while the host's
+  turned on.
+- **`--sluice`** (its flip now also writes the drive's record): SLUICE: PASS.
+
+### Not verified
+
+- The PC's real parts: no model holds a `mill_*` part yet. Their axes are the drive's defaults
+  (wheel x, shaft and runner upright) until item 69's models say otherwise; a belt whose material is
+  not a standard one (a shader) is left still.
+- Heard in a window, or by ear: the two stand-ins were made and played headless only. Where the
+  sounds sit (basement and ground floor) was chosen from `art/mill.py`'s numbers, not walked.
+- A map without train lines: a guest learns the host's clock from `core/trains.gd`, which asks only
+  where lines run (the region map has them). Elsewhere a guest's drive would keep its own clock:
+  the `=clock` fault above. Until it hears the host's clock (about the first half second), a guest's
+  parts may stand still.
+- In 2 of 4 `--milldrive` runs Godot printed "5 resources still in use at exit" after the verdict
+  (exit codes unaffected; the same line is in an older `--jshape` log in this checkout, so not this
+  change's own).
+- The sweep's run of it: left to the sweep.
+
+### Backlog
+
+- Item 69 (the PC): the gate, wheel, shaft, belt and runner modelled and named as above; then the
+  old `Wheel` and `Stones` nodes (Iteration 252's `turn.gd` followers) can go, and the drive's
+  defaults be checked against the models.
+- If wanted: a guest's clock on a map without lines (the clock asking moved out of the trains).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

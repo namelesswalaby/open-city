@@ -1,8 +1,9 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/turn.gd" id="turn"]
 [ext_resource type="Script" path="res://core/blocks/sluice.gd" id="sluice"]
+[ext_resource type="Script" path="res://core/blocks/mill_drive.gd" id="drive"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill.glb" id="mill"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_wheel.glb" id="wheel"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_stones.glb" id="stones"]
@@ -102,6 +103,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 26)
 script = ExtResource("sluice")
 metadata/pad = false
 metadata/about = "The sluice lever (item 107): on the ground floor by the wheel's wall, the use key shuts the water off the wheel or lets it on (core/blocks/sluice.gd, core/sluice.gd). What follows it has the metadata sluice = \"mill\": the wheel, the runner stone, their sounds, the meal. A stand-in is drawn until a child named Model is put in."
+
+[node name="MillDrive" type="Node3D" parent="."]
+script = ExtResource("drive")
+metadata/pad = false
+metadata/about = "The mill's drive (item 154): the sluice's gate, the wheel, the shaft, the belt and the runner stone, found by their names (mill_gate, mill_wheel, mill_shaft, mill_belt, mill_stone_runner) in the block's models or nodes, turned by the sluice lever's state and the host's clock (core/blocks/mill_drive.gd). A part not there is skipped. The grinding and the belt's slap are mods/base/sounds/mill_grind.wav and mill_belt.wav: swap them for recordings of the same name."
 
 [node name="Lights" type="Node3D" parent="."]
 

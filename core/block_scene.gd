@@ -263,11 +263,14 @@ static func pieces_more(job: Dictionary, usec: int) -> bool:
 ## A node given the metadata "grind" in the editor (an Array of polylines, each an Array of
 ## Vector3 in that node's own space) is an edge a board grinds (core/skate.gd).
 ## Since item 107, a node with the metadata "sluice" (a sluice's id) follows that sluice
-## (core/sluice.gd): it goes in the group "sluice_followers".
+## (core/sluice.gd): it goes in the group "sluice_followers". Since item 154, a node whose name
+## begins "mill_" goes in "drive_parts", for a mill's drive to find (core/blocks/mill_drive.gd).
 static func _mark_grinds(node: Node) -> void:
 	if node.has_meta("grind"):
 		node.add_to_group("grinds")
 	if node.has_meta("sluice"):
 		node.add_to_group("sluice_followers")
+	if String(node.name).begins_with("mill_"):
+		node.add_to_group("drive_parts")         # (item 154: a mill drive turns the ones it knows by name, core/blocks/mill_drive.gd)
 	for c in node.get_children():
 		_mark_grinds(c)

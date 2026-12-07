@@ -14,11 +14,22 @@ extends Node
 ## `run` value (core/blocks/turn.gd) is given 0 to 1, easing over the lever's ease_seconds; an
 ## AudioStreamPlayer3D fades by the same amount and is paused once still; particles emit only
 ## while the water is on.
+##
+## The mill's drive (item 154, core/blocks/mill_drive.gd) is kept by the clock instead, so that a
+## guest's shaft stands at the host's angle: with each flip the host also shares
+## Net.shared["sluice_drive"], id -> [open, the host's clock then, the drive's speed then (0 to 1),
+## its run then (seconds at full speed since the clock's start), the gate's opening then]. From
+## that and the clock (core/trains.gd's, the host's on every machine) drive_at() gives every
+## machine the same gate, speed and run at the same instant; nothing else is sent.
 
 const DEFAULT_EASE := 2.5
+## The drive's eases when no MillDrive of that id stands on the host (core/blocks/mill_drive.gd has its own).
+const DRIVE_DEFAULTS := {"up_seconds": 4.0, "down_seconds": 10.0, "gate_seconds": 1.5}
 
 var main: Node
 var no_reach := false           # tools/sluice.gd --sluice-break=reach: the reach check off (S5 must FAIL)
+var drive_unlinked := false     # tools/mill_drive.gd --milldrive-break=link: the drive no longer follows the lever (must FAIL)
+var drive_own_clock := false    # --milldrive-break=clock: each machine's drive by its own clock, not the host's (must FAIL)
 var flips := 0                  # host: sluices flipped (for the checks)
 var last_answer: Dictionary = {}    # host: peer -> what it said to their last request ("" = done)
 var _asked: Dictionary = {}     # host: peer -> the time of their last request that was heard (ms)
@@ -28,7 +39,10 @@ var _prompt: Label
 
 func setup(m: Node) -> void:
 	main = m
-	no_reach = "--sluice-break=reach" in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	no_reach = "--sluice-break=reach" in args
+	drive_unlinked = "--milldrive-break=link" in args
+	drive_own_clock = "--milldrive-break=clock" in args
 	var layer := CanvasLayer.new()
 	layer.layer = 3
 	add_child(layer)
@@ -100,6 +114,11 @@ func try_flip(peer: int, id: String) -> String:
 			near = true
 	if not near:
 		return "Stand at the sluice lever."
+	var t := clock()
+	var was := drive_at(id, drive_params(id), t)
+	var drives: Dictionary = (Net.shared.get("sluice_drive", {}) as Dictionary).duplicate()
+	drives[id] = [not running(id), t, float(was["speed"]), float(was["run"]), float(was["gate"])]
+	Net.share("sluice_drive", drives)
 	var all: Dictionary = (Net.shared.get("sluices", {}) as Dictionary).duplicate()
 	if running(id):
 		all[id] = false
@@ -174,3 +193,44 @@ func _follow(delta: float) -> void:
 			p.stream_paused = f <= 0.001
 		elif node is CPUParticles3D or node is GPUParticles3D:
 			node.set("emitting", target > 0.5)
+
+
+# --- the drive's clock (item 154) ---
+
+## Seconds on the host's clock (core/trains.gd keeps a guest's in step with it); this machine's
+## own until a guest has heard the host's.
+func clock() -> float:
+	if not drive_own_clock and main != null and main.get("trains") != null and main.trains.clock_known():
+		return main.trains.now()
+	return Time.get_ticks_usec() / 1000000.0
+
+
+## The eases of the drive with this id: a MillDrive's own where one stands here, else the defaults.
+func drive_params(id: String) -> Dictionary:
+	for n in get_tree().get_nodes_in_group("mill_drives"):
+		if is_instance_valid(n) and str(n.id) == id:
+			return {"up_seconds": float(n.up_seconds), "down_seconds": float(n.down_seconds), "gate_seconds": float(n.gate_seconds)}
+	return DRIVE_DEFAULTS
+
+
+## The drive at clock time t: "gate" its opening, "speed" 0 to 1 of full speed, "run" seconds at
+## full speed since the clock's start (every part's angle is its rpm times this), "open" the lever.
+## The speed eases in a straight line (up over up_seconds, down over down_seconds), so its run
+## is that line's area, in closed form: the same on every machine for the same t.
+func drive_at(id: String, p: Dictionary, t: float) -> Dictionary:
+	var rec = (Net.shared.get("sluice_drive", {}) as Dictionary).get(id)
+	if drive_unlinked or not (rec is Array and (rec as Array).size() >= 5):
+		var on := drive_unlinked or running(id)
+		return {"open": on, "gate": 1.0 if on else 0.0, "speed": 1.0 if on else 0.0, "run": t if on else 0.0}
+	var r: Array = rec
+	var on := bool(r[0])
+	var dt := maxf(0.0, t - float(r[1]))
+	var f0 := float(r[2])
+	var target := 1.0 if on else 0.0
+	var ease := maxf(0.05, float(p.get("up_seconds", 4.0) if on else p.get("down_seconds", 10.0)))
+	var rate := 1.0 / ease
+	var tau := minf(dt, absf(target - f0) / rate)
+	var s := signf(target - f0)
+	var run := float(r[3]) + f0 * tau + s * rate * tau * tau / 2.0 + target * (dt - tau)
+	var gate := move_toward(float(r[4]), target, dt / maxf(0.05, float(p.get("gate_seconds", 1.5))))
+	return {"open": on, "gate": gate, "speed": move_toward(f0, target, dt * rate), "run": run}
