@@ -334,6 +334,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+63. [vera] **Check Windows 101 (2026-12-07 02: 05): Stanehollow, step 3: the stone rows, on their seven squares** (pushed 02:04, af7cdb3; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show af7cdb3`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 64. [vera] **Check Windows 99 (2026-12-07 01: 40): the metro's open stations, Yards and College Hill: platforms ...** (pushed 01:40, 67f3778; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 67f3778`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 

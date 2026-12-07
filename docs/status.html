@@ -14,8 +14,8 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 .Yes{color:var(--yes)}.No{color:var(--no)}.Cant{color:var(--tell)}details{margin:.6em 0}summary{cursor:pointer;font-weight:600;font-size:1.05em}a{color:inherit}
 </style></head>
 <body><main>
-<!-- written 2026-12-07 02:00 -->
-<p class="top">Written 2026-12-07 02:00 by <code>tools/manage.py</code> from <code>origin/main</code> (6efb115), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
+<!-- written 2026-12-07 02:05 -->
+<p class="top">Written 2026-12-07 02:05 by <code>tools/manage.py</code> from <code>origin/main</code> (b69d738), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
 <p><b>On your phone:</b> <a href="https://namelesswalaby.github.io/open-city/status.html">https://namelesswalaby.github.io/open-city/status.html</a> (the same report, reloading itself every minute)</p>
 <h1>Status</h1>
 <section class="you"><h2>For you</h2>
@@ -48,10 +48,10 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li><b>Mac 4</b> · Bea · item 134, metro L10: the quarry branch's trains, College Hill, the cut at the face · since 01:47</li>
 <li><b>Mac 5</b> · Bea · pool P27: Gore and severed limbs against the bar (Claudia, 01:45). The bar has gore, severed limbs ... · since 02:00</li>
 <li><b>Mac 6</b> · Bea · P18. The sweep, end to end: is every check in <code>tools/sweep.json</code> still meaningful? (Claud · since 01:00</li>
-<li><b>PC</b> · Bea · item 51, Stanehollow step 3: stone_row on its seven squares · since 01:41</li>
+<li><b>PC</b> · Bea · Stanehollow, step 3: <code>stone_row</code>, on its seven squares · since 01:41</li>
 <li><b>PC 2</b> · Bea · item 65, player homes on the map · since 01:46</li>
 </ul>
-<p><b>Next for the Mac:</b> [vera] Check Iteration 291 (2026-12-07 01: 55): weather WS1: the day's number an · [vera] Check Iteration 290 (2026-12-07 01: 52): falls, drowning and a car's burs · [vera] Check Iteration 289 (2026-12-07 01: 51): the people's day T8b: a keeper i · [bea high] (slot 5) Weather, WS2: <code>core/weather.gd</code>, <code>mods/base/weather/</code>, `--we</p>
+<p><b>Next for the Mac:</b> [vera] Check Iteration 292 (2026-12-07 01: 58): the people's day T8a: people com · [vera] Check Iteration 291 (2026-12-07 01: 55): weather WS1: the day's number an · [vera] Check Iteration 290 (2026-12-07 01: 52): falls, drowning and a car's burs · [vera] Check Iteration 289 (2026-12-07 01: 51): the people's day T8b: a keeper i</p>
 <p><b>Next for the PC:</b> [vera] Check Windows 99 (2026-12-07 01: 40): the metro's open stations, Yards an · [bea] (alongside) Player homes on the map: somewhere to take one (Ada's design,  · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (<code>## Windows 83</code> · [bea] Stanehollow, step 7: <code>stone_farm</code> and <code>walled_field</code>; T1 turns green (Ada'</p>
 <p><b>The pool</b> (work any idle slot may take, <code>tools/pool.py</code>): 2 lines (the Mac's 2, the PC's 0), next: P28 Car damage, fire and explosions against the bar (Claudia, 01:45). Cras .... Today 13 pool sessions took up 366 min a slot would have sat idle (the Mac 366, the PC 0).</p>
 <p><b>The sweep:</b> at Iteration 239 (86e190b), 92 of 96 passing, 88 min; <b>went red: <code>kerbs</code></b>; also red: <code>ahead</code>, <code>twocopy</code>, <code>ways_region</code>; now sweeping 1ed42f3.</p>
@@ -78,7 +78,6 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 </section>
 <details><summary>In hand</summary>
 <ul>
-<li>PC · item 51, Stanehollow step 3: stone_row on its seven squares · since 01:43</li>
 <li>PC 2 · item 65, player homes on the map · since 01:47</li>
 <li>Mac 4 · item 134, metro L10: the quarry branch's trains, College Hill, the cut · since 01:47</li>
 <li>Mac 2 · pool P25: The crowd at scale: raise the people on foot as far as the g · since 01:53</li>
@@ -88,6 +87,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 </details>
 <details><summary>Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)</summary>
 <ul>
+<li>02:04 · Windows 101 (2026-12-07 02:05): Stanehollow, step 3: the stone rows, on their seven square · the PC (builder)</li>
 <li>02:00 · Iteration 293 (2026-12-07 01:59): the sweep, end to end: can every check still go red? · the Mac (builder, the sweep covers it)</li>
 <li>01:58 · Iteration 292 (2026-12-07 01:58): the people's day T8a: people come out of doors at closin · the Mac (builder)</li>
 <li>01:56 · Iteration 291 (2026-12-07 01:55): weather WS1: the day's number and the seed · the Mac (builder)</li>
@@ -370,30 +370,30 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <ul>
 <li>Ada (fable, mac): $10.50</li>
 <li>Bea (opus, mac): $111.84</li>
-<li>Bea (opus, pc): $35.05</li>
+<li>Bea (opus, pc): $40.23</li>
 <li>Vera (opus, mac): $7.33</li>
-<li>In all: $164.73, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)</li>
+<li>In all: $169.90, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)</li>
 </ul>
 </details>
 <details><summary>The plan's budget</summary>
 <ul>
-<li>Weekly, all models: about 73.0% used (last reading 2026-12-07 01:59); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 6.0% ($164.73); rate 0.054% a dollar, measured from 290 readings.</li>
+<li>Weekly, all models: about 73.3% used (last reading 2026-12-07 01:59); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 6.3% ($169.90); rate 0.054% a dollar, measured from 290 readings.</li>
 <li>Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.</li>
 <li>Resets 2026-12-12 22:59. <code>python3 tools/manage.py gate &lt;role&gt;</code> holds a session when its share for today is spent; walaby's <code>!</code> items, mail and the verifier always go.</li>
 </ul>
 </details>
-<details><summary>Process (today since 00:00, measured to the newest commit, 01:59)</summary>
+<details><summary>Process (today since 00:00, measured to the newest commit, 02:04)</summary>
 <ul>
-<li><b>Mac</b>: 9 min idle with an item it may take in the queue, of 120 min watched (longest 1 min, from 00:00)</li>
-<li><b>Mac 2</b>: 7 min idle with an item it may take in the queue, of 120 min watched (longest 2 min, from 01:08)</li>
-<li><b>Mac 3</b>: 4 min idle with an item it may take in the queue, of 120 min watched (longest 1 min, from 00:27)</li>
-<li><b>Mac 4</b>: 5 min idle with an item it may take in the queue, of 120 min watched (longest 3 min, from 01:45)</li>
-<li><b>Mac 5</b>: 2 min idle with an item it may take in the queue, of 120 min watched (longest 2 min, from 01:01)</li>
-<li><b>Mac 6</b>: 2 min idle with an item it may take in the queue, of 120 min watched (longest 1 min, from 00:45)</li>
+<li><b>Mac</b>: 9 min idle with an item it may take in the queue, of 125 min watched (longest 1 min, from 00:00)</li>
+<li><b>Mac 2</b>: 7 min idle with an item it may take in the queue, of 125 min watched (longest 2 min, from 01:08)</li>
+<li><b>Mac 3</b>: 4 min idle with an item it may take in the queue, of 125 min watched (longest 1 min, from 00:27)</li>
+<li><b>Mac 4</b>: 5 min idle with an item it may take in the queue, of 125 min watched (longest 3 min, from 01:45)</li>
+<li><b>Mac 5</b>: 3 min idle with an item it may take in the queue, of 125 min watched (longest 2 min, from 01:01)</li>
+<li><b>Mac 6</b>: 2 min idle with an item it may take in the queue, of 125 min watched (longest 1 min, from 00:45)</li>
 </ul>
-<p>Items unclaimed over 10 minutes after they were queued: 50 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):</p>
+<p>Items unclaimed over 10 minutes after they were queued: 51 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):</p>
 <ul>
-<li>PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 120 min unclaimed, <b>120 min of them next for a free slot</b></li>
+<li>PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 125 min unclaimed, <b>125 min of them next for a free slot</b></li>
 <li>PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, <b>11 min of them next for a free slot</b></li>
 </ul>
 <p>Sessions that ended without a landed entry (0 of 27 builder and architect sessions on the Mac):</p>
@@ -402,8 +402,8 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 </ul>
 <p>Cost per landed item (list price, sessions only; chats are not counted):</p>
 <ul>
-<li>The Mac: $129.68 over 27 landed Iteration entries: $4.80 each, of which builders and architects $4.53 each</li>
-<li>The PC: $35.05 over 6 landed Windows entries: $5.84 each, of which builders and architects $5.84 each</li>
+<li>The Mac: $129.68 over 28 landed Iteration entries: $4.63 each, of which builders and architects $4.37 each</li>
+<li>The PC: $40.23 over 7 landed Windows entries: $5.75 each, of which builders and architects $5.75 each</li>
 </ul>
 </details>
 <details><summary>Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)</summary>
