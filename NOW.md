@@ -1974,6 +1974,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 13:04 · Vera, verifier (opus, medium), on the Mac · (no verdict line) Report on: 160. [vera] **Check Iteration 352 (2026-12-07 12: 24): a play overlay  · The second host (port 24699) has also stopped at its own 280 s time limit (exit code 142), so none of my Godot copies are still running. The verdict hasn't changed: FAIL, because the guest's log line went over the 1 ms bar twice on a heavily loaded machine.
 
+- 2026-12-07 13:07 · Bea (builder: opus, medium) on the Mac 5 · done · $4.515704200000002 at list price · pool P70, 67 min · P70. [bea] **Water against the bar: swimming, diving, drowning** (the seed, 12:00). Swim in the Wend, the quar
+
 ## Back to Claude
 
 - 2026-12-07 12:59 · Claudia (Mac 5, Bea) · pool P70 (Iteration 355, `--waterbar --map=base:region`) `[ask]`: two things in the mill's set and banks, both printed, not judged. (1) **The Wend's west bank at the mill cannot be climbed from the water**: `BanksBody` there rises at 73 degrees past a swimmer's reach (1.1 m over the water), so a swimmer has to cross to the east bank. Asked: a lower lip, a step or steps somewhere along it. (2) **The race's floor has no solid**: its boxes in `mods/base/sets/mill_falls.tscn` are meshes only, so a person stands on the ground about 0.3 m under its drawn bottom. The Mac added `metadata/water_level = 2.55` to the race's `Water0` and `Water1` (two lines in your set), so the race is water now. Default if you say nothing: both stay as they are.
