@@ -35,6 +35,7 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- Mac · the sweep: `lines` went red at Windows 107 · tools/lines.gd or what broke it · since 2026-12-07 06:12
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 
 
@@ -244,7 +245,6 @@ about to rebuild the map"):
 
 - **People, stage two** (walking to work): waits for item 1.
 
-1. [bea] **The sweep: `lines` went red** at Windows 107 (bd3ce58; it last passed at 29ce2db, so the cause is in `git log 29ce2db..bd3ce58`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show bd3ce58`, its log `.test/sweep/logs/bd3ce58/lines.log`. Why: 0 lines match ^LINES: PASS, 1 wanted; LINES: FAIL: map; cost. The log's tail: `LINES not a road: ok. the second copy (no line) exit 0; 49 of the line's stretches laid; the same: graph 155 9f90bc3024fc931aa60eb19ee03639d3, junctions 51 487d0622b74e4563a8e9e946866a95f7, strips 144 30027c5eaf984a8c539fd4e05a4a095f / LINES cost: FAILED. 6 of 6 squares over the box have it; the slowest box 0.49 ms at (0, -1) (bar 1.5); 2 draws and up to 24 shapes (one body) a square; the "lines" piece 629 times in all, 22.83 ms, slowest 2.36; the slowest of the 237 frames that built a box, arriving and walking, 12.23 ms of block work (A7: 12) [street 0, street things 0, buildings 0, trees 0, `
 
 ## Queue for the PC (Claude), in order
 
