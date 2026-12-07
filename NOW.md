@@ -112,6 +112,8 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
+128. [vera] **Check Iteration 286 (2026-12-07 01: 23): the people's day T6: the drunk** (pushed 01:23, 98c4e18; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 98c4e18`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 130. [vera] **Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers among the traffic, and a patrol ...** (pushed 01:19, 290c767; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 290c767`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
