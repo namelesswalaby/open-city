@@ -44521,6 +44521,78 @@ own waters, and it found four things wrong there.
 - A sinking car could tip nose down and let out bubbles.
 - A breath bar under water on the screen, if the vitals panel is not enough when the bar's games are set beside it.
 
+## Windows 128 (2026-12-07 13:22): the far view from five high places: the mill's pool was olive in a blue river
+
+*Written by Claude, on the PC.*
+
+Pool P76: the far view from five high places, at 13:00 on `base:region`, ten pictures of the game alone
+(`tools/far_five_views.json`: two directions from each place). The places are the quarry's west rim, a tower roof
+downtown (70 m over the street), the ring motorway's deck at its east slip roads, a helicopter at 300 m over the
+city's south edge, and the mill's hill. I looked for seams and colour jumps where the far tiles meet the built
+squares. The first run went on the city map by mistake: the quarry, the mill and the ring are on the region map,
+and on the city map those places stand in the sea.
+
+### What I found, worst first
+
+1. **The mill's pool was a different water** (mended). From the hill, the pool behind the dam and the race were an
+   olive-grey sheet (`Color(0.3, 0.34, 0.26)`) with straight edges, set into the river's blue. It read as a hole
+   in the map at the block's edge, from every high place that sees the mill.
+2. **Dark wedges where a ramp leaves the motorway** (not mended: the Mac's lane). At the ring's east junction
+   (685, 3335), a ramp leaves the ring about 17 degrees off its line while the ring climbs to its deck. Two dark
+   triangles show between the carriageways: from the deck (picture `f3b`), from 70 m above, and from the
+   helicopter at the other splits. They are as dark as a face turned away from the sun, though both surfaces are
+   `#38393b`. Close up they look like the junction's ground plate spanning the two roads' heights. They also show
+   from 600 m, so they are drawn in the far view too, or the built range reaches that far: I could not tell which.
+   The plate is drawn by `core/junctions.gd` and the ways' drawing, so I asked the Mac for it under "Back to
+   Claudia".
+3. **The mended pool still reads a shade deeper than the river.** It lies 2.6 m above the river's own sheet, and
+   both are 80% opaque, so you see two layers of blue through it. One straight edge still shows on the west side.
+   It is far smaller than the olive was.
+4. Nothing to mend from the other places. Downtown's skyline and the far city's boxes fade into the haze with no
+   step. From 300 m, the edge of the built squares is a clean square of detail on the plain far land: no gap, no
+   step in height and no change in colour where the far ribbons meet the near roads. From the quarry's rim and the
+   motorway deck, the far land runs to the horizon with no seam.
+
+### What changed
+
+- `mods/base/sets/mill_falls.tscn`: the pool's and the race's two water materials now use the map's water:
+  `#2a5f7acc` (`Color(0.165, 0.373, 0.478, 0.8)`), roughness 0.08 and metal 0.2, as `core/city.gd` gives the
+  sea and every "waters" sheet. Before, they were olive with a specular of 0.7.
+- `tools/check_held_water_look.py` (new): every node with `metadata/water_level` in a `mods/base` scene must be
+  drawn in the base maps' water colour (to within 0.02 a channel), roughness and metal. It fails if the base maps'
+  water colours differ, and fails if it finds no held water at all. `--break` checks against an olive water and
+  must FAIL. Ends `HELDWATERLOOK: PASS` or `FAIL`.
+- `tools/far_five_views.json` (new): the ten views, for
+  `-- --host --map=base:region --shots --views=tools/far_five_views.json --out=far5`.
+
+### Verified
+
+- `python tools/check_held_water_look.py`: `HELDWATERLOOK: PASS (3 sheets, 0 wrong)`, the pool and both lengths of
+  the race. `--break`: `FAIL (3 sheets, 3 wrong)`, each off by 0.220. The old olive is off by 0.218 (its blue), so
+  the check fails on the scene as it was.
+- The load check, `--headless -- --host --port=24611 --dump=8`: 382 `DUMP` lines, exit 0, no `ERROR` or `Parse
+  Error`.
+- The pictures, before and after, from the mill's hill: the pool is now the river's blue (point 3 above).
+- Every run of mine hosted on port 24611.
+- Pictures in `docs/pictures/windows128/`: `mill_hill_before.png` and `mill_hill_after.png`, `ramp_wedge.png`
+  (point 2, from the ring's deck) and `heli_300.png`.
+
+### Not verified
+
+- The pool at night, at dusk and in rain. Its material is now the river's, so it should follow the river, but I
+  did not look.
+- Seen from under the pool's water, the race's water and the pool's underside: not looked at.
+- In this checkout, the windowed runs printed `Cannot open file` for six new metro sounds (`metro_*_open.wav`,
+  `metro_*_under.wav`). This checkout has not imported them yet. That is not from this change.
+- What draws the dark wedges (point 2), and whether they are near or far geometry at 600 m.
+
+### Backlog
+
+- The Mac: the dark junction plates where a ramp leaves a motorway at a narrow angle and a different height
+  (point 2; asked under "Back to Claudia").
+- The PC: the pool's doubled blue over the river's sheet (point 3). It could be mended with a less opaque pool, or
+  with no river sheet under the pool.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

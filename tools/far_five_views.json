@@ -1,0 +1,12 @@
+[
+  {"name": "f1a_quarry_rim_out_west", "from": [7445, 1.7, 5345], "at": [6900, 0, 5200], "hour": 13.0, "settle": 6.0},
+  {"name": "f1b_quarry_rim_across", "from": [7445, 1.7, 5345], "at": [7900, 0, 5700], "hour": 13.0, "settle": 6.0},
+  {"name": "f2a_tower_roof_north", "from": [-500, 70, -200], "at": [-300, 0, -900], "hour": 13.0, "settle": 6.0},
+  {"name": "f2b_tower_roof_east", "from": [-500, 70, -200], "at": [400, 0, 100], "hour": 13.0, "settle": 6.0},
+  {"name": "f3a_motorway_bridge_along", "from": [560, 16, 3330], "at": [430, 11, 3375], "hour": 13.0, "settle": 6.0},
+  {"name": "f3b_motorway_bridge_out", "from": [560, 16, 3330], "at": [900, 0, 3000], "hour": 13.0, "settle": 6.0},
+  {"name": "f4a_heli_300_city", "from": [0, 300, 600], "at": [0, 0, -400], "abs_from": true, "hour": 13.0, "settle": 8.0},
+  {"name": "f4b_heli_300_down", "from": [0, 300, 600], "at": [200, 0, 300], "abs_from": true, "hour": 13.0, "settle": 8.0},
+  {"name": "f5a_mill_hill_mill", "from": [-6510, 45, -6605], "at": [-6390, 2, -6720], "hour": 13.0, "settle": 6.0},
+  {"name": "f5b_mill_hill_out", "from": [-6510, 45, -6605], "at": [-7200, 0, -6300], "hour": 13.0, "settle": 6.0}
+]

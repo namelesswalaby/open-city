@@ -10,8 +10,8 @@
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qlhj8"]
 transparency = 1
-albedo_color = Color(0.3, 0.34, 0.26, 0.85)
-metallic_specular = 0.7
+albedo_color = Color(0.16470589, 0.37254903, 0.47843137, 0.8)
+metallic = 0.2
 roughness = 0.08
 
 [sub_resource type="PlaneMesh" id="ArrayMesh_70iir"]
@@ -37,8 +37,8 @@ size = Vector3(0.1, 0.65, 20.699999)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sa1p3"]
 transparency = 1
-albedo_color = Color(0.3, 0.34, 0.26, 0.85)
-metallic_specular = 0.7
+albedo_color = Color(0.16470589, 0.37254903, 0.47843137, 0.8)
+metallic = 0.2
 roughness = 0.08
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_s15k3"]
@@ -59,8 +59,8 @@ size = Vector3(0.1, 0.65, 5.600001)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k3seo"]
 transparency = 1
-albedo_color = Color(0.3, 0.34, 0.26, 0.85)
-metallic_specular = 0.7
+albedo_color = Color(0.16470589, 0.37254903, 0.47843137, 0.8)
+metallic = 0.2
 roughness = 0.08
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_5anb6"]
