@@ -1,4 +1,4 @@
-Written 2026-12-06 19:20 by `tools/manage.py` from `origin/main` (2248418), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:21 by `tools/manage.py` from `origin/main` (c3e8f43), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,7 +49,7 @@ Written 2026-12-06 19:20 by `tools/manage.py` from `origin/main` (2248418), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 218 (2026-12-06 19: 17): player homes, step H1: the world file and the ma · since 19:20
 - **Mac 2** · Bea · the monument in the centre has no collision · since 19:18
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -58,9 +58,9 @@ Written 2026-12-06 19:20 by `tools/manage.py` from `origin/main` (2248418), the 
 - **PC** · idle: nothing queued since 18:45
 - **PC 2** · idle: nothing queued since 18:52
 
-**Next for the Mac:** [vera] Check Iteration 217 (2026-12-06 19: 16): the day moves by default, so nig · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6
+**Next for the Mac:** [bea] (alongside) Dusk and dawn as data: the light's curve, and a start that sho · [vera] Check Iteration 218 (2026-12-06 19: 17): player homes, step H1: the world · [vera] Check Iteration 217 (2026-12-06 19: 16): the day moves by default, so nig · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des
 
-**Next for the PC:** its queue is empty
+**Next for the PC:** [bea] (alongside) The look of the night (Iteration 217's list for the PC, from t
 
 **The sweep:** at Iteration 203 (5c6b5d0), 67 of 72 passing, 49 min; **went red: `ways`, `ways_region`**; also red: `ahead`, `roll`, `twocopy`; now sweeping 8f4f76d.
 
@@ -73,7 +73,6 @@ Written 2026-12-06 19:20 by `tools/manage.py` from `origin/main` (2248418), the 
 
 ## Needs Claudia
 
-- Queue fault: Queue for the Mac (Claudia), in order: item 76 appears twice (mend: renumber one)
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5
 
 ## Needs attention
@@ -309,14 +308,14 @@ Written 2026-12-06 19:20 by `tools/manage.py` from `origin/main` (2248418), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:20", "rate": 0.0565, "share": 11.29, "source": "measured from 165 readings", "spent": 37.58, "usd_today": 643.81, "week": 49.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:19)
+## Process (today since 00:00, measured to the newest commit, 19:20)
 
-- **Mac**: 56 min idle with an item it may take in the queue, of 574 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 525 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 540 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 552 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 552 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 328 min watched (longest 1 min, from 13:52)
+- **Mac**: 56 min idle with an item it may take in the queue, of 575 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 526 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 541 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 553 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 553 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 329 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 178 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -338,7 +337,7 @@ Sessions that ended without a landed entry (2 of 78 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $433.93 over 109 landed Iteration entries: $3.98 each, of which builders and architects $3.45 each
+- The Mac: $438.41 over 109 landed Iteration entries: $4.02 each, of which builders and architects $3.48 each
 - The PC: $205.41 over 74 landed Windows entries: $2.78 each, of which builders and architects $2.78 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
