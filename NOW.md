@@ -252,6 +252,8 @@ about to rebuild the map"):
 
 
 
+145. [vera] **Check Iteration 313 (2026-12-07 07: 36): weather WS4: grip, a stop a third longer in the rain, the same ...** (pushed 07:36, b2af97b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show b2af97b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 146. [vera] **Check Iteration 312 (2026-12-07 07: 33): weather WS6: the sound of rain, wind and thunder** (pushed 07:35, 6040947; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6040947`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 147. [vera] **Check Iteration 311 (2026-12-07 07: 32): homes on the map played end to end; nobody could walk into a ...** (pushed 07:33, c9bea4a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c9bea4a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
