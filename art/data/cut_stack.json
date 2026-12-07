@@ -1,0 +1,71 @@
+{
+  "model": "cut_stack",
+  "file": "mods/base/models/cut_stack.glb",
+  "bytes": 17436,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 288,
+  "size_m": [
+    2.96,
+    4.0,
+    2.98
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow's cut blocks, 2 x 1 x 1 m, stacked in three steps rising along +x. Zero on the ground at the stack's middle. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "cut_stack",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "stone_dark",
+        "stone"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "stone_dark"
+      ]
+    }
+  ]
+}

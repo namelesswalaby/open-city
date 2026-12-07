@@ -1,0 +1,57 @@
+{
+  "model": "quarry_slip",
+  "file": "mods/base/models/quarry_slip.glb",
+  "bytes": 34916,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 612,
+  "size_m": [
+    8.6,
+    55.025,
+    5.754
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow's slip into the Sump: a concrete slab 8 m wide falling 1 in 10 for 55 m along +z, kerbs and grooves, drawn only. Zero at its top.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_slip",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 612,
+      "roles": [
+        "concrete_dark",
+        "concrete"
+      ]
+    }
+  ]
+}

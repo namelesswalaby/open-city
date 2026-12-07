@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/derrick.glb" id="derrick"]
+[ext_resource type="PackedScene" path="res://mods/base/models/cut_stack.glb" id="stack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/quarry_fence.glb" id="fence"]
+
+[node name="quarry_crane" type="Node3D"]
+script = ExtResource("block")
+title = "The Derrick"
+ground_color = Color(0.42, 0.41, 0.37, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Stanehollow's pit, [77, 53]: the derrick crane on the north rim, its jib out over the station bench, cut blocks (DEVLOG Windows 84, Part 3). Written by tools/make_quarry_pit.py: do not edit by hand."
+
+[node name="Crane" type="Node3D" parent="."]
+
+[node name="Derrick" parent="Crane" instance=ExtResource("derrick")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -37.0)
+metadata/pad = false
+
+[node name="Rock" type="Node3D" parent="."]
+
+[node name="Stack1" parent="Rock" instance=ExtResource("stack")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -12.0, 0, -14.0)
+metadata/pad = false
+
+[node name="Stack2" parent="Rock" instance=ExtResource("stack")]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 12.0, 0, -10.0)
+metadata/pad = false
+
+[node name="Stack3" parent="Rock" instance=ExtResource("stack")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -14.0, 0, -42.0)
+metadata/pad = false
+
+[node name="Fence" type="Node3D" parent="."]
+
+[node name="FenceRimW1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.99973, 0, 0.02333, 0, 1, 0, -0.02333, 0, 0.99973, -47.571, 0, -37.358)
+metadata/pad = false
+
+[node name="FenceRimW2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.99973, 0, 0.02333, 0, 1, 0, -0.02333, 0, 0.99973, -42.572, 0, -37.474)
+metadata/pad = false
+
+[node name="FenceRimW3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.99973, 0, 0.02333, 0, 1, 0, -0.02333, 0, 0.99973, -37.573, 0, -37.591)
+metadata/pad = false
+
+[node name="FenceRimW4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.99973, 0, 0.02333, 0, 1, 0, -0.02333, 0, 0.99973, -32.575, 0, -37.707)
+metadata/pad = false
+
+[node name="FenceRimW5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.99973, 0, 0.02333, 0, 1, 0, -0.02333, 0, 0.99973, -27.576, 0, -37.824)
+metadata/pad = false
+
+[node name="FenceRimW6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.99973, 0, 0.02333, 0, 1, 0, -0.02333, 0, 0.99973, -22.577, 0, -37.941)
+metadata/pad = false
+
+[node name="FenceRimE1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, -16.898, 0, -37.372)
+metadata/pad = false
+
+[node name="FenceRimE2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, -12.022, 0, -36.264)
+metadata/pad = false
+
+[node name="FenceRimE3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, 12.357, 0, -30.727)
+metadata/pad = false
+
+[node name="FenceRimE4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, 17.233, 0, -29.619)
+metadata/pad = false
+
+[node name="FenceRimE5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, 22.109, 0, -28.512)
+metadata/pad = false
+
+[node name="FenceRimE6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, 26.985, 0, -27.404)
+metadata/pad = false
+
+[node name="FenceRimE7" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, 31.86, 0, -26.297)
+metadata/pad = false
+
+[node name="FenceRimE8" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, 36.736, 0, -25.189)
+metadata/pad = false
+
+[node name="FenceRimE9" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, 41.612, 0, -24.082)
+metadata/pad = false
+
+[node name="FenceRimE10" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.97516, 0, -0.22150, 0, 1, 0, 0.22150, 0, 0.97516, 46.488, 0, -22.974)
+metadata/pad = false
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="WinchCrate" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.4, -40.0)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="WinchBarrel" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0.5, -42.0)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="BenchTire" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 0.3, -12.0)
+script = ExtResource("spawn")
+thing = "base:tire"

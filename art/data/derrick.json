@@ -1,0 +1,78 @@
+{
+  "model": "derrick",
+  "file": "mods/base/models/derrick.glb",
+  "bytes": 69708,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.04,
+  "triangles": 1140,
+  "size_m": [
+    20.4,
+    32.753,
+    18.031
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow's derrick crane: a lattice mast of 18 m on two stiff legs, a jib of 22 m raised 30 degrees along +z, a cut block hanging, a winch house. Zero on the ground at the mast's foot. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "derrick",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 984,
+      "roles": [
+        "paint",
+        "concrete",
+        "stone_dark",
+        "steel",
+        "rope",
+        "iron",
+        "stone",
+        "rust",
+        "slate"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "paint"
+      ]
+    }
+  ]
+}

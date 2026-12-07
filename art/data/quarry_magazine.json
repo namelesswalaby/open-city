@@ -1,0 +1,74 @@
+{
+  "model": "quarry_magazine",
+  "file": "mods/base/models/quarry_magazine.glb",
+  "bytes": 18116,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 252,
+  "size_m": [
+    3.4,
+    3.4,
+    3.0
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow's powder magazine: a stone hut 3 m square, its iron door swung open, walked into. Zero on the ground at its middle, the door in the +z face. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_magazine",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "stone",
+        "concrete_dark",
+        "iron",
+        "stone_dark",
+        "sign_edge"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

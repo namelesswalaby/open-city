@@ -1,0 +1,73 @@
+{
+  "model": "quarry_sign",
+  "file": "mods/base/models/quarry_sign.glb",
+  "bytes": 10552,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 132,
+  "size_m": [
+    1.2,
+    0.175,
+    2.75
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow's quarry warning sign: a yellow board with a figure falling off a step, no words, on a post. Zero on the ground at the post, facing +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "steel",
+        "sign_edge",
+        "sign",
+        "sign_ink"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}

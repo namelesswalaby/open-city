@@ -1,0 +1,72 @@
+{
+  "model": "leap_lip",
+  "file": "mods/base/models/leap_lip.glb",
+  "bytes": 10948,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 148,
+  "size_m": [
+    6.509,
+    10.0,
+    0.76
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "The Leap's ledge at Stanehollow's pit: a broken concrete slab 10 m along the edge, 4 m of it out over the face. Zero on the ground at its back middle; the pit to -x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "leap_lip",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 128,
+      "roles": [
+        "concrete",
+        "concrete_dark",
+        "rust"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 20,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

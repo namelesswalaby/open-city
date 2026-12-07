@@ -1,0 +1,76 @@
+{
+  "model": "conveyor_foot",
+  "file": "mods/base/models/conveyor_foot.glb",
+  "bytes": 68864,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.3,
+  "triangles": 1152,
+  "size_m": [
+    31.2,
+    4.0,
+    12.6
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow's conveyor, its lower length: a truss from its tail and feed hopper on the top bench up to a transfer tower at the crusher's head, the belt a walkable slope, its rails drawn for the grind. Zero on the ground under the tail, rising along +x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "conveyor_foot",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 888,
+      "roles": [
+        "belt",
+        "paint",
+        "steel_light",
+        "concrete",
+        "steel",
+        "rust",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "belt"
+      ]
+    }
+  ]
+}

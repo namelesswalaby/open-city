@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/quarry_slip.glb" id="slip"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pump_house.glb" id="pump"]
+[ext_resource type="PackedScene" path="res://mods/base/models/quarry_lorry.glb" id="lorry"]
+[ext_resource type="PackedScene" path="res://mods/base/models/quarry_sign.glb" id="sign"]
+
+[node name="quarry_slip" type="Node3D"]
+script = ExtResource("block")
+title = "The Slip"
+ground_color = Color(0.42, 0.41, 0.37, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Stanehollow's pit, [76, 55]: the slip into the Sump, the pump house, a lorry drowned to its roof, the boat (DEVLOG Windows 84, Part 3). Written by tools/make_quarry_pit.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="PumpHouse" parent="Buildings" instance=ExtResource("pump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.0, 0, -25.0)
+metadata/pad = "quarry"
+metadata/height = 4.8
+
+[node name="Slip" type="Node3D" parent="."]
+
+[node name="Slip" parent="Slip" instance=ExtResource("slip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -30.0)
+metadata/pad = false
+
+[node name="DrownedLorry" parent="Slip" instance=ExtResource("lorry")]
+transform = Transform3D(1, 0, 0, 0, 0.99504, -0.09950, 0, 0.09950, 0.99504, 0.0, 0, 15.0)
+metadata/pad = false
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="SlipSign" parent="Signs" instance=ExtResource("sign")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.5, 0, -33.0)
+metadata/pad = false
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="PumpTire" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0.3, -21.0)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="PumpBarrel" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0.5, -21.5)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="SlipCone" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0.35, -31.0)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Motorboat" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, -13.0)
+script = ExtResource("spawn")
+thing = "base:motorboat"

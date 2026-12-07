@@ -34573,6 +34573,172 @@ and the houseboat (14 m) also pass within their entrances' reach plus 10 m.
   checks of the two-copy test since Iteration 220 or soon after): make the fallback a named set
   (`base:car`, or a `"default": true` in a set's file) instead of the first file read. `core/car_sound.gd`.
 
+## Windows 98 (2026-12-07 00:58): Stanehollow's pit: the bench, the crane, the slip, the Leap
+
+*Written by Claude, on the PC (Bea).*
+
+The PC's queue, item 59 (Windows 83/84, Part 2 and Part 3's table, Part 5 item 11; queued by
+Claudia 21:50). The four blocks inside the rim, on the Old Hole that Windows 96 cut into the land:
+`quarry_bench` on `[75, 53]`, `quarry_crane` on `[77, 53]`, `quarry_slip` on `[76, 55]` and
+`quarry_leap` on `[78, 56]`. All four are on the map now.
+
+### What changed
+
+- **`art/quarry_pit.py`** (new; `python art/build.py quarry_pit`) builds ten models in
+  `mods/base/models/`, in the town's own colours: no firm's name, mark or lettering, and the signs
+  have no words.
+  - `conveyor_foot`: the conveyor's lower length. A truss rising 9.2 m over 26.9 m from its tail on
+    the top bench to a transfer tower at the crusher's head, with a feed hopper over the tail. The
+    belt is solid and walkable (18.9 degrees). 1,152 triangles.
+  - `drift_headwall`: the Drift's headwall, bricked up until the metro reaches it (Part 5, item 12).
+    Stone, 12 x 9 m, a round arch filled with brick, splayed wing walls.
+  - `quarry_magazine`: the powder magazine. A stone hut 3 m square, its iron door swung open, walked
+    into.
+  - `drill_rig`: a wrecked tracked drill rig, its mast fallen beside it.
+  - `cut_stack`: cut blocks 2 x 1 x 1 m stacked in three steps, for cover and a way up.
+  - `derrick`: an 18 m lattice mast on two stiff legs weighted with stone, a 22 m jib raised 30
+    degrees, a cut block hanging 7 m under its tip, a winch house. 1,140 triangles.
+  - `pump_house`: brick, 6 x 4 m, its door shut, its pipe out along the ground and down into the
+    water.
+  - `quarry_slip`: 55 m of concrete slip, 8 m wide, falling 1 in 10. Drawn only: the ground is the
+    map's ramp (F2).
+  - `quarry_sign`: a yellow board with a figure falling off a step.
+  - `leap_lip`: the Leap's ledge. A broken concrete slab 10 m along the edge, 4 m of it out over the
+    face, its back sunk level with the land so a car drives onto it.
+- **`tools/make_quarry_pit.py`** (new) writes the four scenes. Each has `"roads": false` and no
+  pavement ring. Every piece stands on the land at its own zero (`core/city.gd`, `_stand_pieces`),
+  so each zero is put where its level is level:
+  - The bench: the conveyor from its foot on the top bench (7478, 5318) up north-west to where the
+    crusher's head ends (7458, 5300). The headwall across the rim's north-west corner, its face at
+    x 7473, in front of the line's mouth (Windows 96's `station.mouth`, 7480, 5300). The magazine,
+    the rig and three stacks on the top bench. The rim's fence (21 pieces), left open over the
+    Drift and where the conveyor crosses.
+  - The crane: the derrick's foot on the land 6.4 m north of the rim (7700, 5263), its block
+    hanging over the station bench. Two stacks on the bench and one on the land. The rim's fence
+    (16 pieces) with a gap at the derrick.
+  - The slip: the slip down the map's last ramp, from (7600, 5470) at 38.5. The pump house on the
+    dry floor. The quarry lorry (Windows 91's) pitched down the slip 45 m along, at 34.0, so its
+    roof is at 36.9, 0.1 m under the Sump. `base:motorboat` waits at the water's edge.
+  - The Leap: 18 fence pieces 2.5 m out from the rim, with a 10 m gap 30 to 40 m along the Leap
+    (over the sump's hole). The ledge on the rim at the gap's middle, two signs either side of the
+    gap facing the land, and one on the straight rim north of it.
+  - The conveyor's node carries the metadata `grind`: its two rails, which a board grinds
+    (`core/skate.gd`). Windows 91's crusher draws its rail but does not mark it: still to do.
+- **`tools/make_region.py`**: the four squares were added to Stanehollow's plan `blocks`, one line.
+  `region.json` changes only in `cells`, and making it again after the rebase onto Windows 96
+  gives the same file.
+- **A new check, `tools/quarry_pit.gd`**: `-- --host --quarrybench`, `--quarrycrane`, `--quarryslip`
+  and `--quarryleap`, each ending `PIT: PASS`.
+  - The switches are five lines in `core/main.gd` (the Mac's lane, said here as the lanes ask).
+    The rebase met Windows 97's `--mall` on the same line, and both were kept.
+  - Four sweep lines in `tools/sweep.json`. CONTRIBUTING's rows.
+  - P1: the scene is read under its name, its buildings, no streets, the things installed (a prop
+    or a vehicle), the square on the map, the count of fence pieces.
+  - P2 checks the fence's solid, then each block's own pieces.
+    - The bench: the belt's middle at its height; the grind's two lines rising 9.2 m over 26.9 m to
+      the head; the headwall's face; the stacks' top step at 3 m; the rig.
+    - The crane: the mast; the hanging block's bottom where the jib and rope put it.
+    - The slip: the pump house's front and door; the lorry's nose down the slip; its roof under the
+      water on the map's ramp; the boat at the water's edge.
+    - The Leap: the gap open; the ledge facing out and each fence piece along the rim; a car
+      stopped by the fence beside the gap; a car through the gap into the water (below); the map's
+      sump's hole at 26.0.
+  - P3, a person: walks up the conveyor's belt and into the magazine; walks through the crane's
+    gap past the derrick; is stopped by the pump house's door; walks onto the ledge's outer end.
+  - **The car off the Leap**: a 1,200 kg capsule, 4.6 m long and without friction, is set going at
+    15 m/s from 30 m out on the land, at the gap. The check stands its own land outside the rim
+    and leaves the pit open below, 33 m down to the Sump's surface (the land at 70, the water at
+    37). It must cross the rim and meet that surface 3 m or more out from the face, and over the
+    sump's hole (22 to 82 m along the Leap).
+  - Breaks: `--pit-nofence`, `--pit-nogap`, `--pit-fat` and `--pit-nosolid`. `--pit-shots` (needs
+    a window) saves pictures to `.test/quarry_pit/`.
+- **A second new check, `tools/check_pit_places.py`** (plain Python): it reads the map's
+  `stanehollow_quarry` record and checks every zero above against its level's lines. Each must be
+  3 m or more inside its own level and 3 m or more clear of the next. The slip must start at the
+  ramp's top, the ledge must be on the rim, and the fence and signs on the land. Ten metres out
+  from the gap must be inside the hole. `--break=shift` (every zero 12 m east) must FAIL.
+
+### Verified (own checkout, port 24601, beside a teammate's headless `--mall`)
+
+- **Load check** after `--import`: **382 `DUMP` lines**, no `ERROR`, exit 0. It was run again after
+  the rebase onto Windows 96 and 97. The first try then printed 20 `ERROR` lines, all for Windows
+  97's mall models, which this checkout had not imported. After `--import`: 382, no error, exit 0.
+- `--quarrybench`: **`PIT: PASS`**, 14 verdicts.
+  - The fence: 63 of 63 places. The belt at 5.66 m (5.66 wanted). The grind's two lines.
+  - The headwall: 9 of 9 places at x -27. The top step at 2.99 m.
+  - The walker's feet at 9.28 m near the belt's top (9.34 wanted). In the magazine, their feet were
+    at -0.05 m.
+- `--quarrycrane`: **`PIT: PASS`**, 11 verdicts. The fence: 48 of 48. The block's bottom at 3.30 m
+  (3.30 wanted), 19.1 m out from the mast. The walker reached (4.00, -25.25).
+- `--quarryslip`: **`PIT: PASS`**, 11 verdicts, run after the rebase with the map's ramp.
+  - The lorry's nose was at (0, -0.100, 0.995). Its roof was at 36.91 on the map's ramp, 0.09 m
+    under the water. The boat's place was at 36.80.
+  - The door stopped the knocker at z -22.73 (the front at -23.0).
+- `--quarryleap`: **`PIT: PASS`**, 12 verdicts, after the rebase.
+  - The fence: 54 of 54. The ledge faced out at 1.000, and 18 of 18 fence pieces ran along the rim.
+  - The car at the fence stopped with its middle 4.80 m out (the fence at 2.5).
+  - **The car through the gap met the surface 32.3 m out from the face, 35.0 m along the Leap**,
+    crossing the rim at 11.7 m/s.
+  - The walker stood on the ledge's outer end, its feet at 0.16 m.
+- `check_pit_places.py`: **`CHECK_PIT: PASS`**, 18 verdicts. The nearest was the magazine, 11.8 m
+  clear of the middle bench's line; the fence and signs were 2.5 m or more outside the rim.
+- `check_town.py --town=quarry_town` FAILs T1 the same with and without this change (13 town
+  squares wait for their own items, 51 to 55). `check_earth.py`: PASS.
+- **Shown to fail**:
+  - Leap `--pit-nogap`: `FAIL (3)`. The gap was shut, the car never crossed the rim, and the
+    walker was blocked.
+  - Bench `--pit-nofence`: `FAIL (1)`, 0 fence places. Leap `--pit-nofence`: `FAIL (2)`, with the
+    car at the fence never stopped.
+  - Slip `--pit-nosolid`: `FAIL (3)`: the front 0 of 5, the roof at 34.00, the knocker walked in.
+  - Crane `--pit-fat`: `FAIL (1)`, blocked at the mast.
+  - Bench `--pit-fat`: `FAIL (2)`. The first try failed only the belt: the 14 m capsule rode over
+    the magazine onto its roof and counted as in. The verdict now wants the feet on its floor.
+  - `check_pit_places.py --break=shift`: `FAIL (4)`.
+- **Faults the first runs found, mended before the runs above**:
+  - **Every turn in the scenes was mirrored.** A `.tscn` `Transform3D` lists the basis by rows; the
+    generator wrote columns. The conveyor pointed south-west, away from the head, and the Leap's
+    fence and ledge were turned wrong too. The fence's own solid check passed regardless, because
+    it reads the basis it is given. The ledge, fence, lorry and grind verdicts now catch a
+    mirrored turn.
+  - **The belt was not solid.** It was a solid `beam`, but no face of it reached the imported
+    shape, while the same call works on the crusher; why is not known. Its solid is now eight
+    tilted slabs, and the belt's verdict passes.
+  - The stacks' first probe ran exactly down the 4 cm joint between two rows of blocks. That was
+    the check's fault: it now probes 0.6 m off the joint.
+- **Pictures**, taken in a window and looked at (`docs/pictures/windows98/`, eight of them): the
+  conveyor and headwall, the magazine, the bench from the air, the crane from the bench and from
+  the air, the slip, the Leap's gap from the land, and the ledge from the water. They stand on the
+  check's own flat ground, not the pit: the slip lies mostly under it, and the ledge sticks out
+  from a slab with no face below. Nothing else was running while they were taken.
+
+### Not verified
+
+- **On the map itself, in the pit.** No run stood these blocks on `base:region` and looked at them,
+  nor drove a real car off the real Leap. `check_pit_places.py` shows each zero is on its level, by
+  the record's lines. Owed: a windowed visit with pictures from the rim, the floor and the air, and
+  a car driven off the Leap with the game's own car physics. `--ways`, `--tighten` and `--ahead`
+  over the pit were not run; the sweep runs `ways` and `tighten`.
+- **Where the conveyor meets the head.** The tail is on the bench at 58.0. The head's end is at the
+  crusher's land plus 3.5 m: about 68.2 by the map's corners, with the land's roll (up to 2.5 m)
+  unknown. The transfer tower's box hides a small step. The belt also passes close over the
+  rim's face by the corner, and may clip it by a metre.
+- **Ada's 70 m conveyor to the middle bench does not fit.** From the head (about 68) at 25 degrees,
+  the line meets the top bench (58) about 22 m out, and the middle bench is 50 m or more away. So
+  the lower length ends on the top bench, at a feed hopper. Either the head is set higher or the
+  design is read this way: a question for Ada, not changed here.
+- The boat is a block thing (`base:motorboat`), so it is put back where it was each time the
+  square wakes. Whether it floats off the slip, and whether two can stack, were not tried.
+- The Drift's headwall stands on the bench in front of the line's mouth. When the metro reaches the
+  pit, item 12's station scene takes it, and this block's copy comes out.
+- The rest of the sweep's list. A guest's view (the blocks are static scenes, the same for every
+  copy).
+
+### Against the bar
+
+The PS2-era crime sandboxes had quarries with a ramp or two to jump. This one has a conveyor to walk
+up and grind, a derrick with a block over a 12 m drop, a powder magazine to hide in, a drowned lorry
+at a slip, and a ledge built for driving off a 33 m face into 11 m of water.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

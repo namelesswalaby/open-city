@@ -1,0 +1,73 @@
+{
+  "model": "drift_headwall",
+  "file": "mods/base/models/drift_headwall.glb",
+  "bytes": 23424,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 360,
+  "size_m": [
+    5.61,
+    18.875,
+    9.4
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "The Drift's headwall at Stanehollow's pit, bricked up until the metro reaches it: stone, 12 m wide, 9 m high, a round arch filled with brick, wing walls. Zero on the bench in front of it, the face 9 m behind zero along -x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "drift_headwall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "stone",
+        "stone_dark",
+        "brick",
+        "concrete_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

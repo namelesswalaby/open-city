@@ -1,0 +1,75 @@
+{
+  "model": "pump_house",
+  "file": "mods/base/models/pump_house.glb",
+  "bytes": 26512,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 396,
+  "size_m": [
+    6.5,
+    30.958,
+    10.387
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow's pump house: brick, 6 x 4 m, a slate roof, its door shut, its pipe out of the +z face along the ground and down into the water. Zero on the ground at its middle. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pump_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 252,
+      "roles": [
+        "brick",
+        "paint_dark",
+        "glass",
+        "slate",
+        "concrete",
+        "rust"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

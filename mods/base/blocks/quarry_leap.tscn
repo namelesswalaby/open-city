@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/leap_lip.glb" id="lip"]
+[ext_resource type="PackedScene" path="res://mods/base/models/quarry_sign.glb" id="sign"]
+[ext_resource type="PackedScene" path="res://mods/base/models/quarry_fence.glb" id="fence"]
+
+[node name="quarry_leap" type="Node3D"]
+script = ExtResource("block")
+title = "The Leap"
+ground_color = Color(0.42, 0.41, 0.37, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Stanehollow's pit, [78, 56]: the rim's fence with its gap at the Leap, the ledge out over the 33 m face, warning signs (DEVLOG Windows 84, Part 3). Written by tools/make_quarry_pit.py: do not edit by hand."
+
+[node name="Leap" type="Node3D" parent="."]
+
+[node name="Ledge" parent="Leap" instance=ExtResource("lip")]
+transform = Transform3D(0.95783, 0, -0.28735, 0, 1, 0, 0.28735, 0, 0.95783, 34.943, 0, 33.524)
+metadata/pad = false
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="LeapSign1" parent="Signs" instance=ExtResource("sign")]
+transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, 40.786, 0, 27.969)
+metadata/pad = false
+
+[node name="LeapSign2" parent="Signs" instance=ExtResource("sign")]
+transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, 36.763, 0, 41.378)
+metadata/pad = false
+
+[node name="EastSign" parent="Signs" instance=ExtResource("sign")]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 49.0, 0, -25.0)
+metadata/pad = false
+
+[node name="Fence" type="Node3D" parent="."]
+
+[node name="FenceEast1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -47.5)
+metadata/pad = false
+
+[node name="FenceEast2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -42.5)
+metadata/pad = false
+
+[node name="FenceEast3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -37.5)
+metadata/pad = false
+
+[node name="FenceEast4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -32.5)
+metadata/pad = false
+
+[node name="FenceEast5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -27.5)
+metadata/pad = false
+
+[node name="FenceEast6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -22.5)
+metadata/pad = false
+
+[node name="FenceEast7" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -17.5)
+metadata/pad = false
+
+[node name="FenceEast8" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -12.5)
+metadata/pad = false
+
+[node name="FenceEast9" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -7.5)
+metadata/pad = false
+
+[node name="FenceEast10" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -2.5)
+metadata/pad = false
+
+[node name="FenceLeap1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(-0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, -0.28735, 46.676, 0, 3.113)
+metadata/pad = false
+
+[node name="FenceLeap2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(-0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, -0.28735, 45.239, 0, 7.902)
+metadata/pad = false
+
+[node name="FenceLeap3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(-0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, -0.28735, 43.803, 0, 12.691)
+metadata/pad = false
+
+[node name="FenceLeap4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(-0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, -0.28735, 42.366, 0, 17.48)
+metadata/pad = false
+
+[node name="FenceLeap5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(-0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, -0.28735, 40.929, 0, 22.269)
+metadata/pad = false
+
+[node name="FenceLeap6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(-0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, -0.28735, 39.492, 0, 27.059)
+metadata/pad = false
+
+[node name="FenceLeap7" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(-0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, -0.28735, 35.182, 0, 41.426)
+metadata/pad = false
+
+[node name="FenceLeap8" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(-0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, -0.28735, 33.746, 0, 46.215)
+metadata/pad = false
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="LeapCone1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.28, 0.35, 26.63)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="LeapCone2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.1, 0.35, 43.87)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="LeapTire" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0.3, -40.0)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="LeapBarrel" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0.5, -10.0)
+script = ExtResource("spawn")
+thing = "base:barrel"

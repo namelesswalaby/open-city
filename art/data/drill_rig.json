@@ -1,0 +1,76 @@
+{
+  "model": "drill_rig",
+  "file": "mods/base/models/drill_rig.glb",
+  "bytes": 32468,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 492,
+  "size_m": [
+    15.0,
+    4.66,
+    3.0
+  ],
+  "roles": [
+    "belt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "glass",
+    "iron",
+    "paint",
+    "paint_dark",
+    "rope",
+    "rubber",
+    "rust",
+    "rust_dark",
+    "sign",
+    "sign_edge",
+    "sign_ink",
+    "slate",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Stanehollow's wrecked drill rig: a tracked base and cab, rusted, its mast fallen beside it. Zero on the ground at the base's middle, along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "drill_rig",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 408,
+      "roles": [
+        "rubber",
+        "steel",
+        "rust",
+        "paint",
+        "glass",
+        "rust_dark",
+        "stone_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "rubber"
+      ]
+    }
+  ]
+}
