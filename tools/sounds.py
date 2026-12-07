@@ -26,7 +26,7 @@ decoded by Godot with tools/sound_decode.gd, at the mix rate):
 
 Verdicts (each fault names the file):
   S1 missing    a file named by the data or a core default is on disk (case matters: the Mac's
-                drive is case-sensitive)
+                drive is case-sensitive); one named only by a material (PLANNED) is reported
   S2 readable   every file loads
   S3 silent     every file peaks above -50 dBFS and its loudness is above -60 dBFS
   S4 clipped    no stand-in in mods/base/sounds/ clips (the radio's songs and talk are only
@@ -80,7 +80,10 @@ KINDS = {
                       "outboard.ogg", "fire.wav", "siren_wail.wav", "siren_hi_lo.wav",
                       "train_roar.wav", "train_squeal.wav", "skateboard_roll.ogg",
                       "skateboard_grind.ogg"],
-    "loop: place": ["mill_falls.wav", "mill_stones.wav", "mill_wheel.wav", "mill_belt.wav", "mill_grind.wav"],
+    "loop: place": ["mill_falls.wav", "mill_stones.wav", "mill_wheel.wav", "mill_belt.wav", "mill_grind.wav",
+                    "quarry_belt.wav", "quarry_crusher.wav", "quarry_winch.wav"],
+    "one-shot: voice": ["metro_arrive_open.wav", "metro_arrive_under.wav", "metro_closing_open.wav",
+                        "metro_closing_under.wav", "metro_doors_open.wav", "metro_doors_under.wav"],
     "place: bed": ["place_mill.wav", "place_quarry.wav", "place_metro.wav", "place_pub.wav",
                    "place_chapel.wav", "place_farm.wav"],
     "one-shot: hit": ["bat.wav", "knife.wav", "punch.wav", "power_fist.wav", "crash_1.wav",
@@ -99,6 +102,10 @@ JOINED = ("weather: bed", "place: bed")
 JOIN_S = 0.25          # the crossfade's length at the head of the file
 JOIN_DIP_DB = 1.0
 KIND_OF = {name: kind for kind, names in KINDS.items() for name in names}
+# A material's sounds (mods/<mod>/materials/*.json, Iteration 375) are paths to be filled by a
+# stand-in or a recording, read by nothing yet: a missing one named only there is reported, not
+# judged. When core/ starts playing them, take this out so S1 judges them again.
+PLANNED = re.compile(r"mods/[^/]+/materials/[^/]+\.json$")
 
 
 def rel(p):
@@ -332,9 +339,16 @@ def main():
     refs = references(broken)
     faults = []
 
+    planned = []
     for target, where in sorted(refs.items()):
         if not os.path.isfile(os.path.join(ROOT, target)) or target not in files:
+            if all(PLANNED.match(w) for w in where):
+                planned.append(target)
+                continue
             faults.append("S1 missing: %s (named in %s)" % (target, ", ".join(sorted(set(where)))))
+    if planned:
+        print("NOTE S1 planned: %d sounds named by a material and not made yet (Iteration 375), "
+              "e.g. %s" % (len(planned), planned[0]))
 
     results = {}
     to_godot = []

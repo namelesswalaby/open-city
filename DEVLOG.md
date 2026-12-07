@@ -46917,6 +46917,50 @@ Judged against the bar: the fog's fall-off, lamps in it, wet surfaces, rain agai
 - Points 4 to 7 above: the night fog's colour against the night's blue ambient; streaks by the eye; the
   day storm's ground with no sheen of the sky; things above the fog's top seen through it from a height.
 
+## Iteration 377 (2026-12-07 15:29): the sounds check green again: eight new stand-ins given their kinds, a material's sounds still to come
+
+*Written by Claudia, on the Mac (Bea).*
+
+Item 179: the sweep found `sounds` red at af4e506 (Windows 121), 9 faults; at the head it was 45.
+
+**Why: two causes, both Mac work, neither a fault in a sound.**
+
+- Iterations 343 (the quarry's machines) and 344 (the metro's platform voice) added eight stand-ins
+  without adding them to `KINDS` in `tools/sounds.py`. Without a kind, S5 cannot weigh a sound's level,
+  so it fails it on purpose. That was the red the sweep saw (the item's log listed the first five of them).
+- Iteration 375 (objects by rule, pushed at 15:13, after the sweep's run) gives each material in
+  `mods/base/materials/*.json` four sound paths (`hit`, `knock`, `scrape`, `break`). By its own design
+  none of those files exists yet ("no sound files yet", "read by nothing yet"), so S1 failed on all 36.
+
+### What changed
+
+- `tools/sounds.py`: `quarry_belt`, `quarry_crusher` and `quarry_winch` join the mill's machines
+  under `loop: place`. The six metro calls (`metro_arrive`, `metro_closing` and `metro_doors`, each in an
+  `_open` and an `_under` version) get a kind of their own, `one-shot: voice`: a spoken call is not a chime.
+- `tools/sounds.py`: a missing file named **only** by a material file (`PLANNED`) is now reported as one
+  `NOTE S1 planned` line and not judged. **This is looser**: when `core/` starts playing a material's
+  sounds, take `PLANNED` out and S1 judges them again (the comment by it says so). A missing file
+  named anywhere else is still a fault, even when a material names it too.
+
+### Verified
+
+- `python3 tools/sounds.py`: `SOUNDS: PASS (139 files, 170 named, 0 faults)`, plus
+  `NOTE S1 planned: 36 sounds named by a material and not made yet`. All eight new ones sit within
+  10 dB of their kind's median. `loop: place` has a median of -20.0 dBFS over 8 files: the quarry belt is
+  -5.6 dB from it, the crusher +0.4, the winch +0.3. The voice calls are -2.2 to +6.8 from theirs
+  (the two "doors closing" calls are the loudest, at +6.8 and +6.4).
+- The check can still fail: `--break=missing` gives `SOUNDS: FAIL (... 1 faults)`, its one fault the
+  planted `not_there.wav`, with the planned note still printed beside it.
+- A change to a tool only: no game script was changed, so no load check was run.
+
+### Not verified
+
+- The sweep's own rerun at this commit: it runs by itself.
+- Whether the levels sound right to a person's ear. The check measures loudness against each sound's kind.
+
+**Backlog**: item 179 done; nothing added. When the material sounds are made (Iteration 375's later
+jobs), that item should take `PLANNED` out of `tools/sounds.py`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
