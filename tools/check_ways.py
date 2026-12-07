@@ -223,7 +223,7 @@ path = _args[0] if _args else os.path.join(HERE, "..", "mods", "base", "maps", "
 m = json.load(open(path, encoding="utf-8"))
 CELL = float(m.get("cell_size", 100))
 WATER = float(m.get("water_level", 0))
-KINDS = ("motorway", "avenue", "country", "ramp")
+KINDS = ("motorway", "avenue", "country", "ramp", "main_street", "dirt_track")   # main_street: a planned town's arms (Windows 86); dirt_track: the worked-out pit's (item 60)
 LANE = 3.5
 failed = []
 lines = []

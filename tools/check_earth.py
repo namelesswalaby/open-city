@@ -1,0 +1,303 @@
+"""Checks a map's "earthworks" (the record: DEVLOG, Iteration 239; the rules: Windows 84, Part 1 and
+Part 5 item 9) against the map's own ways, waters and corner heights. For any map and any earthwork:
+the worked-out pit by the dirt track (the PC's item 60) is the first in region.json, the Old Hole
+(item 57) the next.
+
+    python tools/check_earth.py                    region.json
+    python tools/check_earth.py --map=mods/base/maps/city.json
+    python tools/check_earth.py --break=NAME       make one fault on purpose; its verdict must FAIL
+
+Verdicts:
+  E1 lines   every level's line is closed (3 places or more, its first not repeated at its end) and
+             does not cross itself; every later level's line lies inside the first's.
+  E2 apart   every way that is not the earthwork's own (its "ways") keeps 60 m or more from every
+             line; the earthwork's own ways are on the map, and wherever one crosses a face (inside a
+             line by less than face + 2 m, or outside it by less than 2 m) it is on a ramp.
+  E3 faces   each level's face, the land (as shaped by the levels before it) less the level's height
+             along its line every 2 m, least and greatest printed; a cut stands below the land all
+             round (least face over 0), a fill above it.
+  E4 ramps   every ramp has a run of 2 places or more and a width, and no stretch of it is steeper
+             than 1 in 8.
+  E5 water   every map water over a level (a cell of it whose middle is inside the level's line)
+             stands 1.2 m or more over the level, or below it (dry).
+
+The land here is the map's corner heights, straight between corners, as tools/make_region.py
+reads them; the game adds its roll (up to the country's "rough") and shapes the faces by
+smoothstep (core/earthworks.gd): those are --earth's to check, in the game.
+
+Breaks: open (a line repeats its first place), cross (a second level outside the first), near (the
+first line moved 40 m towards the way in's road, so a road comes within 60 m), loose (the first
+ramp moved 30 m east, so the way in crosses the face off it), steep (the first ramp's top 6 m
+higher), shallow (a water 0.5 m over the first level).
+"""
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APART = 60.0          # metres from any line to any way that is not the earthwork's own
+STEEPEST = 1.0 / 8.0  # a ramp's rise for each metre along, at most
+OVER = 1.2            # metres of water over a wet level, at least
+EDGE = 2.0            # metres either side of a face that count as on it
+SAMPLE = 2.0          # metres between the places a line is measured at
+
+
+def seg_dist(p, a, b):
+    ax, az, bx, bz = a[0], a[1], b[0], b[1]
+    dx, dz = bx - ax, bz - az
+    L = dx * dx + dz * dz
+    t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - az) * dz) / L))
+    return math.hypot(p[0] - ax - dx * t, p[1] - az - dz * t)
+
+
+def edges(line):
+    return [(line[n], line[(n + 1) % len(line)]) for n in range(len(line))]
+
+
+def inside(p, line):
+    c = False
+    for a, b in edges(line):
+        if (a[1] > p[1]) != (b[1] > p[1]):
+            x = a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+            if p[0] < x:
+                c = not c
+    return c
+
+
+def signed(p, line):
+    """How far inside the line p is (negative outside)."""
+    d = min(seg_dist(p, a, b) for a, b in edges(line))
+    return d if inside(p, line) else -d
+
+
+def cross(a, b, c, d):
+    def o(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+
+def segs_dist(a, b, c, d):
+    if cross(a, b, c, d):
+        return 0.0
+    return min(seg_dist(a, c, d), seg_dist(b, c, d), seg_dist(c, a, b), seg_dist(d, a, b))
+
+
+def along(run, step, closed=False):
+    pts = [tuple(p[:2]) for p in run]
+    if closed:
+        pts.append(pts[0])
+    out = []
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, int(math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / step)))
+        out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+    out.append(pts[-1])
+    return out
+
+
+def smoothstep(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0))) if e1 > e0 else (1.0 if x >= e0 else 0.0)
+    return t * t * (3 - 2 * t)
+
+
+class Land:
+    def __init__(self, m):
+        h = m["heights"]
+        self.cell = float(m.get("cell_size", 100))
+        self.i0, self.j0 = h["origin"]
+        self.rows = h["rows"]
+
+    def corner(self, i, j):
+        r = self.rows[max(0, min(len(self.rows) - 1, j - self.j0))]
+        return r[max(0, min(len(r) - 1, i - self.i0))]
+
+    def at(self, p):
+        fx, fz = p[0] / self.cell + 0.5, p[1] / self.cell + 0.5
+        i, j = int(math.floor(fx)), int(math.floor(fz))
+        tx, tz = fx - i, fz - j
+        a, b, c, d = self.corner(i, j), self.corner(i + 1, j), self.corner(i, j + 1), self.corner(i + 1, j + 1)
+        return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz
+
+
+def shaped(land, e, p, upto):
+    """The land at p after the earthwork's first `upto` levels (Iteration 239, rule 2)."""
+    h = land.at(p)
+    face = float(e.get("face", 3.0))
+    for lv in e["levels"][:upto]:
+        t = smoothstep(0.0, face, signed(p, lv["line"]))
+        y = float(lv["y"])
+        how = lv.get("how", "cut")
+        aim = min(h, y) if how == "cut" else (max(h, y) if how == "fill" else y)
+        h = h + (aim - h) * t
+    return h
+
+
+def half_width(w):
+    return float(w.get("lanes", 2)) * 3.5 * 0.5 + 1.0
+
+
+def broken(m, how):
+    e = m["earthworks"][0]
+    lv = e["levels"][0]
+    if how == "open":
+        lv["line"].append(list(lv["line"][0]))
+    elif how == "cross":
+        xs, zs = [p[0] for p in lv["line"]], [p[1] for p in lv["line"]]
+        x1, z0 = max(xs), min(zs)
+        e["levels"].append({"y": lv["y"] - 2.0, "how": "cut", "line": [[x1 - 20, z0 + 20], [x1 + 40, z0 + 20], [x1 + 40, z0 + 60], [x1 - 20, z0 + 60]]})
+    elif how == "near":
+        for p in lv["line"]:
+            p[1] += 40.0
+    elif how == "loose":
+        for p in e["ramps"][0]["run"]:
+            p[0] += 30.0
+    elif how == "steep":
+        e["ramps"][0]["run"][0][2] += 6.0
+    elif how == "shallow":
+        xs, zs = [p[0] for p in lv["line"]], [p[1] for p in lv["line"]]
+        cell = m.get("cell_size", 100)
+        mid = (round(sum(xs) / len(xs) / cell), round(sum(zs) / len(zs) / cell))
+        m.setdefault("waters", []).append({"name": "made shallow", "level": lv["y"] + 0.5, "cells": [list(mid)]})
+    else:
+        sys.exit("check_earth: no break called %s" % how)
+
+
+def main():
+    path = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+    breaks = []
+    for a in sys.argv[1:]:
+        if a.startswith("--map="):
+            path = a.split("=", 1)[1]
+        elif a.startswith("--break="):
+            breaks.append(a.split("=", 1)[1])
+    m = json.load(open(path, encoding="utf-8"))
+    works = m.get("earthworks", [])
+    if not works:
+        print("CHECK_EARTH: FAIL (%s has no earthworks)" % os.path.basename(path))
+        return 1
+    for b in breaks:
+        broken(m, b)
+    land = Land(m)
+    ways = m.get("ways", [])
+    by_name = {w["name"]: w for w in ways}
+    verdicts = []
+
+    def verdict(name, ok, say):
+        verdicts.append(ok)
+        print("EARTH %s %s: %s" % (name, "PASS" if ok else "FAIL", say))
+
+    for e in works:
+        tag = e.get("name", "?")
+        face = float(e.get("face", 3.0))
+        levels = e.get("levels", [])
+        # E1
+        bad = []
+        for n, lv in enumerate(levels):
+            line = lv.get("line", [])
+            if len(line) < 3:
+                bad.append("level %d has %d places" % (n, len(line)))
+                continue
+            if math.hypot(line[0][0] - line[-1][0], line[0][1] - line[-1][1]) < 0.05:
+                bad.append("level %d repeats its first place at its end" % n)
+            es = edges(line)
+            for i in range(len(es)):
+                for j in range(i + 2, len(es)):
+                    if i == 0 and j == len(es) - 1:
+                        continue
+                    if cross(es[i][0], es[i][1], es[j][0], es[j][1]):
+                        bad.append("level %d crosses itself at its places %d and %d" % (n, i, j))
+            if n > 0 and len(levels[0].get("line", [])) >= 3:
+                out = [p for p in line if signed(p, levels[0]["line"]) < -0.5]
+                if out:
+                    bad.append("level %d has %d of %d places outside the first line" % (n, len(out), len(line)))
+        verdict("E1 lines", not bad and len(levels) > 0, "%s: %d levels, %s" % (tag, len(levels), "; ".join(bad) or "each closed, none crossing itself, nested"))
+        # E2
+        own = list(e.get("ways", []))
+        bad, nearest = [], (1e9, "")
+        missing = [n for n in own if n not in by_name]
+        if missing:
+            bad.append("its ways not on the map: " + ", ".join(missing))
+        for w in ways:
+            if w["name"] in own:
+                continue
+            run = [p[:2] for p in w["run"]] + ([w["run"][0][:2]] if w.get("closed") else [])
+            for lv in levels:
+                line = lv.get("line", [])
+                for a, b in zip(run, run[1:]):
+                    for c, d in edges(line):
+                        g = segs_dist(a, b, c, d)
+                        if g < nearest[0]:
+                            nearest = (g, w["name"])
+        if nearest[0] < APART:
+            bad.append("%s is %.1f m from a line (60 wanted)" % (nearest[1], nearest[0]))
+        ramps = e.get("ramps", [])
+        off = []
+        for name in own:
+            w = by_name.get(name)
+            if w is None:
+                continue
+            hw = half_width(w)
+            for p in along(w["run"], SAMPLE, w.get("closed", False)):
+                band = [signed(p, lv["line"]) for lv in levels if len(lv.get("line", [])) >= 3]
+                if not any(-EDGE < d < face + EDGE for d in band):
+                    continue
+                on = any(seg_dist(p, a, b) <= float(r.get("width", 8.0)) * 0.5 - hw * 0.5
+                         for r in ramps for a, b in zip(r.get("run", []), r.get("run", [])[1:]))
+                if not on:
+                    off.append((name, p))
+        if off:
+            bad.append("%d places of its own ways on a face off every ramp, the first %s at (%.0f, %.0f)" % (len(off), off[0][0], off[0][1][0], off[0][1][1]))
+        verdict("E2 apart", not bad, "%s: the nearest other way %s %.1f m off; its own ways %s; %s" % (
+            tag, nearest[1] or "(none)", nearest[0], ", ".join(own) or "(none)", "; ".join(bad) or "each crosses a face only on a ramp"))
+        # E3
+        bad, said = [], []
+        for n, lv in enumerate(levels):
+            if len(lv.get("line", [])) < 3:
+                continue
+            y, how = float(lv["y"]), lv.get("how", "cut")
+            hs = [shaped(land, e, p, n) - y for p in along(lv["line"], SAMPLE, True)]
+            if how == "fill":
+                hs = [-h for h in hs]
+            lo, hi = min(hs), max(hs)
+            said.append("level %d (%s to %.1f) %.1f to %.1f m" % (n, how, y, lo, hi))
+            if how in ("cut", "fill") and lo <= 0.0:
+                bad.append("level %d's face falls to %.1f m" % (n, lo))
+        verdict("E3 faces", not bad, "%s: %s%s" % (tag, "; ".join(said), ("; " + "; ".join(bad)) if bad else ""))
+        # E4
+        bad, steepest = [], 0.0
+        for n, r in enumerate(ramps):
+            run = r.get("run", [])
+            if len(run) < 2 or float(r.get("width", 8.0)) <= 0.0:
+                bad.append("ramp %d: %d places, width %s" % (n, len(run), r.get("width")))
+                continue
+            for a, b in zip(run, run[1:]):
+                flat = math.hypot(b[0] - a[0], b[1] - a[1])
+                g = abs(b[2] - a[2]) / flat if flat > 0 else 1e9
+                steepest = max(steepest, g)
+                if g > STEEPEST + 1e-4:
+                    bad.append("ramp %d rises 1 in %.1f" % (n, 1.0 / g if g else 0))
+        verdict("E4 ramps", not bad, "%s: %d ramps, the steepest 1 in %s%s" % (
+            tag, len(ramps), ("%.1f" % (1.0 / steepest)) if steepest > 0 else "-", ("; " + "; ".join(bad)) if bad else ""))
+        # E5
+        bad, said = [], []
+        cell = float(m.get("cell_size", 100))
+        for wt in m.get("waters", []):
+            for n, lv in enumerate(levels):
+                if len(lv.get("line", [])) < 3:
+                    continue
+                over = [c for c in wt.get("cells", []) if inside((c[0] * cell, c[1] * cell), lv["line"])]
+                if not over:
+                    continue
+                deep = float(wt["level"]) - float(lv["y"])
+                said.append("%s %.1f m over level %d" % (wt.get("name", "water"), deep, n))
+                if 0.0 <= deep < OVER:
+                    bad.append("%s is %.1f m over level %d (%.1f wanted, or below it)" % (wt.get("name", "water"), deep, n, OVER))
+        verdict("E5 water", not bad, "%s: %s" % (tag, "; ".join(said + bad) or "no water over any level: every level dry"))
+
+    ok = all(verdicts)
+    print("CHECK_EARTH: %s (%d verdicts, %d earthworks)" % ("PASS" if ok else "FAIL", len(verdicts), len(works)))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

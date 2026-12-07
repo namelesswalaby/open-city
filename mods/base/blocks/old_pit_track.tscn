@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/weighbridge_hut.glb" id="hut"]
+
+[node name="old_pit_track" type="Node3D"]
+script = ExtResource("block")
+title = "The Old Pit"
+ground_color = Color(0.38, 0.455, 0.278, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "The worked-out pit by Stanehollow, [60, 46]: the dirt track's hut, benches, cones at the start line, tyres (DEVLOG Windows 84, Part 2; the PC's item 60). Written by tools/make_old_pit.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Hut" parent="Buildings" instance=ExtResource("hut")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30.0, 0, 41.0)
+metadata/pad = false
+metadata/height = 3.0
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="StartCone1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.35, 18.5)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="StartCone2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.35, 31.5)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Bench1" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -18.0, 0.45, 37.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench2" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12.0, 0.45, 37.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench3" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.0, 0.45, 37.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="HutBarrel1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 0.5, 44.0)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="HutBarrel2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.4, 0.5, 45.0)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="TyreEast1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0.3, 10.0)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="TyreEast2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0.9, 10.0)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="TyreWest1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0.3, 10.0)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="TyreWest2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0.9, 10.0)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="TyreMiddle" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.3, 5.0)
+script = ExtResource("spawn")
+thing = "base:tire"

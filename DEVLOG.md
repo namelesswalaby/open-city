@@ -32097,6 +32097,151 @@ every bound action has a line in the list.
 2. When a fifth column would be needed (the list past about 80 rows), the list should be split into
    pages instead.
 
+## Windows 93 (2026-12-06 23:38): the worked-out pit and the dirt track
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 60 (Ada's design, Windows 84, Part 2 and Part 5 item 13; queued by Claudia 21:50).
+The lore: "The dirt track is in a worked-out pit". The pit is at (6000, 4565), south of the country road
+`row_3_1` and 380 m west of where Stanehollow's link road ends at (6350, 4750). It is the map's first
+earthwork. Item 57 (the Old Hole) has not landed, so this pit is the first test of the form on the real
+map: one level, one ramp, an oval track on the floor, a way in, and a few things.
+
+### What changed
+
+- **`tools/make_region.py`, `OLD_PIT` and `old_pit()`**: the map's first `"earthworks"` entry, in the
+  fields of Iteration 239.
+  - `old_pit`: the face is 3 m, the pit is `bare`, the grass colour is `#617447`, and `face_color` is
+    `#6e5f49` (read by the game, not drawn yet).
+  - One `cut` level at 25.5 m, a rounded oblong 250 x 180 m with 30 m corners, 20 places. The land round
+    it is 30 to 36 m, so the floor is about 8 m down, as the design asks.
+  - One ramp, 12 m wide, from the land at (6050, 4735) down to the floor 14 m short of the oval: 1 in 9.3.
+  - A new field, `"ways"`: the earthwork names its own ways. `tools/check_earth.py` reads it.
+    `core/earthworks.gd` does not read it, and an extra field changes nothing there.
+  - Two ways of a new kind, `dirt_track`:
+    - `old_pit_track`: a closed oval on the floor, 190 x 130 m, with straights of 60 m and bends of
+      radius 65 m, 24 places. Each bend is 18 degrees at a place and the places are 20.3 m apart.
+      `core/ways.gd` allows 20 degrees and 20 m. A first try at radius 60 and 20 degrees came out at
+      20.2 degrees once the places were rounded, and `check_ways.py` failed it.
+    - `old_pit_lane`: the way in, from `row_3_1`'s place at (6050, 4750) straight down the ramp to the
+      oval. It has 5 places about 31 m apart.
+  - `"cells"` gets `base:old_pit_track` on `[60, 46]` once its scene is installed.
+  - The corners are **not** lowered for the far view. That was the design's default for the Old Hole.
+    Here a corner 100 m off would pull the land outside the pit into a bowl, and an 8 m pit is not seen
+    from far.
+- **`mods/base/ways/ways_look.json`, `dirt_track`**: packed brown earth (`#6b5640`) with chips in it,
+  a 1.5 m shoulder, a ragged edge of 0.6, no kerb, paint or lamps.
+- **`tools/make_old_pit.py` → `mods/base/blocks/old_pit_track.tscn`** (new): the few things on the
+  floor, on the square under the start line.
+  - The block has no streets: `"roads": false` and no pavement ring.
+  - The track's hut is the weighbridge's model (art/quarry_works.py), turned to look over the straight.
+    It is set `pad = false`: a patch inside an earthwork takes the land from before the cut (Iteration
+    239), so a pad would have stood the hut on a 4 x 3 m plinth 8 m up.
+  - The things: three benches, two cones at the start line, five tyres on the infield's ends and in the
+    middle, two barrels.
+- **`tools/check_earth.py`** (new, for any map and any earthwork): E1 to E5, as Windows 84's item 9
+  asks, plus one rule for an earthwork's own ways. It prints each face's least and greatest height.
+  Six breaks. The land it uses is the map's corner heights, without the game's roll.
+- **`tools/old_pit.gd`, `-- --host --oldpit --map=base:region`** (new): the same pit in the game, with
+  its squares built. Verdicts P1 to P7: the block, the floor, the rim, the oval, the way in, the
+  ground's solid, the things. `--oldpit-break` measures everything 40 m south. **`core/main.gd`**: two
+  lines to hook it in, a small change to a shared file.
+- **`tools/check_ways.py`**: its list of kinds gets `main_street` and `dirt_track`. Before this change it
+  was already failing on `main_street`, Stanehollow's arms (Windows 86), so it is looser by exactly
+  those two kinds.
+- `tools/sweep.json`: `old_pit` (with its break) and `check_earth`. `CONTRIBUTING.md`: both rows.
+
+### What was verified (on the PC, headless on port 24611, beside slot 1's tests)
+
+- **`python tools/check_earth.py`: `CHECK_EARTH: PASS (5 verdicts, 1 earthworks)`.**
+  - E1: the line is closed.
+  - E2: the nearest other way is `row_3_1`, 95.0 m off. Its own ways cross a face only on the ramp.
+  - E3: the face is 4.7 to 10.3 m. The game's roll of up to 2.5 m still leaves 2.2.
+  - E4: the ramp is 1 in 9.3.
+  - E5: no water over the level.
+- **Each break fails its own verdict:**
+
+  | Break | Verdict that failed | What it printed |
+  |---|---|---|
+  | `open` | E1 | "repeats its first place at its end" |
+  | `cross` | E1 | "2 of 4 places outside the first line" |
+  | `near` | E2 | `row_3_1` at 55.0 m, and 14 places of the oval on the moved face |
+  | `loose` | E2 | 4 places of the way in on the face, off the ramp |
+  | `steep` | E4 | 1 in 6.2 |
+  | `shallow` | E5 | 0.5 m of water over the level |
+
+- **`--oldpit --map=base:region`: `OLDPIT: PASS`, 7 verdicts**, on the final map:
+  - P1: the squares were built in 1.8 s.
+  - P2 floor: 259 places, at most 0.031 m off 25.5.
+  - P3 rim: 91 places 3.0 to 11.6 m above the floor.
+  - P4 oval: 24 places, 0.00 m off.
+  - P5 way in: 65 places, from 35.80 m at the road to 25.50 m at the oval. The biggest step is 0.35 m
+    in 2 m, and the steepest 10 m is 1 in 9.2.
+  - P6 solid: 301 rays, none missed, the worst 0.067 m off.
+  - P7: the hut, and 12 things in the block.
+- **`--oldpit-break`: `OLDPIT: FAIL (3)`.** The floor was 12.0 m off, the oval 9.45 m off, and the rim
+  failed too.
+- **How `--oldpit` got to green.** Each of these first runs failed, and the reason was found before the
+  next run:
+  - P5 found a 0.59 m step in 2 m where the ramp's foot met the oval's flat strip. That was the map's
+    fault: the ramp now reaches the floor 14 m short of the oval. It also starts 15 m higher up the way
+    in.
+  - P2 failed by 2.2 m at (6045, 4645). That was the check's fault: a way shapes the ground for about
+    14 m each side (its bank), and the check had kept only 9 m clear. Ground heights printed every 5 m
+    showed this. It now keeps 15 m clear.
+  - P6 failed by 1.6 m on the east face itself. The face drops 10 m in 3 m and the ground is drawn in
+    2 m steps, so the rays now stay off the face band. The Mac's `--earth` E5 measures the faces with
+    level rays.
+  - P3 dropped to 1.8 m where the way in cuts the rim, which it does on purpose. Rim places within 15 m
+    of the pit's ways are left out.
+  - P6 and P7 counted nothing on the first run. P6 kept its counters in a lambda, which copies plain
+    numbers. P7 looked for spawn nodes, which the block turns into entities.
+- **`python tools/check_ways.py`: 51 checks, 0 failed.** The map before this change failed 1, on
+  `main_street`. My first map failed 3: the kinds, the way in's first place only 15 m from the next, and
+  the oval's 20.2-degree bends. All three are mended.
+- **`python tools/check_ways_look.py`: `WAYS_LOOK: FAIL (26 kinds, 9 faults)`.** All 9 are its
+  "streets" faults: it cannot find ROAD_HALF, LOT, cell_size, the kerb's factor and width, the
+  crossings' white, and the default road, pavement and line colours in the scripts. None of them is
+  about `dirt_track`, which it lists as "pieces 0, lamps 0, paint 0". With the look file from before
+  this change put back for one run, it gave 10 faults: the same 9, and a tenth, the map's `dirt_track`
+  with no look. So the 9 were there before me, and are said under "Back to Claudia".
+- **The load check: 382 `DUMP`, 0 `ERROR`, exit 0**, on the final map.
+- **Pictures, taken in a window and looked at** (`docs/pictures/windows93/`):
+  - The air: the cut, the oval, the way in from the road, and the faces as dark banks.
+  - The floor: the start straight with the hut, the benches and the cones, under the south face.
+  - The way in: down the ramp from the road.
+  - The infield: across the oval to the faces.
+  - Traffic drives the oval and the way in: a kind that is not on the people's or traffic's lists
+    still carries cars.
+
+### What was not verified, and what falls short
+
+- **The ground's colours are patchy** (the floor and infield pictures). The floor shows square-edged
+  areas of slightly different green: the block's lot (`ground_color`, the same `#617447` but drawn
+  lighter), the squares the earthwork colours, and the land's own colour. The fix is probably to drop
+  the block's lot colour or match how it is lit. Not tried.
+- **The way in's junction with `row_3_1`** draws a dark paved square about 30 m across on the country
+  road, and a wide brown mouth (the air and way-in pictures). That is the junction cut's ordinary
+  treatment of a country road meeting another kind. Whether a dirt way should have a smaller mouth was
+  not looked at. It is the Mac's `core/ways.gd`.
+- **No car was driven round the oval or down the ramp by a check.** Traffic does both in the pictures.
+  How a car handles the 18-degree bends at speed 12 was not measured.
+- **The far view** shows this square's land at its old height. The corners are not lowered (above),
+  and the far view was not looked at.
+- **No guest.** A guest builds the same land from the same file (Iteration 239's E7). Not run here.
+- The props are things (pushable). The hut has no solid of its own beyond its model's, and no person
+  was walked into it.
+- Not rerun, left to the sweep: `--earth` (no `core/` change here), `--ways --map=base:region`,
+  `--country`, `--farways`, `--bake`.
+
+### Backlog
+
+- The ground's patchy greens in the pit: the block's lot colour against the earthwork's.
+- The Mac: `--ahead` and `--bodies` over this pit as well as the Old Hole, and a way's mouth that suits a
+  dirt track.
+- Item 57 (the Old Hole) joins `EARTHWORKS` beside `old_pit`. `check_earth.py` and the `"ways"` field
+  are ready for it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

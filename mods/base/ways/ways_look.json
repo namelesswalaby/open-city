@@ -301,6 +301,18 @@
     "lamps": []
   },
 
+  "dirt_track": {
+    "_about": "The dirt track in the worked-out pit by Stanehollow (the lore; DEVLOG, Windows 84, Part 2; the PC's item 60): packed brown earth with loose stones in it, a wide ragged edge into the grass, no paint, no kerb, no lamps. Its oval and the way down to it are the map's (tools/make_region.py, OLD_PIT).",
+    "surface": {"color": "#6b5640", "rough": 1.0, "texture": null, "pattern": {"kind": "chips", "size": 0.08, "strength": 0.6}},
+    "shoulder": 1.5,
+    "ragged": 0.6,
+    "kerb": null,
+    "paint": [],
+    "crossings": null,
+    "corner_radius": 0,
+    "pieces": [],
+    "lamps": []
+  },
   "street_chips": {
     "_about": "Stanehollow (quarry_town): the quarry's own grey chips rolled into the road, dusty, no paint; a rough kerb of low blocks, 0.07; pavements of stone flags 1.5 m (DEVLOG, Windows 84, Part 3; Windows 57: stone chips, dusty; kerbs of rough block). As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
     "lanes": 2,

@@ -162,6 +162,26 @@ TOWN_PLANS = {
     },
 }
 HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"}]
+# The worked-out pit and the dirt track (the lore: "The dirt track is in a worked-out pit"; DEVLOG,
+# Windows 84, Part 2 and Part 5 item 13; the PC's item 60). An earthwork as Iteration 239 reads it:
+# one level cut 8 m into the land's middle height, a rounded oblong about 250 by 180 m, grassed over
+# ("bare", so no tree or hedge stands on the track); a ramp no steeper than 1 in 8 brings the way in
+# down its south face. On its floor an oval of dirt (kind "dirt_track", mods/base/ways/ways_look.json),
+# its bends nearly as tight as a way may be (core/ways.gd and tools/check_ways.py: places 20 m or more
+# apart, 20 degrees or less at each; 18 at a radius of 65 m keeps both after rounding); the way in leaves the country road row_3_1 at one of its places, 95 m south of the
+# pit. The few things on the floor are a block scene with no streets of its own (tools/make_old_pit.py),
+# on the square under the start line. The far view: the corners are NOT lowered here (a corner 100 m
+# off would pull the land outside into a bowl); 8 m is not seen from far. tools/check_earth.py reads
+# these, and any earthwork added to EARTHWORKS (item 57's Old Hole is the next).
+OLD_PIT = {
+    "name": "old_pit", "middle": (6000.0, 4565.0), "half": (125.0, 90.0), "round": 30.0, "corner_step": 15.0,
+    "floor": 25.5, "face": 3.0, "color": "#617447", "face_color": "#6e5f49",
+    "track": {"name": "old_pit_track", "half": 95.0, "radius": 65.0, "bend": 18.0, "side_step": 30.0, "lanes": 2, "speed": 12},
+    "lane": {"name": "old_pit_lane", "from": (6050.0, 4750.0), "on": "row_3_1", "to_bend": 1, "ramp_top_z": 4735.0,
+             "ramp_short": 14.0, "ramp_width": 12.0, "lanes": 2, "speed": 10},
+    "block": {"at": [60, 46], "block": "base:old_pit_track"},
+}
+DIRT_TRACK = "dirt_track"
 STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
 DECK_STEP = 45.0            # ...and this far on a bridge
 CLEAR = 6.5                 # a bridge's deck is this far above the road under it (5 is the least allowed)
@@ -1756,6 +1776,8 @@ def build():
     squares += [tuple(c["at"]) for c in HAND_CELLS]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
+    pit, pit_ways = old_pit(land, out_ways)
+    out_ways += pit_ways
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -1770,21 +1792,84 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
+        "earthworks": [pit],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "lines": [line],
-        "cells": HAND_CELLS + town_cells(),
+        "cells": HAND_CELLS + town_cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []),
         "districts": districts_record(),
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
     }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes}
+
+
+def old_pit(land, out_ways):
+    """The worked-out pit (OLD_PIT): its earthwork record and its two ways, the oval and the way in.
+    land(p) is the map's corner heights between corners (the game adds its roll to it, up to the
+    country's "rough")."""
+    P = OLD_PIT
+    (mx, mz), (hx, hz), r = P["middle"], P["half"], P["round"]
+    line = []                               # a rounded oblong, clockwise from its north-west corner's end
+    n_arc = max(2, int(math.ceil(math.pi * 0.5 * r / P["corner_step"])))
+    for cx, cz, a0 in ((mx + hx - r, mz - hz + r, -90.0), (mx + hx - r, mz + hz - r, 0.0),
+                       (mx - hx + r, mz + hz - r, 90.0), (mx - hx + r, mz - hz + r, 180.0)):
+        for n in range(n_arc + 1):
+            a = math.radians(a0 + 90.0 * n / n_arc)
+            line.append([round(cx + r * math.cos(a), 1), round(cz + r * math.sin(a), 1)])
+    t = P["track"]
+    straight_x = t["half"] - t["radius"]    # the bends' middles are this far east and west of the pit's middle
+    oval = []                               # clockwise from the south straight's west end (z south: a quarter turn of +90 is south)
+    n_side = max(1, int(math.ceil(2.0 * straight_x / t["side_step"])))
+    n_bend = int(round(180.0 / t["bend"]))
+    for side, (cx, a0) in enumerate(((mx + straight_x, 90.0), (mx - straight_x, 270.0))):
+        sx0 = mx - straight_x if side == 0 else mx + straight_x       # along the straight first
+        sz = mz + t["radius"] if side == 0 else mz - t["radius"]
+        for n in range(n_side):
+            f = n / n_side
+            oval.append([round(sx0 + (cx - sx0) * f, 1), round(sz, 1)])
+        for n in range(n_bend):
+            a = math.radians(a0 - 180.0 * n / n_bend)
+            oval.append([round(cx + t["radius"] * math.cos(a), 1), round(mz + t["radius"] * math.sin(a), 1)])
+    track = {"name": t["name"], "kind": DIRT_TRACK, "run": oval, "closed": True, "lanes": t["lanes"], "speed": t["speed"], "rank": 1}
+    # The way in: from row_3_1's place straight to the first place of the oval's east bend past its
+    # straight (where the oval meets the floor nearest the road), down a ramp from ramp_top_z.
+    L = P["lane"]
+    road = next(w for w in out_ways if w["name"] == L["on"])
+    assert any(abs(q[0] - L["from"][0]) < 0.05 and abs(q[1] - L["from"][1]) < 0.05 for q in road["run"]), "the way in must leave a place of " + L["on"]
+    end = oval[n_side + L["to_bend"]]
+    a, b = L["from"], (end[0], end[1])
+    k = (a[1] - L["ramp_top_z"]) / (a[1] - b[1])
+    top = (a[0] + (b[0] - a[0]) * k, L["ramp_top_z"])
+    run = [[a[0], a[1]]]                    # its places evenly along it, 20 to 150 m apart; the ramp's top need not be one
+    whole = math.hypot(b[0] - a[0], b[1] - a[1])
+    n_run = max(1, int(math.ceil(whole / 35.0)))
+    for n in range(1, n_run):
+        f = n / n_run
+        run.append([round(a[0] + (b[0] - a[0]) * f, 1), round(a[1] + (b[1] - a[1]) * f, 1)])
+    run.append([end[0], end[1]])
+    lane = {"name": L["name"], "kind": DIRT_TRACK, "run": run, "lanes": L["lanes"], "speed": L["speed"], "rank": 1}
+    # The ramp reaches the floor ramp_short short of the oval, so the oval's own flat strip and the
+    # ramp do not meet in a step (a first run had 0.59 m in 2 m there: tools/old_pit.gd, P5).
+    f = 1.0 - L["ramp_short"] / math.hypot(b[0] - top[0], b[1] - top[1])
+    foot = [round(top[0] + (b[0] - top[0]) * f, 1), round(top[1] + (b[1] - top[1]) * f, 1)]
+    record = {"name": P["name"], "face": P["face"], "bare": True, "color": P["color"], "face_color": P["face_color"],
+              "levels": [{"y": P["floor"], "how": "cut", "line": line}],
+              "ramps": [{"width": L["ramp_width"], "run": [[round(top[0], 1), round(top[1], 1), round(land(top), 1)], foot + [P["floor"]]]}],
+              "ways": [t["name"], L["name"]]}
+    return record, [track, lane]
 
 
 def plan_squares(plan):
     """Every square [i, j] of a town's plan, from one corner square to the other."""
     (i0, j0), (i1, j1) = plan["squares"]
     return [(i, j) for j in range(min(j0, j1), max(j0, j1) + 1) for i in range(min(i0, i1), max(i0, i1) + 1)]
+
+
+def installed(block):
+    """Whether a base block's scene is in mods/base/blocks/."""
+    mod, name = block.split(":", 1)
+    return mod == "base" and os.path.exists(os.path.join(HERE, "..", "mods", "base", "blocks", name + ".tscn"))
 
 
 def town_cells():
@@ -1862,7 +1947,7 @@ def picture(m):
     e = m["extent"]
     x0, z0, x1, z1 = (e[0] - 0.5) * 100, (e[1] - 0.5) * 100, (e[2] + 0.5) * 100, (e[3] + 0.5) * 100
     k = 0.1
-    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5), "main_street": ("#3a3a3d", 1.5)}
+    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5), "main_street": ("#3a3a3d", 1.5), DIRT_TRACK: ("#8a6a44", 1.5)}
     out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % ((x1 - x0) * k, (z1 - z0) * k, (x1 - x0) * k, (z1 - z0) * k),
            '<rect width="100%" height="100%" fill="#dfe3cf"/>']
     first = m["heights"]["origin"]
