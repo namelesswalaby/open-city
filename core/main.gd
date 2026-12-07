@@ -442,6 +442,10 @@ func _ready() -> void:
 			var all_tool: Node = load("res://tools/everything.gd").new()
 			add_child(all_tool)
 			all_tool.run(self)
+		elif arg == "--soak":            # check, a host and two guests (tools/soak.py starts them): thirty minutes, sampled every minute: does anything grow? (tools/soak.gd), then quit
+			var soak_tool: Node = load("res://tools/soak.gd").new()
+			add_child(soak_tool)
+			soak_tool.run(self)
 		elif arg == "--boarding":        # development tool, both halves (host and a guest): getting into a vehicle at its door, the airliner's above all (tools/boarding.gd), then quit
 			var boarding_tool: Node = load("res://tools/boarding.gd").new()
 			add_child(boarding_tool)

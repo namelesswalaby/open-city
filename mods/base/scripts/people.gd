@@ -40,7 +40,8 @@ const WITNESS_WITHIN := 25.0     # somebody this near a crime, with a clear sigh
 const WITNESSES_MOST := 4
 const KNOWS_WITHIN := 14.0       # somebody with a grudge knows the player again from this far
 const KNOWS_AGAIN_AFTER := 30.0  # seconds before the same person reacts to the same player again
-const SAME_DEED_AFTER := 10.0    # the same deed by the same player within this long is one deed
+var knew_trim_over := 64         # _knew is looked through for old reactions once it holds more than this (tools/soak.gd's --soak-break=knew: never)
+const SAME_DEED_AFTER := 10.0   # the same deed by the same player within this long is one deed
 const AWAY := 160.0              # no player this near a block: nobody is watching it
 const DEFAULT_WORDS := {
 	"deeds": {}, "parts": {}, "grudge": {"hurt": 1.0, "run_down": 1.0, "lost": 3.0, "put_out": 1.0},
@@ -219,6 +220,12 @@ func _physics_process(delta: float) -> void:
 
 ## Somebody with a grudge sees the player it is against: the bold go for them, the rest run.
 func _know_again(main: Node) -> void:
+	# A reaction older than KNOWS_AGAIN_AFTER holds nobody back, so it is let go: kept, one for
+	# every person and player that ever met, the list only grew (tools/soak.gd, pool P12).
+	if _knew.size() > knew_trim_over:
+		for key in _knew.keys():
+			if now - float(_knew[key]) >= KNOWS_AGAIN_AFTER:
+				_knew.erase(key)
 	for who in out:
 		if not cast.has(who) or cast[who]["grudge"].is_empty():
 			continue
