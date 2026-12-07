@@ -1,0 +1,13 @@
+{
+  "name": "Cars hurt people",
+  "type": "bool",
+  "default": true,
+  "help": "A car that hits someone on foot hurts them by its speed, and a fast one takes a leg. Off: they are knocked down unhurt.",
+  "from": 4.0,
+  "harm": 6.0,
+  "limbs_from": 14.0,
+  "limb_harm": 60.0,
+  "bumper": 0.45,
+  "reach": 1.0,
+  "note": "from: m/s from which a hit hurts; harm: health lost per m/s above it, plus one step (as for a player run over: core/combat.gd RUN_OVER_*). limbs_from: m/s from which the hit also takes the part it met, with limb_harm on that part (a shin stands 40, a thigh 50: figures/person.json), at bumper metres above the ground on the car's side. reach: metres round the car's box that still count as its having hit them (they have been thrown a step by the time it is noticed)."
+}

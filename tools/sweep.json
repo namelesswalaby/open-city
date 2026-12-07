@@ -56,6 +56,7 @@
     {"name": "spawnmenu", "args": ["--host", "--spawnmenu"], "pass": "^SPAWNMENU: PASS", "break": ["--spawnmenu-break=pad-only"]},
     {"name": "skate", "args": ["--host", "--skate"], "pass": "^SKATE: PASS", "break": ["--skate-flat", "--skate-nogrind"]},
     {"name": "wounds", "args": ["--host", "--wounds"], "pass": "^WOUNDS: PASS"},
+    {"name": "gorebar", "args": ["--host", "--gorebar"], "pass": "^GOREBAR: PASS", "fail": "ERROR|Parse Error", "secs": 1000, "break": ["--gorebar-break"]},
     {"name": "vehicles", "godot": ["--fixed-fps", "60"], "args": ["--host", "--vehicles"], "pass": "^VEHICLES: PASS", "secs": 600},
     {"name": "shells", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shells"], "pass": "^SHELLS: PASS"},
     {"name": "roadscene", "args": ["--host", "--roadscene"], "pass": "^ROADSCENE: PASS", "secs": 120, "break": ["--roadscene-break=nojoin", "--roadscene-break=far", "--roadscene-break=sharp", "--roadscene-break=flat"]},

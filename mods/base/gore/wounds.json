@@ -1,5 +1,5 @@
 {
-  "_about": "How wounds look on a body (core/wound_look.gd): bullet holes, parts laid open, and the chunks and paste of someone blown apart. Sizes in metres, in the part's own space; colours '#rrggbb'. A mod's own gore/wounds.json is laid over this, key by key. holes.<kind>: core (the hole itself), rim (the ring round it), flaps (torn skin round an exit wound, each flap_size long), all drawn flat on the part's surface, lift above it. opened.front: the side of the body a part is laid open on ([0,0,1] is the face's side). opened.<part>: the gash covers 'across' and 'tall' of that side; ribs, lumps and hangs (strands hanging out) are counted. chunk: on each slice of a trunk blown apart, raw plates on both torn ends (tilt: radians of ragged lean), lumps and a bone stub. paste: small bits flung with the chunks; 'splash' of them leave a splash where they land (core/blood.gd).",
+  "_about": "How wounds look on a body (core/wound_look.gd): bullet holes, parts laid open, and the chunks and paste of someone blown apart. Sizes in metres, in the part's own space; colours '#rrggbb'. A mod's own gore/wounds.json is laid over this, key by key. holes.<kind>: core (the hole itself), rim (the ring round it), flaps (torn skin round an exit wound, each flap_size long), all drawn flat on the part's surface, lift above it. opened.front: the side of the body a part is laid open on ([0,0,1] is the face's side). opened.<part>: the gash covers 'across' and 'tall' of that side; ribs, lumps and hangs (strands hanging out) are counted. chunk: on each slice of a trunk blown apart, raw plates on both torn ends (tilt: radians of ragged lean), lumps and a bone stub. paste: small bits flung with the chunks; 'splash' of them leave a splash where they land (core/blood.gd); roll_damp: how fast a bit's spin dies (a ball on flat ground otherwise rolls on for good: pool P27, tools/gorebar.gd).",
   "lift": 0.003,
   "colours": {
     "hole": "#140202",
@@ -24,5 +24,5 @@
     "hang_length": [0.12, 0.22]
   },
   "chunk": { "tilt": 0.35, "lumps": 2, "bone": 1 },
-  "paste": { "bits": 10, "splash": 4, "size": [0.03, 0.07], "mass": 0.3 }
+  "paste": { "bits": 10, "splash": 4, "size": [0.03, 0.07], "mass": 0.3, "roll_damp": 12.0 }
 }

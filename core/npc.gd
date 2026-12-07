@@ -460,6 +460,7 @@ func _physics_process(delta: float) -> void:
 				if v.driver_id != 0 and v.global_position.distance_to(global_position) < 5.0:
 					by = v.driver_id
 		Hooks.emit("npc_knocked", {"entity": self, "by": by})
+		_run_down(by)
 		_alarm()
 		return
 
@@ -723,6 +724,46 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		_die(by)
 	elif by != 0:
 		_provoked(by, info)
+
+
+## Hit by a car (pool P27, 2026-12-07): until then a car only knocked a person down, unhurt
+## at any speed. Now the vehicle that hit them (the moving one whose box they were at) hurts
+## them by its speed, and from "limbs_from" m/s it takes the part it met: a leg, usually.
+## The numbers are the rule file rules/run_down.json; its value off: knocked down, unhurt.
+## Host only. Returns the speed of the hit, or 0 if no vehicle did it (for tools).
+var last_run_down := 0.0
+func _run_down(by: int) -> float:
+	var conf: Dictionary = Mods.rules.get("base:run_down", {})
+	if conf.is_empty() or not bool(Rules.get_value("base:run_down", true)):
+		return 0.0
+	var from := float(conf.get("from", 4.0))
+	var hit_by: Node3D = null
+	var speed := 0.0
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		var s: float = v.linear_velocity.length()
+		if s < from or s <= speed or v.get("body_size") == null:
+			continue
+		var at: Vector3 = v.global_transform.affine_inverse() * global_position
+		var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * float(conf.get("reach", 1.0))
+		if absf(at.x) <= half.x and absf(at.z) <= half.z and at.y >= -1.5 and at.y <= half.y + 1.0:
+			hit_by = v
+			speed = s
+	if hit_by == null:
+		return 0.0
+	last_run_down = speed
+	var combat_here = get_tree().current_scene.get("combat")
+	if combat_here == null:
+		return speed
+	if speed >= float(conf.get("limbs_from", 14.0)) and figure:
+		# The part it met: low on the side the car came from (a bumper is at shin height).
+		var toward: Vector3 = hit_by.global_position - global_position
+		toward.y = 0.0
+		var low: Vector3 = global_position + Vector3.UP * (float(conf.get("bumper", 0.45)) - 0.9) + toward.normalized() * 0.12
+		combat_here.damage(self, float(conf.get("limb_harm", 60.0)), by, {"at": low, "crash": true, "floors": true, "vehicle": hit_by})
+	var amount := (speed - from + 1.0) * float(conf.get("harm", 6.0))      # (damage() scales it by base:damage)
+	if amount > 0.0 and not dead:
+		combat_here.damage(self, amount, by, {"crash": true, "floors": true, "vehicle": hit_by})
+	return speed
 
 
 ## A player hurt this person and they lived. With a fist: fight or run. Host only.

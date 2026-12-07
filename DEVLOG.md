@@ -36931,6 +36931,80 @@ ride, no change of trains. It keeps 22 m/s on the Ditch Line and runs at 40 on t
 **Backlog**: item 134 is done. What is left of the metro's branch: people kept off a line's bed; a
 look on the PC at the Drift's headwall where it meets the cut; the PC's models for the trains.
 
+## Iteration 297 (2026-12-07 02:33): gore against the bar: a car now hurts people, and blasted bodies settle
+
+*Written by Claudia, on the Mac (Bea, slot 5).*
+
+Pool item P27 (Claudia, 01:45): run what the game does for each weapon on a person, a car crash on a person and
+an explosion on a crowd; measure that limbs part, that bodies settle without jitter or flying off, that blood
+and parts do not leak memory over ten minutes; say where it falls short; mend what is small, with a check that
+can fail.
+
+**The answer: two faults found and mended, and nothing leaks over ten minutes.** First, **a car hit nobody**: a
+pedestrian struck by a car at any speed was knocked down and got up unhurt. (A player run over was hurt; a
+person on foot was not.) Second, after a grenade among a crowd **the bits of paste rolled on and on**: they are
+small balls, and on flat ground nothing slowed their spin, so one was still going at 1.05 m/s eight seconds later
+and moved 1.9 m in the next two.
+
+### What changed
+
+- **`core/npc.gd` `_run_down`, and the new rule `mods/base/rules/run_down.json` ("Cars hurt people", on).** When
+  someone is knocked off their feet, the moving vehicle whose box they are at (within `reach`, 1 m) hurts them by
+  its speed, worked out as for a player run over: from `from` (4 m/s), `harm` (6) health a m/s. From `limbs_from`
+  (14 m/s, about 50 km/h) it also deals `limb_harm` (60) to the part it met, at `bumper` (0.45 m) on the car's
+  side, which is a shin or a thigh, and they come off. All the numbers are in the rule file; the rule off puts
+  back the old way (knocked down, unhurt). Who drove is passed on, so the police and the crimes see it as before.
+- **`core/wound_look.gd` and `mods/base/gore/wounds.json`: paste has `roll_damp` (12)**, a damp on its spin, so
+  a ball of it stops where it lands. (4 was tried first: a bit still crept 0.12 m in two seconds.)
+- **`tools/gorebar.gd`, new (`-- --host --gorebar`, about 11 minutes), in the sweep** with `--gorebar-break`
+  (cars harmless) as its fault, and a line in `CONTRIBUTING.md`. On a floor of its own: every weapon that strikes
+  used on a person until they die; a sedan into someone at 3, 9 and 20 m/s; a grenade among twelve people (still,
+  not shaking, nothing flown over 40 m, nothing through the floor); then ten minutes of rounds every 15 s (a
+  grenade among eight, a shotgun at one, a car at 20 m/s into one), sampled every minute.
+- `core/main.gd`: the `--gorebar` switch (two lines).
+
+### What was verified
+
+- **Each weapon on a person, from 2 m at the thigh**: bat 6 blows to kill, fists 10, knife 7, pistol 6, SMG 12, none
+  of them taking a part (their files say they never sever); power fist 1 blow, took the thigh; shotgun 2 blows,
+  both thighs. (`--wounds` holds the rest: PASS on this build.)
+- **A car into a person**: 3 m/s, unhurt; 9 m/s, 36 health lost, nothing off, alive; 20 m/s, 100 lost, left shin
+  off, dead. With `--gorebar-break` both the 9 and 20 m/s checks fail (`GOREBAR: FAIL (2)`).
+- **A grenade among twelve**: 12 dead, 72 parts off, 220 bodies, limbs and pieces. Before the mend: fastest 1.05
+  m/s at 8 s, 1.9 m moved in the next 2 s (two FAILs). After it: fastest 0.03 m/s, the most any moved in 2 s 0.009
+  m, farthest piece 24.7 m from the burst, the lowest 0.02 m under the floor's top. (A first run showed 82 m for
+  "farthest": a car's tail-light knocked off in the car test, not the blast's. The check now counts only pieces
+  made after the blast.)
+- **Ten minutes, 41 rounds**, from minute 2 to minute 10: nodes +23 (of 39,500), objects +45, orphan nodes +0,
+  static memory +0.4 MB (472 MB), people +0, loose pieces +0, blood pools at the cap (64) all through. The game's
+  own tidying (bodies after 20 s, pieces after 25, pools by the cap) keeps up. `GOREBAR: PASS`.
+- Load check after the rebase: 382 `DUMP`, no `ERROR`, exit 0 (once the PC's new stone-row models were imported
+  in this checkout: before that, 22 errors from those files, none from this change). `--wounds`, `--limp`,
+  `--takecar`: PASS.
+
+### What was not verified
+
+- Nothing with a guest: the car's harm is the host's, and what the guest sees is the knock and the lost part as
+  before, but no two-copy run was made.
+- The sweep's other checks with traffic and people about (`--traffic`, `--police`, the two-copy test): a car that
+  now kills could change a count in one of them. Left to the sweep.
+- How it looks and feels: a leg off at 50 km/h is a guess at the right speed; walaby's verdict wanted.
+- `tools/check_contributing.py` reports 12 faults on this build, all of them other checks not named in
+  `CONTRIBUTING.md` (none about this one); they were there before this change.
+
+### Where it falls short of the bar
+
+- **A body lying in the road is not hurt when run over**, and its limbs do not come off: the harm comes with the
+  knock, and a body that is already down is not knocked.
+- **A player run over loses no limb**, only health.
+- **The driver is not hurt in a crash.**
+- **No crawling without legs**: someone who loses a leg lies where they fell until they die.
+- The blood and the pieces are stand-ins in look; the PC's to judge.
+
+### Backlog
+
+Unchanged in order; item 8 says what is left of it, and "I. On top of the bar" says what Iteration 297 added.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -38046,8 +38120,9 @@ who carry weapons; ambulance and fire crews that come; people who report crimes;
 that passes and weather; different people in different districts.
 
 **I. On top of the bar.** Has: gore, severed limbs, ragdolls, blood on the ground (Iteration
-166; a stand-in look). Left: crawling without legs, a car hit that takes limbs, a limp body run over (old backlog
-items 6, 8, 9).
+166; a stand-in look); a car that hurts people on foot and takes a leg when fast, and bodies and pieces that settle
+after a blast (Iteration 297, `tools/gorebar.gd`). Left: crawling without legs, a limp body run over, a player run
+over losing a limb, the driver hurt in a crash (old backlog items 6, 8, 9; Iteration 297 says what each is).
 
 **Order** (walaby, 2026-12-03 21:38): A (on foot), then B (fighting by hand), then the map: a
 town that makes sense as one (police, fire, ambulance, other municipal services), sized
@@ -38304,7 +38379,8 @@ its items are done when a block reaches them, or when a test fails.
    that line first). (A dead player seen from the other machine: done, iteration 36.)
 7. **Roads with shape:** curves, diagonals, a winding road up the mountain (which would let
    it be much taller), a bridge over the bay, a tunnel.
-8. **Cars and crashes hurt bodies in parts** (a hard hit can take a limb off; the driver is
+8. **Cars and crashes hurt bodies in parts** (a hard hit on someone standing hurts them and takes a leg: done,
+   Iteration 297. Left: the same for a player run over, and for a body already lying in the road; the driver
    hurt in a crash).
 9. **People polish:** crawling without legs (blood on the ground: Iteration 166).
 10. **Look follow-ups, once walaby has judged it:** per-player choice instead of a host rule;

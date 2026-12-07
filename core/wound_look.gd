@@ -392,6 +392,7 @@ func paste(from: Vector3, speed: float) -> int:
 		var piece := RigidBody3D.new()
 		piece.name = "Paste"
 		piece.mass = float(p.get("mass", 0.3))
+		piece.angular_damp = float(p.get("roll_damp", 12.0))      # (a ball rolls on flat ground for good with nothing to slow its spin: pool P27)
 		piece.collision_layer = 0
 		piece.collision_mask = 1
 		var shape := CollisionShape3D.new()
