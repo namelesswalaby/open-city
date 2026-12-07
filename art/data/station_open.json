@@ -1,0 +1,85 @@
+{
+  "model": "station_open",
+  "file": "mods/base/models/station_open.glb",
+  "bytes": 356332,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.33,
+  "triangles": 6432,
+  "size_m": [
+    15.0,
+    80.0,
+    7.1
+  ],
+  "roles": [
+    "ballast",
+    "bed",
+    "bench",
+    "board",
+    "board_frame",
+    "concrete",
+    "concrete_dark",
+    "deck",
+    "edge",
+    "lamp",
+    "nosing",
+    "rail",
+    "rail_hand",
+    "roof",
+    "roof_under",
+    "slab",
+    "sleeper",
+    "steel",
+    "step"
+  ],
+  "notes": "The metro's open station (Yards, College Hill): two side platforms 3 m wide at 1 m, the edges 4.2 m from the middle, 64 m flat and a ramp at each end; canopies on posts; a footbridge 6 m over the rails with a stair up from each platform. Zero on the rail's floor at the station's place; +z along the line. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "station_open",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5868,
+      "roles": [
+        "ballast",
+        "bed",
+        "rail",
+        "sleeper",
+        "concrete",
+        "slab",
+        "edge",
+        "concrete_dark",
+        "step",
+        "nosing",
+        "rail_hand",
+        "deck",
+        "roof",
+        "roof_under",
+        "steel",
+        "lamp",
+        "board_frame",
+        "board",
+        "bench"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 564,
+      "roles": [
+        "ballast"
+      ]
+    }
+  ]
+}

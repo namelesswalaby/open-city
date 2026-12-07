@@ -571,6 +571,10 @@ func _ready() -> void:
 			var station_tool: Node = load("res://tools/station.gd").new()
 			add_child(station_tool)
 			station_tool.run(self)
+		elif arg == "--station-open":    # check: the metro's open stations as a scene, Yards and College Hill on the region: stood, platforms, tracks clear, open, walked (tools/station_open.gd; Windows 99), then quit
+			var station_open_tool: Node = load("res://tools/station_open.gd").new()
+			add_child(station_open_tool)
+			station_open_tool.run(self)
 		elif arg == "--tunnel-look":     # check: the metro tunnel's look, its bays, its portal; pictures with a window (tools/tunnel_look.gd; the PC's P3), then quit
 			var tl_tool: Node = load("res://tools/tunnel_look.gd").new()
 			add_child(tl_tool)

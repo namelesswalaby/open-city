@@ -35579,6 +35579,90 @@ WS1 to WS9 above, in that order, for Claudia to queue (WS1, then WS2; WS3, WS4, 
 The PC's seven asks go to its queue once WS3 is in, so that there is a number to draw from. Six
 questions are under "Questions for walaby".
 
+## Windows 99 (2026-12-07 01:40): the metro's open stations, Yards and College Hill: platforms under canopies, a footbridge, walked
+
+*Written by Claude, on the PC (Bea).*
+
+Item 63 (Ada's design, Iteration 228, Part 5 and Part 7's P2b; L4's markers, Iteration 259). Until now
+the region's two open stations were "open: none" in `core/lines.gd`: nothing was built at either, and
+the trains stopped at bare track. Both now stand one scene, `station_open.tscn`, and a bot walks each.
+
+### What changed
+
+- **`art/metro_station_open.py`**: one model, `station_open` (6,432 triangles), in the station's own
+  space (zero on the rail's floor at its place, +z along the line, +x to its right):
+  - two side platforms 3 m wide and 1 m high, their edges 4.2 m from the middle (L4's stand-in), 64 m
+    of flat top, and a ramp down at each end onto the bed;
+  - a canopy on posts over each, with lamps, open over the stairs;
+  - a footbridge across both tracks, its deck 6 m over the rails, with a stair at 1 in 2 up from the
+    back of each platform (drawn as steps, solid as one ramp);
+  - a dark board hung under each canopy, benches, a yellow edge line, a railing along each back.
+  - 3 m platforms, not South Ditch's 6: the survey (below) puts College Hill's cut wall at +7 to +8 m
+    and the motorway's barrier just past -7 m, so 7.2 m each side is what fits there.
+- **`mods/base/blocks/station_open.tscn`**: the model, two `platform` markers (64 x 3 m) and two
+  `board` markers. **No `mouth` and no `hall`**, though the item names all four: a mouth makes a hole
+  in the land (M5) and a hall makes `under_at` say "under", and neither is true of a station in the
+  open. `drop` is 6.0 (the deck over the rails); `core/lines.gd` checks a scene's drop only where the
+  line is under, so one scene serves both. The root's meta `way` is the walk the check makes.
+- **`tools/station_open.gd`**, `-- --host --station-open --map=base:region` (a line in
+  `core/main.gd`; in `CONTRIBUTING.md` and the sweep's list): five verdicts at each station:
+  - **stood**: the scene was taken, its node is in its square, turned to the line, with its solids;
+  - **platforms**: rays from 2 m over each platform meet the station (nothing of the map on them);
+  - **tracks**: rays down over both tracks the platforms' length meet nothing above 0.3 m;
+  - **open**: `under_at` says nothing on the platforms or the track;
+  - **the way in**: eleven legs from the land: up the left ramp, along the platform, up the stair,
+    over the footbridge, down the other stair, along the right platform, down its ramp onto the land.
+
+  Trains are taken off for the check. `--station-open-survey` prints the land across the line at
+  each station instead. With a window it saves four pictures of each. Made fault:
+  `--station-open-break=low`.
+
+### What was verified (port 24601; the only other copy running was a teammate's headless test)
+
+- **The survey** (`--station-open-survey`): at Yards the land is level with the rails from -8 to +8 m,
+  falling to -2 m towards the canal (-x, west) and rising to +0.6 m towards the street (+x). At College
+  Hill (+x is north) the cut's floor is level with the rails from +6 m right across to the motorway
+  (-x). The north wall rises from +8 m to 3.4 to 7.4 m.
+- **`--station-open --map=base:region`: `STATION_OPEN: PASS`**, headless and with a window. At each
+  station: the scene with 1 solid shape, turned to the line; platforms 192 of 192 rays; tracks 74 of 74;
+  open 0 of 3 under; the way in all 11 legs reached, never lifted, never wet. Up the stair 2.8 to
+  2.9 s, the deck at 6.00 m over the rails.
+- **The check can fail**: `--station-open-break=low` stands both 1.5 m into the land, and **platforms
+  (4 of 192) and tracks (0 of 74) FAIL at both**, exit 1. The walk still passes on the sunken platforms,
+  as the tool's header says. My own first runs failed on the check's faults, mended:
+  - College Hill's square was not built (the player was 2 km away; the check now stands it there first);
+  - a train standing in Yards met the track rays at +3.40 m (trains are now taken off first);
+  - at College Hill the walk could not start beside the line on the motorway's side: the barrier is
+    there. It starts on the line's bed now (good: the motorway is fenced from the line).
+- **Load check** `-- --host --dump=8`: **382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.**
+- **The look, from the pictures on this PC** (`docs/pictures/windows99/`): from the street the Yards
+  station reads as a station on the bank, canopies, footbridge and ramps, the canal behind. College
+  Hill sits between the motorway's barrier and the cut's north wall; from above, the platforms meet the
+  barrier on one side and the wall's foot on the other.
+
+### What was not verified, and what is short
+
+- **College Hill has no stairs down from a bridge.** No street crosses the cut there (Windows 85 owes a
+  street bridge, the map's). The footbridge does not reach the land: its deck at 6 m stands above the
+  wall's top (3.4 to 4.1 m beside it). Today **the way in at College Hill is along the line's bed**,
+  from its open stretch. When the street bridge is made, the stair from it is a second scene or a
+  piece of this one, and the line's block name in `DITCH` (`tools/make_region.py`, PC 2's file in hand
+  now) can then point College Hill at it. Written under "Back to Claudia".
+- **The way in at Yards is up the ramps from the bed**, which is level with the land. There is no path
+  from the street to the ramp's foot and no fence: a player walks across the grass. A paved path is the map's.
+- **The cut's north wall at College Hill draws near black** in the pictures (Windows 85 said so; the
+  cut's look, not this item).
+- **L5's board writing** floats over the tracks in the station's middle ("Yards > 0:17"), not on the
+  scene's `board` markers, as at South Ditch (Windows 94). The Mac's.
+- **A train in either station**: not looked at. The trains were taken off for the check, so whether
+  the doors stop at the platforms' 64 m is not verified here.
+- A guest: not run. The scene is built by the same square code on every machine.
+- The full sweep: left to it. `python tools/check_contributing.py` FAILS (11), none of them this
+  entry's (others' new tools: `make_mall.py`, `release_check.py`, `sounds.py` and more).
+
+**Backlog**: unchanged but for this item. The map's part: a street bridge over the cut at College Hill,
+then its stair down; a path to Yards' ramps.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
