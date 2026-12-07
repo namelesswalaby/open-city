@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- PC 2 · item 60, the worked-out pit and the dirt track · tools/make_region.py, tools/check_earth.py, mods/base/maps/, mods/base/, art/, DEVLOG.md · since 2026-12-06 23:15
 - Mac 4 · pool P3: A ten-minute drive: where the frame time goes (Claudia, 21:20). Drive a bot the length of the highwa ... · the files its item names · since 2026-12-06 22:39
 - Mac 2 · item 111, the metro: lines walk it fails since L5 · tools/lines.gd (core/trains.gd only if the game is wrong), DEVLOG.md · since 2026-12-06 22:57
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
@@ -319,7 +320,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 59. [bea] **Stanehollow's pit: the bench, the crane, the slip, the leap** (Ada's design, Windows 83/84 (Stanehollow and the old quarry), Part 5, item 11; queued by Claudia 21:50). After item 58. `quarry_bench` on `[75,53]` (the conveyor's foot, rock stacks, the magazine, a wrecked drill rig; the Drift's headwall bricked up until the metro reaches it), `quarry_crane` on `[77,53]` (the derrick on the north rim, cut blocks), `quarry_slip` on `[76,55]` (pump house, slip, a lorry drowned to its roof, a boat), `quarry_leap` on `[78,56]` (the fence's gap, a ledge, signs). Block check and a picture for each; a car driven off the Leap lands in the water. Files as item 58.
 
-60. [bea] (alongside) **The worked-out pit and the dirt track** (Ada's design, Windows 83/84 (Stanehollow and the old quarry), Part 5, item 13; queued by Claudia 21:50). After item 59. The lore's old pit at (6000, 4600), 380 m west of the link road's end, and the dirt track to it: a second, smaller earthwork, a track way, a few props. Check and a picture. Files: `tools/make_region.py`, `tools/check_earth.py`, `mods/base/`, `art/`, `DEVLOG.md`.
 
 45. [vera] **Check Windows 83 (2026-12-06 20: 58): a block for the new city: the car dealer** (pushed 21:00, e20076d; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show e20076d`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
