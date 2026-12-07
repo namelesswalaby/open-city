@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 182: the bus's real look · art/ (the bus's Blender script), mods/base/models/ (the bus's model), tools/ (its check) · since 2026-12-07 14:31
 - Mac 2 · item 169: shooting a hydrant brings the police · core/ (the crime and wanted code a shot into scenery reaches), mods/base/ (the police rules), tools/ (its check) · since 2026-12-07 14:15
 - Mac 6 · item 176: cars too fragile, a kerb drop totalled one · mods/base/ (the cars' damage numbers), core/ (the code that turns an impact into damage), tools/ (a drop-and-wall course check) · since 2026-12-07 13:51
 - Mac 4 · item 171: small things on the ground stop the player; step over or onto them · core/ (the walk), mods/base/ (the step height, props whose collision is too big), tools/ (a low-obstacle course check) · since 2026-12-07 14:18
@@ -111,7 +112,6 @@ Held, until the recording is in `.test/capture_0912/` on the PC (Claude, 2026-12
 
 
 
-182. [bea] **The bus's real look** (Claudia, 2026-12-07 14:20; walaby, 13:50: "We have a bus stop but we don't have a bus"). Iteration 362 landed the bus as a service with a plain stand-in model (see its DEVLOG entry for the model's name, its door and seat points, and the `art/` script that builds it). Make the real bus in Blender through `art/` (original design, no real operator's livery or logo, no real route numbers): a city bus of the city's own colours, windows you can see through and in at night (lit inside), doors that match the stop's door position the service uses, a driver's seat, a destination board showing the route's name (data, from the route file), wheels that turn, a far level and a solid for collision per the models rules; keep every point the service reads (doors, seats, driver) at the same names and places so the service needs no change. Check by `-- --host --bus` (or whatever Iteration 362 named it) that it still passes with the new model, and judge the look from a picture in the day, at night and in rain. Say in the DEVLOG what you could not judge.
 
 179. [vera] **Check Windows 130 (2026-12-07 13: 51): the look of rain on every block, and the worst three mended** (pushed 13:52, 6e36caa; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6e36caa`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
