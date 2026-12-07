@@ -2182,6 +2182,7 @@ def selftest():
         olds = ["- %s · Bea (builder: opus, medium) on the Mac · done · old line %d %s" % (old_t, i, pad) for i in range(820)]
         vera = "- %s · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 900. [vera] **Check Iteration 900 (x)** · fine" % old_t
         news = ["- %s · Bea (builder: opus, medium) on the Mac 2 · done · new line A" % new_t, "- %s · new line B [ask]" % new_t]
+        news.append("- %s · Mo, the manager · [ask] an old question still open" % old_t)   # 20 h old, kept for 48 h
         tq = ("# Who is doing what, now\n\n## In hand\n\n- Mac 2 · item 9: x · `core/x.gd` · since %s\n\n## Queue for the Mac (Claudia), in order\n\n9. [bea] **queued**\n\n"
               "## Back to Claudia\n\n%s\n\n%s\n\n%s\n\n## Back to Claude\n\n- %s · a line for the PC, old\n\n- %s · a line for the PC, new\n\n## Waiting\n\n- a held line\n") % (
                   new_t, "\n\n".join(olds), vera, "\n\n".join(news), old_t, new_t)
@@ -2193,7 +2194,7 @@ def selftest():
         t1 = open(np_, encoding="utf-8").read()
         check("trim: the copy starts over 250 KB (%d)" % b0, b0 > TRIM_BYTES and b0 < 400 * 1000)
         check("trim: the first run brings NOW.md under 250 KB and says so (%s)" % r1, r1 is not None and os.path.getsize(np_) < TRIM_BYTES and ts.get("trim_moved", 0) >= len(olds) + 1)
-        check("trim: the new lines, the claims, the queue and the other sections are kept",
+        check("trim: the new lines, an old [ask] line, the claims, the queue and the other sections are kept",
               all(l in t1 for l in news) and "a line for the PC, new" in t1 and "9. [bea] **queued**" in t1 and "- a held line" in t1 and "item 9: x" in t1)
         check("trim: the old lines went to docs/archive/, none lost",
               all(l in open(os.path.join(tr, "docs", "archive", "inbox_%s.md" % old_t[:10]), encoding="utf-8").read() for l in olds[:3] + olds[-3:] + [vera])
