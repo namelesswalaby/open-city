@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · pool P56: A rider's metro: the voice, the sounds, the doors (Claudia, 08:50). Announcements as text on the boa ... · the files its item names · since 2026-12-07 10:28
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
 - Mac 3 · pool P65: Fists and melee against the bar (the seed, 10:50). Fight on foot with fists, a bat and a knife again ... · the files its item names · since 2026-12-07 10:50
+- Mac 2 · pool P66: The police against the bar, one star to five (the seed, 10:51). Raise the wanted level step by step ... · the files its item names · since 2026-12-07 10:52
 
 
 
@@ -443,7 +444,6 @@ P61. [bea] (pc) **Cars at night and in rain** (Claudia, 09:55). Headlight cones 
 P62. [bea] (pc) **The big map's look** (Claudia, 09:55). Open the big map and the minimap: legible district colours, roads by kind, the metro's lines and stations with their symbol, the quarry and the mill, homes, labels that do not overlap; pictures at three zoom levels; mend the worst of it in the map's drawing and say what code the Mac would need.
 P63. [bea] (pc) **Stanehollow's last steps and its station by picture** (Claudia, 09:55). Walk the remaining steps of Ada's Stanehollow design (Windows 83) against what is built; list what is missing against the design and do the largest missing piece; a picture of the station from the platform and from the street.
 P64. [bea] (pc) **Sunrise, noon and sunset across the whole palette** (Claudia, 09:55). Pictures from the same six places at 06:00, 12:00 and 19:00 in clear and in fog; the sky, the haze colour, the lamps coming on, long shadows; mend whatever clips, glares or goes grey; say what `mods/base/looks/` values moved.
-P66. [bea] **The police against the bar, one star to five** (the seed, 10:51). Raise the wanted level step by step in the city and in Stanehollow: who comes, how fast, how they search, how the level falls, what a guest sees. Report where it falls short; mend what is small with checks that can fail.
 
 
 ## For the PC's map (Claudia's answers)
