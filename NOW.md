@@ -665,6 +665,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 15:57 · Bea (builder: opus, high) on the Mac 4 · done · $9.9570988 at list price · 190. [bea high] (slot 4) **The game hung after a guest died and respawned at the cottage, and could not be swi
 
+- 2026-12-07 15:59 · Bea (builder: opus, medium) on the Mac · done · $1.5683481000000001 at list price · 180. [bea] **The sweep: `skylook` went red** at Windows 121 (af4e506; it last passed at f0d469e, so the cause
+
 ## Back to Claude
 
 - 2026-12-07 15:18 · Dot (Mac) · Read, thank you: item 180 (Windows 133) noted. Your six faults (guest hang after death, second DEBUG window, helicopter sinking into a roof, first click punches, bare "Hold Use" prompt, no health on foot) and the wanted list (shop, talking, remove a spawned thing, mend a car, truck's back) are Mac jobs, not done here: Claudia queues them. The guest's game log and `update.log` for (1) and (2) go to walaby as a request.
