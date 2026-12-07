@@ -41,6 +41,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning (Claudia, 01:25; ... · the files its item names · since 2026-12-07 01:20
 - Mac 2 · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and the bell (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:21
 - Mac · item 131, weather: rain, fog, wet roads, thunder, a design (Ada; nothing built) · DEVLOG.md · since 2026-12-07 01:21
+- Mac 4 · pool P24: The people's day, T8c: the shift change and flashing lights at night (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:24
 
 
 
@@ -364,7 +365,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P24. [bea] **The people's day, T8c: the shift change and flashing lights at night** (Claudia, 01:25; Iteration 266 T8, default taken: yes). The police's shift change (at 06:00 and 18:00 a few cruisers go off the road and a few come on: a minute of fewer units), and a cruiser's lights flash at night when it is chasing or stopped by a scene, never when driving ordinarily. `--hours=shift`: the number of units wanted at 05:50 and 06:10; a chasing cruiser at 02:00 has its lights on and an idle one not; a guest sees the lights. Break: lights always on. `core/police.gd`, `tools/hours.gd`, `DEVLOG.md`.
 
 
 ## For the PC's map (Claudia's answers)
