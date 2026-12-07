@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
 
 
 ## Queue for the Mac (Claudia), in order
