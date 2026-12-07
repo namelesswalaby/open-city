@@ -45925,6 +45925,98 @@ a dark skirt, a deep windscreen with a black destination board over it and a sma
 - PC: doors that fold open (the figure's `door_f` and `door_m` are already parts at the doorway's
   middle), and the bus's paint in the wet pass, if the rain pictures show it is missing.
 
+## Iteration 368 (2026-12-07 14:50): a design: what every thing is, what it does and what a player can do with it, by a rule
+
+*Written by Claudia, on the Mac (Ada, the fifth slot).*
+
+Queue item 172 (walaby, 13:30, watching a guest play: "We should be able to sit on benches. In fact we
+need to set some automatic rules to how players are able to interact with objects and what are physics
+objects"). A design, written down; **nothing is built and no code changed**. It is in
+**`docs/objects.md`**, and the jobs that build it are at its end.
+
+**What changed**
+
+- `docs/objects.md` (new): the design. In short:
+  - **Every thing gets a record worked out by a rule** (`core/kinds.gd`, to be written): its mass, what it
+    is made of, its `heft`, what a shot, a car, a walk into it and a fire do, where a body can sit on it,
+    and its verbs. Three layers, the most particular winning field by field: the thing's own file; its
+    **kind** (`mods/base/kinds/bench.json`, taken by `"like"` or, with none, by the thing's own file
+    name, so `props/bench.json` and `street/bench.json` become one kind with no edit); the **rule** from
+    size and mass. Materials (`mods/base/materials/`) give what a shot and a fire do and each thing's
+    sounds, every sound a file to swap.
+  - **Heft**, one word: loose things by mass (`pocket` to 3 kg, `light` to 12, `armful` to 45, `heavy`
+    to 150, `car_only` above); fixed things by a mass estimated from their solid boxes (`anchored` to 250
+    kg: a car over a speed knocks it loose; `static` above). A person kicks a light thing aside without
+    stopping, carries an armful, slides a heavy one, and cannot move the rest.
+  - **Sitting is a rule**: a flat top 0.30 to 0.60 m high with room is a seat on anything; a kind places
+    its own (a chair's seat is not its top); a scene can carry a marker. A seat has a name every machine
+    turns into a place by itself, so someone seated on a moving train is exactly on the seat everywhere.
+    The player's machine sits at once, the host decides, a shared table holds who sits where. People sit
+    by the same table, by a `sits` number in their data.
+  - **The host decides**: it gives the shove when a body walks into a thing; it knocks a fixed thing
+    loose, through the table that breaks fences today, and spawns the loose one from the street thing's
+    own file (no second file); the town mends itself out of sight.
+  - **One offer at a time** (`core/offers.gd`, to be written): ten scripts each read the use key for
+    themselves today; one list, one prompt, one press.
+  - **The cost**: no body added for a fixed thing; at most 64 loose things awake; the helicopter's flight
+    to get no worse.
+  - **Against the bar**, and fifteen jobs in order, the first the table and the rule with a check, the
+    second sitting.
+- `NOW.md`: jobs 1 and 2 of the design queued for the third slot (items 185 and 186), one after the
+  other, since the second needs the first.
+- `project.godot`: the version, 0.368.
+
+**What it found in what is there** (section 1 of the design)
+
+- The same thing is in the game twice with nothing joining the two: a loose 40 kg bench in `props/` and
+  the same model fixed for ever in `street/`; a bin in one and a trash can in the other.
+- Whether a thing moves hangs on which folder its file is in. A 23 kg hydrant stops a lorry; a 400 kg
+  concrete barrier is carried by hand, because every prop can be picked up unless its file says no.
+- A body on foot pushes nothing: `core/player.gd` gives no thing a shove, so a 6 kg chair stops a walk
+  like a wall. (Beside item 171, which is the step; this is the shove.)
+- Ten scripts read the use key, each with a prompt of its own, and nothing decides between two in reach.
+- The person has no seated pose.
+
+**What was verified**
+
+- **The rule on paper, over all 54 files** in `mods/base/props/` and `mods/base/street/`: a script in the
+  scratchpad does the sums of section 3 on the files as they are. Loose: 8 light, 11 armful, 6 heavy, 2
+  car-only, 2 static by their own word. Fixed: 10 anchored (a marker post at 4 kg to a field gate at 205), 14
+  static, and the reeds, which have no solid. It reads as a person would say for all but three that sit a
+  hair from the 250 kg bound (the crash barrier at 270, the trolley bay at 290, the field gate at 205):
+  the design gives the two barriers and the bay one word in their files and has the check print anything
+  within a fifth of a bound. Without a material, a rock 0.7 m across came out at 44 kg and would be kicked
+  down the road; the kind `rock` (stone, 2600 kg a cubic metre) makes it 382 and static.
+- **The seats the shape rule finds** with no kind's help: the street bench (3), the bus shelter's bench
+  (4), the bunk (3), the small rock, the stile's bottom step, and the beached boat (6, odd but harmless;
+  a file can say no).
+- Every claim about today's code was read in the file it names (`core/prop.gd`, `core/square.gd`,
+  `core/city.gd`, `core/street_piece.gd`, `core/player.gd`, `core/blocks/spawn.gd`,
+  `core/mod_loader.gd`, `core/aboard.gd`, `core/home_bed.gd`).
+- `python3 tools/queue_lint.py`: `QUEUE_LINT: PASS` with the two new items.
+
+**What was not verified**
+
+- **The game was not run.** No load check, no test: no code or game data changed, only a document, the
+  queue and the version's number. The sweep runs the list on this build as on any.
+- **Every number of the cost is a proposal, not a measurement**: 64 awake, 48 knocked loose, 0.3 and 2.0
+  ms a physics step, the bytes to a guest. Job 11 of the design measures them and changes them there.
+- That a touch on a block's one body can be turned into which thing was touched (by the shape it
+  reports) is how Godot's bodies work on paper; job 8 proves it with a car, or falls back to a body each
+  for anchored things, which is what the fence does today.
+- Whether Jolt keeps a frozen loose seat still under a sitter and frees it cleanly on a blow: job 3.
+- The bounds themselves (3, 12, 45, 150, 250 kg; a seat's 0.30 to 0.60 m): chosen from the things that
+  exist, judged by nobody in play yet.
+
+**Backlog**
+
+- The Mac: items 185 (the kind table and the rule) and 186 (sit, for a player) are queued. The design's
+  jobs 3 to 15 are in `docs/objects.md`, section 9, for Claudia to number and order; job 6 (walking into
+  things) waits for item 171, job 9 (what a shot does) reads item 169's finding first.
+- The PC, when their jobs come: a look at the seated pose; the hydrant's jet; seat markers in the block
+  scenes that have seating built into a model (a pew, a bar's stools, a station hall's bench).
+- One question for walaby, below.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -46629,6 +46721,11 @@ a dark skirt, a deep windscreen with a black destination board over it and a sma
   from that, and nothing in it is promised in public until he has read it.
 
 ## Questions for walaby
+- **Should a person still be able to carry a dumpster?** (Iteration 368, the design in `docs/objects.md`.)
+  Today any loose thing can be picked up and held at up to 10 m whatever it weighs: that is the toybox.
+  The design's rule would let a person carry up to 45 kg, throw up to 12, and only slide or not move the
+  rest. Default: both, by a rule "Strong hands" in the rules panel, **on** as shipped, so nothing you
+  have now is taken away; switched off, the weights count.
 - **Should a shotgun hurt someone sitting in a car?** (Iteration 351.) Today it does not: each pellet does
   11, and a car door stops any round under 15, so at 2 m all eight stop and the person inside is untouched
   (a pistol round, 25, goes through and does 14). The bar's shotguns kill a driver through the door.
@@ -47397,3 +47494,8 @@ its items are done when a block reaches them, or when a test fails.
 24. **The rules' readouts in words** (Iteration 331): "Weather: hold" reads 0 to 6 and "Beds pass the
     night" 0 to 2; a rule's file could name its steps (`"steps": ["by itself", "clear", ...]`) and the
     readout show the word. The help line under the rules says it meanwhile.
+25. **Objects by rule** (Iteration 368, `docs/objects.md`): the kind table and the rule (item 185), sit
+    (item 186), then the design's jobs 3 to 15 in its order: seated and something happens, people sit,
+    one offer at a time, walking into things, verbs from the record, anchored things come loose, what a
+    shot does by material, the hydrant's jet, the budget's check, seats in scenes and trains, things to
+    pick up, lamp posts; fire on things needs a design first.
