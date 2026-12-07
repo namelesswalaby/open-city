@@ -4,16 +4,19 @@ extends Node
 ##     host:  -- --host --nightjoin [--nightjoin-break]
 ##     guest: -- --join=127.0.0.1 --nightjoin
 ## The sweep runs it (tools/sweep.json, "nightjoin"). The host ends NIGHTJOIN: PASS or FAIL.
-##   N1 the game's own rule files: a day of 24 real minutes, starting at 17:00.
+##   N1 the game's own rule files: a day of 24 real minutes, starting at 16:30 (Iteration 222).
 ##   N2 a test run's clock stands at 13:00 until the test sets it (core/main.gd pins it, so
 ##      no other check depends on how long it took).
 ##   N3 the host at 23:00 with the clock going: no sun, the moon up, the street lamps lit.
 ##   N4 the guest, joined at night: the host's hour (within 0.1 h, 6 s of the day), not its
 ##      own; night on its screen (no sun, the moon, lamps lit).
 ##   N5 the guest's clock moves on with the host's: 0.02 to 0.2 h in 3 s (0.05 h expected).
-##   N6 the lamps follow the hour: off at 17:24, on at 17:36, on at 06:24, off at 06:36.
+##   N6 the lamps follow the light: off and on a tenth of an hour either side of the hours the
+##      day's curve puts them (core/daylight.gd, its data in time_of_day.json; tools/dusk.gd).
 ## --nightjoin-break on the host puts 23:00 on the host's own machine only, after the guest
 ## has come, with the clock standing: N4 must FAIL (the guest still shows 13:00).
+
+const Daylight := preload("res://core/daylight.gd")
 
 var main: Node
 var failed := 0
@@ -29,8 +32,8 @@ func run(m: Node) -> void:
 	var broken := "--nightjoin-break" in OS.get_cmdline_user_args()
 	var def_len := float(Mods.rules.get("base:day_length", {}).get("default", -1.0))
 	var def_hour := float(Mods.rules.get("base:time_of_day", {}).get("default", -1.0))
-	_check("N1 the rule files: a day of 24 real minutes from 17:00 (day_length %s, time_of_day %s)" % [def_len, def_hour],
-		is_equal_approx(def_len, 24.0) and is_equal_approx(def_hour, 17.0))
+	_check("N1 the rule files: a day of 24 real minutes from 16:30 (day_length %s, time_of_day %s)" % [def_len, def_hour],
+		is_equal_approx(def_len, 24.0) and is_equal_approx(def_hour, 16.5))
 	var len0 := float(Rules.get_value("base:day_length", -1.0))
 	var hour0 := float(Rules.get_value("base:time_of_day", -1.0))
 	_check("N2 a test run's clock stands at 13:00 until the test sets it (day_length %s, time_of_day %s)" % [len0, hour0],
@@ -67,12 +70,14 @@ func run(m: Node) -> void:
 		_check("N4 the guest shows the host's hour, %.3f against the host's %.3f, and night: no sun (%s), the moon (%s), lamps lit (%s)" % [g2, host_hour_at_report, report["sun"], report["moon"], report["lamps"]],
 			absf(g2 - host_hour_at_report) < 0.1 and not bool(report["sun"]) and bool(report["moon"]) and bool(report["lamps"]))
 		_check("N5 the guest's clock moved %.3f h in 3 s with the host's (0.05 expected)" % (g2 - g1), g2 - g1 > 0.02 and g2 - g1 < 0.2)
+	var lamp_hours: Array = Daylight.lamp_hours(Daylight.curve(Mods.rules.get("base:time_of_day", {})))
+	var at := [lamp_hours[1] - 0.1, lamp_hours[1] + 0.1, lamp_hours[0] - 0.1, lamp_hours[0] + 0.1]
 	var lamps := []
-	for hour in [17.4, 17.6, 6.4, 6.6]:
+	for hour in at:
 		Rules.set_value("base:day_length", 0.0)
 		Rules.set_value("base:time_of_day", hour)
 		lamps.append(main.city.lamps_lit)
-	_check("N6 the lamps follow the hour: 17:24 %s, 17:36 %s, 06:24 %s, 06:36 %s" % lamps, lamps == [false, true, true, false])
+	_check("N6 the lamps follow the light: %.2f %s, %.2f %s, %.2f %s, %.2f %s" % [at[0], lamps[0], at[1], lamps[1], at[2], lamps[2], at[3], lamps[3]], lamps == [false, true, true, false])
 	print("NIGHTJOIN: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(0.5)
 	get_tree().quit(1 if failed else 0)

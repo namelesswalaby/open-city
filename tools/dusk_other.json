@@ -1,0 +1,3 @@
+{ "_about": "A second day's curve for tools/dusk.gd (D6): an early dawn, a late dusk, a short twilight, so the check can see that the data, not the script, sets them.",
+  "sunrise": 5.0, "sunset": 21.0, "twilight": 0.5, "horizon_light": 0.2, "moonlight": 0.25, "lamps_below": 0.3,
+  "sun_color": "#ffffff", "sun_low_color": "#ff6020" }

@@ -24,6 +24,7 @@ const FlightView := preload("res://core/flight_view.gd")
 const DriveHud := preload("res://core/drive_hud.gd")
 const Movement := preload("res://core/movement.gd")
 const Look := preload("res://core/look.gd")
+const Daylight := preload("res://core/daylight.gd")
 const Options := preload("res://core/options.gd")
 const BugReport := preload("res://core/bug_report.gd")
 const WorldSave := preload("res://core/world_save.gd")
@@ -217,7 +218,7 @@ func _ready() -> void:
 	# click (Iteration 151). The host's own check turns the click on for its part; --rule= wins.
 	if not plays_only():
 		Rules.set_value("base:respawn_on_click", false)
-		# The day moves on by default (24 real minutes from 17:00, Iteration 217); a test or a
+		# The day moves on by default (24 real minutes from 16:30, Iterations 217 and 222); a test or a
 		# tool stands the clock at 13:00, the hour every check was written at, so that nothing
 		# it measures depends on how long it took. --time=HOUR, or --rule=, sets another.
 		Rules.set_value("base:day_length", 0.0)
@@ -237,7 +238,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--nightjoin" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
+		elif arg == "--wounds" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -376,6 +377,10 @@ func _ready() -> void:
 			night_tool.name = "NightJoin"
 			add_child(night_tool)
 			night_tool.run(self)
+		elif arg == "--dusk":            # development tool: the day's light follows its data, dusk and dawn and the lamps (tools/dusk.gd), then quit
+			var dusk_tool: Node = load("res://tools/dusk.gd").new()
+			add_child(dusk_tool)
+			dusk_tool.run(self)
 		elif arg == "--blood":           # development tool, both halves (host and a guest): blood on the ground and a round through a car door (tools/blood.gd), then quit
 			var blood_tool: Node = load("res://tools/blood.gd").new()
 			add_child(blood_tool)
@@ -4082,19 +4087,25 @@ func _apply_rule(id: String, value) -> void:
 					if e is RigidBody3D:
 						e.sleeping = false
 		"base:time_of_day":
+			# The curve is data (mods/base/rules/time_of_day.json, core/daylight.gd): dusk and
+			# dawn fade across a twilight, and the lamps follow the light, not a fixed hour.
 			var hour := float(value)
-			var day := clampf(sin((hour - 6.0) / 12.0 * PI), 0.0, 1.0)
-			sun.rotation_degrees = Vector3(-((hour - 6.0) / 12.0 * 180.0), -35, 0)
-			sun.light_energy = day
-			sun.visible = day > 0.01
+			var curve := Daylight.curve(Mods.rules.get("base:time_of_day", {}))
+			var day := Daylight.light(hour, curve)
+			var high := Daylight.sun_height(hour, curve)
+			sun.rotation_degrees = Vector3(-(clampf(Daylight.sun_phase(hour, curve), 0.0, 1.0) * 180.0), -35, 0)
+			sun.light_energy = high
+			sun.light_color = Daylight.sun_color(hour, curve)
+			sun.visible = high > 0.01
 			env.ambient_light_color = NIGHT_AMBIENT.lerp(DAY_AMBIENT, day)
 			env.background_energy_multiplier = 0.05 + 0.95 * day
 			env.fog_light_color = NIGHT_HAZE.lerp(HAZE, day)
-			moon.light_energy = 0.4 * (1.0 - day)
+			moon.light_energy = float(curve["moonlight"]) * (1.0 - day)
 			moon.visible = day < 0.99
 			RenderingServer.global_shader_parameter_set("oc_night", 1.0 - day)
+			Daylight.lamps = Daylight.lamps_on(hour, curve)
 			if city:
-				city.set_lamps(hour < 6.5 or hour >= 17.5)      # street lamps come on at dusk
+				city.set_lamps(Daylight.lamps)      # street lamps come on at dusk, by the light
 		"base:view_distance":
 			# Real blocks are built this far out; the haze is at its thickest just short of
 			# there, so a block is never seen being built. Beyond is the far view.

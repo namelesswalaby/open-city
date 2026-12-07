@@ -94,6 +94,7 @@ extends VehicleBody3D
 
 const NetBody := preload("res://core/net_body.gd")
 const Look := preload("res://core/look.gd")
+const Daylight := preload("res://core/daylight.gd")
 const Figure := preload("res://core/figure.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
@@ -1376,9 +1377,9 @@ func _physics_process(delta: float) -> void:
 				_burst()
 	if _wet > 0.3:
 		apply_central_force(-linear_velocity * mass * clampf(_wet / maxf(wade, 0.1), 0.0, 1.0) * 1.6)
-	# Lights are on when someone is driving and it is dark.
-	var hour := float(Rules.get_value("base:time_of_day", 13.0))
-	lights_on = (driver_id != 0 or autopilot) and (hour < 6.5 or hour >= 17.5) and not wrecked and not flooded
+	# Lights are on when someone is driving and it is dark (the light under the data's
+	# "lamps_below", worked out once per hour change by core/main.gd: core/daylight.gd).
+	lights_on = (driver_id != 0 or autopilot) and Daylight.lamps and not wrecked and not flooded
 	if siren and (wrecked or flooded or (driver_id == 0 and not autopilot)):
 		siren = false
 	if horn and ((_horn_off > 0 and Time.get_ticks_msec() >= _horn_off) or wrecked or (driver_id == 0 and not autopilot)):

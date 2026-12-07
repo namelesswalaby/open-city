@@ -1,1 +1,5 @@
-{ "name": "Time of day", "type": "float", "default": 17, "min": 0, "max": 24, "step": 0.25, "help": "Hour on a 24-hour clock: a game starts at this hour, and the clock moves on from it at the pace the day length sets." }
+{ "name": "Time of day", "type": "float", "default": 16.5, "min": 0, "max": 24, "step": 0.25,
+  "help": "Hour on a 24-hour clock: a game starts at this hour, and the clock moves on from it at the pace the day length sets.",
+  "sunrise": 6.5, "sunset": 19.5, "twilight": 1.5, "horizon_light": 0.35, "moonlight": 0.4, "lamps_below": 0.5,
+  "sun_color": "#fff6ea", "sun_low_color": "#ff9a4a",
+  "_curve": "The day's light (core/daylight.gd): the sun is on the horizon at sunrise and sunset (hours); the light fades to night across the twilight (hours) after sunset and rises across it before sunrise; horizon_light is the light (0 night, 1 noon) with the sun on the horizon; moonlight is the moon's strength at night; street lamps and headlights are on while the light is under lamps_below (lit windows brighten as the light falls); the sun's colour goes from sun_color to sun_low_color near the horizon." }

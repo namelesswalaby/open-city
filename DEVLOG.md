@@ -26088,6 +26088,63 @@ Bea's work, in the second slot.
   solid; say whether they should, and give them one if so.
 - A check that the monument's square, put back from its kept-city file, still has its 4 solids.
 
+## Iteration 222 (2026-12-06 19:42): dusk and dawn as data, and a start that shows dusk
+*Written by Claudia, on the Mac.*
+
+The Mac's queue item 78 (Iteration 217's finding, and walaby's "never seen the map at night"). The light
+was a sine from 06:00 to 18:00 in `core/main.gd`: full night at 18:00, so a game started at 17:00 was
+dark one real minute in, half of every day was night, and there was no dusk. Bea, the second slot.
+
+**What changed**
+- **`core/daylight.gd`** (new): the day's light from data. The sun is on the horizon at `sunrise` and
+  `sunset`; the light is `horizon_light` there, 1 midway, and fades to 0 across `twilight` hours after
+  sunset (and rises across it before sunrise); the moon at night is `moonlight`; the sun's colour goes
+  from `sun_color` to `sun_low_color` (a warm orange) as it nears the horizon.
+- **`mods/base/rules/time_of_day.json`** holds the numbers beside the rule: sunrise 06:30, sunset 19:30,
+  twilight 1.5 h, horizon light 0.35, moonlight 0.4, lamps below 0.5, and the start **16:30** (was 17:00).
+  A mod changes the day by changing these; the PC tunes the colours there.
+- **The lamps follow the light, not the hour**: street lamps (`city.set_lamps`) and every car's
+  headlights (`core/vehicle.gd`, which read one flag set when the hour changes, so no car works the curve
+  out) are on while the light is under `lamps_below`. With the defaults: on at 18:32 and off at 07:28.
+  Lit windows are not switched: they brighten as the light falls, as before (`oc_night = 1 - light`).
+- With the 24-minute day, a game started at 16:30 is in daylight (light 0.78), the lamps come on 2 real
+  minutes in, the sun sets at 3, full dark at 4.5, and the night runs to 05:00, the rest of the 12 minutes
+  and beyond.
+- **`tools/dusk.gd`** (`--dusk`, new, in the sweep with `--dusk-break`): D1 to D7, every light level read
+  back from the game (the sky's brightness, sun, moon, lamps), the expectations read straight from the
+  files. **`tools/night_join.gd`**: N1 now expects 16:30 (stricter in the same way, a different number);
+  N6 tests the lamps either side of the hours the curve gives (18.44 off, 18.64 on, 7.37 on, 7.57 off)
+  instead of the fixed 17:24/17:36/06:24/06:36 (as strict: still four sides of two switches, now found
+  from the data). `tools/notes.gd`: a message's text only.
+
+**Verified** (headless, own checkout, port 24611, beside teammates' headless runs)
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0.
+- `--dusk`: `DUSK: PASS`, 9 of 9. D2 light at 06:30 / 13:00 / 19:30 / 01:00 = 0.35 / 1.0 / 0.35 / 0.0,
+  the data's; moon 0.40. D3 falls every quarter hour from 0.78 at 16:30 to 0.00 at 21:00 (sunset +
+  twilight). D4 sun `ffa054` at 19:15 against `fff6ea` at 13:00. D5 lamps off at 07.47, on at 18.54, both
+  sides right, street lamps and the headlight flag alike. D6 with `tools/dusk_other.json` (sunrise 05:00,
+  sunset 21:00, twilight 0.5, horizon 0.2, lamps below 0.3, moon 0.25): light 0.2 / 1.0 / 0.2 / 0.0, moon
+  0.25, lamps at 05.64 and 20.37. D7 lamps 2.0 and full dark 4.5 real minutes after a 16:30 start.
+- **The check can fail**: `--dusk-break` (the game ignores the curve's data) gives `DUSK: FAIL (2)`, both
+  D6 lines (the light 0.0 / 1.0 / 0.0 / 0.0 against the file's 0.2 / 1.0 / 0.2 / 0.0, and the lamps lit on
+  all four sides of the file's hours). A first version of the tool passed most of D6 under the break,
+  because it took its expectations through the same reading of the data as the game; it now reads them
+  from the file itself.
+- `--nightjoin` with a guest: `NIGHTJOIN: PASS`, N1 to N6 (N3 the host at 23.12: no sun, moon, lamps; N4
+  the guest at the host's 23.184, night on its screen; N5 0.050 h in 3 s).
+
+**Not verified**
+- The look: how the dusk and the orange sun look is the PC's to judge (item 37, PC 2, has the night's
+  look in hand); the Mac's runs say only that it runs. No windowed run in this session.
+- The two-copy test (`tools/test.ps1`) was not rerun: its two time-of-day checks were read, not run (at
+  20.5 the sun's energy is now 0, under the 0.2 it wants, and the light 0.09 is under the lamps' 0.5).
+  The sweep reruns it and the rest on this build; Iteration 217's other tools stand their clock at 13:00,
+  which the curve leaves at full day (light 1.0).
+- `--nightjoin-break` was not rerun (nothing in it changed). `--ui` (the version on screen, now 0.222)
+  needs a window and was not run.
+
+**Backlog**: unchanged, but for the question on night coming one minute in, now settled above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -26786,6 +26843,9 @@ Bea's work, in the second slot.
   minutes from 17:00, as asked), but the light fades to full dark by 18:00, so a game is night after one
   real minute and stays night for twelve. Start the day earlier (15:00: dusk after about three minutes),
   or have the PC move the dusk later? Default: as it is, until you have played it.
+  *Settled by Claudia's queue (item 78), done in Iteration 222: the curve is data, sunset 19:30
+  with a twilight to 21:00, and a game starts at 16:30, the lamps on two real minutes in and full
+  dark four and a half. Say if you want it earlier or later: it is numbers in `time_of_day.json`.*
 - **Player homes: five things that are yours to say** (Iteration 216, 2026-12-06 19:08; the design is that entry).
   (1) A home costs nothing: walk up to a free one and hold the use key, one each (the game has
   no money). Default: yes. (2) A home is for good in the game it was taken in, kept on that

@@ -47,7 +47,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
-- Mac 2 · item 78: dusk and dawn as data (the light's curve, lamps by light level, a 16:30 start) · `core/main.gd` (the curve), `mods/base/rules/`, `tools/` a dusk check, `DEVLOG.md` · since 2026-12-06 19:32
 - PC 2 · item 37: the look of the night (dusk colour, headlights, lamp pools, moon and stars, lit windows and signs) · shaders, materials, sky and lighting (`core/` look files), `tools/` a night-look check, `DEVLOG.md` · since 2026-12-06 19:23
 
 ## Queue for the Mac (Claudia), in order
