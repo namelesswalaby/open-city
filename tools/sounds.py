@@ -96,6 +96,8 @@ KINDS = {
     "one-shot: hit": ["bat.wav", "knife.wav", "punch.wav", "power_fist.wav", "crash_1.wav",
                       "crash_2.wav", "crash_3.wav", "glass.wav", "land.wav", "splash.wav",
                       "skateboard_land.ogg", "hurt.wav"],
+    "one-shot: step": ["step_%s_%d.wav" % (s, n) for s in ("asphalt", "pavement", "grass", "gravel", "wood",
+                       "metal", "stone", "water", "tiles") for n in (1, 2, 3)],
     "one-shot: gun": ["pistol.wav", "smg.wav", "shotgun.wav", "launcher.wav", "explosion.wav"],
     "one-shot: signal": ["train_brake.wav", "train_chime.wav", "heartbeat.wav",
                          "home_hull_return.wav", "shop_bell.wav"],

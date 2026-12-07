@@ -1228,6 +1228,10 @@ func _ready() -> void:
 			var stepover_tool: Node = load("res://tools/step_over.gd").new()
 			add_child(stepover_tool)
 			stepover_tool.run(self)
+		elif arg == "--footsteps":       # check: a step for each surface, walking, running, landing, and on a guest (tools/footsteps.gd; pool P91), then quit
+			var footsteps_tool: Node = load("res://tools/footsteps.gd").new()
+			add_child(footsteps_tool)
+			footsteps_tool.run(self)
 		elif arg == "--onfoot":          # development tool: what a player can do on foot (climbing), on a course built for it, then quit
 			var walker_tool: Node = load("res://tools/onfoot.gd").new()
 			add_child(walker_tool)

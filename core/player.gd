@@ -61,6 +61,7 @@ const Prop := preload("res://core/prop.gd")
 const Vehicle := preload("res://core/vehicle.gd")
 const Look := preload("res://core/look.gd")
 const Figure := preload("res://core/figure.gd")
+const Footsteps := preload("res://core/footsteps.gd")
 const Wardrobe := preload("res://core/wardrobe.gd")
 const Limp := preload("res://core/limp.gd")
 const Movement := preload("res://core/movement.gd")
@@ -190,6 +191,7 @@ var _held_for_ground := 0       # steps spent waiting for the ground here to be 
 var _restand := -1              # steps since a teleport while ground a block scene builds may still come in over us (_restand_on_ground); -1: none
 var restand_off := false        # the made fault (tools/village_ground.gd, --villageground-norestand): left under such ground, as before item 72
 var _solid_in := 0              # physics frames until the body is solid again after leaving a car
+var footsteps = Footsteps.new()      # this body's footsteps, on every machine from its own motion (core/footsteps.gd; pool P91)
 var aboard := ""                # the walkable thing (a train's car) this player stands in, "" when none. Shared: core/aboard.gd
 var aboard_at := Vector3.ZERO   # ...their feet in its own space. Shared
 var aboard_yaw := 0.0           # ...their facing in its own space. Shared
@@ -431,6 +433,8 @@ func _physics_process(delta: float) -> void:
 			collision_mask = 1
 	if is_local and not in_car:
 		_under_ground_check(delta)
+	if _main != null:
+		footsteps.tick(self, _main, delta, in_car or dead or riding >= 0 or aboard != "" or on_board())
 	if is_local and _main != null:
 		_rumble_step(delta)
 	if is_local:

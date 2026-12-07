@@ -1,0 +1,47 @@
+{
+  "_about": "Footsteps (pool P91): what a body on foot sounds like on each surface, and how the surface under the feet is found. core/footsteps.gd reads it; a mod's movement/steps.json is laid over it key by key. Files are from this mod's folder; any number of takes, one picked at random each step. 'stride' is metres a step, walking and running (over 'run_speed' m/s); 'land' is a step played after this long in the air, louder and lower. The surface is found in this order: inside a metro line's box or station hall (tiles); water over 'wade' m deep at the feet; a 'step' meta on what is stood on or a node above it (a block scene sets it in the editor: Node > Metadata, 'step' = 'wood'); a node name in 'names' (the first that is part of the name, on it or a node above it); a loose thing's or a vehicle's 'made_of' in 'made_of'; the ground: a way under the feet ('ways': by its kind, then 'default', for each part: 'road' the lanes, 'shoulder', 'pavement' kerb and footway, 'rail' a line's bed), a block's paint ('step' on the paint, else its colour: 'paint'), open country, else the block's lot. 'fallback' if nothing says. tools/footsteps.gd fails on a surface any of these can give that has no step.",
+  "gain_db": -9.0,
+  "run_gain_db": -5.0,
+  "reach": 30.0,
+  "unit_size": 3.0,
+  "stride": 1.3,
+  "run_stride": 1.9,
+  "run_speed": 6.5,
+  "pitch": [0.94, 1.06],
+  "land": {"after": 0.35, "gain_db": 2.0, "pitch": 0.85},
+  "wade": 0.05,
+  "surfaces": {
+    "asphalt": {"files": ["sounds/steps/step_asphalt_1.wav", "sounds/steps/step_asphalt_2.wav", "sounds/steps/step_asphalt_3.wav"]},
+    "pavement": {"files": ["sounds/steps/step_pavement_1.wav", "sounds/steps/step_pavement_2.wav", "sounds/steps/step_pavement_3.wav"]},
+    "grass": {"files": ["sounds/steps/step_grass_1.wav", "sounds/steps/step_grass_2.wav", "sounds/steps/step_grass_3.wav"], "gain_db": 1.0},
+    "gravel": {"files": ["sounds/steps/step_gravel_1.wav", "sounds/steps/step_gravel_2.wav", "sounds/steps/step_gravel_3.wav"]},
+    "wood": {"files": ["sounds/steps/step_wood_1.wav", "sounds/steps/step_wood_2.wav", "sounds/steps/step_wood_3.wav"]},
+    "metal": {"files": ["sounds/steps/step_metal_1.wav", "sounds/steps/step_metal_2.wav", "sounds/steps/step_metal_3.wav"], "gain_db": -2.0},
+    "stone": {"files": ["sounds/steps/step_stone_1.wav", "sounds/steps/step_stone_2.wav", "sounds/steps/step_stone_3.wav"]},
+    "water": {"files": ["sounds/steps/step_water_1.wav", "sounds/steps/step_water_2.wav", "sounds/steps/step_water_3.wav"], "gain_db": 1.0},
+    "tiles": {"files": ["sounds/steps/step_tiles_1.wav", "sounds/steps/step_tiles_2.wav", "sounds/steps/step_tiles_3.wav"]}
+  },
+  "names": [
+    ["Station", "tiles"], ["LineBox", "tiles"], ["Platform", "tiles"],
+    ["Jetty", "wood"], ["jetty", "wood"], ["Hull", "wood"], ["Boardwalk", "wood"], ["Bridge", "wood"],
+    ["Pier", "stone"], ["WayDecks", "@ground"], ["WayThings", "@ground"], ["WayWalls", "stone"],
+    ["Ground", "@ground"], ["Piece_", "stone"], ["Lamps", "metal"]
+  ],
+  "made_of": {"wood": "wood", "metal": "metal", "stone": "stone", "glass": "tiles", "plastic": "metal", "plant": "grass", "soft": "grass", "flesh": "grass", "plain": "wood"},
+  "vehicle": "metal",
+  "ways": {
+    "default": {"road": "asphalt", "shoulder": "asphalt", "pavement": "pavement", "rail": "gravel"},
+    "dirt_track": {"road": "gravel", "shoulder": "gravel"},
+    "country": {"shoulder": "gravel"},
+    "street_setts": {"road": "stone"},
+    "main_street_setts": {"road": "stone"},
+    "market_street": {"road": "stone"},
+    "main_market_street": {"road": "stone"},
+    "street_chips": {"road": "gravel"},
+    "main_street_chips": {"road": "gravel"}
+  },
+  "paint": {"green": "grass", "dark": "asphalt", "brown": "gravel", "light": "pavement"},
+  "country": "grass",
+  "lot": "pavement",
+  "fallback": "stone"
+}

@@ -641,6 +641,46 @@ func shaped(k: Vector2i, x: float, z: float, land: float) -> float:
 	return shape_from(_shape_grid.get(k, []), _shape_seg, city.cell_size, k, x, z, land)
 
 
+## Which way, if any, is under a point, and which part of it (footsteps, core/footsteps.gd):
+## {"kind": the way's kind, "part": "road" (its lanes), "shoulder", "pavement" (a kerbed kind's
+## kerb and footway), or for a line's open bed {"kind": "rail", "part": "rail"}}. {} off every way.
+## Where two meet, the nearer's middle wins.
+func paved_at(x: float, z: float) -> Dictionary:
+	var k := Vector2i(roundi(x / city.cell_size), roundi(z / city.cell_size))
+	if _grid.get(k) == null:
+		_make_grid(k)
+	var g: Array = _shape_grid.get(k, [])
+	if g.is_empty():
+		return {}
+	var cs: float = city.cell_size
+	var n := int(cs / BUCKET)
+	var here: PackedInt32Array = g[clampi(int((z - (k.y - 0.5) * cs) / BUCKET), 0, n - 1) * n + clampi(int((x - (k.x - 0.5) * cs) / BUCKET), 0, n - 1)]
+	var best := {}
+	var best_d := INF
+	var p := Vector2(x, z)
+	for id in here:
+		var s: PackedFloat32Array = _shape_seg[id] if id < _shape_seg.size() else seg[id]
+		var a := Vector2(s[0], s[1])
+		var d := Vector2(s[2], s[3]) - a
+		var off := p.distance_to(a + d * clampf((p - a).dot(d) / maxf(d.length_squared(), 0.0001), 0.0, 1.0))
+		if id >= seg.size():
+			var r: Dictionary = rail[id - seg.size()]
+			if off <= float(r["half"]) and off < best_d:
+				best_d = off
+				best = {"kind": "rail", "part": "rail"}
+			continue
+		var w: Dictionary = list[seg_way[id]]
+		var half: float = float(w["width"]) * 0.5
+		var kind := str(w["kind"])
+		var look := look_of(kind)
+		var shoulder := float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE
+		if off > half + outside(kind) or off >= best_d:
+			continue
+		best_d = off
+		best = {"kind": kind, "part": "road" if off <= half else ("shoulder" if off <= half + shoulder else "pavement")}
+	return best
+
+
 ## Square k's stretches by bucket and the stretches they name, copied for a heights job on
 ## another thread (core/city.gd, _heights_snap): [grid, {stretch id: stretch}]. Made here, on
 ## the main thread, so the job finds every stretch ready and makes nothing.

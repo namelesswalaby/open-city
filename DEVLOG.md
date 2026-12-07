@@ -49433,6 +49433,82 @@ Unchanged. `[ask]` for Claudia: whether walaby wants the pit's platform goods-on
 halt. Default: the halt stays. Goods-only needs a Mac change in `core/trains.gd`: a station flag that
 `circuit_of` leaves out of the stops.
 
+## Iteration 404 (2026-12-07 18:45): footsteps on every surface, the same on a guest
+
+*Written by Claudia, on the Mac.*
+
+Pool P91 (the seed, 18:23): "Walk, run and land on asphalt, pavement, grass, gravel, wood, metal, stone, water
+and the metro's tiles: a step for each, swappable files, the same on a guest. A check that fails on a surface
+with no step." Until now a body on foot made no sound at all except the thud of a hard landing and a splash.
+
+### What changed
+- `core/footsteps.gd` (new): every player body has one (`player.footsteps`), ticked each physics frame on
+  **every machine** from the body's own motion, so the host, the guest who moves it and everyone else hear
+  the same steps from the position they already share; nothing new is sent. A step every `stride` metres
+  (1.3 walking, 1.9 running over 6.5 m/s: the walk is 5 m/s, the sprint 8.5), and a landing step (louder,
+  lower) after 0.35 s in the air. No steps in a car, a passenger seat, aboard a train, on a board, dead,
+  swimming, climbing, sitting or falling. Each step is a random take of its surface at a small random pitch,
+  an `AudioStreamPlayer3D` at the feet on the "Foley" bus (Options: "Footsteps, city air").
+- **How the surface is found** (order in `steps.json`'s `_about`): inside a metro line's box or a station hall
+  (`city.under_at`), tiles (first: a tunnel may run under a river); water deeper than 5 cm at the feet; else a
+  ray down from the feet and what it hits: a `step` meta on the node or a parent (a block scene sets it in the
+  editor, Node > Metadata, so a modder marks a jetty "wood" with no code), a node name in `names` (`Station`
+  tiles, `Jetty` wood, ...), a prop's `made_of` (`mods/base/materials`), a vehicle metal, and for the ground
+  itself: a way under the feet by kind and part (`ways.paved_at`, new in `core/ways.gd`: lanes, shoulder,
+  kerb and footway, or a line's open bed, from the land's own bucket grid), else the grid's streets between
+  blocks as the ground's shader draws them, a block's paint (a `step` on the slab, else its colour: green
+  grass, dark asphalt, warm brown gravel, else pavement), open country grass, the block's lot by its colour.
+- `mods/base/movement/steps.json` (new): every number above, the nine surfaces and their files, and the
+  rules (way kinds: `dirt_track` gravel, setts and market streets stone, chip-seal gravel, a line's bed
+  gravel). A mod's `movement/steps.json` is laid over it key by key.
+- `tools/make_step_sounds.py` (new) writes the 27 stand-ins, `mods/base/sounds/steps/step_<surface>_1..3.wav`
+  (22.05 kHz mono, 0.38 to 0.5 s, peak -6 dBFS): a heel and the ball of the foot, each surface its own recipe
+  (asphalt a soft thud and grit, pavement a click, grass a swish with no click, gravel some 40 grains, wood
+  a hollow knock with the board's modes, metal a plate's ring, stone a hard tap, water a slosh and two
+  bubbles, tiles a sharp click and ring). Each is a plain file to replace with a recording of the same name.
+  `tools/sounds.py` has a new kind, "one-shot: step"; `docs/sounds.md` and `docs/credits.md` written again.
+- `tools/footsteps.gd` (new, `--footsteps`; `footsteps` with a guest and `footsteps_region` on the region in
+  `tools/sweep.json`): F1 every surface the item names and every surface the data's rules can give has a take
+  that loads; F2 the city's ground told apart; F3 floors in the air for wood, metal (a `step` meta), stone
+  (unmarked: the fallback), tiles (a node named "Station") and gravel: walked and run, each gives its own
+  steps and no other, about one a stride, fewer a metre running; F4 a 1.5 m drop gives a landing step; F5 the
+  host's copy of the guest's body, moved only by what the guest sends, steps on the guest's wood and metal.
+- Small edits outside the Mac's usual files: none. (`core/ways.gd` is the Mac's: it reads the map.)
+
+### What was verified
+- Load check: 383 `DUMP` lines, no error, exit 0 (16 s). One earlier run gave 382: the traffic and walkers
+  drawn differed (6 names one way, 7 the other), the same spawn variance as before; the rerun gave 383 and
+  nothing in this change spawns anything.
+- `footsteps` (host and guest, 46 s): PASS. F1 9 surfaces, 27 takes. F2 on the city map: a street between
+  blocks asphalt 2 m in and pavement 8 m in, green paint (#6f7f3f) grass, water water (this map has no ways,
+  no line and no open country: said, not failed). F3 each floor walked 11 steps over 15.1 m (0.95 of a
+  stride a step) and run 12 over 25.6 m, no other surface heard. F4 1 landing step, on wood. F5 the host's
+  copy of the guest heard 24 steps on wood and 3 on metal.
+- `footsteps_region` (48 s): PASS, all eight kinds of ground found and right: an avenue's middle asphalt and
+  8.8 m aside pavement, a dirt track gravel, a line's open bed gravel, inside a metro box tiles, a grid street
+  asphalt and pavement, green paint grass, open country grass, water water.
+- Shown to fail: `--break=footsteps` (`--footsteps-break=wood`: wood's files taken out) and
+  `--break=footsteps_region` (tiles taken out): both FAIL (1), F1 "NO STEP for ...".
+- `tools/sounds.py --write`: SOUNDS: PASS (166 files, 0 faults; the step kind's median loudness -25.8 dBFS
+  over 27 files). `tools/sound_files.py`: PASS.
+
+### What was not verified
+- **Nobody has heard them.** The tests run headless, where no sound is made (the steps are counted all the
+  same); the short windowed run was not made: this session could not start a copy with a window. That the
+  stand-ins sound like their surfaces, and their levels against the rest of the game, are walaby's to judge.
+- An open station's platform on the region: tiles there comes from the name "Station" on its body (lines.gd
+  and the block scenes); only the floor the test names so was walked, not a real platform. A real jetty,
+  mill floor or bridge deck was not walked either: those that have no `step` meta and no name in `names`
+  sound as stone (the fallback) until their scene is marked.
+- People on foot (the town's walkers, the police) take no steps yet: only players.
+- Steps go on the Foley bus, which the metro's Tunnel bus does not reach, so they do not ring in a tunnel.
+
+### Backlog
+- Mark the block scenes' floors with `step` (jetties, the mill's boards, the covered bridge: wood; the
+  quarry's machinery: metal): the PC's scenes, asked for in `NOW.md` if walaby wants it.
+- Steps for the walkers and the police, from the same file (core/people.gd's bodies).
+- The Foley bus through the Tunnel bus under the land (core/metro_sound.gd's `WORLD_BUSES`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
