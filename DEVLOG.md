@@ -42402,6 +42402,91 @@ in the sixth slot.
 - People in the spawn menu, or some other way for a player to start a fight with someone of their
   choosing (finding 3), if walaby wants one.
 
+## Windows 118 (2026-12-07 10:27): the mill village at night, clear and in rain: lamps, lanterns, lit glass, a quieter spray
+
+*Written by Claude, on the PC.*
+
+Pool item P58 (Claudia, 09:55; walaby: the mill is a landmark). The village was photographed at 22:00
+with `--millplace-shots` (its 29 views), once clear (`--weather=clear`) and once in rain
+(`--weather=rain`), on the PC (Direct3D 12), and judged picture by picture against the item's list:
+lamps, lit windows, the water's sheen, the dam and bridge visible but not flat, the motor room's glow.
+
+### What read wrong at night (biggest first)
+
+1. **No street lamps anywhere in the village.** The main street, the bridge's road, the mill yard and
+   the green were lit only by the windows: dark from end to end in clear weather, black in rain. The
+   city's own lamps stand on `city.height`, which does not know the banks, so the block had none.
+2. **The covered bridge was a black flat shape**: nothing lit at its portals or inside, so at night it
+   read as a dark band over the falls, with no depth.
+3. **The motor tower was a black block** beside the lit mill: its windows were the model's `dark`
+   boxes, so the motor room's lamp (Windows 108) showed nowhere outside.
+4. **The falls' spray glowed as white blocks**: its quads were unshaded white, so at night they were
+   the brightest thing in every view from the water (`mill_from_across_the_dam`): too bright.
+5. **The general store's shop windows were black** at night though its three lamps are lit inside.
+6. Not mended: **the water has no sheen at night**, and in rain the pool and creek go nearly black
+   (too dark; the lamps and lanterns do not reach it visibly); the lit windows are one flat cream,
+   the same warmth everywhere (too bright and samey up close); the ledges still read as pale flat
+   slabs under the moon from low views; the spray, though dim now, is still a blocky grey band in rain.
+
+### What changed
+
+- **Street lamps** (`core/blocks/village.gd`, `lamps`): ten lamp posts (the city's `lamp_post` model)
+  stood on the banks, as the village's things are: six down the main street's west kerb, one at the
+  green's path, one where the bridge's road meets the street, one at each end of the bridge's
+  approaches. Each has its glass (the model's `lamp` surface) glowing and a light under it while the
+  city's lamps are on (`Daylight.lamps`, which the time of day sets at dusk and dawn), as the city's
+  lamps are; a pool under each (attenuation 1.6), shadows off, fading out past 120 m; a solid post.
+- **Lanterns on the covered bridge** (`village.gd`, `lanterns`): five, one outside and one inside each
+  portal and one at the middle, under the roof, switched with the lamps.
+- **The motor room's windows lit**: `art/mill.py` gives the motor tower's first-floor windows (three)
+  their own role, `glass_motor`, instead of `dark` (the model rebuilt, `mill.glb`); a second
+  `NightGlass` in the block scene, `MotorGlass`, lights every one of them (share 1, a whiter electric
+  lamp).
+- **The store's windows lit**: a third `NightGlass`, `StoreGlass`, on the store's model, every pane.
+- **The spray dimmed at night** (`core/falls.gd`): its quads are drawn by a small billboard shader that
+  follows `oc_night` down to `night_spray` (0.16) of its daylight brightness; by day it is as it was.
+  Every fall made by `falls.gd` gets this, not only the mill's.
+- `tools/mill_place.gd`: five new verdicts (the motor room's windows all lit, the store's all lit, the
+  bridge's lanterns over its deck, the street lamps on the banks and clear of the buildings and the
+  main street and switched with the city's lamps, the spray following the night), and
+  `--millplace-nonight`, which undoes all of them. `--millplace-shots=NAME` writes the pictures to a
+  folder of that name, so a clear night and a wet one can be kept side by side. `CONTRIBUTING.md`
+  says so.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0 (after the last change).
+- `--millplace --map=base:region` windowed at 22:00, clear and in rain: `MILLPLACE: PASS`, with "the
+  motor room's windows are lit at night, every one: 3 of 3 panes", "the store's windows ...: 19 of 19
+  panes", "the covered bridge has lanterns: 5, 5 of them over its deck under its roof", "the village
+  has street lamps on the banks ...: 10 lamps, 15 lights, 10 glowing glasses; on with the lamps true,
+  off without true", and the spray's. The mill's own glass verdict still holds (76 of 168 places lit,
+  45 %; it counts the motor room's surface too now, so its share rose from 41 %).
+- Headless, by day: `MILLPLACE: PASS`.
+- `--millplace-nonight` (headless, 22:00): `MILLPLACE: FAIL (5)`, each of the five new verdicts, so the
+  checks can fail.
+- The pictures, looked at: the street in pools of lamplight, the bridge's portals lit, the motor
+  tower's two lower panes lit beside the mill, the spray a dim haze instead of white blocks, the store
+  lit in the rain. In `docs/pictures/windows118/`: before and after of the main street (clear and
+  rain), the mill from across the dam, the motor tower, the bridge and falls from downstream (rain);
+  after only, the village from the bridge's road in rain and the village from above.
+
+### Not verified
+
+- A guest's view (the lamps, lanterns and glass are built where the block is built, from the same
+  data, and switched by the guest's own clock; not run with a guest).
+- The day pictures were not retaken (the spray's shader equals the old material at `oc_night` 0, and
+  the lamps are off by day). Dusk, when `Daylight.lamps` switches, was not looked at. The other falls
+  `falls.gd` draws (if any other place uses it) were not looked at.
+- The Mac's look (Metal). The sweep reruns the rest.
+
+### Backlog
+
+- From item 6: the water's sheen at night and in rain (the pool's material, or a reflection that
+  carries the lit windows); warmer, varied lit windows; the ledges' flat pale tops; the spray's blocks.
+- The village's lamps are the city's modern post: a lamp in keeping with a mill village (an old
+  bracket lamp, built in `art/`) would suit it better.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

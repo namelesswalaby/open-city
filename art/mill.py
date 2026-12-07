@@ -47,6 +47,9 @@ COLOURS = {
     "roof": "#c9ccc6", "glass": "#262e34", "timber": "#7a5a3a", "floor": "#8c704e",
     "dark": "#1d1a18", "millstone": "#a19a8e", "iron": "#4a4c4e", "sign": "#efece2",
     "sign_ink": "#2f6b3a", "bench": "#5a4632", "motor": "#3e5b4b",
+    # The motor room's windows (P58): their own role, so the block scene lights every one of them
+    # at night with the room's electric lamp (a NightGlass with share 1), not some, as the mill's.
+    "glass_motor": "#262e34",
 }
 
 
@@ -388,9 +391,10 @@ for i in range(1, int((WH - BASE) / 0.45)):
 b.arch("x", WZ0 - 0.03, (WX0 + WX1) / 2, 1.5, BASE, BASE + 1.1, m["dark"], m["stone_dark"], depth=0.1, ring=0.3)
 b.box(((WX0 + WX1) / 2, BASE + 2.6, WZ0 - 0.15), (2.2, 1.2, 0.3), m["iron"])          # the intake's gate
 for k in range(FLOORS):
+    pane = m["glass_motor"] if k == 0 else m["dark"]          # the motor room's (the first floor) are glass, lit
     for x in (WX0 + 1.0, WX1 - 1.0):
-        b.box((x, FLOOR * k + 1.6, WZ0 - 0.03), (0.8, 1.2, 0.08), m["dark"])
-    b.box((WX1 + 0.03, FLOOR * k + 1.6, (WZ0 + WZ1) / 2), (0.08, 1.2, 0.9), m["dark"])
+        b.box((x, FLOOR * k + 1.6, WZ0 - 0.03), (0.8, 1.2, 0.08), pane)
+    b.box((WX1 + 0.03, FLOOR * k + 1.6, (WZ0 + WZ1) / 2), (0.08, 1.2, 0.9), pane)
 
 # --- Inside. The ground floor's boards (the stone block under them is solid).
 b.box((0, 0.02, 0), (FX - 2 * T, 0.04, FZ - 2 * T), m["floor"])

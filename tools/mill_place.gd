@@ -38,6 +38,11 @@ extends Node
 ##     core/blocks/night_glass.gd): read from the mill's meshes themselves, its glass drawn by
 ##     the night shader, with between a fifth and seven tenths of its panes lit.
 ##     --millplace-noglass puts the model's own glass back, to see that check fail.
+##   - the village at night (P58, Windows 118; see _night): the motor room's and the store's
+##     windows all lit; the covered bridge's lanterns over its deck; ten street lamps on the
+##     banks, clear of the buildings and the main street, lit and dark with the city's lamps; the
+##     falls' spray dimmed by the night. --millplace-nonight undoes all of them: five FAILs.
+##     --millplace-shots=NAME writes the pictures to .test/millplace_shots/NAME/.
 ##   - from walaby's reference (Windows 92): a person (a capsule 0.35 m round, walked by
 ##     move_and_slide) walks up the porch's two front ramps onto the raised
 ##     porch, in through the main door and down its inside ramp to the ground floor; along the
@@ -58,6 +63,7 @@ const BLOCK := "base:mill_falls"
 const TAIL := 0.3                    # the creek below the dam stands this far over the set's zero
 const CREST := 2.7                   # the crest over the set's zero
 const CREST_HALF := 32.0             # the crest runs 32 m each way from the set's middle (art/mill_dam.py)
+const Daylight := preload("res://core/daylight.gd")
 
 var main: Node
 var failed := 0
@@ -180,15 +186,18 @@ func run(m: Node) -> void:
 			line.append("%.1f" % city.height(p.x, p.z))
 		print("MILLPLACE across the river %s, every 10 m from -120 to +120 along the set's x: %s" % ["at the set" if back == 0.0 else "300 m upstream", " ".join(line)])
 	print("MILLPLACE set at (%.1f, %.2f, %.1f), heading %.1f degrees" % [zero.x, zero.y, zero.z, rad_to_deg(atan2(along.x, along.z))])
-	if "--millplace-shots" in OS.get_cmdline_user_args():
-		await _shots(set_node)
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--millplace-shots" or arg.begins_with("--millplace-shots="):
+			await _shots(set_node, arg.get_slice("=", 1) if "=" in arg else "")
 	_end()
 
 
 ## With a window (add --millplace-shots, no --headless): pictures of the placed set on its
 ## banks, in the game's own light, saved in .test/millplace_shots/. Viewpoints in the set's
 ## frame, most as tools/mill.gd's on its plain stand-in banks, so the two can be compared.
-func _shots(set_node: Node3D) -> void:
+## --millplace-shots=NAME saves them in .test/millplace_shots/NAME/ instead (P58: a clear night
+## and a wet one side by side, with --time= and --weather=).
+func _shots(set_node: Node3D, sub := "") -> void:
 	for c in main.find_children("*", "CanvasLayer", true, false):
 		(c as CanvasLayer).visible = false
 	var cam := Camera3D.new()
@@ -238,7 +247,7 @@ func _shots(set_node: Node3D) -> void:
 		["works_shaft_and_belt", mill_place * Vector3(-2.6, 1.8, 2.8), mill_place * Vector3(-5.6, 1.2, -1.6)],
 		["works_stones", mill_place * Vector3(-2.9, 1.7, 1.4), mill_place * Vector3(-4.5, 0.9, 0.0)],
 	]
-	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
+	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots" + ("/" + sub if sub != "" else ""))
 	DirAccess.make_dir_recursive_absolute(dir)
 	# The two new views stand where they say: the wheel's camera outside the mill's frame walls
 	# (14 x 11, art/mill.py) and west of the wheel; the stones' camera inside them, on the ground
@@ -630,6 +639,105 @@ func _night_glass(set_node: Node3D) -> void:
 						lit += 1
 	var share := float(lit) / maxf(1.0, float(panes))
 	_say(surfaces > 0 and panes >= 20 and share > 0.2 and share < 0.7, "the mill's glass is lit at night: %d surfaces drawn by the night shader, %d of %d places on it lit (%.0f%%)%s" % [surfaces, lit, panes, share * 100.0, (", %d panes in all" % ng.panes) if ng != null else ", no NightGlass"])
+	await _night(set_node)
+
+
+## P58, the village at night: the motor room's windows all lit (MotorGlass, role glass_motor);
+## street lamps on the banks, lit when the city's lamps are and dark when not, clear of the
+## buildings and of the street's carriageway; the falls' spray dimmed by the night (it glowed as
+## white blocks). --millplace-nonight undoes all three: each verdict must FAIL.
+func _night(set_node: Node3D) -> void:
+	var brk := "--millplace-nonight" in OS.get_cmdline_user_args()
+	var mg: Node = set_node.get_node_or_null("MotorGlass")
+	var sg: Node = set_node.get_node_or_null("StoreGlass")
+	var village: Node = set_node.get_node_or_null("Village")
+	var banks: Node = set_node.get_node_or_null("Banks")
+	var falls: Node = set_node.find_child("Falls", true, false)
+	if brk:
+		for g in [mg, sg]:
+			if g != null:
+				g.undo()
+				g.panes = 0
+				g.lit = 0
+		if village != null:
+			village.lamps = []
+			village.lanterns = []
+			village.build()
+		if falls != null and falls.mist != null:
+			falls.mist.draw_pass_1.material = StandardMaterial3D.new()
+	# The motor room's glass: every pane lit, drawn by the night shader.
+	var drawn := 0
+	if mg != null and set_node.find_child("Mill", true, false) != null:
+		for mi: MeshInstance3D in set_node.find_child("Mill", true, false).find_children("*", "MeshInstance3D", true, false):
+			for i in (mi.mesh.get_surface_count() if mi.mesh else 0):
+				var m := mi.get_active_material(i) as ShaderMaterial
+				if m != null and m.shader != null and m.shader.code.contains("oc_night") and m.get_shader_parameter("lamp") == mg.lamp:
+					drawn += 1
+	_say(mg != null and drawn > 0 and mg.panes >= 3 and mg.lit == mg.panes, "the motor room's windows are lit at night, every one: %s" % (("%d of %d panes, %d surfaces drawn by the night shader" % [mg.lit, mg.panes, drawn]) if mg != null else "no MotorGlass"))
+	var store_drawn := 0
+	var store: Node = village.get_node_or_null("Buildings/store") if village != null else null
+	if sg != null and store != null:
+		for mi: MeshInstance3D in store.find_children("*", "MeshInstance3D", true, false):
+			for i in (mi.mesh.get_surface_count() if mi.mesh else 0):
+				var m := mi.get_active_material(i) as ShaderMaterial
+				if m != null and m.shader != null and m.shader.code.contains("oc_night"):
+					store_drawn += 1
+	_say(sg != null and store_drawn > 0 and sg.panes >= 3 and sg.lit == sg.panes, "the store's windows are lit at night, every one: %s" % (("%d of %d panes, %d surfaces drawn by the night shader" % [sg.lit, sg.panes, store_drawn]) if sg != null else "no StoreGlass"))
+	# The street lamps.
+	var lamps: Array = []
+	var holder: Node = village.get_node_or_null("Lamps") if village != null else null
+	if holder != null:
+		lamps = holder.get_children()
+	var off_banks: Array = []
+	var in_way: Array = []
+	var glass_ok := 0
+	var feet: Array = village.get_meta("feet", []) if village != null else []
+	for l: Node3D in lamps:
+		var p := l.position
+		if banks == null or absf(p.y - float(banks.height_at(p.x, p.z))) > 0.3:
+			off_banks.append(str(l.name))
+		if p.x > 74.0 and p.x < 81.0 and p.z > -110.0 and p.z < 38.0:
+			in_way.append("%s on the main street" % l.name)
+		for f in feet:
+			if absf(p.x - float(f[1])) < float(f[4]) * 0.5 + 0.3 and absf(p.z - float(f[3])) < float(f[5]) * 0.5 + 0.3:
+				in_way.append("%s in %s" % [l.name, f[0]])
+		for mi: MeshInstance3D in l.find_children("*", "MeshInstance3D", true, false):
+			for i in (mi.mesh.get_surface_count() if mi.mesh else 0):
+				var m := mi.get_active_material(i) as ShaderMaterial
+				if m != null and m.shader != null and m.shader.code.contains("EMISSION = glow"):
+					glass_ok += 1
+	var lights: Array = []
+	for l in lamps:
+		lights.append_array(l.find_children("*", "OmniLight3D", true, false))
+	# The covered bridge's lanterns, at its portals and its middle (over the deck, under the roof).
+	var hung: Array = village.get_node("Lanterns").get_children() if village != null and village.has_node("Lanterns") else []
+	var bridge: Node3D = set_node.find_child("Bridge", true, false) as Node3D
+	var under_roof := 0
+	for h: Node3D in hung:
+		lights.append_array(h.find_children("*", "OmniLight3D", true, false))
+		if bridge != null:
+			var q := bridge.to_local(h.global_position)
+			if absf(q.x) < 40.0 and absf(q.z) < 3.8 and q.y > 3.0 and q.y < 5.2:
+				under_roof += 1
+	_say(hung.size() >= 3 and under_roof >= 3, "the covered bridge has lanterns: %d, %d of them over its deck under its roof" % [hung.size(), under_roof])
+	var on_ok := false
+	var off_ok := false
+	if village != null and not lights.is_empty():
+		village._switch(true)
+		on_ok = lights.all(func(x): return x.visible)
+		village._switch(false)
+		off_ok = lights.all(func(x): return not x.visible)
+		village._switch(Daylight.lamps)
+	_say(lamps.size() >= 8 and lights.size() == lamps.size() + hung.size() and glass_ok >= lamps.size() and off_banks.is_empty() and in_way.is_empty() and on_ok and off_ok,
+		"the village has street lamps on the banks, lit with the city's: %d lamps, %d lights, %d glowing glasses; on with the lamps %s, off without %s%s%s" % [lamps.size(), lights.size(), glass_ok, on_ok, off_ok,
+		"" if off_banks.is_empty() else "; not on the banks: " + ", ".join(off_banks), "" if in_way.is_empty() else "; in the way: " + ", ".join(in_way)])
+	# The spray.
+	var spray_ok := false
+	if falls != null and falls.mist != null:
+		var sm = falls.mist.draw_pass_1.material
+		spray_ok = sm is ShaderMaterial and sm.shader.code.contains("oc_night") and float(sm.get_shader_parameter("night")) < 0.5
+	_say(spray_ok, "the falls' spray is dimmed by the night, not unshaded white: %s" % ("its material follows oc_night" if spray_ok else "it does not"))
+	await get_tree().process_frame
 
 
 func _village(set_node: Node3D) -> void:

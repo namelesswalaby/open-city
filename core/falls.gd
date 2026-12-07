@@ -18,6 +18,26 @@ const SHADER := preload("res://core/falls.gdshader")
 @export var white := Color(0.93, 0.95, 0.94, 0.95)
 @export var spray := true
 @export var rows := 10                  # rows down the sheet
+@export var night_spray := 0.16         # how bright the spray is at full night, of its day's
+
+## The spray's quads: facing the camera as a particle billboard does, unshaded, dimmed at night.
+const SPRAY_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+global uniform float oc_night;
+uniform vec4 white : source_color;
+uniform float night;
+void vertex() {
+	mat4 m = mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	m = m * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+	MODELVIEW_MATRIX = VIEW_MATRIX * m;
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+void fragment() {
+	ALBEDO = white.rgb * COLOR.rgb * mix(1.0, night, clamp(oc_night, 0.0, 1.0));
+	ALPHA = white.a * COLOR.a;
+}
+"""
 
 var sheet: MeshInstance3D
 var foam: MeshInstance3D
@@ -113,12 +133,14 @@ func _spray() -> GPUParticles3D:
 	p.process_material = pm
 	var quad := QuadMesh.new()
 	quad.size = Vector2(1.2, 1.2)
-	var qm := StandardMaterial3D.new()
-	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qm.vertex_color_use_as_albedo = true
-	qm.albedo_color = white
+	# Unshaded, so it is not darkened by the light: at night it glowed as white blocks over the
+	# foam (P58). It follows the game's night (the global oc_night) down to `night_spray`.
+	var qs := Shader.new()
+	qs.code = SPRAY_SHADER
+	var qm := ShaderMaterial.new()
+	qm.shader = qs
+	qm.set_shader_parameter("white", white)
+	qm.set_shader_parameter("night", night_spray)
 	quad.material = qm
 	p.draw_pass_1 = quad
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

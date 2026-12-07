@@ -1,10 +1,10 @@
 {
   "model": "mill",
   "file": "mods/base/models/mill.glb",
-  "bytes": 979624,
+  "bytes": 980404,
   "blender": "5.3.0",
   "built": "2026-12-07",
-  "build_seconds": 0.39,
+  "build_seconds": 0.4,
   "triangles": 17872,
   "size_m": [
     25.85,
@@ -17,6 +17,7 @@
     "earth",
     "floor",
     "glass",
+    "glass_motor",
     "iron",
     "leaf",
     "millstone",
@@ -61,7 +62,8 @@
         "old_stone",
         "earth",
         "leaf",
-        "motor"
+        "motor",
+        "glass_motor"
       ]
     },
     {

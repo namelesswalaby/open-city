@@ -216,9 +216,12 @@ tower on the shore at the dam's end, the mill grinding and its three sounds; Win
 walked up the porch's ramps, in by the door, along the deck and boardwalk and against its rail,
 the garden millstones solid, the yard's wear, and the store walked into to its counter; Windows 108 the motor room
 in the tower's first floor walked into from the mill, its motor, ceiling and lamp; Windows 111 the mill's glass lit at
-night, some panes and not others; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
-`--millplace-dressoff`, `--millplace-novillage`, `--millplace-villageoff`, `--millplace-boxstore` and `--millplace-noglass` must FAIL; with a
-window, `--millplace-shots` adds twenty-five pictures in `.test/millplace_shots/`).
+night, some panes and not others; Windows 118 the village at night: the motor room's and the store's windows, the covered bridge's
+lanterns, the street lamps on the banks lit with the city's, the falls' spray dimmed; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
+`--millplace-dressoff`, `--millplace-novillage`, `--millplace-villageoff`, `--millplace-boxstore`, `--millplace-noglass` and
+`--millplace-nonight` (five FAILs) must FAIL; with a window, `--millplace-shots` adds twenty-nine pictures in `.test/millplace_shots/`,
+`--millplace-shots=NAME` in a folder of that name, with `--time=22 --weather=rain` for a wet night).
+The village's `lamps` ([x, z, yaw], stood on the banks) and `lanterns` ([x, y, z], hung) are lit while the city's lamps are (`core/daylight.gd`).
 A village building may be a model (`"model"`, `"yaw"`, `"lights"`), walked into if it has a solid of its own (the store).
 
 A block that is still a data file lists everything relative to the middle of its 100 m

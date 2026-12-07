@@ -27,13 +27,57 @@ extends Node3D
 ## Single things: each {"street": a street file's name, or "model": a model's path; "at" [x, z];
 ## "yaw" degrees; "height" metres tall (a tree) or "scale"; "trunk": true for a solid trunk}.
 @export var things: Array = []
+## Street lamps on the banks (P58, the village at night: its street had none and was dark from
+## end to end): each [x, z] or [x, z, yaw degrees], stood on the banks as the things are, its glass
+## (the model's "lamp" surface) glowing and a light under it while the city's lamps are on (they
+## come on at dusk, by the light: core/daylight.gd), as the city's own lamps do.
+@export var lamps: Array = []
+@export var lamp_model := "res://mods/base/models/lamp_post.glb"
+@export var lamp_colour := Color("#ffd28c")
+@export var lamp_energy := 6.0
+@export var lamp_range := 14.0
+## Lanterns hung where there is no ground to stand a post on (P58: the covered bridge's portals and
+## its middle, which were black at night): each [x, y, z] in the same frame, a small glowing box
+## and a light under it, switched with the lamps.
+@export var lanterns: Array = []
 
 const MapBuilder := preload("res://core/map_builder.gd")
+const Daylight := preload("res://core/daylight.gd")
 const BODY := "VillageBody"
+const LAMP_SHADER := """
+shader_type spatial;
+uniform vec3 glass : source_color;
+uniform vec3 glow : source_color;
+uniform float on;
+void fragment() {
+	ALBEDO = glass;
+	EMISSION = glow * 3.0 * on;
+}
+"""
+
+var _lamp_mat: ShaderMaterial
+var _lights: Array = []          # the lamps' OmniLight3Ds, switched with the city's lamps
+var _lit := false
 
 
 func _ready() -> void:
 	build()
+	set_process(not Engine.is_editor_hint())
+
+
+func _process(_dt: float) -> void:
+	if Daylight.lamps != _lit:
+		_switch(Daylight.lamps)
+
+
+## The lamps on or off (the checks call it too).
+func _switch(on: bool) -> void:
+	_lit = on
+	if _lamp_mat:
+		_lamp_mat.set_shader_parameter("on", 1.0 if on else 0.0)
+	for l in _lights:
+		if is_instance_valid(l):
+			l.visible = on
 
 
 func build() -> void:
@@ -82,6 +126,90 @@ func build() -> void:
 	add_child(put)
 	for t in things:
 		_thing(t, banks, put, body)
+	_stand_lamps(banks, body)
+
+
+## The street lamps: one model each, its glass one shared material, a light under the glass.
+func _stand_lamps(banks: Node, body: StaticBody3D) -> void:
+	_lights.clear()
+	if lamps.is_empty() and lanterns.is_empty():
+		return
+	var shader := Shader.new()
+	shader.code = LAMP_SHADER
+	_lamp_mat = ShaderMaterial.new()
+	_lamp_mat.shader = shader
+	_lamp_mat.set_shader_parameter("glass", Color(0.9, 0.88, 0.8))
+	_lamp_mat.set_shader_parameter("glow", lamp_colour)
+	if not lanterns.is_empty():
+		var hung := Node3D.new()
+		hung.name = "Lanterns"
+		add_child(hung)
+		var box := BoxMesh.new()
+		box.size = Vector3(0.3, 0.4, 0.3)
+		for at in lanterns:
+			var mi := MeshInstance3D.new()
+			mi.name = "Lantern%d" % hung.get_child_count()
+			mi.mesh = box
+			mi.material_override = _lamp_mat
+			mi.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
+			hung.add_child(mi)
+			_lights.append(_light_at(mi, Vector3(0, -0.4, 0)))
+	var ps = load(lamp_model) if ResourceLoader.exists(lamp_model) else null
+	if lamps.is_empty() or not ps is PackedScene:
+		if not lamps.is_empty():
+			push_warning("Village: no lamp model %s." % lamp_model)
+		_switch(Daylight.lamps)
+		return
+	var holder := Node3D.new()
+	holder.name = "Lamps"
+	add_child(holder)
+	for l in lamps:
+		var foot := Vector3(float(l[0]), float(banks.height_at(float(l[0]), float(l[1]))), float(l[1]))
+		var node: Node3D = ps.instantiate()
+		node.name = "Lamp%d" % holder.get_child_count()
+		node.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(l[2]) if l.size() > 2 else 0.0)), foot)
+		holder.add_child(node)
+		var lens := Vector3(0, 5.2, 0)
+		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			for i in (mi.mesh.get_surface_count() if mi.mesh else 0):
+				var m: Material = mi.mesh.surface_get_material(i)
+				if m != null and str(m.resource_name) == "lamp":
+					mi.set_surface_override_material(i, _lamp_mat)
+					var rel := Transform3D()
+					var up: Node = mi
+					while up != node and up != null:
+						rel = (up as Node3D).transform * rel
+						up = up.get_parent()
+					var verts: PackedVector3Array = mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+					var box := AABB(verts[0], Vector3.ZERO) if verts.size() > 0 else mi.mesh.get_aabb()
+					for v in verts:
+						box = box.expand(v)
+					lens = rel * box.get_center()
+		_lights.append(_light_at(node, lens - Vector3(0, 0.3, 0)))
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(0.22, 5.0, 0.22)
+		cs.shape = bs
+		cs.position = foot + Vector3(0, 2.5, 0)
+		body.add_child(cs)
+	_switch(Daylight.lamps)
+
+
+## A lamp's light, a pool under it rather than an even wash, as the city's (core/square.gd).
+func _light_at(parent: Node3D, where: Vector3) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.name = "Light"
+	light.position = where
+	light.light_color = lamp_colour
+	light.light_energy = lamp_energy
+	light.omni_range = lamp_range
+	light.omni_attenuation = 1.6
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 120.0
+	light.distance_fade_length = 30.0
+	light.visible = _lit
+	parent.add_child(light)
+	return light
 
 
 ## A building that is a model (the store, walked into): at its found foot, turned, lit inside.
