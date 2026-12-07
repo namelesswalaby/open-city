@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · item 178: a mode button, combat and free hands · mods/base/controls, mods/base/rules (the mode's numbers), core/ (the fight's click, a mode in the player's state, HUD icon), tools/ (its check) · since 2026-12-07 13:43
 - PC 2 · pool P79: The look of rain on every block (the seed, 13:37). With `--weather=rain`, a picture of each kind of ... · the files its item names · since 2026-12-07 13:38
 - Mac 6 · item 179: the manager runs tools/trim_inbox.py every 6 hours when NOW.md is over 250 KB · tools/manage.py, its test · since 2026-12-07 13:45
+- Mac · item 166: the sweep's contributing check went red: name the new tools in CONTRIBUTING.md · CONTRIBUTING.md · since 2026-12-07 13:48
 
 ## Queue for the Mac (Claudia), in order
 
