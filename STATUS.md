@@ -1,4 +1,4 @@
-Written 2026-12-07 08:57 by `tools/manage.py` from `origin/main` (65f166e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 09:03 by `tools/manage.py` from `origin/main` (584e5d6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 08:57 by `tools/manage.py` from `origin/main` (65f166e), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Bea on item 72, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -30,7 +30,7 @@ Written 2026-12-07 08:57 by `tools/manage.py` from `origin/main` (65f166e), the 
 
 - **Mac** · Bea · item 160, the helicopter's uneven frame rate: measure, find the spikes, fix · since 08:25
 - **Mac 2** · Bea · item 153, the manager keeps the slots fed (idle times in STATUS.md, a seed for the pool) · since 08:56
-- **Mac 3** · Bea · pool P45: Every car, one table (Claudia, 07:50). For each car in `mods/base/`: top speed, 0 to 20 ... · since 08:46
+- **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · pool P47: An old save in a new build (Claudia, 07:50). Write the save format's version rules down ... · since 08:53
 - **Mac 5** · Bea · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with ... · since 08:47
 - **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
@@ -68,7 +68,6 @@ Written 2026-12-07 08:57 by `tools/manage.py` from `origin/main` (65f166e), the 
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19 (6 h)
 - Mac · item 160, the helicopter's uneven frame rate: measure, find the spikes · since 08:25
 - PC · item 72, the ground round the mill not solid: find and mend · since 08:42
-- Mac 3 · pool P45: Every car, one table (Claudia, 07:50). For each car in `mods · since 08:46
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Cla · since 08:47
 - Mac 4 · pool P47: An old save in a new build (Claudia, 07:50). Write the save  · since 08:53
 - Mac 2 · item 153, the manager keeps the slots fed (idle times in STATUS.md, a  · since 08:56
@@ -76,6 +75,7 @@ Written 2026-12-07 08:57 by `tools/manage.py` from `origin/main` (65f166e), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 09:02 · Iteration 326 (2026-12-07 09:01): every car, one table: the ambulance was the van, the pol · the Mac (builder)
 - 08:55 · Iteration 325 (2026-12-07 08:53): weather WS9: everything at once in a storm, and a guest  · the Mac (builder)
 - 08:55 · Windows 115 (2026-12-07 08:54): the old quarry from the rim: the conveyor ran through the  · the PC (builder)
 - 08:53 · Iteration 324 (2026-12-07 08:52): the HUD shows only what is relevant: no weapon bar at th · the Mac (builder)
@@ -358,8 +358,6 @@ Written 2026-12-07 08:57 by `tools/manage.py` from `origin/main` (65f166e), the 
 - 09:11 · Windows 35 (2026-12-06 09:10): check_scatter.py works its part 4 numbers out from the map · the PC (builder, the sweep covers it)
 - 09:11 · Iteration 130 (2026-12-06 09:10): no arrest through a tank's armour, nor from a moving car · the Mac (builder)
 - 09:06 · Windows 34 (2026-12-06 09:06): the PC's watcher never loses a report · the PC (builder, the sweep covers it)
-- 09:01 · Iteration 129 (2026-12-06 09:00): the tank drives on the trigger, its gun has a button of  · the Mac (builder)
-- 09:00 · Windows 33 (2026-12-06 09:01): the PC's watcher says it is alive, and says when it stops · the PC (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -369,46 +367,46 @@ Written 2026-12-07 08:57 by `tools/manage.py` from `origin/main` (65f166e), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $10.50
-- Bea (opus, mac): $256.86
+- Bea (opus, mac): $259.50
 - Bea (opus, pc): $107.55
 - Dot (sonnet, mac): $0.29
 - Vera (opus, mac): $35.62
-- In all: $410.83, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $413.47, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 85.0% used (last reading 2026-12-07 08:56); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 18.0% ($410.83); rate 0.053% a dollar, measured from 361 readings.
+- Weekly, all models: about 88.0% used (last reading 2026-12-07 09:03); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 21.0% ($413.47); rate 0.053% a dollar, measured from 362 readings.
 - Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 08:56", "rate": 0.0534, "share": 3.86, "source": "measured from 361 readings", "spent": 18.0, "usd_today": 410.83, "week": 85.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 09:03", "rate": 0.0534, "share": 3.86, "source": "measured from 362 readings", "spent": 21.0, "usd_today": 413.47, "week": 88.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:56)
+## Process (today since 00:00, measured to the newest commit, 09:02)
 
-- **Mac**: 44 min idle with an item it may take in the queue, of 537 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 9 min idle with an item it may take in the queue, of 537 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 8 min idle with an item it may take in the queue, of 537 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 537 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 6 min idle with an item it may take in the queue, of 537 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 133 min idle with an item it may take in the queue, of 537 min watched (longest 130 min, from 06:47)
+- **Mac**: 44 min idle with an item it may take in the queue, of 543 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 9 min idle with an item it may take in the queue, of 543 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 8 min idle with an item it may take in the queue, of 543 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 543 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 6 min idle with an item it may take in the queue, of 543 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 139 min idle with an item it may take in the queue, of 543 min watched (longest 136 min, from 06:47)
 
-Items unclaimed over 10 minutes after they were queued: 99 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (7; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 100 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (7; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 537 min unclaimed, **537 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 271 min unclaimed, **271 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 543 min unclaimed, **543 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 277 min unclaimed, **277 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 - PC 72. The ground round the mill is not solid in places (slot 1): queued 08:31, taken 08:42, 10 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (0 of 60 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 61 builder and architect sessions on the Mac):
 
 - None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $303.28 over 60 landed Iteration entries: $5.05 each, of which builders and architects $4.46 each
+- The Mac: $303.28 over 61 landed Iteration entries: $4.97 each, of which builders and architects $4.38 each
 - The PC: $107.55 over 21 landed Windows entries: $5.12 each, of which builders and architects $5.12 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
