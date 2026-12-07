@@ -10,6 +10,7 @@ sound come in later steps, each reading the record `core/weather.gd` gives.
 | `chain.json` | `spell`, `turn`, `anchor`, `fair`, `clear_first`; `start` and `then` (lists of `[state, weight]` pairs); `hours` (a span for a state that comes only at some hours) | `core/weather.gd` (`day_states`, `record`) |
 
 | `sound.json` | `files` (the nine sounds by part), `bus`, the beds' levels (`rain_db`, `wind_db`, `roof_db`, `tin_db`), `under_roof_db`, `in_car_db`, the low-pass, the eases, `open_vehicles`, `thunder` (the file by distance, level, low-pass, voices); the file's `about` says each | `core/weather_sound.gd` (WS6, Iteration 311) |
+| `lightning.json` | `cell` (metres) and `tick` (seconds of the trains' shared clock) that strikes are worked out in, `most_a_second` (never more flashes in any second), `see` (metres within which a strike is handed to the look, `core/bolt_look.gd`), `cloud_base`; the file's `about` says each | `core/lightning.gd` (WS7) |
 
 Clear's cloud is `looks/sky.json`'s own `clouds`.
 
@@ -40,6 +41,10 @@ Clear's cloud is `looks/sky.json`'s own `clouds`.
   `core/main.gd`).
 - **Weather: hold** (`base:weather_hold`, 0): 0 lets the chain run; N holds the N-th state of
   `states.json` (1 clear, 2 overcast, 3 drizzle, 4 rain, 5 storm, 6 fog).
+- **Lightning strikes** (`base:lightning_strikes`, off): in a storm the host aims a strike near each
+  player under the open sky now and then, and one that lands on somebody hurts them. Its numbers
+  (`aim_every`, `odds`, `near`, `harm`, `radius`, `reach`, ...) are in `rules/lightning_strikes.json`.
+  Off, lightning only flashes and rumbles. The worked-out strikes (`lightning.json`) never hurt anybody.
 - `--weather=NAME` on the command line holds that state (for a test or a picture), as `--time=` stands
   an hour.
 

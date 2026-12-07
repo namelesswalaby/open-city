@@ -70,6 +70,9 @@ extends Node
 ## (R0 to R4, G1, G2) and its break (--weathers-break=host on the host, which tells the guest).
 ## =people, WS5: tools/weathers_people.gd says what it checks. =car, WS8: tools/weathers_car.gd
 ## (wipers, spray, the roof's question W10 and the umbrella under a roof).
+##
+## =bolt, WS7: lightning, host and guest; tools/weathers_bolt.gd says its verdicts (B0 to B4, G1)
+## and its break (--weathers-break=clock on the host, which tells the guest: its clock a second out).
 
 const Weather := preload("res://core/weather.gd")
 
@@ -100,6 +103,12 @@ func run(m: Node) -> void:
 		add_child(part)
 		part.run(m)
 		return
+	if mode == "bolt":                       # WS7, its own file: tools/weathers_bolt.gd says what it checks
+		var bolt: Node = load("res://tools/weathers_bolt.gd").new()
+		bolt.name = "Bolt"                   # (the same path on both, for the two machines' calls)
+		add_child(bolt)
+		bolt.run(main, brk)
+		return
 	if mode == "grip":                       # WS4, its own file: tools/weathers_grip.gd says what it checks
 		var grip: Node = load("res://tools/weathers_grip.gd").new()
 		grip.name = "Grip"                   # (the same path on both, for the two machines' calls)
@@ -107,7 +116,7 @@ func run(m: Node) -> void:
 		grip.run(main, brk)
 		return
 	if mode != "day" and mode != "sums" and mode != "light" and mode != "sound":
-		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2, =light WS3, =sound WS6)" % mode)
+		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2, =light WS3, =sound WS6, =grip WS4, =people WS5, =bolt WS7)" % mode)
 		get_tree().quit(1)
 		return
 	if not multiplayer.is_server():

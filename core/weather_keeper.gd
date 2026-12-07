@@ -21,7 +21,9 @@ extends Node
 ## haze.gd takes its old path, and nothing is hidden or switched.
 ##   - **the sound** (WS6): its child core/weather_sound.gd, stepped here with the record: the beds
 ##     of rain and wind, under a roof and under the land, and the thunder of a strike.
-## Not here yet: lightning (WS7), oc_wet and oc_rain for the PC's shaders, far walkers.
+##   - **lightning** (WS7): its child core/lightning.gd ("Lightning"), stepped here with the record:
+##     the worked-out strikes, the flash, their thunder, and the host's aimed strike.
+## Not here yet: oc_wet and oc_rain for the PC's shaders, far walkers.
 ##
 ## Checked by `--weathers=light` (tools/weathers.gd).
 
@@ -40,6 +42,7 @@ var record: Dictionary = {}      # the pure record (W5)
 var seen: Dictionary = {}        # light, sun, cloud, sight, top: eased (only what is seen)
 var hidden: Dictionary = {}      # Node3D -> [kind, key]: what this keeper switched off
 var sound: Node                  # core/weather_sound.gd (WS6): the beds and the thunder, made at the first step
+var lightning: Node              # core/lightning.gd (WS7): the strikes, the flash, the host's aimed strike
 var step_usec := 0               # the last frame's step, in microseconds
 var worst_usec := 0              # the slowest since `reset_cost()`
 var total_usec := 0
@@ -70,6 +73,11 @@ func _process(delta: float) -> void:
 		sound.keeper = self
 		add_child(sound)
 	sound.step(delta, record)
+	if lightning == null:
+		lightning = load("res://core/lightning.gd").new()
+		lightning.keeper = self
+		add_child(lightning)
+	lightning.step(delta, record)
 	var moved := _ease(delta)
 	if moved or record.get("lamps") != _lamps_was:
 		_lamps_was = record.get("lamps")

@@ -449,6 +449,11 @@ func _physics_process(delta: float) -> void:
 		(_due.pop_front()[1] as Callable).call()
 	if main == null or not main.in_game:
 		return
+	if not multiplayer.is_server():      # (asked on a map with no line too: the lightning reads this clock, WS7)
+		_ask_in -= delta
+		if _ask_in <= 0.0:
+			_ask_in = 0.5 if clock_words < 12 else 2.0
+			_ask()
 	if lines == null:
 		var ways = main.city.ways if main.city != null else null
 		if ways == null or ways.lines == null or ways.lines.list.is_empty():
@@ -457,13 +462,8 @@ func _physics_process(delta: float) -> void:
 		for name: String in lines.rides:          # (a ride: one line, or lines that carry on from each other, L10)
 			circuits[name] = circuit_of(lines.rides[name])
 			_make_boards(name)
-	if not multiplayer.is_server():
-		_ask_in -= delta
-		if _ask_in <= 0.0:
-			_ask_in = 0.5 if clock_words < 12 else 2.0
-			_ask()
-		if not clock_known():
-			return
+	if not multiplayer.is_server() and not clock_known():
+		return
 	posed_unix = Time.get_unix_time_from_system()
 	posed_t = now()
 	var me: Node3D = main.local_player()

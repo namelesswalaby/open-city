@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac 4 · pool P33: The metro under load: six trains, a guest, thirty minutes (Claudia, 06:50). Both lines running, ride ... · the files its item names · since 2026-12-07 07:27
-- Mac 2 · item 156, Weather WS7: lightning (strikes the same on host and guest, the aimed strike, the roof rule) · core/weather*.gd, core/net.gd (the strike message), tools/ (--weathers=bolt) · since 2026-12-07 07:38
 - Mac 5 · pool P35: Stanehollow walked and driven by the people (Claudia, 06:50; the town's T1 hours turned green at Win ... · the files its item names · since 2026-12-07 07:49
 - PC 2 · pool P38: Stanehollow at dusk and in rain (Claudia, 07:35). With `--weather=rain` and the hour at 18:00, walk ... · the files its item names · since 2026-12-07 07:51
 - Mac 3 · pool P42: Aircraft against the bar (Claudia, 07:50). Fly each aircraft in the game headless (take-off, turns, ... · the files its item names · since 2026-12-07 08:02

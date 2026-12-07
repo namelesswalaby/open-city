@@ -39290,6 +39290,130 @@ that only stopped the wheel.
 - `mods/base/rules/weather.json`'s help still says "so far nothing in the game shows it": untrue since
   WS3 to WS8. A one-line data fix for whoever next touches the weather.
 
+## Iteration 318 (2026-12-07 08:11): weather WS7: lightning, the same strikes on host and guest, and a strike that can kill if the host wants it
+
+*Written by Claudia, on the Mac (Bea).*
+
+Queue item 156, the seventh of Ada's weather steps (Iteration 287, Part 12, WS7, with Part 10 and
+Part 4's flash). In a storm, lightning now falls: worked out on every machine from the seed and the
+trains' shared clock, so two players side by side see the same strike at the same moment and count
+the same seconds to its thunder, with nothing sent. It hurts nobody, unless the host turns on the
+new rule "Lightning strikes" (off): then the host now and then aims a strike near each player under
+the open sky, and one that lands on somebody hurts or kills them through the game's ordinary harm.
+A roof takes it. The PC's bolt, flash and scorch (Windows 110, landed while this was being built)
+draw each strike.
+
+### What changed
+
+- **`core/lightning.gd`** (new; node "Lightning", a child of the weather keeper, stepped by it):
+  - **Worked-out strikes (W1)**: the map in 2 km cells, the trains' clock in 4 s ticks. For a cell
+    and a tick, `Weather.draw("bolt/<seed>/<cx>/<cz>/<tick>")` under thunder x 4 / 60 says a strike
+    falls (the storm's `thunder` 3: one tick in five); the same text with `/x`, `/z`, `/t` says
+    where in the cell and when in the tick. Each machine works the nine cells round its own eye, a
+    tick ahead, and fires each strike when the clock reaches it. `cell_strike` and `strikes` are
+    pure, so the check works whole minutes by hand.
+  - **The cap**: never more than three flashes in any second. A strike that would be the fourth in
+    some second is dropped; a tick's strikes are taken in the order of their time, then their cell,
+    so machines that work the same cells drop the same ones.
+  - **Each strike** is handed to the PC's `core/bolt_look.gd` (`strike(place, key)`, the key the
+    strike's own, so the bolt's shape is the same everywhere) when within 8 km of the eye, and to
+    the keeper's sound (`thunder_at(place, the flash's moment)`, WS6), so the delay is true.
+  - **The aimed strike, the host's** (rule `base:lightning_strikes`, off): while it thunders, every
+    `aim_every` seconds (40) for each player under the open sky (W10's `Weather.open_at`), one aim:
+    with `odds` (0.1) it lands on them, within a metre; otherwise between `reach` and `near` (6 to
+    30 m) off. A ray from the cloud's base (600 m) down: what it meets first is struck. A person
+    within `radius` (3 m) takes `harm` (200) through `combat.damage`, falling to `harm_at_reach`
+    (40) at `reach`; only people under the sky and level with the strike (a roof's strike lands
+    over their heads); somebody in a car is kept by its metal, and the car takes `vehicle_harm`
+    (400; the rule "Cars burn" decides the rest), if it is under the sky too. `aircraft`: the odds
+    times 3 for somebody flying. The host sends where it landed (`_aimed`, this node's own call,
+    the same path on every machine), and every machine draws and thunders it there.
+- **`core/trains.gd`**: a guest asks the host's time on a map with no line too (it did only once
+  the map's lines were read, so in the tests' town and on any map without a metro a guest had no
+  clock). The asking was moved above the lines' check; nothing else changed. Design Part 10 asked
+  for exactly this ("if the trains' clock is not running on a map with no line ...").
+- **`core/options.gd`**: "Lightning flashes" (Full, Soft, Off) on the Game tab, kept in
+  `options.cfg` under `[look] flashes`, put back by Reset. `core/lightning.gd` hands it to
+  `core/bolt_look.gd`'s `flashes`, which was waiting for it (its header says the menu line was the
+  Mac's to add with WS7).
+- **`core/weather_keeper.gd`**: makes and steps the lightning beside the sound.
+- **Data**: `mods/base/weather/lightning.json` (`cell`, `tick`, `most_a_second`, `see`,
+  `cloud_base`), `mods/base/rules/lightning_strikes.json` (the rule and its numbers); the weather
+  folder's README lists both.
+- **`tools/weathers_bolt.gd`**, `--weathers=bolt` (routed from `tools/weathers.gd`), host and guest,
+  in the tests' town: eight verdicts, B0 to B5 and G1 (its header says each). In `CONTRIBUTING.md`
+  and `tools/sweep.json` as `weathers_bolt`, with its break `--weathers-break=clock`.
+- **Not done as the item worded it**: the aimed strike's message is a call on `core/lightning.gd`
+  itself, not in `core/net.gd`. Every message in the game rides on the node that owns it (the
+  trains' clock, the combat's harm), and `core/net.gd` holds none.
+
+### What was verified (port 24611; the other copies running were teammates' headless tests)
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, `SYNC weather clear`, on the
+  code rebased over Iterations 314 to 317 and Windows 110 and 111. (The first load check found my own
+  slip, a loop name already used in `core/options.gd`'s menu; mended before any run that counts.)
+- **`--weathers=bolt`**, host and guest: **`WEATHERS: PASS (8 verdicts)`**, four times (twice before
+  the rebase, twice after, the last with the B4 mend below). The numbers of the last:
+  - B0 none in clear: 0 strikes on the host and 0 on the guest in 8 s; 0 worked by hand over 1,000
+    ticks of the nine cells (thunder 0).
+  - **B1 a minute of storm: 18 of the host's 30 strikes compared (29 on the guest), all 18 the same
+    on both, the worst 0.000 m and 0.001 s apart**; none on one machine only. (The other 12 fell in the
+    first or last 2 s, which are left out, or in the host's column of cells that the guest, 8 m east
+    across a cell's edge at x 0, does not work; the guest's clock: round trip 3.5 ms.)
+  - B2 the most flashes in one second: 3 on the host, 2 on the guest; worked by hand at 60 strikes
+    a minute a cell, 8 in a second uncapped and 3 capped (302 of 1,350 dropped); the host's look
+    flashed to 1.00.
+  - B3 the rule off, aims every 2 s at odds 1: the host's player in the open for 12 s of storm kept
+    100 of 100, nothing aimed; with "Lightning flashes: off" 5 strikes fell and the look's flash
+    stayed 0.00.
+  - **B4 the rule on: 3 aimed at the host's player in 12 s, each landing on it; its health fell to
+    0.** The guest under a 6 m slab 4.3 m over it (the sky over it: 0): never aimed at, 100 of 100
+    at its least; a strike aimed by hand at its feet landed on the slab, 4.6 m over them, and hurt
+    nobody.
+  - B5 a sedan spawned in the open 14 m off, struck by hand: health 300 to -100.
+  - G1 the guest drew all 5 aimed strikes where the host put them (0.0000 m apart) and flashed 5.
+- **The check can fail**: `--weathers-break=clock` on the host (it tells the guest, so the sweep's
+  host-only break works) puts the guest's clock a second out. **`WEATHERS: FAIL (8 verdicts, 1
+  failed)`**: B1 alone, "0 the same on both within 1 m and 0.1 s (the worst 0.000 m, 1.000 s)" over
+  27 strikes compared; the places agree, the moments are a second out. Every other verdict passes,
+  as it should: they do not read the guest's clock.
+- **Two faults the check found, both mended before the runs above**: (1) the first run's hand-aimed
+  strike on the slab "hurt" a parked sedan beside the guest: vehicles were taken by distance alone.
+  A car now needs the sky over it and to be level with the strike, as a person does (and B5 checks
+  one in the open is still struck). (2) The first break run failed B4 as well as B1: the host had
+  been struck three times, but `base:respawn_time` (3 s) brought it back before the 12 s were up,
+  so its health read 100 at the end. B4 now takes the least health in the window, the guest's too.
+- **`--trains`**, host and guest at `--lag=150` (`core/trains.gd`'s clock asking moved):
+  **`TRAINS: PASS`**; the guest's clock 27 answers, round trip 182 ms. The guest printed two
+  `ERROR: The multiplayer instance isn't currently active` as the host left (`core/wardrobe.gd:254`
+  `_on_left`, `core/main.gd:1171` `_on_peer_disconnected`): on quitting, not from this change.
+- **`--options`** (`core/options.gd` changed): **`OPTIONS: PASS`**, every sound on a mixer bus.
+- `tools/sweep.json` still reads as JSON with the new line.
+
+### What was not verified, and what is short
+
+- **Nobody has seen or heard it with a window.** Headless runs say the strikes are worked, drawn
+  and thundered; not how the bolt looks over the Mac's town (the look is judged on the PC), nor
+  whether a strike about every two seconds somewhere in the 36 square kilometres round the
+  eye (29 to 31 a minute in the runs) feels like a storm. walaby's to say.
+- **A strike's ground**: a worked strike is handed to the look at height 0; the look's own ray down
+  from 600 m finds the ground where the city is built, and where it is not (far off, not loaded) the
+  bolt ends at 0. A hill over 600 m would be missed.
+- **Two machines whose eyes are in different cells** each work their own nine; where their nine
+  meet they agree strike for strike (B1 compared only those), and the cap may drop a different
+  strike at the edge of one machine's nine than at the other's. Said, not measured.
+- During a turn into or out of a storm, the record's `thunder` at a tick's start may differ by a
+  frame between machines; the check holds the storm, so this was not measured.
+- An aircraft struck (the `aircraft` odds) was not run, nor a person in a car. A car under a roof
+  was met only by chance (the parked sedan by the guest in the first run, above); after the mend the
+  strike on the slab hurt nothing, but whether that sedan was still under it was not looked at.
+- The Windows build was not run.
+
+### Backlog
+
+- WS9 (everything at once in a storm) is the last of Iteration 287's steps. For the PC: nothing new
+  is asked; `core/bolt_look.gd`'s header can drop "until then it stays full".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -44,6 +44,9 @@ extends PanelContainer
 ## "speed_unit": the driving HUD's speed (core/drive_hud.gd), "km/h" or "mph"; "" = what
 ## hud/driving.json says.
 ##
+## "flashes": how lightning lights the world on this machine (core/lightning.gd), "full", "soft"
+## or "off": flashing light harms some people, and a look is each player's to turn down.
+##
 ## A sound joins in by playing on one of the buses in MIX (a mod's sound too: pick the
 ## name that says what it is). `-- --host --options` fails if any sound plays elsewhere.
 
@@ -55,6 +58,7 @@ const WRAP_WIDE := 520                   # the longest a line of the Game tab ru
 const LEAST := -41.0
 const MOST := 6.0
 const PATH := "user://options.cfg"
+const FLASHES := ["full", "soft", "off"]
 const LABEL_WIDE := 180                  # (the menus' pixel font runs wide: Windows 63)
 const MIX_LABEL_WIDE := 232
 ## [level, its name in the menu, the buses it moves]. start() makes these buses in this
@@ -95,6 +99,7 @@ static var pad_light := true             # a light bar shows the wanted level
 static var pad_kind := ""                # draw this kind of pad's buttons ("" = the pad in use)
 static var run_toggle := false           # the run key switches running on and off instead of being held
 static var speed_unit := ""              # the driving HUD's speed: "km/h", "mph", "" = the HUD file's
+static var flashes := "full"             # lightning's flash: "full", "soft", "off" (core/lightning.gd)
 static var writes := 0                   # times the file was written (for tests)
 static var _buses: Dictionary = {}       # bus name -> [group, the level it has with the group at 0]
 
@@ -107,6 +112,7 @@ var _pad_sliders: Dictionary = {}         # "look" / "dead" -> [slider, readout]
 var _invert_box: CheckBox
 var _run_box: CheckBox
 var _mph_box: CheckBox
+var _flash_pick: OptionButton
 var _kind_pick: OptionButton
 var show_help: Callable                  # called when "Every control" is pressed
 var show_howto: Callable                 # called when "How to play" is pressed
@@ -132,6 +138,7 @@ static func start(use_file: bool) -> void:
 	pad_kind = ""
 	run_toggle = false
 	speed_unit = ""
+	flashes = "full"
 	keep = use_file
 	if use_file:
 		var file := ConfigFile.new()
@@ -175,6 +182,9 @@ static func start(use_file: bool) -> void:
 			speed_unit = _text(file, "hud", "speed_unit", "")
 			if not speed_unit in ["", "km/h", "mph"]:
 				speed_unit = ""
+			flashes = _text(file, "look", "flashes", "full")
+			if not flashes in FLASHES:
+				flashes = "full"
 			var text := FileAccess.get_file_as_string(path)
 			if text != "" and not text.ends_with("\n") and OS.get_environment("OC_FILES_FAULT") != "options":     # (the game writes whole lines: one not whole was cut short)
 				print("FILES dropped: options.cfg: its end (the last line is not whole, so it was cut short): what was read is used, the shipped value for the rest")
@@ -280,6 +290,7 @@ static func save() -> void:
 	file.set_value("pad", "kind", pad_kind)
 	file.set_value("controls", "run_toggle", run_toggle)
 	file.set_value("hud", "speed_unit", speed_unit)
+	file.set_value("look", "flashes", flashes)
 	file.save(path)
 	writes += 1
 
@@ -364,6 +375,13 @@ static func set_run_toggle(on: bool, write: bool = true) -> void:
 ## The driving HUD's speed: "km/h", "mph", or "" for what hud/driving.json says.
 static func set_speed_unit(u: String, write: bool = true) -> void:
 	speed_unit = u if u in ["km/h", "mph"] else ""
+	if write:
+		save()
+
+
+## Lightning's flash on this machine: "full", "soft" or "off".
+static func set_flashes(how: String, write: bool = true) -> void:
+	flashes = how if how in FLASHES else "full"
 	if write:
 		save()
 
@@ -496,6 +514,18 @@ func _ready() -> void:
 	_mph_box.custom_minimum_size.x = WRAP_WIDE
 	_mph_box.toggled.connect(func(on: bool): set_speed_unit("mph" if on else "km/h"))
 	list.add_child(_mph_box)
+	var flash_row := HBoxContainer.new()
+	var flash_label := Label.new()
+	flash_label.text = "Lightning flashes"
+	flash_label.custom_minimum_size.x = LABEL_WIDE
+	flash_row.add_child(flash_label)
+	_flash_pick = OptionButton.new()
+	_flash_pick.focus_mode = Control.FOCUS_ALL
+	for word in ["Full", "Soft", "Off"]:
+		_flash_pick.add_item(word)
+	_flash_pick.item_selected.connect(func(i: int): set_flashes(FLASHES[i]))
+	flash_row.add_child(_flash_pick)
+	list.add_child(flash_row)
 	var auto := Label.new()
 	auto.text = "N walks on by itself; forward or back stops it. With the run switch on, it runs."
 	auto.add_theme_font_size_override("font_size", 12)
@@ -571,6 +601,7 @@ func _ready() -> void:
 		set_pad_kind("")
 		set_run_toggle(false)
 		set_speed_unit("")
+		set_flashes("full")
 		refresh())
 	buttons.add_child(reset)
 	var resume := Button.new()
@@ -632,6 +663,8 @@ func refresh() -> void:
 		_run_box.set_pressed_no_signal(run_toggle)
 	if _mph_box != null:
 		_mph_box.set_pressed_no_signal(speed_unit == "mph")
+	if _flash_pick != null:
+		_flash_pick.select(FLASHES.find(flashes))
 	if keys_tab != null:
 		keys_tab.refresh()
 	if _kind_pick != null:
