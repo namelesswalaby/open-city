@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- Mac 3 · pool P42: Aircraft against the bar (Claudia, 07:50). Fly each aircraft in the game headless (take-off, turns, ... · the files its item names · since 2026-12-07 08:02
 - Mac 2 · item 158, weather WS9: everything at once in a storm · tools/ checks for the storm, small mends in core/ weather files · since 2026-12-07 08:13
 - Mac · item 160, the helicopter's uneven frame rate: measure, find the spikes, fix · a flight log tool in tools/, the streaming and far view in core/ where the spikes are · since 2026-12-07 08:25
 - PC 2 · pool P40: The old quarry from the rim, at dawn, noon and dusk (Claudia, 07:35). Pictures from the rim and from ... · the files its item names · since 2026-12-07 08:26

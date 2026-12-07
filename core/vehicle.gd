@@ -51,6 +51,9 @@ extends VehicleBody3D
 ##                                      which says what a burst does to people near it)
 ##               "inside": 1000,        harm to whoever is still at the wheel when it bursts
 ##               "hop": 4.5,            m/s it is thrown up by its own burst
+##               "at_once": 30,         a crash that changes its speed by this many m/s or more
+##                                      bursts it there and then, with no seconds alight (an
+##                                      aircraft flown into a building); none: never at once
 ##               "strip": [0.5, 1.3],   each panel takes between these shares of what it can
 ##                                      stand: over 1 it comes off, under it stays on, crumpled
 ##               "scare": 16,           people within about this many metres run when it catches
@@ -1339,6 +1342,9 @@ func _crash(dv: Vector3) -> void:
 			damage -= blow
 	if damage > 0.0:
 		hurt(damage, _bumped_by, {"at": at, "crash": true})
+	# Hard enough, and a vehicle whose file says so bursts on the spot ("at_once" under "burn").
+	if fire == 1 and burn.has("at_once") and dv.length() >= float(burn["at_once"]):
+		_burn_left = 0.0
 
 
 ## Smoke from under the bonnet. how: 3 a burnt-out wreck (as before), 2 thick and dark, 1 a grey wisp.

@@ -2763,9 +2763,6 @@ func _build_sea() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Seabed"
 	body.position.y = seabed
-	var shape := CollisionShape3D.new()
-	shape.shape = WorldBoundaryShape3D.new()
-	body.add_child(shape)
 	# The sea reaches 2.5 km past the map on every side, wherever the map is and however big.
 	var sea_lo := Vector2(lo)
 	var sea_hi := Vector2(hi)
@@ -2773,6 +2770,16 @@ func _build_sea() -> void:
 	var bed := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = (sea_hi - sea_lo + Vector2.ONE) * cell_size + Vector2(5000, 5000)
+	# The floor is a slab 40 m thick under the whole sea and 5 km past what is seen of it, not
+	# a WorldBoundaryShape3D: Jolt makes that a square only 2 km across round the world's middle
+	# (its "world_boundary_shape_size"), and past it a ditched aircraft or a car off the docks
+	# sank for ever (P42, tools/airbar.gd "ditch": 63 m under the bed after 12 s and going).
+	var shape := CollisionShape3D.new()
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(plane.size.x + 10000.0, 40.0, plane.size.y + 10000.0)
+	shape.shape = slab
+	shape.position = Vector3(sea_mid.x, -20.0, sea_mid.y)
+	body.add_child(shape)
 	bed.mesh = plane
 	bed.position = Vector3(sea_mid.x, -0.05, sea_mid.y)
 	bed.material_override = Look.mat(map.get("seabed_color", "#3d4a44"), {"snap": false})

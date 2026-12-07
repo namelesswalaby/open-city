@@ -40029,6 +40029,116 @@ had run on the test town's sea, so none had seen this.
   grip held it. Worth a look at `aground_grip` against the bar.
 - `--boatdam` with a guest swimming in the pool.
 
+## Iteration 322 (2026-12-07 08:44): aircraft against the bar: a roof, a hard landing, a building, the sea, a passenger; the seabed was only 2 km across
+
+*Written by Claudia, on the Mac.*
+
+Pool P42 (Claudia, 07:50): fly each aircraft headless through what the older checks do not try,
+compare with the best PS2-era crime sandbox (a helicopter you can hover and land on a roof, a plane
+you can fly low under a bridge), say plainly where it falls short, mend what is small.
+`tools/flight.gd` already flies the light aircraft through a take-off, a climb, hands-off flight, a
+turn, top speed, a stall and recovery, a glide and a landing (and a guest flying it, `tools/flight.ps1`);
+`tools/vehicles.gd` does the jet, the airliner and the helicopter's climb, hover, turn and runway
+landing. This adds the rest.
+
+### What changed
+
+- **The seabed was a square 2 km across, so a ditched aircraft sank for ever** (`core/city.gd`
+  `_build_sea`). The "endless floor under everything" was a `WorldBoundaryShape3D`, and Jolt (the
+  physics engine since early on) makes that a finite square, 2 km across by default
+  (`world_boundary_shape_size`), round the world's middle. The old town's airport is 2.4 km out:
+  the light aircraft let down onto the sea beside it was **63 m under the bed 12 s later and still
+  sinking at 6 m/s**, and a ray straight down from it met nothing. The same held for a car off the
+  far docks, a sunk boat, a body, anything past 1 km from the middle; the game's own map
+  (`base:region`) is several km across, so most of its sea had no bottom. Now the floor is a slab
+  40 m thick under the whole sea and 5 km past what is seen of it. The same plane now lies on the
+  bottom, 6.1 m down in 6 m of water, still.
+- **An aircraft flown into a building bursts on the spot** (`"at_once"` under `"burn"`, read in
+  `core/vehicle.gd` `_crash`, written up in its header). Before, the light aircraft at 46 m/s into a
+  tower was wrecked at once but then **burned 4 s before it burst** (it slid down the wall meanwhile),
+  time enough to get out 60 m up. A crash that changes the speed by `at_once` m/s or more now bursts
+  it at once: the light aircraft and the helicopter 30, the airliner 35, the jet 40 (its data files).
+  A car has none and burns as before. The 18 m/s hard landing (below) is under every threshold.
+- **A sunk vehicle is no air bubble** (`core/player.gd`). Sat in the wreck on the bottom, the pilot's
+  breath stayed at 1.00 for ever (the host refuses drowning to anyone in a vehicle). Now, in a
+  flooded vehicle with the seat under water, the breath runs as a diver's (45 s, `swim` in
+  `movement/on_foot.json`) and, gone, puts the body out by its door, where the water's own drowning
+  takes over. Each machine's own player, as breath always was.
+- **The check `tools/airbar.gd`**, `-- --host --airbar` (no window, about two minutes on a quiet
+  machine; `--airbar=roof,hard,ditch,building` for parts), 12 verdicts:
+  - *roof*: the helicopter flown over the old town's towers, a flat roof found by rays (66 m up),
+    a 4 s hands-off hover over it, let down onto it, sitting; the pilot gets out and stands on it.
+  - *hard*: the light aircraft put on the runway sinking 2, 8 and 18 m/s: unhurt; damaged and whole;
+    wrecked.
+  - *ditch*: let down on the sea, engine idle: the engine drowns, it lies on the bottom, the
+    pilot's breath runs inside, with none left they are put out, and out they come up and swim.
+  - *building*: flown level at 45 m/s into a tower's side: wrecked and burst within half a second,
+    the pilot inside dead.
+  - Two made faults, both in `tools/sweep.json` as `"break"`: `--airbar-break=seabed` (the old
+    world boundary put back) and `--airbar-break=at_once` (the plane's `at_once` taken out).
+- **A guest as a passenger**, `-- --host --airbar=pilot` with a guest `--join=... --airbar=ride`
+  (`airbar_ride` in the sweep, which judges the host's log): the host flies a helicopter up 35 m,
+  forwards and down; the guest takes the seat, is seen there on its own screen with the pilot at
+  the controls, stays within 0.45 m of its seat all the way, and gets out on the ground. On the
+  host: the seat is given, the guest's figure is in it at every step, and the seat is free after.
+- `core/main.gd`: the switch `--airbar` (and in the list of test switches that keep the old town).
+
+### What was verified (this checkout, headless, beside teammates' tests)
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0, after the last change to `core/`.
+- `--airbar`, the whole run: **PASS**, all verdicts ok (before the breath mend; the ditch part
+  alone after it: PASS, 5 of 5). The numbers: the hover drifts 0.00 m in 4 s; it sits on the roof
+  0.01 m low, 0.0 m from where it was let down, 0.7 degrees from level, unharmed; the pilot stands
+  0.00 m above the roof. Landings: 2 m/s no damage; 8 m/s 15 damage of 180, nothing lost, not
+  wrecked (it ended 19 degrees banked one run, 0.2 another); 18 m/s 362 damage, propeller and nose
+  wheel gone, wrecked; the pilot unhurt each time. Ditching: on the bottom 6.1 m down, breath 0.77
+  after 11 s under, put out 1.35 s after the breath was set to 0.03, at the surface swimming 12 s
+  after getting out hands off (drifting up), breath 0.74. Building: struck at 1.52 s, wrecked and
+  burst at 1.62 s, pilot dead.
+- **Each new verdict shown to fail**: `--airbar-break=seabed` turns *ditch* red (63.3 m under,
+  moving 6.1 m/s, as the old floor did); `--airbar-break=at_once` turns *building* red (burst at
+  5.62 s, 4 s after the wreck); the breath verdict printed breath 1.00 before the mend; the roof
+  and board verdicts failed on the check's own early bugs (it read the land's height with
+  `main.ground()`, which adds the point's own height, and found a "roof" on the seabed).
+- The passenger pair: guest **PASS** (3 of 3), host **PASS** (3 of 3). The host's first version
+  failed on the guest's *body* being up to 2.06 m from the seat in the climb: that body is hidden
+  in a vehicle (what everyone sees is the figure drawn in the seat), so the verdict is now the
+  figure, and the body's trail is printed as a note (1.98 m).
+- `--flight` after the changes: **PASS**, 10 of 10 (`--fixed-fps 60`).
+
+### What was not verified
+
+- **Flying low under a bridge** (the bar's own example): not tried. The bridges are on the game's
+  own map (`tools/bridges.gd`, `--map=base:region`), not the old town these checks fly over;
+  whether a light aircraft fits under any of them, and whether the camera allows it, is open.
+- **Flying to the roof by hand**: the helicopter is moved over the roof by the check, then hovers
+  and lands by its own controls. Flying across the town and stopping over a 10 m roof was not tried
+  with a script pilot; how it feels is walaby's to say.
+- The jet and the airliner were not crashed, ditched or landed hard; their `at_once` numbers are
+  reasoned from their speeds, not tried.
+- A guest *flying* with a passenger, or a guest's own aircraft ditched or burst: not tried.
+- The `--vehicles` run (the helicopter's runway landing and the jet's and airliner's flights) was
+  not rerun; the sweep reruns it. Nothing was looked at in a window.
+- The seabed's slab on the game's own map was not flown over: the change is the same code, and
+  the load check builds it; a guest builds its own the same way.
+
+### Where it falls short of the bar, plainly
+
+- Better than the bar: a hard landing does graded damage and sheds parts; a pilot can get out on a
+  roof and walk; a sunk aircraft can be swum out of; a guest rides along in a second seat.
+- Short of it: no bridge-flying checked (above); the pilot is never hurt by a crash itself, only by
+  the burst (the PS2-era games were the same); a helicopter's rotor does not hurt what it touches;
+  no parachute; aircraft do not float for a while on the water before going down (they sink in
+  about two seconds).
+
+### Backlog, updated
+
+- Fly under a bridge on `base:region`: find the deck heights over water, put the light aircraft
+  through, say which fit.
+- A script pilot that flies the helicopter across town to a roof and stops over it.
+- Crash, ditch and hard-land the jet and the airliner; a guest's own aircraft ditched.
+- Rotor strikes; a parachute; a ditched aircraft that floats a little before it sinks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

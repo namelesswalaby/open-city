@@ -8,6 +8,7 @@
   "grip": 3.0,
   "health": 260,
   "burn": {
+    "at_once": 30,
     "time": 4,
     "blast": {
       "radius": 10,

@@ -8,6 +8,8 @@
     {"name": "twocopy", "cmd": ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Godot", "{godot}", "-Port", "{port}"], "pass": "^RESULT: PASS", "secs": 420, "weight": 2, "alone": true},
 
     {"name": "flight", "godot": ["--fixed-fps", "60"], "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS"},
+    {"name": "airbar", "godot": ["--fixed-fps", "60"], "args": ["--host", "--airbar"], "pass": "^AIRBAR: PASS", "secs": 400, "break": ["--airbar-break=seabed", "--airbar-break=at_once"]},
+    {"name": "airbar_ride", "args": ["--host", "--airbar=pilot"], "guest": ["--airbar=ride"], "pass": "^AIRBAR: PASS", "secs": 300, "weight": 2},
     {"name": "slopes", "godot": ["--fixed-fps", "60"], "args": ["--host", "--slopes"], "pass": "^SLOPES: PASS"},
     {"name": "traffic", "args": ["--host", "--traffic"], "pass": "^TRAFFIC: PASS"},
     {"name": "takecar", "args": ["--host", "--takecar"], "pass": "^TAKECAR: PASS"},

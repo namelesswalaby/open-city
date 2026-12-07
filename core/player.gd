@@ -589,6 +589,17 @@ func _physics_process(delta: float) -> void:
 			if _guard_key or locked != null:
 				_guard_key = false
 				_set_lock(null)
+			# Sunk with it (an aircraft ditched, a car off the docks: P42): a drowned vehicle is no
+			# air bubble. Under water the breath runs as a diver's; when it is gone, the body is
+			# put out by its door, where the water does the rest (core/combat.gd request_drown).
+			var under_swim: Dictionary = Movement.conf()["swim"]
+			if vehicle.flooded and water_depth() > float(under_swim["float"]) + float(under_swim["under"]):
+				breath = maxf(0.0, breath - delta / maxf(0.1, float(under_swim["breath"])))
+				if breath <= 0.0:
+					_use()
+					return
+			else:
+				breath = minf(1.0, breath + delta / maxf(0.1, float(under_swim["breath_back"])))
 			# Chase camera: sit behind the car and turn with it. Looking around wears off after a moment.
 			_look_idle += delta
 			if _look_idle > 1.2 and vehicle.tank.is_empty():        # (a tank's gun points where you look: the view stays put)

@@ -7,7 +7,7 @@
   "max_steer": 0.35,
   "grip": 2.2,
   "health": 180,
-  "burn": {"time": 4, "blast": {"radius": 9, "damage": 700}, "hop": 1.5},
+  "burn": {"time": 4, "at_once": 30, "blast": {"radius": 9, "damage": 700}, "hop": 1.5},
   "body": [
     1.16,
     0.95,
