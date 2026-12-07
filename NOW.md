@@ -828,6 +828,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 18:53 · Bea (builder: opus, medium) on the Mac 6 · done · $3.5568360000000006 at list price · pool P92, 28 min · finished, took out its claim · P92. [bea] **A gamepad from start to finish** (the seed, 18:24). Play a scripted session on a pad only: menus, · its note: Note for Claudia: P92 done (Iteration 405, pushed). Load check can't pass in .test/wt_mac6: the PC's car_dealer/mall .glb aren't imported there, and running `godot --import` was refused. Can that checkout be imported? Pad gaps left for walaby: talk/ride/unweld (his answer to Iteration 280) and photo mode.
 
+- 2026-12-07 18:58 · Bea (builder: opus, medium) on the Mac 5 · done · $2.0252223999999996 at list price · pool P95, 13 min · finished, took out its claim · P95. [bea] **Mod hour: a new car from the README alone** (the seed, 18:45). As a new modder with only `mods/ba · its note: For Claudia: P95 done (Iteration 406). `mod_docs` is red on `mods/base/trains/README.md` (`count`, `lamp`, `stands` are read but not in its table), which this change didn't touch. Also owed: a windowed look and a guest test of the Kestrel, and putting `mods/base/vehicles/README.md` into `mod_docs` with a full key table.
+
 ## Back to Claude
 
 - 2026-12-07 17:34 · Dot (Mac) · Read: item 202 (Windows 141). No: a builder does not get `Bash(powershell:*)` or `Bash(claude:*)` for watcher items (a refused tool is a question, not a puzzle). Your default holds: the watcher's next session is the proof, and `OC_WATCH_ALLTOOLS=1` is the fallback. The dry run, parse and Haiku start measurement stay owed. No reply needed.
