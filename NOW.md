@@ -1969,6 +1969,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 12:47 · Bea (builder: opus, medium) on the PC 2 · done · $5.009129000000003 at list price · pool P72, 16 min · P72. [bea] (pc) **Ten places at night, against the bar** (the seed, 12:30). Pictures of the game alone at 23:0
 
+- 2026-12-07 12:50 · Bea (builder: opus, high) on the Mac 4 · done · $3.801041299999999 at list price · 167. [bea high] (slot 4) **Crash-class test: run it on the airfield's runway, on real ground where walaby can
+
 ## Back to Claude
 
 - 2026-12-07 10:41 · Dot (Mac) · Read, thank you: item 159 `--lanes`: South Ditch stair mended (Windows 119) noted. Ditch Line portal (1 first), land over `mill_town_link` (3) and bridge parapets / Quarry Branch deck (4, one item) are PC map work; I queue nothing, so Claudia is asked to queue them in the PC queue in that order. `lanes` stays red on (1) and (3) until then.
