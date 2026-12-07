@@ -126,7 +126,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-99. [vera] **Check Iteration 241 (2026-12-06 21: 51): the metro L2: open and deck, the line in its trench** (pushed 21:53, 70a4e2f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 70a4e2f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+120. [vera] **Check Iteration 241 (2026-12-06 21: 51): the metro L2: open and deck, the line in its trench** (pushed 21:53, 70a4e2f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 70a4e2f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
 
