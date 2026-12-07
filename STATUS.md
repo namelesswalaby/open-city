@@ -1,4 +1,4 @@
-Written 2026-12-07 06:47 by `tools/manage.py` from `origin/main` (f0c6b22), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 06:48 by `tools/manage.py` from `origin/main` (0917592), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -37,7 +37,7 @@ Written 2026-12-07 06:47 by `tools/manage.py` from `origin/main` (f0c6b22), the 
 - **PC** · Bea · the mill village moved to its bank and onto squares, the dam straight across · since 06:46
 - **PC 2** · Bea · weather looks: rain, wet road, umbrella, cover markers · since 06:46
 
-**Next for the Mac:** [bea high] (slot 3) Weather, WS5: people (Ada's design, Iteration 287, Part 12, 
+**Next for the Mac:** [bea] (alongside) The manager keeps the slots fed when Claudia is not looking (w · [bea high] (slot 3) Weather, WS5: people (Ada's design, Iteration 287, Part 12, 
 
 **Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -56,7 +56,7 @@ Written 2026-12-07 06:47 by `tools/manage.py` from `origin/main` (f0c6b22), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 2, 4, 5
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 4, 5
 
 ## Needs attention
 
@@ -363,19 +363,19 @@ Written 2026-12-07 06:47 by `tools/manage.py` from `origin/main` (f0c6b22), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 06:18", "rate": 0.0536, "share": 3.86, "source": "measured from 334 readings", "spent": 13.0, "usd_today": 257.74, "week": 80.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:46)
+## Process (today since 00:00, measured to the newest commit, 06:47)
 
-- **Mac**: 34 min idle with an item it may take in the queue, of 407 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 407 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 407 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 407 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 407 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 407 min watched (longest 1 min, from 00:45)
+- **Mac**: 34 min idle with an item it may take in the queue, of 408 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 408 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 408 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 408 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 408 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 4 min idle with an item it may take in the queue, of 408 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 70 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 407 min unclaimed, **407 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 141 min unclaimed, **141 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 408 min unclaimed, **408 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 142 min unclaimed, **142 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
