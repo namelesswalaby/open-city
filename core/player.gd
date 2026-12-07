@@ -195,6 +195,8 @@ var aboard_yaw := 0.0           # ...their facing in its own space. Shared
 var aboard_refused := 0         # the host: claims to be aboard it did not take (tests)
 var _aboard_state := {}         # core/aboard.gd's own (the thing carried in, or the late queue drawn)
 var _ride_v := Vector3.ZERO     # a moving thing's speed, kept after stepping off it (its own machine)
+var _off_floor := 0.0           # seconds since the feet were last on the ground (a step up is taken only just off it)
+var stepped_up := 0.0           # metres stepped up onto things so far, all told (its own machine; read by tools/step_over.gd)
 # On a board (core/skate.gd; DEVLOG Iteration 147). The board is a prop the host says we
 # ride (its `rider`); the body is moved here, on this machine, as walking is.
 var board: Node3D               # the board this machine's own player rides, or null
@@ -793,8 +795,13 @@ func _physics_process(delta: float) -> void:
 		_knock.y = 0.0
 	_knock = _knock.move_toward(Vector3.ZERO, delta * 18.0)
 	var coming_down: float = -velocity.y if not is_on_floor() else 0.0
+	_off_floor = 0.0 if is_on_floor() else _off_floor + delta
+	var snap := floor_snap_length
+	if _step_up(delta) > 0.0:
+		floor_snap_length = 0.0                 # (just lifted onto it: not pulled back down to the ground it came from)
 	Aboard.carry(self, delta)
 	move_and_slide()
+	floor_snap_length = snap
 	Aboard.carry_after(self, delta)        # (a train's car: carried after the move, item 174)
 	Aboard.look(self, delta)
 	if is_on_floor() and (coming_down > 0.0 or stance == "fall"):
@@ -807,6 +814,71 @@ func _physics_process(delta: float) -> void:
 			held = null
 		elif cam:
 			held.carry(cam.global_position - cam.global_basis.z * (hold_dist + arm.get_hit_length()))
+
+
+## Stepping up onto something low (item 171; walaby, 2026-12-07: "Small objects on the ground
+## block the player when the player should be able to step on or over them"): a kerb, a stair,
+## a crate, a plank, rubble, a sill. Walking into a face too steep to walk up whose top is no
+## higher over the feet than movement/on_foot.json's "step" "height", the body is lifted onto it
+## without a jump; anything higher still stops it (and a jump climbs or vaults it, find_ledge).
+## Asked before the step's move, on whichever machine moves this body (the host for its own, a
+## guest for its own: the same code, so the guest's prediction steps as the host's body does):
+## the way ahead is tried as the body is; if something stops it, the body is tried lifted, then
+## a little on, then put down on what it would stand on. A person or a vehicle is not stood on.
+## Returns how far it was lifted (0: not). The camera is let down by as much and eases back up.
+func _step_up(delta: float) -> float:
+	var step: float = float((Movement.conf().get("step", {}) as Dictionary).get("height", 0.0))
+	if step <= 0.0 or velocity.y > 0.5 or _off_floor > float((Movement.conf().get("step", {}) as Dictionary).get("grace", 0.15)) or col == null or col.disabled:
+		return 0.0
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if flat.length() < 0.2:
+		return 0.0
+	var motion := flat * delta
+	var xf := global_transform
+	var hit := KinematicCollision3D.new()
+	if not test_move(xf, motion, hit, safe_margin, false, 4):
+		return 0.0                                   # nothing in the way
+	var met := false
+	for i in hit.get_collision_count():
+		if hit.get_normal(i).y < cos(floor_max_angle) and hit.get_position(i).y - xf.origin.y <= step + 0.02 and _steppable(hit.get_collider(i)):
+			met = true
+	if not met:
+		return 0.0                                   # a slope (the walk goes up it), or a wall met high
+	var lift := step
+	var up := KinematicCollision3D.new()
+	if test_move(xf, Vector3.UP * step, up, safe_margin):
+		lift = up.get_travel().y                     # a ceiling over us
+	if lift < 0.05:
+		return 0.0
+	var high := xf.translated(Vector3.UP * lift)
+	var radius: float = (col.shape as CapsuleShape3D).radius if col.shape is CapsuleShape3D else 0.35
+	var reach := flat.normalized() * maxf(motion.length(), radius + 0.05)       # (far enough on that the feet come down on its top, not its edge)
+	var ahead := KinematicCollision3D.new()
+	if test_move(high, reach, ahead, safe_margin):
+		reach = motion
+		if test_move(high, reach, ahead, safe_margin):
+			return 0.0                               # still in the way lifted: a wall, not a step
+	var down := KinematicCollision3D.new()
+	if not test_move(high.translated(reach), Vector3.DOWN * (lift + 0.05), down, safe_margin):
+		return 0.0                                   # nothing there to stand on
+	var rise: float = lift - down.get_travel().length()
+	if rise < 0.02 or rise > step + 0.01 or down.get_normal().y < cos(floor_max_angle) or not _steppable(down.get_collider()):
+		return 0.0
+	global_position.y += rise + 0.02
+	velocity.y = maxf(velocity.y, 0.0)
+	_off_floor = 0.0
+	stepped_up += rise
+	if pivot != null:                                # the eyes follow over a moment, not in one jolt
+		_eye -= rise
+		pivot.position.y = _eye
+	return rise
+
+
+## A thing the body may step up onto: not a person, not a vehicle.
+func _steppable(thing: Object) -> bool:
+	if thing == null or thing is CharacterBody3D:
+		return false
+	return not (thing is Node and ((thing as Node).is_in_group("vehicles") or (thing as Node).get("figure") != null))
 
 
 ## What is ahead to climb, if anything: {} or

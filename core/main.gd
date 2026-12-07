@@ -354,7 +354,7 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg.begins_with("--clothes") or arg == "--mapshots":
+		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1153,6 +1153,10 @@ func _ready() -> void:
 			var arrive_tool: Node = load("res://tools/arrive.gd").new()
 			add_child(arrive_tool)
 			arrive_tool.run(self)
+		elif arg == "--stepover":        # check: low things are stepped over without a jump, a wall still stops (tools/step_over.gd; item 171), then quit
+			var stepover_tool: Node = load("res://tools/step_over.gd").new()
+			add_child(stepover_tool)
+			stepover_tool.run(self)
 		elif arg == "--onfoot":          # development tool: what a player can do on foot (climbing), on a course built for it, then quit
 			var walker_tool: Node = load("res://tools/onfoot.gd").new()
 			add_child(walker_tool)

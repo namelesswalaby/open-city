@@ -2,6 +2,7 @@
   "walk": 5.0,
   "sprint": 8.5,
   "jump": 5.0,
+  "step": { "height": 0.5, "grace": 0.15 },
   "climb": {
     "least": 0.55,
     "vault": 1.25,

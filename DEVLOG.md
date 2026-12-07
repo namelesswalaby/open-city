@@ -46017,6 +46017,146 @@ objects"). A design, written down; **nothing is built and no code changed**. It 
   scenes that have seating built into a model (a pew, a bar's stools, a station hall's bench).
 - One question for walaby, below.
 
+## Iteration 369 (2026-12-07 14:53): stepping over small things: kerbs, crates, a stair, a beam, with no jump
+
+*Written by Claudia, on the Mac (Bea, the fourth slot).*
+
+Queue item 171 (walaby, 2026-12-07 13:25, watching a guest play: "Small objects on the ground block the
+player when the player should be able to step on or over them").
+
+### What stopped the body
+
+The walk had **no step up at all**. The body is a capsule (0.35 m radius) moved by Godot's
+`move_and_slide()`, which climbs only what its round bottom rides over: a face met below about 0.1 m, where
+the contact still counts as ground (the floor angle is 50 degrees). Anything taller was a wall: the new check,
+run on the walk as it was, crosses a 0.1 m box and a 0.05 m plank and is stopped dead by **every box from
+0.2 m up**, a 0.25 m beam, a 0.3 m box on a ramp and a stair of 0.17 m risers (numbers under "Verified").
+Kerbs got by only because their solids are sloped bands (`core/ways.gd`), and block scenes' stairs because
+most have ramps under them. The climb (`find_ledge`) starts at 0.55 m and only on the jump key, so between
+about 0.1 and 0.55 m a thing could be neither walked nor climbed: a jump got over it, nothing else did.
+
+### The rule, by the bar
+
+- **A step up of 0.5 m, walking or running, no key.** The bar's games let you walk onto anything about knee
+  high and jump or vault what is waist high. Our climb already says "a top lower than 0.55 m is a step, not a
+  climb" (`climb.least`), so the step is set just under it, at **0.5 m**, and the two meet: up to 0.5 m you
+  walk on, 0.55 to 1.25 m the jump key vaults (as before), and the 0.05 m between is cleared by a plain jump
+  (1.3 m high). The item asked for 0.1 to 0.5 m crossed, which is why it is 0.5 and not the bar's 0.45.
+- **In the data**: `"step": {"height": 0.5, "grace": 0.15}` in `mods/base/movement/on_foot.json` (and the
+  defaults and the documentation in `core/movement.gd`). `height` 0 turns it off; `grace` is how long just
+  over an edge a step is still taken.
+- **How** (`_step_up` in `core/player.gd`, asked each step of the walk just before `move_and_slide`): if the
+  way ahead is stopped by a face too steep to walk, met no higher than the step, the body is tried lifted by
+  the step (less under a ceiling), then on by its own radius, then put down; if it lands on ground it could
+  stand on, no more than the step above the feet, it is lifted by that much and walks on. If it is still
+  stopped lifted, it is a wall. The floor snap is off for that one move (with it, the body was pulled back
+  down and stepped again: on the stair it was lifted 1.37 m in all for 1.02 m of rise; now 0.74 m, the rest
+  being the round bottom riding the risers). **The camera is let down by the rise and eases back up** (the
+  eye's own easing, 4 m/s), so a step is not a jolt on screen.
+- **Not stepped onto**: a person (any `CharacterBody3D`, or anything with a figure) and a vehicle. Climbing
+  onto a car's bonnet stays a jump.
+- **Host and guest**: each machine moves its own body (the guest predicts its own and the host is told), and
+  the step is in that same code, so a guest steps on its own screen exactly as the host's body does. The
+  check shows it from the host's side as well (S7).
+
+### What stands on the ground, by kind (the audit)
+
+Every solid was read from its data; none is taller than the thing drawn, so nothing needed its collision
+made smaller. What changes with the step is which of them are now walked onto:
+
+- **Street things** (`mods/base/street/`, each solid as written): now walked onto: the small rock `rock_c`
+  (top 0.33 m), the bench's seat (0.5 m; its back, 0.45 to 0.9 m, still blocks), the stone stile's steps
+  (0.32 and 0.64 m: you now walk up a stile); a moored rowing boat's 0.52 m is just over and stays a jump.
+  Still a stop, as it should be: the hydrant 0.74, the bin 0.88, the post box 1.24, the crash barrier 0.75,
+  the median barrier 0.82, the jetty's posts 0.75, the middle rock 0.65, the big rock 1.0, the dry wall and
+  parapet 1.2 to 1.3, the fence 1.1, the hedge 1.5, signs, poles, the ticket machine and the shelter.
+- **Props** (`mods/base/props/`, a model's solid is its model's bounding box, a plain one its shape): walked
+  onto now: the plank 0.1, the tyre 0.22, the skateboard 0.14, the grind rail 0.4. Still a stop: the cone and
+  ball 0.7, barrel 0.9, crate 1.0, bunk 0.57, chair, bench, sofa, table, desk and the rest 0.75 to 1.9.
+  A prop with legs (a table, a chair, a desk) is a solid box to its top, so you cannot walk under a table:
+  bigger than the thing below its top, but not a snag of this item's kind (it is far over a step either way).
+- **A dead body** is no obstacle at all: its parts touch the ground and cars but not people
+  (`core/limp.gd`: layer 0). The body walks through it rather than over it.
+- **A dropped gun** and **rubble**: I found no dropped weapon left on the ground as a solid thing, and no
+  rubble a walker meets, in the code; not tested.
+- **Block scenes and generated blocks**: their parts' solids are the boxes drawn (`core/building_detail.gd`);
+  porches and stairs in block scenes were not read one by one.
+
+### What changed
+
+- `core/player.gd`: `_step_up`, `_steppable`, `_off_floor`, `stepped_up` (metres stepped up all told, for
+  the check), the floor snap off for a step's move.
+- `core/movement.gd` and `mods/base/movement/on_foot.json`: `"step"`.
+- `tools/step_over.gd` (new, `--stepover`, both halves) and its hook in `core/main.gd`, its line in
+  `CONTRIBUTING.md`, and its entry in `tools/sweep.json` (with the guest, and `--stepover-break`).
+
+### Verified
+
+- **`STEPOVER: PASS`** on the host and **`STEPOVER guest: PASS`** on the guest, two copies headless
+  (`--port=24638`): S1 boxes 0.1, 0.2, 0.3, 0.4 and 0.5 m high (0.6 m deep) in all four facings, walking and
+  running, each crossed with the feet on its top, no jump, never held up: 0.63 to 0.65 s for each (the same
+  for every height); S2 a plank 0.05 m (stepped 0.00: the round bottom rides it) and a beam 0.25 m by 0.15 m
+  (stepped 0.25), walking and running; S3 a 15 degree ramp with a 0.3 m box on it, up and over, walking
+  1.53 s, running 0.92 s; S4 a stair of six 0.17 m risers to its top (1.02 m), walking 0.82 s, running
+  0.48 s, never held up; S5 a 0.8 m wall stopped the body 8 times of 8 (four facings, walking and running),
+  1.15 m on of 1.5, nothing stepped onto; S6 a box 0.6 m (0.1 over the data's step) stops it; S7 the host saw
+  the guest's own body on its course for 3505 steps, as high as 1.57 m (the ramp's top; its stair's top is
+  1.02).
+- **It fails on the walk as it was.** `--stepover-break` (step height 0, so `_step_up` returns at once,
+  which is the old walk): **`STEPOVER: FAIL (39)`**: S1 failed 32 of 40 (every box from 0.2 m, in every
+  facing, walking and running: stopped 1.15 m on, held up 3.8 s, feet never off the floor), the beam both
+  ways, the ramp's box both ways (feet up to 0.57 m, stuck 2.56 m on), the stair both ways (0.00 m up), and
+  S6; the 0.1 m box, the plank and the wall behaved the same either way. **The guest's half fails too**:
+  with `--stepover-break` on the guest only, `STEPOVER guest: FAIL (40)` on the guest, and on the host
+  **S7 FAIL**: it saw the guest's body no higher than 0.57 m (the ramp's foot) against the stair's 1.02.
+- **The check's own faults, found on the way** (each run that showed one is why it changed): the first
+  run's ramp was never taken away, so later north-facing runs walked up it (a wall "climbed" 0.19 m);
+  S1's summary said ok whatever happened; the host only began watching the guest after its own course, by
+  which time the guest had finished; a freed node reads as null in Godot 4, so the host never saw the
+  guest leave and sat out its time limit; and a host that left mid-course made the guest's tool error.
+  All five were mended before the runs above.
+- The load check: 383 `DUMP` lines, no `ERROR`, exit 0, before and after rebasing onto Iterations 364 to
+  367 (two clashes, both next to this change's lines and both kept: Iteration 365's `Aboard.carry_after`
+  after the move, and 366's `--talk` in `core/main.gd`'s list).
+- `TRAINWALK: PASS` (Iteration 365's train walked end to end and back at 30 m/s with the step in: 10
+  handovers, 0.00 m out of the train, 0 steps under the floor), run because the step sits beside its carry.
+- The walk checks: `ONFOOT: PASS` (its "a step 0.4 m high is not climbed" still holds: a step is walked,
+  not climbed), `FOOTING: PASS` (crouch under a beam, drops, a 40 degree ramp down, stamina),
+  `KERBWALK: PASS (7 verdicts)` on `base:region` (six junctions, feet 0.15 m over the road, held up 0.1 s
+  at most).
+- `python3 tools/check_contributing.py`: `FAIL (1)`, for `tools/play_review.py` only (Windows 131), as before
+  this change.
+
+### Not verified
+
+- **In a window, by hand**: how a step looks and feels (the camera's ease, the body's legs: there is no
+  step pose), and a real pad's stick.
+- The people on foot (`core/npc.gd`) do not use the player's walk and were not changed: a person walking
+  into a low crate is as stuck as before.
+- A step up onto a moving thing from outside it (a train car's floor from the platform, the houseboat's
+  deck): the step does not ask whether what it lands on moves. The train walk inside the train passes
+  (above); the houseboat check was not run.
+- Block scenes' porches, stairs and sills one by one; the region's rocks and walls in play.
+- The two-copy test and the rest of the list: the sweep runs them on this build.
+- An old headless copy of the game started in this checkout five hours earlier (`--savecompat` on this
+  slot's port 24631, its parent gone) was still running; it was not mine to stop, so these runs used ports
+  24636 to 24639.
+
+### Where it still falls short of the bar
+
+- **No step pose**: the feet do not lift; the body rises in one physics step while the camera eases. The
+  bar's games had the same snap on kerbs, with a foot placed; ours has no foot placement.
+- **Running into a 0.5 m thing at full sprint is taken in stride**, which is generous next to the bar
+  (there a waist-high crate needs a jump); a lower step for running was not wanted by the item.
+- Between 0.5 and 0.55 m only a plain jump gets over (no vault, no step); a thing of exactly that height
+  is rare in our data (the rowing boat, 0.52 m).
+- Props with legs are solid boxes to their tops: no walking under a table or between a chair's legs.
+- The people on foot do not step (above).
+
+**Backlog.** Item 171 done. Possible next: the people on foot stepping the same way (`core/npc.gd`); a step
+pose and foot placement (the PC's, with the figures); a check of the train's and the houseboat's boarding
+with the step.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

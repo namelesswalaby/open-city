@@ -4,6 +4,9 @@ extends RefCounted
 ## number and leave the rest.
 ##     { "walk": 5.0, "sprint": 8.5,        metres a second
 ##       "jump": 5.0,                       the speed a jump leaves the ground at (5 is about 1.3 m high)
+##       "step": {                          walking into something low (a kerb, a stair, a crate, rubble): stepped up onto, no jump
+##         "height": 0.5,                   the highest top over the feet that is stepped onto (0: none; keep it under climb's "least")
+##         "grace": 0.15 },                 seconds off the ground (just over an edge) in which a step is still taken
 ##       "climb": {                         pulling up onto a ledge, and vaulting a low wall (rule base:climbing)
 ##         "least": 0.55,                   a top lower than this above the feet is a step, not a climb
 ##         "vault": 1.25,                   up to this high it is a vault: quick, hands on top, legs over
@@ -85,6 +88,7 @@ extends RefCounted
 
 const DEFAULTS := {
 	"walk": 5.0, "sprint": 8.5, "jump": 5.0,
+	"step": {"height": 0.5, "grace": 0.15},
 	"climb": {"least": 0.55, "vault": 1.25, "most": 2.4, "most_in_air": 1.9, "reach": 0.8, "onto": 0.5, "over": 1.2,
 		"vault_time": 0.42, "climb_time": 0.45, "climb_time_per_m": 0.3, "catch_falling": 7.0,
 		"poses": {"climb": "climb", "vault": "vault"}},
