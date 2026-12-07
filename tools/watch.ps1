@@ -318,6 +318,17 @@ function Verdict-Tag([string]$Digest, [int]$Rc) {
     return $tag
 }
 
+# Item 202 (Iteration 392 on the Mac; walaby, 2026-12-07: "find ways to save tokens on development cost"):
+# --tools loads only the built-in tools the role's set allows, plus Glob and Grep (read-only). Without it every
+# session carried every tool's definition (the PC's MCP servers, skills and Chrome too), reread on every turn.
+# None of them is in any role's set, so they are left out. Before --allowedTools, which only grants permission.
+function Tool-Switches([string[]]$Tools) {
+    if ($env:OC_WATCH_ALLTOOLS -eq "1") { return "" }   # the way back, should this PC's claude refuse a switch
+    $bt = @("Glob", "Grep") + @($Tools | Where-Object { $_ -in @("Read", "Edit", "Write") })
+    if ($Tools | Where-Object { $_ -like "Bash*" }) { $bt += "Bash" }
+    return '--tools "' + ($bt -join ",") + '" --strict-mcp-config --disable-slash-commands --no-chrome"
+}
+
 # role model effort minutes label prompt claude -> 0 ran, 1 failed, 2 not signed in; $script:Digest holds the session's text
 function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minutes, [string]$Label, [string]$Prompt, [string]$Claude) {
     $tools = @(Role-Py tools $Role | Where-Object { $_ })
@@ -347,7 +358,7 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     $setFile = "$tmp.settings.json"
     [System.IO.File]::WriteAllText($setFile, $settings, (New-Object System.Text.UTF8Encoding($false)))
     # the prompt goes in on standard input, so no quoting of it can go wrong
-    $cmd = '""{0}" -p --model {1} --effort {2} --output-format json{3} --permission-mode acceptEdits --settings "{7}" --allowedTools {4} < "{5}" > "{6}" 2>&1"' -f $Claude, $Model, $Effort, $budget, $allowed, $inFile, $outFile, $setFile
+    $cmd = '""{0}" -p --model {1} --effort {2} --output-format json{3} --permission-mode acceptEdits --settings "{7}" {8} --allowedTools {4} < "{5}" > "{6}" 2>&1"' -f $Claude, $Model, $Effort, $budget, $allowed, $inFile, $outFile, $setFile, (Tool-Switches $tools)
     if ($Sim) {                                 # a check: a stand-in that sleeps past the limit or ends at once; no claude, no usage row
         $nap = if ($Sim -eq "timeout") { 60 } else { 0 }
         $p = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-Command", "Start-Sleep -Seconds $nap") -PassThru -WindowStyle Hidden
@@ -537,6 +548,7 @@ function Step {
         Set-Doing "dry run: would start $name on $(Short $text 70)"
         if ($kind -eq "pool") { Say "WATCH: DRY: would take the pool's top line for $Claim and start $name ($role`: $model, $effort) on it: $(Short $text 110) ($gateWhy)"; return $true }
         Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Claim`: $(Short $text 110) ($gateWhy)"
+        Say "WATCH: DRY: its tools: $(Tool-Switches @(Role-Py tools $role | Where-Object { $_ }))"
         if ($role -eq "verifier") {                 # try the close on a copy of what was read: the item must be found
             $copy = Join-Path ([System.IO.Path]::GetTempPath()) "oc_watch_dry_$PID"
             New-Item -ItemType Directory -Force $copy | Out-Null

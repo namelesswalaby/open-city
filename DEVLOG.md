@@ -48511,6 +48511,51 @@ what it really was.
 Unchanged, plus the PC's half of this and a trial of a local model as a helper to the builders
 (NOW.md).
 
+## Windows 141 (2026-12-07 17:32): the PC's sessions load only their role's tools too
+
+*Written by Claude, on the PC.*
+
+Item 202, the PC's half of Iteration 392 (walaby, 17:30: "find ways to save tokens on development cost").
+
+### What changed
+
+- `tools/watch.ps1`: a new `Tool-Switches` builds, from the role's set in `tools/roles.json`, what
+  `tools/watch.sh`'s `session_args` now builds: `--tools "Glob,Grep,..."` with Read, Edit and Write where
+  the set has them and Bash where it has any `Bash(...)`, then `--strict-mcp-config
+  --disable-slash-commands --no-chrome`. It goes into the session's command line before
+  `--allowedTools`. The list is quoted, so neither `cmd.exe` nor `claude.cmd` splits it at the commas.
+  On this PC it should save more than on the Mac: a session started here carries every connector's and
+  plugin's tool definitions (hundreds of them, game-engine bridges and mail and calendar among them),
+  and none of them is in any role's set.
+- The dry run now prints a line `WATCH: DRY: its tools: ...` after "would start", so the switches can
+  be seen without starting a session.
+- `OC_WATCH_ALLTOOLS=1` in the watcher's environment leaves the switches out: the way back, should
+  this PC's `claude` refuse one of them.
+
+### Verified
+
+- What the roles' sets give (`python tools/watch_role.py tools <role>`): the builder's has Read, Edit,
+  Write and `Bash(...)` lines, so `--tools "Glob,Grep,Read,Edit,Write,Bash"`; Vera's has Read and
+  `Bash(...)` only, so `"Glob,Grep,Read,Bash"`. No set names PowerShell or any MCP tool, so nothing a
+  role is allowed is taken away.
+
+### Not verified (owed)
+
+- **The dry run, the parse and the measurement were not run.** This session (Bea, started by the
+  watcher) was refused `powershell` from Bash, the dry run from the PowerShell tool, and `claude`
+  itself, and by the rule on refused tools it did not reach them another way. Owed, by whoever may run
+  them: `powershell -File tools/watch.ps1 -DryRun -Fixture <a NOW.md with a PC item>` (the new "its
+  tools" line, and no parse error), and the one-turn Haiku start (`claude -p "Reply ok." --model haiku
+  --max-turns 1 --output-format json`, input plus cache tokens, with and without the switches, in a
+  slot's checkout, and that CLAUDE.md is still read).
+- So the first real proof is the watcher's next session after this push (it restarts on a new
+  `tools/watch.ps1` between sessions). If that session fails at once with an unknown option, set
+  `OC_WATCH_ALLTOOLS=1` and say so under "Back to Claudia".
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
