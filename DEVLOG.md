@@ -45821,6 +45821,109 @@ Item 170 (walaby, 13:20, recording a guest's play on the PC: "How to play seems 
 - New, for Claudia: the how-to check still holds the card to 18 rows (`tools/howto.gd`). The screen no longer needs that, since a 19th row shrinks the card a little more. Whether to keep the cap as a rule for a short card, or let the talk row (Iteration 366) onto it, is hers to decide.
 - New, for the sweep or whoever owns it: `-- --host --ui` (window only) fails five verdicts on 365's code (above).
 - The rest of the backlog is as the newest entry left it.
+## Windows 132 (2026-12-07 14:47): the bus's real look: a model of its own, lit inside at night, the route's name on its board
+
+*Written by Claude, on the PC (Bea).*
+
+Queue item 182 (walaby, 13:50: "We have a bus stop but we don't have a bus"; Claudia, 14:20). Iteration
+362 put the bus on the streets as two boxes with painted window bands. It is now a model built in
+Blender, `art/bus.py`, of its own design (no operator's livery, logo or route number): a low-floor
+single-decker in the city's blue with a cream roof and window rail, a mustard belt and mustard doors,
+a dark skirt, a deep windscreen with a black destination board over it and a small one at the back.
+
+![day](art/data/bus_game_day.png) ![night](art/data/bus_game_night.png) ![rain at dusk](art/data/bus_game_rain.png)
+
+### What changed
+
+- **The model, `art/bus.py`** (`mods/base/models/bus.glb`, 2,128 triangles in 14 parts; the record
+  and Blender's pictures in `art/data/bus*`; `art/MODELLING.md` has what was learned). It is built round
+  the points in `mods/base/vehicles/bus.json`, which are unchanged: the driver's seat [0.75, 1.5, 4.7]
+  (a seat, dials and a screen behind it in the cab), the two doorways at z 4.4 and -0.6 on the kerb
+  side, 1.1 m wide, the riders' space (the floor's top is its bottom, 0.45), the axles at +/-2.9. Long
+  windows down both sides, so the riders are seen from the street; benches along the walls, yellow
+  poles and grab rails, two lamp strips in the ceiling. Its wheels are the figure's (`wheels`), so the
+  game turns and steers them as on every car. The chassis's far level: `lods/normal_merge_angle` 91 in
+  `bus.glb.import` (MODELLING rule 6); `tools/model_audit.py`: `MODELAUDIT: PASS`, the bus not on its
+  FAR list. The solid it bumps with is still the vehicle file's two boxes, as on every vehicle.
+- **`mods/base/figures/bus.json`** (new): the model's parts, what a crash knocks off which side, its
+  wheels, and `"doors": ["door_f", "door_m"]`.
+- **`mods/base/vehicles/bus.json`**: `"figure": "base:bus"` in place of the five stand-in `"panels"`;
+  `"cabin_lights"` (the `lamp` role glows and one light inside is on while the lights are, which is at
+  night and in the rain's gloom: `Daylight.lamps`); `"signs"`, the two boards the route's name is
+  written on.
+- **`core/vehicle.gd`** (the Mac's file; small, said here): a figure's `"doors"` are hidden while
+  `doors_open`, as the stand-in's door panels were; `"cabin_lights"` and `"signs"` as above, any
+  vehicle file may use them. A board's text is the spawn's `"sign"`, so it reaches a guest with the
+  vehicle itself.
+- **`mods/base/scripts/buses.gd`** (the Mac's; one line): a bus is sent out with `"sign"`, the route
+  file's `"sign"` or else its `"name"` ("Town line"). A new route gets its own board with no Blender.
+- **The check, `tools/bus.gd`**: both halves now also check the look, at the start and at every door's
+  opening and shutting: drawn as its model, the model's doors hidden while open and shown while shut,
+  the boards reading the route's name (on the guest, not empty). `--bus-look-break` (host) breaks the
+  doors and the boards. `--bus-shots` (host, with a window) stands the bus still where it was sent
+  out, riders aboard, and saves nine pictures to `.test/bus_look/`: day front, kerb side with the
+  doors open, back, from 110 m, night front, night kerb, night inside, rain, rain at dusk; `BUSSHOTS:
+  PASS` when all nine are saved, the look checks hold and the inside light is on at night.
+
+### Verified
+
+- **The load check**: 383 `DUMP` lines, no `ERROR` or `Parse Error`, exit code 0 (after the last
+  change to the model).
+- **The bus check, host and guest, two stops** (port 24601): **`BUS: PASS`** (doors open 2.3 m from the
+  shelter at both stops, 5 got on, 2 got off, touched nothing, drawn as its model, 2 boards reading
+  'TOWN LINE'); **`BUSGUEST: PASS`** (doors seen open twice, up to 3 riders inside, 0.00 m out, drawn
+  as its model, 2 boards reading 'TOWN LINE'). Two stops, not the sweep's three, to save time: the
+  sweep runs three.
+- **The first run of it failed, and not on the look**: `BUS: FAIL` (the bus touched pedestrian63 at
+  0.0 m/s, 7 s after the doors opened at the second stop) and `BUSGUEST: FAIL` (a rider drawn 2.76 m
+  outside the bus). Both are the service's hand-off of a rider getting off, not the model: `_alight`
+  (`buses.gd`) puts the rider 0.8 m out from the doorway and clears `aboard` in the same frame as
+  `doors_open` is set, and the guest can see the doors open before it hears that rider is off (2.76 m
+  is the doorway plus 0.8 m from the riders' space); the touch is that person, standing still, once
+  the bus's collision exception for them ran out. The body the bus bumps with is unchanged. The second
+  run passed. That is one fail in two, so it is put to the Mac (below), not called flaky and left.
+- **The look checks fail when they should**: `--bus-look-break` gives `BUS: FAIL (... a destination
+  board reads '', not 'TOWN LINE'; the door door_f is shown while the doors are open; the door door_m
+  is shown while the doors are open)`.
+- **The pictures** (`BUSSHOTS: PASS`, 9 of 9), judged here: by day it reads as a city bus at once, the
+  board legible from 13 m, the riders seen standing through the glass, the doorways open with the
+  doors drawn away. At night the ceiling strips glow and the inside is lit warm, the riders and poles
+  showing through every window, the board amber. In the rain at dusk the same, the lamps already on.
+  The first set of pictures showed the inside dark at night: the shots had turned the autopilot off,
+  and a vehicle's lights follow its driver or autopilot (`vehicle.gd`), so the check now leaves it on
+  and fails if the inside light is off at night.
+- **Mended from the pictures**: the wheel humps and the benches' bases inside were cream and showed
+  white through the arches; they are dark now.
+
+### Not verified, and what I could not judge
+
+- **The far level by eye**: from 110 m the bus is a few pixels at a junction in the picture; that it
+  is thinned is the audit's word, not a picture's.
+- **The rain on its paint**: no wet sheen is seen on the body in the rain pictures; whether the car
+  wet pass (`core/car_lights.gd`) reaches the bus's paint was not looked into.
+- **The rear arch** still shows a little of the back bench's red cushion through it, side on.
+- **A crash**: the figure's crash lists (what comes off which side) were not hit in a run.
+- **The board's lettering up close**: in one picture the space and the I of "TOWN LINE" ran together
+  at a distance; it is the game's default font at 17 cm a letter.
+- **The two-copy test** (`tools/test.ps1`) was not run: the sweep runs it on this push.
+- Pictures are this PC's (Direct3D 12) only.
+
+### Where it falls short of the bar
+
+- The doors vanish when open rather than fold or slide.
+- You still cannot walk about inside (the Mac's next step, Iteration 362's backlog): the body is two
+  solid boxes; the model is hollow and ready for it (the floor's top is at the riders' level, the
+  aisle clear between the poles).
+- The back wheels are one wide tyre standing for a pair; no route number, no stop names, no adverts.
+
+### Backlog
+
+- Mac: the rider hand-off at a stop (above): put `aboard = ""` before or with `doors_open`, or keep the
+  guest's check from counting a rider already set down; and keep the bus's collision exception for a
+  rider set down until they have walked clear.
+- Mac: a hollow bus to walk inside, as Iteration 362 said; the model's floor and aisle are ready.
+- PC: doors that fold open (the figure's `door_f` and `door_m` are already parts at the doorway's
+  middle), and the bus's paint in the wet pass, if the rain pictures show it is missing.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -15,6 +15,10 @@ extends Node
 ## shared doors_open), the people aboard drawn inside the bus (each within its "inside", however
 ## it moves), and the bus moving. Ends with BUSGUEST: PASS or FAIL: the doors seen open at as
 ## many stops as the host's, and riders seen inside it.
+## Both halves also check the bus's look (item 182, art/bus.py): drawn as its model, the model's
+## doors hidden while open and shown while shut, the destination boards reading the route's name
+## (`--bus-look-break` on the host must FAIL). `--bus-shots` (host, with a window) takes the
+## pictures of it by day, at night and in the rain instead (.test/bus_look/, BUSSHOTS: PASS).
 
 var main: Node
 var city: Node
@@ -68,11 +72,20 @@ func run(m: Node) -> void:
 		return
 	bus = c["node"]
 	_hold_over = bus
+	if "--bus-look-break" in OS.get_cmdline_user_args():      # made fault: the doors stay drawn while open, the boards blank (the look checks must FAIL)
+		bus._door_panels.clear()
+		for b in bus.sign_boards:
+			b.text = ""
+	if "--bus-shots" in OS.get_cmdline_user_args():
+		await _shots(c)
+		return
 	bus.contact_monitor = true
 	bus.max_contacts_reported = maxi(bus.max_contacts_reported, 8)
 	bus.body_entered.connect(_touched)
 	var s0: Dictionary = service.stats.duplicate()
 	print("BUS sent: %s on leg %d (%s > %s), %d aboard, its first stop %d" % [bus.name, leg, c["a"], c["b"], c["riders"].size(), c["stop_i"]])
+	var touches_look: Array = []   # what is wrong with the bus's look (item 182): its model, doors, board
+	_look_faults(bus, str(r["def"].get("sign", r["def"].get("name", ""))), touches_look)
 	var opened: Array = []         # [stop name, front door from the shelter (m), seconds]
 	var budget := 70.0 * want
 	t0 = clock
@@ -82,6 +95,8 @@ func run(m: Node) -> void:
 		if not is_instance_valid(bus):
 			_end(false, "the bus was taken away")
 			return
+		if bus.doors_open != _was_open:
+			_look_faults(bus, str(r["def"].get("sign", r["def"].get("name", ""))), touches_look)
 		if bus.doors_open and not _was_open:
 			var s: Dictionary = stops[int(c["stop_i"])]
 			var door: Vector3 = bus.to_global(c["door"])
@@ -112,7 +127,8 @@ func run(m: Node) -> void:
 	if int(service.stats["missed"]) > int(s0["missed"]):
 		bad.append("%d stops passed without stopping" % (int(service.stats["missed"]) - int(s0["missed"])))
 	bad.append_array(touches)
-	var said := "%d stops (%s), %d got on, %d got off, %d people waiting were put at the stops, touched nothing" % [opened.size(), ", ".join(opened.map(func(o): return "%s door %.1f m off at %.0f s" % o)), got_on, got_off, int(service.stats["waiting_put"]) - int(s0["waiting_put"])]
+	bad.append_array(touches_look)
+	var said := "%d stops (%s), %d got on, %d got off, %d people waiting were put at the stops, touched nothing, %s" % [opened.size(), ", ".join(opened.map(func(o): return "%s door %.1f m off at %.0f s" % o)), got_on, got_off, int(service.stats["waiting_put"]) - int(s0["waiting_put"]), _look_said(bus)]
 	# The guest says what it saw (guest_said); give it a moment to finish and leave first.
 	var t2 := clock
 	while clock - t2 < 25.0 and multiplayer.get_peers().size() > 0:
@@ -124,6 +140,103 @@ func run(m: Node) -> void:
 	if not _guest_word.is_empty():
 		said += "; the guest: " + str(_guest_word[1])
 	_end(bad.is_empty(), said if bad.is_empty() else "; ".join(bad))
+
+
+## The bus's look (item 182, art/bus.py): it is drawn as its model, not the stand-in boxes; the
+## model's doors are hidden while the doors are open and shown while shut; the destination board
+## carries the route's name (`want_sign`; "" on a guest, which takes the host's word: not empty).
+## Each fault is added to `bad` once. `--bus-look-break` on the host breaks the doors and boards: FAIL.
+func _look_faults(v: Node, want_sign: String, bad: Array) -> void:
+	if not is_instance_valid(v):
+		return
+	var faults: Array = []
+	var fig: Node3D = v.get("figure")
+	if fig == null:
+		faults.append("the bus is drawn as the stand-in boxes, not its model")
+	else:
+		for part_name in fig.def.get("doors", []):
+			var p: Node3D = fig.parts.get(part_name)
+			if p == null:
+				faults.append("the model has no door part %s" % part_name)
+			elif p.visible == v.doors_open:
+				faults.append("the door %s is %s while the doors are %s" % [part_name, "shown" if p.visible else "hidden", "open" if v.doors_open else "shut"])
+		if fig.def.get("doors", []).is_empty():
+			faults.append("the bus's figure names no doors")
+	var boards: Array = v.get("sign_boards")
+	if boards.is_empty():
+		faults.append("the bus has no destination board")
+	for b in boards:
+		if b.text == "" or (want_sign != "" and b.text != want_sign.to_upper()):
+			faults.append("a destination board reads '%s', not '%s'" % [b.text, want_sign.to_upper()])
+	for f in faults:
+		if not bad.has(f):
+			bad.append(f)
+			print("BUS look: %s" % f)
+
+
+func _look_said(v: Node) -> String:
+	if not is_instance_valid(v):
+		return "the bus gone before its look was read"
+	var boards: Array = v.get("sign_boards")
+	return "drawn as %s, %d boards reading '%s'" % ["its model" if v.get("figure") != null else "boxes", boards.size(), boards[0].text if not boards.is_empty() else ""]
+
+
+## --bus-shots (with a window): the bus's look in pictures (item 182), in the day, at night and in
+## the rain, saved to .test/bus_look/; the bus is stood still where it was sent out, with its riders
+## aboard. Ends BUSSHOTS: PASS when every picture was saved and the look checks above hold.
+const SHOTS := [
+	{"name": "b01_day_front", "from": [-7.0, 2.4, 13.0], "at": [0, 1.4, 0], "hour": 13.0},
+	{"name": "b02_day_kerb_doors_open", "from": [-10.0, 1.8, 2.5], "at": [0, 1.5, 0.5], "hour": 13.0, "open": true},
+	{"name": "b03_day_back", "from": [6.0, 2.6, -13.0], "at": [0, 1.4, 0], "hour": 13.0},
+	{"name": "b04_day_far", "from": [-4.0, 9.0, 110.0], "at": [0, 1.4, 0], "hour": 13.0},
+	{"name": "b05_night_front", "from": [-7.0, 2.4, 13.0], "at": [0, 1.4, 0], "hour": 22.5},
+	{"name": "b06_night_kerb", "from": [-9.0, 1.8, -1.0], "at": [0, 1.5, 0.5], "hour": 22.5},
+	{"name": "b07_night_inside", "from": [0.0, 2.0, -4.5], "at": [0, 1.4, 4.0], "hour": 22.5},
+	{"name": "b08_rain_front", "from": [-7.0, 2.4, 13.0], "at": [0, 1.4, 0], "hour": 15.0, "rain": true},
+	{"name": "b09_rain_dusk_kerb", "from": [-9.0, 1.8, 2.0], "at": [0, 1.5, 0.5], "hour": 19.6, "rain": true, "open": true},
+]
+
+
+func _shots(c: Dictionary) -> void:
+	var dir := ProjectSettings.globalize_path("res://.test/bus_look")
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1280, 720)
+	await get_tree().create_timer(3.0).timeout          # (it settles on its wheels)
+	bus.linear_velocity = Vector3.ZERO                   # (autopilot stays on: the lights follow the hour, as on the street)
+	bus.freeze = true
+	var service: Node = Hooks.get_node_or_null("base_buses")
+	if service:
+		service.set_physics_process(false)               # (it would shut the doors and drive on)
+	var cam := Camera3D.new()
+	cam.far = 1500.0
+	main.add_child(cam)
+	var me: Node3D = main.local_player()
+	var look_bad: Array = []
+	var saved := 0
+	for view in SHOTS:
+		Rules.set_value("base:time_of_day", float(view["hour"]))
+		Rules.set_value(main.Weather.RULE, view.get("rain", false))
+		Rules.set_value(main.Weather.HOLD, main.Weather.hold_number("rain") if view.get("rain", false) else 0)
+		bus.doors_open = view.get("open", false)
+		var from: Vector3 = bus.to_global(Vector3(view["from"][0], view["from"][1], view["from"][2]))
+		var at: Vector3 = bus.to_global(Vector3(view["at"][0], view["at"][1], view["at"][2]))
+		me.visible = false                                    # (held 30 m over the bus by _hold: the world loads round it)
+		cam.look_at_from_position(from, at, Vector3.UP)
+		cam.current = true
+		await get_tree().create_timer(4.0 if view.get("rain", false) else 2.0).timeout
+		_look_faults(bus, "", look_bad)
+		var night: bool = float(view["hour"]) >= 21.0
+		var lit: bool = bus._cabin_light != null and bus._cabin_light.visible
+		if night and not lit:                                 # (by day it may be on too, in the rain's gloom: Daylight.lamps)
+			look_bad.append("%s: the inside light is off at night" % view["name"])
+		await RenderingServer.frame_post_draw
+		var image := get_viewport().get_texture().get_image()
+		if image and image.save_png(dir.path_join(view["name"] + ".png")) == OK:
+			saved += 1
+			print("SHOT %s" % view["name"])
+	var ok := saved == SHOTS.size() and look_bad.is_empty()
+	print("BUSSHOTS: %s (%d of %d pictures in .test/bus_look/, %s%s)" % ["PASS" if ok else "FAIL", saved, SHOTS.size(), _look_said(bus), "" if look_bad.is_empty() else "; " + "; ".join(look_bad)])
+	get_tree().quit(0 if ok else 1)
 
 
 ## The guest's verdict, sent to the host.
@@ -143,6 +256,7 @@ func _guest() -> void:
 	var outside := 0.0              # the farthest a rider was drawn from the bus's inside (m)
 	var moved := 0.0
 	var last := Vector3.INF
+	var look_bad: Array = []
 	var t0 := clock
 	while clock - t0 < 240.0 and opens < want:
 		await get_tree().physics_frame
@@ -158,6 +272,8 @@ func _guest() -> void:
 		if last != Vector3.INF:
 			moved += bus.global_position.distance_to(last)
 		last = bus.global_position
+		if bus.doors_open != _was_open:
+			_look_faults(bus, "", look_bad)
 		if bus.doors_open and not _was_open:
 			opens += 1
 			var here := 0
@@ -179,7 +295,8 @@ func _guest() -> void:
 		bad.append("a rider was drawn %.2f m outside the bus" % outside)
 	if moved < 50.0:
 		bad.append("the bus was seen to come only %.0f m" % moved)
-	var verdict := "doors seen open %d times, up to %d riders seen inside, the farthest %.2f m from its inside, the bus seen to come %.0f m" % [opens, riders_seen, outside, moved] + ("" if bad.is_empty() else ": " + "; ".join(bad))
+	bad.append_array(look_bad)
+	var verdict := "doors seen open %d times, up to %d riders seen inside, the farthest %.2f m from its inside, the bus seen to come %.0f m, %s" % [opens, riders_seen, outside, moved, _look_said(bus)] + ("" if bad.is_empty() else ": " + "; ".join(bad))
 	print("BUSGUEST: %s %s" % ["PASS" if bad.is_empty() else "FAIL", verdict])
 	guest_said.rpc_id(1, bad.is_empty(), verdict)
 	await get_tree().create_timer(1.5).timeout

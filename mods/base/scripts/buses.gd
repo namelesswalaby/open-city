@@ -303,7 +303,7 @@ func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: in
 				continue
 			if ambient._in_view(main, at) < ambient._r("seen_near"):
 				continue
-		var node: Node = main.spawn_entity({"id": r["vehicle"], "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "transient": true, "color": str(r["def"].get("color", "#2f6d9e"))})
+		var node: Node = main.spawn_entity({"id": r["vehicle"], "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "transient": true, "color": str(r["def"].get("color", "#2f6d9e")), "sign": str(r["def"].get("sign", r["def"].get("name", "")))})
 		if node == null:
 			return {}
 		node.autopilot = true

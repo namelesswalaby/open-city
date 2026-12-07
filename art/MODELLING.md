@@ -799,3 +799,33 @@ What to watch:
   window's muntins are separate boxes. If it costs too much in the far view, the muntins go
   first.
 - The sign board is blank on purpose: no real name on anything.
+
+### bus (2026-12-07): the city bus, built round the service's points
+
+`art/bus.py`, queue item 182 (the service is Iteration 362). A low-floor single-decker of its own
+design, 11 m by 2.5 m by 3.1 m, 2,128 triangles in 14 parts: the city's blue ("paint", from the
+vehicle file's colour), a cream roof and window rail ("roof"), a mustard belt ("stripe") and doors
+("door"), a dark skirt. Two double doors on the kerb side, a driver's cab with its own seat and
+dials on the other, benches along the walls, yellow poles, two lamp strips in the ceiling
+("lamp"), a black destination board over the windscreen and a small one at the back ("board").
+
+What was learned:
+- **Build round the game's numbers, not the other way.** Every point the service reads (the
+  driver's seat, the doorways, the space the riders stand in, the axles) is in
+  `mods/base/vehicles/bus.json`, and the script's constants are copied from it with the game's
+  (x, y, z) turned to Blender's (x, -z, y). The service needed no change.
+- **The road is under zero.** The game hangs the body from the wheels with the axles about
+  0.11 m under the file's `wheel_y`: here 0.44, so the road is at -0.06.
+- **Cut doorways from the bottom edge of the lower wall** (a notch in the plate's outline,
+  like a wheel arch), and build the window band in stretches between them: the plate helper
+  takes any outline, but not holes.
+- **What shows through an arch is whatever is behind it.** The first wheel hump inside was
+  lining-coloured and showed white through the front arch: humps and wells are dark ("trim").
+- **The board's words are not in the model.** The game writes the route's name on it
+  (`"signs"` in the vehicle file, the text from the route file), so a new route needs no Blender.
+- **A box model has no far level** (rule 6): the chassis's `lods/normal_merge_angle` is 91 in
+  its `.import`.
+
+Not done: the doors vanish when open rather than fold or slide (the game hides the figure's
+"doors" parts, as it hid the stand-in's panels); the rear wheels are one wide tyre standing for
+a pair; no route number, no stop names, no interior advertising.

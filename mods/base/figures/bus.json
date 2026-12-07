@@ -1,0 +1,32 @@
+{
+  "name": "City bus",
+  "model": "models/bus.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav", "glass_gain_db": -2, "dent_depth": 0.07, "dents_at": [300, 800],
+  "debris_time": 40,
+  "debris_mass": 18,
+  "doors": ["door_f", "door_m"],
+  "crash": {
+    "front": ["bumper_f", "headlight_l", "headlight_r", "windscreen"],
+    "back":  ["bumper_r", "taillight_l", "taillight_r"],
+    "left":  ["wheel_fl", "wheel_rl"],
+    "right": ["door_f", "door_m", "wheel_fr", "wheel_rr"]
+  },
+  "wheels": { "wheel_fl": [1, 1], "wheel_fr": [-1, 1], "wheel_rl": [1, -1], "wheel_rr": [-1, -1] },
+  "parts": {
+    "chassis":     { "scale": 1.0 },
+    "windscreen":  { "scale": 0.5, "health": 60, "glass": true },
+    "door_f":      { "scale": 0.5, "health": 140 },
+    "door_m":      { "scale": 0.5, "health": 140 },
+    "bumper_f":    { "scale": 0.4, "health": 120 },
+    "bumper_r":    { "scale": 0.4, "health": 120 },
+    "headlight_l": { "scale": 0.2, "health": 10 },
+    "headlight_r": { "scale": 0.2, "health": 10 },
+    "taillight_l": { "scale": 0.2, "health": 10 },
+    "taillight_r": { "scale": 0.2, "health": 10 },
+    "wheel_fl":    { "scale": 0.3, "health": 160 },
+    "wheel_fr":    { "scale": 0.3, "health": 160 },
+    "wheel_rl":    { "scale": 0.3, "health": 160 },
+    "wheel_rr":    { "scale": 0.3, "health": 160 }
+  }
+}

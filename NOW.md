@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · item 182: the bus's real look · art/ (the bus's Blender script), mods/base/models/ (the bus's model), tools/ (its check) · since 2026-12-07 14:31
 - Mac 2 · item 169: shooting a hydrant brings the police · core/ (the crime and wanted code a shot into scenery reaches), mods/base/ (the police rules), tools/ (its check) · since 2026-12-07 14:15
 - Mac 6 · item 176: cars too fragile, a kerb drop totalled one · mods/base/ (the cars' damage numbers), core/ (the code that turns an impact into damage), tools/ (a drop-and-wall course check) · since 2026-12-07 13:51
 - Mac 4 · item 171: small things on the ground stop the player; step over or onto them · core/ (the walk), mods/base/ (the step height, props whose collision is too big), tools/ (a low-obstacle course check) · since 2026-12-07 14:18

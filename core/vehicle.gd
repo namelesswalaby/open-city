@@ -130,7 +130,14 @@ var doors_open := false:          # Set by the host, shared with everyone.
 		for p in _door_panels:
 			if is_instance_valid(p):
 				p.visible = not v
-var _door_panels: Array = []
+var _door_panels: Array = []      # (and a figure's "doors": the parts of the model hidden while open)
+# Lit inside at night (item 182, the bus): the vehicle file's "cabin_lights" = {"roles": {role:
+# colour}, "light": {"pos", "color", "energy", "range"}}: those roles of the model glow, and one
+# light inside is on, while lights_on. "signs": boards the spawn's "sign" text is written on (a bus's
+# route name, from its route file), [{"pos": [x, y, z], "turn": degrees, "size": metres a letter}].
+var _cabin_mats: Array = []
+var _cabin_light: OmniLight3D = null
+var sign_boards: Array = []       # tests: the Label3D on each board
 # The weather on a car (Ada's design, Iteration 287, Part 7; WS8). Worked out on every machine from
 # the weather's record, the roof over it and how fast it moves; nothing sent (W1).
 var wipers := 0                   # 0 off, 1 slow, 2 fast: the record's, while somebody (or the game) drives it
@@ -477,6 +484,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		for role in ["paint", "roof"]:
 			if figure.roles.has(role):
 				_body_mats.append(figure.roles[role])
+		for part_name in figure.def.get("doors", []):
+			if figure.parts.has(part_name):
+				_door_panels.append(figure.parts[part_name])
 	else:
 		figure.free()
 		figure = null
@@ -508,6 +518,46 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		add_child(panel)
 		if pn.get("door", false):
 			_door_panels.append(panel)
+	var cabin = def.get("cabin_lights")
+	if cabin is Dictionary:
+		var roles = cabin.get("roles", {})
+		if figure and roles is Dictionary:
+			for role in roles:
+				if figure.roles.has(role):
+					Look.glow(figure.roles[role], lights_on, Color.from_string(str(roles[role]), Color.WHITE), 2.0)
+					_cabin_mats.append(figure.roles[role])
+		var cl = cabin.get("light")
+		if cl is Dictionary:
+			_cabin_light = OmniLight3D.new()
+			_cabin_light.position = _v3(cl.get("pos"), Vector3(0, 2.2, 0))
+			_cabin_light.light_color = Color.from_string(str(cl.get("color", "#ffe8c0")), Color.WHITE)
+			_cabin_light.light_energy = float(cl.get("energy", 1.0))
+			_cabin_light.omni_range = float(cl.get("range", 5.0))
+			_cabin_light.shadow_enabled = false
+			_cabin_light.distance_fade_enabled = true      # (as the headlights' beam: only the near ones cost)
+			_cabin_light.distance_fade_begin = 60.0
+			_cabin_light.distance_fade_length = 20.0
+			_cabin_light.visible = lights_on
+			add_child(_cabin_light)
+	var sign_text := str(data.get("sign", def.get("sign_text", "")))
+	for sb in def.get("signs", []):
+		if not sb is Dictionary or sign_text == "":
+			continue
+		var label := Label3D.new()
+		label.text = sign_text.to_upper()
+		label.position = _v3(sb.get("pos"), Vector3.ZERO)
+		label.rotation.y = deg_to_rad(float(sb.get("turn", 0.0)))
+		label.pixel_size = float(sb.get("size", 0.15)) / 32.0
+		label.font_size = 32
+		label.outline_size = 0
+		label.modulate = Color.from_string(str(sb.get("color", "#ffb52e")), Color.ORANGE)
+		label.shaded = false
+		label.double_sided = false
+		label.width = float(sb.get("width", 1.8)) / label.pixel_size
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.visibility_range_end = 90.0
+		add_child(label)
+		sign_boards.append(label)
 	var service = def.get("service")
 	if service is Dictionary and service.get("inside") is Array and (service["inside"] as Array).size() == 2:
 		var lo := _v3(service["inside"][0], Vector3(-0.9, 0.4, -4.0))
@@ -740,6 +790,10 @@ func _process(_delta: float) -> void:
 		_lights_shown = lights_on
 		for m in _lamp_mats:
 			Look.glow(m, lights_on)
+		for m in _cabin_mats:
+			Look.glow(m, lights_on)
+		if _cabin_light:
+			_cabin_light.visible = lights_on
 		if _beam:
 			_beam.visible = lights_on
 	var at_wheel := driver_id if driver_id != 0 else (0 if autopilot else -1)
