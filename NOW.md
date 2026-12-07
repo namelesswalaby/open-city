@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 188: Objects by rule, job 4: people sit (after item 187; `docs/objects.md` section 9, job 4). `sits` in t ... · the files its item names · since 2026-12-07 18:07
 - Mac 4 · pool P91: Footsteps on every surface (the seed, 18:23). Walk, run and land on asphalt, pavement, grass, gravel ... · the files its item names · since 2026-12-07 18:23
 - Mac 6 · pool P92: A gamepad from start to finish (the seed, 18:24). Play a scripted session on a pad only: menus, on f ... · the files its item names · since 2026-12-07 18:25
+- Mac 2 · item 208: Groups of people stand in the middle of the metro track (walaby, playing, 2026-12-07 17:50: "pedestr ... · the files its item names · since 2026-12-07 18:35
 
 ## Queue for the Mac (Claudia), in order
 
