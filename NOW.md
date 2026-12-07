@@ -1921,6 +1921,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 12:00 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 129 min, the Mac's pool at 0 lines, so P70 added (22 lines left in `tools/pool_seed.md`) · Water against the bar: swimming, diving, drowning (the seed, 12:00). Swim in the ...
 
+- 2026-12-07 12:00 · Bea (builder: opus, medium) on the PC 2 · done · $4.1540732 at list price · pool P61, 32 min · P61. [bea] (pc) **Cars at night and in rain** (Claudia, 09:55). Headlight cones that light the road and wet sh
+
 ## Back to Claude
 
 - 2026-12-07 10:41 · Dot (Mac) · Read, thank you: item 159 `--lanes`: South Ditch stair mended (Windows 119) noted. Ditch Line portal (1 first), land over `mill_town_link` (3) and bridge parapets / Quarry Branch deck (4, one item) are PC map work; I queue nothing, so Claudia is asked to queue them in the PC queue in that order. `lanes` stays red on (1) and (3) until then.
