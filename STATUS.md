@@ -1,4 +1,4 @@
-Written 2026-12-06 20:44 by `tools/manage.py` from `origin/main` (be47668), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 20:46 by `tools/manage.py` from `origin/main` (e6068f1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 20:44 by `tools/manage.py` from `origin/main` (be47668), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC 2 runs Bea on item 42, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC 2 runs Bea on item 41, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -56,11 +56,11 @@ Written 2026-12-06 20:44 by `tools/manage.py` from `origin/main` (be47668), the 
 - **Mac 5** · Bea · item 80, kerbs and pavements: a whole-map sweep, worst first · since 20:20
 - **Mac 6** · Bea · item 81, the kept city step 5, its tools half first (`tools/bake.py`, the whole map baked in parts, ... · since 20:21
 - **PC** · Ada · item 45, Stanehollow and the old quarry: a design (Ada; nothing built) · since 20:41
-- **PC 2** · Bea · A block for the new city: a motel · since 20:23
+- **PC 2** · Bea · item 41, a block for the new city: the car dealer · since 20:44
 
-**Next for the Mac:** [bea] (slot 3) Player homes, step H4, the door, the inside and the truce (Ada's  · [bea] (alongside) The city's story, step 9: a block's dress from its district (A · [bea] (slot 6) The kept city, step 5: when it bakes (Ada's design, Iteration 175 · [bea] (slot 5) Kerbs and pavements: a whole-map sweep, worst first (walaby, 2026
+**Next for the Mac:** [bea high] (alongside) A pool of work for idle slots, so no slot waits for Claud · [bea] (slot 6) The kept city, step 6: the middle level (Ada's design, Iteration  · [bea] (slot 3) Player homes, step H7, the berth (Ada's design, Iteration 216 (pl · [bea] (slot 3) Player homes, step H6, the bed and H8, the chest (Ada's design, I
 
-**Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5 · [bea] (alongside) A block for the new city: a car dealer (Ada's design, Windows  · [bea] (alongside) A block for the new city: a shopping mall (Ada's design, Windo
+**Next for the PC:** [vera] Check Windows 82 (2026-12-06 20: 40): a block for the new city: the motel · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (alongside) A block for the new city: a car dealer (Ada's design, Windows  · [bea] (alongside) A block for the new city: a shopping mall (Ada's design, Windo
 
 **The sweep:** at Iteration 221 (eb1ddfe), 79 of 83 passing, 44 min; also red: `ahead`, `twocopy`, `ways`, `ways_region`; now sweeping eb0f6ec.
 
@@ -82,6 +82,7 @@ Written 2026-12-06 20:44 by `tools/manage.py` from `origin/main` (be47668), the 
 
 ## In hand
 
+- PC 2 · item 41, a block for the new city: the car dealer · since 20:46
 - Mac 3 · item 77, player homes H3: the home's form, taken and kept · since 20:43
 - PC · item 45, Stanehollow and the old quarry: a design (Ada; nothing built) · since 20:43
 - Mac · item 85, the metro: a design (Ada; nothing built) · since 20:40
@@ -304,28 +305,28 @@ Written 2026-12-06 20:44 by `tools/manage.py` from `origin/main` (be47668), the 
 - Ada (fable, mac): $26.34
 - Ada (fable, pc): $24.71
 - Bea (opus, mac): $379.09
-- Bea (opus, pc): $189.77
+- Bea (opus, pc): $195.53
 - Dot (sonnet, mac): $2.25
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $67.68
-- In all: $690.00, of which Fable $51.06. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $695.76, of which Fable $51.06. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 52.2% used (last reading 2026-12-06 20:39); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 40.8% ($690.00); rate 0.056% a dollar, measured from 185 readings.
+- Weekly, all models: about 52.6% used (last reading 2026-12-06 20:39); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 41.1% ($695.76); rate 0.056% a dollar, measured from 185 readings.
 - Weekly, Fable: about 15.0% used (last reading 2026-12-06 19:09); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 11.3% ($51.06); rate 0.219% a dollar, measured from 4 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 20:39", "rate": 0.0562, "share": 11.29, "source": "measured from 185 readings", "spent": 40.82, "usd_today": 690.0, "week": 52.25}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 20:39", "rate": 0.0562, "share": 11.29, "source": "measured from 185 readings", "spent": 41.14, "usd_today": 695.76, "week": 52.57}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:43)
+## Process (today since 00:00, measured to the newest commit, 20:45)
 
-- **Mac**: 63 min idle with an item it may take in the queue, of 658 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 18 min idle with an item it may take in the queue, of 609 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 91 min idle with an item it may take in the queue, of 624 min watched (longest 82 min, from 19:21)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 636 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 636 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 412 min watched (longest 1 min, from 13:52)
+- **Mac**: 63 min idle with an item it may take in the queue, of 660 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 18 min idle with an item it may take in the queue, of 611 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 91 min idle with an item it may take in the queue, of 626 min watched (longest 82 min, from 19:21)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 638 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 638 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 414 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 188 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (18; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -338,7 +339,7 @@ Items unclaimed over 10 minutes after they were queued: 188 today. Of them, the 
 - PC 1. `watch.ps1` takes the roles and the usage log (slot 1): queued 00:51, taken 01:14, 23 min unclaimed, **22 min of them next for a free slot**
 - Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, taken 18:53, 107 min unclaimed, **21 min of them next for a free slot**
 - PC 35. (Step 1 done in Windows 70: the falls over the dam, its check, the new (slot 2): queued 17:10, taken 18:37, 87 min unclaimed, **20 min of them next for a free slot**
-- PC 12. Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7 (slot 1): queued 10:51, taken 11:10, 19 min unclaimed, **19 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 20 min unclaimed, **20 min of them next for a free slot**
 
 Sessions that ended without a landed entry (2 of 85 builder and architect sessions on the Mac):
 
@@ -348,7 +349,7 @@ Sessions that ended without a landed entry (2 of 85 builder and architect sessio
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $475.37 over 116 landed Iteration entries: $4.10 each, of which builders and architects $3.50 each
-- The PC: $214.63 over 77 landed Windows entries: $2.79 each, of which builders and architects $2.79 each
+- The PC: $220.39 over 77 landed Windows entries: $2.86 each, of which builders and architects $2.86 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -362,7 +363,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
 - Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
-- Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
 - Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
