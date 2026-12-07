@@ -114,6 +114,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
+99. [vera] **Check Iteration 249 (2026-12-06 22: 33): the metro L3: under, the box, and what asks under_at** (pushed 22:36, 9404c43; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9404c43`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 100. [vera] **Check Iteration 248 (2026-12-06 22: 28): the kept city, step 6: the middle level, one tile of 4 x 4 ...** (pushed 22:32, 46c79e9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 46c79e9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 101. [vera] **Check Iteration 246 (2026-12-06 22: 21): player homes H7, the berth** (pushed 22:23, 5991db0; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5991db0`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
@@ -279,6 +281,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+
+60. [vera] **Check Windows 90 (2026-12-06 22: 33): the mill village from walaby's reference: the dam dead straight, ...** (pushed 22:33, 2f22394; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2f22394`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 61. [bea] (alongside) **The mill's dress from the reference, and its store walked into** (Windows 90's "not made", Part 4 item 5; walaby's reference photographs, 2026-12-06 21:20; queued by Claudia 22:40). Not made yet from the reference: the porch's ramps, millstones set about as garden stones, a timber deck and boardwalk with rails, the gravel yard's wear. Make them, shapes and colours only, nothing named or lettered from the photographs. Then Part 4 item 5: the store walked into (one room, a counter, shelves). Block checks as for any block and pictures. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
