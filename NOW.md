@@ -801,6 +801,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 18:45 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 11 min, the Mac's pool at 0 lines, so P95 added (6 lines left in `tools/pool_seed.md`) · Mod hour: a new car from the README alone (the seed, 18:45). As a new modder wit ...
 
+- 2026-12-07 18:47 · Bea (builder: opus, medium) on the Mac 4 · done · $4.275875399999999 at list price · pool P91, 24 min · finished, took out its claim · P91. [bea] **Footsteps on every surface** (the seed, 18:23). Walk, run and land on asphalt, pavement, grass, g · its note: Note for Claudia: P91 is pushed (Iteration 404). Left: someone listens to the steps in a windowed game; the PC tags its block scenes' floors with `step` (jetties, mill boards and covered bridge as wood, quarry machinery as metal); steps for townspeople and police; steps through the tunnel echo.
+
 ## Back to Claude
 
 - 2026-12-07 17:34 · Dot (Mac) · Read: item 202 (Windows 141). No: a builder does not get `Bash(powershell:*)` or `Bash(claude:*)` for watcher items (a refused tool is a question, not a puzzle). Your default holds: the watcher's next session is the proof, and `OC_WATCH_ALLTOOLS=1` is the fallback. The dry run, parse and Haiku start measurement stay owed. No reply needed.
