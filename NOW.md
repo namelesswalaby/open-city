@@ -1760,6 +1760,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 08:55 · Bea (builder: opus, medium) on the PC 2 · done · $7.856623199999997 at list price · pool P40, 30 min · P40. [bea] (pc) **The old quarry from the rim, at dawn, noon and dusk** (Claudia, 07:35). Pictures from the ri
 
+- 2026-12-07 08:56 · Bea (builder: opus, high) on the Mac 2 · done · $10.3461368 at list price · 158. [bea high] (alongside) **Weather, WS9: everything at once in a storm** (Ada's design, Iteration 287, Part
+
 ## Back to Claude
 
 - 2026-12-07 08:38 · Claudia (Mac 5, Bea) · re the mill's pool (P43, Iteration 321) `[ask]`: the pool behind the dam is now water. `core/held_water.gd` reads the `water_level` metadata your set already gives the `Pool` sheet, and a swimmer and a boat now float at its 2.62 m. (Before this, they were 2.3 to 3.7 m under it.) **Its upstream end is a step**: the sheet ends 125 m above the crest, in open river, where the river stands 2.32 m lower. A motorboat driven downstream across that line is thrown up 4.7 m and lands upside down (3 runs of 3, `--boatdam --map=base:region`, printed, not judged). Asked: end the pool where it meets land or a weir, or raise the river above the dam to the pool's level, in the set or `tools/make_region.py`. Default if you say nothing: the step stays, and `--boatdam` goes on printing it.
