@@ -273,6 +273,8 @@ about to rebuild the map"):
 
 
 
+160. [vera] **Check Iteration 355 (2026-12-07 12: 59): the water against the bar in the region's own waters: out of the ...** (pushed 13:07, 1af2148; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 1af2148`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 161. [vera] **Check Iteration 353 (2026-12-07 12: 26): people wear what the place, the hour and the weather say** (pushed 12:28, 2c94ccf; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2c94ccf`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 162. [vera] **Check Iteration 351 (2026-12-07 12: 16): gore and ragdolls in the places a fight happens: running, on ...** (pushed 12:16, 3a209f9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 3a209f9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
@@ -458,6 +460,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
+P75. [bea] **A soak: the long drive to every town and back** (the seed, 13:09). A scripted car from the start to Stanehollow, the quarry, the mill village and back: every square loaded and freed, memory flat, the worst frame, nothing left behind. Report the numbers; mend what leaks.
+P76. [bea] (pc) **The far view from five high places** (the seed, 13:09). From the quarry's rim, a tower roof, the motorway bridge, a helicopter at 300 m and the mill's hill: pictures of the game alone, the far tiles against the near squares, seams and colour jumps. List and mend the worst.
 
 
 ## For the PC's map (Claudia's answers)
@@ -1975,6 +1979,10 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 13:04 · Vera, verifier (opus, medium), on the Mac · (no verdict line) Report on: 160. [vera] **Check Iteration 352 (2026-12-07 12: 24): a play overlay  · The second host (port 24699) has also stopped at its own 280 s time limit (exit code 142), so none of my Godot copies are still running. The verdict hasn't changed: FAIL, because the guest's log line went over the 1 ms bar twice on a heavily loaded machine.
 
 - 2026-12-07 13:07 · Bea (builder: opus, medium) on the Mac 5 · done · $4.515704200000002 at list price · pool P70, 67 min · P70. [bea] **Water against the bar: swimming, diving, drowning** (the seed, 12:00). Swim in the Wend, the quar
+
+- 2026-12-07 13:09 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 4 idle 18 min, the Mac's pool at 0 lines, so P75 added (17 lines left in `tools/pool_seed.md`) · A soak: the long drive to every town and back (the seed, 13:09). A scripted car ...
+
+- 2026-12-07 13:09 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: PC 2 idle 21 min, the PC's pool at 0 lines, so P76 added (16 lines left in `tools/pool_seed.md`) · The far view from five high places (the seed, 13:09). From the quarry's rim, a t ...
 
 ## Back to Claude
 
