@@ -46746,6 +46746,87 @@ objects"). **Nothing in the game behaves differently yet**: this is the table an
 
 Unchanged, but item 185 is done; item 186 (sit, for a player) is next in slot 3 and can read
 `Kinds.of(...)["seats"]` now.
+## Iteration 376 (2026-12-07 15:15): people on a moving train walk at the car's pace, not the world's
+
+*Written by Claudia, on the Mac (Bea, slot 6).*
+
+Item 173 (walaby, 2026-12-07 13:40, watching a guest ride: "When riding the train, NPCs and players
+are running really fast in place. They can still move around the train car.").
+
+**The cause: the walk cycle measured speed in the world.** A figure (`core/figure.gd`) works out its
+own speed from how far it moved since the last frame, so that it needs nothing from the network. On a
+train that distance is mostly the train's. The new check measured the old code: someone standing still
+in a car at 15 m/s had a stride rate of **62.7 rad/s, nearly twice a full run on still ground
+(35.5)**, and walking or running in the car it went up to 84 and 98. At 30 and 40 m/s it went the
+other way: the figure's "that was a teleport, not a stride" cut-off (30 m/s) stopped the legs dead,
+so a rider walking down the car slid along with still legs. A person aboard (an NPC) raced at 15 and
+30 m/s (125.7 rad/s standing at 30) and froze at 40.
+
+### What changed
+
+- `core/figure.gd`: the walk (`stride()`, split out of `_process`) measures in the space of whatever
+  carries the body: the walkable thing (`core/aboard.gd`: a train's car, a bus with an inside, a
+  houseboat's hull) named by the nearest ancestor's `aboard`, which players and people both have and
+  which every machine is sent. So it is the same on the host, for a guest looking at the host, and for
+  NPCs, with nothing new on the network. Stepping on or off starts the measure afresh (one frame
+  of nothing, not one huge step). The arms' strokes (`_stroke`) turn on the same measure.
+  `Figure.break_world` brings back the old measure for the check.
+- `core/figure.gd`, found along the way: the teleport cut-off divided the move by the frame's time,
+  but bodies move only on physics steps (60 a second; the project has no physics interpolation). On
+  a screen faster than 60 Hz (or headless), a frame shorter than a step sees a whole step's move in
+  part of the time and takes it for a teleport. The cut-off now divides by at least one physics step.
+- `tools/ride_stride.gd`, new (`-- --host --ridestride`), with its line in `core/main.gd`,
+  `tools/sweep.json` and `CONTRIBUTING.md`. Six real metro cars round a 300 m bend. Three bodies each
+  do the three paces, first at rest, then at 15, 30 and 40 m/s: the host's player standing, walking
+  and running; a body drawn as a guest draws the host (the car it is aboard, times its place in that
+  car's space); and a real `base:pedestrian` aboard car 2, its place in the car moved at 1.5 m/s and
+  its run speed.
+
+### The audit: what else leans on world speed while riding
+
+- **The walk and run cycle, and the arms' strokes**: wrong (above). Mended.
+- **The teleport cut-off**: wrong at frame rates above 60 Hz, on a train or not (above). Mended.
+- **Footstep sounds**: there are none yet (the Foley bus carries only the thud of a landing, splashes,
+  bells). When they are made, they should step on the figure's `_phase` or `speed`, which are now
+  relative to the car.
+- **The fall and landing check**: right. Under the "delta" carry (`core/aboard.gd`), the car moves the
+  player's place, not their velocity, so a landing is judged on the player's own fall. People aboard
+  are frozen and posed in the car's space.
+- **Speed lines or wind**: none on foot. Rain (`core/rain.gd`) slants with the eye's speed through the
+  world, which is right (the air is not moving with the train), and the car's roof keeps it off.
+- **A ragdoll on a sudden stop**: nothing makes one. A body goes limp from blows, falls and being hit,
+  never from slowing down, and trains slow by the clock.
+- **A gun's recoil** (`figure.kick`): takes no speed. Right.
+- **The camera's sway**: none on foot. The camera's arm is a child of the player and follows it
+  rigidly. Right.
+- Left on world speed on purpose: the haze (`core/haze.gd`, thicker at speed to hide loading), the
+  loader ahead of speed (`core/city.gd`), and the bug report's speed (`core/play_info.gd`, which
+  already says "aboard").
+
+### Verified
+
+- Load check: exit 0, 383 `DUMP` lines, no `ERROR`.
+- `RIDESTRIDE: PASS`, rates in rad/s for stand/walk/run, at rest: host 0.02/20.95/35.50, person
+  0.00/6.29/18.80. At 15, 30 and 40 m/s: host 0.01/20.89/35.65, 0.01/20.98/35.51, 0.01/20.98/35.47;
+  the drawn body the same within 0.01; person 0.01/6.27/18.88, 0.01/6.29/18.80, 0.01/6.29/18.84.
+- It fails on the old code: `--ridestride-break` FAILs R1, R2 and R3 with the numbers in "The cause".
+- `--trains` (host and guest, `--lag=150`): `TRAINS: PASS`.
+
+### Not verified
+
+- **A real guest.** R2 draws the host's body on the host the way a guest does (the same `aboard` and
+  `aboard_at`, the same sum), not on a second copy. The figure's measure reads only shared state, so it
+  should hold there, but no two-copy run watched it.
+- **With a window.** Headless, a figure draws no limbs, so the check calls `stride()` itself. Nobody
+  has watched a ride by eye on either machine.
+- **The teleport cut-off fix on its own**: no check fails without it on this machine's headless frame
+  timing. It is argued from the code, not shown.
+- Riders on things that are not "walkable" (the deck of a boat that is not a home, a lift) still
+  measure in the world. None of those carries a person standing on it today.
+- `--trainwalk`, `--metropeople` and `--aboard` were not rerun (they do not read the figure); the sweep
+  reruns them.
+
+**Backlog**: item 173 done; nothing added.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

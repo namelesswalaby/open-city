@@ -134,6 +134,7 @@
     {"name": "skatenet", "args": ["--host", "--skatenet"], "guest": ["--skatenet"], "pass": "^SKATENET: PASS", "weight": 2},
     {"name": "aboard", "args": ["--host", "--aboard", "--lag=150"], "guest": ["--aboard", "--lag=150"], "pass": "^ABOARD: PASS", "secs": 240, "weight": 2, "break": ["--aboard-break=world"]},
     {"name": "trainwalk", "args": ["--host", "--trainwalk"], "pass": "^TRAINWALK: PASS", "secs": 180, "break": ["--trainwalk-break=old", "--trainwalk-before"]},
+    {"name": "ridestride", "args": ["--host", "--ridestride"], "pass": "^RIDESTRIDE: PASS", "secs": 180, "break": ["--ridestride-break"]},
     {"name": "trains", "args": ["--host", "--trains", "--lag=150"], "guest": ["--trains", "--lag=150"], "pass": "^TRAINS: PASS", "secs": 240, "weight": 2, "break": ["--trains-break=clock"]},
     {"name": "meets", "args": ["--host", "--meets"], "guest": ["--meets"], "pass": "^MEETS: PASS", "secs": 420, "weight": 2, "break": ["--lines-break=patience"]},
     {"name": "metropeople", "args": ["--host", "--metropeople"], "guest": ["--metropeople"], "pass": "^METROPEOPLE: PASS", "secs": 300, "weight": 2, "break": ["--lines-break=police"]},

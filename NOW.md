@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 6 · item 173: people on a moving train run in place (stride from speed against what carries the body) · core/ (person, player, NPC animation, footsteps), tools/ (its check) · since 2026-12-07 15:00
 - PC 2 · pool P81: Fog and storm at five places, against the bar (the seed, 14:55). With `--weather=fog` and `--weather ... · the files its item names · since 2026-12-07 14:56
 - PC · item 181: experiment, a local model on the PC's graphics card against 10 finished items · .test/localmodel/ (not committed), NOW.md, DEVLOG.md; installs a local runner · since 2026-12-07 15:17
 - Mac 5 · pool P82: The "For walaby to try" list is true (the seed, 15:08). For each item in NOW.md's list: go to its pl ... · the files its item names · since 2026-12-07 15:09

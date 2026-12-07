@@ -48,6 +48,7 @@ extends Node3D
 
 const Look := preload("res://core/look.gd")
 const WoundLook := preload("res://core/wound_look.gd")      # (how holes, opened parts and chunks look)
+const Aboard := preload("res://core/aboard.gd")      # (what carries the body: stride() measures the walk in its space)
 const KICK_TIME := 0.16          # seconds for a shot's kick to settle
 
 var def: Dictionary = {}
@@ -71,7 +72,10 @@ var _rest: Dictionary = {}
 var _rest_at: Dictionary = {}    # part name -> where its joint sits on its parent
 var _phase := 0.0
 var _stroke := 0.0               # like _phase, but never wound back: what a pose's "strokes" turn on
-var _last := Vector3.INF
+var _last := Vector3.INF         # where it was last frame, in the carrier's space (stride())
+var _last_on: Node3D = null      # ...and that carrier, or null for the world
+var _carrier: Node3D = null      # carrier()'s last find
+static var break_world := false  # tests: measure the walk in the world's space, as before item 173 (tools/ride_stride.gd --ridestride-break)
 var _pose_now: Dictionary = {}   # part name -> the turn the pose gives it right now, from its rest (it eases to the pose's)
 var pick := 0                    # the number its looks (and its voice) were picked by
 var mod_dir := ""                # the folder of the mod its file is in
@@ -134,6 +138,51 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	return true
 
 
+## The walk: the figure works out its own speed from how far it moved, so it needs nothing
+## from the network: wherever the body goes, on any machine, the legs follow. It is measured in
+## the space of whatever carries the body (carrier(): a train's car, a bus, a houseboat), so a
+## person standing in a car at 40 m/s stands still and one walking in it walks (item 173).
+## Called from _process; a test calls it itself, since a headless machine draws no limbs.
+func stride(delta: float) -> void:
+	var on := carrier()
+	if on != _last_on:            # stepped on or off: the last place was in the other space
+		_last = Vector3.INF
+		_last_on = on
+	var now := global_position if on == null else on.global_transform.affine_inverse() * global_position
+	var step := Vector3.ZERO if _last == Vector3.INF else now - _last
+	_last = now
+	step.y = 0.0                  # (a carrier's own up: its floor is level in its own space)
+	var v := step.length() / maxf(delta, 0.001)
+	# A teleport, not a stride: judged by the physics step, since a body moves only on one, and
+	# a frame shorter than it (a 144 Hz screen) sees a whole step's move in a part of the time.
+	if step.length() / maxf(delta, 1.0 / maxf(1.0, Engine.physics_ticks_per_second)) > 30.0:
+		v = 0.0
+	speed = lerpf(speed, v, minf(1.0, delta * 10.0))
+	_phase = fmod(_phase + v * delta / float(def.get("stride", 0.75)) * PI, TAU)
+	_stroke = fmod(_stroke + v * delta / float(def.get("stride", 0.75)) * PI, TAU * 100.0)
+
+
+## What carries this body, or null: the walkable thing (core/aboard.gd) named by the nearest
+## ancestor's `aboard` (a player's or a person's, shared on every machine). For tests,
+## break_world = true measures in the world again, as before item 173.
+func carrier() -> Node3D:
+	if break_world or not is_inside_tree():
+		return null
+	var n := get_parent()
+	for i in 4:
+		if n == null:
+			return null
+		var a = n.get("aboard")
+		if a is String:
+			if a == "":
+				return null
+			if _carrier == null or not is_instance_valid(_carrier) or String(_carrier.name) != a:
+				_carrier = Aboard.find(get_tree(), a)
+			return _carrier
+		n = n.get_parent()
+	return null
+
+
 func _process(delta: float) -> void:
 	if parts.is_empty() or DisplayServer.get_name() == "headless" or not is_visible_in_tree():
 		return
@@ -142,18 +191,7 @@ func _process(delta: float) -> void:
 		speed = 0.0
 		_flinch_t = -1.0
 		return
-	# The figure works out its own speed from how far it moved, so it needs nothing
-	# from the network: wherever the body goes, on any machine, the legs follow.
-	var now := global_position
-	var step := Vector3.ZERO if _last == Vector3.INF else now - _last
-	_last = now
-	step.y = 0.0
-	var v := step.length() / maxf(delta, 0.001)
-	if v > 30.0:                  # a teleport, not a stride
-		v = 0.0
-	speed = lerpf(speed, v, minf(1.0, delta * 10.0))
-	_phase = fmod(_phase + v * delta / float(def.get("stride", 0.75)) * PI, TAU)
-	_stroke = fmod(_stroke + v * delta / float(def.get("stride", 0.75)) * PI, TAU * 100.0)
+	stride(delta)
 	var amount := clampf(speed / 1.2, 0.0, 1.0) * (1.0 + 0.5 * clampf((speed - 2.0) / 3.0, 0.0, 1.0))
 	if amount < 0.02:
 		_phase = lerpf(_phase, 0.0, minf(1.0, delta * 6.0))      # settle back to standing
