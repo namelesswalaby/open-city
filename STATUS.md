@@ -1,4 +1,4 @@
-Written 2026-12-07 02:19 by `tools/manage.py` from `origin/main` (f71c004), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 02:21 by `tools/manage.py` from `origin/main` (340195a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -16,6 +16,7 @@ Written 2026-12-07 02:19 by `tools/manage.py` from `origin/main` (f71c004), the 
 
 ### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
 
+- **Money, so that being caught costs something?**. Default: none until you say so, and an arrest stays a trip back.
 - **Weather: six things that are yours to say**. Default: as written until you have played it; every number is in a file, and a host can hold any weather from the rules.
 - **Old commits hold private things, already published**. Default: nothing is rewritten; the commits are listed by hash in `docs/release_readiness.md`, the text is not repeated.
 - **The `.uid` files: commit them, in one step on both machines**. Default: Claudia queues it as one item: the PC deletes its untracked `.uid` files, the Mac commits its own, the PC pulls.
@@ -23,16 +24,16 @@ Written 2026-12-07 02:19 by `tools/manage.py` from `origin/main` (f71c004), the 
 - **The people's day: five things that are yours to say**. Default: so.
 - **Stanehollow and the old quarry: three things that are yours to say**. Default: so.
 - **The metro: four things that are yours to say**. Default: these.
-- **Night comes one minute into a game**. Default: as it is, until you have played it.
-- And 56 older ones in the DEVLOG.
+- And 57 older ones in the DEVLOG.
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 290 (2026-12-07 01: 52): falls, drowning and a car's burst, measured aga · since 01:56
+- **Mac** · Vera · Check Iteration 294 (2026-12-07 02: 11): the crowd at scale: 350 people hold 60 frames, · since 02:21
 - **Mac 2** · Bea · pool P28: Car damage, fire and explosions against the bar (Claudia, 01:45). Crash a car at 10, 20 ... · since 02:14
-- **Mac 3** · Bea · pool P26: The police against the bar: wanted levels, roadblocks, pursuit (Claudia, 01:45). Read ... · since 01:55
+- **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · item 134, metro L10: the quarry branch's trains, College Hill, the cut at the face · since 01:47
 - **Mac 5** · Bea · pool P27: Gore and severed limbs against the bar (Claudia, 01:45). The bar has gore, severed limbs ... · since 02:00
+- **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
 - **PC** · Vera · Check Windows 101 (2026-12-07 02: 05): Stanehollow, step 3: t · since 02:10
 - **PC 2** · idle: nothing queued since 02:10
 
@@ -40,7 +41,7 @@ Written 2026-12-07 02:19 by `tools/manage.py` from `origin/main` (f71c004), the 
 
 **Next for the PC:** [vera] Check Windows 102 (2026-12-07 02: 08): player homes on the map, three cot · [vera] Check Windows 101 (2026-12-07 02: 05): Stanehollow, step 3: the stone row · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83` · [bea] Stanehollow, step 7: `stone_farm` and `walled_field`; T1 turns green (Ada'
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 1 line (the Mac's 1, the PC's 0), next: P29 Hand-play proof, as far as a script can: a scripted player drives, wal .... Today 15 pool sessions took up 464 min a slot would have sat idle (the Mac 464, the PC 0).
+**The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 16 pool sessions took up 490 min a slot would have sat idle (the Mac 490, the PC 0).
 
 **The sweep:** at Iteration 239 (86e190b), 92 of 96 passing, 88 min; **went red: `kerbs`**; also red: `ahead`, `twocopy`, `ways_region`; now sweeping 1ed42f3.
 
@@ -64,19 +65,20 @@ Written 2026-12-07 02:19 by `tools/manage.py` from `origin/main` (f71c004), the 
 ## In hand
 
 - Mac 4 · item 134, metro L10: the quarry branch's trains, College Hill, the cut · since 01:47
-- Mac 3 · pool P26: The police against the bar: wanted levels, roadblocks, pursu · since 01:55
 - Mac 5 · pool P27: Gore and severed limbs against the bar (Claudia, 01:45). The · since 02:00
 - Mac 2 · pool P28: Car damage, fire and explosions against the bar (Claudia, 01 · since 02:14
+- Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 02:20 · Iteration 295 (2026-12-07 02:20): the police against the bar: roadblocks, sight, and a lev · the Mac (builder)
 - 02:12 · Iteration 294 (2026-12-07 02:11): the crowd at scale: 350 people hold 60 frames, the top s · the Mac (builder)
 - 02:09 · Windows 102 (2026-12-07 02:08): player homes on the map, three cottages and the houseboat  · the PC (builder)
 - 02:04 · Windows 101 (2026-12-07 02:05): Stanehollow, step 3: the stone rows, on their seven square · the PC (builder)
 - 02:00 · Iteration 293 (2026-12-07 01:59): the sweep, end to end: can every check still go red? · the Mac (builder, the sweep covers it)
 - 01:58 · Iteration 292 (2026-12-07 01:58): the people's day T8a: people come out of doors at closin · the Mac (builder)
 - 01:56 · Iteration 291 (2026-12-07 01:55): weather WS1: the day's number and the seed · the Mac (builder)
-- 01:54 · Iteration 290 (2026-12-07 01:52): falls, drowning and a car's burst, measured against the  · the Mac (builder)
+- 01:54 · Iteration 290 (2026-12-07 01:52): falls, drowning and a car's burst, measured against the  · the Mac (builder) · Vera: PASS
 - 01:52 · Iteration 289 (2026-12-07 01:51): the people's day T8b: a keeper in a shop, breaking in, a · the Mac (builder)
 - 01:45 · Windows 100 (2026-12-07 01:44): the metro's quarry branch on the map, and Stanehollow Quar · the PC (builder)
 - 01:43 · Iteration 288 (2026-12-07 01:40): the people's day T8c: the shift change, and roof lights  · the Mac (builder)
@@ -351,45 +353,44 @@ Written 2026-12-07 02:19 by `tools/manage.py` from `origin/main` (f71c004), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $10.50
-- Bea (opus, mac): $125.33
+- Bea (opus, mac): $129.02
 - Bea (opus, pc): $46.19
-- Vera (opus, mac): $7.33
-- In all: $189.35, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $9.17
+- In all: $194.88, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 72.0% used (last reading 2026-12-07 02:18); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 5.0% ($189.35); rate 0.054% a dollar, measured from 292 readings.
+- Weekly, all models: about 76.0% used (last reading 2026-12-07 02:21); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 9.0% ($194.88); rate 0.054% a dollar, measured from 294 readings.
 - Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 02:18", "rate": 0.0539, "share": 3.86, "source": "measured from 292 readings", "spent": 5.0, "usd_today": 189.35, "week": 72.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 02:21", "rate": 0.0539, "share": 3.86, "source": "measured from 294 readings", "spent": 9.0, "usd_today": 194.88, "week": 76.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 02:18)
+## Process (today since 00:00, measured to the newest commit, 02:20)
 
-- **Mac**: 9 min idle with an item it may take in the queue, of 139 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 139 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 139 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 139 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 139 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 139 min watched (longest 1 min, from 00:45)
+- **Mac**: 9 min idle with an item it may take in the queue, of 141 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 141 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 141 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 141 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 141 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 141 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 55 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 138 min unclaimed, **139 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 141 min unclaimed, **141 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (0 of 29 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 30 builder and architect sessions on the Mac):
 
 - None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $143.16 over 29 landed Iteration entries: $4.94 each, of which builders and architects $4.68 each
+- The Mac: $145.00 over 30 landed Iteration entries: $4.83 each, of which builders and architects $4.53 each
 - The PC: $46.19 over 8 landed Windows entries: $5.77 each, of which builders and architects $5.77 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
 - Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
