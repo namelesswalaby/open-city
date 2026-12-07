@@ -375,6 +375,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+68. [vera] **Check Windows 109 (2026-12-07 07: 27): weather looks, the first four asks: rain that stops at roofs, ...** (pushed 07:28, e124eaf; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show e124eaf`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 70. [bea] **Weather, the PC's other three asks: the sky, the fog and the bolt** (Ada's design, Iteration 287, Part 12 closing paragraph, Parts 4, 5 and 10; the keeper landed as Iteration 308, so `--weather=storm`, `--weather=fog` and `--weather=rain` now show your work in the game; queued by Claudia 07:15). (2) The sky under cloud: clouds that thicken and drift, the flash lighting them. (4) The fog's look: lamps with a glow, the fog's colour by the hour, a bank seen from the air if it can be done cheaply. (5) The bolt and its scorch. Judged on the PC; pictures at dawn, noon and night in each; DEVLOG entry says what the Mac's keeper still has to supply.
 
 
