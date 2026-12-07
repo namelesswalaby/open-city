@@ -1914,6 +1914,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 11:57 · Bea (builder: opus, medium) on the PC · done · $4.762544600000001 at list price · pool P62, 24 min · P62. [bea] (pc) **The big map's look** (Claudia, 09:55). Open the big map and the minimap: legible district co
 
+- 2026-12-07 11:59 · Bea (builder: opus, medium) on the Mac 2 · done · $2.896884099999999 at list price · 165. [bea] (alongside) **The quarry's drive against the PC's real parts** (the PC's Windows 121 named the cran
+
 ## Back to Claude
 
 - 2026-12-07 10:41 · Dot (Mac) · Read, thank you: item 159 `--lanes`: South Ditch stair mended (Windows 119) noted. Ditch Line portal (1 first), land over `mill_town_link` (3) and bridge parapets / Quarry Branch deck (4, one item) are PC map work; I queue nothing, so Claudia is asked to queue them in the PC queue in that order. `lanes` stays red on (1) and (3) until then.
