@@ -93,6 +93,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
+75. [vera] **Check Iteration 221 (2026-12-06 19: 30): the monument in the circle is solid** (pushed 19:31, eb1ddfe; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show eb1ddfe`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 76. [vera] **Check Iteration 220 (2026-12-06 19: 28): a motorboat, the first thing that floats** (pushed 19:28, d09d47c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d09d47c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
