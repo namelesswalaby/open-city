@@ -51,6 +51,7 @@
     {"name": "passengers", "args": ["--host", "--passengers"], "pass": "^PASSENGERS: PASS"},
     {"name": "temper", "args": ["--host", "--temper"], "pass": "^TEMPER: PASS"},
     {"name": "crowd_fight", "args": ["--host", "--crowdfight", "--map=base:region"], "pass": "^CROWD: PASS", "secs": 240, "weight": 1, "break": ["--crowd-break=blind", "--crowd-break=nocall"]},
+    {"name": "scenery_shots", "args": ["--host", "--sceneryshots"], "pass": "^SCENERY: PASS", "secs": 120, "weight": 1, "break": ["--scenery-break=calls"]},
     {"name": "dodge", "args": ["--host", "--dodge"], "pass": "^DODGE: PASS"},
     {"name": "walkabout", "args": ["--host", "--walkabout"], "pass": "^WALKABOUT: PASS"},
     {"name": "walkabout_rain", "args": ["--host", "--walkabout", "--weather=rain"], "pass": "^WALKABOUT: PASS"},

@@ -1036,7 +1036,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 		# (_show_shot), and the host's is the one that bursts.
 		var way := _launch_way(def, from, aim)
 		stats["shots"] += 1
-		get_tree().call_group("npcs", "hear_shot", from, float(def.get("noise", 45.0)), by)
+		get_tree().call_group("npcs", "hear_shot", from, float(def.get("noise", 45.0)), by, missed_by(from, PackedVector3Array([aim]), exclude) if by != 0 else INF)
 		if by != 0:
 			last_move[by] = ""
 		Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": 0, "from": from, "move": ""})
@@ -1114,14 +1114,56 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	stats["shots"] += 1
 	stats["hits"] += hits
 	# Gunfire is loud: everyone on foot nearby hears it. "noise" in the weapon file is the distance.
+	# They are told how near the shot came to anybody (item 169): a shot into a hydrant frightens
+	# people but is nobody's business to phone in; a shot at a person is.
 	var noise := float(def.get("noise", 0.0 if str(def.get("kind", "hitscan")) == "melee" else 45.0))
 	if noise > 0.0:
-		get_tree().call_group("npcs", "hear_shot", from, noise, by)
+		get_tree().call_group("npcs", "hear_shot", from, noise, by, missed_by(from, ends, exclude) if by != 0 else INF)
 	if by != 0:
 		last_move[by] = move
 	Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": hits, "from": from, "move": move, "ends": ends, "number": number})
 	_fired.rpc(weapon_id, from, ends, by, number, move)
 	return hits
+
+
+## How near a shot came to a person (metres; 0 if it hit one, INF if nobody was near): the
+## least distance from a living person on foot or a player, other than the bodies in `exclude`
+## (the shooter), to any of the lines from `from` to `ends`. A listener who would phone the
+## police compares it with their crowd file's "shot_at_within" (core/npc.gd hear_shot, item 169):
+## a gun used on somebody is a crime to report, a shot into a hydrant or a bin is not.
+## --scenery-break=calls says 0 every time (every shot was at somebody, as before item 169):
+## tools/scenery_shots.gd must FAIL.
+var _scenery_break := OS.get_cmdline_user_args().has("--scenery-break=calls")
+func missed_by(from: Vector3, ends: PackedVector3Array, exclude: Array = []) -> float:
+	if _scenery_break:
+		return 0.0
+	var reach := 0.0
+	for e in ends:
+		reach = maxf(reach, from.distance_to(e))
+	var people: Array = get_tree().get_nodes_in_group("npcs")
+	if main.get("players") != null:
+		people.append_array(main.players.get_children())
+	var least := INF
+	for who in people:
+		if not who is CollisionObject3D or not is_instance_valid(who) or who.get("dead") == true or exclude.has(who.get_rid()):
+			continue
+		var at: Vector3 = who.global_position
+		if at.distance_to(from) > reach + 3.0:
+			continue
+		for e in ends:
+			var way := e - from
+			if way.length() < 0.01:
+				continue
+			for up: float in [0.0, 0.9]:       # (the body's middle and its chest: a line over the head still counts as at them)
+				var p := at + Vector3.UP * up
+				# Only somebody out in front of the muzzle is shot at: one standing beside or behind
+				# the shooter as they fire at a hydrant (or into the air) is not (tools/crowd_fight.gd's
+				# pavement: the one just punched, 1.4 m off, was phoned in for a shot straight up).
+				if (p - from).dot(way.normalized()) < SHOT_AT_FROM:
+					continue
+				least = minf(least, p.distance_to(Geometry3D.get_closest_point_to_segment(p, from, e)))
+	return least
+const SHOT_AT_FROM := 1.0       # metres out from the muzzle along the shot before a person counts as in its way
 
 
 ## How much of a shot's harm is left at `gap` metres: "falloff": [full to, least from, least]

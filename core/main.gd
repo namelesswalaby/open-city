@@ -867,6 +867,10 @@ func _ready() -> void:
 			var crowd_tool: Node = load("res://tools/crowd_fight.gd").new()
 			add_child(crowd_tool)
 			crowd_tool.run(self)
+		elif arg == "--sceneryshots":    # development tool: shooting a hydrant, a bin, a sign, a parked car brings no police (tools/scenery_shots.gd, item 169), then quit
+			var scenery_tool: Node = load("res://tools/scenery_shots.gd").new()
+			add_child(scenery_tool)
+			scenery_tool.run(self)
 		elif arg == "--temper":          # development tool: people's nerve and temper (tools/temper.gd), then quit
 			var temper_tool: Node = load("res://tools/temper.gd").new()
 			add_child(temper_tool)

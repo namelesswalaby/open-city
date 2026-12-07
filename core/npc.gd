@@ -812,7 +812,11 @@ func _keep_off(dir: Vector3, pace: float, heading: bool) -> Vector3:
 ## A gun went off. Called on everyone on foot; those close enough run: how close is a
 ## matter of nerve. `by`: the player who fired it (0 for nobody: an officer, a burst).
 ## Someone armed and quick to anger goes for that player instead.
-func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
+## `missed_by`: how near the shot came to a person (core/combat.gd missed_by; 0: it hit one).
+## Only a shot that came within the crowd file's "shot_at_within" metres of somebody is a gun
+## used on a person, and only that is phoned in to the police (item 169: a shot into a hydrant
+## frightens people, it brought the police until then). Left out of the file: every shot is.
+func hear_shot(from: Vector3, radius: float, by: int = 0, missed_by: float = 0.0) -> void:
 	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0:
 		return
 	var away := global_position.distance_to(from)
@@ -826,9 +830,10 @@ func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
 		return
 	if angry > 0.0:
 		return
+	var tells := missed_by <= float(_crowd.get("shot_at_within", INF))      # (a gun used on somebody: worth a call)
 	if not flees or away > radius * (1.5 - nerve):
 		if away <= radius * float(_crowd.get("looks_within", 0.0)) and knocked <= 0.0:
-			see_fight(from, by, true)        # too bold (or too far) to run, near enough to turn and look (P68)
+			see_fight(from, by, true, tells)        # too bold (or too far) to run, near enough to turn and look (P68)
 		return
 	if scared <= 0.0:
 		Hooks.emit("npc_scared", {"entity": self, "from": from})
@@ -838,7 +843,8 @@ func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
 	sleeping = false
 	watching = 0.0
 	reaction = "fled"
-	_runner_call(by, from)
+	if tells:
+		_runner_call(by, from)
 
 
 ## One who runs from a fight or a shot, slow to anger, calls the police once clear of it: the
@@ -861,8 +867,9 @@ func _runner_call(by: int, at: Vector3) -> void:
 ##             "watch_secs" seconds, facing it; of those, one with temper under "calls_below"
 ##             calls the police about that player "call_secs" later, once (event
 ##             crowd_called {entity, by, at}: mods/base/scripts/police.gd).
-## A kind with no "crowd" does none of this. Host only.
-func see_fight(at: Vector3, by: int, loud: bool) -> void:
+## A kind with no "crowd" does none of this. `tells` false: a shot that was at nobody (hear_shot):
+## they watch, but nobody calls. Host only.
+func see_fight(at: Vector3, by: int, loud: bool, tells: bool = true) -> void:
 	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or angry > 0.0 or knocked > 0.0 or scared > 0.0 or _crowd.is_empty():
 		return
 	if not loud:
@@ -886,7 +893,7 @@ func see_fight(at: Vector3, by: int, loud: bool) -> void:
 			return
 	if watching <= 0.0:
 		Hooks.emit("npc_watching", {"entity": self, "at": at, "by": by})
-	var call := by != 0 and not called and _call_in < 0.0 and temper < float(_crowd.get("calls_below", -1.0))
+	var call := tells and by != 0 and not called and _call_in < 0.0 and temper < float(_crowd.get("calls_below", -1.0))
 	var call_secs := float(_crowd.get("call_secs", 4.0))
 	watching = maxf(watching, maxf(_span(_crowd.get("watch_secs", [6, 10]), randf()), call_secs + 1.0 if call else 0.0))
 	_watch_at = at

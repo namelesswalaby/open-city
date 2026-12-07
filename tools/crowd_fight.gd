@@ -7,7 +7,9 @@ extends Node
 ## runs, the calm one watches and calls the police (the player's heat goes to the first level),
 ## the ordinary one watches and does not call; one too far off and one behind a wall do nothing;
 ## a watcher stands still and faces the fight. A pistol fired further off than the bold run
-## from: the bold stop and watch, the timid run. Every line is a verdict.
+## from, a metre over the head of somebody standing off to the side (a gun used on a person: since
+## item 169 only that is phoned in, a shot into scenery or the air is not; tools/scenery_shots.gd):
+## the bold stop and watch, the timid run. Every line is a verdict.
 ## Part 2, three real places: the busiest pavement near the start, the pub (base:stanehollow_pub)
 ## and a metro platform. Ordinary people (nerve and temper drawn from the file) stand round
 ## someone the player punches, then a pistol is fired there; what each did is counted and
@@ -121,19 +123,22 @@ func _stage(crowd_def: Dictionary) -> void:
 	var shy: Node3D = await _someone(_on(Vector3(-3, 0, 35), 0.95), {"fighter": false, "nerve": 0.1, "temper": 0.5})
 	var deaf: Node3D = await _someone(_on(Vector3(0, 0, 60), 0.95), {"fighter": false, "nerve": 0.9, "temper": 0.1})
 	var runner: Node3D = await _someone(_on(Vector3(-6, 0, 33), 0.95), {"fighter": false, "nerve": 0.1, "temper": 0.1})
+	var mark: Node3D = await _someone(_on(Vector3(9, 0, -4), 0.95), {"fighter": false, "nerve": 0.95, "temper": 0.9})      # (the one shot at, missed: a metre over their head)
+	mark.flees = false
 	var from := me.global_position + Vector3.UP * 1.3
-	combat.shoot("base:pistol", from, from + Vector3(0.5, 60.0, 0.0), 1, [me.get_rid()])
+	var over: Vector3 = mark.global_position + Vector3.UP * 2.0
+	combat.shoot("base:pistol", from, from + (over - from) * 4.0, 1, [me.get_rid()])
 	await get_tree().physics_frame
 	_say(bold.watching > 0.0 and bold.scared == 0.0 and shy.scared > 0.0, "a pistol (heard to %.0f m) 35 m off: nerve 0.9 stops to watch (%.1f s), nerve 0.1 runs (%.1f s)" % [noise, bold.watching, shy.scared])
 	_say(deaf.reaction == "", "60 m off, past its noise, nobody turns (%s)" % _r(deaf))
 	await _wait(float(crowd_def.get("call_secs", 4.0)) + 0.5)
 	var gheat: float = float(cops.heat.get(1, 0.0)) if cops else -1.0
-	_say(bold.called and gheat >= 1.0, "a shot that hurt nobody, called in by the calm watcher: the player's heat is %.1f (no crime file counts a shot)" % gheat)
+	_say(bold.called and gheat >= 1.0 and mark.health >= 1000.0, "a shot that hurt nobody but was at somebody (a metre over their head), called in by the calm watcher: the player's heat is %.1f (no crime file counts a shot)" % gheat)
 	_say(not runner.called and not shy.called, "the two who ran have not called yet (they run first)")
 	await _wait(float(crowd_def.get("runner_calls", 8.0)) - float(crowd_def.get("call_secs", 4.0)))
 	_say(runner.called and not shy.called, "%.0f s on, the one who ran with temper 0.1 has called from where they ran to; the one with 0.5 has not (%s, %s)" % [float(crowd_def.get("runner_calls", 8.0)), runner.called, shy.called])
 	_say(cops != null and int(cops.stats.get("calls", 0)) - calls_before == 3, "the police have taken 3 calls in all (%d)" % ((int(cops.stats.get("calls", 0)) if cops else 0) - calls_before))
-	for p in [bold, shy, deaf, runner]:
+	for p in [bold, shy, deaf, runner, mark]:
 		p.queue_free()
 	if cops:
 		cops.heat.erase(1)

@@ -46016,7 +46016,6 @@ objects"). A design, written down; **nothing is built and no code changed**. It 
 - The PC, when their jobs come: a look at the seated pose; the hydrant's jet; seat markers in the block
   scenes that have seating built into a model (a pew, a bar's stools, a station hall's bench).
 - One question for walaby, below.
-
 ## Iteration 369 (2026-12-07 14:53): stepping over small things: kerbs, crates, a stair, a beam, with no jump
 
 *Written by Claudia, on the Mac (Bea, the fourth slot).*
@@ -46156,6 +46155,122 @@ made smaller. What changes with the step is which of them are now walked onto:
 **Backlog.** Item 171 done. Possible next: the people on foot stepping the same way (`core/npc.gd`); a step
 pose and foot placement (the PC's, with the figures); a check of the train's and the houseboat's boarding
 with the step.
+
+## Iteration 370 (2026-12-07 14:55): a shot into a hydrant no longer brings the police
+
+*Written by Claudia, on the Mac.*
+
+Item 169 (walaby, 2026-12-07 13:10, playing: "Shooting the fire hydrant produces a police response").
+
+**Why it happened.** It was not the hydrant at all. A hydrant cannot be broken (only the fence among the
+street kinds has `breaks`), so no crime file ever saw it. It was the shot. Since P68 every pedestrian who
+hears a gunshot reacts by nerve and temper (`core/npc.gd` `hear_shot`): the timid run, the bold stop and
+watch, and anyone with temper under the crowd's `calls_below` (0.3, so about three in ten people) phones
+the police about the shooter, the watcher 4 s later, the runner 8 s later once clear (`crowd_called`, which
+puts the player at the response's `called_heat`, the first level). That held for **any** shot a player
+fired within the pistol's 45 m of noise: into a hydrant, a bin, a wall or the sky. On a pavement with a
+few people about, nearly every shot brought a unit.
+
+**The rule now, by the bar.** In the best PS2-era sandbox a shot into scenery frightens people; it becomes
+police business when a person is hurt, or a gun is used on somebody. So a shot is still heard by everyone
+in its noise, and they still run or stop and stare as before. Only **a shot at a person** (it hit one, or
+passed within the crowd file's new `shot_at_within`, 2.5 m, of one) is phoned in. Hurting or killing
+somebody was always a crime on its own (assault, murder), and still is.
+
+### What changed
+
+- `core/combat.gd`: `missed_by(from, ends, exclude)`, how near a shot's lines came to a living person on
+  foot or a player other than the shooter (measured to the body's middle and its chest, so a shot a metre
+  over somebody's head counts as at them). Only a person at least `SHOT_AT_FROM` (1 m) out in front of the
+  muzzle along the shot counts: somebody standing beside or behind the shooter is not shot at. (The first
+  version had no such limit, and the crowd check's pavement showed why it is needed: the person just
+  punched, 1.4 m beside the player, was "near" a shot fired straight up, and was phoned in.) `shoot` passes it to `hear_shot` with every
+  player's shot. A launcher's shell passes the line to where it was aimed. A shot with nobody to blame (an
+  officer's, a burst's) passes INF: it was never phoned in anyway.
+- `core/npc.gd`: `hear_shot(from, radius, by, missed_by = 0.0)`. The watcher's call (`see_fight`, new
+  `tells` argument) and the runner's call (`_runner_call`) happen only if the shot came within
+  `shot_at_within`. The default of 0 and a crowd file without the field keep the old behaviour, so a mod's
+  own `hear_shot` calls and crowds act as before.
+- `mods/base/npcs/pedestrian.json`: `"shot_at_within": 2.5` in the crowd block, and its `about` says why.
+- `tools/scenery_shots.gd` (`-- --host --sceneryshots`, about a minute), new. It is wired in
+  `core/main.gd` (one branch, beside `--crowdfight`), listed in `tools/sweep.json` (break
+  `--scenery-break=calls`) and in `CONTRIBUTING.md`'s table.
+- `tools/crowd_fight.gd`: its part-1 pistol shot went straight up and expected the calm watcher to call.
+  Under the new rule that call should not come, so the shot now passes a metre over the head of somebody
+  standing 9 m off (who is not hurt), and the same three calls are expected. **Changed for the new rule:
+  the same strictness, a different shot.** Its part 2 (real places) still fires into the air and only
+  prints counts; its "have called the police" counts after the gunshot will now read 0 there, as they
+  should.
+
+### Which scenery kinds still raise wanted, and why
+
+Shot with nobody near: none of them, before or after (no listener, no witness). Shot with people about,
+out of the line of fire, after the fix: none of them by the shot. **Breaking** a thing is still a crime
+by walaby's rule of 2026-12-05 ("owned" and "seen" in `crimes/vandalism.json` and
+`crimes/wreck_vehicle.json`): a thing that is the town's, broken where somebody within 25 m (less in fog)
+sees the player, or a patrol or unit is that near. That covers the glass pane prop, a crate or other prop
+that breaks, a wooden fence (`street/fence.json` `breaks`), and a parked car shot until it is wrecked. A
+hydrant, bin, bench, post box, sign, rock, wall, shelter or barrier cannot be broken, so it never counts.
+A shop window (`core/windows.gd`) has no crime file, so breaking one never counts either. A player's own
+spawned thing never counts.
+
+### Verified (this checkout, headless, `--port=24611` and `24617`)
+
+- `--sceneryshots`: **PASS** (twice before the rebase, once after it). 27 things shot: all 24 street kinds
+  but the reeds (which have no solid), plus a glass pane, a litter bin and an empty sedan. The tool checks
+  that each ray landed on the thing. Heat 0.0 alone and 0.0 with the four callers about, 0 calls. A shot
+  into the air: 0 calls. Somebody 1.5 m beside the shooter (they ran) as he shoots the ground 8 m ahead:
+  0 calls. A shot a metre past a person (missed by 1.0 m, not hurt): 4 calls, heat 1.0. The town's glass
+  pane shot to pieces with a witness 8 m off: vandalism, heat 1.0.
+- **It failed first.** On the old `core/npc.gd`, `core/combat.gd` and pedestrian file (put back for one
+  run): `SCENERY: FAIL (29)`. Every kind shot with people about gave "4 calls, crimes counted: Called in"
+  and heat 1.0, the hydrant among them, and so did the shot into the air. With `--scenery-break=calls`
+  (every shot counted as at somebody): `FAIL (29)`, the same. With the in-front rule switched off
+  (`SHOT_AT_FROM` -1000, one run): `FAIL (1)`, somebody beside the shooter, 5 calls.
+- `--police`: **PASS**, 25 verdicts, before and after the rebase (the crime rules for things broken are
+  unchanged: crate and car, owned and seen).
+- `--crowdfight --map=base:region`: **PASS** before the rebase, with the in-front rule and without it
+  (part 1's shot now passes over the mark's head, 3 calls as before). Part 2's counts after the shot into
+  the air: pavement and pub 0 calls, heat 0.0 (before the fix 4 calls on the pavement). The metro
+  platform still gave 2 calls in each of three runs. A print found why: the player is put 1.4 m beside the one
+  punched, and on the platform's edge he dropped about 1.85 m to the track bed. His shot straight up then
+  passed 1.4 m from the chest of the person standing above him on the platform. That is a gun fired past
+  somebody, so the rule is right to count it; the setup is the test's. After the rebase: **PASS**; the pavement and pub 0 calls, the platform 1 (the same cause).
+- Load check: no `ERROR` or `Parse Error`, exit 0, on the merged code: 383 `DUMP` lines after the first
+  rebase, 382 after the second (59 people on the street instead of 60, and different car kinds). (Of the
+  four runs before the rebase: the first printed an import error for `station_open_far.glb`, a model this checkout
+  had not imported yet, and was clean after `--import`; one printed 384, with 61 people on the street
+  instead of 60 and different car kinds: the street's people and cars differ from run to run, and this
+  change spawns nothing.)
+
+### Not verified
+
+- A guest's shot. It goes through the same host code (`combat.fire` calls `shoot` with the guest as
+  `by`, its body excluded), but no two-copy run was made of it. The wanted level a guest sees is the
+  host's, shared as before.
+- Officers. An officer or a patrol car seeing a player shoot at scenery does nothing now, as before (no
+  crime file counts a shot fired). In the bar's game, firing a gun in front of the police is a crime. Put
+  under "Questions for walaby" below.
+- The windowed run, and the look (nothing visible changed).
+
+### A hydrant that bursts
+
+Nothing for it is in the game yet. There is no water jet or hose. The only water-on-fire code is a
+burning car put out when it goes into water (`core/vehicle.gd` `douse`). A hydrant cannot be broken
+(no `breaks` in `street/hydrant.json`), and a car that hits one meets a fixed box. Queued as a
+follow-up under "Back to Claudia": a hydrant shot or rammed bursts, a jet of water for some seconds (the
+look is the PC's), pushing and wetting people, putting out a burning car beside it, then a stump.
+
+### Questions for walaby
+
+- Should firing a gun where an officer or a patrol car sees it raise wanted, even at scenery (as in the
+  bar's game)? Default: no, as now. Only a gun used on somebody, a person hurt, or a thing broken in
+  sight is a crime.
+
+### Backlog
+
+- A hydrant that bursts when shot or rammed (above).
+- The question above, if walaby says yes: a crime file `shot_seen_by_police` with the police's sight.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
@@ -46866,6 +46981,11 @@ with the step.
   The design's rule would let a person carry up to 45 kg, throw up to 12, and only slide or not move the
   rest. Default: both, by a rule "Strong hands" in the rules panel, **on** as shipped, so nothing you
   have now is taken away; switched off, the weights count.
+- **Should firing a gun where the police see it raise wanted, even at scenery?** (Iteration 370, item 169.)
+  Since the hydrant fix, only a gun used on somebody (a shot within 2.5 m of a person out in front), a
+  person hurt, or a thing that is the town's broken in sight is police business. An officer or a patrol
+  car watching a player shoot a hydrant does nothing, as before. In the bar's game, firing in front of the
+  police is a crime. Default: no, as now.
 - **Should a shotgun hurt someone sitting in a car?** (Iteration 351.) Today it does not: each pellet does
   11, and a car door stops any round under 15, so at 2 m all eight stop and the person inside is untouched
   (a pistol round, 25, goes through and does 14). The bar's shotguns kill a driver through the door.
