@@ -420,7 +420,7 @@ else:
         out.append("said  %-9s %s: %s" % ("deck", "no way's stretch on the land reaches into an open stretch's bed or shelf: a way crosses the trench on a deck its whole width (where one does, core/ways.gd lets the way keep its ground and the bed is buried there)", few(on_land)))
     # lore: the map's lore file (a mod's whole one for this map; "adds" files are a game's, not judged here)
     rel = os.path.relpath(os.path.abspath(path), os.path.join(ROOT, "mods")).replace("\\", "/").split("/")
-    map_id = "%s:%s" % (rel[0], os.path.splitext(rel[-1])[0]) if len(rel) >= 3 else ""
+    map_id = "%s:%s" % (rel[0], os.path.splitext(rel[-1])[0]) if len(rel) >= 3 and rel[0] != ".." else ""
     lore, lore_file = None, ""
     for f in sorted(glob.glob(os.path.join(ROOT, "mods", "*", "lore", "*.json")), key=lambda f: ("/base/" not in f.replace("\\", "/"), f)):
         d = json.load(open(f, encoding="utf-8"))
@@ -442,7 +442,11 @@ else:
             unlored.append("%s's stations are %s on the map, %s in the lore" % (name, [t for _, t in mine], [t for _, t in theirs]))
         if not str(e.get("story", "")).strip():
             unlored.append("%s has no story in the lore" % name)
-    if lore is None:
+    if not map_id:
+        # a map outside mods/ (tools/lines.gd's own, written to .test/lines/) is no mod's map, so no
+        # lore can name it: not judged (the sweep's lines check went red on this, Windows 107)
+        skip("lore", "every line has its lore", "%s is in no mod, so no lore file can be for it" % os.path.basename(path))
+    elif lore is None:
         check("lore", "every line has its lore", False, "no lore file for %s" % map_id)
     else:
         check("lore", "every line has its lore, under the same name, with the same stations", not unlored,

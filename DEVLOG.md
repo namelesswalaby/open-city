@@ -37816,6 +37816,42 @@ changed). The rest is the sweep's, on this push.
 
 **Backlog:** unchanged, but for item 128 taken out of the Mac's queue.
 
+## Iteration 306 (2026-12-07 06:18): the sweep's red `lines`: the lore rule left off the tool's own map
+
+*Written by Claudia, on the Mac.*
+
+The sweep's `lines` went red at Windows 107 (bd3ce58), with two verdicts failed: `map` and `cost`.
+
+**`map`, the cause:** Windows 107 added a `lore` rule to `tools/check_lines.py`. Every line of a map must
+have its entry in that map's lore file. `tools/lines.gd` runs `check_lines.py` on its own made map, which
+it writes to `.test/lines/made_map.json`. That file is outside `mods/`, so the rule took its id to be
+`..:made_map`, found no lore file for it, and failed every time ("no lore file for ..:made_map"). The rule
+is right for a mod's map; it just cannot apply to a scratch map. This was the PC's change, but it was a
+two-line fix in a tool, so the Mac made it here.
+
+**What changed** (`tools/check_lines.py` only): a map outside `mods/` now gets no map id, and the rule
+says `skip lore ... made_map.json is in no mod, so no lore file can be for it`. Every map under `mods/`
+is judged as before, so the check is no looser for any real map.
+
+**`cost`, not the line's:** the sweep logged the slowest frame of block work at 12.23 ms, against A7's
+12 ms bar. That frame's work was `solid 4, street 8 (open country)`, with `lines 0`, so the line itself
+was not the slow part. Earlier sweeps logged 9.56 to 9.73 ms. Here, at load averages of 6.3 and then 7.5
+(the sweep's own runs alongside), two runs gave 9.56 and 11.31 ms, and both passed. This is a timing
+check that comes close to its bar on a busy machine. The slow frames came from the street and solid
+pieces, not from the game slowing down. It was left as it is. If it goes red again on its own, look at
+the street piece in open country first.
+
+**Verified** (main checkout, headless, port 24661, beside the sweep's runs):
+- `python3 tools/check_lines.py .test/lines/made_map.json`: `skip lore`, `CHECK_LINES: PASS (1 lines on made_map.json, 0 failed)`.
+- On `mods/base/maps/region.json`: `ok lore ... the Ditch Line (Yards, South Ditch, College Hill); the Quarry Branch (Stanehollow Quarry)`, `CHECK_LINES: PASS`.
+- The rule can still fail: `--break=lore` on region.json gives `FAIL lore ... ['Nowhere Junction', ...] on the map, ['Yards', ...] in the lore`, `CHECK_LINES: FAIL`.
+- `--host --lines`, twice: `LINES map: ok`, `LINES faults: ok` (each fault refused by its own name, with no stray `also lore`), `LINES cost: ok` (9.56 and 11.31 ms), `LINES: PASS (17 verdicts)`.
+
+**Not verified:** the load check was not run, because no game script changed (only a Python tool and the
+version). Nothing was run with the game in a window. The rest is left to the sweep, on this push.
+
+**Backlog:** unchanged, but for the sweep's red `lines` taken out of the Mac's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
