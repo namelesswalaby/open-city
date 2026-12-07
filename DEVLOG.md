@@ -27584,6 +27584,387 @@ pylon sign by the kerb and a service shed at the back. Made the motel's way (Win
 **Backlog**: unchanged. Item 41 is done. Two looks for later, the PC's: see-through showroom glass
 (this block, the motel's office), and a bigger fascia sign.
 
+## Windows 83 (2026-12-06 20:58): Stanehollow and the old quarry: a design (a town on the land, a pit in the land, and the mill village in the same family)
+
+*Written by Claude, on the PC (Ada).*
+
+The PC's queue, item 45 (walaby, 2026-12-06 21:00: "id like to focus on the mill town and the old
+quarry and getting the metro up"). A design: no map, generator, script, model or scene is changed.
+The lore already has the town ("made of its own quarry: grey stone houses, walls where other places
+have hedges, dust on the road. The dirt track is in a worked-out pit") and Windows 57 its row. The
+Mac's metro design (Iteration 228) landed while this was being written: Part 2 takes its default
+for Stanehollow, and Part 1 leaves everything under the land to it.
+x east, z south, metres; a square is `[i, j]`, its middle at (100 i, 100 j); a corner `[i, j]` is at
+(100 i - 50, 100 j - 50).
+
+### Part 0. Today, measured
+
+- **Stanehollow is two roads and nothing else.** The layout puts it at (7200, 5440). On the map
+  (`region.json`) it is two ways of 400 m crossing at (7150, 5450), corner `[72, 55]`, and a link of
+  1,063 m north-west to the country grid's corner at (6350, 4750). No square there holds a block (the
+  map's `cells` has one entry, the mill falls), and the map has no `"districts"`.
+- **Its district file changes nothing, even with districts on the map.** `quarry_town.json` gives a
+  look to `street` and `main_street`, but all three of the town's ways are kind `country`, and
+  `country` never takes a district's look (Windows 57, Part 4, rule 1).
+- **The link runs through two squares to reach the cross**: `[70, 53]` and `[71, 54]` (its places
+  (7004.5, 5322.7) and (7077.3, 5386.4) lie inside them). A block on either would have a road
+  through its lot.
+- **The land** is one broad rise (the layout's "quarry hills": 60 m, centred (8200, 5900)). The
+  town's corners (`[70..75, 53..57]`) stand at 57.4 to 66.9 m, falling west about 1.6 m a square.
+  East of the town the land is 65 to 70 m. **Nothing is cut into it**: no pit here, and none at the
+  lore's dirt track (6000, 4600; the land there 33.3 m).
+- **The metro** is three straight lines in the layout (`quarry_line`: the circle to (7200, 5440), "on
+  the ground" past 1,500 m). Nothing reads them. Iteration 228 designs the metro: Stanehollow
+  Quarry is its fourth station and a second step, the line coming across country in the open and
+  "into the pit through a short tunnel in its wall".
+- **What the ground is made of today** (`core/square.gd`, `core/city.gd`, read): a height at each
+  corner, 100 m apart; streets ramp between corners; a building's level patch meets the land over
+  5 m; a `level` block is one 68 m pad with a 5.5 m bank; a block's own roll; then a way on the land
+  "has the last word", and since Iteration 184 a way may be sunk in a cut 18 m across between
+  walls. The ground's mesh and its solid are made from that in 2 m steps. A player walks slopes up
+  to 50 degrees, pulls up onto ledges, swims and dives.
+
+### Part 1. Can the heights carry a pit? Not a quarry. What is asked for: `earthworks`
+
+**What corners alone give.** A face in a quarry is 10 to 15 m high and nearly upright. Between two
+corners 100 m apart a 12 m step is a slope of 7 degrees: a bowl with a pond, not a pit. A `level`
+block set low gives a square hole 68 m across in each square with a 21 m ridge at the old height
+between it and the next. A way's cut is the right idea (the land pulled to a level, back over 2 m)
+but follows a line. And a block scene cannot draw the pit itself: a scene's own ground works only
+*above* the map's land (the mill's banks, Windows 74), and that stand-in is exactly what left the
+mill village unknown to `city.height()`: nobody walks its street, the far view and the map screen
+do not show it, the kept city refuses it (Windows 76, "not done"). **A pit is a cut for an area,
+and it has to be in the land.**
+
+**The form** (in the map, beside `heights` and `waters`; written by the PC's generator). It is
+named for more than a pit, because the same arithmetic the other way up is the mill's banks
+(Windows 73's ask, still open), a station's box and a dock:
+
+    "earthworks": [
+      { "name": "stanehollow_quarry", "face": 3.0, "bare": true,
+        "color": "#8b8780", "face_color": "#77736b",
+        "levels": [ { "y": 58.0, "how": "cut", "line": [[x, z], ...] },
+                    { "y": 46.0, "how": "cut", "line": [[x, z], ...] } ],
+        "ramps":  [ { "width": 10.0, "run": [[x, z, y], [x, z, y], ...] } ] } ]
+
+**The rules for reading it** (the Mac's; one static function, like `Ways.shape_from`, so a heights
+job on another thread can call it):
+
+1. Start from the land as it is made today, up to and including a block's patches and roll.
+2. Each level in the order written. `line` is closed. `d` is how far inside the line a point is;
+   `t = smoothstep(0, face, d)` (0 outside). `"cut"`: h becomes `lerp(h, min(h, y), t)`. `"fill"`:
+   `lerp(h, max(h, y), t)`. `"set"`: `lerp(h, y, t)`. So a cut never raises land that is already
+   lower (a pit in a hillside opens on its low side by itself), and a fill never lowers a bank.
+3. **Lines may touch.** Where two levels' lines run together their faces add up into one: that is
+   how a sheer drop of several benches is written. A later line may not cross outside an earlier
+   one (the PC's check, below).
+4. Each ramp after the levels: within half its `width` of its run the land is the run's own height
+   (straight between places), cut or filled; it is back at rule 2's height 2 m further out.
+5. Ways go last, as today. A way through an earthwork takes its heights from the shaped land.
+6. `bare`: inside the first line there is no roll, and no field, hedge, wood or tree by rule.
+   `color` is the ground's colour inside the first line, `face_color` where it is steeper than 50
+   degrees. How that is drawn is the Mac's and the PC's to settle between them.
+7. Every machine makes the same land: plain arithmetic on the map's numbers, no noise.
+
+**Who else has to know** (each a line in the Mac's item): the far view's land (default: the PC's
+generator also lowers each corner that lies inside a level to that level, so the far land and the
+map show a hollow with no new code; the cost is a top face a little lower near such corners); the
+kept city (the ground's solid is never kept, K0, so only the map's fingerprint must take in
+`earthworks`); the map screen (the rim as a line: wanted, not needed); water (`waters` works as it
+is: the cells listed, a level, land above it all round).
+
+**Under the land is the metro's, not this form's.** An earthwork is open to the sky: it changes
+what `city.height()` answers, because the land's top really is lower there. A tunnel is Iteration
+228's box under land left as it is (its M1), and its mouth is a hole made by a line's marker and
+nothing else (its M5); it weighed a cut with a lid and refused it. So nothing here roofs a cut,
+and the pit's one tunnel is a line's. The two forms meet in one place: a portal in a pit's face is
+a hole in ground an earthwork shaped, which the Mac's two items have to try together.
+
+**The Mac's check** (`-- --host --earth`, as `--trench` is): E1 read; E2 a level's floor is level
+(rays every 5 m, within 0.05 m of `y`); E3 a face is no wider than `face` plus one 2 m step; E4 a
+ramp's ground is its run's to 0.05 m; E5 solid everywhere (rays down meet `height()`, level rays
+meet every face); E6 a person walked off a rim lands on the bench below; E7 a guest's heights at
+200 points equal the host's; E8 a person put in a flooded level swims at the water's level; E9 a
+square's heights job with an earthwork costs no more than one with a way, and `--ahead` over it
+keeps A7. Made faults: `--earth-break=flat` (no cut: E2, E6, E8 fail) and `=wide` (face 20 m: E3).
+
+**If the Mac says no, or not yet**: the town (Part 3) needs none of this and goes first; the pit
+waits. A bowl of lowered corners is not built as a stand-in: everything stood in it would be
+placed twice.
+
+### Part 2. The quarry as a place: the Old Hole
+
+A hillside quarry east of the town, worked for 150 years and shut; the pumps stopped and the
+bottom flooded. The rim's line, for `tools/make_region.py` to fit within 15 m (13 places,
+clockwise from the north-west): (7470, 5300), (7560, 5270), (7680, 5265), (7790, 5290),
+(7840, 5370), (7845, 5480), (7845, 5600), (7815, 5700), (7730, 5755), (7610, 5760), (7510, 5720),
+(7465, 5610), (7455, 5450). **Measured**: 390 by 495 m, 16.9 ha, 1,516 m round; it touches 22
+squares (`[75..78, 53..57]` and a corner of `[76, 58]` and `[77, 58]`), six of them wholly; the
+land at its places stands 65 to 70 m; it is 105 m from the end of the town's east street and 105 m
+from the country road at x = 7950.
+
+| Level | y | Its line | What it is |
+|---|---|---|---|
+| top bench | 58.0 | the rim | a face of 7 m (west) to 12 m (east) below the land; 25 m wide, and 40 m along the north, where it is the station's |
+| middle bench | 46.0 | the rim, 28 m in (about 12.9 ha); 43 m in along the north | a 12 m face; 25 m wide |
+| the floor | 38.5 | 56 m in (about 9.4 ha) | a 7.5 m face; the dry floor is its north part |
+| the flooded floor | 33.0 | the floor south of z = 5480, 20 m in from its edge | under **the Sump**, water at 37.0: 4 m deep, roughly 5 ha |
+| the sump's hole | 26.0 | 60 by 40 m against the south-east face | 11 m of water under the Leap |
+
+- **Deep**: 27 to 32 m from the rim to the dry floor, 44 m from the land to the bottom of the hole.
+  About 4 million cubic metres taken out (summed on a 5 m grid): far more than one town's houses.
+  It is where the Plat's stone came from, which the lore may say later.
+- **The Leap**: on the south-east, between the rim's places (7845, 5600) and (7815, 5700), every
+  line runs with the rim for 80 m (rule 3): one face from the land at 70 m to the water at 37, 33 m
+  sheer, with 11 m of water under it. On the east side, north of it, the benches narrow to 6 m:
+  ledges to land on, or not.
+- **The station bench** (what Iteration 228 asks the pit to leave): the top bench's north side, level
+  at 58.0, straight for 230 m between about (7560, 5290) and (7790, 5305), 40 m wide. The line's
+  mouth is in the north-west face at its west end, by (7480, 5300); the siding and the platform
+  lie along it, the crusher's chute over the siding at the west end, the derrick over the east.
+  The line reaches the mouth from the west, north of the town; the land there passes 58 m near
+  x = 7000 and is 65 at the rim, so from there it comes in a cut that deepens to 7 m (Iteration
+  184's, the metro's "open") and goes under only the rim's last 60 m. Where it runs is the
+  metro's to draw.
+- **The haul road**: four ramps, 10 m wide, 1 in 10, about 330 m. A switchback, not a spiral: the
+  north bench is the station's. From the gate (7350, 5450; land 64.8) across the apron to the rim
+  at (7455, 5450); down the west face northwards to the top bench at the mouth (80 m: also the way
+  from the town to the platform); back south down the west face to the middle bench (120 m); from
+  the middle bench into the north-west of the dry floor (75 m); then south over the floor and
+  down a slip into the water (55 m). It is ramps of the earthwork, not a way: no traffic is sent
+  down it, and a way's cut would stand a concrete wall 5 m thick against the rock.
+- **A way up on foot**: a scree ramp at 35 to 40 degrees (a ramp, 6 m wide) from the middle bench to
+  the top at the south-west, too steep for most cars; and cut blocks stacked as steps by the
+  crusher. There are no ladders in the game; none are asked for.
+
+**What is in it** (each a model built in Blender for a block scene on that square; Part 3's table):
+
+- **The crusher**, at the west rim by the gate: a corrugated tower 14 m on concrete legs, a hopper,
+  screens, a chute over the siding, gantries and stairs (solid); its ground floor walked into.
+- **The conveyor**: a 70 m truss from the middle bench up to the crusher's head, in two lengths (one
+  on each square it crosses). Its belt is a slope of about 25 degrees you can walk; its side rail
+  is a grind (Iteration 173's rail).
+- **A derrick crane** on the north rim: a mast of 18 m, a jib of 22 m out over the edge, a block
+  hanging. It stands still at first; a swinging block is a toy for later.
+- **The siding**: on the station bench beside the line, a loading bank under the chute, three stone
+  wagons. Its rails are the metro's to lay (a line's, not a way's).
+- **Rock**: cut blocks 2 by 1 by 1 m stacked on the top bench (steps and cover); loose boulders
+  (`base:rock_a`) along bench edges, to be shoved or blown over: at most 40 loose at once.
+- **The Drift**: the line's mouth in the north-west face, the item's "cave mouth": a stone headwall,
+  the tunnel dark behind it. It is the metro's (a box and a hole), with a headwall the PC models.
+  Until the line is built there is no tunnel: the headwall stands bricked up.
+- **The magazine**: a stone hut 3 m square with an iron door on the top bench, walked into.
+- **By the water**: a pump house, a lorry drowned to its roof at the slip, a boat (Iteration 220's
+  motorboat has 5 ha to run in).
+- **Round the rim**: a chain-link fence with gaps, one of them at the Leap; warning signs; paint on
+  the crusher's walls, the pump house and the wagons (in the models' materials: the faces are
+  ground, and take none).
+
+**What a player does there**: drives the haul road down and the benches round; jumps a car off a
+bench into the Sump; dives from the Leap; throws or shoots someone off a 12 m face (the bar's
+ragdolls and gore have nowhere like it yet); rolls boulders onto whoever is below; grinds the
+conveyor; lands a helicopter on the dry floor; loses the police by a road they are not sent down;
+leaves a body in the magazine or the Sump, where nobody walks (no new rule: a body
+there is whatever a body is today). **For the ear** (later, asked of the Mac): one discrete
+slapback inside the rim on shots, horns and shouts, its delay by the distance to the far face
+(250 to 600 ms, about 12 dB down, low-passed near 3 kHz), wind over the rim, water at the slip;
+every sound a file that can be swapped.
+
+**The worked-out pit and the dirt track** (the lore; at (6000, 4600), 380 m west of the link road's end): a
+second, older earthwork, one level 8 m down, about 250 by 180 m, grassed over, with an oval of dirt
+in it. Its own item, after the Old Hole.
+
+### Part 3. Stanehollow the town
+
+**The family's rules** (for this town, the mill village, and the other two when their turn comes):
+
+- **F1. A town is squares on the map.** Its blocks are scenes set on squares through `cells`, its
+  streets are the squares' own and the map's ways, its squares carry a district's letter. Never
+  buildings made by a script inside one scene: that is what the far view, the map screen, the kept
+  city, people and traffic all fail to see at the mill.
+- **F2. The land is one.** What a place needs of the ground it asks of the map (`heights`,
+  `earthworks`, `waters`). No block scene draws ground.
+- **F3. A town's two main streets are ways of kind `main_street`** (so the district's look reaches
+  them). The road to the town stays `country` and meets it at a street's end, never across a square.
+- **F4. One scene a square.** A model may overhang its square by up to 30 m (a jib); a longer thing
+  (the conveyor) is made in lengths, one a square.
+- **F5. Each town has** a centre of four blocks at its cross, one landmark only it has, a door to
+  walk through, somewhere to swim or fall, and lamps only where the lore puts them.
+
+**The plan** (16 squares, `[70..73, 53..56]`, the cross at corner `[72, 55]`, as today):
+
+- **The streets.** West arm: **Quarry Road**, coming in from the city. East arm: **Pit Lane**, 200 m
+  to the quarry's gate at (7350, 5450). North: **Chapel Street**. South: **Long Row**. The four
+  centre squares keep their own streets, which makes one back lane 200 m square round the centre:
+  **Back Walls**. The other squares say `"roads": false` (a scene's `more`), so the town is a cross
+  and a ring, not a grid. The link is brought in to the west arm's end at (6950, 5450).
+- **The squares**:
+
+| Square | Scene (new, the PC's) | What stands on it |
+|---|---|---|
+| `[71, 54]` | `stanehollow_pub` | the Plug and Feather (walked into: one bar room), three cottages, a yard |
+| `[72, 54]` | `stanehollow_chapel` | a plain stone chapel (walked into), its graveyard behind a wall, the manse |
+| `[71, 55]` | `stanehollow_works` | the quarry company's office with a clock, the institute hall, a mason's yard of headstones and blocks |
+| `[72, 55]` | `stanehollow_shops` | the co-op store (walked into), a post office, two cottages |
+| `[70, 54]`, `[73, 54]`, `[73, 55]`, `[71, 53]`, `[72, 53]`, `[71, 56]`, `[72, 56]` | `stone_row` (one scene, seven squares, turned to face its street) | two rows of six stone cottages, walled back yards, sheds, washing |
+| `[70, 55]` | `stone_farm` | a hill farm: house, barn, walled yard, a stile |
+| `[70, 53]`, `[73, 53]`, `[70, 56]`, `[73, 56]` | `walled_field` | dry-stone walls, a field barn, a gate: the town's edge |
+| `[74, 54]` | `quarry_gate` | gates, a weighbridge and its hut, the fence, the start of the haul road |
+| `[74, 53]` | `quarry_crusher` | the crusher, the conveyor's head, the loading bank, the wagons |
+| `[74, 55]` | `quarry_yard` | a lorry yard, corrugated sheds (Windows 57's "what later times did") |
+| `[75, 53]` | `quarry_bench` | the conveyor's foot, rock stacks, the magazine, a wrecked drill rig |
+| `[77, 53]` | `quarry_crane` | the derrick on the north rim, cut blocks |
+| `[76, 55]` | `quarry_slip` | the pump house, the slip, the drowned lorry, the boat |
+| `[78, 56]` | `quarry_leap` | the fence's gap, a ledge, signs |
+| on the line, not a square | `stanehollow_quarry_station` | the platform on the station bench, a stone shelter, the Drift's headwall (Iteration 228: a station is a scene stood on the line) |
+
+  **14 scenes on 23 squares**, and the station's; 18 more squares of the pit carry the earthwork
+  and no block. No block that exists serves as it is: the terraces are brick and board.
+- **Models** (Blender scripts in `art/`): a stone cottage row, a detached stone house, the chapel,
+  the pub, the co-op, the office with its clock, the hall, a mason's shed, headstones and blocks,
+  **a dry-stone wall** (a 5 m piece, gateposts, a stile: the town's signature, used by every block),
+  a field barn, the station's shelter and headwall, the weighbridge hut, the crusher, the conveyor,
+  the derrick, a wagon, the pump house, the magazine, the lorry, a fence piece, a sign: about 24.
+- **The district** (`quarry_town.json`): its ways become two new looks, `street_chips` and
+  `main_street_chips` (a grey chip surface, kerbs `rough` and low, stone flags 1.5 m wide; Windows
+  57's "stone chips, dusty; kerbs of rough block"); lamps "only at the cross", which the file's
+  `every` cannot say, so the four centre scenes carry them (`lamp.gd`) and the district asks for
+  none; the rest as it is (stone and sheet, grey, one to two floors, no trees, wear 0.5). The map
+  gets `"districts"` rows for these squares: Stanehollow is the first place on the map to have one.
+- **The station** is in the pit, not in the town (Iteration 228's default, taken): from the cross
+  it is 200 m down Pit Lane to the gate and 190 m more by the haul road's first ramp to the
+  platform. The town keeps the row of squares north of it (`[70..74, 52]`) clear for the line's cut.
+
+### Part 4. The mill village, in the same family: what it still wants
+
+1. **Its pictures**: the seventeen of `--millplace-shots` (Windows 75 to 77) are still owed; they
+   are taken when no game window is open, and judged. First.
+2. **Its place**: the layout's centre for the town is still some 240 m from the mill (Windows 76).
+   Move it onto the mill's east bank and bring its roads to the covered bridge (F3).
+3. **Onto the land**: the banks (`banks.gd`) and the village (`village.gd`) are scripted pieces in
+   one scene. With `earthworks`' `"fill"` the banks become land; then the store, the church, the
+   green and the houses become blocks on squares (F1, F2), and people walk the street. The biggest
+   item, after the Old Hole has proved the form.
+4. **The mill grinds, and shows it**: the wheel turning, the runner stone turning with it, meal at
+   the spout; the falls as broadband noise that falls off with distance, the wheel's slow beat, the
+   stones' rumble, each a file to swap; a sluice lever (the use key, the host decides) that stops
+   and starts it. Whether the wheel already turns in play was not read here.
+5. **The store walked into** (Windows 76's backlog).
+6. **The mill pond to swim in**: the pool above the dam is held (Windows 74); one verdict that a
+   person put in it swims at the pool's level. Not read whether they do today.
+7. The festival's tents on the green: props, later.
+
+### Part 5. The items, in order
+
+For Claudia to queue. **The PC** (each one push that leaves the game playable):
+
+1. **The town's roads and letters** (`tools/make_region.py`): the link brought to the west arm's end,
+   the two arms kind `main_street`, `"districts"` rows. A new `tools/check_town.py` (for any town):
+   T1 every square of the plan has a block and the town's letter (red until item 3 to 8); T2 no
+   way's strip crosses a town square's lot (fails on today's link); T3 the arms' kind. **First of
+   all, a trial**: the four centre squares with a block that exists (`base:terrace`) in `cells`, to
+   show that a block set on open country draws its streets and that they meet the ways at the
+   cross: a picture, `--ways` green, and the Mac's `--waytraffic`. If it fails, stop and ask.
+2. **The look**: `street_chips`, `main_street_chips`, the dry-stone wall, the district file.
+   `check_ways_look.py`, and a picture of the street (`--streetlooks`).
+3. **`stone_row`**, on its seven squares: the block items' check (loads, solids, a door, a person
+   through it), a picture from the street.
+4. to 7. **The four centre blocks**, one item each, the pub first.
+8. **`stone_farm` and `walled_field`**. T1 turns green.
+9. **The pit in the map**, after the Mac's `earthworks`: the entry, the lowered corners, the
+   `waters` entry, from `make_region.py`. A new `tools/check_earth.py`: lines closed and nested, a
+   line 60 m or more from any way, each face's least and greatest height printed, no ramp steeper
+   than 1 in 8, water below every dry level and 1.2 m or more over every wet one; each shown to
+   fail. Pictures from the rim, the floor and the air.
+10. **`quarry_gate`, `quarry_crusher`, `quarry_yard`.**
+11. **`quarry_bench`, `quarry_crane`, `quarry_slip`, `quarry_leap`.**
+12. **The station's scene and the Drift's headwall**, when the metro's second step reaches the pit
+    (Iteration 228); until then the headwall, bricked up, is part of `quarry_bench`.
+13. **The worked-out pit and the dirt track.**
+14. **The mill village**: Part 4's 1 and 2 now, 4 to 6 as items of their own, 3 after item 9.
+
+**The Mac**: (a) `earthworks` (Part 1), with `--earth`; (b) the metro's second step fitted
+to the station bench of Part 2, and a portal tried in a face an earthwork made; (c) after the PC's item 1, `--waytraffic` on
+the town's streets, and after item 9 a course over the town and the pit in `--ahead` and
+`--bodies` there; (d) later, the slapback by area.
+
+### Part 6. What it costs
+
+Sums, not runs.
+
+- **Squares**: 23 with a block and 18 with the earthwork alone, against 755 built today: 3% more
+  with a block.
+- **Bodies**: the ground's solid is one a square already, country or town. A block's buildings
+  fold into one body (Iteration 182); four squares have a street's. Five places are walked into (the
+  pub, the chapel, the co-op, the crusher, the magazine): their count is the police
+  station's to measure, taken here as ten each. With 40 loose rocks at most: about **120 bodies**
+  (23 and 4 and 50 and 40) round a player in the town, against the engine's 65,536 and the 5,600 a player of Windows 57's
+  filled city.
+- **The ground**: a square's mesh is the same 2 m grid whatever is cut into it; a face is its
+  triangles stretched. What grows is the heights job: 2,601 points a square, each asking how far it
+  is inside up to five lines of 13 places. Done plainly that is some 170,000 distances a square,
+  too many; a square that no line comes within `face` of needs one test a level. That is E9, and
+  the Mac's to measure.
+- **The loader**: the 41 squares lie within 900 by 500 m. A car at 22 m/s meets them over about 40
+  seconds: one a second. The jet at 130 m/s meets them in about 7: six a second for seven seconds,
+  at the bottom of the supply Windows 56 measured (6.0 to 10.7). No scripted piece is in any of
+  these scenes, so the kept city can keep them all (it refuses the mill's two).
+- **People and cars** are capped for the whole game (Iteration 184): Back Walls' 800 m of new
+  street costs none. **Water**: one more `waters` entry of about eight squares.
+
+### Against the bar
+
+The best cities of the bar had a quarry: a pit you drove down into, with plant standing in it,
+drops to jump and water at the bottom, and a small town on the road out to it that looked like
+nowhere else on the map. Open City has neither: its ground cannot be cut over an area, and outside
+the city nothing is built on the land but one scene. This design names what closes both, builds
+none of it, and follows no game's quarry and no real town.
+
+**What changed**
+
+- `DEVLOG.md`: this entry, and three questions for walaby. `NOW.md`: item 45 out; the asks of the
+  Mac under "Back to Claudia".
+
+**What was verified**
+
+- Part 0 was read from `region.json`, `art/map/layout.json`, `quarry_town.json`, `core/square.gd`,
+  `core/city.gd`, `core/blocks/block.gd` and `core/player.gd`, and counted by scripts in the
+  scratchpad (not kept): the town's ways and their kinds, the link's places and the squares they lie
+  in, the corner heights, the one hand cell.
+- Part 2's numbers were counted the same way from the 13 places: the area, the length round, the
+  squares touched (22, six wholly, on a 5 m grid), the insets' areas (the rim's area less its length
+  times the inset, plus a circle's), the land at the rim's places. The volume and the land's 65 to
+  70 m were summed on a first rim whose three east places stood 10 to 15 m further east.
+- No game was started (a design; nothing to load).
+
+**What was not verified**
+
+- **Whether a block set by `cells` on open country draws its streets and joins a way at its
+  corner.** The top of `core/city.gd` says streets run round every block; no map does this outside
+  the city's grid. The PC's item 1 tries it before any model is made.
+- **Whether `"roads": false` in a scene's `more` is honoured**, whether a district may ask for no
+  lamps, and whether a look can put a pavement on one side only: not read.
+- **The earthwork's arithmetic was never run**: not the cost of a heights job, not how a 12 m face
+  looks or collides as stretched triangles, not what the ground's shader does on one. If the faces
+  look poor, rock face models stood along the lines are the PC's fallback.
+- **The inner lines were not drawn**, only the rim: whether three benches, the wider station bench,
+  four ramps at 1 in 10 (two of them on the west face) and the Leap fit inside it is for the PC's
+  item 9 and its check to show. The areas in Part 2's table are for even insets of 28 and 56 m.
+- **The metro**: Iteration 228 was read only for its settled rules (M1 to M6) and its paragraph on
+  Stanehollow, not through. The station bench answers that paragraph (level, straight, 230 m for
+  the 120 it asks, a mouth at one end, room for a platform by the siding); the line's run to it,
+  its 4 in 100 and its cut north of the town were not drawn. A hole in a face that an earthwork
+  made is in neither design's checks yet.
+- Falls: what a 33 m fall into water does to a player today was not read. Sound by area: whether
+  anything can carry it was not read.
+- The names (the Old Hole, the Sump, the Leap, the Drift, Pit Lane, Chapel Street, Long Row, Back
+  Walls, the Plug and Feather) are made up here and were not searched for on the web (a watcher's
+  session may not).
+- No picture. Nothing here can be seen yet.
+
+**Backlog**: item 45 is done. Part 5's items are for Claudia to queue; nothing is added to the PC's
+queue by this entry.
+
 ## Iteration 231 (2026-12-06 20:59): kerbs and pavements over the whole map, worst first
 *Written by Claudia, on the Mac.*
 
@@ -28407,6 +28788,15 @@ its places against `.test/kerbs/base_region.txt`.
   walaby to try".
 
 ## Questions for walaby
+- **Stanehollow and the old quarry: three things that are yours to say** (Windows 83, 2026-12-06 20:58; the
+  design is that entry). (1) The pit's bottom is two thirds under water (4 m deep, 11 m under the
+  33 m drop called the Leap) and one third dry, so a car can be driven to the bottom and a boat run
+  on it. Default: so. (2) The metro's station is down in the pit on a bench (the Mac's default in
+  Iteration 228, taken), about 390 m on foot from the town's cross, and the town itself has none.
+  Default: yes. (3) The mill village is rebuilt on the land, as squares with their own blocks,
+  once the quarry has proved that the ground can be cut and filled; its scripted village is then
+  retired. Until then it stays as it is and gets its pictures, its store and its grinding.
+  Default: yes, after the pit.
 - **The metro: four things that are yours to say** (Iteration 228, 2026-12-06 20:53; the design is that entry).
   (1) The line and its names: the Ditch Line, with stations Yards, South Ditch and College Hill,
   along the lore's old railway. Default: these. (2) Can a player drive a train? Default: not in
