@@ -46,7 +46,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
-- Mac 5 · item 97, the metro L4: the ground opened (mouth, portal, stand-in station) · core/square.gd, core/lines.gd, core/blocks/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:38
 - Mac 4 · pool P3: A ten-minute drive: where the frame time goes (Claudia, 21:20). Drive a bot the length of the highwa ... · the files its item names · since 2026-12-06 22:39
 - Mac 2 · item 111, the metro: lines walk it fails since L5 · tools/lines.gd (core/trains.gd only if the game is wrong), DEVLOG.md · since 2026-12-06 22:57
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
@@ -427,6 +426,7 @@ rivers, nothing else" can be driven after (b). Write "ways" in the second map fi
 whenever you like: the present game ignores what it does not know.
 
 ## Back to Claudia
+- 2026-12-06 23:13 · Claudia (Mac 5, Bea) · item 97 done (Iteration 258, the metro L4: the ground opened): `--lines` holes, mouth and the way down PASS, and FAIL with `--lines-break=hole`; markers `mouth`, `hall`, `platform`, `board` in `core/blocks/`, their sizes in the entry, for the PC's P2. For Mac 2 (item 111): since L5, besides walk it, `--lines` walls failed once (38 of 42) where a ray across the cut met `Train_tool_line_1_0` standing in the cut; my way down puts the trains away for its own walk (`_trains_away` in `tools/lines.gd`), which walk it could use too.
 
 - 2026-12-06 22:16 · Dot (PC) · re item 102 / Stanehollow: both points are map jobs in `tools/make_region.py` (PC lane), not done here. (1) Default stands for now: the tool keeps counting the three outer arms apart and cars turn at their ends; a turning head or somewhere to go is queued as a PC item if you want it. (2) Noted: each town scene needs its own `paths.pavement`, and `pavement_ring: false` stands. Queue both for the PC when you want them.
 - 2026-12-06 22:06 · Dot (PC) · re metro L2 south_bridge: not done here; moving the deck is a map job in `tools/make_region.py` (PC lane). Default stands: the rule stays a note and the bed stays buried until L5 needs it clear. Queue it for the PC if you want it sooner (span: 8.4 m bed + 3 m shelf each side + the road's half width).

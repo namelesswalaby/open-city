@@ -197,6 +197,7 @@ var fault_street_whole := false  # tools/ahead.gd --ahead-fault=street: a square
 var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old with any tool: the lead, the reach and the budget by the second turned off (the loader as before item 8)
 var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
 var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadPool id, "job": its copies and, once done, its "out"}: a square's heights being worked out on another thread (item 23; _heights_start)
+var ground_refused := {}             # L4 (M5): squares whose kept file's ground piece was refused for a line's hole, this run (tools/lines.gd)
 var lines_box_off := OS.get_cmdline_user_args().has("--lines-break=box")   # made fault: no square builds the metro's box (tools/lines.gd's "walk it", "kept" and "cost" must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
@@ -1554,6 +1555,10 @@ func _build_step(k: Vector2i) -> bool:
 				b.erase("ground_task")
 				made = b["ground_job"]["out"]
 			var f = b.get("file")
+			if f != null and not f.ground.is_empty() and not ground_holes(k).is_empty():
+				f = null                 # M5: a square with a hole has its own ground; the kept file's ground piece is refused, built live
+				bake_stats["refused"]["ground: a line's hole"] = int(bake_stats["refused"].get("ground: a line's hole", 0)) + 1
+				ground_refused[k] = true
 			_build_terrain(k, root, made, f.ground if f != null and not f.ground.is_empty() else null)
 		"solid":
 			_build_ground_solid(k, root)
@@ -1645,6 +1650,9 @@ func _build_step(k: Vector2i) -> bool:
 				var made: Dictionary = ways.lines.build_box(k, root, root.position, cell_size)
 				if int(made["pieces"]) > 0:      # (what it made, its time, and whether the rest came from the kept file: tools/lines.gd)
 					root.set_meta("lines_box", made.merged({"from_file": b.get("file") != null, "ms": (Time.get_ticks_usec() - began) / 1000.0}))
+				var more_made: Dictionary = ways.lines.build_stations(k, root, root.position, cell_size)     # L4: the stand-in stations and the portals' headwalls whose place is here
+				if int(more_made["stations"]) + int(more_made["portals"]) > 0:
+					root.set_meta("lines_stations", more_made)
 	var ms := _piece_took(piece, k, began)
 	b["ms"] += ms
 	b["parts"].append("%s %.1f" % [piece, ms])

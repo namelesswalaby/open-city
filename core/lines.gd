@@ -58,7 +58,7 @@ func setup(records: Array, kinds: Dictionary) -> void:
 				var b: Vector3 = line["run"][n + 1]
 				var half := float(box["inside_width"]) / 2.0
 				var r := Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z))).grow(half)
-				_under.append([name, a, b, half, float(box["clear"]), float(box["roof"]), r])
+				_under.append([name, a, b, half, float(box["clear"]), float(box["roof"]), r, line["dist"][n], line["dist"][n + 1]])
 
 
 ## The kind's file for a record's "kind": "base:metro", or "metro" (the last mod's file of
@@ -174,6 +174,10 @@ func nearest(name: String, x: float, z: float) -> Dictionary:
 ## (floor: the rail's floor under the point; roof: the underside of the box's roof). A
 ## station's hall counts too from step L4, when its marker exists.
 func under_at(p: Vector3) -> Dictionary:
+	if not halls.is_empty():
+		var hh := _hall_at(p)
+		if not hh.is_empty():
+			return hh
 	var q := Vector2(p.x, p.z)
 	for u: Array in _under:
 		if not (u[6] as Rect2).has_point(q):
@@ -204,6 +208,7 @@ func under_at(p: Vector3) -> Dictionary:
 ## Built after the square's own pieces whichever way they were made (live or from the kept
 ## file), and never read into the file: core/city.gd's "lines" piece.
 func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dictionary:
+	_make(cell_size)
 	var lo := Vector2(k.x * cell_size - cell_size * 0.5, k.y * cell_size - cell_size * 0.5)
 	var hi := lo + Vector2(cell_size, cell_size)
 	var sq := Rect2(lo, hi - lo)
@@ -220,62 +225,63 @@ func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dicti
 		var t := _clip(Vector2(a3.x, a3.z), Vector2(b3.x, b3.z), lo, hi)
 		if t.is_empty():
 			continue
-		var line: Dictionary = list[u[0]]
-		var form: Dictionary = line["form"]
-		var box: Dictionary = form["box"]
-		var look: Dictionary = form.get("look", {}) if form.get("look") is Dictionary else {}
-		var a := a3.lerp(b3, t[0]) - o
-		var b := a3.lerp(b3, t[1]) - o
-		if a.distance_to(b) < 0.01:
-			continue
-		if pieces == 0:
-			lining.begin(Mesh.PRIMITIVE_TRIANGLES)
-			rails.begin(Mesh.PRIMITIVE_TRIANGLES)
-			body = StaticBody3D.new()
-			body.name = "LineBox"
-		pieces += 1
-		var half := float(box["inside_width"]) * 0.5
-		var clear := float(box["clear"])
-		var wall := float(box["wall"])
-		var roof := float(box["roof"])
-		var z := (b - a).normalized()
-		var x := Vector3(z.z, 0.0, -z.x).normalized()
-		var y := z.cross(x)
-		var basis := Basis(x, y, z)
-		var mid := (a + b) * 0.5
-		var length := a.distance_to(b) + 0.2       # (a little past each end: no seam at a bend's inside)
-		var outer := half * 2.0 + wall * 2.0
-		for part: Array in [[Vector3(outer, wall, length), -y * wall * 0.5], [Vector3(wall, clear, length), x * (half + wall * 0.5) + y * clear * 0.5],
-				[Vector3(wall, clear, length), -x * (half + wall * 0.5) + y * clear * 0.5], [Vector3(outer, roof, length), y * (clear + roof * 0.5)]]:
-			var shape := BoxShape3D.new()
-			shape.size = part[0]
-			var cs := CollisionShape3D.new()
-			cs.shape = shape
-			cs.transform = Transform3D(basis, mid + part[1])
-			body.add_child(cs)
-			shapes += 1
-		# The lining, seen from inside: the floor, the two walls, the roof's underside.
-		var bed := Color(str(look.get("bed_color", "#57524a")))
-		var side := Color(str(look.get("wall_color", "#8a877f")))
-		var c := [a - x * half, a + x * half, b + x * half, b - x * half]     # the floor's corners
-		_quad(lining, c[0], c[1], c[2], c[3], y, bed)
-		_quad(lining, c[1], c[1] + y * clear, c[2] + y * clear, c[2], -x, side)
-		_quad(lining, c[3], c[3] + y * clear, c[0] + y * clear, c[0], x, side)
-		_quad(lining, c[3] + y * clear, c[2] + y * clear, c[1] + y * clear, c[0] + y * clear, -y, side)
-		# The rails: each track's two, 7 cm wide and 15 cm high, their tops and both faces.
-		var steel := Color(str(look.get("rail_color", "#6f6e6a")))
-		var tracks := int(form.get("tracks", 2))
-		var apart := float(form.get("track_apart", 3.6))
-		var gauge := float(form.get("track_gauge", 1.435))
-		for n in tracks:
-			var at := (n - (tracks - 1) * 0.5) * apart
-			for s: float in [-0.5, 0.5]:
-				var r := x * (at + s * gauge)
-				var w := x * 0.035
-				var h := y * 0.15
-				_quad(rails, a + r - w + h, a + r + w + h, b + r + w + h, b + r - w + h, y, steel)
-				_quad(rails, a + r - w, a + r - w + h, b + r - w + h, b + r - w, -x, steel)
-				_quad(rails, b + r + w, b + r + w + h, a + r + w + h, a + r + w, x, steel)
+		for tt: Array in _carved(u, t):
+			var line: Dictionary = list[u[0]]
+			var form: Dictionary = line["form"]
+			var box: Dictionary = form["box"]
+			var look: Dictionary = form.get("look", {}) if form.get("look") is Dictionary else {}
+			var a := a3.lerp(b3, tt[0]) - o
+			var b := a3.lerp(b3, tt[1]) - o
+			if a.distance_to(b) < 0.01:
+				continue
+			if pieces == 0:
+				lining.begin(Mesh.PRIMITIVE_TRIANGLES)
+				rails.begin(Mesh.PRIMITIVE_TRIANGLES)
+				body = StaticBody3D.new()
+				body.name = "LineBox"
+			pieces += 1
+			var half := float(box["inside_width"]) * 0.5
+			var clear := float(box["clear"])
+			var wall := float(box["wall"])
+			var roof := float(box["roof"])
+			var z := (b - a).normalized()
+			var x := Vector3(z.z, 0.0, -z.x).normalized()
+			var y := z.cross(x)
+			var basis := Basis(x, y, z)
+			var mid := (a + b) * 0.5
+			var length := a.distance_to(b) + 0.2       # (a little past each end: no seam at a bend's inside)
+			var outer := half * 2.0 + wall * 2.0
+			for part: Array in [[Vector3(outer, wall, length), -y * wall * 0.5], [Vector3(wall, clear, length), x * (half + wall * 0.5) + y * clear * 0.5],
+					[Vector3(wall, clear, length), -x * (half + wall * 0.5) + y * clear * 0.5], [Vector3(outer, roof, length), y * (clear + roof * 0.5)]]:
+				var shape := BoxShape3D.new()
+				shape.size = part[0]
+				var cs := CollisionShape3D.new()
+				cs.shape = shape
+				cs.transform = Transform3D(basis, mid + part[1])
+				body.add_child(cs)
+				shapes += 1
+			# The lining, seen from inside: the floor, the two walls, the roof's underside.
+			var bed := Color(str(look.get("bed_color", "#57524a")))
+			var side := Color(str(look.get("wall_color", "#8a877f")))
+			var c := [a - x * half, a + x * half, b + x * half, b - x * half]     # the floor's corners
+			_quad(lining, c[0], c[1], c[2], c[3], y, bed)
+			_quad(lining, c[1], c[1] + y * clear, c[2] + y * clear, c[2], -x, side)
+			_quad(lining, c[3], c[3] + y * clear, c[0] + y * clear, c[0], x, side)
+			_quad(lining, c[3] + y * clear, c[2] + y * clear, c[1] + y * clear, c[0] + y * clear, -y, side)
+			# The rails: each track's two, 7 cm wide and 15 cm high, their tops and both faces.
+			var steel := Color(str(look.get("rail_color", "#6f6e6a")))
+			var tracks := int(form.get("tracks", 2))
+			var apart := float(form.get("track_apart", 3.6))
+			var gauge := float(form.get("track_gauge", 1.435))
+			for n in tracks:
+				var at := (n - (tracks - 1) * 0.5) * apart
+				for s: float in [-0.5, 0.5]:
+					var r := x * (at + s * gauge)
+					var w := x * 0.035
+					var h := y * 0.15
+					_quad(rails, a + r - w + h, a + r + w + h, b + r + w + h, b + r - w + h, y, steel)
+					_quad(rails, a + r - w, a + r - w + h, b + r - w + h, b + r - w, -x, steel)
+					_quad(rails, b + r + w, b + r + w + h, a + r + w + h, a + r + w, x, steel)
 	if pieces == 0:
 		return {"pieces": 0, "shapes": 0, "surfaces": 0}
 	var holder := Node3D.new()
@@ -296,6 +302,30 @@ func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dicti
 	holder.add_child(body)
 	root.add_child(holder)
 	return {"pieces": pieces, "shapes": shapes, "surfaces": mesh.get_surface_count()}
+
+
+## The parts of [t0, t1] of an under stretch `u` where its box is built: a station's hall stands
+## in the rest (L4).
+func _carved(u: Array, t: Array) -> Array:
+	var out: Array = [t]
+	var da: float = u[7]
+	var db: float = u[8]
+	if db - da <= 0.0:
+		return out
+	for c: Array in _carve.get(u[0], []):
+		var c0 := (float(c[0]) - da) / (db - da)
+		var c1 := (float(c[1]) - da) / (db - da)
+		var next: Array = []
+		for piece: Array in out:
+			if c1 <= piece[0] or c0 >= piece[1]:
+				next.append(piece)
+				continue
+			if c0 > piece[0]:
+				next.append([piece[0], c0])
+			if c1 < piece[1]:
+				next.append([c1, piece[1]])
+		out = next
+	return out
 
 
 ## Two triangles, a b c d round, facing `n`.
@@ -329,3 +359,435 @@ static func _clip(a: Vector2, b: Vector2, lo: Vector2, hi: Vector2) -> Array:
 		if t0 > t1:
 			return []
 	return [t0, t1]
+
+
+# --- L4: the ground opened (M5), the portal, and the stations ---
+#
+# Holes come from the map's lines and nothing else: a station's `mouth` markers and each portal
+# (an under stretch meeting an open one). Every 2 m square of the ground whose middle is inside a
+# hole is left out, drawn and solid (core/square.gd, ground_holes); what stands in the hole (the
+# stair's surround, the portal's headwall) reaches 1.5 m past it. A station is the scene of its
+# block (mods/<mod>/blocks/<name>.tscn, with core/blocks/ mouth, hall, platform and board) if one
+# exists, else a stand-in of plain grey boxes from the kind's "stand_in". Worked out the first time
+# a square asks (the stand-in's stair reaches the land, so the land must be there to ask): `land`.
+
+const MARKER_KINDS := ["mouth", "hall", "platform", "board"]
+
+## The land's top at (x, z) (the city's height): set by the city before the first square asks.
+var land: Callable
+var _made := false
+## Each station read: {line, name, block, source ("scene <path>", "stand-in", or "open: none"),
+## xf (world: origin on the rail's floor at its place, +z along the line), k (its square), drop,
+## markers: {mouth: [...], hall: [...], platform: [...], board: [...]} each {at (station space), size}}
+var stations: Array = []
+## Each hole: {kind ("mouth" or "portal"), of, c: Vector2, ax, az (unit across and along), half:
+## Vector2 (across, along), aabb: Rect2}
+var holes: Array = []
+## Each hall, for under_at: {line, station, xf (world), inv, size, stair: {} or {x0, x1, z0, z1, y0, slope, top}}
+var halls: Array = []
+## Each portal: {line, xf (world: origin on the floor at the portal, +z into the box), reach, past, k}
+var portals: Array = []
+## line -> [[from, to], ...] metres along it where its box is not built (a station's hall stands there)
+var _carve: Dictionary = {}
+
+
+func _make(cell_size: float) -> void:
+	if _made or not land.is_valid():
+		return
+	_made = true
+	for name: String in list:
+		var line: Dictionary = list[name]
+		var form: Dictionary = line["form"]
+		var box: Dictionary = form["box"]
+		var run: PackedVector3Array = line["run"]
+		# portals: an under stretch's end that meets an open one
+		var pf: Dictionary = form.get("portal", {}) if form.get("portal") is Dictionary else {}
+		var reach := float(pf.get("reach", 12.0))
+		var past := float(pf.get("past", 1.5))
+		var lie: Array = line["lie"]
+		for i in lie.size():
+			if lie[i][0] != "under":
+				continue
+			for end: Array in [[i - 1, int(lie[i][1]), 1], [i + 1, int(lie[i][2]), -1]]:
+				if end[0] < 0 or end[0] >= lie.size() or lie[end[0]][0] != "open":
+					continue
+				var at: Vector3 = run[end[1]]
+				var into: Vector3 = run[end[1] + end[2]] - at
+				into.y = 0.0
+				var xf := _frame(at, into)
+				portals.append({"line": name, "xf": xf, "reach": reach, "past": past, "k": Vector2i(roundi(at.x / cell_size), roundi(at.z / cell_size))})
+				var half := float(box["inside_width"]) * 0.5 + float(box["wall"]) + past
+				_hole("portal", name, xf * Vector3(0.0, 0.0, reach * 0.5), xf.basis, Vector2(half, reach * 0.5))
+		# stations
+		for st: Dictionary in line["stations"]:
+			var n := int(st["at"])
+			var a: Vector3 = run[maxi(n - 1, 0)]
+			var b: Vector3 = run[mini(n + 1, run.size() - 1)]
+			var xf := _frame(run[n], Vector3(b.x - a.x, 0.0, b.z - a.z))
+			var made := {"line": name, "name": st["name"], "block": st["block"], "xf": xf, "k": Vector2i(roundi(run[n].x / cell_size), roundi(run[n].z / cell_size)),
+				"drop": 0.0, "markers": {"mouth": [], "hall": [], "platform": [], "board": []}, "stand": {}}
+			var path := _scene_path(str(st["block"]))
+			if path != "":
+				made["source"] = "scene " + path
+				_read_scene(made, path)
+			elif lie_at(name, float(st["dist"])) != "under":
+				made["source"] = "open: none"          # (an open station's stand-in is not made: Part 5's station_open is the PC's)
+			else:
+				made["source"] = "stand-in"
+				_stand_in(made, form)
+			stations.append(made)
+			for m: Dictionary in made["markers"]["mouth"]:
+				var at: Transform3D = xf * m["at"]
+				_hole("mouth", made["name"], at.origin, at.basis, m["size"] * 0.5)
+			for m: Dictionary in made["markers"]["hall"]:
+				var at: Transform3D = xf * m["at"]
+				var hall := {"line": name, "station": made["name"], "xf": at, "inv": at.affine_inverse(), "size": m["size"], "stair": made["stand"].get("stair", {}),
+					"ramp": float(made["stand"].get("ramp", 0.0)), "gap": float(made["stand"].get("gap", 0.0))}
+				halls.append(hall)
+				# the line's box is not built where the hall stands: the stretch of it the hall's length covers
+				var mid := nearest(name, at.origin.x, at.origin.z)
+				_carve[name] = _carve.get(name, []) + [[float(mid["along"]) - m["size"].z * 0.5, float(mid["along"]) + m["size"].z * 0.5]]
+
+
+## A frame on the ground: origin `at`, +z along `along` (flat), +x to its right (as build_box's x).
+static func _frame(at: Vector3, along: Vector3) -> Transform3D:
+	var z := along.normalized() if along.length() > 0.001 else Vector3.BACK
+	var x := Vector3(z.z, 0.0, -z.x)
+	return Transform3D(Basis(x, Vector3.UP, z), at)
+
+
+func _hole(kind: String, of: String, c: Vector3, basis: Basis, half: Vector2) -> void:
+	var ax := Vector2(basis.x.x, basis.x.z).normalized()
+	var az := Vector2(basis.z.x, basis.z.z).normalized()
+	var c2 := Vector2(c.x, c.z)
+	var r := Rect2(c2, Vector2.ZERO)
+	for s: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
+		r = r.expand(c2 + ax * half.x * s.x + az * half.y * s.y)
+	holes.append({"kind": kind, "of": of, "c": c2, "ax": ax, "az": az, "half": half, "aabb": r})
+
+
+## Is (x, z) inside a hole? The hole, or {}.
+func hole_at(x: float, z: float) -> Dictionary:
+	var q := Vector2(x, z)
+	for h: Dictionary in holes:
+		if not (h["aabb"] as Rect2).has_point(q):
+			continue
+		var d: Vector2 = q - h["c"]
+		if absf(d.dot(h["ax"])) <= h["half"].x and absf(d.dot(h["az"])) <= h["half"].y:
+			return h
+	return {}
+
+
+## M5: which of square k's 2 m ground squares a hole leaves out: {quad index (j * quads + i): true},
+## quads = cell_size / step a side, each quad's middle tested. {} for a square no hole reaches.
+func holes_quads(k: Vector2i, cell_size: float, step: float) -> Dictionary:
+	_make(cell_size)
+	var out := {}
+	var lo := Vector2(k.x * cell_size - cell_size * 0.5, k.y * cell_size - cell_size * 0.5)
+	var sq := Rect2(lo, Vector2(cell_size, cell_size))
+	var mine: Array = holes.filter(func(h): return (h["aabb"] as Rect2).intersects(sq))
+	if mine.is_empty():
+		return out
+	var quads := int(cell_size / step)
+	for h: Dictionary in mine:
+		var r: Rect2 = (h["aabb"] as Rect2).intersection(sq)
+		var i0 := clampi(floori((r.position.x - lo.x) / step) - 1, 0, quads - 1)
+		var i1 := clampi(ceili((r.end.x - lo.x) / step) + 1, 0, quads - 1)
+		var j0 := clampi(floori((r.position.y - lo.y) / step) - 1, 0, quads - 1)
+		var j1 := clampi(ceili((r.end.y - lo.y) / step) + 1, 0, quads - 1)
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var d: Vector2 = lo + Vector2((i + 0.5) * step, (j + 0.5) * step) - h["c"]
+				if absf(d.dot(h["ax"])) <= h["half"].x and absf(d.dot(h["az"])) <= h["half"].y:
+					out[j * quads + i] = true
+	return out
+
+
+## The scene of a station's block ("base:station_under" -> res://mods/base/blocks/station_under.tscn), or "".
+static func _scene_path(block: String) -> String:
+	if block == "" or not block.contains(":"):
+		return ""
+	var path := "res://mods/%s/blocks/%s.tscn" % [block.get_slice(":", 0), block.get_slice(":", 1)]
+	return path if ResourceLoader.exists(path) else ""
+
+
+## The markers of a station's scene (core/blocks/ mouth, hall, platform, board), in the station's space.
+func _read_scene(made: Dictionary, path: String) -> void:
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return
+	var top := packed.instantiate()
+	var stack: Array = [[top, Transform3D()]]
+	while not stack.is_empty():
+		var it: Array = stack.pop_back()
+		var node: Node = it[0]
+		var at: Transform3D = it[1]
+		for c in node.get_children():
+			var cat: Transform3D = at * (c as Node3D).transform if c is Node3D else at
+			if c.has_method("marker"):
+				var m: Dictionary = c.marker(cat)
+				if str(m.get("kind", "")) in MARKER_KINDS:
+					made["markers"][m["kind"]].append(m)
+			stack.append([c, cat])
+	var more = top.get("more")
+	made["drop"] = float(top.get_meta("drop", more.get("drop", 0.0) if more is Dictionary else 0.0))
+	top.free()
+
+
+## The stand-in's markers, from the kind's "stand_in" and the land at the stair's top.
+func _stand_in(made: Dictionary, form: Dictionary) -> void:
+	var s: Dictionary = form.get("stand_in", {})
+	var hs: Array = s.get("hall", [14.4, 5.0, 80.0])
+	var hall := Vector3(float(hs[0]), float(hs[1]), float(hs[2]))
+	var pl: Dictionary = s.get("platform", {})
+	var edge := float(pl.get("edge", 4.2))
+	var width := float(pl.get("width", 3.0))
+	var ph := float(pl.get("height", 1.0))
+	var ramp := float(pl.get("end_ramp", 4.0))
+	var gap := float(pl.get("end_clear", 2.0))
+	var sr: Dictionary = s.get("stair", {})
+	var sw := float(sr.get("width", width))
+	var slope := float(sr.get("slope", 0.5))
+	var z0 := float(sr.get("from", 8.0))
+	var margin := float(s.get("margin", 1.2))
+	var xf: Transform3D = made["xf"]
+	var x0 := edge + (width - sw) * 0.5
+	var x1 := x0 + sw
+	# the stair's top: on the land over its far end (the stand-in's stair reaches the land; the PC's scene says its drop)
+	var guess := xf * Vector3((x0 + x1) * 0.5, 0.0, z0 + 10.0)
+	var top := float(land.call(guess.x, guess.z)) - xf.origin.y
+	var run := maxf(top - ph, 0.5) / slope
+	var z1 := z0 + run
+	var far := xf * Vector3((x0 + x1) * 0.5, 0.0, z1)
+	top = float(land.call(far.x, far.z)) - xf.origin.y       # (once more, at the top it now reaches)
+	run = maxf(top - ph, 0.5) / slope
+	z1 = z0 + run
+	made["drop"] = top                  # (the surround's top is level with the land there: no edge to trip on, the player does not step up)
+	made["stand"] = {"hall": hall, "edge": edge, "width": width, "ph": ph, "ramp": ramp, "gap": gap, "margin": margin, "surround": float(s.get("surround", 1.5)),
+		"color": str(s.get("color", "#9a9a98")), "board_color": str(s.get("board_color", "#202326")),
+		"stair": {"x0": x0, "x1": x1, "z0": z0, "z1": z1, "y0": ph, "slope": slope, "top": top}}
+	var mk: Dictionary = made["markers"]
+	mk["hall"].append({"kind": "hall", "at": Transform3D(), "size": hall})
+	var flat := hall.z - (ramp + gap) * 2.0
+	mk["platform"].append({"kind": "platform", "at": Transform3D(Basis(), Vector3(edge, ph, 0.0)), "size": Vector2(flat, width)})
+	mk["platform"].append({"kind": "platform", "at": Transform3D(Basis(Vector3.UP, PI), Vector3(-edge, ph, 0.0)), "size": Vector2(flat, width)})
+	mk["mouth"].append({"kind": "mouth", "at": Transform3D(Basis(), Vector3((x0 + x1) * 0.5, top, (z0 + z1) * 0.5)), "size": Vector2(sw + margin * 2.0, run + margin * 2.0)})
+	for sgn: float in [1.0, -1.0]:
+		mk["board"].append({"kind": "board", "at": Transform3D(Basis(Vector3.UP, PI * 0.5 * sgn), Vector3(-sgn * (hall.x * 0.5 - 0.06), ph + 2.4, -hall.z * 0.25)), "size": Vector2(2.0, 0.6)})
+
+
+## The stations and portal pieces whose place is in square k, under the square's `Lines` child
+## (made if the box did not make one). {stations, portals, shapes}.
+func build_stations(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dictionary:
+	_make(cell_size)
+	var said := {"stations": 0, "portals": 0, "shapes": 0}
+	var holder: Node3D = null
+	for p: Dictionary in portals:
+		if p["k"] != k:
+			continue
+		holder = _holder(root, holder)
+		said["shapes"] += _build_portal(p, holder, o)
+		said["portals"] += 1
+	for s: Dictionary in stations:
+		if s["k"] != k or s["stand"].is_empty():
+			continue                  # (a scene's station: P2's, stood by the block reader when it lands; not built here yet)
+		holder = _holder(root, holder)
+		said["shapes"] += _build_stand_in(s, holder, o)
+		said["stations"] += 1
+	return said
+
+
+static func _holder(root: Node3D, holder: Node3D) -> Node3D:
+	if holder != null:
+		return holder
+	holder = root.get_node_or_null("Lines")
+	if holder == null:
+		holder = Node3D.new()
+		holder.name = "Lines"
+		root.add_child(holder)
+	return holder
+
+
+## A box `size` placed by `at` (its middle and turn, in the holder's space): solid in `body` unless
+## body is null, drawn with outward faces into `st`.
+static func _part(st: SurfaceTool, body: StaticBody3D, at: Transform3D, size: Vector3, col: Color) -> int:
+	var h := size * 0.5
+	var bx := at.basis
+	for f: Array in [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD], [Vector3.UP, Vector3.BACK, Vector3.RIGHT],
+			[Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT], [Vector3.BACK, Vector3.UP, Vector3.LEFT], [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]]:
+		var n: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var c := n * h
+		var uu := u * h
+		var vv := v * h
+		_quad(st, at * (c - uu - vv), at * (c - uu + vv), at * (c + uu + vv), at * (c + uu - vv), (bx * n).normalized(), col)
+	if body == null:
+		return 0
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.transform = at
+	body.add_child(cs)
+	return 1
+
+
+## A box from lo to hi in a frame `f` (the holder's space).
+static func _span(st: SurfaceTool, body: StaticBody3D, f: Transform3D, lo: Vector3, hi: Vector3, col: Color) -> int:
+	return _part(st, body, Transform3D(f.basis, f * ((lo + hi) * 0.5)), (hi - lo).abs(), col)
+
+
+static func _commit(st: SurfaceTool, name: String, holder: Node3D, body: StaticBody3D) -> void:
+	var mesh := ArrayMesh.new()
+	st.commit(mesh)
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.9
+	if mesh.get_surface_count() > 0:
+		mesh.surface_set_material(0, m)
+	var mi := MeshInstance3D.new()
+	mi.name = name
+	mi.mesh = mesh
+	holder.add_child(mi)
+	if body != null:
+		holder.add_child(body)
+
+
+## The portal's stand-in headwall (P3 is its look): a slab over the box's roof and a block each
+## side of the box, along the hole and 1.5 m past it, so the ragged edge of the ground is hidden.
+func _build_portal(p: Dictionary, holder: Node3D, o: Vector3) -> int:
+	var form: Dictionary = list[p["line"]]["form"]
+	var box: Dictionary = form["box"]
+	var pf: Dictionary = form.get("portal", {}) if form.get("portal") is Dictionary else {}
+	var col := Color(str(pf.get("color", "#8f8d88")))
+	var f: Transform3D = p["xf"]
+	f.origin -= o
+	var inner := float(box["inside_width"]) * 0.5 + float(box["wall"])
+	var top := float(box["clear"]) + float(box["roof"])
+	var out := inner + float(p["past"]) * 2.0
+	var z1 := float(p["reach"]) + float(p["past"])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var body := StaticBody3D.new()
+	body.name = "PortalWall"
+	var n := 0
+	n += _span(st, body, f, Vector3(-out, top, 0.0), Vector3(out, top + 0.5, z1), col)
+	n += _span(st, body, f, Vector3(inner, -0.5, 0.0), Vector3(out, top, z1), col)
+	n += _span(st, body, f, Vector3(-out, -0.5, 0.0), Vector3(-inner, top, z1), col)
+	_commit(st, "Portal", holder, body)
+	return n
+
+
+## The stand-in station: the hall (floor, walls, roof open over the stair, the ends round the
+## box's opening), two platforms with a ramp at each end, the stair up to the land, its well's
+## walls and the surround on the street, and the boards.
+func _build_stand_in(s: Dictionary, holder: Node3D, o: Vector3) -> int:
+	var d: Dictionary = s["stand"]
+	var form: Dictionary = list[s["line"]]["form"]
+	var box: Dictionary = form["box"]
+	var col := Color(str(d["color"]))
+	var f: Transform3D = s["xf"]
+	f.origin -= o
+	var hall: Vector3 = d["hall"]
+	var w := hall.x * 0.5
+	var c := hall.y
+	var l := hall.z * 0.5
+	var t := float(box["wall"])
+	var r := float(box["roof"])
+	var bi := float(box["inside_width"]) * 0.5
+	var edge: float = d["edge"]
+	var pw: float = d["width"]
+	var ph: float = d["ph"]
+	var ramp: float = d["ramp"]
+	var gap: float = d["gap"]
+	var sr: Dictionary = d["stair"]
+	var x0: float = sr["x0"]
+	var x1: float = sr["x1"]
+	var z0: float = sr["z0"]
+	var z1: float = sr["z1"]
+	var top: float = sr["top"]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var body := StaticBody3D.new()
+	body.name = "Station"
+	var n := 0
+	n += _span(st, body, f, Vector3(-w - t, -t, -l), Vector3(w + t, 0.0, l), col)                 # the floor
+	for sg: float in [1.0, -1.0]:
+		n += _span(st, body, f, Vector3(sg * w, 0.0, -l), Vector3(sg * (w + t), c, l), col)     # the side walls
+		for e: float in [1.0, -1.0]:                                                             # the ends, round the box's opening
+			n += _span(st, body, f, Vector3(sg * bi, 0.0, e * l), Vector3(sg * (w + t), c + r, e * (l + t)), col)
+		# the platforms, flat, and the ramp down to the floor at each end
+		var flat := l - ramp - gap        # (and the floor clear past each ramp's foot, to the hall's end: a way off the track onto it)
+		n += _span(st, body, f, Vector3(sg * edge, 0.0, -flat), Vector3(sg * (edge + pw), ph, flat), col)
+		for e: float in [1.0, -1.0]:
+			var len := sqrt(ramp * ramp + ph * ph)
+			var b := Basis(Vector3.RIGHT, atan2(ph, ramp) * e)          # (its top falls from the platform's end to the floor at the hall's end)
+			var mid := Vector3(sg * (edge + pw * 0.5), ph * 0.5, e * (flat + ramp * 0.5)) + b * Vector3(0.0, -0.15, 0.0)
+			n += _part(st, body, Transform3D(f.basis * b, f * mid), Vector3(pw, 0.3, len), col)
+	for e: float in [1.0, -1.0]:
+		n += _span(st, body, f, Vector3(-bi, float(box["clear"]), e * l), Vector3(bi, c + r, e * (l + t)), col)   # the lintel over the box's opening
+	# the roof, open over the stair
+	n += _span(st, body, f, Vector3(-w - t, c, -l), Vector3(w + t, c + r, z0), col)
+	n += _span(st, body, f, Vector3(-w - t, c, z1), Vector3(w + t, c + r, l), col)
+	n += _span(st, body, f, Vector3(-w - t, c, z0), Vector3(x0, c + r, z1), col)
+	n += _span(st, body, f, Vector3(x1, c, z0), Vector3(w + t, c + r, z1), col)
+	# the stair: a ramp underfoot, from the platform up to the street
+	var rise: float = top - ph
+	var len2 := sqrt((z1 - z0) * (z1 - z0) + rise * rise)
+	var b2 := Basis(Vector3.RIGHT, -atan2(rise, z1 - z0))
+	var mid2 := Vector3((x0 + x1) * 0.5, (ph + top) * 0.5, (z0 + z1) * 0.5) + b2 * Vector3(0.0, -0.15, 0.0)
+	var stair := StaticBody3D.new()
+	stair.name = "StationStair"
+	var sst := SurfaceTool.new()
+	sst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	n += _part(sst, stair, Transform3D(f.basis * b2, f * mid2), Vector3(x1 - x0, 0.3, len2), col.darkened(0.15))
+	# the well's walls, up to the street, and the surround on it: 1.5 m past the hole on every side
+	var m: float = d["margin"]
+	var sur: float = d["surround"]
+	n += _span(st, body, f, Vector3(x0 - 0.25, ph, z0), Vector3(x0, top, z1), col)
+	n += _span(st, body, f, Vector3(x1, c + r, z0), Vector3(x1 + 0.25, top, z1), col)
+	var ox0 := x0 - m - sur
+	var ox1 := x1 + m + sur
+	var oz0 := z0 - m - sur
+	var oz1 := z1 + m + sur
+	var surround := StaticBody3D.new()
+	surround.name = "StationSurround"
+	var ust := SurfaceTool.new()
+	ust.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for part: Array in [[Vector3(ox0, top - 0.6, oz0), Vector3(x0 - 0.25, top, oz1)], [Vector3(x1 + 0.25, top - 0.6, oz0), Vector3(ox1, top, oz1)],
+			[Vector3(x0 - 0.25, top - 0.6, oz0), Vector3(x1 + 0.25, top, z0)], [Vector3(x0 - 0.25, top - 0.6, z1), Vector3(x1 + 0.25, top, oz1)]]:
+		n += _span(ust, surround, f, part[0], part[1], col)
+	# the boards (dark panels, not solid: L5 writes on them)
+	var bst := SurfaceTool.new()
+	bst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for bm: Dictionary in s["markers"]["board"]:
+		var at: Transform3D = f * (bm["at"] as Transform3D)
+		_part(bst, null, at, Vector3(bm["size"].x, bm["size"].y, 0.08), Color(str(d["board_color"])))
+	_commit(st, "Station", holder, body)
+	_commit(sst, "Stair", holder, stair)
+	_commit(ust, "Surround", holder, surround)
+	_commit(bst, "Boards", holder, null)
+	return n
+
+
+## Under a station's hall (or on its stair, in the well): {line, station, floor, roof}, else {}.
+func _hall_at(p: Vector3) -> Dictionary:
+	for h: Dictionary in halls:
+		var q: Vector3 = (h["inv"] as Transform3D) * p
+		var size: Vector3 = h["size"]
+		if absf(q.z) > size.z * 0.5 or absf(q.x) > size.x * 0.5:
+			continue
+		var fl := 0.0
+		var roof := size.y
+		var sr: Dictionary = h["stair"]
+		var on_stair: bool = not sr.is_empty() and q.x >= float(sr["x0"]) and q.x <= float(sr["x1"]) and q.z >= float(sr["z0"]) and q.z <= float(sr["z1"])
+		if on_stair:
+			fl = float(sr["y0"]) + (q.z - float(sr["z0"])) * float(sr["slope"])
+			roof = maxf(size.y, float(sr["top"]) + 2.0)
+		elif not sr.is_empty() and absf(q.x) >= float(sr["x0"]) - 0.01:
+			var flat := size.z * 0.5 - float(h["ramp"]) - float(h["gap"])
+			fl = float(sr["y0"]) * clampf(1.0 - (absf(q.z) - flat) / maxf(float(h["ramp"]), 0.01), 0.0, 1.0)      # (a platform, its end ramps, the floor past them)
+		if q.y >= fl - 0.3 and q.y <= roof:
+			return {"line": h["line"], "station": h["station"], "floor": (h["xf"] as Transform3D).origin.y + fl, "roof": (h["xf"] as Transform3D).origin.y + roof}
+	return {}

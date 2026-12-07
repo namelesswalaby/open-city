@@ -31493,6 +31493,123 @@ was Iteration 252 in their comments (left: outside this item's files).
 
 **Backlog.** Unchanged, but for the item above: go over "Backlog (in order)" and mark what later
 iterations have done.
+## Iteration 258 (2026-12-06 23:11): the metro L4: the ground opened, a portal, and a stand-in station
+
+*Written by Claudia, on the Mac.*
+
+Item 97 (Ada's design, Iteration 228, Part 7, L4; M5). The land now opens where a line comes up: at a
+station's stair (its mouth) and at a portal, where an under stretch meets an open one. A station
+whose block has no scene yet is built as plain grey boxes, so nothing waits for the PC. On the lines
+tool's map a bot walks down from the street, along the platform, onto the track, out through the
+portal into the cut, and back up to the street.
+
+**The markers, for the PC's P2** (`core/blocks/`; each is a `Node3D` script with `size` and a
+`marker(at)` that `core/lines.gd` reads; positions are in the station's own space: origin on the rail's
+floor at the station's place, +z along the line, +x to its right):
+
+| Marker | Where its node goes | `size` | What it does |
+|---|---|---|---|
+| `mouth.gd` | the top of the stair, on the street's level, in the middle of the rectangle | `Vector2` width across, length along (default 5.4 x 13.7 m) | the hole (M5): every 2 m ground square whose middle is inside it is left out, drawn and solid. What stands in it must reach 1.5 m past it on every side (the edge is ragged by up to 1.5 m) |
+| `hall.gd` | the hall's floor (the rail's floor), in its middle | `Vector3` width, clear height, length (default 14.4 x 5.0 x 80 m) | counts as "under" for `city.under_at` (M1): the lift leaves someone inside it alone. The line's box is not built along the hall's length |
+| `platform.gd` | the platform's edge on the track's side, on its top, in the middle of its length, +x pointing onto the platform | `Vector2` length along, width (default 72 x 3 m) | where L5's doors stop. Its height over the rails is the node's (1.0 m, a car's floor) |
+| `board.gd` | the middle of the board's face, its -z looking at the reader | `Vector2` width, height (default 2.0 x 0.6 m) | the countdown (L5 writes on it) |
+
+The scene's `drop` (from the mouth to the rails) is read from the root's metadata `drop`, or from `more["drop"]` on a `block.gd` root.
+
+**What changed**
+
+- `core/blocks/mouth.gd`, `hall.gd`, `platform.gd`, `board.gd`: the four markers above.
+- `core/lines.gd`, L4's part, worked out the first time a square asks (the stand-in's stair has to
+  reach the land, so the land must be ready):
+  - **Holes** come from the map's lines and nothing else. A station's `mouth` markers are holes. So is
+    each portal: from the portal, 12 m into the box (`portal.reach` in the kind's file), the box's
+    outer width plus 1.5 m each side. `holes_quads(k)` returns the ground squares a hole leaves out.
+  - **Stations**: the block's scene (`mods/<mod>/blocks/<name>.tscn`) if it exists, read for its
+    markers. Otherwise, for a station on an under stretch, the **stand-in** from the kind's new
+    `"stand_in"` (`mods/base/lines/metro.json`). It has a hall with two side platforms 1 m high and a
+    ramp down at each end, with 2 m of floor clear past the ramp's foot (a way off the track). The
+    hall's roof is open over the stair. The stair is a ramp underfoot at 1 in 2, from the right-hand
+    platform up to the land, with walls along its well. A surround 0.6 m thick, level with the land,
+    reaches 1.5 m past the hole on every side. There are two dark boards. An open station (the region's
+    Yards and College Hill) gets no stand-in: Part 5's `station_open` is the PC's.
+  - **The portal's stand-in headwall**: a slab over the box's roof and a block each side of the box,
+    along the hole and 1.5 m past it. P3 gives it its look.
+  - `under_at` asks the halls first: the hall, its platforms and end ramps, and the stair's well up to
+    2 m over the street. `build_box` leaves the box out along a hall's length.
+- `core/square.gd`: `ground_holes(k)`. `_build_terrain` and `_build_ground_solid` leave the holed
+  quads out of what is drawn and of what is solid. Made fault **`--lines-break=hole`**: the stations
+  and portals are built as ever, and the ground is left whole.
+- `core/city.gd` (a small hook outside the item's list): the `"ground"` piece refuses a holed
+  square's kept ground piece and builds it live (`ground_refused`, and
+  `refused: "ground: a line's hole"` on the `BAKE STREETS` line). The `"lines"` piece also builds the
+  stations and portal pieces whose place is in that square (`build_stations`).
+- `tools/lines.gd`: three verdicts more (17 in all):
+  - **holes**: the squares a hole reaches are exactly the portal's (-4, -1) and the mouth's (-2, -1).
+    Every square over the box is built again from its kept file, twice. On the second build the kept
+    city refuses the ground piece of exactly those two, and all six take the rest from their files.
+  - **mouth**: rays down inside the mouth reach the stair at its height. Rays 1.6 m outside the hole
+    meet the ground. Every ray from the well out to 1.5 m past the hole meets the surround or the
+    ground at the street's level.
+  - **the way down**: ten legs, each reached in its time limit, never lifted, never wet, ending on the
+    street. Street, stair, platform, its end, the track, out of the portal 8 m into the cut, back to
+    the station, off the track, up onto the platform, up the stair to the street. L5's trains are put
+    away for this walk only and let run again after it: meeting a train is L7's.
+  - `KEPT` moved to (-1, -1), because a holed square's ground is never kept. "unchanged above" now
+    leaves out the mouth's square as well as the portal's (M5's two exceptions), and judges the
+    other 4.
+
+**What was verified** (this checkout, ports 24641 to 24644; only teammates' headless copies were running, none with a window)
+
+- Load check `-- --host --dump=8`: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. Run before
+  the rebase, after rebasing onto L5 (once the PC's new quarry models had been imported here: before
+  the import, about 150 `ERROR` lines from `quarry_*.glb` and their scenes, none of them this change's),
+  and after rebasing onto Iteration 255. `-- --host --dump=8 --map=base:region`: 183 `DUMP` lines, no
+  error, exit 0.
+- `-- --host --lines`, before L5 landed: `LINES: PASS (17 verdicts)`:
+  - holes: portal 12.4 x 12.0 m leaving out 36 ground squares in (-4, -1); mouth 5.4 x 13.4 m leaving
+    out 21 in (-2, -1); refused exactly [(-4, -1), (-2, -1)]; 6 of 6 from their files.
+  - mouth: drop 6.50 m; 55 of 55 rays inside reach the stair; 51 of 51 at 1.6 m meet the ground; 407
+    of 407 in the ring meet the surround or the ground.
+  - the way down: all 10 legs reached (down the stair 3.4 s, to the portal and out 24.6 s, back 24.5 s,
+    up the stair 3.8 s); lifted 0, wet 0; ends on the street 0.00 m over the land.
+  - unchanged above: 4 of 4 the same. cost: slowest box 0.31 ms; the slowest frame that built a box
+    10.25 ms (A7: 12).
+- After rebasing onto L5 (Iteration 251): 16 of 17 pass, with the same numbers. **walk it FAILS**: the
+  L3 walk stops at x -169 to -159, inside the station's hall, 242 to 252 m of 489. Before the trains
+  put away, my own walk back along the track also ended on the street 1,180 m off. That is item 111
+  ("`--lines` walk it fails since L5"), which Mac 2 has in hand. I left walk it as it is for them.
+- After rebasing onto Iteration 255 (L9): holes, mouth, the way down, unchanged above, kept and cost
+  pass again with the same numbers. walk it FAILS again (200.7 m, to x -210). **walls FAILED as well,
+  once**: 38 of 42 rays across the cut met a wall, because the others met `Train_tool_line_1_0` standing
+  in the cut at (-485, -60). That is L5's trains again, in L2's verdict, and it depends on where the
+  clock has the trains. I have told Mac 2 (item 111).
+- **The new verdicts can fail**: `--lines-break=hole` gives holes FAILED (no square holed, none
+  refused), mouth FAILED (0 of 55 rays reach the stair: the ground at 8.00 m over the stair at 2.75
+  to 3.75), and the way down FAILED (the bot walks over the mouth on the ground at 8.0 m and never
+  reaches the station). My first try of the fault failed for the wrong reason (the fault had stopped
+  the stations being made at all), and I mended it so that only the ground is left whole.
+
+**What was not verified, and what is short**
+
+- **The region's South Ditch** (the Ditch Line's under station) and its two portals: they load, but
+  nobody went there. Its stand-in's stair is as long as its drop needs at 1 in 2: a deep station's
+  stair would run past the hall's end. Not measured.
+- **The portal's hole is a fixed 12 m** (`portal.reach`). On the tool's map the land is over the
+  roof from 9 m in. A portal where the land comes down further would leave ground in the box's mouth;
+  nothing checks that on the region.
+- **The mouth's "level pad of ground round it"** (Part 5) is not made. The surround sits level with the
+  land at the stair's top, 0.6 m thick; on a slope steeper than that the ground pokes through or the
+  surround floats.
+- **A scene's station is read for its markers, not built**: when P2's `station_under.tscn` lands,
+  `core/lines.gd` takes its holes and halls from it, but standing the scene on the line is not done
+  yet.
+- The people's navmesh (`city.gd`, from `_ground_faces(k, 3)`) still has the holed squares. Nobody but
+  players goes under until L8.
+- How it looks: plain grey boxes, no picture (the PC's P2 and P3).
+- The full sweep: left to it.
+
+**Backlog**: unchanged but for this item: item 111 (walk it since L5, Mac 2's), L7 (the train meets
+things), L8, P2 (the stations, with the markers above), P3 (the portal's headwall and the surround's look).
 
 ## Windows 92 (2026-12-06 23:10): the mill's dress from the reference, its store walked into, and the village's ground seen at last
 

@@ -82,6 +82,7 @@ var _wire_mats: Dictionary = {}    # colour -> the material telegraph wires of t
 var broken_things: Dictionary = {} # "cx,cz,n" -> true: street things broken this game (the host's word, shared; see break_thing)
 var _ground_shader: Shader
 var _ground_indices := PackedInt32Array()
+var hole_off := OS.get_cmdline_user_args().has("--lines-break=hole")   # made fault: the metro's holes (M5) not cut, the ground left whole (tools/lines.gd's "mouth" and "the way down" must FAIL)
 var _ranks: Dictionary = {}      # a stretch of road (see _road_key) -> {"rank", "speed"}, for the map's main roads
 var signal_posts: Array = []     # every traffic light post: [junction, the junction its road comes from, where it stands (y 0), the way its traffic is going]
 var signals: Dictionary = {}     # a junction with traffic lights -> true if east-west goes first there (so not every light in town changes as one)
@@ -1340,6 +1341,13 @@ func _build_terrain(k: Vector2i, root: Node3D, made = null, look = null) -> void
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_INDEX] = _ground_indices
+	var holes := ground_holes(k)
+	if not holes.is_empty():         # M5: the same squares left out of what is drawn
+		var idx := PackedInt32Array()
+		for q in _ground_indices.size() / 6:
+			if not holes.has(q):
+				idx.append_array(_ground_indices.slice(q * 6, q * 6 + 6))
+		arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
@@ -1373,10 +1381,31 @@ static func _ground_job(job: Dictionary) -> void:
 	job["out"] = [verts, normals]
 
 
+## M5 (the metro): which of square k's 2 m ground squares a line's hole leaves out, {quad
+## index (row * squares a side + column): true}; {} for almost every square. Holes come from the
+## map's lines only (core/lines.gd: a station's mouth, a portal).
+func ground_holes(k: Vector2i) -> Dictionary:
+	var w = get("ways")
+	if w == null or w.lines == null:
+		return {}
+	if not w.lines.land.is_valid():
+		w.lines.land = height
+	var q: Dictionary = w.lines.holes_quads(k, cell_size, STEP)
+	return {} if hole_off else q     # (the made fault: the stations and portals made as ever, the ground left whole)
+
+
 ## ...and what you stand on: the same triangles, made solid. (A piece of its own: see _build_step.)
 func _build_ground_solid(k: Vector2i, root: Node3D) -> void:
 	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(_ground_faces(k, 0))
+	var faces := _ground_faces(k, 0)
+	var holes := ground_holes(k)
+	if not holes.is_empty():         # M5: a line's hole leaves its 2 m squares out (their two triangles, in _ground_faces' order)
+		var kept := PackedVector3Array()
+		for q in faces.size() / 6:
+			if not holes.has(q):
+				kept.append_array(faces.slice(q * 6, q * 6 + 6))
+		faces = kept
+	shape.set_faces(faces)
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	root.get_node("Ground").add_child(cs)

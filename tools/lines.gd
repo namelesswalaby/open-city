@@ -50,14 +50,27 @@ extends Node
 ##             shapes; the slowest frame of block work while walking against A7's 12 ms
 ##   Made faults: --lines-break=lift (the lift blind to the box, as before: walk it FAILS),
 ##   --lines-break=box (no box built: walk it, kept and cost FAIL).
+## L4's verdicts (the ground opened: the mouth, the portal, the stand-in station; M5):
+##   holes     the squares a hole reaches are exactly the portal's and the mouth's, each with the
+##             ground squares left out it should have; every square over the box built again from
+##             its kept file: the kept city refuses the ground piece of exactly the holed squares
+##   mouth     rays down inside the mouth reach the stair at its height; rays 1.5 m outside the hole
+##             (1.6) meet the ground; rays between the stair's well and 1.5 m past the hole all
+##             meet the surround or the ground at the street's level: no gap
+##   the way down  a bot (the host's own player) walks from the street down the stair, along the
+##             platform, down its end, onto the track, along the box and out through the portal into
+##             the cut, and back the same way up to the street: every leg reached, never lifted,
+##             never wet
+##   Made fault: --lines-break=hole (the ground left whole: holes, mouth and the way down FAIL).
 ## Ends with LINES: PASS or LINES: FAIL.
 
 const Lines := preload("res://core/lines.gd")
 const WaysTool := preload("res://tools/ways.gd")
 const Baked := preload("res://core/baked.gd")
 const BOX_CELLS := [Vector2i(-4, -1), Vector2i(-3, -1), Vector2i(-2, -1), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]   # the squares the box (x -420 to 80, z -60) runs under
-const KEPT := Vector2i(-2, -1)
+const KEPT := Vector2i(-1, -1)        # (not (-2, -1): the station's mouth is there, and a holed square's ground is never kept, M5)
 const PORTAL := Vector2i(-4, -1)       # the portal (x -420) is in it: its land is shaped by the open stretch before it
+const MOUTH := Vector2i(-2, -1)        # the stand-in station's stair comes up in it (L4)
 const BAR_MS := 1.5             # a square's box, main thread (Part 3)
 const FRAME_MS := 12.0          # A7: no frame of block work over this
 
@@ -71,7 +84,7 @@ const UNDER := 49               # x -420: the portal; under to the end
 const STATION := 61             # x -180
 const DECK_Y := 11.0
 const UNDER_Y := 1.5
-const VERDICTS := 14
+const VERDICTS := 17
 const WITHOUT := "--lines-without"     # the second copy: the map without its line, prints the road print and quits
 const FAULTS := {"height": "height", "water": "water", "bend": "bend", "cover": "cover", "road": "crossing"}     # made fault -> the rule that must refuse it
 
@@ -277,6 +290,9 @@ func run(m: Node) -> void:
 	var roads := road_print(main.city)       # (taken before the walk and the kept square load more squares: the junction record's hash moved with them)
 	var walk_frame := await _walk()
 	await _kept()
+	await _holes()
+	await _mouth()
+	await _way_down()
 	_not_a_road(roads)
 	_cost(walk_frame)
 	_finish()
@@ -427,8 +443,8 @@ func _not_a_road(mine: Dictionary) -> void:
 		for i in 4:
 			if not (b is Array and b.size() > i and (str(b[i]) == str(a[i]) or (i == 0 and int(b[0]) == int(a[0])))):
 				parts.append(["triangles", "solid", "drawn", "kept file"][i])
-		if key == str(PORTAL):            # M5's exception: L2's open stretch shapes the land into the portal; L4 opens it
-			portal = "the portal's square %s (M5's exception, L4's) %s" % [key, ("differs: " + ", ".join(parts)) if parts else "the same"]
+		if key == str(PORTAL) or key == str(MOUTH):     # M5's exceptions: the portal (L2's open stretch shapes the land into it) and the mouth, each opened by L4
+			portal += "%sthe %s's square %s (M5's exception) %s" % ["; " if portal != "" else "", "portal" if key == str(PORTAL) else "mouth", key, ("differs: " + ", ".join(parts)) if parts else "the same"]
 			continue
 		if a[3] == "no file":
 			no_file += 1
@@ -436,8 +452,8 @@ func _not_a_road(mine: Dictionary) -> void:
 			g_same += 1
 		else:
 			g_differ.append("%s: %s (with the line %s, without %s)" % [key, ", ".join(parts), a[3], b[3] if b is Array and b.size() > 3 else "?"])
-	_verdict("unchanged above", g_same == BOX_CELLS.size() - 1 and no_file == 0, "%d of %d squares over the box the same with the line and without (the ground's solid triangles, %s of them in each; its drawn points; the kept file's heights and look); %s%s%s" % [
-		g_same, BOX_CELLS.size() - 1, ground_mine.values()[1][0] if ground_mine.size() > 1 else "?", portal, ("; %d with no fresh kept file" % no_file) if no_file else "", ("; DIFFER: " + "; ".join(g_differ)) if g_differ else ""])
+	_verdict("unchanged above", g_same == BOX_CELLS.size() - 2 and no_file == 0, "%d of %d squares over the box the same with the line and without (the ground's solid triangles, %s of them in each; its drawn points; the kept file's heights and look); %s%s%s" % [
+		g_same, BOX_CELLS.size() - 2, ground_mine.values()[1][0] if ground_mine.size() > 1 else "?", portal, ("; %d with no fresh kept file" % no_file) if no_file else "", ("; DIFFER: " + "; ".join(g_differ)) if g_differ else ""])
 	var same: Array = []
 	var differ: Array = []
 	for part: String in ["graph", "junctions", "strips"]:
@@ -732,3 +748,239 @@ func _verdict(name: String, ok: bool, what: String) -> void:
 	print("LINES %s: %s. %s" % [name, "ok" if ok else "FAILED", what])
 	if not ok:
 		failed.append(name)
+
+
+# --- L4 ---
+
+## The stand-in station on the tool line, as core/lines.gd read it ({} if none).
+static func _station(lines) -> Dictionary:
+	for s: Dictionary in lines.stations:
+		if s["name"] == "tool_station":
+			return s
+	return {}
+
+
+## holes: which squares have a hole, and the kept city's refusal of exactly those.
+func _holes() -> void:
+	var city: Node = main.city
+	var lines = lines_of(city)
+	var holed: Dictionary = {}               # square -> how many ground squares left out
+	for h: Dictionary in lines.holes:
+		var r: Rect2 = h["aabb"]
+		for kx in range(roundi(r.position.x / city.cell_size) - 1, roundi(r.end.x / city.cell_size) + 2):
+			for kz in range(roundi(r.position.y / city.cell_size) - 1, roundi(r.end.y / city.cell_size) + 2):
+				var q: Dictionary = city.ground_holes(Vector2i(kx, kz))
+				if not q.is_empty():
+					holed[Vector2i(kx, kz)] = q.size()
+	var want := {PORTAL: true, MOUTH: true}
+	var holes_ok: bool = holed.size() == want.size() and holed.has(PORTAL) and holed.has(MOUTH)
+	# Each square over the box built again from its kept file (twice: a file made stale by this run is
+	# written on the first, read on the second), and the refusals of the second counted.
+	var said_k: Array = []
+	var refused: Array = []
+	var from_file := 0
+	for pass_n in 2:
+		city.ground_refused.clear()
+		for k: Vector2i in BOX_CELLS:
+			var cell: Dictionary = city.cell_at(k)
+			if cell.has("building"):
+				city._load(k)
+			if city.is_loaded(k):
+				city._unload(k)
+			city._load(k)
+			await get_tree().physics_frame
+	for k: Vector2i in BOX_CELLS:
+		var root: Node3D = city.cell_at(k)["root"]
+		var m: Dictionary = root.get_meta("lines_box", {}) if root != null else {}
+		if m.get("from_file", false):
+			from_file += 1
+		if city.ground_refused.has(k):
+			refused.append(k)
+		said_k.append("%s %s%s" % [k, "from the file" if m.get("from_file", false) else "LIVE", ", its ground refused" if city.ground_refused.has(k) else ""])
+	var refused_ok: bool = refused.size() == want.size() and refused.has(PORTAL) and refused.has(MOUTH)
+	var said_h: Array = []
+	for k: Vector2i in holed:
+		said_h.append("%s: %d ground squares left out" % [k, holed[k]])
+	var kinds: Array = lines.holes.map(func(h): return "%s (%s, %.1f x %.1f m)" % [h["kind"], h["of"], h["half"].x * 2.0, h["half"].y * 2.0])
+	_verdict("holes", city.bake and holes_ok and refused_ok and from_file == BOX_CELLS.size(), "%d holes: %s; squares a hole reaches: %s (want %s and %s); the kept city refused the ground piece of %s; %d of %d squares over the box from their files [%s]%s" % [
+		lines.holes.size(), ", ".join(kinds), ", ".join(said_h) if said_h else "NONE", PORTAL, MOUTH, str(refused) if refused else "NONE", from_file, BOX_CELLS.size(), ", ".join(said_k),
+		"" if city.bake else "; the kept city is off (--bake=off)"])
+
+
+## mouth: rays down into the stair's well, just outside the hole, and over the surround.
+func _mouth() -> void:
+	var city: Node = main.city
+	var lines = lines_of(city)
+	var s := _station(lines)
+	if s.is_empty() or s["stand"].is_empty():
+		_verdict("mouth", false, "no stand-in station on the tool line (%s)" % (s.get("source", "none") if not s.is_empty() else "none"))
+		return
+	if not city.is_loaded(MOUTH):
+		city._load(MOUTH)
+	for i in 3:
+		await get_tree().physics_frame
+	var xf: Transform3D = s["xf"]
+	var sr: Dictionary = s["stand"]["stair"]
+	var d: Dictionary = s["stand"]
+	var top: float = sr["top"]
+	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+	var cast := func(lx: float, lz: float) -> Dictionary:
+		var w: Vector3 = xf * Vector3(lx, top + 3.0, lz)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(w, w + Vector3.DOWN * (top + 6.0)))
+		return hit
+	# inside: the stair, at its height
+	var inside := 0
+	var inside_of := 0
+	var bad: Array = []
+	var lx: float = float(sr["x0"]) + 0.3
+	while lx <= float(sr["x1"]) - 0.3:
+		var lz: float = float(sr["z0"]) + 0.5
+		while lz <= float(sr["z1"]) - 0.5:
+			inside_of += 1
+			var hit: Dictionary = cast.call(lx, lz)
+			var want: float = xf.origin.y + float(sr["y0"]) + (lz - float(sr["z0"])) * float(sr["slope"])
+			if not hit.is_empty() and hit["collider"].name == "StationStair" and absf(hit["position"].y - want) < 0.1:
+				inside += 1
+			elif bad.size() < 3:
+				bad.append("inside (%.1f, %.1f): %s (the stair's top %.2f)" % [lx, lz, "nothing" if hit.is_empty() else "%s at %.2f" % [hit["collider"].name, hit["position"].y], want])
+			lz += 1.0
+		lx += 0.6
+	# 1.5 m outside the hole (at 1.6): the ground; and the ring from the well out to 1.5 m past the hole: the surround or the ground
+	var m: Dictionary = s["markers"]["mouth"][0]
+	var mc: Vector3 = (m["at"] as Transform3D).origin
+	var half: Vector2 = m["size"] * 0.5
+	var outside := 0
+	var outside_of := 0
+	var ring := 0
+	var ring_of := 0
+	var street: float = xf.origin.y + top
+	var gx := -half.x - 1.6
+	while gx <= half.x + 1.6 + 0.001:
+		var gz := -half.y - 1.6
+		while gz <= half.y + 1.6 + 0.001:
+			var ax: float = mc.x + gx
+			var az: float = mc.z + gz
+			var edge := maxf(absf(gx) - half.x, absf(gz) - half.y)       # how far outside the hole (< 0 inside)
+			var in_well: bool = ax >= float(sr["x0"]) - 0.25 and ax <= float(sr["x1"]) + 0.25 and az >= float(sr["z0"]) and az <= float(sr["z1"])
+			var hit: Dictionary = cast.call(ax, az)
+			var name := "" if hit.is_empty() else str(hit["collider"].name)
+			if edge >= 1.55:
+				outside_of += 1
+				if name == "Ground" and absf(hit["position"].y - city.height(hit["position"].x, hit["position"].z)) < 0.3:
+					outside += 1
+				elif bad.size() < 6:
+					bad.append("1.6 m out (%.1f, %.1f): %s" % [ax, az, "nothing" if hit.is_empty() else "%s at %.2f" % [name, hit["position"].y]])
+			elif not in_well:
+				ring_of += 1
+				if name in ["StationSurround", "Ground", "Station"] and hit["position"].y > street - 0.7:
+					ring += 1
+				elif bad.size() < 9:
+					bad.append("the ring (%.1f, %.1f), %.1f m past the hole: %s (the street %.2f)" % [ax, az, edge, "NOTHING" if hit.is_empty() else "%s at %.2f" % [name, hit["position"].y], street])
+			gz += 0.5
+		gx += 0.5
+	_verdict("mouth", inside_of > 0 and inside == inside_of and outside_of > 0 and outside == outside_of and ring_of > 0 and ring == ring_of,
+		"the mouth %.1f x %.1f m, the street %.2f m over the rails (drop); rays down inside it: %d of %d reach the stair at its height; 1.6 m outside the hole: %d of %d meet the ground; from the well out to 1.5 m past the hole: %d of %d meet the surround or the ground at the street's level%s" % [
+		half.x * 2.0, half.y * 2.0, top, inside, inside_of, outside, outside_of, ring, ring_of, ("; " + "; ".join(bad)) if bad else ""])
+
+
+## the way down: street, stair, platform, track, portal, and back.
+func _way_down() -> void:
+	var city: Node = main.city
+	var lines = lines_of(city)
+	var s := _station(lines)
+	var me: Node = main.local_player()
+	if s.is_empty() or s["stand"].is_empty() or lines.portals.is_empty():
+		_verdict("the way down", false, "no stand-in station or no portal on the tool line")
+		return
+	var xf: Transform3D = s["xf"]
+	var sr: Dictionary = s["stand"]["stair"]
+	var d: Dictionary = s["stand"]
+	var sx: float = (float(sr["x0"]) + float(sr["x1"])) * 0.5
+	var l: float = float(d["hall"].z) * 0.5
+	var foot: float = l - float(d["gap"]) * 0.5         # (past the platform's ramp, on the floor at the hall's end)
+	var track := 1.8
+	var pxf: Transform3D = lines.portals[0]["xf"]
+	var out_of: Vector3 = pxf * Vector3(-track, 0.0, -8.0)    # 8 m out of the portal, in the cut, on a track (the portal's +z points into the box)
+	var lw := func(x: float, z: float) -> Vector3: return xf * Vector3(x, 0.0, z)
+	var legs: Array = [
+		["down the stair", lw.call(sx, float(sr["z0"]) - 2.0), 25.0],
+		["along the platform", lw.call(sx, -l + float(d["ramp"]) + float(d["gap"]) + 1.0), 25.0],
+		["down its end", lw.call(sx, -foot), 10.0],
+		["onto the track", lw.call(track, -foot), 10.0],
+		["to the portal and out", out_of, 80.0],
+		["back to the station", lw.call(track, -foot), 80.0],
+		["off the track", lw.call(sx, -foot), 10.0],
+		["up onto the platform", lw.call(sx, -l + float(d["ramp"]) + float(d["gap"]) + 2.0), 10.0],
+		["along it to the stair", lw.call(sx, float(sr["z0"]) - 1.0), 25.0],
+		["up the stair to the street", lw.call(sx, float(sr["z1"]) + 4.0), 25.0],
+	]
+	var start: Vector3 = xf * Vector3(sx, float(sr["top"]) + 0.3, float(sr["z1"]) + 4.5)
+	_trains_away(true)          # (L5's trains run on this map; meeting one is L7's. Put away for this walk only, and back after.)
+	for k: Vector2i in [MOUTH, city.cell_of(start), PORTAL]:
+		if not city.is_loaded(k):
+			city._load(k)
+	var held := 0
+	while held < 20:
+		me.global_position = start
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		held += 1
+	var lifted0: int = me.lifted
+	var wet := 0
+	var said_l: Array = []
+	var ok := true
+	var lowest := INF
+	for leg: Array in legs:
+		var target: Vector3 = leg[1]
+		var t0 := Time.get_ticks_msec()
+		var frames := 0
+		var reached := false
+		Input.action_press("move_fwd")
+		if leg[2] > 30.0:
+			Input.action_press("sprint")
+		while frames < int(float(leg[2]) * 60.0):
+			var p: Vector3 = me.global_position
+			var to := Vector2(target.x - p.x, target.z - p.z)
+			if to.length() < 0.6:
+				reached = true
+				break
+			me.rotation.y = atan2(-to.x, -to.y)
+			me.stamina = 1.0
+			await get_tree().physics_frame
+			frames += 1
+			lowest = minf(lowest, me.global_position.y)
+			if str(me.stance) in ["swim", "dive"] or me.global_position.y < city.water_at(me.global_position.x, me.global_position.z):
+				wet += 1
+			if me.lifted != lifted0 or me.global_position.y < xf.origin.y - 3.0:
+				break
+		Input.action_release("move_fwd")
+		Input.action_release("sprint")
+		for i in 3:
+			me.velocity = Vector3.ZERO
+			await get_tree().physics_frame
+		var p2: Vector3 = me.global_position
+		var u: Dictionary = city.under_at(p2 + Vector3.UP * 0.1)
+		said_l.append("%s %s in %.1f s (at %.1f m%s)" % [leg[0], "reached" if reached else "NOT REACHED (%.1f m short)" % Vector2(target.x - p2.x, target.z - p2.z).length(),
+			(Time.get_ticks_msec() - t0) / 1000.0, p2.y, ", under: %s" % u.get("station", "the box") if not u.is_empty() else ", not under"])
+		if not reached or me.lifted != lifted0:
+			ok = false
+			break
+	_trains_away(false)
+	var end: Vector3 = me.global_position
+	var on_street: bool = absf(end.y - city.height(end.x, end.z)) < 0.5 and city.under_at(end + Vector3.UP * 0.1).is_empty()
+	_verdict("the way down", ok and on_street and wet == 0 and me.lifted == lifted0,
+		"from the street at (%.0f, %.0f) %.2f m up; %s; lifted %d times, wet %d frames; the lowest %.2f m (the rails %.2f); ends %s, %.2f m over the land" % [
+		start.x, start.z, start.y, "; ".join(said_l), me.lifted - lifted0, wet, lowest, xf.origin.y, "on the street" if on_street else "NOT on the street", end.y - city.height(end.x, end.z)])
+
+
+## The trains (core/trains.gd, L5) stopped and their cars put away (true), or let run again (false).
+func _trains_away(away: bool) -> void:
+	var t: Node = main.get("trains")
+	if t == null:
+		return
+	t.process_mode = Node.PROCESS_MODE_DISABLED if away else Node.PROCESS_MODE_INHERIT
+	if away:
+		for key in t.shown.keys():
+			for body: Node in t.shown[key]:
+				body.queue_free()
+		t.shown.clear()
