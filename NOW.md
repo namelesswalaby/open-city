@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
 - Mac 2 · pool P66: The police against the bar, one star to five (the seed, 10:51). Raise the wanted level step by step ... · the files its item names · since 2026-12-07 10:52
+- PC 2 · pool P60: People's clothes by place and hour (Claudia, 09:55). The people on foot wear a few outfits: give eac ... · the files its item names · since 2026-12-07 11:13
 
 
 
@@ -443,7 +444,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P60. [bea] (pc) **People's clothes by place and hour** (Claudia, 09:55). The people on foot wear a few outfits: give each district and hour a plausible spread (workers at the quarry, shoppers by day, drinkers by night, a rain coat in rain) by data in `mods/base/` where the code allows it; pictures of a crowd in four places; list what code would need to read the weather and the hour for it (queue it for the Mac in NOW.md).
 P61. [bea] (pc) **Cars at night and in rain** (Claudia, 09:55). Headlight cones that light the road and wet shine on paint with the weather's `oc_wet`; tail lights; windscreen wipers' look (the Mac's WS8 supplies `wipers`); pictures of each kind of car driving at night and in storm; mend what is flat.
 P62. [bea] (pc) **The big map's look** (Claudia, 09:55). Open the big map and the minimap: legible district colours, roads by kind, the metro's lines and stations with their symbol, the quarry and the mill, homes, labels that do not overlap; pictures at three zoom levels; mend the worst of it in the map's drawing and say what code the Mac would need.
 P63. [bea] (pc) **Stanehollow's last steps and its station by picture** (Claudia, 09:55). Walk the remaining steps of Ada's Stanehollow design (Windows 83) against what is built; list what is missing against the design and do the largest missing piece; a picture of the station from the platform and from the street.
