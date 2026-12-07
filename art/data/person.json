@@ -1,18 +1,19 @@
 {
   "model": "person",
   "file": "mods/base/models/person.glb",
-  "bytes": 44944,
+  "bytes": 53272,
   "blender": "5.3.0",
-  "built": "2026-12-03",
-  "build_seconds": 0.15,
-  "triangles": 528,
+  "built": "2026-12-07",
+  "build_seconds": 0.3,
+  "triangles": 660,
   "size_m": [
-    0.64,
+    0.648,
     0.432,
     1.81
   ],
   "roles": [
     "belt",
+    "eye_white",
     "eyes",
     "hair",
     "hat",
@@ -22,7 +23,8 @@
     "skin",
     "trousers"
   ],
-  "notes": "Eleven body parts with origins at the joints, plus six swappable pieces on the head (four hair styles, a hat, a beard). The face is small boxes: eyes, brows, nose, mouth, ears.",
+  "notes": "Eleven body parts with origins at the joints, plus six swappable pieces on the head (four hair styles, a hat, a beard). The face is small boxes: eyes (a white and an iris), brows, nose, mouth, ears. Hands have a palm, fingers and a thumb; a collar and shoulder caps cover the seams.",
+  "markers": [],
   "parts": [
     {
       "name": "hips",
@@ -32,6 +34,7 @@
         0,
         0.97
       ],
+      "lean_deg": 0.0,
       "triangles": 24,
       "roles": [
         "trousers",
@@ -46,7 +49,8 @@
         0,
         1.04
       ],
-      "triangles": 24,
+      "lean_deg": 0.0,
+      "triangles": 36,
       "roles": [
         "shirt",
         "skin"
@@ -60,9 +64,11 @@
         0,
         1.5
       ],
-      "triangles": 120,
+      "lean_deg": 0.0,
+      "triangles": 144,
       "roles": [
         "skin",
+        "eye_white",
         "eyes",
         "hair",
         "mouth"
@@ -76,6 +82,7 @@
         0,
         1.5
       ],
+      "lean_deg": 0.0,
       "triangles": 24,
       "roles": [
         "hair"
@@ -89,6 +96,7 @@
         0,
         1.5
       ],
+      "lean_deg": 0.0,
       "triangles": 60,
       "roles": [
         "hair"
@@ -102,6 +110,7 @@
         0,
         1.5
       ],
+      "lean_deg": 0.0,
       "triangles": 36,
       "roles": [
         "hair"
@@ -115,6 +124,7 @@
         0,
         1.5
       ],
+      "lean_deg": 0.0,
       "triangles": 36,
       "roles": [
         "hair"
@@ -128,6 +138,7 @@
         0,
         1.5
       ],
+      "lean_deg": 0.0,
       "triangles": 36,
       "roles": [
         "hat",
@@ -142,6 +153,7 @@
         0,
         1.5
       ],
+      "lean_deg": 0.0,
       "triangles": 24,
       "roles": [
         "hair"
@@ -155,7 +167,8 @@
         0,
         1.44
       ],
-      "triangles": 12,
+      "lean_deg": 0.0,
+      "triangles": 36,
       "roles": [
         "shirt"
       ]
@@ -168,7 +181,8 @@
         0,
         1.14
       ],
-      "triangles": 24,
+      "lean_deg": 0.0,
+      "triangles": 48,
       "roles": [
         "skin"
       ]
@@ -181,6 +195,7 @@
         0,
         0.9
       ],
+      "lean_deg": 0.0,
       "triangles": 12,
       "roles": [
         "trousers"
@@ -194,6 +209,7 @@
         0,
         0.48
       ],
+      "lean_deg": 0.0,
       "triangles": 24,
       "roles": [
         "trousers",
@@ -208,7 +224,8 @@
         0,
         1.44
       ],
-      "triangles": 12,
+      "lean_deg": 0.0,
+      "triangles": 36,
       "roles": [
         "shirt"
       ]
@@ -221,7 +238,8 @@
         0,
         1.14
       ],
-      "triangles": 24,
+      "lean_deg": 0.0,
+      "triangles": 48,
       "roles": [
         "skin"
       ]
@@ -234,6 +252,7 @@
         0,
         0.9
       ],
+      "lean_deg": 0.0,
       "triangles": 12,
       "roles": [
         "trousers"
@@ -247,6 +266,7 @@
         0,
         0.48
       ],
+      "lean_deg": 0.0,
       "triangles": 24,
       "roles": [
         "trousers",

@@ -18,6 +18,7 @@ shirt = oc.mat("shirt", "#3b6ea5")
 trousers = oc.mat("trousers", "#2f3440")
 shoes = oc.mat("shoes", "#1c1c1f")
 eyes = oc.mat("eyes", "#1b1512")
+eye_white = oc.mat("eye_white", "#e6dfd2")
 mouth = oc.mat("mouth", "#7a4038")
 hat = oc.mat("hat", "#3d4a5c")
 belt = oc.mat("belt", "#1f1a17")
@@ -42,6 +43,7 @@ hips.box((0, 0, WAIST - 0.012), (0.35, 0.21, 0.035), belt)
 torso = part("torso", (0, 0, WAIST), hips)
 torso.prism((0, 0, WAIST, 0.34, 0.20), (0, 0.005, SHOULDER + 0.04, 0.42, 0.23), shirt)
 torso.prism((0, 0, SHOULDER + 0.04, 0.12, 0.12), (0, 0, NECK + 0.02, 0.11, 0.11), skin)       # neck
+torso.prism((0, 0.006, SHOULDER + 0.035, 0.16, 0.15), (0, 0.010, SHOULDER + 0.062, 0.135, 0.13), shirt)   # the collar, over the neck's seam
 
 head = part("head", (0, 0, NECK), torso)
 # The skull: slightly narrower at the jaw, with a bare scalp on top. Hair is separate (below).
@@ -49,9 +51,12 @@ head.prism((0, -0.005, NECK + 0.02, 0.17, 0.19), (0, 0, TOP - 0.07, 0.21, 0.23),
 head.prism((0, 0, TOP - 0.07, 0.21, 0.23), (0, 0.005, TOP - 0.012, 0.18, 0.20), skin)
 # The face (front is -Y). Every feature is a small box standing a centimetre proud of the
 # skin, in its own colour: no texture, and it survives the game's coarse picture close up.
+# An eye is its white with a dark iris standing a few millimetres proud of it, not one black
+# block: a block that size read as sunglasses at two metres (P90, Windows 157).
 for x in (-0.047, 0.047):
-    head.box((x, -0.112, 1.632), (0.040, 0.012, 0.028), eyes)
-    head.box((x, -0.114, 1.664), (0.056, 0.014, 0.012), hair)                                  # brows, in the hair's colour
+    head.box((x, -0.110, 1.632), (0.036, 0.010, 0.017), eye_white)
+    head.box((x, -0.114, 1.632), (0.015, 0.008, 0.016), eyes)                                  # the iris
+    head.box((x, -0.114, 1.659), (0.050, 0.012, 0.009), hair)                                  # brows, in the hair's colour
     head.box((x * 2.25, 0.0, 1.612), (0.022, 0.045, 0.052), skin)                              # ears
 head.prism((0, -0.112, 1.572, 0.036, 0.030), (0, -0.110, 1.632, 0.022, 0.012), skin)          # nose: a wedge, widest at the tip
 head.box((0, -0.104, 1.546), (0.072, 0.012, 0.012), mouth)
@@ -97,9 +102,17 @@ for side, name in ((1, "l"), (-1, "r")):          # +X is the person's own left
     x = side * 0.265
     upper = part("upper_arm_" + name, (x, 0, SHOULDER), torso)
     upper.prism((x, 0, ELBOW, 0.09, 0.095), (x, 0, SHOULDER + 0.03, 0.11, 0.12), shirt)
+    # The shoulder: a cap sloping in to the collar, so the arm does not sit beside the body
+    # like a box stood next to it.
+    upper.prism((x, 0, SHOULDER - 0.09, 0.118, 0.126), (x - side * 0.035, 0.002, SHOULDER + 0.05, 0.10, 0.13), shirt)
+    upper.prism((x, 0, ELBOW + 0.015, 0.098, 0.103), (x, 0, ELBOW + 0.04, 0.098, 0.103), shirt)  # the sleeve's hem
     fore = part("forearm_" + name, (x, 0, ELBOW), upper)
-    fore.prism((x, -0.005, WRIST, 0.07, 0.075), (x, 0, ELBOW, 0.088, 0.092), skin)
-    fore.prism((x, -0.01, FINGERTIPS, 0.045, 0.085), (x, -0.008, WRIST, 0.055, 0.09), skin)     # hand
+    fore.prism((x, -0.005, WRIST, 0.066, 0.07), (x, 0, ELBOW, 0.088, 0.092), skin)
+    # The hand: a flat palm, the fingers together and narrower, and a thumb in front, so it
+    # reads as a hand and not as the arm going on (P90).
+    fore.prism((x, -0.01, 0.80, 0.036, 0.088), (x, -0.006, WRIST, 0.048, 0.08), skin)          # palm
+    fore.prism((x, -0.012, FINGERTIPS, 0.026, 0.07), (x, -0.012, 0.80, 0.034, 0.085), skin)      # fingers
+    fore.prism((x - side * 0.012, -0.058, 0.805, 0.022, 0.022), (x - side * 0.008, -0.05, 0.852, 0.026, 0.026), skin)   # thumb
 
     x = side * 0.09
     thigh = part("thigh_" + name, (x, 0, HIP), hips)
@@ -108,5 +121,5 @@ for side, name in ((1, "l"), (-1, "r")):          # +X is the person's own left
     shin.prism((x, 0.005, ANKLE, 0.095, 0.10), (x, 0, KNEE, 0.123, 0.132), trousers)
     shin.prism((x, -0.05, 0.0, 0.11, 0.26), (x, -0.04, ANKLE, 0.10, 0.22), shoes)            # foot, toes forward
 
-record = oc.export("person", parts, notes="Eleven body parts with origins at the joints, plus six swappable pieces on the head (four hair styles, a hat, a beard). The face is small boxes: eyes, brows, nose, mouth, ears.")
+record = oc.export("person", parts, notes="Eleven body parts with origins at the joints, plus six swappable pieces on the head (four hair styles, a hat, a beard). The face is small boxes: eyes (a white and an iris), brows, nose, mouth, ears. Hands have a palm, fingers and a thumb; a collar and shoulder caps cover the seams.")
 oc.preview("person", record["size_m"])

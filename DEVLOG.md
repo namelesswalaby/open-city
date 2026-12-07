@@ -49112,6 +49112,88 @@ and it is the finding worth having.
 - `tools/check.py` could print the script digest of a failing log in place of its last lines
   (free; a builder reads the cause first).
 
+## Windows 142 (2026-12-07 18:23): ten walkers at two metres, and the three worst mended
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+Pool P90 (the seed, 18:08): pictures of ten different people up close in the city and Stanehollow, day
+and night, with the clothes of Iteration 353: faces, hands, seams, colours. List and mend the worst three
+in the `art/` scripts.
+
+### The ten, against the bar
+
+**`tools/close_ten.gd`**, new (`-- --host --map=base:region --closeten`, with a window): five walkers on
+the city's shopping street (-350, -750) and five at Stanehollow's cross (7150, 5450), each dressed by the
+game's own `spawn_data` (so the clothes, the hat pieces and the place are the game's, not the tool's), at
+13:00 and 22:30, clear. Each is photographed from two metres: the whole body, the face (a 14 degree
+lens) and the right hand, 60 pictures in `.test/close_ten/` (not committed), the HUD hidden. The bar is a
+PS2-era crime sandbox's people up close: a face you can read, hands that are hands, a body that holds
+together.
+
+| What | What the pictures showed | Verdict |
+|---|---|---|
+| Colours (shirts, trousers, shoes) | The clothes file works up close: the city by day in shoppers' brights and office whites, the same street at 22:30 dark and smart, Stanehollow in work greys and dun with the hard hat, a hi-vis orange among them. No two of the five alike in a take | meets it |
+| Skin | The five skins read as people; the darkest goes nearly black in shade | fair |
+| **The eyes** | **Two black blocks, 4 by 2.8 cm, no white**: every person looks to be in sunglasses, or to have holes for eyes. The worst thing in every face picture | **worst: mended** |
+| **The hands** | **The forearm going on**: the hand was a block of the same skin, as wide as the wrist, no thumb, so a short sleeve ends in a brown stick | **worst: mended** |
+| **The seams** | **The shoulders and neck**: the arm stands beside the chest like a box stood next to it, its top a step below the chest's, and the neck comes straight out of the flat top of the shirt | **worst: mended** |
+| The nose and mouth | The nose a long wedge from the brows down, the mouth a bar: crude but readable at two metres | fair |
+| The beard | A shelf jutting under the chin | short |
+| Hats | Some on the city's night street wear the figure's own peaked cap (its pick, not the outfit's), which sits oddly with night clothes | short (the variants' list, not art) |
+| **Night away from lamps** | **At Stanehollow at 22:30 the five are black from the front**: face and clothes, while the terrace behind them is lit by the moon. In the city at 22:30 the street lamps light them well | short: lighting, not the model (below) |
+
+### What changed
+
+- **`art/person.py`** (and `mods/base/models/person.glb`, `art/data/person.json` and its two pictures,
+  written by `python art/build.py person`):
+  - **the eyes**: a white (`eye_white`, a new material, #e6dfd2) 3.6 by 1.7 cm, with the iris (the old
+    `eyes` material, so a mod colouring eyes still can) 1.5 by 1.6 cm standing in front of it; the brows
+    thinner;
+  - **the hands**: the forearm ends at the wrist; below it a flat palm, the fingers together and narrower,
+    and a thumb on the inside, in front of the palm. A hem round the sleeve's end;
+  - **the seams**: a collar in the shirt's colour round the foot of the neck, and on each upper arm a
+    shoulder cap sloping in to the collar, its top 5 cm over the shoulder joint. The parts and their
+    joints are as they were (17 parts as before; 660 triangles now), so the walk, the poses,
+    severing and the stumps are unchanged.
+- **`tools/close_ten.gd`**, the check `-- --host --closeten` (headless, seconds; any map), reads the model
+  the game loads: M1 the eyes (eye white there, the iris no taller than 2 cm), M2 each hand (the skin
+  below the wrist at three heights or more, a thumb 5.5 cm or more in front), M3 the collar and both
+  shoulders capped. `--closeten-break=eyes`, `=hands` and `=seams` each make one fail. Hooked in
+  `core/main.gd` with four lines next to `--nightten` and one word in the no-capture list (the Mac's file:
+  a small hook, as the lanes allow); in `tools/sweep.json` (`closeten`) and `CONTRIBUTING.md`'s table.
+
+### What was verified
+
+- `CLOSETEN: PASS` (headless, region map): 48 vertices of eye white, the iris 1.6 cm tall; each hand's
+  skin at 4 heights below the wrist, reaching 6.9 cm in front; 36 collar vertices, 2 of 2 shoulders capped.
+- **It fails on the old model**: the model as pushed before this entry put back and imported:
+  `CLOSETEN: FAIL (4)`: 0 vertices of eye white and the iris 2.8 cm tall; each hand at 1 height, 5.2 cm
+  in front; 0 collar vertices and 0 of 2 shoulders capped. The new model put back and imported again.
+- The before pictures (60, with a window, before the mend), from which the table above was judged; the
+  model's own preview (`art/data/person_front.png`) after it shows the white eyes, the hands with thumbs,
+  the collar and the shoulders.
+
+### What was not verified
+
+- **The pictures after the mend, in the game**: a copy of the game with a window (the packed build) was
+  opened while this was being made, so from then on nothing was run: no windowed run, and none headless.
+  Owed: `-- --port=24611 --host --map=base:region --closeten` with a window.
+- **The load check** (owed, for the same reason), and the three `--closeten-break` faults by their
+  switches (the real old model failing all three was run; the switches were not).
+- The shoulder caps when an arm is raised (aim, climb, swim): the cap moves with the upper arm, so a raised
+  arm lifts it off the collar. Not looked at in any pose.
+- A guest: the same model from the same file, so nothing differs, but no guest was run.
+
+### Backlog (people up close)
+
+1. **Night away from the lamps**: people (and only people, judging by the terrace) go black from the
+   front under the moon. The figures' materials or the night's fill light; the PC's lane, but not
+   `art/`, so not mended here.
+2. The beard as a shelf: a beard that follows the jaw.
+3. The figure's own cap on people whose outfit gives no hat (`mods/base/figures/person.json` variants:
+   two in eleven get "hat" whatever they wear).
+4. The nose: a shorter wedge.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
