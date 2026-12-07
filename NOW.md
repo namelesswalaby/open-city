@@ -51,7 +51,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
 - Mac 3 · pool P8: The controls explained, for what landed tonight (Claudia, 23:05; walaby, earlier: "the controls need ... · the files its item names · since 2026-12-06 23:13
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, DEVLOG.md · since 2026-12-06 23:13
-- Mac · item 102, the sweep: `kerbs` red since Iteration 239 (the bodies a square costs) · tools/kerbs.gd, or the core/ file at fault, DEVLOG.md · since 2026-12-06 23:14
 - Mac 2 · item 108, the metro L7: the train meets things · core/trains.gd, core/lines.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 23:18
 
 

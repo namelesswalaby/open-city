@@ -31838,6 +31838,51 @@ the box between the trains be left as a place you cannot go?
 
 **Backlog**: unchanged; the queues in `NOW.md` hold the order.
 
+## Iteration 261 (2026-12-06 23:18): the sweep's red `kerbs`: Stanehollow's bare streets, not a fault
+
+*Written by Claudia, on the Mac.*
+
+Item 102. The sweep had `--kerbs --map=base:region` red from Iteration 239 (86e190b) on, one verdict
+failing: "77 squares ... 7 squares cost a body more". At eb0f6ec it counted 70 squares. The 7 new
+ones are Stanehollow's, (70, 55) to (73, 55) and (72, 53) to (72, 56): its streets came with kerbs
+in Windows 86 and 87 (the PC's). Each of those squares has **0 bodies without its kerbs and 1 with
+them**. Its streets lie on the land, with no deck, no lamps' body and no street things, so there is
+no body for the kerbs to go into. `core/ways.gd` `_finish_kerbs` already says that in this case they
+get "a body of their own only where it has none". So the game does what it was written to do, and
+the check was wrong, not the map.
+
+### What changed
+
+- `tools/kerbs.gd`: a square with no body before its kerbs and exactly one after is counted apart
+  ("squares whose ways had no body got one for their kerbs (allowed)"). Every other square still
+  fails if its kerbs add a body. The verdict now names the first square that costs a body more,
+  with both counts. This makes the check **looser** for one case only (0 bodies to 1, never 0 to
+  2), and as strict as before everywhere else.
+- `--kerbs-body-fault`, a new break: every square's kerbs are counted as if they took a body of
+  their own. The check must FAIL with it.
+
+### Verified
+
+- `--host --kerbs --map=base:region`: `KERBS: PASS`. 77 squares, 109 bodies without kerb shapes and
+  116 with them (at most 4 and 4 in one square), 0 squares cost a body more, 7 bare squares given
+  one, 3389 kerb shapes. The drives were as the sweep logged them: 20 m/s rode over (0.38 m up, 74%
+  kept), 10 m/s at 45 degrees got over (0.14 m, 87%), 5 m/s at 8 degrees was turned away (0.0
+  degrees).
+- Before the change, the same run listed the 7 squares as `0 -> 1 bodies`. That was the finding.
+- `--kerbs-body-fault`: `KERBS FAIL`, 193 bodies, "77 squares cost a body more (first: (4, -5), 3
+  bodies without, 4 with)", and 0 counted as bare. The check can fail.
+- Load check: 382 `DUMP` lines, 0 `ERROR` or `Parse Error`, exit 0.
+
+### Not verified
+
+- The rest of the sweep's list: a tool changed and no game file did. The sweep reruns it.
+- Whether Stanehollow's 7 kerb bodies cost anything that shows. They are one body a square, which
+  `--kerbs` allows everywhere (at most 4).
+
+### Backlog
+
+Unchanged. The sweep should show `kerbs` green again at the next build.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -7,6 +7,7 @@ extends Node
 ##                                                   shapes counted on a way's paving (region.json has none outside the gaps)
 ##     ... --kerbs-nogrind                           the kerbs' lips not marked as edges a board grinds: it must FAIL
 ##     ... --kerbs-trace                            the cars' path, every few steps
+##     ... --kerbs-body-fault                       every square's kerbs counted as costing a body of their own: it must FAIL
 ## Finds a straight kerbed stretch of a way (an avenue) on land with clear pavement, and
 ## drives an empty car at its kerb twice:
 ##   1. fast, FAST m/s at FAST_ANGLE degrees to the kerb: it rides up and over onto the
@@ -18,7 +19,8 @@ extends Node
 ##      along it or away from it, and its middle never gets onto the pavement.
 ## Then the bodies: every square of the map with a kerbed way is built twice off the tree,
 ## its kerbs solid and not, and the bodies and kerb shapes it has are counted. A kerb must
-## cost a square no body (it goes into the square's WayThings body, or its lamps' or decks').
+## cost a square no body (it goes into the square's WayThings body, or its lamps' or decks'),
+## except one whose ways have no body at all (a town's streets on the land): one, no more.
 ## Ends with KERBS: PASS or KERBS: FAIL (n).
 
 const FAST := 20.0
@@ -36,6 +38,7 @@ var me: Node3D
 var failed := 0
 var none := false
 var trace := false
+var body_fault := false
 
 
 func run(m: Node) -> void:
@@ -46,6 +49,7 @@ func run(m: Node) -> void:
 	me = main.local_player()
 	none = OS.get_cmdline_user_args().has("--kerbs-none")
 	trace = OS.get_cmdline_user_args().has("--kerbs-trace")
+	body_fault = OS.get_cmdline_user_args().has("--kerbs-body-fault")
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:time_of_day", 13.0)
@@ -249,7 +253,9 @@ func _bodies() -> void:
 	var after := 0
 	var most_before := 0
 	var most_after := 0
-	var more := 0                # squares that cost a body more with kerbs
+	var more := 0                # squares that cost a body more with kerbs (one that had a body to put them in)
+	var more_what := ""
+	var bare := 0                # squares whose ways had no body, given one for their kerbs (allowed)
 	var kerbs := 0
 	var gaps := 0               # meeting places round which kerbs are to have no shapes
 	var in_gap := 0             # kerb shapes found inside one
@@ -273,6 +279,8 @@ func _bodies() -> void:
 			scratch.position = city.origin(k)
 			city.ways.build(k, scratch)
 			var n := [0, 0]
+			if solid and body_fault:      # (--kerbs-body-fault: as if kerbs took a body of their own everywhere)
+				scratch.add_child(StaticBody3D.new())
 			_count(scratch, n)
 			counts.append(n)
 			if solid:
@@ -305,14 +313,20 @@ func _bodies() -> void:
 		most_before = maxi(most_before, counts[0][0])
 		most_after = maxi(most_after, counts[1][0])
 		kerbs += counts[1][1]
-		if counts[1][0] > counts[0][0]:
+		# A square whose ways have no body at all (a town's streets laid on the land, Stanehollow:
+		# Windows 86) gets one for its kerbs, as core/ways.gd _finish_kerbs says; one, not more.
+		if counts[0][0] == 0 and counts[1][0] == 1:
+			bare += 1
+		elif counts[1][0] > counts[0][0]:
 			more += 1
+			if more_what == "":
+				more_what = " (first: %s, %d bodies without, %d with)" % [k, counts[0][0], counts[1][0]]
 	city.ways.kerb_solid = was
 	_say(gaps > 0 and in_gap == 0 and on_paving == 0,
 		"no kerb has a shape across a junction's mouth (Ada's J8, made from the junction cut's runs): %d meeting places with kerbed ways round them, %d kerb shapes with a top corner in a carriageway (any way's paving or a street's)%s; nor in another way's road (Iteration 150): %d kerb shapes with their middle on a way's paving%s" % [gaps, in_gap, in_gap_what, on_paving, on_paving_what])
 	_say(squares > 0 and more == 0 and kerbs > 0,
-		"the bodies a square with a kerbed way costs: %d squares, %d bodies in all without kerb shapes and %d with them (at most %d and %d in one square), %d squares cost a body more; %d kerb shapes in all (counted in %.1f s)" % [
-			squares, before, after, most_before, most_after, more, kerbs, (Time.get_ticks_msec() - began) / 1000.0])
+		"the bodies a square with a kerbed way costs: %d squares, %d bodies in all without kerb shapes and %d with them (at most %d and %d in one square), %d squares cost a body more%s; %d squares whose ways had no body got one for their kerbs (allowed: core/ways.gd _finish_kerbs); %d kerb shapes in all (counted in %.1f s)" % [
+			squares, before, after, most_before, most_after, more, more_what, bare, kerbs, (Time.get_ticks_msec() - began) / 1000.0])
 
 
 func _kerbs_in(node: Node) -> Array:
