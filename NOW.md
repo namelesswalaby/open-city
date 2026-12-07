@@ -275,6 +275,8 @@ about to rebuild the map"):
 
 
 
+163. [vera] **Check Iteration 350 (2026-12-07 12: 11): car damage against the bar, every class: two missed blows mended** (pushed 12:12, d9d9af1; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d9d9af1`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 164. [vera] **Check Iteration 349 (2026-12-07 12: 06): crowds meet a fight: who runs, who watches, who calls the ...** (pushed 12:06, a4691d4; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a4691d4`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
