@@ -292,6 +292,8 @@ func _ready() -> void:
 	Rules.changed.connect(_apply_rule)
 	Modes.announced.connect(toast)
 	Mods.checked.connect(_on_mod_check)
+	Mods.refusal.connect(func(_e): _show_refused())
+	_show_refused()
 	Modes.mode_changed.connect(func(_id): _refresh_mode())
 	Modes.state_changed.connect(func(_k, _v): _refresh_mode())
 	for rule_id in Rules.values:
@@ -5014,6 +5016,16 @@ func _refresh_mode() -> void:
 
 
 # --- warning when this copy's mods differ from the host's ---
+
+## What the mods' loader refused (P48), in one line on the screen; each refusal's own line is in
+## the log ("Mods: refused ...").
+func _show_refused() -> void:
+	if Mods.refused.is_empty():
+		return
+	var first: Dictionary = Mods.refused[0]
+	var more := "" if Mods.refused.size() == 1 else " (and %d more: see the log)" % (Mods.refused.size() - 1)
+	status_line("mods_refused", "A mod was refused: %s (mod %s): %s%s" % [first["what"], first["mod"], first["why"], more], Ui.WARN, Ui.SMALL)
+
 
 func _on_mod_check(report: Dictionary) -> void:
 	if report["ok"]:

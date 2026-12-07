@@ -41067,6 +41067,78 @@ migration."
 its line in RENAMED or DROPPED is what keeps old worlds whole; when a part is added, its name goes in
 FIELDS and a world saved by that iteration can be added with `tools/save_compat.py make`.
 
+## Iteration 330 (2026-12-07 09:16): a broken mod does not break the game
+*Written by Claudia, on the Mac.* (Mac 2, Bea; pool P48.)
+
+Until now the mods' loader took whatever a mod gave. A mod's `weather/chain.json` with `"start": "fog"`
+(text where the base game has a list) stopped the weather with a `SCRIPT ERROR` on every draw. Two
+mods with one id both loaded, and a guest was told it lacked "twin" twice. A car file that was not JSON
+was dropped without a word. Now what cannot be taken safely is refused, the thing that was there before
+is kept, and the log says why in one line: `Mods: refused <file or mod> (mod <id>): <why>`.
+
+**What changed**
+- `core/mod_guard.gd` (new, static checks): `shape_wrong` (a value of another kind wherever both files
+  say something; added keys and longer lists are allowed), `model_missing`, `wheels_wrong`,
+  `weather_unchained` and `load_order`.
+- `core/mod_loader.gd`: `reload` reads every `mod.json` first. It refuses one that is not JSON, and
+  one whose id another mod already has (the first by name wins). A mod may say `"needs": [ids]`: it
+  loads after those, and the log says it was moved; a need that is missing or refused, or a circle,
+  refuses the mod. `_load_mod` refuses a thing that is not JSON, repeats an id of its own mod, replaces
+  another mod's thing with the wrong shape (the other is kept), names a model file its mod lacks (not
+  judged for `base`), or is a car with no wheels. `data()` refuses a file that replaces the base game's
+  file of the same name with the wrong shape. For `weather`, it also refuses a `states.json` that adds
+  a weather no chain's `then` names. `Mods.refused`, the signal `refusal`, and
+  `--mods-unguarded` (refuse nothing: the check's break). The "loaded" line now counts the refusals.
+- `core/main.gd`: the first refusal goes on the screen as a status line, "A mod was refused: ...
+  (and N more: see the log)". This is a small edit to a shared file.
+- Bikes have `"track": 0` (their wheels in one line), so a track may be 0. The first version of the
+  check refused the base game's dirtbike and motorcycle; the load check showed it.
+- `tools/broken_mods.py` (new, a line in `tools/sweep.json` with its break): eleven scratch mods, each
+  wrong in one way: a need loading later by name, a missing need, a bad `mod.json`, a repeated mod id, a
+  car and a chair with missing models, a repeated thing id, base:sedan with `"mass": "heavy"`, the
+  chain's start as text, a car with `wheel_radius` 0, a sandstorm with no chain, and a car file that is
+  not JSON. One good mod carries `scripts/probe.gd`, the game's half. A host runs with all of them; a
+  guest without them joins.
+- `CONTRIBUTING.md` (the rules for modders under "Make a mod", and a row in the checks'
+  table), `mods/README.md`.
+
+**Verified**
+- `BROKENMODS: PASS`, before and after rebasing onto Iteration 329:
+  - B1: the host came up with 382 DUMP lines, exit 0, no script error.
+  - B2: all 11 refusals, each in its one line, and none besides. The log said "aa_late loads after
+    zz_first, which it needs".
+  - B3: 9 of 9 probe verdicts. The sedan is the base game's, with a number for mass. No ghost car or
+    chair, no sled. The repeated id is the first file's. The order is right. The chain's start is a
+    list and there is no sandstorm. The weather worked out for 40 days.
+  - B4: the guest said `MODCHECK missing=["twin", "ca_model", ..., "aa_late"]`, without the two
+    refused mods.
+- The check can fail. `--break=unguarded` fails B1 on four `SCRIPT ERROR`s from the weather ("Trying to
+  assign value of type 'String' to a variable of type 'Array'"): that is the crash the guard keeps out.
+  It also fails 9 lines of B2, 7 probe verdicts, and B4 (the guest is told of `ab_orphan` and of "twin"
+  twice).
+- Load check, after the rebase: 382 `DUMP` lines, 0 `ERROR`, exit 0, "0 refused". The base game and
+  `mods/example` refuse nothing.
+- `MOD: PASS` (`tools/mod.py`, 7 of 7), with 0 refusals: its scratch lore file and horn are not caught
+  by the shape rule.
+- Run beside the first slot's own windowed test (Vera's `--heliframes`, from the main folder on its
+  own port), which is not walaby's game.
+
+**Not verified**
+- The guest's screen line ("Your mods do not match ...") was not seen: headless, only its MODCHECK log
+  line was read. The host's "A mod was refused" line was not seen either; it is a `status_line` like
+  the guest's.
+- The shape rule compares a list's items with the base game's item at the same place, or its last item.
+  A base file whose list mixes kinds in a way that is not a fixed pattern of pairs could refuse a good
+  mod. None among `mods/base` and `mods/example` today: the load check and `MOD` both show 0 refusals.
+- A `.tscn` block or road scene in a mod, a sound that is not audio, and a mod script that does not
+  parse are not covered by this. A broken script still prints a `Hooks: could not load` warning, as
+  before.
+- `tools/check_contributing.py` gives FAIL (10), all of them older than this (`weatherlook` and
+  others), none about this change.
+
+**Backlog**: unchanged, but for P48 done. Left for a later item: the same guard for block scenes, road
+scenes and sounds in a mod.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

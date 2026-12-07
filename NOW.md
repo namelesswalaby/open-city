@@ -43,7 +43,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, st ... · the files its item names · since 2026-12-07 08:56
 - Mac 3 · item 163, a check that every place you can walk is solid (LAND_SOLID) · a check in tools/ and core/main.gd, data in mods/base/ it finds wrong · since 2026-12-07 09:04
-- Mac 2 · pool P48: A broken mod does not break the game (Claudia, 07:50). Mods that: name a missing model, repeat an id ... · the files its item names · since 2026-12-07 09:06
 - Mac 4 · pool P49: The game's words and options (Claudia, 07:50). Read every screen's text and every option once as a n ... · the files its item names · since 2026-12-07 09:10
 
 

@@ -79,6 +79,7 @@
     {"name": "dress", "cmd": ["python3", "tools/dress.py", "--godot={godot}", "--port={port}"], "pass": "^DRESS: PASS", "secs": 300, "weight": 2, "break": ["--fault"]},
     {"name": "weapon_table", "cmd": ["python3", "tools/weapon_table.py"], "pass": "^WEAPON_TABLE: PASS", "secs": 60, "break": ["--fault=clone", "--fault=quiet", "--fault=dud"]},
     {"name": "mod", "cmd":["python3", "tools/mod.py", "--godot={godot}", "--port={port}"], "pass": "^MOD: PASS", "secs": 300, "break": ["--break=horn", "--break=lore", "--break=example"]},
+    {"name": "broken_mods", "cmd":["python3", "tools/broken_mods.py", "--godot={godot}", "--port={port}"], "pass": "^BROKENMODS: PASS", "secs": 300, "break": ["--break=unguarded"]},
     {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},
     {"name": "skylook", "args": ["--host", "--skylook"], "pass": "^SKYLOOK: PASS", "secs": 120, "weight": 1, "break": ["--skylook-break"]},
     {"name": "weatherlook", "args": ["--host", "--weatherlook"], "pass": "^WEATHERLOOK: PASS", "secs": 150, "weight": 1, "break": ["--weatherlook-break"]},

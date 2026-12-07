@@ -9,5 +9,7 @@ earlier one.
   without touching `base/`.
 - **What each folder in a mod holds**: `CONTRIBUTING.md`, "Where things are", has the table and the
   script whose comment documents each file's form.
-- **To check yours loads**: start a host and look in the log for `Mods: N loaded` and any
-  `Mods: could not read`. `python3 tools/mod.py` is the check for the example mod.
+- **To check yours loads**: start a host and look in the log for `Mods: N loaded, ..., R refused` and
+  any `Mods: refused` line, which says what was refused and why (a missing model, a repeated id, the
+  wrong shape, a car with no wheels: `CONTRIBUTING.md`, "A broken mod does not break the game"). A mod
+  that needs another says `"needs": ["its_id"]` in its `mod.json`, and loads after it. `python3 tools/mod.py` is the check for the example mod.

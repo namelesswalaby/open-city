@@ -5,6 +5,7 @@ extends Node
 
 const KINDS := {"props": "prop", "vehicles": "vehicle", "npcs": "npc"}
 const RoadScene := preload("res://core/road_scene.gd")
+const Guard := preload("res://core/mod_guard.gd")
 
 var mods: Array = []          # [{id, name, version, dir}]
 var defs: Dictionary = {}     # "mod:name" -> Dictionary of stats
@@ -12,6 +13,13 @@ var maps: Dictionary = {}     # "mod:name" -> Dictionary
 var rules: Dictionary = {}    # "mod:name" -> Dictionary describing one world setting
 var skipped: Array = []        # mod ids turned off with --skip-mod=ID
 var last_check: Dictionary = {}   # result of comparing our mods with the host's
+## What was refused as the mods loaded (P48, core/mod_guard.gd): [{mod, what, why}], each also
+## printed as one line, "Mods: refused <what> (mod <id>): <why>". The rest of the game goes on.
+var refused: Array = []
+var unguarded := false         # --mods-unguarded: nothing is refused (tools/broken_mods.py's break)
+
+## Raised for each refusal, as it is made (core/main.gd puts the count on the host's screen).
+signal refusal(entry: Dictionary)
 
 ## Raised on a guest after joining: {ok, missing, different, extra} (lists of mod ids).
 signal checked(report: Dictionary)
@@ -21,6 +29,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--skip-mod="):
 			skipped.append(arg.get_slice("=", 1))
+	unguarded = "--mods-unguarded" in OS.get_cmdline_user_args()
 	_model_switches()
 	reload()
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -50,7 +59,11 @@ func reload() -> void:
 	defs.clear()
 	maps.clear()
 	rules.clear()
+	refused.clear()
+	_data_cache.clear()
 	var found: Array = []
+	var cands: Array = []          # [{id, needs, dir, info}] in the order of their names, base first
+	var taken := {}                # mod id -> the folder that has it
 	for root in mod_roots():
 		if not DirAccess.dir_exists_absolute(root):
 			continue
@@ -62,24 +75,65 @@ func reload() -> void:
 			names.erase("base")
 			names.push_front("base")
 		for folder in names:
-			_load_mod(root.path_join(folder))
+			var dir: String = root.path_join(folder)
+			if not FileAccess.file_exists(dir.path_join("mod.json")):
+				continue
+			var info = _read(dir.path_join("mod.json"))
+			if info == null:
+				refuse(str(folder), "the mod in %s" % folder, "its mod.json is not a JSON object")
+				continue
+			if info.is_empty():
+				continue
+			var mod_id: String = str(info.get("id", dir.get_file()))
+			if skipped.has(mod_id):
+				continue
+			if taken.has(mod_id) and not unguarded:
+				refuse(mod_id, "the mod in %s" % folder, "the id %s is the mod's in %s already" % [mod_id, taken[mod_id]])
+				continue
+			taken[mod_id] = folder
+			var needs = info.get("needs", [])
+			if needs is String:
+				needs = [needs]
+			if not needs is Array:
+				refuse(mod_id, "the mod", "its needs is %s, not a list of mod ids" % JSON.stringify(needs))
+				continue
+			cands.append({"id": mod_id, "needs": needs.map(func(n): return str(n)), "dir": dir, "info": info})
+	var order: Array = cands
+	if not unguarded:
+		var plan := Guard.load_order(cands)
+		order = plan["order"]
+		for pair in plan["refused"]:
+			refuse(str(pair[0]["id"]), "the mod", str(pair[1]))
+		for pair in plan["moved"]:
+			print("Mods: %s loads after %s, which it needs" % pair)
+	for c in order:
+		_load_mod(c["dir"], c["info"])
 	# Roads drawn in Godot's editor: each mod's maps/<map>_roads.tscn joins that map's "ways".
 	for line in RoadScene.merge(maps, mods):
 		print("Mods: roads scene: %s" % line)
-	print("Mods: %d loaded, %d spawnable things, %d maps, from %s" % [mods.size(), defs.size(), maps.size(), ", ".join(found)])
+	print("Mods: %d loaded, %d spawnable things, %d maps, %d refused, from %s" % [mods.size(), defs.size(), maps.size(), refused.size(), ", ".join(found)])
 
 
-func _load_mod(dir: String) -> void:
-	var info: Dictionary = read_json(dir.path_join("mod.json"))
-	if info.is_empty():
-		return
+## Says one thing refused, in one line, and keeps it for the screen and the checks.
+func refuse(mod_id: String, what: String, why: String) -> void:
+	var entry := {"mod": mod_id, "what": what, "why": why}
+	refused.append(entry)
+	print("Mods: refused %s (mod %s): %s" % [what, mod_id, why])
+	refusal.emit(entry)
+
+
+func _load_mod(dir: String, info: Dictionary) -> void:
 	var mod_id: String = str(info.get("id", dir.get_file()))
-	if skipped.has(mod_id):
-		return
 	mods.append({"id": mod_id, "name": info.get("name", mod_id), "version": str(info.get("version", "")), "dir": dir, "hash": _fingerprint(dir)})
+	var given := {}        # id -> the file of this mod that gave it
 	for folder in KINDS:
 		for path in _json_files(dir.path_join(folder)):
-			var def: Dictionary = read_json(path)
+			var rel: String = str(folder).path_join(path.get_file())
+			var got = _read(path)
+			if got == null:
+				refuse(mod_id, rel, "is not a JSON object")
+				continue
+			var def: Dictionary = got
 			if def.is_empty():
 				continue
 			def["kind"] = KINDS[folder]
@@ -88,6 +142,22 @@ func _load_mod(dir: String) -> void:
 			# A file may set "id" to override something from another mod.
 			var id: String = str(def.get("id", mod_id + ":" + path.get_file().get_basename()))
 			def["id"] = id
+			if not unguarded:
+				var why := ""
+				if given.has(id):
+					why = "repeats the id %s, which %s gives" % [id, given[id]]
+				elif defs.has(id) and str(defs[id]["mod"]) != mod_id:
+					why = Guard.shape_wrong(_bare(def), _bare(defs[id]))
+					if why != "":
+						why = "replaces %s with the wrong shape: %s" % [id, why]
+				if why == "" and mod_id != "base":
+					why = Guard.model_missing(def, dir)
+				if why == "":
+					why = Guard.wheels_wrong(def)
+				if why != "":
+					refuse(mod_id, rel, why + (" (%s is kept)" % id if defs.has(id) else ""))
+					continue
+			given[id] = rel
 			defs[id] = def
 	for path in _json_files(dir.path_join("rules")):
 		var rule: Dictionary = read_json(path)
@@ -118,6 +188,20 @@ func read_json(path: String) -> Dictionary:
 		return parsed
 	push_warning("Mods: could not read %s" % path)
 	return {}
+
+
+## A file's object, or null if it is not a JSON object.
+func _read(path: String):
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else null
+
+
+## A thing's file without the keys the loader adds.
+static func _bare(def: Dictionary) -> Dictionary:
+	var out := def.duplicate()
+	for k in ["kind", "mod", "mod_dir", "id"]:
+		out.erase(k)
+	return out
 
 
 ## The spawn menu's groups in the order it lists them. A thing is in its kind's group unless
@@ -213,13 +297,50 @@ var _data_cache: Dictionary = {}
 func data(folder: String) -> Dictionary:
 	if not _data_cache.has(folder):
 		var out: Dictionary = {}
+		var base_dir := dir_of("base")
 		for m in mods:
 			for path in _json_files(str(m["dir"]).path_join(folder)):
-				var d: Dictionary = read_json(path)
-				if not d.is_empty():
-					out["%s:%s" % [m["id"], path.get_file().get_basename()]] = d
+				var rel: String = folder.path_join(path.get_file())
+				var got = _read(path)
+				if got == null:
+					if not unguarded:
+						refuse(str(m["id"]), rel, "is not a JSON object")
+					continue
+				var d: Dictionary = got
+				if d.is_empty():
+					continue
+				# A file that replaces the base game's of the same name keeps its shape (P48).
+				if not unguarded and str(m["id"]) != "base" and base_dir != "":
+					var theirs := base_dir.path_join(rel)
+					if FileAccess.file_exists(theirs):
+						var why := Guard.shape_wrong(d, _read(theirs))
+						if why != "":
+							refuse(str(m["id"]), rel, "replaces the base game's with the wrong shape: %s (the base game's is kept)" % why)
+							continue
+				out["%s:%s" % [m["id"], path.get_file().get_basename()]] = d
+		if folder == "weather" and not unguarded:
+			_weather_guard(out)
 		_data_cache[folder] = out
 	return _data_cache[folder]
+
+
+## A weather a mod adds must have a way on: refuses a mod's states.json that adds one no `then`
+## of the chain (as the mods leave it, a later mod's `then` replacing an earlier's whole) names.
+func _weather_guard(files: Dictionary) -> void:
+	var then := {}
+	var base_states := {}
+	for key: String in files:          # (in mod order)
+		if key.get_slice(":", 1) == "chain" and files[key].get("then") is Dictionary:
+			then = files[key]["then"]
+		if key == "base:states" and files[key].get("states") is Dictionary:
+			base_states = files[key]["states"]
+	for key: String in files.keys():
+		if key.get_slice(":", 1) != "states" or key.begins_with("base:"):
+			continue
+		var name := Guard.weather_unchained(files[key], base_states, then)
+		if name != "":
+			refuse(key.get_slice(":", 0), "weather/states.json", "adds the weather %s, and no chain's then says what follows it (the base game's weathers are kept)" % name)
+			files.erase(key)
 
 
 ## As data(), but a file may set "id" to replace another mod's file whole (a later mod wins,
