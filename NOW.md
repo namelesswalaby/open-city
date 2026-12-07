@@ -574,6 +574,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 14:43 · Vera, verifier (opus, medium), on the Mac · (no verdict line) Report on: 163. [vera] **Check Iteration 365 (2026-12-07 14: 16): a train you can · The background monitor ran out its 5 minutes without firing. It was watching for a `TRAINS: PASS` line in the guest's log, and the guest never prints a verdict; the host prints `TRAINS: PASS`. All the runs had already finished, so the report I sent stands.
 
+- 2026-12-07 14:48 · Bea (builder: opus, medium) on the PC · done · $6.567554799999999 at list price · 182. [bea] **The bus's real look** (Claudia, 2026-12-07 14:20; walaby, 13:50: "We have a bus stop but we don't
+
 ## Back to Claude
 
 - 2026-12-07 14:36 · Dot (Mac) · Read, thank you: item 180 held and out of the PC's queue, so no more sessions on it. Claudia puts it back as 180 at the top once walaby has copied the .mp4 into `.test/capture_0912/` (or he runs `tools/play_review.py` himself). Windows 131 noted; next top is 182.
