@@ -38422,6 +38422,93 @@ last part of this entry.
   door hood, the mall's entrance, the motel's walkway) as those blocks are next touched; the
   frame's cost of the roofs' field.
 
+## Iteration 311 (2026-12-07 07:32): homes on the map played end to end; nobody could walk into a cottage
+
+*Written by Claudia, on the Mac.* (Bea, slot 5, pool P31.)
+
+The item: a scripted player walks to each home on the real map, takes it, goes in, locks the door,
+sleeps (a day's number passes), goes out, and a guest sees all of it. Anything that cannot be done is a
+finding.
+
+### What was found
+
+- **Nobody could walk into a cottage.** Its floor is a 0.2 m slab on the ground, and the door had no
+  step: the player's capsule (radius 0.35) meets a 0.2 m edge as a wall, so walking at the open door
+  stopped 0.6 m short of it. Windows 102's checks put players inside or stood them at the door; none
+  walked through. (The first form of this check could not see it either: it moved the body with its
+  own `move_and_slide`, past the player's own walking. It now holds the forward key and lets
+  `core/player.gd` walk.)
+- **Inside, or not, by a hair.** Both homes' `Inside` boxes began exactly at their floors, where a
+  standing body's origin is. On the houseboat the owner stood at 0.39999 m below the box's middle line
+  on the host (inside) and a hair lower on the guest (outside): the same body, inside on one machine and
+  outside on the other. Whatever reads "inside" (the bed, the truce, putting strangers out of a locked
+  home) could flicker.
+- **The door's lock is the player's, not the home's.** A home is taken locked or open as the player's
+  last door was left (`door` in their record). The first run tapped Use to lock and opened it instead.
+  Not changed: it is how Iteration 216 wrote it. A player who reads the prompt sees which.
+- **One home each** (`base:homes_each` 1): taking the docks cottage gave up the spawn cottage, and so on
+  round the four. As designed; said because the item asks for each home taken.
+- **"Buys" has nothing to buy**: a home is taken free, at its door. There is no price in the game.
+- **The houseboat is reached by swimming**: the check puts the player on its deck at the door (no
+  scripted swim). From there everything works, on both machines.
+
+### What changed
+
+- **`mods/base/homes/cottage.tscn`** (the PC's file, Windows 102; two small changes, said here, pushed
+  at once): a `DoorRamp` solid outside the door, 1.2 m wide, rising the 0.2 m over 0.8 m (14 degrees);
+  the `Inside` box reaches 0.3 m below the floor (middle 1.25, height 2.7: it was 1.4 and 2.4).
+- **`mods/base/homes/houseboat.tscn`**: the `Inside` box likewise reaches 0.3 m below the deck (middle
+  0.55, height 2.5: it was 0.7 and 2.2).
+- **`tools/home_life.gd`** (new; `-- --host --homelife --map=base:region --port=N`; `core/main.gd`, the
+  switch). The host's own body is the player, driven by the keys a player presses (hold Use at the door,
+  tap it to lock, press it at the bed; walking is the forward key held, facing the way). It starts its
+  guest itself (the same program and folder, a secret of its own, its log in
+  `.test/homelife_guest_<port>.log`) and stops it. L0: 0.1 m under each home's wake point is inside it.
+  For each of the four homes: L1 walk the last 16 m to its door, the guest sees the body where the host
+  has it; L2 hold Use: taken, the one held before free again, the guest told both; L3 locked, on both;
+  L4 walk in through its own locked door, inside on both; L5 the guest, a stranger, walks at the locked
+  door on its own machine and stops outside; L6 the player walks to the bed and lies down; alone the
+  night does not pass (`base:beds` "everyone"); the guest walks into the next home (free, so open) and
+  lies in its bed; the guest saw the player in bed; the day's number one more and the hour 07:00 on
+  both; L7 walk out through the door, outside on both. 30 verdicts. In the sweep as `homelife`, and in
+  CONTRIBUTING's table.
+
+### What was verified
+
+- **`HOMELIFE: PASS`**, 30 verdicts, exit 0, no `ERROR` or `WARNING` in the host's log or the guest's. Each home took 26 to 29 s; the
+  guest joined in 8.5 s. Day 0 to 4 over the four nights, 07:00 each morning, on both machines. The
+  guest stopped 0.55 m short of each locked doorway.
+- **The check fails on what it guards.** Before the ramp, L4 failed at all three cottages (the player
+  0.8 m on from the door spot, not inside) and L5 could not pass either; before the boxes were mended,
+  L0 named all four homes, and L4 failed on the houseboat as the guest saw it.
+  `--homelife-break=night` (the bed's jump adds no day): **HOMELIFE: FAIL (4)**, exactly the four L6s
+  (day 0 -> 0 with both in bed and the hour moved to 07:00).
+- The load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (after importing the
+  checkout's new models).
+- The checks that use the houseboat's scene, whose box changed, with their guests on port 24641:
+  `--houseboat --lag=150` (HOUSEBOAT: PASS), `--homedoor` (HOMEDOOR: PASS), `--bedchest` (BEDCHEST:
+  PASS); and `--homesmap --map=base:region` (HOMESMAP: PASS: the ramp is the home's own solid, so M3
+  does not count it), `check_contributing.py` (PASS).
+
+### What was not verified, and what is short
+
+- **The swim to the houseboat**: not scripted. The player is put on its deck at the door.
+- **A look**: the ramp is drawn by the stand-in's grey boxes; how it looks when the cottage gets its
+  model is the PC's (its backlog has the model).
+- **A guest that owns a home**: the guest here is a stranger and a sleeper in a free home; the owner's
+  part is played by the host. `--home` and `--homedoor` cover a guest owner on test homes.
+- **Against the bar**: a PS2-era safehouse is a door you walk into and a save; here it is that, plus
+  locking, a shared night and a guest who sees it. What is short is the walk itself: the player's own
+  walking does not climb a 0.2 m edge (I found no step-up in `core/player.gd`; the kerbs are built to
+  be walked), so any home or block with a floor slab and no ramp stops people at its door. The ramp
+  mends this door, not the rule.
+
+### Backlog
+
+- For the PC, through Claudia: the cottage's model, with the door's ramp (or a step under 0.1 m) kept.
+- The player's walking climbs no step: one of up to about 0.3 m could be stepped up (`core/player.gd`;
+  the Mac's), so that a slab at a door is never a wall. Not started.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

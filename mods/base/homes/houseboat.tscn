@@ -83,9 +83,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.35, -3)
 script = ExtResource("2_wake")
 
 [node name="Inside" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -1.5)
 script = ExtResource("3_inside")
-size = Vector3(2.8, 2.2, 10.9)
+size = Vector3(2.8, 2.5, 10.9)
 
 [node name="Bed" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, -0.4, -5.8)
