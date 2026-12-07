@@ -499,6 +499,10 @@ func _ready() -> void:
 			var many_tool: Node = load("res://tools/manyguests.gd").new()
 			add_child(many_tool)
 			many_tool.run(self)
+		elif arg == "--handplay":        # check, a host and a guest (tools/handplay.py starts them): the guest plays with made-up keys and mouse: walks, fights, drives, a home, the pub, the metro (tools/handplay.gd), then quit
+			var hand_tool: Node = load("res://tools/handplay.gd").new()
+			add_child(hand_tool)
+			hand_tool.run(self)
 		elif arg == "--everything":      # check, a host and two guests (tools/everything.py starts them): five minutes through tonight's systems together (tools/everything.gd), then quit
 			var all_tool: Node = load("res://tools/everything.gd").new()
 			add_child(all_tool)

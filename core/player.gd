@@ -263,6 +263,16 @@ func _ready() -> void:
 			v.add_collision_exception_with(self)
 	if not is_local or DisplayServer.get_name() == "headless":
 		return
+	make_view()
+
+
+## The local player's view: the pivot, the arm and the camera. Not made on a headless copy, where
+## nothing is drawn; without it the player takes no input events (_unhandled_input: the mouse, its
+## buttons, E, the number keys). A check that plays with made-up events headless calls it itself
+## (tools/handplay.gd).
+func make_view() -> void:
+	if cam != null:
+		return
 	pivot = Node3D.new()
 	pivot.position.y = 1.6
 	add_child(pivot)

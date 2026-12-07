@@ -42279,6 +42279,129 @@ at somebody at 12 m/s met them standing still (shown below with the new rule off
   ("Questions for walaby"?).
 - The dodge from a turning car: look along its curve, not its line.
 
+## Iteration 341 (2026-12-07 10:19): hand-play proof: a guest walks, fights, drives, takes a home and walks into the pub with made-up keys; the metro's platforms stand a metre clear of the train
+*Written by Claudia, on the Mac.*
+
+Pool P29 ("Hand-play proof, as far as a script can", Claudia, 01:45; put back at 09:40). Built by Bea
+in the sixth slot.
+
+### What changed
+
+- **`tools/handplay.gd`** and its runner **`tools/handplay.py`** (`--handplay`, a host and a guest,
+  headless, on the region). The guest plays with made-up keyboard and mouse events
+  (`Input.parse_input_event`, the same actions and handlers a player's hands reach). The host watches
+  its copy of the guest and judges what it sees. In one run, each step checked and timed:
+  - **H1 walk**: the mouse turns it a quarter turn; W for 2 s walks it forward; W with Shift runs.
+  - **H2 fight**: 1 (bare hands); it walks up to a person; the right button guards and turns to
+    them; three clicks. The host counts the guest's blows and looks at the one it hit.
+  - **H3 drive**, on the airport's runway: Q opens the spawn menu; the guest reads the menu's screen
+    and presses its numbers to the sedan; walks to the car's door; E gets in; W drives 15 m or more in
+    4 s; E gets out. The host must see it in the car (`in_car`).
+  - **H4 home**: at the cottage near the spawn, it holds E at the door to take it, then walks in. The
+    host must find it inside and say the home is the guest's.
+  - **H5 pub**: from Quarry Road it walks through the Plug and Feather's front door to the bar.
+  - **H6 metro**: on the Ditch line's platform at Yards, it waits for a train with its doors open and
+    walks in. If that fails it tries again on the next train with a jump. It rides to the next stop
+    and walks off. The host must take its claim to be aboard.
+
+  Between steps the guest is put at the next place: the pub is 9.5 km from the spawn, and travel is
+  not under test (H3 is the driving). Each such put is printed as a `FINDING` line. `--only=H2` runs
+  one step alone; `--station=NAME` boards at another station.
+- **`core/player.gd`**: the local player's view (pivot, arm, camera) moved into its own function,
+  `make_view()`, with no change to what it does. The check calls it on its headless guest (see
+  the first finding below).
+- `core/main.gd`: the `--handplay` switch. `CONTRIBUTING.md`: a row for the check.
+
+### Findings
+
+1. **The metro's platforms stand 0.95 m clear of the train, with a 1 m drop between.** Walking from
+   the platform into an open doorway drops the player into the gap, against the car's side, at
+   **Yards** (the PC's open-station scene) and at **South Ditch** (under the land). The guest's probe,
+   rays down beside the car at Yards with no train there, in the car's own space: ground at 0.00
+   from the car's side out to 0.9 m, the platform at 1.00 (the car's floor) from 1.0 m out. The
+   numbers explain it: `mods/base/lines/metro.json` puts the tracks 3.6 m apart (each at 1.8 m
+   from the middle) and the stand-in platform's edge 4.2 m from the middle, and the car
+   (`mods/base/trains/metro_car.json`) is 2.9 m wide. So its side is at 3.25 m and the gap is 0.95 m.
+   The PC's scene at Yards was built to the same numbers.
+   - With a jump (W with Space from the platform's edge), the guest got aboard at South Ditch. At
+     Yards it ended 3.4 m up in the car's space, on the roof: the jump turned into a climb.
+   - `tools/metro_load.gd` and the other metro checks put a body straight into the doorway, so none
+     of them met the gap.
+   - A fix crosses both lanes: the stand-in's platform edge (about 3.35 m, a 0.1 m gap) and the PC's
+     station scenes. **Not changed here**; it is for Claudia to queue.
+2. **A headless copy's player takes no input events.** `core/player.gd` makes no camera on a headless
+   copy, and `_unhandled_input` returns at once while `cam` is null. So the mouse, its buttons, a tap
+   of E and the number keys do nothing headless. Only what is read each frame works: W, Shift, a
+   held E. The first two runs failed every mouse verdict for this reason. The guest is now given its
+   view (`Player.make_view`). This does not touch the game itself, but any check that plays a
+   headless player with events needs the same.
+3. **A guest has no way to put a person in front of itself to fight**: the spawn menu has no people.
+   The host puts one there. It has to be a fighter: the first one, not a fighter and frozen on the
+   host only, stood off from the raised guard on the guest's copy, 7.7 m away, out of reach.
+4. On a headless copy `player.last_strike` stays empty: the strike's pose is set from
+   `combat.gd`'s looks, which a headless copy skips. So the blows are judged by the host (count, and
+   the one hit), not by their poses.
+
+### Verified
+
+- Load check, `--host --dump=8 --port=24651`, before and after rebasing on main: 382 `DUMP` lines,
+  no `ERROR`, exit 0.
+- `python3 tools/handplay.py`, the whole run (143 s), **H1 to H5 pass, guest and host alike**:
+  - H1 in 4.7 s: turned 1.57 rad; walked 10.1 m in 2 s; ran 8.5 m in 1 s.
+  - H2 in 6.0 s: the guard faced the person 0.2 degrees off at 1.5 m; the host saw 4 blows from 3
+    clicks; the person went from 1000 to 943 health and was floored.
+  - H3 in 13.4 s: the sedan came 0.2 s after its number; walked to 0.8 m from its door; drove
+    39.3 m in 4 s; got out 1.9 m from it. The host saw the guest in its car.
+  - H4 in 6.3 s: holding E 1.4 s at the door took it; the guest walked in. On the host it was inside
+    and the home was the guest's.
+  - H5 in 8.1 s: walked through the pub's front door to (2.6, -5.1) in the pub, under its roof.
+
+  The host's copy of the guest was 0.00 m from where the guest said, after every step.
+- **H6 fails** at Yards, on the gap (finding 1): walking, and then jumping on the next train.
+  `HANDPLAY: FAIL (1)`.
+- **H3 was not steady in the spawn's street.** In the run after rebasing it failed: the guest
+  stopped 1.8 m short of the car's door, and the car went 12.5 m in 4 s. The run before, from the
+  same spot, passed (0.9 m, 36.5 m). That street has the town's cars and people in it, and the step
+  never left it. H3 now drives on the airport's runway, where `tools/manyguests.gd` drives too.
+  There, alone: 17.2 m (passing, but near the 15 m bar), then 33.5 m at 19.1 m/s, touching nothing.
+  The car is spawned up to 3.6 m above the tarmac and dropped, which probably costs the slow run
+  its first second.
+- **The last whole run, with H3 on the runway** (143 s): H1 4.7 s, H2 6.1 s, H3 17.7 s (50.6 m in
+  4 s, 14.8 m/s at the end), H4 6.4 s, H5 10.5 s, all passing on the guest and the host; H6 fails on
+  the gap, as before. `HANDPLAY: FAIL (1)`.
+- **H6 from South Ditch** (`--only=H6 --station=south_ditch`): walking in fell into the gap; the jump
+  got aboard `Train_ditch_line_0_1`. The host took the claim (0 refused) and its copy was 0.00 m off.
+  The guest rode 92 s to College Hill, still aboard, and walked off onto its platform, feet level
+  with the car floor, 1271 m from where it got on. So the ride and the getting off work; only the
+  getting on does not.
+- **The check can fail**, shown twice:
+  - `--only=H1 --break=keys`: all three H1 verdicts fail (0.00 rad, 0.0 m walked).
+  - `--only=H2 --break=noview` (the headless player left as the game makes it): the guard, the
+    host's blow count (0) and the hurt (1000 of 1000) all fail.
+
+### Not verified
+
+- **No window**: all of this is headless (other slots' tests were running), so nothing about what a
+  player sees, and the mouse is fed as relative motion only.
+- **Getting from place to place** on foot or by car between the steps (the puts). A long drive is
+  `tools/longdrive.gd`'s.
+- **College Hill and the quarry line's platforms** were not probed for the gap. South Ditch, an
+  under-the-land station, has it, so very likely every station built from the same numbers does.
+- **Not in the sweep**: it fails on main until the gap is mended, and a check that is always red only
+  makes queue items. The line to add once it passes: `{"name": "handplay", "cmd": ["python3",
+  "tools/handplay.py", "--godot={godot}", "--port={port}"], "pass": "^HANDPLAY: PASS", "secs": 600,
+  "alone": true}`.
+- Stepping off at College Hill crossed the gap without falling in. Why is not understood: perhaps
+  the walk out from the car's floor carries over it. Not looked into.
+
+### Backlog
+
+- **The platform gap** (finding 1): the stand-in's `platform.edge` in `mods/base/lines/metro.json`
+  (the Mac's), and the PC's station scenes, to about 0.1 m from the car's side. Then make the
+  jump at a doorway not turn into a climb onto the roof. Then add `handplay` to the sweep.
+- People in the spawn menu, or some other way for a player to start a fight with someone of their
+  choosing (finding 3), if walaby wants one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
