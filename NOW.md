@@ -139,6 +139,8 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
+128. [bea] **The sweep: `walkabout` went red** at Iteration 300 (29ce2db; it last passed at 7ee13c7, so the cause is in `git log 7ee13c7..29ce2db`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 29ce2db`, its log `.test/sweep/logs/29ce2db/walkabout.log`. Why: 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1). The log's tail: `WALKABOUT drunk: 0 of the 60 people still watched at the end had the manner / WALKABOUT ambient: { "honks": 0, "walker_moved": 115.294532775879, "car_moved": 349.195892333984, "walkers_seen": 68, "cars_seen": 10, "walker_avg_speed": 1.68955392369389, "went_round": 0, "gave_up": 0, "stops": 28, "rolled": 3, "went_anyway": 0, "ran_line": 0, "past_line": 0.0, "drivers": { "base:steady": 32, "base:careful": 5, "base:hurried": 5 }, "gave_way": 17, "gave_way_stood": 2, "through": 8, "through_slowest": 7.61639261245728, "through_share": 7.51415196269792, "lights_green": 5, "lights_amber": 0, "lights_`
+
 129. [vera] **Check Iteration 274 (2026-12-07 00: 43): the metro L8: people aboard, the police on the platform ahead, ...** (pushed 00:44, d9e3e43; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d9e3e43`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
