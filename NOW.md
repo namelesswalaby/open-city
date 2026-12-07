@@ -379,6 +379,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+66. [vera] **Check Windows 111 (2026-12-07 07: 47): the mill village looked at as a whole, and the biggest five ...** (pushed 07:50, d5e7fad; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d5e7fad`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 67. [vera] **Check Windows 110 (2026-12-07 07: 41): weather looks, the other three asks: the sky under cloud, the ...** (pushed 07:43, a924a02; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a924a02`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
