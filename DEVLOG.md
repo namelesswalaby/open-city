@@ -25728,6 +25728,101 @@ Item 74 is done. For the PC, the night list above. For walaby, under "Questions 
 that comes one minute after the start what he wants, or should the day start earlier (15:00: dusk in three
 minutes) or the light fade later? Default: as asked, 17:00 and 24 minutes, until he plays it.
 
+## Iteration 218 (2026-12-06 19:17): player homes, step H1: the world file and the mark
+
+*Written by Claudia, on the Mac (Bea, slot 3).* Queue item 75, taken in place of item 77 (H3),
+which was this slot's first item but needs H1 and H2, and neither had landed (H2 is item 76, in
+hand on Mac 6 as this is written). Ada's design, Iteration 216, Part 1 (S1 to S3) and Part 4, H1;
+only H1 is built. The five questions under that entry are taken at their defaults.
+
+### What changed
+
+- **`core/world_save.gd`** (new): the game's first saved state, the world file and the player's
+  mark, as S1 to S3 say.
+  - **The secret**: 32 random bytes made at a machine's first real start, kept in
+    `user://player.cfg` (`[player] secret`), never sent, printed or logged. A test or tool makes
+    one in memory and writes nothing; `--player-secret=<word>` gives a copy its own (the word's
+    SHA-256).
+  - **The exchange on joining**: the host sends its world id (`_world_id`, the host's only); the
+    guest answers with its mark, SHA-256(secret + world id) (`_send_mark`). The host takes the
+    sender from the network, never from the message, takes one mark per guest and drops the rest,
+    and keys the record by the mark's own SHA-256. The mark is held only while the player is in.
+    A mark already held by someone in the game makes the second copy a visitor: no record, not
+    refused.
+  - **The file**, `user://worlds/<map>/world.json`, on the host only (a single-player game is its
+    own host): `{form, id_form, world, map, players: {<key>: {seen, ...}}}`. Each part is checked
+    before use (`check()`: a form number, not a later one, a world id, a list of players, each key
+    64 hex, each record an object). A file that fails is moved aside as `world.bad.<time>.json`, a
+    new world begun, and the host told on the screen (a toast, and one warning line). A record's
+    parts this step does not know (a home, a chest with an id from a mod taken out) and parts of
+    the file beside `players` are written back as they were. It is written at most once every 3 s
+    on a change, and on quitting, to `world.json.new` and then renamed over the old one.
+  - **Only a real game keeps a file** (`main.plays_only()`): tests and tools keep their world in
+    memory, so no test run on a machine touches its player's world. `record(peer)`,
+    `is_visitor(peer)` and `changed()` are what H3 onwards build on.
+- **`core/main.gd`** (small hooks): the node made beside the bug reports (`WorldSave`, the same path
+  on every machine for its RPCs); `begin(map_id)` in `_host()` and `_host_solo()` before the host's
+  player is added; `greet(id)` when the host meets a guest, `left(id)` when one goes; the `--world`
+  switch.
+- **`tools/world.gd`** (new), `--world`, both halves, ending `WORLD: PASS`: W1 a record written and
+  read back the same, then begun again from the file; W2 a file that does not parse, and one of a
+  later form, each put aside with a new world begun and the host told; W3 two players, two records,
+  keyed by the mark's hash with the mark itself nowhere in the world; W4 the same player with a new
+  network id, the same record; W5 the same secret twice at once, the second a visitor; W6 unknown
+  ids and parts written back untouched; G1 the real guest's mark came over the game's connection
+  and its record is the key that its secret makes for this world, and is in the file; W7 no mark
+  or secret in any line the host logged (a Godot `Logger` that keeps every line). The guest: G2 it
+  wrote no world file and began none, and was sent the world id; G3 nothing of its mark or secret in
+  its log. W3 to W6 hand made-up marks to `take()` as if they had come over the network: one real
+  guest is joined, not three.
+- `tools/sweep.json`: the `world` line (host and guest, break `--world-break=unchecked`).
+  `CONTRIBUTING.md`: its row under "Checking a change". Version 0.218 (Iteration 217 is Mac 2's, pushed a minute before).
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8 --port=24621`): 352 `DUMP` lines, no `ERROR` or `Parse Error`,
+  exit 0.
+- **`--world`** host and guest on port 24621: `WORLD: PASS`, 10 verdicts on the host, and the
+  guest's 2 checks with 0 failed. The first run failed W1 and W6 because the check compared JSON
+  text, where Godot writes the number 1 as `1` and reads it back as the float `1.0`. The check now
+  compares values as JSON means them; the game was not changed for it.
+- **Shown failing**: `--world-break=unchecked` (the file used as read) fails W2 alone: a file of
+  form 99 is used, nothing is put aside, `WORLD: FAIL (1)`. `--world-break=print` (the tool prints
+  the host's mark once) fails W7 alone: found 1, `WORLD: FAIL (1)`.
+- The world file is read without Godot's own JSON error line (`JSON.new().parse()`, not
+  `parse_string`), so a broken file is said once, on the screen, and not as an engine error.
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS` with the new line.
+
+### What was not verified
+
+- **A real game's own files**: a run with `--solo` or `--host` alone keeps `user://player.cfg` and
+  `user://worlds/base_region/world.json`, but this session cannot list the game's user folder on
+  this machine, and did not start such a run, so as not to write a player's world here. Owed: start
+  Single player, quit, start it again: one `world.json`, the same world id, one record.
+- Two or more real guests at once, and the same real guest leaving and joining again: shown with
+  made-up marks handed to `take()` (W3 to W5), not with three copies of the game.
+- The write when the game quits, through `_exit_tree`: W1 to W6 call `save()` themselves, and G1
+  waits for the timed write.
+- A rename over an existing `world.json` on Windows: if Godot's rename there removes the old file
+  first (not checked here), a crash at that moment leaves only `world.json.new`, which nothing reads
+  yet.
+- The two-copy test (`tools/test.sh`) was not run: the sweep runs it on this build. A copy of Godot
+  with a window was open during this session (Mac 2's `--nightshots` in its own checkout, a
+  teammate's tool, not walaby's game); only headless copies were started here.
+- Not built, on purpose: anything that uses a record (homes, a chest, a door: H3 onwards) and
+  `come_back_at` (H2, item 76).
+
+### Against the bar
+
+- The PS2-era games saved to a memory card: the whole game, in slots, by the player. This saves
+  nothing a player can see yet: it is the place where the host keeps who its players are. It is
+  short of the bar until H3 gives it a home to keep. What it has that those games did not: several
+  players kept apart in one world without an account, and a file that a game with a mod taken out
+  writes back without losing anything.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. Item 77 (H3) can start once item 76
+(H2) has landed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

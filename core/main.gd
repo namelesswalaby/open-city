@@ -26,6 +26,7 @@ const Movement := preload("res://core/movement.gd")
 const Look := preload("res://core/look.gd")
 const Options := preload("res://core/options.gd")
 const BugReport := preload("res://core/bug_report.gd")
+const WorldSave := preload("res://core/world_save.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
@@ -189,6 +190,10 @@ func _ready() -> void:
 	add_child(bug_report)
 	bug_report.setup(self)
 	bug_report.closed = func(): _set_ui_open(false)
+	world_save = WorldSave.new()             # the world file (the host's) and this machine's mark (player homes H1)
+	world_save.name = "WorldSave"            # (the same path on every machine, for its RPCs)
+	add_child(world_save)
+	world_save.setup(self)
 	options_panel.report_bug = func():
 		options_panel.hide()
 		bug_report.open()
@@ -227,7 +232,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--districtlook" or arg == "--bugreport" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -654,6 +659,10 @@ func _ready() -> void:
 			var skate_tool: Node = load("res://tools/skate.gd").new()
 			add_child(skate_tool)
 			skate_tool.run(self)
+		elif arg == "--world":           # check, both halves (host and guest): the world file and the player's mark (tools/world.gd; core/world_save.gd)
+			var world_tool: Node = load("res://tools/world.gd").new()
+			add_child(world_tool)
+			world_tool.run(self)
 		elif arg == "--bugreport":       # development tool, both halves (host and guest): bug reports, cleaned, limited and kept on the host only (tools/bug_report.gd), then quit
 			var bug_tool: Node = load("res://tools/bug_report.gd").new()
 			add_child(bug_tool)
@@ -741,6 +750,7 @@ func _host() -> void:
 	if err != OK:
 		_fail("Could not host on port %d (is another copy already hosting on it?)" % _port())
 		return
+	world_save.begin(map_id)      # the world file read or begun, the host's own mark taken
 	_add_player(1)
 	Modes.start(start_mode)
 	_enter_game()
@@ -751,6 +761,7 @@ func _host() -> void:
 ## nothing on the machine can stop it (Net.host_offline).
 func _host_solo() -> void:
 	Net.host_offline()
+	world_save.begin(map_id)      # (a single-player game is the host of its own world)
 	_add_player(1)
 	Modes.start(start_mode)
 	_enter_game()
@@ -773,6 +784,7 @@ func _on_joined() -> void:
 
 func _on_peer_connected(id: int) -> void:
 	if multiplayer.is_server():
+		world_save.greet(id)
 		_add_player(id)
 
 
@@ -782,6 +794,7 @@ func _on_peer_disconnected(id: int) -> void:
 	var p := players.get_node_or_null(str(id))
 	if p:
 		p.queue_free()
+	world_save.left(id)
 	Hooks.emit("player_left", {"id": id})
 	for e in entities.get_children():
 		if e is Prop and e.holder == id:
@@ -3973,6 +3986,7 @@ const NIGHT_AMBIENT := Color(0.10, 0.13, 0.22)
 var env: Environment
 var rules_panel: PanelContainer
 var options_panel: PanelContainer      # core/options.gd: Esc
+var world_save: Node                    # core/world_save.gd: the world file and the player's mark (player homes H1)
 var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)
 var hints: Hints                       # core/hints.gd: one control at a time, when it first matters

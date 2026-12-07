@@ -1,0 +1,283 @@
+extends Node
+## The world file and the player's mark (player homes, step H1; Ada's design, Iteration 216, S1 to S3).
+##
+## Two files, and the line between them is who owns what:
+## - `user://player.cfg`, on every player's own machine: its **secret**, 32 random bytes made at the
+##   first start. It is never sent to anyone, never printed, never in a log line or a bug report.
+## - `user://worlds/<map>/world.json`, on the HOST only: everything a world keeps about its players,
+##   by record. A single-player game is the host of its own world. A guest's machine writes none.
+##
+## The mark: the host sends its world id on joining; the guest answers with
+## SHA-256(secret + world id), its **mark** for that world. The host keys the player's record by the
+## SHA-256 of the mark and holds the mark itself only while they are in. So the same machine is the
+## same player in the same world, a mark is good in one world only, and the file holds nothing that
+## could be sent to pass as a player. Two copies on one machine share one secret: the second to join
+## with a mark already in the game is a visitor with no record (not refused). `--player-secret=<word>`
+## gives a copy a secret of its own (tests), and writes no player.cfg.
+##
+## The file (S3), checked part by part before use; a record's parts that this step does not know
+## (a home, a chest, an id from a mod taken out) are written back as they were:
+##     { "form": 1, "id_form": 1, "world": "<random, made once>", "map": "base:region",
+##       "players": { "<SHA-256 of the mark, 64 hex>": { "seen": "2026-12-06", ... } } }
+## A file that does not parse, or of a later form, is moved aside (world.bad.<time>.json), a new one
+## is begun and the host is told on the screen; never mended by guessing. Written by the host only,
+## on a change at most once every `EVERY` seconds and on quitting, to a second name and then renamed
+## over the first, so a crash mid-write leaves the old file whole.
+##
+## Only a real game keeps a file (main.plays_only()): a test or tool keeps its world in memory, unless
+## it sets `folder` and `keep` itself (tools/world.gd writes under user://worlds/_test_<port>/).
+## Read by later steps through `record(peer)` (a player's record, {} for a visitor) and `changed()`.
+
+const FORM := 1
+const ID_FORM := 1
+const EVERY := 3.0                        # seconds: the most often the file is written
+const PLAYER_CFG := "user://player.cfg"
+const WORLDS := "user://worlds/"
+
+signal joined(peer: int, key: String)     # a player's mark has been taken: key is their record's ("" for a visitor)
+
+var main: Node
+var folder := ""                          # where this world's file lives (begin() sets it from the map)
+var keep := false                         # write the file at all (a real game, or a test that says so)
+var unchecked := false                    # tools/world.gd --world-break=unchecked: the file used as it was read (to show the check fails)
+var data: Dictionary = {}                 # the world, as in the file
+var keys: Dictionary = {}                 # peer -> its record's key ("" for a visitor), while they are in
+var written := 0                          # how many times this machine wrote the file (a guest: always 0)
+var world_seen := ""                      # a guest: the world id the host sent (not secret)
+var said := ""                          # the last thing told to the host about the file (a test reads it)
+var _marks: Dictionary = {}               # peer -> its mark, while they are in (never written, never printed)
+var _secret := PackedByteArray()
+var _dirty := false
+var _last_write := -1000.0
+var _begun := false
+
+
+func setup(m: Node) -> void:
+	main = m
+	_secret = _load_secret()
+
+
+## The host's world begins: the file read (or made), and the host's own mark taken as player 1.
+func begin(map: String) -> void:
+	if not multiplayer.is_server():
+		return
+	if folder == "":
+		folder = WORLDS + _safe_name(map) + "/"
+	if not keep:
+		keep = main != null and main.plays_only()
+	_begun = true
+	data = _read(map)
+	if str(data.get("map", "")) != map:
+		data["map"] = map
+	take(multiplayer.get_unique_id(), mark_for(_secret, str(data["world"])))
+
+
+## Begin again (tools/world.gd, after setting `folder` and `keep`): every mark let go, the file
+## read again. Guests already in are greeted again.
+func restart(map: String) -> void:
+	keys.clear()
+	_marks.clear()
+	_dirty = false
+	_begun = false
+	begin(map)
+	for peer in multiplayer.get_peers():
+		greet(peer)
+
+
+## The host has met a guest: it is sent the world id, and answers with its mark.
+func greet(peer: int) -> void:
+	if multiplayer.is_server() and _begun:
+		_world_id.rpc_id(peer, str(data["world"]))
+
+
+## A guest has gone: its mark is let go (its record stays in the file).
+func left(peer: int) -> void:
+	keys.erase(peer)
+	_marks.erase(peer)
+
+
+## A player's record ({} for a visitor, or a peer whose mark has not come yet). Later steps write
+## into it and then call changed().
+func record(peer: int) -> Dictionary:
+	var key: String = keys.get(peer, "")
+	if key == "":
+		return {}
+	return data["players"][key]
+
+
+func is_visitor(peer: int) -> bool:
+	return keys.has(peer) and keys[peer] == ""
+
+
+func changed() -> void:
+	_dirty = true
+
+
+static func mark_for(secret: PackedByteArray, world: String) -> PackedByteArray:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(secret)
+	ctx.update(world.to_utf8_buffer())
+	return ctx.finish()
+
+
+static func key_for(mark: PackedByteArray) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(mark)
+	return ctx.finish().hex_encode()
+
+
+## The host takes a player's mark (its own, or one a guest sent): their record found or begun. A
+## mark already held by someone in the game makes this one a visitor, with no record.
+func take(peer: int, mark: PackedByteArray) -> String:
+	if not multiplayer.is_server() or keys.has(peer):
+		return keys.get(peer, "")
+	if mark.size() != 32:
+		return ""
+	var key := key_for(mark)
+	if keys.values().has(key):
+		keys[peer] = ""                   # a second copy with the same secret: a visitor
+		joined.emit(peer, "")
+		return ""
+	keys[peer] = key
+	_marks[peer] = mark
+	var players: Dictionary = data["players"]
+	if not players.has(key) or not players[key] is Dictionary:
+		players[key] = {}
+	players[key]["seen"] = Time.get_date_string_from_system()
+	_dirty = true
+	joined.emit(peer, key)
+	return key
+
+
+@rpc("authority", "call_remote", "reliable")
+func _world_id(world: String) -> void:
+	if world.length() > 64:
+		return
+	world_seen = world
+	_send_mark.rpc_id(1, mark_for(_secret, world))
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _send_mark(mark: PackedByteArray) -> void:
+	if not multiplayer.is_server():
+		return
+	take(multiplayer.get_remote_sender_id(), mark)     # (who sent it is the network's word, never the message's)
+
+
+func _process(_delta: float) -> void:
+	if _dirty and keep and multiplayer.is_server():
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _last_write >= EVERY:
+			save()
+
+
+func _exit_tree() -> void:
+	if _dirty and keep and _begun:
+		save()
+
+
+## Write the file now: to a second name, then renamed over the first.
+func save() -> bool:
+	_dirty = false
+	_last_write = Time.get_ticks_msec() / 1000.0
+	if not keep or not multiplayer.is_server() or folder == "":
+		return false
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := folder + "world.json"
+	var tmp := folder + "world.json.new"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(data, "  "))
+	f.close()
+	if DirAccess.rename_absolute(tmp, path) != OK:
+		return false
+	written += 1
+	return true
+
+
+# --- reading, and checking every part before it is used ---
+
+func _read(map: String) -> Dictionary:
+	var path := folder + "world.json"
+	if keep and FileAccess.file_exists(path):
+		var text := FileAccess.get_file_as_string(path)
+		var json := JSON.new()                # (not JSON.parse_string: a broken file is said once, on the screen, not as an engine error)
+		var parsed = json.data if json.parse(text) == OK else null
+		if unchecked and parsed is Dictionary:
+			return parsed
+		var why := check(parsed)
+		if why == "":
+			return parsed
+		var aside := folder + "world.bad.%s.json" % Time.get_datetime_string_from_system(false, false).replace(":", "").replace("-", "")
+		DirAccess.rename_absolute(path, aside)
+		said = "The world file could not be read (%s): it was put aside as %s and a new world begun." % [why, aside.get_file()]
+		if main != null and main.has_method("toast"):
+			main.toast(said)
+		push_warning("world file: " + said)
+	return _new_world(map)
+
+
+func _new_world(map: String) -> Dictionary:
+	_dirty = true
+	return {"form": FORM, "id_form": ID_FORM, "world": Crypto.new().generate_random_bytes(16).hex_encode(),
+		"map": map, "players": {}}
+
+
+## "" when the file can be used as it is; otherwise why not. Parts this step does not use (in a
+## record, or beside "players") are left alone, to be written back as they were.
+static func check(d) -> String:
+	if not d is Dictionary:
+		return "it is not a JSON object"
+	if not (d.get("form") is float or d.get("form") is int) or int(d["form"]) < 1:
+		return "it has no form number"
+	if int(d["form"]) > FORM:
+		return "it is of a later form (%d) than this game reads (%d)" % [int(d["form"]), FORM]
+	var w = d.get("world")
+	if not w is String or w.length() < 8 or w.length() > 64:
+		return "it has no world id"
+	if not d.get("players") is Dictionary:
+		return "it has no list of players"
+	for key in d["players"]:
+		if not key is String or key.length() != 64 or not key.is_valid_hex_number():
+			return "a player's key is not a key"
+		if not d["players"][key] is Dictionary:
+			return "a player's record is not a record"
+	return ""
+
+
+# --- the secret: this machine's, kept in user://player.cfg ---
+
+func _load_secret() -> PackedByteArray:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--player-secret="):
+			return arg.get_slice("=", 1).sha256_buffer()
+	if main != null and not main.plays_only():
+		return Crypto.new().generate_random_bytes(32)     # (a test or tool: a secret of its own, nothing written)
+	var cfg := ConfigFile.new()
+	if cfg.load(PLAYER_CFG) == OK:
+		var hex := str(cfg.get_value("player", "secret", ""))
+		if hex.length() == 64 and hex.is_valid_hex_number():
+			return hex.hex_decode()
+	var made := Crypto.new().generate_random_bytes(32)
+	cfg.set_value("player", "secret", made.hex_encode())
+	cfg.save(PLAYER_CFG)
+	return made
+
+
+func _safe_name(map: String) -> String:
+	var out := ""
+	for c in map:
+		out += c if (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "_" or c == "-" else "_"
+	return out if out != "" else "world"
+
+
+## For tools/world.gd only: the hex of this machine's mark for a world id, to look for in logs.
+func mark_hex_for(world: String) -> String:
+	return mark_for(_secret, world).hex_encode()
+
+
+func secret_hex() -> String:
+	return _secret.hex_encode()
