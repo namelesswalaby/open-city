@@ -1,4 +1,4 @@
-Written 2026-12-07 13:13 by `tools/manage.py` from `origin/main` (9eb05b7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 13:15 by `tools/manage.py` from `origin/main` (03546d0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -31,24 +31,24 @@ Written 2026-12-07 13:13 by `tools/manage.py` from `origin/main` (9eb05b7), the 
 - **Mac** · Vera · Check Iteration 353 (2026-12-07 12: 26): people wear what the place, the hour and the we · since 13:05
 - **Mac 2** · Bea · pool P74: A soak: three guests for thirty minutes of chaos (the seed, 12:41). A host and three ... · since 12:42
 - **Mac 3** · Bea · pool P71: A soak: an hour on foot with a guest (the seed, 12:30). A host and a guest walk, run and ... · since 12:31
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · pool P77: CONTRIBUTING.md is true (the seed, 13:13). Run every command it gives as it gives it, in ... · since 13:14
 - **Mac 5** · Bea · pool P75: A soak: the long drive to every town and back (the seed, 13:09). A scripted car from the ... · since 13:12
 - **Mac 6** · Bea · pool P73: A soak: an hour beside the motorway (the seed, 12:32). A host parked by the motorway for ... · since 12:33
-- **PC** · idle: nothing queued since 13:01
+- **PC** · Bea · pool P78: Models with no far level or no solid (the seed, 13:13). Over `art/` and ... · since 13:14
 - **PC 2** · Bea · pool P76: The far view from five high places (the seed, 13:09). From the quarry's rim, a tower ... · since 13:11
 
-## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 16 lines left in it)
+## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 14 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 13:05
 - **Mac 2**: busy · in hand: pool P74: A soak: three guests for thirty minutes of chaos ...
 - **Mac 3**: busy · in hand: pool P71: A soak: an hour on foot with a guest (the seed, ...
-- **Mac 4**: **idle 22 min** · idle since 12:50 (its last session ended)
+- **Mac 4**: busy · in hand: pool P77: CONTRIBUTING.md is true (the seed, 13:13). Run ...
 - **Mac 5**: busy · in hand: pool P75: A soak: the long drive to every town and back ...
 - **Mac 6**: busy · in hand: pool P73: A soak: an hour beside the motorway (the seed, ...
-- **PC**: **idle 12 min** · idle since 13:01 (heartbeat 13:04)
+- **PC**: busy · in hand: pool P78: Models with no far level or no solid (the seed, ...
 - **PC 2**: busy · in hand: pool P76: The far view from five high places (the seed, ...
 
-**Next for the Mac:** [bea high] (alongside) Shooting a fire hydrant brings the police: it must not (w · [vera] Check Iteration 355 (2026-12-07 12: 59): the water against the bar in the · [vera] Check Iteration 353 (2026-12-07 12: 26): people wear what the place, the  · [vera] Check Iteration 351 (2026-12-07 12: 16): gore and ragdolls in the places 
+**Next for the Mac:** [bea high] (slot 3) The How to play card is cut off on the screen (walaby, 2026- · [bea high] (alongside) Shooting a fire hydrant brings the police: it must not (w · [vera] Check Iteration 355 (2026-12-07 12: 59): the water against the bar in the · [vera] Check Iteration 353 (2026-12-07 12: 26): people wear what the place, the 
 
 **Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -69,8 +69,7 @@ Written 2026-12-07 13:13 by `tools/manage.py` from `origin/main` (9eb05b7), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
-- Mac 4 has sat idle 22 min with its pool under 3 lines and the seed not empty: the manager did not feed it (item 153)
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5, 6
 
 ## Needs attention
 
@@ -83,6 +82,8 @@ Written 2026-12-07 13:13 by `tools/manage.py` from `origin/main` (9eb05b7), the 
 - Mac 2 · pool P74: A soak: three guests for thirty minutes of chaos (the seed,  · since 12:42
 - PC 2 · pool P76: The far view from five high places (the seed, 13:09). From t · since 13:11
 - Mac 5 · pool P75: A soak: the long drive to every town and back (the seed, 13: · since 13:12
+- PC · pool P78: Models with no far level or no solid (the seed, 13:13). Over · since 13:14
+- Mac 4 · pool P77: CONTRIBUTING.md is true (the seed, 13:13). Run every command · since 13:14
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -384,19 +385,19 @@ Written 2026-12-07 13:13 by `tools/manage.py` from `origin/main` (9eb05b7), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 13:07", "rate": 0.052, "share": 3.86, "source": "measured from 419 readings", "spent": 31.0, "usd_today": 641.69, "week": 98.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:12)
+## Process (today since 00:00, measured to the newest commit, 13:14)
 
-- **Mac**: 68 min idle with an item it may take in the queue, of 793 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 793 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 12 min idle with an item it may take in the queue, of 793 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 16 min idle with an item it may take in the queue, of 793 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 50 min idle with an item it may take in the queue, of 793 min watched (longest 40 min, from 09:51)
-- **Mac 6**: 181 min idle with an item it may take in the queue, of 793 min watched (longest 176 min, from 06:47)
+- **Mac**: 68 min idle with an item it may take in the queue, of 795 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 795 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 12 min idle with an item it may take in the queue, of 795 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 16 min idle with an item it may take in the queue, of 795 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 50 min idle with an item it may take in the queue, of 795 min watched (longest 40 min, from 09:51)
+- **Mac 6**: 181 min idle with an item it may take in the queue, of 795 min watched (longest 176 min, from 06:47)
 
 Items unclaimed over 10 minutes after they were queued: 134 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 793 min unclaimed, **793 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 527 min unclaimed, **527 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 795 min unclaimed, **795 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 529 min unclaimed, **529 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
