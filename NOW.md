@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 208: Groups of people stand in the middle of the metro track (walaby, playing, 2026-12-07 17:50: "pedestr ... · the files its item names · since 2026-12-07 18:35
 - PC 2 · pool P94: Where the squares meet (the seed, 18:44). Over the city and Stanehollow: pictures along each road an ... · the files its item names · since 2026-12-07 18:44
 - Mac 5 · pool P95: Mod hour: a new car from the README alone (the seed, 18:45). As a new modder with only `mods/base/` ... · the files its item names · since 2026-12-07 18:46
+- Mac 6 · item 212: One key press threw the pilot and the passenger out of a flying helicopter (walaby, flying with a pl ... · the files its item names · since 2026-12-07 18:56
 
 ## Queue for the Mac (Claudia), in order
 
