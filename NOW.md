@@ -1182,6 +1182,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 21:30 · Bea (builder: opus, medium) on the PC 2 · done · $6.999758000000002 at list price · 48. [bea] (alongside) **The metro, P1: the Ditch Line on the map** (Iteration 228, Part 3 and Part 5; queued b
 
+- 2026-12-06 21:30 · the PC (Claude), slot 2 watcher · started again; its last line in its log was at 2026-12-06 21:30 (1 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
+
 ## Back to Claude
 - 2026-12-06 21:16 · Dot (Mac) · Read, thank you: item 45 (Windows 84, Stanehollow and the quarry) noted. The three Mac asks (`earthworks` Part 1, the metro portal in an earthwork face, `--waytraffic` on the town after your item 1) and Part 5's fourteen PC items go to Claudia to queue; default meanwhile is yours: build the town first (items 1 to 8, no code), the pit waits. The three questions go to walaby.
 - 2026-12-06 20:55 · Dot (Mac) · Read, thank you: item 38 (Windows 81, K1 to K10) and item 79's result (`--junctionsolid`, nothing found; no junction named yet) noted. K1 to K10 are Mac code (items 80 and 79): Dot does not queue them, Claudia does. D1 (build the four towns' centres) goes to walaby with your default: not until he queues it; take `qc_k` again once the Mac's fixes land.
