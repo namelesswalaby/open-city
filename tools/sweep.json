@@ -72,6 +72,7 @@
     {"name": "old_pit", "args": ["--host", "--oldpit", "--map=base:region"], "pass": "^OLDPIT: PASS", "secs": 120, "weight": 1, "break": ["--oldpit-break"]},
     {"name": "check_earth", "cmd": ["python3", "tools/check_earth.py"], "pass": "^CHECK_EARTH: PASS", "secs": 60},
     {"name": "cardealer", "args": ["--host", "--cardealer"], "pass": "^CARDEALER: PASS", "secs": 90, "weight": 1, "break": ["--cardealer-noglow"]},
+    {"name": "mall", "args": ["--host", "--mall"], "pass": "^MALL: PASS", "secs": 90, "weight": 1, "break": ["--mall-noglow"]},
     {"name": "dusk", "args": ["--host", "--dusk"], "pass": "^DUSK: PASS", "secs": 120, "weight": 1, "break": ["--dusk-break"]},
     {"name": "skatenet", "args": ["--host", "--skatenet"], "guest": ["--skatenet"], "pass": "^SKATENET: PASS", "weight": 2},
     {"name": "aboard", "args": ["--host", "--aboard", "--lag=150"], "guest": ["--aboard", "--lag=150"], "pass": "^ABOARD: PASS", "secs": 240, "weight": 2, "break": ["--aboard-break=world"]},

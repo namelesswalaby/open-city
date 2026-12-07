@@ -1,0 +1,81 @@
+{
+  "model": "mall_hall",
+  "file": "mods/base/models/mall_hall.glb",
+  "bytes": 78856,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.25,
+  "triangles": 1296,
+  "size_m": [
+    30.2,
+    27.835,
+    12.2
+  ],
+  "roles": [
+    "band_anchor",
+    "band_hall",
+    "concrete",
+    "dark",
+    "fence",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_mart",
+    "neon_unit",
+    "roof",
+    "sheet",
+    "sign",
+    "stripe",
+    "trim",
+    "unit_a",
+    "unit_b",
+    "unit_c",
+    "wall"
+  ],
+  "notes": "A shopping mall's hall: 30 x 24 x 8 m, a glazed portal 12 m tall at the middle of the front with MALL in tubes on its lintel and a 4 m doorway, a concourse with a kiosk and a skylight, a 4 m passage through the west wall into the anchor store. Walk-in. Zero on the ground at its middle; front wall at z +12, portal glass at z +13.8. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mall_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 984,
+      "roles": [
+        "sheet",
+        "band_hall",
+        "trim",
+        "dark",
+        "neon",
+        "neon_edge",
+        "glass",
+        "floor",
+        "metal",
+        "stripe",
+        "roof",
+        "unit_b",
+        "band_anchor"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "sheet"
+      ]
+    }
+  ]
+}

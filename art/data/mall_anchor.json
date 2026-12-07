@@ -1,0 +1,79 @@
+{
+  "model": "mall_anchor",
+  "file": "mods/base/models/mall_anchor.glb",
+  "bytes": 75596,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.04,
+  "triangles": 1248,
+  "size_m": [
+    24.2,
+    25.835,
+    11.4
+  ],
+  "roles": [
+    "band_anchor",
+    "band_hall",
+    "concrete",
+    "dark",
+    "fence",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_mart",
+    "neon_unit",
+    "roof",
+    "sheet",
+    "sign",
+    "stripe",
+    "trim",
+    "unit_a",
+    "unit_b",
+    "unit_c",
+    "wall"
+  ],
+  "notes": "A shopping mall's anchor store: 24 x 24 x 9 m, a blue fascia band all round, a raised white panel over the entrance with MART in tubes, a glass entrance 8 m wide with a 3 m doorway; a 4 m passage in its east wall from the mall. Walk-in. Zero on the ground at its middle; front at z +12. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mall_anchor",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 960,
+      "roles": [
+        "wall",
+        "glass",
+        "dark",
+        "trim",
+        "sign",
+        "band_anchor",
+        "neon_mart",
+        "metal",
+        "stripe",
+        "roof",
+        "floor"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 288,
+      "roles": [
+        "wall"
+      ]
+    }
+  ]
+}

@@ -33756,6 +33756,112 @@ other steps.
 - T3 (item 115, traffic by the hour, the same file) can start now.
 - `--folk` in a window (above).
 
+## Windows 97 (2026-12-07 00:42): a block for the new city: a shopping mall, its store, its units and its car park, walked through
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 40 (Ada's design, Windows 57, Part 9 step 8, one block each; walaby, 2026-12-06
+18:55, that the map shows houses and offices but no businesses). A shopping mall you know at a glance:
+a long shed facing a car park, a tall portal with MALL lit over its door, an anchor store with MART
+over its own, a row of three shop units under a canopy, a pylon sign at the kerb. You walk in at the
+portal, cross the concourse and go through into the store, with no loading screen.
+
+**Its district is `north_east` (Lakegate).** Part 5 gives Lakegate "1-floor retail sheds; glass offices
+at the junction ... car-park masts", and Part 4's sixth age puts "one cluster of offices and a mall at
+the Lake Road junction" there. `mods/base/districts/north_east.json` gets `"blocks": {"base:mall": 1}`
+(Iteration 185's field: nothing reads it yet; the fill, Part 9 step 7, will).
+
+### What changed
+
+- **`art/mall.py`** (new; `python art/build.py mall`): five models in `mods/base/models/`:
+  - `mall_hall`: 30 x 24 x 8 m. A glazed portal 12 m tall stands 2 m out from the middle of the front,
+    with MALL in pink tubes, ringed in amber, on its lintel. It has a 4 m doorway, a concourse with a
+    kiosk, a skylight strip, and a 4 m passage through its west wall into the store.
+  - `mall_anchor`: 24 x 24 x 9 m, a blue band all round. A raised white panel with MART in red tubes
+    sits over an 8 m glass entrance with a 3 m doorway. The same passage is cut in its east wall.
+  - `mall_units`: three units, each 8.7 m wide, with glass shopfronts and 2 m doorways. Each has a
+    red, amber or green fascia panel ringed by a white tube. A 3 m walkway canopy stands on posts, and
+    each unit has a shut service door at the back.
+  - `mall_yard`: the service yard behind the units. Block walls 2.4 m tall, a 6 m lorry gate on the
+    east street, and a loading dock 1.2 m high.
+  - `mall_sign`: the pylon, MALL on both faces, the units' three colours under it.
+  - Steel bollards stand before the two main doors, 1.4 m apart: a person walks between them, a car
+    does not. 252 to 1,428 triangles a model.
+- **`mods/base/blocks/mall.tscn`** (new), written by **`tools/make_mall.py`** (new). Change the numbers
+  there, not the scene.
+  - Store, hall and units stand in one line along the north, fronts at z -12. The yard is behind the
+    units, the sign by the kerb at (36, 37).
+  - Three rows of painted bays: 78 lines, with the walk from the street to the portal (x -4 to 2)
+    left clear. Six lot lamps (`core/blocks/lamp.gd`, so the night lights them, Windows 80) and eight
+    parked cars.
+  - Props, all data: trolleys stacked by the store's door and two left in the car park; ten shelves
+    and four checkouts in the store; benches and a bin in the concourse; a shelf and a counter in each
+    unit; bins, crates and a barrel in the yard.
+  - Room lights inside, and a pink light under the portal. The four lit pieces (portal, store, units,
+    pylon) are `core/blocks/glow.gd` nodes. Title "Shopping mall"; the street things are signs,
+    trolley bays and bins.
+- **New check, `tools/mall.gd`** (`-- --host --mall`; the switch is three lines in `core/main.gd`, the
+  Mac's lane, as for the car dealer, plus `--mall` in the no-capture line):
+  - M1: the scene is read, with its four buildings, three of them walk-in, its things as data and
+    every thing installed, and the district uses it.
+  - M2: the four lit pieces glow.
+  - M3 (solids):
+    - 19 places on the fronts, shopfronts and portal glass;
+    - 18 on the sides, backs and yard walls;
+    - seven openings open: five doorways, the passage and the gate;
+    - the roofs, the portal, the canopy and the dock at their heights;
+    - all 8 bollards and both sign legs;
+    - a car driven off the street stops at the hall's front. One driven at either main door stops at
+      its bollards. A lorry-sized box driven in at the gate stops at the yard's far wall.
+  - M4 (a person walking):
+    - in from the street between the bollards, through the portal, across the concourse and through
+      the passage into the store, then out of the store's own door;
+    - into the middle unit;
+    - into the yard through its gate;
+    - and stopped by the portal's glass.
+  - `--mall-shots` (with a window) saves eight pictures to `.test/mall/`. In the sweep as `mall`
+    (`tools/sweep.json`, one line), its break `--mall-noglow`.
+
+### What was verified
+
+- `python art/build.py mall`: five models built (hall 1,296 triangles, anchor 1,248, units 1,428,
+  yard 252, sign 1,200), their pictures in `art/data/`.
+- `-- --host --mall --port=24611`: **MALL: PASS**, 20 checks. Some of the numbers:
+  - a car stops at the hall's front at z -9.70;
+  - at the mall's bollards at -6.00 and the store's at -8.00;
+  - the lorry box stops at x 16.50;
+  - the person ends in the store at (-27.79, -21.15) and leaves by its door to z -6.25;
+  - the glass stops a walker at z -9.70.
+- **The check can fail.** `--mall-fat` (a capsule 1.3 m round) gives FAIL (4): it is stuck at the
+  portal's bollards, at the store's, at the unit's door, and stopped short of the glass. `--mall-noglow`
+  gives FAIL (1): surfaces lit [0, 0, 0, 0].
+- The load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`.
+- `--mall-shots`, windowed, Direct3D 12 on the PC: eight pictures in `.test/mall/`, of the game alone.
+  - From the street by day: MART, MALL and the three coloured fascias read at once, and so do the
+    pylon and the parked cars in their bays.
+  - At night: the MART and MALL tubes, the units' white rings and the pylon stand out against a dark
+    front, with the portal's pink light under the lintel.
+  - From the concourse: the blue band over the passage, and the store's shelves through it.
+
+### What was not verified
+
+- **The block is in no map yet.** Nothing reads a district's `"blocks"` until the fill (Part 9 step 7),
+  so no square of `city.json` or `region.json` is a mall. It was checked on its own patch of ground,
+  as the car dealer and the motel were. How it sits on a sloping square, and whether its walk-in
+  pieces get their level pads in the city, is untested.
+- **Bar check.** The best PS2-era sandbox's malls have shops along an indoor concourse. This one's
+  concourse is a bare hall with a kiosk: there are no shopfronts inside it, and the store and units
+  are single rooms. It is recognisable from the street, but thin inside.
+- The trolleys, shelves and parked cars were stood in by their models for the pictures; the city's
+  own waking of them (`core/blocks/spawn.gd`) was not run on this block. Nothing was played by hand,
+  and nothing was tried as a guest.
+
+### Backlog
+
+- The mall's concourse: shopfronts along its walls, an upper gallery (a later item, if Claudia
+  queues one).
+- Item 40 is done. The PC's other queue items stand as `NOW.md` has them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

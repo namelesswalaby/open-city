@@ -1,0 +1,72 @@
+{
+  "model": "mall_yard",
+  "file": "mods/base/models/mall_yard.glb",
+  "bytes": 17404,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.02,
+  "triangles": 252,
+  "size_m": [
+    26.1,
+    12.05,
+    2.8
+  ],
+  "roles": [
+    "band_anchor",
+    "band_hall",
+    "concrete",
+    "dark",
+    "fence",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_mart",
+    "neon_unit",
+    "roof",
+    "sheet",
+    "sign",
+    "stripe",
+    "trim",
+    "unit_a",
+    "unit_b",
+    "unit_c",
+    "wall"
+  ],
+  "notes": "A shopping mall's service yard: block walls 2.4 m tall on three sides, a 6 m lorry gate in the east wall, a loading dock 1.2 m high against the units (the fourth side). Zero on the ground at its middle; the dock along z +6. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mall_yard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "fence",
+        "concrete",
+        "stripe",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "fence"
+      ]
+    }
+  ]
+}

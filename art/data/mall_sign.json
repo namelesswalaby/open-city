@@ -1,0 +1,78 @@
+{
+  "model": "mall_sign",
+  "file": "mods/base/models/mall_sign.glb",
+  "bytes": 71724,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 1200,
+  "size_m": [
+    1.0,
+    6.7,
+    9.9
+  ],
+  "roles": [
+    "band_anchor",
+    "band_hall",
+    "concrete",
+    "dark",
+    "fence",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_mart",
+    "neon_unit",
+    "roof",
+    "sheet",
+    "sign",
+    "stripe",
+    "trim",
+    "unit_a",
+    "unit_b",
+    "unit_c",
+    "wall"
+  ],
+  "notes": "A shopping mall's pylon sign: two legs, a 6.5 x 3 m panel at 8 m facing east and west with MALL in tubes on both faces and a tube round its edge, the three units' colours in a strip under it. Tube roles 'neon', 'neon_edge' glow (core/blocks/glow.gd). Zero on the ground between the legs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mall_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1116,
+      "roles": [
+        "metal",
+        "concrete",
+        "band_hall",
+        "trim",
+        "sign",
+        "neon",
+        "neon_edge",
+        "unit_a",
+        "unit_b",
+        "unit_c"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "metal"
+      ]
+    }
+  ]
+}

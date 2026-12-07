@@ -1,0 +1,81 @@
+{
+  "model": "mall_units",
+  "file": "mods/base/models/mall_units.glb",
+  "bytes": 84916,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.05,
+  "triangles": 1428,
+  "size_m": [
+    26.4,
+    21.15,
+    7.3
+  ],
+  "roles": [
+    "band_anchor",
+    "band_hall",
+    "concrete",
+    "dark",
+    "fence",
+    "floor",
+    "glass",
+    "metal",
+    "neon",
+    "neon_edge",
+    "neon_mart",
+    "neon_unit",
+    "roof",
+    "sheet",
+    "sign",
+    "stripe",
+    "trim",
+    "unit_a",
+    "unit_b",
+    "unit_c",
+    "wall"
+  ],
+  "notes": "A row of three shop units: 26 x 18 x 6.5 m, each 8.7 m wide with a glass shopfront, a 2 m doorway and a coloured fascia panel ringed by a lit tube; a walkway canopy 3 m deep on posts; a shut service door in each back wall. Walk-in. Zero on the ground at its middle; fronts at z +9. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mall_units",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 852,
+      "roles": [
+        "glass",
+        "dark",
+        "trim",
+        "wall",
+        "unit_a",
+        "neon_unit",
+        "unit_b",
+        "unit_c",
+        "roof",
+        "band_hall",
+        "metal",
+        "concrete",
+        "floor"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 576,
+      "roles": [
+        "glass"
+      ]
+    }
+  ]
+}

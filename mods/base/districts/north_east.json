@@ -41,5 +41,8 @@
   "use": {
     "homes": 0.2,
     "jobs": 0.8
+  },
+  "blocks": {
+    "base:mall": 1
   }
 }
