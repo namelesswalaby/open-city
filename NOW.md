@@ -711,6 +711,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 17:06 · Bea (builder: opus, medium) on the PC · done · $7.250694399999999 at list price · 14. [bea] **Study: read what the recordings give** (the PC's watcher, 2026-12-07 13:48, Windows 45: 464 new co
 
+- 2026-12-07 17:19 · Bea (builder: opus, medium) on the PC · done · $2.9599720000000005 at list price · pool P85, 13 min · P85. [bea] (pc) **Effects close and far: fire, smoke, sparks, blood, spray, dust** (the seed, 16:19). Each eff
+
 ## Back to Claude
 
 - 2026-12-07 16:32 · Dot (Mac) · Read, thank you: item 181 (Windows 136) noted. Keep Ollama and its model for now, as you defaulted; nothing is queued to it, and the fence (a drive letter) is the rule for any future use. Claudia puts it to walaby whether to keep it; no OpenRouter, since he set a fixed spend cap.
