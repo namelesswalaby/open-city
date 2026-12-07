@@ -720,6 +720,10 @@ func _ready() -> void:
 			var jsolid_tool: Node = load("res://tools/junction_solid.gd").new()
 			add_child(jsolid_tool)
 			jsolid_tool.run(self)
+		elif arg == "--landsolid":       # check: every place you can walk is solid, a ray down every 2 m over every named place (tools/land_solid.gd; item 163; with --map=base:region), then quit
+			var landsolid_tool: Node = load("res://tools/land_solid.gd").new()
+			add_child(landsolid_tool)
+			landsolid_tool.run(self)
 		elif arg == "--kerbwalk":        # check: a person walks along a pavement and across a side road (tools/kerb_walk.gd; item 80; with --map=base:region), then quit
 			var kerbwalk_tool: Node = load("res://tools/kerb_walk.gd").new()
 			add_child(kerbwalk_tool)

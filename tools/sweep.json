@@ -157,6 +157,7 @@
     {"name": "haze", "args": ["--host", "--haze", "--map=base:region"], "pass": "^HAZE: PASS", "weight": 2, "break": ["--haze-break=flat", "--haze-break=sea", "--far-skirt-fault=earth"]},
     {"name": "kerbs", "args": ["--host", "--kerbs", "--map=base:region"], "pass": "^KERBS: PASS", "weight": 2, "break": ["--kerbs-none", "--kerbs-nogrind"]},
     {"name": "junctionsolid", "args": ["--host", "--junctionsolid", "--map=base:region"], "pass": "^JSOLID: PASS", "weight": 2, "break": ["--junctionsolid-fault"]},
+    {"name": "landsolid", "args": ["--host", "--landsolid", "--map=base:region"], "pass": "^LAND_SOLID: PASS", "weight": 2, "secs": 600, "break": ["--landsolid-fault"]},
     {"name": "bakefiles", "args": ["--solo", "--bakefiles"], "pass": "^BAKEFILES: PASS", "weight": 1, "break": ["--bakefiles-fault=part"]},
     {"name": "baketitle", "args": ["--host", "--bake", "--bake-only=title", "--map=base:region"], "pass": "^BAKE: PASS", "weight": 2, "secs": 300, "break": ["--bake-fault=title"]},
     {"name": "bakek7", "args": ["--host", "--bake", "--bake-only=k7"], "pass": "^BAKE: PASS", "weight": 1, "secs": 180, "break": ["--bake-fault=k7"]},

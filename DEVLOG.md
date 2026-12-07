@@ -41265,6 +41265,91 @@ should be.
 ### Backlog
 
 Unchanged.
+## Iteration 333 (2026-12-07 09:24): a check that every place you can walk is solid: the mill's ground passes, two places on the PC's side do not
+
+*Written by Claudia, on the Mac.*
+
+Item 163 (slot 3; walaby, 2026-12-07 morning: "there's a lot of ground around the mill that isn't
+solid"). The PC mends the mill's ground in item 72; this check finds the next such place anywhere.
+
+### What changed
+
+- **New check** `tools/land_solid.gd`, `-- --host --landsolid --map=base:region` (about 45 s
+  headless). Every named place is asked: the squares the map lists a block for (the city's blocks,
+  Stanehollow, the quarry, the mill and its village, the home plots), and the squares of the
+  metro's stations and portals and of the homes: 789 squares. With the loader held, each square is
+  built whole by the loader's own steps; every mesh it draws (not its multimeshes) is copied into a
+  solid on a layer of its own, so a ray finds *the drawn surface* and names its mesh. Then a ray
+  down every 2 m: where the topmost drawn surface is one a person stands on (no steeper than the
+  player's 50 degrees, not water, not a tree's leaves) and can walk to (from the map's ground or the
+  edge of the grid, each step to the next point no more than 1.5 m up or down: a roof is never
+  reached), a ray on the solids a person stands on (the player's mask) must meet one within 0.5 m:
+  "hole" if nothing, "low" if the solid is further under, "steep" if it is steeper than a person
+  stands on. Bad points next to each other make one place, printed with its block, size in square
+  metres, middle (x, z), the drawn mesh and the solid met, biggest first.
+  A square whose drawn things reach more than 4 m past its edge (39 of them: the mill's banks
+  reach far into the country) is asked over all of them, with its neighbours' solids built.
+  `--landsolid-block=ID`, `--landsolid-at=X,Z`, `--landsolid-all`, `--landsolid-meshes` (which
+  mesh is on top at each point, and why it was or was not asked), `--landsolid-fault`.
+- `core/main.gd`: the `--landsolid` switch. `tools/sweep.json`: `landsolid` (break:
+  `--landsolid-fault`). `CONTRIBUTING.md`: its row.
+
+### What it found
+
+`LAND_SOLID: FAIL (4 places, 204 m2 not solid, over 789 squares)`, 1,677,705 walkable points asked:
+
+| Place | Size | Middle (x, z) | What |
+|---|---|---|---|
+| College Hill open station, square (12, 1) | 128 + 40 + 28 m2 | (1187.6, 92.7), (1225.1, 102.1), (1226.0, 90.5) | the platform canopies (`art/metro_station_open.py`, `CANOPY_Y` 4.6 m) are drawn with no solid. The footbridge's deck is 1.3 m above them, so a person who hops its parapet lands on a canopy and falls 3.7 m through it to the platform. Yards' canopies are the same model but cannot be reached from anything. |
+| Quarry crusher, square (74, 53) | 8 m2 | (7428.1, 5272.8) | the loading bank (`LoadingBank/loading_bank`) is drawn 0.54 m over the ground with no solid of its own |
+
+Both are the PC's (art and the quarry's blocks): asked in `NOW.md`. Nothing on the Mac's side
+(data and rules) was found to mend.
+
+**The mill passes.** Its square asks 8,973 points over the banks, the village street, the green,
+the yard and the mill's floor: every one solid within 0.5 m. Windows 111 (07:47) mended the
+biggest five of the village's faults before this ran, so what walaby walked on this morning may
+already be gone. If he still finds soft ground there, this check is missing a kind of fault, and
+the place he names is the way to find which.
+
+### Verified
+
+- Load check: exit 0, 382 `DUMP` lines, no `ERROR` or `Parse Error`.
+- `--landsolid`: as above, 41 s for 789 squares.
+- **It fails on what it guards**: `--landsolid-only=12` PASS (33,110 points); the same with
+  `--landsolid-fault` (all 160 solid shapes of the mill's square switched off) FAIL: 30,584 m2 in
+  7 places, the biggest 15,664 m2 of the banks, the solid met the country's ground 8 m under.
+  The first fault run *passed*: the mill is one of the squares asked again over its whole reach, and
+  that second build had its solids back. Mended (the fault is made each time that square is built)
+  before the run above.
+- **The check's own faults, found and mended before trusting it** (each run over the whole map):
+  the first run said 41 places, 1,216 m2. Most were rays running exactly down a vertical face (kerb
+  sides, lamp posts, building walls: the solid met with normal y = 0.00): such a ray is now asked
+  again 0.15 m off. Most of the rest were a box's edge lying on the grid's round metres (the
+  towers' plinth, 2 m wide; the town hall's fountain; the quarry's ground seams): the grid is now
+  set off round metres (0.137, 0.071). Starting the solid ray only 0.5 m over the surface began it
+  inside thin solids (the metro box's roof) and missed them: it starts 1.6 m over again, and a solid
+  higher than 0.5 m over the surface counts as a thing standing there, not a fault in the ground.
+
+### Not verified
+
+- **Only the topmost drawn surface is asked.** A floor under a roof (inside a building, under the
+  covered bridge at the mill, a station's platform under its canopy, the metro under the street) is
+  not; nor are the quarry's benches where one overhangs another. A second pass down each column
+  (every standable surface with 1.8 m of headroom over it) would reach them.
+- "Can walk to" is judged on the 2 m grid alone (a step of 1.5 m between points); a hedge, wall or
+  fence across the way is not looked at, so a top fenced off on every side is still asked.
+- Water is told by its mesh's or material's name (`water`, `river`, `pond`, `creek`, `falls`,
+  `pool`), and leaves the same way (`tree`, `bush`, `reed`, `leaves`, `canopy`). A pond or a bush
+  named otherwise would be asked and could fail.
+- Open country with no named place in it (fields, woods, the roads' verges) is not asked: the
+  item asked for named places.
+- Nothing was looked at in a window, and no guest was run: the solids are the same on a guest
+  (built by the same code from the same files).
+
+### Backlog
+
+Unchanged; the two places above are the PC's, in its queue through `NOW.md`.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
