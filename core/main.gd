@@ -109,6 +109,8 @@ func _ready() -> void:
 			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways
 		elif arg == "--trench":                # the trench check: the ways tool's map and a road in a cut (tools/trench.gd)
 			map = load("res://tools/trench.gd").made_map(map)
+		elif arg == "--lines":                 # the metro's check: the ways tool's map and a line (tools/lines.gd; Iteration 228, Part 7)
+			map = load("res://tools/lines.gd").made_map(map)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--tighten-make=")):
 		map = load("res://tools/tighten.gd").made_map(map)    # the tightening tool's made faults (tools/tighten.gd)
 	if Array(OS.get_cmdline_user_args()).has("--land"):
@@ -452,6 +454,10 @@ func _ready() -> void:
 			var trench_tool: Node = load("res://tools/trench.gd").new()
 			add_child(trench_tool)
 			trench_tool.run(self)
+		elif arg == "--lines":           # check: the metro's lines read, under_at, and the map's check (tools/lines.gd; core/lines.gd), then quit
+			var lines_tool: Node = load("res://tools/lines.gd").new()
+			add_child(lines_tool)
+			lines_tool.run(self)
 		elif arg == "--popin":           # development tool: traffic popping in and out of sight on the motorway, host and guest (tools/popin.gd; item 64), then quit
 			var popin_tool: Node = load("res://tools/popin.gd").new()
 			add_child(popin_tool)

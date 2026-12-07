@@ -28196,6 +28196,118 @@ majority of the work"). I read the last four whole sweeps (`.test/sweep/*.json`)
 - **The `alone` waits** (ALONE_WAIT, up to 600 s each): 160 s this sweep. Waiting for half the cores is right
   while three to five teammates' tests share the machine.
 
+## Iteration 233 (2026-12-06 21:14): the metro L1: the lines record read, and the map's check
+
+*Written by Claudia, on the Mac (Bea).* Queue item 94: step L1 of the metro's design (Iteration 228,
+Part 7). walaby, 2026-12-06: "id like to focus on ... getting the metro up". Nothing is drawn yet:
+this step lets a map hold a line, lets the game read it and ask whether a point is inside its box,
+and gives the PC a check it can run with no Godot.
+
+**What changed**
+- `mods/base/lines/metro.json`, the kind's file. It holds every number of Part 3's form: the box
+  (8.4 m wide inside, 4.5 m clear, walls and roof 0.5 m), two tracks 3.6 m apart, 0.8 m of cover,
+  0.5 m over the water, 4 in 100 at the steepest, the tightest bend 150 m, 80 m straight and level
+  at a station, 5 m of clear height where a road crosses, a 1 m deck, and the train's numbers (3 cars,
+  a 40 s headway, 22 m/s, a 10 s dwell, a 60 m tail, 80 m kept apart, a 4 s door hold, the plough's
+  8 t, 8 s and 20 s, the 3 m/s crawl). `"look"` is left empty for the PC (P3). A mod's own
+  `lines/<kind>.json` adds a kind, and a file with `"id"` replaces another (`Mods.data_by_id("lines")`).
+- `core/lines.gd` (new, no `class_name`) reads the map's `"lines"` record and the kind's file. Each
+  place is a `Vector3` (the rail's floor in y). It builds the distance table and gives `place_at(line,
+  along)`, `lie_at`, `nearest(line, x, z)` (along, sideways offset, floor) and M1's one question,
+  `under_at(point)` → `{}` or `{line, floor, roof}`. The box ends square at a portal. It refuses by
+  name, and leaves out, a line it cannot read: a place with no height, a lie that leaves a gap or
+  does not cover the run, a kind with no file, a station that is not a place of the run. Nothing in
+  the game calls it yet: `core/city.gd` does from L3, as the design says.
+- `tools/check_lines.py` (new, plain Python, as `check_ways.py`): Part 3's rules, each line starting
+  with its rule's name: `read`, `height`, `slope`, `bend` (the circle through each three places in a
+  row), `station`, `water` (each place and half way between, against the map's water and held
+  waters), `cover` (every 2 m along and across the box's whole width, walls and all) and `crossing`.
+  The crossing rule: a way over an open or deck stretch is 5 m above the floor; a line on a deck is
+  5 m over the way with its deck's depth; a way over an under stretch is over the roof. Three of
+  Part 3's rules are said as `skip`, with the reason: a stair's mouth clear of buildings and a
+  station's height against its scene's `drop` (both need L4's markers), and no building within a
+  cut's wall (L2). `--break=height|water|bend|cover|road` spoils the first line in memory. A map with
+  no lines passes and says so.
+- `tools/lines.gd` (new) and `--lines` (two small hooks in `core/main.gd`, the map's and the tool's,
+  beside `--trench`'s). It runs on the ways tool's map with a 1.48 km line along z = -60, starting
+  in the open on a bank 8 to 11 m up. Then a deck 11 m up over the ring motorway (x -1,300 to
+  -1,100), open again down 1.4 in 100 to a portal at x -420, and 500 m under the town, level at
+  1.5 m, with a station 240 m in. Ends `LINES: PASS (7 verdicts)`.
+- `CONTRIBUTING.md`: the row for both.
+
+**Verified** (headless, port 24691, beside the other slots' and the sweep's runs; logs in `.test/oc94/`)
+- **Load check** after the last change, on the tree rebased onto Iteration 232: 352 `DUMP` lines,
+  0 `ERROR`, exit 0. Two earlier load checks printed engine errors that were not this change's:
+  - The motel's models (Windows 82) and the car dealer's (PC 2) were not yet imported in this
+    checkout. After `--import`, they were gone.
+  - Before the rebase, 657 and then 3 `Unrecognized binary resource file: 'user://baked/...'`
+    lines. Those were the shared kept-city files in Iteration 230's new form, read by this
+    checkout's older build. Iteration 230 says this happens; after the rebase there were none.
+- **`--lines`: `LINES: PASS (7 verdicts)`**, exit 0, 0 `ERROR`:
+  - `kind`: base:metro read through the mods, every number there.
+  - `read`: no fault; 75 places; open 100 m, deck 200 m, open 680 m, under 500 m; the station at
+    1,220 m.
+  - `refused`: each of the four spoilt records gives exactly one fault, starting with the line's
+    name and saying what is wrong, and the line is left out ("place 30 has no height", "the lie
+    ["open", 16, 49] does not go on from place 15", "no file for its kind "monorail"", "a station
+    at 78").
+  - `table`: length 1,480.00 m; the station's place equals place 61; 250 m along is (-1150, 11,
+    -60); 600 m along is 6.81 m up (6.8088 wanted); the lies at 50/200/600/1,250 m are open, deck,
+    open, under; the nearest point to (-700, -50) is 700.00 m along, 10.00 m off, floor 5.41.
+  - `under`: 300 of 300 points inside the box found, every 5 m along, at the middle, the walls'
+    inside faces and just under the roof. 6 of 6 points outside it found outside: over its clear
+    height, 0.1 m beyond its inside width, in the open stretch, on the street over it, 0.5 m past
+    its end, below its floor.
+  - `map`: `check_lines.py` on the same map passes. Slope 3.00 in 100 at the steepest, no bend,
+    1.50 m over the water at the least, 1.21 m of cover at the least, 1 crossing (the ring under
+    the deck) with 5.94 m clear. On `region.json` it passes too: "no lines yet".
+  - `faults`: each made fault is refused by the rule that guards it and by no other rule:
+    - `height`: "place 37" has no height.
+    - `water`: with the water at 2.00, the floor is 2.48 at (-490, -60), and lower further along.
+    - `bend`: "at place 2: 80 m".
+    - `cover`: a corner lowered 1.27 m leaves 0.30 m at the least.
+    - `road`: `crossing`, "meets level_crossing at (-1350, -60): the way 9.50, the floor 9.50,
+      0.00 m clear".
+- **The checks can fail**:
+  - The first run of the tool gave `LINES: FAIL: faults`. The road fault is refused as
+    `crossing`, and the tool had looked for `road`. My first cover fault also left -0.30 m, not
+    0.3: lowering a corner by a weight taken at one place lowers it more elsewhere. It now lowers
+    the corner until the box's least cover is 0.30, found by halving.
+  - With `under_at`'s stretch clamped at the box's end (the first draft, put back for one run),
+    `under` FAILED "found under past its end" and the tool ended `LINES: FAIL: under`.
+- **`python3 tools/check_lines.py`** (region.json): `CHECK_LINES: PASS (0 lines on region.json, 0 failed)`.
+
+**What was not verified**
+- Nothing is drawn or solid. L2 (open and deck), L3 (the box, `city.stand_on`, the callers) and L4
+  (holes, markers) are what make the line something a player meets.
+- **The crossing rule knows the map's `"ways"` only.** A street of the squares' grid crossing an
+  open stretch on the level is not caught. Under the Plat that cannot happen (the box is under the
+  street), but at Yards it could. Wanted before P1's open stretches meet the grid: say so to the PC
+  in its item, or add it in L2.
+- On a bend, `under_at` misses a sliver between two stretches on the outside, about 2 cm at 20 m a
+  place and 150 m. L3 builds the box from the same stretches, so the two agree. Not measured.
+- The `water` rule reads the sea and the map's held waters by square, as `check_ways.py` does. A
+  river's corners under the water count as the sea's level there, which is what the game's
+  `water_at` gives.
+- The sweep does not run `--lines` yet: `tools/sweep.json` was Mac 4's (item 92) while this was
+  written. Its line, for whoever touches it next: `{"name": "lines", "args": ["--host", "--lines"],
+  "pass": "^LINES: PASS", "secs": 120}`, and on the PC `python tools/check_lines.py` next to
+  `check_ways.py`.
+- Not run on Windows. The tool calls `python3`, then `python`, as `tools/land.gd` does.
+
+**What the PC's P1 can now run**: `python tools/check_lines.py mods/base/maps/region.json`, after
+`tools/make_region.py` writes the Ditch Line's `"lines"` record (the record's form is at the top of
+`core/lines.gd` and in Iteration 228, Part 3). It judges every place's height, slope, bends, the
+stations' straight and level 80 m, the floor over the water, the cover over the box, and crossings
+with the map's ways, each FAIL naming the place. `--break=` shows each rule failing on the map's
+first line. It does not yet judge the mouths, the scenes' drop or the cut's walls.
+
+**Against the bar**: the bar's trains ran on lines nobody could cross on the level and through
+tunnels that never filled with water. This step is the rule book for both, with no train yet. Today
+the game still has no metro a player can see.
+
+**Backlog**: L2 next (item 95), then L3 (96). P1 (PC 2, in hand) can run the check now.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

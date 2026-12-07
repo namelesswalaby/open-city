@@ -1,0 +1,33 @@
+{
+  "_about": "A kind of line (DEVLOG, Iteration 228, the metro, Part 3): every number of its form. A map's \"lines\" record names it by \"kind\": \"metro\". A modder's tram or mine railway is another file in mods/<mod>/lines/; a file may set \"id\" to replace this one whole. Read by core/lines.gd and tools/check_lines.py. Metres, seconds, metres a second.",
+  "title": "Metro",
+  "track_gauge": 1.435,
+  "tracks": 2,
+  "track_apart": 3.6,
+  "box": {
+    "inside_width": 8.4,
+    "clear": 4.5,
+    "wall": 0.5,
+    "roof": 0.5
+  },
+  "cover": 0.8,
+  "above_water": 0.5,
+  "steepest": 0.04,
+  "tightest_bend": 150.0,
+  "station_straight": 80.0,
+  "road_clear": 5.0,
+  "deck_depth": 1.0,
+  "car": "base:metro_car",
+  "cars": 3,
+  "headway": 40.0,
+  "speed": 22.0,
+  "dwell": 10.0,
+  "tail": 60.0,
+  "keep_apart": 80.0,
+  "door_hold": 4.0,
+  "plough_over": 8000.0,
+  "patience": 8.0,
+  "crawl": 3.0,
+  "clear_after": 20.0,
+  "look": {}
+}
