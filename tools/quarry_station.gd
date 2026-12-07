@@ -12,8 +12,13 @@ extends Node
 ##   drift     the Drift's headwall: rays across its two piers meet it; a ray along the line through
 ##             the arch, 6 m over the rail's floor, meets nothing of it (the train's way is open);
 ##             one at 7.8 m meets the wall over the crown
-## Made fault: --quarrystation-break=gone (the station's node is taken away before the rays:
-## platforms and drift FAIL).
+##   way       on foot from the town: Pit Lane's end, the gateway, the haul road's first ramp, the top
+##             bench, the platform's ramp, its middle; no step over 0.45 m, no slope over 40 degrees,
+##             nothing across the way at the knee or the chest (see _way)
+##   sign      the gateway's board (quarry_gate's GateSign) names the station and faces Pit Lane
+## Made faults: --quarrystation-break=gone (the station's node is taken away before the rays:
+## platforms, drift and way FAIL); --quarrystation-break=fence (a wall across the gateway: way FAILS);
+## --quarrystation-break=sign (the board's words wiped: sign FAILS).
 ## With a window (not --headless) it also saves pictures to .test/quarry_station/.
 ## Ends with QUARRY_STATION: PASS or QUARRY_STATION: FAIL.
 
@@ -82,6 +87,16 @@ func run(m: Node) -> void:
 		node.queue_free()
 		for i in 10:
 			await get_tree().physics_frame
+	if OS.get_cmdline_user_args().has("--quarrystation-break=fence"):
+		var wall := StaticBody3D.new()       # a wall across the gateway: the walk must stop at it
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(0.3, 2.5, 30.0)
+		cs.shape = bx
+		wall.add_child(cs)
+		wall.name = "MadeFaultWall"
+		main.add_child(wall)
+		wall.global_position = Vector3(7400.0, float(main.city.height(7400.0, 5450.0)) + 1.0, 5450.0)
 
 	# bench
 	var land := float(city.height(xf.origin.x, xf.origin.z))
@@ -123,9 +138,116 @@ func run(m: Node) -> void:
 	_verdict("drift", piers == 2 and open_ok and crown_ok and node.is_inside_tree(),
 		"%s; %d of 2 piers solid, the arch %s at 6 m, the wall %s at 7.8 m" % [where, piers, "open" if open_ok else "SHUT", "met" if crown_ok else "NOT met"])
 
+	# way: from the street to the platform on foot
+	await _way(xf, space)
+
 	if DisplayServer.get_name() != "headless" and node.is_inside_tree():
 		await _pictures(xf)
 	_end()
+
+
+## The walk from the town to the train (Windows 84, Part 3: "from the cross it is 200 m down Pit Lane to
+## the gate and 190 m more by the haul road's first ramp to the platform"): Pit Lane's end, through the
+## gateway, down the haul road's first ramp to the top bench, along the bench to the pit-side platform's
+## west ramp, up it and along to the platform's middle. Every metre a ray finds the ground; a rise of
+## more than 0.45 m from one metre to the next, or a slope steeper than 40 degrees, is a step nobody
+## walks, and a ray at the knee (0.5 m) and the chest (1.3 m) from one metre to the next that meets
+## something is a wall or a fence across the way.
+func _way(xf: Transform3D, space: PhysicsDirectSpaceState3D) -> void:
+	var city: Node = main.city
+	# the pit-side platform: of the two, the one further from the face (larger z here)
+	var side := 5.7 if (xf * Vector3(5.7, 0, 0)).z > (xf * Vector3(-5.7, 0, 0)).z else -5.7
+	var west := 34.5 if (xf * Vector3(0, 0, 34.5)).x < (xf * Vector3(0, 0, -34.5)).x else -34.5
+	# (the gateway's gap is 11 m wide about z 5444, the haul road's line, 6 m south of Pit Lane's middle)
+	var pts: Array = [Vector2(7340.0, 5450.0), Vector2(7346.0, 5444.0), Vector2(7448.0, 5444.0), Vector2(7462.0, 5438.0),
+		# the ramp's foot; north up the top bench's west side, west of the wrecked rig; east at z 5321,
+		# north of the magazine's yard (not across the corner into the middle bench's face)
+		Vector2(7470.0, 5360.0), Vector2(7478.0, 5344.0), Vector2(7499.0, 5339.0), Vector2(7506.0, 5326.0), Vector2(7520.0, 5321.0),
+		Vector2(7524.0, 5318.0), Vector2(7540.0, 5317.0), Vector2(7558.0, 5306.0)]
+	for p: Vector3 in [xf * Vector3(side, 0, west + signf(west) * 6.0), xf * Vector3(side, 0, west), xf * Vector3(side, 0, 0)]:
+		pts.append(Vector2(p.x, p.z))
+	var cells := {}
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		for t in range(0, int(a.distance_to(b)) + 1, 20):
+			cells[city.cell_of(Vector3(lerpf(a.x, b.x, t / maxf(a.distance_to(b), 1.0)), 0, lerpf(a.y, b.y, t / maxf(a.distance_to(b), 1.0))))] = true
+	var me: Node3D = main.local_player()
+	for c: Vector2i in cells:
+		if not city.is_loaded(c):
+			city._load(c)
+	for k in 8:              # stand by each stretch for a moment so its squares' scenes come in
+		if me != null:
+			var p: Vector2 = pts[int(k * (pts.size() - 1) / 7.0)]
+			me.global_position = Vector3(p.x, float(city.height(p.x, p.y)) + 30.0, p.y)
+		for i in 40:
+			await get_tree().physics_frame
+	if me != null:
+		me.global_position = xf * Vector3(5.7, 1.5, 10.0)
+	var samples: Array = []
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var n := maxi(1, int(ceil(a.distance_to(b))))
+		for j in n:
+			samples.append(a.lerp(b, float(j) / n))
+	samples.append(pts[pts.size() - 1])
+	# loose things (a crate, a barrel, a cone: rigid bodies a walker pushes aside) do not close the way
+	var loose: Array[RID] = []
+	for b in get_tree().root.find_children("*", "RigidBody3D", true, false):
+		loose.append((b as RigidBody3D).get_rid())
+	if me is CollisionObject3D:
+		loose.append((me as CollisionObject3D).get_rid())      # (the test's own body, standing on the platform)
+	var ground: Array = []
+	var walked := 0.0
+	var bad := ""
+	var lowest := 1e9
+	var highest := -1e9
+	for i in samples.size():
+		var s: Vector2 = samples[i]
+		# from the sky for the first metre, then from a head's height over the last ground (a board
+		# over the gateway, 3 m up, is walked under, not on)
+		var top := float(city.height(s.x, s.y)) + 25.0 if ground.is_empty() else float(ground[ground.size() - 1].y) + 1.6
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(s.x, top, s.y), Vector3(s.x, top - 60.0, s.y), 0xFFFFFFFF, loose))
+		if hit.is_empty():
+			bad = "no ground at (%.1f, %.1f)" % [s.x, s.y]
+			break
+		var y: float = hit["position"].y
+		lowest = minf(lowest, y)
+		highest = maxf(highest, y)
+		if not ground.is_empty():
+			var prev: Vector3 = ground[ground.size() - 1]
+			var here := Vector3(s.x, y, s.y)
+			var run := Vector2(prev.x, prev.z).distance_to(s)
+			if y - prev.y > 0.45 or (run > 0.01 and absf(y - prev.y) / run > tan(deg_to_rad(40.0))):
+				bad = "a step of %.2f m in %.1f m at (%.1f, %.1f) (%s)" % [y - prev.y, run, s.x, s.y, _who(hit["collider"])]
+				break
+			for lift in [0.5, 1.3]:
+				var q := PhysicsRayQueryParameters3D.create(prev + Vector3.UP * lift, here + Vector3.UP * lift, 0xFFFFFFFF, loose)
+				var block := space.intersect_ray(q)
+				if not block.is_empty():
+					bad = "%s across the way at %.1f m up, (%.1f, %.1f)" % [_who(block["collider"]), lift, block["position"].x, block["position"].z]
+					break
+			if bad != "":
+				break
+			walked += prev.distance_to(here)
+		ground.append(Vector3(s.x, y, s.y))
+	var end_y := float(ground[ground.size() - 1].y) if not ground.is_empty() else -1.0
+	var at_top := bad == "" and absf(end_y - (xf.origin.y + 1.0)) < 0.1
+	if bad == "" and not at_top:
+		bad = "the walk ends at %.2f m, not on the platform's top at %.2f" % [end_y, xf.origin.y + 1.0]
+	# sign: the gateway's board says where the station is, and faces Pit Lane (west)
+	var signs := get_tree().root.find_children("GateSign", "Label3D", true, false)
+	var sign: Label3D = signs[0] as Label3D if not signs.is_empty() else null
+	if OS.get_cmdline_user_args().has("--quarrystation-break=sign") and sign != null:
+		sign.text = ""
+	var facing := sign != null and sign.global_transform.basis.z.normalized().dot(Vector3.LEFT) > 0.99
+	_verdict("sign", sign != null and sign.text.contains("Station") and facing,
+		"%s" % ("no GateSign at the gateway" if sign == null else "the board at (%.1f, %.1f, %.1f) says %s, %s" % [
+		sign.global_position.x, sign.global_position.y, sign.global_position.z, JSON.stringify(sign.text),
+		"facing Pit Lane" if facing else "NOT facing Pit Lane"]))
+	_verdict("way", bad == "", "%s; %.0f m walked from Pit Lane's end, %d samples, ground from %.1f to %.1f m%s" % [
+		"Pit Lane to the platform on foot" if bad == "" else "STOPPED", walked, ground.size(), lowest, highest, ("; " + bad) if bad != "" else ""])
 
 
 ## Pictures from a camera of our own: along the platform, the Drift from the platform, and the pit's rim.
@@ -146,10 +268,26 @@ func _pictures(xf: Transform3D) -> void:
 		"drift": [xf * Vector3(-5.5, 2.6, -20.0), xf * Vector3(2.0, 3.5, -98.0)],
 		"rim_east": [Vector3(7842.0, 74.0, 5420.0), xf * Vector3(0, 2.0, -20.0)],
 		"rim_north": [Vector3(7640.0, 72.0, 5240.0), xf * Vector3(-4.0, 0.0, -10.0)],
+		# P63: from the street (Pit Lane's end, at a walker's eye, the gateway and its board ahead),
+		# the board close, and from the haul road's foot on the top bench towards the platforms
+		"street": [Vector3(7322.0, float(main.city.height(7322.0, 5449.0)) + 1.7, 5449.0), Vector3(7400.0, float(main.city.height(7400.0, 5444.0)) + 1.5, 5444.0)],
+		"board": [Vector3(7342.0, float(main.city.height(7342.0, 5440.0)) + 1.8, 5440.0), Vector3(7351.4, float(main.city.height(7351.4, 5435.5)) + 2.0, 5435.5)],
+		"haul_road": [Vector3(7446.0, float(main.city.height(7446.0, 5444.0)) + 1.8, 5444.0), Vector3(7470.0, 58.5, 5360.0)],
+		"approach": [Vector3(7505.0, 59.7, 5321.0), xf * Vector3(0, 1.5, -10.0)],
 	}
+	var me: Node3D = main.local_player()
 	for key: String in views:
 		cam.global_transform = Transform3D(Basis(), views[key][0]).looking_at(views[key][1], Vector3.UP)
-		for i in 60:
+		var wait := 60
+		if me != null and key in ["street", "board", "haul_road", "approach"]:
+			# (the player stands 4 m behind the camera, so the squares in view come in whole, not as far stand-ins)
+			var behind: Vector3 = cam.global_transform * Vector3(0, 0, 4.0)
+			me.global_position = Vector3(behind.x, float(main.city.height(behind.x, behind.z)) + 1.0, behind.z)
+			for c: Vector2i in [main.city.cell_of(views[key][0]), main.city.cell_of(views[key][1])]:
+				if not main.city.is_loaded(c):
+					main.city._load(c)
+			wait = 240
+		for i in wait:
 			await get_tree().process_frame
 		var img := get_viewport().get_texture().get_image()
 		img.save_png("res://.test/quarry_station/%s.png" % key)
@@ -157,6 +295,12 @@ func _pictures(xf: Transform3D) -> void:
 	for c in hud:
 		c.visible = true
 	cam.queue_free()
+
+
+## A collider named by its last three nodes (a block's "solid" alone says nothing).
+func _who(o: Object) -> String:
+	var p := str((o as Node).get_path()).split("/")
+	return "/".join(p.slice(maxi(0, p.size() - 3)))
 
 
 func _verdict(name: String, ok: bool, text: String) -> void:

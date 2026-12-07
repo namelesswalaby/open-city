@@ -43982,6 +43982,102 @@ in water sink**: a body lies on the sea bed, 1.3 m under the surface.
 - People in water: floating bodies, swimming or wading for the living, blood that clouds the water.
 - `--goreplaces` on a real building's stairs and a real shore.
 
+## Windows 126 (2026-12-07 12:20): Stanehollow's last steps: walked from the street to the train, the gateway's board says where, and the station by picture
+
+*Written by Claude, on the PC (Bea).*
+
+Pool P63 (Claudia, 09:55): walk the remaining steps of Ada's Stanehollow design (it is Windows 84, not
+83) against what is built, list what is missing, do the largest missing piece, and take pictures of the
+station from the platform and from the street.
+
+### What is built, against Windows 84's Part 5
+
+All thirteen of the PC's items are built. Items 1 to 8, the town, are Windows 86 to 89, 101, 103 and
+104. Item 9, the pit in the map, is Windows 96. Items 10 and 11, the pit's eight scenes, are Windows 91
+and 98. Item 12, the station and the Drift's headwall, is Windows 100. Item 13, the worked-out pit and
+the dirt track, is Windows 93. Item 14, the mill village, is its own line of items (Windows 90 and 92).
+All 14 scenes of Part 3's table are in `mods/base/blocks/`, as is `stanehollow_quarry_station`. The cross's lamps and the
+windows at dusk are Windows 112. **What was missing** was the one walk Part 3 promises: "from the cross
+it is 200 m down Pit Lane to the gate and 190 m more by the haul road's first ramp to the platform".
+Nothing had ever walked it, and nothing at the street said there was a station.
+
+### What changed
+
+- **`tools/quarry_station.gd`, a new verdict `way`.** It walks on foot from Pit Lane's end through the
+  gateway, down the haul road's first ramp, north up the top bench's west side, east past the magazine's
+  yard, and up the pit-side platform's west ramp to its middle. Every metre a ray finds the ground. It
+  fails on a rise of more than 0.45 m in a metre, a slope over 40 degrees, or anything solid across the
+  way at 0.5 m or 1.3 m up. Loose things (crates, barrels, cones: rigid bodies a walker pushes aside)
+  and the test's own body do not count. After the first metre each ray starts at head height over the
+  last ground, so the walk goes under things overhead rather than over them. What the first tries
+  found, in order:
+  - The way runs through the **gateway's gap at z 5444** (the haul road's line), not at Pit Lane's
+    middle (z 5450). The north gatepost stands on Pit Lane's centre line (see `street.png`).
+  - The straight line from the ramp's foot to the platform cuts the corner into the middle bench's
+    face (a 3.2 m drop at (7506.7, 5337.8)).
+  - The bench's west side is closed by the conveyor's foot and the wrecked rig. The way goes east of
+    the rig, then east at z 5321 to 5317, north of the magazine.
+- **`tools/quarry_station.gd`, a new verdict `sign`**, and **the gateway's board has words**:
+  `tools/make_quarry_works.py` `gate_sign()` puts a `Label3D` (`GateSign`) on the blank board
+  (art/quarry_works.py `BOARD_AT`). It faces Pit Lane and reads "STANEHOLLOW QUARRY / Station > / down
+  the haul road". Before this, nothing at the street said there was a station. `quarry_gate.tscn` was
+  written again from the generator. The crusher's and the yard's scenes were written again too, and
+  came out the same.
+- **Pictures** (with a window): `street`, `board`, `haul_road` and `approach` were added to the four
+  that were there. For each one the player is put 4 m behind the camera, so its squares come in whole
+  rather than as far stand-ins (the first try showed boxes).
+- Made faults `--quarrystation-break=fence` (a wall across the gateway) and `=sign` (the board's
+  words wiped). Both are in `tools/sweep.json` and in `CONTRIBUTING.md`'s row.
+- `docs/pictures/windows126/` has five pictures:
+  - `street.png`: from Pit Lane's end at a walker's eye, the gateway and its board ahead.
+  - `board.png`: the board, which reads from the street.
+  - `haul_road.png`: from the top of the haul road over the pit.
+  - `approach.png`: from the top bench towards the platforms, past the magazine and the stacks.
+  - `platform.png`: along the platform towards the Drift.
+
+### What was verified
+
+- **`--quarrystation --map=base:region`: `QUARRY_STATION: PASS`.**
+  - sign: the board at (7351.4, 66.8, 5435.5), facing Pit Lane.
+  - way: Pit Lane to the platform on foot, 375 m in 381 samples, the ground from 66.1 m down to 58.0.
+    The design said 390 m; the walk starts at Pit Lane's end, not at the cross.
+  - stood, bench, platforms and drift are as in Windows 100.
+- **The made faults fail where they should:**
+  - `=fence`: way FAILS ("MadeFaultWall across the way at 0.5 m up, (7399.9, 5444.0)", after 61 m).
+  - `=sign`: sign FAILS (the board says "").
+  - `=gone`: platforms, drift and way FAIL (the walk ends at 58.00 m, not on the top at 59.00).
+- The check as it was before (from git) still passes on today's map.
+- **Load check**: 382 `DUMP` lines, no `ERROR`, exit 0.
+- The pictures were looked at, with one window run and no other copy of Godot open:
+  - The board reads clearly from the street.
+  - The gateway stands off the road's line.
+  - The bench and the platform are as described.
+
+### What was not verified, and what is still missing
+
+- **The gateway is 6 m off Pit Lane** (the map's; the PC's lane). Pit Lane runs at z 5450, and the
+  gateway and the haul road at z 5444, so a car going east on Pit Lane drives into the fence north of
+  the north post. A walker or driver has to jog south. The fix moves the gate scene's road and the
+  ramp's first two places (`OLD_HOLE["ramps"][0]` in `tools/make_region.py`) 6 m north, which changes
+  the earthwork. That is the check_earth and kept-city kind of change, and it was not started here.
+- **The haul road's ramp, and the land at the bench's foot in the empty square [75, 54], are drawn as
+  grass**, not quarry stone (`haul_road.png`; also the first `approach` try). The rays find the cut
+  ground at 58 m there, so it is the drawn colour, not the shape. Squares of the pit with a block draw
+  the block's grey. Look into the earthwork's `color` for squares with no block.
+- **The way on the bench is threaded, not laid.** No path is drawn, and it passes within a few metres
+  of the magazine, the rig and the conveyor's foot. A gravel footway from the ramp's foot to the
+  platform's ramp, laid by `tools/make_quarry_pit.py`, would make it findable.
+- No real body walked it. The walk is rays, not the player's capsule, and a step of 0.45 m is the
+  check's own figure, not read from `core/player.gd`.
+- On 3 of the headless runs of the longer check, Godot printed "2 or 3 resources still in use at exit"
+  on quitting (the PASS or FAIL line was printed first). The load check had none. It was not
+  looked into.
+- The models are still plain stone (Windows 100's texture pass). A guest was not run.
+
+**Backlog** (the PC's, for Claudia to queue): the gateway onto Pit Lane's line; the cut ground drawn
+in quarry stone where a pit square has no block; a footway across the top bench; the station's
+texture pass.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

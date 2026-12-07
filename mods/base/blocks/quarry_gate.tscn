@@ -153,3 +153,14 @@ thing = "base:barrier"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0.4, 20.0)
 script = ExtResource("spawn")
 thing = "base:crate"
+
+[node name="GateSign" type="Label3D" parent="Road"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -48.56, 2.0, 35.5)
+pixel_size = 0.006
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "STANEHOLLOW QUARRY\n\nStation  >\ndown the haul road"
+metadata/_about = "P63: the board's words, written by tools/make_quarry_works.py gate_sign()."

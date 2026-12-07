@@ -42,7 +42,8 @@ HAUL_PARTS = 4                         # the 100 m road laid as this many length
                                        # it (Windows 115: laid flat it stood 0.7 m over the ground at Pit Lane and
                                        # sank 0.6 m under it at the rim, the land rising 1.3 m along it)
 GATE_SQUARE = (74, 54)
-GATES = (-46.0, 0, HAUL_Z)             # the gateway's middle (11 m between its posts, along z)
+BOARD_AT = (-2.5, -8.5)                # art/quarry_works.py: the blank board's middle (x, z) from the gateway's middle
+GATES = (-46.0, 0, HAUL_Z)            # the gateway's middle (11 m between its posts, along z)
 WEIGHBRIDGE = (-24.0, 0, 41.5)         # the deck's middle: on the road's north (inbound) lane
 HUT = (-24.0, 0, 37.0)                 # the hut's front face, looking south over the deck
 GATE_THINGS = [  # (name, thing, transform, x, y, z)
@@ -232,8 +233,30 @@ def crusher_parts():
     return [qm.BELT_SUBS, subs] + parts + belt
 
 
+def gate_sign():
+    """P63: the words on the gateway's blank board (art/quarry_works.py BOARD_AT, its face to the west,
+    to Pit Lane), so that from the street the station can be found: it is down the haul road, on the
+    top bench (DEVLOG Windows 84, Part 3, "190 m more by the haul road's first ramp to the platform").
+    A Label3D, so a modder changes the words here; the board's model stays wordless."""
+    bx, bz = BOARD_AT
+    x, y, z = GATES[0] + bx - 0.06, 2.0, GATES[2] + bz
+    return "\n".join([
+        '[node name="GateSign" type="Label3D" parent="Road"]',
+        # turned so the label's face (its +z) looks west, along -x (a scene file's basis is by rows)
+        'transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %s, %s, %s)' % (round(x, 3), y, round(z, 3)),
+        'pixel_size = 0.006',
+        'shaded = true',
+        'double_sided = false',
+        'modulate = Color(0.1, 0.1, 0.1, 1)',
+        'outline_size = 0',
+        'font_size = 32',
+        'text = "STANEHOLLOW QUARRY\\n\\nStation  >\\ndown the haul road"',
+        'metadata/_about = "P63: the board\'s words, written by tools/make_quarry_works.py gate_sign()."',
+        ''])
+
+
 def main():
-    gate_gap = (GATES[2] - 5.5, GATES[2] + 5.5)
+    gate_gap =(GATES[2] - 5.5, GATES[2] + 5.5)
     write("quarry_gate", "The Quarry Gate",
           "Stanehollow's pit, [74, 54]: the gateway, the weighbridge and its hut, the fence, the start of the haul road (DEVLOG Windows 84, Part 3).",
           [("gates", "quarry_gates"), ("bridge", "weighbridge"), ("hut", "weighbridge_hut"), ("fence", "quarry_fence"), ("road", "haul_road")],
@@ -242,7 +265,8 @@ def main():
           + [("Road", "Weighbridge", "bridge", ID, WEIGHBRIDGE, False),
            ("Road", "Gates", "gates", ID, GATES, False)]
           + [("Fence", n, r, xf, at, False) for n, r, xf, at in west_fence(gate_gap)],
-          GATE_THINGS)
+          GATE_THINGS,
+          machines=[gate_sign()])
     write("quarry_crusher", "The Crusher",
           "Stanehollow's pit, [74, 53]: the crusher on its legs, the conveyor's head, the loading bank, the wagons (DEVLOG Windows 84, Part 3).",
           [("crusher", "quarry_crusher"), ("bank", "loading_bank"), ("wagon", "stone_wagon"), ("fence", "quarry_fence"),
