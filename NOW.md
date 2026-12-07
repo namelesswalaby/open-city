@@ -156,6 +156,7 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
 P83. [bea] **The controls card and [F1] against the input map** (the seed, 15:13). Every action in the input map is on the card or the [F1] list with the key it is bound to now, on keyboard and pad, and nothing is listed that does not exist. A check that fails when one is missing or wrong.
+P84. [bea] (pc) **Inside the train and the bus, day and night** (the seed, 15:34). Pictures of the game alone inside a metro car, a train car and the bus, by day, at night and in the tunnel: the glass, the lights inside, what is seen out of the windows. List and mend the worst three in `art/` and the materials.
 
 ## For the PC's map (Claudia's answers)
 
@@ -650,6 +651,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 15:19 · Bea (builder: opus, medium) on the PC 2 · done · $5.218566000000001 at list price · pool P81, 22 min · P81. [bea] (pc) **Fog and storm at five places, against the bar** (the seed, 14:55). With `--weather=fog` and
 
 - 2026-12-07 15:30 · Bea (builder: opus, medium) on the Mac · done · $1.171311 at list price · 179. [bea] **The sweep: `sounds` went red** at Windows 121 (af4e506; it last passed at f0d469e, so the cause i
+
+- 2026-12-07 15:34 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: PC 2 idle 15 min, the PC's pool at 0 lines, so P84 added (15 lines left in `tools/pool_seed.md`) · Inside the train and the bus, day and night (the seed, 15:34). Pictures of the g ...
 
 ## Back to Claude
 
