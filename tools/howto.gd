@@ -18,6 +18,7 @@ extends Node
 const Controls := preload("res://core/controls.gd")
 const Options := preload("res://core/options.gd")
 const HowTo := preload("res://core/howto.gd")
+const HelpView := preload("res://core/help_view.gd")
 const IN_CODE := ["F1", "Left mouse", "Right mouse", "Wheel", "Mouse"]      # read by the game's code, not a controls file
 ## The essentials the card must speak of: an action it must name, or a word for the rest.
 const ESSENTIAL := {"move": "move_fwd", "get in": "use", "drive": "drive_fwd", "brake": "drive_back",
@@ -52,6 +53,7 @@ func run(m: Node) -> void:
 	_say(came_up and howto.shown_count == 1, "the card came up at the host's first spawn (why '%s', %d times)" % [howto.why, howto.shown_count])
 	_bindings()
 	_finds_faults()
+	_help_covers()
 	_moved_control()
 	await _pad()
 	await _hints_wait()
@@ -111,6 +113,38 @@ func _finds_faults() -> void:
 	InputMap.erase_action("howto_test_unbound")
 	var each := found.size() == 5 and str(found).count("shows no key") == 2 and str(found).contains("no action called howto_no_such_action") and str(found).contains("bound to nothing") and str(found).contains("key F9")
 	_say(each and HowTo.problems(IN_CODE).is_empty(), "made faults are found: an action no file makes, one bound to nothing, a key no action has (%s), and the card is clean again" % [found])
+
+
+## The list of every control (F1, core/help_view.gd) has a line for every action in the input
+## map, and the things players had to be told by hand have theirs (walaby, 2026-12-06: "the
+## controls need to be explained better"). An action made here with no line must be found.
+func _help_covers() -> void:
+	var missing: Array = HelpView.unlisted()
+	InputMap.add_action("help_test_unlisted")
+	Controls.bound["help_test_unlisted"] = {"keys": ["F10"]}
+	var found: Array = HelpView.unlisted()
+	InputMap.erase_action("help_test_unlisted")
+	Controls.bound.erase("help_test_unlisted")
+	var clean: bool = HelpView.unlisted() == missing
+	var words := ""
+	for pair in HelpView.sections():
+		for row in pair[1].get("rows", []):
+			words += str(row.get("what", "")).to_lower() + "\n"
+	var untold: Array = []
+	for topic in ["who is that", "home", "door", "bed", "chest", "berth", "houseboat", "metro", "ticket", "lever", "report a bug", "aim down the sights", "gauges"]:
+		if not words.contains(topic):
+			untold.append(topic)
+	# Up, it has the screen to itself; put away, what it hid is back as it was.
+	var status: Control = main.status_panel
+	var was: bool = status.visible
+	main.help.show()
+	var hid: bool = not status.visible and not main.help.covers.is_empty()
+	main.help.hide()
+	var back: bool = status.visible == was
+	_say(hid and back and main.help.columns >= 3, "the list hides the overlay's parts while it is up (%s) and gives them back as they were when put away (%s); %d columns" % [hid, back, main.help.columns])
+	_say(missing.is_empty() and found == ["help_test_unlisted"] and clean and untold.is_empty(),
+		"every action in the input map has a line in the list of every control (%d actions; without one: %s); an action made with no line is found (%s); the list tells of %s (untold: %s)"
+			% [InputMap.get_actions().size(), missing, found, "who is that, homes, the metro, the mill's lever, bug reports, the sights, the gauges", untold])
 
 
 ## A mod that moves a control moves the card's line.

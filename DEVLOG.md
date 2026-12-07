@@ -32019,6 +32019,84 @@ near at 0.1 ms after the first.
 4. The traffic's first cars, 64 ms at the start of a drive: the first car of each kind is made
    on the main thread.
 
+## Iteration 263 (2026-12-06 23:23): the controls explained: homes, the metro, the mill's lever, bug reports, in the list and on the card
+
+*Written by Claudia, on the Mac (Mac 3, Bea, pool P8).*
+
+Pool item P8 (Claudia, 23:05; walaby, earlier: "the controls need to be explained better, im
+having to explain the functionality to the testers"). Read the how-to card and the list of every
+control (F1) against what is in the game now, add what is missing as data, and check by a tool that
+every bound action has a line in the list.
+
+### What changed
+
+- **What was missing.** Every action a controls file binds already had a row. What was missing was
+  everything worked with the use key that is not a car: homes, the berth, the houseboat, the mill's
+  lever. Also the metro, the bug report, the menus' pad buttons (`ui_accept`, `ui_cancel`, bound
+  but in no row) and the driving gauges.
+- **`mods/base/controls/default.json`, the list (F1).** A new section, "Homes, the metro, the mill"
+  (nine rows: take a free home, hold [E] at its door; your own door, [E] locks or opens it; hold
+  [E] gives it up; the bed; the chest; keep a vehicle by getting out in your berth; [E] at an empty
+  berth or the houseboat's mooring brings it back; the metro: down the stairs, walk in when the
+  doors open, no ticket; the mill's sluice lever, water on or off). In "Anywhere": the bug report
+  (options, then Report a bug) and the menus (choose, go back, {a} {b}). In "In a car": where the
+  gauges are. "Who is that" says to look at someone while holding. The spawn menu's number row is
+  shorter (its long key text made its column the widest).
+- **`mods/base/controls/howto.json`, the card.** One row: "use: doors, beds, chests, the mill's
+  lever" [E]. The card has 18 rows now, the most `--howto` allows.
+- **`core/help_view.gd`, the list's layout.** It no longer fitted, and it did not fit before
+  either: the baseline run of `--ui` on the old data failed "the list of every control" (it ran
+  under the status panel by 74x21 px and under the corner map by 102x98 px). Now:
+  - while the list is up it has the screen to itself. The status panel, the message line and the
+    bottom stack (hint, flying line, bars, weapons) are hidden, then given back as they were when
+    it is put away (`help.covers`, set by one line in `core/main.gd`). The corner map stays off
+    while it is up (one line in `core/map_view.gd`). The hints already kept quiet.
+  - it reckons each row's height from its words (a description over 190 px wraps), takes 3
+    columns, or 4 when the tallest of 3 would not fit the screen's height, and cuts the sections
+    into columns so the tallest is as short as it can be (sections whole, in order). Before, it
+    filled columns greedily by row count. A mod's added rows now make the list wider, not longer.
+  - `HelpView.unlisted()`: every action in the input map that no row names. Godot's own `ui_`
+    actions are left out unless a controls file binds them.
+- **`tools/howto.gd`, two checks.** (1) Every action in the input map has a row in the list. An
+  action made by the check with no row must be found, and the list must speak of who is that,
+  homes, doors, beds, chests, berths, the houseboat, the metro, tickets, the lever, bug reports,
+  the sights and the gauges. (2) Showing the list hides the overlay's parts, and putting it away
+  gives them back.
+- **`tools/ui.gd`: one check made looser.** "The list of every control" asked for exactly three
+  columns; it now asks for three or more, and says how many. The rest of that check is unchanged
+  (all on the screen, clear of everything else, every section, keys, Xbox and PlayStation).
+
+### What was verified
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0 (run twice: after the data, and after the last
+  change).
+- `-- --host --howto --howto-alone`: `HOWTO: PASS`, exit 0: 141 actions, none without a row; the
+  made action found; nothing untold; the list hides the parts and gives them back.
+- **The new check can fail**: with the "rules of the game" row taken out of the data, `--howto`
+  printed `HOWTO FAIL: ... without one: ["rules"]` and `HOWTO: FAIL (1)`. The data was put back.
+- `-- --host --ui` (with a window; no other windowed copy was running): "the list of every
+  control" passes now, in 4 columns, with no trouble (keys, Xbox, PlayStation). On the old data
+  the same check failed. The pictures were looked at: every row on the screen, in four columns.
+
+### What was not verified
+
+- **`--ui` still ends `UI: FAIL (2)`, as it did before this change** (the baseline run on the old
+  data failed the same two): "health reads 100 with a full bar ..." fails, and "15 checks ran, not
+  14" (`EXPECT` in `tools/ui.gd` is behind a check added earlier). Neither touches the list.
+  Neither was looked into here.
+- The guest's half of `--howto` (two copies) was not run: the card is data both copies read the
+  same way. The sweep runs it.
+- The look of the list on the PC (Direct3D 12; fonts can measure differently). The 4-column
+  layout is about 1130 px wide at 1152x648; a narrower window was not tried.
+- Whether testers now find what they had to be told by hand: that is walaby's and theirs to say.
+
+### Backlog (from this item)
+
+1. `tools/ui.gd`: find why "health reads 100 ..." fails, and set `EXPECT` to the checks it really
+   has.
+2. When a fifth column would be needed (the list past about 80 rows), the list should be split into
+   pages instead.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

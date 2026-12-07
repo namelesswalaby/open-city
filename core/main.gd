@@ -1455,6 +1455,7 @@ func _build_ui() -> void:
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.size_flags_vertical = Control.SIZE_SHRINK_END
 	frame.add_child(bottom)
+	help.covers = [status_panel, toast_panel, bottom]      # hidden while the list is up: the screen is its (core/help_view.gd)
 	var row := HBoxContainer.new()
 	row.name = "Row"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

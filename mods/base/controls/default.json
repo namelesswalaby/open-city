@@ -106,7 +106,7 @@
       { "what": "move", "keys": "[W] [A] [S] [D]", "pad": "{ls}", "actions": ["move_fwd", "move_left", "move_back", "move_right"] },
       { "what": "look", "keys": "Mouse", "pad": "{rs}", "actions": ["look_left", "look_right", "look_up", "look_down"] },
       { "what": "run", "keys": "[Shift]", "pad": "{x}", "actions": ["sprint"] },
-      { "what": "who is that (hold)", "keys": "[I]", "pad": "{l3}", "actions": ["who"] },
+      { "what": "who is that: hold, looking at someone", "keys": "[I]", "pad": "{l3}", "actions": ["who"] },
       { "what": "jump, climb", "keys": "[Space]", "pad": "{a}", "actions": ["jump"] },
       { "what": "crouch, dive", "keys": "[C]", "pad": "{b}", "actions": ["crouch"] },
       { "what": "walk on by itself", "keys": "[N]", "actions": ["auto_move"] },
@@ -123,7 +123,7 @@
     ] },
     "build": { "order": 30, "title": "Building", "rows": [
       { "what": "spawn menu", "keys": "[Q]", "pad": "{up}", "actions": ["menu"] },
-      { "what": "in the spawn menu: choose, back a screen (or click)", "keys": "[1] to [9], [0] (top row or number pad)", "actions": ["menu_1", "menu_2", "menu_3", "menu_4", "menu_5", "menu_6", "menu_7", "menu_8", "menu_9", "menu_back"] },
+      { "what": "in the spawn menu: choose, back a screen (top row, number pad, or click)", "keys": "[1] to [9], [0]", "actions": ["menu_1", "menu_2", "menu_3", "menu_4", "menu_5", "menu_6", "menu_7", "menu_8", "menu_9", "menu_back"] },
       { "what": "weld two things", "keys": "[F]", "pad": "{right}", "actions": ["weld"] },
       { "what": "unweld", "keys": "[G]", "actions": ["unweld"] },
       { "what": "undo the last spawn", "keys": "[Z]", "pad": "{left}", "actions": ["undo"] },
@@ -138,7 +138,8 @@
       { "what": "siren", "keys": "[T]", "pad": "{x}", "actions": ["siren"] },
       { "what": "radio dial", "keys": "[,] [.]", "pad": "{lb} {rb}", "actions": ["radio_prev", "radio_next"] },
       { "what": "radio volume", "keys": "[Up] [Down]" },
-      { "what": "the driver's eyes", "keys": "[V]", "pad": "{r3}", "actions": ["view"] }
+      { "what": "the driver's eyes", "keys": "[V]", "pad": "{r3}", "actions": ["view"] },
+      { "what": "the gauges, bottom right: speed, gear, damage, the station", "keys": "on screen" }
     ] },
     "board": { "order": 42, "title": "On a board", "rows": [
       { "what": "get on, get off (fast: you fall)", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
@@ -158,10 +159,23 @@
       { "what": "roll, steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
       { "what": "nose up, nose down", "keys": "[Down] [Up]", "pad": "{ls}", "actions": ["pitch_up", "pitch_down"] }
     ] },
+    "places": { "order": 55, "title": "Homes, the metro, the mill", "rows": [
+      { "what": "take a free home: at its door", "keys": "hold [E]", "pad": "hold {y}", "actions": ["use"] },
+      { "what": "your own door: lock or open", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "give your home up: at its door", "keys": "hold [E]", "pad": "hold {y}", "actions": ["use"] },
+      { "what": "a home's bed: lie down, get up", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "your chest: put in what you hold, or take out", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "keep a vehicle: get out in your berth", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "empty berth, houseboat's mooring: bring it back", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "the metro: down the stairs, walk in when the doors open; no ticket", "keys": "no key" },
+      { "what": "the mill's sluice lever: water on or off", "keys": "[E]", "pad": "{y}", "actions": ["use"] }
+    ] },
     "any": { "order": 60, "title": "Anywhere", "rows": [
       { "what": "map", "keys": "[M]", "pad": "{back}", "actions": ["map"] },
       { "what": "rules of the game", "keys": "[R]", "actions": ["rules"] },
       { "what": "options", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
+      { "what": "report a bug: options, then Report a bug", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
+      { "what": "in a menu: choose, go back (Esc)", "keys": "click", "pad": "{a} {b}", "actions": ["ui_accept", "ui_cancel"] },
       { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control" }
     ] }
   }

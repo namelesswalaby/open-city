@@ -231,7 +231,7 @@ func run(m: Node) -> void:
 		main.help.show()
 		await _wait(0.3)
 		per_device[device] = main.help.text
-		fits = fits and main.hud.get_global_rect().encloses(main.help.get_global_rect()) and main.help.columns == 3
+		fits = fits and main.hud.get_global_rect().encloses(main.help.get_global_rect()) and main.help.columns >= 3
 		for found in _clashes():
 			if not help_trouble.has(found):
 				help_trouble.append(found)
@@ -241,7 +241,7 @@ func run(m: Node) -> void:
 		titles = titles and str(per_device["keys"]).contains(str(pair[1].get("title", "?")))
 	_say(fits and help_trouble.is_empty() and titles and str(per_device["keys"]).contains("jump, climb  Space") and str(per_device["xbox"]).contains("jump, climb  A")
 			and str(per_device["playstation"]).contains("jump, climb  Cross") and str(per_device["playstation"]).contains("walk on by itself  N"),
-		"the list of every control is three columns, all on the screen and clear of the rest (trouble: %s), every section in it; it shows keys, then an Xbox pad's buttons, then a PlayStation pad's, and a row with no pad button keeps its key" % [help_trouble])
+		"the list of every control is three columns or more (%d), all on the screen and clear of the rest (trouble: %s), every section in it; it shows keys, then an Xbox pad's buttons, then a PlayStation pad's, and a row with no pad button keeps its key" % [main.help.columns, help_trouble])
 
 	# --- the ways to open and shut it ---
 	main.help.hide()

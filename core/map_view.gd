@@ -573,7 +573,7 @@ func _process(delta: float) -> void:
 			main.toast("You have arrived")
 	if DisplayServer.get_name() == "headless":
 		return
-	mini.visible = on
+	mini.visible = on and not (main.help != null and main.help.visible)      # the list of every control takes the screen (core/help_view.gd)
 	if on:
 		mini.queue_redraw()
 	if full.visible:
