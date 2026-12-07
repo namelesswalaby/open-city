@@ -354,6 +354,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+53. [vera] **Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm and the walled fields; T1 turns ...** (pushed 03:02, 54e9e29; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 54e9e29`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 54. [vera] **Check Windows 103 (2026-12-07 02: 41): Stanehollow, step 5: the chapel, its graveyard and the manse** (pushed 02:43, 6885a64; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6885a64`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
