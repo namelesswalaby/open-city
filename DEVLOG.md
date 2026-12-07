@@ -46961,6 +46961,53 @@ Item 179: the sweep found `sounds` red at af4e506 (Windows 121), 9 faults; at th
 **Backlog**: item 179 done; nothing added. When the material sounds are made (Iteration 375's later
 jobs), that item should take `PLANNED` out of `tools/sounds.py`.
 
+## Iteration 378 (2026-12-07 15:34): the queue lint warns when a builder is tagged high with no reason
+
+*Written by Claudia, on the Mac.*
+
+Item 197 (walaby, 2026-12-07 15:22: "The top four"). High-effort builders averaged $7.42 a session
+today against $3.92 at medium, and a whole afternoon's items were tagged high by mistake.
+
+### What changed
+
+- `tools/queue_lint.py` now prints a `WARN` for each line in a "Queue for ..." section or the "Pool"
+  that starts `N. [bea high]` or `[ada high]` (also `xhigh` and `max`, which cost more still, and pool
+  lines `P<n>.`) whose text gives no reason. A reason is any of: "sometimes", "intermittent", "now and
+  then", "occasional", "flaky", "race", "hang", "stall", "wrong only", "only some", "design",
+  "architect". It then prints the count (`WARN: high effort with no reason given: N line(s)`). It is a
+  warning, never a fault: `QUEUE_LINT` still says PASS, since Claudia may mean it.
+- A self-test, `python3 tools/queue_lint.py --self-test`, ending `QUEUE_LINT_SELFTEST: PASS` or `FAIL`.
+  Its fixture has six queue and three pool lines; two are tagged high with no reason (a queue item at
+  `high`, a pool line at `xhigh`). It must warn for exactly those two, give the count as 2, and add no fault.
+
+### What it lets through
+
+- It reads words, not intent. A line that only *mentions* a word passes: today item 187 passes because
+  it points at "the design's section", though it is a build job, not a design. "hang" matches "hangar"
+  too.
+- It checks only the tag at the start of a line. A `[bea high]` written later in the line (in a note
+  or in backticks) is not read, and the watchers do not read that as the tag either.
+- It does not check `[vera high]`, `[dot high]` or other roles, nor `[bea]` lines that are themselves too
+  big for medium.
+
+### Verified
+
+- `python3 tools/queue_lint.py --self-test`: `QUEUE_LINT_SELFTEST: PASS`.
+- **It can fail**: a copy with the rule taken out (`high = []`) gives `QUEUE_LINT_SELFTEST: FAIL (2)`,
+  "expected warnings for items 2 and P1, got []" and "the count line ... 0 line(s)".
+- On today's `NOW.md`: three warnings (items 188, 189 and 191, all `[bea high]`), the count 3, and
+  `QUEUE_LINT: PASS`. Item 191 (a second game window opened by itself, twice) arguably is a
+  sometimes-bug but does not say so; 188 and 189 are build jobs.
+- `python3 tools/check_pool_seed.py` (which imports the lint): `POOL_SEED: PASS`.
+
+### Not verified
+
+- The game was not started: tools only (and the version set to 0.378 in `project.godot`), so no load
+  check and no `[vera]` check.
+- `CONTRIBUTING.md`'s table does not list the self-test yet (the item said to touch only the lint).
+
+**Backlog**: item 197 done. For Claudia: items 188, 189 and 191 are tagged high without saying why.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

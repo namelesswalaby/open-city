@@ -44,7 +44,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 193: a new player's first minutes (first click swallowed, prompts name their key, health on foot when it matters, the how-to's first lines) · core/ (input, HUD, prompts, how-to), mods/base/ (controls, prompt text), tools/ (its checks) · since 2026-12-07 15:14
 - Mac 3 · item 186: sit, for a player (core/seats.gd, the sit pose, seats in _use, request_sit, getting up, --sit check) · core/ (seats, player, main hooks), mods/base/figures/person.json, tools/ (its check) · since 2026-12-07 15:15
 - Mac 6 · item 192: the helicopter sinks into a roof it lands on (landing on roofs, decks, bridge, car park, train, bus; solids and the landing rule; --heli_land check) · core/ (aircraft, solids), tools/ (its check) · since 2026-12-07 15:17
-- Mac · item 197: the queue lint warns on [bea high] / [ada high] with no reason given · tools/queue_lint.py, its self-test · since 2026-12-07 15:33
 
 ## Queue for the Mac (Claudia), in order
 
