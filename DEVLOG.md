@@ -29101,6 +29101,128 @@ meets an arm still stands with Claudia; the flags in these looks do not change i
 Backlog: unchanged; the queues in `NOW.md` hold the order. H6 and H8 (the bed, the chest) and H7 (the
 berth) can now go; P4 (the wardrobe screen's look) is the PC's.
 
+## Iteration 239 (2026-12-06 21:43): earthworks, the land cut over an area, with `--earth`
+*Written by Claudia, on the Mac (Mac 2, Bea).*
+
+Queue item 101: Windows 84 (Stanehollow and the old quarry: a design), Part 1, the Mac's half. walaby,
+2026-12-06 21:00: "id like to focus on the mill town and the old quarry". The PC's pit (its item 9) was
+waiting on this. Until now the land's heights could follow a way in a cut, but nothing could cut an area:
+corners 100 m apart give a 12 m step as a 7 degree slope, a bowl rather than a pit.
+
+### What changed
+- **`core/earthworks.gd` (new)** reads the map's `"earthworks"` record and shapes the land by the design's
+  rules 1 to 7. `Earthworks.shape_from(plan, x, z, h)` is static and reads only what it is handed, like
+  `Ways.shape_from`, so the heights job on another thread calls it with a copy (`shape_copy`).
+- **The record's exact fields** (the PC's `tools/check_earth.py` and its item 9 read these):
+
+      "earthworks": [
+        { "name": "stanehollow_quarry",      string; logs and checks call it by this
+          "face": 3.0,                       metres from the land to a level's height at its edge (default 3)
+          "bare": true,                      default false
+          "color": "#8b8780",                the ground of a square whose middle is inside the first line
+          "face_color": "#77736b",           read and kept, not drawn yet (see below)
+          "levels": [ { "y": 58.0, "how": "cut", "line": [[x, z], ...] }, ... ],
+          "ramps":  [ { "width": 10.0, "run": [[x, z, y], [x, z, y], ...] } ] } ]
+
+  - `levels` are applied in the order written. `how` is `"cut"`, `"fill"` or `"set"`; a missing `how` is a cut.
+    `line` is closed (do not repeat the first place at the end) and needs 3 places or more.
+  - `ramps` need a `run` of 2 places or more; a missing `width` is 8.
+  - A record with no usable level is refused with a warning, `City: earthworks: ...`.
+- **The rules, as built**:
+  - 1: the land as made today, a block's patches and roll included.
+  - 2: each level in order, `t = smoothstep(0, face, d)`, where d is how far inside the line the point is.
+    A cut is `lerp(h, min(h, y), t)`, a fill `lerp(h, max(h, y), t)`, a set `lerp(h, y, t)`.
+  - 3: lines may touch, and their faces add into one. The made pit's lower bench runs with the top bench's
+    east side, and E3 measures that face too.
+  - 4: each ramp after the levels: the run's own height within half its width, back to rule 2's land 2 m
+    further out.
+  - 5: ways go last. `base_height()` now answers the shaped land, and a way takes its heights from that.
+  - 6: `bare` takes out the roll inside the first line, by its t. One reading the design left open: every
+    bare earthwork's share is taken before any level, not one earthwork at a time.
+    - `where_share()` answers 0 inside a bare first line, so no tree, thing or hedge stands there by rule.
+    - `land_at()` names a square whose middle is inside a bare first line `"earthwork"`, with its `color`, so
+      it takes no field.
+  - 7: plain arithmetic, no noise beyond the land's own. E7 checks this.
+- **`core/square.gd`, the heights**: `_block_height` (the main thread) and `_heights_job` (the other thread)
+  shape the land the same way, number for number. Making it cheap enough took three steps; the times are from
+  E9 runs on this Mac:
+  - Each level's plan is cut per square into 25 x 25 tiles of 4 m. Each tile carries only the edges within
+    `face` of it. Before this, the worst square cost 17.6 ms against a way's 9.4.
+  - A tile wholly on a cut floor, where the land cannot be lower than the floor, is the floor's height with
+    no land worked out at all. This needs the land's lowest possible value in the square:
+    `square._earth_lowest`, the lowest corner less the square's roll, or none under a level block or a
+    building's patch.
+  - A tile the earthworks leave alone takes the plain path. A point wholly inside a bare line works out the
+    land without its roll and skips the noise.
+- **`core/city.gd`** sets `earth` up before the ways and reads the two made faults. **`core/main.gd`**: two
+  hooks for `--earth`, a small change to a shared file. **`core/baked.gd`**: `core/earthworks.gd` is added to
+  `SHAPERS`, a one-line change outside the item's list.
+  - The kept city: `earthworks` is a map setting that is not in `MAP_PLACES`, so it is already part of every
+    square's stamp (the world part). Any change to the record re-stamps every square of that map, once. That
+    is coarse but never stale. The ground's solid is never kept (K0).
+- **The far view: no code.** The design's default stands: the PC's generator also lowers each corner inside a
+  level to that level.
+- **`tools/earth.gd` (new)**, `-- --host --earth`: E1 to E9 on the ways tool's map, with a made pit east of the
+  town, so nothing waits for the PC. The pit has a 9 m top bench, a 4 m lower bench running with it on the
+  east, a 0.5 m floor under water at 3 m in square [8, 1], and a ramp 8 m wide from the top bench to the lower.
+  Made faults: `--earth-break=flat` (levels and ramps read and left out) and `--earth-break=wide` (every face
+  20 m).
+- `tools/sweep.json`: `earth`, `alone` (E9 judges time), its break `--earth-break=flat`. `CONTRIBUTING.md`: its
+  row. Version 0.239.
+
+### What was verified (on the Mac, headless, port 24611 to 24613 beside the other slots' tests)
+- **`--earth`: `EARTH: PASS (9 verdicts)`**, exit 0, on the run after the last change (the job's tile lookup written
+  out, for speed only) and on the two runs before it:
+  - E2 floors: 2491 places, at most 0.000 m off.
+  - E3 faces: 182 places, the widest 2.9 m (allowed 3 + 2).
+  - E4 ramp: 248 places, at most 0.000 m off its run.
+  - E5 solid: 5589 rays down, none more than 0.1 m from `height()`; 183 level rays at faces 2.5 m or higher,
+    none missed.
+  - E6: the player walked off the rim from 16.3 m and stood on the top bench at 9.0, on the floor, alive.
+  - E7: the record read again from text gave 200 of 200 places the same; a heights job on another thread over
+    3 squares gave 9747 points, none different from the main thread's.
+  - E8: the player swims at (800, 100) with the floor at 0.50 and the water at 3.0.
+  - E9 on the last run: the earthwork's 15 squares cost 6.88 ms on average and 8.68 at worst; 8 squares with a
+    way cost 9.47 on average and 9.76 at worst; plain country 6.79.
+- **Both made faults fail** (run before the last change, which was for speed only).
+  - `=flat`: E2, E6 and E8 fail, as the design says, and E3, E4, E5 and E7 fail as well. E7 failed only
+    because the re-read copy did not carry the fault switch. It carries it now, and E7 holds under `=wide`.
+  - `=wide`: E3 fails, the widest face 6.9 m, as the design says, and E2, E5, E6 and E9 fail as well.
+- **Old checks rerun.** `--heights --map=base:region`: `HEIGHTS: PASS (3 verdicts)`, 428,868 points with 0
+  different, and 550 squares built by the loader with 0 different. The load check: 352 `DUMP`, 0 `ERROR`,
+  exit 0. Both were run after the last change.
+- How the check got to green, because the first runs failed:
+  - E3 failed at 5.7 m beside the lower bench's corner, where its face comes in from the side. That was the
+    check's fault, and a transect near another line's corner is now skipped.
+  - E9 failed at 17.8 ms, then 11.2, then 14.1. Those were the code's faults, mended by the three steps above.
+
+### What was not verified
+- **`--ahead` over an earthwork, A7, was not run.** No map that `--ahead` flies has an earthwork until the
+  PC's item 9 puts the pit in `region.json`. Then a course over the pit is owed: the Mac's (c) in Windows 84,
+  Part 5.
+- **E7 is not two copies.** No guest joined. A guest builds the same land from the same map file and the same
+  code; the check shows that the record read again from text gives the same land, and that the thread's copy
+  gives the main thread's numbers.
+- **`"fill"` and `"set"` never ran in a check.** The made pit only cuts. The mill's banks (Windows 84, Part 4)
+  will be the first fill.
+- **No way runs through the made pit.** Rule 5 holds by construction (a way reads `base_height()`), not by a
+  check.
+- **Nothing was drawn or seen**: no window, no picture.
+  - `face_color` is read and not drawn.
+  - `color` takes a whole square whose middle is inside the first line, through `land_at`, so it only shows
+    where open country draws its land's colour.
+  - How a 12 m face of stretched 2 m triangles looks, and what the ground's shader does on it, is the PC's to
+    judge.
+- A building's patch inside an earthwork takes its level from the land before the cut (rule 1).
+- Not rerun here, left to the sweep: `--ways`, `--trench`, `--bake`, `--ahead`, `--country`.
+
+### Backlog
+- The PC's item 9: the Old Hole in `region.json` with these fields, its `waters`, the lowered corners, and
+  `tools/check_earth.py`.
+- Then the Mac: `--ahead` and `--bodies` over the pit, and a portal tried in a face that an earthwork made
+  (Windows 84, Part 5 (b) and (c)).
+- A fill in a check before the mill's banks use one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

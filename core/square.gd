@@ -21,6 +21,7 @@ const BlockScene := preload("res://core/block_scene.gd")
 const Ways := preload("res://core/ways.gd")
 const StreetPiece := preload("res://core/street_piece.gd")
 const Land := preload("res://core/land.gd")
+const Earthworks := preload("res://core/earthworks.gd")
 const ROAD_HALF := 7.0           # half the width of the road between two blocks
 const PAD := 34.0                # a "level" block is level out to this far from its centre...
 const BANK := 39.5               # ...and has met the pavement by here
@@ -66,6 +67,7 @@ var _ext_hi := Vector2i(-1, -1)  # ...to here
 var _open: Dictionary = {}       # Vector2i -> the entries of open country that exist just now (the same form as in `cells`)
 var corner_h: Dictionary = {}    # Vector2i junction -> height
 var roads: Dictionary = {}       # Vector2i junction -> Array of junctions it connects to (those you may drive to from it: see arms())
+var earth: RefCounted            # the map's "earthworks": the land cut, filled or set over an area (core/earthworks.gd); set before the ways, which take their heights from the shaped land
 var ways: RefCounted             # the map's "ways": roads that lie anywhere (core/ways.gd). Their junctions are keys in `roads` too; corner_pos() says where each is.
 var stats := {"loads": 0, "unloads": 0, "wakes": 0, "sleeps": 0, "stashed": 0, "restored": 0}
 var lamps_lit := false
@@ -147,7 +149,10 @@ func land_at(k: Vector2i) -> Dictionary:
 	if got != null:
 		return got
 	var out := {"name": "rough", "plot": [], "color": ""}
-	if has_lands():
+	var dug: Dictionary = earth.bare_square(k) if earth != null else {}
+	if not dug.is_empty():
+		out = {"name": "earthwork", "plot": [], "color": str(dug["color"])}      # rule 6: a bare earthwork takes the field
+	elif has_lands():
 		var h := land_height(k)
 		if h < water_of(k) + 0.3:
 			out = {"name": "water", "plot": [], "color": ""}
@@ -202,10 +207,12 @@ func land_color(k: Vector2i, otherwise: Color) -> Color:
 ## A scatter entry's share at a place (x, z from square k's middle): the least of its "where"
 ## bands there (1 when it has none).
 func where_share(s: Dictionary, k: Vector2i, x: float, z: float) -> float:
+	var o := origin(k)
+	if earth != null and earth.bare_at(o.x + x, o.z + z):
+		return 0.0                               # rule 6: nothing by rule inside a bare earthwork's first line
 	var where: Dictionary = s.get("where", {})
 	if where.is_empty():
 		return 1.0
-	var o := origin(k)
 	var share := 1.0
 	var y := height(o.x + x, o.z + z)
 	for band_name in where:
@@ -268,6 +275,24 @@ func _cell_height(k: Vector2i, u: float, v: float) -> float:
 	return h
 
 
+## The lowest the land of an earthwork's rule 1 can be in square k (core/earthworks.gd, lowest):
+## its lowest corner less its roll; -INF under a level block or a building's patch.
+func _earth_lowest(k: Vector2i) -> float:
+	var cell = cells.get(k)
+	if cell == null and has_country:
+		cell = cell_at(k)
+	var lo := minf(minf(corner_height(k), corner_height(k + Vector2i(1, 0))), minf(corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1))))
+	if cell == null:
+		return lo
+	if cell["level"]:
+		return -INF
+	if not cell.has("pads"):
+		_make_pads(k)
+	if not (cell["pads"] as Array).is_empty():
+		return -INF
+	return lo - float(cell["rough"]) - 0.01
+
+
 ## How high the ground would be at a point if no way ran near it (a way on the land takes
 ## its heights from this).
 func base_height(x: float, z: float) -> float:
@@ -276,13 +301,31 @@ func base_height(x: float, z: float) -> float:
 
 
 func _block_height(k: Vector2i, u: float, v: float) -> float:
-	var land := _land(k, u, v)
+	var plan: Array = []
+	if earth != null and earth.touch.has(k):     # the earthworks after the blocks, before the ways (core/earthworks.gd)
+		plan = earth.plan(k)
+		var fixed: float = Earthworks.fast_at(plan, k.x * cell_size + u, k.y * cell_size + v)
+		if is_inf(fixed) or (plan[1] as Array).is_empty():
+			plan = []                            # (the earthworks leave the land as it is here)
+		elif not is_nan(fixed):
+			return fixed                         # a cut's floor: its height alone
 	var cell = cells.get(k)
 	if cell == null and has_country:
 		cell = cell_at(k)
 	if cell != null and not cell["level"] and not cell.has("pads") and maxf(absf(u), absf(v)) < PAD_EDGE_END:
 		_make_pads(k)
-	return _block_of(cell_size, u, v, cell, land)
+	if plan.is_empty():
+		return _block_of(cell_size, u, v, cell, _land(k, u, v))
+	var x := k.x * cell_size + u
+	var z := k.y * cell_size + v
+	var tb: float = Earthworks.bare_t(plan, x, z)
+	var h: float
+	if tb > 0.0 and cell != null and cell["rough"] > 0.0:      # rule 6: no roll inside a bare earthwork's first line
+		var plain := _block_of(cell_size, u, v, cell, _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), null, water_of(k), _noise))
+		h = plain if tb >= 1.0 else lerpf(_block_of(cell_size, u, v, cell, _land(k, u, v)), plain, tb)
+	else:
+		h = _block_of(cell_size, u, v, cell, _land(k, u, v))
+	return Earthworks.shape_from(plan, x, z, h)
 
 
 # --- the shape of the land as arithmetic alone (item 23) ---
@@ -1160,7 +1203,7 @@ func _heights_snap(k: Vector2i) -> Dictionary:
 			if cell == null and has_country:
 				cell = cell_at(q)
 			var e := {"c": PackedFloat64Array([corner_height(q), corner_height(q + Vector2i(1, 0)), corner_height(q + Vector2i(0, 1)), corner_height(q + Vector2i(1, 1))]),
-				"water": water_of(q), "cell": null, "grid": null}
+				"water": water_of(q), "cell": null, "grid": null, "earth": null}
 			if cell != null:
 				if cell["rough"] > 0.0 and not cell.has("rough_at"):
 					_make_rough(q)
@@ -1173,6 +1216,10 @@ func _heights_snap(k: Vector2i) -> Dictionary:
 					own["pads"] = (cell["pads"] as Array).duplicate()
 					own["pad_grid"] = (cell["pad_grid"] as Array).duplicate()
 				e["cell"] = own
+			if earth != null and earth.touch.has(q):
+				var plan: Array = earth.shape_copy(q)
+				if not (plan[1] as Array).is_empty():
+					e["earth"] = plan
 			if ways != null and ways.near.has(q) and not fault_heights:
 				var got: Array = ways.shape_copy(q)
 				if not (got[0] as Array).is_empty():
@@ -1206,8 +1253,31 @@ static func _heights_job(job: Dictionary) -> void:
 			var u := x - q.x * cs
 			var v := z - q.y * cs
 			var e: Dictionary = near[q]
+			var shaped: bool = e["earth"] != null
+			if shaped:                             # (Earthworks.fast_at, written out: this loop is the job's whole cost)
+				var plan_e: Array = e["earth"]
+				var fast: PackedFloat32Array = plan_e[2]
+				var fc: Vector2 = plan_e[3]
+				var fs: float = plan_e[4]
+				var fixed := fast[clampi(int((q.y * cs + v - fc.y) / fs), 0, Earthworks.TILES - 1) * Earthworks.TILES + clampi(int((q.x * cs + u - fc.x) / fs), 0, Earthworks.TILES - 1)]
+				if is_inf(fixed):
+					shaped = false
+				elif not is_nan(fixed):
+					out[j * wide + i] = (Ways.shape_from(e["grid"], segs, cs, q, q.x * cs + u, q.y * cs + v, fixed) if e["grid"] != null else fixed) - base
+					continue
 			var c: PackedFloat64Array = e["c"]     # (64-bit, as the city keeps its corners: 32 would not give the same numbers)
-			var h := _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise))
+			var h: float
+			if shaped:                             # (as _block_height, number for number)
+				var plan: Array = e["earth"]
+				var tb := Earthworks.bare_t(plan, q.x * cs + u, q.y * cs + v)
+				if tb > 0.0 and e["cell"] != null and e["cell"]["rough"] > 0.0:
+					var plain := _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], null, e["water"], noise))
+					h = plain if tb >= 1.0 else lerpf(_block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise)), plain, tb)
+				else:
+					h = _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise))
+				h = Earthworks.shape_from(plan, q.x * cs + u, q.y * cs + v, h)
+			else:
+				h = _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise))
 			if e["grid"] != null:
 				h = Ways.shape_from(e["grid"], segs, cs, q, q.x * cs + u, q.y * cs + v, h)
 			out[j * wide + i] = h - base

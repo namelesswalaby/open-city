@@ -2342,6 +2342,15 @@ func _build_roads() -> void:
 				_add_road(at, next)
 				_ranks[_road_key(at, next)] = {"rank": rank, "speed": speed}
 				at = next
+	# The map's "earthworks": the land cut, filled or set over an area (core/earthworks.gd), read
+	# before the ways, which take their heights from the shaped land (its rule 5).
+	earth = Earthworks.new()
+	earth.break_flat = "--earth-break=flat" in OS.get_cmdline_user_args()
+	earth.break_wide = "--earth-break=wide" in OS.get_cmdline_user_args()
+	earth.lowest = _earth_lowest
+	earth.setup(map.get("earthworks", []), cell_size)
+	for fault in earth.faults:
+		push_warning("City: earthworks: %s." % fault)
 	# The map's "ways": roads that lie anywhere. Their junctions join the rest (core/ways.gd).
 	ways = Ways.new()
 	ways.setup(self, map.get("ways", []))

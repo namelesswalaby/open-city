@@ -80,6 +80,7 @@
     {"name": "junctionsolid", "args": ["--host", "--junctionsolid", "--map=base:region"], "pass": "^JSOLID: PASS", "weight": 2, "break": ["--junctionsolid-fault"]},
     {"name": "bakefiles", "args": ["--solo", "--bakefiles"], "pass": "^BAKEFILES: PASS", "weight": 1, "break": ["--bakefiles-fault=part"]},
     {"name": "heights", "args": ["--host", "--heights", "--map=base:region"], "pass": "^HEIGHTS: PASS", "weight": 2, "break": ["--heights-fault"]},
+    {"name": "earth", "args": ["--host", "--earth"], "pass": "^EARTH: PASS", "secs": 240, "break": ["--earth-break=flat"], "alone": true},
     {"name": "footways", "godot": ["--fixed-fps", "60"], "args": ["--host", "--footways", "--map=base:region"], "pass": "^FOOTWAYS: PASS", "weight": 2, "secs": 420, "break": ["--footways-unguarded"]},
     {"name": "bodies", "args": ["--host", "--bodies", "--map=base:region"], "pass": "^BODIES: PASS", "weight": 2},
     {"name": "standing", "args": ["--host", "--standing", "--map=base:region"], "pass": "^STANDING: PASS", "weight": 2, "secs": 360, "alone": true},
