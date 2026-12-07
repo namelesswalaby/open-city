@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- PC 2 · item 48, the metro P1: the Ditch Line on the map (the Cutting as a true cut first; the record's check waits on L1, item 94) · tools/make_region.py, mods/base/maps/, DEVLOG.md · since 2026-12-06 21:11
 - Mac 5 · item 98, the metro L6: aboard (a player kept in a moving thing's own space) · core/player.gd, core/vehicle.gd, core/net.gd, tools/, DEVLOG.md · since 2026-12-06 21:00
 - Mac · item 94, the metro L1: the record read and the map's check · core/lines.gd, tools/check_lines.py, tools/lines.gd, mods/base/lines/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:57
 - Mac 6 · item 93, many guests at once: a host with four guests for a minute · tools/manyguests.py, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:57
