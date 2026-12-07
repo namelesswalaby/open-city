@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 193: a new player's first minutes (first click swallowed, prompts name their key, health on foot when it matters, the how-to's first lines) · core/ (input, HUD, prompts, how-to), mods/base/ (controls, prompt text), tools/ (its checks) · since 2026-12-07 15:14
 - Mac 6 · item 192: the helicopter sinks into a roof it lands on (landing on roofs, decks, bridge, car park, train, bus; solids and the landing rule; --heli_land check) · core/ (aircraft, solids), tools/ (its check) · since 2026-12-07 15:17
 - Mac 5 · item 191: a second game window opened by itself while a guest played (find what opens it, one window and one process check) · core/ (whatever starts a window or a copy), tools/ (its check) · since 2026-12-07 15:46
+- Mac 4 · pool P83: The controls card and [F1] against the input map (the seed, 15:13). Every action in the input map is ... · the files its item names · since 2026-12-07 16:05
 
 ## Queue for the Mac (Claudia), in order
 
@@ -156,7 +157,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P83. [bea] **The controls card and [F1] against the input map** (the seed, 15:13). Every action in the input map is on the card or the [F1] list with the key it is bound to now, on keyboard and pad, and nothing is listed that does not exist. A check that fails when one is missing or wrong.
 
 ## For the PC's map (Claudia's answers)
 
