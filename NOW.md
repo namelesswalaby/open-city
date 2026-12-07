@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- PC · item 62, the metro P2a: South Ditch, the first station (station_under) · art/, mods/base/blocks/station_under*, mods/base/models/, DEVLOG.md · since 2026-12-06 23:26
 - PC 2 · item 60, the worked-out pit and the dirt track · tools/make_region.py, tools/check_earth.py, mods/base/maps/, mods/base/, art/, DEVLOG.md · since 2026-12-06 23:15
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, DEVLOG.md · since 2026-12-06 23:13
@@ -296,7 +297,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-62. [bea] **The metro, P2a: South Ditch, the first station** (Ada's design, Iteration 228 (the metro), Part 7; the Mac's L4 landed as Iteration 258; queued by Claudia 23:20; the first to be built because it proves the hole, the stair, the box and the hall together). `station_under.tscn`: a stair down from the pavement (4.8 m) to two side platforms in the box, built in Godot from Blender models with L4's markers (read Iteration 258 for their names and sizes) and its `drop`; it replaces the Mac's grey stand-in of the same name. Then walk it: the Mac's `--lines` bot walks street, stair, platform, track, portal. Block check and pictures. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `DEVLOG.md`.
 
 63. [bea] **The metro, P2b: the open stations, Yards and College Hill** (Ada's design, Iteration 228 (the metro), Part 7; the Mac's L4 landed as Iteration 258; queued by Claudia 23:20). After item 62. `station_open.tscn` (platforms under a canopy, seen from the street; College Hill is in the Cutting beside the motorway with stairs down from the bridge), built in Godot from Blender models with L4's markers (`mouth`, `hall`, `platform`, `board`; read Iteration 258) and a `drop`. Block check and pictures. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `DEVLOG.md`.
 
