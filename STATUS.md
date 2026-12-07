@@ -1,4 +1,4 @@
-Written 2026-12-06 19:03 by `tools/manage.py` from `origin/main` (d245a67), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:05 by `tools/manage.py` from `origin/main` (abcd22e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -50,7 +50,7 @@ Written 2026-12-06 19:03 by `tools/manage.py` from `origin/main` (d245a67), the 
 ## Who is doing what
 
 - **Mac** · Ada · player homes, the houseboat first, a design · since 18:57
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · the day and night cycle on by default · since 19:04
 - **Mac 3** · Bea · health regenerates, the health bar goes · since 18:49
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · a drivable boat · since 18:57
@@ -58,7 +58,7 @@ Written 2026-12-06 19:03 by `tools/manage.py` from `origin/main` (d245a67), the 
 - **PC** · idle: nothing queued since 18:45
 - **PC 2** · idle: nothing queued since 18:52
 
-**Next for the Mac:** [bea] (alongside) The day and night cycle on by default, so night is seen (walab · [bea] (alongside) The monument in the centre has no collision (walaby, 2026-12-0 · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6
+**Next for the Mac:** [vera] Check Iteration 214 (2026-12-06 19: 02): a driving HUD (pushed 19:02, d24 · [bea] (alongside) The monument in the centre has no collision (walaby, 2026-12-0 · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6
 
 **Next for the PC:** its queue is empty
 
@@ -85,6 +85,7 @@ Written 2026-12-06 19:03 by `tools/manage.py` from `origin/main` (d245a67), the 
 - Mac 3 · item 68: health regenerates, the health bar goes · since 18:49
 - Mac 5 · item 72: a drivable boat · since 18:57
 - Mac · item 73 (Ada): player homes, the houseboat first, a design · since 18:57
+- Mac 2 · item 74: the day and night cycle on by default · since 19:04
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -306,16 +307,16 @@ Written 2026-12-06 19:03 by `tools/manage.py` from `origin/main` (d245a67), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:03", "rate": 0.0566, "share": 11.3, "source": "measured from 159 readings", "spent": 35.6, "usd_today": 625.9, "week": 47.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:02)
+## Process (today since 00:00, measured to the newest commit, 19:04)
 
-- **Mac**: 55 min idle with an item it may take in the queue, of 557 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 508 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 523 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 535 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 535 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 311 min watched (longest 1 min, from 13:52)
+- **Mac**: 55 min idle with an item it may take in the queue, of 559 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 510 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 525 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 537 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 537 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 313 min watched (longest 1 min, from 13:52)
 
-Items unclaimed over 10 minutes after they were queued: 171 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 173 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
@@ -335,7 +336,7 @@ Sessions that ended without a landed entry (2 of 74 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $416.69 over 105 landed Iteration entries: $3.97 each, of which builders and architects $3.42 each
+- The Mac: $420.49 over 105 landed Iteration entries: $4.00 each, of which builders and architects $3.46 each
 - The PC: $205.41 over 74 landed Windows entries: $2.78 each, of which builders and architects $2.78 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
@@ -351,6 +352,7 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
+- Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
