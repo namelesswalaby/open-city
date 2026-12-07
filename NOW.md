@@ -110,6 +110,8 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
+122. [vera] **Check Iteration 281 (2026-12-07 01: 00): the two-copy test's bot walks up to the parked car; the 20 m ...** (pushed 01:01, 3bdb2b9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 3bdb2b9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 123. [vera] **Check Iteration 280 (2026-12-07 00: 58): the pad: can every action be done on a gamepad?** (pushed 01:00, 303a172; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 303a172`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 124. [vera] **Check Iteration 279 (2026-12-07 00: 58): every sound measured: there, not silent, not clipped, level with ...** (pushed 00:59, 640af8d; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 640af8d`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
@@ -310,6 +312,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+
+61. [vera] **Check Windows 98 (2026-12-07 00: 58): Stanehollow's pit: the bench, the crane, the slip, the Leap** (pushed 01:01, 975f4c8; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 975f4c8`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 62. [vera] **Check Windows 97 (2026-12-07 00: 42): a block for the new city: a shopping mall, its store, its units ...** (pushed 00:43, 835a1f7; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 835a1f7`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
