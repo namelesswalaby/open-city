@@ -1,0 +1,11 @@
+{
+  "_": "Item 203: three one-file fixes from git log, each under 20 lines, the file unchanged since. 'ask' is the change in plain words, as a paid session would hand it on; 'check' is the commit's own check (tools/sweep.json).",
+  "cases": [
+    {"commit": "f26f381b", "file": "tools/launcher_zip.py", "check": "launcher_zip",
+     "ask": "tools/launcher_zip.py uses annotations like `str | None`, which raise a TypeError on the Mac's Python 3.9 when the module loads. Add `from __future__ import annotations` (with a short comment saying why) after the module docstring and before the first import."},
+    {"commit": "d93f5f82", "file": "core/metro_voice.gd", "check": "options",
+     "ask": "In core/metro_voice.gd, _make() gives each platform voice player the bus named in conf[\"bus\"], and falls back to \"Master\" when no bus of that name exists. Master is turned down by no slider but the first, so the fallback must be \"Effects\" instead. Change only that fallback, and add a short comment saying why it is never Master."},
+    {"commit": "260dc49e", "file": "tools/country.gd", "check": "country",
+     "ask": "In tools/country.gd, _ray(x, z) casts a ray from 60 m above the land's height to 30 m below it. Since the seabed became a slab under the whole world, the ray finds it under hills, so 'nothing to stand on' is never reported. Keep the query in a variable, look up city.get_node_or_null(\"Seabed\") as a CollisionObject3D, and when it is there set the query's exclude to [its get_rid()] before intersect_ray. Add a comment above the function saying why the seabed is left out."}
+  ]
+}

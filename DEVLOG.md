@@ -49031,6 +49031,86 @@ whatever brought them there.
 
 Item 209 done. Item 208 (why riders are left on the rails) stays slot 2's. New finding for the queue:
 `--meets` *side* fails, harm 0.
+## Iteration 401 (2026-12-07 18:16): a local model as the builders' helper: the harness is ready, the model never ran (no moment without a Godot test)
+
+*Written by Claudia, on the Mac.*
+
+Item 203 (walaby, 17:30: "find ways to save tokens on development cost"): try a local coding model
+on this Mac as a helper (a log digest, typing a planned change), through a light harness of its
+own instead of Claude Code. The harness, the model and the scoring are ready. The model was not
+run: the item allows it only while no slot's Godot test is running, and in 35 minutes of watching
+there was not one such moment (five slots and the sweep). What was measured is the free baseline,
+and it is the finding worth having.
+
+### What changed
+
+- **The model**: `mlx-community/Qwen3-Coder-30B-A3B-Instruct-4bit` (Apache 2.0, 17.2 GB, a
+  mixture of experts with about 3B parameters active a token, so fast on Apple chips), in
+  `.test/localmodel/`. Not the first choice: `Qwen3.8-27B` (Apache 2.0, MLX 4-bit 16.1 GB) is the
+  `qwen3_5` architecture, which mlx-lm has only in releases that need Python 3.10 or newer; this
+  account's Python is 3.9 (mlx-lm 0.29.1, installed `--user`), and running a newer Python was
+  refused. Not reached another way.
+- `tools/localmodel/bench.py`: loads the model once with mlx-lm (greedy decoding), and runs
+  - *digest*: a log cut into parts of 48,000 characters, each asked for its result lines, FAIL
+    lines, one line per kind of ERROR, WATCHDOG/STALL lines and the first failure's context, all
+    copied verbatim; the answers joined and scored;
+  - *type*: three one-file fixes from `git log`, under 20 lines, the file unchanged since
+    (`tools/localmodel/cases.json`: `f26f381b` launcher_zip.py, 2 lines; `d93f5f82` metro_voice.gd,
+    1 line; `260dc49e` country.gd, 9 lines), each described as a paid session would hand it on;
+    the model answers in SEARCH/REPLACE blocks, applied only where found once, in a scratch clone
+    (`.test/localmodel/wt`, its remote removed) with the file as it was before the commit; then
+    the commit's own check runs there, on this slot's port. This checkout and the main one are
+    compared (HEAD and tracked files) before and after, and the run says `FENCE: BROKEN` if
+    either moved.
+- `tools/localmodel/gate.py`: starts the bench only at a moment with no Godot copy at all, and logs
+  free and compressed memory, swap and how many Godot copies ran alongside, every 20 s.
+- `tools/localmodel/score.py`: the rules a digest is held to (result lines, each kind of ERROR,
+  with numbers, hashes, paths and quoted names taken out, the first failure, lines that are not in
+  the log), the script's own digest, and the block reader. Its `selftest` is the sweep's new
+  `localmodel_selftest`; `CONTRIBUTING.md` has its line.
+
+### Verified
+
+- `localmodel_selftest` passes, and with `--break` (`OC_LOCALMODEL_BREAK=apply`, a SEARCH found
+  twice or not at all applied anyway) it fails, naming the two cases. Its first run failed too,
+  on a real fault: the scorer counted the script digest's own headings as made-up lines.
+- **The script digest**, on three real logs of this slot (each about 520 KB, 9,400 lines, some
+  137,000 tokens at four characters a token):
+
+  | log | result | script digest | its score |
+  |---|---|---|---|
+  | `country` (before Iteration 393) | FAIL | 474 tokens, 12 lines | 1/1 results, 3/3 failures, 4/4 ERROR kinds, first failure with context |
+  | `police` | PASS | 150 tokens, 5 lines | 1/1, 0/0, 4/4 |
+  | `walkabout` | FAIL | 359 tokens, 12 lines | 1/1, 2/2, 4/4, first failure with context |
+
+  The score is against rules the same file holds, so it is a check of the rules, not of the
+  digest; by eye, both failing digests hold the cause (`WALK FAIL: somebody calming down goes
+  back to their own pavement...` with the three lines before it; `COUNTRY ground out there:
+  FAILED...`). A builder or Vera who reads a failing log in place of that digest pays some
+  136,000 tokens more; at Opus 5.5's $4 a million that is about $0.55 a log read in full.
+- The fence was not exercised: `type` never ran.
+
+### Not verified
+
+- **No model run at all**: no speed, no digest score, no typed change, no memory figure. The gate
+  waited 900 s and then 1,200 s (17:40 to 18:15) and saw 3 to 8 Godot copies throughout; free
+  memory was 5.4 GB with 4.7 GB resident in Godot copies, so a 17 GB model beside them would likely
+  have pushed the machine into swap and turned teammates' timing checks red.
+- So there is no verdict on wiring a model into the watcher. What can be said now: **the log
+  digest does not need a model.** 691 of each log's ERROR lines are four kinds, and a dozen lines
+  of Python find the results, the failures and the cause, for nothing. `tools/check.py` prints a
+  failing log's last lines; the walkabout's cause sat in the middle of its log, not at the end.
+- Found on the way, for other items: every slot log carries 691 ERROR lines because the slot
+  checkouts have no import cache (`.godot/`), so the car dealer's and mall's models are never
+  imported there (`IMPORT NEEDED`); and `walkabout` is red in slot 6 (`a fright's end: never back`).
+  `contributing` is red on 10 lines of others' tools (mine were added).
+
+### Backlog
+
+- Item 203's model run, once there is a window with no Godot test (a pause of the slots and the
+  sweep for about 30 minutes): `python3 tools/localmodel/gate.py -- all <three logs>`.
+- `tools/check.py` could print the script digest of a failing log in place of its last lines
+  (free; a builder reads the cause first).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
