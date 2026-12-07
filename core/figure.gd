@@ -41,6 +41,7 @@ extends Node3D
 ##     f.build("base:person", colors, {"pick": 1234, "size": Vector3(1.1, 1.05, 1.05)})
 ##         pick: any whole number; the same number picks the same variants on every machine
 ##         size: wider (x) and taller (y and z, which must match so swinging limbs keep their shape)
+##         look: { group: piece } chosen pieces (a player's wardrobe); one not in the group's list is ignored
 ##         add_child(f)
 ##     else:
 ##         f.free()
@@ -112,6 +113,9 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 		if names.is_empty():
 			continue
 		look[group] = str(names[number_for(int(o.get("pick", 0)), str(group)) % names.size()])
+		var chosen = (o.get("look", {}) as Dictionary).get(group)       # a piece chosen (a player's wardrobe), if it is one of these
+		if chosen is String and names.has(chosen):
+			look[group] = chosen
 		for n in names:
 			extras[str(n)] = true
 	for n in model.find_children("*", "Node3D", true, false):

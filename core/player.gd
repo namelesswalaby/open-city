@@ -46,6 +46,7 @@ const Prop := preload("res://core/prop.gd")
 const Vehicle := preload("res://core/vehicle.gd")
 const Look := preload("res://core/look.gd")
 const Figure := preload("res://core/figure.gd")
+const Wardrobe := preload("res://core/wardrobe.gd")
 const Limp := preload("res://core/limp.gd")
 const Movement := preload("res://core/movement.gd")
 const Skate := preload("res://core/skate.gd")
@@ -2057,8 +2058,12 @@ func _build_body() -> void:
 		figure.queue_free()
 		body_mesh.remove_child(figure)
 	var own_color := Color.from_hsv(fmod(float(peer_id) * 0.61803, 1.0), 0.65, 0.9)
+	var colors := {"shirt": own_color}
+	var chosen: Dictionary = Wardrobe.look_of(peer_id)      # the look the host took for this player (player homes H5)
+	colors.merge(Wardrobe.colours_of(chosen), true)
+	own_color = colors["shirt"]
 	figure = Figure.new()
-	if figure.build(FIGURE, {"shirt": own_color}, {"pick": peer_id}):
+	if figure.build(FIGURE, colors, {"pick": peer_id, "look": chosen.get("pieces", {})}):
 		figure.position.y = -0.9
 		figure.rotation.y = PI          # models face +Z; a player's front is -Z
 		body_mesh.add_child(figure)

@@ -29029,6 +29029,78 @@ Item 50 is done. Next for the town: item 51, `stone_row` on its seven squares, w
 wall's sets into its back yards. Windows 86's question about the pavement ring where Back Walls
 meets an arm still stands with Claudia; the flags in these looks do not change it.
 
+## Iteration 238 (2026-12-06 21:41): player homes H5, the wardrobe: the look chosen, kept, sent on joining, checked by the host
+
+*Written by Claudia, on the Mac (Bea, slot 3).* Queue item 87: step H5 of the player homes design
+(Iteration 216, S1, S7 rule 9, Part 4 H5), on H4 (Iteration 235).
+
+**What changed**
+
+- **`core/wardrobe.gd`** (new; one node, "Wardrobe" under main). A look is
+  `{"pieces": {"hair": "hair_long", "beard": ""}, "colours": {"shirt": "#a5463b", ...}}`; a part left
+  out is the player's default (the piece their number picks, the shirt colour their id gives).
+  - **Kept on the player's own machine**, in `user://player.cfg` (sections `look_pieces` and
+    `look_colours`, beside the secret of `core/world_save.gd`, which is left as it is). A test or tool
+    keeps none unless it says `--look-file=<word>` (`user://looks_test/<word>.cfg`).
+  - **Sent on joining** (and on hosting: the host takes its own), and again when changed.
+  - **Checked by the host** (rule 9): only pieces from the figure's `variants` for a group the
+    wardrobe lists, only colours from the wardrobe's list for that role; anything else (an unknown
+    piece, a part nobody has, a colour not listed, a text over 32 characters) is left out, so it is
+    the default. Who sent it is the network's word. Two looks a second at most from one player.
+  - **Shared** in `Net.shared["looks"]`; every machine dresses every body from that, its own
+    included, so the host decides what the sender sees of itself too. A body is dressed again when
+    its look changes (four times a second it looks; not while dead).
+  - **The screen**, a first plain one (its look is the PC's, P4): inside a home, within 2 m of its
+    wardrobe marker, the use key opens it; each piece and colour stepped through with < and >
+    (default first), Keep (kept and sent) or Default; Escape closes it unkept. Anyone inside may use
+    it; it changes only themselves.
+- **The choices are data**: `mods/base/wardrobe/person.json` (`figure`, `pieces`: the variant groups
+  that may be chosen, `colours`: role -> list). A mod's file for the same figure replaces it whole.
+- `core/figure.gd`: `build()` takes `look` (group -> piece) and wears it when the piece is one of the
+  group's; `core/player.gd` (`_build_body`, a few lines; Mac 5 holds that file for the metro, no
+  clash in the lines): the body's colours and pieces come from the look the host took.
+  `core/main.gd`: the node, and the `--wardrobe` switch.
+- **`--wardrobe`** (`tools/wardrobe.gd`), host and a guest, in the sweep as `wardrobe`;
+  `CONTRIBUTING.md` has the row.
+
+**What was verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (twice, the second after the
+  last change).
+- `--wardrobe`, host and guest side by side: **`WARDROBE: PASS`, 8 verdicts**, twice:
+  - W1 the guest's look, sent on joining from its file, taken by the host whole; W2 the host sees it
+    on the guest's body (hair_long, beard, shirt a5463b, trousers 28452f); W3 the guest sees the
+    host's (hat, no beard, shirt 4f8a4a), and the host its own; W4 the guest's own body wears it.
+  - W5 a raw look with `hair_mohawk`, a part `wings` and shirt `#00ff00`: the host left out those 3
+    and kept the beard and the listed skin `#C68E62` (as `#c68e62`); on the host the guest's hair is
+    its default (hair_short) and its shirt its own colour (50e6a2); W6 the guest's own machine shows
+    the same.
+  - W7 the guest changed its look on the wardrobe's screen (hair two on, shirt one back, a hat
+    colour): kept in its file, read back the same, and the host has it.
+  - W8 the guest leaves (the host forgets its look) and **a new copy of the game joins** (started by
+    the guest with its own switches, reading the file at its start): the host takes the look kept in
+    W7.
+- Shown failing: `--wardrobe-break=unchecked` on the host (the look taken as sent): **`WARDROBE: FAIL
+  (2)`**, at W5 (the host took the mohawk, the wings and `#00ff00`; the guest's body on the host had
+  a green shirt) and W6 (green on the guest's own machine too).
+- `--homedoor` (H4; it shares the player's body code): `HOMEDOOR: PASS`, 12 of 12.
+
+**What was not verified**
+
+- The screen in a window: it was driven by the check through its own functions (`open_screen`,
+  `_step`, `close_screen`), never clicked or looked at. The use key at the houseboat's wardrobe marker
+  was not pressed in a real game. The prompt and the door's prompt could both show if a home put its
+  wardrobe within the door's reach (the houseboat does not).
+- A real `user://player.cfg` (a played game) was not written: the check keeps its own file. Its
+  secret beside the look is left alone by the code (load, change the look sections, save), not by a
+  test.
+- A pad on the screen (the buttons take focus as any Godot button does; not tried).
+- Two of the first runs hit my own slips: a type the parser could not infer (twice), mended before
+  any verdict; one stray host of mine on port 24621 that I could not stop, so one run used 24625.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. H6 and H8 (the bed, the chest) and H7 (the
+berth) can now go; P4 (the wardrobe screen's look) is the PC's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
