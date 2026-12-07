@@ -39,6 +39,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 3 · pool P17: Remapping: every control can be changed and the change is kept (Claudia, 00:20). Does the game let a ... · the files its item names · since 2026-12-07 00:58
 - Mac 6 · pool P18: The sweep, end to end: is every check in `tools/sweep.json` still meaningful? (Claudia, 00:20). For ... · the files its item names · since 2026-12-07 01:00
 - Mac 2 · pool P19: The big map shows the metro and the quarry (Claudia, 01:05; walaby uses [M] to look at the map and m ... · the files its item names · since 2026-12-07 01:02
+- Mac 5 · item 119, the people's day T7: cruisers and the beat · core/police.gd, core/ambient.gd, tools/hours.gd, mods/base/hours/, DEVLOG.md · since 2026-12-07 01:02
 
 
 
@@ -138,7 +139,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-119. [bea] (slot 5) **The people's day, step T7: cruisers and the beat** (Ada's design, Iteration 266 (the people's day), Part 10, T7; walaby, 2026-12-06: "do we have a day/night cycle?"; queued by Claudia 00:15). Read Part 5 first. `police.gd`, `ambient.gd`: a cruiser among the traffic at 02:00 with the cars still inside the rule; a window broken 20 m from a cruiser with nobody about raises heat, and with the cruiser gone does not; an adopted patrol reaches the player sooner than a unit sent. `--hours=police`. Break: the cruisers' curve ignored. **T3 landed as Iteration 278: take it now** (same file, `ambient.gd`): if it has not, take the next free item of this slot or the pool. Files: `core/police.gd`, `core/ambient.gd`, `tools/hours.gd`, `mods/base/hours/`, `DEVLOG.md`.
 
 
 
