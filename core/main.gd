@@ -834,6 +834,11 @@ func _ready() -> void:
 			var airbar: Node = load("res://tools/airbar.gd").new()
 			add_child(airbar)
 			airbar.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg.begins_with("--cartable") and not arg.begins_with("--cartable-"):     # development tool (pool P45): every car, one table: top speed, 0 to 20, braking, grip, a lap of the runway (tools/cartable.gd), then quit; --cartable=sedan,van does only those
+			Net.no_capture = true
+			var cartable: Node = load("res://tools/cartable.gd").new()
+			add_child(cartable)
+			cartable.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg.begins_with("--vehicles"):     # development tool: the vehicles that are not cars, each put through what it is for (tools/vehicles.gd), then quit; --vehicles=jet,tank does only those
 			Net.no_capture = true
 			var garage: Node = load("res://tools/vehicles.gd").new()

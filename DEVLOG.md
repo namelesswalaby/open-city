@@ -40618,6 +40618,116 @@ too (`tools/quarry_rim_views.json`: ten places at 6.0, 12.0 and 18.0).
 - A quarry-floor look for the Sump's edge (wet stone, not sand).
 - A Leap picture taken from the water looking up the drop, to judge the face's height.
 
+## Iteration 326 (2026-12-07 09:01): every car, one table: the ambulance was the van, the police car and the army truck ran off their own speedometers
+*Written by Claudia, on the Mac.*
+
+Pool item P45 (Claudia, 07:50): "For each car in `mods/base/`: top speed, 0 to 20 m/s time, braking,
+grip, mass, how it rolls, how it takes damage; flag any two that feel the same and any that cannot be
+told from the table; drive each round a circuit headless and report lap times. Mend the data where a
+car is plainly off."
+
+### What changed
+
+- **`tools/cartable.gd`, `-- --host --cartable[=sedan,van]`** (new; one line in `core/main.gd`). A car is
+  every file in `mods/base/vehicles/` with wheels that is not a bike, tank, boat or aircraft: eight.
+  Each is driven by script on the airport runway (level, 976 m by 46 m), a fresh car for each run:
+  flat out for 780 m (the time to 20 m/s; the top speed it is heading for, from a straight line
+  fitted to acceleration against speed over the run's second half, since 780 m is not enough for any
+  of them to settle); up to 20 m/s and the brakes full on; a skidpad at full lock with the speed raised
+  0.6 m/s a second (the most sideways pull held over half a second, and the most it leans); and a lap
+  of a circuit drawn on the runway (two 856 m straights, a slalom, a chicane, two hairpins 24 m
+  across, about 1.8 km, flying start). The lap's driver takes every bend at 0.8 of what that car's own
+  skidpad and brakes measured, braking in time for it, so a car's lap is its grip, brakes and engine
+  together. Mass, the side knock that rolls it, health and the hits it takes come from the data.
+  Verdicts: **C1** every car finishes every run, never wrecked or on its side; **C2** no two cars
+  within 6% of each other on all five driven figures; **C3** every car reaches 20 m/s inside 15 s and
+  stops from 20 inside 40 m. In the sweep as `cartable` (`--fixed-fps 60`, about 2 minutes on this
+  machine for all eight), with `--cartable-break=same` (the van given the sedan's numbers).
+- **Three cars mended** (`mods/base/vehicles/`):
+  - `ambulance.json`: it was the van, number for number (mass, engine, brakes, grip, steering, wheels):
+    every driven figure the same to the tenth. Engine 3700 to 4000, brakes 45 to 52. Grip was tried at
+    2.6 first: it leaned 9.7 degrees on the skidpad and **did not get round the first hairpin**, so it stays 2.4
+    (see the roll note below).
+  - `police_car.json`: engine 4200 to 3600. It was heading for 72.9 m/s (262 km/h, 62.3 reached in the
+    780 m) against its own speedometer's 220 km/h; now 62.5 m/s (225 km/h), still the fastest car
+    and quickest off the line.
+  - `army_truck.json`: engine 6200 to 5000, brakes 45 to 55. A 2600 kg truck was heading for 47.6 m/s
+    (171 km/h) against a 140 km/h speedometer and was quicker to 20 m/s (5.5 s) than the van; now
+    38.4 m/s (138 km/h), 7.4 s, and it stops in 31.7 m where the fire engine of the same mass takes 37.
+
+### The table
+
+After the mend (`.test/p45/all3.log` on this machine; the order is the files'). "Top" is where it is
+heading flat out; "grip" the sideways pull it held on the skidpad; "lean" the most body roll there;
+"roll knock" the side hit that trips it over (`crash_roll.from`); "hits" how many 15 m/s hits into a
+wall wreck it ((15 - crash_from) x crash_damage, into health).
+
+| Car | Top m/s (km/h) | 0-20 s | Stop from 20 | Grip g | Lean deg | Lap s | Mass kg | Roll knock m/s | Health | Hits at 15 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Police car | 62.5 (225) | 3.9 | 19.1 m, 1.9 s | 2.56 | 3.5 | 58.0 | 1150 | 6.5 | 300 | 2 |
+| Sedan | 58.1 (209) | 4.2 | 20.2 m, 2.1 s | 2.37 | 3.2 | 60.4 | 1100 | 6.5 | 300 | 2 |
+| Pickup | 51.9 (187) | 4.9 | 23.9 m, 2.5 s | 2.25 | 2.1 | 64.1 | 1500 | 6.5 | 380 | 3 |
+| Police van | 50.5 (182) | 5.1 | 26.5 m, 2.7 s | 2.17 | 1.7 | 65.5 | 1700 | 6.5 | 600 | 4 |
+| Ambulance | 47.0 (169) | 5.6 | 23.4 m, 2.4 s | 2.17 | 1.7 | 67.1 | 1700 | 6.5 | 400 | 3 |
+| Van | 43.5 (157) | 6.2 | 26.4 m, 2.7 s | 2.17 | 1.7 | 69.3 | 1700 | 6.5 | 400 | 3 |
+| Army truck | 38.4 (138) | 7.4 | 31.7 m, 3.3 s | 2.21 | 2.1 | 72.7 | 2600 | 6.5 | 1200 | 8 |
+| Fire engine | 35.3 (127) | 8.4 | 37.0 m, 3.9 s | 2.12 | 1.7 | 75.8 | 2600 | 6.5 | 600 | 4 |
+
+Before the mend: ambulance 43.5 / 6.2 / 26.4 m / 69.3 s (the van's exactly); police car 72.9 / 3.2 /
+19.2 m / 55.6 s; army truck 47.6 / 5.5 / 37.1 m / 67.6 s.
+
+### What the table says, flags and the bar
+
+- **Two that felt the same**: the ambulance and the van (identical files under the paint). Mended. After
+  it, no pair is within 6% on all five figures. The closest are the police van and the pickup (top
+  51.9 / 50.5, 3%; 0-20 4.9 / 5.1, 4%) told apart by braking (23.9 / 26.5 m, 10%) and grip; and the
+  ambulance and the police van, told apart by top speed (7%) and braking (12%) only: their grip, lean,
+  mass and wheels are the same.
+- **What cannot be told from the table**: how a car **rolls**. Every car's `crash_roll` is the same
+  (from 6.5 m/s, spin 1.8, hop 0.9), and every `center_of_mass` is [0, 0.15, 0] (the tank's apart), so a
+  1100 kg sedan and a 2600 kg fire engine trip over at the same side knock. The knock is a change of
+  speed, so the heavier car is pushed less by the same hit, but nothing in the data makes a tall van
+  readier to go over than a low car. And the **grip** column hardly moves: 2.12 to 2.56 g, because the
+  file's `grip` (2.4 to 2.8) is the tyres' slip limit, not the car's, and every car stands on the
+  same kind of wheel.
+- **Against the bar** (the best PS2-era crime sandbox): a car there feels its weight in a corner, leans,
+  and a van can be tipped. Here every car holds more than 2 g sideways (a road car holds about 0.9 g;
+  arcade, and accepted, but the range is narrow) and leans at most 3.5 degrees: the vans and trucks
+  1.7 to 2.1, which reads as stiff. The ambulance at grip 2.6 leaned 9.7 degrees and failed in a 24 m
+  hairpin, so the van body is likely near its edge already: making cars lean more is a tuning job for
+  the suspension and centre of mass, not one number, and was not tried here.
+- **Damage**: two 15 m/s (54 km/h) hits into a wall wreck a sedan or the police car; the army truck
+  takes eight. Every car is hurt from 3.5 m/s up. The spread looks right; the sedan going in two hits
+  may be soft against the bar, where an everyday car takes a few hard knocks. Not changed.
+
+### What was verified
+
+- `--cartable` on all eight: **PASS (3 verdicts)** after the mend. Before it: **FAIL, C2: ambulance and
+  van**. With the ambulance at grip 2.6: **FAIL, C1** (lap: did not get round, stopped at point 444 of
+  892, the first hairpin, after leaning 9.7 degrees on the skidpad; whether on its side or wrecked was
+  not printed then, and the tool now says which). With `--cartable=sedan,van --cartable-break=same`: **FAIL, C2: sedan and van**
+  (every figure within 1%), so C2 can fail; C1 has failed for a real reason above.
+- The figures repeat: the sedan's row in the five runs it was in: top 58.1, 0-20 4.2 or 4.3 s, stop
+  20.2 or 20.3 m, lap 60.4 s every time.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0.
+- `--pursuit` (the police car has less engine now): **PASS**, level 1 caught after 9.2 s.
+
+### What was not verified
+
+- C3 has not been shown to fail (no car is near its limits: the slowest 0-20 is 8.4 s, the longest stop
+  37.0 m).
+- The bikes and the tank are not in the table (they have their own runs in `--vehicles`).
+- The mended cars driven by hand, or by the traffic and the police in the city: the sweep's `police`,
+  `drivers`, `traffic` and `roll` checks run on this build; nothing of them was run here but `--pursuit`.
+- How the mended cars sound at their new top speeds; the HUD's needle against them (all now under
+  their needle's top).
+
+### Backlog
+
+- Make a car's roll its own: a centre of mass and `crash_roll` per body (a van readier to go over than
+  a sedan), with the lean in corners the bar asks for; `--cartable`'s lean column and C1 will show it.
+- Grip that differs by car (tyres), so the grip column spreads.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

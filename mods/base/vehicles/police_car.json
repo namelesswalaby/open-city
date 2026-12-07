@@ -7,7 +7,7 @@
   "no_ambient": true,
   "mass": 1150,
   "center_of_mass": [0, 0.15, 0],
-  "engine_force": 4200,
+  "engine_force": 3600,
   "brake": 45,
   "max_steer": 0.5,
   "grip": 2.8,
