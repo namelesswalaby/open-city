@@ -628,6 +628,10 @@ func _ready() -> void:
 			var qr_tool: Node = load("res://tools/quarry_ride.gd").new()
 			add_child(qr_tool)
 			qr_tool.run(self)
+		elif arg == "--boards":          # check: the metro's boards written on the stations' own panels, readable, inside them, not over a track; pictures with a window (tools/boards.gd; the PC's P39), then quit
+			var bd_tool: Node = load("res://tools/boards.gd").new()
+			add_child(bd_tool)
+			bd_tool.run(self)
 		elif arg == "--tunnel-look":     # check: the metro tunnel's look, its bays, its portal; pictures with a window (tools/tunnel_look.gd; the PC's P3), then quit
 			var tl_tool: Node = load("res://tools/tunnel_look.gd").new()
 			add_child(tl_tool)

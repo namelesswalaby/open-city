@@ -500,6 +500,7 @@ func _physics_process(delta: float) -> void:
 	_board_in -= delta
 	if _board_in <= 0.0:
 		_board_in = 0.25
+		_boards_to_faces()
 		for b: Array in boards:
 			_board_text(b)
 		_station_card(me)
@@ -1183,6 +1184,65 @@ func _make_boards(line: String) -> void:
 		var b := [label, line, s["name"], str(s["title"])]
 		boards.append(b)
 		_board_text(b)
+
+
+## P39 (Windows 113): the words go on the stations' own boards. Until the stations are read
+## (core/lines.gd works them out the first time a square asks) a board's label hangs over its
+## station's middle, 3.6 m up, as L5 made it; once they are, each station's first label moves onto
+## its first board marker's face and one more is made for each other marker. A station with no
+## board marker (an open one with no scene) keeps the hanging label. Labels are moved, never freed:
+## the trains check holds one across a second.
+var boards_on_faces := false
+const BOARD_OFF := 0.05          # metres in front of the marker, towards the line's middle (the stand-in's panel is 0.08 thick)
+
+
+func _boards_to_faces() -> void:
+	if boards_on_faces or lines == null or lines.stations.is_empty():
+		return
+	boards_on_faces = true
+	if main != null and "--boards-break=float" in OS.get_cmdline_user_args():
+		return          # (the made fault: the labels stay hanging over the tracks)
+	var more: Array = []
+	for b: Array in boards:
+		var made: Dictionary = {}
+		for st: Dictionary in lines.stations:
+			if st["name"] == b[2]:
+				made = st
+		if made.is_empty():
+			continue
+		var marks: Array = made["markers"]["board"]
+		for i in marks.size():
+			var label: Label3D = b[0]
+			if i > 0:
+				label = Label3D.new()
+				label.name = "Board_%s_%s_%d" % [b[1], b[2], i]
+				add_child(label)
+				more.append([label, b[1], b[2], b[3]])
+			label.global_transform = board_face(made["xf"], marks[i])
+			label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+			label.double_sided = false
+			label.font_size = 46          # (three rows, 0.57 m, on the boards' 0.6; "Stanehollow Quarry" 1.33 m on their 2.0)
+			label.outline_size = 0
+			label.pixel_size = 0.003
+	boards.append_array(more)
+	for b: Array in more:
+		_board_text(b)
+
+
+## Where a board's words stand: on the marker's face (`xf` the station's frame, `mark` a board
+## marker in its space), turned to look across at the line's middle, whichever way the marker's
+## own z points (the PC's scenes and the stand-in turn theirs opposite ways).
+static func board_face(xf: Transform3D, mark: Dictionary) -> Transform3D:
+	var w: Transform3D = xf * (mark["at"] as Transform3D)
+	var to_mid: Vector3 = xf.origin - w.origin
+	to_mid = xf.basis.x * xf.basis.x.dot(to_mid)
+	var out: Vector3 = w.basis.z.normalized()
+	if out.dot(to_mid) < 0.0:
+		out = -out
+	out.y = 0.0
+	out = out.normalized()
+	var x := Vector3.UP.cross(out).normalized()
+	return Transform3D(Basis(x, Vector3.UP, out), w.origin + out * BOARD_OFF)
 
 
 static func countdown(seconds: float) -> String:

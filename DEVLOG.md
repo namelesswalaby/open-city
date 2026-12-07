@@ -39621,6 +39621,74 @@ people were not there at all.**
 - `--folk` run with a window, by whoever next has one.
 - A walker watched from the quarry gate to the pit floor.
 
+## Windows 113 (2026-12-07 08:24): the metro's boards written on their panels, not in the air over the tracks
+
+*Written by Claude, on the PC.*
+
+Pool P39, the metro's stations as a rider sees them. **The ride and its new pictures were not
+made**: from the start of this session a copy of the game with a window (`OpenCity.exe` from
+`.test/pack/`, "Open City (DEBUG)") was open on this PC, so by the rules nothing but edits and
+parse checks was run. So the faults were judged from the pictures already committed for each
+platform (`docs/pictures/windows94/` South Ditch, `windows99/` Yards and College Hill,
+`windows100/` the quarry's bench), and the biggest one was mended.
+
+### What changed
+
+- **The biggest fault, at every station:** the countdown board (L5, `core/trains.gd`) hung in the
+  air over the middle of the two tracks, 3.6 m up, turned to the eye and small at any distance
+  (`windows94/hall.png`: "South Ditch" in orange over the rails, where a train drives through it),
+  while the dark board panels each station was built with (the `board` markers,
+  `core/blocks/board.gd`, which says "the trains write on it") stayed blank. At the quarry the
+  name floated beside the portal with nothing under it (`windows100/platform.png`).
+  Now, once `core/lines.gd` has read the stations, each station's label moves onto its first
+  board marker's face and one more is made for each other marker (two at South Ditch, Yards and
+  College Hill, one at the quarry, two on a stand-in). Each one sits 0.05 m in front of the
+  panel, level, looking across at the line's middle, and is written at a size that fits the
+  2.0 x 0.6 m face (three rows 0.58 m tall; "Stanehollow Quarry" 1.33 m wide). The labels are moved
+  and never freed, because `tools/trains.gd` holds one across a second. A station with no board
+  marker (an open one with no scene) keeps the hanging label. The facing is worked out from where
+  the line's middle is, not from the marker's own z: the PC's scenes and the stand-in in
+  `core/lines.gd` turn theirs opposite ways.
+- **A small edit in the Mac's lane**: `core/trains.gd` (`_boards_to_faces`, `board_face`, one call
+  in the board tick) and a switch in `core/main.gd` (`--boards`). Said here as the lanes ask.
+- **A new check**, `tools/boards.gd` (`-- --host --boards --map=base:region --port=24611`), with
+  four verdicts: faces, clear (3 m or more from the line's middle), inside (the font's own measure
+  against the panel) and reads (the name, then ">" and "<"). With a window it also takes a picture
+  of each board from its platform into `.test/boards/`. Made fault: `--boards-break=float`. It is
+  in `tools/sweep.json` and `CONTRIBUTING.md`.
+
+### What was verified
+
+- `core/trains.gd`, `tools/boards.gd` and `core/main.gd` load and compile with the autoloads present
+  (a `-s` script in `.test/` that loads each, so no game was started): all three ok.
+- `board_face` against the real markers of all three station scenes and the stand-in's two
+  (the station's frame turned 0.7 rad and moved, as the map does): all seven labels 0.050 m from
+  their markers, on the side towards the line's middle (South Ditch x 10.10 to 10.05, Yards and
+  College Hill 5.15 to 5.10, the quarry 6.65 to 6.60, the stand-in 7.14 to 7.09), each looking
+  straight across (local x = -1.00 or 1.00, y 0.00).
+- The words' size against the face, by the fallback font's measure at size 46 and 0.003 m a
+  pixel: 0.58 m tall on 0.60; widths 0.50 m (Yards) to 1.33 m (Stanehollow Quarry) on 2.00. The
+  first try, size 56, came to 0.69 m tall, and the same check is what caught it.
+
+### What was not verified (owed, for the sweep or the next session with no window open)
+
+- The load check (382 `DUMP` lines), `--boards` itself and its made fault (by reading, the made
+  fault leaves the labels on the line's middle, so clear must FAIL, along with faces at 3.6 m and
+  inside at 0.48 m a row), and `--trains` (its board verdict reads the same label object, which is
+  now moved).
+- The pictures the item asks for: riding from the Yards to the quarry and back, each platform,
+  the train arriving and its doors, the lamps, the map's symbol. None was taken. The board pictures
+  come from `--boards` with a window.
+- A guest's boards (each copy places its own, from the same markers; not run).
+
+### Backlog
+
+- P39's ride and pictures, as written in the item, when no window is open; then the next faults
+  from them.
+- Seen in the old pictures, not yet mended: no station name on the walls along a platform (a rider
+  arriving at South Ditch sees only the board at a quarter of the hall), and the quarry's platform
+  has no lamp, bench or shelter on it (`windows100/platform.png`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
