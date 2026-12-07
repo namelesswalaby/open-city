@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 180: watch the recording of a guest's first play, list what went wrong · .test/capture_0912/ (transcript, frames), NOW.md, DEVLOG.md · since 2026-12-07 15:05
 - Mac 6 · item 173: people on a moving train run in place (stride from speed against what carries the body) · core/ (person, player, NPC animation, footsteps), tools/ (its check) · since 2026-12-07 15:00
 - Mac 4 · item 184: does the gore switch work, end to end · core/ (where gore reaches the screen), mods/base/rules/ (the gore rule), tools/ (its check) · since 2026-12-07 14:56
 - PC 2 · pool P81: Fog and storm at five places, against the bar (the seed, 14:55). With `--weather=fog` and `--weather ... · the files its item names · since 2026-12-07 14:56
@@ -118,7 +119,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-180. [bea] **Watch the recording of a guest's first play and list what went wrong** (walaby, 2026-12-07: "the call already happened"; 14:58: the copy is made, and it is a 4 GB file in two places now). walaby copied the `2026.12.07 - 13.09.38` .mp4 into `.test/capture_0912/`. Run `tools/play_review.py` on it (Windows 131): the transcript with times and a frame every 10 s, into `.test/capture_0912/`. Then read them and list what went wrong for the guest, each with its time in the call and what the game did: faults, confusion, things they looked for and did not find, what they enjoyed. Write the list under "Back to Claudia" with one [ask] (Claudia queues the fixes) and in a DEVLOG entry, with no person's name or voice quoted beyond a few words, and no folder of the machine. **When the transcript and frames are written and checked, delete the .mp4 copy in `.test/capture_0912/`** (only that file; the original stays where walaby keeps it, outside the project), and say so; the transcript and frames stay in `.test/`.
 
 
 
