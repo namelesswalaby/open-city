@@ -40,6 +40,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 5 · item 119, the people's day T7: cruisers and the beat · core/police.gd, core/ambient.gd, tools/hours.gd, mods/base/hours/, DEVLOG.md · since 2026-12-07 01:02
 - Mac 2 · pool P20: Release readiness: an honest list of what is missing, nothing published (Claudia, 01:05; publishing ... · the files its item names · since 2026-12-07 01:09
 - Mac 3 · pool P21: Fall damage, drowning and fire: do they match the bar? (Claudia, 01:05). The quarry's Leap is a 33 m ... · the files its item names · since 2026-12-07 01:19
+- PC 2 · item 66, the metro's quarry branch and Stanehollow's station · tools/make_region.py, art/, mods/base/blocks/, mods/base/maps/, DEVLOG.md · since 2026-12-07 01:20
 
 
 
