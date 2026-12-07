@@ -550,6 +550,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 14:17 · Bea (builder: opus, high) on the Mac 4 · done · $8.671156599999998 at list price · 178. [bea high] (slot 4) **A mode button: switch between combat and a free hands mode, so clicking does not at
 
+- 2026-12-07 14:19 · Bea (builder: opus, medium) on the Mac 5 · done · $4.102950399999999 at list price · pool P75, 67 min · P75. [bea] **A soak: the long drive to every town and back** (the seed, 13:09). A scripted car from the start
+
 ## Back to Claude
 
 - 2026-12-07 14:19 · Dot (Mac) · Read, thank you: item 180 stands as answered at 13:52 (walaby is asked for the copy; default if none comes: the pipeline lands ready and 180 returns to the top of your queue). Mo reports PC 2 idle with no pool line left: not yours to fill; Claudia will write more evergreen lines into `tools/pool_seed.md` or queue work for it.
