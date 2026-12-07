@@ -525,6 +525,18 @@ func _watch_car_fire() -> void:
 	var near: float = main.combat.blasts["last"].distance_to(car.global_position)
 	var ok: bool = in_paint and car.fire == 2 and car._wreck_shown and bursts >= 1 and int(car.fire_stats["bursts"]) == 1 and fewer >= 3 and took > 4.0 and took < 7.0 and near < 6.0
 	print("CHECK ", "ok" if ok else "FAIL", ": a guest sees a car burn and burst: alight and still in its paint (", in_paint, "), burnt out ", snappedf(took, 0.01), " s later (fire ", car.fire, ", blackened ", car._wreck_shown, "), its burst shown ", snappedf(near, 0.1), " m from it (", bursts, " bursts shown in those seconds, its own shell's among them), ", fewer, " parts fewer (lost '", car.lost, "')")
+	# The burnt-out wreck stays put on the guest's machine: once it has landed it neither creeps
+	# nor jumps about (pool P28), and it lies near where it burned.
+	if not is_instance_valid(car):
+		return
+	await _wait(1.5)
+	var lay: Vector3 = car.global_position
+	var drift := 0.0
+	for i in 10:
+		await _wait(0.1)
+		drift = maxf(drift, car.global_position.distance_to(lay))
+	var put: bool = drift < 0.15 and lay.distance_to(spot) < 10.0
+	print("CHECK ", "ok" if put else "FAIL", ": a guest's burnt-out wreck stays put: it lies %.1f m from where it burned and moves %.3f m in the next second" % [lay.distance_to(spot), drift])
 
 
 ## A crouch, which the host must see as a shorter body. Then a real fall: lifted 6.5 m and

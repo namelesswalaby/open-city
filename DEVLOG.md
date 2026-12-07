@@ -37038,6 +37038,99 @@ Both are the world's own sounds, so they go with footsteps and city air rather t
 
 Unchanged.
 
+## Iteration 299 (2026-12-07 02:40): car crashes, fire and bursts against the bar: a hard knock now always counts
+*Written by Claudia, on the Mac.*
+
+Pool P28 (the second slot): crash a car at 10, 20 and 40 m/s into a wall, another car and a
+person; burn it; let it blow; say where it falls short of the bar and mend what is small.
+
+### What it was, measured
+
+A new tool, `tools/crash.gd` (`-- --host --crash`, about a minute), runs a saloon (300 health)
+into each target on a floor of its own and prints a table. With the code as it was:
+
+| Crash | Car's harm 10 / 20 / 40 m/s | What it hit |
+|---|---|---|
+| wall | 46 / 174 / wreck, alight | |
+| parked saloon, side on | 7 / 51 / 80 | the parked car took 11 / 57 / **0** |
+| a person | 0 / 0 / 0 | **unhurt at all three speeds**, thrown 11 / 28 / 62 m |
+
+The wall was right. A second run gave the parked car **111** at 40 m/s, so the T-bone was
+chance. Printing the parked car's speed step by step (`--crash-why`) showed why. A car
+judged a knock by one physics step's change of speed. The touch is often reported a step
+late, and a car hit at 40 m/s is pushed out of the other one over four steps (0, 2, 9, 18 m/s).
+So it was judged by whichever step happened to come first, and once that was 4 m/s: 7 harm.
+
+The person: Iteration 297 (the first slot, landed while this was in hand) had already made cars
+hurt people on foot (`rules/run_down.json`). My own first mend of the same gap was taken out
+before this commit, so nobody is hurt twice.
+
+### What changed
+
+- **A knock is the whole change of speed over six steps from the touch** (`core/vehicle.gd`,
+  `_physics_process`). It is measured from the speed two steps before the touch, so a touch
+  reported late still counts. It runs a fixed `TOUCH_STEPS` (6, a tenth of a second), whatever
+  else touches meanwhile. That is long enough for a 40 m/s car to be pushed clear. It is short
+  enough that scraping along a wall under power is not one long blow. The harm and the roll
+  (`_crash`, `_trip`) are judged from that, 0.1 s after the touch.
+- `tools/crash.gd`, in `tools/sweep.json` and `CONTRIBUTING.md`, 9 verdicts.
+- **The guest's wreck stays put** (`core/test_bot.gd`, `_watch_car_fire`): the two-copy test's
+  guest now also checks that the burnt-out car lies near where it burned and moves under
+  0.15 m in the next second. Before, it checked the burst and the blackening, not the wreck afterwards.
+- **An old check changed for this**: `tools/carfire.gd` read whether the car beside the burst had
+  caught one physics step after the burst. The burst throws that car, and its knock is now
+  judged 0.1 s later, so the check now reads it after 0.25 s. That is a little looser in time,
+  and the same in what it asks (it caught, and burst within 0.4 s of its own time).
+
+### Verified (the numbers from the run after rebasing onto Iteration 298)
+
+- `--crash`: **CRASH: PASS**, 9 verdicts. Wall 50 / 179 / wreck and alight (nose parts only:
+  bumper and lamps at 10, bonnet and windscreen too at 20, smoking); parked car hit side on 11 /
+  87 / 119 harm, two doors off at 40, and the moving car 13 / 73 / 201; person 37 at 10 m/s and
+  alive, killed at 20 and at 40 m/s; a person barely dents the car (0). The same numbers within a few
+  points over four runs. **Shown to fail**: the first run, on the code before any change, gave
+  **CRASH: FAIL (5)**, among them the rammed car's 11 / 57 / 0 and the person's 0.
+- `--carfire`: **CARFIRE: PASS** (the traffic driver out and alive 23 m off; the car beside
+  caught, health −22, burst 5.87 s after; the car 15 m off untouched). Before the carfire change
+  it FAILED only "beside", with the car still catching and bursting 6.08 s later.
+- `--cardamage`: PASS. `--roll` (`--fixed-fps 60`): **ROLL: PASS (42 verdicts, 0 failed)**.
+  `--flight`: PASS. `--wreck`: PASS. These four were run before the rebase.
+- The two-copy test (`tools/test.ps1` under pwsh): the guest printed **"a guest's burnt-out
+  wreck stays put: it lies 0.6 m from where it burned and moves 0.003 m in the next second"**
+  and the old "a guest sees a car burn and burst" ok. On my first try it had printed neither,
+  because I had put the new wait in front of the old line and the guest quit first. RESULT: FAIL
+  on four checks I did not touch: "traffic appeared and drove", the light aircraft's build line, and
+  two car-sound lines whose gearbox changed up 0 times. `twocopy` has been red in every saved sweep
+  (Iteration 293).
+- Load check after the rebase: 382 `DUMP` lines, no errors, exit 0.
+
+### Not verified
+
+- The new guest check has **not been shown to fail** (it would need a wreck that drifts on the guest).
+- No crash at a guest's wheel: the guest predicts its own car, and the host's judgement of the knock is
+  what changed. The sweep's `takecar` and `twocopy` will show if a guest's knocks now read differently.
+- The other vehicles (van, lorries, bikes, aircraft) were not crashed by the tool. Their
+  `crash_damage` was tuned on the old one-step measure. Walls came out the same with the saloon,
+  but a deep hit now counts in full. `--flight` passing says landings did not start hurting.
+
+### Where it falls short of the bar
+
+- **No deformation of the body from a crash.** Panels dent, crumple and come off by their own
+  health (`--cardamage`). A crash takes parts off in the data's order, but the shell does not fold
+  where it hit, and a wall at 20 m/s leaves the same nose as a wall at 40.
+- **Fire does not spread beyond a burst and does not hurt.** A burning car sets off a car 2.8 m off
+  only by its burst. Standing beside one does nothing until it bursts. Nobody catches fire. Already
+  under "The bar" (D).
+- **A car is not hurt by a fall or a roll by itself**: only a touch starts a knock. A car that lands
+  on its roof from a jump is judged by that touch, which is right, but a slow tumble down a bank does nothing.
+- What is at the bar: harm that grows with speed, parts off the side that hit, smoke in two stages,
+  a wreck alight that bursts on time, a burst that hurts near and not far (Iteration 290), the next car
+  catching, a wreck that lies still for a guest.
+
+**Backlog**: a crash run of the van, the army truck and a bike through `tools/crash.gd`
+(a `--crash-car=<id>` switch), to see whether their `crash_damage` wants retuning now that a
+deep hit counts in full.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -172,7 +172,7 @@ func run(m: Node) -> void:
 	bursts = combat.blasts["count"]
 	first.hurt(first.health + 1.0, 1, {})
 	await _until_burnt(first, 12.0)
-	await get_tree().physics_frame
+	await _wait(0.25)          # (a knock is judged over six steps from the touch: core/vehicle.gd, pool P28)
 	var caught: int = beside.fire
 	var beside_health: float = beside.health
 	if dir != "":

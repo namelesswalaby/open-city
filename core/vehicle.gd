@@ -231,7 +231,11 @@ var _kerb_turn := 0.0             # radians a kerb has turned the steered wheels
 var _kerb_given := 0.0            # ...of which this much is in `steering` now
 var _last_vel := Vector3.ZERO
 var stats_rammed := 0             # wooden fences this car has driven through (host; the tests read it)
-var _last_dv := 0.0
+var _older_vel := Vector3.ZERO     # the speed two steps ago: from before a blow whose touch is reported a step late
+var _touch_from = null            # host: the speed before the touch now being measured (null: none)
+var _touch_peak := Vector3.ZERO    # the largest change of speed from that, so far
+var _touch_steps := 0              # steps it has been measured: TOUCH_STEPS, long enough for a 40 m/s car to be pushed out of another, short enough that scraping along a wall under power is not one long blow
+const TOUCH_STEPS := 6
 var _bumped := 0                  # physics frames since something touched the body
 var _bumped_by := 0
 var _age := 0
@@ -1371,16 +1375,29 @@ func _physics_process(delta: float) -> void:
 		_used_seq = _in_seq
 		net_tick += 1
 	# Crashes: a sharp change of speed in the frames just after something touched the body.
-	var dv := linear_velocity - _last_vel
+	# The blow is the whole change of speed over the few steps after the touch, measured from
+	# the speed before it. One step's change was not enough: the touch is often reported a step
+	# late, and a fast car that sinks into another is pushed apart over several steps, so a car
+	# T-boned at 40 m/s took less than one hit at 20, or nothing at all (tools/crash.gd).
+	# The measure runs TOUCH_STEPS steps from the first touch, whatever else touches meanwhile.
+	if _bumped > 0 or _touch_from != null:
+		if _touch_from == null:
+			_touch_from = _older_vel
+			_touch_peak = Vector3.ZERO
+		var change: Vector3 = linear_velocity - _touch_from
+		if change.length() > _touch_peak.length():
+			_touch_peak = change
+		_touch_steps += 1
+		if _touch_steps >= TOUCH_STEPS:
+			_bumped = 0
+			_touch_steps = 0
+			_touch_from = null
+			if _age > 30 and _touch_peak.length() > crash_from:
+				_crash(_touch_peak)
+				_trip(_touch_peak)
+	_older_vel = _last_vel
 	_last_vel = linear_velocity
 	_age += 1
-	if _bumped > 0:
-		_bumped -= 1
-		if _age > 30 and maxf(dv.length(), _last_dv) > crash_from:
-			_bumped = 0
-			_crash(dv)
-			_trip(dv)
-	_last_dv = dv.length()
 	if not bike.is_empty():
 		_balance()
 	# Water: deeper than it can wade and the engine drowns, for good. The water drags at it either way.
