@@ -1,4 +1,4 @@
-Written 2026-12-06 21:44 by `tools/manage.py` from `origin/main` (13aa7cf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 21:45 by `tools/manage.py` from `origin/main` (4780ae2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,8 +49,8 @@ Written 2026-12-06 21:44 by `tools/manage.py` from `origin/main` (13aa7cf), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **Mac 2** · Bea · `--waytraffic` on Stanehollow's streets (Windows 84 (c) and Windows 86; walab · since 21:44
+- **Mac** · Vera · Check Iteration 238 (2026-12-06 21: 41): player homes H5, the wardrobe: the look chosen, · since 21:44
+- **Mac 2** · Bea · item 102, `--waytraffic` on Stanehollow's streets · since 21:44
 - **Mac 3** · Bea · item 88, player homes H6 the bed and H8 the chest · since 21:43
 - **Mac 4** · Bea · item 100, the people: play the town and mend what is busted, and a bigger crowd measured · since 21:05
 - **Mac 5** · Bea · item 95, the metro L2: open and deck, the line in its trench · since 21:33
@@ -58,9 +58,9 @@ Written 2026-12-06 21:44 by `tools/manage.py` from `origin/main` (13aa7cf), the 
 - **PC** · Vera · Check Windows 86 (2026-12-06 21: 35): Stanehollow, step 1: th · since 21:37
 - **PC 2** · Bea · item 52, Stanehollow step 4: the pub, the Plug and Feather (stanehollow_pub on [71,54]) · since 21:42
 
-**Next for the Mac:** [bea] (alongside) `--waytraffic` on Stanehollow's streets (Windows 84 (c) and Wi · [vera] Check Iteration 235 (2026-12-06 21: 19): player homes H4, the door that l · [bea high] (slot 4) The people: play the town as a player does and mend what is  · [bea] (slot 5) The metro, step L2: open and deck, the line in its trench (Ada's 
+**Next for the Mac:** [vera] Check Iteration 238 (2026-12-06 21: 41): player homes H5, the wardrobe: t · [vera] Check Iteration 239 (2026-12-06 21: 43): earthworks, the land cut over an · [vera] Check Iteration 235 (2026-12-06 21: 19): player homes H4, the door that l · [bea] (slot 5) The metro, step L2: open and deck, the line in its trench (Ada's 
 
-**Next for the PC:** [bea] Stanehollow's pit in the map (Ada's design, Windows 83/84 (Stanehollow and · [vera] Check Windows 87 (2026-12-06 21: 41): Stanehollow, step 2: the look (grey · [vera] Check Windows 86 (2026-12-06 21: 35): Stanehollow, step 1: the town's roa · [vera] Check Windows 85 (2026-12-06 21: 29): the metro P1: the Ditch Line on the
+**Next for the PC:** [vera] Check Windows 87 (2026-12-06 21: 41): Stanehollow, step 2: the look (grey · [vera] Check Windows 86 (2026-12-06 21: 35): Stanehollow, step 1: the town's roa · [vera] Check Windows 85 (2026-12-06 21: 29): the metro P1: the Ditch Line on the · [bea] The mill village, from walaby's reference: place, dam and look (Windows 83
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 5 lines (the Mac's 5, the PC's 0), next: P1 Mend the sweep's reds, one at a time (Claudia, 21:20, for any idle slo .... Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -89,6 +89,7 @@ Written 2026-12-06 21:44 by `tools/manage.py` from `origin/main` (13aa7cf), the 
 - Mac 6 · item 81, the kept city step 5 second half: the title screen and the id · since 21:33
 - PC 2 · item 52, Stanehollow step 4: the pub, the Plug and Feather (stanehollo · since 21:43
 - Mac 4 · item 100, the people: play the town and mend what is busted, and a big · since 21:05
+- Mac 2 · item 102, `--waytraffic` on Stanehollow's streets · since 21:44
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -338,17 +339,17 @@ Written 2026-12-06 21:44 by `tools/manage.py` from `origin/main` (13aa7cf), the 
 
 ## Process (today since 00:00, measured to the newest commit, 21:44)
 
-- **Mac**: 70 min idle with an item it may take in the queue, of 718 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 20 min idle with an item it may take in the queue, of 669 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 102 min idle with an item it may take in the queue, of 684 min watched (longest 82 min, from 19:21)
-- **Mac 4**: 41 min idle with an item it may take in the queue, of 696 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 10 min idle with an item it may take in the queue, of 696 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 13 min idle with an item it may take in the queue, of 472 min watched (longest 9 min, from 20:49)
+- **Mac**: 70 min idle with an item it may take in the queue, of 719 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 21 min idle with an item it may take in the queue, of 670 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 102 min idle with an item it may take in the queue, of 685 min watched (longest 82 min, from 19:21)
+- **Mac 4**: 41 min idle with an item it may take in the queue, of 697 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 10 min idle with an item it may take in the queue, of 697 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 13 min idle with an item it may take in the queue, of 473 min watched (longest 9 min, from 20:49)
 
-Items unclaimed over 10 minutes after they were queued: 219 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 218 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
-- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 78 min unclaimed, **78 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 79 min unclaimed, **79 min of them next for a free slot**
 - Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, taken 20:42, 71 min unclaimed, **74 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
 - PC 13. A script walaby runs himself, for the study's five numbers (slot 2): queued 10:27, taken 11:17, 49 min unclaimed, **45 min of them next for a free slot**
@@ -373,6 +374,7 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
+- Windows 14 (2026-12-06 01: the city inside the ring is left for a follow-up (its streets have to cross the two motorways, which wants a design round first).
 - Windows 14 (2026-12-06 01: `region_rules` still holds the richer rules (fields, hedges, woods, density by height and distance from roads) for a later round;
 - Windows 14 (2026-12-06 01: The city inside the ring is not built. Streets inside the ring would cross bot ... That waits for a design round.
 - Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
