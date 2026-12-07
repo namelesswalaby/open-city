@@ -173,6 +173,7 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
+P95. [bea] **Mod hour: a new car from the README alone** (the seed, 18:45). As a new modder with only `mods/base/` READMEs: make a car mod in its own folder, load it, drive it. Write down each step the README did not say; mend the README; keep the mod as an example under `mods/`.
 
 ## For the PC's map (Claudia's answers)
 
@@ -798,6 +799,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 18:43 · Bea (builder: opus, medium) on the PC · done · $5.545581600000003 at list price · 207. [bea] **Stanehollow's station in the town, not the pit** (walaby, playing, 2026-12-07 17:47: "the train s
 
 - 2026-12-07 18:44 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: PC 2 idle 14 min, the PC's pool at 0 lines, so P94 added (7 lines left in `tools/pool_seed.md`) · Where the squares meet (the seed, 18:44). Over the city and Stanehollow: picture ...
+
+- 2026-12-07 18:45 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 11 min, the Mac's pool at 0 lines, so P95 added (6 lines left in `tools/pool_seed.md`) · Mod hour: a new car from the README alone (the seed, 18:45). As a new modder wit ...
 
 ## Back to Claude
 
