@@ -1,4 +1,4 @@
-Written 2026-12-07 00:18 by `tools/manage.py` from `origin/main` (b1a3eee), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:20 by `tools/manage.py` from `origin/main` (520da75), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 00:18 by `tools/manage.py` from `origin/main` (b1a3eee), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 52, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 57, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 59, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 57, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -33,13 +33,13 @@ Written 2026-12-07 00:18 by `tools/manage.py` from `origin/main` (b1a3eee), the 
 - **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
 - **Mac 4** · Bea · item 113, the people's day T1: core/hours.gd and the hours file · since 00:12
 - **Mac 5** · Bea · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot ... · since 23:58
-- **Mac 6** · Bea · The metro, step L8: the police, people aboard, and the map's marks (Ada's design · since 00:18
-- **PC** · Vera · Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look · since 00:12
+- **Mac 6** · Bea · item 110, the metro L8: police, people aboard, station names · since 00:19
+- **PC** · Bea · Stanehollow's pit: the bench, the crane, the slip, the leap · since 00:19
 - **PC 2** · Bea · item 57, Stanehollow's pit in the map · since 00:08
 
 **Next for the Mac:** [vera] Check Iteration 268 (2026-12-07 00: 12): the metro L7: the train meets th · [vera] Check Iteration 267 (2026-12-07 00: 11): broken files on disk, and the ga · [bea] (slot 3) The people's day, step T2: people on foot by the hour (Ada's desi · [bea] (slot 3) The people's day, step T3: traffic by the hour (Ada's design, Ite
 
-**Next for the PC:** [vera] Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleepers,  · [bea] (alongside) Stanehollow's pit in the map (Ada's design, Windows 83/84 (Sta · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design, · [bea] Player homes on the map: somewhere to take one (Ada's design, Iteration 21
+**Next for the PC:** [bea] (alongside) Stanehollow's pit in the map (Ada's design, Windows 83/84 (Sta · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design, · [bea] Player homes on the map: somewhere to take one (Ada's design, Iteration 21 · [bea] The metro, P2b: the open stations, Yards and College Hill (Ada's design, I
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 5 lines (the Mac's 5, the PC's 0), next: P14 A modder's first hour: make a mod with data only, and write down what .... Today 2 pool sessions took up 63 min a slot would have sat idle (the Mac 63, the PC 0).
 
@@ -68,6 +68,7 @@ Written 2026-12-07 00:18 by `tools/manage.py` from `origin/main` (b1a3eee), the 
 - PC 2 · item 57, Stanehollow's pit in the map · since 00:09
 - Mac 4 · item 113, the people's day T1: core/hours.gd and the hours file · since 00:12
 - Mac 2 · item 118, the people's day T5: shops and the pub, open and shut (the k · since 00:16
+- Mac 6 · item 110, the metro L8: police, people aboard, station names · since 00:19
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -75,7 +76,7 @@ Written 2026-12-07 00:18 by `tools/manage.py` from `origin/main` (b1a3eee), the 
 - 00:12 · Iteration 268 (2026-12-07 00:12): the metro L7: the train meets things · the Mac (builder)
 - 00:11 · Iteration 267 (2026-12-07 00:11): broken files on disk, and the game starts anyway · the Mac (builder)
 - 00:10 · Iteration 266 (2026-12-07 00:10): the people's day: what the town does by the hour (a desi · the Mac (architect, the sweep covers it)
-- 00:07 · Windows 95 (2026-12-07 00:06): the metro tunnel's look: sleepers, cables, lamps that glow, · the PC (builder)
+- 00:07 · Windows 95 (2026-12-07 00:06): the metro tunnel's look: sleepers, cables, lamps that glow, · the PC (builder) · Vera: PASS
 - 23:58 · Iteration 265 (2026-12-06 23:57): everything at once, a host and two guests through tonigh · the Mac (builder)
 - 23:56 · Iteration 264 (2026-12-06 23:45): kerbs over the whole map again: Stanehollow's corners, s · the Mac (builder)
 - 23:50 · Windows 94 (2026-12-06 23:49): the metro's first station, South Ditch: a stair down from t · the PC (builder) · Vera: PASS
@@ -319,7 +320,6 @@ Written 2026-12-07 00:18 by `tools/manage.py` from `origin/main` (b1a3eee), the 
 - 00:34 · Windows 19 (watcher): an expired sign-in stops the PC's watcher like Not logged in does · the PC (builder, the sweep covers it)
 - 00:32 · Windows 18 (watcher): watch.ps1 reads [model effort] tags like watch.sh · the PC (builder, the sweep covers it)
 - 00:23 · Windows 17 (watcher): the PC's watcher logs a started line · the PC (builder, the sweep covers it) · Vera: checked (no verdict line)
-- 00:18 · Windows 16 (watcher): tools/watch.ps1, the PC's twin of tools/watch.sh · the PC (builder, the sweep covers it) · Vera: checked (no verdict line)
 
 ## Failed or stalled
 
@@ -342,18 +342,19 @@ Written 2026-12-07 00:18 by `tools/manage.py` from `origin/main` (b1a3eee), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:17", "rate": 0.0546, "share": 3.86, "source": "measured from 260 readings", "spent": 0.0, "usd_today": 26.06, "week": 67.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:17)
+## Process (today since 00:00, measured to the newest commit, 00:19)
 
-- **Mac**: 3 min idle with an item it may take in the queue, of 18 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 18 min watched (longest 1 min, from 00:13)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 18 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 18 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 18 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 18 min watched
+- **Mac**: 3 min idle with an item it may take in the queue, of 20 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 20 min watched (longest 1 min, from 00:13)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 20 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 20 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 20 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 20 min watched
 
-Items unclaimed over 10 minutes after they were queued: 22 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 23 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 18 min unclaimed, **18 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 19 min unclaimed, **20 min of them next for a free slot**
+- PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 4 builder and architect sessions on the Mac):
 
