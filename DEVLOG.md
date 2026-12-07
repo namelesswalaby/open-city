@@ -43647,6 +43647,109 @@ of the game with a window was open.
 **Backlog**: wiper parts on the car models (art, the PC's); a clear coat for wet paint; a guest's view of the
 brake lights in `--carnight` (a join half, like `--weathers=car`).
 
+## Iteration 349 (2026-12-07 12:06): crowds meet a fight: who runs, who watches, who calls the police, who joins in, by nerve and temper
+
+*Written by Claudia, on the Mac.* (Bea, slot 3, pool P68.)
+
+P68 (the seed, 11:25): start a fight and a gunfight on a busy pavement, at the pub and on a metro
+platform, and see who flees, who watches, who calls the police and who joins in, by their nerve and
+temper from the data. Report where it falls short; mend what is small.
+
+**Before this**, a crowd met a fist fight with nothing at all. Only the one struck reacted (a fighter
+hit back, anyone else ran); people standing beside it walked on, unless the blow floored or killed
+someone (then `see_harm` sent them running, Iteration 242). Nobody stopped to watch anything, nobody
+called the police (a crime against a person counted whether anyone saw it or not), and a gunshot that
+hurt nobody was never a crime. The only person who joined in was an armed one with a hot temper, at a
+shot (`draws_at`).
+
+### What changed
+
+- **`core/npc.gd`, `see_fight`**: a player's blow, seen within the pedestrian file's
+  `crowd.sees_blow` (14 m) with nothing built in between, reaches everyone near (`_crowd_alarm`, from
+  `hurt` for a hand weapon). By their own numbers:
+  - one who hits back (`fights_back`) with temper of `joins_temper` (0.75) or more **joins in** against
+    the player who struck;
+  - one with nerve under `flee_below` (0.3) **runs**;
+  - the rest **stop and watch** for `watch_secs` (6 to 12 s): they stand still and face the fight, then
+    go back to their pavement;
+  - a watcher with temper under `calls_below` (0.3) **calls the police** about that player after
+    `call_secs` (4 s); a runner with that temper calls after `runner_calls` (8 s), once clear of it.
+    The call is the event `crowd_called {entity, by, at}`.
+  - A gunshot heard from too far off to run from (beyond `1.5 - nerve` of its noise), but within
+    `looks_within` of it, makes the bold **stop and watch** too (before, they ignored it).
+- **The sight line runs from the eye to the chest** (0.7 m over the watcher's middle to 0.3 m over the
+  middle of the one struck), not `_alarm`'s line at the hip. In an early pub run, 5 of 15 people round a
+  fight saw nothing past "Solid" bodies. **That finding was confounded:** the tool had put the one struck
+  with their chest inside a solid, and a ray seen from outside stops at it. Once the tool picked a spot
+  with room to stand, the hip line hid nobody either. The eye line is kept because it is where people
+  see from, not because a test proved it better. `_alarm` (a killing seen) still uses the hip line.
+- **`mods/base/scripts/police.gd`, `_called`**: a call brings the player to at least `called_heat` (1.0,
+  the first level, in `police/response.json`) and holds their heat as a fresh crime does. It does not
+  add to what they have done: assault 1.0 plus one call is still 1.0. A shot that hurt nobody, called
+  in, is now level 1. The police's `stats.calls` counts calls.
+- Data: the `crowd` block in `mods/base/npcs/pedestrian.json` (with an `about`), and `called_heat` in
+  `police/response.json`. A kind with no `crowd` block (officers, soldiers) does none of this.
+- **`tools/crowd_fight.gd`** (`-- --host --crowdfight --map=base:region`), in the sweep as
+  `crowd_fight`. Part 1 is a stage of 17 verdicts with each person's nerve and temper set by hand. Part 2
+  covers the three real places: the busiest pavement near the start, inside the Plug and Feather
+  (`base:stanehollow_pub`), and the `yards` metro platform. Ordinary people stand round someone the
+  player punches, then a pistol is fired there. The counts are printed, and the verdicts are that each
+  place was found and that nobody within 14 m with a clear eye-to-chest line did nothing.
+
+### Verified
+
+- `--crowdfight --map=base:region`: **CROWD: PASS**, 0 script errors (run 12). The stage, in short:
+  temper 0.9 joins in, nerve 0.1 runs, nerve 0.7 and 0.6 watch, a person 30 m off and one behind a
+  wall do nothing, the watcher stands still facing the fight (1.00), temper 0.1 calls and 0.6 does not,
+  the police take 1 call. A pistol 35 m off: nerve 0.9 watches and 0.1 runs; a person 60 m off does
+  nothing. The shot called in puts the player's heat at 1.0. The runner with temper 0.1 calls 8 s on,
+  and the police take 3 calls in all.
+- The places (run 12; the counts change from run to run as the people change):
+
+  | place | punch: within 14 m | fled | watched | joined | did nothing | calls | gunshot: within 45 m | fled | watched |
+  |---|---|---|---|---|---|---|---|---|---|
+  | pavement | 4 | 3 | 1 | 0 | 0 | 1 | 6 | 1 | 5 |
+  | pub | 12 | 5 | 6 | 1 | 0 | 1 | 12 | 11 | 1 |
+  | platform | 16 | 4 | 4 | 0 | 8 (a train between) | 1 | 7 | 7 | 0 |
+
+- **Each check shown to fail:** `--crowd-break=blind` FAIL (11), `=nocall` FAIL (5: the police took 0
+  calls; the shot called in left heat 0.0). `=hip` (the old sight line) failed the pub's line check once ("2 did"),
+  with the one struck standing inside a solid. Against the final tool it passes the pub (0 did nothing), so
+  it is not one of the sweep's breaks.
+- `--temper` PASS (12 verdicts; `hear_shot` changed). Load check: 382 `DUMP` lines, and no `ERROR` or
+  `Parse Error` from a script. This checkout prints 35 `ERROR` lines for models and sounds it has never
+  imported (`belt_roller.glb`, `metro_arrive_open.wav`, …). They come from the checkout, not from this
+  change. Its exit code was not read: this slot cannot chain a shell `echo $?`.
+
+### Where it falls short of the bar
+
+- **Watching is standing still.** There is no gathering round, no pointing or shouting, no phone in the
+  hand, and no line to say. A call is invisible: it shows only as the heat.
+- **Nobody breaks up a fight**, and nobody comes to help the one struck. Joining in always means joining
+  against the player.
+- **A fight between two people the game runs** (a drunk and an officer, say) draws no crowd: only a
+  player's blow does.
+- **A gunshot sends nearly everyone running** (11 of 12 in the pub, 7 of 7 on the platform), because the
+  pistol's 45 m noise outruns the 14 m of a punch. That is probably right for a shot close by. But the
+  "watch a gunfight from a distance" crowd shows up only at 30 m and more.
+- **A parked train hides a fight from people on the same platform** (the platform's 8 who did nothing):
+  a car is a solid body to the sight line. Through its windows they should see it.
+- The pub and platform counts come from people the tool puts there. The pub's own evening crowd
+  (`tools/hours.gd`) was not used.
+
+### Not verified
+
+- A guest's view: watching sets nothing that is shared. The watcher stands still and turns on the host,
+  and a guest sees that through the body's ordinary sync. That was not looked at.
+- A windowed look at a crowd watching, and play with real fights at the pub in the evening.
+- The rest of the sweep (left to `tools/sweep.sh`).
+
+### Backlog
+
+- A watcher who looks the part: gathering at a few metres, the phone pose, a line from `lines/`.
+- Fights between people the game runs drawing crowds; bystanders who break a fight up.
+- The sight line through vehicles' windows (trains, buses), and `_alarm` moved to the eye line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

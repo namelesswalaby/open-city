@@ -108,6 +108,15 @@ var relentless := false       # set on by go_after(): does not give up because t
 var nerve := 0.5              # 0 to 1: how hard to frighten (host only)
 var temper := 0.5             # 0 to 1: how quick to anger (host only)
 var draws_at := 2.0           # armed, with this much temper: goes for someone shooting nearby (2 = never)
+var _crowd: Dictionary = {}   # the data file's "crowd": how a fight seen, or a shot heard from further off, is met (see_fight)
+var watching := 0.0           # seconds left standing to watch a fight (host only)
+var _watch_at := Vector3.ZERO
+var _call_in := -1.0          # seconds until their call to the police goes in (-1: no call; host only)
+var _call_about := 0          # the player the call is about
+var called := false           # has called the police (host only; for tests)
+var reaction := ""            # how they last met a fight: "fled", "watched", "joined" (host only; for tests)
+static var eye_line := 0.6 if OS.get_cmdline_user_args().has("--crowd-break=hip") else 0.7      # metres over their middle a blow is seen from, to 0.3 over the middle of the one struck (=hip: the old line, 0.6 to the middle)
+static var crowd_blind :=OS.get_cmdline_user_args().has("--crowd-break=blind")      # tools/crowd.gd must FAIL with it: nobody sees a blow
 var shoots_from := 16.0
 var aim_spread := 4.0
 var aim_damage := 0.6
@@ -253,6 +262,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		_sway_t = float(Figure.number_for(pick, "sway at") % 628) / 100.0
 		_next_stop = _span(_manner.get("stop_every", [10, 10]), randf())
 	draws_at = float(def.get("draws_at", 2.0))
+	_crowd = def.get("crowd", {}) if def.get("crowd") is Dictionary else {}
 	anger_time *= 0.5 + temper
 	strike_every *= 1.25 - 0.5 * temper
 	var gun_kind := str(Mods.data("weapons").get(fights_with, {}).get("kind", "melee")) if fights_with != "" else "melee"
@@ -577,6 +587,12 @@ func _physics_process(delta: float) -> void:
 				knocked = 0.5      # still tumbling, check again shortly
 		return
 
+	if _call_in >= 0.0:              # on the phone to the police (see_fight)
+		_call_in -= delta
+		if _call_in < 0.0:
+			called = true
+			Hooks.emit("crowd_called", {"entity": self, "by": _call_about, "at": _watch_at})
+
 	# Moving much faster than our own pace means something hit or threw us.
 	var pace := run_speed if scared > 0.0 or angry > 0.0 else walk_pace()
 	if flat.length() > pace + 1.5:
@@ -613,12 +629,27 @@ func _physics_process(delta: float) -> void:
 			flee_dir = (flee_dir + flee_dir.cross(Vector3.UP) * 1.5).normalized()
 		if scared <= 0.0:           # calm again: drop to a walk at once, so the slowdown is not taken for a blow
 			pace = walk_speed
+			if _call_in < 0.0:
+				called = false       # (the next fight is called in afresh)
 			_stuck = 0.0
 			_rejoin()
 		flee_dir = _keep_off(_round_heavy(flee_dir), pace, _haven != null)
 		linear_velocity = Vector3(flee_dir.x * pace, linear_velocity.y, flee_dir.z * pace)
 		angular_velocity.y = wrapf(atan2(flee_dir.x, flee_dir.z) - rotation.y, -PI, PI) * 6.0
 		walked += flat.length() * delta
+		return
+
+	if watching > 0.0:             # stood watching a fight: still, facing it (see_fight)
+		watching -= delta
+		var look := _watch_at - global_position
+		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+		if Vector2(look.x, look.z).length() > 0.2:
+			angular_velocity.y = wrapf(atan2(look.x, look.z) - rotation.y, -PI, PI) * 6.0
+		_stuck = 0.0
+		if watching <= 0.0:
+			if _call_in < 0.0:
+				called = false       # (the next fight is called in afresh)
+			_rejoin()
 		return
 
 	if minds_rain and _rain_step(delta, flat, pace):
@@ -791,7 +822,11 @@ func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
 		sleeping = false
 		_next_strike = Time.get_ticks_msec() / 1000.0 + randf_range(0.7, 1.3)      # (a moment to turn and draw before the first shot)
 		return
-	if not flees or angry > 0.0 or away > radius * (1.5 - nerve):
+	if angry > 0.0:
+		return
+	if not flees or away > radius * (1.5 - nerve):
+		if away <= radius * float(_crowd.get("looks_within", 0.0)) and knocked <= 0.0:
+			see_fight(from, by, true)        # too bold (or too far) to run, near enough to turn and look (P68)
 		return
 	if scared <= 0.0:
 		Hooks.emit("npc_scared", {"entity": self, "from": from})
@@ -799,6 +834,82 @@ func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
 	_danger = from
 	_haven = null
 	sleeping = false
+	watching = 0.0
+	reaction = "fled"
+	_runner_call(by, from)
+
+
+## One who runs from a fight or a shot, slow to anger, calls the police once clear of it: the
+## data file's "crowd"."runner_calls" seconds later (0 or left out: runners never call). P68.
+func _runner_call(by: int, at: Vector3) -> void:
+	var later := float(_crowd.get("runner_calls", 0.0))
+	if later > 0.0 and by != 0 and not called and _call_in < 0.0 and temper < float(_crowd.get("calls_below", -1.0)):
+		_call_in = later
+		_call_about = by
+		_watch_at = at
+
+
+## A fight in front of them (P68): a blow struck by a player within the data file's
+## "crowd"."sees_blow" metres, in plain sight (`loud` false; _crowd_alarm), or a shot heard
+## from too far off to run from but within "looks_within" of its noise (`loud` true;
+## hear_shot). Who does what is their nerve and temper:
+##     a blow: one who hits back ("fights_back") with temper of "joins_temper" or more goes
+##             for the player who struck it; one with nerve under "flee_below" runs;
+##     the rest (and anybody who hears a shot from far enough) stop and watch it for
+##             "watch_secs" seconds, facing it; of those, one with temper under "calls_below"
+##             calls the police about that player "call_secs" later, once (event
+##             crowd_called {entity, by, at}: mods/base/scripts/police.gd).
+## A kind with no "crowd" does none of this. Host only.
+func see_fight(at: Vector3, by: int, loud: bool) -> void:
+	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or angry > 0.0 or knocked > 0.0 or scared > 0.0 or _crowd.is_empty():
+		return
+	if not loud:
+		if fighter and by != 0 and temper >= float(_crowd.get("joins_temper", 2.0)) and bool(Rules.get_value("base:fight_back", true)):
+			Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "joined"})
+			angry = anger_time
+			foe = by
+			watching = 0.0
+			reaction = "joined"
+			sleeping = false
+			return
+		if flees and nerve < float(_crowd.get("flee_below", 0.0)):
+			Hooks.emit("npc_scared", {"entity": self, "from": at})
+			scared = randf_range(5.0, 8.0) * (1.5 - nerve)
+			_danger = at
+			_haven = null
+			watching = 0.0
+			reaction = "fled"
+			sleeping = false
+			_runner_call(by, at)
+			return
+	if watching <= 0.0:
+		Hooks.emit("npc_watching", {"entity": self, "at": at, "by": by})
+	var call := by != 0 and not called and _call_in < 0.0 and temper < float(_crowd.get("calls_below", -1.0))
+	var call_secs := float(_crowd.get("call_secs", 4.0))
+	watching = maxf(watching, maxf(_span(_crowd.get("watch_secs", [6, 10]), randf()), call_secs + 1.0 if call else 0.0))
+	_watch_at = at
+	reaction = "watched"
+	sleeping = false
+	if call:
+		_call_in = call_secs
+		_call_about = by
+
+
+## A player's blow has just landed on this one (host): everybody near enough to see it, with
+## nothing built in between, is told (see_fight). The crowd's half of a fist fight.
+func _crowd_alarm(by: int) -> void:
+	var space := get_world_3d().direct_space_state
+	for other in get_tree().get_nodes_in_group("npcs"):
+		if other == self or other.dead or other._crowd.is_empty():
+			continue
+		if other.global_position.distance_to(global_position) > float(other._crowd.get("sees_blow", 0.0)):
+			continue
+		# Eye to chest: a line at the hip (as _alarm's) met a pub's tables and counter and hid
+		# five of fifteen people standing round a fight in it (tools/crowd_fight.gd).
+		var q := PhysicsRayQueryParameters3D.create(other.global_position + Vector3.UP * eye_line, global_position + Vector3.UP * (0.0 if eye_line < 0.7 else 0.3), 1, [get_rid(), other.get_rid()])
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or not (hit.collider is StaticBody3D):      # (as _alarm: a car or a person in between hides little)
+			other.see_fight(global_position, by, false)
 
 
 ## Somebody near was killed or run down, in plain sight: they run from the place, as from
@@ -816,6 +927,8 @@ func see_harm(at: Vector3) -> void:
 	_danger = at
 	_haven = null
 	sleeping = false
+	watching = 0.0
+	reaction = "fled"
 
 
 ## This one has just been killed or knocked down: everybody near enough to see it, with
@@ -927,6 +1040,8 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		if by_hand and multiplayer.is_server():
 			_alarm()                 # (floored by a blow: a gun is heard instead, hear_shot)
 	Hooks.emit("npc_hurt", {"entity": self, "by": by, "amount": amount})
+	if by_hand and by != 0 and multiplayer.is_server() and not crowd_blind:
+		_crowd_alarm(by)
 	if health <= 0.0 or fatal:
 		_die(by)
 	elif by != 0:

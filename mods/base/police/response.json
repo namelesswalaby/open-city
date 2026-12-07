@@ -1,5 +1,5 @@
 {
-  "shoot_level": 2,
+  "shoot_level": 2, "called_heat": 1.0,
   "level_at": [1, 2, 6, 14, 26], "heat_most": 30, "cool": 0.15,
   "lose_seconds": [6, 8, 12, 18, 30], "sight": 70,
   "roadblock": { "from_level": 3, "from_speed": 12, "every": 25, "ahead": [60, 150], "on_road": 10, "cars": 2, "gap": 4.6, "clear_of": 10, "lasts": 45 },

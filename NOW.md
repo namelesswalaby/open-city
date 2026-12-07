@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 4 · pool P67: Car damage against the bar (the seed, 11:24). Crash each class of car at 10, 20 and 40 m/s into a wa ... · the files its item names · since 2026-12-07 11:24
-- Mac 3 · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and a gunfight on a busy pavement, at the p ... · the files its item names · since 2026-12-07 11:26
 - Mac 6 · pool P69: Gore and ragdolls against the bar (the seed, 11:53). Every weapon against a person standing, running ... · the files its item names · since 2026-12-07 11:55
 - Mac 2 · item 168: a play overlay (F3) and a play log (F8 marks), tools/playlog.py · core/ (a new play-info script, the HUD's FPS line, a hook in main.gd), tools/playlog.py · since 2026-12-07 12:00
 - PC · pool P63: Stanehollow's last steps and its station by picture (Claudia, 09:55). Walk the remaining steps of Ad ... · the files its item names · since 2026-12-07 11:58

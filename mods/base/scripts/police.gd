@@ -45,6 +45,8 @@ extends Node
 ##                                    a line may add "every": seconds between new units at that level
 ##                                    (instead of reinforce_every), so a high level fills up sooner
 ##     "shoot_level": 2               from this level they use their weapons; below it they only arrest
+##     "called_heat": 1.0             somebody who watched a fight called it in: the player is at this heat
+##                                    at least (see _called; 0: calls do nothing)
 ##     "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5
 ##                                    an officer on foot this close (metres) to someone moving slower
 ##                                    than this (m/s), for this long, has caught them
@@ -157,6 +159,7 @@ func _ready() -> void:
 		var who = info.get("entity")
 		if who != null and who.has_meta("police_unit"):
 			stats["shots"] += 1)
+	Hooks.on("crowd_called", _called)
 	Net.shared_changed.connect(_on_shared)
 
 
@@ -194,6 +197,26 @@ func _on_crime(info: Dictionary, crime: Dictionary) -> void:
 	_last_crime[by] = _now()
 	stats["crimes"] += 1
 	Hooks.emit("crime_committed", {"by": by, "crime": crime, "heat": heat[by]})
+
+
+## Somebody watching a fight has called the police about a player (core/npc.gd see_fight, P68).
+## The response file's "called_heat" (1.0: the first level) is the least heat that player is at
+## afterwards: a call does not add to what they have done, it makes sure somebody comes, and
+## holds their heat as a fresh crime does. 0: calls do nothing. --crowd-break=nocall ignores
+## calls (tools/crowd.gd must FAIL).
+var calls_ignored := OS.get_cmdline_user_args().has("--crowd-break=nocall")
+func _called(info: Dictionary) -> void:
+	var by := int(info.get("by", 0))
+	if not multiplayer.is_server() or by == 0 or calls_ignored or float(Rules.get_value("base:police", 1.0)) <= 0.0:
+		return
+	var least := float(response.get("called_heat", 1.0))
+	if least <= 0.0:
+		return
+	stats["calls"] = int(stats.get("calls", 0)) + 1
+	_last_crime[by] = _now()
+	if float(heat.get(by, 0.0)) < least:
+		heat[by] = least
+		Hooks.emit("crime_committed", {"by": by, "crime": {"name": "Called in", "event": "crowd_called", "heat": least}, "heat": least})
 
 
 ## How far a witness and the police see, as a share, by the weather (Iteration 287, Part 8, rule W9;
