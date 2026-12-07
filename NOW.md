@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- PC 2 · item 61, the mill's dress from the reference and its store walked into · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 22:50
 - Mac 2 · item 82, the city's story step 9: a block's dress from its district · core/block_scene.gd, core/districts.gd, core/city.gd, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:43
 - Mac 5 · item 97, the metro L4: the ground opened (mouth, portal, stand-in station) · core/square.gd, core/lines.gd, core/blocks/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:38
 - Mac 3 · item 106, player homes H10: the houseboat that moves · core/homes/, core/aboard (if any), core/vehicle, mods/base/vehicles/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:25
@@ -292,7 +293,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 60. [vera] **Check Windows 90 (2026-12-06 22: 33): the mill village from walaby's reference: the dam dead straight, ...** (pushed 22:33, 2f22394; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2f22394`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-61. [bea] (alongside) **The mill's dress from the reference, and its store walked into** (Windows 90's "not made", Part 4 item 5; walaby's reference photographs, 2026-12-06 21:20; queued by Claudia 22:40). Not made yet from the reference: the porch's ramps, millstones set about as garden stones, a timber deck and boardwalk with rails, the gravel yard's wear. Make them, shapes and colours only, nothing named or lettered from the photographs. Then Part 4 item 5: the store walked into (one room, a counter, shelves). Block checks as for any block and pictures. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
 
 51. [bea] **Stanehollow, step 3: `stone_row`, on its seven squares** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 3; queued by Claudia 21:10). After item 49. One scene on `[70,54]`, `[73,54]`, `[73,55]`, `[71,53]`, `[72,53]`, `[71,56]`, `[72,56]`, turned to face its street: two rows of six stone cottages, walled back yards, sheds, washing. The block items' check (loads, solids, a door, a person through it) and a picture from the street. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
