@@ -273,6 +273,8 @@ about to rebuild the map"):
 
 
 
+162. [vera] **Check Iteration 351 (2026-12-07 12: 16): gore and ragdolls in the places a fight happens: running, on ...** (pushed 12:16, 3a209f9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 3a209f9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 163. [vera] **Check Iteration 350 (2026-12-07 12: 11): car damage against the bar, every class: two missed blows mended** (pushed 12:12, d9d9af1; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d9d9af1`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
@@ -439,6 +441,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+
+40. [vera] **Check Windows 125 (2026-12-07 12: 13): sunrise, noon and sunset across the palette: the dusk sky lights ...** (pushed 12:15, 7cc3b50; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7cc3b50`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 41. [vera] **Check Windows 124 (2026-12-07 11: 59): cars at night and in rain: brake lights, headlight beams in the ...** (pushed 12:00, d11f4af; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d11f4af`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
