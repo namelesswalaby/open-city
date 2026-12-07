@@ -92,6 +92,17 @@ const TAKE_LOOKS := 12          # ...out of this many, the farthest first, looke
 var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
 var free_in_view := OS.get_cmdline_user_args().has("--hours-free-in-view")
 
+# Cruisers by the hour (Iteration 266, Part 5, T7): of the traffic's cars, hours/police.json's
+# "cruisers" at the clock's hour are patrol cars (its "cruiser" vehicle), out of the Traffic
+# rule's number, not on top of it. The whole part of the share is always out; the part of one
+# is the odds of one more, settled again only when the last patrol has left (not every tick).
+# None with the Police rule at 0 or the rule base:town_hours off (today's game had no patrol).
+# The police script makes a patrol that sees a crime the first unit of the response.
+# Break for tools/hours.gd --hours=police: --hours-no-cruisers (the curve ignored: none).
+var PATROL_CAR := "base:police_car"
+var no_cruisers := OS.get_cmdline_user_args().has("--hours-no-cruisers")
+var _patrol_roll := randf()
+
 var walkers: Array = []         # [{node, from, age}]
 var on_foot: Array = []         # drivers put out of their cars: people on foot who are not counted against the pedestrians rule
 var cars: Array = []            # [{node, a, b, from, wait}]
@@ -115,6 +126,7 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 
 func _ready() -> void:
 	Hooks.on("driver_put_out", _took_to_the_street)
+	PATROL_CAR = str(Hours.file("police").get("cruiser", PATROL_CAR))
 	if not reach_old:
 		var file: Dictionary = Mods.data_by_id("traffic").get("base:reach", {})
 		for key in reach:
@@ -124,6 +136,39 @@ func _ready() -> void:
 ## A radius of reach.json at the speed the fastest player is going.
 func _r(key: String) -> float:
 	return float(reach[key]) + float(reach["ahead_secs"]) * minf(anchor_speed, float(reach["most_speed"]))
+
+
+## The patrol cars among the traffic now.
+func patrols() -> Array:
+	return cars.filter(func(c): return is_instance_valid(c["node"]) and c["node"].has_meta("patrol")).map(func(c): return c["node"])
+
+
+## How many of the traffic's cars are to be patrols at the clock's hour (see PATROL_CAR above).
+func cruisers_wanted() -> int:
+	if no_cruisers or not Hours.keeps() or float(Rules.get_value("base:police", 1.0)) <= 0.0:
+		return 0
+	var share := maxf(0.0, Hours.share("police", "cruisers", float(Rules.get_value("base:time_of_day", 13.0))))
+	var out := not patrols().is_empty()
+	if _had_patrol and not out:
+		_patrol_roll = randf()          # the last patrol has left: the odds are settled again
+	_had_patrol = out
+	var n := int(floor(share)) + (1 if _patrol_roll < share - floor(share) else 0)
+	stats["cruisers_wanted"] = n
+	stats["cruisers"] = patrols().size()
+	return n
+
+
+var _had_patrol := false
+
+
+## A patrol taken out of the traffic by the police (it answers a crime now): no longer one of
+## the traffic's cars, so it is neither driven nor put away from here, and a new one may come.
+func let_go(node: Node) -> void:
+	for c in cars.duplicate():
+		if c["node"] == node:
+			cars.erase(c)
+	if is_instance_valid(node) and node.is_in_group("patrols"):
+		node.remove_from_group("patrols")
 
 
 ## Takes a traffic car off the road: at once when no player can see it, or faded out on
@@ -339,6 +384,15 @@ func _keep_population(main: Node) -> void:
 		room += city.corner_flat(s[0]).distance_to(city.corner_flat(s[1]))
 	want_cars = mini(want_cars, int(room / CAR_SPACING))
 	stats["cars_wanted"] = want_cars          # the rule, or what the roads nearby have room for
+	# A patrol wanted and the traffic full (T7): the farthest car nobody can see makes room for it.
+	if want_cars > 0 and cars.size() >= want_cars and patrols().size() < cruisers_wanted() and Mods.defs.has(PATROL_CAR):
+		var ordinary := cars.filter(func(c): return not c["node"].has_meta("patrol"))
+		ordinary.sort_custom(func(x, y): return _nearest(x["node"].global_position, anchors) > _nearest(y["node"].global_position, anchors))
+		for c in ordinary.slice(0, TAKE_LOOKS):
+			if _in_view(main, c["node"].global_position) == INF:
+				_retire(main, c)
+				stats["made_room_for_patrol"] = int(stats.get("made_room_for_patrol", 0)) + 1
+				break
 	parts["roads near (%d)" % segments.size()] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	if cars.size() < want_cars and not segments.is_empty() and not car_kinds.is_empty():
@@ -372,7 +426,15 @@ func _keep_population(main: Node) -> void:
 			# A vehicle's front is +Z, so look "backwards" along the road.
 			var xform := Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at)
 			var colour := "#" + Color.from_hsv(randf(), randf_range(0.2, 0.7), randf_range(0.4, 0.9)).to_html(false)
-			var node: Node = main.spawn_entity({"id": _pick_kind(car_kinds), "xform": xform, "color": colour, "transient": true, "fade_in": float(reach["fade_in"])})
+			var patrol := patrols().size() < cruisers_wanted() and Mods.defs.has(PATROL_CAR)
+			var spec := {"id": PATROL_CAR if patrol else _pick_kind(car_kinds), "xform": xform, "transient": true, "fade_in": float(reach["fade_in"])}
+			if not patrol:
+				spec["color"] = colour
+			var node: Node = main.spawn_entity(spec)
+			if node and patrol:
+				node.set_meta("patrol", true)
+				node.add_to_group("patrols")
+				stats["cruisers_sent"] = int(stats.get("cruisers_sent", 0)) + 1
 			if node:
 				var seen: Dictionary = stats.get("car_kinds", {})      # how many of each kind have been sent out
 				seen[node.def_id] = int(seen.get(node.def_id, 0)) + 1

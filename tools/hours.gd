@@ -70,6 +70,18 @@ extends Node
 ##   night     no more than two cars at 03:00 once settled
 ## Breaks (on the host): --hours-flat (the curve ignored: wanted, rush and night must fail) and
 ## --hours-free-in-view (those over the number retired at once, faded where seen: in view must fail).
+##
+## --hours=police (T7, cruisers among the traffic and a patrol adopted), host only:
+##     -- --host --hours=police --port=N                (ends HOURS: PASS or FAIL)
+##   wanted    cruisers wanted at 00, 02, 13 and 22, with the odds' roll set either side: the
+##             whole part of the share plus one if the roll is under its part of one, summed here
+##             from the file's text
+##   02:00     a patrol car among the traffic, the cars no more than the hour wants (within the rule)
+##   seen      a window broken 20 m from the cruiser, nobody within 25 m: heat
+##   unseen    the cruisers gone, the same 20 m from an ordinary car: no heat
+##   sooner    the adopted patrol is there (within reach, or its crew out) sooner than a unit sent
+##             for the same level with no patrol about
+## Break: --hours-no-cruisers (the cruisers' curve ignored: wanted, 02:00, seen and sooner fail).
 
 const Hours := preload("res://core/hours.gd")
 const People := preload("res://core/people.gd")
@@ -95,6 +107,9 @@ func run(m: Node) -> void:
 		return
 	if OS.get_cmdline_user_args().has("--hours=traffic"):
 		await _traffic()
+		return
+	if OS.get_cmdline_user_args().has("--hours=police"):
+		await _police()
 		return
 	var mode := ""
 	for arg: String in OS.get_cmdline_user_args():
@@ -752,6 +767,163 @@ func _traffic_answer(n: int) -> void:
 
 func _pause(s: float) -> void:
 	await get_tree().create_timer(s).timeout
+
+
+# --- step T7: cruisers among the traffic, and a patrol adopted ---------------------------------
+
+## Is a unit for the host's player there: its vehicle within reach of them, or its crew out?
+func _unit_there(police: Node, me: Node3D, dismounts_before: int) -> bool:
+	if int(police.stats.get("dismounts", 0)) > dismounts_before:
+		return true
+	for u in police.units:
+		if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(me.global_position) <= float(police.response.get("dismount_at", 14.0)) + 2.0:
+			return true
+	return false
+
+
+## Waits (at most `most` s) until a unit is there; returns how long it took, or INF.
+func _time_to_unit(police: Node, me: Node3D, most: float) -> float:
+	var before := int(police.stats.get("dismounts", 0))
+	var t := 0.0
+	while t < most:
+		await _pause(0.1)
+		t += 0.1
+		if _unit_there(police, me, before):
+			return t
+		if fmod(t + 0.001, 1.0) < 0.1:
+			var where: Array = []
+			for u in police.units:
+				if is_instance_valid(u["node"]):
+					where.append("%.1f m at %.1f m/s, in %d" % [u["node"].global_position.distance_to(me.global_position), u["node"].linear_velocity.length(), int(u["crew_in"])])
+			print("HOURS police: %.0f s: %s" % [t, ", ".join(where)])
+	return INF
+
+
+## People (not in a car) within `r` of `at`.
+func _people_near(at: Vector3, r: float) -> int:
+	var n := 0
+	for body: Node3D in get_tree().get_nodes_in_group("npcs"):
+		if is_instance_valid(body) and not body.dead and body.global_position.distance_to(at) <= r:
+			n += 1
+	return n
+
+
+## Stands the host's player 20 m to one side of `car`, on the ground, and breaks a window there
+## (the vandalism event, nobody's thing). Returns the heat it added.
+func _break_window_by(police: Node, me: Node3D, car: Node3D, side: float) -> Array:
+	var right: Vector3 = car.global_transform.basis.x * Vector3(1, 0, 1)
+	right = right.normalized() if right.length() > 0.01 else Vector3.RIGHT
+	var spot: Vector3 = car.global_position + right * 20.0 * side
+	me.global_position = main.ground(Vector3(spot.x, car.global_position.y + 1.0, spot.z))
+	me.set("velocity", Vector3.ZERO)
+	var d := me.global_position.distance_to(car.global_position)
+	var people := _people_near(me.global_position, 25.0)
+	var before := float(police.heat.get(1, 0.0))
+	var pane := Node3D.new()          # (nobody's window: not spawned by a player; the hooks' mods want a thing)
+	pane.name = "Window"
+	main.add_child(pane)
+	pane.global_position = me.global_position
+	Hooks.emit("prop_broken", {"entity": pane, "cause": null, "by": 1})
+	pane.queue_free()
+	return [float(police.heat.get(1, 0.0)) - before, d, people]
+
+
+func _police() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.has("--hours-no-cruisers"):
+		print("HOURS: the break: --hours-no-cruisers (the cruisers' curve ignored)")
+	_read_text()
+	var curve: Array = text.get("police", {}).get("cruisers", [])
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var police: Node = Hooks.get_node("base_police")
+	var me: Node3D = main.local_player()
+	Rules.set_value("base:police", 1)
+	Rules.set_value("base:pedestrians", 0)       # nobody about
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:traffic", RULE_CARS)
+	me.position = main.ground(Vector3(38, 1.0, 38))
+	main.city.refresh()
+
+	# wanted: the whole part always, the part of one by the odds (the roll set here, to read both sides)
+	var said: Array = []
+	var right := curve.size() > 0
+	for h: float in [0.0, 2.0, 13.0, 22.0]:
+		Rules.set_value("base:time_of_day", h)
+		var s := _own(curve, h)
+		for roll: float in [0.0, 0.999]:
+			ambient._patrol_roll = roll
+			var own := int(floor(s)) + (1 if roll < s - floor(s) else 0)
+			var got: int = ambient.cruisers_wanted()
+			right = right and got == own
+			said.append("%02d:00 roll %.3f %d/%d" % [int(h), roll, got, own])
+	_verdict("cruisers wanted", right, "wanted by the script / summed from the file's text: " + ", ".join(said))
+
+	# a cruiser among the traffic at 02:00, the cars within the rule
+	Rules.set_value("base:time_of_day", 2.0)
+	ambient._patrol_roll = 0.0
+	var t := 0.0
+	while ambient.patrols().is_empty() and t < 60.0:
+		await _pause(0.5)
+		t += 0.5
+	await _settle(ambient, 20.0)
+	var patrols: Array = ambient.patrols()
+	var cars_by_hour := int(ambient.stats.get("cars_by_hour", -1))
+	_verdict("cruiser at 02:00", patrols.size() >= 1 and ambient.cars.size() <= cars_by_hour and cars_by_hour <= RULE_CARS,
+		"%d patrol car(s) among %d traffic cars after %.1f s (the hour wants %d cars, the rule %d; %d sent, %d made room)" % [patrols.size(), ambient.cars.size(), t, cars_by_hour, RULE_CARS, int(ambient.stats.get("cruisers_sent", 0)), int(ambient.stats.get("made_room_for_patrol", 0))])
+
+	# a window broken 20 m from the cruiser with nobody about: heat
+	var t_adopt := INF
+	if not patrols.is_empty():
+		var car: Node3D = patrols[0]
+		var got: Array = _break_window_by(police, me, car, 1.0)
+		_verdict("seen by the cruiser", got[0] > 0.0 and got[1] <= 25.0 and got[2] == 0,
+			"heat %+.1f for a window broken %.1f m from the cruiser with %d people within 25 m" % [got[0], got[1], got[2]])
+		# the patrol is the first unit, from where it is
+		t_adopt = await _time_to_unit(police, me, 40.0)
+		print("HOURS police: adopted %d, a unit there after %.1f s; %s" % [int(police.stats.get("adopted", 0)), t_adopt, ", ".join(police.stats["when"].slice(-4))])
+	else:
+		_verdict("seen by the cruiser", false, "no cruiser to stand by")
+
+	# the slate cleaned, the cruisers gone: the same window, nobody saw
+	police.heat.clear()
+	police._crime_at.clear()
+	ambient.no_cruisers = true
+	for p in ambient.patrols():
+		ambient.let_go(p)
+		p.queue_free()
+	t = 0.0
+	while not police.units.is_empty() and t < 15.0:
+		await _pause(0.5)
+		t += 0.5
+	await _pause(0.5)
+	var any_car: Node3D = null
+	for c in ambient.cars:
+		if is_instance_valid(c["node"]):
+			any_car = c["node"]
+	if any_car != null:
+		var got: Array = _break_window_by(police, me, any_car, 1.0)
+		var patrols_left := get_tree().get_nodes_in_group("patrols").size()
+		_verdict("unseen with the cruiser gone", got[0] == 0.0 and got[2] == 0 and patrols_left == 0 and police.units.is_empty(),
+			"heat %+.1f for a window broken %.1f m from an ordinary car, %d people within 25 m, %d patrols, %d units (%s)" % [got[0], got[1], got[2], patrols_left, police.units.size(), str(police.stats.get("last_unseen", ""))])
+	else:
+		_verdict("unseen with the cruiser gone", false, "no traffic car to stand by")
+
+	# a unit sent, for the same level, with no patrol about
+	police.heat.clear()
+	police._crime_at.clear()
+	await _pause(0.6)
+	police.heat[1] = 1.5
+	police._last_crime[1] = police._now()
+	var adopted_before := int(police.stats.get("adopted", 0))
+	var t_sent: float = await _time_to_unit(police, me, 60.0)
+	_verdict("adopted sooner", t_adopt < t_sent and int(police.stats.get("adopted", 0)) == adopted_before and adopted_before >= 1,
+		"the adopted patrol was there after %.1f s, a unit sent after %.1f s (%d adopted in all)" % [t_adopt, t_sent, int(police.stats.get("adopted", 0))])
+	police.heat.clear()
+	if fails == 0:
+		print("HOURS: PASS (%d verdicts)" % verdicts)
+	else:
+		print("HOURS: FAIL (%d of %d verdicts)" % [fails, verdicts])
+	main.quit_quietly()
 # --- step T4: where people are (the draw and the evening) --------------------------------------
 
 const SHOPS := ["base:shops", "base:retail", "base:stanehollow_shops"]

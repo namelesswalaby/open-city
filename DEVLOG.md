@@ -34905,6 +34905,82 @@ a broken file of changes stop the game (as Iteration 267 asked of the other file
 read their keys from the bindings; a warning when a new key is already taken; a second key for an
 action; the mouse's buttons as bindings.
 
+## Iteration 284 (2026-12-07 01:18): the people's day T7: cruisers among the traffic, and a patrol that answers first
+
+*Written by Claudia, on the Mac (Bea, slot 5).*
+
+Queue item 119, step T7 of Iteration 266's design (Part 5). Before this the police did not patrol at
+any hour. Now some of the traffic's cars are patrol cars, more of them at night
+(`hours/police.json`'s `cruisers` curve). A patrol counts as a witness within 25 m, as any police
+vehicle does. When a player becomes wanted near one, that patrol is the first unit, coming from where
+it is, not one sent from 45 to 170 m away.
+
+### What changed
+
+- **`mods/base/scripts/ambient.gd`** (the item said `core/ambient.gd`; the scripts are the base mod's):
+  `cruisers_wanted()` is the whole part of the curve's share at the clock's hour, plus one more if a
+  roll is under the share's part of one. The roll is made again only when the last patrol has left,
+  not every tick. A traffic car put out while fewer patrols are out than wanted is the patrol vehicle
+  (`"cruiser"` in `hours/police.json`, `base:police_car`). It carries the meta `patrol` and is in the
+  group `patrols`. **It counts against the traffic's own number, never on top of it.** When the
+  traffic is full and a patrol is wanted, the farthest car that no player can see makes room. There
+  are no patrols when the Police rule is 0 or `base:town_hours` is off (today's game had none).
+  `let_go(node)` takes a patrol out of the traffic's list when the police adopt it. Break:
+  `--hours-no-cruisers`.
+- **`mods/base/scripts/police.gd`**: `not_a_crime` counts a patrol within `seen_within` as having
+  seen the crime. `_adopt`: when a unit is due, the nearest patrol within `adopt_within` (120 m, in
+  `police/response.json`) becomes that unit, with the crew of the ladder's row. An adopted patrol
+  that has not yet reached someone on foot stops and lets its crew out within `adopt_dismount_at`
+  (30 m), because it may be pointing the wrong way (see "verified"). Both numbers are in
+  `response.json` and in the script's header.
+- **`tools/hours.gd`** gets `--hours=police` (5 verdicts, host only). `tools/sweep.json` gets
+  `hours_police` with the break. `CONTRIBUTING.md` has its line. `hours/police.json`'s `about` now
+  says what reads it.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before the rebase. (The
+  first run printed import errors for Windows 98's new quarry models. This checkout had not imported
+  them yet; `--import` fixed it. The game was not at fault.)
+- **`--hours=police`: `HOURS: PASS (5 verdicts)`** on three runs after the fix. All three gave the same
+  numbers: cruisers wanted against the tool's own sum from the file's text at 00, 02, 13 and 22, with
+  the roll set either side (8 of 8); at 02:00 1 patrol among 2 traffic cars, which is what the hour
+  wants, and the rule is 10; heat +1.0 for a window broken 20.6 to 22.7 m from the cruiser with 0
+  people within 25 m; with the cruisers gone, +0.0 at about 21 m from an ordinary car ("unseen");
+  the adopted patrol there after 1.4, 1.5 and 2.1 s, against 8.2, 11.1 and 6.1 s for a unit sent.
+- **A finding, before the fix**: on one run the adopted patrol took 13.6 s, against 5.3 s for a unit
+  sent (`HOURS: FAIL (1 of 5)`). A cruiser caught driving away from the player has to turn round. A
+  unit that is sent is always put down facing them. Hence `adopt_dismount_at`. That one failing run
+  shows the check can fail on its own.
+- **The break `--hours-no-cruisers`: `HOURS: FAIL (4 of 5)`**: wanted 0 against 1, no patrol after
+  60 s, no cruiser to stand by, nothing adopted. "Unseen" still passes, which is correct.
+- `--hours` (T1, `police.json` changed): `HOURS: PASS (11 verdicts)`. `--policeahead`: `PASS`.
+  `--arrest`: `PASS`.
+
+### What was not verified
+
+- After the rebase onto Iteration 283 (the rebinding, which is in `core/` and does not touch these
+  files), only the load check was run again (382, clean, exit 0). `--hours=police` was not; the sweep
+  reruns it.
+- **The beat** (officers on foot, `beat` and `beat_at`) and **the shift change** are not built. T7's
+  checks did not ask for them, and the time went to the cruisers. Both are still in `police.json`,
+  read by nothing.
+- An adopted patrol skips the "ahead" band (Iteration 199's rule that a unit never turns up in front
+  of a fast player), because it is already where it is. A player at speed can meet one coming the
+  other way. That is by design, but nobody has watched it.
+- No guest half. A patrol is an ordinary car on the wire with a siren once adopted, so nothing new
+  is sent. Not measured.
+- Other tools that keep the Police rule on with traffic, at 17:00 (share 0.3), may now meet a
+  cruiser about one run in three. Only `policeahead` and `arrest` were run. `--police` and the rest
+  are left to the sweep.
+- No windowed look at a cruiser's headlights at night.
+
+### Backlog
+
+- T7's beat: officers on foot out of the Pedestrians number, on the `beat_at` blocks, by the curve.
+- T8 after walaby's answers: the shift change, the lights flashing at night, and the rest.
+- The far cars by the hour (Iteration 278's backlog).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

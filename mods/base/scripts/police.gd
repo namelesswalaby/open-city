@@ -43,6 +43,10 @@ extends Node
 ##     "remount_beyond": 40           the quarry this far from the vehicle: the crew near it get back in
 ##     "bail_at": 0.4                 a vehicle with less than this share of its health left is abandoned
 ##     "reinforce_every": 5           seconds between new units for one player
+##     "adopt_within": 120            a patrol among the traffic (hours/police.json's "cruisers", ambient.gd)
+##                                    this near the player is the next unit, from where it is (T7)
+##     "adopt_dismount_at": 30        such a patrol, until it first reaches someone on foot, stops and its
+##                                    crew get out this near them (it may be pointing away)
 ##     "arrive_from": 45, "arrive_within": 170, "clear_of": 15
 ##                                    a unit turns up on a road at least and at most this far away,
 ##                                    and not within clear_of metres of any vehicle or wreck
@@ -181,6 +185,10 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var at: Vector3 = doer.global_position
 	for u in units:
 		if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(at) <= within:
+			return ""
+	for car in get_tree().get_nodes_in_group("patrols"):     # a patrol among the traffic (ambient.gd, T7)
+		if is_instance_valid(car) and not car.wrecked and car.global_position.distance_to(at) <= within:
+			stats["patrol_saw"] = int(stats.get("patrol_saw", 0)) + 1
 			return ""
 	var skip: Array = []
 	for n in [doer, doer.get("vehicle"), thing]:
@@ -419,6 +427,8 @@ func _manage_units(main: Node, strength: float) -> void:
 		var p: Node3D = main.players.get_node_or_null(str(peer))
 		if p == null:
 			continue
+		if _adopt(peer, p, row):
+			continue
 		var at = _arrival_point(main, peer, p.global_position)
 		if at == null:
 			continue
@@ -436,6 +446,33 @@ func _manage_units(main: Node, strength: float) -> void:
 			stats["arrivals"].append(at)
 			stats["when"].append("sent %.1f s" % (Time.get_ticks_msec() / 1000.0))
 			_last_unit[peer] = _now()
+
+
+## A patrol among the traffic (ambient.gd, T7) within "adopt_within" metres of the player is the
+## next unit, from where it is, instead of one sent from 45 to 170 m off: the nearest, if any.
+## Its crew is the row's. True if one was taken.
+func _adopt(peer: int, p: Node3D, row: Dictionary) -> bool:
+	var reach := float(response.get("adopt_within", 120.0))
+	var best: Node3D = null
+	for car: Node3D in get_tree().get_nodes_in_group("patrols"):
+		if not is_instance_valid(car) or car.wrecked or car.flooded or int(car.driver_id) != 0:
+			continue
+		var d := car.global_position.distance_to(p.global_position)
+		if d <= reach and (best == null or d < best.global_position.distance_to(p.global_position)):
+			best = car
+	if best == null:
+		return false
+	var ambient: Node = Hooks.get_node_or_null("base_ambient")
+	if ambient != null and ambient.has_method("let_go"):
+		ambient.let_go(best)
+	best.remove_from_group("patrols")
+	best.autopilot = true
+	best.siren = true
+	units.append({"node": best, "target": peer, "row": row, "crew_in": int(row.get("crew", 2)), "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": _now(), "met": false, "adopted": true})
+	stats["adopted"] = int(stats.get("adopted", 0)) + 1
+	stats["when"].append("adopted %.1f s" % (Time.get_ticks_msec() / 1000.0))
+	_last_unit[peer] = _now()
+	return true
 
 
 func _full_health(car: Node) -> float:
@@ -580,7 +617,12 @@ func _drive(main: Node, delta: float) -> void:
 		# Near someone on foot, or beside a car that has stopped: stop and get out.
 		var quarry_car = p.vehicle if p.in_car and is_instance_valid(p.vehicle) else null
 		var stopped: bool = quarry_car == null or quarry_car.linear_velocity.length() < 2.0
-		if stopped and dist < (float(response["dismount_at"]) if quarry_car == null else 9.0):
+		# (A patrol adopted where it was, not yet at them, may be pointing away: near enough, its
+		# crew get out and run rather than turn it round. "adopt_dismount_at", T7.)
+		var get_out := float(response["dismount_at"]) if quarry_car == null else 9.0
+		if quarry_car == null and u.get("adopted", false) and not u.get("met", false):
+			get_out = maxf(get_out, float(response.get("adopt_dismount_at", 30.0)))
+		if stopped and dist < get_out:
 			v.in_throttle = 0.0
 			v.in_steer = 0.0
 			v.in_brake = 1.0
