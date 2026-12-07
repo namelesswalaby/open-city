@@ -590,6 +590,10 @@ func _ready() -> void:
 			var qs_tool: Node = load("res://tools/quarry_station.gd").new()
 			add_child(qs_tool)
 			qs_tool.run(self)
+		elif arg == "--quarryride":      # check, both halves: the quarry branch as one ride from Yards, speeds by stretch, doors, what a train meets, the cut at the face, a guest's trains (tools/quarry_ride.gd; L10), then quit
+			var qr_tool: Node = load("res://tools/quarry_ride.gd").new()
+			add_child(qr_tool)
+			qr_tool.run(self)
 		elif arg == "--tunnel-look":     # check: the metro tunnel's look, its bays, its portal; pictures with a window (tools/tunnel_look.gd; the PC's P3), then quit
 			var tl_tool: Node = load("res://tools/tunnel_look.gd").new()
 			add_child(tl_tool)

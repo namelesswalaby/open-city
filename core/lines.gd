@@ -51,6 +51,8 @@ func setup(records: Array, kinds: Dictionary) -> void:
 	list.clear()
 	faults.clear()
 	_under.clear()
+	_over.clear()
+	_over_made = false
 	for rec in records:
 		if not rec is Dictionary:
 			faults.append("a line that is not a record: %s" % str(rec).left(60))
@@ -70,6 +72,140 @@ func setup(records: Array, kinds: Dictionary) -> void:
 				var half := float(box["inside_width"]) / 2.0
 				var r := Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z))).grow(half)
 				_under.append([name, a, b, half, float(box["clear"]), float(box["roof"]), r, line["dist"][n], line["dist"][n + 1]])
+	_join()
+
+
+## L10, one ride (DEVLOG, Iteration 228, L10; the quarry branch, Windows 100): a line whose first
+## place is another line's last place (within JOIN_GAP in x and z, and in height), of the same kind,
+## carries on from it. The trains run them as one ride, named by the first: the Ditch Line's trains
+## go on past College Hill to Stanehollow Quarry, each stretch at its own record's speed, at the
+## first record's headway. The records stay as they are for everything else (drawn, the boxes, the
+## stations' scenes, the map); `rides` is what core/trains.gd runs. A line with nothing after it is
+## its own ride (the same dictionary as its record).
+const JOIN_GAP := 0.5
+## ride name -> a line's dictionary (as `list`'s) with "parts" (the records' names, in order) and
+## "speeds" ([[from metres, to metres, m/s], ...] along the ride, one a record).
+var rides: Dictionary = {}
+## record name -> the ride it is run in.
+var ride_of: Dictionary = {}
+
+
+func _join() -> void:
+	rides.clear()
+	ride_of.clear()
+	var next: Dictionary = {}           # record -> the record that carries on from its end
+	var after: Dictionary = {}          # record -> the record it carries on from
+	var unjoined := OS.get_cmdline_user_args().has("--quarryride-break=join")    # (the made fault: tools/quarry_ride.gd must FAIL)
+	for a: String in ([] if unjoined else list.keys()):
+		var end: Vector3 = list[a]["run"][list[a]["run"].size() - 1]
+		for b: String in list:
+			if b == a or after.has(b) or next.has(a) or list[b]["kind"] != list[a]["kind"]:
+				continue
+			var p: Vector3 = list[b]["run"][0]
+			if Vector2(p.x - end.x, p.z - end.z).length() <= JOIN_GAP and absf(p.y - end.y) <= JOIN_GAP:
+				next[a] = b
+				after[b] = a
+	for a: String in list:
+		if after.has(a):
+			continue
+		var parts: Array = [a]
+		while next.has(parts[-1]) and not next[parts[-1]] in parts:
+			parts.append(next[parts[-1]])
+		var first: Dictionary = list[a]
+		if parts.size() == 1:
+			first["parts"] = parts
+			first["speeds"] = [[0.0, float(first["length"]), float(first["speed"])]]
+			rides[a] = first
+			ride_of[a] = a
+			continue
+		var run := PackedVector3Array()
+		var dist := PackedFloat32Array()
+		var lie: Array = []
+		var stations: Array = []
+		var speeds: Array = []
+		for name: String in parts:
+			var line: Dictionary = list[name]
+			var base := run.size() - 1 if run.size() > 0 else 0       # (the joint is one place, not two)
+			var from_m := dist[dist.size() - 1] if dist.size() > 0 else 0.0
+			var lrun: PackedVector3Array = line["run"]
+			for n in lrun.size():
+				if n == 0 and run.size() > 0:
+					continue
+				var v := lrun[n]
+				dist.append(0.0 if run.is_empty() else dist[dist.size() - 1] + Vector2(v.x - run[run.size() - 1].x, v.z - run[run.size() - 1].z).length())
+				run.append(v)
+			for span: Array in line["lie"]:
+				lie.append([span[0], int(span[1]) + base, int(span[2]) + base])
+			for s: Dictionary in line["stations"]:
+				var t := s.duplicate()
+				t["at"] = int(s["at"]) + base
+				t["dist"] = dist[int(t["at"])]
+				t["line"] = name
+				stations.append(t)
+			speeds.append([from_m, dist[dist.size() - 1], float(line["speed"])])
+			ride_of[name] = a
+		var ride := first.duplicate()
+		ride.merge({"run": run, "dist": dist, "length": dist[dist.size() - 1], "lie": lie, "stations": stations,
+			"parts": parts, "speeds": speeds, "speed": speeds.map(func(s): return s[2]).max()}, true)
+		rides[a] = ride
+
+
+## m/s allowed this far along a ride (its stretch's record's speed; at a joint, the slower).
+func speed_at(name: String, along: float) -> float:
+	var ride: Dictionary = rides.get(name, list.get(name, {}))
+	var best := INF
+	for s: Array in ride.get("speeds", [[0.0, INF, float(ride.get("speed", 22.0))]]):
+		if along >= float(s[0]) - 0.001 and along <= float(s[1]) + 0.001:
+			best = minf(best, float(s[2]))
+	return best if best < INF else float(ride.get("speed", 22.0))
+
+
+## L10, what a train meets on a deck: is a line's deck or open stretch over (x, z) (within its half
+## width and `margin`) with its deck's underside between y and y + reach? core/ways.gd asks it of every
+## street lamp, so none stands up through a deck (tools/quarry_ride.gd's "clear" found one under the
+## branch's deck over the ring road). The stretches are kept in 50 m buckets on first asking.
+var _over: Dictionary = {}
+var _over_made := false
+const OVER_CELL := 50.0
+
+
+func overhead(x: float, z: float, y: float, reach: float, margin := 0.5) -> bool:
+	if not _over_made:
+		_over_made = true
+		for name: String in list:
+			var line: Dictionary = list[name]
+			var half := float(line["form"]["box"]["inside_width"]) / 2.0
+			var depth := float(line["form"].get("deck_depth", 1.0))
+			for span: Array in line["lie"]:
+				if span[0] == "under":
+					continue
+				for n in range(int(span[1]), int(span[2])):
+					var a: Vector3 = line["run"][n]
+					var b: Vector3 = line["run"][n + 1]
+					var seg := [a, b, half, depth]
+					var r := Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z))).grow(half + 2.0)
+					for i in range(floori(r.position.x / OVER_CELL), floori(r.end.x / OVER_CELL) + 1):
+						for j in range(floori(r.position.y / OVER_CELL), floori(r.end.y / OVER_CELL) + 1):
+							var key := Vector2i(i, j)
+							if not _over.has(key):
+								_over[key] = []
+							_over[key].append(seg)
+	for seg: Array in _over.get(Vector2i(floori(x / OVER_CELL), floori(z / OVER_CELL)), []):
+		var a: Vector3 = seg[0]
+		var b: Vector3 = seg[1]
+		var ab := Vector2(b.x - a.x, b.z - a.z)
+		var t := clampf((Vector2(x - a.x, z - a.z)).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		if Vector2(x, z).distance_to(Vector2(a.x, a.z) + ab * t) > float(seg[2]) + margin:
+			continue
+		var under := lerpf(a.y, b.y, t) - float(seg[3])
+		if under > y - 0.5 and under < y + reach:
+			return true
+	return false
+
+
+## A ride or a record by name (a ride wins: it starts with its first record's places).
+func _line(name: String) -> Dictionary:
+	return rides[name] if rides.has(name) else list[name]
 
 
 ## The kind's file for a record's "kind": "base:metro", or "metro" (the last mod's file of
@@ -139,9 +275,9 @@ func _read(rec: Dictionary, kinds: Dictionary) -> Dictionary:
 		"headway": float(rec.get("headway", form.get("headway", 40.0))), "speed": float(rec.get("speed", form.get("speed", 22.0)))}
 
 
-## The place on a line this far along it (metres), the rail's floor's height in y.
+## The place on a line (or a ride) this far along it (metres), the rail's floor's height in y.
 func place_at(name: String, along: float) -> Vector3:
-	var line: Dictionary = list[name]
+	var line: Dictionary = _line(name)
 	var dist: PackedFloat32Array = line["dist"]
 	var run: PackedVector3Array = line["run"]
 	along = clampf(along, 0.0, line["length"])
@@ -153,7 +289,7 @@ func place_at(name: String, along: float) -> Vector3:
 
 ## How the line lies this far along it: "open", "deck" or "under".
 func lie_at(name: String, along: float) -> String:
-	var line: Dictionary = list[name]
+	var line: Dictionary = _line(name)
 	var dist: PackedFloat32Array = line["dist"]
 	for span: Array in line["lie"]:
 		if along <= dist[span[2]]:

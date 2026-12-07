@@ -36807,6 +36807,129 @@ header says what each key does):
 **Backlog**: item 22 (a) to (f) at the end of "Backlog (in order)". **Question for walaby**: should the
 game have money, so that an arrest (and a respray) can cost something? Default: no money until you
 say so, and an arrest stays a trip back to the start.
+## Iteration 296 (2026-12-07 02:23): the metro, L10: one ride from the Yards to the quarry, a speed for each stretch
+
+*Written by Claudia, on the Mac (Bea, slot 4).*
+
+The Mac's queue, item 134 (Ada's design, Iteration 228, L10; the PC's map, Windows 100; walaby,
+2026-12-06: "id like to focus on the mill town and the old quarry and getting the metro up"). A train
+from the Yards now runs through South Ditch and College Hill and on out to Stanehollow Quarry: one
+ride, no change of trains. It keeps 22 m/s on the Ditch Line and runs at 40 on the branch.
+
+### What changed
+
+- **Joined, not a platform at College Hill, and why.** The branch starts 140 m past College Hill's
+  platforms, so a platform of its own there would have meant its trains sharing the Ditch Line's
+  rails through the station. Trains of two circuits on one track meet each other, and nothing keeps
+  them apart: `keep_apart` works only between trains of one circuit. A platform would also have needed
+  the map changed (`tools/make_region.py`, the PC's, and in PC 2's hands at the time for item 65).
+  Joined, they need no map change and no change of trains. The cost: the branch is served at the Ditch
+  Line's headway, about a train every 41 s, not the record's 240. That is generous for a branch, and
+  it is the price of no change.
+- **`core/lines.gd`: `rides`.** A line whose first place is another line's last place (within 0.5 m
+  across and in height), of the same kind, carries on from it. The two are one ride, named by the
+  first line. The ride carries the joined places, the stretches' lies, the stations of both (each with
+  its `line`), `parts`, and `speeds`: one `[from, to, m/s]` for each record. The records in `list` are
+  untouched, so the drawing, the boxes, the stations' scenes, the map and `tools/check_lines.py` see
+  what they saw before. A line with nothing after it is its own ride (the same dictionary). There are
+  three new functions:
+  - `speed_at(name, along)`: at a joint, the slower speed.
+  - `_line(name)`: a ride wins, and `place_at` and `lie_at` read it. A ride starts with its first
+    record's places, so what other code asks about the Ditch Line is unchanged.
+  - `overhead()`: below.
+- **`core/trains.gd`.** The circuits are the rides', and so are the boards (the quarry's board counts
+  down to the Ditch Line's trains). A run between two stops that is all at one speed is worked out as
+  before (`_run`, at that stretch's speed). A run over stretches of different speeds is
+  `_run_stretches`:
+  - It finds the fastest the train can go at each metre: the speed of the stretch it is on, what it
+    can reach from the stop behind at the car's `accel`, and what it can still stop from at its
+    `brake`.
+  - From that it makes a table of times. `train_at` reads it with the speed changing evenly inside
+    each metre, so the place is exact, not interpolated.
+  - It is worked out from the map alone, so every machine has the same table. A guest still asks the
+    host's clock every half second (L5), and nothing more is shared.
+- **What a train meets on the branch: one street lamp, now moved.** Under the branch's deck over the
+  `ring` road at (3216, 1369), one of the road's lamps stood up through the deck and into the trains'
+  way. `core/ways.gd` now asks `lines.overhead()` of every lamp it stands, and leaves out any lamp under
+  a line's deck or open stretch whose underside is lower than `LAMP_REACH` (10 m) over the lamp's foot.
+  This is a small change to the roads' lamps, in the Mac's file. Nothing else solid stands in the way
+  anywhere on the branch.
+- **The cut at the face: nothing to mend.** Within 30 m of where the cut meets the pit's face, every
+  ray down over the cut meets the bed. Every ray across the cut meets a wall or the land before it
+  passes under land that stands higher than it does. I found no hole and no gap, so nothing was
+  changed there. Whether light leaks at the headwall's joint is a look, and a look is judged on the PC.
+- **A new check, `tools/quarry_ride.gd`** (`-- --host --quarryride --map=base:region --lag=150`, and a
+  guest with the same switches and `--join`). Its hook is in `core/main.gd`, and it is in
+  `tools/sweep.json` and `CONTRIBUTING.md`. Seven verdicts:
+  - **joined**: the ride, its four stations in order, and no circuit of the branch's own.
+  - **speeds**: train 0 over its whole circuit, every 0.05 s, is never over its stretch's speed and
+    never jumps. It reaches 40 on the branch and 22, never more, on the Ditch Line.
+  - **ride**: the table's time from leaving the Yards to standing at the quarry, against the time the
+    speeds give. That time is worked out a second way, from the allowed speed at each 5 cm, each way.
+  - **doors**: at College Hill and at the quarry, each way, mid-stop, the doors are open. Rays down
+    1.6 m outside each car's door side meet a platform's top 1 m over the rail, and nothing on the
+    other side.
+  - **clear**: a train's sweep box every 5 m along both tracks of all 428 places.
+  - **joint**: the cut at the face, as above.
+  - **guest**: a guest at the quarry's platform, its cars and its table against the host's word of
+    the same moment.
+
+  Made fault: `--quarryride-break=join`.
+
+### What was verified
+
+- **`--quarryride`, host and guest at `--lag=150`: `QUARRY_RIDE: PASS (7 verdicts)`.**
+  - joined: one ride of 11,077 m.
+  - speeds: never over its stretch's speed; the longest step 2.000 m in 0.05 s; the fastest on the Ditch
+    Line 22.00 m/s, on the branch 40.00. A circuit of 977.4 s, 24 trains 40.7 s apart.
+  - ride: **the Yards to Stanehollow Quarry in 419.13 s in the table, and 419.13 by the speeds**
+    (10,806 m between the two platforms, with the stops at South Ditch and College Hill). Back, the
+    same.
+  - doors: 9 of 9 rays meet a platform's top on the door side at each of the four stops, and 0 on the
+    far side.
+  - clear: 3,384 sweeps (1,255 places open, 437 on a deck), 0 solid things.
+  - joint: 128 of 128 rays down, 96 of 96 across.
+  - guest: 3,666 cars' places and 5,709 table places. At 20 m/s or more the worst was **0.199 m**, and
+    slower 0.103 m, against a bar of 1 m.
+- **The check fails when it should:**
+  - Before the lamp was moved, clear FAILED on `WayLamps` at 2,382 m along, (3216, 1369).
+  - My first `ride` figure was 0.56 s short. The mistake was in the check: its middle-of-each-step
+    sum is short at each stop. It now takes each step's two ends.
+  - The guest at first FAILED by up to 394 m, which was the check's fault too. It judged every look
+    at the end against the host's lateness by then, and trains had been held at doors in between. Now
+    each look is judged as it comes, and looks within 1 s of a change of lateness are left out
+    (1,224 of them).
+  - `--quarryride-break=join`: joined, speeds, ride, doors and guest FAIL.
+- **`--trains`**, host and guest at `--lag=150` (the lines tool's map, one record, so the old way):
+  `TRAINS: PASS`, the worst 0.091 m at speed.
+- **`--lines`**: `LINES: PASS (17 verdicts)`, with `CHECK_LINES: PASS (2 lines on region.json)` (it
+  holds the walk-it verdict). **`--mapmarks`** on the region: `MAPMARKS: PASS`.
+- **Load check**: 382 `DUMP` lines, no `ERROR`, exit 0.
+- **After the rebase** onto Iterations 290 to 295 and Windows 101 and 102 (the homes on the region's
+  map; first `--import` for the PC's new models), I ran both again:
+  - load check: 382, exit 0.
+  - `--quarryride`: PASS again, with the same table times. The guest's worst was 0.247 m at speed,
+    and 117 people were met on the tracks.
+
+### What was not verified
+
+- **People on the tracks.** The sweep met 126 people (and no cars) standing in a train's way along
+  the branch, most near College Hill and the start of the branch. The trains strike them by L7's rules,
+  so no train is stranded. But people should not be walking on the bed, and why they are was not
+  looked into (the people's code). This also explains many of the guest's 1,224 left-out looks: trains
+  held at their doors.
+- The `ERROR: The multiplayer instance isn't currently active` lines in the guest's log, as it quits.
+  `--trains` prints the same two lines, so they are older than this change.
+- The ride was not taken by hand or with a window, and the deck's look and the lamp's absence were
+  not seen.
+- The kept city: squares baked before this change still have the lamp until they are baked again. I
+  did not check whether the kept city's stamp notices a change to `core/ways.gd`.
+- The other metro checks (`--meets`, `--metropeople`, `--aboard`, `--metro-sound`, `--station`) run
+  on the lines tool's map or on South Ditch, and are left to the sweep. (`--station-open`, College
+  Hill and the Yards on the region, was run: `STATION_OPEN: PASS`.)
+
+**Backlog**: item 134 is done. What is left of the metro's branch: people kept off a line's bed; a
+look on the PC at the Drift's headwall where it meets the cut; the PC's models for the trains.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -197,7 +197,11 @@ func circuit_of(line: Dictionary) -> Dictionary:
 		var pts: Array = leg_pts[1]
 		for i in pts.size():
 			if i > 0:
-				t = _run(c, t, leg, float(pts[i - 1][0]), float(pts[i][0]), v, float(car["accel"]), float(car["brake"]))
+				if _one_speed(line, float(pts[i - 1][0]), float(pts[i][0])):
+					var vr: float = v if line.get("speeds", []).size() <= 1 else lines.speed_at(line["name"], (float(pts[i - 1][0]) + float(pts[i][0])) / 2.0)
+					t = _run(c, t, leg, float(pts[i - 1][0]), float(pts[i][0]), vr, float(car["accel"]), float(car["brake"]))
+				else:
+					t = _run_stretches(c, t, leg, float(pts[i - 1][0]), float(pts[i][0]), line, float(car["accel"]), float(car["brake"]))
 			if i < pts.size() - 1:
 				# A stop: at a station, or the end the leg starts from.
 				c["segs"].append({"t": t, "dur": dwell, "kind": "dwell", "leg": leg, "x0": pts[i][0], "x1": pts[i][0], "v": 0.0, "station": pts[i][1]})
@@ -223,6 +227,51 @@ func _run(c: Dictionary, t: float, leg: String, x0: float, x1: float, v: float, 
 		tb = v / b
 	c["segs"].append({"t": t, "dur": ta + tc + tb, "kind": "run", "leg": leg, "x0": x0, "x1": x1, "v": v, "ta": ta, "tc": tc, "tb": tb, "a": a, "b": b, "station": ""})
 	return t + ta + tc + tb
+
+
+## L10: true when a run from x0 to x1 is all at one speed (one stretch, or stretches of one speed).
+func _one_speed(line: Dictionary, x0: float, x1: float) -> bool:
+	var lo := minf(x0, x1)
+	var hi := maxf(x0, x1)
+	var seen := {}
+	for s: Array in line.get("speeds", []):
+		if float(s[1]) > lo and float(s[0]) < hi:
+			seen[float(s[2])] = true
+	return seen.size() <= 1
+
+
+## L10: a run over stretches of different speeds. The fastest the train may go at each metre is
+## the speed of the stretch its middle is on, what it can reach from the stop behind at `a`, and
+## what it can still stop from at `b` (a step at a time, forward then back); the time to each
+## metre follows: a table of times (`tt`) and speeds (`vv`) a `step` (about a metre) apart.
+## Between two of them the speed changes evenly, so train_at's place is exact. The same on every
+## machine: it is worked out from the map alone.
+func _run_stretches(c: Dictionary, t: float, leg: String, x0: float, x1: float, line: Dictionary, a: float, b: float) -> float:
+	var d := absf(x1 - x0)
+	var dir := signf(x1 - x0)
+	var n := maxi(2, ceili(d))
+	var step := d / n
+	var vv := PackedFloat64Array()
+	vv.resize(n + 1)
+	for i in n + 1:
+		var x := x0 + dir * i * step
+		vv[i] = minf(lines.speed_at(line["name"], x - dir * 0.01), lines.speed_at(line["name"], x + dir * 0.01))
+	vv[0] = 0.0
+	vv[n] = 0.0
+	for i in range(1, n + 1):
+		vv[i] = minf(vv[i], sqrt(vv[i - 1] * vv[i - 1] + 2.0 * a * step))
+	for i in range(n - 1, -1, -1):
+		vv[i] = minf(vv[i], sqrt(vv[i + 1] * vv[i + 1] + 2.0 * b * step))
+	var tt := PackedFloat64Array()
+	tt.resize(n + 1)
+	tt[0] = 0.0
+	var top := 0.0
+	for i in n:
+		tt[i + 1] = tt[i] + 2.0 * step / maxf(vv[i] + vv[i + 1], 0.000001)
+		top = maxf(top, vv[i])
+	c["segs"].append({"t": t, "dur": tt[n], "kind": "run", "leg": leg, "x0": x0, "x1": x1, "v": top,
+		"tt": tt, "vv": vv, "step": step, "station": ""})
+	return t + tt[n]
 
 
 ## [lateness, held since] of train n of a line, as the host shared it.
@@ -261,6 +310,17 @@ func train_at(line: String, n: int, t: float = NAN, late: float = NAN) -> Dictio
 		return {"x": s["x0"], "leg": s["leg"], "v": 0.0, "seg": lo, "door": door, "station": s["station"], "u": u, "dur": s["dur"]}
 	var dist := 0.0
 	var speed := 0.0
+	if s.has("tt"):                     # (L10: a run over stretches of different speeds)
+		var tt: PackedFloat64Array = s["tt"]
+		var vv: PackedFloat64Array = s["vv"]
+		var i := clampi(tt.bsearch(u, true) - 1, 0, tt.size() - 2)
+		var dt := tt[i + 1] - tt[i]
+		var tau := clampf(u - tt[i], 0.0, dt)
+		var acc := 0.0 if dt <= 0.0 else (vv[i + 1] - vv[i]) / dt
+		dist = minf(i * float(s["step"]) + vv[i] * tau + 0.5 * acc * tau * tau, absf(float(s["x1"]) - float(s["x0"])))
+		speed = vv[i] + acc * tau
+		var sdir := signf(s["x1"] - s["x0"])
+		return {"x": s["x0"] + sdir * dist, "leg": s["leg"], "v": sdir * speed, "seg": lo, "door": 0.0, "station": ""}
 	var ta: float = s["ta"]
 	var tc: float = s["tc"]
 	if u < ta:
@@ -390,8 +450,8 @@ func _physics_process(delta: float) -> void:
 		if ways == null or ways.lines == null or ways.lines.list.is_empty():
 			return
 		lines = ways.lines
-		for name: String in lines.list:
-			circuits[name] = circuit_of(lines.list[name])
+		for name: String in lines.rides:          # (a ride: one line, or lines that carry on from each other, L10)
+			circuits[name] = circuit_of(lines.rides[name])
 			_make_boards(name)
 	if not multiplayer.is_server():
 		_ask_in -= delta
@@ -1107,7 +1167,7 @@ func station_marks() -> Array:
 # --- the boards ---
 
 func _make_boards(line: String) -> void:
-	for s: Dictionary in lines.list[line]["stations"]:
+	for s: Dictionary in lines._line(line)["stations"]:
 		var label := Label3D.new()
 		label.name = "Board_%s_%s" % [line, s["name"]]
 		label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

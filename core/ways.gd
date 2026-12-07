@@ -133,7 +133,8 @@ static var deck_ceiling := not _made("deckland")   # the land held under a deck'
 var _approaches: Dictionary = {}     # stretch -> approach()
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
 const APPROACH_MIN := 8.0           # a deck's rail carries on at least this far off the deck (the bridge rule, B7)
-const THING_CLEAR := 1.0             # a lamp or street thing along a way stands at least this far from another road's carriageway
+const LAMP_REACH := 10.0             # a lamp's height and a little: none stands where a line's deck is lower than this over its foot (L10)
+const THING_CLEAR := 1.0            # a lamp or street thing along a way stands at least this far from another road's carriageway
 const CUT_STEP := 1.0                # a kerb is looked at this often along its piece for the cut...
 const CUT_TRUE := 0.25               # ...and the cut found to this
 const DROP := 1.5                    # a kerb cut short comes down to the road over this (J4)
@@ -1360,6 +1361,12 @@ func _finish_lamps(job: Dictionary) -> void:
 	var lamp_body: StaticBody3D = null
 	var dir := str(city.map.get("mod_dir", Mods.dir_of("base")))
 	for key: String in lamps:
+		if lines != null and not lines.list.is_empty():
+			# (none stands up through a line's deck: L10; a lamp is under LAMP_REACH tall)
+			var off: Vector3 = job["off"]
+			lamps[key][2] = lamps[key][2].filter(func(xf: Transform3D) -> bool:
+				var w := xf.origin + off
+				return not lines.overhead(w.x, w.z, w.y, LAMP_REACH))
 		if lamps[key][2].is_empty():
 			continue
 		if lamp_body == null:
