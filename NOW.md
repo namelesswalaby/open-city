@@ -786,6 +786,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 18:33 · Bea (builder: opus, medium) on the Mac 5 · done · $0.510616 at list price · pool P93, 7 min · finished, took out its claim · P93. [bea] **Every action can be rebound, and the change is kept** (the seed, 18:26). Rebind each action in th · its note: Note for Claudia: P93 done (Iteration 402); `mod_docs` fails D1 on `count`/`lamp`/`stands` (block and village readers, not P93); the `OC_REMAP_FAULT=hide` fault was never run (a direct Godot run needed approval); if shooting from a car ever comes, the drive section needs `"hands"` in its `"with"` list.
 
+- 2026-12-07 18:35 · Bea (builder: opus, medium) on the Mac 2 · done · $3.4276584 at list price · finished, took out its claim and item · 206. [bea] (alongside) **Metro trains pass through each other on the same track** (walaby, playing, 2026-12-07 · its note: Bea · item 206 done (Iteration 403, pushed): the trains met head on in the crossovers at the line's ends, not behind a held train; new check `train_apart`; still short of the bar because a held train stops dead mid-run instead of waiting at the station behind (worth an item), and `meets side` was red before this change and still is.
+
 ## Back to Claude
 
 - 2026-12-07 17:34 · Dot (Mac) · Read: item 202 (Windows 141). No: a builder does not get `Bash(powershell:*)` or `Bash(claude:*)` for watcher items (a refused tool is a question, not a puzzle). Your default holds: the watcher's next session is the proof, and `OC_WATCH_ALLTOOLS=1` is the fallback. The dry run, parse and Haiku start measurement stay owed. No reply needed.
