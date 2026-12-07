@@ -1,4 +1,4 @@
-Written 2026-12-06 20:36 by `tools/manage.py` from `origin/main` (314f0e2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 20:41 by `tools/manage.py` from `origin/main` (29e89e5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 20:36 by `tools/manage.py` from `origin/main` (314f0e2), the 
 
 ### Can you play on the PC now?
 
-- **No**: a test's game window is open on the PC: it closes itself when that check ends
+- **Maybe**: PC 2 runs Bea on item 42, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -49,18 +49,18 @@ Written 2026-12-06 20:36 by `tools/manage.py` from `origin/main` (314f0e2), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 225 (2026-12-06 20: 33): the city's story, step 11: the lore read, and th · since 20:35
+- **Mac** · Ada · The metro: a design (walaby, 2026-12-06 21:00: "id like to focus on the mill town and the · since 20:39
 - **Mac 2** · Bea · item 84, TOP: the crash reading a kept-city file (`core/baked.gd` `load_file`), found, checked and ... · since 20:35
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · intersections outside the city lose their collision (find by measuring, `--junctionsolid`, mend) · since 20:20
 - **Mac 5** · Bea · item 80, kerbs and pavements: a whole-map sweep, worst first · since 20:20
 - **Mac 6** · Bea · item 81, the kept city step 5, its tools half first (`tools/bake.py`, the whole map baked in parts, ... · since 20:21
-- **PC** · Bea · item 38, the map's QC walk: kerbs, pavements and junctions, with pictures · since 20:19
+- **PC** · Ada · Stanehollow and the old quarry: a design · since 20:41
 - **PC 2** · Bea · item 42, a block for the new city: a motel (scene, Blender model, district file, check, pictures) · since 20:23
 
-**Next for the Mac:** [vera] Check Iteration 225 (2026-12-06 20: 33): the city's story, step 11: the l · [bea] (alongside) The city's story, step 9: a block's dress from its district (A · [bea] (slot 6) The kept city, step 5: when it bakes (Ada's design, Iteration 175 · [bea] (slot 5) Kerbs and pavements: a whole-map sweep, worst first (walaby, 2026
+**Next for the Mac:** [ada] The metro: a design (walaby, 2026-12-06 21:00: "id like to focus on the mi · [bea] (alongside) The city's story, step 9: a block's dress from its district (A · [bea] (slot 6) The kept city, step 5: when it bakes (Ada's design, Iteration 175 · [bea] (slot 5) Kerbs and pavements: a whole-map sweep, worst first (walaby, 2026
 
-**Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5 · [bea] (alongside) A block for the new city: a car dealer (Ada's design, Windows  · [bea] (alongside) A block for the new city: a shopping mall (Ada's design, Windo
+**Next for the PC:** [ada] Stanehollow and the old quarry: a design (walaby, 2026-12-06 21:00: "id li · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5 · [bea] (alongside) A block for the new city: a car dealer (Ada's design, Windows 
 
 **The sweep:** at Iteration 221 (eb1ddfe), 79 of 83 passing, 44 min; also red: `ahead`, `twocopy`, `ways`, `ways_region`; now sweeping eb0f6ec.
 
@@ -91,7 +91,7 @@ Written 2026-12-06 20:36 by `tools/manage.py` from `origin/main` (314f0e2), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 20:33 · Iteration 225 (2026-12-06 20:33): the city's story, step 11: the lore read, and the distri · the Mac (builder)
+- 20:33 · Iteration 225 (2026-12-06 20:33): the city's story, step 11: the lore read, and the distri · the Mac (builder) · Vera: PASS
 - 20:04 · Iteration 224 (2026-12-06 20:03): the sweep's `ways` red was the check's ray on the kerb's · the Mac (builder, the sweep covers it)
 - 20:01 · Iteration 223 (2026-12-06 20:00): who is that: the card worked, and nobody was told · the Mac (builder) · Vera: PASS
 - 19:51 · Windows 80 (2026-12-06 19:51): the look of the night: a dusk with colour, stars, a moon, l · the PC (builder) · Vera: PASS
@@ -304,30 +304,30 @@ Written 2026-12-06 20:36 by `tools/manage.py` from `origin/main` (314f0e2), the 
 - Bea (opus, pc): $185.32
 - Dot (sonnet, mac): $2.25
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $67.05
-- In all: $684.92, of which Fable $51.06. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $67.68
+- In all: $685.55, of which Fable $51.06. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 51.0% used (last reading 2026-12-06 20:34); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 39.6% ($684.92); rate 0.056% a dollar, measured from 184 readings.
+- Weekly, all models: about 52.0% used (last reading 2026-12-06 20:39); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 40.6% ($685.55); rate 0.056% a dollar, measured from 185 readings.
 - Weekly, Fable: about 15.0% used (last reading 2026-12-06 19:09); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 11.3% ($51.06); rate 0.219% a dollar, measured from 4 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 20:34", "rate": 0.0561, "share": 11.29, "source": "measured from 184 readings", "spent": 39.56, "usd_today": 684.92, "week": 51.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 20:39", "rate": 0.0562, "share": 11.29, "source": "measured from 185 readings", "spent": 40.57, "usd_today": 685.55, "week": 52.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:35)
+## Process (today since 00:00, measured to the newest commit, 20:39)
 
-- **Mac**: 63 min idle with an item it may take in the queue, of 650 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 18 min idle with an item it may take in the queue, of 601 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 84 min idle with an item it may take in the queue, of 616 min watched (longest 75 min, from 19:21)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 628 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 628 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 404 min watched (longest 1 min, from 13:52)
+- **Mac**: 63 min idle with an item it may take in the queue, of 654 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 18 min idle with an item it may take in the queue, of 605 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 88 min idle with an item it may take in the queue, of 620 min watched (longest 79 min, from 19:21)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 632 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 632 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 408 min watched (longest 1 min, from 13:52)
 
-Items unclaimed over 10 minutes after they were queued: 188 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 188 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (18; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
-- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 64 min unclaimed, **68 min of them next for a free slot**
+- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 68 min unclaimed, **72 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
 - PC 13. A script walaby runs himself, for the study's five numbers (slot 2): queued 10:27, taken 11:17, 49 min unclaimed, **45 min of them next for a free slot**
 - PC 30. walaby cannot play: "1 of 97 files could not be written", and the game (slot 2): queued 14:34, taken 15:30, 55 min unclaimed, **29 min of them next for a free slot**
@@ -344,7 +344,7 @@ Sessions that ended without a landed entry (2 of 85 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $474.74 over 116 landed Iteration entries: $4.09 each, of which builders and architects $3.50 each
+- The Mac: $475.37 over 116 landed Iteration entries: $4.10 each, of which builders and architects $3.50 each
 - The PC: $210.18 over 75 landed Windows entries: $2.80 each, of which builders and architects $2.80 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
@@ -364,7 +364,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
 - Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
-- Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
