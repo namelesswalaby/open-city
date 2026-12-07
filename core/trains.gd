@@ -32,6 +32,8 @@ extends Node
 ## The car's numbers are data: mods/<mod>/trains/<car>.json, named by the line's kind file.
 
 const Aboard := preload("res://core/aboard.gd")
+const DOORWAY_DEPTH := 0.9          # metres across the car's wall that count as standing in a doorway
+const PERSON_CLEAR := 0.5           # a person's half width (0.35 m) and 0.15 m to spare
 const DEFAULT_CAR :={"length": 19.5, "width": 2.9, "height": 3.4, "floor": 1.0, "gap": 1.0, "wall": 0.12,
 	"doors": 3, "door_width": 1.3, "door_height": 2.0, "door_move": 1.0, "accel": 1.0, "brake": 1.1,
 	"reach": 450.0, "color": "#8c8f94", "door_color": "#b8a24a", "window_color": "#30353b"}
@@ -213,7 +215,33 @@ func circuit_of(line: Dictionary) -> Dictionary:
 	c["period"] = t
 	c["n"] = maxi(1, roundi(t / maxf(float(line["headway"]), 1.0)))
 	c["headway"] = t / float(c["n"])
+	# Never more trains than the timetable can keep `keep_apart` apart (P33, Iteration 320): on the
+	# region's ride 24 trains 41 s apart came within 21 m at the Yards end on time, every train was held
+	# there every circuit, and the lateness grew without end. Fewer trains, each a longer headway, until
+	# the closest pair on time is far enough apart. The same on every machine: the map alone decides.
+	c["asked_n"] = c["n"]
+	var keep := float(form.get("keep_apart", 80.0))
+	circuits[str(line["name"])] = c          # (train_at reads the table from here)
+	while int(c["n"]) > 1 and closest_on_time(str(line["name"]), c) < keep:
+		c["n"] = int(c["n"]) - 1
+		c["headway"] = t / float(c["n"])
 	return c
+
+
+## The closest the front of a train comes to the back of the one ahead over a whole circuit, every
+## train on time (looked at every 0.5 s; the trains are alike, so one pair is all of them).
+func closest_on_time(name: String, c: Dictionary) -> float:
+	if int(c["n"]) < 2:
+		return INF
+	var span := float(c["a1"]) - float(c["a0"])
+	var worst := INF
+	var t := 0.0
+	while t < float(c["period"]):
+		var lead := train_at(name, 0, t, 0.0)
+		var follow := train_at(name, 1, t, 0.0)
+		worst = minf(worst, fposmod(_round_at(c, lead) - _round_at(c, follow), 2.0 * span) - 2.0 * float(c["h"]))
+		t += 0.5
+	return worst
 
 
 func _run(c: Dictionary, t: float, leg: String, x0: float, x1: float, v: float, a: float, b: float) -> float:
@@ -806,7 +834,7 @@ func _in_doorways(line: String, at: Dictionary, c: Dictionary) -> Array:
 	var side := 1.0 if at["leg"] == "out" else -1.0
 	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.9, float(car["door_height"]) - 0.1, float(car["door_width"]))
+	box.size = Vector3(DOORWAY_DEPTH, float(car["door_height"]) - 0.1, float(car["door_width"]))
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = box
 	var out: Array = []
@@ -832,15 +860,19 @@ func _door_wait(line: String, n: int, at: Dictionary, c: Dictionary, form: Dicti
 		return false
 	var car: Dictionary = c["car"]
 	var half := float(car["width"]) / 2.0
+	# Clear of the doorway's box (DOORWAY_DEPTH across the wall, _in_doorways) by a person's width and a
+	# little: put "in" at 0.7 m from the wall a player (0.35 m round) still stood 0.1 m in it, and held
+	# the train again at every station after (P33, Iteration 320).
+	var clear := DOORWAY_DEPTH / 2.0 + PERSON_CLEAR
 	for w: Array in who:
 		var body: Node3D = w[0]
 		var tf: Transform3D = w[1]
 		var side: float = w[2]
 		var local: Vector3 = tf.affine_inverse() * body.global_position
 		if absf(local.x) < half:
-			local = Vector3(side * (half - 0.7), float(car["floor"]) + 0.05, local.z)       # in
+			local = Vector3(side * (half - clear), float(car["floor"]) + 0.05, local.z)     # in
 		else:
-			local = Vector3(side * (half + 0.8), local.y + 0.05, local.z)                 # out, onto the platform
+			local = Vector3(side * (half + clear), local.y + 0.05, local.z)               # out, onto the platform
 		var to: Vector3 = tf * local
 		if body.get("peer_id") != null and body is CharacterBody3D:
 			body.teleport.rpc_id(int(body.get("peer_id")), to)

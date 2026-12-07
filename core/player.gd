@@ -1918,8 +1918,8 @@ func _under_ground_check(delta: float) -> void:
 		_under = 0.0
 		return
 	var top: float = city.surface(global_position.x, global_position.z)
-	if global_position.y > top - 1.0:
-		_under = 0.0
+	if global_position.y > top - 1.0 or aboard != "":
+		_under = 0.0                  # (aboard: where the car is, which may be a cut under the land's surface: P33 found a rider lifted off a train in the cut before a portal)
 		return
 	if not LIFT_OLD and not city.under_at(global_position).is_empty():
 		_under = 0.0                  # in a line's box (the metro, M1): under the land, and meant to be

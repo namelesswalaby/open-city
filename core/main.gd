@@ -487,6 +487,10 @@ func _ready() -> void:
 			var soak_tool: Node = load("res://tools/soak.gd").new()
 			add_child(soak_tool)
 			soak_tool.run(self)
+		elif arg == "--metro-load":      # check, a host and two guests (tools/metro_load.py starts them): the metro under load, thirty minutes (tools/metro_load.gd), then quit
+			var mload_tool: Node = load("res://tools/metro_load.gd").new()
+			add_child(mload_tool)
+			mload_tool.run(self)
 		elif arg == "--boarding":        # development tool, both halves (host and a guest): getting into a vehicle at its door, the airliner's above all (tools/boarding.gd), then quit
 			var boarding_tool: Node = load("res://tools/boarding.gd").new()
 			add_child(boarding_tool)
@@ -1185,7 +1189,7 @@ func _on_peer_connected(id: int) -> void:
 
 
 func _on_peer_disconnected(id: int) -> void:
-	if not multiplayer.is_server():
+	if not Net.link_up() or not multiplayer.is_server():          # (a guest that has lost the host: asking is_server() then is an ERROR, P33)
 		return
 	var p := players.get_node_or_null(str(id))
 	if p:

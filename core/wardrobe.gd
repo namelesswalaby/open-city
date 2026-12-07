@@ -251,7 +251,7 @@ func take(peer: int, look) -> void:
 
 
 func _on_left(peer: int) -> void:
-	if multiplayer.is_server() and looks.has(peer):
+	if Net.link_up() and multiplayer.is_server() and looks.has(peer):
 		looks.erase(peer)
 		_asks.erase(peer)
 		Net.share("looks", looks.duplicate(true))

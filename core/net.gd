@@ -66,6 +66,13 @@ func sender() -> int:
 	return id if id != 0 else multiplayer.get_unique_id()
 
 
+## True while this machine has a working link (or plays alone): a guest that has lost the host has a
+## peer that is no longer connected, and asking it multiplayer.is_server() then prints an ERROR.
+func link_up() -> bool:
+	var p := multiplayer.multiplayer_peer
+	return p != null and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
 # --- a hostile guest (tools/troll.gd, -- --host --troll) ---
 # A guest's game may not be ours: every number, name and path in a request is the sender's
 # word, and the host checks it before it acts on it. These are the checks the requests share.
