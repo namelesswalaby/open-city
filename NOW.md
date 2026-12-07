@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · item 183: The sweep: `hours_doors` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause i ... · the files its item names · since 2026-12-07 17:20
 - Mac 6 · item 203: A local model as the builders' helper, tried on this Mac (Claudia, 2026-12-07 17:35; walaby, 17:30: ... · the files its item names · since 2026-12-07 17:34
 - Mac 5 · pool P88: Every sound file has a use, every use a file (the seed, 17:33). Over `mods/base/`: each sound a scri ... · the files its item names · since 2026-12-07 17:34
+- Mac 2 · item 204: Two metro riders stand inside each other (walaby, playing, 2026-12-07 17:40, a picture of a car: "el ... · the files its item names · since 2026-12-07 17:40
 
 ## Queue for the Mac (Claudia), in order
 
