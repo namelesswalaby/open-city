@@ -34517,6 +34517,62 @@ downloads, which is the PC's updater (not touched; asked for below).
 - The updater's Cancel is a click only (`core/updater.gd`, the PC's lane): for the PC's queue if wanted.
 - `home_hull.gd:161`, a sound player on no mixer bus (fails `--options`): for whoever owns homes.
 
+## Iteration 281 (2026-12-07 01:00): the two-copy test's bot walks up to the parked car; the 20 m reach stays
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Item 130. Since Iteration 271 the two-copy test failed at "bot drove the parked car": the host's new
+20 m car reach (`_may_board` in `core/vehicle.gd`) refused the test bot. Measured, **it was the test
+that was wrong**: the bot asked for the parked sedan at (7.9, 4.2) while standing at (46.0, 46.1),
+where it got out of the first car it took, **56.6 m from the car's middle**. Before Iteration 271 the
+host let a guest take a wheel from anywhere, so the bot never had to walk up.
+
+The reach was checked against what an honest player can be, and it is fair. A player picks a vehicle
+only within 4 m of its body (`reach_from`, `core/player.gd`, `best_d := 4.0`). The longest vehicle with
+no entrances is the jet (9 m: half 4.5 m), so a player who could press the key is at most about 8.5 m
+from its middle, and the tank's corner about 8 m. That leaves more than 11 m for a guest's lag: at
+20 m the host would have to be a full second or more behind a sprinting player. The airliner (16 m)
+and the houseboat (14 m) also pass within their entrances' reach plus 10 m.
+
+### What changed
+
+- **`core/test_bot.gd`**: before asking for the parked car, the bot stands 2.3 m to the car's side,
+  as it already does for the car the game is driving, and waits 0.4 s so the host has it there. It
+  prints how far off it stood.
+- **`core/vehicle.gd`**: a refusal prints one line, `BOARD refused <peer>'s request for <car>: the host
+  has them N m from its middle[, M m from its nearest entrance]`, at most once a second (a hostile guest
+  sends hundreds). Next time a reach refuses somebody, the log gives the distance. The reach did not change.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (port 24611).
+- **The two-copy test before the fix** (`pwsh -File tools/test.ps1 -Godot godot -Port 24611`):
+  `BOT in driver's seat: false ... own body at (46.0, 6.0, 46.1)`, the host's log `BOARD refused ...
+  sedan3: the host has them 56.6 m from its middle`, so the check failed as Vera reported.
+- **After it**: `BOT walked up to the parked car: 2.3 m from its middle`, `BOT in driver's seat: true`,
+  drove it to (23.8, 4.2) and got out; "bot drove the parked car" and "bot left the car" pass, and so do
+  the guest's own car checks that came after it in Vera's list (simulated here: 235 steps, 89 matched,
+  0 jumps, 0.099 m at worst), the car radio and the patrol car's. No stalls on either copy.
+  **`RESULT: FAIL` still**, on three checks that already failed at Iteration 239 (Vera's report): the
+  aircraft, car sounds, and a driven car heard. All three have one cause: `car_sound.first_set` is
+  `base:boat`, because the sets are read in file-name order and `boat.json` (Iteration 220) comes before
+  `car.json`. The checks expect `base:car`, the gearbox check then measures the boat's one gear (0 changes
+  up), and a car with no set falls back to the boat.
+- **`--troll`** (port 24611): T6 board holds; the host prints `BOARD refused ... sedan17: the host has
+  them 152.8 m from its middle`, so the 20 m refusal of a request from far away still holds.
+
+### What was not verified
+
+- The whole `--troll` run's last line was not waited for (T6 was the step this touches). The sweep
+  runs it again.
+- No windowed run: nothing a player sees changed.
+
+### Backlog
+
+- **The default car sound set is the boat's** (fails the aircraft, car sounds and driven-car-heard
+  checks of the two-copy test since Iteration 220 or soon after): make the fallback a named set
+  (`base:car`, or a `"default": true` in a set's file) instead of the first file read. `core/car_sound.gd`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

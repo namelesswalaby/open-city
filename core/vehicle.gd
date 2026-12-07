@@ -1940,6 +1940,8 @@ func request_enter() -> void:
 		Hooks.emit("vehicle_entered", {"vehicle": self, "driver": driver_id})
 
 
+static var _board_said := 0           # (ms) when a refusal was last printed: once a second, however many a guest sends
+
 ## Host: a guest gets in only from near it (the guest looks within 4 m, core/player.gd; the host's
 ## picture of the guest is a little behind, and a long vehicle's middle is far from its doors),
 ## and only if it is not already in another vehicle (one player at fifty wheels).
@@ -1955,6 +1957,13 @@ func _may_board(peer: int) -> bool:
 	for at in entrances:
 		near = near or p.distance_to(to_global(at)) <= maxf(enter_reach, 4.0) + 10.0
 	if not near:
+		var door := INF
+		for at in entrances:
+			door = minf(door, p.distance_to(to_global(at)))
+		if Time.get_ticks_msec() - _board_said >= 1000:
+			_board_said = Time.get_ticks_msec()
+			print("BOARD refused %d's request for %s: the host has them %.1f m from its middle%s" % [peer, name, p.distance_to(global_position),
+				", %.1f m from its nearest entrance" % door if door < INF else ""])
 		return false
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		if v != self and (int(v.driver_id) == peer or v.seat_of(peer) >= 0):

@@ -133,6 +133,13 @@ func run(m: Node) -> void:
 	# Get in the parked car, drive, brake, get out.
 	var car: Node = main.find_entity("base:sedan", main.ground(Vector3(8, 0.3, 4)), 3.0)
 	if car:
+		# Walk up to it first, as a player must: the host refuses a request from more than 20 m
+		# off (core/vehicle.gd, _may_board). Out of the first car the bot stands about 57 m away.
+		var me_body: Node3D = main.local_player()
+		var side: Vector3 = car.global_position + car.global_basis.x * 2.3
+		me_body.global_position = main.ground(Vector3(side.x, 1.0, side.z))
+		await _wait(0.4)                   # (long enough for the host to have our body there)
+		print("BOT walked up to the parked car: %.1f m from its middle" % me_body.global_position.distance_to(car.global_position))
 		car.rpc_id(1, "request_enter")
 		var waited := 0.0
 		while car.driver_id != me and waited < 2.0:
