@@ -45,6 +45,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC 2 · pool P40: The old quarry from the rim, at dawn, noon and dusk (Claudia, 07:35). Pictures from the rim and from ... · the files its item names · since 2026-12-07 08:26
 - Mac 4 · item 161, the HUD shows only what is relevant (weapon bar off in vehicles, flight panel down) · core/ HUD script, a check · since 2026-12-07 08:33
 - Mac 5 · pool P44: Every weapon, one table (Claudia, 07:50). For each weapon in `mods/base/`: range, rate, damage to a ... · the files its item names · since 2026-12-07 08:40
+- PC · item 72, the ground round the mill not solid: find and mend · core/blocks/village.gd, the mill village block files and tools/make_*.py that write them, a check in tools/ · since 2026-12-07 08:42
 
 
 
@@ -403,7 +404,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-72. [bea] **The ground round the mill is not solid in places** (walaby, 2026-12-07 morning, playing: "there's a lot of ground around the mill that isn't solid"; queued by Claudia 08:55). Walk the mill village's whole footprint (the yard, the street, the green, the banks both sides of the creek, round the dam, the covered bridge's approaches, the shore under the mill's works) and find every place the ground draws but has no collision, or collides but is not drawn, or is a gap. Cause first: the sheets `core/blocks/village.gd` draws (Windows 92 found them all wound facing down), the `grounds` pieces, the terrain under the new move to the bank (Windows 108), the squares' edges. Mend each at its cause, not by a patch on top; no hole a player or a car can fall through, and no invisible wall. A check over a grid across the footprint every metre: a ray down finds a collider within 0.5 m of the drawn surface at each point, ending `VILLAGE_GROUND: PASS` or FAIL with the places; show it can fail (remove one piece). Pictures of the worst places before and after. DEVLOG entry.
 
 
 
