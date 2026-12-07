@@ -1,4 +1,4 @@
-Written 2026-12-07 02:30 by `tools/manage.py` from `origin/main` (758690f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 02:32 by `tools/manage.py` from `origin/main` (54390b1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -43,7 +43,7 @@ Written 2026-12-07 02:30 by `tools/manage.py` from `origin/main` (758690f), the 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 16 pool sessions took up 490 min a slot would have sat idle (the Mac 490, the PC 0).
 
-**The sweep:** at Iteration 239 (86e190b), 92 of 96 passing, 88 min; **went red: `kerbs`**; also red: `ahead`, `twocopy`, `ways_region`; now sweeping 1ed42f3.
+**The sweep:** at Iteration 259 (1ed42f3), 112 of 117 passing, 198 min; **went red: `options`**; also red: `ahead`, `kerbs`, `lines`, `twocopy`; flaky (failed once, passed again): `arrive`, `slopes`.
 
 ## Needs walaby
 
@@ -60,13 +60,14 @@ Written 2026-12-07 02:30 by `tools/manage.py` from `origin/main` (758690f), the 
 
 ## Needs attention
 
-- The sweep: `kerbs` went red at Iteration 239 (86e190b), failing twice; it last passed at eb0f6ec, so the cause is in eb0f6ec..86e190b. 0 lines match ^KERBS: PASS, 1 wanted; KERBS: FAIL (1)
+- The sweep: `options` went red at Iteration 259 (1ed42f3), failing twice; it last passed at 86e190b, so the cause is in 86e190b..1ed42f3. 0 lines match ^OPTIONS: PASS, 1 wanted; OPTIONS: FAIL (1)
 
 ## In hand
 
 - Mac 5 · pool P27: Gore and severed limbs against the bar (Claudia, 01:45). The · since 02:00
 - Mac 2 · pool P28: Car damage, fire and explosions against the bar (Claudia, 01 · since 02:14
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19
+- PC · 53. Stanehollow, step 5: the chapel (`stanehollow_chapel` on [72,54]) · since 02:31
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -364,19 +365,19 @@ Written 2026-12-07 02:30 by `tools/manage.py` from `origin/main` (758690f), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 02:27", "rate": 0.0538, "share": 3.86, "source": "measured from 296 readings", "spent": 8.0, "usd_today": 201.69, "week": 75.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 02:27)
+## Process (today since 00:00, measured to the newest commit, 02:31)
 
-- **Mac**: 11 min idle with an item it may take in the queue, of 148 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 148 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 148 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 148 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 148 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 148 min watched (longest 1 min, from 00:45)
+- **Mac**: 11 min idle with an item it may take in the queue, of 152 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 152 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 152 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 152 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 152 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 152 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 57 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 148 min unclaimed, **148 min of them next for a free slot**
-- PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, still waiting, 16 min unclaimed, **16 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 151 min unclaimed, **152 min of them next for a free slot**
+- PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 31 builder and architect sessions on the Mac):
