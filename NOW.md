@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- PC · item 49, Stanehollow step 1: the town's roads and letters, a trial first · tools/make_region.py, tools/check_town.py, mods/base/maps/, DEVLOG.md · since 2026-12-06 21:05
 - PC 2 · item 48, the metro P1: the Ditch Line on the map (the Cutting as a true cut first; the record's check waits on L1, item 94) · tools/make_region.py, mods/base/maps/, DEVLOG.md · since 2026-12-06 21:11
 - Mac 5 · item 98, the metro L6: aboard (a player kept in a moving thing's own space) · core/player.gd, core/vehicle.gd, core/net.gd, tools/, DEVLOG.md · since 2026-12-06 21:00
 - Mac · item 94, the metro L1: the record read and the map's check · core/lines.gd, tools/check_lines.py, tools/lines.gd, mods/base/lines/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:57
@@ -271,7 +272,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-49. [bea] **Stanehollow, step 1: the town's roads and letters, and a trial first** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 1; walaby, 2026-12-06 21:00: "id like to focus on the mill town and the old quarry"; queued by Claudia 21:10). FIRST, the trial: the four centre squares with a block that exists (`base:terrace`) in `cells`, to show a block on open country draws its streets and they meet the ways at the cross: a picture, `--ways` green, the Mac's `--waytraffic` run. If it fails stop and write it under "Back to Claude" with [ask!]. Then `tools/make_region.py`: the link brought to the west arm's end (6950, 5450), the two arms kind `main_street`, `"districts"` rows. New `tools/check_town.py` (for any town): T1 every square of the plan has a block and the town's letter (red until items 51 to 56), T2 no way's strip crosses a town square's lot (fails on today's link), T3 the arms' kind. Each shown to fail. Files: `tools/make_region.py`, `tools/check_town.py`, `mods/base/maps/`, `DEVLOG.md`.
 
 50. [bea] (alongside) **Stanehollow, step 2: the look** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 2; queued by Claudia 21:10). `street_chips` and `main_street_chips` (grey chip surface, kerbs rough and low, stone flags 1.5 m), the dry-stone wall (a 5 m piece, gateposts, a stile: the town's signature, used by every block), the district file `quarry_town.json`. `tools/check_ways_look.py` and a picture of the street (`--streetlooks`). Files: `art/`, `mods/base/`, `tools/`, `DEVLOG.md`. After item 49's trial has passed.
 
