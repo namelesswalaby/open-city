@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 3 · item 253: The Discord kit: every channel and its text, for walaby to paste in (walaby, 2026-12-07 22:40: "we s ... · the files its item names · since 2026-12-08 00:00
 - Mac 4 · pool P101: The game on a slow machine (the seed, 22:17). Run the load check and a short drive with the Godot re ... · the files its item names · since 2026-12-08 00:00
+- Mac 5 · item 228: A gentle kerb blew the van up (a playtester, clip 13:09: "different things should have different wei ... · the files its item names · since 2026-12-08 00:00
 
 ## Queue for the Mac (Claudia), in order
 
