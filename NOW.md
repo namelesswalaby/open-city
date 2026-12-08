@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 285: the Circle as downtown's park (fountain, parking both sides, shops) · tools/make_region.py, tools/make_green_blocks.py, art/, mods/base/blocks/circle_* · since 2026-12-08 13:55
+- Mac · item 207: The sweep: `churn` went red at Iteration 471 (588feff; it last passed at 851a931, so the cause is in ... · the files its item names · since 2026-12-08 13:56
 
 ## Queue for the Mac (Claudia), in order
 
