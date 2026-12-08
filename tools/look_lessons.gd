@@ -37,9 +37,11 @@ extends Node
 ##      every block's telegraph wires are drawn by the wire shader, a few centimetres thick, fading out
 ##      by their fade distance, so at 60 m (a 1080-line screen, the camera's own lens) the wire shows at
 ##      under half (it covers a fraction of a pixel there), not as a whole pixel breaking up.
+##   L9 a rainbow when the rain stops (core/night_look.gd, _rainbow; sky.json "rainbow_*"): in the storm
+##      at 17:00 there is none; once the weather goes clear the sky's rainbow is over 0.05 within 5 s.
 ## --looklessons-break=sun gives the sun the clock's steps (L1 must FAIL), =grade takes the grade away
 ## (L2), =air gives every place the same air (L4), =rain leaves the beads off cars (L5), =bolt brings back
-## the old flash (L6), =wires draws the wires whole at every distance (L8).
+## the old flash (L6), =wires draws the wires whole at every distance (L8), =rainbow leaves it out (L9).
 
 const Weather := preload("res://core/weather.gd")
 const Main := preload("res://core/main.gd")
@@ -65,6 +67,8 @@ func run(m: Node) -> void:
 	NightLook.bolt_break = brk == "bolt"
 	Rain.beads_break = brk == "rain"
 	Square.wire_break = brk == "wires"
+	if brk == "rainbow":
+		main.night_look.data["rainbow_strength"] = 0.0
 	air_only = "--looklessons-air" in OS.get_cmdline_user_args()
 	for rule in ["base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
@@ -172,6 +176,7 @@ func run(m: Node) -> void:
 		await _rain_check()
 		await _bolt_check()
 		_wire_check()
+		await _rainbow_check()
 
 	if air_only:
 		# L4 the air by place
@@ -232,7 +237,7 @@ func run(m: Node) -> void:
 				tw[0], tw[1], c1.to_html(false), cw[0], cw[1], c2.to_html(false), ow[0], ow[1], (ow[2] as Color).to_html(false), apart],
 				float(tw[1]) > float(cw[1]) + 0.1 and float(ow[1]) > float(cw[1]) + 0.1 and apart >= 0.05)
 
-	var want := 2 if air_only else 10        # L4 and L7; or L1, three L2, two L3, two L5, L6 and L8
+	var want := 2 if air_only else 11        # L4 and L7; or L1, three L2, two L3, two L5, L6, L8 and L9
 	if said != want:
 		print("CHECK FAIL: %d verdicts printed, %d wanted (a part stopped short: look for SCRIPT ERROR above)" % [said, want])
 		failed += 1
@@ -309,6 +314,23 @@ func _wire_check() -> void:
 		worst = maxf(worst, clampf(px, 0.2, 1.0) * (1.0 - smoothstep(fade * 0.6, fade, 60.0)))
 	_check("L8 thin wires do not flicker: %d blocks' wires, %d drawn by the wire shader (%.3f m thick, fading by %.0f m); at 60 m a wire shows at %.2f (want under 0.5)" % [
 		wires.size(), shaded, thick, fade, worst], wires.size() > 0 and shaded == wires.size() and worst < 0.5 and fade > 0.0)
+
+
+## L9: no rainbow in the storm; one once it clears, at 17:00.
+func _rainbow_check() -> void:
+	var nl: Node = main.night_look
+	_hold("storm")
+	_at(17.0)
+	await _wait(2.0)
+	var during: float = nl.rainbow
+	_hold("clear")
+	await _wait(5.0)
+	var after: float = nl.rainbow
+	var shown := float(nl.mat.get_shader_parameter("rainbow"))
+	var sun: DirectionalLight3D = main.sun
+	var up := rad_to_deg(asin(clampf(sun.global_transform.basis.z.normalized().y, -1.0, 1.0))) if sun else 0.0
+	_check("L9 a rainbow when the rain stops: %.2f in the storm (want 0), %.2f once clear, the sky's %.2f (want over 0.05), the sun %.1f deg up" % [
+		during, after, shown, up], during == 0.0 and after > 0.05 and shown > 0.05)
 
 
 ## L6: a strike 1,500 m east at 22:00 in a storm, lit in the sky and not on the ground.

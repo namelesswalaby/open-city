@@ -505,10 +505,7 @@ static func _mat_of(city: Node, name: String) -> Material:
 	if name.begins_with("rails:"):
 		return city.ways.rail_material(name.substr(6))
 	if name.begins_with("wire:"):
-		var c := name.substr(5)
-		if not city._wire_mats.has(c):
-			city._wire_mats[c] = Look.mat(c, {"unshaded": true})
-		return city._wire_mats[c]
+		return city.wire_mat_named(name.substr(5))      # (item 296: the wire shader, by "colour/thick/fade")
 	if name == "buildings":
 		return BuildingDetail._the_material().duplicate() if fault_names else BuildingDetail._the_material()
 	return null

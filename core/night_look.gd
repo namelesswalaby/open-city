@@ -40,6 +40,7 @@ uniform vec3 under_color : source_color = vec3(0.35, 0.37, 0.40);   // the dark 
 uniform float flash = 0.0;           // lightning: the sky and its clouds lit from inside (core/bolt_look.gd)
 uniform vec3 flash_color : source_color = vec3(0.85, 0.88, 1.0);
 uniform vec3 flash_dir = vec3(1.0, 0.0, 0.0);   // flat, towards the brightest strike (item 296: the flash is in the sky, round the bolt)
+uniform float rainbow = 0.0;         // item 296: a bow opposite the sun, after the rain has stopped (sky.json "rainbow_*")
 uniform float flash_aim = 0.0;       // how much the flash keeps to the strike's side of the sky (sky.json "flash_aim")
 uniform vec3 fog_color : source_color = vec3(0.7);
 uniform float sky_haze = 0.0;        // the weather's air, drawn by the sky itself: whole at the horizon, thinning upward
@@ -96,6 +97,14 @@ void sky() {
 		float md = dot(d, moon_dir);
 		col = mix(col, moon_color * 1.3, smoothstep(moon_cos, moon_cos + 0.00006, md) * night * (1.0 - overcast));
 		col += moon_color * pow(max(md, 0.0), 400.0) * 0.18 * night * (1.0 - overcast * 0.7);
+		// A rainbow: a band about 42 degrees round the point opposite the sun, red outside, violet in.
+		if (rainbow > 0.0 && up > 0.0) {
+			float deg = degrees(acos(clamp(dot(d, -sun_dir), -1.0, 1.0)));
+			float t = (deg - 40.4) / 2.2;                      // 0 violet, 1 red
+			float band = smoothstep(0.0, 0.2, t) * (1.0 - smoothstep(0.8, 1.0, t));
+			vec3 hue = clamp(abs(fract(vec3(0.0, 0.67, 0.33) + (1.0 - t) * 0.8) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+			col += hue * band * rainbow * smoothstep(0.0, 0.08, up);
+		}
 		// Stars: one in a few hundred cells of a grid on the sky, fading out low down.
 		if (up > 0.0 && stars > 0.0) {
 			vec3 g = d * 260.0;
@@ -157,6 +166,13 @@ var drift := Vector2.ZERO
 var flash := 0.0         # set by core/bolt_look.gd while a bolt lights the sky
 var flash_dir := Vector3.RIGHT   # ...and the flat direction from the eye to that bolt
 var _flash_dir_was := Vector3.ZERO
+## The rainbow (item 296): when the weather's rain falls away after a shower ("rainbow_after", the rain it
+## must have reached), a bow shows opposite the sun for "rainbow_secs", while the sun is up and lower than
+## the bow's 42 degrees, and fades with the cloud left over. 0 to 1, eased.
+var rainbow := 0.0
+var _rain_most := 0.0          # the most rain seen since it last stopped
+var _bow_left := 0.0           # seconds of rainbow still to come
+var _rainbow_was := -1.0
 var _flash_was := 0.0
 
 
@@ -400,9 +416,36 @@ func _process(delta: float) -> void:
 	if flash != _flash_was:
 		_flash_was = flash
 		mat.set_shader_parameter("flash", flash)
+	_rainbow(delta)
 	if flash > 0.0 and flash_dir != _flash_dir_was:
 		_flash_dir_was = flash_dir
 		mat.set_shader_parameter("flash_dir", flash_dir)
+
+
+## The rainbow's share now (see `rainbow`).
+func _rainbow(delta: float) -> void:
+	var keeper: Node = main.get("weather_keeper") if main else null
+	var rain_now := float((keeper.record if keeper else {}).get("rain", 0.0))
+	var want := 0.0
+	if rain_now > 0.02:
+		_rain_most = maxf(_rain_most, rain_now)
+		_bow_left = 0.0
+	elif _rain_most >= float(data.get("rainbow_after", 0.15)):
+		_rain_most = 0.0
+		_bow_left = float(data.get("rainbow_secs", 150.0))
+	if _bow_left > 0.0:
+		_bow_left -= delta
+		var sun: DirectionalLight3D = main.sun if main else null
+		var up := 0.0
+		if sun and sun.visible:
+			up = rad_to_deg(asin(clampf((sun.global_transform.basis.z if sun.is_inside_tree() else sun.transform.basis.z).normalized().y, -1.0, 1.0)))
+		var low := smoothstep(0.0, 4.0, up) * (1.0 - smoothstep(34.0, 42.0, up))
+		var ends := smoothstep(0.0, 20.0, _bow_left)
+		want = float(data.get("rainbow_strength", 0.22)) * low * ends * (1.0 - 0.8 * overcast) * (1.0 - murk)
+	rainbow = move_toward(rainbow, want, delta / 6.0)
+	if absf(rainbow - _rainbow_was) > 0.002 or (rainbow == 0.0 and _rainbow_was != 0.0):
+		_rainbow_was = rainbow
+		mat.set_shader_parameter("rainbow", rainbow)
 
 
 ## The share of lit windows that are lit at `hour`, from "windows_lit" (pairs of hour and

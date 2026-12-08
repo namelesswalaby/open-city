@@ -56744,6 +56744,57 @@ the east edge from the ground.
 **Backlog:** item 296 goes on. What is left is listed above under "Not done yet", with the frame-time
 run and a picture of the wires.
 
+## Windows 175 (2026-12-08 17:28): a rainbow after the rain, and the wires put back from a bake on the wire shader (item 296)
+
+*Written by Claude, on the PC.*
+
+Part three of item 296, and a fault in part two (Windows 174) mended.
+
+**The fault in Windows 174.** The street bake (`core/baked.gd`) saves a block's wires with their
+material's name and rebuilds that material when it puts the block back. It rebuilt every wire
+material as the old plain one, from a name that is now "colour/thick/fade". So a baked block's wires
+lost the wire shader, and the colour was read from a string that is not a colour. It showed when
+`looklessons` L8 went red on a plain run, straight after a run of the wires break had written the
+bakes. Now `core/square.gd` `wire_mat_named(key)` makes the material from its key, and the bake asks
+it for the same key. An older bake's plain "colour" key takes the defaults. After a run of the wires
+break, the next plain run has all 47 blocks' wires on the shader again. This is a small edit to two
+Mac files (`core/square.gd`, `core/baked.gd`), said here.
+
+**A rainbow when the rain stops** (`core/night_look.gd`, `_rainbow` and the sky shader; `sky.json`
+`rainbow_after` 0.15, `rainbow_secs` 150, `rainbow_strength` 0.22).
+- When the weather's rain has reached 0.15 and then falls away, a bow shows for two and a half minutes.
+- It sits about 42 degrees round the point opposite the sun, red outside and violet inside, above the
+  horizon only.
+- It shows while the sun is up and lower than the bow's 42 degrees, and fades in and out over 6 s.
+- It is weaker under the cloud left over, and none shows in fog.
+- It shows after any end of rain, the weather's own or one set by hand. The item asked for rain that
+  stops by itself; the hand-set case was left in because a test can set it.
+
+**Verified (on the PC, headless on port 24601)**
+- `load`: PASS, 389 `DUMP` lines, exit 0.
+- `looklessons`: PASS, 11 verdicts. L9: 0.00 in the storm at 17:00, 0.22 once it cleared (the sky's
+  0.21), the sun 34.6 degrees up. L8: 47 of 47 blocks' wires on the wire shader, 0.26 at 60 m, on a
+  run straight after the wires break had written the bakes.
+- **Shown to fail:** `--looklessons-break=rainbow` gives L9 FAIL (0.00 once clear).
+  `--looklessons-break=wires` gives L8 FAIL (0 of 47).
+
+**Not verified**
+- **The rainbow was not judged in a picture.** The pictures tool cannot change the weather partway
+  through a run, and no picture was made by other means. Its colours and strength are a first guess.
+- Frames: not measured (one more term in the sky's sum, only while a bow shows).
+- `looklessons_air` was not rerun after this entry. It reads neither the rainbow nor the wires.
+
+**Backlog:** item 296 goes on. Left:
+- a gun seen through a car's window;
+- pylons (the models) flickering;
+- heat shimmer;
+- pictures of the rainbow and of the wires;
+- a frame-time run.
+
+The muzzle flash was judged from the code and has no fault. It is an `OmniLight3D` reaching 7 m for
+0.05 s (`core/combat.gd`), and the game has no screen-space reflections or reflection probes, so it
+cannot show in windows further off.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

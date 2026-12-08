@@ -86,6 +86,27 @@ static var wire_break := false     # tests only (--looklessons-break=wires): the
 ## crawled (the flicker a remaster's thin wires and pylons had). Here a wire shows as much of itself as
 ## it covers of a pixel ("wire_thick", the kind's, metres; never under a fifth), and goes into the air
 ## by "wire_fade" metres (the kind's, default 220).
+## The material wires of `key` are drawn with: "colour/thick/fade" (a bake's older "colour" alone takes
+## the defaults). core/baked.gd asks for it by the same key when it puts a block's wires back.
+func wire_mat_named(key: String) -> Material:
+	if _wire_mats.has(key):
+		return _wire_mats[key]
+	var parts := key.split("/")
+	var colour := parts[0]
+	if wire_break:
+		_wire_mats[key] = Look.mat(colour, {"unshaded": true})
+		return _wire_mats[key]
+	var sh := Shader.new()
+	sh.code = WIRE_SHADER
+	var wm := ShaderMaterial.new()
+	wm.shader = sh
+	wm.set_shader_parameter("color", Color.from_string(colour, Color(0.1, 0.1, 0.12)))
+	wm.set_shader_parameter("thick", float(parts[1]) if parts.size() > 1 else 0.02)
+	wm.set_shader_parameter("fade", float(parts[2]) if parts.size() > 2 else 220.0)
+	_wire_mats[key] = wm
+	return wm
+
+
 const WIRE_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
@@ -2271,22 +2292,9 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 		arrays[Mesh.ARRAY_VERTEX] = lines
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
-		var wire_key := "%s/%.3f/%.0f" % [wire_color, wire_thick, wire_fade]
-		if not _wire_mats.has(wire_key):
-			if wire_break:
-				_wire_mats[wire_key] = Look.mat(wire_color, {"unshaded": true})
-			else:
-				var sh := Shader.new()
-				sh.code = WIRE_SHADER
-				var wm := ShaderMaterial.new()
-				wm.shader = sh
-				wm.set_shader_parameter("color", Color.from_string(wire_color, Color(0.1, 0.1, 0.12)))
-				wm.set_shader_parameter("thick", wire_thick)
-				wm.set_shader_parameter("fade", wire_fade)
-				_wire_mats[wire_key] = wm
 		var wires := MeshInstance3D.new()
 		wires.name = "Wires"
 		wires.mesh = mesh
-		wires.material_override = _wire_mats[wire_key]
+		wires.material_override = wire_mat_named("%s/%.3f/%.0f" % [wire_color, wire_thick, wire_fade])
 		wires.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(wires)

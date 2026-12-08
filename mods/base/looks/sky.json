@@ -1,5 +1,5 @@
 {
-  "_about": "Lightning (core/bolt_look.gd, item 296): 'flash' is its colour in the sky, 'flash_sky' how much of a flash the sky takes, 'flash_aim' (0 to 1) how much it keeps to the strike's side of the sky, 'flash_ambient' how far the ambient light jumps at a full flash (1 + this; kept low so lightning is seen in the sky and not as the ground flickering). The sky and the colour of the light through the day (core/night_look.gd). Colours are hex; 'light' is the light level the game's clock gives, 0 at night and 1 at noon. A mod's looks/sky.json replaces this one's keys.",
+  "_about": "The rainbow (item 296): when the rain falls away after reaching 'rainbow_after', a bow shows opposite the sun for 'rainbow_secs' seconds while the sun is up and under 42 degrees, at 'rainbow_strength' at most. Lightning (core/bolt_look.gd, item 296): 'flash' is its colour in the sky, 'flash_sky' how much of a flash the sky takes, 'flash_aim' (0 to 1) how much it keeps to the strike's side of the sky, 'flash_ambient' how far the ambient light jumps at a full flash (1 + this; kept low so lightning is seen in the sky and not as the ground flickering). The sky and the colour of the light through the day (core/night_look.gd). Colours are hex; 'light' is the light level the game's clock gives, 0 at night and 1 at noon. A mod's looks/sky.json replaces this one's keys.",
   "day_top": "#5c85bd",
   "day_horizon": "#c7c2b3",
   "dusk_top": "#3a3f78",
@@ -56,6 +56,9 @@
   "flash_sky": 1.0,
   "flash_aim": 0.85,
   "flash_ambient": 1.2,
+  "rainbow_after": 0.15,
+  "rainbow_secs": 150,
+  "rainbow_strength": 0.22,
   "lamp_glow": "#ffcf8a",
   "lamp_glow_size": 3.2,
   "lamp_glow_strength": 0.55,
