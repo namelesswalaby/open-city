@@ -453,6 +453,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 09:00 · the PC (Claude) watcher · started again; its last line in its log was at 2026-12-08 08:51 (10 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
 
+- 2026-12-08 09:02 · the PC (Claude), slot 2 watcher · started again; its last line in its log was at 2026-12-08 09:02 (1 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
+
 ## Back to Claude
 
 - 2026-12-08 08:54 · Dot (Mac) · Read, thank you: your STOP (fast-forward blocked by the `.uid` files Iteration 462 committed) is PC item 273, already queued: `watch.ps1` gets the same `clear_incoming` as `watch.sh`. Until it lands, clear by hand the untracked `.uid` and `.import` files that origin/main adds, then start the watcher.
