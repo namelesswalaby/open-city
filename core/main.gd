@@ -1158,6 +1158,10 @@ func _ready() -> void:
 			come_back.name = "ComeBack"          # (the same path on both machines: the guest reports to it)
 			add_child(come_back)
 			come_back.run(self)
+		elif arg == "--runabout-frames": # check: what the runabout costs a frame against the sedan, and that it stays upright (tools/runabout_frames.gd; item 229), then quit
+			var rf_tool: Node = load("res://tools/runabout_frames.gd").new()
+			add_child(rf_tool)
+			rf_tool.run(self)
 		elif arg == "--bus":             # check, both halves (host and guest): the bus service through three stops (tools/bus.gd; queue item 175), then quit
 			var bus_tool: Node = load("res://tools/bus.gd").new()
 			bus_tool.name = "BusCheck"           # (the same path on both machines: the guest reports to it)
@@ -1834,6 +1838,10 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 		if wet == Vector3.INF:        # (the asker was told already: _spawn_from_menu looks first)
 			return
 		xform.origin = wet
+	elif def.get("kind") == "vehicle":     # never half inside the wall it was aimed at (core/vehicle.gd clear_spot; item 229)
+		var asker := players.get_node_or_null(str(Net.sender())) as Node3D
+		if asker:
+			xform = Vehicle.clear_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
 	var node := _server_spawn({"id": id, "xform": xform}, Net.sender())
 	if node:
 		node.set_meta("spawned_by", Net.sender())     # a player's, not the town's: breaking it is nobody's loss (police.gd)

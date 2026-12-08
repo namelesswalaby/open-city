@@ -51555,6 +51555,86 @@ Item 224. A playtester, clip 13:09: "I can't get into a different train car. The
 
 Unchanged, but for item 224, done.
 
+## Iteration 432 (2026-12-07 21:07): a car spawned at a wall no longer stands on its nose; the runabout measured, and it costs what a sedan does
+
+*Written by Claudia, on the Mac.*
+
+Item 229. A playtester, clip 18:55: "why is it so laggy ... just being around it, not even just driving
+it"; the frame at 7:09 shows a car stood on its nose on the motorway; "the runabouts look horrible".
+
+### What was found
+
+- **The runabout is not dearer than a sedan, on the host.** A new check, `tools/runabout_frames.gd`
+  (`-- --host --runabout-frames`), puts eight of a kind in two lanes of the road nearest the player and
+  measures the median physics step (engine and scripts, read frame by frame through `tools/frame_marks.gd`)
+  still, then driven (full throttle, then a hard stop), then spawned against walls. Eight runabouts against
+  eight sedans, headless, over five runs: 6.6 to 7.8 ms a step against 6.4 to 7.3, still, driven or at
+  walls; the gap goes both ways from run to run and is never over 1.1 ms for the eight. Windowed (vsync
+  off, one run): frame 14.0 ms with eight runabouts in view against 14.2 with eight sedans, 2548 draw
+  calls against 3005 (the box car draws less, not more), and no script error. No contact storm: at most
+  12 contacts among the eight, about what the sedans report.
+- **The nose-stand is the spawn menu, and it is every car's.** The menu asks for a car 1 m above the
+  point the aim hits (`core/player.gd` `spawn_transform`). Aimed at a wall, half the car started inside
+  it; aimed at a low wall or a barrier, the car started clear over it, came down astride it and fell off
+  nose first. Asked for that way at the walls beside a road, sedans and runabouts alike ended with their
+  front pointing straight up or down (up.y -0.21 to 0.43) in every run before the mend.
+- **A frame cost that is nobody's car.** With nothing spawned at all, about 30 s after arriving, the
+  City node's physics step takes 83 to 92 ms in one step (`RUNSTEP: ... City 89.1`), and once a step of
+  2.6 s was seen in the engine's monitor. It comes at the same time whatever car is near, so it is not
+  the runabout. It may be part of what the playtester felt as lag. Not mended here: it is the city's
+  building of squares, which `tools/heli_frames.gd` and item 160 look at.
+
+### What changed
+
+- **`core/vehicle.gd` `clear_spot`** (new, static): where a vehicle asked for can stand. It tries the
+  car's boxes (body and cabin, from its file) where asked, then half a metre at a time back towards the
+  asker, up to 12 m. A place passes when the boxes touch nothing, the ground under all four corners is
+  level to half a metre and no higher than the point aimed at (never on top of the wall it was aimed at),
+  and nothing stands between the car and that ground (a railing too thin for the corners' rays). The car
+  is set down just over that ground. When no place passes it spawns where asked, as before. Boats and
+  aircraft are left alone.
+- **`core/main.gd` `request_spawn`**: a vehicle from the menu goes through `clear_spot`.
+  `--spawn-unclear` turns it off (the break).
+- **`tools/runabout_frames.gd`** (new) and `runabout_frames` in `tools/sweep.json` (alone, since it
+  judges time). It PASSes when the runabout's median step is within 1.2 ms (or 15 %) of the sedans' in
+  each phase and no car leans past up.y 0.7. Faults: `--spawn-unclear` (the wall phase tips them) and
+  `--runabout-frames-fault=cost` (each runabout spends 0.5 ms of each step in a busy wait). Switches for
+  looking further: `--runabout-frames-none`, `-first`, `-kind=ID`, `-detail`.
+
+### Verified
+
+- Load check: 383 `DUMP` lines, exit 0, no `ERROR` (one run before it had 382: `entities=381`, the
+  count drifting with what is spawned at the dump, as earlier entries record).
+- `runabout_frames` PASS three times after the mend. All cars at walls upright (up.y 1.00); RUNSPOT
+  lines show them moved 2.6 to 3.6 m back from the wall onto the road.
+- Shown to fail: `--spawn-unclear` gives `RUNFRAMES: FAIL (example:runabout wall tipped (up.y -0.17))`;
+  `--runabout-frames-fault=cost` gives a step of 11.5 ms against 7.2 (9.5 against 7.2 when the wait was 0.3 ms);
+  `check.py --break=runabout_frames` FAIL.
+- The bound was 0.5 ms at first. One plain run then failed by 1.1 ms (7.79 against 6.71) and the next
+  passed, with nothing changed and other teams' tests running, so it is 1.2 ms. That is looser; the cost
+  fault (4 ms) still fails it by far.
+- `spawnmenu`, `cartable`, `drivehud`, `modcar` PASS.
+
+### Not verified
+
+- **The lag the playtester felt is not reproduced.** Measured here: the host, headless and in a window
+  on the Mac. Not measured: a guest's machine and the PC's Direct3D 12. Nothing in the guest's step of
+  someone else's car (`_guest_step`) depends on the kind. If it comes back, the next things to measure are
+  the City's step at 30 s (above) and a guest beside a runabout.
+- `twocopy` FAILed six checks in one run (patrol cars home, heavy weapon keys, car sounds, a driven car
+  heard, someone at the wheel, a crash stripping the nose; then a missing-mod report). The two-copy test
+  sends no vehicle through `request_spawn` (its bot spawns only props), and `clear_spot` is called nowhere
+  else, so this change does not reach them. They were not rerun on the build before, so whether they were
+  red already, or red from the load on the machine, is not known: the sweep will say.
+- The runabout's look ("look horrible"): the PC's lane, passed on (no figure; it is drawn as boxes).
+- A spawn aimed at a wall with no clear place within 12 m still spawns where asked, as before.
+
+### Backlog
+
+Unchanged, but for item 229: the nose-stand mended and the runabout's cost measured. Open: the City's
+physics step of about 90 ms some 30 s after arriving (for item 160 or a new item), and the runabout's
+look (the PC).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -1589,6 +1589,65 @@ func _add_smoke(how: int = 3) -> CPUParticles3D:
 	return puffs
 
 
+## Where a vehicle asked for at `xform` can stand without starting inside something (item 229).
+## The spawn menu puts it 1 m above the point the aim hits (core/player.gd spawn_transform); aimed
+## at a wall, half the car began inside the wall, and the physics threw it out nose first: it stood
+## on its nose (a playtester's clip, 2026-12-07). The car's boxes (body and cabin, from its file)
+## are tried where asked, then stepped back towards `toward` (the asker) half a metre at a time,
+## up to `reach` metres. A place passes when the boxes touch nothing, the ground under all four
+## corners is level to half a metre and no higher than the point aimed at, and nothing stands
+## between the car and that ground. Returns the first that passes, set down just over the ground,
+## or `xform` unchanged when none does (the old behaviour).
+static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false) -> Transform3D:
+	if fault or def.get("boat") is Dictionary or not def.get("flight", {}).is_empty():
+		return xform
+	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
+	var cabin := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
+	var body_at := float(def.get("body_at", 0.25))
+	var box := BoxShape3D.new()
+	box.size = Vector3(maxf(body.x, cabin.x) + 0.2, body.y + cabin.y, body.z + 0.2)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.collision_mask = 0xFFFFFFFF
+	var back := Vector3(toward.x - xform.origin.x, 0.0, toward.z - xform.origin.z)
+	var room := back.length()
+	back = back / room if room > 0.01 else -xform.basis.z
+	var aimed := xform.origin.y - 1.0      # the height of the point the aim hit
+	for step in int(minf(reach, maxf(room - 1.0, 0.0)) / 0.5) + 1:
+		var at: Vector3 = xform.origin + back * (step * 0.5)
+		q.transform = Transform3D(xform.basis, at + xform.basis * Vector3(0, body_at + box.size.y * 0.5, 0))
+		if not space.intersect_shape(q, 1).is_empty():
+			continue
+		# Clear is not enough: 1 m over a low wall or a crash barrier the boxes touch nothing, and
+		# the car came down astride it and fell off nose first. Under all four corners, ground
+		# within 4 m and level to half a metre; it is set down just over the highest.
+		var low := INF
+		var high := -INF
+		for c in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
+			var top: Vector3 = at + xform.basis * Vector3(c.x * body.x * 0.5, 0.3, c.z * body.z * 0.5)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 4.3))
+			if hit.is_empty():
+				high = INF
+				break
+			low = minf(low, hit["position"].y)
+			high = maxf(high, hit["position"].y)
+		if high - low > 0.5 or high > aimed + 0.3:      # (never on top of the thing aimed at: set on a wall, it slid off nose first)
+			continue
+		# And nothing between the boxes and that ground (a railing too thin for the corners' rays).
+		var gap := BoxShape3D.new()
+		var drop := at.y + body_at - high - 0.15
+		if drop > 0.05:
+			gap.size = Vector3(box.size.x, drop, box.size.z)
+			q.shape = gap
+			q.transform = Transform3D(xform.basis, Vector3(at.x, high + 0.1 + drop * 0.5, at.z))
+			var under := space.intersect_shape(q, 1)
+			q.shape = box
+			if not under.is_empty():
+				continue
+		return Transform3D(xform.basis, Vector3(at.x, minf(at.y, high + 0.6), at.z))
+	return xform
+
+
 ## The puffs themselves, not yet in the tree (tools/fx_look.gd checks them headless).
 static func smoke_puffs(how: int = 3) -> CPUParticles3D:
 	var puffs := CPUParticles3D.new()
