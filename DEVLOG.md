@@ -52273,6 +52273,11 @@ Unchanged, but for item 224, done.
   modifications. this is why I wanted to develop the local history first because it would inform how
   people built houses and businesses." So each era of Windows 57's story gets its own code, and a
   building keeps the code it was built under (item 221, a design first).
+- 2026-12-07 (21:06 by the clock), **the map follows the city's story, a little each day**: "whats the plan on making
+  the map reflect the lore, a little each day?" So the story's steps (Windows 57, Part 9), held since
+  2026-12-06 21:00 for the mill village, the quarry and the metro, go on: one step a day on the PC behind
+  the day's play fixes, the ring first (item 244), the fill after the building codes (221) and the
+  street-by-street history (222).
 
 ## Questions for walaby
 - **Should a person still be able to carry a dumpster?** (Iteration 368, the design in `docs/objects.md`.)
