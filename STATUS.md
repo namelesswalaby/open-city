@@ -1,4 +1,4 @@
-Written 2026-12-08 08:21 by `tools/manage.py` from `origin/main` (18168b2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 08:23 by `tools/manage.py` from `origin/main` (b030713), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -21,26 +21,26 @@ Written 2026-12-08 08:21 by `tools/manage.py` from `origin/main` (18168b2), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 460 (2026-12-08 08: 13): `world` and 33 more guest checks went red becau · since 08:20
-- **Mac 2** · Bea · Flying over the motorway, cars vanish as you come near them (walaby, 2026-12-08, in the helicopter: ... · since 07:57
+- **Mac 2** · Bea · In the helicopter the radio is louder than the helicopter: with it on, the helicopter cannot be ... · since 08:22
 - **Mac 3** · Bea · Checks whose guest prints no summary are red in the sweep (Iteration 457: since Iteration 447 ... · since 07:50
 - **Mac 4** · Bea · Freezes of half a second as the city builds squares, riding the bus: find the build that made it ... · since 07:50
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · People walking to the bus's door are flung, then the held mend for the walker taken off in view ... · since 07:50
-- **PC** · Bea · What walaby's photos show is wrong in the look (bus, rotor, station, bridge, Green) · since 08:02
+- **PC** · Bea · What walaby's photos show is wrong in the look · since 08:02
 - **PC 2** · idle: nothing queued since 07:54
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 08:20
-- **Mac 2**: busy · in hand: Flying over the motorway, cars vanish as you come near them ...
+- **Mac 2**: busy · in hand: In the helicopter the radio is louder than the helicopter: ...
 - **Mac 3**: busy · in hand: Checks whose guest prints no summary are red in the sweep ...
 - **Mac 4**: busy · in hand: Freezes of half a second as the city builds squares, riding ...
-- **Mac 5**: **idle 480 min** · idle since 00:20 (its last session ended)
+- **Mac 5**: **idle 482 min** · idle since 00:20 (its last session ended)
 - **Mac 6**: busy · in hand: People walking to the bus's door are flung, then the held ...
-- **PC**: busy · in hand: What walaby's photos show is wrong in the look (bus, rotor, ...
-- **PC 2**: **idle 27 min** · idle since 07:54 (heartbeat 08:14)
+- **PC**: busy · running (heartbeat 08:23)
+- **PC 2**: **idle 29 min** · idle since 07:54 (heartbeat 08:14)
 
-**Next for the Mac:** [vera] Check Iteration 460 (2026-12-08 08: 13): `world` and 33 more guest checks · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where, · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at · [bea] The sweep: `weathers_sums` went red at Iteration 457 (72016c2; it last pas
+**Next for the Mac:** [vera] Check Iteration 461 (2026-12-08 08: 20): From the helicopter, the motorwa · [vera] Check Iteration 460 (2026-12-08 08: 13): `world` and 33 more guest checks · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where, · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at
 
 **Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -105,14 +105,14 @@ Written 2026-12-08 08:21 by `tools/manage.py` from `origin/main` (18168b2), the 
 
 ## In hand
 
-- PC · item 269: What walaby's photos show is wrong in the look (bus, rotor,  · since 08:03
 - Mac 6 · item 260: People walking to the bus's door are flung, then the held me · since 07:50
 - Mac 3 · item 261: Checks whose guest prints no summary are red in the sweep (I · since 07:50
 - Mac 4 · item 265: Freezes of half a second as the city builds squares, riding  · since 07:50
-- Mac 2 · item 266: Flying over the motorway, cars vanish as you come near them  · since 07:57
+- Mac 2 · item 267: In the helicopter the radio is louder than the helicopter: w · since 08:22
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 08:22 · Windows 161 (2026-12-08 08:20): walaby's photos mended in the look: the bus, the rotor, th · the PC (builder)
 - 08:21 · Iteration 461 (2026-12-08 08:20): From the helicopter, the motorway's far cars no longer b · the Mac (builder)
 - 08:18 · Iteration 460 (2026-12-08 08:13): `world` and 33 more guest checks went red because of the · the Mac (builder)
 - 07:58 · Windows 160 (2026-12-08 07:58): the third recordings are our own game, and answer no study · the PC (builder, nothing to test)
@@ -331,22 +331,22 @@ Written 2026-12-08 08:21 by `tools/manage.py` from `origin/main` (18168b2), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 08:21", "rate": 0.0576, "share": 13.11, "source": "measured from 195 readings", "spent": 6.0, "usd_today": 92.88, "week": 31.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:20)
+## Process (today since 00:00, measured to the newest commit, 08:22)
 
-- **Mac**: 250 min idle with an item it may take in the queue, of 501 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 54 min idle with an item it may take in the queue, of 501 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 122 min idle with an item it may take in the queue, of 501 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 8 min idle with an item it may take in the queue, of 501 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 501 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 501 min watched (longest 119 min, from 05:52)
+- **Mac**: 250 min idle with an item it may take in the queue, of 503 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 55 min idle with an item it may take in the queue, of 503 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 122 min idle with an item it may take in the queue, of 503 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 503 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 503 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 503 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 98 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 504 min unclaimed, **501 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 504 min unclaimed, **501 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 230 min unclaimed, **197 min of them next for a free slot**
-- Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, still waiting, 148 min unclaimed, **119 min of them next for a free slot**
-- Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, still waiting, 148 min unclaimed, **119 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 506 min unclaimed, **503 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 506 min unclaimed, **503 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 232 min unclaimed, **197 min of them next for a free slot**
+- Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, still waiting, 150 min unclaimed, **119 min of them next for a free slot**
+- Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, still waiting, 150 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
 - PC 263. The watcher brings in walaby's photos and lag files by itself (slot 1): queued 06:58, taken 07:55, 56 min unclaimed, **52 min of them next for a free slot**
 - Mac 264. A note beside each photo: where, when, and how the game was running (slot 2): queued 06:58, taken 07:56, 58 min unclaimed, **51 min of them next for a free slot**
@@ -374,8 +374,8 @@ Sessions that ended without a landed entry (16 of 16 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $49.45 over 16 landed Iteration entries: $3.09 each, of which builders and architects $2.46 each
-- The PC: $41.11 over 10 landed Windows entries: $4.11 each, of which builders and architects $4.11 each
+- The Mac: $51.77 over 17 landed Iteration entries: $3.05 each, of which builders and architects $2.45 each
+- The PC: $41.11 over 11 landed Windows entries: $3.74 each, of which builders and architects $3.74 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
