@@ -90,6 +90,7 @@ $env:PYTHONIOENCODING = "utf-8"; $env:PYTHONUTF8 = "1"
 Set-Location (Join-Path $PSScriptRoot "..")
 $RootDir = (Get-Location).Path
 $SelfHash = (git hash-object tools/watch.ps1 2>$null)
+. (Join-Path $PSScriptRoot "clear_incoming.ps1")    # Clear-Incoming: before each fast-forward and checkout (item 273)
 $PassArgs = @(); if ($Once) { $PassArgs += "-Once" }; if ($DryRun) { $PassArgs += "-DryRun" }; if ($Fixture) { $PassArgs += @("-Fixture", $Fixture) }
 
 $Machine = if ($env:OC_MACHINE) { $env:OC_MACHINE.ToLower() } else { "pc" }
@@ -528,7 +529,7 @@ function Step {
             # it restarts once the main folder's copy has changed, which the first slot's pull does
             if (-not $DryRun -and (git hash-object tools/watch.ps1) -ne $SelfHash) { Say "WATCH: the main folder has a new tools/watch.ps1; restarting on it"; return "restart" }
         } elseif ($newest -and $newest -ne $SelfHash -and -not $DryRun) {
-            if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { git merge --ff-only -q origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8 }
+            if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { Clear-Incoming | Out-Null; git merge --ff-only -q origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8 }
             if ((git hash-object tools/watch.ps1) -eq $newest) { Say "WATCH: a pull brought a new tools/watch.ps1; restarting on it"; return "restart" }
             Idle "WATCH: a new tools/watch.ps1 is on origin but this folder cannot fast-forward to it yet; carrying on with this one"
         }
@@ -630,7 +631,7 @@ function Step {
                 try {
                     git fetch -q origin main 2>&1 | Add-Content -Path $Log -Encoding UTF8
                     $okf = ($LASTEXITCODE -eq 0)
-                    if ($okf) { git checkout -q --detach origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8; $okf = ($LASTEXITCODE -eq 0) }
+                    if ($okf) { $cl = Clear-Incoming; if ($cl.Count) { Say "WATCH: took out $($cl.Count) untracked file(s) that origin/main adds in $wt (Godot's own, or the same as the one coming in)" }; git checkout -q --detach origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8; $okf = ($LASTEXITCODE -eq 0) }
                 } finally { Pop-Location }
                 if (-not $okf) { Stop-Say "the checkout $wt cannot go to origin/main (work left in it?); a human looks"; return $false }
             } else {
@@ -642,6 +643,7 @@ function Step {
         }
         $beside = " You are slot $Slot on this machine: another of the team is working at the same time in the main folder. Your claim line in 'In hand' starts '- $Claim · '. You work in your own checkout ($wt): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=$Port (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your Windows number is the next free one when you commit; if git pull --rebase brings a Windows entry of the same number, take the next number. Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
     } elseif (-not $Fixture -and (git rev-parse HEAD) -ne (git rev-parse origin/main)) {
+        $cl = Clear-Incoming; if ($cl.Count) { Say "WATCH: took out $($cl.Count) untracked file(s) that origin/main adds (Godot's own, or the same as the one coming in)" }
         git merge --ff-only origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8
         if ($LASTEXITCODE -ne 0) { Stop-Say "cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return $false }
     }

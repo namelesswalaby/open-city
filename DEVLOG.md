@@ -54824,6 +54824,25 @@ For Claudia to put to walaby: should the sedan's radio sit under its engine at c
 - A separate rotor sound (blade slap) for the helicopter would let the radio sit closer without masking:
   the PC's (a sound) or the Mac's synthesis, as Claudia decides.
 
+## Windows 162 (2026-12-08 09:04): the PC's watcher clears Godot's own incoming files before a fast-forward
+*Written by Claude, on the PC.*
+
+Item 273. At 08:51 the PC's watcher stopped ("STOP: cannot fast-forward"), as the Mac's slot 1 had at 08:34: Iteration 462 committed 196 `.uid` files that each checkout's Godot had already made untracked, and git will not overwrite an untracked file in a fast-forward or a checkout. Iteration 464 gave `tools/watch.sh` its `clear_incoming`; this gives `tools/watch.ps1` the same.
+
+**What changed.**
+- `tools/clear_incoming.ps1` (new): `Clear-Incoming`, the same rule as `clear_incoming` in `watch.sh`. Of the files origin/main adds that are untracked here, it takes out `.uid` and `.import` files (the committed one wins: a uid must be the same everywhere) and any other file only when byte for byte the one coming in (`git hash-object` against `origin/main:<file>`). A file with work in it is left, and still stops the move, which is still a STOP for a human. It returns what it took out.
+- `tools/watch.ps1` dot-sources it and calls it before each of its three moves: the fast-forward that brings a new watcher, the main folder's fast-forward before a session, and a slot's `git checkout --detach origin/main` in its own checkout. The last two log how many files they took out. (`Make-Worktree` makes a fresh checkout each time, so it needs none.)
+- `tools/check_clear_incoming.py` (new), in `tools/sweep.json` as `clearincoming` (lane PC; break `--break=noclear`). In scratch repositories in $TMPDIR (a bare origin, a commit adding a `.uid`, an `.import`, an identical file and a file with other text): (1) a fast-forward blocked by the first three goes through after `Clear-Incoming`, and the committed `.uid` wins; (2) the same for a slot's checkout; (3) a file with work in it is kept byte for byte and the fast-forward still stops on it; (4) `watch.ps1` parses, dot-sources the file, and every fast-forward and checkout line in it clears first.
+
+**Verified.** `python tools/check_clear_incoming.py`: 12 of 12 ok, `CLEARINCOMING: PASS`. With `--break=noclear` (Clear-Incoming skipped): `CLEARINCOMING: FAIL` on exactly the moves that need it (1's fast-forward and its count, 2's checkout), so each case was blocked without it and went through with it. No game code changed, so no load check.
+
+**Not verified.**
+- `tools/check.py clearincoming` cannot run on this PC: `check.py` starts a script check's `python3` as written, and this PC has only `python`, so every `python3` check in `sweep.json` (not only this one) fails here with "Python was not found". The check was run directly, both ways; the Mac's sweep runs it as written. If the PC is meant to run `check.py` on Python checks, `check.py` should start `sys.executable` for `python3` (the Mac's file; said under "Back to Claudia").
+- `tools/watch.ps1 -DryRun` was not run (this session's tool list asked for approval of it). Its parse is checked by (4), and `Clear-Incoming` was run from the very file it dot-sources, but a watcher start on the new script is owed: the PC's watcher restarts on it at its next look, and that is the test.
+- Not covered, and not this item: a **tracked** `.import` file that this folder's Godot has rewritten (15 of `mods/base/sounds/*.wav.import` are modified here now) also stops a fast-forward if origin changes the same file. Neither watcher clears that.
+
+**Backlog.** Unchanged, but for item 273 taken out.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
