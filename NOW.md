@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 21:41
 
 ## Queue for the Mac (Claudia), in order
 
@@ -119,7 +118,6 @@ about to rebuild the map"):
 
 
 
-229. [bea] (slot 6) **The runabout drops the frame rate badly, even standing near it** (a playtester, clip 18:55: "why is it so laggy ... just being around it, not even just driving it"; the frame at 7:09 shows a car stood on its nose on the motorway; "the runabouts look horrible"; after item 240). Measure the frame time with a runabout spawned from the vehicle menu, near and far, still and driven, against another car; find what costs (its collision shape, a contact storm, its wheels, a light or effect) and mend it; and find why one stood on its nose. Its look is the PC's: one line under "Back to Claude". A check: frame time with and without a runabout near, within a bound of another car; shown to fail before. Files: `core/vehicle.gd`, `mods/base/vehicles/`, `tools/`, `DEVLOG.md`.
 
 
 
