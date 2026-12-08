@@ -3,6 +3,7 @@ extends Node
 ## (core/debug/), each turned on in a headless run.
 ##     -- --host --debugmenu --port=N
 ##     ... --debugmenu-break=gate   the cheat ignored: D0 must FAIL
+##     ... --debugmenu-break=late   blocks built while buildings are hidden wait for the half-second sweep: D4 must FAIL
 ##   D0  off by default: with the rule base:debug_menu off nothing turns on; the F7 action is bound;
 ##       the five overlays are found, in their order;
 ##   D1  labels: a label over walkers near the player, each saying what they do, their nerve and
@@ -11,6 +12,8 @@ extends Node
 ##       (two junctions joined only to each other) is one group more, drawn in a colour of its own;
 ##   D3  collision: shapes near the player are drawn, each with the surface a step reads there;
 ##   D4  don't draw: each kind present is drawn no more once hidden and is drawn again after;
+##       a block that streams in while buildings are hidden comes in hidden (item 305: the view
+##       distance doubled to make some, and not one frame draws a building);
 ##       "measure each" gives every kind a number; turning the overlay off shows everything;
 ##   D5  view distance: x2 builds blocks twice as far out, and off puts the rule's distance back;
 ##   D6  all off: no overlay is left, and the menu runs nothing each frame.
@@ -128,6 +131,29 @@ func run(main: Node) -> void:
 			if now != 0 or back == 0:
 				bad.append("%s %d hidden, %d back" % [k, now, back])
 		_say(present.size() >= 4 and bad.is_empty(), "D4 %d kinds present, each drawn not at all once hidden and again after%s" % [present.size(), "" if bad.is_empty() else ": " + ", ".join(bad)])
+		# Streaming in while hidden (item 305): blocks made by doubling the view distance must come in hidden.
+		if OS.get_cmdline_user_args().has("--debugmenu-break=late"):
+			hide.follow = false                         # (the made fault: new blocks wait for the half-second sweep)
+		hide.set_hidden("buildings", true)
+		var vd4: Node = menu.on["view_distance"] if menu.turn("view_distance", true) else null
+		if vd4:
+			vd4.set_times(2.0)
+		var loads0 := int(Hooks.counts.get("cell_loaded", 0))
+		var worst := 0
+		var frames := 0
+		var t4 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t4 < 20000 and int(Hooks.counts.get("cell_loaded", 0)) - loads0 < 6:
+			await get_tree().process_frame
+			frames += 1
+			worst = maxi(worst, hide.drawn_of("buildings"))
+		for i in 30:                                    # (and a little after the last one)
+			await get_tree().process_frame
+			worst = maxi(worst, hide.drawn_of("buildings"))
+		var streamed := int(Hooks.counts.get("cell_loaded", 0)) - loads0
+		menu.turn("view_distance", false)
+		hide.set_hidden("buildings", false)
+		hide.follow = true
+		_say(vd4 != null and streamed > 0 and worst == 0, "D4 %d blocks streamed in while buildings were hidden, at most %d buildings drawn in any of %d frames" % [streamed, worst, frames])
 		await hide.measure()
 		print("DEBUGMENU   measure: %.2f ms a frame, saved by hiding each: %s" % [hide.base_ms, hide.saves])
 		_say((hide.saves as Dictionary).size() == hide.KINDS.size() and hide.base_ms > 0.0, "D4 'measure each' gives all %d kinds a number" % (hide.saves as Dictionary).size())

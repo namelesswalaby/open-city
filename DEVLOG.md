@@ -56347,6 +56347,48 @@ Judged here: it reads as a modern works, clean against the fields, its brand pla
 
 **Backlog:** item 287 done but for part 4 (Tolvermill's look) and the lamps. Both are proposed above for the PC's queue. Mac item 288 can start: the works' squares, the gates and the car parks are above, and the lore gives the bus times.
 
+## Iteration 487 (2026-12-08 15:34): a block that streams in while buildings are hidden now comes in hidden (item 305)
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** Vera, checking Iteration 485, had `debugmenu` red: `D4 ... buildings 1 hidden, 118
+back`, with 116 drawn before the check began. The check was right and the overlay was wrong. A block is
+built over many frames under a root that joins the tree hidden (`core/city.gd`, `_build_step`), and is
+shown in one go when it is finished. The "don't draw" overlay (`core/debug/hide.gd`) only went back over
+what it hides every half second, so a block finished in that half second was drawn, though its kind
+was ticked hidden. So was a car, a person or a prop made in it.
+
+**The mend** (`core/debug/hide.gd`). It listens for the city's `cell_loaded` hook, sent just after a
+finished block is shown, and hides it again there, before the frame is drawn. For anything else (a car,
+a person, a prop) a node joining the tree while some kind is hidden queues one deferred look, which runs
+after the frame's processing and before it is drawn. The half-second sweep stays as a backstop. Nothing
+is done while nothing is hidden.
+
+**The check** (`tools/debug_menu.gd`). D4 still counts every node of a kind, not only those it hid: that
+is what the toggle claims. New in D4: buildings are hidden and the view distance doubled to make blocks
+stream in. Every frame until six have loaded (20 s at most), and for 30 frames after, the buildings drawn
+are counted. It must see blocks load and never one drawn. A made fault, `--debugmenu-break=late`, turns
+the new following off; it is in `tools/sweep.json` beside `gate`.
+
+**Verified**
+
+- `debugmenu` PASS (22 s): `D4 14 blocks streamed in while buildings were hidden, at most 0 buildings
+  drawn in any of 20 frames`, and the old D4 line passes.
+- **Shown to fail:** with `--debugmenu-break=late`, `FAIL D4 14 blocks streamed in while buildings were
+  hidden, at most 14 buildings drawn in any of 13 frames`, `DEBUGMENU: FAIL (1)`.
+- **Load check:** 389 `DUMP` lines, but `load` is red on `ERROR: 1 RID allocations of type ...DummyShader
+  were leaked at exit`. It is red in the same way with this change stashed, so it was red before it. It
+  is not from the debug menu, which is off in the load check. Not looked into here.
+
+**Not verified**
+
+- The windowed overlay was not ticked by hand. The same code runs there.
+- The first D4 loop still checks one frame after hiding a kind. A thing made in that frame is now hidden
+  before the frame is drawn, so the race Vera saw should not come back. That rests on one passing run.
+
+**Backlog:** item 305 done. The load check's shader leak at exit was red before this change and wants an
+item of its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

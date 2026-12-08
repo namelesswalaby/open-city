@@ -28,10 +28,37 @@ var _hid: Dictionary = {}        # node -> the kind that hid it (only nodes that
 var _boxes: Dictionary = {}
 var _labels: Dictionary = {}
 var _t := 0.0
+var _due := false                # a node joined the tree while something is hidden: look again before the frame is drawn
+var follow := true               # (false only for the check's made fault: things made since wait for the half-second sweep)
 
 
 func start(m: Node) -> void:
 	main = m
+	get_tree().node_added.connect(_on_added)
+	Hooks.on("cell_loaded", _on_cell_loaded)
+
+
+## A block finished building: city.gd shows its root (added to the tree hidden, long before) and
+## then says so, so a hidden "buildings" is put back on it at once, before the frame is drawn.
+func _on_cell_loaded(_info: Dictionary) -> void:
+	if follow and hidden.has("buildings"):
+		_apply("buildings")
+
+
+## A car put on the road, a person made, a prop dropped: if its kind is hidden it must come in
+## hidden, not be drawn until the next sweep (item 305: a block that loaded mid-check was drawn).
+## Deferred calls run after this frame's processing and before it is drawn. (A block is caught by
+## _on_cell_loaded: its root joins the tree hidden and is only shown when it is finished.)
+func _on_added(_n: Node) -> void:
+	if follow and not hidden.is_empty() and not _due:
+		_due = true
+		_catch_up.call_deferred()
+
+
+func _catch_up() -> void:
+	_due = false
+	for k in hidden:
+		_apply(k)
 
 
 func _exit_tree() -> void:
