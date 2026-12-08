@@ -43,6 +43,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the Mac (Claudia), in order
 
+312. [bea] **The rules menu's help box must not change size** (walaby, 2026-12-08, playing: "the rules menu has a text box at the bottom which changes the whole shape of the box as you scroll over options and its jarring on the eyes"). Not held for the map: his fault, first. The cause: `rules_help` in `_build_rules_panel()` (`core/main.gd`, near line 5505) is a word-wrapped Label with only a minimum size (380 x 48), so each option's help text of a different length grows or shrinks it, and the panel (and the scroll list above) resizes with it. Fix: give the help box a fixed size that never moves: fixed width, and a fixed height for the longest help text in `mods/base/rules/` at that width (measure it, or set it to that many lines), with longer text clipped or ellipsed, not grown; keep the panel's own size fixed too. Check (can fail): a host check that hovers each rule row in turn and reads the panel's size, and fails if it changes by a pixel; show it failing on the old code. A small UI fix: a Sonnet-sized job if roles allow.
+
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
 about to rebuild the map"):
 
