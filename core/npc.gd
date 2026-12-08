@@ -129,6 +129,7 @@ var _came_over := false       # an officer standing by after a bump: hold_fire i
 var _nudge_said := -100.0
 var _hurt_at := -100.0
 static var eye_line := 0.6 if OS.get_cmdline_user_args().has("--crowd-break=hip") else 0.7      # metres over their middle a blow is seen from, to 0.3 over the middle of the one struck (=hip: the old line, 0.6 to the middle)
+static var break_aboard_feet := OS.get_cmdline_user_args().has("--metroriders-break=feet")      # made fault: a person aboard posed 0.95 m (FEET) over the floor whatever their height, as before item 210 (tools/metro_riders.gd must FAIL)
 static var crowd_blind :=OS.get_cmdline_user_args().has("--crowd-break=blind")      # tools/crowd.gd must FAIL with it: nobody sees a blow
 var shoots_from := 16.0
 var aim_spread := 4.0
@@ -440,7 +441,9 @@ func off_train() -> void:
 
 func _pose_aboard(car: Node3D) -> void:
 	var b := Basis(Vector3.UP, aboard_yaw)
-	var up := FEET
+	var up := _half       # (item 210: the body's own half-height, its feet on the floor; FEET, 0.95, stood a 1.7 m person 0.1 m off it)
+	if break_aboard_feet:
+		up = FEET
 	if limp:
 		b = b * Basis(Vector3.RIGHT, -PI / 2.0)      # lying on the car's floor
 		up = 0.25

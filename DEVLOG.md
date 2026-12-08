@@ -50400,6 +50400,82 @@ speed while walaby and his playtesters are testing, and enough left to pace.
 
 Unchanged.
 
+## Iteration 415 (2026-12-07 19:46): metro riders stand on the floor in the door bays, not floating with the grab rail through their heads
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Item 210 (walaby and a playtester, playing together, 2026-12-07 evening: "the person is floating ...
+their feet are off the ground ... in front of the bench ... the pole above the bench where people
+would grab normally is going through the NPC's head ... not the only NPC on the train that looks like
+that").
+
+**Two causes, one on top of the other.**
+
+- **Floating: 0.10 m, every rider.** `core/npc.gd` posed a person aboard with their middle `FEET`
+  (0.95 m) over the car's floor. A pedestrian's body is 1.7 m (`mods/base/npcs/pedestrian.json`), its
+  figure hung 0.85 m under its middle, so every rider stood 0.10 m up in the air. In the street the
+  physics stands them on their capsule, so nobody saw it there. Now `_pose_aboard` uses the body's own
+  half-height (`_half`, from its data file), which also mends the bus's riders (`mods/base/scripts/buses.gd`
+  stands them through the same code). `core/trains.gd` spawns them at that height too.
+- **The rail through the head.** Item 204's spots were x ±0.8 m, z ±3.25 and ±8.0 in the car: right
+  in front of the benches (their front is at x ±0.87 in `art/metro_car.py`) and under the grab rail
+  over each bench (x ±0.83, its underside 1.83 m over the floor). People are built 0.93 to 1.07 times
+  1.7 m, and the figures as drawn (hair, hats) reach **1.92 m**: the taller third of the riders had the
+  rail through their heads, and with the 0.10 m float even more did.
+
+**Where they stand now: the door bays.** `stands` in `mods/base/trains/metro_car.json` is twelve spots,
+four in each door bay, 0.45 m off the middle (clear of the vestibule pole and 0.9 m in from the doors)
+and 0.5 m along from the doorway's middle (clear of the bench ends, where a seated rider's knees go,
+item 205). Listed a bay in turn, so a car's three riders stand in three bays. The fallback for a car
+file with no `stands` (`stand_spots`) now gives the same four corners in each door bay, instead of two
+per gap between the doorways in front of the benches.
+
+**The check: `tools/metro_riders.gd`** (`--host --metroriders --map=base:region`; in `tools/sweep.json`
+as `metroriders`, 180 s, ran in 15 s). Over every ride (the region's one, the Ditch Line carrying on
+into the Quarry Line):
+- `spots`: every spot the car's kind has is clear in the car's real model (its triangles, read from
+  `models/metro_car.glb`): no triangle inside a cylinder of the tallest person (the larger of the kind's
+  height times its top build, or the tallest figure drawn in the run: 1.92 m, 0.35 m round) from 5 cm
+  over the floor to 5 cm over the head, and no bench ("seat" or "seat_frame" faces, 288 found) within
+  0.55 m across the car from the body's edge (a seated rider's knees). Every car's rider spots are
+  among the kind's.
+- `feet`: a three-car train made and peopled as play does (`_make_car`, `_make_riders`), the riders
+  posed by `core/npc.gd`: every figure's lowest drawn point within 0.03 m of the floor. Measured
+  **0.000 m** for all nine.
+- `heads`: the same nine as drawn: no triangle of the car within the top 0.3 m of their figure, up to
+  5 cm over it; each on a spot of the kind; as many as the line puts in each car.
+
+Shown to fail, one fault at a time: `--metroriders-break=feet` (posed at 0.95 m as before) FAILS
+`feet` alone, soles **+0.100 m** off the floor on all nine. `--metroriders-break=spots` (item 204's
+spots) FAILS `spots` (the bench frame 0.40 m up inside the body, the bench within the knees) and
+`heads`: with the feet on the floor, the 1.92 m rider at (0.80, -8.00) has the car's model at **1.83 m**,
+the rail's underside, inside their head.
+
+**Running in place once the train moved: it does not show.** Iteration 376 measured the walk in the
+car's own space; `ridestride` passed again here (every pace at 15, 30 and 40 m/s within 10% of at rest,
+standing under 0.5 rad/s, the person aboard included). walaby's sighting may have come from a build
+before it.
+
+**Checks changed:** `tools/metro_people.gd` and `tools/metro_load.gd` worked out a rider's feet as 0.95 m
+under their middle; with riders now on the floor that would have read them 0.10 m under it (outside the
+car, and 0.10 m off their place). They now use the person's own half-height. Neither got looser: the
+same limits, measured where the feet are.
+
+**Verified:** `metroriders` PASS (and FAIL with each fault, as above); `metropeople` PASS (both copies:
+riders inside their car at every one of the looks at 20 m/s or more, 0.0000 m outside, the guest's
+0.0001 m from their place; the frightened one ran 2.7 m; apart at worst 6.56 m); `ridestride` PASS;
+`bus` PASS (its riders stand through the same code: 3 stops, 6 got on, 3 got off); `trackclear` PASS (3 verdicts); `trainharm` PASS (81 s; a first run timed out because this session ran it while its own `bus` check was hosting on the same port, "Couldn't create an ENet host": the session's doing, not the game's). The load check printed its 383 `DUMP` lines, but FAILED on `ERROR: Cannot open file
+'res://.godot/imported/station_ramp.glb-...scn'`: this checkout's import cache does not have the model
+Windows 143 added (it needs a `godot --headless --import` here, which this session was not allowed to
+run); nothing this change touches.
+
+**Not verified:** a look with a window (the riders seen from a player standing in the car, by day and
+in the tunnel); the 30-minute `metro_load` run with its changed feet line; a modder's car with no
+`stands` (the fallback is covered only by reading it, the region's car names its spots); item 205's
+seated riders, in hand on slot 3 at the same time, against these spots in a real run.
+
+**Backlog:** unchanged but for this item, done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

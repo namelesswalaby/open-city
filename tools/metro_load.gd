@@ -349,7 +349,7 @@ func _host_step() -> void:
 			var car: Node3D = Aboard.find(get_tree(), str(r.aboard))
 			if car == null:
 				continue
-			var feet: Vector3 = car.global_transform.affine_inverse() * (r as Node3D).global_position - Vector3.UP * (0.25 if r.limp else 0.95)
+			var feet: Vector3 = car.global_transform.affine_inverse() * (r as Node3D).global_position - Vector3.UP * (0.25 if r.limp else float(r._half))      # (item 210: their own half-height; 0.95 before)
 			var off := Aboard.reach_local(car, feet)
 			_rider_looks += 1
 			_rider_worst = maxf(_rider_worst, off)

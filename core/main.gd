@@ -383,7 +383,7 @@ func _ready() -> void:
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
 			_radio_volume_db = float(arg.get_slice("=", 1))
-		elif arg == "--aboard" or arg == "--stillguest" or arg == "--trainwalk" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople" or arg == "--trackclear":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
+		elif arg == "--aboard" or arg == "--stillguest" or arg == "--trainwalk" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople" or arg == "--trackclear" or arg == "--metroriders":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
 			Net.no_capture = true
 		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
 			Net.predict = false
@@ -763,6 +763,10 @@ func _ready() -> void:
 			var tc_tool: Node = load("res://tools/track_clear.gd").new()
 			add_child(tc_tool)
 			tc_tool.run(self)
+		elif arg == "--metroriders":     # check: every person standing in a train's car on its floor, clear of its grab rails and benches, on every line (tools/metro_riders.gd; item 210), then quit
+			var mr_tool: Node = load("res://tools/metro_riders.gd").new()
+			add_child(mr_tool)
+			mr_tool.run(self)
 		elif arg == "--metropeople":     # check, both halves: the people aboard, the police on the platform ahead, a station's name (tools/metro_people.gd; core/trains.gd, L8), then quit
 			var mp_tool: Node = load("res://tools/metro_people.gd").new()
 			add_child(mp_tool)

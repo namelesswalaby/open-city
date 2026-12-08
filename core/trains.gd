@@ -56,6 +56,7 @@ var break_patience := false         # made fault (--lines-break=patience): a tra
 var break_aboard := false           # made fault (--trainharm-break=aboard): anyone who names a train car as theirs is passed through, car or no car, as before item 209 (tools/train_harm.gd must FAIL)
 var break_cars := false             # made fault (--trainwalk-break=old): the cars as they were before item 174, shut ends and solid sides (tools/train_walk.gd must FAIL)
 var break_stands := false           # made fault (--lines-break=stands): riders stood by the formula before item 204 (two in one spot; tools/metro_people.gd must FAIL)
+static var break_spots := OS.get_cmdline_user_args().has("--metroriders-break=spots")      # made fault (--metroriders-break=spots): riders stood on item 204's spots, in front of the benches under the grab rails, as before item 210 (tools/metro_riders.gd must FAIL)
 var break_stash := false           # made fault (--trackclear-break=stash, set by tools/track_clear.gd): riders and station police are not transient, so a block put to sleep keeps them and brings them back on the rails, and nobody clears a rider whose car is gone, as before item 208 (tools/track_clear.gd must FAIL)
 var keep_stranded := false         # tools only: tools/train_harm.gd makes a stranded rider on purpose, to see item 209's strike (the last guard) take them
 var stranded_cleared := 0          # host, for tests: people taken away because the train car they stood in was gone (item 208)
@@ -1309,6 +1310,7 @@ func _make_riders(line: String, n: int, bodies: Array) -> Array:
 	if each <= 0 or not Mods.defs.has(kind):
 		return out
 	var car: Dictionary = circuits[line]["car"]
+	var half := float(Mods.defs[kind].get("height", 1.7)) * 0.5     # (item 210: their feet on the floor, as core/npc.gd poses them)
 	for k in bodies.size():
 		var body: Node3D = bodies[k]
 		var floor_y := Aboard.inside_of(body).position.y
@@ -1318,7 +1320,7 @@ func _make_riders(line: String, n: int, bodies: Array) -> Array:
 			var at := Vector3(x, floor_y, here[i].y)
 			var yaw := PI * 0.5 if x < 0.0 else -PI * 0.5        # (facing across the car, as people stand)
 			var who := 700_000_000 + absi(hash("%s/%d/%d/%d" % [line, n, k, i])) % 100_000_000
-			var npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * 0.95),
+			var npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * half),
 				"path": [], "pick": who, "aboard": String(body.name), "aboard_at": at, "aboard_yaw": yaw, "transient": not break_stash})
 			if npc != null:
 				out.append(npc)
@@ -1350,19 +1352,23 @@ func _clear_stranded() -> void:
 
 ## Item 204: where people stand in a car of this kind, [Vector2(x, z)] in the car's space, each
 ## at least a body's width (0.7 m) from every other: the car file's `stands` ([[x, z], ...]), or
-## when it has none, two a gap (one each side of the aisle) between the doorways and at the ends.
+## when it has none, four in each door bay (item 210: before, two a gap between the doorways, in
+## front of the benches and under their grab rails).
 static func stand_spots(car: Dictionary) -> Array:
 	var out: Array = []
+	if break_spots:
+		return [Vector2(0.8, -8.0), Vector2(-0.8, 3.25), Vector2(0.8, -3.25), Vector2(-0.8, 8.0), Vector2(-0.8, -8.0), Vector2(0.8, 3.25), Vector2(-0.8, -3.25), Vector2(0.8, 8.0)]
 	if car.get("stands") is Array:
 		for s in car["stands"]:
 			out.append(Vector2(float(s[0]), float(s[1])))
 		return out
+	# Item 210: in the door bays, a corner each, away from the doorway and off the benches either
+	# side (a seated rider's knees), each bay in turn so a car's first few are spread out.
 	var length := float(car["length"])
 	var doors := maxi(int(car["doors"]), 1)
-	for i in doors + 1:
-		var z := clampf(length * i / doors - length / 2.0, -length / 2.0 + 1.75, length / 2.0 - 1.75)
-		for x in [0.8, -0.8]:
-			out.append(Vector2(x, z))
+	for corner in [Vector2(0.45, -0.5), Vector2(-0.45, 0.5), Vector2(0.45, 0.5), Vector2(-0.45, -0.5)]:
+		for i in doors:
+			out.append(Vector2(corner.x, length * (i + 0.5) / doors - length / 2.0 + corner.y))
 	return out
 
 

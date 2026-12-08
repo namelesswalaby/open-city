@@ -156,6 +156,7 @@
     {"name": "trainharm", "args": ["--host", "--trainharm", "--map=base:region"], "guest": ["--trainharm", "--map=base:region"], "pass": "^TRAINHARM: PASS", "secs": 420, "weight": 2, "break": ["--trainharm-break=aboard"]},
     {"name": "meets", "args": ["--host", "--meets"], "guest": ["--meets"], "pass": "^MEETS: PASS", "secs": 420, "weight": 2, "break": ["--lines-break=patience"]},
     {"name": "metropeople", "args": ["--host", "--metropeople"], "guest": ["--metropeople"], "pass": "^METROPEOPLE: PASS", "secs": 300, "weight": 2, "break": ["--lines-break=police", "--lines-break=stands"]},
+    {"name": "metroriders", "args": ["--host", "--metroriders", "--map=base:region"], "pass": "^METRORIDERS: PASS", "secs": 180, "break": ["--metroriders-break=feet", "--metroriders-break=spots"]},
     {"name": "trackclear", "args": ["--host", "--trackclear", "--map=base:region"], "pass": "^TRACKCLEAR: PASS", "secs": 420, "break": ["--trackclear-break=stash"]},
     {"name": "metro_sound", "args": ["--host", "--metro-sound"], "pass": "^METRO_SOUND: PASS", "secs": 240, "break": ["--metro-sound-break=bus", "--metro-sound-break=far"]},
     {"name": "metro_voice", "args": ["--host", "--metro-voice", "--map=base:region"], "pass": "^METRO_VOICE: PASS", "secs": 240, "break": ["--metro-voice-break=idle", "--metro-voice-break=missing"]},

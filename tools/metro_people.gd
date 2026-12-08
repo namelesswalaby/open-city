@@ -77,7 +77,7 @@ func _physics_process(_delta: float) -> void:
 			looks["slow"] += 1
 			continue
 		var local: Vector3 = car.global_transform.affine_inverse() * (npc as Node3D).global_position
-		var feet := local - Vector3.UP * (0.25 if npc.limp else 0.95)
+		var feet := local - Vector3.UP * (0.25 if npc.limp else float(npc._half))      # (item 210: their own half-height; 0.95 before)
 		looks["n"] += 1
 		looks["worst"] = maxf(float(looks["worst"]), Aboard.reach_local(car, feet))
 		looks["drawn_off"] = maxf(float(looks["drawn_off"]), feet.distance_to(npc.aboard_at) if not npc.limp else 0.0)
@@ -209,7 +209,7 @@ func _ride(c: Dictionary) -> void:
 			dead_inside = killed.dead and kcar != null and Aboard.reach_local(kcar, kcar.global_transform.affine_inverse() * killed.global_position - Vector3.UP * 0.25) <= 0.01
 			ran = (scared.aboard_at as Vector3).distance_to(start)
 			var scar: Node3D = Aboard.find(get_tree(), str(scared.aboard))
-			scared_inside = scar != null and Aboard.reach_local(scar, scar.global_transform.affine_inverse() * scared.global_position - Vector3.UP * 0.95) <= 0.01
+			scared_inside = scar != null and Aboard.reach_local(scar, scar.global_transform.affine_inverse() * scared.global_position - Vector3.UP * float(scared._half)) <= 0.01
 		if not rec.is_empty() and a["station"] == str(rec["station"]) and a["leg"] == str(rec["leg"]):
 			if arrive < 0.0:
 				arrive = now_t
