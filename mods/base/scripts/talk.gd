@@ -6,7 +6,10 @@ extends Node
 ## ON EVERY MACHINE, for its own player on foot: somebody within "reach" metres whom the
 ## player faces (within "facing" degrees of where the body looks) has a prompt at the foot of
 ## the screen, "[T] Talk", the key read from the bindings (the "talk" control,
-## mods/base/controls/default.json). Pressing it asks the host, talk_to(path); the host's
+## mods/base/controls/default.json). Talking is one of the use key's offers (core/offers.gd,
+## objects job 5): this script offers the person (offers_for), the one prompt is the offers', and the
+## talk key or the use key (a pad's only way: talk has no button there) asks only when talking is the
+## offer that wins, so a car or a seat nearer in front is not talked over. Pressing it asks the host, talk_to(path); the host's
 ## answer, said(path, answer), opens a box with the person's name and what they say. The same
 ## key closes it, and so does walking more than "close_at" metres off, getting into a car,
 ## or the person dying. Nothing stops: the world goes on, and only the player who spoke sees
@@ -74,6 +77,7 @@ var _box_text: Label
 
 func _ready() -> void:
 	_read()
+	add_to_group("offer_providers")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--talk-break="):
 			fault = arg.get_slice("=", 1)
@@ -375,8 +379,8 @@ func _physics_process(delta: float) -> void:
 	if _look_left <= 0.0:
 		_look_left = LOOK_EVERY
 		target = _faced(me)
-	var show_prompt := target != null and open.is_empty() and not Net.ui_open
-	if show_prompt:
+	var show_prompt := target != null and open.is_empty() and not Net.ui_open and main.get("offers") == null
+	if show_prompt:                    # (only with no core/offers.gd, which draws the one prompt)
 		_prompt_text.text = "[%s] Talk" % (Controls.bound_text(ACTION, "buttons") if Controls.pad else Controls.bound_text(ACTION, "keys"))
 		_prompt.reset_size()
 		var view := get_viewport().get_visible_rect().size
@@ -393,13 +397,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		press()
 
 
-## The talk key: closes the box that is open, or asks the person faced.
+## The talk key: closes the box that is open, or asks the person faced, when talking is the offer
+## that wins (core/offers.gd).
 func press() -> void:
 	if not open.is_empty():
 		_close()
 		return
+	var main := get_tree().current_scene
+	var me: Node3D = main.local_player() if main != null and main.has_method("local_player") else null
+	if main != null and main.get("offers") != null and me != null:
+		main.offers.press(me, ACTION)
+		return
 	if target != null and is_instance_valid(target):
 		talk_to.rpc_id(1, target.get_path())
+
+
+## core/offers.gd asks: the person `me` could talk to now, as an offer. (With the box open, the use
+## key shuts it, as the talk key does, so it is not left open behind a car's door.)
+func offers_for(me: Node3D) -> Array:
+	if me.get("vehicle") != null or bool(me.get("dead")):
+		return []
+	if not open.is_empty():
+		return [{"verb": "talk", "label": "Stop talking", "action": ACTION, "at": me.global_position, "d": 0.0,
+			"faced": true, "thing": get_node_or_null(open_path), "do": _close}]
+	var body := _faced(me)
+	if body == null:
+		return []
+	return [{"verb": "talk", "label": "Talk", "action": ACTION, "at": body.global_position, "faced": true,
+		"thing": body, "do": _ask.bind(body.get_path())}]
+
+
+func _ask(path: NodePath) -> void:
+	talk_to.rpc_id(1, path)
 
 
 func _close() -> void:

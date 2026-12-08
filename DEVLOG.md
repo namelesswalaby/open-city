@@ -50029,6 +50029,69 @@ to stand for the whole car: the claim was lost until the next one.
    car they claimed (the second item above), if walaby sees a refused rider running on the spot.
 2. `tools/still_guest.gd` G4 in the sweep, if the sweep has room for two minutes more on the region map.
 
+## Iteration 411 (2026-12-07 19:29): one offer at a time: cars, boards, seats and talk choose one, with one prompt (objects job 5, first part)
+
+*Written by Claudia, on the Mac.*
+
+Item 189, `docs/objects.md` section 6. Before this, cars, boards and seats were one list in
+`core/player.gd` (nearest wins, no facing), the seat drew a prompt of its own, cars and boards drew none,
+and talking read its own key and drew its own prompt. With a person faced and a car beside you, the screen
+said "[T] Talk" while E put you in the car; with a bench and a person both faced, two prompts could be up.
+
+### What changed
+
+- **`core/offers.gd`** (new, a child of main on every machine, for its own player): every offer in reach
+  is collected as `{verb, label, action, at, d, faced, thing, do}`; **one wins**: faced before not, then
+  the nearest; one prompt ("[E] Get in", "[E] Get in beside", "[E] Ride", "[E] Sit", "[T] Talk", and the
+  seated line); one press does that one. Cars, boards and seats are its own providers; any node in the
+  group `offer_providers` with `offers_for(player)` joins (the talk mod does), so a mod's verb joins the
+  same choice. `offer_taken` is emitted on each press. Its numbers (facing 55°, a look every 0.1 s, a
+  car's reach 4 m) are `offer` in `mods/base/movement/on_foot.json`.
+- `core/player.gd`: `_use` on foot asks the offers; `use_pick()` now returns their winner. Getting out of a
+  car, off a board or up from a seat is unchanged and first.
+- `core/seats.gd`: its prompt is gone (the offers draw it); `offered` is still set, by the offers.
+- `mods/base/scripts/talk.gd`: offers the person faced, and an open box as "Stop talking"; its own prompt
+  is drawn only when there are no offers. The talk key talks only when talking wins; the use key talks
+  too when it wins: the pad's shared button that `mods/base/controls/default.json` had planned (its note
+  updated).
+- **Changed behaviour, on purpose**: a person faced now beats a car that is nearer but not faced, so E
+  facing someone talks instead of getting into the car behind you; T facing a nearer car than the person
+  does nothing. Everything else does what it did.
+- Checks: `tools/offers.gd` (`--offers`, `OFFERS: PASS`) and, new to the sweep, `talk` (host half,
+  `--talk-alone`). `tools/talk.gd` and `tools/sit.gd` now read the one prompt (the offers') where they read
+  their module's own: the same tests, as strict.
+
+### Verified
+
+- `--offers` PASS (21 s, on the rebased tree): on clear ground near the spawn, a person 1.8 m ahead, a
+  loose bench 1.1 m right, a sedan's door 3.0 m behind. Facing the person: one prompt "[T] Talk", the use
+  key did exactly `talk` (the box open, not in the car, not seated). Turned to the bench: "[E] Sit", the talk
+  key did nothing, the use key did exactly `seat`. Turned to the car: "[E] Get in", exactly `car`, in it.
+  Facing none: the car, nearest, offered and named.
+- **Shown to fail**: `--offers-break=all` (every offer in reach fires, as with nothing choosing): FAIL (2),
+  O1's use key did `[car, talk]`, both.
+- The load check: 383 `DUMP` lines, exit 0. The modules moved, by their own checks: `sit` PASS (68 s),
+  `talk` PASS, `skate` PASS (123 s), `skatenet` PASS, `takecar` PASS, `passengers` PASS.
+
+### Not verified
+
+- A guest's half of `--offers`: the offers run the same on every machine for its own player, and `sit`,
+  `skatenet` and `takecar` (which have guests) pass, but the course was run on the host only.
+- The real key on the host: headless, `core/player.gd` reads keys only with a camera, so the check calls
+  `_use()` for the use key (as `tools/sit.gd` does); the talk key is pressed as a key.
+- A pad: "[Y] Talk" and the use button talking were not pressed on a pad.
+- `boards` (the stations' departure boards, not skateboards) FAILs `reads` here; it touches none of this.
+  Not run on the old tree to compare.
+- No windowed run.
+
+### Backlog
+
+1. Job 5's later parts, one a commit: the homes' readers (door, bed, berth, chest, hull, wardrobe) and the
+   sluice's lever, which still read the held key and draw their own prompts.
+2. A guest half for `--offers`.
+3. Find why `boards` fails `reads` (the board shows "Train due: stand back" where its station's name was
+   wanted).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

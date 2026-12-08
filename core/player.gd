@@ -1761,46 +1761,17 @@ func _use() -> void:
 	if seat != "":
 		unseat()
 		return
-	var pick := use_pick()
-	if pick[0] == "board":
-		mount(pick[1])
-	elif pick[0] == "car":
-		_get_in(pick[1], pick[1].driver_id != 0)
-	elif pick[0] == "seat":
-		sit(str(pick[1]))
+	if _main != null and _main.get("offers") != null:
+		_main.offers.press(self, "use")      # one offer at a time: core/offers.gd chooses, and does that one
 
 
-## What the use key does here, on foot: the nearest of a vehicle to get into, a board to ride and a
-## seat to sit on (docs/objects.md, section 5: seats join the one list). ["car" | "board" | "seat" | "", the thing].
+## What the use key would do here, on foot (core/offers.gd chooses: docs/objects.md, section 6).
+## ["car" | "board" | "seat" | "talk" | a mod's verb | "", the thing].
 func use_pick() -> Array:
-	# The nearest vehicle we can get into: at the wheel if nobody (no player) is driving it,
-	# beside a player who is, if there is a seat.
-	var best: Vehicle = null
-	var best_d := 4.0
-	for v in get_tree().get_nodes_in_group("vehicles"):
-		var d: float = v.reach_from(global_position)
-		if d < best_d and (v.driver_id == 0 or (v.driver_id != peer_id and v.riders.has(0) and not v.wrecked)):
-			best = v
-			best_d = d
-	# ...or a board nearer than that, within its own reach.
-	var near_board: Node3D = null
-	for b in get_tree().get_nodes_in_group("rides"):
-		var d: float = global_position.distance_to(b.global_position)
-		if d < float(b.ride["reach"]) and d < best_d and b.rider == 0 and b.holder == 0:
-			near_board = b
-			best_d = d
-	var near_seat := ""
-	if can_sit() and _main.get("seats") != null:
-		var o: Array = _main.seats.offer_for(self)
-		if str(o[0]) != "" and float(o[1]) < best_d:
-			near_seat = str(o[0])
-	if near_seat != "":
-		return ["seat", near_seat]
-	if near_board:
-		return ["board", near_board]
-	if best:
-		return ["car", best]
-	return ["", null]
+	if _main == null or _main.get("offers") == null:
+		return ["", null]
+	var w: Dictionary = _main.offers.look(self)
+	return ["", null] if w.is_empty() else [str(w["verb"]), w["thing"]]
 
 
 # --- Sitting (core/seats.gd; docs/objects.md, section 5) ---

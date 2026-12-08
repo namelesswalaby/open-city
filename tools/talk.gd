@@ -73,9 +73,9 @@ func run(m: Node) -> void:
 		if kind == "afraid":
 			continue
 		await _face(body, 1.6)
-		if talk.target != body or not talk._prompt.visible or not talk._prompt_text.text.contains("T"):
+		if talk.target != body or not _prompt().ends_with("] Talk") or not _prompt().contains("T"):
 			prompt_ok = false
-			prompt_why = "%s: target %s, prompt %s '%s'" % [kind, talk.target, talk._prompt.visible, talk._prompt_text.text]
+			prompt_why = "%s: target %s, prompt %s '%s'" % [kind, talk.target, _prompt() != "", _prompt()]
 		var a: Dictionary = await _ask()
 		answers.append([kind, a])
 		var want_role := "police" if kind == "officer" else ("keeper" if kind == "keeper" else "person")
@@ -88,7 +88,7 @@ func run(m: Node) -> void:
 			fields_why += " %s: %s;" % [kind, a]
 		print("TALK %s says: %s" % [kind, a])
 		await _close()
-	_say(prompt_ok, "the prompt comes up for the person faced, naming the key: %s" % (prompt_why if prompt_why != "" else "'%s' for all %d" % [talk._prompt_text.text, answers.size()]))
+	_say(prompt_ok, "the prompt comes up for the person faced, naming the key: %s" % (prompt_why if prompt_why != "" else "'%s' for all %d" % [_prompt(), answers.size()]))
 	_say(fields_ok and answers.size() >= 5, "%d people asked with the talk key; each answer has a name, a line, the right role and a mood%s" % [answers.size(), (":" + fields_why) if fields_why != "" else ""])
 
 	# differ
@@ -164,7 +164,7 @@ func run(m: Node) -> void:
 	await _face(first, 1.6)
 	me.rotation.y += PI
 	await _wait(0.3)
-	_say(talk.target != first and not talk._prompt.visible, "somebody behind the player is not the one faced (target %s)" % talk.target)
+	_say(talk.target != first and not _prompt().ends_with("] Talk"), "somebody behind the player is not the one faced (target %s, the prompt '%s')" % [talk.target, _prompt()])
 
 	# guest
 	if not alone:
@@ -323,6 +323,11 @@ func _say(ok: bool, what: String) -> void:
 	print("TALK %s: %s" % ["ok" if ok else "FAIL", what])
 	if not ok:
 		failed += 1
+
+
+## The one prompt on the screen (core/offers.gd draws it for every offer, talking too: objects job 5).
+func _prompt() -> String:
+	return main.offers.prompt_text()
 
 
 func _wait(seconds: float) -> void:

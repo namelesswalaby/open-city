@@ -467,6 +467,20 @@ the keyboard and can share the use button on a pad (a person faced before a car)
 nothing there. The ten readers of the key move over one at a time, each with its own check kept
 green; it is a job of its own (job 5) because a slip in it breaks things that work today.
 
+### As built in job 5, first part (item 189)
+
+`core/offers.gd`, a child of main on every machine. Cars, boards and seats are its own providers
+(the old `use_pick` list in `core/player.gd` is gone; `use_pick()` now asks the offers). Talking
+joins through the group `offer_providers`: any node there with `offers_for(player)` adds its offers,
+so a mod's verb joins the same choice. The facing angle, how often it looks and a car's reach are
+`offer` in `mods/base/movement/on_foot.json`. The one prompt is the offers' (the seats' and the talk
+mod's own prompts are gone). The use key does the winner; the talk key does it only when talking
+wins; with somebody faced and nothing nearer faced, the use key talks too (the pad's way, which has no
+talk button). An open talk box is offered as "Stop talking", so the use key shuts it before anything
+else. Not moved yet: the homes' readers (door, bed, berth, chest, hull, wardrobe) and the sluice's
+lever, which still read the held key and draw their own prompts. The crosshair's pick is left for job
+7: nothing offered today is aimed at. Check `--offers` (tools/offers.gd).
+
 ## 7. The cost
 
 What is known (not measured in this design; nothing was run for it):

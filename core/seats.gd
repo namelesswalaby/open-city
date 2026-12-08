@@ -55,29 +55,15 @@ var no_table := false               # tools/sit.gd --sit-break=table: no table k
 ## them), "moved" (a seat's thing carried or moved leaves its sitter on it).
 var breaks: Dictionary = {}
 var _held: Dictionary = {}           # host: a sat-on loose thing's name -> {"was": its freeze before, "at": where it was held}
-var offered := ""                    # this machine: the seat the prompt offers now, "" for none
+var offered := ""                    # this machine: the seat the one prompt offers now, "" for none (set by core/offers.gd)
 var _look_in := 0.0
-var _offer_in := 0.0
 var _published: Dictionary = {}
 var _cells: Dictionary = {}          # square -> its street things (from the map: they never change)
-var _prompt: Label
 
 
 func setup(m: Node) -> void:
 	main = m
-	var layer := CanvasLayer.new()
-	layer.layer = 4
-	add_child(layer)
-	_prompt = Label.new()
-	_prompt.name = "SeatPrompt"
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_prompt.position.y -= 150
-	_prompt.add_theme_font_size_override("font_size", 20)
-	_prompt.add_theme_color_override("font_outline_color", Color.BLACK)
-	_prompt.add_theme_constant_override("outline_size", 6)
-	_prompt.hide()
-	layer.add_child(_prompt)
+	# (the prompt is core/offers.gd's: one for every offer, objects job 5)
 
 
 ## The person's numbers ("sit" in movement/on_foot.json).
@@ -539,7 +525,6 @@ func _process(delta: float) -> void:
 		if _look_in <= 0.0:
 			_look_in = LOOK_EVERY
 			_look()
-	_offer_prompt(delta)
 
 
 ## Host: free every seat whose sitter is gone, dead, in a vehicle, no longer seated, or whose thing is.
@@ -701,31 +686,3 @@ func _publish() -> void:
 	if taken != _published:
 		_published = taken.duplicate()
 		Net.share("seats", taken.duplicate())
-
-
-# --- the offer, on every machine for its own player ---
-
-func _offer_prompt(delta: float) -> void:
-	var me: Node3D = main.local_player() if main.in_game else null
-	if me == null or Net.ui_open:
-		_prompt.hide()
-		offered = ""
-		return
-	var key: String = Controls.bound_text("use", "keys").get_slice(" / ", 0)
-	if str(me.get("seat")) != "":
-		_prompt.text = "Seated. [%s], jump or walk to get up." % key
-		_prompt.show()
-		return
-	_offer_in -= delta
-	if _offer_in <= 0.0:
-		_offer_in = 0.1
-		offered = ""
-		if me.has_method("can_sit") and me.can_sit():
-			var pick: Array = me.use_pick()
-			if pick[0] == "seat":
-				offered = str(pick[1])
-	if offered == "":
-		_prompt.hide()
-		return
-	_prompt.text = "[%s] Sit" % key
-	_prompt.show()

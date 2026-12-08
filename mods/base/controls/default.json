@@ -12,7 +12,7 @@
     "jump":        { "keys": ["Space"], "buttons": ["a"] },
     "sprint":      { "keys": ["Shift"], "buttons": ["x"] },
     "who":         { "keys": ["I"], "buttons": ["l3"] },
-    "talk":        { "keys": ["T"], "pad_gap": "every button on foot is taken; the plan is to share Y with use, a person faced taking it before a car (mods/base/scripts/talk.gd)" },
+    "talk":        { "keys": ["T"], "pad_gap": "every button on foot is taken: talk shares Y with use, which talks when somebody faced is the offer that wins, before a car (core/offers.gd, mods/base/scripts/talk.gd)" },
     "auto_move":   { "keys": ["N"], "pad_route": "a stick held forward does what this key spares a keyboard" },
     "crouch":      { "keys": ["C"], "buttons": ["b"] },
     "use":         { "keys": ["E"], "buttons": ["y"] },

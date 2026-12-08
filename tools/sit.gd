@@ -139,7 +139,7 @@ func run(m: Node) -> void:
 	await _go_before(me, a)
 	await _wait(0.4)
 	var offered: String = seats.offered
-	var prompt: String = seats._prompt.text if seats._prompt.visible else "(none)"
+	var prompt: String = main.offers.prompt_text() if main.offers.prompt_text() != "" else "(none)"
 	await _use(me)
 	await _wait(0.6)
 	var d1 := _off(me, a)
