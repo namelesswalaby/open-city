@@ -1,0 +1,57 @@
+{
+  "model": "city_fronts_72_old",
+  "file": "mods/base/models/city_fronts_72_old.glb",
+  "bytes": 298780,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.05,
+  "triangles": 5460,
+  "size_m": [
+    72.3,
+    14.8,
+    20.8
+  ],
+  "roles": [
+    "brick",
+    "dark",
+    "iron",
+    "lead",
+    "render",
+    "stone"
+  ],
+  "notes": "The Circle's fronts, 72 m, old: 4/3/5/4 floors of stone and render over an open arcade 3 m deep (shops behind it), cornice and parapet. Zero on the ground at the middle of the arcade's front line; the building to -z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "city_fronts_72_old",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4992,
+      "roles": [
+        "stone",
+        "dark",
+        "render",
+        "lead"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 468,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_fronts_36_new.glb" id="city_fronts_36_new"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_fronts_36_old.glb" id="city_fronts_36_old"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_fronts_72_old.glb" id="city_fronts_72_old"]
+
+[node name="circle_fronts" type="Node3D"]
+script = ExtResource("block")
+title = "The Circle's fronts"
+ground_color = Color(0.55, 0.53, 0.5, 1)
+street_fill = 0.4
+street_kinds = {"base:bench": 1, "base:bin": 1}
+metadata/_about = "The Circle's stone fronts (1831 to 1846; listed 1964): three to five floors of Stanehollow stone and render over an open arcade, shops behind it, flats and offices over (DEVLOG, the PC's item 277). Written by tools/make_old_city.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="North" parent="Buildings" instance=ExtResource("city_fronts_72_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -36.0)
+metadata/height = 20.0
+
+[node name="NightGlass" type="Node3D" parent="Buildings/North"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="South" parent="Buildings" instance=ExtResource("city_fronts_72_old")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 36.0)
+metadata/height = 20.0
+
+[node name="NightGlass" type="Node3D" parent="Buildings/South"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="East" parent="Buildings" instance=ExtResource("city_fronts_36_new")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.0, 0, 0)
+metadata/height = 17.0
+
+[node name="NightGlass" type="Node3D" parent="Buildings/East"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="West" parent="Buildings" instance=ExtResource("city_fronts_36_old")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -36.0, 0, 0)
+metadata/height = 17.0
+
+[node name="NightGlass" type="Node3D" parent="Buildings/West"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0.4, 0.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0.4, 0.0)
+script = ExtResource("spawn")
+thing = "base:trash_can"

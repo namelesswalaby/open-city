@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_terrace_new.glb" id="city_terrace_new"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_terrace_old.glb" id="city_terrace_old"]
+
+[node name="clerks_rows" type="Node3D"]
+script = ExtResource("block")
+title = "Clerks' Rows"
+ground_color = Color(0.36, 0.45, 0.3, 1)
+street_fill = 0.4
+street_kinds = {"base:bench": 1, "base:bin": 1}
+more = {"scatter": [{"kind": "tree", "count": 1, "area": [-20.05, -0.05, -19.95, 0.05], "gap": 1, "seed": 1, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [4.95, 2.95, 5.05, 3.05], "gap": 1, "seed": 2, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [23.95, -2.05, 24.05, -1.95], "gap": 1, "seed": 3, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}]}
+metadata/_about = "Clerks' Rows (1840 to 1855): terraces of three floors over a basement, stone below and render above, iron railings along the areas, gardens behind; lawyers below, flats above (DEVLOG, the PC's item 277). Written by tools/make_old_city.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="NorthRow1" parent="Buildings" instance=ExtResource("city_terrace_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -25.0, 0, -34.2)
+metadata/height = 13.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/NorthRow1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="SouthRow1" parent="Buildings" instance=ExtResource("city_terrace_old")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, 34.2)
+metadata/height = 13.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/SouthRow1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="NorthRow2" parent="Buildings" instance=ExtResource("city_terrace_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -34.2)
+metadata/height = 13.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/NorthRow2"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="SouthRow2" parent="Buildings" instance=ExtResource("city_terrace_old")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 34.2)
+metadata/height = 13.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/SouthRow2"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="NorthRow3" parent="Buildings" instance=ExtResource("city_terrace_new")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.0, 0, -34.2)
+metadata/height = 13.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/NorthRow3"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="SouthRow3" parent="Buildings" instance=ExtResource("city_terrace_old")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.0, 0, 34.2)
+metadata/height = 13.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/SouthRow3"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true

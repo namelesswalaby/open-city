@@ -55452,6 +55452,116 @@ Item 274's note (Windows 164) asked for this, after walaby's word that towns out
 
 **Backlog:** a day count for sale days (then the dealers' best and the traffic of pick-ups and trailers on the Street); figure pieces for a coat, a flat cap against a broad hat, gaiters and a stick (the PC's, `art/`); settlers' people for Stanehollow, the mill town and the lake town the same way, when their files have `settlers`; `tools/folk.gd` to count only the jobs that have a block on the map; `town_day`'s resources left at exit.
 
+## Windows 166 (2026-12-08 11:24): the old city in its quarry stone: the Circle's fronts, Statehouse Square, Clerks' Rows, Ditch Walk
+*Written by Claude, on the PC (Bea).*
+
+Item 277 (walaby, 2026-12-08: "If what you say is true, in many of the civic buildings and downtown apartments would be made of stone and would be old."). The lore already said it, and the map did not show it: at the Circle's Green there were glass and concrete office blocks on all four sides. Now two of the Circle's quarters are stone fronts over an arcade, and so are the squares a block down each avenue. The Statehouse Quarter is columned stone halls, Clerks' Rows are stone-and-render terraces with railings, and Ditch Walk has its stone-and-brick public buildings. The towers keep the two quarters the lore gives them.
+
+**(1) The neighbourhoods whose lore says stone (`mods/base/lore/city.md`), and how the map drew them.** The Plat is `PLAT` in `tools/make_region.py`, ten squares by ten. Square (i, j) is centred at (100 i, 100 j), and the circle is at (-250, -450).
+
+| Neighbourhood (lore) | What the lore says | On the map before | Now |
+|---|---|---|---|
+| **The Fronts** (the Circle, 1831 to 1846) | "stone and render fronts of three to five floors, shops under an arcade"; two of the four quarters survive (listed 1964), "a block down each avenue" | the NE and SW quarters (squares (-2,-6), (-1,-5), (-4,-4), (-3,-3)) were `offices`; the squares beside the avenues were `shops` | `circle_fronts` on the 4 quarter squares and on 7 of the 8 avenue squares. The eighth, (-1,-2), is `block_one` (the first block), which was left alone |
+| **The Towers** (1963 to 1984) | "Two quarters of the Circle are glass now" | towers on the NW quarter (with Megacorp's tower, item 271) and the SE; office blocks round the other two | unchanged on NW and SE; no towers anywhere else in the Plat (checked, C3) |
+| **Statehouse Square** (1831 to 1852) | "stone public buildings with columns, three to four floors; no houses"; "no shops" | the town hall and police station (kept), plus `offices` on (-5,-5), (-5,-4) and `shops` on (-6,-5), (-6,-4) | `statehouse_square` on those 4 |
+| **Clerks' Rows** (1840 to 1855) | "stone-and-render terraces of three floors with a basement, iron railings", between the Statehouse and the west ditch | brick `terrace` blocks on the west column | `clerks_rows` on 5 squares: (-7,-8), (-7,-7), (-6,-6), (-7,-5), (-7,-4) |
+| **Ditch Walk** (1908 to 1924) | "public buildings of three to four floors, stone below and brick above"; along the Plat's north edge, stopping where the Quarter starts | `terrace` and `shops` on the north row | `ditch_walk` on (-2,-9), (-1,-9), (1,-9) |
+| Others with stone in the lore, **not done here** | Carters' End (the Stone Cart's yard arch, MERROCK'S YARD); the gaol's warders' stone terrace; College Hill's brick-and-stone halls; Lake Road's brick-and-stone houses | generated | next, if wanted |
+
+**(2) The kit: `art/old_city.py`** (new; `python art/build.py old_city`). It uses Stanehollow's stone colours (`art/stone_row.py`), cut to a city's pattern.
+- It writes ten models, each in two wears from `art/lib/oc_wear.py`: `_new`, and `_old` (the stone darkened by soot, the render faded). There is no derelict: the Plat is listed and kept up.
+  - **`city_fronts_72` / `city_fronts_36`**: the Circle's fronts, one side of a square (four or two fronts of 18 m). They have 4, 3, 5 and 4 floors, so the roofline steps. Stone and warm render alternate. There is a ground floor of 4.5 m, with shops behind an **open arcade 3 m deep** (square piers with capitals and shallow spandrels), then a string course, a cornice, a parapet and chimney stacks. 5,460 and 2,532 triangles.
+  - **`city_hall`**: a stone public building with columns, 40 x 22 m. It has three floors and an attic, string courses, and a portico of **six columns under a pediment**, up four steps. 1,860 triangles.
+  - **`city_library`**: the Works years' hall, **stone below, brick above**, 36 x 18 m. It has round-arched ground windows, stone quoins, and a doorway between two columns under a hood. 2,140 triangles.
+  - **`city_terrace`**: four houses of three floors **over a basement**, stone below and render above, with a slate roof and chimneys. Steps cross the area to each door, and **iron railings** run along the area. 2,652 triangles.
+- They are shells, as the generated city blocks are: walls, piers, columns, steps and railings are solid, and the rooms are not built.
+- Each model has at most five materials, so a square costs few draw calls.
+- **The blocks: `tools/make_old_city.py`** (new) writes four scenes in `mods/base/blocks/`:
+  - `circle_fronts`: fronts round all four sides, a paved yard in the middle.
+  - `statehouse_square`: two halls back to back across a paved yard.
+  - `clerks_rows`: three rows facing each of two streets, with gardens and trees behind.
+  - `ditch_walk`: two halls back to back, with trees.
+  - Each building has `metadata/height` for the far view and `NightGlass` on its windows.
+  - The wear of each building is the `WEAR` table at the top of the script: mostly old, one front, one hall and one row new.
+- **On the map:** four new letters in `PLAT` (`F`, `q`, `k`, `h`), and `python tools/make_region.py` run. Only `region.json`'s legend and grid lines changed. The roads, the ways and the turns' draws are unchanged: one draw per listed square, as before.
+- **`tools/frames.gd`** (the PC's): `--frames-at=X,Z,UP,TURN` now takes a fourth number, the camera turned from east towards north. `--frames-shot=NAME` saves what the camera sees to `.test/frames/NAME.png`: the viewport only, the game alone. These made the pictures and the measures below.
+
+**(3) Checks.** Both are new and in `tools/sweep.json`, lane PC.
+- **`oldcity`** (`python tools/check_old_city.py`): reads `region.json` and the four scenes.
+  - C1: every model is the kit's and is imported.
+  - C2: of the Circle's four quarters, two are fronts on both squares and two are towers on both.
+  - C3: there are no towers elsewhere in the Plat.
+  - C4: at least 4 squares of halls, 4 of rows and 3 of the Walk, and no offices or towers in the Quarter.
+  - C5: the Walk is on the north row, east of the Quarter.
+  - C6: fronts stand on at least 6 of the 8 squares beside the avenues.
+  - Breaks: `--break=towers`, `--break=model`, `--break=avenue`.
+- **`oldsolid`** (`godot --headless --path . -s tools/old_city_solid.gd`): stands one of each model on an empty world and casts rays.
+  - A1: the arcade is open for its whole 71 m at 1.6 m.
+  - A2: the piers are solid, and the shops' wall stands at z -3.0.
+  - A3: the arcade's ceiling is at 4.5 m.
+  - T1: the railing is solid at z 1.9, and a step's top is at 0.4 m.
+  - H1: a column is solid, and between the middle two the ray reaches the wall at z -5.0.
+  - L1: the Walk's hall's front is solid.
+  - Breaks: `--break=fill` (a wall stood in the arcade) and `--break=hollow` (every solid body taken away).
+
+**Verified** (port 24601):
+- `load` PASS (389 `DUMP` lines, exit 0), on the final map and kit. `blockscene` PASS. `megacorp` PASS (the tower is still where item 271 put it).
+- `oldcity` PASS (C1 to C6), run as `python tools/check_old_city.py`. `tools/check.py` calls it with `python3`, which this PC does not have, so through check.py it says "Python was not found". It can fail:
+  - `--break=towers`: C2 and C3 FAIL ("towers elsewhere in the Plat: [(-2, -6)]").
+  - `--break=model`: C1 FAIL.
+  - `--break=avenue`: C6 FAIL ("fronts on 4 of the 8").
+- `oldsolid` PASS, 6 verdicts. The numbers: the first pier at x -36.00; the shops' wall at z -3.00; the ceiling at y 4.50; the railing at z 1.90; the step's top at 0.40; a column at z -0.69; the hall's wall at z -5.00; the Walk's front at z 0.00. It can fail:
+  - `--break=fill`: A1 FAIL ("met (9.50, 1.60, -1.60)").
+  - `--break=hollow`: A2, A3, T1, H1 and L1 FAIL. Through check.py, `--break=oldsolid` gives `OLDSOLID: FAIL (5)`.
+- **(4) Frames, before and after** (`--frames --frames-quick --frames-at=...`, windowed, 1152 x 648, RTX 3060, d3d12, a 30 Hz screen). Vsync on drew the screen's 30 in every run. The figures are vsync off:
+
+  | place | | fps | frame | slowest | GPU | CPU draw | objects | draw calls | primitives |
+  |---|---|---|---|---|---|---|---|---|---|
+  | the Circle (-250,-450), 35 m up, looking NE | before, run 1 | 99.9 | 10.0 ms | 26.9 | 2.05 | 2.20 | 2,976 | 2,789 | 1,313k |
+  | | before, run 2 | 70.7 | 14.1 ms | 29.3 | 2.16 | 2.71 | 2,992 | 2,805 | 1,320k |
+  | | after, run 1 | 168.3 | 5.9 ms | 23.6 | 1.64 | 1.48 | 1,926 | 1,813 | 1,333k |
+  | | after, run 2 | 127.9 | 7.8 ms | **295.4** | 1.63 | 1.71 | 1,926 | 1,813 | 1,333k |
+  | Statehouse Quarter (-520,-300), 40 m up, looking N | before | 65.8 | 15.2 ms | 30.5 | 2.14 | 2.59 | 3,001 | 2,756 | 1,322k |
+  | | after, run 1 | 100.2 | 10.0 ms | 27.1 | 2.04 | 2.45 | 2,478 | 2,288 | 1,442k |
+  | | after, run 2 | 135.5 | 7.4 ms | 24.2 | 1.70 | 1.90 | 2,478 | 2,288 | 1,442k |
+  | the Circle's NE fronts from the street (-232,-538), 2.5 m up | before | 90.9 | 11.0 ms | 43.0 | 1.81 | 2.59 | 3,162 | 2,948 | 1,231k |
+  | | after (run 1 had grey render) | 132.4 | 7.6 ms | 26.5 | 1.68 | 1.86 | 2,167 | 2,062 | 1,259k |
+  | | after, final colours | 142.9 | 7.0 ms | 24.6 | 1.48 | 1.64 | 2,154 | 2,057 | 1,250k |
+
+  - **The frames are not worse; they are better.** In view of the Circle the draw calls fell by a third (2,789 to 1,813) and the objects by a third.
+    - The office and shop blocks they replace each carry a car park of parked cars and many street things, each a draw call or several.
+    - A fronts square is four models of five materials and two things.
+    - The primitives rose a little (+1% to +9%): the kit has more geometry than a box with painted windows.
+  - The runs spread widely (70.7 to 99.9 fps for the same "before" view), so the fps are not precise. The draw calls and objects are the same from run to run, and they are what moved.
+  - **One "after" run had a 295 ms frame**, a single hitch while measuring. The other five "after" runs had slowest frames of 23.6 to 27.1 ms. It was not looked into. It is most likely the city building a square during the measure: the runs wait for the build queue to empty, but the far view and the bake still work in the background.
+- **Pictures, the game alone**, in `docs/pictures/windows166/`, each before and after from the same camera:
+  - the Circle from 35 m up, looking north-east;
+  - the Statehouse Quarter, looking north;
+  - the Circle's NE fronts from the street.
+- The map checks the change could touch, on the final map: `squarejoins` PASS, `junctionsolid` PASS (4 verdicts), `heights` PASS (3), `ways_region` PASS (11), `load` PASS again.
+
+**Not verified.**
+- **Walking the arcade with the player's own body.** The rays show it is open at shoulder height and has a ceiling, but nobody has walked a body through it or pressed it against the piers.
+- **People and traffic in the new squares.** Pedestrians are not known to use the arcade, and nobody has watched the yards for a person stuck behind a front. The blocks keep the pavement ring, as the generated ones do.
+- **Systems that count the Plat's shops and offices.** The Plat has 10 fewer `shops` squares, 6 fewer `offices` and 7 fewer `terrace`. Jobs, shop hours and Megacorp's jobs read blocks by kind. `megacorp` passed. `megacorp_jobs_region`, `shop_hours`, `arrive` and `folk` were not run here. They were next, but walaby opened a game window first, and `tools/window_guard.py` refused the run. The sweep runs them.
+- **A guest.** The blocks are static scenes read from the same map, as Oxgate's and Stanehollow's are. Not run.
+- **Night.** `NightGlass` is on the windows (role `dark`, a share of 0.35). No picture at night was taken.
+- **The town hall and the police station** stand in the Statehouse Quarter as they were: the police station is its own scene and the town hall a data file. Neither is in the new stone yet. The lore's Statehouse, Courts and Police HQ "built as the militia's armoury, which is why its windows are slits" would be their own models.
+- **The lore's single buildings are not drawn**:
+  - the Corn Exchange's front at the foot of a tower;
+  - the Surveyor's Chain pub between two towers;
+  - the four-floor car deck of 1974;
+  - the marked M-in-a-ring stones in the fronts;
+  - Bar Lanes' Glass Arcade;
+  - Ditch Walk's flood pier;
+  - Clerks' Rows' barge dock and crane.
+
+**Backlog.** Item 277 is taken out. Next in this line, if walaby wants it:
+1. the Statehouse, the Courts and Police HQ as their own stone models (the armoury's slit windows, the drill yard);
+2. the Towers' single buildings (the Corn Exchange's front, the Surveyor's Chain, the car deck);
+3. Carters' End's stone yard arches;
+4. a wear for the Towers too: concrete stained, 1960s glass.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

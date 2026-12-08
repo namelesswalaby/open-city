@@ -1,0 +1,59 @@
+{
+  "model": "city_terrace_new",
+  "file": "mods/base/models/city_terrace_new.glb",
+  "bytes": 148436,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.04,
+  "triangles": 2652,
+  "size_m": [
+    24.1,
+    12.7,
+    12.8
+  ],
+  "roles": [
+    "brick",
+    "dark",
+    "iron",
+    "lead",
+    "render",
+    "stone"
+  ],
+  "notes": "Clerks' Rows, new: four houses of three floors over a basement, stone below and render above, a slate roof, steps over the area to each door and iron railings along it. 24 x 10 m; the area 1.8 m deep before the front. Zero on the ground at the middle of the front wall; the building to -z, the area and railings to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "city_terrace_new",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2364,
+      "roles": [
+        "stone",
+        "render",
+        "lead",
+        "dark",
+        "brick",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 288,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

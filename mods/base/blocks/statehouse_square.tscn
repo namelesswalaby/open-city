@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_hall_new.glb" id="city_hall_new"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_hall_old.glb" id="city_hall_old"]
+
+[node name="statehouse_square" type="Node3D"]
+script = ExtResource("block")
+title = "Statehouse Square"
+ground_color = Color(0.6, 0.58, 0.54, 1)
+street_fill = 0.4
+street_kinds = {"base:bench": 1, "base:bin": 1}
+metadata/_about = "Statehouse Square (1839 to 1852; the Quarter Rule of 1921): stone public buildings with columns, three floors and an attic, back to back across a paved yard (DEVLOG, the PC's item 277). Written by tools/make_old_city.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="NorthHall" parent="Buildings" instance=ExtResource("city_hall_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -37.0)
+metadata/height = 19.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/NorthHall"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="SouthHall" parent="Buildings" instance=ExtResource("city_hall_new")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 37.0)
+metadata/height = 19.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/SouthHall"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0.4, 0.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0.4, 0.0)
+script = ExtResource("spawn")
+thing = "base:bench"

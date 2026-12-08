@@ -336,21 +336,23 @@ GREENS = {"V": "base:avenue_square", "W": "base:circle_green", "N": "base:circle
 PLAT = {                    # the city inside the ring, tonight: 100 squares round the circle (DEVLOG, Windows 15)
     "origin": [-7, -9],
     "rows": [
-        ".TTSTTSTT.",
-        "T.TSMMST.J",
-        "TK.SMMS.TT",
-        "STS.OM.STS",
-        "TSMc..MMST",       # c: the Megacorp tower, by the circle (item 271)
-        "TSMM..OMST",
-        "DCS.MO.SAT",
-        "TT.SMMB.ET",
+        ".TTSThhTh.",       # h: Ditch Walk's public buildings, east of the Statehouse Quarter (item 277)
+        "k.TSMMST.J",       # k: Clerks' Rows, the terraces between the Statehouse and the west ditch (item 277)
+        "kK.FMMF.TT",
+        "SkF.OF.FTS",       # F: the Circle's stone fronts, on its two listed quarters, north-east and south-west, and a block down each avenue (item 277)
+        "kqqc..FMST",       # c: the Megacorp tower, by the circle (item 271); q: Statehouse Square's stone halls (item 277)
+        "kqqF..OMST",       # the towers keep only the two quarters the lore gives them: north-west (Megacorp's) and south-east
+        "DCF.FO.FAT",
+        "TT.FMMB.ET",
         "G.TSPPST.I",
         ".GITLTGIG.",
     ],
     "legend": {"T": "base:terrace", "S": "base:shops", "M": "base:offices", "O": "base:towers", "G": "base:warehouses",
                "I": "base:works", "P": "base:park", "B": "base:block_one", "D": "base:depot", "C": "base:town_hall",
                "K": "base:police_station", "A": "base:hospital", "E": "base:fire_station", "L": "base:school",
-               "J": "base:filling_station", "c": "base:megacorp_tower"},
+               "J": "base:filling_station", "c": "base:megacorp_tower",
+               # the old city in its quarry stone (item 277; tools/make_old_city.py, art/old_city.py)
+               "F": "base:circle_fronts", "q": "base:statehouse_square", "k": "base:clerks_rows", "h": "base:ditch_walk"},
     "seed": 11,                                 # one draw of randrange(4) a listed square, rows north to south
     "turns": {(-6, -7): 3, (-6, -3): 3, (1, -3): 1, (1, -2): 0, (-3, 0): 2, (2, -8): 3},     # K, C, A, E, L, J: set after the draws
     "main_roads": [

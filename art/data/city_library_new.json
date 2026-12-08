@@ -1,0 +1,57 @@
+{
+  "model": "city_library_new",
+  "file": "mods/base/models/city_library_new.glb",
+  "bytes": 118676,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 2140,
+  "size_m": [
+    36.7,
+    20.7,
+    15.8
+  ],
+  "roles": [
+    "brick",
+    "dark",
+    "iron",
+    "lead",
+    "render",
+    "stone"
+  ],
+  "notes": "A public building of the Works years on Ditch Walk, new: stone below and brick above, 36 x 18 m, three floors, round-arched ground windows, a doorway between two columns under a hood. Zero on the ground at the middle of the front; the building to -z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "city_library_new",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2000,
+      "roles": [
+        "stone",
+        "brick",
+        "lead",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 140,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

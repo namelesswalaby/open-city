@@ -19,7 +19,9 @@ extends Node
 ## --frames-fault=nogpu leaves the GPU's measure off: FRAMES must FAIL (the proof it can).
 ## --frames-at=X,Z[,UP] measures one place instead (a town's middle, item 274: before and after its
 ## blocks), the camera UP metres over it (default 30) looking east and down; --frames-quick takes
-## only vsync on and off there, nothing taken away.
+## only vsync on and off there, nothing taken away. A fourth number turns the camera from east (0)
+## towards north (90) (item 277); --frames-shot=NAME saves what it sees, once built, to
+## .test/frames/NAME.png (the game alone: the viewport, no window).
 
 const SECS := 4.0
 const UP := 300.0
@@ -41,15 +43,19 @@ func run(m: Node) -> void:
 	var places: Array = PLACES
 	var up := UP
 	var quick := false
+	var shot := ""
 	for a in OS.get_cmdline_user_args():
 		if a == "--frames-fault=nogpu":
 			fault_nogpu = true
 		elif a == "--frames-quick":
 			quick = true
+		elif a.begins_with("--frames-shot="):
+			shot = a.trim_prefix("--frames-shot=")
 		elif a.begins_with("--frames-at="):
 			var v: PackedStringArray = a.trim_prefix("--frames-at=").split(",")
 			up = float(v[2]) if v.size() > 2 else 30.0
-			places = [["at %s,%s" % [v[0], v[1]], Vector3(float(v[0]), 0.0, float(v[1])), Vector3(1.0, 0.0, 0.0)]]
+			var turn := deg_to_rad(float(v[3])) if v.size() > 3 else 0.0
+			places = [["at %s,%s" % [v[0], v[1]], Vector3(float(v[0]), 0.0, float(v[1])), Vector3(cos(turn), 0.0, -sin(turn))]]
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	Rules.set_value("base:police", 0)
@@ -86,6 +92,10 @@ func run(m: Node) -> void:
 			await get_tree().process_frame
 		for i in 30:
 			await get_tree().process_frame
+		if shot != "":
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/frames"))
+			get_viewport().get_texture().get_image().save_png("res://.test/frames/%s.png" % shot)
+			print("FRAMES: picture .test/frames/%s.png" % shot)
 		var name: String = place[0]
 		_vsync(true)
 		var on: Dictionary = await _measure(name + " vsync on")

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_library_old.glb" id="city_library_old"]
+
+[node name="ditch_walk" type="Node3D"]
+script = ExtResource("block")
+title = "Ditch Walk"
+ground_color = Color(0.55, 0.53, 0.5, 1)
+street_fill = 0.4
+street_kinds = {"base:bench": 1, "base:bin": 1}
+more = {"scatter": [{"kind": "tree", "count": 1, "area": [-26.05, -0.05, -25.95, 0.05], "gap": 1, "seed": 1, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [-9.05, -0.05, -8.95, 0.05], "gap": 1, "seed": 2, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [8.95, -0.05, 9.05, 0.05], "gap": 1, "seed": 3, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [25.95, -0.05, 26.05, 0.05], "gap": 1, "seed": 4, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}]}
+metadata/_about = "Ditch Walk (1908 to 1924): the city's public buildings of the Works years, stone below and brick above, built along the filled North Ditch (DEVLOG, the PC's item 277). Written by tools/make_old_city.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="NorthHall" parent="Buildings" instance=ExtResource("city_library_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -36.0)
+metadata/height = 15.8
+
+[node name="NightGlass" type="Node3D" parent="Buildings/NorthHall"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="SouthHall" parent="Buildings" instance=ExtResource("city_library_old")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 36.0)
+metadata/height = 15.8
+
+[node name="NightGlass" type="Node3D" parent="Buildings/SouthHall"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true

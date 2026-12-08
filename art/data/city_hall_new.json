@@ -1,0 +1,56 @@
+{
+  "model": "city_hall_new",
+  "file": "mods/base/models/city_hall_new.glb",
+  "bytes": 101464,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 1860,
+  "size_m": [
+    41.0,
+    27.6,
+    16.8
+  ],
+  "roles": [
+    "brick",
+    "dark",
+    "iron",
+    "lead",
+    "render",
+    "stone"
+  ],
+  "notes": "A stone public building with columns (Statehouse Square), new: 40 x 22 m, three floors to 14 m and an attic, a portico of six columns under a pediment, steps. Zero on the ground at the middle of the steps' front; the building to -z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "city_hall_new",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1572,
+      "roles": [
+        "stone",
+        "lead",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 288,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
