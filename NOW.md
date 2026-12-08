@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 235: platform edge close to the metro cars; South Ditch's island reached from both sides · `mods/base/blocks/`, `art/`, `tools/make_*.py` · since 2026-12-08 00:00
 - Mac 3 · item 253: The Discord kit: every channel and its text, for walaby to paste in (walaby, 2026-12-07 22:40: "we s ... · the files its item names · since 2026-12-08 00:00
 - Mac 4 · pool P101: The game on a slow machine (the seed, 22:17). Run the load check and a short drive with the Godot re ... · the files its item names · since 2026-12-08 00:00
 - Mac 5 · item 228: A gentle kerb blew the van up (a playtester, clip 13:09: "different things should have different wei ... · the files its item names · since 2026-12-08 00:00
@@ -159,7 +160,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-235. [bea] **A wide gap between platform and train, and South Ditch's underground platform has a way up on one side only** (a playtester, clip 18:55: "the platform should be a lot closer to the train cars, right now there's a very sizable gap"; "there's only a way to get up from one side of the platform"; your own report under "Back to Claudia", 20:10). Every metro platform's edge within about 10 cm of the cars' sides at their doors, on every station of every line; South Ditch (and any like it) with stairs from both sides, or the island reached from both. Pictures of the game alone. Files: `mods/base/blocks/`, `art/`, `tools/make_*.py`, `DEVLOG.md`.
 
 236. [bea] **The motorway's guard rails look placed piece by piece** (a playtester, clip 18:55: make them "a procedural asset that follow a path 3D", "because right now it looks like it's just a bunch of individually placed assets"). A rail drawn as one continuous run along its road's curve (a swept mesh along the path, posts at even spacing), its ends turned down; the rail's solids stay item 41's on the Mac, and if they must change, a line under "Back to Claudia". Pictures before and after. Files: `art/`, the road look's code, `tools/`, `DEVLOG.md`.
 
