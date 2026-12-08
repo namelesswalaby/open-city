@@ -1,4 +1,4 @@
-Written 2026-12-08 01:42 by `tools/manage.py` from `origin/main` (2c91df5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 01:44 by `tools/manage.py` from `origin/main` (fa14ad5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,17 +32,17 @@ Written 2026-12-08 01:42 by `tools/manage.py` from `origin/main` (2c91df5), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 01:41
-- **Mac 2**: **idle 189 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 95 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 63 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 81 min** · idle since 00:20 (its last session ended)
+- **Mac 2**: **idle 191 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 97 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 65 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 83 min** · idle since 00:20 (its last session ended)
 - **Mac 6**: busy · in hand: The bus hits cars, and `--bus-break=air` does not make its ...
 - **PC**: busy · running (heartbeat 01:41)
-- **PC 2**: **idle 338 min** · idle since 20:04 (heartbeat 01:39)
+- **PC 2**: **idle 340 min** · idle since 20:04 (heartbeat 01:39)
 
 **Next for the Mac:** [vera] Check Iteration 318 (2026-12-07 08: 11): weather WS7: lightning, the same · [vera] Check Iteration 310 (2026-12-07 07: 24): a world saved and read back keep · [vera] Check Iteration 309 (2026-12-07 07: 19): weather WS5: people: fewer on fo · [vera] Check Iteration 308 (2026-12-07 07: 04): weather WS3: the keeper, the lig
 
-**Next for the PC:** [vera] Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are one · [vera] Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains, and · [bea] A no-entry sign stands where a no-parking sign is meant (a playtester, cli · [bea] Far away, the city stays dark at night: lights do not come on in the dista
+**Next for the PC:** [vera] Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains, and · [bea] A no-entry sign stands where a no-parking sign is meant (a playtester, cli · [bea] Far away, the city stays dark at night: lights do not come on in the dista · [bea] Yards station by the water becomes a port: a ferry pier, and where the fer
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -72,7 +72,7 @@ Written 2026-12-08 01:42 by `tools/manage.py` from `origin/main` (2c91df5), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 01:18 · Windows 152 (2026-12-08 01:17): the motorway's guard rails are one run along the road (ite · the PC (builder)
+- 01:18 · Windows 152 (2026-12-08 01:17): the motorway's guard rails are one run along the road (ite · the PC (builder) · Vera: PASS
 - 01:02 · Iteration 450 (2026-12-08 01:01): people waiting for the bus were put 9 m up and fell besi · the Mac (builder) · **Vera: FAIL**
 - 00:37 · Iteration 449 (2026-12-08 00:37): the game on a slow machine: what the options save, and t · the Mac (builder) · Vera: PASS
 - 00:35 · Windows 151 (2026-12-08 00:34): the platforms meet the trains, and South Ditch has a stair · the PC (builder)
@@ -289,7 +289,6 @@ Written 2026-12-08 01:42 by `tools/manage.py` from `origin/main` (2c91df5), the 
 - 01:54 · Iteration 290 (2026-12-07 01:52): falls, drowning and a car's burst, measured against the  · the Mac (builder) · Vera: PASS
 - 01:52 · Iteration 289 (2026-12-07 01:51): the people's day T8b: a keeper in a shop, breaking in, a · the Mac (builder) · Vera: PASS
 - 01:45 · Windows 100 (2026-12-07 01:44): the metro's quarry branch on the map, and Stanehollow Quar · the PC (builder)
-- 01:43 · Iteration 288 (2026-12-07 01:40): the people's day T8c: the shift change, and roof lights  · the Mac (builder)
 
 ## Failed or stalled
 
@@ -312,21 +311,21 @@ Written 2026-12-08 01:42 by `tools/manage.py` from `origin/main` (2c91df5), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 01:41", "rate": 0.0578, "share": 13.11, "source": "measured from 172 readings", "spent": 2.0, "usd_today": 28.75, "week": 27.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:41)
+## Process (today since 00:00, measured to the newest commit, 01:43)
 
-- **Mac**: 9 min idle with an item it may take in the queue, of 102 min watched (longest 1 min, from 00:08)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 102 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 102 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 102 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 102 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 32 min idle with an item it may take in the queue, of 102 min watched (longest 26 min, from 01:16)
+- **Mac**: 9 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:08)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 33 min idle with an item it may take in the queue, of 104 min watched (longest 27 min, from 01:16)
 
 Items unclaimed over 10 minutes after they were queued: 37 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 106 min unclaimed, **102 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 106 min unclaimed, **102 min of them next for a free slot**
-- Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, still waiting, 25 min unclaimed, **26 min of them next for a free slot**
-- PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, still waiting, 21 min unclaimed, **21 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 107 min unclaimed, **104 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 107 min unclaimed, **104 min of them next for a free slot**
+- Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, still waiting, 27 min unclaimed, **27 min of them next for a free slot**
+- PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
 
