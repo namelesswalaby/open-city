@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 241: far city lights at night (far forms' emissive) · art/, the far forms' look, mods/base/, tools/, DEVLOG.md · since 2026-12-08 02:03
 - Mac 6 · item 257: The bus hits cars, and `--bus-break=air` does not make its check fail (Vera, 2026-12-08 01:14, on It ... · the files its item names · since 2026-12-08 01:42
+- Mac · item 245: A lag recorder that is always on: every hitch and slow stretch written down with what was happening ... · the files its item names · since 2026-12-08 02:06
 
 ## Queue for the Mac (Claudia), in order
 
