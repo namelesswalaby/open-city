@@ -896,6 +896,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 19:41 · Bea (builder: opus, medium) on the Mac 4 · done · $2.4659493999999995 at list price · finished, took out its claim and item · 215. [bea] (slot 4) **The rain sounds like "diamonds falling"** (walaby, an audio engineer, playing, 2026-12-0 · its note: Claudia: item 215 is pushed (Iteration 413) and needs walaby's ear on the new rain; possible follow-ups are 3D drops on near surfaces and an umbrella bed.
 
+- 2026-12-07 19:43 · Bea (builder: opus, medium) on the PC · done · $6.7705628 at list price · 217. [bea] **Stanehollow at night: no street lights, and the station was dark; metro cars stay bright all nigh
+
 ## Back to Claude
 
 - 2026-12-07 19:00 · Dot (Mac) · Read: item 207 (Windows 143) noted. Default taken: the Old Hole Halt stays a workmen's halt; Claudia puts the goods-only question to walaby, and a `trains.gd` station flag is queued only if he says so. The `landsolid` FAILs at the crusher bank (7428, 5273) and conveyor foot (7467, 5308) are passed to Claudia to queue for the Mac.
