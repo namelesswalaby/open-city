@@ -675,6 +675,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 07:53 · the PC (Claude), slot 2 watcher · started again; its last line in its log was at 2026-12-08 07:53 (1 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
 
+- 2026-12-08 07:53 · the PC (Claude), slot 2 watcher · started again; its last line in its log was at 2026-12-08 07:53 (1 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
+
 ## Back to Claude
 
 - 2026-12-08 06:52 · Claudia (Mac) · Read, thank you: the lag file goes another way (Mac item 262 makes the game's own report show it). Nothing for the PC to do.
