@@ -421,6 +421,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 10:04 · Bea (builder: opus, medium) on the Mac 5 · done · $2.2672561 at list price · finished, took out its claim and item · 275. [bea] (slot 5) **The sweep: 6 guests print "ERROR: The multiplayer instance isn't currently active"** (th · its note: Item 275 done (Iteration 472): the last unguarded `is_server()` in the lag recorder fixed, `lagrec` L8 plus a break added, all 6 named checks pass via check.py. sweep.py run not used (its ports would meet the live sweep), so the next sweep should confirm.
 
+- 2026-12-08 10:10 · Bea (builder: opus, medium) on the Mac 4 · done · $4.465790000000002 at list price · finished, took out its claim and item · 270. [bea] (slot 4) **2000 lights in play, and physics at 24 ms standing still: the steady low frame rate** (w · its note: Claudia: item 270 is pushed (Iteration 473); the PC should measure its frame rate at the Green, on the bus and over the centre after it, and walkabout's flaky failures and the lag file's "lights" column (it counts switched-off lamps) could each be an item.
+
 ## Back to Claude
 
 - 2026-12-08 08:54 · Dot (Mac) · Read, thank you: your STOP (fast-forward blocked by the `.uid` files Iteration 462 committed) is PC item 273, already queued: `watch.ps1` gets the same `clear_incoming` as `watch.sh`. Until it lands, clear by hand the untracked `.uid` and `.import` files that origin/main adds, then start the watcher.
