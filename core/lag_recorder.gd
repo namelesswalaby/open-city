@@ -56,6 +56,7 @@ var last_copied := ""            # what copy_text() last gave (a headless clipbo
 var cost_usec := 0               # this node's own time, summed (tests: the cost a frame)
 var cost_frames := 0
 var cost_waste := false
+var role_raw := false
 var _last := 0                   # usec at the last frame's _process
 var _since := 0                  # usec the game was entered (grace)
 var _sec_usec := 0               # the second being measured: its time...
@@ -89,6 +90,7 @@ func setup(m: Node) -> void:
 	player_run = DisplayServer.get_name() != "headless" and main.plays_only()
 	if not player_run and not args.has("--lagrec-break=file"):    # (a made fault: a test run writes to the player's folder, so L7 must FAIL)
 		folder = ""
+	role_raw = args.has("--lagrec-break=role")     # (a made fault: a row asks is_server() of a closed peer, so L8 prints an ERROR)
 	_words = BugReport.own_words()
 	_version = str(ProjectSettings.get_setting("application/config/version", ""))
 	_last = Time.get_ticks_usec()
@@ -157,7 +159,11 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 	r["frame_ms"] = snappedf(frame_ms, 0.1)
 	r["fps"] = snappedf(fps, 0.1)
 	r["version"] = _version
-	r["role"] = "host" if multiplayer.multiplayer_peer != null and multiplayer.is_server() else "guest"
+	# Item 275: this runs while the tree is paused, so on a guest quitting after its host left (main.quit_quietly)
+	# a hitch wrote a row and is_server() on the closed peer printed "The multiplayer instance isn't currently active".
+	var peer := multiplayer.multiplayer_peer
+	var live := peer != null and (role_raw or peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED)
+	r["role"] = "host" if live and multiplayer.is_server() else "guest"
 	r["map"] = str(main.get("map_id")) if main.get("map_id") != null else ""
 	var p: Node3D = main.local_player() if main.has_method("local_player") else null
 	r["x"] = ""; r["y"] = ""; r["z"] = ""; r["in"] = ""; r["speed_kmh"] = ""

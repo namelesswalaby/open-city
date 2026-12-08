@@ -17,12 +17,14 @@ extends Node
 ##      leads with the slow square, puts the freezes on the start line only, the hitches first among
 ##      the worst moments
 ##   L7 this run (headless, test switches) writes nothing to the player's user://logs/
+##   L8 a row written on a guest whose link has closed asks nothing of the closed peer (item 275)
 ## Ends LAGREC: PASS or FAIL (n). Made faults: `--lagrec-break` (nothing recorded: L2, L3, L5 FAIL),
 ## `--lagrec-break=tight` (every frame a hitch: L1 FAILS), `--lagrec-break=cost` (L4 FAILS),
 ## `--lagrec-break=places` (places ranked by their worst moment: L6 FAILS), `--lagrec-break=file`
-## (a test run writes to the player's folder: L7 FAILS).
+## (a test run writes to the player's folder: L7 FAILS), `--lagrec-break=role` (the row asks
+## is_server() anyway: L8 prints the ERROR the sweep fails it on).
 
-const CHECKS := 8
+const CHECKS := 9
 
 var main: Node
 var failed := 0
@@ -146,6 +148,22 @@ func run(m: Node) -> void:
 	_check(led and start_ok, "L5b the copy leads with the player's square %s (%s), the start line holds the hitch forced at %s s (%s; the later one at %s s)" % [square, led, start_hitch.get("since_s", "-"), start_ok, hitch.get("since_s", "-")])
 	_check(in_file and btn is Button and copied.begins_with("Open City ") and copied.contains("moments kept") and copied.split("\n").size() >= 3 and copied.contains("Likely:") and not copied.contains("/Users/") and not body.contains("/Users/"),
 		"L5 both rows in %s (%s), Copy lag report (%s; a moment %s, Likely %s, no folder %s %s): %s" % [path.get_file(), in_file, btn is Button, copied.split("\n").size() >= 3, copied.contains("Likely:"), not copied.contains("/Users/"), not body.contains("/Users/"), copied.substr(0, 1500)])
+
+	# L8 (item 275): a row written on a guest whose host has gone. The recorder keeps running while the tree is
+	# paused, so a hitch in a guest's quit_quietly wrote one, and asking is_server() of the closed peer printed
+	# "ERROR: The multiplayer instance isn't currently active" (the sweep's `fail` pattern holds that line).
+	# The recorder is given its own multiplayer with a guest's peer, closed, for the one frame of this.
+	var api := SceneMultiplayer.new()
+	var peer := ENetMultiplayerPeer.new()
+	var made := peer.create_client("127.0.0.1", 9)      # (nothing answers: it stays a guest still connecting)
+	api.multiplayer_peer = peer
+	get_tree().set_multiplayer(api, rec.get_path())
+	peer.close()
+	var closed: bool = rec.multiplayer == api and peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED
+	var row: Dictionary = rec._row("hitch", 100.0, 10.0)
+	get_tree().set_multiplayer(null, rec.get_path())
+	_check(made == OK and closed and row.get("role") == "guest" and rec.multiplayer == multiplayer,
+		"L8 a row on a guest whose link has closed (made %s, closed %s): role %s, and is_server() not asked of it (the sweep fails the run on the engine's error line)" % [error_string(made), closed, row.get("role")])
 	_made_file(rec)
 	_end()
 

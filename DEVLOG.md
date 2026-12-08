@@ -55098,6 +55098,57 @@ walaby, 2026-12-08: "framerate is much worse": 10 to 19 fps standing at The Circ
 
 **Backlog**: unchanged except item 262, done. Next is walaby's new report from the Green.
 
+## Iteration 472 (2026-12-08 10:03): a guest quitting after its host left writes a lag row without asking the closed link who it is (item 275)
+
+*Written by Claudia, on the Mac.*
+
+Item 275 was queued from the sweep at Iteration 457 (72016c2): six guests (`modweapon`, `modpeople`, `guestsees`,
+`crashclasses`, `bumps_guest`, `blaze`) printed `ERROR: The multiplayer instance isn't currently active`.
+Iteration 460 had already found and mended most of it (`core/watchdog.gd`, `tools/crash_classes.gd`,
+`tools/guest_sees.gd`, and one line of `core/lag_recorder.gd`), and no sweep has run since. One hole was left:
+`core/lag_recorder.gd` `_row` still asked `multiplayer.is_server()` after checking only that a peer existed. The
+recorder runs while the tree is paused (`PROCESS_MODE_ALWAYS`), and a guest whose host has gone waits half a second,
+paused, in `main.quit_quietly` before it quits. A hitch in that half second, which is likely on a machine running
+the sweep, wrote a row, and asking the closed ENet peer for its id prints exactly that line. The recorder came in
+with Iteration 453, inside e6b6cc4..72016c2, the range in which the six went red.
+
+### What changed
+- `core/lag_recorder.gd` `_row`: a row's `role` is "host" only when the link is up (connected) and the peer is the
+  server. A closed link is "guest" and is not asked. `--lagrec-break=role` is a made fault that asks anyway.
+- `tools/lag_recorder.gd`: a new check, **L8** (after Iteration 471's L6 and L7, which came in at the same time). For one frame the recorder gets its own `SceneMultiplayer`, with a
+  guest's ENet peer that is then closed (`SceneTree.set_multiplayer` on the recorder's path). It builds a row and
+  wants role "guest". The engine's error line cannot be caught from a script, so `tools/sweep.json` now gives `lagrec`
+  a `fail` pattern (`ERROR|Parse Error`, as most checks have) and the break `--lagrec-break=role`. This makes the check
+  **stricter**: any engine error during `lagrec` now fails it.
+
+### Verified
+- `python3 tools/check.py load`: PASS, 389 `DUMP` lines, exit 0.
+- `lagrec`: PASS (run again after rebasing onto Iteration 471). With `--break=lagrec`: FAIL on
+  `ERROR: The multiplayer instance isn't currently active.`. The break brings back exactly the item's line, and the
+  check catches it.
+- The item's six, through `tools/check.py`, which judges the guest's log with the sweep's own judge (`sweep.command`
+  and the `fail` pattern), on this slot's port: `modweapon` 18 s, `modpeople` 16 s, `guestsees` 36 s, `crashclasses` 379 s, `bumps_guest` 40 s, `blaze` 284 s, all PASS (before the rebase onto Iteration 471, which changed only the lag report and its test). No guest log holds the error line.
+- In my first runs this checkout had not imported `ferry_stage.glb` (Windows 155), so `bumps_guest`'s guest failed on
+  a missing `.scn`. After one `--import` it passed. That was this checkout's cache, not the game.
+
+### Not verified
+- The error was not reproduced on a quiet machine before the mend: all six passed here without it. It needs a hitch
+  in the guest's half-second quit window, which the sweep's loaded machine gives and a quiet one rarely does. With
+  `--lagrec-break=tight` on `modweapon`'s guest (every frame a hitch, capped at 4 rows a second) the line did not
+  come back either. Most likely that guest quit on its own half-second poll before a row was let through, but this
+  was not looked into further. L6 is the proof that does not
+  depend on timing.
+- `tools/sweep.py run <build> --only=...` was not used: it sweeps a pushed commit on the sweep's own ports (24701 and
+  up), where the running sweep would meet it. `check.py` runs the same checks and the same judge. The sweep's next run
+  of this build is the one to believe.
+- Some 200 other `multiplayer.is_server()` calls in `core/` would print the same line if they ran on a guest after
+  its host has gone (Iteration 460's note). The ones that run while the tree is paused (`PROCESS_MODE_ALWAYS`: the
+  watchdog, the lag recorder) are now guarded. Coroutines that wait on `physics_frame` keep running while paused, and
+  none was found printing it.
+
+### Backlog
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
