@@ -2699,7 +2699,7 @@ func _show_weapon() -> void:
 func _weapon_model(def: Dictionary) -> Node3D:
 	var model: Node3D = null
 	if def.has("model"):
-		model = Mods.model(str(def.get("mod_dir", "")).path_join(str(def["model"])))
+		model = Mods.model(Mods.model_path(str(def.get("mod_dir", "")), str(def["model"])))       # (a mod weapon may borrow another mod's: core/combat.gd file_of)
 		if model:
 			Look.convert(model, {}, true)        # every gun of a kind shares its materials
 			_muzzle = Prop._v3(def.get("muzzle", []), Vector3(0, 0.08, 0.3))

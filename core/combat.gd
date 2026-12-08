@@ -205,6 +205,9 @@ var _dead_since := -1              # when this machine saw its own player die (m
 var _hud_text := ""
 
 
+var missing: Array = []       # [weapon id, "sound"/"model"/"shell", the file named] for each file a weapon names that is not there (setup)
+
+
 func setup(m: Node) -> void:
 	main = m
 	name = "Combat"
@@ -214,6 +217,13 @@ func setup(m: Node) -> void:
 		def["id"] = id
 		def["mod_dir"] = Mods.dir_of(str(id).get_slice(":", 0))
 		weapons[id] = def
+		# A file it names that is not there is said, once, for the modder: the weapon still loads,
+		# silent, or drawn as a box of its "size" (mods/base/weapons/README.md).
+		for key in ["sound", "model", "shell"]:
+			var at := file_of(def, key)
+			if def.has(key) and (at == "" or not FileAccess.file_exists(at)):
+				missing.append([id, key, str(def[key])])
+				print("Mods: weapons/%s.json (mod %s) names the %s %s, which is not there: it is %s" % [str(id).get_slice(":", 1), str(id).get_slice(":", 0), key, def[key], "silent" if key == "sound" else ("drawn as a box" if key == "model" else "drawn as a ball")])
 	order = weapons.keys()
 	order.sort_custom(func(a, b):
 		var sa := float(weapons[a].get("slot", 99))
@@ -1025,6 +1035,14 @@ func aim_along(def: Dictionary, start: Vector3, look: Vector3, exclude: Array = 
 	return hit
 
 
+## The file a weapon's "sound", "model" or "shell" names: in the weapon's own mod
+## ("sounds/rivet.wav"), or another mod's, its id before a colon ("base:models/smg.glb"), so a mod
+## weapon can borrow the base game's gun model (mods/example_weapon/). "" if it names nothing.
+func file_of(def: Dictionary, key: String) -> String:
+	var given := str(def.get(key, ""))
+	return Mods.model_path(str(def.get("mod_dir", "")), given) if given != "" else ""
+
+
 ## Host only. Returns true if the shot was allowed.
 func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
 	var def: Dictionary = weapons.get(weapon_id, {})
@@ -1317,7 +1335,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 			_tracer(start, end)
 		if end.distance_to(from) < float(def.get("range", 60.0)) - 0.01:
 			_puff(end, float(def.get("puff", 0.10 if gun else 0.16)))
-	var stream: AudioStream = Mods.sound(str(def.get("mod_dir", "")).path_join(str(def.get("sound", ""))))
+	var stream: AudioStream = Mods.sound(file_of(def, "sound"))
 	if stream:
 		var player := AudioStreamPlayer3D.new()
 		player.stream = stream
@@ -1375,7 +1393,7 @@ func _add_shell(weapon_id: String, from: Vector3, way: Vector3, by: int) -> void
 	if DisplayServer.get_name() != "headless":
 		var node: Node3D = null
 		if def.has("shell"):
-			node = Mods.model(str(def.get("mod_dir", "")).path_join(str(def["shell"])))
+			node = Mods.model(file_of(def, "shell"))
 			if node:
 				Look.convert(node, {}, true)
 		if node == null:
@@ -1605,7 +1623,7 @@ func _exploded(at: Vector3, radius: float, weapon_id: String) -> void:
 		grow.tween_callback(fire.queue_free)
 	_fx.add_child(_blast_bits(at, 12, 2.4, Color(0.16, 0.16, 0.16, 0.45), radius * 0.16, Vector3(0, 1.2, 0), radius * 0.2, radius * 0.5, false))
 	_fx.add_child(_blast_bits(at, 22, 0.9, Color(1.0, 0.7, 0.3), 0.07, Vector3(0, -12.0, 0), radius * 1.2, radius * 2.4, true))
-	var stream: AudioStream = Mods.sound(str(weapons.get(str(b.get("from_weapon", "")), {}).get("mod_dir", "")).path_join(str(b.get("sound", ""))))
+	var stream: AudioStream = Mods.sound(Mods.model_path(str(weapons.get(str(b.get("from_weapon", "")), {}).get("mod_dir", "")), str(b.get("sound", ""))))
 	if stream:
 		var player := AudioStreamPlayer3D.new()
 		player.stream = stream

@@ -8,6 +8,38 @@ One file per weapon. The file name is its id (`pistol.json` in the `base` mod is
       "size": [0.07, 0.14, 0.3], "color": "#2a2a2e",
       "model": "models/pistol.glb", "muzzle": [0, 0.078, 0.17], "pose": "aim", "view": [0.21, -0.18, -0.5] }
 
+## A new weapon in your own mod
+
+You do not change this folder. `mods/example_weapon/` is a finished example, the Rivet Gun, made
+by these steps.
+
+1. Make a folder `mods/<your mod>/` with a `mod.json` in it:
+
+       { "id": "example_weapon", "name": "Example Weapon", "version": "0.1", "author": "your name" }
+
+2. Make `mods/<your mod>/weapons/` and copy the base weapon nearest to yours into it with a new
+   name (`rivet_gun.json` from `smg.json`). Your weapon is `<your mod>:rivet_gun`.
+3. Change its `"name"` (the weapon list shows it) and its numbers: `damage` (health a hit takes
+   from a body, before the part's share: a head takes twice, an arm or leg 0.6 or 0.7), `rate`
+   (shots a second), `range` (metres), `spread` (degrees), `push`, `auto` (hold to keep firing),
+   and `loudness` and `noise` ("How it sounds" below). `core/combat.gd` lists every field.
+4. **Paths in a weapon's file are inside your own mod.** A copied `"sound": "sounds/smg.wav"`
+   looks for `mods/<your mod>/sounds/smg.wav`. Either put a file of your own there, or name the
+   base game's with its mod's id first: `"sound": "base:sounds/smg.wav"`. The same goes for
+   `"model"` (`"model": "base:models/smg.glb"` draws yours with the base SMG) and a launcher's
+   `"shell"`. A file that is not there is said in the log, `Mods: weapons/rivet_gun.json (mod
+   example_weapon) names the sound sounds/smg.wav, which is not there: it is silent`, and the
+   weapon still loads (silent, or drawn as a box of its `size` and `color`).
+5. Start the game and host. Your weapon is in the list: weapons are put in order of `slot`, then
+   of id, on the number keys 2 to 9 (1 is hands), and a pad's LB and RB step through them all.
+   With the base game's eight and the Rivet Gun the keys are full: a further weapon is reached
+   only with a pad for now. Look in the log for `Mods: N loaded` and any `Mods: refused` line.
+
+To make sure a guest sees it too: a guest needs the same mods as the host (the game compares
+them when it joins), and then fires it like any other. `godot --headless --path . -- --host
+--modweapon` with a guest beside it (`--join=127.0.0.1 --modweapon`) checks the Rivet Gun that
+way: it is the check `modweapon` in `tools/sweep.json`.
+
 ## How it sounds and how far it carries
 
 - `sound`: the file played where it is used. Swap it for your own recording.

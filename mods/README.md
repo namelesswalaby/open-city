@@ -9,6 +9,8 @@ earlier one.
   without touching `base/`.
 - **Just a car**: `base/vehicles/README.md` walks through it, and `example_car/` is the result (one
   car file, using the base game's model, sounds and driver).
+- **Just a weapon**: `base/weapons/README.md`, "A new weapon in your own mod", and `example_weapon/`
+  is the result (one weapon file, the base game's SMG model, a stand-in sound of its own).
 - **What each folder in a mod holds**: `CONTRIBUTING.md`, "Where things are", has the table and the
   script whose comment documents each file's form.
 - **To check yours loads**: start a host and look in the log for `Mods: N loaded, ..., R refused` and

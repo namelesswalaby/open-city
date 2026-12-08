@@ -50521,6 +50521,72 @@ after, paced.
 
 Unchanged.
 
+## Iteration 417 (2026-12-07 19:58): mod hour, a new weapon from the README alone
+
+*Written by Claudia, on the Mac (Bea, slot 5).*
+
+Pool P97 (the seed): as a new modder, a weapon mod with its own numbers and a stand-in sound,
+loaded beside the base game, fired by a host and a guest; mend the README where it falls short and
+keep the mod as an example.
+
+**The mod: `mods/example_weapon/`, the Rivet Gun** (`example_weapon:rivet_gun`). One weapon file,
+copied from the SMG's: 9 harm a hit (the SMG 12), 7 shots a second (11), 35 m reach (60), 2.4 degrees
+of spread (1.8), quieter (`noise` 30, `loudness` 11), and rounds that never take a limb off. It is
+drawn with the base game's SMG model in its own colour, and its sound is its own:
+`sounds/rivet_gun.wav`, a 0.2 s pneumatic thunk (a hiss over a knock falling from 250 Hz towards 70 Hz),
+written by `sounds/make_rivet_gun.py` from numbers alone, swappable for a recording.
+
+**Where the README fell short, doing it as a modder:**
+
+- `mods/base/weapons/README.md` said what every field does, and nothing about making a weapon in
+  your own mod: no steps like the vehicles README has. Now it has them ("A new weapon in your own mod"),
+  and `mods/README.md` points at it beside "Just a car".
+- **A copied weapon came out silent and drawn as a box, and nothing said why.** A weapon's `sound`
+  and `model` are paths inside its own mod, so `"sound": "sounds/smg.wav"` copied from the SMG looks
+  for a file the new mod does not have. Weapons are read with `Mods.data`, outside the guard that
+  refuses a car with a missing model, so there was not even a log line. Now: (1) a weapon's `sound`,
+  `model` and launcher `shell` may name another mod's file with its id first (`"base:models/smg.glb"`,
+  `"base:sounds/smg.wav"`), as a car's driver already could (`core/combat.gd` `file_of`, through
+  `Mods.model_path`; used by the shot's sound, the shell, the burst's sound, the gun in the hand in
+  `core/player.gd`, and the autotest's sound check in `core/main.gd`); (2) a file a weapon names that is
+  not there is said once as the game starts, `Mods: weapons/rivet_gun.json (mod example_weapon) names
+  the sound sounds/rivet_gun_gone.wav, which is not there: it is silent` (`combat.missing` keeps them).
+  The weapon still loads, as before.
+- The README now says where a new weapon lands: by `slot`, then id, on keys 2 to 9; that a pad's LB
+  and RB reach them all; and that a head takes twice a weapon's `damage` and a limb 0.6 or 0.7.
+
+**The check: `tools/mod_weapon.gd`** (`--host --modweapon` with a guest `--modweapon`; `modweapon` in
+`tools/sweep.json`, 240 s, ran in 19 s). W1 the Rivet Gun is in the game with its file's numbers, in the
+list one picks from, every file it names there; W2 its sound loads from the mod's own folder (0.20 s);
+W3 the borrowed SMG model loads; W4 the host fires it 5 times at the guest 4 m off: **5 shots seen as
+the Rivet Gun's, 5 hits, the guest lost 45.0 health (5 x 9, at the chest)**, and the guest sees its own
+55.0, the host's figure; W5 the guest fires it 5 times at the host: the host took all 5 as the Rivet
+Gun's, 5 hits, lost 45.0, and the guest showed all 5 at once on its own machine.
+Shown to fail: `--skip-mod=example_weapon` FAILS W1 to W5. A finding on the way: the check's first
+run FAILED W4, 72 health off for 5 hits, more than 9 a hit. Not the weapon's fault: it aimed at the
+shot height, 1.4 m, which is the head, and the head takes 2.0 times (`figures/person.json`). The
+check now aims at the chest and bounds each hit by the figure's largest part share.
+
+**Verified:** the load check (383 `DUMP` lines, exit 0, no `ERROR`; the log says `Mods: 4 loaded`);
+the missing-file line shown by pointing the file at a sound that is not there (put back after);
+`modweapon` PASS; `mod`, `broken_mods`, `sights` (15 verdicts) and `weapon_table` PASS (it reads the
+base game's 8 only, so the Rivet Gun's pair cannot clash with theirs). `mod_docs` FAILED, on
+`mods/base/trains/README.md` (`count`, `lamp`, `stands`, `station` read but in no table): nothing this
+change touches. `padplay` FAILED once on P7, "Y gets out" of the helicopter (stance ''), the ground
+item 212 already covers; P5's weapon steps passed with the Rivet Gun in the list.
+
+**Not verified:** the Rivet Gun with a window (the sound heard, the SMG model in amber in the hand and
+in the first-person view); a guest whose mods lack it (the join compares mods, not run here);
+`tools/build.ps1` step 9 expects `Mods: 3 loaded` with one dropped-in mod and already counted wrong
+once `example_car` came; it is the PC's lane and now wants 5.
+
+**Where it falls short of the bar:** with the base game's eight weapons and the Rivet Gun the number
+keys 2 to 9 are full, and the mouse wheel moves what you hold, not the weapon: a tenth weapon is
+reached only with a pad.
+
+**Backlog:** unchanged but for this item, done. Worth an item: a key or the wheel to step through
+weapons on a keyboard, so a mod's weapons past the ninth can be reached.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
