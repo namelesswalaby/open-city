@@ -55182,6 +55182,131 @@ walaby saw 8 to 19 fps on foot at the Circle's Green and on the bus, and 9 fps o
 
 **Backlog:** the PC's frame rate at the Green, on the bus and over the centre after this build (Direct3D: draw time and draw calls over the centre); the lag recorder could count lights switched on as well as loaded, in a column of its own; the walkabout's flakiness.
 
+## Windows 164 (2026-12-08 10:22): Oxgate built out, the first town in its settlers' style: a brick-and-board kit that comes new, old or derelict
+*Written by Claude, on the PC (Bea).*
+
+Item 274 (walaby, 2026-12-08: "maybe we should build out the towns outside of the ring road more. they 1) wont be as dense in population and 2) will allow us to develop the style of the people who settled in those area"; and "it also makes sense to have older looking and maybe even some derelict structures, if thats not too difficult"). Oxgate, the market town on Farm Road, was two crossing roads in open grass. It is now sixteen squares of its own, built by the people who settled it, and about a quarter of its buildings show their age.
+
+**(1) The towns and villages outside the ring road, and which comes next.**
+
+| Place | Who built it (`mods/base/lore/`) | On the map before this |
+|---|---|---|
+| Stanehollow (`quarry_town`) | quarrymen, from their own stone | **built out** (Windows 84 to 91, 101, 112): a plan of 16 squares, its own kit, the pit |
+| Tolvermill (`mill_town`) | the miller and the farms round him | **half built**: the mill set at the falls (mill, dam, covered bridge, church, store; Windows 70 to 73, 90, 92). The village itself (a dozen frame houses round a green) is still generated squares |
+| Oxgate (`farm_town`) | farmers and dealers | **generated, and empty**: two streets, nothing on their squares (the "before" picture). **Done here** |
+| Damhead (`lake_town`) | hill farmers and fullers, then the dam's builders, then hoteliers | generated |
+| Sallet (a village; `inside_ring: false`) | villagers, 1805 to 1830; the Collar's junction took half its fields in 1972 | generated, inside the junction's country |
+| The Strips (`out_roads`) | anyone, 1930 to 1986 | generated along the old highway. Not a town |
+
+**Why Oxgate went first:** it was the least done. Its streets already lay on the grid lines, so its plan needed no new road rule.
+
+**The order for the rest, one town to an item:**
+1. **Damhead.** It has three settlements in one town, which makes it the most to say about style: Upper Street's stone (1795), the Camp's numbered board huts (1908, verandas added later), and the Promenade's white hotels (1927). Its derelicts have a story too: the drowned Lower Street, and the 1974 concrete flats on the Grand Hotel's lot.
+2. **Tolvermill's village**: the frame houses, the store's tin porch and the green, round the mill set that is already built.
+3. **Sallet**: a few cottages and a green left by the junction. It is the natural place for derelict houses, since the road took half its fields.
+4. **The Strips**: motels, filling stations and roadside houses. They are not a town, so they come last.
+
+**(2) Who settled Oxgate, and so how it looks.** This is written into the town's own data, `mods/base/districts/farm_town.json`, under `"settlers"`. It follows Windows 57's table and Windows 156's "the Street" and "Yard End".
+- **Who:** graziers from the hill country's farms to the west, and the cattle dealers who followed the herds down Farm Road, from 1795 to 1850. The market was chartered in 1799.
+- **Their work:** fattening cattle, droving, an inn for every road the herds came by, smithing and saddlery. From 1921 the farmers' co-operative ran the sale yard, the silo (1924), and a shed of feed and fencing.
+- **What they build in:** red brick for the ground storey (the shop, the parlour, the bar: whatever a beast or a cart might knock), and painted weatherboard above, because timber was cheap from the hill woods and brick had to be carted in.
+- **Roofs:** slate, pitched, the ridge along the street, a brick chimney on the gable.
+- **Windows:** sashes, two below and three above. The ground-floor ones have a brick head and a stone sill.
+- **The street:** one street, wide enough to turn a herd in. The houses stand apart, with a wide yard gate between each two.
+- **The yard:** a cart shed at the back with hay in it, then a post-and-rail fence onto the paddocks.
+
+**(3) The kit: `art/oxgate.py`** (new; `python art/build.py oxgate`, run with no window).
+- Twelve models in `mods/base/models/`. Each wearable part is built three times (`_new`, `_old`, `_derelict`):
+  - `oxgate_house_*`: 8 x 7 m, as above.
+  - `oxgate_gate_*`: brick piers 4.6 m apart, the leaves standing open into the yard.
+  - `oxgate_shed_*`: the open cart shed with hay.
+  - Built once: `oxgate_sale_ring` (twelve-sided, 14 m across, a lantern roof), `oxgate_silo` (24 m, pour lines, headhouse, ladder, elevator leg) and `oxgate_rails` (10 m of post and rail).
+  - Triangles: 108 (rails) to 2,384 (the derelict house).
+- **The shared part is `art/lib/oc_wear.py`** (new), so the next town's kit takes wear the same way. It holds:
+  - `WEARS`;
+  - `paint()`: fades a painted colour towards bare greyed timber;
+  - `grime()`: darkens brick and stone instead of fading them;
+  - `sag()`: how far a ridge drops;
+  - `window()`: glass and frame when new; a crack when old; boarded, or broken (a dark hole, two shards and the sash bar askew, still solid), when derelict. The askew bar was added after the first street picture showed the broken windows reading like whole ones; the kit was rebuilt and re-imported, and `load` and `oxgate` were run again on it (both PASS);
+  - `weeds()`.
+- **(3b) What each wear does to the house:**
+  - **new:** clean cream boards, a green door, glass in every pane.
+  - **old:** faded boards with a patch of newer ones, a ridge that sags in five steps, a slipped slate patch, a cracked pane, damp at the foot of the brick.
+  - **derelict:**
+    - The door is off and lies before the step, so the house can be walked into.
+    - The ground windows are boarded and the upper ones broken.
+    - The back half of the roof has fallen in over the east end: rafters left over the hole, sky through it, and a slab of roof and rubble lying solid on the room's floor.
+    - A joist hangs down, and there are weeds at the foot of the walls.
+    - The ceiling still stands over the front half of the room. That is the safe part you walk into.
+  - The gate and shed wear the same way: derelict, one leaf hangs askew and the other lies in the yard; half the shed's sheets are gone, one is in the yard, and a post leans.
+- **The wear of each building is chosen in the town's data** (`farm_town.json`, `"buildings"`), not in a script. The town is two hundred years old, so it is mostly old, with a few new and a few given up:
+  - `oxgate_row_a` is old, new, old, old;
+  - `_b` is old, derelict, old, new;
+  - `_c` is new, old, derelict, old;
+  - the sale yard's two co-op sheds are old; the paddocks' field barns are derelict.
+  - A house's yard gate and cart shed take its wear. To change a building, change its word in the file and run `python tools/make_oxgate.py`.
+- **The blocks: `tools/make_oxgate.py`** (new) writes five scenes in `mods/base/blocks/`:
+  - `oxgate_row_a/_b/_c`: four houses facing the street past the block's north side, fronts at z -36, 10 m apart. That is four to a square where Stanehollow has twelve: the town is less dense, as asked. A gate east of each house, the yards and sheds behind, a rail fence, one lamp standard, a bench, a barrel, a crate, and a parked pick-up ("pick-ups outnumber cars"). Derelict houses carry `walk_in`.
+  - `oxgate_sale_yard`: the sale ring, the silo, sixteen pens, two co-op sheds.
+  - `oxgate_paddock`: a railed paddock with a gateway and a field barn.
+- **On the map:** a `farm_town` plan in `tools/make_region.py`'s `TOWN_PLANS` (squares [-70, 66] to [-67, 69], letter `f`), run.
+  - The twelve squares beside the two streets hold the rows, each turned to face its street.
+  - Yard End is south of the cross at [-68, 69], as Windows 156 puts it.
+  - The four corners are paddocks.
+  - The plan made the two streets `main_street`, so the district's cobbled `main_market_street` look with high kerbs now reaches them.
+  - The plan also moved the town's link road. It now leaves from the east-west street's west end (the planned towns' rule, F3), not from the centre, and runs 1.6 km north-west to (-8050, 7950). Before, it ran 0.6 km south-east from the centre to (-6450, 6350).
+  - Nothing else in `region.json` changed: a rerun before the change gave the file byte for byte.
+- **`tools/frames.gd`** (the PC's own) takes `--frames-at=X,Z[,UP]` (one place, the camera UP metres over it) and `--frames-quick` (vsync on and off only). It is what measured (4) below.
+- **New check, `tools/oxgate.gd`** (`-- --host --oxgate --map=base:region`; in `tools/sweep.json` as `oxgate`, breaks `--oxgate-turn` and `--oxgate-fat`). Its switch is four lines in `core/main.gd` (the Mac's file, as for the other blocks), plus `--oxgate` in the no-capture line.
+  - O1: the five scenes are read; each row's four houses are walked into exactly when the town's data makes them derelict; no pavement ring and no streets of their own; one lamp; every thing installed.
+  - O2: the map holds all 16 blocks; every row fronts a town street; the town's letter is on all 16 squares.
+  - O3: a shut house's front and door are solid. In the derelict, the doorway is open, the front either side is solid, the ceiling is at 3.0 m over the front, there is sky through the hole, and the fallen roof is solid where it lies. A gate's piers are solid and its gateway open.
+  - O4: a person walks from the street through the derelict's doorway into its room, is stopped at a shut door, and walks through a yard gate to a cart shed.
+
+**Verified** (port 24601):
+- `load` PASS: 389 `DUMP` lines, exit 0.
+- `oxgate` PASS, 33 verdicts. The numbers:
+  - the derelict's ceiling at 3.00 m;
+  - the fallen roof's top at 1.24 m over the floor;
+  - the walker in the derelict's room at (-7.85, -33.22);
+  - a shut door stops the walker at z -36.25 (the front at -36.0).
+- With `--break=oxgate` (the map's turns read as none, and a walker too wide for doors): `OXGATE: FAIL (4)`.
+  - O2 FAILs, naming seven rows that face no street.
+  - O4 FAILs on all three walks.
+  - So O2 and O4 can fail.
+- Its first run failed for real twice, and both fixes were checked again:
+  - O1 counted sheds and gates as buildings: mended in the check.
+  - The walker to the shed met the derelict shed's fallen sheet, as built: the walk now goes to an old shed.
+- `python tools/check_town.py --town=farm_town`: `TOWN: PASS` (T1 16 squares, T2 906 places along the ways and none over a lot, T3 both streets `main_street`). `--town=quarry_town` still PASS.
+- `blockscene` PASS. `districts` PASS (13 host and 3 guest verdicts), run as `python tools/districts.py`, because `tools/check.py` calls it with `python3`, which this PC does not have.
+- The map checks the new plan could touch: `squarejoins` PASS, `junctionsolid` PASS (0 of 11,901 rays at 1,067 junctions without a solid), `ways_region` PASS (11 verdicts), `heights` PASS, `stone_row` PASS (Stanehollow's plan unchanged).
+- `kerbs` FAIL, as it already was in the sweep. On the old map it fails the same way: 2 squares cost one more body, the first at (72, 51) by Stanehollow. With Oxgate it is 87 kerbed squares (80 before) and the same 2 faults, so the town adds no fault of its own. Not mended here.
+- **(4) Frames at Oxgate's centre, before and after** (`--frames --frames-at=-6850,6750,30 --frames-quick`, windowed, 1152 x 648, RTX 3060, d3d12, a 30 Hz screen; one run each):
+
+  | | vsync off | frame | slowest | GPU | objects | draw calls | primitives |
+  |---|---|---|---|---|---|---|---|
+  | before (generated: bare grass) | 136.9 fps | 7.3 ms | 41.5 ms | 1.79 ms | 209 | 163 | 688k |
+  | after (the town) | 161.9 fps | 6.2 ms | 24.5 ms | 1.43 ms | 1,088 | 809 | 754k |
+
+  - The frames are no worse: the frame time was shorter after, and with vsync on both drew the screen's 30.
+  - That comparison flatters the town. The generated squares there drew nothing, so "before" is an empty field, and one run each cannot separate noise from cause.
+  - **What did rise is the draw calls, five times over (163 to 809), and the objects (209 to 1,088).** Each model has several materials (brick, boards, frame, glass, slate, door...), and a square has some 30 instances. On this card it is cheap. On a weaker machine it may not be, and the frame rate is short this week (Mac items 265, 270 and 273).
+  - What would bring it down, if it matters: merging each row's houses into one mesh at load (`core/block_scene.gd`, the Mac's), or fewer materials per model (a texture atlas instead of a colour per role).
+- Pictures, the game alone, in `docs/pictures/windows164/`:
+  - before: the town from the air and the street (bare);
+  - after: the town from the air, the Street from the west end, a derelict house from the street, inside it under the fallen roof, and Yard End's silo, sale ring and pens.
+
+**Not verified.**
+- **Walking the derelict's walls with the player's own body** (`tools/wall_walk.gd`, as `stone_row` R4 does). O4 walks a capsule in and out, but nobody has pressed into each wall to look for a place that holds the player. Owed, in a later check.
+- **The town in a played game.** Nobody has driven the new link road in from the north-west, nor seen traffic and people on the cobbled streets (`--waytraffic --town=` lends blocks to Stanehollow only). The link road is longer than before (1.6 km against 0.6). Whether its junction at (-8050, 7950) suits a driver is untested.
+- **A guest.** The blocks are static scenes read from the same map, as Stanehollow's. Not run.
+- **Night.** The houses carry `NightGlass` (the derelicts do not), but no picture at night was taken.
+- **The kit's look on a far box.** The houses' far stand-in comes from `metadata/height` 9.5; not looked at from 800 m.
+
+**For the Mac** (under "Back to Claudia"): what the settlers were like as people, for their people in data.
+
+**Backlog.** Item 274 taken out. Next, by the order above, one town to an item: Damhead, then Tolvermill's village, then Sallet, then the Strips. Each town's kit should take its wear from `art/lib/oc_wear.py`. If the draw calls matter on the Mac (items 265 and 270), merging a block's houses at load is the Mac's question.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

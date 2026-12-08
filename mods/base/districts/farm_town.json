@@ -43,5 +43,49 @@
   "use": {
     "homes": 0.6,
     "jobs": 0.4
+  },
+  "settlers": {
+    "_about": "Who built Oxgate, and so how it looks (the PC's item 274; DEVLOG Windows 57 Part 5, Windows 156 'the Street' and 'Yard End'). Their people in data are a Mac item to follow.",
+    "when": [
+      1795,
+      1850
+    ],
+    "from": "the graziers' farms of the hill country to the west, and the cattle dealers who followed the herds down Farm Road towards the Meet",
+    "work": "grazing and fattening cattle, the market (chartered 1799), droving, an inn for every road the herds came by, smithing, saddlery; from 1921 the co-operative: the sale yard, the silo (1924), feed and fencing",
+    "style": {
+      "build_in": "red brick for the ground storey (the shop, the parlour, the bar: what a beast or a cart might knock), painted weatherboard above, because timber was cheap from the hill woods and brick had to be carted",
+      "roofs": "slate, pitched, the ridge along the street; a brick chimney on the gable",
+      "windows": "sashes, two below and three above, a brick head and a stone sill on the ground floor's",
+      "street": "one street 30 m from front to front (the charter: a herd must be able to turn in it), houses standing apart, a wide yard gate between each two",
+      "yard": "a cart shed at the back with hay in it, a post-and-rail fence onto the paddocks; the paddocks and the sale yard's pens beyond"
+    }
+  },
+  "_buildings": "The wear of each building on the town's blocks, chosen here (art/lib/oc_wear.py: new, old, derelict; walaby, 2026-12-08: 'older looking and maybe even some derelict structures'). Each key is one block scene (mods/base/blocks/<key>.tscn) written by tools/make_oxgate.py: a row's four houses west to east (each house's yard gate, on its east, and its cart shed take its wear); the sale yard's co-op sheds; the paddock's field barn. A town two hundred years old: mostly old, a few new, a few given up.",
+  "buildings": {
+    "oxgate_row_a": [
+      "old",
+      "new",
+      "old",
+      "old"
+    ],
+    "oxgate_row_b": [
+      "old",
+      "derelict",
+      "old",
+      "new"
+    ],
+    "oxgate_row_c": [
+      "new",
+      "old",
+      "derelict",
+      "old"
+    ],
+    "oxgate_sale_yard": [
+      "old",
+      "old"
+    ],
+    "oxgate_paddock": [
+      "derelict"
+    ]
   }
 }

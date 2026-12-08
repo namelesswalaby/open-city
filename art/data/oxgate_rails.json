@@ -1,0 +1,67 @@
+{
+  "model": "oxgate_rails",
+  "file": "mods/base/models/oxgate_rails.glb",
+  "bytes": 7552,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 108,
+  "size_m": [
+    10.14,
+    0.215,
+    1.3
+  ],
+  "roles": [
+    "beam",
+    "board",
+    "boards",
+    "brick",
+    "brick_dark",
+    "damp",
+    "dark",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "hay",
+    "patch",
+    "post",
+    "rubble",
+    "slate",
+    "stone",
+    "tin",
+    "weeds"
+  ],
+  "notes": "10 m of Oxgate post-and-rail fence (pens and paddocks): five posts, three rails, solid as one 1.3 m rail. Zero on the ground at its middle, along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_rails",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "post"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "post"
+      ]
+    }
+  ]
+}

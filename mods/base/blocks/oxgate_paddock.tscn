@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_derelict.glb" id="oxgate_shed_derelict"]
+
+[node name="oxgate_paddock" type="Node3D"]
+script = ExtResource("block")
+title = "A paddock, Oxgate"
+ground_color = Color(0.4, 0.5, 0.28, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "An Oxgate paddock: post-and-rail all round, a gateway to the north, a field barn (wear derelict) (DEVLOG, the PC's item 274). Written by tools/make_oxgate.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Barn" parent="Buildings" instance=ExtResource("oxgate_shed_derelict")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 26.0)
+metadata/pad = "oxgate"
+metadata/height = 3.5
+
+[node name="Fences" type="Node3D" parent="."]
+
+[node name="North1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, -30.0)
+
+[node name="North2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, -30.0)
+
+[node name="North3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, -30.0)
+
+[node name="North4" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, -30.0)
+
+[node name="North5" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, -30.0)
+
+[node name="North6" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.0, 0, -30.0)
+
+[node name="South1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, 30.0)
+
+[node name="South2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, 30.0)
+
+[node name="South3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 30.0)
+
+[node name="South4" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, 30.0)
+
+[node name="South5" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, 30.0)
+
+[node name="South6" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.0, 0, 30.0)
+
+[node name="West1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.0, 0, -25.0)
+
+[node name="West2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.0, 0, -15.0)
+
+[node name="West3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.0, 0, -5.0)
+
+[node name="West4" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.0, 0, 5.0)
+
+[node name="West5" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.0, 0, 15.0)
+
+[node name="West6" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.0, 0, 25.0)
+
+[node name="East1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.0, 0, -25.0)
+
+[node name="East2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.0, 0, -15.0)
+
+[node name="East3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.0, 0, -5.0)
+
+[node name="East4" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.0, 0, 5.0)
+
+[node name="East5" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.0, 0, 15.0)
+
+[node name="East6" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.0, 0, 25.0)

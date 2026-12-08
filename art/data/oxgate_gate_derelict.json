@@ -1,0 +1,70 @@
+{
+  "model": "oxgate_gate_derelict",
+  "file": "mods/base/models/oxgate_gate_derelict.glb",
+  "bytes": 14324,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 192,
+  "size_m": [
+    5.92,
+    4.14,
+    2.811
+  ],
+  "roles": [
+    "beam",
+    "board",
+    "boards",
+    "brick",
+    "brick_dark",
+    "damp",
+    "dark",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "hay",
+    "patch",
+    "post",
+    "rubble",
+    "slate",
+    "stone",
+    "tin",
+    "weeds"
+  ],
+  "notes": "An Oxgate yard gate, derelict: two brick piers 4.6 m apart; one leaf askew and one down in the yard. Zero on the ground at the middle of the gateway, the yard to the north (-z). Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_gate_derelict",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "brick",
+        "stone",
+        "post",
+        "weeds"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

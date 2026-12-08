@@ -1,0 +1,81 @@
+{
+  "model": "oxgate_house_derelict",
+  "file": "mods/base/models/oxgate_house_derelict.glb",
+  "bytes": 147764,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.06,
+  "triangles": 2504,
+  "size_m": [
+    9.35,
+    9.909,
+    9.1
+  ],
+  "roles": [
+    "beam",
+    "board",
+    "boards",
+    "brick",
+    "brick_dark",
+    "damp",
+    "dark",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "hay",
+    "patch",
+    "post",
+    "rubble",
+    "slate",
+    "stone",
+    "tin",
+    "weeds"
+  ],
+  "notes": "An Oxgate house on the Street, given up: door off and lying before the step (walked into), ground windows boarded, upper ones broken, the back of the roof fallen into the room (solid), weeds: red brick below, painted weatherboards above, slate roof along the street, chimney on the west gable; 8 x 7 m. Zero on the ground at the middle of the front face; the house to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_house_derelict",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1780,
+      "roles": [
+        "brick",
+        "boards",
+        "post",
+        "brick_dark",
+        "dark",
+        "board",
+        "stone",
+        "glass",
+        "frame",
+        "door",
+        "floor",
+        "beam",
+        "slate",
+        "rubble",
+        "weeds"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 724,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

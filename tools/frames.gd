@@ -17,6 +17,9 @@ extends Node
 ## Godot's process and physics monitors are printed but do not fit the frame times measured here
 ## (process 24 ms a frame at 474 frames a second, Windows 72), so no verdict rests on them.
 ## --frames-fault=nogpu leaves the GPU's measure off: FRAMES must FAIL (the proof it can).
+## --frames-at=X,Z[,UP] measures one place instead (a town's middle, item 274: before and after its
+## blocks), the camera UP metres over it (default 30) looking east and down; --frames-quick takes
+## only vsync on and off there, nothing taken away.
 
 const SECS := 4.0
 const UP := 300.0
@@ -35,9 +38,18 @@ var hz := 60.0
 
 func run(m: Node) -> void:
 	main = m
+	var places: Array = PLACES
+	var up := UP
+	var quick := false
 	for a in OS.get_cmdline_user_args():
 		if a == "--frames-fault=nogpu":
 			fault_nogpu = true
+		elif a == "--frames-quick":
+			quick = true
+		elif a.begins_with("--frames-at="):
+			var v: PackedStringArray = a.trim_prefix("--frames-at=").split(",")
+			up = float(v[2]) if v.size() > 2 else 30.0
+			places = [["at %s,%s" % [v[0], v[1]], Vector3(float(v[0]), 0.0, float(v[1])), Vector3(1.0, 0.0, 0.0)]]
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	Rules.set_value("base:police", 0)
@@ -61,14 +73,14 @@ func run(m: Node) -> void:
 		main.map_id, str(get_viewport().get_visible_rect().size), hz, RenderingServer.get_current_rendering_driver_name(),
 		RenderingServer.get_video_adapter_name(), get_viewport().msaa_3d, main.sun.directional_shadow_max_distance, cam.far, 800.0])
 	var verdict := ""
-	for place: Array in PLACES:
+	for place: Array in places:
 		var at: Vector3 = place[1]
 		var dir: Vector3 = place[2]
-		var y: float = city.height(at.x, at.z) + UP
+		var y: float = city.height(at.x, at.z) + up
 		city.extra_anchors.clear()
 		city.extra_anchors.append(Vector3(at.x, y, at.z))
 		cam.global_position = Vector3(at.x, y, at.z)
-		cam.look_at(cam.global_position + dir * 100.0 + Vector3(0.0, -45.0, 0.0))
+		cam.look_at(cam.global_position + dir * 100.0 + Vector3(0.0, -45.0 if up > 100.0 else -up * 0.6, 0.0))
 		var began := Time.get_ticks_msec()
 		while (Time.get_ticks_msec() - began) < 60000 and not city._to_build.is_empty():
 			await get_tree().process_frame
@@ -79,6 +91,11 @@ func run(m: Node) -> void:
 		var on: Dictionary = await _measure(name + " vsync on")
 		_vsync(false)
 		var off: Dictionary = await _measure(name + " vsync off")
+		if quick:
+			_vsync(true)
+			print("FRAMES %s: vsync on %.1f fps; off %.1f fps, frame %.1f ms, slowest %.1f ms, GPU %.1f ms, CPU draw %.1f ms" % [
+				name, on["fps"], off["fps"], off["mean"], off["slowest"], off["gpu"], off["cpu"]])
+			continue
 		main.sun.shadow_enabled = false
 		await _measure(name + " no shadows")
 		main.sun.shadow_enabled = true

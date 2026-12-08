@@ -147,6 +147,7 @@
     {"name": "stanehollow_shops", "args": ["--host", "--stanehollowshops"], "pass": "^SHOPS: PASS", "secs": 90, "weight": 1, "break": ["--works-fat"]},
     {"name": "stanehollow_chapel", "args": ["--host", "--stanehollowchapel"], "pass": "^CHAPEL: PASS", "secs": 90, "weight": 1, "break": ["--chapel-nowalls"]},
     {"name": "stone_row", "args": ["--host", "--stonerow", "--map=base:region"], "pass": "^ROW: PASS", "secs": 240, "weight": 1, "break": ["--row-turn", "--row-trap"]},
+    {"name": "oxgate", "args": ["--host", "--oxgate", "--map=base:region"], "pass": "^OXGATE: PASS", "fail": "OXGATE: FAIL|ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--oxgate-turn", "--oxgate-fat"]},
     {"name": "mill_church", "args": ["--host", "--millplace", "--map=base:region", "--millplace-church"], "pass": "^MILLPLACE: PASS", "secs": 300, "weight": 1, "break": ["--millplace-boxchurch"]},
     {"name": "stone_farm", "args": ["--host", "--stonefarm"], "pass": "^FARM: PASS", "secs": 90, "weight": 1, "break": ["--farm-nowalls"]},
     {"name": "megacorp_jobs", "args": ["--host", "--megacorpjobs"], "pass": "^MEGACORPJOBS: PASS", "fail": "MEGACORPJOBS: FAIL|ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--megacorpjobs-break=placeless"]},

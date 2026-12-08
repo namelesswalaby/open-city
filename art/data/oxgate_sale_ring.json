@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_sale_ring",
+  "file": "mods/base/models/oxgate_sale_ring.glb",
+  "bytes": 63916,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.05,
+  "triangles": 1092,
+  "size_m": [
+    15.012,
+    15.506,
+    6.9
+  ],
+  "roles": [
+    "beam",
+    "board",
+    "boards",
+    "brick",
+    "brick_dark",
+    "damp",
+    "dark",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "hay",
+    "patch",
+    "post",
+    "rubble",
+    "slate",
+    "stone",
+    "tin",
+    "weeds"
+  ],
+  "notes": "Oxgate's sale ring (Yard End, 1921): a round building of painted boards, twelve sides, 14 m across, a tin roof and a raised lantern, a door to +z, shut. Zero on the ground at its middle. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_sale_ring",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 768,
+      "roles": [
+        "boards",
+        "tin",
+        "door",
+        "stone",
+        "post"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 324,
+      "roles": [
+        "boards"
+      ]
+    }
+  ]
+}

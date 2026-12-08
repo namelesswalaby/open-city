@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_sale_ring.glb" id="oxgate_sale_ring"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_silo.glb" id="oxgate_silo"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old.glb" id="oxgate_shed_old"]
+
+[node name="oxgate_sale_yard" type="Node3D"]
+script = ExtResource("block")
+title = "Yard End, Oxgate"
+ground_color = Color(0.45, 0.42, 0.34, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Oxgate's Yard End (1921): the sale ring, the co-operative's silo (1924), the pens, two co-op sheds (DEVLOG, the PC's item 274). Written by tools/make_oxgate.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="SaleRing" parent="Buildings" instance=ExtResource("oxgate_sale_ring")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.0, 0, -22.0)
+metadata/pad = "oxgate"
+metadata/height = 7.0
+
+[node name="Silo" parent="Buildings" instance=ExtResource("oxgate_silo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0, 18.0)
+metadata/pad = "oxgate"
+metadata/height = 28.0
+
+[node name="CoopShed1" parent="Buildings" instance=ExtResource("oxgate_shed_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.0, 0, -30.0)
+
+[node name="CoopShed2" parent="Buildings" instance=ExtResource("oxgate_shed_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.0, 0, -30.0)
+
+[node name="Fences" type="Node3D" parent="."]
+
+[node name="PenRow1_1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, 0.0)
+
+[node name="PenRow1_3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 0.0)
+
+[node name="PenRow2_1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, 10.0)
+
+[node name="PenRow2_2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, 10.0)
+
+[node name="PenRow2_3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 10.0)
+
+[node name="PenRow3_1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, 20.0)
+
+[node name="PenRow3_2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, 20.0)
+
+[node name="PenRow3_3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 20.0)
+
+[node name="PenRow4_1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, 30.0)
+
+[node name="PenRow4_2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, 30.0)
+
+[node name="PenRow4_3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 30.0)
+
+[node name="PenSide1_1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.0, 0, 5.0)
+
+[node name="PenSide1_2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.0, 0, 15.0)
+
+[node name="PenSide1_3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.0, 0, 25.0)
+
+[node name="PenSide2_1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.0, 0, 5.0)
+
+[node name="PenSide2_2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.0, 0, 15.0)
+
+[node name="PenSide2_3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.0, 0, 25.0)
+
+[node name="PenSide3_1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, 5.0)
+
+[node name="PenSide3_2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, 15.0)
+
+[node name="PenSide3_3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, 25.0)
+
+[node name="PenSide4_1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.0, 0, 5.0)
+
+[node name="PenSide4_2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.0, 0, 15.0)
+
+[node name="PenSide4_3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.0, 0, 25.0)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Trough" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0.5, 5.0)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Crate1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0.4, -26.0)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Crate2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0.4, -24.5)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Bench" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.0, 0.45, -31.5)
+script = ExtResource("spawn")
+thing = "base:bench"

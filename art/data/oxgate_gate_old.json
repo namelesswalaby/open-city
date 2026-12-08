@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_gate_old",
+  "file": "mods/base/models/oxgate_gate_old.glb",
+  "bytes": 16608,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 228,
+  "size_m": [
+    5.92,
+    2.66,
+    2.72
+  ],
+  "roles": [
+    "beam",
+    "board",
+    "boards",
+    "brick",
+    "brick_dark",
+    "damp",
+    "dark",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "hay",
+    "patch",
+    "post",
+    "rubble",
+    "slate",
+    "stone",
+    "tin",
+    "weeds"
+  ],
+  "notes": "An Oxgate yard gate, old: two brick piers 4.6 m apart; two plank leaves standing open into the yard. Zero on the ground at the middle of the gateway, the yard to the north (-z). Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_gate_old",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "brick",
+        "stone",
+        "door",
+        "post",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

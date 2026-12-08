@@ -1,0 +1,7 @@
+[
+  {"name": "ox01_above", "from": [-6700, 60, 6905], "at": [-6850, 0, 6750], "hour": 11.0, "settle": 8.0},
+  {"name": "ox02_the_street", "from": [-6990, 1.7, 6752], "at": [-6880, 3, 6745], "hour": 11.0, "settle": 6.0},
+  {"name": "ox03_derelict_from_the_street", "from": [-6797, 1.7, 6749], "at": [-6791, 3.5, 6736], "hour": 11.0, "settle": 6.0},
+  {"name": "ox04_inside_the_derelict", "from": [-6794, 1.6, 6735.2], "at": [-6789, 3.2, 6731], "hour": 11.0, "settle": 6.0},
+  {"name": "ox05_yard_end", "from": [-6870, 18, 6815], "at": [-6790, 4, 6900], "hour": 11.0, "settle": 6.0}
+]
