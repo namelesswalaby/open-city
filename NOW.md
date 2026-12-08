@@ -41,6 +41,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · item 259: `weathers_people`: P1 reads a stale number, and a walker is taken off in a player's view in the stor ... · the files its item names · since 2026-12-08 03:30
 - Mac · item 248: The people, deeper: what makes the town's people feel alive, against the bar, and the order to build ... · the files its item names · since 2026-12-08 03:30
 
+- PC · item 222: The city's history, street by street: who built each neighbourhood, when, and what of it survives · mods/base/lore/, DEVLOG.md · since 2026-12-08 03:33
+
 ## Queue for the Mac (Claudia), in order
 
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
