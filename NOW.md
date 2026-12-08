@@ -43,6 +43,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the Mac (Claudia), in order
 
+306. [vera] **Check Iteration 489 (2026-12-08 18: 14): a stale "An officer has hold of you" no longer stays up after ...** (pushed 18:15, 92e15f4; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 92e15f4`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 312. [bea] **The rules menu's help box must not change size** (walaby, 2026-12-08, playing: "the rules menu has a text box at the bottom which changes the whole shape of the box as you scroll over options and its jarring on the eyes"). Not held for the map: his fault, first. The cause: `rules_help` in `_build_rules_panel()` (`core/main.gd`, near line 5505) is a word-wrapped Label with only a minimum size (380 x 48), so each option's help text of a different length grows or shrinks it, and the panel (and the scroll list above) resizes with it. Fix: give the help box a fixed size that never moves: fixed width, and a fixed height for the longest help text in `mods/base/rules/` at that width (measure it, or set it to that many lines), with longer text clipped or ellipsed, not grown; keep the panel's own size fixed too. Check (can fail): a host check that hovers each rule row in turn and reads the panel's size, and fails if it changes by a pixel; show it failing on the old code. A small UI fix: a Sonnet-sized job if roles allow.
 
 
