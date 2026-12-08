@@ -1,4 +1,4 @@
-Written 2026-12-07 21:29 by `tools/manage.py` from `origin/main` (397c5f4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 21:30 by `tools/manage.py` from `origin/main` (68cee42), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -31,22 +31,22 @@ Written 2026-12-07 21:29 by `tools/manage.py` from `origin/main` (397c5f4), the 
 - **Mac** · Vera · Check Iteration 437 (2026-12-07 21: 25): what a guest sees, ten things, each within a se · since 21:29
 - **Mac 2** · Bea · More drivers on the roads while travelling across the map (walaby, 2026-12-07 21:24: "im really ... · since 21:28
 - **Mac 3** · Bea · Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and ... · since 21:07
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · pool P100: Every check shows it can fail (the seed, 21:29). For each check in `tools/sweep.json`, ... · since 21:29
 - **Mac 5** · Bea · The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or ... · since 20:56
 - **Mac 6** · Bea · The helicopter's keys: W, S, A and D tilt it, Space and Control take it up and down; a radio in it; ... · since 21:09
 - **PC** · Vera · Check Windows 147 (2026-12-07 21: 08): the cottage's wall wal · since 21:22
 - **PC 2** · idle: nothing queued since 20:04
 
-## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 2 lines left in it)
+## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 1 line left in it)
 
 - **Mac**: busy · in a session (verifier) since 21:29
 - **Mac 2**: busy · in hand: More drivers on the roads while travelling across the map ...
 - **Mac 3**: busy · in hand: Police on the metro: shot ones fall through the floor, they ...
-- **Mac 4**: **idle 12 min** · idle since 21:16 (its last session ended)
+- **Mac 4**: busy · in hand: pool P100: Every check shows it can fail (the seed, 21:29). ...
 - **Mac 5**: busy · in hand: The motorbike: a wheelie key and a gentler lean (a ...
 - **Mac 6**: busy · in hand: The helicopter's keys: W, S, A and D tilt it, Space and ...
 - **PC**: busy · running (heartbeat 21:22)
-- **PC 2**: **idle 85 min** · idle since 20:04 (heartbeat 21:21)
+- **PC 2**: **idle 86 min** · idle since 20:04 (heartbeat 21:21)
 
 **Next for the Mac:** [vera] Check Iteration 437 (2026-12-07 21: 25): what a guest sees, ten things, e · [vera] Check Iteration 429 (2026-12-07 20: 52): the motorbike pulls wheelies, an · [vera] Check Iteration 427 (2026-12-07 20: 38): metro trains stand square at the · [vera] Check Iteration 422 (2026-12-07 20: 26): a first play is told what it was
 
@@ -84,6 +84,7 @@ Written 2026-12-07 21:29 by `tools/manage.py` from `origin/main` (397c5f4), the 
 - Mac 3 · item 225: Police on the metro: shot ones fall through the floor, they  · since 21:07
 - Mac 6 · item 240: The helicopter's keys: W, S, A and D tilt it, Space and Cont · since 21:09
 - Mac 2 · item 246: More drivers on the roads while travelling across the map (w · since 21:28
+- Mac 4 · pool P100: Every check shows it can fail (the seed, 21:29). For each c · since 21:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -353,7 +354,6 @@ Written 2026-12-07 21:29 by `tools/manage.py` from `origin/main` (397c5f4), the 
 - 21:36 · Windows 86 (2026-12-06 21:35): Stanehollow, step 1: the town's roads and letters, and the  · the PC (builder) · Vera: PASS
 - 21:32 · Iteration 237 (2026-12-06 21:32): the metro L6: aboard, a player kept in a moving thing's  · the Mac (builder) · Vera: PASS
 - 21:31 · Iteration 236 (2026-12-06 21:27): many guests at once, a host and four guests for a minute · the Mac (builder) · Vera: PASS
-- 21:29 · Windows 85 (2026-12-06 21:29): the metro P1: the Ditch Line on the map, and the Cutting a  · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -377,19 +377,19 @@ Written 2026-12-07 21:29 by `tools/manage.py` from `origin/main` (397c5f4), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 21:28", "rate": 0.0583, "share": 14.95, "source": "measured from 130 readings", "spent": 23.06, "usd_today": 406.12, "week": 24.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:28)
+## Process (today since 00:00, measured to the newest commit, 21:30)
 
-- **Mac**: 24 min idle with an item it may take in the queue, of 256 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 6 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 256 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 39 min idle with an item it may take in the queue, of 256 min watched (longest 31 min, from 20:58)
-- **Mac 6**: 5 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 17:34)
+- **Mac**: 25 min idle with an item it may take in the queue, of 257 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 6 min idle with an item it may take in the queue, of 257 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 257 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 257 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 40 min idle with an item it may take in the queue, of 257 min watched (longest 32 min, from 20:58)
+- **Mac 6**: 5 min idle with an item it may take in the queue, of 257 min watched (longest 1 min, from 17:34)
 
-Items unclaimed over 10 minutes after they were queued: 258 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 258 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1289 min unclaimed, **1289 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1023 min unclaimed, **1023 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1290 min unclaimed, **1290 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1024 min unclaimed, **1024 min of them next for a free slot**
 - PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, taken 20:06, 22 min unclaimed, **21 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
