@@ -1,4 +1,4 @@
-Written 2026-12-07 22:27 by `tools/manage.py` from `origin/main` (6063cca), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 22:29 by `tools/manage.py` from `origin/main` (7bfcea7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -33,12 +33,12 @@ Written 2026-12-07 22:27 by `tools/manage.py` from `origin/main` (6063cca), the 
 
 - **Mac**: busy · in a session (verifier) since 22:27
 - **Mac 2**: busy · in hand: More drivers on the roads while travelling across the map ...
-- **Mac 3**: **idle 21 min** · idle since 22:05 (its last session ended)
+- **Mac 3**: **idle 23 min** · idle since 22:05 (its last session ended)
 - **Mac 4**: busy · in hand: In Stanehollow people walk at the side of the road, not on ...
 - **Mac 5**: busy · in hand: The motorbike: a wheelie key and a gentler lean (a ...
 - **Mac 6**: busy · in hand: The runabout drops the frame rate badly, even standing near ...
 - **PC**: busy · ? (heartbeat 22:24)
-- **PC 2**: **idle 143 min** · idle since 20:04 (heartbeat 22:21)
+- **PC 2**: **idle 145 min** · idle since 20:04 (heartbeat 22:21)
 
 **Next for the Mac:** [vera] Check Iteration 421 (2026-12-07 20: 20): people keep out of the driving l · [vera] Check Iteration 417 (2026-12-07 19: 58): mod hour, a new weapon from the  · [vera] Check Iteration 413 (2026-12-07 19: 39): the rain sounded like "diamonds  · [vera] Check Iteration 410 (2026-12-07 19: 25): a guest standing still in a trai
 
@@ -76,7 +76,7 @@ Written 2026-12-07 22:27 by `tools/manage.py` from `origin/main` (6063cca), the 
 ## In hand
 
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playteste · since 20:56 (1 h)
-- Mac 2 · item 246: More drivers on the roads while travelling across the map (w · since 21:28
+- Mac 2 · item 246: More drivers on the roads while travelling across the map (w · since 21:28 (1 h)
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near  · since 21:41
 - Mac 4 · item 249: In Stanehollow people walk at the side of the road, not on i · since 22:05
 
@@ -340,7 +340,6 @@ Written 2026-12-07 22:27 by `tools/manage.py` from `origin/main` (6063cca), the 
 - 22:36 · Iteration 249 (2026-12-06 22:33): the metro L3: under, the box, and what asks under_at · the Mac (builder) · Vera: PASS
 - 22:33 · Windows 90 (2026-12-06 22:33): the mill village from walaby's reference: the dam dead stra · the PC (builder) · Vera: PASS
 - 22:32 · Iteration 248 (2026-12-06 22:28): the kept city, step 6: the middle level, one tile of 4 x · the Mac (builder) · Vera: PASS
-- 22:27 · Iteration 247 (2026-12-06 22:26): the sweep's red `ways_region`: a ray down a seam between · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -364,19 +363,19 @@ Written 2026-12-07 22:27 by `tools/manage.py` from `origin/main` (6063cca), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 22:27", "rate": 0.0581, "share": 14.95, "source": "measured from 144 readings", "spent": 24.06, "usd_today": 430.21, "week": 25.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:27)
+## Process (today since 00:00, measured to the newest commit, 22:28)
 
-- **Mac**: 32 min idle with an item it may take in the queue, of 314 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 6 min idle with an item it may take in the queue, of 314 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 19 min idle with an item it may take in the queue, of 314 min watched (longest 9 min, from 22:18)
-- **Mac 4**: 10 min idle with an item it may take in the queue, of 314 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 97 min idle with an item it may take in the queue, of 314 min watched (longest 89 min, from 20:58)
-- **Mac 6**: 49 min idle with an item it may take in the queue, of 314 min watched (longest 43 min, from 21:44)
+- **Mac**: 32 min idle with an item it may take in the queue, of 316 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 6 min idle with an item it may take in the queue, of 316 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 21 min idle with an item it may take in the queue, of 316 min watched (longest 11 min, from 22:18)
+- **Mac 4**: 10 min idle with an item it may take in the queue, of 316 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 99 min idle with an item it may take in the queue, of 316 min watched (longest 91 min, from 20:58)
+- **Mac 6**: 51 min idle with an item it may take in the queue, of 316 min watched (longest 45 min, from 21:44)
 
-Items unclaimed over 10 minutes after they were queued: 264 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (18; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 264 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1347 min unclaimed, **1347 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1081 min unclaimed, **1081 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1349 min unclaimed, **1349 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1083 min unclaimed, **1083 min of them next for a free slot**
 - PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, taken 20:06, 22 min unclaimed, **21 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
