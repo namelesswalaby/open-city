@@ -1,4 +1,4 @@
-Written 2026-12-08 08:36 by `tools/manage.py` from `origin/main` (7f545df), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 08:38 by `tools/manage.py` from `origin/main` (2f611f9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,6 +20,7 @@ Written 2026-12-08 08:36 by `tools/manage.py` from `origin/main` (7f545df), the 
 
 ## Who is doing what
 
+- **Mac** · Vera · Check Iteration 463 (2026-12-08 08: 34): people by the bus's door were flung by someone · since 08:38
 - **Mac 2** · Bea · In the helicopter the radio is louder than the helicopter: with it on, the helicopter cannot be ... · since 08:22
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · Freezes of half a second as the city builds squares, riding the bus: find the build that made it ... · since 07:50
@@ -30,13 +31,14 @@ Written 2026-12-08 08:36 by `tools/manage.py` from `origin/main` (7f545df), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
+- **Mac**: busy · in a session (verifier) since 08:38
 - **Mac 2**: busy · in hand: In the helicopter the radio is louder than the helicopter: ...
-- **Mac 3**: idle 2 min · idle since 08:33 (its last session ended)
+- **Mac 3**: idle 4 min · idle since 08:33 (its last session ended)
 - **Mac 4**: busy · in hand: Freezes of half a second as the city builds squares, riding ...
-- **Mac 5**: **idle 495 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: idle 1 min · idle since 08:34 (its last session ended)
+- **Mac 5**: **idle 497 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: idle 3 min · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 08:34)
-- **PC 2**: **idle 42 min** · idle since 07:54 (heartbeat 08:35)
+- **PC 2**: **idle 44 min** · idle since 07:54 (heartbeat 08:35)
 
 **Next for the Mac:** [vera] Check Iteration 463 (2026-12-08 08: 34): people by the bus's door were fl · [vera] Check Iteration 461 (2026-12-08 08: 20): From the helicopter, the motorwa · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where, · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at
 
@@ -110,6 +112,7 @@ Written 2026-12-08 08:36 by `tools/manage.py` from `origin/main` (7f545df), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 08:37 · Iteration 464 (2026-12-08 08:37): a watcher is no longer stopped by Godot's own files that · the Mac (builder, the sweep covers it)
 - 08:34 · Iteration 463 (2026-12-08 08:34): people by the bus's door were flung by someone getting o · the Mac (builder)
 - 08:33 · Iteration 462: guests that printed no verdict now have one the sweep can hold them to (ite · the Mac (builder, the sweep covers it)
 - 08:22 · Windows 161 (2026-12-08 08:20): walaby's photos mended in the look: the bus, the rotor, th · the PC (builder) · **Vera: FAIL**
@@ -306,7 +309,7 @@ Written 2026-12-08 08:36 by `tools/manage.py` from `origin/main` (7f545df), the 
 ## Failed or stalled
 
 - Stopped: mac, 08:34: cannot fast-forward; a human decides (CLAUDE.md, Two machines)
-- Watchers on this Mac: mac2 running (pid 7582), mac3 running (pid 2400), mac4 running (pid 7584), mac5 running (pid 2492), mac6 running (pid 7586). The PC's cannot be seen from here.
+- Watchers on this Mac: mac running (pid 14494), mac2 running (pid 7582), mac3 running (pid 2400), mac4 running (pid 7584), mac5 running (pid 2492), mac6 running (pid 7586). The PC's cannot be seen from here.
 
 ## Cost today (list price)
 
@@ -328,20 +331,20 @@ Written 2026-12-08 08:36 by `tools/manage.py` from `origin/main` (7f545df), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 08:34", "rate": 0.0576, "share": 13.11, "source": "measured from 198 readings", "spent": 6.0, "usd_today": 103.0, "week": 31.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:35)
+## Process (today since 00:00, measured to the newest commit, 08:37)
 
-- **Mac**: 252 min idle with an item it may take in the queue, of 516 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 55 min idle with an item it may take in the queue, of 516 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 122 min idle with an item it may take in the queue, of 516 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 8 min idle with an item it may take in the queue, of 516 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 516 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 516 min watched (longest 119 min, from 05:52)
+- **Mac**: 254 min idle with an item it may take in the queue, of 518 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 55 min idle with an item it may take in the queue, of 518 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 122 min idle with an item it may take in the queue, of 518 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 518 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 518 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 518 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 101 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 519 min unclaimed, **516 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 519 min unclaimed, **516 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 245 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 522 min unclaimed, **518 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 522 min unclaimed, **518 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 248 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -373,7 +376,7 @@ Sessions that ended without a landed entry (18 of 18 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $56.26 over 19 landed Iteration entries: $2.96 each, of which builders and architects $2.41 each
+- The Mac: $56.26 over 20 landed Iteration entries: $2.81 each, of which builders and architects $2.29 each
 - The PC: $46.74 over 11 landed Windows entries: $4.25 each, of which builders and architects $4.25 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
