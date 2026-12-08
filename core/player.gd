@@ -721,6 +721,8 @@ func _physics_process(delta: float) -> void:
 					hand = space
 				if not vehicle.fly.is_empty():
 					pitch = pad_in["pitch"]
+				elif not vehicle.bike.is_empty():      # the wheelie key, or the stick pulled back (core/vehicle.gd _wheelie)
+					pitch = maxf(Input.get_action_strength("wheelie"), pad_in["pitch"])
 			if auto_drive is Vector3:
 				throttle = auto_drive.x
 				steer = auto_drive.y

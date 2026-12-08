@@ -255,6 +255,12 @@ var bike: Dictionary = {}         # "bike" from the vehicle's file (see _balance
 var _fork: Node3D                 # a bike's forks and handlebars (the model's "fork" part): they turn with the steering
 var _fork_rest := Basis()
 var _down := false                # a bike with nobody on it has been knocked over: it lies there until someone gets on
+var wheelie := 0.0                # a bike: radians its front wheel is lifted now (0 on both wheels; see _wheelie)
+var _wheelie_on := false          # a bike: the front is up and the rider is holding it there
+var _wheelie_base := 0.0          # a bike: the nose's angle when the front came up (the slope it was on)
+var looped := 0                   # a bike: the driver it went over backwards with (0: it has not); let go until someone else gets on
+var _bike_steer := 0.0            # a bike: the steering asked for, eased in and out over "lean_time" (see _steer_want)
+var _bike_steer_v := 0.0          # (how fast that is changing)
 var _base := 2.6                  # metres between the axles
 var tank: Dictionary = {}         # "tank" from the vehicle's file (see _tracks and fire_gun); empty for anything else
 var armour: Dictionary = {}       # "armour": {"shot": 0, "blast": 0.4, "crash": 0.1}: the share of each kind of harm that gets through
@@ -1808,7 +1814,7 @@ func _physics_process(delta: float) -> void:
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
 	_hand(delta)
-	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), _steer_rate(delta))
+	steering = move_toward(steering - _kerb_given, _steer_want(delta) * _steer_limit(), _steer_rate(delta))
 	_kerb_kick(delta)
 	steer_seen = roundi(steering / maxf(max_steer, 0.01) * 8.0)
 	if not tank.is_empty():
@@ -2010,17 +2016,23 @@ func _fly(throttle: float, pitch: float, roll: float) -> void:
 ##             "upright": [9, 25, 6],  ridden: how fast it goes to its lean (per second);
 ##                                   standing: how hard it is pulled upright, and the damping
 ##             "fall": 1.0,          radians over at which a riderless one stays down
-##             "inertia": [0.35, 0.35, 2.0] }   about its length it is made heavy to turn: the tyres'
+##             "inertia": [0.35, 0.35, 2.0],   about its length it is made heavy to turn: the tyres'
 ##                                   sideways grip acts at the road, and would only roll a light one over
+##             "lean_time": 0.45,    seconds the steering (and so the lean, which follows it) takes to go
+##                                   all the way over on a key, easing in and out (a playtester: "the
+##                                   tilting on the bike should be a little bit more gradual"); 0: at once
+##             "wheelie": { ... } }  the front wheel up on the wheelie key: see _wheelie
 func _balance() -> void:
 	var b := global_basis.orthonormalized()
 	var roll := atan2(b.x.y, b.y.y)                  # more than 0: its left side is up
 	var manned := driver_id != 0 or autopilot
+	if looped != 0 and looped != driver_id:          # someone else is on it (or nobody): its fall is over
+		looped = 0
 	if manned:
 		_down = false
 	elif absf(roll) > float(bike.get("fall", 1.0)):
 		_down = true
-	if wrecked or _down:
+	if wrecked or _down or looped != 0:
 		return
 	var hold: Array = bike.get("upright", [9.0, 25.0, 6.0])
 	# (Through the physics engine's own state, as in _agree_with_host: the node's copy of
@@ -2035,6 +2047,82 @@ func _balance() -> void:
 	var most := float(bike.get("lean", 0.6))
 	var want := -clampf(atan(v * v * tan(steering) / (_base * 9.8)), -most, most)
 	live.angular_velocity += b.z * (clampf((want - roll) * float(hold[0]), -6.0, 6.0) - w.z)
+	if bike.get("wheelie") is Dictionary and driver_id != 0:
+		_wheelie(live, b, w, v)
+	else:
+		_wheelie_on = false
+		wheelie = 0.0
+
+
+## The steering asked for this step, before the speed's limit. A car: the control as it is. A
+## bike: the control eased in and out over the file's "lean_time" (critically damped, so it
+## starts gently and settles without overshooting); the lean follows the steering (_balance),
+## so the bike tips into a turn and back out of it over that time, not at once.
+func _steer_want(delta: float) -> float:
+	if bike.is_empty():
+		return in_steer
+	var t := float(bike.get("lean_time", 0.0))
+	if t <= 0.0 or delta <= 0.0:
+		_bike_steer = in_steer
+		_bike_steer_v = 0.0
+		return in_steer
+	var k := 5.0 / t                     # (about 96 percent of the way there in "lean_time")
+	_bike_steer_v += ((in_steer - _bike_steer) * k * k - 2.0 * k * _bike_steer_v) * delta
+	_bike_steer = clampf(_bike_steer + _bike_steer_v * delta, -1.0, 1.0)
+	return _bike_steer
+
+
+## A bike's wheelie (a playtester: "pressing control or shift on the bike should make you do a
+## wheelie"). The wheelie key (in_pitch above a half: the "wheelie" action, or the pad's stick
+## pulled back) with the throttle open lifts the front wheel; the throttle holds it up; easing
+## off, closing it or braking puts it down; and holding the key on past the balance point takes
+## it over backwards: past "fall" the rider lets go and it goes over (`looped`), lying where it
+## lands until someone gets on again. From the file's "bike": "wheelie" (all optional):
+##   "wheelie": { "rise": 1.8,      radians a second the nose comes up, key held, full throttle
+##                "angle": 0.5,     radians up where full throttle alone holds it (part throttle: lower)
+##                "creep": 0.35,    radians a second it goes on climbing past "angle" while the key is held
+##                "drop": 1.6,      radians a second it comes down, throttle eased off or brake on
+##                "ease": 0.25,     throttle below which it comes down
+##                "fall": 1.2,      radians up past which it goes over backwards
+##                "min_speed": 1.5 } m/s it must be going for the front to come up
+func _wheelie(live: PhysicsDirectBodyState3D, b: Basis, w: Vector3, v: float) -> void:
+	var wh: Dictionary = bike["wheelie"]
+	var nose := asin(clampf(b.z.y, -1.0, 1.0))     # more than 0: the front is up
+	var gas := in_throttle
+	var key := in_pitch > 0.5
+	var ease := float(wh.get("ease", 0.25))
+	if not _wheelie_on:
+		var front_down := false
+		for f: VehicleWheel3D in _steered:
+			front_down = front_down or f.is_in_contact()
+		var rear_down := false
+		for r: VehicleWheel3D in _rear:
+			rear_down = rear_down or r.is_in_contact()
+		wheelie = 0.0
+		if not (key and gas > ease and rear_down and front_down and v >= float(wh.get("min_speed", 1.5))):
+			return
+		_wheelie_on = true
+		_wheelie_base = nose
+	var lift := nose - _wheelie_base
+	if lift > float(wh.get("fall", 1.2)):          # overdone: the rider lets go, and over it goes
+		_wheelie_on = false
+		wheelie = lift
+		looped = driver_id
+		return
+	var angle := float(wh.get("angle", 0.5))
+	var rate: float
+	if gas <= ease or in_brake > 0.1:
+		rate = -float(wh.get("drop", 1.6))
+	elif key:
+		rate = (float(wh.get("rise", 1.8)) if lift < angle else float(wh.get("creep", 0.35))) * gas
+	else:                                            # the throttle alone holds it, lower for less
+		rate = clampf((angle * gas - lift) * 3.0, -float(wh.get("drop", 1.6)), float(wh.get("rise", 1.8)))
+	if rate < 0.0 and lift <= 0.03:                  # down on both wheels again
+		_wheelie_on = false
+		wheelie = 0.0
+		return
+	wheelie = lift
+	live.angular_velocity += b.x * (-rate - w.x)     # (turning about +x, the left, puts the nose down)
 
 
 ## The most the front wheel may be turned just now. A car: its lock. A bike: no more than
@@ -2649,9 +2737,10 @@ func _guest_step(delta: float) -> void:
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
 	_hand(delta)
-	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), _steer_rate(delta))
+	steering = move_toward(steering - _kerb_given, _steer_want(delta) * _steer_limit(), _steer_rate(delta))
 	_kerb_kick(delta)
 	if not bike.is_empty():
+		in_pitch = _want_pitch           # (the wheelie key: see _wheelie)
 		_balance()
 	if not tank.is_empty():
 		_tracks(delta)

@@ -1231,6 +1231,11 @@ func _ready() -> void:
 			var puller: Node = load("res://tools/handbrake.gd").new()
 			add_child(puller)
 			puller.run(self)
+		elif arg == "--wheelie" or arg == "--wheelie=guest":      # test: a bike's wheelie key and its eased lean, and a guest's wheelie (see tools/wheelie.gd)
+			Net.no_capture = true
+			var lifter: Node = load("res://tools/wheelie.gd").new()
+			add_child(lifter)
+			lifter.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--roll":            # test: cars ride flat, and roll only on a hard hit (see tools/roll.gd)
 			var roller: Node = load("res://tools/roll.gd").new()
 			add_child(roller)

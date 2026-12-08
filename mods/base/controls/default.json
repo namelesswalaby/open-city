@@ -27,6 +27,7 @@
     "drive_fwd":   { "keys": ["W"], "axes": ["rt"], "dead_zone": 0.05 },
     "drive_back":  { "keys": ["S"], "axes": ["lt"], "dead_zone": 0.05 },
     "handbrake":   { "keys": ["Space"], "buttons": ["a"] },
+    "wheelie":     { "keys": ["Ctrl", "Shift"], "pad_route": "on a bike the left stick pulled back (pitch_up) does the same" },
     "steer_left":  { "keys": ["A"], "axes": ["left_x-"] },
     "steer_right": { "keys": ["D"], "axes": ["left_x+"] },
     "pitch_up":    { "keys": ["Down"], "axes": ["left_y+"] },
@@ -114,7 +115,7 @@
     ] },
     "drive": { "order": 30, "title": "Driving and flying", "actions": [
       ["drive_fwd", "Accelerate"], ["drive_back", "Brake, reverse"], ["steer_left", "Steer left"], ["steer_right", "Steer right"],
-      ["handbrake", "Handbrake"], ["pitch_up", "Nose up"], ["pitch_down", "Nose down"], ["horn", "Horn"], ["siren", "Siren"],
+      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up"], ["pitch_down", "Nose down"], ["horn", "Horn"], ["siren", "Siren"],
       ["radio_next", "Radio: next station"], ["radio_prev", "Radio: station before"], ["radio_louder", "Radio louder"], ["radio_quieter", "Radio quieter"]
     ] },
     "build": { "order": 40, "title": "Building", "with": ["foot", "hands"], "actions": [
@@ -204,6 +205,7 @@
       { "what": "brake, reverse", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
       { "what": "steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
       { "what": "handbrake", "keys": "[Space]", "pad": "{a}", "actions": ["handbrake"] },
+      { "what": "on a bike: wheelie (with the throttle; ease off or brake to come down)", "keys": "[Ctrl] or [Shift]", "actions": ["wheelie"] },
       { "what": "horn", "keys": "[H] or [Left mouse]", "pad": "{b}", "actions": ["horn"] },
       { "what": "siren", "keys": "[T]", "pad": "{x}", "actions": ["siren"] },
       { "what": "radio dial", "keys": "[,] [.]", "pad": "{lb} {rb}", "actions": ["radio_prev", "radio_next"] },

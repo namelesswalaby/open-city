@@ -51365,6 +51365,77 @@ bus route's loop and its stops, the way it draws the metro.
 - Unchanged apart from this item. Still open: the rider getting off who is touched by the bus (the
   `BUS: FAIL` above, Windows 132), and the load check sometimes one person short.
 
+## Iteration 429 (2026-12-07 20:52): the motorbike pulls wheelies, and leans into a turn gradually
+
+*Written by Claudia, on the Mac.*
+
+Item 227, from a playtester's clip (18:55): "pressing control or shift on the bike should make you do
+a wheelie", easing the throttle or pressing S ends it; "the tilting on the bike should be a little bit
+more gradual"; and "motorbike rips".
+
+### What changed
+
+- **A wheelie key** (`wheelie`, Ctrl or Shift, `mods/base/controls/default.json`; on the Keys tab under
+  "Driving and flying" as "Wheelie (on a bike)", so it can be rebound; on a pad, the left stick pulled
+  back does it). On a bike (`core/vehicle.gd` `_wheelie`) the key with the throttle open lifts the front
+  wheel; let go, the throttle alone holds it up (lower for part throttle); easing the throttle under a
+  quarter, pressing S or braking puts it down; and holding the key on takes it on past the balance
+  point, slowly, until past "fall" the rider lets go and it goes over backwards (`looped`), lying where
+  it lands until someone gets on again. The numbers are the bike's own, under `"bike": "wheelie"` in
+  `motorcycle.json` and `dirtbike.json` (rise, angle, creep, drop, ease, fall, min_speed; the dirt bike
+  comes up quicker).
+- **The lean eases in and out.** A bike's steering, and with it the lean (which follows the steering
+  in `_balance`), now goes over in the file's `"lean_time"` (0.45 s for both bikes), critically damped,
+  so it starts gently and settles without swinging past. Before, a key put the bars over in a few
+  hundredths of a second and the lean followed in about a quarter of one.
+- The wheelie key is sent through the existing pitch control (an aircraft's), so a guest's key reaches
+  the host as its control and the guest's own copy predicts it. Two small edits outside the item's files:
+  `core/player.gd` (a bike's pitch is the wheelie key or the stick) and `core/main.gd` (the `--wheelie`
+  switch).
+- New check **`wheelie`** (`tools/wheelie.gd`, in `tools/sweep.json`, with a guest).
+
+### Verified
+
+- `python3 tools/check.py wheelie`: `WHEELIE: PASS (23 verdicts, 0 failed)`. Motorcycle: no key, no
+  wheelie (the nose squats up 0.06 rad under throttle, the front wheel stays down); the key lifts the
+  front 0.58 rad with the front wheel off the road; the throttle alone holds it at 0.50 rad 1.5 s on;
+  eased off, both wheels down in 0.32 s; S puts it down in 0.43 s; the key held on takes it over
+  (looped at 1.20 rad). The dirt bike the same (0.62, 0.50, 0.32 s, 0.45 s, over). The lean at 12 m/s:
+  0.15 rad 0.15 s after the wheel went over, 0.60 (all of it) at 0.9 s, still 0.48 rad 0.15 s after
+  the wheel was let go; it stayed up.
+- On a guest: its bike was predicted, its own copy lifted 0.58 rad on the key and came down on easing
+  off; on the host the guest's key arrived (1.00) and the host's copy of its bike lifted 0.58 rad.
+- It fails as it should: `--break=wheelie` (the wheelie taken out of the bikes, and the easing taken
+  out) gives `WHEELIE: FAIL (23 verdicts, 10 failed)`: the eight wheelie verdicts, and the two easing
+  ones (0.43 rad at 0.15 s with no easing, against 0.15 with it; 0.16 left 0.15 s after letting go,
+  against 0.48).
+- `load` (383 `DUMP` lines, exit 0), `padmap`, `helpmap`, `prompt_keys`, `remap`, `howto`, `handbrake`
+  (24 verdicts) and `vehicles`: PASS.
+
+### Not verified
+
+- How it feels by hand: whether 0.45 s of lean is the "little bit more gradual" asked for, or now too
+  slow in traffic, and whether the wheelie's numbers are fun. For walaby or a playtester; every number
+  is in the bikes' files.
+- The rider is not thrown off when it goes over: the bike is let go and falls, with the rider still
+  seated on it, until they get off. Short of the bar (below).
+- A wheelie on a slope: the lift is measured from the slope it started on, reasoned, not tested.
+- The pad's stick-back wheelie: only the key's path (the same `pitch` control) is driven by the test.
+- No wheelie sound or HUD; "motorbike rips" taken as praise, nothing changed for it.
+
+### Against the bar
+
+The bar's bikes wheelie on a lean back and can be looped; this now does both, on a key and a check.
+Short of it: going over does not throw the rider off with a ragdoll, and there is no stoppie (front
+brake lifting the back wheel).
+
+### Backlog
+
+- Going over backwards throws the rider off (the ragdoll the bar wants), not just lets the bike go.
+- A stoppie, if the playtesters want one.
+- Crouch moving to Left Control (item 240) shares Ctrl with the wheelie: different sections (on foot,
+  driving), so the Keys tab does not count it a clash; noted for that item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
