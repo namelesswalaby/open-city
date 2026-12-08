@@ -56891,6 +56891,39 @@ window, pylons flickering, heat shimmer, and a frame-time run.
 **Backlog:** item 296 is done, apart from the pictures owed above (the shimmer in motion, far poles and wires,
 the rainbow). skylook S5 (the night fog's luminance) is still item 307's.
 
+## Windows 177 (2026-12-08 18:48): the night fog settles between its two checks (item 307)
+*Written by Claude, on the PC.*
+
+Windows 173 lifted the night fog for item 296: `fog_night` went from #2b2a2c to #3e3f44, so that thick fog would read
+pale and lamp-lit at night, not black. That broke an older check, skylook S5, which wants the fog at 22:00 "dark",
+with luminance under 0.2. It came out at 0.212 (Vera, 16:46). looklessons L2 wants the same fog at 23:00 to be 0.12
+or more. Both checks can be met at once, so the question was which picture is right.
+
+**Judged by the picture** (windowed, D3D12, `--weather=fog`, 22:00; `docs/pictures/windows177/`, before and after):
+- **At street height, #3e3f44** (`fog_night_street_before`) is what item 296 asked for: grey, lit by the lamps, the
+  houses' shapes fading into it. It is nowhere near black.
+- **From 55 m up** (`fog_night_overview_before`) the same fog is a flat grey wash over the whole city. The lamps' glows
+  are the only thing in it that reads, and they read weakly against so pale a grey.
+- **#38393d** (`_after`, 10% darker) looks the same at street height: still pale, still lit by the lamps, not black.
+  From above, the glows stand out a little more against the wash. Item 296 did not need the extra 0.012 of
+  luminance. S5's "dark at night" is right too, so the check stays as it was and the colour comes back under it.
+
+**What changed**
+- `mods/base/looks/sky.json`: `fog_night` #3e3f44 → #38393d. At 22:00 in thick fog the haze comes out at #303135,
+  about 0.19, under S5's 0.2. At 23:00 looklessons reads 0.19 against its floor of 0.12. Neither check changed.
+
+**Verified** (headless, port 24601, `tools/check.py`)
+- `load`: PASS (389 `DUMP` lines, exit 0). `skylook`: PASS (S5: noon #bfc1c3, 22:00 #303135, dusk #a09089; S5b:
+  382 glows in fog). `looklessons`: PASS (L2 fog: 0.76 at 13:00, 0.19 at 23:00).
+- `--break=skylook` turns it red. Vera's run on Windows 173 already showed that S5 itself goes red on the old colour.
+
+**Not verified**
+- `looklessons_air` (the region map) and `weatherlook` were not run. They read the fog's look by place, not its night
+  colour's bound; the sweep reruns them.
+- Only the before and after pictures above, at 22:00. Dusk and dawn mix in `fog_dusk`, which did not change.
+
+**Backlog:** unchanged; item 307 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

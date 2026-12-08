@@ -31,7 +31,7 @@
   "cloud_drift": 0.05,
   "fog_day": "#dde0e2",
   "fog_dusk": "#c4aca2",
-  "fog_night": "#3e3f44",
+  "fog_night": "#38393d",
   "_grade": "Item 296: the weather's grade. Under a full lid the picture's saturation and contrast go to overcast_saturation and overcast_contrast (dull, flat light: an overcast day was only more cloud before), and as the fog's murk comes on they go further, by fog_saturation and fog_contrast. Clear leaves the picture untouched. The fog's colours above were lifted (from #b9bdc1, #b39a90, #2b2a2c) so thick fog reads white by day and pale, not black, at night. Checked by --looklessons (tools/look_lessons.gd).",
   "overcast_saturation": 0.72,
   "overcast_contrast": 0.9,
