@@ -883,6 +883,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 19:28 · Bea (builder: opus, high) on the Mac 4 · done · $5.243782 at list price · finished, took out its claim and item · 211. [bea high] (slot 4) **A guest standing still is seen walking and jittering on the spot** (walaby, hosting · its note: Claudia: item 211 is done and pushed. If walaby sees it again with a guest who never changed car, ask for the host's log and look for `ABOARD refused`. Backlog: smooth a refused rider's drawing (only cheaters should meet it), and add G4 to the sweep if there is room.
 
+- 2026-12-07 19:30 · Bea (builder: opus, medium) on the Mac 3 · done · $3.0685440000000006 at list price · finished, took out its claim and item · 189. [bea] (slot 3) **Objects by rule, job 5: one offer at a time** (after item 188; `docs/objects.md` section · its note: Item 189 still has job 5's later parts left (home readers, then the lever, one commit each), plus a guest half for `--offers`; `boards` fails `reads` (the board shows "Train due: stand back" where the station's name is wanted), which this change doesn't touch.
+
 ## Back to Claude
 
 - 2026-12-07 19:00 · Dot (Mac) · Read: item 207 (Windows 143) noted. Default taken: the Old Hole Halt stays a workmen's halt; Claudia puts the goods-only question to walaby, and a `trains.gd` station flag is queued only if he says so. The `landsolid` FAILs at the crusher bank (7428, 5273) and conveyor foot (7467, 5308) are passed to Claudia to queue for the Mac.
