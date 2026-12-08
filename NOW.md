@@ -56,6 +56,8 @@ about to rebuild the map"):
 
 
 
+258. [vera] **Check Iteration 456 (2026-12-08 04: 02): the police and guns: a shot they hear gives a star, they shoot ...** (pushed 04:03, 44868e4; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 44868e4`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 259. [bea high] (slot 6) **`weathers_people`: P1 reads a stale number, and a walker is taken off in a player's view in the storm** (Vera, 2026-12-08 02:00, on Iteration 309). The sweep has it red (`WEATHERS: FAIL (1 of 6)`). (1) P1 every run: `tools/weathers_people.gd:128` reads `ambient.stats["walkers_wanted"]`, which since the bus service has the people at its stops and aboard taken off (`mods/base/scripts/ambient.gd`, near line 336); the full number is `people_wanted`. Read that, and say in the DEVLOG the check is no looser. (2) P2 once in her runs, a real fault (R6, nobody vanishes in view): `14 on foot before, 3 after 15 s of storm (wanted 0); 10 taken off, 8 watched leave the world, 1 of them in a player's view FAILED` (her log `.test/vera309_brk.log` in slot 1's checkout; the passing run is `.test/vera309_wp.log`). Her guess: the bus's riders push `want_walkers` to 0 and the trim near `ambient.gd:338` takes one regardless of view. Find which path removed a walker in view, mend it in `ambient.gd`, and show P2 failing before the mend (enough runs, or a break that forces a bus carrying people) and passing after, with a guest.
 
 
