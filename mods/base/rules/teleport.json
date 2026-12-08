@@ -1,1 +1,1 @@
-{ "name": "Teleport from map", "type": "bool", "default": true, "help": "Middle mouse button on the big map (M) puts you there. For looking round and for testing." }
+{ "name": "Teleport from map (cheat)", "type": "bool", "default": false, "help": "A cheat, off unless the host turns it on: the middle mouse button on the big map (M), or Y on a pad, puts you there. Off, they set a waypoint to walk or drive to. For looking round and for testing." }

@@ -105,6 +105,7 @@ func run(m: Node) -> void:
 	Rules.set_value("base:pedestrians", 0)
 	Rules.set_value("base:respawn_on_click", false)
 	Rules.set_value("base:fall_harm", false)
+	Rules.set_value("base:teleport", true)      # the cheat, on: T2 tries the host's guard behind it (item 232 made it off by default)
 	Hooks.on("player_teleported", _on_teleported)
 	me = main.local_player()
 	var s: Array = main.map.get("spawn", [0, 1, 6])

@@ -20,6 +20,7 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:time_of_day", 13.0)
+	Rules.set_value("base:teleport", true)      # the cheat, on: these notes teleport (item 232 made it off by default)
 	await _wait(1.0)
 	var me: Node3D = main.local_player()
 	var home := me.global_position

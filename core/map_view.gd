@@ -33,7 +33,8 @@ extends Node
 ## Rules: base:map (the map and the corner map can be used), base:map_players (other
 ## players are shown on them; a game mode about hiding switches it off), base:map_route
 ## (the way by road to the waypoint is drawn: city.route() works it out), base:map_beam
-## (a column of light stands in the world at the waypoint).
+## (a column of light stands in the world at the waypoint), base:teleport (a cheat, off by
+## default: "go there" puts you there; off, it sets the waypoint to walk to: item 232).
 ##
 ## For script mods, on every machine, through get_tree().current_scene.map_view:
 ##     set_mark(id, { "pos": Vector3 or "node": a Node3D to follow, "color": "#ff5040",
@@ -45,7 +46,8 @@ extends Node
 ##     to_picture(x, z)    where a place in the world is on the picture, in pixels
 ## A mark that follows a node goes when the node does.
 ## On a pad (tools/padmap.py): the left stick moves the whole map, RT closer, LT further, A puts
-## the waypoint under the cross in the middle (or takes it away, on it), Y goes there.
+## the waypoint under the cross in the middle (or takes it away, on it), Y goes there (only with the
+## teleport cheat on; otherwise it is a waypoint too: a playtester, "I want to walk over there").
 ## Events (this machine only): waypoint_set {pos}, waypoint_cleared {reached}.
 ##
 ## The corner map widens with speed (walaby, 2026-12-06: "minimap should zoom out depending on
@@ -817,9 +819,10 @@ func _keep_in() -> void:
 func _draw_full() -> void:
 	full.draw_rect(Rect2(Vector2.ZERO, full.size), Color(0.03, 0.04, 0.06, 0.82))
 	full.draw_string(_font, Vector2(40, 32), str(city.map.get("name", "MAP")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
-	var help := "Left mouse: set a waypoint (again on it, or right mouse: clear it)    Middle mouse: go there    Wheel: closer or further    Drag: move the map    M or Esc: back to the game"
+	var cheat := bool(Rules.get_value("base:teleport", false))
+	var help := "Left mouse: set a waypoint and walk or drive there (again on it, or right mouse: clear it)    %sWheel: closer or further    Drag: move the map    M or Esc: back to the game" % ("Middle mouse: teleport (cheat)    " if cheat else "")
 	if Controls.pad:
-		help = Controls.plain("{ls}: move the map    {rt} {lt}: closer, further    {a}: a waypoint at the cross (again on it: clear it)    {y}: go there    {back} or {b}: back to the game")
+		help = Controls.plain("{ls}: move the map    {rt} {lt}: closer, further    {a}: a waypoint at the cross (again on it: clear it)    %s{back} or {b}: back to the game" % ("{y}: teleport (cheat)    " if cheat else ""))
 	full.draw_string(_font, Vector2(40, full.size.y - 12), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.85, 0.85))
 
 
@@ -1156,14 +1159,20 @@ func _on_sheet_input(event: InputEvent) -> void:
 			_keep_in()
 
 
-## Go to the place at this point of the whole map, if the rules allow it.
+## Go to the place at this point of the whole map: only with the teleport cheat on (base:teleport,
+## off by default). Without it the pick is a waypoint to walk or drive to (item 232; a playtester,
+## "I don't want to teleport there. I want to walk over there"), never a move of the player.
 func teleport_at(at: Vector2) -> void:
-	if bool(Rules.get_value("base:teleport", true)):
+	if bool(Rules.get_value("base:teleport", false)):
 		var to := from_sheet(at)
 		main.rpc_id(1, "request_teleport", to.x, to.y)
-		main.toast("Teleported")
-	else:
-		main.toast("Teleporting is switched off in this game")
+		main.toast("Teleported (cheat)")
+		return
+	var w := from_sheet(at)
+	if w.x < from.x or w.y < from.y or w.x > from.x + extent.x or w.y > from.y + extent.y:
+		return
+	set_waypoint(Vector3(w.x, city.height(w.x, w.y), w.y))
+	main.toast("Waypoint set: follow the route")
 
 
 ## A click on the whole map: a waypoint there, or, on the waypoint, no waypoint.

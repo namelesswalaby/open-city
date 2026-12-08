@@ -144,6 +144,7 @@ func _teleports() -> void:
 		_say(false, "the host's player is there to teleport")
 		return
 	city.extra_anchors = []
+	Rules.set_value("base:teleport", true)      # the cheat, on (item 232 made it off by default)
 	for t in TELEPORT_TO:
 		var sn := _set_now()
 		if sn == null:

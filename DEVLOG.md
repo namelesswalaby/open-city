@@ -51161,6 +51161,55 @@ a careful player may feel as a little "on rails" at full counter-steer.
 - `twocopy` has been red on main since before this entry: seven verdicts (above). Not looked into.
 - `kerbs`: one square costs a body more (72, 51).
 
+## Iteration 426 (2026-12-07 20:37): a pick on the map is a place to walk to; teleporting is a cheat, off
+
+*Written by Claudia, on the Mac.*
+
+Item 232. A playtester, clip 13:09: "I don't want to teleport there. I want to walk over there."
+
+### What changed
+
+- `mods/base/rules/teleport.json`: the rule is now "Teleport from map (cheat)", **off by default**.
+  The host can still turn it on in the rules.
+- `core/map_view.gd`: "go there" (middle mouse, Y on a pad) teleports only with the cheat on. With
+  it off, the pick sets the waypoint the left click sets, and says "Waypoint set: follow the
+  route". That waypoint already had what the item asks for: a diamond on the big map and on the
+  corner map's rim, the column of light in the world, the route along the roads, and it clears
+  itself on arrival. The map's help line names the teleport only while the cheat is on.
+- `core/main.gd`: `request_teleport` treats a missing rule as off. New switch `--walkto`.
+- `tools/notes.gd`, `tools/troll.gd`, `tools/village_ground.gd`: these tests teleport, so each
+  turns the cheat on first. They test the same things as before.
+- `mods/base/controls/default.json`: the map's mouse line says what the middle button does now.
+- New check `walkto` (`tools/walkto.gd`, in `tools/sweep.json`). Host and guest each run the
+  picks on their own map. It checks that the cheat is off; that both "go there" and a left click
+  set the waypoint where the pick was made; that there is one mark, the column of light and a
+  route; that nobody moved and the host saw no teleport; and that standing at the waypoint
+  clears it as reached. Last, on the host, it checks that the cheat still teleports when on.
+
+### Verified
+
+- `load`: 383 `DUMP` lines, exit 0. `walkto`: `WALKTO: PASS` on host and guest. The route is 10
+  points and 693 m along the roads. The player moved 0.0 m and there were 0 teleports. With the
+  cheat on, the player lands 2.4 m from the pick.
+- The check can fail: `--break=walkto` turns the cheat on before the picks, which is how the game
+  behaved before this change. It gives `WALKTO: FAIL (11)`: the guest was moved 409.9 m, the host
+  saw 3 teleports, there was no route, and the waypoint was never reached.
+- `notes`, `words` and `minimap` pass. In `troll`, T2 (teleport) passes.
+
+### Not verified
+
+- **`troll` is red, but not because of this change.** It fails the same way (`TROLL: FAIL (11)`)
+  on the build before it. In T5 the guest's garbage carry targets leave the host's body NaN
+  (`player.gd:824`), the host dies and its crate is gone. T6 to T15 then fail because that crate
+  is missing. It may come from item 231's change to letting go of carried things (Iteration 422).
+  Not looked into further.
+- `village_ground` is not in the sweep and was not run.
+- Not tried by hand with a window. Nobody has seen the toast or the help line on screen.
+
+### Backlog
+
+Unchanged, apart from the `troll` failure above, which needs an item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
