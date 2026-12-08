@@ -1,4 +1,4 @@
-Written 2026-12-08 12:58 by `tools/manage.py` from `origin/main` (14b5545), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 13:00 by `tools/manage.py` from `origin/main` (28b9122), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 12:58 by `tools/manage.py` from `origin/main` (14b5545), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 282, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 284, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,23 +26,23 @@ Written 2026-12-08 12:58 by `tools/manage.py` from `origin/main` (14b5545), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The arterial road's junction, from walaby's reference photo: m · since 12:17
+- **PC** · Bea · Megacorp's house style and the families' shop signs · since 12:58
 - **PC 2** · idle: nothing queued since 09:03
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `longdrive` went red at Iteration 471 (588feff; ...
-- **Mac 2**: idle 1 min · idle since 12:56 (its last session ended)
-- **Mac 3**: **idle 137 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 167 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 173 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 263 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 12:57)
-- **PC 2**: **idle 235 min** · idle since 09:03 (heartbeat 12:49)
+- **Mac 2**: idle 3 min · idle since 12:56 (its last session ended)
+- **Mac 3**: **idle 139 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 169 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 175 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 265 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · in hand: Megacorp's house style and the families' shop signs
+- **PC 2**: **idle 237 min** · idle since 09:03 (heartbeat 12:59)
 
 **Next for the Mac:** [vera] Check Iteration 480 (2026-12-08 12: 50): the helicopter's pop was its tur · [vera] Check Iteration 479 (2026-12-08 12: 49): the cut's new parapet no longer  · [bea] The sweep: `longdrive` went red at Iteration 471 (588feff; it last passed  · [bea] The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 85
 
-**Next for the PC:** [bea] Megacorp's shops look like one company, the towns' shops like the families · [bea] The Circle as downtown's park: a fountain in the middle, shops all round,  · [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought  · [bea] The look against the remasters' mistakes: weather, distance, skin and glas
+**Next for the PC:** [vera] Check Windows 168 (2026-12-08 12: 47): the arterial road from walaby's ph · [bea] Megacorp's shops look like one company, the towns' shops like the families · [bea] The Circle as downtown's park: a fountain in the middle, shops all round,  · [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -75,6 +75,7 @@ Written 2026-12-08 12:58 by `tools/manage.py` from `origin/main` (14b5545), the 
 
 ## In hand
 
+- PC · item 284: Megacorp's house style and the families' shop signs · since 13:00
 - Mac · item 205: The sweep: `longdrive` went red at Iteration 471 (588feff; i · since 12:51
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -276,20 +277,20 @@ Written 2026-12-08 12:58 by `tools/manage.py` from `origin/main` (14b5545), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 12:56", "rate": 0.0578, "share": 13.11, "source": "measured from 228 readings", "spent": 11.42, "usd_today": 184.59, "week": 36.42}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:57)
+## Process (today since 00:00, measured to the newest commit, 12:59)
 
-- **Mac**: 401 min idle with an item it may take in the queue, of 778 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 62 min idle with an item it may take in the queue, of 778 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 778 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 778 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 778 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 778 min watched (longest 119 min, from 05:52)
+- **Mac**: 401 min idle with an item it may take in the queue, of 780 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 62 min idle with an item it may take in the queue, of 780 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 780 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 780 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 780 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 780 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 154 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 782 min unclaimed, **778 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 782 min unclaimed, **778 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 508 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 783 min unclaimed, **780 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 783 min unclaimed, **780 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 509 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
