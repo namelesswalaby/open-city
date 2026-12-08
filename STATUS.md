@@ -1,4 +1,4 @@
-Written 2026-12-08 03:41 by `tools/manage.py` from `origin/main` (19b8354), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 03:43 by `tools/manage.py` from `origin/main` (54ab258), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-08 03:41 by `tools/manage.py` from `origin/main` (19b8354), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · The people, deeper: what makes the town's people feel alive, against the bar, and the order to ... · since 03:30
+- **Mac** · Bea · The police and guns: a shot seen gives a star, they fire only at the armed below three stars, and a ... · since 03:42
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -31,16 +31,16 @@ Written 2026-12-08 03:41 by `tools/manage.py` from `origin/main` (19b8354), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in hand: The people, deeper: what makes the town's people feel ...
-- **Mac 2**: **idle 308 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 214 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 182 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 200 min** · idle since 00:20 (its last session ended)
+- **Mac**: busy · in hand: The police and guns: a shot seen gives a star, they fire ...
+- **Mac 2**: **idle 310 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 216 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 184 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 202 min** · idle since 00:20 (its last session ended)
 - **Mac 6**: busy · in hand: `weathers_people`: P1 reads a stale number, and a walker is ...
 - **PC**: busy · in hand: The city's history, street by street: who built each ...
-- **PC 2**: **idle 457 min** · idle since 20:04 (heartbeat 03:31)
+- **PC 2**: **idle 459 min** · idle since 20:04 (heartbeat 03:42)
 
-**Next for the Mac:** [bea high] (slot 6) `weathers_people`: P1 reads a stale number, and a walker is  · [ada] The people, deeper: what makes the town's people feel alive, against the b · [bea] The police and guns: a shot seen gives a star, they fire only at the armed · [ada] An economy: where money comes from and where it goes (walaby, 2026-12-07 2
+**Next for the Mac:** [bea high] (slot 6) `weathers_people`: P1 reads a stale number, and a walker is  · [bea] The police and guns: a shot seen gives a star, they fire only at the armed · [ada] An economy: where money comes from and where it goes (walaby, 2026-12-07 2 · [ada] Seven stars: local, state, federal, the military, and planetary police (wa
 
 **Next for the PC:** [ada] The city's history, street by street: who built each neighbourhood, when,  · [bea high] Design only, build nothing: building codes by era, with grandfathered · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
@@ -69,7 +69,7 @@ Written 2026-12-08 03:41 by `tools/manage.py` from `origin/main` (19b8354), the 
 ## In hand
 
 - Mac 6 · item 259: `weathers_people`: P1 reads a stale number, and a walker is  · since 03:30
-- Mac · item 248: The people, deeper: what makes the town's people feel alive, · since 03:30
+- Mac · item 250: The police and guns: a shot seen gives a star, they fire onl · since 03:42
 - PC · item 222: The city's history, street by street: who built each neighbo · since 03:33
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -281,7 +281,6 @@ Written 2026-12-08 03:41 by `tools/manage.py` from `origin/main` (19b8354), the 
 - 03:59 · Iteration 302 (2026-12-07 03:58): the sweep's red `land`: the Python copy learns the bare  · the Mac (builder, the sweep covers it)
 - 03:52 · Windows 106 (2026-12-07 03:51): the sweep's red `tighten`: the Old Pit's track over its ow · the PC (builder) · Vera: PASS
 - 03:49 · Iteration 301 (2026-12-07 03:48): the sweep's red models check: the tunnel's two models re · the Mac (builder) · Vera: PASS
-- 03:42 · Windows 105 (2026-12-07 03:42): the metro, P4: the car's model · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -306,22 +305,22 @@ Written 2026-12-08 03:41 by `tools/manage.py` from `origin/main` (19b8354), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 03:41", "rate": 0.0575, "share": 13.11, "source": "measured from 183 readings", "spent": 3.0, "usd_today": 56.28, "week": 28.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 03:41", "rate": 0.1681, "share": 17.75, "source": "measured from 4 readings", "spent": 0.0, "usd_today": 3.97, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 03:31)
+## Process (today since 00:00, measured to the newest commit, 03:42)
 
-- **Mac**: 48 min idle with an item it may take in the queue, of 212 min watched (longest 35 min, from 02:56)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 212 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 212 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 212 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 212 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 77 min idle with an item it may take in the queue, of 212 min watched (longest 43 min, from 02:48)
+- **Mac**: 49 min idle with an item it may take in the queue, of 223 min watched (longest 35 min, from 02:56)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 77 min idle with an item it may take in the queue, of 223 min watched (longest 43 min, from 02:48)
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (8; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 215 min unclaimed, **212 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 215 min unclaimed, **212 min of them next for a free slot**
-- Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, still waiting, 89 min unclaimed, **43 min of them next for a free slot**
-- Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, still waiting, 215 min unclaimed, **35 min of them next for a free slot**
-- PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, still waiting, 215 min unclaimed, **28 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 226 min unclaimed, **223 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 226 min unclaimed, **223 min of them next for a free slot**
+- Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, still waiting, 101 min unclaimed, **43 min of them next for a free slot**
+- Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
+- PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, still waiting, 226 min unclaimed, **28 min of them next for a free slot**
 - Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, taken 02:28, 72 min unclaimed, **27 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 - PC 235. Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains,  (slot 1): queued 00:37, taken 01:54, 77 min unclaimed, **13 min of them next for a free slot**
@@ -341,7 +340,7 @@ Sessions that ended without a landed entry (10 of 10 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $30.81 over 10 landed Iteration entries: $3.08 each, of which builders and architects $2.18 each
+- The Mac: $34.77 over 11 landed Iteration entries: $3.16 each, of which builders and architects $2.34 each
 - The PC: $21.50 over 5 landed Windows entries: $4.30 each, of which builders and architects $4.30 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
@@ -358,6 +357,7 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 379 (2026-12-07 15: `tools/try_list.gd` (`-- --host --trylist --map=base:region`), a check of its own: it stands the player at each place the list gives, waits for the squares round it to build, finds the thing the line names in the live world and measures it 
 - Iteration 405 (2026-12-07 18: **Mended: the options' tabs could not be changed with a pad.** The pad's focus ... Not while the Keys tab waits for a button to bind.
 - Windows 155 (2026-12-08 02: It is not this item's, and is left for whoever owns the trains' README.
+- Iteration 455 (2026-12-08 03: **Kinds with rules of their own** (a playtester's idea for later: a handful of vampires, by night): a kind's file may carry its own reactions, errands, traits, hours and a most-at-once, and one answer, `ask`, hands a verb the core lacks to 
 - Iteration 455 (2026-12-08 03: if it cannot, job 1 says so and the first pose waits for the PC.
 
 Claudia queues each one or says why not.
