@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 282: the arterial junction (mast-arm signals, utility poles and wires, the plaza's pylon sign) · art/, mods/base/ props, tools/make_map.py · since 2026-12-08 12:18
 - Mac 2 · item 290: A popping sound in the helicopter (walaby, 2026-12-08, playing on the PC: "when flying the helicopte ... · the files its item names · since 2026-12-08 12:13
+- Mac · item 204: The sweep: `quarry_station` went red at Iteration 471 (588feff; it last passed at 851a931, so the ca ... · the files its item names · since 2026-12-08 12:44
 
 ## Queue for the Mac (Claudia), in order
 
