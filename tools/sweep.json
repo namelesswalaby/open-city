@@ -264,6 +264,7 @@
     {"name": "padfeel", "args": ["--host", "--padfeel"], "pass": "^PADFEEL: PASS"},
     {"name": "padplay", "args": ["--host", "--padplay"], "pass": "^PADPLAY: PASS", "fail": "SCRIPT ERROR", "break": ["--padplay-break=nopad"], "secs": 300},
     {"name": "ahead","args": ["--host", "--ahead", "--map=base:region"], "pass": "^AHEAD: PASS", "weight": 2, "secs": 1800, "alone": true},
+    {"name": "faroff", "args": ["--host", "--faroff"], "pass": "^FAROFF: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 150, "break": ["--farcrowd-fault=off"]},
     {"name": "longdrive", "args": ["--host", "--longdrive", "--map=base:region", "--secs=60", "--longdrive-from=-5200"], "pass": "^LONGDRIVE: PASS", "weight": 2, "secs": 240, "alone": true, "break": ["--longdrive-fault"]},
 
     {"name": "bugreports_selftest", "cmd": ["python3", "tools/bug_reports.py", "--selftest"], "pass": "^BUGREPORTS: PASS", "secs": 60, "break_env": {"OC_BUGREPORTS_BREAK": "1"}},

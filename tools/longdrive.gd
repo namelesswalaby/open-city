@@ -5,6 +5,12 @@ extends Node
 ##     --longdrive-fault   puts back the cost this tool found and Iteration 262 took away (city.road_segments_near
 ##                         looking at every stretch on the map): D3's cost must FAIL
 ##     --longdrive-from=X  begin where the motorway reaches x X (a short look at one place, with --secs)
+##     --render-scale=S    draw the 3D at S of the window's size (Godot's scaling_3d_scale, 0.25 to 1; pool P101,
+##                         the game on a slow machine: with the rules turned down, --rule=base:view_distance=160 ...)
+##     --uncapped          in a window, no 60 cap and no vsync: a frame's total is then what drawing it costs this
+##                         machine, the card's share too (P101: a capped frame is 16.7 ms however light it is)
+## Also prints LONGDRIVE memory: the most memory the drive held (Godot's static memory and the card's video
+## memory, sampled every frame) and the nodes and objects at the end, and the 99th-centile frame (P101).
 ## The player is carried along the east-west motorway of region.json from its west end, through
 ## the city it runs into, to its east end and back, at the speed that does that and a fifth of
 ## it back in --secs (25 to 60 m/s; 40 in ten minutes), a metre over the road, as tools/popin.gd carries it. The kept city is on (the
@@ -55,6 +61,11 @@ var said := 0
 var reached_east := false
 var fault := false
 var _start_along := 0.0
+var render_scale := 1.0        # --render-scale=S (P101)
+var totals := PackedFloat32Array()   # every frame's total, for the centiles (P101)
+var mem_peak := 0.0            # the most static memory seen while driving, bytes (P101)
+var gpu := PackedFloat32Array()    # the card's time for each frame drawn, ms (RenderingServer's measure; P101)
+var vmem_peak := 0.0           # the most video memory seen while driving, bytes
 var from_x := -INF             # --longdrive-from=X: begin where the motorway reaches x X (a short look at one place)
 
 
@@ -65,6 +76,8 @@ func run(m: Node) -> void:
 			secs = float(a.get_slice("=", 1))
 		elif a.begins_with("--longdrive-from="):
 			from_x = float(a.get_slice("=", 1))
+		elif a.begins_with("--render-scale="):
+			render_scale = clampf(float(a.get_slice("=", 1)), 0.25, 1.0)
 		elif a == "--longdrive-fault":
 			fault = true
 	while not main.in_game or main.local_player() == null:
@@ -91,13 +104,18 @@ func run(m: Node) -> void:
 	# In a window the frame is capped at 60, as a game is. Headless nothing is drawn, so a capped
 	# frame's wait for its turn would be counted as tidying: there it runs uncapped, and a frame's
 	# total is its work alone.
-	Engine.max_fps = 0 if DisplayServer.get_name() == "headless" else 60
+	Engine.max_fps = 0 if DisplayServer.get_name() == "headless" or OS.get_cmdline_user_args().has("--uncapped") else 60
+	if OS.get_cmdline_user_args().has("--uncapped") and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	get_viewport().scaling_3d_scale = render_scale
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	me.set_physics_process(false)
 	_place()
-	print("LONGDRIVE: map %s, motorway %.0f m from x %.0f to %.0f, %.1f m/s for %.0f s; traffic %s, people %s, police %s; kept city %s%s" % [
+	print("LONGDRIVE: map %s, motorway %.0f m from x %.0f to %.0f, %.1f m/s for %.0f s; traffic %s, people %s, police %s; kept city %s; view %s m, far crowd %s, render scale %.2f%s" % [
 		city.map.get("name", "?"), length, line[0].x, line[-1].x, speed, secs, Rules.get_value("base:traffic"),
 		Rules.get_value("base:pedestrians"), Rules.get_value("base:police"),
-		"off" if OS.get_cmdline_user_args().has("--bake=off") else "on", " (FAULT)" if fault else ""])
+		"off" if OS.get_cmdline_user_args().has("--bake=off") else "on", Rules.get_value("base:view_distance"),
+		Rules.get_value("base:far_crowd"), get_viewport().scaling_3d_scale, " (FAULT)" if fault else ""])
 	city.refresh(true)
 	for n in 60:
 		await get_tree().physics_frame
@@ -146,6 +164,10 @@ func _process(_delta: float) -> void:
 	var mine: Dictionary = _pending[f - 1]
 	_pending.erase(f - 1)
 	frames_seen += 1
+	totals.append(float(fr["total"]))
+	gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()))
+	mem_peak = maxf(mem_peak, Performance.get_monitor(Performance.MEMORY_STATIC))
+	vmem_peak = maxf(vmem_peak, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
 	var row := {"total": fr["total"], "physics scripts": fr["physics_scripts"], "physics engine": fr["physics_engine"],
 		"scripts": fr["scripts"], "tidying": fr["tidying"], "drawing": fr["drawing"], "steps": fr["steps"],
 		"loader": mine["loader"], "city step": mine["city step"], "middle": mine["middle"],
@@ -203,6 +225,23 @@ func _report() -> void:
 	for p in parts:
 		var w: Array = parts[p]
 		print("  %-16s %6.1f ms at %4.0f s, %d over%s" % [p, w[0], w[2], w[1], (", %.1f ms over the ceiling" % (float(w[0]) - CEILING)) if float(w[0]) > CEILING else ""])
+	var sorted := totals.duplicate()
+	sorted.sort()
+	var p99 := float(sorted[int(sorted.size() * 0.99)]) if sorted.size() > 0 else 0.0
+	var p50 := float(sorted[int(sorted.size() * 0.5)]) if sorted.size() > 0 else 0.0
+	print("LONGDRIVE frames: median %.1f ms, 99th centile %.1f ms, worst %.1f ms, %d over 16.7 ms, %d over 33.3 ms (render scale %.2f)" % [
+		p50, p99, float(sorted[-1]) if sorted.size() > 0 else 0.0, Array(sorted).filter(func(v): return v > 16.7).size(),
+		Array(sorted).filter(func(v): return v > 33.3).size(), get_viewport().scaling_3d_scale])
+	var g := gpu.duplicate()
+	g.sort()
+	var gsum := 0.0
+	for v in g:
+		gsum += v
+	print("LONGDRIVE card: %.2f ms a frame on average, 99th centile %.2f ms, worst %.2f ms (0: not measured, headless or a driver without the card's clock)" % [
+		gsum / maxf(1.0, g.size()), float(g[int(g.size() * 0.99)]) if g.size() > 0 else 0.0, float(g[-1]) if g.size() > 0 else 0.0])
+	print("LONGDRIVE memory: static %.0f MB at most (%.0f MB at the end), video %.0f MB at most, %d nodes, %d objects" % [
+		mem_peak / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, vmem_peak / 1048576.0,
+		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT))])
 	_d3()
 	var city_over: int = int(parts.get("city step", [0.0, 0])[1])
 	_verdict("D1 the city's step", city_over <= OVER_LEAST, "%d frames over %.0f ms (at most %d), the worst %.1f ms" % [city_over, CEILING, OVER_LEAST, float(parts.get("city step", [0.0])[0])])

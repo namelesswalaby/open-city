@@ -959,6 +959,10 @@ func _ready() -> void:
 			var heli_tool: Node = load("res://tools/heli_frames.gd").new()
 			add_child(heli_tool)
 			heli_tool.run(self)
+		elif arg == "--faroff":          # check: the rule Distant crowd off saves what it says (tools/far_off.gd; P101), then quit
+			var far_off_tool: Node = load("res://tools/far_off.gd").new()
+			add_child(far_off_tool)
+			far_off_tool.run(self)
 		elif arg == "--farways":         # check: the far view has the ways (tools/far_ways.gd; with --map=base:region; Ada's A6), then quit
 			var far_ways_tool: Node = load("res://tools/far_ways.gd").new()
 			add_child(far_ways_tool)

@@ -52793,6 +52793,77 @@ sizable gap"; and at South Ditch, "there's only a way to get up from one side of
 Item 235 is done. The metro's other notes from clip 18:55 (cars swinging in on the diagonal, police and the
 train) are separate items.
 
+## Iteration 449 (2026-12-08 00:37): the game on a slow machine: what the options save, and the distant crowd mended (pool P101)
+*Written by Claudia, on the Mac.*
+
+**What changed**
+
+- **What the options save, measured.** A one-minute drive along the region's motorway through the city
+  (`--longdrive --map=base:region --secs=60 --longdrive-from=-5200`), in a window with no frame cap and no
+  vsync, the kept city off so the disc is out of it (reason below), on the Mac. Every run held 60 frames a
+  second; the numbers are the frame's total, the most memory held, and what was left standing:
+
+  | run | median | 99th centile | frames over 16.7 / 33.3 ms | static memory | video memory | nodes |
+  |---|---|---|---|---|---|---|
+  | as shipped (view 800 m, 60 people, 16 cars, distant crowd on, scale 1) | 9.3 ms | 17.4 ms | 95 / 2 | 609 MB | 460 MB | 19020 |
+  | everything down (view 160 m, no people, no cars, distant crowd off, render scale 0.5) | 8.4 ms | 10.2 ms | 2 / 1 | 506 MB | 387 MB | 5699 |
+  | View distance 160 alone (kept city on) | 8.5 ms | 11.0 ms | 8 / 4 | 508 MB | 432 MB | 5792 |
+  | Pedestrians 0 and Traffic 0 alone | 8.6 ms | 13.6 ms | 8 / 1 | 602 MB | 463 MB | 18423 |
+  | Distant crowd off alone, before the mend | 9.3 ms | 21.2 ms | 231 / 4 | 609 MB | 463 MB | 19083 |
+  | Distant crowd off alone, after it | 9.1 ms | 16.3 ms | 42 / 1 | 609 MB | 460 MB | 19083 |
+  | render scale 0.5 alone (kept city on) | 9.2 ms | 17.4 ms | 86 / 1 | 611 MB | 419 MB | 19065 |
+
+  - **View distance saves the most by far**: at its least (160 m) it takes away a hundred megabytes of
+    memory, two thirds of the scene's nodes and nearly all the slow frames. It is the option a slow
+    machine wants.
+  - **Pedestrians and Traffic at 0** save some frame time (the 99th centile 17.4 to 13.6 ms) and little
+    memory (7 MB).
+  - **Render scale** (Godot's 3D scaling, which the game has no option for: the drive's new
+    `--render-scale=` sets it) saves 40 MB of video memory and no frame time here: this Mac's card is not
+    what holds a frame back. On a weak card it is what would help most, and that is not measured.
+  - **The worst single frame** (80 to 340 ms) is the first seconds of a run in every setting (the
+    scripts' first look at a place, and the kept city's files: below), not the options.
+- **Distant crowd off saved nothing, and is mended** (`core/far_crowd.gd`). Switched off, it still set its
+  two materials and drew its two empty batches every frame, and looked up the hour, the weather and the
+  traffic files every half second: its own clock read a worst frame of 1.9 ms off against 1.7 ms on. Now,
+  switched off, its batches are hidden, it looks up nothing, and a frame of it is nothing: the worst
+  0.2 ms. Its frame is now `step(eye, delta)`, so a headless check can call it.
+- **New check `faroff`** (`tools/far_off.gd`, `-- --host --faroff`, in `tools/sweep.json`): the rule on,
+  both batches shown and people placed; off, both hidden, none placed, nothing kept in range, a frame under
+  40 microseconds; on again, all back. `--farcrowd-fault=off` puts the old way back.
+- **The drive reports more** (`tools/longdrive.gd`): `--render-scale=S`, `--uncapped` (in a window, no cap
+  and no vsync: a capped frame reads 16.7 ms however light it is), and three new lines: the frames' median,
+  99th centile and counts over 16.7 and 33.3 ms; the most memory held (static and video) and the nodes;
+  the card's own time per frame, which reads 0 here (Metal gives Godot no card clock: said, not hidden).
+- **A finding about testing, mended for the drive** (`core/baked.gd`): every switch on the command line
+  that is not in `ARGS_KEPT_OUT` is part of the kept city's stamp, so a drive with `--rule=...` or a new
+  switch of its own found every square stale, built it live and wrote it again: 63 ms a square on the
+  main thread, read as the option's cost. The drive's own switches (`--longdrive`, `--longdrive-from=`,
+  `--render-scale=`, `--uncapped`) are now kept out of the stamp. `--rule=` is not (a rule may change what
+  a square is): a check that compares rules runs with `--bake=off`, as this one did. A player never meets
+  it: rules set in the game are not on the command line.
+
+**What was verified**
+
+- Load check: PASS, 389 `DUMP` lines, exit 0 (after the mend and after the rebase).
+- `faroff`: PASS (3 verdicts: off 0 of 2 batches shown, 1.0 microseconds a frame); with
+  `--break=faroff` it FAILS on "off" (2 of 2 batches shown).
+- The drives in the table, each `LONGDRIVE: PASS` but two: distant crowd off with the kept city on failed
+  D1 (the city's step over 12 ms 12 times), twice; that was the stale kept city above, and with
+  `--bake=off` the same drive passes.
+
+**What was not verified**
+
+- A real slow machine. Every number is this Mac's; its card is strong, so render scale's frame time
+  is unknown. The Windows PC (Direct3D 12) is not measured.
+- The card's time per frame (0 here: no clock on Metal).
+- The whole sweep: left to it, as CLAUDE.md says.
+
+**Backlog**
+
+- An option for render scale in the menu (Game tab), if walaby wants one: it is the one thing that would
+  help a weak card, and it saves 40 MB of video memory here. Not added: it is a new setting, his to say.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

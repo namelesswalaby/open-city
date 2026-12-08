@@ -106,6 +106,9 @@ var _way_fill := 0.0
 # main roads carry the traffic). road_old: as before, the same at every hour and on every road
 # (tools/road_life.gd --roadlife-old).
 var road_old := false
+## --farcrowd-fault=off: switched off, it still works every frame as before P101 (tools/longdrive.gd's
+## F1 must FAIL with it).
+var fault_off_works := "--farcrowd-fault=off" in OS.get_cmdline_user_args()
 
 
 func setup(m: Node) -> void:
@@ -149,12 +152,30 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or not main.radio.clock_known():
 		return
+	step(cam.global_position, delta)
+
+
+## A frame of the far crowd seen from `eye` (_process; tools/far_off.gd calls it headless, P101).
+func step(eye: Vector3, delta: float) -> void:
 	var began := Time.get_ticks_usec()
-	var eye := cam.global_position
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = REFRESH
 		_look_round(eye)
+	# P101 (the game on a slow machine): switched off, the far crowd is not drawn at all and does
+	# nothing a frame; before, it still set its two materials and drew two empty batches each frame.
+	var drawn := _on or fault_off_works
+	for mmi in get_children():
+		if mmi is MultiMeshInstance3D and mmi.visible != drawn:
+			mmi.visible = drawn
+	if not drawn:
+		_people.visible_instance_count = 0
+		_cars.visible_instance_count = 0
+		stats["people"] = 0
+		stats["cars"] = 0
+		stats["usec"] += Time.get_ticks_usec() - began
+		stats["frames"] += 1
+		return
 	# People on one frame, cars on another, each every PLACE_EVERY.
 	_placed[0] += delta
 	_placed[1] += delta
@@ -184,6 +205,16 @@ func _anchors() -> Array:
 ## and how full the rules say they are.
 func _look_round(eye: Vector3, rules: Array = []) -> void:
 	_on = bool(Rules.get_value("base:far_crowd", true)) if rules.is_empty() else bool(rules[2])
+	if not _on and not fault_off_works:      # (P101: switched off, nothing of the hour, the weather or the files is looked up)
+		_walk_fill = 0.0
+		_car_fill = 0.0
+		_way_fill = 0.0
+		_walkers.clear()
+		_lanes.clear()
+		_way_lanes.clear()
+		_rings = 0
+		_roads = 0
+		return
 	var share := 1.0 if _on else 0.0
 	var want_people := float(Rules.get_value("base:pedestrians", 0)) if rules.is_empty() else float(rules[0])
 	# By the hour, as the real ones (Iteration 266, T2, R5): the rule's number is 13:00's. Every
