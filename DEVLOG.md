@@ -55584,6 +55584,7 @@ Item 273. At 08:51 the PC's watcher stopped ("STOP: cannot fast-forward"), as th
 
 - 2026-12-08, morning: "well we did custom assets for the mill and staneshollow, so the city is just another like that but bigger. maybe it helps if we build out the areas around the city first where its not so dense" (PC item 274, ahead of Megacorp.)
 - 2026-12-08, morning, correcting that: "no what I was saying is that maybe we should build out the towns outside of the ring road more. they 1) wont be as dense in population and 2) will allow us to develop the style of the people who settled in those area" (PC item 274, rewritten.)
+- 2026-12-08, morning: "it also makes sense to have older looking and maybe even some derelict structures, if thats not too difficult" (into PC item 274: a wear setting, new to derelict.)
 
 ## Questions for walaby
 
