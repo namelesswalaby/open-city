@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 242: Yards station becomes a port: a ferry pier, landings and the ferry's route as data · mods/base/blocks/, art/, mods/base/maps/, mods/base/lore/, the route's data, tools/make_*.py · since 2026-12-08 02:40
 - Mac · item 245: A lag recorder that is always on: every hitch and slow stretch written down with what was happening ... · the files its item names · since 2026-12-08 02:06
 
 ## Queue for the Mac (Claudia), in order
