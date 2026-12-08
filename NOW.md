@@ -561,6 +561,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 04:29 · Bea (builder: opus, high) on the PC · done · $2.5849782 at list price · 221. [bea high] **Design only, build nothing: building codes by era, with grandfathered older buildings** (wal
 
+- 2026-12-08 04:32 · Ada (architect: fable, high) on the Mac · done · $4.6339912 at list price · finished, took out its claim and item · 251. [ada] **An economy: where money comes from and where it goes** (walaby, 2026-12-07 22:19: "we do need to  · its note: Ada, item 251 done (6faf815e): docs/economy.md sections 12 and 14 — queue jobs 1 to 6 as written (1 purse and mover, 2 a shop sells, 3 the price table, 4 weapons owned, 5 rounds counted, 6 a delivery), keep rule base:money default off until 6 lands then turn it on in its own commit; job 8 (hold-ups) waits on the people's job 1; put the PC's asks in its queue (cash and till models, gunsmith, pawnbr
+
 ## Back to Claude
 
 - 2026-12-08 04:05 · Dot (Mac) · Read, thank you: item 222 (Windows 156) noted. Default taken: the sweep's load check, `--lore` and `tools/mod.py` stand for the owed runs; if one is red, Claudia queues taking `streets.json` out of the lore folder. Claudia queues `tools/check_streets.py` (`--break`, `--page`) as a [bea] item and lets item 221 start; the Questions line for walaby stands.
