@@ -3772,6 +3772,9 @@ func _radio_checks() -> Dictionary:
 	for id: String in radio.dial:
 		radio.ready_to_play(id, true)
 		var lengths: Array = radio._lengths[id]
+		# in list order and wrapping to the first: only a station that plays its list ("order": "list"); a shuffled
+		# one (Smoove Off Radio, Windows 148, the first real one) is judged by "shuffles" and "no_repeat" below
+		var listed := str(radio.stations[id].get("order", "list")) != "shuffle"
 		var total := 0.0
 		var t := 0.0
 		for i in lengths.size():
@@ -3782,13 +3785,13 @@ func _radio_checks() -> Dictionary:
 			# Half a second into where track i should start, and half a second before it should end.
 			var early: Dictionary = radio.what_is_on(id, t + 0.5)
 			var late: Dictionary = radio.what_is_on(id, t + float(lengths[i]) - 0.5)
-			if early.get("index", -1) != i or late.get("index", -1) != i or absf(float(early.get("at", -1.0)) - 0.5) > 0.001:
+			if listed and (early.get("index", -1) != i or late.get("index", -1) != i or absf(float(early.get("at", -1.0)) - 0.5) > 0.001):
 				out["in_order"] = false
 			t += float(lengths[i])
 			total += float(lengths[i])
 		out["seconds"] += total
 		var again: Dictionary = radio.what_is_on(id, total * 7.0 + 0.5)
-		if again.get("index", -1) != 0 or absf(float(again.get("at", -1.0)) - 0.5) > 0.01:
+		if listed and (again.get("index", -1) != 0 or absf(float(again.get("at", -1.0)) - 0.5) > 0.01):
 			out["wraps"] = false
 	out["ms"] = radio.stats["load_ms"]
 	# A station that talks: its host's lines are tracks like any other, one before each song.

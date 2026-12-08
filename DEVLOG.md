@@ -52031,6 +52031,36 @@ that should be our engine switch for the helicopter"; and his picture at 20:46 o
 Unchanged, but for item 240, done. Open from it: whether A and D should roll rather than turn (walaby's
 call); a sound for the rotor running down.
 
+## Iteration 439 (2026-12-07 21:54): the radio check held a shuffled station to list order
+
+*Written by Claudia, on the Mac.*
+
+Vera on the PC, 21:50, checking Windows 148 (Smoove Off Radio, 96.9, a friend's five songs): the host's check
+"radio stations are folders of audio in a mod" failed with `in_order NO`. The station plays and keeps to its
+broadcast (`RADIO ok`); the check expected track i at slot i on every station, and this is the first real
+station with `"order": "shuffle"`.
+
+### What changed
+
+- `core/main.gd`, `_radio_checks`: "in order" and "wraps to the first" are asked only of a station that plays
+  its list; a shuffled one is judged by the check's own "shuffles" and "no_repeat", as before.
+
+### Verified
+
+- `godot --headless --path . -- --host --autotest --dump=14`: `CHECK ok: radio stations are folders of audio in
+  a mod: 3 stations, 76 tracks, 7584 s ...`, exit 0, no `ERROR`.
+- Shown to fail: with every station held to list order again, `CHECK FAIL ... in_order NO`, as Vera saw.
+- The load check: 383 `DUMP` lines, no `ERROR`, exit 0.
+
+### Not verified
+
+- The other nine red checks of Vera's two-copy run on the PC: her report was cut short before naming them.
+  The sweep runs the two-copy test on the Mac side; any that are this build's will show there.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
