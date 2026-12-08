@@ -52960,6 +52960,91 @@ Two faults in `mods/base/scripts/buses.gd`, `_put_waiting`, both mine to mend:
   `mods/base/scripts/ambient.gd`.
 - Otherwise unchanged apart from this item.
 
+## Windows 152 (2026-12-08 01:17): the motorway's guard rails are one run along the road (item 236)
+
+*Written by Claude, on the PC.*
+
+A playtester, clip 18:55: make the guard rails "a procedural asset that follow a path 3D", "because right
+now it looks like it's just a bunch of individually placed assets". They were 4 m copies of a model, each
+standing level at the land's height under its middle. So on a bend each piece was a straight chord, and on a
+slope each one stepped up or down from the last.
+
+### What changed
+
+- **A swept rail.** Any street kind with a `"sweep"` in its file is now drawn along a way as one run, not
+  as copies of its model. The run is a section (`profile`, in metres across and up) swept along the road's
+  curve. It is sampled every `step` metres of the stretch: the same places in every square, plus the square's
+  own edges, so one square's part meets the next square's exactly. It follows the land at every sample.
+  Posts stand every `posts.every` metres. Where a run truly ends (a junction, the way's end, another road met,
+  a drawn junction's ground), its last `end` metres are turned down into the ground. Where a stretch carries
+  on into the next stretch of its own way, the run carries on: the stations' across is mitred at a place, so
+  both sides meet with no gap and no overlap. The code is `core/ways.gd`: `_sweep_rail`, `_sweep_mesh`,
+  `_sweep_posts`, `_finish_sweeps`.
+- **The data.** `mods/base/street/crash_barrier.json` has the W-beam's section (0.42 to 0.68 m, the model's),
+  galvanised, with posts every 2 m behind it. `median_barrier.json` has the concrete safety section
+  (0.6 m at the foot, 0.17 m at the top, 0.82 m high). Take `"sweep"` out of a file and that kind is laid as
+  4 m models again. The deck's parapet is untouched: it is fitted end to end and leans with the deck already
+  (B6, item 18).
+- **The solids are unchanged (item 41's).** Each rail's boxes still stand where `_along` always put them,
+  4 m each, in the square's `WayThings` body. Only their models are no longer drawn. No line was needed under
+  "Back to Claudia".
+- **Small edits in the Mac's lane, said here:** `core/baked.gd` names the rails' material `rails:<metal|rough>`
+  and makes it again from that name (`ways.rail_material`). Without this, a square holding a rail was refused
+  by the kept city ("a material nobody can name": 6 squares in the first run). `core/main.gd` has the
+  `--rail-look` switch. `tools/ways.gd`'s "the look" verdict counts a kind drawn in a `WayRails` mesh as drawn.
+- **The check: `tools/rail_look.gd`**, in tools/sweep.json as `rail_look` (`--map=base:region`). It finds
+  the motorway's sharpest bend on the land (the ring at (-3486, -474), 8.3 degrees over eight places) and
+  builds the 5 by 5 squares there afresh, never from a kept file. It gives four verdicts:
+  - `drawn`: the rails are in `WayRails` meshes, and no model copies are laid.
+  - `solids`: as many 4 m boxes as the swept crash barrier's length over 4, within a fifth.
+  - `joined`: every swept piece's end in the middle 3 by 3 squares meets another piece's end within 3 cm, or
+    is turned down by the rail's full height.
+  - `ends`: round the ends of four ramps, some rail sinks its full 0.68 m into the land.
+
+  With a window it takes pictures.
+
+### What was verified
+
+- Load check: 389 `DUMP` lines, exit 0, after the last script change.
+- `rail_look`: `PASS`. `drawn`: 12 `WayRails` meshes in 25 squares, carrying both barriers, 0 model copies.
+  `solids`: 256 boxes for 1013 m of rail (253 wanted). `joined`: 36 ends met the next, 0 left loose.
+  `ends`: 32 ends turned down round four ramps, all by the full height.
+- It can fail. `--tighten-make=sweepgap` (each piece drawn 0.5 m short at both ends): `joined: FAIL` (36 ends
+  left loose). `--tighten-make=unswept` (the old 4 m models): `drawn`, `solids`, `joined` and `ends` all fail
+  (384 model copies laid).
+- **A finding about the check itself:** run after `baketitle`, the 25 squares were read back from kept files,
+  which keep the rail meshes but no record of the runs. So `solids` and `joined` failed on 0 m of rail. The
+  tool now turns the kept city off for its own squares. The rail meshes were in the kept squares (`drawn`
+  passed), so the kept city does carry the new rails.
+- Also passed: `ways` (16 verdicts), `ways_region` (11), `tighten`, `draws`, `roll` (42 verdicts: the rails'
+  solids still hold a van), `farways`.
+- Pictures, in docs/pictures/windows152/, before (`--tighten-make=unswept`) and after, the same places:
+  - `1_bend_along`: down the ring's bend from the shoulder.
+  - `2_bend_above`: the bend from 14 m up.
+  - `3_median`: along the concrete median.
+  - `4_end_turned_down`: a ramp's rail sloping into the ground.
+
+  The run is one line through the bend, with no steps on the slope. The first try drew the median wall dark,
+  because its faces were wound backwards for a two-sided material. It was found in `3_median` and mended
+  before the pictures were taken again.
+
+### What was not verified
+
+- `bakefiles` (`two writers`) and `baketitle` (`T3 the idle bake`) fail on this PC, and they fail the same
+  with this change taken out (both rerun with it stashed). Not this change's, and not mended here.
+- A rail where a run meets the next stretch with no rail (where a deck's parapet takes over) is not turned
+  down. It stops at full height, as the 4 m models did. A short overlap with the parapet is possible.
+- No guest run. The rails are built from the same files on every machine and nothing of them is sent.
+- The frame cost was not measured. Each rail is one mesh per square instead of a batch, with about 50
+  triangles per 2 m of crash barrier counting its posts.
+- **Against the bar:** the rail is now a continuous W-beam on posts that follows the road and is turned down
+  where it ends, which is what the best of the era does. It does not bend, dent or come away when a car hits
+  it: the solids are fixed boxes, as before.
+
+### Backlog
+
+Item 236 is done. Item 237 (the no-parking sign) is next in the PC's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -1167,6 +1167,10 @@ func _look_drawn(ways: RefCounted) -> void:
 			for mm: Node in things.get_children():
 				if mm is MultiMeshInstance3D:
 					kinds_drawn[str(mm.name)] = true
+		for c: Node in cell["root"].get_children():      # (item 236: a kind with a "sweep" is drawn as one run, in a WayRails mesh)
+			if c is MeshInstance3D and String(c.name).begins_with("WayRails"):
+				for n in c.get_meta("kinds", []):
+					kinds_drawn[str(n)] = true
 		var lamp_body: Node = cell["root"].get_node_or_null("WayLamps")
 		if lamp_body != null:
 			lamps += lamp_body.get_children().filter(func(n): return n is OmniLight3D).size()

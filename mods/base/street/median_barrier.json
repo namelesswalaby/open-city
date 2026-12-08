@@ -4,5 +4,12 @@
   "model": "models/median_barrier.glb",
   "share": 0,
   "tilts": 4.0,
-  "solid": [ {"size": [4.0, 0.82, 0.5]} ]
+  "solid": [ {"size": [4.0, 0.82, 0.5]} ],
+  "sweep": {
+    "_about": "Item 236: drawn as one run along a way; the fields are crash_barrier.json's. The model's section: a foot 0.6 m wide, a steep step, a slope in to a top 0.17 m wide at 0.82 m.",
+    "profile": [[-0.3, -0.05], [-0.3, 0.08], [-0.21, 0.26], [-0.085, 0.82], [0.085, 0.82], [0.21, 0.26], [0.3, 0.08], [0.3, -0.05]],
+    "color": "#b1aea4", "metal": 0.0, "rough": 0.95,
+    "step": 2.0,
+    "end": 4.0
+  }
 }

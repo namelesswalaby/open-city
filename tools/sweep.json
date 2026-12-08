@@ -99,6 +99,7 @@
     {"name": "modcar", "godot": ["--fixed-fps", "60"], "args": ["--host", "--cartable=example_car:kestrel"], "pass": "^CARTABLE: PASS", "fail": "ERROR|Parse Error", "secs": 240, "break": ["--skip-mod=example_car", "--cartable-break=driver"]},
     {"name": "shells", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shells"], "pass": "^SHELLS: PASS", "break": ["--rule=base:damage=0"]},
     {"name": "roadscene", "args": ["--host", "--roadscene"], "pass": "^ROADSCENE: PASS", "secs": 120, "break": ["--roadscene-break=nojoin", "--roadscene-break=far", "--roadscene-break=sharp", "--roadscene-break=flat"]},
+    {"name": "rail_look", "args": ["--host", "--rail-look", "--map=base:region"], "pass": "^RAIL_LOOK: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "lane": "PC", "break": ["--tighten-make=sweepgap", "--tighten-make=unswept"]},
     {"name": "ways", "args": ["--host", "--ways"], "pass": "^WAYS: PASS", "break": ["--ways-break-mouth"]},
     {"name": "bus", "args": ["--host", "--bus", "--bus-guest"], "guest": ["--bus"], "pass": "^BUS: PASS", "secs": 480, "weight": 2, "break": ["--buses-off", "--bus-break=air"]},
     {"name": "wreck", "args": ["--host", "--wreck"], "pass": "^WRECK: PASS", "secs": 240, "break": ["--wreck-blind"]},

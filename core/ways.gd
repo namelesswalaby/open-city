@@ -86,6 +86,7 @@ var near: Dictionary = {}            # square -> true: a way may shape the land 
 var faults: Array = []               # what is wrong with the map's ways, in words
 var _grid: Dictionary = {}           # square -> its stretches by 10 m bucket (made when first asked for)
 var _material: StandardMaterial3D
+var _rail_materials: Dictionary = {}     # "metal|rough" -> the swept rails' material (item 236)
 var _pattern_material: ShaderMaterial    # the looks' patterns (setts, slabs, a rough kerb's blocks): core/ways_pattern.gdshader
 const PATTERNS := {"setts": 1, "slabs": 2, "blocks": 3, "chips": 4}
 var _looks = null                    # kind -> what it wears (look_of)
@@ -112,6 +113,10 @@ const SLOT_LAMP_DEG := 60.0       # a corner slot gets a lamp only where its two
 var corner_pieces := not _made("nocorners")   # (the junctions' corner kerbs and pavements left out: the finder's corner gaps must come back)
 var join_short := 0.1 if _made("short") else 0.0   # (every stretch drawn this much short of its join: the finder's join must fail)
 var dressed_corners := not _made("undressed")  # (item 80, second pass: a junction's arm wears its stretch's district look, look_name_at; --tighten-make=undressed: the kind's own, and Stanehollow's corners end in mid-air again)
+var sweep_rails := not _made("unswept")      # (item 236: a street thing with a "sweep" is drawn as one run along its way, _sweep_rail; --tighten-make=unswept: as 4 m pieces again)
+var sweep_gap := 0.5 if _made("sweepgap") else 0.0   # (each swept piece drawn this much short at both ends: tools/rail_look.gd's "joined" must fail)
+var keep_sweeps := false             # build() keeps each swept run's piece in `sweeps_made` (tools/rail_look.gd reads it)
+var sweeps_made: Array = []          # each {id, a, b (its ends, in the world: the profile's origin), drop_a, drop_b (how far each end is turned down), samples}
 var drop_way_ends := not _made("wayend")      # (item 80, second pass: a stretch's kerb comes down to the road where nothing kerbed carries it on, _bare_end; --tighten-make=wayend: it stops at full height, and must be found)
 var drop_bare_ends := not _made("kerbstop")   # (item 80: a junction's corner kerb comes down to a street with no pavement beside it; --tighten-make=kerbstop: it ends there in mid-air, and must be found)
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
@@ -1018,7 +1023,9 @@ func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
 			"u": PackedVector2Array(), "u2": PackedVector2Array(), "pat": Vector2.ZERO, "dir": Vector2.RIGHT},
 		"decks": null, "walls": null,
 		"things": [],
-		"kerb_grind": [],           # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
+		"rail_solids": [],          # [street kind, xform]: a swept rail's solids, its pieces' boxes without their models (item 236)
+		"rmesh": {},                # "metal|rough" -> {v, c, n}: the swept rails, one mesh a finish (WayRails)
+		"kerb_grind": [],          # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
 		"kerb_shapes": [],          # the kerbs' and pavements' solid, one shape a side a station (into the WayThings body)
 		"lamps": {},                # "model|lights" -> [model, lights, [xforms]]
 		"plain": Color(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d")))),
@@ -1341,6 +1348,14 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
 				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
 			continue
+		var sweep = Mods.data("street")[str(spec["id"])].get("sweep")
+		if sweep_rails and sweep is Dictionary:
+			# Item 236: drawn as one run along the way's curve (the street kind's "sweep"); its
+			# pieces' solids stand where they always did, without their models (item 41's).
+			for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
+				(job["rail_solids"] as Array).append([str(spec["id"]), xf])
+			_sweep_rail(job, p, spec, sweep, st, paved, kerb_w, kerb_h, outer, off, roads_near, own, span_d, stretch_len)
+			continue
 		for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
 			things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
 	for spec in look.get("lamps", []):
@@ -1395,6 +1410,319 @@ func _finish_mesh(job: Dictionary) -> void:
 func _finish_things(job: Dictionary) -> void:
 	if not (job["things"] as Array).is_empty():
 		city._stand_street_things(job["k"], job["root"], job["things"], "WayThings")
+	_finish_sweeps(job)
+
+
+## Item 236: the swept rails' meshes (WayRails, one a finish) and their solids: each piece's
+## boxes from its street kind's "solid", in the square's WayThings body, as _stand_street_things
+## gives a piece drawn from its model.
+func _finish_sweeps(job: Dictionary) -> void:
+	var root: Node3D = job["root"]
+	var rmesh: Dictionary = job["rmesh"]
+	var n_mesh := 0
+	for key: String in rmesh:
+		var m: Dictionary = rmesh[key]
+		if (m["v"] as PackedVector3Array).is_empty():
+			continue
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = m["v"]
+		arrays[Mesh.ARRAY_NORMAL] = m["n"]
+		arrays[Mesh.ARRAY_COLOR] = m["c"]
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance3D.new()
+		mi.name = "WayRails%d" % n_mesh
+		n_mesh += 1
+		mi.mesh = am
+		mi.material_override = rail_material(key)
+		mi.set_meta("kinds", m["kinds"])
+		root.add_child(mi)
+	var solids: Array = job["rail_solids"]
+	if solids.is_empty():
+		return
+	var body: StaticBody3D = root.get_node_or_null("WayThings")
+	if body == null:
+		body = StaticBody3D.new()
+		body.name = "WayThings"
+		root.add_child(body)
+	for pair: Array in solids:
+		var def: Dictionary = Mods.data("street")[pair[0]]
+		for s in def.get("solid", []):
+			var size: Array = s.get("size", [0.4, 1.0, 0.4])
+			var box := BoxShape3D.new()
+			box.size = Vector3(size[0], size[1], size[2])
+			var pos: Array = s.get("pos", [0, float(size[1]) * 0.5, 0])
+			var cs := CollisionShape3D.new()
+			cs.shape = box
+			cs.transform = (pair[1] as Transform3D).orthonormalized() * Transform3D(Basis(), Vector3(pos[0], pos[1], pos[2]))
+			body.add_child(cs)
+
+
+## The swept rails' material for one finish, "metal|rough" (one for every square: core/baked.gd names it "rails:<key>").
+func rail_material(key: String) -> StandardMaterial3D:
+	if not _rail_materials.has(key):
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.metallic = float(key.get_slice("|", 0))
+		mat.roughness = float(key.get_slice("|", 1))
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_rail_materials[key] = mat
+	return _rail_materials[key]
+
+
+# A swept rail's place and its "away from the road" at a distance along the stretch: from the
+# piece's stations where it has them, else (for the run's ends, outside this square) from the
+# stretch's own line. y on the land where the piece stands there, as _along has it.
+func _rail_at(st: Array, d: float, reach: float, s: float, paved: float, kerb_w: float, kerb_h: float, deck: bool, off: Vector3) -> Array:
+	var at := _station(st, d)
+	var mid: Vector3 = at[0]
+	var side: Vector3 = at[1]
+	var first: float = st[0][2]
+	var last: float = st[st.size() - 1][2]
+	if (d < first or d > last) and last - first > 0.001:     # (beyond this square: on along the stretch's straight line)
+		var dir: Vector3 = (st[st.size() - 1][0] - st[0][0]) / (last - first)
+		mid = (st[0][0] + dir * (d - first)) if d < first else (st[st.size() - 1][0] + dir * (d - last))
+	var pos := mid + side * reach * s
+	if kerb_w > 0.0 and reach > paved:
+		pos.y = mid.y + kerb_h
+	elif not deck and reach > paved:
+		pos.y = city.height(pos.x + off.x, pos.z + off.z) - off.y
+	var away := Vector3(side.x, 0.0, side.z).normalized() * s
+	return [pos, away]
+
+
+## Item 236 (a playtester: guard rails "a procedural asset that follow a path", not "a bunch of
+## individually placed assets"): one "pieces" entry whose street kind has a "sweep" drawn as a
+## profile swept along the stretch, sampled every sweep.step metres of the stretch (the same
+## places in every square, and the square's edges: so a square's part meets the next one's),
+## following the land; posts every sweep.posts.every metres; and where a run truly ends (the
+## way's end, a junction, a place _along leaves out: another road, a drawn junction's ground) its
+## last sweep.end metres turned down into the ground. Where the stretch carries on into the next
+## of its own way, the run carries on: the stations' across is mitred at a place, so both meet.
+func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictionary, st: Array, paved: float, kerb_w: float, kerb_h: float, outer: float, off: Vector3, near: Dictionary, own: int, span_d: Vector2, stretch_len: float) -> void:
+	var on := str(spec.get("on", "both"))
+	var deck: bool = p["deck"]
+	if on == "land" and deck or on == "deck" and not deck:
+		return
+	var where := str(spec.get("where", "edge"))
+	var back := float(spec.get("back", 0.0))
+	var median := float(p["median"])
+	var reach: float
+	var sides: Array = [-1.0, 1.0]
+	var lo := span_d.x
+	var hi := span_d.y
+	var cut_lo := lo > 0.001
+	var cut_hi := hi < stretch_len - 0.001
+	match where:
+		"median":
+			if median <= 0.0 or median < float(spec.get("median_min", 0.0)):
+				return
+			reach = 0.0
+			sides = [1.0]
+			if cut_junctions:
+				var mspan := mouth_span(p)
+				if mspan.x > lo + 0.001:
+					lo = mspan.x
+					cut_lo = true
+				if mspan.y < hi - 0.001:
+					hi = mspan.y
+					cut_hi = true
+		"pavement":
+			if kerb_w <= 0.0:
+				return
+			reach = paved + kerb_w + back
+		_:
+			reach = outer + back
+	if where != "median":
+		match str(spec.get("sides", "both")):
+			"left": sides = [-1.0]
+			"right": sides = [1.0]
+	if hi - lo < 0.1:
+		return
+	# A stretch end that is no junction's carries the run on into the next stretch of its own
+	# way, if that one wears the rail too (on the land, or a deck, as this entry says).
+	var open_end := [not cut_lo, not cut_hi]
+	for e in 2:
+		if open_end[e]:
+			var other := _next_of_way(own, e) if own >= 0 else -1
+			open_end[e] = other >= 0 and (on == "both" or (seg[other][7] > 0.5) == (on == "deck"))
+	var step := maxf(0.25, float(sweep.get("step", 2.0)))
+	var end_len := maxf(0.0, float(sweep.get("end", 4.0)))
+	var d0: float = maxf(st[0][2], lo)
+	var d1: float = minf(st[st.size() - 1][2], hi)
+	if d1 - d0 < 0.01:
+		return
+	# Samples over the whole stretch (lo to hi), the square's own edges among them.
+	var ds: Array = [lo]
+	var dd := floorf(lo / step) * step + step
+	while dd < hi - 0.01:
+		ds.append(dd)
+		dd += step
+	ds.append(hi)
+	for edge: float in [d0, d1]:
+		if not ds.has(edge):
+			ds.append(edge)
+	ds.sort()
+	var profile: Array = sweep.get("profile", []) if sweep.get("profile") is Array else []
+	if profile.size() < 2:
+		return
+	var top := 0.0
+	for q in profile:
+		top = maxf(top, float(q[1]))
+	var col := Color.from_string(str(sweep.get("color", "#a9adb0")), Color.GRAY)
+	var key := "%.2f|%.2f" % [float(sweep.get("metal", 0.0)), float(sweep.get("rough", 0.8))]
+	var rmesh: Dictionary = job["rmesh"]
+	if not rmesh.has(key):
+		rmesh[key] = {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array(), "kinds": []}
+	var m: Dictionary = rmesh[key]
+	var short_id := str(spec["id"]).get_slice(":", 1)
+	if not (m["kinds"] as Array).has(short_id):
+		(m["kinds"] as Array).append(short_id)
+	var posts: Dictionary = sweep["posts"] if sweep.get("posts") is Dictionary else {}
+	for s: float in sides:
+		# Which samples are kept: _along's tests (another road, a drawn junction's ground, a street's carriageway).
+		var kept: Array = []
+		for d: float in ds:
+			var ra := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
+			var w: Vector3 = ra[0] + off
+			var ok := not _on_another(own, w)
+			if ok and where != "median" and in_drawn_ground(w):
+				ok = false
+			if ok and where != "median" and things_clear and not near.is_empty() and _near_carriageway(near, w, ra[1] * s):
+				ok = false
+			kept.append(ok)
+		# Runs of kept samples; each end a true end (turned down) or one carried on.
+		var n := 0
+		while n < ds.size():
+			if not kept[n]:
+				n += 1
+				continue
+			var a := n
+			while n + 1 < ds.size() and kept[n + 1]:
+				n += 1
+			var b := n
+			n += 1
+			if b == a:
+				continue
+			var ra_d: float = ds[a]
+			var rb_d: float = ds[b]
+			var down_a: bool = a > 0 or not open_end[0]
+			var down_b: bool = b < ds.size() - 1 or not open_end[1]
+			if rb_d < d0 - 0.001 or ra_d > d1 + 0.001:
+				continue
+			var from := maxf(ra_d, d0) + sweep_gap
+			var to := minf(rb_d, d1) - sweep_gap
+			if to - from < 0.01:
+				continue
+			var row: Array = []          # [pos, away, along, drop]
+			for d: float in ds:
+				if d < from - 0.001 or d > to + 0.001:
+					continue
+				row.append(d)
+			if row.is_empty() or absf(row[0] - from) > 0.001:
+				row.push_front(from)
+			if absf(row[row.size() - 1] - to) > 0.001:
+				row.append(to)
+			var pts: Array = []
+			for d: float in row:
+				var ra := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
+				var e := INF
+				if down_a:
+					e = minf(e, d - ra_d)
+				if down_b:
+					e = minf(e, rb_d - d)
+				var drop := 0.0 if end_len <= 0.0 else (1.0 - clampf(e / end_len, 0.0, 1.0)) * (top + 0.05)
+				pts.append([ra[0], ra[1], drop, d])
+			_sweep_mesh(m, pts, profile, col)
+			if not posts.is_empty():
+				_sweep_posts(m, pts, posts, st, reach, s, paved, kerb_w, kerb_h, deck, off)
+			if keep_sweeps:
+				sweeps_made.append({"id": str(spec["id"]), "a": pts[0][0] + off, "b": pts[pts.size() - 1][0] + off,
+					"drop_a": pts[0][2], "drop_b": pts[pts.size() - 1][2], "samples": pts.size(), "side": s, "name": str(p["name"])})
+
+
+# The profile (each [across, up], across away from the road) swept along the row: a band of
+# two triangles for each of the profile's edges between each two samples, closed round.
+func _sweep_mesh(m: Dictionary, pts: Array, profile: Array, col: Color) -> void:
+	var count := profile.size()
+	var area := 0.0
+	for i in count:
+		var p0: Array = profile[i]
+		var p1: Array = profile[(i + 1) % count]
+		area += float(p0[0]) * float(p1[1]) - float(p1[0]) * float(p0[1])
+	var turn := 1.0 if area > 0.0 else -1.0        # (which side of each edge is outside)
+	for j in range(1, pts.size()):
+		var A: Array = pts[j - 1]
+		var B: Array = pts[j]
+		for i in count:
+			var q0: Array = profile[i]
+			var q1: Array = profile[(i + 1) % count]
+			var da := float(q1[0]) - float(q0[0])
+			var du := float(q1[1]) - float(q0[1])
+			var out2 := Vector2(du, -da).normalized() * turn
+			var a0: Vector3 = A[0] + A[1] * float(q0[0]) + Vector3.UP * (float(q0[1]) - float(A[2]))
+			var a1: Vector3 = A[0] + A[1] * float(q1[0]) + Vector3.UP * (float(q1[1]) - float(A[2]))
+			var b0: Vector3 = B[0] + B[1] * float(q0[0]) + Vector3.UP * (float(q0[1]) - float(B[2]))
+			var b1: Vector3 = B[0] + B[1] * float(q1[0]) + Vector3.UP * (float(q1[1]) - float(B[2]))
+			var na: Vector3 = ((A[1] as Vector3) * out2.x + Vector3.UP * out2.y).normalized()
+			var nb: Vector3 = ((B[1] as Vector3) * out2.x + Vector3.UP * out2.y).normalized()
+			# (wound as _quad winds, so the face toward its normal is the front: a two-sided
+			# material turns a back face's normal round, and the median wall was drawn dark)
+			if (b1 - a0).cross(a1 - a0).dot(na + nb) >= 0.0:
+				m["v"].append_array(PackedVector3Array([a0, a1, b1, a0, b1, b0]))
+				m["n"].append_array(PackedVector3Array([na, na, nb, na, nb, nb]))
+			else:
+				m["v"].append_array(PackedVector3Array([a0, b1, a1, a0, b0, b1]))
+				m["n"].append_array(PackedVector3Array([na, nb, na, na, nb, nb]))
+			for k in 6:
+				m["c"].append(col)
+
+
+# The posts: a box every posts.every metres of the stretch (the same places in every square),
+# behind the rail, from posts.sink below the land to its height less the run's drop there.
+func _sweep_posts(m: Dictionary, pts: Array, posts: Dictionary, st: Array, reach: float, s: float, paved: float, kerb_w: float, kerb_h: float, deck: bool, off: Vector3) -> void:
+	var every := maxf(0.5, float(posts.get("every", 2.0)))
+	var size: Array = posts.get("size", [0.1, 0.15])
+	var height := float(posts.get("height", 0.7))
+	var sink := float(posts.get("sink", 0.3))
+	var behind := float(posts.get("back", 0.1))
+	var col := Color.from_string(str(posts.get("color", "#8c9094")), Color.GRAY)
+	var from: float = pts[0][3]
+	var to: float = pts[pts.size() - 1][3]
+	var d := ceilf(from / every) * every
+	while d < to - 0.001:
+		var j := 1
+		while j < pts.size() - 1 and float(pts[j][3]) < d:
+			j += 1
+		var f := clampf((d - float(pts[j - 1][3])) / maxf(0.0001, float(pts[j][3]) - float(pts[j - 1][3])), 0.0, 1.0)
+		var drop := lerpf(float(pts[j - 1][2]), float(pts[j][2]), f)
+		var h := height - drop
+		if h > 0.15:
+			var ra := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
+			var away: Vector3 = ra[1]
+			var along := away.cross(Vector3.UP).normalized()
+			var c: Vector3 = ra[0] + away * behind
+			var hx := float(size[0]) * 0.5
+			var hz := float(size[1]) * 0.5
+			var y0 := -sink
+			var corners: Array = [c - away * hx - along * hz, c + away * hx - along * hz, c + away * hx + along * hz, c - away * hx + along * hz]
+			for i in 4:
+				var p0: Vector3 = corners[i]
+				var p1: Vector3 = corners[(i + 1) % 4]
+				var nrm := ((p0 + p1) * 0.5 - c).normalized()
+				var v := [p0 + Vector3.UP * y0, p1 + Vector3.UP * y0, p1 + Vector3.UP * h, p0 + Vector3.UP * h]
+				m["v"].append_array(PackedVector3Array([v[0], v[1], v[2], v[0], v[2], v[3]]))
+				for k in 6:
+					m["n"].append(nrm)
+					m["c"].append(col)
+			var t := [corners[0] + Vector3.UP * h, corners[1] + Vector3.UP * h, corners[2] + Vector3.UP * h, corners[3] + Vector3.UP * h]
+			m["v"].append_array(PackedVector3Array([t[0], t[1], t[2], t[0], t[2], t[3]]))
+			for k in 6:
+				m["n"].append(Vector3.UP)
+				m["c"].append(col)
+		d += every
 
 
 func _finish_lamps(job: Dictionary) -> void:

@@ -4,5 +4,13 @@
   "model": "models/crash_barrier.glb",
   "share": 0,
   "tilts": 4.0,
-  "solid": [ {"size": [4.0, 0.75, 0.3], "pos": [0, 0.375, -0.05]} ]
+  "solid": [ {"size": [4.0, 0.75, 0.3], "pos": [0, 0.375, -0.05]} ],
+  "sweep": {
+    "_about": "Item 236: along a way (mods/base/ways/ways_look.json's 'pieces') this kind is drawn as one run, not as 4 m copies of its model: 'profile' (each [metres across, + away from the road; metres up], round the rail's section, the model's own) swept along the way's curve, a sample every 'step' metres, following the land; 'posts' every 'every' metres, 'back' metres behind the rail's middle, 'size' [across, along], 'height' tall, 'sink' into the ground; where a run ends (a junction, the way's end, another road) its last 'end' metres are turned down into the ground. 'metal' and 'rough' are the finish. The solid above still stands every 4 m along it (core/ways.gd _sweep_rail). Take 'sweep' out and the model is laid in pieces again.",
+    "profile": [[-0.05, 0.42], [-0.08, 0.47], [-0.03, 0.55], [-0.08, 0.63], [-0.05, 0.68], [0.05, 0.68], [0.05, 0.42]],
+    "color": "#9ea3a6", "metal": 0.5, "rough": 0.45,
+    "step": 2.0,
+    "end": 4.0,
+    "posts": { "every": 2.0, "back": 0.13, "size": [0.18, 0.12], "height": 0.74, "sink": 0.3, "color": "#8d9295" }
+  }
 }

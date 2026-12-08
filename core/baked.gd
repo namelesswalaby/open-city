@@ -478,6 +478,10 @@ static func _mat_name(city: Node, m: Material) -> String:
 		return "ways"
 	if city.ways != null and m != null and m == city.ways._pattern_material:
 		return "ways_pattern"      # (the looks' setts and slabs: core/ways_pattern.gdshader, Windows 69)
+	if city.ways != null and m != null:
+		for key: String in city.ways._rail_materials:
+			if city.ways._rail_materials[key] == m:
+				return "rails:%s" % key     # (the swept rails' finish, "metal|rough": core/ways.gd rail_material, item 236)
 	for c in city._wire_mats:
 		if city._wire_mats[c] == m:
 			return "wire:%s" % c
@@ -496,6 +500,8 @@ static func _mat_of(city: Node, name: String) -> Material:
 			city.ways._pattern_material = ShaderMaterial.new()
 			city.ways._pattern_material.shader = load("res://core/ways_pattern.gdshader")
 		return city.ways._pattern_material
+	if name.begins_with("rails:"):
+		return city.ways.rail_material(name.substr(6))
 	if name.begins_with("wire:"):
 		var c := name.substr(5)
 		if not city._wire_mats.has(c):

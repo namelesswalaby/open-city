@@ -840,6 +840,10 @@ func _ready() -> void:
 			var bd_tool: Node = load("res://tools/boards.gd").new()
 			add_child(bd_tool)
 			bd_tool.run(self)
+		elif arg == "--rail-look":       # check: the motorway's rails drawn as one run along its curve; pictures with a window (tools/rail_look.gd; item 236), then quit
+			var rl_tool: Node = load("res://tools/rail_look.gd").new()
+			add_child(rl_tool)
+			rl_tool.run(self)
 		elif arg == "--tunnel-look":     # check: the metro tunnel's look, its bays, its portal; pictures with a window (tools/tunnel_look.gd; the PC's P3), then quit
 			var tl_tool: Node = load("res://tools/tunnel_look.gd").new()
 			add_child(tl_tool)
