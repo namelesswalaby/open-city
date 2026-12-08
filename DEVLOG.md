@@ -53643,6 +53643,171 @@ questions and a backlog line.
   Claudia to queue as they stand (section 11 has their full text, files and checks).
 - Two questions for walaby, with defaults, under "Questions for walaby": voices for remarks, and money.
 
+## Windows 156 (2026-12-08 03:43): the city's history street by street: 47 neighbourhoods, who built each, and what survives (item 222)
+
+*Written by Claude, on the PC (Ada, the architect: a design and its data; no code changed).*
+
+walaby, 2026-12-07 19:28: "this is why I wanted to develop the local history first because it would
+inform how people built houses and businesses"; and: "maybe we should use fable to develop the history
+or lore". Windows 57's lore tells Fenmoot's story by district and era. This takes it down to the scale
+a builder of houses works at, so that item 221's building codes have something to stand on: a house
+keeps the rules of the day it was built, and now every part of the map has a day, a builder and a
+reason.
+
+**What changed**
+
+- **`mods/base/lore/streets.json`**, new: **47 neighbourhoods** in the 11 districts, 3 swallowed
+  villages and 4 towns of `city.json` (every one has at least one), in each place in the order they
+  were built. A neighbourhood is the part of a place that one builder laid out in one go. Each has:
+  where it is (`in`, `side`, and `by`: the roads, waters, gates and landmarks it lies against, as
+  ids the lore already has); `built` and `era`; `builder` (a kind and a name); `plan` (the kind of
+  layout); `homes` (what was built); `tore_down`; `survives` (what, from which era, in what way,
+  and why); `civic` (61 places: 14 schools, 4 libraries, 13 chapels and churches, 6 halls, 5 markets,
+  the baths, the museum, the TV station and so on, each with its year); `shops` (where they
+  cluster); `oddities` (what you see, and why); and a `story` to be read out.
+- **Three small vocabularies in the same file**, so that a code can be written against a kind and
+  not against 47 names: 14 `builder_kinds` (the state, the city, a railway, a mill owner, a
+  landowner, a speculative builder, the car company, an institution, a developer, nobody...), 21
+  `plans` (rows, a field's grid, car-line lots, villa roads, bungalow plots, an estate, slabs,
+  towers, curved streets, loops and closes, an office park, a strip, a village, left-over
+  ground...) and 10 `survivals` (as built, listed, kept its licence, split into flats, turned to
+  another use, the front only, left green, built over, boarded up, a name). Each has one line
+  saying what it means on the ground.
+- **It is a file with `"adds": true`**, the form a mod's one line of lore already has
+  (`core/lore.gd`, `added()`), so the game's reader folds it into `city.json`'s lore and **a modder
+  adds a neighbourhood, or changes one line of one, with a file of exactly the same form**. Nothing
+  in the game reads the neighbourhoods yet.
+- **`mods/base/lore/city.md`** has the page, "Street by street": the four rules that run through
+  it, then every neighbourhood under its place. **`README.md`** has the form, the five rules a
+  neighbourhood keeps, and how a mod adds one.
+
+**The history in one table** (the page has the stories)
+
+| Place | Neighbourhoods, in order: years, who, plan |
+|---|---|
+| the Circle | the Fronts 1831-46, the state, grid · Bar Lanes 1838-55, merchants on leases, grid · Ditch Walk 1908-24, the Works Board, boulevard · the Towers 1963-84, insurers and a bank, towers |
+| Statehouse Quarter | Statehouse Square 1831-52, the state · Clerks' Rows 1840-55, the state's contractor, rows |
+| the Yards | Depot Side 1856-71, the railway, rows · Garrow's Rows 1862-85, a mill owner, rows · the Staithes 1870-1900, the Dock Board, tenements · Under the Trestle 1977-86, nobody, left-over |
+| Eastfield | Carters' End 1856-72, carters, along the road · Pellam's Field 1868-84, a landowner, field grid · Vasey's Field 1876-95, landowners, field grid · Kiln Court 1971-76, the housing office, slabs |
+| Northcar | Gaol Side 1878-1900, the prison board, grounds · Car Barn 1926-34, the car company, car-line lots · Ground End 1935-50, the car company then small builders |
+| College Hill | the Halls 1927-39, the college, grounds · the Limes 1928-46, villa builders, villa roads · Fenceside 1969-75, the road authority, left-over |
+| Lowside | Infirmary Fields 1861-90, the governors, grounds · the Plots 1927-41, Dace and Orm, bungalow plots · Bank Foot 1977-86, the road authority, left-over |
+| the Oval | the Course 1929-34, a racing club, grounds · the Allotments 1931-50, the city, left-over |
+| Wendbank | the Rest 1909-15, the Works Board, grounds (cemetery and meadows) · Highway Estate 1952-61, the housing office, estate · Ferry Heights 1963-72, the housing office, slabs |
+| Lakegate | the Rise 1874-1904, mill owners and merchants, villas · Lakegate Park 1955-68, Harbold Estates, curved streets · the Fairways 1973-79, Brandel Homes, loops · Lakegate Cross 1976-85, several, office park |
+| the Strips | the Roadsides 1930-86, lot buyers, along the roads · the Motel Mile 1951-75, lot buyers, strip |
+| Pennow, Coldacre, Sallet | Pennow Green 1800-30 · Coldacre Green 1795-1830 · Sallet 1805-30: villages |
+| Tolvermill | the Mill 1800-25, the miller · the Green 1815-60, the farms |
+| Damhead | Upper Street 1795-1830, the old town · the Camp 1908-13, the dam's builders, camp rows · the Promenade 1927-40, hoteliers |
+| Stanehollow | the Cross 1795-1840, quarrymen · Station Street 1856-80, the stone company, rows · the Old Hole 1961-68, a motor club |
+| Oxgate | the Street 1795-1850, farmers and dealers, market street · Yard End 1921-68, the co-operative |
+
+**What it gives the building codes (item 221)**
+
+- **Why an old building stands under a new rule: four reasons, each with a date**, so that
+  grandfathering is not a dice roll. The **Flood Rule of 1908** (no house below the mark of 1906
+  outside a levee: the Wend meadows, the infirmary's raised door, the bungalows on piers). The
+  **Quarter Rule of 1921** (the Statehouse Quarter frozen, so its terraces were split into flats).
+  The **landowners' covenants** of the railway years (a shop only on a corner: the corner shops and
+  row-end pubs, which keep their licence while they never shut for a year). **The list**, begun in
+  1962 (a listed building may not be pulled down: a chapel, a chimney, a mill owner's house).
+- **Every survival walaby named has a place, and a reason**: a mill turned to apartments (Garrow's
+  No. 2, 1981, half sold; No. 1 boarded); a big house split into flats (the Rise, the Limes, the
+  Clerks' Rows); a corner shop that kept its licence (Dunmore's, alone on the grass among Kiln
+  Court's slabs); a park nobody dared build on (the Widow's Field, left by will "for as long as a
+  cow is kept on it"; the Wend meadows, by the Flood Rule); a golf course that failed and became a
+  loop of houses (the Lake Links, 1928 to 1971, now the Fairways, its clubhouse the only pub in a
+  tract zoned for houses alone).
+- **What he and the playtester asked for on the call, and where the history puts it**: a library
+  (Central on Ditch Walk, 1912; Northcar's, the car company's gift; the Precinct's; the college's);
+  schools (14, one to a neighbourhood that had children, each of its own era); a TV station (Moot
+  Television, in the car company's old head office on Ditch Walk, a mast on its roof); downtown
+  flats of 2 to 4 storeys (the Fronts: the leases required a dwelling over every shop) and parking
+  structures (the Towers: a whole block is a car deck, because the slump of 1974 took the tower);
+  parks made one (the Widow's Field, the Rest, the Loop, the greens); curving 70s subdivisions
+  (Lakegate Park, the Fairways); houses out in the country (the Roadsides); and **not nine stores
+  in a row**: every neighbourhood says where its shops are, and in most the answer is a corner, a
+  row at an old car stop, or none.
+- **How the generator can know a square's era**: a square is in a district (Iteration 185), and a
+  district's neighbourhoods say `side` and `by`. The fill gives each neighbourhood the squares of
+  its district on that side, nearest what it lies by. That mapping is item 221's to write down; the
+  data for it is here.
+
+**What I kept, and what I added**
+
+- **No id, name or year of `city.json` is changed.** `streets.json` adds keys; it has no
+  `districts` or `towns`, so the names the game shows are the same.
+- **Damhead is older than its dam** (an addition, to mend a gap): the lore had it as one of the
+  Four Towns of 1795, with Lake Road built to it in 1802, and also as "a work camp that became a
+  resort", built by a dam of the Works years. Both stand now: the old town was named for a
+  fuller's mill dam at the valley's head; the great dam drowned its lower street in 1913; the
+  builders' camp beside it became the resort. `city.json`'s own line for Damhead is left as it was.
+- **New dates, none against the eras**: the cars stopped in 1955; the Little Water of 1947 (the
+  pumps failed for two days; Lowside's bungalows were raised after it); the slump of 1974; the
+  college founded in 1927; the Collar's ground cleared at the Yards in 1976 and at College Hill in
+  1971 (inside its 1968 to 1979).
+- **Sedge General is in no neighbourhood**: it is a landmark with its own place by the Collar, and
+  I did not want to guess which district's squares that place falls in.
+
+**Verified**
+
+- **A check of the data, run by a script in the scratchpad** (its rules are the README's five):
+  `neighbourhoods 47 in 18 of 18 places; survivals 68, civic places 61, oddities 47`; `builder kinds
+  used 14 of 14; plans used 21 of 21; survival kinds used 10 of 10`; `STREETS: PASS`. It checks that
+  every `in`, `by`, `era`, `plan`, builder kind, survival kind and civic `place` is an id that
+  exists, that the years are in order and in the right era, and that each place's neighbourhoods
+  are in building order.
+- **It can fail, and did.** Its first run on what I had written found three faults: Wendbank's and
+  the Strips' neighbourhoods were out of building order (mended: moved), and the Glass Arcade of
+  1887 was refused as "later than its neighbourhood was built". That last was the check's fault,
+  and it got **looser**: a survival's `from` must now be an era, no more, because a later addition
+  to an old street can be the thing that survives. With four faults planted (a district that does
+  not exist, years backwards, a plan that does not exist, a road the lore does not know) it said
+  `STREETS: FAIL (6)`, naming each.
+- `python tools/check_lines.py`: `CHECK_LINES: PASS (2 lines on region.json, 0 failed)`: it reads
+  every file in the lore folder and passes over an `"adds"` file, as written.
+- `python tools/mod_docs.py`: nothing about the lore; its one FAIL is the trains' README's seven
+  keys, as before this change (Windows 155 says so too).
+
+**Not verified, and what is short**
+
+- **The game was not started: this session may not start Godot** (the architect's tool list
+  refused it, and I did not go round it). So the load check (389 `DUMP` lines) and `--lore` and
+  `tools/mod.py` are **owed on this build**; the sweep runs all three, and it is asked for under
+  "Back to Claudia". Why I expect them to pass, from reading and not from a run: the loader takes
+  any JSON object in the folder (`core/mod_loader.gd`, `data()`); `core/lore.gd`'s `read()` keeps an
+  `"adds"` file aside and folds it in with `added()`, which for a key `city.json` does not have
+  (`neighbourhoods` and the three lists) sets it whole; the names come from `districts` and `towns`
+  only, which the new file does not have, so `--lore`'s count and a guest's digest are the same.
+  One thing does change: the merged lore's `_about` note is the new file's (a note nobody reads).
+- **The check is not in the repository**, and the page was written once from the data by the same
+  script. Hand-edit one and the other is out of step, with nothing to say so. First builder item
+  below.
+- **Where each neighbourhood is, is by the story, not measured.** `side` and `by` were written from
+  the lore and Windows 57's Parts 1, 2 and 5, not against `art/map/layout.json`'s squares. Item 221
+  or the fill may find a neighbourhood with too few squares on its side; then the side is changed
+  here, not the map bent to it.
+- **The names were not searched for.** They are made from plain words and made-up surnames
+  (Garrow, Pellam, Vasey, Harbold, Brandel, Dunmore), and none was taken from a place or a game I
+  know of; but a session cannot look them up, and some plain ones (the Rise, the Limes, the Green)
+  will be street names somewhere. walaby reads them before signs are painted.
+- **Against the bar**: the best PS2-era crime sandbox gave each district a look and a name on a
+  card, and no history a player could find. This is past that on paper only: a player sees none of
+  it until the fill builds by it and signs, the map and the radio say it.
+
+**For Claudia to queue, in order**
+
+1. [bea] **`tools/check_streets.py` and the page from the data**: the README's five rules as a
+   check ending `STREETS: PASS`, with `--break`; `--page` rewrites `city.md`'s "Street by street"
+   from `streets.json` and the check fails if the two differ; a line in `tools/sweep.json`. It reads
+   `city.json` and then every `"adds"` file for the map, in mod order, as the game does.
+2. Item 221, the building codes, as queued: its main input is now `mods/base/lore/streets.json`
+   (the kinds and plans to write a code against, the four rules for what is exempt) and the page.
+3. Later, after the fill: the neighbourhood's name under the district's on the card and on the map
+   when zoomed in (the Mac's, `core/lore.gd`), and a place's `story` when you stand at it.
+
+**Backlog**: item 222 is done. Item 221 can start. The PC's queue goes on with item 221.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -54390,6 +54555,13 @@ the full text of each is in the entry it names, and in this section's history in
   makes each night 18 or 36 real minutes and each rush 4 or 8; a half-hour play may then be all night.
   Default: the day stays 24 minutes (the rule "Day length" is in the options for anyone who wants it
   longer); the drivers came from the rule's new 16 and the raised night instead.
+
+- **The city's history, street by street: is it the city you want?** (Windows 156, item 222.) 47
+  neighbourhoods, each with a builder, years, what survives and why, are now in
+  `mods/base/lore/streets.json`; the page to read is the second half of `mods/base/lore/city.md`.
+  All of it is made up, and the building codes (item 221) and then the map's fill will be built on
+  it. Default: it stands as written and item 221 goes ahead on it; a name or a story you do not
+  like is one line to change, at any time before the fill.
 
 - **Answered by walaby that night** (his words under "walaby's direction"): firing seen by the police
   (Iteration 370), the shotgun and a car door (351), the police and someone unarmed (346): item 250;
