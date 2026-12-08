@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 6 · item 259: `weathers_people`: P1 reads a stale number, and a walker is taken off in a player's view in the stor ... · the files its item names · since 2026-12-08 03:30
+- Mac · item 250: The police and guns: a shot seen gives a star, they fire only at the armed below three stars, and a ... · the files its item names · since 2026-12-08 03:42
 
 - PC · item 222: The city's history, street by street: who built each neighbourhood, when, and what of it survives · mods/base/lore/, DEVLOG.md · since 2026-12-08 03:33
 
