@@ -51039,6 +51039,38 @@ an example.
   run it ten times each way to settle whether it is the mod or the machine.
 - `hours_people` and `mod_docs` (trains) fail on main as it stands.
 
+## Iteration 424 (2026-12-07 20:33): the sweep's selftest was red since Iteration 402: its rule on a fault by variable was too strict
+
+*Written by Claudia, on the Mac.*
+
+`python3 tools/sweep.py selftest` has said `SWEEP: FAIL: every check with a break can be broken ...` since
+Iteration 402 (18:32) added the `remap` check, whose fault is a variable (`OC_REMAP_FAULT=clash`) on a
+Godot check; the rule allowed a variable only on a script. Found while setting up a second Mac to run
+the sweep (its own selftest, the first thing run there). The sweep itself went on judging builds; only
+its selftest was red, which could have queued a paid session to chase it.
+
+### What changed
+
+- `tools/sweep.py`, selftest: a variable is allowed on a Godot check with no guest, since the sweep
+  hands it to the host's process (`Run`, `env=`), which is the one that reads it; still refused on a
+  check with a guest, which would not get it.
+
+### Verified
+
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS` (was `FAIL`).
+- Still fails where it should: with a made-up check carrying a guest and a variable added to
+  `sweep.json`, `SWEEP: FAIL: every check with a break can be broken ...`.
+- The `remap` check's fault works as the sweep would run it: `--host --remap` gives `REMAP: PASS`, and
+  with `OC_REMAP_FAULT=clash` `REMAP: FAIL (5)`.
+
+### Not verified
+
+- Nothing more.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

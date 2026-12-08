@@ -490,8 +490,9 @@ def selftest():
     check("a script's break is put after its command, and only when broken", h3 == ["python3", "tools/mod.py", "--port=7", "--break=horn"] and h4 == h3[:-1])
     h5, _ = command({"name": "e", "cmd": ["python3", "e.py"], "break": ["--break=a", ["--break=b", "--on=x"]]}, "/w", 7, "g", broken=True)
     check("a fault of several switches is put in whole", h5 == ["python3", "e.py", "--break=a", "--break=b", "--on=x"])
-    check("every check with a break can be broken: switches on a Godot check or a script, a variable only on a script",
-          all(isinstance(c.get("break", []), list) and isinstance(c.get("break_env", {}), dict) and ("cmd" in c or not c.get("break_env")) for c in checks))
+    # a variable reaches the host's Popen only, so a Godot check may carry one when it has no guest (Iteration 402's remap)
+    check("every check with a break can be broken: switches on a Godot check or a script, a variable on a script or a Godot check with no guest",
+          all(isinstance(c.get("break", []), list) and isinstance(c.get("break_env", {}), dict) and ("cmd" in c or not c.get("break_env") or not c.get("guest")) for c in checks))
     c = {"name": "x", "pass": "^X: PASS", "secs": 10}
     check("a PASS line passes", judge(c, ["a", "X: PASS (3 verdicts)"], 0, False)[0] == "PASS")
     check("no PASS line fails", judge(c, ["X: FAIL (2 of 3)"], 0, False)[0] == "FAIL")
