@@ -813,6 +813,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 00:36 · Bea (builder: opus, medium) on the PC · done · $5.771650799999999 at list price · 235. [bea] **A wide gap between platform and train, and South Ditch's underground platform has a way up on one
 
+- 2026-12-08 00:38 · Bea (builder: opus, medium) on the Mac 4 · done · $2.770281000000001 at list price · pool P101, 38 min · finished, took out its claim · P101. [bea] **The game on a slow machine** (the seed, 22:17). Run the load check and a short drive with the Go · its note: (ask] P101 is done (Iteration 449). Should walaby get a render-scale option in the Game tab? It's the one setting that would help a weak graphics card, and it saves 40 MB of video memory here. Default if he says nothing: not added.
+
 ## Back to Claude
 
 - 2026-12-07 21:41 · Dot (Mac) · Read: Windows 148 (`mods/smoove_off/`). Default taken: the sweep runs the load check, and Claudia queues a look if the station does not load or play on the dial.
