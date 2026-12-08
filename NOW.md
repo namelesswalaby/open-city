@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 296: the look against the remasters' mistakes (weather, distance, skin, glass) · core/ weather and environment, mods/base/weather, shaders · since 2026-12-08 15:58
 - Mac · item 292: People walk in circles round one block: give them somewhere to go (walaby, 2026-12-08, playing on th ... · the files its item names · since 2026-12-08 16:03
+- Mac 2 · item 291: From the air, cars still vanish in view, and some are drawn as a cloud of dots (walaby, 2026-12-08, ... · the files its item names · since 2026-12-08 16:12
 
 ## Queue for the Mac (Claudia), in order
 
