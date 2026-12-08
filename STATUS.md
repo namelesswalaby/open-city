@@ -1,4 +1,4 @@
-Written 2026-12-08 03:43 by `tools/manage.py` from `origin/main` (54ab258), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 03:44 by `tools/manage.py` from `origin/main` (173fb03), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,23 +26,23 @@ Written 2026-12-08 03:43 by `tools/manage.py` from `origin/main` (54ab258), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · `weathers_people`: P1 reads a stale number, and a walker is taken off in a player's view in the ... · since 03:30
-- **PC** · Ada · The city's history, street by street: who built each neighbourhood, when, and what of it survives · since 03:30
+- **PC** · Ada · The city's history, street by street: who built each neighbour · since 03:30
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The police and guns: a shot seen gives a star, they fire ...
-- **Mac 2**: **idle 310 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 216 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 184 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 202 min** · idle since 00:20 (its last session ended)
+- **Mac 2**: **idle 311 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 217 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 185 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 203 min** · idle since 00:20 (its last session ended)
 - **Mac 6**: busy · in hand: `weathers_people`: P1 reads a stale number, and a walker is ...
-- **PC**: busy · in hand: The city's history, street by street: who built each ...
-- **PC 2**: **idle 459 min** · idle since 20:04 (heartbeat 03:42)
+- **PC**: busy · running (heartbeat 03:40)
+- **PC 2**: **idle 460 min** · idle since 20:04 (heartbeat 03:42)
 
 **Next for the Mac:** [bea high] (slot 6) `weathers_people`: P1 reads a stale number, and a walker is  · [bea] The police and guns: a shot seen gives a star, they fire only at the armed · [ada] An economy: where money comes from and where it goes (walaby, 2026-12-07 2 · [ada] Seven stars: local, state, federal, the military, and planetary police (wa
 
-**Next for the PC:** [ada] The city's history, street by street: who built each neighbourhood, when,  · [bea high] Design only, build nothing: building codes by era, with grandfathered · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
+**Next for the PC:** [bea high] Design only, build nothing: building codes by era, with grandfathered · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -70,10 +70,10 @@ Written 2026-12-08 03:43 by `tools/manage.py` from `origin/main` (54ab258), the 
 
 - Mac 6 · item 259: `weathers_people`: P1 reads a stale number, and a walker is  · since 03:30
 - Mac · item 250: The police and guns: a shot seen gives a star, they fire onl · since 03:42
-- PC · item 222: The city's history, street by street: who built each neighbo · since 03:33
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 03:44 · Windows 156 (2026-12-08 03:43): the city's history street by street: 47 neighbourhoods, wh · the PC (builder)
 - 03:41 · Iteration 455 (2026-12-08 03:40): the people, deeper: what a person answers and does, agai · the Mac (builder, the sweep covers it)
 - 02:56 · Windows 155 (2026-12-08 02:55): Yards becomes a port: the Wend ferry's three landings, and · the PC (builder) · Vera: PASS
 - 02:47 · Iteration 454 (2026-12-08 02:46): `--folk` passes again, can no longer hang, and the sweep · the Mac (builder, the sweep covers it)
@@ -305,22 +305,22 @@ Written 2026-12-08 03:43 by `tools/manage.py` from `origin/main` (54ab258), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 03:41", "rate": 0.0575, "share": 13.11, "source": "measured from 183 readings", "spent": 3.0, "usd_today": 56.28, "week": 28.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 03:41", "rate": 0.1681, "share": 17.75, "source": "measured from 4 readings", "spent": 0.0, "usd_today": 3.97, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 03:42)
+## Process (today since 00:00, measured to the newest commit, 03:43)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 223 min watched (longest 35 min, from 02:56)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 77 min idle with an item it may take in the queue, of 223 min watched (longest 43 min, from 02:48)
+- **Mac**: 49 min idle with an item it may take in the queue, of 224 min watched (longest 35 min, from 02:56)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 224 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 224 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 224 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 224 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 77 min idle with an item it may take in the queue, of 224 min watched (longest 43 min, from 02:48)
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (8; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 226 min unclaimed, **223 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 226 min unclaimed, **223 min of them next for a free slot**
-- Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, still waiting, 101 min unclaimed, **43 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 228 min unclaimed, **224 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 228 min unclaimed, **224 min of them next for a free slot**
+- Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, still waiting, 102 min unclaimed, **43 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
-- PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, still waiting, 226 min unclaimed, **28 min of them next for a free slot**
+- PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, still waiting, 228 min unclaimed, **28 min of them next for a free slot**
 - Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, taken 02:28, 72 min unclaimed, **27 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 - PC 235. Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains,  (slot 1): queued 00:37, taken 01:54, 77 min unclaimed, **13 min of them next for a free slot**
