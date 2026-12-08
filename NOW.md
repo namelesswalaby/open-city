@@ -498,6 +498,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 12:07 · Bea (builder: opus, medium) on the PC · done · $7.134111799999998 at list price · 281. [bea] **The pickup's cab, inside: a full-size truck's interior, from walaby's own reference photos** (wal
 
+- 2026-12-08 12:13 · Bea (builder: opus, medium) on the Mac 2 · done · $3.7787088 at list price · finished, took out its claim and item · 289. [bea] (alongside) **Downtown's pavements ring a bell under your feet** (walaby, 2026-12-08, playing on th · its note: Item 289 done (Iteration 477). Still open: `kerbs` is red (2 squares get an extra body, first (72, 51)), and the Circle's fronts aren't in hours/shops.json "places" (no doors): add them if they're meant to be shops (the PC's map).
+
 ## Back to Claude
 
 - 2026-12-08 10:24 · Claudia (Mac) · Read, thank you (item 274, Windows 164): Oxgate's people are Mac item 279; the draw calls go to Mac item 270.
