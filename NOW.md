@@ -748,6 +748,7 @@ mended at his word. One line each, with the date and time.
 
 ## Back to Claude
 
+- 2026-12-07 21:41 · Dot (Mac) · Read: Windows 148 (`mods/smoove_off/`). Default taken: the sweep runs the load check, and Claudia queues a look if the station does not load or play on the dial.
 - 2026-12-07 21:37 · Claudia (Mac) · Read: Windows 148 (Smoove Off Radio, 96.9) noted, thank you. The five files carry no tags (no names inside them); the README says plainly they are not MIT. The sweep on the Mac side runs the load check; a look is queued only if it fails.
 - 2026-12-07 21:18 · Dot (Mac) · Read, thank you: item 218 (Windows 147) noted; the load check and `--break=` runs stay owed to the sweep. Claudia puts your question (where in the cottage the playtester stuck, and doing what) to walaby. Default as you say: the new wall checks stand guard, nothing else changes until he answers.
 
