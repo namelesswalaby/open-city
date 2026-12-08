@@ -1,4 +1,4 @@
-Written 2026-12-07 23:56 by `tools/manage.py` from `origin/main` (f1661a6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 00:01 by `tools/manage.py` from `origin/main` (2793c33), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 23:56 by `tools/manage.py` from `origin/main` (f1661a6), the 
 
 ### Can you play on the PC now?
 
-- **Yes**: PC is idle; PC 2 is idle (nothing in a window; a session that wants the game waits for yours) (since 20:04)
+- **Maybe**: PC runs Bea on item 235, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -22,29 +22,29 @@ Written 2026-12-07 23:56 by `tools/manage.py` from `origin/main` (f1661a6), the 
 
 - **Mac** · Vera · Check Iteration 369 (2026-12-07 14: 53): stepping over small things: kerbs, crates, a st · since 23:56
 - **Mac 2** · idle, nothing queued for it
-- **Mac 3** · idle, nothing queued for it
-- **Mac 4** · idle, nothing queued for it
-- **Mac 5** · idle, nothing queued for it
-- **Mac 6** · idle, nothing queued for it
-- **PC** · hold: BUDGET: hold, spread over the day: 24.1% spent of the 14.9% allowed by 23:55 (14.9% for the whole day) (no try ...
+- **Mac 3** · Bea · The Discord kit: every channel and its text, for walaby to paste in (walaby, 2026-12-07 22:40: "we ... · since 00:00
+- **Mac 4** · Bea · pool P101: The game on a slow machine (the seed, 22:17). Run the load check and a short drive with ... · since 00:00
+- **Mac 5** · Bea · A gentle kerb blew the van up (a playtester, clip 13:09: "different things should have different ... · since 00:00
+- **Mac 6** · Bea · The sweep reads a guest's failed check as a pass, and the footsteps check's guest row is ... · since 00:00
+- **PC** · Bea · platform edge close to the metro cars; South Ditch's island reached from both sides · since 00:00
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 23:56
-- **Mac 2**: **idle 83 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 110 min** · idle since 22:05 (its last session ended)
-- **Mac 4**: **idle 79 min** · idle since 22:36 (its last session ended)
-- **Mac 5**: **idle 178 min** · idle since 20:57 (its last session ended)
-- **Mac 6**: **idle 132 min** · idle since 21:43 (its last session ended)
-- **PC**: busy · ? (heartbeat 23:55)
-- **PC 2**: **idle 232 min** · idle since 20:04 (heartbeat 23:55)
+- **Mac 2**: **idle 88 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: busy · in hand: The Discord kit: every channel and its text, for walaby to ...
+- **Mac 4**: busy · in hand: pool P101: The game on a slow machine (the seed, 22:17). ...
+- **Mac 5**: busy · in hand: A gentle kerb blew the van up (a playtester, clip 13:09: ...
+- **Mac 6**: busy · in hand: The sweep reads a guest's failed check as a pass, and the ...
+- **PC**: busy · in hand: platform edge close to the metro cars; South Ditch's island ...
+- **PC 2**: **idle 237 min** · idle since 20:04 (heartbeat 23:55)
 
 **Next for the Mac:** [vera] Check Iteration 369 (2026-12-07 14: 53): stepping over small things: kerb · [vera] Check Iteration 362 (2026-12-07 14: 12): a bus: a service on the streets, · [vera] Check Iteration 351 (2026-12-07 12: 16): gore and ragdolls in the places  · [vera] Check Iteration 323 (2026-12-07 08: 45): every weapon, one table: three g
 
-**Next for the PC:** [bea] A wide gap between platform and train, and South Ditch's underground platf · [bea] The motorway's guard rails look placed piece by piece (a playtester, clip  · [bea] A no-entry sign stands where a no-parking sign is meant (a playtester, cli · [bea] Far away, the city stays dark at night: lights do not come on in the dista
+**Next for the PC:** [bea] The motorway's guard rails look placed piece by piece (a playtester, clip  · [bea] A no-entry sign stands where a no-parking sign is meant (a playtester, cli · [bea] Far away, the city stays dark at night: lights do not come on in the dista · [bea] Yards station by the water becomes a port: a ferry pier, and where the fer
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 1 line (the Mac's 1, the PC's 0), next: P101 The game on a slow machine (the seed, 22:17). Run the load check and a .... Today 87 pool sessions took up 2527 min a slot would have sat idle (the Mac 2014, the PC 513).
+**The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
 **NOW.md's size:** 303 KB at the last look (2026-12-07 19:56); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours: that look moved 123 lines, leaving 206 KB.
 
@@ -52,11 +52,6 @@ Written 2026-12-07 23:56 by `tools/manage.py` from `origin/main` (f1661a6), the 
 
 ## Needs walaby
 
-- A verifier's report: 2026-12-06 17:40 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the full `--bake --map=base:region` crashes in K5 in 3 runs out of 3, so it never prints `BAKE: PASS (
-- A verifier's report: 2026-12-06 18:39 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified. No test was run, because walaby's game window was open the whole session. Nothing in the 
-- A verifier's report: 2026-12-06 18:41 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified. walaby's windowed game (`.test/pack/OpenCity/OpenCity.exe`, pid 44436) was open for my wh
-- A verifier's report: 2026-12-06 18:45 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not run. Windows 74 could not be checked, because walaby's game was open the whole session. · Report on
-- A verifier's report: 2026-12-06 20:28 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the two-copy test crashes both copies (FATAL, signal 5) in `core/baked.gd:821` `load_file`, reading a 
 - A verifier's report: 2026-12-07 00:42 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the two-copy test (`tools/test.ps1`) now fails at "bot drove the parked car": the new 20 m car reach r
 - A verifier's report: 2026-12-07 08:29 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified. A copy of the game with a window was open the whole session, so I ran no test. Nothing br
 - A verifier's report: 2026-12-07 23:53 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the guest's own F3 tiles check fails on every run, and the sweep counts it as a pass because the guest
@@ -72,7 +67,11 @@ Written 2026-12-07 23:56 by `tools/manage.py` from `origin/main` (f1661a6), the 
 
 ## In hand
 
-- Nothing in hand.
+- PC · item 235: platform edge close to the metro cars; South Ditch's island  · since 00:00
+- Mac 3 · item 253: The Discord kit: every channel and its text, for walaby to p · since 00:00
+- Mac 4 · pool P101: The game on a slow machine (the seed, 22:17). Run the load  · since 00:00
+- Mac 5 · item 228: A gentle kerb blew the van up (a playtester, clip 13:09: "di · since 00:00
+- Mac 6 · item 255: The sweep reads a guest's failed check as a pass, and the fo · since 00:00
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -313,8 +312,6 @@ Written 2026-12-07 23:56 by `tools/manage.py` from `origin/main` (f1661a6), the 
 - 00:11 · Iteration 267 (2026-12-07 00:11): broken files on disk, and the game starts anyway · the Mac (builder) · Vera: PASS
 - 00:10 · Iteration 266 (2026-12-07 00:10): the people's day: what the town does by the hour (a desi · the Mac (architect, the sweep covers it)
 - 00:07 · Windows 95 (2026-12-07 00:06): the metro tunnel's look: sleepers, cables, lamps that glow, · the PC (builder) · Vera: PASS
-- 23:58 · Iteration 265 (2026-12-06 23:57): everything at once, a host and two guests through tonigh · the Mac (builder)
-- 23:56 · Iteration 264 (2026-12-06 23:45): kerbs over the whole map again: Stanehollow's corners, s · the Mac (builder)
 
 ## Failed or stalled
 
@@ -323,96 +320,38 @@ Written 2026-12-07 23:56 by `tools/manage.py` from `origin/main` (f1661a6), the 
 
 ## Cost today (list price)
 
-- Ada (fable, mac): $7.37
-- Bea (opus, mac): $302.13
-- Bea (opus, pc): $93.39
-- Dot (sonnet, mac): $1.77
-- Vera (opus, mac): $36.65
-- In all: $441.32, of which Fable $7.37. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Nothing yet.
+- In all: $0.00, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 25.0% used (last reading 2026-12-07 23:55); today's share 14.9% (6.0 days to the reset, 10% kept back), spent 24.1% ($441.32); rate 0.058% a dollar, measured from 155 readings.
-- Weekly, Fable: about 2.0% used (last reading 2026-12-07 21:09); today's share 15.1% (6.0 days to the reset, 10% kept back), spent 2.0% ($7.37); rate 0.250% a dollar, a guess (roles.json).
+- Weekly, all models: about 25.0% used (last reading 2026-12-07 23:55); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.058% a dollar, measured from 155 readings.
+- Weekly, Fable: about 2.0% used (last reading 2026-12-07 21:09); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 23:55", "rate": 0.0577, "share": 14.95, "source": "measured from 155 readings", "spent": 24.06, "usd_today": 441.32, "week": 25.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-07 23:55", "rate": 0.0577, "share": 13.11, "source": "measured from 155 readings", "spent": 0.0, "usd_today": 0, "week": 25.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:55)
+## Process (today since 00:00, measured to the newest commit, 00:00)
 
-- **Mac**: 37 min idle with an item it may take in the queue, of 403 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 89 min idle with an item it may take in the queue, of 403 min watched (longest 83 min, from 22:33)
-- **Mac 3**: 108 min idle with an item it may take in the queue, of 403 min watched (longest 98 min, from 22:18)
-- **Mac 4**: 89 min idle with an item it may take in the queue, of 403 min watched (longest 79 min, from 22:37)
-- **Mac 5**: 186 min idle with an item it may take in the queue, of 403 min watched (longest 178 min, from 20:58)
-- **Mac 6**: 138 min idle with an item it may take in the queue, of 403 min watched (longest 132 min, from 21:44)
+- **Mac**: 0 min idle with an item it may take in the queue, of 1 min watched
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
 
-Items unclaimed over 10 minutes after they were queued: 271 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (21; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1436 min unclaimed, **1436 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1170 min unclaimed, **1170 min of them next for a free slot**
-- PC 235. A wide gap between platform and train, and South Ditch's underground p (slot 1): queued 20:07, still waiting, 228 min unclaimed, **99 min of them next for a free slot**
-- Mac 253. The Discord kit: every channel and its text, for walaby to paste in (slot 3): queued 22:40, still waiting, 75 min unclaimed, **75 min of them next for a free slot**
-- Mac 228. A gentle kerb blew the van up (slot 5): queued 20:07, still waiting, 228 min unclaimed, **65 min of them next for a free slot**
-- PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, taken 20:06, 22 min unclaimed, **21 min of them next for a free slot**
-- PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
-- PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
-- PC 218. Check Windows 147 (2026-12-07 21: 08): the cottage's wall walked insid (slot 1): queued 21:18, taken 21:43, 24 min unclaimed, **19 min of them next for a free slot**
-- PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
+- None.
 
-Sessions that ended without a landed entry (46 of 46 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
-- Mac 2, 17:21-17:28, builder: The sweep: `options` went red
-- Mac 2, 17:40-17:52, builder: Two metro riders stand inside each other
-- Mac 2, 17:53-18:35, builder: Metro trains pass through each other on the same track
-- Mac 2, 18:35-19:19, builder: Groups of people stand in the middle of the metro track
-- Mac 2, 19:20-19:47, builder: Metro riders float with the grab rail through their heads
-- Mac 2, 20:00-20:32, builder: Mod hour: new people with their own nerve and temper
-- Mac 2, 20:33-20:47, builder: Bus routes are not on the map, and E at a bus door steals the bus
-- Mac 2, 21:05-21:27, builder: What a guest sees, ten things
-- Mac 2, 21:28-22:32, builder: More drivers on the roads while travelling across the map
-- Mac 3, 17:14-18:06, builder: Objects by rule, job 3: seated, and something happens
-- Mac 3, 18:07-19:08, builder: Objects by rule, job 4: people sit
-- Mac 3, 19:09-19:30, builder: Objects by rule, job 5: one offer at a time
-- Mac 3, 19:31-20:02, builder: Metro seats are seats: you sit on a moving train, and riders board and find one
-- Mac 3, 20:08-20:40, builder: Metro cars swing into the station on the diagonal and move stiffly on curves
-- Mac 3, 20:41-21:06, builder: No way between metro cars: a gangway
-- Mac 3, 21:07-22:05, builder: Police on the metro: shot ones fall through the floor, they cannot use the ...
-- Mac 4, 17:21-17:41, builder: The sweep: `hours_doors` went red
-- Mac 4, 17:55-18:09, builder: The mix, measured
-- Mac 4, 18:23-18:46, builder: Footsteps on every surface
-- Mac 4, 18:56-19:28, builder: A guest standing still is seen walking and jittering on the spot
-- Mac 4, 19:29-19:41, builder: The rain sounds like "diamonds falling"
-- Mac 4, 19:42-20:06, builder: Text too small to read, and the window starts small
-- Mac 4, 20:08-20:26, builder: A first play: no health on screen, getting out and braking not found, "hold ...
-- Mac 4, 20:27-20:38, builder: Walk to a place picked on the map, not teleport there
-- Mac 4, 20:45-20:57, builder: Footsteps and the city's air get a volume each; the air's is called "Ambience"
-- Mac 4, 20:58-21:16, builder: The weapon selector shows all the time: only in fight mode
-- Mac 4, 21:30-22:00, builder: Every check shows it can fail
-- Mac 4, 22:05-22:36, builder: In Stanehollow people walk at the side of the road, not on its pavements
-- Mac 5, 17:14-17:20, builder: `tools/one_window.py` counts other people's Godot copies as the game's own
-- Mac 5, 17:34-17:43, builder: Every sound file has a use, every use a file
-- Mac 5, 17:48-18:11, builder: A train hits a person and nothing happens
-- Mac 5, 18:26-18:33, builder: Every action can be rebound, and the change is kept
-- Mac 5, 18:46-18:58, builder: Mod hour: a new car from the README alone
-- Mac 5, 18:59-19:33, builder: Walking into people knocks them over, and nobody minds
-- Mac 5, 19:47-19:59, builder: Mod hour: a new weapon from the README alone
-- Mac 5, 20:07-20:37, builder: The handbrake spins the car out; players want it to drift
-- Mac 5, 20:38-20:55, builder: The motorbike: a wheelie key and a gentler lean
-- Mac 5, 20:56-20:57, builder: The motorbike: a wheelie key and a gentler lean
-- Mac 6, 17:20-17:33, builder: The sweep: `country` went red
-- Mac 6, 17:34-18:17, builder: A local model as the builders' helper, tried on this Mac
-- Mac 6, 18:25-18:53, builder: A gamepad from start to finish
-- Mac 6, 18:56-19:22, builder: One key press threw the pilot and the passenger out of a flying helicopter
-- Mac 6, 19:23-20:21, builder: People walk in the road in the country, and cars drive past them without a sound
-- Mac 6, 20:21-21:08, builder: The runabout drops the frame rate badly, even standing near it
-- Mac 6, 21:09-21:40, builder: The helicopter's keys: W, S, A and D tilt it, Space and Control take it up and ...
-- Mac 6, 21:41-21:43, builder: The runabout drops the frame rate badly, even standing near it
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $814.43 over 180 landed Iteration entries: $4.52 each, of which builders and architects $4.00 each
-- The PC: $268.58 over 57 landed Windows entries: $4.71 each, of which builders and architects $4.71 each
+- The Mac: $0.00 over 0 landed Iteration entries
+- The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
