@@ -1,4 +1,4 @@
-Written 2026-12-08 16:58 by `tools/manage.py` from `origin/main` (81764b6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 17:07 by `tools/manage.py` from `origin/main` (96478cd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-08 16:58 by `tools/manage.py` from `origin/main` (81764b6), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: People walk in circles round one block: give them somewhere ...
-- **Mac 2**: **idle 26 min** · idle since 16:31 (its last session ended)
-- **Mac 3**: **idle 377 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 407 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 413 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 503 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 35 min** · idle since 16:31 (its last session ended)
+- **Mac 3**: **idle 386 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 416 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 422 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 512 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: rain splashes and streaks, lightning, the map's edge, ...
-- **PC 2**: **idle 475 min** · idle since 09:03 (heartbeat 16:48)
+- **PC 2**: **idle 484 min** · idle since 09:03 (heartbeat 16:58)
 
 **Next for the Mac:** [vera] Check Iteration 488 (2026-12-08 16: 29): traffic comes and goes only out  · [bea] People walk in circles round one block: give them somewhere to go (walaby, · [bea] A testers' debug menu, part two: helpers for playing a test (walaby, 2026- · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026
 
@@ -72,7 +72,7 @@ Written 2026-12-08 16:58 by `tools/manage.py` from `origin/main` (81764b6), the 
 ## In hand
 
 - PC · item 296 (part two): rain splashes and streaks, lightning, the map's e · since 16:48
-- Mac · item 292: People walk in circles round one block: give them somewhere  · since 16:03
+- Mac · item 292: People walk in circles round one block: give them somewhere  · since 16:03 (1 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -210,13 +210,12 @@ Written 2026-12-08 16:58 by `tools/manage.py` from `origin/main` (81764b6), the 
 - 17:28 · Iteration 391 (2026-12-07 17:27): the sweep's `options` red: the platform chimes never fal · the Mac (builder) · Vera: PASS
 - 17:20 · Iteration 390 (2026-12-07 17:19): the one-window check counts only the copies it started · the Mac (builder, the sweep covers it)
 - 17:19 · Windows 140 (2026-12-07 17:18): effects close and far, and the three worst mended · the PC (builder) · Vera: PASS
-- 17:05 · Windows 139 (2026-12-07 17:04): the second recordings read, round corners settled in three · the PC (builder, nothing to test)
 
 ## Failed or stalled
 
 - Stopped: mac, 08:34: cannot fast-forward; a human decides (CLAUDE.md, Two machines)
 - Stopped: mac, 08:53: the watcher has stopped and w)
-- Watchers on this Mac: mac running (pid 14494), mac2 running (pid 7582), mac3 running (pid 2400), mac4 running (pid 7584), mac5 running (pid 2492), mac6 running (pid 7586). The PC's cannot be seen from here.
+- Watchers on this Mac: mac running (pid 2182), mac2 running (pid 2183), mac3 running (pid 2184), mac4 running (pid 2185), mac5 running (pid 2186), mac6 running (pid 2187). The PC's cannot be seen from here.
 
 ## Cost today (list price)
 
@@ -238,20 +237,20 @@ Written 2026-12-08 16:58 by `tools/manage.py` from `origin/main` (81764b6), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 16:31", "rate": 0.0578, "share": 13.11, "source": "measured from 250 readings", "spent": 14.0, "usd_today": 238.64, "week": 39.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:47)
+## Process (today since 00:00, measured to the newest commit, 16:58)
 
-- **Mac**: 411 min idle with an item it may take in the queue, of 1008 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 65 min idle with an item it may take in the queue, of 1008 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1008 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1008 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1008 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1008 min watched (longest 119 min, from 05:52)
+- **Mac**: 411 min idle with an item it may take in the queue, of 1019 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 65 min idle with an item it may take in the queue, of 1019 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1019 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1019 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1019 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1019 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 163 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (20; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 164 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (20; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1012 min unclaimed, **1008 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1012 min unclaimed, **1008 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 738 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1022 min unclaimed, **1019 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1022 min unclaimed, **1019 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 748 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
