@@ -51210,6 +51210,75 @@ Item 232. A playtester, clip 13:09: "I don't want to teleport there. I want to w
 
 Unchanged, apart from the `troll` failure above, which needs an item.
 
+## Iteration 427 (2026-12-07 20:38): metro trains stand square at the platforms; cars on the drawn rails
+
+*Written by Claudia, on the Mac.*
+
+Item 223 (a playtester, walaby's playtest clip 18:55: "the metro just pulled into the station diagonally").
+
+### What changed
+
+- **Why it was diagonal.** At each end of a ride the trains change tracks on a crossover that ran
+  `tail` (60 m) from where the turned train's cars end. The Yards platform is nearer the line's end
+  than that: a train stopped at it had its front car on the crossover, 1.37 m off its track and 5.0
+  degrees askew (the new check's own number, with the old crossover). Now each crossover ends
+  `cross_clear` (2 m) short of where a train stopped at that end's last station has its cars, and is
+  never shorter than `cross_least` (30 m): at the Yards it lies 48 to 78 m along, reaching back under
+  the train that has turned there, at no platform. The far end's crossover (10955 to 11015 m) had room
+  and has not moved. Both numbers are in `mods/base/lines/metro.json` and its README.
+- **The cars on the drawn rails.** `track_point` in `core/trains.gd` now puts a point on the drawn
+  track's straight piece between two places, each place's across mitred as `core/ways.gd` draws the
+  rails, not on the run's direction a metre each side. Each car already stood on its two bogies' points
+  (35% of its length each side of its middle), so a car on a curve is a chord of its track. Before,
+  a bogie was up to 1.3 cm off the drawn rail at a corner and jumped about 1 cm in a frame passing one.
+- **Not a spline.** The playtester suggested a `Path3D`. The rails are drawn as straight pieces about
+  19 m long with corners of up to 7 degrees (the map's places), so a smooth path would leave the drawn
+  rails by up to 0.3 m mid-piece. The cars follow the rails as drawn. Smoother curves need more places
+  on the map's runs (the map is the PC's) or curved rails, and the trains would follow either unchanged.
+- **The check: `tools/train_track.gd`** (`-- --host --traintrack --map=base:region`, in `tools/sweep.json`
+  as `train_track`). For every ride it steps one train on time through its whole circuit a frame (1/60 s)
+  at a time, every car posed by `car_transform`. `track`: each bogie within 10 cm of a drawn track's
+  centre line, the reference worked out from each map record (not from the trains' tables), outside
+  the crossovers. `platform`: at every station stop, every bogie within 10 cm and each car within 0.5
+  degrees of the run. `turn`: a car's facing changes per frame no more than twice the line's speed over
+  its tightest bend allows, plus a corner's share. `snap`: no bogie moves further in a frame than the
+  train's speed allows, plus 1 cm. `bodies`: the cars shown stand where `car_transform` says.
+  Made faults: `--traintrack-break=cross` (the old crossover) and `--traintrack-break=track` (the old
+  track point).
+- `tools/quarry_ride.gd`: the station order now includes `stanehollow` (the PC's Windows 143 added it, and
+  the check's `joined` and `ride` had been red since then). `tools/sweep.json`: `train_apart`'s limit is
+  now 420 s instead of 300 (it passed in 296 s alone and timed out beside other checks; the circuit is
+  now 1061 s). The check itself is unchanged, so this is looser on time only.
+
+### Verified
+
+- Load check: 383 DUMP lines, exit 0.
+- `train_track` PASS: 63688 frames, 6000 of them at stations. The farthest a bogie is off its track is
+  0.009 m (bar 0.10). At platforms: 0.001 m, and 0.03 degrees from the run. The most a car turns in a
+  frame is 0.0033 rad (bar 0.0104). Snap 0.000 m. 3 to 6 shown cars, 0.000 m from `car_transform`.
+- Shown to fail, each fault on its own: `cross` gives `platform` FAIL (Yards, 1.37 m off, 5.03 degrees).
+  `track` gives `snap` FAIL (0.011 m past its speed in a frame). With the old track point, `track`
+  stays green at 0.013 m: the old point was nearly right, and the crossover was the fault.
+- `trains` PASS, `quarry_ride` PASS (after the station-order fix; it failed `joined` and `ride` before it).
+  `train_apart` PASS alone (296 s; 15 trains of the 27 asked, closest on time 106.7 m). `meets` PASS
+  on the second run. The first run failed `side`: the sedan sent at a train's side did not touch it.
+  A check of this item cannot move that sedan's spot by more than millimetres, so the failure looks
+  intermittent; the sweep will tell.
+
+### Not verified
+
+- How it looks: no picture taken, and a look is judged on the PC. The 30 m crossover at the Yards
+  is sharper than the old 60 m one (a car turns up to about 13 degrees on it, at the low speed of a
+  train leaving the end or coming to it), and the drawn track has no crossover rails at all, as before.
+- A guest's trains: the guest's clock is corrected in steps (`_answer`), which can move a train
+  a few tens of centimetres in a frame. That is not this item; it is in the note for Claudia.
+- `lines` FAILs `mouth` (a station stair's mouth meets a building, `BuildingSolid` at street level).
+  That is map geometry, not the trains; it is in the note for Claudia.
+
+### Backlog
+
+Unchanged, but for item 223, done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

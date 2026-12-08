@@ -62,7 +62,9 @@ var break_seated := false          # made fault (--trainseats-break=riders, tool
 var keep_stranded := false         # tools only: tools/train_harm.gd makes a stranded rider on purpose, to see item 209's strike (the last guard) take them
 var stranded_cleared := 0          # host, for tests: people taken away because the train car they stood in was gone (item 208)
 var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
-var break_round := false            # made fault (--trainapart-break=round): trains kept apart by the round gap alone, as before item 206 (tools/train_apart.gd must FAIL)
+var break_cross := false            # made fault (--traintrack-break=cross): each end's crossover `tail` metres past the turned train, over a near station's platform, as before item 223 (tools/train_track.gd's "platform" must FAIL)
+var break_track := false            # made fault (--traintrack-break=track): a car's bogies off the run's way a metre each side, not on the drawn track, as before item 223
+var break_round := false           # made fault (--trainapart-break=round): trains kept apart by the round gap alone, as before item 206 (tools/train_apart.gd must FAIL)
 ## L8, the host's: the people standing in each train's cars, "line/n" -> [npc], made with the cars and put away with them
 var riders: Dictionary = {}
 ## L8, the host's: officers sent for a wanted rider, peer -> {line, n, station, leg, officers: [npc], at, arrive, placed (the clock)}
@@ -111,6 +113,10 @@ func _ready() -> void:
 			break_police = true
 		elif arg == "--trainapart-break=round":
 			break_round = true
+		elif arg == "--traintrack-break=cross":
+			break_cross = true
+		elif arg == "--traintrack-break=track":
+			break_track = true
 
 
 func setup(m: Node) -> void:
@@ -213,6 +219,33 @@ func circuit_of(line: Dictionary) -> Dictionary:
 		"apart": float(form.get("track_apart", 3.6)), "tail": float(form.get("tail", 60.0)), "a0": a0, "a1": a1}
 	c["z0"] = a0 + h
 	c["z1"] = a1 - h
+	# Item 223 (a playtester, 2026-12-07: "the metro just pulled into the station diagonally"): the
+	# crossover at each end ran `tail` metres from where the turned train's cars end, and the Yards
+	# platform is nearer the line's end than that, so a train stood at it across both tracks. Each
+	# crossover now ends `cross_clear` short of where a train stopped at the end's last station has its
+	# cars, and is never shorter than `cross_least` (it reaches back under the turned train if it must:
+	# that train stands at no platform). (`break_cross`, the made fault: as before.)
+	var tail: float = c["tail"]
+	var clear := float(form.get("cross_clear", 2.0))
+	var least := float(form.get("cross_least", 30.0))
+	c["c0"] = [c["z0"], c["z0"] + tail]
+	c["c1"] = [c["z1"] - tail, c["z1"]]
+	if not stops.is_empty() and not break_cross:
+		var hi0 := minf(float(c["z0"]) + tail, float(stops[0][0]) - h - clear)
+		var lo0 := maxf(maxf(hi0 - tail, minf(float(c["z0"]), hi0 - least)), 0.0)
+		c["c0"] = [lo0, maxf(hi0, lo0 + 1.0)]
+		var lo1 := maxf(float(c["z1"]) - tail, float(stops[-1][0]) + h + clear)
+		var hi1 := minf(minf(lo1 + tail, maxf(float(c["z1"]), lo1 + least)), length)
+		c["c1"] = [minf(lo1, hi1 - 1.0), hi1]
+	# The drawn rails (core/ways.gd, flat_strip): each place's across, mitred, so that a car's bogies
+	# stand on the rails the game draws, on a curve too (a car is a chord of its track).
+	var Ways = load("res://core/ways.gd")
+	var across := PackedVector3Array()
+	for e: Array in Ways.flat_strip(line["run"], 1.0, false):
+		across.append((e[1] - e[0]) * 0.5)
+	c["run"] = line["run"]
+	c["dist"] = line["dist"]
+	c["across"] = across
 	var t := 0.0
 	var out: Array = [[a0, ""]] + stops + [[a1, ""]]
 	var back: Array = out.duplicate()
@@ -401,20 +434,32 @@ func train_at(line: String, n: int, t: float = NAN, late: float = NAN) -> Dictio
 ## track, back on the left, the crossovers in the tail before each end.
 func offset_at(c: Dictionary, leg: String, x: float) -> float:
 	var half := float(c["apart"]) / 2.0
-	var tail: float = c["tail"]
+	var x0: Array = c["c0"]
+	var x1: Array = c["c1"]
 	if leg == "out":
-		return lerpf(half, -half, smoothstep(float(c["z1"]) - tail, float(c["z1"]), x))
-	return lerpf(half, -half, smoothstep(float(c["z0"]), float(c["z0"]) + tail, x))
+		return lerpf(half, -half, smoothstep(float(x1[0]), float(x1[1]), x))
+	return lerpf(half, -half, smoothstep(float(x0[0]), float(x0[1]), x))
 
 
-## The rail's floor under a leg's track at a distance along the run, in the world.
+## The rail's floor under a leg's track at a distance along the run, in the world: on the drawn
+## track's straight piece between two places, each place's across mitred as core/ways.gd draws it.
 func track_point(line: String, leg: String, x: float) -> Vector3:
 	var c: Dictionary = circuits[line]
-	var p: Vector3 = lines.place_at(line, x)
-	var q: Vector3 = lines.place_at(line, minf(x + 1.0, float(c["length"])))
-	var r: Vector3 = lines.place_at(line, maxf(x - 1.0, 0.0))
-	var f := Vector2(q.x - r.x, q.z - r.z).normalized()
-	return p + Vector3(-f.y, 0.0, f.x) * offset_at(c, leg, x)
+	var o := offset_at(c, leg, x)
+	if break_track:                     # (the made fault: as before item 223, the run's way a metre each side)
+		var p: Vector3 = lines.place_at(line, x)
+		var q: Vector3 = lines.place_at(line, minf(x + 1.0, float(c["length"])))
+		var r: Vector3 = lines.place_at(line, maxf(x - 1.0, 0.0))
+		var f := Vector2(q.x - r.x, q.z - r.z).normalized()
+		return p + Vector3(-f.y, 0.0, f.x) * o
+	var dist: PackedFloat32Array = c["dist"]
+	var run: PackedVector3Array = c["run"]
+	var ac: PackedVector3Array = c["across"]
+	x = clampf(x, 0.0, float(c["length"]))
+	var n := clampi(dist.bsearch(x, true) - 1, 0, run.size() - 2)
+	var span := dist[n + 1] - dist[n]
+	var u := 0.0 if span <= 0.0 else (x - dist[n]) / span
+	return run[n].lerp(run[n + 1], u) + ac[n].lerp(ac[n + 1], u) * o
 
 
 ## Car k's place (its floor's middle at the rail's floor) and facing (-z along the run).

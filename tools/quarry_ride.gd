@@ -30,7 +30,7 @@ extends Node
 
 const RIDE := "ditch_line"
 const BRANCH := "quarry_line"
-const ORDER := ["yards", "south_ditch", "college_hill", "stanehollow_quarry"]
+const ORDER := ["yards", "south_ditch", "college_hill", "stanehollow", "stanehollow_quarry"]      # (stanehollow: the PC's Windows 143)
 const BAR := 1.0
 const FACE := Vector2(7516.6, 5284.5)
 

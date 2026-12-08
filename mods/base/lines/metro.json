@@ -25,6 +25,8 @@
   "speed": 22.0,
   "dwell": 10.0,
   "tail": 60.0,
+  "cross_clear": 2.0,
+  "cross_least": 30.0,
   "keep_apart": 80.0,
   "let_go_apart": 100.0,
   "door_hold": 4.0,

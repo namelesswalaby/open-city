@@ -51,7 +51,9 @@ The trains:
 | `headway` | seconds | 40 | 40 | between trains (a line's own `headway` wins) |
 | `speed` | m/s | 22 | 22 | top speed (a line's own `speed` wins) |
 | `dwell` | seconds | 10 | 10 | stood at a station |
-| `tail` | metres | 60 | 60 | past the last station before turning back |
+| `tail` | metres | 60 | 60 | past the last station before turning back; the crossover from one track to the other at each end, at most this long |
+| `cross_clear` | metres | 2 | 2 | each end's crossover ends this far short of where a train stopped at that end's last station has its cars, so that it stands square to the platform (item 223) |
+| `cross_least` | metres | 30 | 30 | ... and is never shorter than this: where the station is near the end it reaches back under the train that has turned there (at no platform) |
 | `keep_apart` | metres | 80 | 80 | trains on one track keep this far apart: a train nearer the cars of one ahead of it on the track it is on or crossing onto is held (item 206) |
 | `let_go_apart` | metres | 100 | `keep_apart` | ... and let go once the gap has opened to this (more than `keep_apart`: it waits for room, not creeps a step at a time) |
 | `door_hold` | seconds | 4.0 | 4.0 | doors held open for somebody in the doorway |

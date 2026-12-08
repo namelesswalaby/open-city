@@ -832,6 +832,10 @@ func _ready() -> void:
 			var ta_tool: Node = load("res://tools/train_apart.gd").new()
 			add_child(ta_tool)
 			ta_tool.run(self)
+		elif arg == "--traintrack":      # check: every metro car's bogies on its drawn track over a whole circuit, a train at a platform square to it, no swing or snap (tools/train_track.gd; item 223), then quit
+			var tt_tool: Node = load("res://tools/train_track.gd").new()
+			add_child(tt_tool)
+			tt_tool.run(self)
 		elif arg == "--boards":          # check: the metro's boards written on the stations' own panels, readable, inside them, not over a track; pictures with a window (tools/boards.gd; the PC's P39), then quit
 			var bd_tool: Node = load("res://tools/boards.gd").new()
 			add_child(bd_tool)
