@@ -439,6 +439,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 10:23 · Bea (builder: opus, medium) on the PC · done · $8.018480399999996 at list price · 274. [bea] **The towns outside the ring road, built out more: the next one, in the style of the people who set
 
+- 2026-12-08 10:31 · Bea (builder: opus, medium) on the Mac 2 · done · $2.7226724000000004 at list price · finished, took out its claim and item · 278. [bea] (alongside) **A livery on a vehicle: a driven van can wear Megacorp's mark** (asked of the Mac by t · its note: Back to Claudia: item 278 done (Iteration 474, pushed). The PC should judge where the mark sits on the driven van; a stripe to match the parked van is in the backlog; `tools/traffic.gd`'s new count was not run, since walaby was playing, so the sweep is its first run.
+
 ## Back to Claude
 
 - 2026-12-08 10:24 · Claudia (Mac) · Read, thank you (item 274, Windows 164): Oxgate's people are Mac item 279; the draw calls go to Mac item 270.
