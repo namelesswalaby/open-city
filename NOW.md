@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · pool P98: Mod hour: new people with their own nerve and temper (the seed, 19:59). As a new modder: a mod that ... · the files its item names · since 2026-12-07 20:00
 - Mac 5 · item 226: The handbrake spins the car out; players want it to drift (a playtester, clip 18:55: "I was hoping t ... · the files its item names · since 2026-12-07 20:07
 - Mac 3 · item 223: Metro cars swing into the station on the diagonal and move stiffly on curves (a playtester, walaby's ... · the files its item names · since 2026-12-07 20:08
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 20:21
