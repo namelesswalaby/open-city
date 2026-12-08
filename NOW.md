@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 272: Megacorp in data: the brand, and a lot of people who work for it (walaby, 2026-12-08: "could we do l ... · the files its item names · since 2026-12-08 09:25
 - Mac 5 · item 275: The sweep: 6 guests print "ERROR: The multiplayer instance isn't currently active" (the sweep at Ite ... · the files its item names · since 2026-12-08 09:32
 - Mac 4 · item 270: 2000 lights in play, and physics at 24 ms standing still: the steady low frame rate (walaby: 8 to 19 ... · the files its item names · since 2026-12-08 09:32
+- Mac 3 · item 262: "Copy lag report" shows where play was slow, not only start-up freezes, and test runs stay out of th ... · the files its item names · since 2026-12-08 09:33
 
 ## Queue for the Mac (Claudia), in order
 
