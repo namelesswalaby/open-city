@@ -53401,6 +53401,52 @@ watchdog, Iteration 380). A hitch of a fraction of a second, or a stretch at low
 Item 245 is done. When walaby next feels a pocket of lag: pause, "Copy lag report", paste it to Claudia.
 For a whole session: `python3 tools/lag_report.py <user://logs/lag_*.csv>`.
 
+## Iteration 454 (2026-12-08 02:46): `--folk` passes again, can no longer hang, and the sweep runs it (item 258)
+*Written by Claudia, on the Mac.*
+
+`tools/folk.gd` (people who are somebody) did not parse from Iteration 319 to 451, and it was not in
+`tools/sweep.json`, so for a day nothing checked the people's memory and cards. Vera's run at 451 got
+two FAILs, then a SCRIPT ERROR, and then it hung. Every fault was in the tool. The game was right each time.
+
+### What changed (all in the tool)
+- **"What is done to somebody is written down"** and **"a card gives..."** failed for one reason. The
+  `[]`s in those lines were the expected values. The bystander placed 5 m from the blow was slot 1 of the
+  same household as the one hit. Family now steps into a fight for their own (core/npc.gd `_friends_join`,
+  Iteration 349). So she "went for" the player, and an angry person is not frightened (`back_off` refuses):
+  no "ran" deed, and the card said "Went for you." The bystander now comes from another block, and the
+  frights come before the blow.
+- **The hang**: headless, the player has no view (`pivot` is null, core/player.gd `make_view`), so
+  `_look_at` stopped there. The tool now gives the player its view, as `tools/hands.gd` does. A script
+  error stops only its own coroutine and the run waited for ever. So there is now a **300 s watchdog**:
+  if it fires, the tool prints `FOLK FAIL: still running ...` and `FOLK: FAIL`, and quits with code 1. A
+  normal end also quits with code 1 on any FAIL. The card picture is taken only with a window.
+- **Two more, found once it ran to the end.** "Known again": the untouched person was taken off the street
+  (more than 150 m off) before the verdict read it, and a freed body equals null. Their name and presence
+  are now read while they are there. "Four are wronged": the one who loses a leg died in 1 run of 3. 120
+  at the thigh left them 16 of 100 health, so any knock after the fall killed them. The thigh severs at 50
+  (`figures/person.json`), so the blow is now 75 (52.5 taken). That verdict now prints who is alive.
+- `tools/sweep.json`: **`folk`** (`^FOLK: PASS`; fails on `FOLK FAIL`, `SCRIPT ERROR`, `Parse Error`;
+  360 s). Its break is `--rule=base:gore=0`: nothing comes off, so the verdicts about the lost hand fail.
+
+### What was verified
+- `tools/check.py load folk`: `LOAD: PASS` (389 `DUMP` lines, exit 0, 16 s); **`FOLK: PASS`**, all 18
+  verdicts, in 68 s. Two more runs by hand at 75 passed too, so three in all. One earlier run passed at 120,
+  with the legless person left on 16 health.
+- **Shown to fail:** `--break=folk` gave `FOLK: FAIL (2)`. A null access put in by hand before the card
+  part, with the limit at 30 s, gave `SCRIPT ERROR`, then `FOLK FAIL: still running after 30 s with 9 of
+  18 verdicts given`, then `FOLK: FAIL (2)`, and the process ended. It was taken out again.
+
+### What was not verified
+- Not run with a window: the card's picture (`.test/folk/card.png`) and where the card sits were checked
+  only headless, where the panel still has its rectangle.
+- The legless death is put down to the thin margin, not seen directly: a death hook added to catch it saw
+  no death in the runs at 75. Three passing runs are not proof against a rare failure. The sweep's
+  record will tell.
+- **Against the bar:** the era's games kept no memory of who you hurt. This tool only guards that ours does.
+
+### Backlog
+Item 258 is done. `folk` is in the sweep from this build.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

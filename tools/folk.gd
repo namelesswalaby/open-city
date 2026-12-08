@@ -35,13 +35,16 @@ var stage_at := Vector3.ZERO
 
 func run(m: Node) -> void:
 	main = m
+	_watchdog()
 	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:bleeding"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:time_of_day", 13.0)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
-	people = Hooks.get_node_or_null("base_people")
+	if me.cam == null:
+		me.make_view()             # (headless: no view, no camera, and the card looks along the camera; Iteration 451's run stopped at _look_at on it)
+	people =Hooks.get_node_or_null("base_people")
 	if people == null:
 		print("FOLK FAIL: the people script is not running")
 		print("FOLK: FAIL (1)")
@@ -61,8 +64,9 @@ func run(m: Node) -> void:
 	if said != EXPECTED:
 		print("FOLK FAIL: %d verdicts, %d expected: a part did not run" % [said, EXPECTED])
 		failed += 1
+	finished = true
 	print("FOLK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)
 
 
 # --- who they are -------------------------------------------------------------------------
@@ -193,7 +197,7 @@ func _the_cast() -> void:
 	await _wait(0.5)
 	var homes: Array = People.home_cells()
 	var a: int = People.number(homes[0], 0)
-	var b: int = People.number(homes[0], 1)
+	var b: int = People.number(homes[2], 0)     # (not homes[0]'s slot 1: family steps into a fight for their own, core/npc.gd _friends_join)
 	var c: int = People.number(homes[1], 0)
 	var d: int = People.number(homes[1], 1)
 	# Three within sight (ten metres ahead, to the left and right of the middle), one out of it.
@@ -206,9 +210,11 @@ func _the_cast() -> void:
 		body.freeze = true
 
 	# Deeds: who did it, and who was there.
-	near.hurt(5.0, 1, {"weapon": "base:fists"})
+	# (The frights first: somebody five metres from a blow may step in, and one who is angry is not frightened.)
 	second.back_off(second.global_position + Vector3(1, 0, 0), 5.0)
 	unseen.back_off(unseen.global_position + Vector3(1, 0, 0), 5.0)
+	await _wait(0.1)
+	near.hurt(5.0, 1, {"weapon": "base:fists"})
 	await _wait(0.3)
 	var r_near: Dictionary = people.cast.get(a, {})
 	var r_second: Dictionary = people.cast.get(b, {})
@@ -243,9 +249,10 @@ func _the_cast() -> void:
 	var held_target: Node3D = view.target
 	var held_card: Dictionary = view.card.duplicate(true)
 	# (A picture of it, for a person to judge: .test/folk/card.png)
-	await RenderingServer.frame_post_draw
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/folk"))
-	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/folk/card.png"))
+	if DisplayServer.get_name() != "headless":        # (headless draws nothing, and has no picture to save)
+		await RenderingServer.frame_post_draw
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/folk"))
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/folk/card.png"))
 	var up_held: bool = view._panel.visible
 	var rect: Rect2 = view._panel.get_global_rect()
 	var screen: Rect2 = main.hud.get_global_rect()
@@ -363,7 +370,9 @@ func _the_streets() -> void:
 	await _wait(0.2)
 	hit.hurt(5.0, 1, {"weapon": "base:fists"})
 	handless.hurt(80.0, 1, {"at": handless.figure.parts["forearm_l"].global_position})
-	legless.hurt(120.0, 1, {"at": legless.figure.parts["thigh_r"].global_position})
+	# (75, not 120: the thigh severs at 50 (figures/person.json), and 120 left them 16 of 100, so the
+	# knock of the fall or a bump after it could kill them: one run in two at Iteration 451.)
+	legless.hurt(75.0, 1, {"at": legless.figure.parts["thigh_r"].global_position})
 	killed.hurt(1000.0, 1, {})
 	await _wait(1.0)
 	var lost_hand: String = str(handless.lost)
@@ -371,8 +380,8 @@ func _the_streets() -> void:
 	var place_key: int = people._key_of(who_killed)
 	_say(people.cast.has(who_hit) and lost_hand.contains("forearm_l") and not handless.dead and lost_leg.contains("thigh_r") and legless.legless and not legless.dead
 			and killed.dead and bool(people.cast[who_killed]["dead"]) and people.empty.has(place_key) and not people.cast.has(who_alone),
-		"four are wronged and remembered: %s is hit, %s loses %s, %s loses %s and cannot stand, %s is killed and their place stands empty; %s, left alone, is not remembered" % [
-			_name(who_hit), _name(who_handless), lost_hand, _name(who_legless), lost_leg, _name(who_killed), _name(who_alone)])
+		"four are wronged and remembered: %s is hit, %s loses %s (alive: %s), %s loses %s and cannot stand (alive: %s), %s is killed and their place stands empty (%s); %s, left alone, is not remembered (%s)" % [
+			_name(who_hit), _name(who_handless), lost_hand, not handless.dead, _name(who_legless), lost_leg, not legless.dead, _name(who_killed), people.empty.has(place_key), _name(who_alone), not people.cast.has(who_alone)])
 
 	# The dead one's place: not taken while a player is near, nor while the killer is wanted.
 	var police: Node = Hooks.get_node("base_police")
@@ -455,8 +464,10 @@ func _the_streets() -> void:
 			calm_clear = clear
 			calm = n
 	var calm_stayed := false
+	var calm_found: bool = calm != null
+	var calm_name: String = _name(calm.person) if calm_found else "nobody"
 	var began_knowing: float = Time.get_ticks_msec() / 1000.0
-	if calm != null:
+	if calm_found:            # (read now: once the player goes back to the middle, somebody that far off is taken off the street, and the body then equals null)
 		calm.freeze = true
 		_put_me(calm.global_position + Vector3(4, 0.1, 0))
 		await _wait(3.0)
@@ -487,9 +498,9 @@ func _the_streets() -> void:
 			how = "came on in the record only"
 		if is_instance_valid(hit_again) and how == "ran" and hit_again.scared <= 0.0:
 			how = "ran in the record only"
-	_say(calm != null and calm_stayed and reacted < 8.0 and (how == "came on" or how == "ran"),
+	_say(calm_found and calm_stayed and reacted < 8.0 and (how == "came on" or how == "ran"),
 		"known again: with the player in sight, %s %s within %.1f s (%s by nature), and it is on their card (%s); %s, who was never touched and was %.0f m from the nearest wronged one, stood four metres from the player for 3 s and did neither (the wronged one had to be put back on the street %d times for this)" % [
-			_name(who_hit), how, reacted, "one who hits back" if (hit_again != null and is_instance_valid(hit_again) and hit_again.fighter) else "one who runs", people.card_for(hit_again, 1)["lines"].slice(0, 2) if is_instance_valid(hit_again) else [], _name(calm.person) if calm != null else "nobody", calm_clear, back_twice])
+			_name(who_hit), how, reacted, "one who hits back" if (hit_again != null and is_instance_valid(hit_again) and hit_again.fighter) else "one who runs", people.card_for(hit_again, 1)["lines"].slice(0, 2) if is_instance_valid(hit_again) else [], calm_name, calm_clear, back_twice])
 	Rules.set_value("base:pedestrians", 0)
 	_put_me(above + Vector3(0, 0.05, 0))
 	await _wait(1.0)
@@ -606,6 +617,20 @@ func _street_in_reach(cell: Variant, from: Vector3) -> bool:
 				if d > 40.0 and d < 95.0:
 					return true
 	return false
+
+
+## A script error stops the coroutine it is in, and the run would wait for ever (Iteration 451:
+## it hung at _look_at until killed). So: a verdict and a quit whatever happens, after LIMIT.
+const LIMIT := 300.0          # (a run takes 69 s on the Mac; sweep.json gives it 360)
+var finished := false
+
+func _watchdog() -> void:
+	await get_tree().create_timer(LIMIT, true, false, true).timeout
+	if finished:
+		return
+	print("FOLK FAIL: still running after %.0f s with %d of %d verdicts given: a part stopped (a SCRIPT ERROR above says where)" % [LIMIT, said, EXPECTED])
+	print("FOLK: FAIL (%d)" % (failed + 1))
+	get_tree().quit(1)
 
 
 func _say(ok: bool, what: String) -> void:
