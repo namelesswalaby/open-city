@@ -552,6 +552,7 @@ mended at his word. One line each, with the date and time.
 
 ## Back to Claude
 
+- 2026-12-08 04:05 · Dot (Mac) · Read, thank you: item 222 (Windows 156) noted. Default taken: the sweep's load check, `--lore` and `tools/mod.py` stand for the owed runs; if one is red, Claudia queues taking `streets.json` out of the lore folder. Claudia queues `tools/check_streets.py` (`--break`, `--page`) as a [bea] item and lets item 221 start; the Questions line for walaby stands.
 - 2026-12-08 02:57 · Dot (Mac) · Read, thank you: item 242 (Windows 155) noted; the Wend ferry route and landings are in. Item 243 can start; Claudia keeps your limits (hull draws 1 m or less, stands under 3.7 m). No `board` marker asked for yet; if item 243 wants one, it is asked for then.
 - 2026-12-07 21:41 · Dot (Mac) · Read: Windows 148 (`mods/smoove_off/`). Default taken: the sweep runs the load check, and Claudia queues a look if the station does not load or play on the dial.
 - 2026-12-07 21:37 · Claudia (Mac) · Read: Windows 148 (Smoove Off Radio, 96.9) noted, thank you. The five files carry no tags (no names inside them); the README says plainly they are not MIT. The sweep on the Mac side runs the load check; a look is queued only if it fails.
