@@ -265,6 +265,7 @@
     {"name": "longdrive", "args": ["--host", "--longdrive", "--map=base:region", "--secs=60", "--longdrive-from=-5200"], "pass": "^LONGDRIVE: PASS", "weight": 2, "secs": 240, "alone": true, "break": ["--longdrive-fault"]},
 
     {"name": "bugreports_selftest", "cmd": ["python3", "tools/bug_reports.py", "--selftest"], "pass": "^BUGREPORTS: PASS", "secs": 60, "break_env": {"OC_BUGREPORTS_BREAK": "1"}},
+    {"name": "discord_changelog", "cmd": ["python3", "tools/discord_changelog.py", "--selftest"], "pass": "^DISCORD_CHANGELOG: PASS", "secs": 60, "break": ["--break"]},
     {"name": "privacy_selftest", "cmd": ["python3", "tools/privacy.py", "selftest"], "pass": "^PRIVACY: PASS", "secs": 120, "break_env": {"OC_PRIVACY_BREAK": "1"}},
     {"name": "heading_selftest", "cmd": ["python3", "tools/heading_time.py", "selftest"], "pass": "^HEADING_TIME: PASS", "secs": 120, "break_env": {"OC_HEADING_BREAK": "1"}},
     {"name": "manage_selftest", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120, "break_env": {"OC_MANAGE_BREAK": "cited"}},

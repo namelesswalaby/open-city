@@ -52570,6 +52570,32 @@ walaby, 2026-12-07 22:40: "we should just work on the discord so people have a p
 ### Backlog
 Unchanged. walaby pastes the texts in and pins them; the changelog channel waits for item 254.
 
+## Iteration 446 (2026-12-08 00:05): the changelog poster for the Discord (item 254)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-07 22:40: the changelog is a script on the Mac mini, and nothing on the mini answers the public.
+
+### What changed
+- New `tools/discord_changelog.py`: reads the `## Iteration N` and `## Windows N` headings of `DEVLOG.md` that have not been posted, makes one line each (`v0.N` or `Windows build N`, the title, a link to the commit that first held the heading) and posts them through a Discord webhook, at most 5 a message, no mentions. It only sends; it never reads Discord or `NOW.md`.
+- The webhook address is read from a file outside the repository (`~/.config/opencity/discord_changelog_webhook`) and is never printed. With no file it says so and posts nothing. `--dry-run` prints the lines and keeps no state.
+- Every line goes through `tools/privacy.py` (`findings_in_text` with the private words) first; a line that fails is not posted.
+- The headings already seen are kept in `.test/discord_changelog.json`; the first run posts only the newest 3.
+- `docs/discord/README.md` says how it runs on the mini (launchd, quiet on weekdays 9 to 17, catching up after). Not installed.
+- `tools/sweep.json`: new check `discord_changelog`.
+
+### Verified
+- `python3 tools/discord_changelog.py --selftest`: `DISCORD_CHANGELOG: PASS` (headings parsed, a private word refused, version and link in the line, Windows line, first run capped at 3, a second run posts nothing, a new heading posted once, batches of 5, no webhook file means no address).
+- With `--break` (the private words switched off) it ends `FAIL private word refused`.
+- `--dry-run` on this DEVLOG printed the lines for 0.443 to 0.445 with working commit links; a plain run with no webhook file posted nothing.
+
+### Not verified
+- No real post: there is no webhook yet. `python3 tools/check.py discord_changelog` was held (a game window was open); the selftest was run directly.
+- The launchd job is described, not written or run.
+
+### Backlog
+Claudia installs the job once walaby has made the webhook file.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
