@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 223: Metro cars swing into the station on the diagonal and move stiffly on curves (a playtester, walaby's ... · the files its item names · since 2026-12-07 20:08
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 20:21
 - Mac 4 · item 232: Walk to a place picked on the map, not teleport there (a playtester, clip 13:09: "I don't want to te ... · the files its item names · since 2026-12-07 20:27
+- PC · item 218: Stuck in a Stanehollow cottage's wall; the mill village's church has no inside · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 20:30
 
 ## Queue for the Mac (Claudia), in order
 
