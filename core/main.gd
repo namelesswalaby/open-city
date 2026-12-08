@@ -84,6 +84,7 @@ var stamina_view: StaminaView    # the stamina bar; see core/stamina_view.gd
 var hands_view: HandsView        # the combat or free hands mark; see core/hands_view.gd
 var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
 var play_info: Node              # the F3 line (frames a second, where you are) and the play log; see core/play_info.gd
+var debug_menu: Node             # the testers' debug menu (F7, a cheat) and its overlays; see core/debug_menu.gd
 var drive_hud: DriveHud          # speed, gear, the vehicle's health, handbrake, radio, while driving; see core/drive_hud.gd
 var hud_focus: HudFocus          # each part of the bottom row shown only while it is relevant; see core/hud_focus.gd
 var photo: PhotoMode             # photo mode: the HUD hidden, a camera on a leash, a picture saved; see core/photo_mode.gd
@@ -238,6 +239,8 @@ func _ready() -> void:
 	play_info.name = "PlayInfo"
 	add_child(play_info)
 	play_info.setup(self)
+	debug_menu = load("res://core/debug_menu.gd").new()   # F7, behind the cheat base:debug_menu: the testers' overlays (core/debug_menu.gd, core/debug/; item 293)
+	debug_menu.setup(self)
 	hud_focus = HudFocus.new()
 	hud_focus.setup(self)
 	photo = PhotoMode.new()
@@ -472,6 +475,10 @@ func _ready() -> void:
 			var town_day: Node = load("res://tools/town_day.gd").new()
 			add_child(town_day)
 			town_day.run(self)
+		elif arg == "--debugmenu" or arg.begins_with("--debugmenu="):   # check: the testers' debug menu and each of its overlays turned on (tools/debug_menu.gd; item 293), then quit
+			var debug_tool: Node = load("res://tools/debug_menu.gd").new()
+			add_child(debug_tool)
+			debug_tool.run(self)
 		elif arg == "--shopfronts":    # check: item 284, a shop's sign follows who runs it, Megacorp's house style or a family's own (tools/shopfronts.gd), then quit
 			var shopfronts_tool: Node = load("res://tools/shopfronts.gd").new()
 			add_child(shopfronts_tool)

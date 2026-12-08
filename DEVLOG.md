@@ -56096,6 +56096,55 @@ from this check. They grew about 3 MB a leaver here and stop at the map's size, 
 
 **Backlog.** Unchanged.
 
+## Iteration 485 (2026-12-08 14:31): a testers' debug menu, part one: five overlays that show why (item 293)
+
+*Written by Claudia, on the Mac.*
+
+walaby sent the words of a video on the testing tools a PS2-era crime game's makers left in it. We took the ideas, nothing of theirs. This is part one: a menu, and five overlays that show why something is wrong.
+
+**What changed.**
+- **The menu** (`core/debug_menu.gd`). It is off by default, behind a new cheat rule, `base:debug_menu` ("Testers' debug menu (cheat)"), the same way the map's teleport is. With the rule on, **F7** (new action `debug_menu`, listed on the every-control card) opens a small panel of toggles at the top right. F7 or Esc puts it away, and overlays that are on stay on. Turning the rule off turns every overlay off. Each overlay is its own script: every `.gd` in `core/debug/`, then in each mod's `debug/` folder. A mod adds one by dropping a file there, and a file with the same name replaces the one before it. A script gives `TITLE`, `ORDER`, `start(main)`, and optionally `panel()` (its own controls under its toggle) and `report()` (numbers for the checks). An overlay that is off is freed, and the menu has no `_process`, so with everything off nothing of it runs in a frame. `-- --debug=labels,networks` turns overlays on at the start (and the cheat, on a host).
+- **(1) Labels** (`core/debug/labels.gd`): over each walker and driver within 70 m:
+  - what they are doing: walking, standing, fleeing, after a player, watching a fight, sitting, sheltering, down, aboard;
+  - where they are going: distance and compass point, and the length of their walking loop;
+  - their mood: nerve and temper. A guest is not sent these, so its labels say "mood: the host's";
+  - how long they have stood still.
+  A traffic driver's label shows its kind (careful, hurried, steady), its next junction, whether it is at the stop line, and the traffic's own wait.
+- **(2) Networks** (`core/debug/networks.gd`): the traffic's roads (`city.roads`) and the walkers' pavement loops are drawn through walls, one colour per connected group. The biggest group gets a plain colour and every other group a bright one. Two walking loops count as joined when they come within 16 m of each other, about one street crossing. The panel gives the counts.
+- **(3) Collision** (`core/debug/collision.gd`): every shape of every body within 30 m of the player is drawn as wire, coloured by the surface `core/footsteps.gd` reads there (the same answer a step gets). The panel lists the surfaces and how many shapes each has.
+- **(4) Don't draw** (`core/debug/hide.gd`): six toggles that stop drawing a kind of thing; it still moves and collides. The kinds are people (with the far crowd), vehicles, buildings (each block's root), stand-ins (FarView, FarCountry), props (grabbable and debris) and water. "Measure each" times frames with everything drawn, then with each kind hidden in turn, and shows beside each kind what hiding it saves.
+- **(5) View distance multiplier** (`core/debug/view_distance.gd`): a slider from x0.25 to x3. It works live, on this machine only, on how far blocks are built and where the haze closes. Turning it off puts the rule's own distance back.
+- **The check, `debugmenu`** (`tools/debug_menu.gd`, in `tools/sweep.json`; a line in CONTRIBUTING.md). It runs D0 to D6 as listed there.
+
+**What was verified.**
+- **Load check:** 389 `DUMP` lines, exit 0. The new rule did not change the count.
+- **`debugmenu` passes, 22 s.**
+  - D0: off by default; an overlay is refused without the cheat; F7 is bound; the five overlays are found in order.
+  - D1: labels over 18 walkers, all 18 with doing, going, nerve, temper and waited, and over 2 drivers, both naming their junction. Examples: "walking · to 60 m N (loop 328 m) / nerve 0.71 temper 0.05 · waited 0.0 s" and "driving (base:careful) · to junction 1,0 59 m E".
+  - D2: traffic is 703 junctions in 1 group. A made island of two junctions makes 2 groups, and the island gets a colour of its own. Made walking loops 10 m apart are one group; one 500 m away is another.
+  - D3: 100 shapes drawn near the player, on 5 surfaces (stone 66, metal 19, wood 12, tiles 2, asphalt 1).
+  - D4: all 6 kinds were present (people 61, vehicles 34, buildings 110 to 168, stand-ins 1, props 277, water 3). Each was drawn not at all once hidden, and again after. "Measure each" gave every kind a number, and turning the overlay off left nothing hidden.
+  - D5: x2 built out to 1600 m against the rule's 800; off put back 800.
+  - D6: with all off, no overlay was left and the menu runs nothing each frame.
+- **The check can fail:** `--break=debugmenu` (`--debugmenu-break=gate`, the cheat on before D0 looks) gives `DEBUGMENU: FAIL (1)` on D0.
+- **The checks the new key and rule touch all pass:** `words`, `howto`, `remap`, `hints`, `options`.
+- **A finding for item 292:** in the town where play starts, **the 17 walking loops near the player are 17 groups**. No loop comes within 16 m of another, so every walker is held on its own block. That is walaby's "they just walk in circles on the same block", now shown on the screen. The traffic's network is whole (1 group).
+- **A flaw found and fixed:** the first collision query returned the land once per face, filling its 400 results with the same shape (7 shapes drawn). It now gathers bodies in rounds, leaving out those already found, and draws every shape of each.
+
+**What was not verified.**
+- **No windowed run, so nothing was looked at.** The menu's panel, the mouse, the wire and lines through walls, and the labels' size and legibility were never seen. Whether they look right is to be judged on the PC.
+- **"Frames no worse with all off"** rests on how the code is built (overlays freed, no per-frame work in the menu), not on a timed comparison in a window.
+- **The headless frame times from "measure each"** (about 7 ms, each kind saving 0.1 to 0.8 ms) mean nothing about drawing, since a headless run draws nothing. Only the plumbing is shown.
+- **No guest run:** what a guest's labels show was not tested.
+- **Collision gaps:**
+  - a body with more than one shape per owner draws each of them, but only on the host's physics;
+  - areas are left out;
+  - a wall with no collision is shown only by missing wire, with no way of finding it.
+- **Buildings toggle:** "don't draw buildings" works on each block's root, which holds its streets and ground too, so those hide as well.
+- **The load check is red once Windows 170 is in.** After rebasing onto it (and importing its new `fountain.glb`), the load check prints 389 `DUMP` lines but fails on "1 RID allocations of type ...DummyShader were leaked at exit". `origin/main` fails the same way without this commit. Before Windows 170 landed, this commit passed the load check (389, exit 0) twice. `debugmenu` still passes on top of it.
+
+**Backlog.** Item 293 part one is done. Part two waits for Claudia to queue it. Item 292 now has a picture of its fault: overlay 2 turns its check into something to look at.
+
 ## Windows 170 (2026-12-08 14:34): the Circle made downtown's park: a fountain, paths and benches, shop fronts facing it, bays on both sides
 
 *Written by Claude, on the PC.*

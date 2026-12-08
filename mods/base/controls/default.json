@@ -83,6 +83,7 @@
     "help":        { "keys": ["F1"], "pad_route": "options (Start), then Every control; Start puts the how-to-play card away" },
     "overlay":     { "keys": ["F3"], "pad_gap": "the frames and place line is for a tester at a keyboard (core/play_info.gd)" },
     "mark":        { "keys": ["F8"], "pad_gap": "a mark in the play log is for a tester at a keyboard (core/play_info.gd)" },
+    "debug_menu":  { "keys": ["F7"], "pad_gap": "the testers' debug menu is for a tester at a keyboard, with the cheat on (core/debug_menu.gd)" },
     "ui_accept":   { "buttons": ["a"], "key_route": "Enter and Space, Godot's own" },
     "ui_cancel":   { "buttons": ["b"], "key_route": "Escape, Godot's own" }
   },
@@ -272,6 +273,7 @@
       { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control", "actions": ["help", "pause"] },
       { "what": "frames a second and where you are, at the top left: on, off", "keys": "[F3]", "pad": "no button yet", "actions": ["overlay"] },
       { "what": "mark this moment in the play log (for a report: the lag at my second mark)", "keys": "[F8]", "pad": "no button yet", "actions": ["mark"] },
+      { "what": "the testers' debug menu: overlays that show why (only with the rule Testers' debug menu on)", "keys": "[F7]", "pad": "no button yet", "actions": ["debug_menu"] },
       { "what": "change any key or button: options, then the Keys tab", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] }
     ] }
   }
