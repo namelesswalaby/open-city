@@ -1,4 +1,4 @@
-Written 2026-12-08 03:14 by `tools/manage.py` from `origin/main` (f86ba71), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 03:25 by `tools/manage.py` from `origin/main` (40a0e63), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,19 +26,19 @@ Written 2026-12-08 03:14 by `tools/manage.py` from `origin/main` (f86ba71), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · hold: BUDGET: hold, spread over the day: 3.0% spent of the 2.8% allowed by 03:08 (13.1% for the whole day) (no try ...
+- **PC** · hold: BUDGET: hold, spread over the day: 3.0% spent of the 2.9% allowed by 03:18 (13.1% for the whole day) (no try ...
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: **idle 16 min** · idle since 02:57 (its last session ended)
-- **Mac 2**: **idle 281 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 187 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 155 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 173 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 26 min** · idle since 02:47 (its last session ended)
-- **PC**: busy · ? (heartbeat 03:08)
-- **PC 2**: **idle 430 min** · idle since 20:04 (heartbeat 03:11)
+- **Mac**: **idle 27 min** · idle since 02:57 (its last session ended)
+- **Mac 2**: **idle 292 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 198 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 166 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 184 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 37 min** · idle since 02:47 (its last session ended)
+- **PC**: busy · ? (heartbeat 03:18)
+- **PC 2**: **idle 441 min** · idle since 20:04 (heartbeat 03:21)
 
 **Next for the Mac:** [bea high] (slot 6) `weathers_people`: P1 reads a stale number, and a walker is  · [ada] The people, deeper: what makes the town's people feel alive, against the b · [bea] The police and guns: a shot seen gives a star, they fire only at the armed · [ada] An economy: where money comes from and where it goes (walaby, 2026-12-07 2
 
@@ -303,23 +303,25 @@ Written 2026-12-08 03:14 by `tools/manage.py` from `origin/main` (f86ba71), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 02:57", "rate": 0.0576, "share": 13.11, "source": "measured from 182 readings", "spent": 3.0, "usd_today": 52.31, "week": 28.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 03:04)
+## Process (today since 00:00, measured to the newest commit, 03:14)
 
-- **Mac**: 22 min idle with an item it may take in the queue, of 185 min watched (longest 9 min, from 02:56)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 185 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 185 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 185 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 185 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 51 min idle with an item it may take in the queue, of 185 min watched (longest 27 min, from 01:16)
+- **Mac**: 32 min idle with an item it may take in the queue, of 195 min watched (longest 19 min, from 02:56)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 195 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 195 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 195 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 195 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 61 min idle with an item it may take in the queue, of 195 min watched (longest 27 min, from 01:16)
 
-Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (8; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 188 min unclaimed, **185 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 188 min unclaimed, **185 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 199 min unclaimed, **195 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 199 min unclaimed, **195 min of them next for a free slot**
 - Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, taken 02:28, 72 min unclaimed, **27 min of them next for a free slot**
+- Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, still waiting, 73 min unclaimed, **27 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
-- Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, still waiting, 63 min unclaimed, **17 min of them next for a free slot**
+- Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, still waiting, 199 min unclaimed, **19 min of them next for a free slot**
 - PC 235. Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains,  (slot 1): queued 00:37, taken 01:54, 77 min unclaimed, **13 min of them next for a free slot**
+- PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, still waiting, 199 min unclaimed, **12 min of them next for a free slot**
 
 Sessions that ended without a landed entry (9 of 9 builder and architect sessions on the Mac):
 
