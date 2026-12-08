@@ -1,4 +1,4 @@
-Written 2026-12-08 12:27 by `tools/manage.py` from `origin/main` (9d4e97a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 12:32 by `tools/manage.py` from `origin/main` (28b4926), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-08 12:27 by `tools/manage.py` from `origin/main` (9d4e97a), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 476 (2026-12-08 10: 44): Oxgate's people: graziers and dealers, named, d · since 12:27
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · A popping sound in the helicopter (walaby, 2026-12-08, playing on the PC: "when flying the ... · since 12:13
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -31,16 +31,16 @@ Written 2026-12-08 12:27 by `tools/manage.py` from `origin/main` (9d4e97a), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 12:27
+- **Mac**: busy · idle since 12:32 (its last session ended)
 - **Mac 2**: busy · in hand: A popping sound in the helicopter (walaby, 2026-12-08, ...
-- **Mac 3**: **idle 106 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 136 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 142 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 232 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 111 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 141 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 147 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 237 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: the arterial junction (mast-arm signals, utility poles and ...
-- **PC 2**: **idle 204 min** · idle since 09:03 (heartbeat 12:19)
+- **PC 2**: **idle 209 min** · idle since 09:03 (heartbeat 12:29)
 
-**Next for the Mac:** [vera] Check Iteration 476 (2026-12-08 10: 44): Oxgate's people: graziers and de · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac:  · [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery · [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the
+**Next for the Mac:** [vera] Check Iteration 478 (2026-12-08 12: 25): the pickup check counts what its · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac:  · [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery · [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the
 
 **Next for the PC:** [bea] The arterial road's junction, from walaby's reference photo: mast-arm ligh · [bea] Megacorp's shops look like one company, the towns' shops like the families · [bea] The Circle as downtown's park: a fountain in the middle, shops all round,  · [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought 
 
@@ -48,7 +48,7 @@ Written 2026-12-08 12:27 by `tools/manage.py` from `origin/main` (9d4e97a), the 
 
 **NOW.md's size:** 307 KB at the last look (2026-12-08 07:56); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours: that look moved 144 lines, leaving 186 KB.
 
-**The sweep:** at Windows 158 (851a931), 219 of 288 passing, 132 min; **went red: `standing`, `walkabout_rain`**; also red: `aboard`, `ahead`, `airseat`, `arrive`, `blaze`, `blood`, `boards`, `bodies`, `bugreport`, `bumps_guest`, `busdoor`, `comeback`, `contributing`, `crashclasses`, `crowd_cap`, `goreplaces`, `goreswitch`, `guestsees`, `heavy`, `helland`, `hours_doors`, `hours_drunk`, `hours_keeper`, `hours_people`, `hours_police`, `hours_traffic`, `houseboat`, `jshape`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `metropeople`, `mod_docs`, `modpeople`, `modweapon`, `nightjoin`, `playinfo`, `playinfo_guest`, `policeguns`, `rain_sound`, `regen`, `sights`, `sit`, `skatenet`, `slopes`, `sound_files`, `sounds`, `station_lanes`, `sweep_selftest`, `trainharm`, `trains`, `trainseats`, `trainthrough`, `troll`, `trylist`, `twocopy`, `walkto`, `weathers_car`, `weathers_day`, `weathers_grip`, `weathers_light`, `weathers_people`, `weathers_sums`, `wheelie`, `world`; flaky (failed once, passed again): `crowd_fight`, `folk`, `longdrive`, `skate`, `station`, `weathers_bolt`; now sweeping 588feff.
+**The sweep:** at Iteration 471 (588feff), 264 of 299 passing, 147 min; **went red: `bridges`, `churn`, `folk`, `longdrive`, `quarry_station`, `town_day`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod_docs`, `playinfo_guest`, `rain_sound`, `slopes`, `sound_files`, `sounds`, `station_lanes`, `trains`, `trench`, `troll`, `trylist`, `twocopy`; flaky (failed once, passed again): `carfire`, `popin`, `station`; now sweeping e28fce6.
 
 **Where it runs:** the Mac mini (lent for business hours today); the mini has 13 GB free (the sweep stops below 8).
 
@@ -66,8 +66,12 @@ Written 2026-12-08 12:27 by `tools/manage.py` from `origin/main` (9d4e97a), the 
 
 ## Needs attention
 
-- The sweep: `standing` went red at Windows 158 (851a931), failing twice; it last passed at 72016c2, so the cause is in 72016c2..851a931. 0 lines match ^STANDING: PASS, 1 wanted; STANDING: FAIL
-- The sweep: `walkabout_rain` went red at Windows 158 (851a931), failing twice; it last passed at 72016c2, so the cause is in 72016c2..851a931. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (3)
+- The sweep: `bridges` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. 0 lines match ^BRIDGES: PASS, 1 wanted; BRIDGES: FAIL: south_bridge; south_bridge rails
+- The sweep: `churn` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. 0 lines match ^CHURN: PASS, 1 wanted; CHURN: FAIL (1) (12 guests in 293 s)
+- The sweep: `folk` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. a line it must not print: FOLK FAIL: all 43 jobs are held, in the shares the data gives (the one farthest out, Megacorp office worker, by 100%), and nobody's ...
+- The sweep: `longdrive` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. 0 lines match ^LONGDRIVE: PASS, 1 wanted; LONGDRIVE: FAIL (1): D1 the city's step
+- The sweep: `quarry_station` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. 0 lines match ^QUARRY_STATION: PASS, 1 wanted; QUARRY_STATION: FAIL: town_way
+- The sweep: `town_day` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. a line it must not print: ERROR: 3 resources still in use at exit (run with --verbose for details).
 
 ## In hand
 
@@ -80,7 +84,7 @@ Written 2026-12-08 12:27 by `tools/manage.py` from `origin/main` (9d4e97a), the 
 - 12:12 · Iteration 477 (2026-12-08 12:11): no bell under your feet downtown: an avenue's footway st · the Mac (builder) · Vera: PASS
 - 12:06 · Windows 167 (2026-12-08 12:05): the pickup's cab, inside: a full-size truck's dash, cluste · the PC (builder) · **Vera: FAIL**
 - 11:35 · Windows 166 (2026-12-08 11:24): the old city in its quarry stone: the Circle's fronts, Sta · the PC (builder) · Vera: PASS
-- 10:44 · Iteration 476 (2026-12-08 10:44): Oxgate's people: graziers and dealers, named, dressed an · the Mac (builder)
+- 10:44 · Iteration 476 (2026-12-08 10:44): Oxgate's people: graziers and dealers, named, dressed an · the Mac (builder) · Vera: PASS
 - 10:40 · Iteration 475 (2026-12-08 10:39): Oxgate's draw calls on the Mac: merging a block's houses · the Mac (builder)
 - 10:33 · Windows 165 (2026-12-08 10:34): Megacorp's beginning: the Merrocks, two brothers and a qua · the PC (builder) · Vera: PASS
 - 10:30 · Iteration 474 (2026-12-08 10:29): a van can wear Megacorp's livery, and some of traffic's  · the Mac (builder)
@@ -244,7 +248,6 @@ Written 2026-12-08 12:27 by `tools/manage.py` from `origin/main` (9d4e97a), the 
 - 13:07 · Iteration 355 (2026-12-07 12:59): the water against the bar in the region's own waters: ou · the Mac (builder) · Vera: checked (no verdict line)
 - 12:50 · Iteration 354 (2026-12-07 12:50): the crash-class test runs on the airport's runway, on re · the Mac (builder, the sweep covers it)
 - 12:47 · Windows 127 (2026-12-07 12:46): ten places at night against the bar, and the worst three m · the PC (builder) · Vera: PASS
-- 12:28 · Iteration 353 (2026-12-07 12:26): people wear what the place, the hour and the weather say · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -261,31 +264,31 @@ Written 2026-12-08 12:27 by `tools/manage.py` from `origin/main` (9d4e97a), the 
 - Bea (sonnet, mac): $2.89
 - Bea (sonnet, pc): $0.51
 - Dot (sonnet, mac): $0.88
-- Vera (opus, mac): $14.63
-- In all: $169.21, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $15.17
+- In all: $169.75, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 36.0% used (last reading 2026-12-08 12:26); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 11.0% ($169.21); rate 0.058% a dollar, measured from 223 readings.
+- Weekly, all models: about 36.0% used (last reading 2026-12-08 12:32); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 11.0% ($169.75); rate 0.058% a dollar, measured from 224 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 2.0% ($14.56); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 12:26", "rate": 0.0578, "share": 13.11, "source": "measured from 223 readings", "spent": 11.0, "usd_today": 169.21, "week": 36.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 12:32", "rate": 0.0578, "share": 13.11, "source": "measured from 224 readings", "spent": 11.0, "usd_today": 169.75, "week": 36.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:26)
+## Process (today since 00:00, measured to the newest commit, 12:27)
 
-- **Mac**: 398 min idle with an item it may take in the queue, of 747 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 61 min idle with an item it may take in the queue, of 747 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 747 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 747 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 747 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 747 min watched (longest 119 min, from 05:52)
+- **Mac**: 399 min idle with an item it may take in the queue, of 748 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 61 min idle with an item it may take in the queue, of 748 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 748 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 748 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 748 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 748 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 146 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 750 min unclaimed, **747 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 750 min unclaimed, **747 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 476 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 751 min unclaimed, **748 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 751 min unclaimed, **748 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 477 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
