@@ -52315,14 +52315,14 @@ window, the four town pictures were saved, then a SCRIPT ERROR and the run never
 
 ### What changed
 
-- **The fault** (`tools/quarry_station.gd`). Reproduced with a window before the mend: `SCRIPT ERROR: Cannot
-  call method 'is_inside_tree' on a previously freed instance`, now at line 192 (434 when Vera saw it; the
-  file has grown since). The village's pictures move the player 300 m south, the quarry halt's square streams
+- **Two faults of one kind** (`tools/quarry_station.gd`). Line 434 as Vera ran it (Windows 143's file) put
+  back a HUD layer after the village's pictures, one that had been freed while hidden. Reproduced with a
+  window today, before the mend, the next one: `SCRIPT ERROR: Cannot call method 'is_inside_tree' on a
+  previously freed instance` at line 192. The village's pictures move the player 300 m south, the quarry halt's square streams
   out and its node is freed; the run then asked that freed node whether it was in the tree before taking the
   halt's pictures. A SCRIPT ERROR stops a coroutine dead, so `_end()` was never reached. Every such question
   now asks `is_instance_valid` first: the halt's node before its pictures and in the `drift` verdict, the
-  Drift node, the player moved for each picture, and each HUD layer put back after the pictures (the
-  pattern that was at line 434: a layer freed while hidden).
+  Drift node, the player moved for each picture, and each HUD layer put back after the pictures.
 - **A failed picture is a FAIL line**: `_shot()` takes and saves each one; one that cannot be taken or saved
   says `QUARRY_STATION picture_<name>: FAILED.` and the run goes on. `--quarrystation-break=picture` makes
   every one fail.
