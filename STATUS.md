@@ -1,4 +1,4 @@
-Written 2026-12-08 01:44 by `tools/manage.py` from `origin/main` (fa14ad5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 01:48 by `tools/manage.py` from `origin/main` (a5e98f5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 01:44 by `tools/manage.py` from `origin/main` (fa14ad5), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 232, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 235, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -20,25 +20,25 @@ Written 2026-12-08 01:44 by `tools/manage.py` from `origin/main` (fa14ad5), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 318 (2026-12-07 08: 11): weather WS7: lightning, the same strikes on hos · since 01:41
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · The bus hits cars, and `--bus-break=air` does not make its check fail (Vera, 2026-12-08 01:14, on ... · since 01:42
-- **PC** · Vera · Check Windows 152 (2026-12-08 01: 17): the motorway's guard r · since 01:20
+- **PC** · Vera · Check Windows 151 (2026-12-08 00: 34): the platforms meet the · since 01:44
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 01:41
-- **Mac 2**: **idle 191 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 97 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 65 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 83 min** · idle since 00:20 (its last session ended)
+- **Mac**: busy · idle since 01:47 (its last session ended)
+- **Mac 2**: **idle 195 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 101 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 69 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 87 min** · idle since 00:20 (its last session ended)
 - **Mac 6**: busy · in hand: The bus hits cars, and `--bus-break=air` does not make its ...
-- **PC**: busy · running (heartbeat 01:41)
-- **PC 2**: **idle 340 min** · idle since 20:04 (heartbeat 01:39)
+- **PC**: busy · running (heartbeat 01:44)
+- **PC 2**: **idle 344 min** · idle since 20:04 (heartbeat 01:39)
 
 **Next for the Mac:** [vera] Check Iteration 318 (2026-12-07 08: 11): weather WS7: lightning, the same · [vera] Check Iteration 310 (2026-12-07 07: 24): a world saved and read back keep · [vera] Check Iteration 309 (2026-12-07 07: 19): weather WS5: people: fewer on fo · [vera] Check Iteration 308 (2026-12-07 07: 04): weather WS3: the keeper, the lig
 
@@ -55,7 +55,6 @@ Written 2026-12-08 01:44 by `tools/manage.py` from `origin/main` (fa14ad5), the 
 - A verifier's report: 2026-12-07 00:42 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the two-copy test (`tools/test.ps1`) now fails at "bot drove the parked car": the new 20 m car reach r
 - A verifier's report: 2026-12-07 08:29 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified. A copy of the game with a window was open the whole session, so I ran no test. Nothing br
 - A verifier's report: 2026-12-08 01:14 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: `bus` fails in 2 of 2 full runs because the bus hits a car, and the new check misses its own made faul
-- A verifier's report: 2026-12-08 01:41 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: tools/folk.gd, which this build changed, does not parse. It uses `far_near_only` at line 142 but decla
 
 ## Needs Claudia
 
@@ -72,6 +71,7 @@ Written 2026-12-08 01:44 by `tools/manage.py` from `origin/main` (fa14ad5), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 01:47 · Iteration 451 (2026-12-08 01:47): `tools/folk.gd` parses again, and what it finds is queue · the Mac (builder, the sweep covers it)
 - 01:18 · Windows 152 (2026-12-08 01:17): the motorway's guard rails are one run along the road (ite · the PC (builder) · Vera: PASS
 - 01:02 · Iteration 450 (2026-12-08 01:01): people waiting for the bus were put 9 m up and fell besi · the Mac (builder) · **Vera: FAIL**
 - 00:37 · Iteration 449 (2026-12-08 00:37): the game on a slow machine: what the options save, and t · the Mac (builder) · Vera: PASS
@@ -288,7 +288,6 @@ Written 2026-12-08 01:44 by `tools/manage.py` from `origin/main` (fa14ad5), the 
 - 01:56 · Iteration 291 (2026-12-07 01:55): weather WS1: the day's number and the seed · the Mac (builder) · Vera: PASS
 - 01:54 · Iteration 290 (2026-12-07 01:52): falls, drowning and a car's burst, measured against the  · the Mac (builder) · Vera: PASS
 - 01:52 · Iteration 289 (2026-12-07 01:51): the people's day T8b: a keeper in a shop, breaking in, a · the Mac (builder) · Vera: PASS
-- 01:45 · Windows 100 (2026-12-07 01:44): the metro's quarry branch on the map, and Stanehollow Quar · the PC (builder)
 
 ## Failed or stalled
 
@@ -300,31 +299,31 @@ Written 2026-12-08 01:44 by `tools/manage.py` from `origin/main` (fa14ad5), the 
 - Bea (opus, mac): $11.47
 - Bea (opus, pc): $10.50
 - Bea (sonnet, mac): $0.80
-- Vera (opus, mac): $5.97
-- In all: $28.75, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $6.46
+- In all: $29.23, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 27.0% used (last reading 2026-12-08 01:41); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 2.0% ($28.75); rate 0.058% a dollar, measured from 172 readings.
+- Weekly, all models: about 27.0% used (last reading 2026-12-08 01:47); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 2.0% ($29.23); rate 0.058% a dollar, measured from 173 readings.
 - Weekly, Fable: about 2.0% used (last reading 2026-12-07 21:09); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 01:41", "rate": 0.0578, "share": 13.11, "source": "measured from 172 readings", "spent": 2.0, "usd_today": 28.75, "week": 27.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 01:47", "rate": 0.0578, "share": 13.11, "source": "measured from 173 readings", "spent": 2.0, "usd_today": 29.23, "week": 27.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:43)
+## Process (today since 00:00, measured to the newest commit, 01:47)
 
-- **Mac**: 9 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:08)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 104 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 33 min idle with an item it may take in the queue, of 104 min watched (longest 27 min, from 01:16)
+- **Mac**: 9 min idle with an item it may take in the queue, of 108 min watched (longest 1 min, from 00:08)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 108 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 108 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 108 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 108 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 33 min idle with an item it may take in the queue, of 108 min watched (longest 27 min, from 01:16)
 
 Items unclaimed over 10 minutes after they were queued: 37 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 107 min unclaimed, **104 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 107 min unclaimed, **104 min of them next for a free slot**
-- Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, still waiting, 27 min unclaimed, **27 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 111 min unclaimed, **108 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 111 min unclaimed, **108 min of them next for a free slot**
+- Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, still waiting, 31 min unclaimed, **27 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
@@ -338,7 +337,7 @@ Sessions that ended without a landed entry (6 of 6 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $18.25 over 6 landed Iteration entries: $3.04 each, of which builders and architects $2.05 each
+- The Mac: $18.73 over 7 landed Iteration entries: $2.68 each, of which builders and architects $1.75 each
 - The PC: $10.50 over 2 landed Windows entries: $5.25 each, of which builders and architects $5.25 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
