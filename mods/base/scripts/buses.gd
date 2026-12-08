@@ -177,7 +177,7 @@ func _kerb_leg(city: Node, ambient: Node, at: Vector3) -> Dictionary:
 		for pair in [[seg[0], seg[1]], [seg[1], seg[0]]]:
 			var a: Vector2i = pair[0]
 			var b: Vector2i = pair[1]
-			if not city.roads.get(a, []).has(b) or city.way_of(a, b) != null:
+			if not city.roads.get(a, []).has(b) or city.way_of(a, b) != null or city.road_broken(a, b):      # (item 268: no stop on a broken street)
 				continue
 			var from: Vector3 = city.corner_pos(a)
 			var flat: Vector3 = (city.corner_pos(b) - from) * Vector3(1, 0, 1)
@@ -215,7 +215,7 @@ func _streets(city: Node, a0: Vector2i, b0: Vector2i, a1: Vector2i, b1: Vector2i
 				cur = prev
 			return out
 		for nx: Vector2i in city.roads.get(s[1], []):
-			if nx == s[0] or city.way_of(s[1], nx) != null:
+			if nx == s[0] or city.way_of(s[1], nx) != null or city.road_broken(s[1], nx):      # (item 268: never along a broken street, the metro cut in it)
 				continue
 			var st := [s[1], nx]
 			if not came.has(st):

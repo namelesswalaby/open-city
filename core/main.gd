@@ -774,6 +774,10 @@ func _ready() -> void:
 			var ways_tool: Node = load("res://tools/ways.gd").new()
 			add_child(ways_tool)
 			ways_tool.run(self)
+		elif arg == "--cutlip":          # check: traffic, the bus and a rider by the metro cut (tools/cutlip.gd; item 268), then quit
+			var cutlip_tool: Node = load("res://tools/cutlip.gd").new()
+			add_child(cutlip_tool)
+			cutlip_tool.run(self)
 		elif arg == "--trench":          # check: a way sunk in a cut between walls (tools/trench.gd), then quit
 			var trench_tool: Node = load("res://tools/trench.gd").new()
 			add_child(trench_tool)

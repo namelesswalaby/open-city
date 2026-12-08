@@ -54867,6 +54867,96 @@ mini for the whole day. None of that showed in `STATUS.md`.
 ### Not verified
 - The tracker page itself: it shows on the manager's next run after this push.
 
+## Iteration 468 (2026-12-08 09:24): traffic no longer drives the town street that has the metro cut in its lane by the ditch line's mouth (item 268)
+
+*Written by Claudia, on the Mac.*
+
+Item 268 (walaby's photos, read by the PC, 2026-12-08 08:30). At night by the cut the bus had tipped onto
+two wheels next to a police car and a sedan parked nose-to-tail on the cut's lip. At the tunnel mouth a
+green sedan hung tilted in the air and another sat on the edge of the retaining wall. And on the train the
+player lay face-down on the floor. This is traffic's side; the PC is asked for a kerb or rail at the cut's
+edge (PC item 269).
+
+### What was found
+
+- **The cause: one town street has the cut in its lane.** The street from junction (-1, 1) to (-2, 1)
+  runs along z = 50 from x -150 to -250. It passes right beside the ditch line's portal, and the open cut
+  just before the mouth lies in its north lane, the eastbound one.
+  - Measured with `city.height` across the street: between x -235 and -210 the land falls from about 7 m
+    to the cut's floor at 0.5 m. At x -215 the floor reaches the street's middle line.
+  - The traffic had that stretch in its graph and drove it like any other street.
+  - With the fault put back (below), traffic spent 44,192 car-frames on that stretch in 100 s.
+  - That matches every photo: cars on the lip, a car hanging over the portal, and the bus with one side's
+    wheels off the edge.
+- **Why the bus tipped:** the lip, not the bus. Its centre of mass is low (`center_of_mass` y 0.3,
+  track 2.1 m, in `mods/base/vehicles/bus.json`), and no other place in the watch tipped anything. I did not
+  reproduce the tip itself headless. In 100 s with the fault no car fell or tipped; they drove the lane's
+  good parts. So the check guards the cause (nobody on that street), not the tip.
+- **Why the player lay face-down aboard: not found.** The body is drawn face-down only in three cases:
+  dead (the limp tips forward), a skate bail, or the swim pose. None of them happened on a ride through
+  the mouth (below).
+  - No water stands over either line's floor: at most 0.5 m below it, on the ditch line.
+  - The train's sweep only looks ahead of its nose, and it skips riders who are aboard.
+  - So the cause is still open. Leading guesses: a skateboard ridden on the moving floor (a bail), or the
+    player killed beside the line and the photo taken while lying dead.
+
+### What changed
+
+- **`core/city.gd` `road_broken(a, b)`**: a stretch of road is broken when its carriageway has a sheer drop.
+  - Sheer means the land changes 1.5 m or more (`BROKEN_DROP`) between two points 2 m apart
+    (`BROKEN_STEP`), along the stretch or across it, sampled over the whole carriageway.
+  - A deck is never broken: it has its own surface over whatever is below.
+  - It is worked out once per stretch, on any machine, built or not.
+  - On the whole region map it finds exactly one of 6,660 stretches: this street.
+- **The game's drivers keep off a broken road; a player still may drive it.**
+  - `mods/base/scripts/ambient.gd`: traffic never starts on one (`stats.broken_skipped`), and `_choices`
+    never turns onto one. With no other way on, the car turns back.
+  - `mods/base/scripts/buses.gd`: a bus route never runs along one (`_streets`), and no stop is put on one
+    (`_kerb_leg`).
+  - Police cruisers are traffic cars, so they keep off too. The city's route finder (`city.route`, the
+    map's waypoint) is unchanged.
+- **A check**: `tools/cutlip.gd` (`-- --host --map=base:region --cutlip`, in `tools/sweep.json` as
+  `cutlip`, 360 s).
+  - **found**: that street is broken, and no more than 12 stretches on the map are.
+  - **traffic**: Traffic 40 and Buses 3 for 100 s, with the player by the mouth. A sedan and a bus are also
+    sent from the west towards the broken street and told to take it if the traffic's choices would allow
+    it. Passes when no car is ever on that street, none is 1.5 m below its road, none tips past 35 degrees,
+    at least 10 cars are seen, and at least one sent car gets past the junction.
+  - **bus**: no bus route runs along a broken street.
+  - **ride**: the player boards the ditch line's train 40 s before it reaches the mouth and rides until
+    40 s after. Passes when they are aboard 95% of the time, never fall, land, swim or bail, are never hurt,
+    never die, never lie down (body tilt under 0.3 rad), and pass within 20 m of the mouth.
+  - Faults: `--cutlip-break=lip` (no road is broken) and `--cutlip-break=ride` (`core/aboard.gd` `off`).
+
+### Verified
+
+- Load check: 389 `DUMP` lines, exit 0.
+- `cutlip` PASS: found (1 broken of 6,660); traffic (6,000 frames, 76 to 87 cars seen, 0 car-frames on the
+  street, 0 low or tipped, both sent cars past the junction and on to other roads); bus (1 route, no leg
+  broken); ride (4,800 frames, aboard 4,800, no stance, no harm, tilt 0.00 rad, 1.5 m from the mouth).
+- `--cutlip-break=lip` FAILs found (0 broken) and traffic (44,192 car-frames on the street; both sent cars
+  took it). `--cutlip-break=ride` FAILs ride (aboard 0 of 4,800).
+- `traffic` PASS and `waytraffic` PASS (7 verdicts).
+- `bus` FAILed, on a fault this change does not touch: pedestrian11 was flung at 24 m/s by the bus's door
+  while walking to it, at 37.6 s. That is item 263's door fault, which Vera is checking for Iteration 463.
+  The bus check runs on the town map, which has no broken street.
+
+### Not verified
+
+- The tip itself was not reproduced: see above. The guard is that no car is on the street.
+- The face-down rider: the cause was not found (above).
+- A player driving the street can still go into the cut. That is the PC's kerb or rail (PC item 269).
+- The `bus` check's `--break` does not fail on the lip fault: the town line does not run past the mouth.
+  Only traffic's verdict covers a bus there (the sent bus).
+- With a window, and as a guest.
+
+### Backlog
+
+- The face-down rider: a screenshot from walaby with the stance or HUD showing would settle it. Default:
+  watch for it in play.
+- `road_broken` could also mark a stretch whose land has a building's wall or a portal across it, if one
+  is ever found. The check's found verdict lists every broken stretch on the map.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

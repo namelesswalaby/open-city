@@ -527,6 +527,9 @@ func _keep_population(main: Node) -> void:
 			if randf() < 0.5 and city.roads.get(b, []).has(a):      # (a one-way stretch is driven in the order of its run only)
 				a = seg[1]
 				b = seg[0]
+			if city.road_broken(a, b):      # (item 268: a sheer drop in it, the metro cut by the ditch line's mouth: never started on)
+				stats["broken_skipped"] = int(stats.get("broken_skipped", 0)) + 1
+				continue
 			var way = city.way_of(a, b)
 			var lane := 0
 			if way != null:
@@ -1241,8 +1244,11 @@ func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
 ## square, or off it onto a ramp on the far side. A car that took one stood in the junction
 ## against the barrier, still counted as crossing, and every car behind it at the line
 ## waited out GIVE_WAY_LIMIT (Iteration 150).
+##
+## Nor a broken road (city.road_broken, item 268: a sheer drop in its carriageway). With no other
+## way on, none: the car turns back where it is (_pick_next).
 func _choices(city: Node, a: Vector2i, b: Vector2i) -> Array:
-	var options: Array = city.roads.get(b, []).filter(func(n): return n != a)
+	var options: Array = city.roads.get(b, []).filter(func(n): return n != a and not city.road_broken(b, n))
 	var gentle: Array = options.filter(func(n): return not (city.is_way(a, b) or city.is_way(b, n)) or not _hairpin(city, a, b, n))
 	var out: Array = gentle
 	if gentle.is_empty():

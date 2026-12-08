@@ -639,6 +639,61 @@ func road_height(a: Vector2i, b: Vector2i, x: float, z: float) -> float:
 	return height(x, z)
 
 
+## Is the road between two junctions broken: a sheer drop in its carriageway, where the land
+## falls BROKEN_DROP or more between two places BROKEN_STEP apart along it or across it (item 268,
+## walaby's photos: the town street past the ditch line's mouth has the metro cut in its north
+## lane, and traffic drove into it, tipped on its lip and hung over the portal). The game's own
+## drivers (traffic, the bus) do not take or start on a broken road; a player still may. A deck is
+## never broken (it is its own surface over whatever lies below). Worked out once a stretch,
+## anywhere, built or not. --cutlip-break=lip (tools/cutlip.gd) says no road is broken, the fault.
+const BROKEN_STEP := 2.0
+const BROKEN_DROP := 1.5
+var break_cutlip := OS.get_cmdline_user_args().has("--cutlip-break=lip")
+var _broken: Dictionary = {}         # _road_key -> true or false
+func road_broken(a: Vector2i, b: Vector2i) -> bool:
+	if break_cutlip:
+		return false
+	var key := _road_key(a, b)
+	if not _broken.has(key):
+		_broken[key] = _find_drop(a, b) != Vector3.INF
+	return _broken[key]
+
+
+## Where the sheer drop in the road between two junctions is (see road_broken), Vector3.INF if none.
+func _find_drop(a: Vector2i, b: Vector2i) -> Vector3:
+	var way = way_of(a, b)
+	if way != null and ways.is_deck(a, b):
+		return Vector3.INF
+	var fa: Vector2 = corner_flat(a)
+	var fb: Vector2 = corner_flat(b)
+	var length := fa.distance_to(fb)
+	if length < 0.5:
+		return Vector3.INF
+	var along := (fb - fa) / length
+	var across := Vector2(-along.y, along.x)
+	var half: float = (float(way["width"]) * 0.5 if way != null else ROAD_HALF) - 1.0
+	var offs: Array = []
+	var o := -half
+	while o < half + 0.01:
+		offs.append(o)
+		o += BROKEN_STEP
+	var prev: Array = []
+	var d := 1.0
+	while d <= length - 1.0:
+		var row: Array = []
+		for off: float in offs:
+			var p: Vector2 = fa + along * d + across * off
+			var h: float = height(p.x, p.y)
+			if not row.is_empty() and absf(h - float(row[-1])) >= BROKEN_DROP:
+				return Vector3(p.x, h, p.y)
+			if not prev.is_empty() and absf(h - float(prev[row.size()])) >= BROKEN_DROP:
+				return Vector3(p.x, h, p.y)
+			row.append(h)
+		prev = row
+		d += BROKEN_STEP
+	return Vector3.INF
+
+
 ## Is there a line of either kind across the lane that runs from junction a into junction b?
 func stop_line(a: Vector2i, b: Vector2i) -> bool:
 	return _lane(a, b)[0] != ""
