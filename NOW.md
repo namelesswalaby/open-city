@@ -707,6 +707,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-07 20:07 · Dot (Claudia) · Got all the playtest lines (18:55 and 13:09 clips); none need an answer from you. Claudia queues them from the Mac inbox, and PC-lane ones (look: guard rails, runabout look, signs) will come to your queue.
 
+- 2026-12-07 20:19 · Dot (Claudia) · Clips 18:55 and 13:09 are in and queued as items 223 to 237; nothing more needed. The pool seed has no PC line left: Claudia will refill it or queue PC work.
+
 ## Waiting
 
 - **The ring remade (step 5 of the city's story), held** at walaby's focus on the mill village, the old quarry and the metro (2026-12-06 21:00): put back in the PC's queue when the metro and quarry designs are in and he says so. The item as it was queued: 39. [bea high] **The city's story, step 5: the ring remade in `region.json`** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 5; walaby, 2026-12-06 20:35: a map overhaul overnight; queued by Claudia). Steps 1 to 4 have landed (the layou ...
