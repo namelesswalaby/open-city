@@ -38,7 +38,8 @@ const SCORCHES := 12
 const SCORCH_FADE := 90.0
 const SEGMENTS := 26
 const WIDTH := 1.6           # metres, the main channel
-const AMBIENT_JUMP := 5.0    # the ambient light's energy is 1 + this at a full flash
+const AMBIENT_JUMP := 5.0    # before item 296 (the break): the ambient light's energy was 1 + this at a full flash
+const SKY_SHARE := 0.6       # before item 296: the sky's flash was this share of the flash
 const STAND_IN := 3.0        # seconds between --bolts' stand-in strikes
 
 static var flashes := "full"
@@ -184,6 +185,7 @@ func _process(delta: float) -> void:
 			_count += 1
 	var level := 1.0 if flashes == "full" else (0.3 if flashes == "soft" else 0.0)
 	var most := 0.0
+	var toward := Vector3.ZERO
 	for i in range(bolts.size() - 1, -1, -1):
 		var b: Array = bolts[i]
 		var age := 0.0 if _hold else _clock - float(b[1])
@@ -198,14 +200,28 @@ func _process(delta: float) -> void:
 		# With the flash off the bolt is still seen, steady and dim, for as long as a flash lasts.
 		mi.visible = e > 0.0 if level > 0.0 else age < FLASH_ON + GAP + AGAIN
 		light.light_energy = 14.0 * e * level
-		most = maxf(most, e * float(b[2]))
+		if e * float(b[2]) > most:
+			most = e * float(b[2])
+			toward = light.global_position
 	flash = most * level
+	# Item 296: lightning is seen in the sky, not as the ground flickering. The sky takes the flash
+	# round the strike's bearing ("flash_sky", night_look's flash_dir), and the ambient light jumps
+	# only by "flash_ambient" (it was 5: the whole ground lit as if by day, wherever the bolt fell);
+	# the bolt's own light still lights what is near it.
 	var nl: Node = main.night_look if main else null
+	var old: bool = nl != null and nl.get("bolt_break") == true
+	var sky: Dictionary = nl.data if nl and nl.get("data") is Dictionary else {}
+	var jump := AMBIENT_JUMP if old else float(sky.get("flash_ambient", 1.2))
 	if nl:
-		nl.flash = flash * 0.6
+		nl.flash = flash * (SKY_SHARE if old else float(sky.get("flash_sky", 1.0)))
+		var cam := get_viewport().get_camera_3d()
+		if cam and toward != Vector3.ZERO:
+			var flat := Vector3(toward.x - cam.global_position.x, 0.0, toward.z - cam.global_position.z)
+			if flat.length() > 1.0:
+				nl.flash_dir = flat.normalized()
 	if main and main.env and flash != _flash_was:
 		_flash_was = flash
-		main.env.ambient_light_energy = 1.0 + AMBIENT_JUMP * flash
+		main.env.ambient_light_energy = 1.0 + jump * flash
 	for i in range(scorches.size() - 1, -1, -1):
 		var s: Array = scorches[i]
 		var age := _clock - float(s[1])

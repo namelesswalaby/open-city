@@ -5,5 +5,7 @@
   "wires": [ [-0.7, 7.2, 0], [0.7, 7.2, 0] ],
   "wire_color": "#1b1c1e",
   "wire_sag": 0.7,
+  "wire_thick": 0.02,
+  "wire_fade": 220,
   "solid": [ {"size": [0.26, 7.6, 0.26]} ]
 }

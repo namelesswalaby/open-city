@@ -79,7 +79,26 @@ var _flat: Dictionary = {}       # model file -> the model flattened for drawing
 var _flat_trees: Dictionary = {} # model files flattened as trees (TREE_FLAT): core/baked.gd names their batches "tree:<file>"
 var _see_through: Dictionary = {}  # colour -> the see-through material for it (a shelter's glass)
 var _solid_shapes: Dictionary = {} # street thing id -> its collision boxes, made once
-var _wire_mats: Dictionary = {}    # colour -> the material telegraph wires of that colour are drawn with
+var _wire_mats: Dictionary = {}    # colour and thickness -> the material telegraph wires of that colour are drawn with
+static var wire_break := false     # tests only (--looklessons-break=wires): the wires drawn whole at every distance, as before item 296
+## Item 296 (the PC, Windows 174): a wire is a line one pixel wide at any distance, so a wire of two
+## centimetres 60 m off was drawn thirty times its width, and as the camera moved its pixels broke and
+## crawled (the flicker a remaster's thin wires and pylons had). Here a wire shows as much of itself as
+## it covers of a pixel ("wire_thick", the kind's, metres; never under a fifth), and goes into the air
+## by "wire_fade" metres (the kind's, default 220).
+const WIRE_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 color : source_color = vec4(0.1, 0.1, 0.12, 1.0);
+uniform float thick = 0.02;
+uniform float fade = 220.0;
+void fragment() {
+	float dist = length(VERTEX);
+	float px = thick * 0.5 * VIEWPORT_SIZE.y * PROJECTION_MATRIX[1][1] / max(dist, 0.1);
+	ALBEDO = color.rgb;
+	ALPHA = clamp(px, 0.2, 1.0) * (1.0 - smoothstep(fade * 0.6, fade, dist));
+}
+"""
 var broken_things: Dictionary = {} # "cx,cz,n" -> true: street things broken this game (the host's word, shared; see break_thing)
 var _ground_shader: Shader
 var _ground_indices := PackedInt32Array()
@@ -2231,11 +2250,15 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 	# Wires, from each pole to the next: lines, hanging a little, all of a block's in one draw.
 	var lines := PackedVector3Array()
 	var wire_color := "#1b1c1e"
+	var wire_thick := 0.02
+	var wire_fade := 220.0
 	for t in things:
 		if not t.has("wire_to"):
 			continue
 		var def: Dictionary = kinds[t["id"]]
 		wire_color = str(def.get("wire_color", wire_color))
+		wire_thick = float(def.get("wire_thick", wire_thick))
+		wire_fade = float(def.get("wire_fade", wire_fade))
 		for at in def.get("wires", []):
 			var from: Vector3 = t["xform"] * Vector3(at[0], at[1], at[2])
 			var to: Vector3 = t["wire_to"] * Vector3(at[0], at[1], at[2])
@@ -2248,11 +2271,22 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 		arrays[Mesh.ARRAY_VERTEX] = lines
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
-		if not _wire_mats.has(wire_color):
-			_wire_mats[wire_color] = Look.mat(wire_color, {"unshaded": true})
+		var wire_key := "%s/%.3f/%.0f" % [wire_color, wire_thick, wire_fade]
+		if not _wire_mats.has(wire_key):
+			if wire_break:
+				_wire_mats[wire_key] = Look.mat(wire_color, {"unshaded": true})
+			else:
+				var sh := Shader.new()
+				sh.code = WIRE_SHADER
+				var wm := ShaderMaterial.new()
+				wm.shader = sh
+				wm.set_shader_parameter("color", Color.from_string(wire_color, Color(0.1, 0.1, 0.12)))
+				wm.set_shader_parameter("thick", wire_thick)
+				wm.set_shader_parameter("fade", wire_fade)
+				_wire_mats[wire_key] = wm
 		var wires := MeshInstance3D.new()
 		wires.name = "Wires"
 		wires.mesh = mesh
-		wires.material_override = _wire_mats[wire_color]
+		wires.material_override = _wire_mats[wire_key]
 		wires.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(wires)

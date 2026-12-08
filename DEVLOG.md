@@ -56632,6 +56632,118 @@ finished and pushed here.
 **Backlog:** item 291 is done here, pending walaby's look from the air. Next, if he still sees cars
 vanish: the police and other spawners, which have their own view tests.
 
+## Windows 174 (2026-12-08 17:20): the look against the remasters' mistakes, part two: rain on a car, lightning in the sky, no square end to the map, wires that do not crawl (item 296)
+
+*Written by Claude, on the PC.*
+
+Part two of item 296 (part one is Windows 173). Pictures taken with a window on the PC (not committed):
+the street at 13:00 in rain, close to a parked car, the same street at 23:00 in a storm with the stand-in
+bolt held (`--bolt-hold`), and the region map's east edge and north-west corner from 260 to 300 m up, and
+the east edge from the ground.
+
+**Judged against the bar, before this entry**
+- **Rain looked the same on a car as on the road.** Every streak that landed threw up the same splash,
+  whatever it hit. Fault, mended.
+- **Rain streaks: no fault.** They fall in the world's own direction (the wind's slant), not the
+  camera's, so turning the camera does not turn the rain. A check now guards this.
+- **Lightning lit the ground more than the sky.** A full flash raised the ambient light six times, so
+  every street went bright as day for a tenth of a second, wherever the bolt fell. The sky took 0.6 of
+  the flash, and took it evenly all round. Fault, mended.
+- **The map had a square end.** From the air the open country stopped in a dead straight line at the
+  extent, with the sea plane beyond. At a corner a square point of land stood out into the sea. This
+  is the small map with an edge that the item warns of. Fault, mended.
+- **Thin wires crawled.** Telegraph wires were drawn as lines one pixel wide at any distance. A 2 cm
+  wire 60 m away was drawn some four times wider than it really looks, and as the camera moved its
+  pixels broke up and crawled. Fault, mended.
+
+**What changed**
+- **Beads on cars** (`core/rain.gd`; `mods/base/looks/rain.json` `car_splash`, `road_splash`).
+  - The six nearest cars in the rain (`cars`) each carry an emitter over their roof and bonnet, set
+    from the car's `body_size`. It throws small bright drops (0.05 m) up to 3 m/s, within 22 degrees.
+  - The road's splash is now a low wide crown: spread 75 degrees, 0.5 to 1.2 m/s.
+  - In the picture the car sparkles with bouncing drops while the road around it only stirs.
+  - The cars are shared out twice a second. An emitter whose car is taken away is let go (a freed car
+    showed up once as a script error in a windowed run, and is mended).
+- **Lightning in the sky** (`core/bolt_look.gd`, `core/night_look.gd`; `sky.json` `flash_sky`,
+  `flash_aim`, `flash_ambient`).
+  - The sky takes the whole flash (`flash_sky` 1.0).
+  - The flash is brightest round the strike's bearing and low over the horizon there, as sheet
+    lightning in the cloud over it. The far side of the sky gets a little (`flash_aim` 0.85).
+  - The ambient light jumps by 1.2 (`flash_ambient`) where it jumped by 5. The bolt's own light, 420 m
+    round it, still lights what is near the strike.
+  - In the picture at 23:00 the sky round the bolt goes pale, and the street is not lit as if by day.
+- **The land goes on past the map's edge** (`core/city.gd`, `_build_far_ring`; the map's `far_ring`,
+  default 30 squares, and `far_ring_hills`, default 40 m).
+  - Around the extent, the open country's far sheet carries on as a ring 3 km wide. It is drawn only:
+    nothing stands on it, nothing collides with it, and the map and the minimap still end at the
+    extent.
+  - It is cut in quads of two squares. It rises from the edge's own heights into low rolling hills, so
+    the haze takes it and no straight shore or corner is seen.
+  - On the region map this is 145 pieces, about 6,000 quads in all, built once with the far sheet.
+    Quads beside the extent hang a skirt, so no slit shows where their corners meet the edge's.
+  - A sea shore at the edge was tried on paper first and dropped. Both motorways and the main and east
+    rivers run to within 50 m of the edge, so a shore would have run them into the sea.
+  - This is a small edit to a Mac file (`core/city.gd`), said here.
+- **Wires that show as much as they cover** (`core/square.gd`, `WIRE_SHADER`;
+  `mods/base/street/telegraph_pole.json` `wire_thick` 0.02, `wire_fade` 220).
+  - A wire's alpha is the share of a pixel its thickness covers at that distance, worked out from
+    the screen's height and the lens, and never under a fifth.
+  - It fades out by 220 m.
+  - A wire close by is drawn whole. At 60 m it shows at about a quarter.
+  - This is a small edit to a Mac file (`core/square.gd`), said here.
+- **Check `tools/look_lessons.gd`** gains L5 to L8:
+  - L5: the car beside the eye carries beads that go 1.5 times higher than the road's splash and are
+    smaller; the streaks' direction is the same with the camera turned 0, 90 and 180 degrees.
+  - L6: a strike 1,500 m east at 22:00 in a storm raises the ambient light by 2.5 or less, the sky
+    takes 0.6 or more, the flash is aimed within 10 degrees of the strike, and `flash_aim` is 0.5 or
+    more.
+  - L7 (region map): ring pieces are drawn, and the ring's land is above the water and rising 1 km and
+    2.5 km past the middle of each side and each corner.
+  - L8: every block's wires use the wire shader, and at 60 m on a 1080-line screen a wire shows at
+    under 0.5.
+  - The tool now also fails if it prints fewer verdicts than it should. A script error inside L8
+    while showing its break stopped that part short, and the run still ended `LOOKLESSONS: PASS`.
+    That can no longer happen.
+
+**Verified (on the PC, headless on port 24601 unless said)**
+- `load`: PASS, 389 `DUMP` lines, exit 0 (run after each script change).
+- `looklessons`: PASS, 10 verdicts. Among them:
+  - L5: 2 cars carry beads; 3.0 m/s against the road's 1.2; 0.05 m against 0.09; the streak
+    direction (0.168, -0.984, -0.061) at all three turns.
+  - L6: ambient 2.20 against 1.00 at rest, sky 1.00, aimed 0.0 degrees off, aim 0.85.
+  - L8: 47 blocks' wires, all on the wire shader, 0.26 at 60 m.
+- `looklessons_air`: PASS. L7: 145 ring pieces; heights at the edge / 1 km / 2.5 km run from
+  11/17/34 (east) to 24/36/46 (west); L4 as in Windows 173.
+- `skylook` S6 and S7 still pass: sky flash 1.00 then 0.00, ambient 2.20 then 1.00, so S6's
+  "ambient over 2" still holds. **S5 fails, as item 307 says**: it is part one's night fog, not this
+  entry's change, and it is item 307's to settle.
+- **Shown to fail:**
+  - `--looklessons-break=rain`: L5 FAIL (no car carries beads).
+  - `--looklessons-break=bolt`: L6 FAIL (ambient 6.00, sky 0.60, aim 0.00).
+  - `--far-ring-off`: L7 FAIL (0 pieces).
+  - `--looklessons-break=wires`: L8 FAIL (0 of 47 on the wire shader).
+  - The L5 streak check guards what was already right and was not shown to fail.
+- **Pictures with a window** (1280x720): the car close up in rain, the storm at 23:00, and the region's
+  edge and corner from the air, before and after. Windowed runs after the last fix printed no
+  `SCRIPT ERROR`.
+- **`weatherlook` R1 fails, and not because of this entry.** The rain's eased ratio reads 0.62 after
+  2 s where 0.7 is wanted. It fails the same way with the rain script as it was before this entry
+  (run once with that file put back). This is said for a later look, not mended here.
+
+**Not verified, and not done (item 296 goes on)**
+- **Frames:** not measured. The beads are six emitters of 160 drops, only in rain. The ring is 145
+  meshes on the region map. Neither is expected to cost a frame, but no frame-time run was made.
+- **Wires:** not judged in a picture. No pole stood in the views taken.
+- **Not done yet:**
+  - a gun seen through a car's window;
+  - a muzzle flash mirrored in windows;
+  - pylons (the models) flickering;
+  - heat shimmer and a rainbow.
+- A guest was not run. All of this is drawn by each machine for its own eye, and nothing is sent.
+
+**Backlog:** item 296 goes on. What is left is listed above under "Not done yet", with the frame-time
+run and a picture of the wires.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

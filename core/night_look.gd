@@ -39,6 +39,8 @@ uniform vec2 drift = vec2(0.0);      // how far the cloud has blown, in the clou
 uniform vec3 under_color : source_color = vec3(0.35, 0.37, 0.40);   // the dark underside of a thick cloud
 uniform float flash = 0.0;           // lightning: the sky and its clouds lit from inside (core/bolt_look.gd)
 uniform vec3 flash_color : source_color = vec3(0.85, 0.88, 1.0);
+uniform vec3 flash_dir = vec3(1.0, 0.0, 0.0);   // flat, towards the brightest strike (item 296: the flash is in the sky, round the bolt)
+uniform float flash_aim = 0.0;       // how much the flash keeps to the strike's side of the sky (sky.json "flash_aim")
 uniform vec3 fog_color : source_color = vec3(0.7);
 uniform float sky_haze = 0.0;        // the weather's air, drawn by the sky itself: whole at the horizon, thinning upward
 uniform float energy_comp = 1.0;     // undoes the clock's dimming of the background, which other code reads as the light level
@@ -131,7 +133,11 @@ void sky() {
 	// The weather's air at the horizon: whole there (so what the fog hides meets a sky of its colour), thinning upward.
 	col = mix(col, fog_color, sky_haze * mix(1.0, exp(-max(up, 0.0) * 5.0), 0.85));
 	// Lightning: the whole sky lit for a moment, the cloud most of all.
-	col += flash_color * flash * (0.15 + 0.75 * c) * (up > 0.0 ? 1.0 : 0.3);
+	// (Item 296: lit round the strike's bearing most, as sheet lightning in the cloud over it, and low
+	// over the horizon there; the far side of the sky only a little.)
+	float side = max(dot(normalize(vec3(d.x, 0.0, d.z) + vec3(0.0001)), flash_dir), 0.0);
+	float aimed = mix(1.0, 0.12 + 0.88 * pow(side, 3.0) * (1.0 + 1.5 * exp(-max(up, 0.0) * 4.0)), flash_aim);
+	col += flash_color * flash * (0.15 + 0.75 * c) * aimed * (up > 0.0 ? 1.0 : 0.3);
 	COLOR = col * energy_comp;
 }
 """
@@ -149,6 +155,8 @@ var murk := 0.0          # how much the weather's own air holds (0 none, 1 thick
 var wind := 0.0          # the record's wind: how fast the cloud drifts
 var drift := Vector2.ZERO
 var flash := 0.0         # set by core/bolt_look.gd while a bolt lights the sky
+var flash_dir := Vector3.RIGHT   # ...and the flat direction from the eye to that bolt
+var _flash_dir_was := Vector3.ZERO
 var _flash_was := 0.0
 
 
@@ -219,6 +227,7 @@ func apply(level: float, hour: float) -> void:
 	mat.set_shader_parameter("overcast", overcast)
 	mat.set_shader_parameter("clouds", cover)
 	mat.set_shader_parameter("flash_color", _c("flash", "#d8e0ff"))
+	mat.set_shader_parameter("flash_aim", 0.0 if bolt_break else float(data.get("flash_aim", 0.85)))
 	var night := 1.0 - smoothstep(0.0, 0.25, light)
 	mat.set_shader_parameter("night", night)
 	mat.set_shader_parameter("stars", float(data.get("stars", 1.0)) * night * (1.0 - overcast))
@@ -274,6 +283,7 @@ func apply(level: float, hour: float) -> void:
 ## pale, so far and near alike lose their colour). Clear, with neither, leaves the picture untouched
 ## and the adjustment off (W6). grade_seen holds what was set, for tools/look_lessons.gd (L2).
 var grade_seen := Vector2(1.0, 1.0)      # (saturation, contrast) as last set
+static var bolt_break := false           # tools/look_lessons.gd's break: lightning as before item 296 (the whole sky alike, the ground jumping)
 static var grade_break := false          # tools/look_lessons.gd's break: no grade
 
 func _grade(env: Environment) -> void:
@@ -390,6 +400,9 @@ func _process(delta: float) -> void:
 	if flash != _flash_was:
 		_flash_was = flash
 		mat.set_shader_parameter("flash", flash)
+	if flash > 0.0 and flash_dir != _flash_dir_was:
+		_flash_dir_was = flash_dir
+		mat.set_shader_parameter("flash_dir", flash_dir)
 
 
 ## The share of lit windows that are lit at `hour`, from "windows_lit" (pairs of hour and

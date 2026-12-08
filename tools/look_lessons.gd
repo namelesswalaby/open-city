@@ -20,15 +20,36 @@ extends Node
 ##   L4 the places do not all look alike (core/night_look.gd, the air by place; sky.json "air_by_era",
 ##      "air_open"): standing in a town and then in the old city (a streetcar district) at 13:00, clear, the
 ##      town's picture is richer (saturation over the other's by 0.1) and the two hazes' colours apart.
+##   L5 rain on a car reads apart from rain on the road (core/rain.gd, looks/rain.json): in rain with a car
+##      beside the eye, the car carries beads that rise higher (at least 1.5x the road splash's top speed)
+##      and are smaller than the road's splash; and the streaks fall the same way whichever way the camera
+##      looks (their direction is the world's, unchanged by turning the camera 90 and 180 degrees).
+##   L6 lightning is in the sky, not the ground flickering (core/bolt_look.gd, night_look's flash_dir):
+##      a strike 1,500 m to the east at 22:00 in a storm lifts the ambient light by no more than 2.5
+##      (it was 6), the sky takes a flash of 0.6 or more, aimed within 10 degrees of the strike's bearing,
+##      and the sky shader keeps the flash to that side ("flash_aim" 0.5 or more).
+##   L7 the map has no square end (core/city.gd, _build_far_ring; the map's "far_ring"): on the region map
+##      the land goes on past the extent as a drawn ring, so from the air there is no straight shore
+##      and no square corner: ring pieces drawn, and the ring's land stands above the water 1 km and
+##      2.5 km past the middle of each side and past each corner, higher out there than at the edge.
+##      (--far-ring-off leaves the ring out: L7 must FAIL.)
+##   L8 thin wires do not flicker (core/square.gd, WIRE_SHADER; the pole's "wire_thick", "wire_fade"):
+##      every block's telegraph wires are drawn by the wire shader, a few centimetres thick, fading out
+##      by their fade distance, so at 60 m (a 1080-line screen, the camera's own lens) the wire shows at
+##      under half (it covers a fraction of a pixel there), not as a whole pixel breaking up.
 ## --looklessons-break=sun gives the sun the clock's steps (L1 must FAIL), =grade takes the grade away
-## (L2), =air gives every place the same air (L4).
+## (L2), =air gives every place the same air (L4), =rain leaves the beads off cars (L5), =bolt brings back
+## the old flash (L6), =wires draws the wires whole at every distance (L8).
 
 const Weather := preload("res://core/weather.gd")
 const Main := preload("res://core/main.gd")
 const NightLook := preload("res://core/night_look.gd")
+const Rain := preload("res://core/rain.gd")
+const Square := preload("res://core/square.gd")
 
 var main: Node
 var failed := 0
+var said := 0             # verdicts printed: a script error inside a part stops it short and prints none (it once ended PASS so)
 var brk := ""
 var air_only := false     # --looklessons-air: L4 alone (it wants the region map, the rest are quicker on the default one)
 
@@ -41,6 +62,9 @@ func run(m: Node) -> void:
 	Main.sun_break = brk == "sun"
 	NightLook.grade_break = brk == "grade"
 	NightLook.air_break = brk == "air"
+	NightLook.bolt_break = brk == "bolt"
+	Rain.beads_break = brk == "rain"
+	Square.wire_break = brk == "wires"
 	air_only = "--looklessons-air" in OS.get_cmdline_user_args()
 	for rule in ["base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
@@ -144,6 +168,11 @@ func run(m: Node) -> void:
 		_check("L3 skin no yellower than at noon at any hour: noon %.3f, the yellowest %.3f at %02d:00 (want no more than 0.03 above noon)" % [
 			noon_y, worst_y, worst_h], worst_y <= noon_y + 0.03)
 
+	if not air_only:
+		await _rain_check()
+		await _bolt_check()
+		_wire_check()
+
 	if air_only:
 		# L4 the air by place
 		_at(13.0)
@@ -166,6 +195,23 @@ func run(m: Node) -> void:
 					if not cells.has(k) and not d._of.has(k):
 						spots["open"] = k
 						break
+		var city: Node = main.city
+		var pieces := int(city.stats.get("far_ring_pieces", 0))
+		var lo_c: Vector2i = city._ext_lo
+		var hi_c: Vector2i = city._ext_hi + Vector2i.ONE
+		var mid := (lo_c + hi_c) / 2
+		var ends: Array = []
+		var dry := true
+		for out: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+			var edge := Vector2i(hi_c.x if out.x > 0 else (lo_c.x if out.x < 0 else mid.x), hi_c.y if out.y > 0 else (lo_c.y if out.y < 0 else mid.y))
+			var h_edge: float = city._far_ring_at(edge, lo_c, hi_c).y
+			var h1: float = city._far_ring_at(edge + out * 10, lo_c, hi_c).y
+			var h2: float = city._far_ring_at(edge + out * 25, lo_c, hi_c).y
+			ends.append("%s %.0f/%.0f/%.0f" % [out, h_edge, h1, h2])
+			if h1 <= city.water_level + 0.5 or h2 <= city.water_level + 0.5 or h2 < h_edge:
+				dry = false
+		_check("L7 the map has no square end: %d ring pieces drawn; heights at the edge / 1 km / 2.5 km past it: %s (want pieces, and land above the water, rising)" % [pieces, ", ".join(ends)],
+			pieces > 0 and dry)
 		if spots.size() < 3:
 			_check("L4 the air by place: this map lacks a town, a city square in no district or open country (found %s)" % [spots.keys()], false)
 		else:
@@ -186,8 +232,113 @@ func run(m: Node) -> void:
 				tw[0], tw[1], c1.to_html(false), cw[0], cw[1], c2.to_html(false), ow[0], ow[1], (ow[2] as Color).to_html(false), apart],
 				float(tw[1]) > float(cw[1]) + 0.1 and float(ow[1]) > float(cw[1]) + 0.1 and apart >= 0.05)
 
+	var want := 2 if air_only else 10        # L4 and L7; or L1, three L2, two L3, two L5, L6 and L8
+	if said != want:
+		print("CHECK FAIL: %d verdicts printed, %d wanted (a part stopped short: look for SCRIPT ERROR above)" % [said, want])
+		failed += 1
 	print("LOOKLESSONS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	main.get_tree().quit(0 if failed == 0 else 1)
+
+
+## L5: beads on a car against the road's splash, and the streaks' fall against the camera's turning.
+func _rain_check() -> void:
+	_hold("rain")
+	_at(13.0)
+	var me: Node3D = main.local_player()
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), main.ground(me.global_position + Vector3(4, 0, 0)) + Vector3.UP * 0.6), "transient": true})
+	var cam := get_viewport().get_camera_3d()
+	var own_cam: Camera3D = null
+	if cam == null:                  # (headless: no camera is current, so one is put at the eye for the check)
+		own_cam = Camera3D.new()
+		main.add_child(own_cam)
+		own_cam.global_position = me.global_position + Vector3(0, 1.7, 0)
+		own_cam.make_current()
+		cam = own_cam
+	var rain: Node3D = Rain.new()
+	add_child(rain)
+	rain.rain = 0.8
+	rain.wind = 0.4
+	await _wait(2.5)
+	var carried: Array = rain.bead_cars()
+	var road := rain.splashes.process_material as ParticleProcessMaterial
+	var bead_pm: ParticleProcessMaterial = (rain.beads[0][0] as GPUParticles3D).process_material if not rain.beads.is_empty() else null
+	var road_size: float = (rain.splashes.draw_pass_1 as QuadMesh).size.x
+	var bead_size: float = (rain.beads[0][0].draw_pass_1 as QuadMesh).size.x if not rain.beads.is_empty() else INF
+	var up_road: float = road.initial_velocity_max
+	var up_bead: float = bead_pm.initial_velocity_max if bead_pm else 0.0
+	var on_car: bool = car in carried
+	_check("L5 rain on a car: the car beside the eye carries beads %s (%d cars carry them); beads up to %.1f m/s against the road's %.1f (want 1.5x or more), %.2f m against the road's %.2f (want smaller)" % [
+		on_car, carried.size(), up_bead, up_road, bead_size, road_size], on_car and up_bead >= up_road * 1.5 and bead_size < road_size)
+	var dirs: Array = []
+	if cam:
+		var was := cam.global_transform
+		for turn in [0.0, PI * 0.5, PI]:
+			cam.global_transform = Transform3D(was.basis.rotated(Vector3.UP, turn), was.origin)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			dirs.append(rain.streaks.global_transform.basis * rain.slant())
+		cam.global_transform = was
+	var same := dirs.size() == 3 and (dirs[0] as Vector3).angle_to(dirs[1]) < 0.01 and (dirs[0] as Vector3).angle_to(dirs[2]) < 0.01
+	_check("L5 rain falls the same way whichever way the camera looks: %s" % [dirs], same)
+	rain.queue_free()
+	if own_cam:
+		own_cam.queue_free()
+	if is_instance_valid(car):
+		car.queue_free()
+
+
+## L8: the wires' material, and what share of a pixel a wire covers at 60 m.
+func _wire_check() -> void:
+	var wires: Array = main.find_children("Wires", "MeshInstance3D", true, false)
+	var shaded := 0
+	var worst := 0.0
+	var thick := 0.0
+	var fade := 0.0
+	var fov := 70.0
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		fov = cam.fov
+	for w: MeshInstance3D in wires:
+		var m := w.material_override as ShaderMaterial
+		if m == null or m.shader == null or not str(m.shader.code).contains("uniform float thick") or m.get_shader_parameter("thick") == null:
+			continue
+		shaded += 1
+		thick = float(m.get_shader_parameter("thick"))
+		fade = float(m.get_shader_parameter("fade"))
+		var px := thick * 0.5 * 1080.0 / tan(deg_to_rad(fov) * 0.5) / 60.0
+		worst = maxf(worst, clampf(px, 0.2, 1.0) * (1.0 - smoothstep(fade * 0.6, fade, 60.0)))
+	_check("L8 thin wires do not flicker: %d blocks' wires, %d drawn by the wire shader (%.3f m thick, fading by %.0f m); at 60 m a wire shows at %.2f (want under 0.5)" % [
+		wires.size(), shaded, thick, fade, worst], wires.size() > 0 and shaded == wires.size() and worst < 0.5 and fade > 0.0)
+
+
+## L6: a strike 1,500 m east at 22:00 in a storm, lit in the sky and not on the ground.
+func _bolt_check() -> void:
+	_hold("storm")
+	_at(22.0)
+	await _wait(1.0)
+	var keeper: Node = main.weather_keeper
+	var storm: Node = keeper.lightning if keeper else null
+	if storm:
+		storm.conf["see"] = 0.0
+	var bolt: Node = main.bolt_look
+	await _wait(1.1)
+	var nl: Node = main.night_look
+	var me: Node3D = main.local_player()
+	var place := me.global_position + Vector3(1500, 0, 0)
+	place.y = 0.0
+	place.y = main.ground(place).y
+	var rest: float = main.env.ambient_light_energy
+	bolt.strike(place, "bolt/296/0/0/1")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var amb: float = main.env.ambient_light_energy
+	var sky_flash := float(nl.mat.get_shader_parameter("flash"))
+	var dir: Vector3 = nl.mat.get_shader_parameter("flash_dir")
+	var off := rad_to_deg(dir.angle_to(Vector3.RIGHT))
+	var aim := float(nl.mat.get_shader_parameter("flash_aim"))
+	_check("L6 lightning in the sky: ambient %.2f at the flash (at rest %.2f; want a jump of 2.5 or less), the sky's flash %.2f (want 0.6 or more), aimed %.1f deg off the strike (want 10 or less), flash_aim %.2f (want 0.5 or more)" % [
+		amb, rest, sky_flash, off, aim], amb - rest <= 2.5 and sky_flash >= 0.6 and off <= 10.0 and aim >= 0.5)
+	await _wait(1.0)
 
 
 ## The skin's yellowness under the light now: (r+g)/2 - b over r+g+b, of the skin lit by the ambient
@@ -217,6 +368,7 @@ func _wait(s: float) -> void:
 
 
 func _check(label: String, good: bool) -> void:
+	said += 1
 	if not good:
 		failed += 1
 	print("CHECK %s: %s" % ["ok" if good else "FAIL", label])

@@ -3231,9 +3231,98 @@ func _build_far_country() -> void:
 			piece.material_override = mat
 			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(piece)
-	stats["far_country_ms"] = Time.get_ticks_msec() - began
 	stats["far_country_squares"] = squares
 	stats["far_country_lands"] = lands_shown      # squares drawn in their land's own colour
+	stats["far_ring_pieces"] = _build_far_ring(holder, land, sand)
+	stats["far_country_ms"] = Time.get_ticks_msec() - began
+
+
+## Item 296 (the PC, Windows 174): the map's edge seen from the air. The open country stopped dead at
+## the extent's straight sides, and a square corner of land stood out into the sea plane: a small map
+## with a square end, the fault of a remaster that drew everything to the edge. The land goes on past the
+## extent as a drawn-only ring (nothing stands or is walked on there, and nothing collides), `far_ring`
+## squares wide (the map's "far_ring", default 30: 3 km), in squares of two, rising from the edge's own
+## heights into low rolling hills that ring the horizon, so the haze takes it and no end is seen.
+## Returns how many pieces it drew (0 with "far_ring": 0, or --far-ring-off for the check's break).
+func _build_far_ring(holder: Node3D, land: Color, sand: Color) -> int:
+	var ring := int(map.get("far_ring", 30))
+	if ring <= 0 or "--far-ring-off" in OS.get_cmdline_user_args():
+		return 0
+	var step := 2                                    # squares a side of one quad of the ring
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	var lo_c := _ext_lo                              # the extent's corners, in corners
+	var hi_c := _ext_hi + Vector2i.ONE
+	var piece_n := 0
+	var tile := FAR_COUNTRY_TILE
+	for tj in range(lo_c.y - ring, hi_c.y + ring, tile):
+		for ti in range(lo_c.x - ring, hi_c.x + ring, tile):
+			var verts := PackedVector3Array()
+			var colours := PackedColorArray()
+			var indices := PackedInt32Array()
+			for j in range(tj, mini(tj + tile, hi_c.y + ring), step):
+				for i in range(ti, mini(ti + tile, hi_c.x + ring), step):
+					# A quad of the ring is one wholly outside the extent's corners.
+					if i + step > lo_c.x and i < hi_c.x and j + step > lo_c.y and j < hi_c.y:
+						continue
+					var cs: Array = [Vector2i(i, j), Vector2i(i + step, j), Vector2i(i + step, j + step), Vector2i(i, j + step)]
+					var top: Array = []
+					for c: Vector2i in cs:
+						top.append(_far_ring_at(c, lo_c, hi_c))
+					var first := verts.size()
+					var tints: Array = []
+					for n in 4:
+						var y: float = (top[n] as Vector3).y
+						tints.append((sand if y < water_level + 1.2 else land).srgb_to_linear())
+						verts.append(top[n])
+						colours.append(tints[n])
+					indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+					# Next to the extent its corners stand on the edge's, every second one: a skirt hides the slit.
+					var touches := i + step >= lo_c.x - 0 and i <= hi_c.x and j + step >= lo_c.y and j <= hi_c.y
+					if touches:
+						for n in 4:
+							var e0: Vector3 = top[n]
+							var e1: Vector3 = top[(n + 1) % 4]
+							var s0 := verts.size()
+							verts.append_array([e0, e1, e1 - Vector3(0.0, far_skirt, 0.0), e0 - Vector3(0.0, far_skirt, 0.0)])
+							for m in 4:
+								colours.append(tints[n] if m == 0 or m == 3 else tints[(n + 1) % 4])
+							indices.append_array([s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3, s0, s0 + 2, s0 + 1, s0, s0 + 3, s0 + 2])
+			if verts.is_empty():
+				continue
+			var arrays: Array = []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			arrays[Mesh.ARRAY_COLOR] = colours
+			arrays[Mesh.ARRAY_INDEX] = indices
+			var st := SurfaceTool.new()
+			st.create_from_arrays(arrays)
+			st.generate_normals()
+			var piece := MeshInstance3D.new()
+			piece.name = "Ring_%d_%d" % [ti, tj]
+			piece.mesh = st.commit()
+			piece.material_override = mat
+			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			holder.add_child(piece)
+			piece_n += 1
+	return piece_n
+
+
+## A corner of the far ring: the height at the extent's nearest corner, rising with the distance past
+## it into low hills ("far_ring_hills" metres at their highest, default 40) that roll along the horizon.
+func _far_ring_at(c: Vector2i, lo_c: Vector2i, hi_c: Vector2i) -> Vector3:
+	var near := Vector2i(clampi(c.x, lo_c.x, hi_c.x), clampi(c.y, lo_c.y, hi_c.y))
+	var h0: float = corner_h.get(near, seabed)
+	if h0 <= seabed + 0.01:
+		h0 = water_level + 2.0                       # (the edge is under the sea there: the ring's shore starts just above it)
+	var x := (c.x - 0.5) * cell_size
+	var z := (c.y - 0.5) * cell_size
+	var past := Vector2(c - near).length() * cell_size
+	var hills := float(map.get("far_ring_hills", 40.0))
+	var roll := 0.55 + 0.25 * sin(x / 900.0 + 0.7) * cos(z / 1300.0 - 1.1) + 0.2 * sin((x - z) / 2100.0)
+	var rise := smoothstep(200.0, 2200.0, past)
+	return Vector3(x, lerpf(h0, maxf(h0, water_level + 4.0) + hills * roll, rise), z)
 
 
 ## The shape of a cell's land is the longest piece of building it, so the piece-by-piece

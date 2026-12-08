@@ -13,7 +13,11 @@ extends Node3D
 ## What it draws, two draws in all (Part 5's cost):
 ##   - streaks: GPU particles falling in a box round the camera, from above it, slanted by the
 ##     wind, emitted a little ahead of a moving camera so a driven car does not outrun its rain;
-##   - splashes: a sub-emitter, a few drops thrown up where a streak lands.
+##   - splashes: a sub-emitter, a few drops thrown up where a streak lands: on the road a low, wide
+##     crown ("road_splash");
+##   - beads on cars (item 296): the nearest few cars in the rain each carry an emitter over their
+##     roof and bonnet, throwing small bright drops higher and narrower than the road's ("car_splash",
+##     "car_splash_cars"), so rain on a car's metal reads apart from rain on the road.
 ## **They stop at roofs**: a height field round the camera (GPUParticlesCollisionHeightField3D)
 ## sees the world from above, roofs, bridges, awnings, a car's own roof and the player's
 ## head, and a streak that meets it is hidden there and splashes. So rain does not fall
@@ -33,6 +37,9 @@ var field: GPUParticlesCollisionHeightField3D
 var shown := 0.0                   # the rain drawn now, eased towards rain x open
 var _last_eye := Vector3.INF
 var _eye_velocity := Vector3.ZERO
+var beads: Array = []              # [GPUParticles3D, the vehicle it rides on or null], "car_splash_cars" of them
+var _bead_at := 0.0                # seconds since the cars were last shared out
+static var beads_break := false    # tests only (--looklessons-break=rain): no beads on cars, the road's splash everywhere
 
 ## Lit, not unshaded (P81): a streak's own colour is its EMISSION (the day's, or the night's dim one),
 ## and at night its ALBEDO ("lamp_lit") takes the lights round it, from in front and from behind
@@ -115,11 +122,12 @@ func _build() -> void:
 	splashes.emitting = false                      # (a sub-emitter: it emits where a streak lands)
 	splashes.local_coords = false
 	splashes.visibility_aabb = AABB(Vector3(-radius - 4, -40, -radius - 4), Vector3(2 * radius + 8, height + 60, 2 * radius + 8))
+	var road: Dictionary = data.get("road_splash", {}) if data.get("road_splash") is Dictionary else {}
 	var sp := ParticleProcessMaterial.new()
 	sp.direction = Vector3.UP
-	sp.spread = 55.0
-	sp.initial_velocity_min = 0.8
-	sp.initial_velocity_max = 1.8
+	sp.spread = float(road.get("spread", 55.0))
+	sp.initial_velocity_min = float(road.get("speed_min", 0.8))
+	sp.initial_velocity_max = float(road.get("speed_max", 1.8))
 	sp.gravity = Vector3(0, -9.8, 0)
 	sp.scale_min = 0.6
 	sp.scale_max = 1.3
@@ -183,7 +191,91 @@ func _build() -> void:
 	field.update_mode = GPUParticlesCollisionHeightField3D.UPDATE_MODE_ALWAYS
 	field.follow_camera_enabled = false            # (this node follows the camera itself)
 	add_child(field)
+	_build_beads(colours)
 	_aim()
+
+
+## The beads on cars: "car_splash_cars" emitters, each put over one near car's top while it rains.
+func _build_beads(colours: Dictionary) -> void:
+	var car: Dictionary = data.get("car_splash", {}) if data.get("car_splash") is Dictionary else {}
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * float(car.get("size", 0.05))
+	var mat := ShaderMaterial.new()
+	mat.shader = _shader(SPLASH_SHADER)
+	for k in colours:
+		mat.set_shader_parameter(k, colours[k])
+	mat.set_shader_parameter("day_color", Color.from_string(str(car.get("day", "#e4ecf4")), Color(0.9, 0.93, 0.96)))
+	mat.set_shader_parameter("alpha", float(car.get("alpha", 0.45)))
+	quad.material = mat
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	for i in int(car.get("cars", data.get("car_splash_cars", 6))) if not beads_break else 0:
+		var e := GPUParticles3D.new()
+		e.name = "Beads%d" % i
+		e.amount = int(car.get("drops", 160))
+		e.lifetime = float(car.get("life", 0.3))
+		e.local_coords = false
+		e.emitting = false
+		e.top_level = true
+		e.visibility_aabb = AABB(Vector3(-4, -2, -4), Vector3(8, 6, 8))
+		var pm := ParticleProcessMaterial.new()
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		pm.direction = Vector3.UP
+		pm.spread = float(car.get("spread", 22.0))
+		pm.initial_velocity_min = float(car.get("speed_min", 1.8))
+		pm.initial_velocity_max = float(car.get("speed_max", 3.0))
+		pm.gravity = Vector3(0, -9.8, 0)
+		pm.scale_min = 0.5
+		pm.scale_max = 1.1
+		pm.color_ramp = ramp
+		e.process_material = pm
+		e.draw_pass_1 = quad
+		add_child(e)
+		beads.append([e, null])
+
+
+## Shares the beads out to the nearest cars in the open, within the rain's box, twice a second.
+func _place_beads(delta: float, eye: Vector3) -> void:
+	if beads.is_empty():
+		return
+	_bead_at += delta
+	if _bead_at >= 0.5:
+		_bead_at = 0.0
+		var near: Array = []
+		if shown > 0.001:
+			var r := _n("radius", 22.0)
+			for v: Node in get_tree().get_nodes_in_group("vehicles"):
+				var n3 := v as Node3D
+				if n3 == null or not n3.is_visible_in_tree():
+					continue
+				var d := n3.global_position.distance_to(eye)
+				if d < r:
+					near.append([d, n3])
+			near.sort_custom(func(a, b): return a[0] < b[0])
+		for i in beads.size():
+			var b: Array = beads[i]
+			var v: Node3D = near[i][1] if i < near.size() else null
+			b[1] = v
+			var e: GPUParticles3D = b[0]
+			e.emitting = v != null
+			if v:
+				var size: Vector3 = v.get("body_size") if v.get("body_size") is Vector3 else Vector3(1.8, 0.7, 4.2)
+				var pm := e.process_material as ParticleProcessMaterial
+				pm.emission_box_extents = Vector3(size.x * 0.42, 0.25, size.z * 0.42)
+				e.set_meta("top", 0.25 + size.y + 0.35)
+	for b: Array in beads:
+		if not is_instance_valid(b[1]):
+			b[1] = null                                # (its car was taken away since it was shared out)
+		var v: Node3D = b[1]
+		var e: GPUParticles3D = b[0]
+		if v:
+			e.global_transform = Transform3D(v.global_transform.basis.orthonormalized(), v.global_transform * Vector3(0, float(e.get_meta("top", 1.3)), 0))
+			e.amount_ratio = shown
+		elif e.emitting:
+			e.emitting = false
 
 
 static func _shader(code: String) -> Shader:
@@ -231,6 +323,7 @@ func _process(delta: float) -> void:
 		_aim()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
+		_place_beads(delta, global_position)
 		return
 	var eye := cam.global_position
 	if _last_eye != Vector3.INF and delta > 0.0:
@@ -239,9 +332,19 @@ func _process(delta: float) -> void:
 			_eye_velocity = Vector3.ZERO
 	_last_eye = eye
 	global_position = eye
+	_place_beads(delta, eye)
 	# Emitted where the camera will be when they reach its height, so a car does not outrun them.
 	var ahead := Vector3(_eye_velocity.x, 0, _eye_velocity.z) * (_n("height", 16.0) / _n("fall_speed", 11.0))
 	streaks.position = Vector3(ahead.x, _n("height", 16.0), ahead.z)
+
+
+## For a check: the cars carrying beads now.
+func bead_cars() -> Array:
+	var out: Array = []
+	for b: Array in beads:
+		if is_instance_valid(b[1]) and (b[0] as GPUParticles3D).emitting:
+			out.append(b[1])
+	return out
 
 
 ## For a check: the streaks' direction as the process material has it.

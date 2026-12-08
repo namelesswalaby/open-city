@@ -1,5 +1,5 @@
 {
-  "_about": "The falling rain round the camera (core/rain.gd; DEVLOG Iteration 287, Part 1 W10 and Part 5, and Windows 100). 'streaks' is how many are in the air at rain 1, in a box 'radius' metres round the camera and 'height' metres high over it; they fall at 'fall_speed' m/s and are 'length' m long and 'width' m wide. The wind (0 to 1, the weather's own number) blows them 'slant' m/s sideways at wind 1, from 'wind_from_degrees' (0 north, 90 east). They stop on whatever is under them (a roof, a bridge, a car), seen from above by a height field 'radius' metres round the camera, and splash there: 'splash_size' m, 'splash_life' s. Colours are hex, 'day' and 'night' the streak's own colour by day and by night (the night's dim, so rain hardly shows against a black sky), 'lamp_lit' the colour it takes from the lights round it at night (a street lamp, a headlight; from behind as well), 'alpha' how much of it shows (pool P81). A mod's looks/rain.json replaces this one's keys.",
+  "_about": "The falling rain round the camera (core/rain.gd; DEVLOG Iteration 287, Part 1 W10 and Part 5, and Windows 100). 'streaks' is how many are in the air at rain 1, in a box 'radius' metres round the camera and 'height' metres high over it; they fall at 'fall_speed' m/s and are 'length' m long and 'width' m wide. The wind (0 to 1, the weather's own number) blows them 'slant' m/s sideways at wind 1, from 'wind_from_degrees' (0 north, 90 east). They stop on whatever is under them (a roof, a bridge, a car), seen from above by a height field 'radius' metres round the camera, and splash there: 'splash_size' m, 'splash_life' s. Colours are hex, 'day' and 'night' the streak's own colour by day and by night (the night's dim, so rain hardly shows against a black sky), 'lamp_lit' the colour it takes from the lights round it at night (a street lamp, a headlight; from behind as well), 'alpha' how much of it shows (pool P81). 'road_splash' is the splash where a streak lands (on the road a low wide crown: 'spread' degrees, 'speed_min'/'speed_max' m/s up); 'car_splash' the beads on cars (item 296): the nearest 'cars' cars in the rain carry 'drops' of them each over their roof and bonnet, 'size' m, 'life' s, thrown 'speed_min' to 'speed_max' m/s up within 'spread' degrees, colour 'day' and 'alpha', so rain on a car's metal bounces higher, smaller and brighter than on the road. A mod's looks/rain.json replaces this one's keys.",
   "streaks": 9000,
   "radius": 22.0,
   "height": 16.0,
@@ -14,5 +14,7 @@
   "lamp_lit": "#c9d0d8",
   "splash_size": 0.09,
   "splash_life": 0.22,
+  "road_splash": { "spread": 75.0, "speed_min": 0.5, "speed_max": 1.2 },
+  "car_splash": { "cars": 6, "drops": 160, "size": 0.05, "life": 0.3, "spread": 22.0, "speed_min": 1.8, "speed_max": 3.0, "day": "#e4ecf4", "alpha": 0.45 },
   "field_resolution": 512
 }
