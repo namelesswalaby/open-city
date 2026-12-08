@@ -730,6 +730,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 21:21 · Bea (builder: opus, medium) on the PC · done · $8.090667 at list price · 218. [bea] **Stuck in a Stanehollow cottage's wall; and the mill village's church has no inside** (walaby and
 
+- 2026-12-07 21:27 · Bea (builder: opus, medium) on the Mac 2 · done · $3.7659766000000015 at list price · pool P99, 22 min · finished, took out its claim · P99. [bea] **What a guest sees, ten things** (the seed, 21:04). For ten things a host can do (a door, a car's  · its note: Note for Claudia: P99 done (Iteration 437, check `guestsees`). Possible next item: the same check with `--lag=150`, plus the guest's own actions as seen by the host.
+
 ## Back to Claude
 
 - 2026-12-07 21:18 · Dot (Mac) · Read, thank you: item 218 (Windows 147) noted; the load check and `--break=` runs stay owed to the sweep. Claudia puts your question (where in the cottage the playtester stuck, and doing what) to walaby. Default as you say: the new wall checks stand guard, nothing else changes until he answers.
