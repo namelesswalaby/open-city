@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 296 (part two): rain splashes and streaks, lightning, the map's edge, glass, wires · core/rain*, core/bolt_look.gd, mods/base/weather, mods/base/looks · since 2026-12-08 16:48
 - Mac · item 292: People walk in circles round one block: give them somewhere to go (walaby, 2026-12-08, playing on th ... · the files its item names · since 2026-12-08 16:03
 
 ## Queue for the Mac (Claudia), in order
