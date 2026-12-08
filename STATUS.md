@@ -1,4 +1,4 @@
-Written 2026-12-07 19:42 by `tools/manage.py` from `origin/main` (0cc512f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 19:44 by `tools/manage.py` from `origin/main` (e942449), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -34,7 +34,7 @@ Written 2026-12-07 19:42 by `tools/manage.py` from `origin/main` (0cc512f), the 
 - **Mac 4** · Bea · Text too small to read, and the window starts small (a playtester on a TV-sized screen, 2026-12-07 ... · since 19:42
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · People walk in the road in the country, and cars drive past them without a sound (walaby, playing, ... · since 19:23
-- **PC** · Bea · Stanehollow at night: street lamps, the station and halt lit, metro cars dimmed at night · since 19:09
+- **PC** · Bea · Stanehollow at night: no street lights, and the station was da · since 19:09
 - **PC 2** · Bea · pool P96: Lit windows across the city at night (the seed, 19:39). From three high places at 23:00: ... · since 19:40
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 5 lines left in it)
@@ -43,14 +43,14 @@ Written 2026-12-07 19:42 by `tools/manage.py` from `origin/main` (0cc512f), the 
 - **Mac 2**: busy · in hand: Metro riders float with the grab rail through their heads ...
 - **Mac 3**: busy · in hand: Metro seats are seats: you sit on a moving train, and ...
 - **Mac 4**: busy · in hand: Text too small to read, and the window starts small (a ...
-- **Mac 5**: idle 8 min · idle since 19:33 (its last session ended)
+- **Mac 5**: idle 10 min · idle since 19:33 (its last session ended)
 - **Mac 6**: busy · in hand: People walk in the road in the country, and cars drive past ...
-- **PC**: busy · in hand: Stanehollow at night: street lamps, the station and halt ...
+- **PC**: busy · running (heartbeat 19:42)
 - **PC 2**: busy · in hand: pool P96: Lit windows across the city at night (the seed, ...
 
-**Next for the Mac:** [vera] Check Iteration 412 (2026-12-07 19: 33): walking into people nudges them  · [vera] Check Iteration 410 (2026-12-07 19: 25): a guest standing still in a trai · [vera] Check Iteration 408 (2026-12-07 19: 18): nobody left standing on the metr · [vera] Check Iteration 404 (2026-12-07 18: 45): footsteps on every surface, the 
+**Next for the Mac:** [vera] Check Iteration 413 (2026-12-07 19: 39): the rain sounded like "diamonds  · [vera] Check Iteration 412 (2026-12-07 19: 33): walking into people nudges them  · [vera] Check Iteration 410 (2026-12-07 19: 25): a guest standing still in a trai · [vera] Check Iteration 408 (2026-12-07 19: 18): nobody left standing on the metr
 
-**Next for the PC:** [vera] Check Windows 144 (2026-12-07 19: 20): where the squares meet, measured o · [bea] Stanehollow at night: no street lights, and the station was dark; metro ca · [bea] Stuck in a Stanehollow cottage's wall; and the mill village's church has n · [bea] The updater's window: text cut off at the bottom, and "a newer version" sa
+**Next for the PC:** [vera] Check Windows 144 (2026-12-07 19: 20): where the squares meet, measured o · [bea] Stuck in a Stanehollow cottage's wall; and the mill village's church has n · [bea] The updater's window: text cut off at the bottom, and "a newer version" sa · [bea] `tools/quarry_station.gd` hangs after its pictures when run with a window 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 82 pool sessions took up 2406 min a slot would have sat idle (the Mac 1917, the PC 489).
 
@@ -80,7 +80,6 @@ Written 2026-12-07 19:42 by `tools/manage.py` from `origin/main` (0cc512f), the 
 
 ## In hand
 
-- PC · item 217: Stanehollow at night: street lamps, the station and halt lit · since 19:09
 - Mac 2 · item 210: Metro riders float with the grab rail through their heads (w · since 19:20
 - Mac 6 · item 213: People walk in the road in the country, and cars drive past  · since 19:23
 - Mac 3 · item 205: Metro seats are seats: you sit on a moving train, and riders · since 19:31
@@ -89,6 +88,7 @@ Written 2026-12-07 19:42 by `tools/manage.py` from `origin/main` (0cc512f), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:43 · Windows 145 (2026-12-07 19:41): Stanehollow lit at night, the station and the halt lit, th · the PC (builder)
 - 19:40 · Iteration 413 (2026-12-07 19:39): the rain sounded like "diamonds falling": now a pink was · the Mac (builder)
 - 19:33 · Iteration 412 (2026-12-07 19:33): walking into people nudges them aside; a run knocks them · the Mac (builder)
 - 19:30 · Iteration 411 (2026-12-07 19:29): one offer at a time: cars, boards, seats and talk choose · the Mac (builder) · Vera: PASS
@@ -348,7 +348,6 @@ Written 2026-12-07 19:42 by `tools/manage.py` from `origin/main` (0cc512f), the 
 - 20:04 · Iteration 224 (2026-12-06 20:03): the sweep's `ways` red was the check's ray on the kerb's · the Mac (builder, the sweep covers it)
 - 20:01 · Iteration 223 (2026-12-06 20:00): who is that: the card worked, and nobody was told · the Mac (builder) · Vera: PASS
 - 19:51 · Windows 80 (2026-12-06 19:51): the look of the night: a dusk with colour, stars, a moon, l · the PC (builder) · Vera: PASS
-- 19:43 · Iteration 222 (2026-12-06 19:42): dusk and dawn as data, and a start that shows dusk · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -359,32 +358,32 @@ Written 2026-12-07 19:42 by `tools/manage.py` from `origin/main` (0cc512f), the 
 
 - Ada (fable, mac): $17.87
 - Bea (opus, mac): $625.26
-- Bea (opus, pc): $247.65
+- Bea (opus, pc): $254.42
 - Dot (sonnet, mac): $2.01
 - Vera (opus, mac): $75.49
-- In all: $968.29, of which Fable $17.87. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $975.06, of which Fable $17.87. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 20.0% used (last reading 2026-12-07 19:41); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($968.29); rate 0.005% a dollar, measured from 515 readings.
+- Weekly, all models: about 20.0% used (last reading 2026-12-07 19:41); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($975.06); rate 0.005% a dollar, measured from 515 readings.
 - Weekly, Fable: about 2.0% used (last reading 2026-12-07 19:41); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($17.87); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 19:41", "rate": 0.0052, "share": 3.86, "source": "measured from 515 readings", "spent": 0.0, "usd_today": 968.29, "week": 20.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 19:41", "rate": 0.25, "share": 11.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 17.87, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 19:41", "rate": 0.0052, "share": 3.86, "source": "measured from 515 readings", "spent": 0.0, "usd_today": 975.06, "week": 20.04}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 19:41", "rate": 0.25, "share": 11.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 17.87, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:41)
+## Process (today since 00:00, measured to the newest commit, 19:43)
 
-- **Mac**: 14 min idle with an item it may take in the queue, of 149 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 4 min idle with an item it may take in the queue, of 149 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 5 min idle with an item it may take in the queue, of 149 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 4 min idle with an item it may take in the queue, of 149 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 6 min idle with an item it may take in the queue, of 149 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 4 min idle with an item it may take in the queue, of 149 min watched (longest 1 min, from 17:34)
+- **Mac**: 14 min idle with an item it may take in the queue, of 151 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 4 min idle with an item it may take in the queue, of 151 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 5 min idle with an item it may take in the queue, of 151 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 151 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 6 min idle with an item it may take in the queue, of 151 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 4 min idle with an item it may take in the queue, of 151 min watched (longest 1 min, from 17:34)
 
 Items unclaimed over 10 minutes after they were queued: 219 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (14; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1181 min unclaimed, **1182 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 915 min unclaimed, **916 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1184 min unclaimed, **1184 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 918 min unclaimed, **918 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
@@ -422,7 +421,7 @@ Sessions that ended without a landed entry (22 of 22 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $720.63 over 149 landed Iteration entries: $4.84 each, of which builders and architects $4.32 each
-- The PC: $247.65 over 50 landed Windows entries: $4.95 each, of which builders and architects $4.95 each
+- The PC: $254.42 over 51 landed Windows entries: $4.99 each, of which builders and architects $4.99 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
