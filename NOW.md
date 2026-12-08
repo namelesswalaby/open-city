@@ -60,6 +60,8 @@ about to rebuild the map"):
 
 
 
+127. [vera] **Check Iteration 438 (2026-12-07 21: 36): the helicopter's own keys, an engine switch, a radio; crouch on ...** (pushed 21:39, 7077074; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7077074`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 128. [vera] **Check Iteration 427 (2026-12-07 20: 38): metro trains stand square at the platforms; cars on the drawn ...** (pushed 20:39, 8a8e42f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8a8e42f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
