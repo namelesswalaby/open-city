@@ -1,0 +1,8 @@
+{
+  "when": "near_hold",
+  "order": 15,
+  "times": 1,
+  "seconds": 7,
+  "text": "\"Hold\" means keep <use> pressed down until it is done",
+  "pad": "\"Hold\" means keep <use> pressed down until it is done"
+}

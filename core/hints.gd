@@ -11,15 +11,22 @@ extends PanelContainer
 ##   times     how many times it is ever shown on this machine (it is remembered); and
 ##             never twice in a row: only again when the situation has ended and come back
 ##   seconds   how long it stays up
-##   text      the line: [Text] is a keyboard key, the rest is words
+##   text      the line: [Text] is a keyboard key, <action> the key or button that action is
+##             bound to now (the Keys tab's, core/controls.gd), the rest is words
 ##   pad       (optional) the same line for someone playing with a pad, shown instead of
 ##             "text" while the pad is what they last touched: {a} {rt} {ls} and so on are
 ##             its buttons (core/controls.gd has the names)
+##   keep      (optional) true: besides being shown as a hint, the line stays up, small, under
+##             the hints, the whole time its situation holds (not counted, and shown with the
+##             hints switched off too): the base game's says how to put a carried thing down
+##             (item 231, a playtester carrying a bed: "I can't get rid of this one")
 ##   after_card  (optional) true: when the how-to-play card (core/howto.gd) is put away in a
 ##             game, this one comes next, ahead of the order (the base game's says where
 ##             every control is: F1). While the card is up, no hint shows.
 ## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft,
-## in_water, near_loose (bare hands, a loose thing in reach), carrying, armed, bare_hands.
+## in_water, near_loose (bare hands, a loose thing in reach), carrying, armed, bare_hands,
+## fog (the weather's fog is on this player's eye, core/haze.gd; item 231: "it's all foggy.
+## Is it always?"). core/home.gd sets "near_hold" while its prompt asks for the use key held.
 ## A script adds its own by setting a flag: Hints.flags["wanted"] = true (the police do;
 ## core/person_card.gd sets "looking_at_person" while somebody is in the middle of the view).
 ##
@@ -46,6 +53,9 @@ var _quiet_until := 0.0
 var _tick := 0.0
 var _spent: Dictionary = {}      # hints shown since their situation last began
 var _after_card := false         # the how-to-play card was just put away: an after_card hint goes first
+var keep_text := ""              # the "keep" line that is up, as plain words ("" for none; for tests)
+var _keep: PanelContainer        # ...its small panel, under the hint
+var _keep_drawn := ""
 
 
 func setup(m: Node) -> void:
@@ -63,6 +73,12 @@ func setup(m: Node) -> void:
 	_quiet_until = FIRST
 	main.bottom.add_child(self)
 	main.bottom.move_child(self, 0)        # the top of the stack along the bottom of the screen
+	_keep = Ui.panel(10, 4)
+	_keep.name = "HintKeep"
+	_keep.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_keep.hide()
+	main.bottom.add_child(_keep)
+	main.bottom.move_child(_keep, 1)
 
 
 ## Put a hint's line on the panel, for the device in use (again when that changes).
@@ -90,6 +106,9 @@ func situations() -> Dictionary:
 	if me == null or me.dead:
 		return out
 	out["always"] = true
+	var haze = main.get("haze")
+	if haze != null and float(haze.weather_sight) > 0.0 and float(haze.held) > 0.5 and float(haze.weather_sight) < float(haze.view):
+		out["fog"] = true
 	var car: Node = me.vehicle if me.in_car and is_instance_valid(me.vehicle) else null
 	if car != null:
 		if (car.get("fly") as Dictionary).is_empty():
@@ -128,6 +147,7 @@ func _process(delta: float) -> void:
 		return
 	_tick = 0.2
 	var now := Time.get_ticks_msec() / 1000.0 - _started
+	_keep_line()
 	if not main.in_game or not Options.hints_on or Net.ui_open or main.help.visible or (main.howto != null and main.howto.visible_now()):      # (the list or the card says it all)
 		showing = ""
 		return
@@ -160,6 +180,28 @@ func _process(delta: float) -> void:
 			return
 
 
+## The "keep" line: up while its situation holds and its own hint is not, whatever the options say.
+func _keep_line() -> void:
+	var want := ""
+	if main.in_game and not Net.ui_open and not main.help.visible and not (main.howto != null and main.howto.visible_now()):
+		var holds := situations()
+		for pair in _hints:
+			if bool(pair[1].get("keep", false)) and holds.has(str(pair[1].get("when", "always"))) and showing != pair[0]:
+				want = line_of(pair[1])
+				break
+	var key := "%s|%s" % [want, Controls.kind_now() if Controls.pad else "keys"]
+	if key == _keep_drawn:
+		return
+	_keep_drawn = key
+	keep_text = Controls.plain(want) if want != "" else ""
+	for c in _keep.get_children():
+		_keep.remove_child(c)
+		c.queue_free()
+	if want != "":
+		_keep.add_child(Ui.line(want, Ui.SMALL, "", Ui.DIM))
+	_keep.visible = want != ""
+
+
 var _started := Time.get_ticks_msec() / 1000.0
 
 ## Count the time before the first hint from now (when a game starts).
@@ -181,8 +223,49 @@ func card_closed() -> void:
 ## A hint's line (with its buttons still as names in brackets) for the device in use.
 static func line_of(def: Dictionary) -> String:
 	if Controls.pad and def.has("pad"):
-		return str(def["pad"])
-	return str(def.get("text", ""))
+		return keyed(str(def["pad"]), true)
+	return keyed(str(def.get("text", "")), false)
+
+
+## Every <action> in a hint's line written as what it is bound to now (item 231: a first
+## player was not told which key gets out, brakes, or puts a thing down; a hint that names
+## its key by action follows the Keys tab). On a pad a button is drawn as that pad's
+## ({y}); on the keyboard a key as a keycap ([E]); a mouse-only action by its key_route's
+## words in a keycap ([Left mouse]). An unknown name is left as it is written.
+static func keyed(line: String, on_pad: bool) -> String:
+	var out := ""
+	var i := 0
+	while i < line.length():
+		var end := line.find(">", i + 1) if line[i] == "<" else -1
+		var name := line.substr(i + 1, end - i - 1) if end > i + 1 else ""
+		if name != "" and name.is_valid_identifier() and (Controls.bound.has(name) or Controls.user.has(name)):
+			out += _cap(name, on_pad)
+			i = end + 1
+		else:
+			out += line[i]
+			i += 1
+	return out
+
+
+static func _cap(action: String, on_pad: bool) -> String:
+	var def: Dictionary = Controls.def_of(action)
+	var buttons: Array = def.get("buttons", []) if def.get("buttons") is Array else []
+	var axes: Array = def.get("axes", []) if def.get("axes") is Array else []
+	var keys: Array = def.get("keys", []) if def.get("keys") is Array else []
+	if on_pad:
+		if not buttons.is_empty():
+			return "{%s}" % str(buttons[0])
+		for a in axes:
+			if str(a) in ["lt", "rt"]:
+				return "{%s}" % str(a)
+	if not keys.is_empty():
+		return "[%s]" % str(keys[0])
+	var route := str(def.get("key_route", ""))
+	if route.contains("left button"):
+		return "[Left mouse]"
+	if route.contains("right button"):
+		return "[Right mouse]"
+	return Controls.key_cap(action, 1 if on_pad else 0)
 
 
 func _def(id: String) -> Dictionary:

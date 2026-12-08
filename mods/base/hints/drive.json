@@ -3,6 +3,6 @@
   "order": 30,
   "times": 2,
   "seconds": 8,
-  "text": "[W]  drive        [S]  brake and reverse        [A] [D]  steer        [Space]  handbrake        [E]  get out",
-  "pad": "{rt}  drive        {lt}  brake and reverse        {ls}  steer        {a}  handbrake        {y}  get out"
+  "text": "<drive_fwd>  drive        <drive_back>  brake and reverse        <steer_left> <steer_right>  steer        <handbrake>  handbrake",
+  "pad": "{rt}  drive        {lt}  brake and reverse        {ls}  steer        <handbrake>  handbrake"
 }

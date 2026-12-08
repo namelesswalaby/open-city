@@ -1,0 +1,8 @@
+{
+  "when": "in_aircraft",
+  "order": 21,
+  "times": 1,
+  "seconds": 7,
+  "text": "<use>  get out        in the air: hold <use> down",
+  "pad": "<use>  get out        in the air: hold <use> down"
+}

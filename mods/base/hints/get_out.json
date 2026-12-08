@@ -1,0 +1,8 @@
+{
+  "when": "in_car",
+  "order": 21,
+  "times": 1,
+  "seconds": 6,
+  "text": "<use>  get out",
+  "pad": "<use>  get out"
+}

@@ -10,7 +10,7 @@ extends Node
 
 const Options := preload("res://core/options.gd")
 const Hints := preload("res://core/hints.gd")
-const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_water", "near_loose", "carrying", "armed", "bare_hands", "wanted", "looking_at_person"]
+const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_water", "near_loose", "carrying", "armed", "bare_hands", "wanted", "looking_at_person", "fog", "near_hold"]
 
 var main: Node
 var hints: Control                # main.hints (core/hints.gd)
@@ -33,7 +33,7 @@ func run(m: Node) -> void:
 	for id in all:
 		if not KNOWN.has(str(all[id].get("when", ""))) or str(all[id].get("text", "")) == "" or int(all[id].get("times", 0)) < 1:
 			odd.append(id)
-		longest = maxi(longest, maxi(str(all[id]["text"]).length(), str(all[id].get("pad", "")).length()))      # (a pad's line too)
+		longest = maxi(longest, maxi(Hints.keyed(str(all[id]["text"]), false).length(), Hints.keyed(str(all[id].get("pad", "")), true).length()))      # (a pad's line too; as shown, each <action> as its key: item 231)
 	_say(all.size() >= 12 and odd.is_empty() and longest <= 120, "%d hints in the files, each for a situation the game knows, each with words and a number of times (odd ones: %s); the longest is %d letters, one line" % [all.size(), odd, longest])
 	_say(not main.help.visible and not Options.keep and Options.hints_seen.is_empty(), "the list of every control is not on the screen, and a test run starts with no hint seen and writes nothing")
 
@@ -95,8 +95,8 @@ func run(m: Node) -> void:
 	if not me.in_car and dir == "":
 		print("HINTS note: with no window a key press does not reach the player, so nobody got into the car: the three hints of the driver's seat are checked only in a window")
 	else:
-		_say(me.in_car and holds.has("in_car") and holds.has("has_siren") and not holds.has("on_foot") and first_in_car == "base:drive" and second_in_car == "base:car_radio" and hints.showing == "base:siren",
-			"in the driver's seat of a police car (in after %.1f s) come driving, then the radio, then the siren (%s, %s, %s)" % [waited, first_in_car, second_in_car, hints.showing])
+		_say(me.in_car and holds.has("in_car") and holds.has("has_siren") and not holds.has("on_foot") and first_in_car == "base:get_out" and second_in_car == "base:brake" and hints.showing == "base:drive",
+			"in the driver's seat of a police car (in after %.1f s) come getting out, then the brakes, then driving (item 231) (%s, %s, %s)" % [waited, first_in_car, second_in_car, hints.showing])
 	await _key("use")
 	waited = 0.0
 	while me.in_car and waited < 4.0:

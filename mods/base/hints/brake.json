@@ -1,0 +1,8 @@
+{
+  "when": "in_car",
+  "order": 22,
+  "times": 1,
+  "seconds": 7,
+  "text": "<drive_back>  brake, then reverse        <handbrake>  handbrake",
+  "pad": "<drive_back>  brake, then reverse        <handbrake>  handbrake"
+}

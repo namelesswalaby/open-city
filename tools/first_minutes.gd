@@ -45,6 +45,12 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
+	# Item 231 made the base game's bar always seen (hud/health.json); what is checked here is
+	# the "relevant" a mod may still choose, so it is chosen for this run, on both copies.
+	combat._health_read = true
+	combat._read_health_hud()
+	if not combat.HEALTH_OLD:
+		combat.health_mode = "relevant"
 	Net.ui_open = false
 	if me.cam == null:
 		me.make_view()             # (headless: without a view the player takes no input events)

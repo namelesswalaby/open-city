@@ -36,6 +36,7 @@ extends Node
 ## as before.
 
 const Controls := preload("res://core/controls.gd")
+const Hints := preload("res://core/hints.gd")
 const DoorMark := preload("res://core/homes/door.gd")
 const DoorBox := preload("res://core/door_box.gd")
 const WakeMark := preload("res://core/homes/wake.gd")
@@ -703,6 +704,7 @@ func _process(delta: float) -> void:
 			if d < reach and d < best:
 				best = d
 				pid = id
+	Hints.flags["near_hold"] = pid != "" and state_of(pid) == FREE and int(Rules.get_value("base:homes_each", 1)) > 0      # (item 231: the first time, a hint says what "hold" means)
 	if pid == "":
 		_prompt.hide()
 		_held = 0.0
@@ -717,7 +719,7 @@ func _process(delta: float) -> void:
 	elif mine:
 		_prompt.text = Controls.say_keys("Your %s, %s. Tap <use> to %s it, hold to give it up.") % [name_of, "locked" if is_locked(pid) else "open", "open" if is_locked(pid) else "lock"]
 	elif st == FREE:
-		_prompt.text = Controls.say_keys("A free %s. Hold <use> to take it.") % name_of
+		_prompt.text = Controls.say_keys("A free %s. Hold <use> down to take it." if _held <= 0.0 else "Keep holding <use> ... %d%%") % (name_of if _held <= 0.0 else int(100.0 * clampf(_held / maxf(float((places[pid]["def"].get("door", {}) as Dictionary).get("hold", 0.8)), 0.01), 0.0, 1.0)))      # (item 231: "hold Use" was not understood: it fills while held)
 	else:
 		_prompt.text = "Taken (%s)." % ("away" if st == AWAY else "player %d" % st)
 	_prompt.show()

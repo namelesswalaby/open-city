@@ -1,0 +1,7 @@
+{
+  "when": "fog",
+  "order": 5,
+  "times": 1,
+  "seconds": 7,
+  "text": "Fog: the weather is not always like this, and it lifts by itself"
+}

@@ -50906,6 +50906,71 @@ Two things, measured by the new check before anything was changed (`tools/road_w
 - Single file at a lane's edge, and walkers at the edge passing one another on the verge side.
 - A walker who crosses at a junction could wait for a gap in traffic first.
 
+## Iteration 422 (2026-12-07 20:26): a first play is told what it was not: health always on the HUD, a hint each for getting out, the brakes, "hold", putting down and fog, and a carried thing let go when a menu opens
+*Written by Claudia, on the Mac.*
+
+Item 231, from a first play the PC watched (clip 13:09): "I can't see my health"; "I don't know how
+to get out"; "Is S my only brake?"; at the free cottage, "hold Use to take it" and "I don't know how
+to"; a carried bed, "I can't get rid of this one"; "it's all foggy. Is it always?".
+
+### What changed
+- **Health always on the HUD.** `mods/base/hud/health.json` "show_health_bar" is now `true` (it was
+  "relevant", item 193: seen only while hurt or fighting, so a new player at full health saw none).
+  "relevant" is still there for a mod to pick.
+- **Hints name their key by action.** A hint's line may say `<use>`, `<drive_back>`, `<fire>`: it is
+  written as the key or button bound to that action now, so a key moved in the Keys tab moves in the
+  hint (`core/hints.gd`, `keyed`; on a pad the pad's own button, on the keyboard a keycap, a
+  mouse-only action as [Left mouse] / [Right mouse]).
+- **Six new hints, each shown once** (`mods/base/hints/`): `get_out` and `brake` (brake, then
+  reverse, and the handbrake) in a car; `get_out_air` (in the air, hold it down); `hold_use` at a free
+  home's door ("Hold" means keep the key pressed down until it is done); `put_down` while carrying; and
+  `fog` when the weather's fog is on the eye (new situation `fog`, from `core/haze.gd`). `drive.json`
+  now names its keys by action, and leaves getting out to its own hint. The options' switch for hints
+  turns them all off, as before.
+- **The put-down key stays on screen while carrying.** A hint file may say `"keep": true`: its line
+  stays up, small, under the hints the whole time its situation holds, with the hints off too.
+  `put_down.json` does: "let go of [Left mouse]  put it down        [Right mouse]  leave it hanging there".
+- **A carried thing is let go when a menu opens or the window loses focus** (`core/player.gd`,
+  `_lets_go`). The mouse button's let-go went to the menu or the system, and the thing stayed in the
+  hands with the button up; the pad's trigger already let go by itself. This is the best guess at the
+  bed: the clip does not show what was pressed.
+- **"Hold" shows that it is filling**: at a free home's door, while the key is held, the prompt reads
+  "Keep holding [E] ... 60%" (`core/home.gd`, outside the item's named files: two lines; it also sets
+  the `near_hold` flag the hint uses).
+- New check `firsthints` (`tools/first_hints.gd`, in `tools/sweep.json`).
+
+### What was verified
+- Load check after the rebase onto Iteration 421: 383 `DUMP`, exit 0.
+- `firsthints` PASS (5 verdicts): the health bar is seen and wholly on the screen, reading 100, at all
+  four text sizes (small, normal, large, larger); each of the six hints comes when its situation does,
+  names its bound key ("E  get out", "S  brake, then reverse  Space  handbrake", ""Hold" means keep E
+  pressed down"), goes when the situation ends and does not come again when it returns; with use moved
+  to J the hint reads "J  get out"; carrying with the hints off, the keep line reads the put-down
+  keys; a bed carried into a cottage's doorway is put down by letting go (0.57 m over the floor, still,
+  1.5 m from the door), and one carried there while a menu opens is put down too (0.54 m, 1.9 m).
+- Shown to fail: `--putdown-break` (the menu case: the bed stays in the hands) and `--healthbar-break`
+  (the bar not seen at any size) fail it, together, in one run (FAIL (2)). Before this item the six
+  hint files did not exist, so the hints verdict could not pass.
+- Rerun and passing: `hints`, `regen`, `firstminutes` (10 verdicts), `textsize`, `prompt_keys`,
+  `padmap`, `homedoor`.
+- Checks that changed: `tools/regen.gd` and `tools/ui.gd` now expect the base game's bar "always"
+  (they expected "relevant"); `tools/first_minutes.gd` picks "relevant" for its own run, so it still
+  checks that mode (looser about the base game's data, which `firsthints` now covers); `tools/hints.gd`
+  expects get out, brake, then driving in the driver's seat, knows the two new situations, and measures
+  its 120-letter limit on the line as shown, keys filled in, not on the `<action>` markup (the same
+  limit on what the player reads).
+
+### What was not verified
+- `--host --ui` (`tools/ui.gd`): it needs a window, and this slot runs headless. Its change is the
+  expected health mode only; the sweep runs it.
+- The hints in the driver's seat with real key presses (`tools/hints.gd` checks them only in a window).
+- How any of it looks: the keep line's place and size on screen is for the PC to judge.
+- Whether the bed in the clip stuck for this reason: what the playtester pressed is not in the clip.
+
+### Backlog
+- If the bed sticks again in a play: the press that did it, from the play log.
+- The fog hint fires on the weather's fog only, not on the distance haze that is always there.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

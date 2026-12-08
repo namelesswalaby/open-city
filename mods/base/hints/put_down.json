@@ -1,0 +1,9 @@
+{
+  "when": "carrying",
+  "order": 15,
+  "times": 1,
+  "seconds": 7,
+  "keep": true,
+  "text": "let go of <fire>  put it down        <aim>  leave it hanging there",
+  "pad": "let go of <fire>  put it down        <aim>  leave it hanging there"
+}

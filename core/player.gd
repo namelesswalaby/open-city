@@ -866,6 +866,8 @@ func _physics_process(delta: float) -> void:
 	if held != null:
 		if not is_instance_valid(held):
 			held = null
+		elif is_local and _lets_go():
+			_release(false)
 		elif cam:
 			held.carry(cam.global_position - cam.global_basis.z * (hold_dist + arm.get_hit_length()))
 
@@ -1701,6 +1703,26 @@ func _punch() -> void:
 	var bare: String = _main.combat.bare
 	if bare != "":
 		_fire(bare)
+
+
+## A thing carried in the mouse's hand is put down when a menu opens over the game, or the
+## window loses the focus: the button's let-go goes to the menu or the system, not here, and
+## the thing stayed in the hands with the button up (item 231, a playtester with a bed: "I
+## can't get rid of this one"). A pad's trigger is read every frame and lets go by itself.
+## `-- --putdown-break` keeps it in the hands, as before (tools/first_hints.gd must FAIL).
+static var putdown_old := OS.get_cmdline_user_args().has("--putdown-break")
+var _focus_lost := false
+func _lets_go() -> bool:
+	if putdown_old or _pad_fire:
+		return false
+	var lost := _focus_lost
+	_focus_lost = false
+	return lost or Net.ui_open
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_focus_lost = held != null
 
 
 func _release(freeze_it: bool) -> void:
