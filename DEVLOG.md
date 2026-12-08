@@ -56007,6 +56007,42 @@ Item 284 (walaby, 2026-12-08: "What if all of the or at least the majority of th
 
 **Backlog**: the PC's queue goes on with 285 (the Circle as downtown's park). Signs on the towns' scene shops wait for Claudia's answer on the marker.
 
+## Iteration 483 (2026-12-08 13:55): `folk` was red: Megacorp's jobs wait for their blocks, and the check now judges them apart (item 206)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep had `folk` red from Iteration 471 (588feff), three lines:
+
+- *"all 43 jobs are held ... Megacorp office worker, by 100%"*: Iteration 470 (item 272) added
+  seven Megacorp and Mega Mart jobs and the rule that a job with no block of its kinds on the map
+  is given to nobody. The map has no `base:megacorp_tower` or `base:mega_mart` yet, so those jobs
+  are rightly held by nobody, but the check still expected each one to be held, in its share.
+  The game was right and the check was out of date. `tools/folk.gd` now leaves out the jobs with no block on the
+  map (`People.on_map`) the same way it leaves out "only near" jobs, and **fails if any of them is
+  held** (stricter: this guards item 272's rule as well). The line now ends "9 with no block on the
+  map, held by 0".
+- *"... left alone, is not remembered (false)"* (sometimes): the one "left alone" was simply the
+  fifth walker, and in that run they lived in the same household as the one who was hit. People in a household
+  join a fight for their own (`core/npc.gd` `_friends_join`), and people frightened nearby are
+  remembered too. "Alone" is now the walker farthest from the four who is in none of their
+  households, and the line says how far away they were (93 to 98 m in the runs below).
+- *"12 of them belong to the block they were put on or the next"* (sometimes; it failed at
+  851a931 too, before Megacorp): one walker at 03:00 was more than a block from both home and work.
+  A drinker is about the streets by the pub at that hour (`People.place`), so a walker by their
+  evening's place now counts as belonging. **Any walker still left over is named on the line**, with
+  their home, work, evening place and where they should be at 03:00, so if it fails again the line
+  says why.
+
+**Verified.** Load check: 389 `DUMP` lines, exit 0. `folk` passed 3 times out of 3 on the final code (13 of
+13 walkers belong; the "alone" walker was 93 to 98 m off and not remembered; 9 jobs with no block,
+held by 0). Shown it can fail: with item 272's rule switched off in `core/people.gd` for one run
+(then put back), the jobs line went red ("held by 7").
+
+**Not verified.** I never saw the pavement failure itself again, so whether the evening place was its
+cause is a guess. If it comes back, the line now names the walker.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

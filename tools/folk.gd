@@ -131,8 +131,11 @@ func _who_they_are() -> void:
 	var total_share := 0
 	var near_only := 0               # jobs marked "only_near" (P35): judged apart, held only near their blocks
 	var far_near_only := 0           # of those, held more than People.reach blocks from home
+	var placeless := 0               # jobs with no block of their kinds on the map (item 272): given to nobody, so judged apart
 	for j in People.jobs:
-		if bool(j.get("only_near", false)):
+		if not People.on_map(j.get("at", [])):
+			placeless += 1
+		elif bool(j.get("only_near", false)):
 			near_only += 1
 		else:
 			total_share += int(j.get("share", 1))
@@ -163,7 +166,12 @@ func _who_they_are() -> void:
 	var worst := 0.0
 	var worst_job := ""
 	var held_plain := 0
+	var placeless_held := 0
 	for j in People.jobs:
+		if not People.on_map(j.get("at", [])):
+			if counts.has(str(j["name"])):
+				placeless_held += 1
+			continue
 		if bool(j.get("only_near", false)):
 			continue
 		if counts.has(str(j["name"])):
@@ -174,8 +182,8 @@ func _who_they_are() -> void:
 			if out_by > worst:
 				worst = out_by
 				worst_job = str(j["name"])
-	_say(held_plain == People.jobs.size() - near_only and worst < 0.35 and wrong_place == 0 and far_near_only == 0,
-		"all %d jobs are held, in the shares the data gives (the one farthest out, %s, by %.0f%%), and nobody's day is spent at the wrong kind of block (%d); %d of %d have to go more than %d blocks from home; %d jobs only near their blocks, %d held far from one" % [People.jobs.size() - near_only, worst_job, worst * 100.0, wrong_place, far, all.size(), People.reach, near_only, far_near_only])
+	_say(held_plain == People.jobs.size() - near_only - placeless and worst < 0.35 and wrong_place == 0 and far_near_only == 0 and placeless_held == 0,
+		"all %d jobs are held, in the shares the data gives (the one farthest out, %s, by %.0f%%), and nobody's day is spent at the wrong kind of block (%d); %d of %d have to go more than %d blocks from home; %d jobs only near their blocks, %d held far from one; %d with no block on the map, held by %d" % [People.jobs.size() - near_only - placeless, worst_job, worst * 100.0, wrong_place, far, all.size(), People.reach, near_only, far_near_only, placeless, placeless_held])
 	_say(hours_ok and at_home_3 > all.size() * 0.9 and away_13 > all.size() * 0.5 and People.in_hours([21, 6], 23.0) and People.in_hours([21, 6], 3.0) and not People.in_hours([21, 6], 12.0) and not People.in_hours([8, 8], 8.0),
 		"by the clock: in the middle of their hours everyone with a place to be is there, and twelve hours later at home; at 03:00 %d of %d are at home, at 13:00 %d are out; a night shift runs past midnight" % [at_home_3, all.size(), away_13])
 
@@ -322,6 +330,7 @@ func _the_streets() -> void:
 	var residents := 0
 	var numbers := {}
 	var belong := 0
+	var strays: Array = []
 	var at_home := 0
 	var amb: Node = Hooks.get_node("base_ambient")
 	for w in amb.walkers:
@@ -336,12 +345,19 @@ func _the_streets() -> void:
 		var put: Vector2i = main.city.cell_of(w["from"])
 		var reach_home: int = maxi(absi(d["home"].x - put.x), absi(d["home"].y - put.y))
 		var reach_work: int = maxi(absi(d["work"].x - put.x), absi(d["work"].y - put.y))
-		if mini(reach_home, reach_work) <= 1:
+		# (Or by their evening's place: a drinker is about the streets by the pub at 03:00,
+		# People.place; at Iteration 471 one walker in 13 belonged to neither home nor work. item 206.)
+		var reach_eve: int = 999
+		if d["evening_at"] != null:
+			reach_eve = maxi(absi(d["evening_at"].x - put.x), absi(d["evening_at"].y - put.y))
+		if mini(mini(reach_home, reach_work), reach_eve) <= 1:
 			belong += 1
+		else:
+			strays.append("%s (%s) put at %s: home %s, work %s, evening %s %s, at 03:00 %s" % [d["name"], d["job"], put, d["home"], d["work"], d["evening"], d["evening_at"], People.place(body.person, 3.0)])
 		if d["home"] == put:
 			at_home += 1
 	_say(filled < 25.0 and residents >= walkers.size() * 0.9 and numbers.size() == walkers.size() and belong == residents,
-		"the pavements round %s filled in %.0f s with %d people: %d are residents, nobody is there twice, %d of them belong to the block they were put on or the next (%d on their own home block at 03:00)" % [cell, filled, walkers.size(), residents, belong, at_home])
+		"the pavements round %s filled in %.0f s with %d people: %d are residents, nobody is there twice, %d of them belong to the block they were put on or the next (%d on their own home block at 03:00)%s" % [cell, filled, walkers.size(), residents, belong, at_home, "" if strays.is_empty() else "; not: " + ", ".join(strays)])
 
 	# Four of them, and one left alone.
 	# (The two who are to come back are ones whose own street, at this hour, has pavement a
@@ -358,7 +374,22 @@ func _the_streets() -> void:
 	var handless: Node3D = mine[1]
 	var legless: Node3D = mine[2]
 	var killed: Node3D = mine[3]
+	# (The one left alone is the farthest from the four, and of none of their households: at
+	# Iteration 471 it was mine[4], the hit one's housemate, near enough to be frightened or to
+	# join in for their own (core/npc.gd _friends_join), and so remembered; item 206.)
 	var alone: Node3D = mine[4]
+	var alone_far := -1.0
+	for n: Node3D in mine.slice(4):
+		var kin := false
+		var nd: Dictionary = People.describe(n.person)
+		var gap := INF
+		for f: Node3D in [hit, handless, legless, killed]:
+			var fd: Dictionary = People.describe(f.person)
+			kin = kin or (fd["household"] == nd["household"] and fd["home"] == nd["home"])
+			gap = minf(gap, n.global_position.distance_to(f.global_position))
+		if not kin and gap > alone_far:
+			alone = n
+			alone_far = gap
 	var who_hit: int = hit.person
 	var who_handless: int = handless.person
 	var who_legless: int = legless.person
@@ -380,8 +411,8 @@ func _the_streets() -> void:
 	var place_key: int = people._key_of(who_killed)
 	_say(people.cast.has(who_hit) and lost_hand.contains("forearm_l") and not handless.dead and lost_leg.contains("thigh_r") and legless.legless and not legless.dead
 			and killed.dead and bool(people.cast[who_killed]["dead"]) and people.empty.has(place_key) and not people.cast.has(who_alone),
-		"four are wronged and remembered: %s is hit, %s loses %s (alive: %s), %s loses %s and cannot stand (alive: %s), %s is killed and their place stands empty (%s); %s, left alone, is not remembered (%s)" % [
-			_name(who_hit), _name(who_handless), lost_hand, not handless.dead, _name(who_legless), lost_leg, not legless.dead, _name(who_killed), people.empty.has(place_key), _name(who_alone), not people.cast.has(who_alone)])
+		"four are wronged and remembered: %s is hit, %s loses %s (alive: %s), %s loses %s and cannot stand (alive: %s), %s is killed and their place stands empty (%s); %s, left alone %.0f m off, is not remembered (%s)" % [
+			_name(who_hit), _name(who_handless), lost_hand, not handless.dead, _name(who_legless), lost_leg, not legless.dead, _name(who_killed), people.empty.has(place_key), _name(who_alone), alone_far, not people.cast.has(who_alone)])
 
 	# The dead one's place: not taken while a player is near, nor while the killer is wanted.
 	var police: Node = Hooks.get_node("base_police")
