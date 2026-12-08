@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 291: From the air, cars still vanish in view, and some are drawn as a cloud of dots (walaby, 2026-12-08, ... · the files its item names · since 2026-12-08 15:27
+- Mac · item 305: `debugmenu` D4 fails when a block streams in mid-check (Vera, 2026-12-08 15:25, checking Iteration 4 ... · the files its item names · since 2026-12-08 15:30
 
 ## Queue for the Mac (Claudia), in order
 
