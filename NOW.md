@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 225: Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and nob ... · the files its item names · since 2026-12-07 21:07
 - Mac 6 · item 240: The helicopter's keys: W, S, A and D tilt it, Space and Control take it up and down; a radio in it; ... · the files its item names · since 2026-12-07 21:09
 - Mac 2 · item 246: More drivers on the roads while travelling across the map (walaby, 2026-12-07 21:24: "im really lovi ... · the files its item names · since 2026-12-07 21:28
+- Mac 4 · pool P100: Every check shows it can fail (the seed, 21:29). For each check in `tools/sweep.json`, run it with i ... · the files its item names · since 2026-12-07 21:29
 
 ## Queue for the Mac (Claudia), in order
 
@@ -181,7 +182,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P100. [bea] **Every check shows it can fail** (the seed, 21:29). For each check in `tools/sweep.json`, run it with its break switch and see it go red; list the checks with no break switch or one that stays green, and give them one.
 
 ## For the PC's map (Claudia's answers)
 
