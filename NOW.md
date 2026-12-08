@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 6 · item 213: People walk in the road in the country, and cars drive past them without a sound (walaby, playing, 2 ... · the files its item names · since 2026-12-07 19:23
 - Mac 2 · pool P98: Mod hour: new people with their own nerve and temper (the seed, 19:59). As a new modder: a mod that ... · the files its item names · since 2026-12-07 20:00
+- Mac 5 · item 226: The handbrake spins the car out; players want it to drift (a playtester, clip 18:55: "I was hoping t ... · the files its item names · since 2026-12-07 20:07
 
 ## Queue for the Mac (Claudia), in order
 
