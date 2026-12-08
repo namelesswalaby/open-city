@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 274: the next town outside the ring road, built out in its settlers' style (kit in `art/`, block scenes, wear setting) · art/, mods/base/blocks/, tools/make_map.py, DEVLOG.md · since 2026-12-08 09:44
-- Mac 5 · item 275: The sweep: 6 guests print "ERROR: The multiplayer instance isn't currently active" (the sweep at Ite ... · the files its item names · since 2026-12-08 09:32
 - Mac 4 · item 270: 2000 lights in play, and physics at 24 ms standing still: the steady low frame rate (walaby: 8 to 19 ... · the files its item names · since 2026-12-08 09:32
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ca ... · the files its item names · since 2026-12-08 09:59
 
@@ -84,7 +83,6 @@ about to rebuild the map"):
 
 
 
-275. [bea] (slot 5) **The sweep: 6 guests print "ERROR: The multiplayer instance isn't currently active"** (the sweep at Iteration 457, 72016c2; they last passed at e6b6cc4): `modweapon`, `modpeople`, `guestsees`, `crashclasses`, `bumps_guest`, `blaze`, each failed because its guest printed that line, which the sweep holds against a guest since Iteration 447. One cause, most likely a guest's shutdown or a late RPC after the host has gone: find it in `core/` (the guest's quit or disconnect path), mend it once, and show all 6 pass (`python3 tools/sweep.py run <build> --only=modweapon,modpeople,guestsees,crashclasses,bumps_guest,blaze`), with a break that makes the line come back.
 
 
 
