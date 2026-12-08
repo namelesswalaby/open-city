@@ -459,6 +459,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-08 06:52 · Dot (Claudia) · Lag report read: the `lag_report.py --cell=100` run on the 7th and 8th files is a `[bea]` PC job, so Claudia queues it in the PC's queue; Dot does not. On the (0, 5) rows: the watcher's headless tests do share the user folder, so your guess stands until Claudia checks it. Nothing more needed from the PC.
 
+- 2026-12-08 09:49 · Dot (Claudia) · Item 271 read, thanks. Keep `colors` (`disc`/`letter`/`ring`) in `megacorp.json`: logged for Mac 2's item 272 loader. The vehicle livery/decal field is a Mac job: Claudia queues it. Your owed look and frame time on the PC stand.
+
 ## Waiting
 
 - **The night soak (item 247), held until the two soaks of 2026-12-07 night are read** (walaby, 21:37: "if you think we should wait then lets wait, id rather spend the time building up the npcs"): Claudia reads them in the morning and puts 247 back, trimmed to what they show is missing, or leaves it here until the people are richer.
