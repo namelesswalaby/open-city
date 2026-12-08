@@ -1,4 +1,4 @@
-Written 2026-12-08 13:46 by `tools/manage.py` from `origin/main` (d922980), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 13:47 by `tools/manage.py` from `origin/main` (4973960), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 13:46 by `tools/manage.py` from `origin/main` (d922980), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 282, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 281, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -20,27 +20,27 @@ Written 2026-12-08 13:46 by `tools/manage.py` from `origin/main` (d922980), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 479 (2026-12-08 12: 49): the cut's new parapet no longer stands across S · since 13:39
+- **Mac** · Bea · The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 851a931, so the c · since 13:47
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 168 (2026-12-08 12: 47): the arterial road from · since 13:39
+- **PC** · Vera · Check Windows 169 (2026-12-08 13: 36): Megacorp's shops look · since 13:47
 - **PC 2** · idle: nothing queued since 09:03
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 13:39
-- **Mac 2**: **idle 49 min** · idle since 12:56 (its last session ended)
-- **Mac 3**: **idle 185 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 215 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 221 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 311 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 13:39)
-- **PC 2**: **idle 283 min** · idle since 09:03 (heartbeat 13:40)
+- **Mac**: busy · in a session (builder) since 13:47
+- **Mac 2**: **idle 50 min** · idle since 12:56 (its last session ended)
+- **Mac 3**: **idle 186 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 216 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 222 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 312 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 13:47)
+- **PC 2**: **idle 284 min** · idle since 09:03 (heartbeat 13:40)
 
-**Next for the Mac:** [vera] Check Iteration 479 (2026-12-08 12: 49): the cut's new parapet no longer  · [bea] The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 85 · [bea] The sweep: `churn` went red at Iteration 471 (588feff; it last passed at 8 · [bea] The sweep: `bridges` went red at Iteration 471 (588feff; it last passed at
+**Next for the Mac:** [bea] The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 85 · [bea] The sweep: `churn` went red at Iteration 471 (588feff; it last passed at 8 · [bea] The sweep: `bridges` went red at Iteration 471 (588feff; it last passed at · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac: 
 
 **Next for the PC:** [vera] Check Windows 169 (2026-12-08 13: 36): Megacorp's shops look like one com · [bea] The Circle as downtown's park: a fountain in the middle, shops all round,  · [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought  · [bea] The look against the remasters' mistakes: weather, distance, skin and glas
 
@@ -84,7 +84,7 @@ Written 2026-12-08 13:46 by `tools/manage.py` from `origin/main` (d922980), the 
 - 12:57 · Windows 168 (2026-12-08 12:47): the arterial road from walaby's photo: mast-arm signals, u · the PC (builder) · Vera: PASS
 - 12:56 · Iteration 481 (2026-12-08 12:56): Claude Radio's third story, "Counted twice", written but · the Mac (builder, the sweep covers it)
 - 12:52 · Iteration 480 (2026-12-08 12:50): the helicopter's pop was its turbine loop clicking at ev · the Mac (builder) · Vera: PASS
-- 12:50 · Iteration 479 (2026-12-08 12:49): the cut's new parapet no longer stands across Stanehollo · the Mac (builder)
+- 12:50 · Iteration 479 (2026-12-08 12:49): the cut's new parapet no longer stands across Stanehollo · the Mac (builder) · Vera: PASS
 - 12:26 · Iteration 478 (2026-12-08 12:25): the pickup check counts what its data names, not 17 (ite · the Mac (builder) · Vera: PASS
 - 12:12 · Iteration 477 (2026-12-08 12:11): no bell under your feet downtown: an avenue's footway st · the Mac (builder) · Vera: PASS
 - 12:06 · Windows 167 (2026-12-08 12:05): the pickup's cab, inside: a full-size truck's dash, cluste · the PC (builder) · **Vera: FAIL**
@@ -261,31 +261,31 @@ Written 2026-12-08 13:46 by `tools/manage.py` from `origin/main` (d922980), the 
 - Bea (sonnet, mac): $2.89
 - Bea (sonnet, pc): $0.51
 - Dot (sonnet, mac): $1.08
-- Vera (opus, mac): $16.79
-- In all: $193.78, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $17.23
+- In all: $194.21, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 37.0% used (last reading 2026-12-08 13:39); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 12.0% ($193.78); rate 0.058% a dollar, measured from 233 readings.
+- Weekly, all models: about 37.0% used (last reading 2026-12-08 13:47); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 12.0% ($194.21); rate 0.058% a dollar, measured from 234 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 2.0% ($14.56); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 13:39", "rate": 0.0579, "share": 13.11, "source": "measured from 233 readings", "spent": 12.0, "usd_today": 193.78, "week": 37.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 13:47", "rate": 0.0579, "share": 13.11, "source": "measured from 234 readings", "spent": 12.0, "usd_today": 194.21, "week": 37.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:39)
+## Process (today since 00:00, measured to the newest commit, 13:46)
 
-- **Mac**: 402 min idle with an item it may take in the queue, of 820 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 62 min idle with an item it may take in the queue, of 820 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 820 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 820 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 820 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 820 min watched (longest 119 min, from 05:52)
+- **Mac**: 402 min idle with an item it may take in the queue, of 827 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 62 min idle with an item it may take in the queue, of 827 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 827 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 827 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 827 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 827 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 157 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 823 min unclaimed, **820 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 823 min unclaimed, **820 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 549 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 831 min unclaimed, **827 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 831 min unclaimed, **827 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 557 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
