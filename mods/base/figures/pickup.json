@@ -11,6 +11,7 @@
     "left":  ["door_fl", "wheel_fl", "wheel_rl"],
     "right": ["door_fr", "wheel_fr", "wheel_rr"]
   },
+  "near": { "cab": 30, "steering_wheel": 30 },
   "wheels": { "wheel_fl": [1, 1], "wheel_fr": [-1, 1], "wheel_rl": [1, -1], "wheel_rr": [-1, -1] },
   "parts": {
     "chassis":     { "scale": 1.0 },

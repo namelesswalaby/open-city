@@ -31,7 +31,9 @@ extends Node3D
 ##       "variants": { "hair": ["hair_short", "hair_long", ""], "beard": ["", "", "beard"] },
 ##                              swappable pieces in the model: each figure keeps one name from
 ##                              each list ("" = none; a name listed twice is twice as likely)
-##       "limp": { "head": { "swing": 35 }, ... } }          which parts go limp, and their joints (see core/limp.gd)
+##       "limp": { "head": { "swing": 35 }, ... },           which parts go limp, and their joints (see core/limp.gd)
+##       "near": { "cab": 30 } }                             parts drawn only within so many metres of the camera,
+##                              and casting no shadow: detail seen only up close (a cab's inside, item 281)
 ## The model's parts are separate objects with their origins at the joints
 ## (see art/MODELLING.md), which is all the animation needs: no skeleton, no keyframes.
 ##
@@ -133,6 +135,12 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 		parts[str(n.name)] = n
 		_rest[str(n.name)] = n.rotation
 		_rest_at[str(n.name)] = n.position
+	var near: Dictionary = def.get("near", {})
+	for part_name in near:
+		var g := parts.get(part_name) as GeometryInstance3D
+		if g != null:
+			g.visibility_range_end = float(near[part_name])
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Nothing to animate (a car): no need to run every frame.
 	set_process(not (def.get("swing", {}).is_empty() and def.get("knees", {}).is_empty() and def.get("poses", {}).is_empty() and def.get("flinch", {}).is_empty()))
 	return true

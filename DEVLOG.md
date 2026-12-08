@@ -55562,6 +55562,77 @@ Item 277 (walaby, 2026-12-08: "If what you say is true, in many of the civic bui
 3. Carters' End's stone yard arches;
 4. a wear for the Towers too: concrete stained, 1960s glass.
 
+## Windows 167 (2026-12-08 12:05): the pickup's cab, inside: a full-size truck's dash, cluster, wheel and doors
+*Written by Claude, on the PC (Bea).*
+
+Item 281 (walaby, 2026-12-08: "I thought you could use some reference photos for the interior of a truck"). The photos are his own and private, so they are not in the repository. Claudia's notes from them were the brief. Nothing of the real maker went in: no badge, no name, and no shape copied whole. Until now the pickup's cab was a dark box with two seats and a hump holding two pale dials. Now it has an inside, seen from the driver's seat (V while driving: the game already has this view, `core/player.gd` `_seat_view`) and through the windows.
+
+**What is in it** (`art/pickup.py`, `build_cab`; one new part, `cab`, 2,092 triangles):
+- **The dash**: high, 33 cm deep and flat-topped, room for a cap and papers. Dark grey grained plastic (`dash`, rough 0.85) with a padded top (`dash_pad`). It reaches down to a footwell floor ahead of the seats (`FOOTWELL`, 0.82 m). Under the seats the cab stays solid, as before: the drivers have no legs, and nothing below the glass shows from outside.
+- **The cluster**, in a hooded binnacle set into a deep recess (17 cm), so that from the driver's eyes it shows through the top half of the wheel:
+  - one big round speedometer: 13 long ticks outside for miles an hour, 11 short ones inside for km/h;
+  - two small round gauges above it, fuel and temperature;
+  - blue needles. The needles and ticks glow with the lamps (`cabin_lights` in `mods/base/vehicles/pickup.json`).
+- **The wheel**: big (38 cm across), thick-rimmed, with four spokes (three and nine o'clock and two low) and a padded boss with a plain oval badge of our own. It is `oc.truck_wheel` in `art/lib/oc_build.py`, built twice:
+  - in the new driver model `driver_truck.glb` (`art/driver.py` now writes `driver` unchanged and `driver_truck`), where the game turns it and the hands stay on it;
+  - as the body's own part `steering_wheel`, seen while nobody drives. `core/vehicle.gd` hides it while a driver model with a `wheel` sits there.
+  - The truck driver's wheel is 10 cm lower and 4 cm further off than the cars' wheel, so the dials are not behind the boss.
+- **The centre stack**, wide and upright:
+  - a radio with a display, six preset buttons, menu and seek keys, a big tune knob below and a volume knob;
+  - a red hazard switch and an amber passenger-airbag light at the top;
+  - two round vents, one each side (silver rings, dark inside, two vanes);
+  - a 12 V socket.
+- **The passenger's side**: a flat airbag panel, a glovebox and a round vent at the outer end. The driver has an outer vent too, and two pedals.
+- **The pillars**: thick grey trim. The front one has a grab handle moulded into it and a round speaker grille low on it.
+- **The doors** (in the door parts, so they come off with the door): a grey panel with a darker top, an armrest with two window switches, and a chrome pull handle in a dark recess.
+- **Overhead**: a grey headliner, a dome light and two sun visors. The passenger's visor is down, with its mirror showing. A wide rear-view mirror hangs on a stalk.
+- **The side mirrors**: big and square on arms, glass to the back (they were 11 x 16 cm, now 17 x 25 cm). The passenger's has "objects in mirror are closer than they appear" as **two pale lines**: the models carry no textures (`export_texcoords=False`), so it cannot be read. The speedometer has ticks and no numbers, and the presets have no digits, for the same reason.
+
+**Keeping the cost down.** A figure file may now name parts to draw only up close: `"near": { "cab": 30, "steering_wheel": 30 }` in `mods/base/figures/pickup.json` (`core/figure.gd`; documented in its header). Such a part is not drawn further than 30 m from the camera and casts no shadow. Beyond 30 m a pickup shows the dark box under the waist and the seats, as before: that is the far level. The whole model went from 980 to 3,628 triangles (the cab 2,092, the parked wheel 340, the door panels and mirrors 248). Within 30 m that is a few pickups at most.
+
+**Shared files** (Mac's lane, kept small):
+- `core/figure.gd`: the `near` key, 6 lines;
+- `core/vehicle.gd`: the parked wheel shown or hidden, 6 lines and two header lines;
+- `core/main.gd`: the `--pickupcab` switch, 4 lines.
+
+**Pictures** (Blender renders of the model alone, glass taken away: the studio renderer draws it solid):
+- `art/data/pickup_seat.png`: the game's seat view (75 degrees high, 0.14 rad down): headliner, A-pillar with its handle, the long bonnet;
+- `pickup_seat_down.png`: looking down to the wheel, the cluster, the stack and the vents;
+- `pickup_window.png`: through the passenger's window.
+
+Two things were fixed from the first pictures. The binnacle's hood stood 37 cm deep across the dash. And the wheel's top came up through the hood: it now ends at y -0.725, and the wheel passes in front of it.
+
+**The check: `pickupcab`** (new, `tools/pickup_cab.gd`, `-- --host --pickupcab`, in `tools/sweep.json`, lane PC). It stands a pickup near the spawn:
+- P1: the body has a `cab` of 1,500 triangles or more, and a `steering_wheel` that shows;
+- P2: both are drawn only to 30 m and cast no shadow;
+- P3: the driver's eyes are inside the cab's box, under the headliner;
+- P4: with the game at the wheel, the driver's wheel is 0.36 m across or more and the body's own is hidden; with nobody there, it shows again;
+- P5: the needles and ticks glow with the lamps.
+
+**Verified** (port 24601, through `tools/check.py` with `GODOT` set):
+- `load` PASS (389 `DUMP` lines, exit 0).
+- `pickupcab` PASS, 5 verdicts:
+  - the cab is 2,092 triangles;
+  - both parts are drawn to 30 m with no shadow;
+  - the eyes are at (0.40, 0.46, -0.10) in a box 0.88 high whose top is 0.60;
+  - the driver's wheel is 0.42 m across, with 2 arms.
+- It can fail:
+  - `--pickupcab-break=near`: P2 FAIL ("cab to 0 m, shadow 1").
+  - `--pickupcab-break=driver` alone (the sweep's list cut to it for one run, then put back): P4 FAIL ("the driver's wheel 0.32 m across"). Through check.py, `--break=pickupcab` runs both and FAILs.
+- `art/build.py driver pickup` builds all three models. `driver.glb` came out byte for byte as it was, so every other car's driver is unchanged.
+- The checks nearest the change: `models` PASS (3 verdicts, 191 model files the same on the loader's thread), `cardamage` PASS, `takecar` PASS. `pickupcab` and `load` were run on the final model.
+
+**Not verified.**
+- **The look in the game.** No windowed run: the pictures are Blender's studio renders, not Direct3D 12 with the game's light. The dash and trim colours (greys from #30 to #8c) are a guess at how dark they will read under the sun through glass.
+- **The driver's arms** with the wheel 10 cm lower: the arms bend to the hands (P4: 2 arms), but nobody has looked at the elbows from outside.
+- **A guest.** The cab is part of the model and the parked wheel follows `driver_id`, which a guest has. Not run.
+- **The farm road outside Oxgate** from the same photos (a straight two-lane road, a yellow centre line and a white edge line, bare trees close on both sides, three-rail wooden fences, wooden poles with wires, leaves in the gutter): **not done**. It is road markings and roadside dressing over Oxgate's map, a job of its own, not this item's. It is offered to Claudia as a PC item ("Back to Claudia").
+
+**Backlog.** Item 281 is taken out. In this line, if walaby wants it:
+1. the farm road outside Oxgate (above);
+2. legs for drivers in a cab with a footwell, or a darker footwell, if the empty space under the wheel reads wrong from the seat;
+3. text on models (the mirror's lettering, numbers on the dials and presets): it needs texture coordinates from `oc_build`, and a decal or `Label3D` route chosen.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

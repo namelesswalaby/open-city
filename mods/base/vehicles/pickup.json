@@ -33,5 +33,6 @@
   "land_from": 5.5,
   "land_damage": 21,
   "crash_roll": {"from": 6.5, "spin": 1.8, "hop": 0.9, "most": 8},
-  "driver": {"model": "models/driver.glb", "seat": [0.4, 1.14, 0.2], "looks": "base:pedestrian"}
+  "driver": {"model": "models/driver_truck.glb", "seat": [0.4, 1.14, 0.2], "looks": "base:pedestrian"},
+  "cabin_lights": {"roles": {"needle": "#4a8cff", "marking": "#dfe8ff"}, "glow_power": 1.2}
 }

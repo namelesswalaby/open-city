@@ -289,6 +289,34 @@ class Part:
             f.material_index = self._slot(bands[-1])
         return self
 
+    def disc(self, centre, radius, depth, material, axis="y", sides=12, squash=1.0, cap=None):
+        """A short round post (a dial face, a knob, a vent, a speaker, a badge): `sides`
+        corners round `axis` ("x", "y" or "z"), `depth` long along it, its middle at
+        `centre`. squash: the scale of its second across-direction, for an oval (that is
+        Z for axis x or y, Y for axis z). cap: the two round faces' material, if another."""
+        import math
+        cx, cy, cz = centre
+        rings = []
+        for h in (-depth / 2, depth / 2):
+            ring = []
+            for i in range(sides):
+                a = math.tau * i / sides
+                u, v = math.cos(a) * radius, math.sin(a) * radius * squash
+                p = (cx + h, cy + u, cz + v) if axis == "x" else (cx + u, cy + h, cz + v) if axis == "y" else (cx + u, cy + v, cz + h)
+                ring.append(self._v(*p))
+            rings.append(ring)
+        a, b = rings
+        slot = self._slot(material)
+        for i in range(sides):
+            j = (i + 1) % sides
+            f = self.bm.faces.new((a[i], a[j], b[j], b[i]))
+            f.material_index = slot
+            f.smooth = False
+        for ring in (a, b[::-1]):
+            f = self.bm.faces.new(ring)
+            f.material_index = self._slot(cap or material)
+        return self
+
     def turn_x(self, degrees):
         """Tip everything made so far about the part's own X axis. A lathed shape is made
         standing up; turn_x(90) lays it along -Y, which is forward in the game (a bat)."""
@@ -330,6 +358,29 @@ def binnacle(part, at, waist, material, dial):
     part.box((x, y - 0.62, (waist + top) / 2), (0.40, 0.12, top - waist), material)
     for side in (1, -1):
         part.box((x + side * 0.095, y - 0.555, top - 0.045), (0.13, 0.012, 0.065), dial)
+    return part
+
+
+def truck_wheel(part, hub, rim, material, badge, column=0.24):
+    """A big steering wheel with a thick rim and four spokes (three and nine o'clock and
+    two low), a padded boss and a plain oval badge on it. Give it lying flat like a plate
+    on a table, its top edge towards -Y, in a part leaned about `hub` (art/driver.py says
+    why); the badge is on its +Z face, which the lean turns towards the driver.
+    column: how far the column reaches from the boss into the dash (0: none)."""
+    import math
+    x, y, z = hub
+    n = 16
+    pts = [(x + math.cos(math.tau * i / n) * rim, y + math.sin(math.tau * i / n) * rim, z) for i in range(n)]
+    for i in range(n):
+        part.beam(pts[i], pts[(i + 1) % n], 0.036, 0.034, material)                     # rim
+    for deg in (0, 180, 55, 125):                                                       # +Y is the bottom of the wheel
+        a = math.radians(deg)
+        part.beam((x + math.cos(a) * 0.05, y + math.sin(a) * 0.05, z), (x + math.cos(a) * (rim - 0.01), y + math.sin(a) * (rim - 0.01), z),
+                  0.045 if deg in (0, 180) else 0.03, 0.016, material)
+    part.disc((x, y + 0.008, z + 0.012), 0.072, 0.05, material, axis="z", squash=0.82)   # the padded boss
+    part.disc((x, y + 0.008, z + 0.04), 0.034, 0.008, badge, axis="z", squash=0.6)       # our own badge: a plain oval
+    if column:
+        part.beam((x, y, z - 0.02), (x, y, z - column), 0.06, 0.06, material)
     return part
 
 

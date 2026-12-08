@@ -19,6 +19,8 @@ extends VehicleBody3D
 ##            `head` part ([0, 0.42, 0.1] if not given)
 ## The driver shows while someone drives: a player (in that player's own colours) or
 ## the game itself (`autopilot`, traffic and police). No "driver": nobody is shown.
+## A body (its figure's model) may have a part "steering_wheel" of its own: it shows while
+## nobody drives and is hidden while a driver model with a "wheel" sits there (item 281).
 ##
 ## Passengers. Every vehicle has room for players who ride and do not drive:
 ##     "passengers": { "seats": [[-0.38, 0.95, 0.12], [0.38, 0.95, -0.7]],
@@ -1051,6 +1053,9 @@ func _show_driver(who: int) -> void:
 	if is_instance_valid(_driver):
 		_driver.queue_free()
 	_driver = null
+	var parked: Node3D = figure.parts.get("steering_wheel") if figure else null     # the body's own wheel, seen while nobody drives (item 281)
+	if parked:
+		parked.visible = true
 	if who < 0 or not _driver_def.has("model"):
 		return
 	_driver = Mods.model(Mods.model_path(_mod_dir, str(_driver_def["model"])))
@@ -1065,6 +1070,8 @@ func _show_driver(who: int) -> void:
 	add_child(_driver)
 	# The parts the game moves, if the model has them.
 	_wheel_part = _driver.get_node_or_null("wheel")
+	if parked and _wheel_part:
+		parked.visible = false        # (the driver brings one that turns)
 	_head_part = _driver.get_node_or_null("head")
 	_wheel_turn = deg_to_rad(float(_driver_def.get("wheel_turn", 75.0)))
 	_wheel_shown = 99.0
