@@ -72,6 +72,8 @@ about to rebuild the map"):
 
 
 
+305. [bea] **`debugmenu` D4 fails when a block streams in mid-check** (Vera, 2026-12-08 15:25, checking Iteration 485: `FAIL D4 6 kinds present, each drawn not at all once hidden and again after: buildings 1 hidden, 118 back`; 116 were drawn before the check began, so a block finished loading between hiding and counting). Make D4 count only the nodes it hid, or hold streaming still (or wait until nothing is loading) for the length of D4, whichever is honest about what the toggle does; a building that streams in while its kind is hidden must come in hidden too, and if it does not, that is the bug, not the check. Show the check can still fail (break the hide once). Files: the debug menu's script and `--debugmenu` in `core/main.gd`.
+
 211. [vera] **Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac: merging a block's houses saves ...** (pushed 10:40, ec313da; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ec313da`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 212. [vera] **Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery, and some of traffic's do (item ...** (pushed 10:30, 68d211b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 68d211b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
@@ -176,6 +178,8 @@ Held, half done (Windows 158, 2026-12-08 05:10: the 1968 ring is built behind `p
 
 
 
+
+306. [bea] **A shader leaks at exit since Windows 170** (Bea on the Mac, 14:41, and Vera, 15:25: the load check prints `1 RID allocations of type ...DummyShader... were leaked at exit`, with or without the Mac's commits; first seen at Windows 170, the Circle park). The load check must end with no ERROR. Find the material or shader made at run time and not freed (the fountain's water, the paths, the shop fronts are the first suspects: `git show 1a243da1 --stat`), free it or make it a resource, and run the load check to show the line gone.
 
 293. [vera] **Check Windows 171 (2026-12-08 15: 20): Megacorp's pharmaceutical works north of the city, Wendwater ...** (pushed 15:21, b614cc4; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show b614cc4`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
