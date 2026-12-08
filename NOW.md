@@ -68,6 +68,8 @@ about to rebuild the map"):
 
 
 
+207. [vera] **Check Iteration 485 (2026-12-08 14: 31): a testers' debug menu, part one: five overlays that show why ...** (pushed 14:41, 8cbe993; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8cbe993`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 208. [bea] **The sweep: `bridges` went red** at Iteration 471 (588feff; it last passed at 851a931, so the cause is in `git log 851a931..588feff`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 588feff`, its log `.test/sweep/logs/588feff/bridges.log`. Why: 0 lines match ^BRIDGES: PASS, 1 wanted; BRIDGES: FAIL: south_bridge; south_bridge rails. The log's tail: `BRIDGES north_west_bridge rails: ok. 6 of 6 crashes at 20 m/s and 30 degrees into the rail stayed on the deck (340 m of deck): start left: stayed on, 19.7 m/s at the rail, at most -2.4 m past its line, at least 0.08 m above the deck's top (at 2 m along the deck); start right: stayed on, 19.7 m/s at the rail, at most -2.4 m past its line, at least 0.08 m above the deck's top (at 2 m along the deck); middle left: stayed on, 19.7 m/s at the rail, at most -2.4 m past its line, at least 0.05 m above the deck's top (at 170 m along the deck); middle right: stayed on, 19.7 m/s at the rail, at most -2.`
 
 
