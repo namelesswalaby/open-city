@@ -60,6 +60,8 @@ about to rebuild the map"):
 
 
 
+125. [vera] **Check Iteration 440 (2026-12-07 22: 00): every check shows it can fail, or is listed as not yet** (pushed 22:00, 9823beb; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9823beb`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 126. [vera] **Check Iteration 439 (2026-12-07 21: 54): the radio check held a shuffled station to list order** (pushed 21:54, bb6c347; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show bb6c347`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 127. [vera] **Check Iteration 438 (2026-12-07 21: 36): the helicopter's own keys, an engine switch, a radio; crouch on ...** (pushed 21:39, 7077074; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7077074`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
