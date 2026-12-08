@@ -33569,7 +33569,12 @@ refuse or clamp, never crash, never stall, never change another player's state.
   guest that lies about where its body is (a body moved 50 m a frame is taken: it is the guest's to
   predict).
 
-### Questions for walaby
+#- 2026-12-07 (22:40 by the clock), **the Discord as the place to land**: "we should just work on the discord so people have a place to land when they find the mod"; asked how a newcomer gets the
+  game: "Pinned zip, Discord only" (the PC's player zip pinned in a download channel, updated by hand, no
+  public release); asked about the channels: "Write it all". So a kit of the server's text (item 253) and a
+  changelog posted from the DEVLOG (item 254), both for him to read before anything is posted.
+
+## Questions for walaby
 
 - A guest can no longer remove or weld what another player spawned while that player is in the game
   (the host still can). That keeps one player's build from another's delete, but two friends welding
