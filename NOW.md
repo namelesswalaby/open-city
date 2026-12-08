@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 6 · item 259: `weathers_people`: P1 reads a stale number, and a walker is taken off in a player's view in the stor ... · the files its item names · since 2026-12-08 03:30
 
 
 ## Queue for the Mac (Claudia), in order
@@ -57,7 +56,6 @@ about to rebuild the map"):
 
 
 
-259. [bea high] (slot 6) **`weathers_people`: P1 reads a stale number, and a walker is taken off in a player's view in the storm** (Vera, 2026-12-08 02:00, on Iteration 309). The sweep has it red (`WEATHERS: FAIL (1 of 6)`). (1) P1 every run: `tools/weathers_people.gd:128` reads `ambient.stats["walkers_wanted"]`, which since the bus service has the people at its stops and aboard taken off (`mods/base/scripts/ambient.gd`, near line 336); the full number is `people_wanted`. Read that, and say in the DEVLOG the check is no looser. (2) P2 once in her runs, a real fault (R6, nobody vanishes in view): `14 on foot before, 3 after 15 s of storm (wanted 0); 10 taken off, 8 watched leave the world, 1 of them in a player's view FAILED` (her log `.test/vera309_brk.log` in slot 1's checkout; the passing run is `.test/vera309_wp.log`). Her guess: the bus's riders push `want_walkers` to 0 and the trim near `ambient.gd:338` takes one regardless of view. Find which path removed a walker in view, mend it in `ambient.gd`, and show P2 failing before the mend (enough runs, or a break that forces a bus carrying people) and passing after, with a guest.
 
 
 
