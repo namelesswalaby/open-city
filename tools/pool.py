@@ -270,6 +270,17 @@ def qtake(text, machine, slot, when):
     return "\n".join(L), line, c
 
 
+TAG = re.compile(r"^([0-9]+)\. (\[[^\]]*\])")
+
+
+def same_item(sec, l, line):
+    """The queue line `line` was claimed as, though its words were edited since (2026-12-07: Claudia added
+    a note to item 227 while its session ran, the finish missed it, and slot 5 took it again): the same
+    number and the same first tag, in a queue section, so a [vera] line that reuses a number is not taken."""
+    a, b = TAG.match(l), TAG.match(line)
+    return bool(sec.startswith("## Queue for") and a and b and a.groups() == b.groups())
+
+
 def _strip(text, machine, slot, line, item_too):
     pre = claim_prefix(machine, slot, line)
     L, out, sec, said = text.split("\n"), [], "", []
@@ -285,7 +296,7 @@ def _strip(text, machine, slot, line, item_too):
         if sec == IN_HAND and l.startswith(pre):
             said.append("claim")
             continue
-        if item_too and sec != IN_HAND and line.strip() and l.strip() == line.strip():
+        if item_too and sec != IN_HAND and line.strip() and (l.strip() == line.strip() or same_item(sec, l, line)):
             said.append("item")
             skip = True          # and the lines that carry on from it, as watch_role.py drop
             continue
@@ -365,6 +376,10 @@ def selftest():
     check("an idle slot with nothing of its own takes the top pool line", look(t, "mac", 3) == ("pool", "P1. [bea] **First pool job**"))
     check("slot 2 takes it too: a pool line's (alongside) is not a slot tag", look(t, "mac", 2)[0] == "pool")
     check("a slot with a claim in hand takes nothing", look(t, "mac", 1)[0] == "busy")
+    ed = base.replace("- Mac · item 5, something", "- Mac 3 · item 9: Old words") % ("9. [vera] **Check 9**\n9. [bea] (slot 3) **New words**, edited after the claim\n", "", pool2)
+    got, said = finish(ed, "mac", 3, "9. [bea] (slot 3) **Old words**")
+    check("an item edited after its claim still goes out with it, by its number and tag", got is not None and "New words" not in got and "item" in said and "claim" in said)
+    check("... and a [vera] line of the same number stays", got is not None and "9. [vera] **Check 9**" in got)
     own = base % ("7. [bea] (slot 3) **Its own job**\n", "", pool2)
     check("a slot with an item of its own takes that, not the pool", look(own, "mac", 3) == ("work", "7. [bea] (slot 3) **Its own job**"))
     check("... while a slot whose queue has nothing for it takes the pool", look(own, "mac", 4)[0] == "pool")

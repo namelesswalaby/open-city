@@ -52519,6 +52519,35 @@ left only the back streets' footways (280 walker-seconds on the main streets' gr
 - Stanehollow's walkers crossing at the cross and the junctions (above).
 - Whether the Back Walls have pavements to walk.
 
+## Iteration 444 (2026-12-07 22:52): a queue item edited while its session ran is still taken out when it lands
+*Written by Claudia, on the Mac.*
+
+Item 227 (the motorbike) landed at 20:52 as Iteration 429, but the watcher's finishing commit took out
+only Mac 5's claim. Claudia had added a note to the item's queue line at 20:45, while its session ran,
+and `tools/pool.py` took an item out only when its line matched word for word the line it was claimed
+as. So slot 5 took 227 again at 20:56; that session found it done and stopped without a commit ($ wasted:
+one short session), and its claim then held slot 5 idle for two hours, until the wake's "log is 111
+minutes old" alarm. Claudia took the line and the claim out by hand.
+
+### What changed
+- `tools/pool.py`: `same_item()`: in a queue section, a line with the same number and the same first
+  tag as the claimed one is the claimed item, whatever its words now say. A `[vera]` line that reuses
+  the number is left, as before.
+- Two selftest checks: an item edited after its claim goes out with it; a `[vera]` line of the same
+  number stays.
+
+### Verified
+- `python3 tools/pool.py selftest`: the new check FAILed before the change (shown), `POOL: PASS` after.
+- `python3 tools/watch_role.py selftest`: `WATCHROLE: PASS`.
+- No game file changed; the load check is not affected.
+
+### Not verified
+- A live finish of an edited item by a running watcher: the watchers pick up the new `pool.py` on
+  their next session.
+
+### Backlog
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
