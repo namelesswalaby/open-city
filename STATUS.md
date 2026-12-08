@@ -1,4 +1,4 @@
-Written 2026-12-08 13:53 by `tools/manage.py` from `origin/main` (430de75), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 13:54 by `tools/manage.py` from `origin/main` (39c0031), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 13:53 by `tools/manage.py` from `origin/main` (430de75), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 281, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 285, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,23 +26,23 @@ Written 2026-12-08 13:53 by `tools/manage.py` from `origin/main` (430de75), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 169 (2026-12-08 13: 36): Megacorp's shops look · since 13:47
+- **PC** · Bea · the Circle as downtown's park (fountain, parking both sides, shops) · since 13:53
 - **PC 2** · idle: nothing queued since 09:03
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `folk` went red at Iteration 471 (588feff; it ...
-- **Mac 2**: **idle 56 min** · idle since 12:56 (its last session ended)
-- **Mac 3**: **idle 192 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 222 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 228 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 318 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 13:47)
-- **PC 2**: **idle 290 min** · idle since 09:03 (heartbeat 13:51)
+- **Mac 2**: **idle 57 min** · idle since 12:56 (its last session ended)
+- **Mac 3**: **idle 193 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 223 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 229 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 319 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · in hand: the Circle as downtown's park (fountain, parking both ...
+- **PC 2**: **idle 291 min** · idle since 09:03 (heartbeat 13:51)
 
 **Next for the Mac:** [bea] The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 85 · [bea] The sweep: `churn` went red at Iteration 471 (588feff; it last passed at 8 · [bea] The sweep: `bridges` went red at Iteration 471 (588feff; it last passed at · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac: 
 
-**Next for the PC:** [bea] The Circle as downtown's park: a fountain in the middle, shops all round,  · [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought  · [bea] The look against the remasters' mistakes: weather, distance, skin and glas · [bea] The look's small details that a port threw away (walaby, 2026-12-08, sent 
+**Next for the PC:** [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought  · [bea] The look against the remasters' mistakes: weather, distance, skin and glas · [bea] The look's small details that a port threw away (walaby, 2026-12-08, sent  · [bea] Every building reachable, and a city that looks like it works (walaby, 202
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -75,6 +75,7 @@ Written 2026-12-08 13:53 by `tools/manage.py` from `origin/main` (430de75), the 
 
 ## In hand
 
+- PC · item 285: the Circle as downtown's park (fountain, parking both sides, · since 13:55
 - Mac · item 206: The sweep: `folk` went red at Iteration 471 (588feff; it las · since 13:47
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -268,20 +269,20 @@ Written 2026-12-08 13:53 by `tools/manage.py` from `origin/main` (430de75), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 13:47", "rate": 0.0579, "share": 13.11, "source": "measured from 234 readings", "spent": 12.0, "usd_today": 194.21, "week": 37.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:52)
+## Process (today since 00:00, measured to the newest commit, 13:53)
 
-- **Mac**: 402 min idle with an item it may take in the queue, of 833 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 62 min idle with an item it may take in the queue, of 833 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 833 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 833 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 833 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 833 min watched (longest 119 min, from 05:52)
+- **Mac**: 402 min idle with an item it may take in the queue, of 834 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 62 min idle with an item it may take in the queue, of 834 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 834 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 834 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 834 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 834 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 158 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (18; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 837 min unclaimed, **833 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 837 min unclaimed, **833 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 563 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 838 min unclaimed, **834 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 838 min unclaimed, **834 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 564 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
