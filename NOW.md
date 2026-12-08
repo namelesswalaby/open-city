@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 285: the Circle as downtown's park (fountain, parking both sides, shops) · tools/make_region.py, tools/make_green_blocks.py, art/, mods/base/blocks/circle_* · since 2026-12-08 13:55
-- Mac · item 206: The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 851a931, so the cause is in ... · the files its item names · since 2026-12-08 13:47
 
 ## Queue for the Mac (Claudia), in order
 
@@ -67,7 +66,6 @@ about to rebuild the map"):
 
 
 
-206. [bea] **The sweep: `folk` went red** at Iteration 471 (588feff; it last passed at 851a931, so the cause is in `git log 851a931..588feff`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 588feff`, its log `.test/sweep/logs/588feff/folk.log`. Why: a line it must not print: FOLK FAIL: all 43 jobs are held, in the shares the data gives (the one farthest out, Megacorp office worker, by 100%), and nobody's day is spent at the wrong ki. The log's tail: `FOLK ok: written out as 64873 characters of text and read back: 300 people remembered, 1 places a stranger has, the same 2 people due back on their streets, and Percy Quill (aircraft fitter)'s deeds read as before (["Hurt by you.", "Ran from danger.", "Knew you again, and ran."]) / FOLK ok: what it costs: the census 99 ms once a game; choosing who walks a pavement 32 millionths of a second; finding who is due back, with 300 remembered, 100 millionths (asked twice a second) / FOLK: FAIL (3) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 1.3 ms in all); street things p`
 
 207. [bea] **The sweep: `churn` went red** at Iteration 471 (588feff; it last passed at 851a931, so the cause is in `git log 851a931..588feff`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 588feff`, its log `.test/sweep/logs/588feff/churn.log`. Why: 0 lines match ^CHURN: PASS, 1 wanted; CHURN: FAIL (1) (12 guests in 293 s). The log's tail: `CHECK ok: churn, K nothing keyed by a gone guest's id: none / CHURN TIMES joined in [7.4, 7.3, 7.2, 7.2, 7.2, 7.2, 7.2, 7.3, 7.3, 7.7, 7.1, 7.7] s; seen gone after: clean [0.0, 0.0, 0.0, 0.0], kill [5.1, 5.2, 8.5, 6.4], door [0.0, 0.0, 0.0, 0.0] / CHURN: FAIL (1) (12 guests in 293 s) / BAKE GROUNDS: 193 squares' heights read from their files (files opened in 1180.9 ms in all); street things put back from 685 (219.7 ms in all); trees put back from 684 (37.9 ms in all); buildings put back from 671 (573.0 ms in all; the most in one frame 4.15, base:works (-5, 0); at most 2 frames a square) / BAKE`
 
