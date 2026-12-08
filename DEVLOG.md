@@ -51719,6 +51719,37 @@ combat mode".
 
 Unchanged.
 
+## Iteration 435 (2026-12-07 21:15): each day's share spread over its hours, not spent from midnight
+
+*Written by Claudia, on the Mac.*
+
+Once the pacing goal is met, each day gets the rest of the week over the days left (about 13% a day this
+week). Spent from midnight, all six slots would use it up by early morning and nothing would land while
+walaby plays. Asked which way is kinder to the budget: the same total either way, but fewer sessions at
+once crowd this Mac less (each then waits less on its tests and takes fewer turns), and fixes that land
+while he plays catch a wrong turn after one item, not after a night of them. So the share is spread.
+
+### What changed
+
+- `tools/manage.py`, `gate`: with `spread` set, a builder is held once today's spend reaches the share times
+  the part of the day gone, two hours ahead (`spread_ahead_h`): at 06:00 a third, at 12:00 seven twelfths,
+  from 22:00 the whole. The verifier, mail and walaby's `!` items still always go. Three selftest checks.
+- `tools/roles.json`, budget: `"spread"` (why) and `"spread_ahead_h": 2`.
+
+### Verified
+
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`.
+- Shown to fail: with the spread's hold made never to fire, `MANAGE: FAIL: spread: at 06:00 a third of the
+  day's share is allowed (two hours ahead)`; mended, `PASS`.
+
+### Not verified
+
+- A real day under it (from tomorrow 00:00, once the goal's last items land tonight).
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -699,7 +699,7 @@ def open_items(now_text, nums):
     return [n for n in nums if re.search(r"^%d\. (?!\[vera)|^- .*?\bitem %d: (?!Check )" % (n, n), body, re.M)]
 
 
-def gate(line, status_text, today, now_text=None):
+def gate(line, status_text, today, now_text=None, now=None):
     """(exit code, one line). line: a role, a queue line, or 'mail'."""
     if on("gate_urgent") and re.search(r"\[[A-Za-z]+!(?: [A-Za-z]+)?\]|\[[A-Za-z]+ [A-Za-z]+!\]", line):
         return 0, "BUDGET: go, walaby's urgent item (its tag ends in !)"
@@ -724,6 +724,11 @@ def gate(line, status_text, today, now_text=None):
     a, f = b["all"], b["fable"]
     if model == "fable" and on("gate_fable") and f["spent"] >= f["share"]:
         return 1, "BUDGET: hold, Fable's share for today is spent (%.1f%% of %.1f%%), opens 00:00" % (f["spent"], f["share"])
+    if on("gate_all") and BUDGET.get("spread"):   # walaby, 2026-12-07: the day's share spread over its hours, not spent from midnight
+        hours = (now or dt.datetime.now()).hour + (now or dt.datetime.now()).minute / 60.0
+        allowed = a["share"] * min(1.0, (hours + float(BUDGET.get("spread_ahead_h", 2))) / 24.0)
+        if a["spent"] >= allowed:
+            return 1, "BUDGET: hold, spread over the day: %.1f%% spent of the %.1f%% allowed by %02d:%02d (%.1f%% for the whole day)" % (a["spent"], allowed, int(hours), int(hours * 60) % 60, a["share"])
     if on("gate_all") and a["spent"] >= a["share"]:
         return 1, "BUDGET: hold, today's share of the weekly limit is spent (all %.1f%% of %.1f%%), opens 00:00" % (a["spent"], a["share"])
     tail = (", Fable %.1f%% of %.1f%%" % (f["spent"], f["share"])) if model == "fable" else ""
@@ -1856,6 +1861,7 @@ def selftest():
     import tempfile
     bad = []
     BUDGET.pop("week_start", None)   # the checks are of the rules, whatever this week's roles.json says
+    BUDGET.pop("spread", None)
 
     def check(name, ok):
         if not ok:
@@ -2028,6 +2034,12 @@ def selftest():
     check("a goal: a [vera] check that reuses an item's number is not the item", open_items("## In hand\n- Mac 1 · item 211: Check Windows 145\n## Queue for the PC\n212. [vera] **Check Windows 144**\n## Pool\n", [211, 212]) == [])
     del BUDGET["off_until"]
     del BUDGET["off"]
+    BUDGET["spread"] = True
+    six, late = dt.datetime(2026, 12, 6, 6, 0), dt.datetime(2026, 12, 6, 23, 0)
+    check("spread: at 06:00 a third of the day's share is allowed (two hours ahead)", gate("1. [bea] x", status(3.9, 12.0, 0, 5), "2026-12-06", None, six)[0] == 0 and gate("1. [bea] x", status(4.1, 12.0, 0, 5), "2026-12-06", None, six)[0] == 1)
+    check("spread: by 22:00 the whole share is allowed, and no more", gate("1. [bea] x", status(11.9, 12.0, 0, 5), "2026-12-06", None, late)[0] == 0 and gate("1. [bea] x", status(12.0, 12.0, 0, 5), "2026-12-06", None, late)[0] == 1)
+    check("spread: the verifier still goes", gate("1. [vera] x", status(11.0, 12.0, 0, 5), "2026-12-06", None, six)[0] == 0)
+    del BUDGET["spread"]
     check("the hold line says why", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[1].startswith("BUDGET: hold, Fable's share for today is spent"))
     check("resolve takes the !", watch_role.resolve("1. [ada!] x")[0] == "architect" and watch_role.resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))
     # landed: a heading commit that took a builder's claim out queues one [vera] line; an architect's does not
