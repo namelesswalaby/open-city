@@ -67,6 +67,7 @@ const Limp := preload("res://core/limp.gd")
 const Movement := preload("res://core/movement.gd")
 const Skate := preload("res://core/skate.gd")
 const Controls := preload("res://core/controls.gd")
+const Ui := preload("res://core/ui.gd")
 const Options := preload("res://core/options.gd")
 const Rumble := preload("res://core/rumble.gd")
 const Aboard := preload("res://core/aboard.gd")
@@ -187,6 +188,8 @@ var _still := 0.0               # seconds with no push on the keys or stick (the
 var lifted := 0                 # times this player was found under the ground and put back on it
 var _next_fire := 0.0
 var _knock := Vector3.ZERO      # being thrown by something (a car); fades out
+var _leave_held := 0.0          # seconds the use key has been held to get out in the air (item 212; 0: not holding)
+var _leave_mark: Control        # the mark that fills meanwhile (_leave_mark_show)
 var _held_for_ground := 0       # steps spent waiting for the ground here to be built (see _physics_process)
 var _restand := -1              # steps since a teleport while ground a block scene builds may still come in over us (_restand_on_ground); -1: none
 var restand_off := false        # the made fault (tools/village_ground.gd, --villageground-norestand): left under such ground, as before item 72
@@ -389,7 +392,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif (event.is_action_pressed("weapon_next") or event.is_action_pressed("weapon_prev")) and vehicle == null:
 		_cycle(1 if event.is_action_pressed("weapon_next") else -1)      # (in a car the same buttons turn the radio dial)
 	elif event.is_action_pressed("use"):
-		_use()
+		if vehicle != null and vehicle.leave_hold() > 0.0:
+			_leave_held = maxf(_leave_held, 0.001)      # in the air: held, not tapped, gets out (_leave_step); a press again while held does not start it over
+		else:
+			_use()
 	elif InputMap.has_action("ride") and event.is_action_pressed("ride"):
 		_ride()
 	elif event.is_action_pressed("view"):
@@ -398,6 +404,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			pitch = -0.14 if first_person else -0.25
 			car_look = 0.0
 		_update_camera()
+	# The build keys do nothing in a seat (item 212): X beside S aimed from the chase camera
+	# through the aircraft and deleted it, Z undid the helicopter just spawned, and everyone in
+	# it was on foot in the air.
+	elif vehicle != null and not _build_in_seat() and (event.is_action_pressed("weld") or event.is_action_pressed("unweld") or event.is_action_pressed("undo") or event.is_action_pressed("remove")):
+		return
 	elif event.is_action_pressed("weld"):
 		_weld_click()
 	elif event.is_action_pressed("unweld"):
@@ -679,6 +690,8 @@ func _physics_process(delta: float) -> void:
 				car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * 3.0))
 			rotation.y = lerp_angle(rotation.y, _behind(vehicle) + car_look, minf(1.0, delta * 5.0))
 			_seat_view()
+			if _leave_step(delta):      # the use key held long enough in the air: out
+				return
 			if riding >= 0:             # a passenger looks around and does not drive
 				return
 			var throttle := 0.0
@@ -1674,7 +1687,58 @@ func _release(freeze_it: bool) -> void:
 	held = null
 
 
+## Tests only: the build keys work in a seat again (the old way: tools/airseat.gd, --airseat-break=keys).
+static var build_in_seat := false
+func _build_in_seat() -> bool:
+	return build_in_seat
+
+
+## In the air the use key is held to get out (core/vehicle.gd leave_hold): count while it is
+## down, show the mark filling, and get out when it is full. Let go early, or come down to the
+## ground, and it starts again. True when it has put us out.
+func _leave_step(delta: float) -> bool:
+	if _leave_held <= 0.0:
+		return false
+	var hold: float = vehicle.leave_hold()
+	if Net.ui_open or not (InputMap.has_action("use") and Input.is_action_pressed("use")) or hold <= 0.0:
+		_leave_held = 0.0
+		_leave_mark_show(-1.0)
+		return false
+	_leave_held += delta
+	if _leave_held < hold:
+		_leave_mark_show(_leave_held / hold)
+		return false
+	_leave_held = 0.0
+	_leave_mark_show(-1.0)
+	print("PLAYER gets out in the air, the use key held %.1f s" % hold)
+	_use()
+	return true
+
+
+## The mark that fills while the use key is held in the air; hidden for a share under 0.
+func _leave_mark_show(share: float) -> void:
+	if _leave_mark == null:
+		if share < 0.0 or _main == null or _main.get("frame") == null:
+			return
+		_leave_mark = Ui.place(Ui.panel(14, 6), Ui.MID, Ui.MID)
+		_leave_mark.name = "LeaveMark"
+		var box := VBoxContainer.new()
+		_leave_mark.add_child(box)
+		box.add_child(Ui.label(Controls.say_keys("Hold <use> to jump out")))
+		var bar := Ui.Bar.new()
+		bar.name = "Bar"
+		bar.custom_minimum_size = Vector2(220, 10)
+		box.add_child(bar)
+		_main.frame.add_child(_leave_mark)
+	_leave_mark.visible = share >= 0.0
+	if share >= 0.0:
+		_leave_mark.find_child("Bar", true, false).value = share
+
+
 func _use() -> void:
+	_leave_held = 0.0
+	if _leave_mark != null:
+		_leave_mark.visible = false
 	if vehicle != null:
 		var side := 1.0
 		if riding >= 0:

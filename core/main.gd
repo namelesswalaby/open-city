@@ -1042,6 +1042,11 @@ func _ready() -> void:
 			var airbar: Node = load("res://tools/airbar.gd").new()
 			add_child(airbar)
 			airbar.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg.begins_with("--airseat="):     # development tool (item 212): in a flying helicopter no key tapped puts anyone out, a held use key does, a passenger stays when the pilot leaves; host =pilot, guest =ride (tools/airseat.gd), then quit
+			Net.no_capture = true
+			var airseat: Node = load("res://tools/airseat.gd").new()
+			add_child(airseat)
+			airseat.run(self, arg.get_slice("=", 1))
 		elif arg.begins_with("--cartable") and not arg.begins_with("--cartable-"):     # development tool (pool P45): every car, one table: top speed, 0 to 20, braking, grip, a lap of the runway (tools/cartable.gd), then quit; --cartable=sedan,van does only those
 			Net.no_capture = true
 			var cartable: Node = load("res://tools/cartable.gd").new()

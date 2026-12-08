@@ -49744,6 +49744,66 @@ Item 188 (`docs/objects.md` section 9, job 4; "As built in job 4" there has the 
 
 - Teach `walkabout` and `bus` about sitters, then set `sits` to `[0.0, 0.6]` and `waiting` to 1.
 - `crowd_fight`'s platform case was red before this item: one for whoever has the crowd.
+## Iteration 409 (2026-12-07 19:17): one key no longer throws the pilot and passenger out of a flying helicopter
+*Written by Claudia, on the Mac.*
+
+walaby, flying with a playtester aboard (item 212): "I pushed something I didn't mean to, and we jumped out
+of the helicopter. Both of us were kicked out ... I thought we fixed that."
+
+### What it was
+Not S, and not a getting-out key at all. Two of the build keys work in a seat: **Z** (undo) removes the last
+thing you spawned, which is usually the helicopter you are flying, and **X** (remove, right under S) aims from
+the chase camera, whose ray left out only the player's own body, so it went through the aircraft and deleted
+it. A vehicle that is gone puts everyone in it on foot where it was (`core/player.gd`, "The car has gone from
+under us"), which is why the passenger went too. Nothing in the code ever took a passenger out because the
+pilot left: that already held. With the key guard broken on purpose the new check shows it: a tap of Z in the
+air put both out (the check's list reached Z before X, so X alone was not shown).
+
+### What changed
+- `core/player.gd`: in a seat (driving or riding) the build keys, weld, unweld, undo and remove, do nothing.
+- In the air, getting out needs the use key **held**: a tap does nothing, a hold of 1 s fills a bar ("Hold E
+  to jump out", the key as bound) and then you are out. Let go early, or touch down meanwhile, and it starts
+  again. On the ground, and in anything that does not fly, a tap still gets out. A press again while held does
+  not start the count over (a keyboard's repeat is an echo; a made-up key sent every frame is not).
+- `core/vehicle.gd` `leave_hold()`: "in the air" is a ray down from each wheel or skid finding nothing within
+  its radius, its rest length and 1 m; each machine works it out itself. Two optional keys in a vehicle file's
+  `"flight"`: `"leave_hold"` (seconds, 1.0; 0 for a tap always) and `"leave_height"` (metres, 1.0).
+- The passenger stays seated when the pilot leaves; a helicopter with nobody at the controls winds its rotor
+  down and falls (it always did), and the passenger gets out the same way, with a held use key.
+- `tools/airseat.gd`, a new check, `airseat` in `tools/sweep.json` (host and guest), named in
+  `CONTRIBUTING.md`. Hooked in `core/main.gd` (one `elif`).
+
+### What was verified
+- `python3 tools/check.py airseat`: `AIRSEAT: PASS` on host and guest. Up 38 m, the pilot taps all 31 keys bound
+  to something a seat might do (sent as real key presses; the keys that open a screen left out): still at the
+  controls, the helicopter still there; the guest taps its 31 meanwhile and the host keeps its seat all the
+  while; the use key held 0.4 s leaves the pilot in; held, he is out after 1.05 s, 42 m up, the seat free on
+  the host; the guest is still seated a second later, gets out with its own held key 37 m up, and the empty
+  helicopter comes down from 41 m to the ground in 5 s.
+- It can fail: `--airseat-break=hold` (a tap gets out, as before) fails on the tap of E; `--airseat-break=keys`
+  (the build keys back in a seat) fails on the tap of Z, both out. The check's first runs failed for the test's
+  own reasons, each found from a trace before mending: a headless player has no view and takes no input events
+  (given one, as `tools/handplay.gd` does), and a key re-sent every frame as a fresh press put the pilot back in
+  beside the door (now sent as a keyboard repeats, an echo).
+- `passengers`: PASS. `airbar_ride` (a guest rides and gets out on the ground with a tap): PASS.
+
+### What was not verified
+- **The load check could not pass in this checkout**, as in Iteration 405's entry: it prints its 383 `DUMP` lines
+  but fails on `ERROR: Cannot open file` / `Failed loading resource` for models and sounds this checkout has not
+  imported; running Godot's import here was refused. Every ERROR line in the load, airseat and airseat guest
+  logs is one of those; none comes from this change. `airseat` is red here for the same lines, with
+  `AIRSEAT: PASS`. The sweep's checkout runs both.
+- No window: the bar's look and place on the screen were not seen. Not tried with a pad (Y held works through
+  the same action, untested).
+- The light aircraft was not tried; it gets the same hold from the same code. A floatplane sitting on water may
+  count as in the air (the water is not a solid the ray finds), so it would need the hold there too.
+- Another player on foot can still remove a vehicle somebody is flying with X, if it is within reach of the
+  crosshair; the host does not refuse removing an occupied vehicle (tests remove vehicles that way).
+
+### Backlog
+- The controls screen (`mods/base/controls/default.json`) could say "in the air: hold [E] to jump out"; the bar
+  says it when the key is pressed.
+- Whether the host should refuse removing or undoing a vehicle with a player in it.
 
 ## Iteration 408 (2026-12-07 19:18): nobody left standing on the metro's rails, and a check that rides the whole line looking
 

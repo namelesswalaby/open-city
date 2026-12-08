@@ -2480,6 +2480,40 @@ func drop_rider(peer: int) -> void:
 	Hooks.emit("vehicle_left", {"vehicle": self, "rider": peer, "seat": seat})
 
 
+## Getting out of an aircraft in the air (item 212; walaby, 2026-12-07: one key press put the
+## pilot and a passenger out of a flying helicopter). Off the ground the use key must be held
+## this many seconds, a mark filling meanwhile (core/player.gd _leave_step); on the ground, or
+## in a vehicle that does not fly, a tap does it (0). From the file's "flight", both optional:
+##   "leave_hold"    seconds the use key is held to get out in the air (1.0; 0: a tap, always)
+##   "leave_height"  metres of air under every wheel or skid that count as flying (1.0)
+## Each machine works it out for itself (a ray down from each wheel), the host's word not needed.
+## A passenger stays seated when the pilot leaves: the aircraft falls or glides with them in it.
+static var air_guard := true      # tests only (tools/airseat.gd, --airseat-break=hold): false is the old way, a tap gets out anywhere
+func leave_hold() -> float:
+	if not air_guard or fly.is_empty() or wrecked or flooded or not is_inside_tree():
+		return 0.0
+	var hold := float(fly.get("leave_hold", 1.0))
+	if hold <= 0.0:
+		return 0.0
+	var clear := float(fly.get("leave_height", 1.0))
+	var space := get_world_3d().direct_space_state
+	var wheels := 0
+	for wheel in get_children():
+		if wheel is VehicleWheel3D:
+			wheels += 1
+			var w: VehicleWheel3D = wheel
+			var q := PhysicsRayQueryParameters3D.create(w.global_position, w.global_position + Vector3.DOWN * (w.wheel_radius + w.wheel_rest_length + clear))
+			q.exclude = [get_rid()]
+			if space.intersect_ray(q):
+				return 0.0
+	if wheels == 0:
+		var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * (2.0 + clear))
+		q.exclude = [get_rid()]
+		if space.intersect_ray(q):
+			return 0.0
+	return hold
+
+
 @rpc("any_peer", "call_local", "reliable")
 func request_exit() -> void:
 	if multiplayer.is_server() and Net.sender() == driver_id:
