@@ -403,9 +403,11 @@ static func begin(city: Node) -> Dictionary:
 		return st                      # (no extent, no mask: no middle level)
 	for srgb in [true, false]:
 		var sh := Shader.new()
-		sh.code = SHADER
+		sh.code = SHADER if srgb else FarView.with_windows(SHADER)    # (item 241: the boxes' and ground's material lights a building's windows at night)
 		var mat := ShaderMaterial.new()
 		mat.shader = sh
+		if not srgb:
+			load("res://core/building_detail.gd").far_lit(mat)
 		mat.set_shader_parameter("built", city._built_tex)
 		mat.set_shader_parameter("box", city._mask_box)
 		mat.set_shader_parameter("from_srgb", srgb)
@@ -416,6 +418,7 @@ static func begin(city: Node) -> Dictionary:
 	city.add_child(holder)
 	st["holder"] = holder
 	st["box"] = BoxMesh.new()
+	st["head"] = FarView.lamp_head()
 	st["on"] = true
 	return st
 
@@ -441,15 +444,37 @@ static func put(city: Node, st: Dictionary, data) -> Node3D:
 		mm.use_colors = true
 		mm.mesh = st["box"]
 		mm.instance_count = nb
-		mm.buffer = data.boxes
+		mm.buffer = _lit_boxes(data.boxes)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "Boxes"
 		mmi.multimesh = mm
 		mmi.material_override = st["mats"][1]
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mmi)
+	var heads: Array = []
+	for k: Vector2i in data.squares:
+		if city.cells.has(k):
+			heads.append_array(FarView.lamp_list(city, k))
+	if not heads.is_empty() and city.has_method("lamp_material"):
+		var hb := FarView._box_batch(heads, st["head"], city.lamp_material())
+		hb.name = "Lamps"
+		node.add_child(hb)
 	st["holder"].add_child(node)
 	return node
+
+
+## Item 241: a tile made before its boxes carried their lit windows (every alpha 1) lights each
+## box that stands upright and unturned, taller than SMALLEST, at the plain facade's share; a tree
+## is turned and a slab of paint is thin, so they stay dark. A newer tile's own alphas are kept.
+static func _lit_boxes(buf: PackedFloat32Array) -> PackedFloat32Array:
+	for i in range(0, buf.size(), 16):
+		if buf[i + 15] < 0.999:
+			return buf
+	var out := buf.duplicate()
+	for i in range(0, out.size(), 16):
+		if absf(out[i + 1]) < 0.0001 and absf(out[i + 2]) < 0.0001 and absf(out[i + 4]) < 0.0001 and absf(out[i + 8]) < 0.0001 and out[i + 5] >= FarView.SMALLEST:
+			out[i + 15] = 0.5 * 0.45
+	return out
 
 
 static func _read_job(st: Dictionary, t: Vector2i, path: String) -> void:

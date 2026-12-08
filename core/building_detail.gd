@@ -288,6 +288,45 @@ static func set_night(look: Dictionary) -> void:
 	_night = look
 	if _material != null:
 		_fill(_material)
+	for m: ShaderMaterial in _far:
+		far_fill(m)
+
+
+static var _far: Array = []              # the far view's and middle level's box materials (item 241)
+
+
+## Item 241: the share of a building's windows lit at night, as its near walls light them (its
+## facade's "lit"), for its far box; 0 for a building drawn with no windows.
+static func lit_share(b: Dictionary, size: Vector3, offered: Array = []) -> float:
+	if not b.get("windows", true):
+		return 0.0
+	var place := facade_place(b, size, offered)
+	var d: Dictionary = _facades[place] if place < _facades.size() else {}
+	return clampf(float(d.get("lit", 0.45)), 0.0, 1.0)
+
+
+## Item 241: a far box material (core/far_view.gd, NIGHT_*) lights its windows from the same lamps
+## as the near walls, and follows the sky look as they do.
+static func far_lit(m: ShaderMaterial) -> void:
+	if not _far.has(m):
+		_far.append(m)
+	far_fill(m)
+
+
+static func far_fill(m: ShaderMaterial) -> void:
+	var table := lights_table(_night.get("window_lights", LIGHTS))
+	m.set_shader_parameter("lights", table)
+	var mean := Vector3.ZERO
+	var before := 0.0
+	for i in table.size():
+		var v: Vector4 = table[i]
+		mean += Vector3(v.x, v.y, v.z) * (v.w - before)
+		before = v.w
+	m.set_shader_parameter("mean_lamp", mean)
+	# Far off, a wall's glow is the lit share of its windows times this: the glass's share of a bay
+	# and floor (0.52 x 0.46) times a lit window's mean brightness (0.86), as up close; "far_windows"
+	# in the sky look scales it.
+	m.set_shader_parameter("window_share", 0.52 * 0.46 * 0.86 * maxf(0.0, float(_night.get("far_windows", 1.0))))
 
 
 ## The shared building material (for tests and tools).

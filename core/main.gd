@@ -665,6 +665,11 @@ func _ready() -> void:
 			ride_check_tool.name = "RideCheck"
 			add_child(ride_check_tool)
 			ride_check_tool.run(self)
+		elif arg == "--farlights":       # check: item 241, the far city's windows and street lamps lit at night (tools/far_lights.gd; --far-pictures in a window adds pictures and frame times), then quit
+			var far_lights_tool: Node = load("res://tools/far_lights.gd").new()
+			far_lights_tool.name = "FarLightsCheck"
+			add_child(far_lights_tool)
+			far_lights_tool.run(self)
 		elif arg == "--nightten":        # check: P72, the three places the night pass mended: the metro hall lit, a home's lamps by the clock, the quarry yard's lamps (tools/night_ten.gd; with --map=base:region), then quit
 			var night_ten_tool: Node = load("res://tools/night_ten.gd").new()
 			night_ten_tool.name = "NightTenCheck"

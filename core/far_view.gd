@@ -23,11 +23,83 @@ const FAR_PAINT := 8.0           # a block with "far_paint" shows its slabs of p
 
 const SHADER := """
 shader_type spatial;
+void vertex() {
+}
 void fragment() {
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = 1.0;
 }
 """
+
+# --- item 241: the far city's lit windows at night ---
+#
+# A building's box carries its share of lit windows in its colour's alpha (_box_list: 0.5 x lit,
+# so below 0.5); a tree's, a slab's and the land's alpha is 1 and they stay dark. On its walls the
+# box is cut into bays and floors (the near walls' 2.8 m and 3.2 m), and each window is lit or dark
+# by a hash, at the near shader's share and from its lamps (BuildingDetail.far_lit). Far off, where
+# one dot of the picture holds several windows, it settles to their average glow, so it does not
+# shimmer. No light is cast: it is only an emissive. with_windows() puts it into a box shader.
+const NIGHT_HEAD := """
+global uniform float oc_night;
+global uniform float oc_dark_share;
+uniform vec4 lights[8];
+uniform vec3 mean_lamp = vec3(1.0, 0.85, 0.6);
+uniform float window_share = 0.206;      // the glass's share of a bay times a lit window's mean brightness (0.52 x 0.46 x 0.86)
+uniform vec2 window_cell = vec2(2.8, 3.2);
+varying vec3 win_p;
+varying float win_lit;
+varying float win_seed;
+float win_hash(vec2 p, float seed) {
+	return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 17.0) * 43758.5453);
+}
+"""
+const NIGHT_VERTEX := """
+	win_lit = COLOR.a < 0.75 ? COLOR.a * 2.0 : 0.0;
+	win_p = vec3(0.0);
+	win_seed = 0.0;
+	if (win_lit > 0.0 && abs(NORMAL.y) < 0.5) {
+		vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+		bool on_x = abs(NORMAL.x) > 0.5;
+		float across = on_x ? (VERTEX.z + 0.5) * sc.z : (VERTEX.x + 0.5) * sc.x;
+		float side = on_x ? (NORMAL.x > 0.0 ? 1.0 : 2.0) : (NORMAL.z > 0.0 ? 3.0 : 4.0);
+		win_p = vec3(across / window_cell.x, (VERTEX.y + 0.5) * sc.y / window_cell.y, side);
+		win_seed = fract(sin(dot(MODEL_MATRIX[3].xz, vec2(12.9898, 78.233))) * 437.5453) + side * 0.37;
+	} else {
+		win_lit = 0.0;
+	}
+"""
+const NIGHT_FRAGMENT := """
+	vec3 win_glow = vec3(0.0);
+	if (win_lit > 0.0 && oc_night > 0.0) {
+		vec2 id = floor(win_p.xy);
+		vec2 f = fract(win_p.xy);
+		float share = win_lit * (1.0 - oc_dark_share);
+		vec3 one = vec3(0.0);
+		if (win_hash(id, win_seed) > 1.0 - share && f.x > 0.24 && f.x < 0.76 && f.y > 0.34 && f.y < 0.80) {
+			float pick = win_hash(id + 7.0, win_seed);
+			vec3 lamp = lights[7].rgb;
+			for (int i = 0; i < 8; i++) {
+				if (pick <= lights[i].a) {
+					lamp = lights[i].rgb;
+					break;
+				}
+			}
+			one = lamp * (0.55 + 0.9 * win_hash(id + 3.0, win_seed)) * 0.86;
+		}
+		float fw = max(fwidth(win_p.x), fwidth(win_p.y));
+		win_glow = mix(one, mean_lamp * share * window_share, smoothstep(0.3, 0.9, fw)) * oc_night;
+	}
+	EMISSION = win_glow;
+"""
+
+
+## A box shader with the night windows put in (its code must have "void vertex() {" and end its
+## fragment with "}\n" as the last line). The material made from it is handed to BuildingDetail.far_lit.
+static func with_windows(code: String) -> String:
+	var at := code.find("void vertex() {")
+	code = code.substr(0, at) + NIGHT_HEAD + "void vertex() {" + NIGHT_VERTEX + code.substr(at + "void vertex() {".length())
+	var last := code.rstrip("\n").rfind("}")
+	return code.substr(0, last) + NIGHT_FRAGMENT + "}\n"
 
 
 ## Which group a cell is in.
@@ -41,10 +113,13 @@ static func group_of(k: Vector2i) -> Vector2i:
 ## shown whole; the city switches a group to cell by cell when a block in it is built.
 static func build(city: Node3D, parent: Node3D, groups: Dictionary = {}) -> Dictionary:
 	var shader := Shader.new()
-	shader.code = SHADER
+	shader.code = with_windows(SHADER)
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
+	BuildingDetail.far_lit(mat)
 	var box := BoxMesh.new()
+	var head := lamp_head()
+	var lamp_mat: Material = city.lamp_material() if city.has_method("lamp_material") else null
 	var out: Dictionary = {}
 	var gathered: Dictionary = {}        # group -> [land arrays, the list of boxes]
 	for k: Vector2i in city.cells:
@@ -61,7 +136,7 @@ static func build(city: Node3D, parent: Node3D, groups: Dictionary = {}) -> Dict
 			whole.name = "Whole"
 			holder.add_child(whole)
 			groups[g] = [by_cell, whole, []]
-			gathered[g] = [[PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedInt32Array()], []]
+			gathered[g] = [[PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedInt32Array()], [], []]
 		var node := Node3D.new()
 		node.name = "Far_%d_%d" % [k.x, k.y]
 		groups[g][0].add_child(node)
@@ -79,11 +154,55 @@ static func build(city: Node3D, parent: Node3D, groups: Dictionary = {}) -> Dict
 		if not list.is_empty():
 			node.add_child(_box_batch(list, box, mat))
 			gathered[g][1].append_array(list)
+		var heads := lamp_list(city, k)
+		if not heads.is_empty() and lamp_mat != null:
+			var hb := _box_batch(heads, head, lamp_mat)
+			hb.name = "Lamps"
+			node.add_child(hb)
+			gathered[g][2].append_array(heads)
 		out[k] = node
 	for g: Vector2i in gathered:
 		groups[g][1].add_child(_land_mesh(gathered[g][0], mat))
 		if not gathered[g][1].is_empty():
 			groups[g][1].add_child(_box_batch(gathered[g][1], box, mat))
+		if not gathered[g][2].is_empty():
+			var hb := _box_batch(gathered[g][2], head, lamp_mat)
+			hb.name = "Lamps"
+			groups[g][1].add_child(hb)
+	return out
+
+
+# Item 241: far off, a square's street lamps are their lit heads alone, in the near lamps' own
+# material (city.lamp_material()), so they come on and go off with them (city.set_lamps) and glow
+# in the same colour. A head is bigger than the near lens (LAMP_HEAD), so that it is still a dot
+# of light a kilometre off; it casts no light.
+const LAMP_HEAD := Vector3(1.1, 0.35, 1.1)
+const LAMP_LENS := 5.2           # the lens's height on the post (as square.gd's _stand_lamps when the model gives none)
+
+
+## --far-lights-break: the far view as before item 241 (no lit windows, no lamp heads), for
+## tools/far_lights.gd to show that it fails.
+static func broken() -> bool:
+	return OS.get_cmdline_user_args().has("--far-lights-break")
+
+
+static func lamp_head() -> BoxMesh:
+	var m := BoxMesh.new()
+	m.size = LAMP_HEAD
+	return m
+
+
+## Where a square's lamp heads are, far off: [[Transform3D, Color], ...] (one per post of
+## city.lamp_spots: its pavement ring and the block's own lamps). Empty where the map has none.
+static func lamp_list(city: Node3D, k: Vector2i) -> Array:
+	if broken() or not city.has_method("lamp_spots") or not city.map.get("street_lamps", true):
+		return []
+	var o: Vector3 = city.origin(k)
+	var out: Array = []
+	var spots: Array = city.lamp_spots(k)
+	for part: Array in spots:
+		for xf: Transform3D in part:
+			out.append([Transform3D(Basis(), o + xf.origin + Vector3.UP * LAMP_LENS), Color.WHITE])
 	return out
 
 
@@ -148,7 +267,9 @@ static func _land_mesh(land: Array, mat: Material) -> MeshInstance3D:
 static func _box_list(city: Node3D, k: Vector2i) -> Array:
 	var o: Vector3 = city.origin(k)
 	var list: Array = []                 # [Transform3D, Color]
-	for b in city._on_land(k).get("buildings", []):
+	var land: Dictionary = city._on_land(k)
+	var offered: Array = land.get("facades", [])
+	for b in land.get("buildings", []):
 		var size: Array = b.get("size", [10, 4, 10])
 		if float(size[1]) < SMALLEST or maxf(size[0], size[2]) < 3.0:
 			continue
@@ -156,7 +277,10 @@ static func _box_list(city: Node3D, k: Vector2i) -> Array:
 		# A little taller than the walls, to stand for the roof the real building will have.
 		var tall: float = float(size[1]) + BuildingDetail.roof_height(b, Vector3(size[0], size[1], size[2])) * 0.6
 		var at := o + Vector3(pos[0], float(pos[1]) + tall * 0.5, pos[2])
-		list.append([Transform3D(Basis().scaled(Vector3(size[0], tall, size[2])), at), Color.from_string(str(b.get("color", "#9a8f7d")), Color.GRAY).srgb_to_linear()])
+		var col := Color.from_string(str(b.get("color", "#9a8f7d")), Color.GRAY).srgb_to_linear()
+		if not broken():
+			col.a = 0.5 * BuildingDetail.lit_share(b, Vector3(size[0], size[1], size[2]), offered)    # item 241: its lit windows at night
+		list.append([Transform3D(Basis().scaled(Vector3(size[0], tall, size[2])), at), col])
 	# "far_paint": true in a block file: its big slabs of paint are seen from far off too (a
 	# runway, an apron), as thin sheets just above the land, later slabs above earlier ones.
 	if city.cells[k]["block"].get("far_paint", false):

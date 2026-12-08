@@ -122,6 +122,7 @@
     {"name": "carnight", "args": ["--host", "--carnight"], "pass": "^CARNIGHT: PASS", "secs": 150, "weight": 1, "break": ["--carnight-break"]},
     {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},
     {"name": "nightten", "args": ["--host", "--map=base:region", "--nightten"], "pass": "^NIGHTTEN: PASS", "secs": 120, "weight": 1, "break": ["--nightten-break=hall"]},
+    {"name": "farlights", "args": ["--host", "--farlights"], "pass": "^FARLIGHTS: PASS", "secs": 120, "weight": 1, "break": ["--far-lights-break"]},
     {"name": "closeten", "args": ["--host", "--closeten"], "pass": "^CLOSETEN: PASS", "secs": 90, "weight": 1, "break": ["--closeten-break=eyes", "--closeten-break=hands", "--closeten-break=seams"]},
     {"name": "fogstorm", "args": ["--host", "--fogstorm"], "pass": "^FOGSTORM: PASS", "secs": 90, "weight": 1, "break": ["--fogstorm-break=cone"]},
     {"name": "ridecheck", "args": ["--host", "--map=base:region", "--ridecheck"], "pass": "^RIDECHECK: PASS", "secs": 120, "weight": 1, "break": ["--ridecheck-break=under", "--ridecheck-break=night"]},

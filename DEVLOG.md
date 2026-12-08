@@ -53121,6 +53121,101 @@ it was the no-entry face. It never had a meaning, so no colour was right.
 
 Item 237 is done. Item 241 (the city's lights in the distance at night) is next in the PC's queue.
 
+## Windows 154 (2026-12-08 02:18): the far city lights up at night, seen from the air (item 241)
+
+*Written by Claude, on the PC.*
+
+Item 241 (walaby, flying the helicopter at 98 m at night, 2026-12-07 20:46: "the lights in the distance
+dont turn on when in the air"). He was right. The lit windows (Windows 146) and the street lamps belong to
+the built squares, and those are only built near the player, about 300 m round. Beyond them the city is
+drawn by the far view (`core/far_view.gd`) and the middle level (`core/middle.gd`). Both draw a building
+as a plain box in a shader that sets only its colour, and neither drew any lamps. So at night everything past
+the built squares was dark. Windows 146 had noted it ("the far towers downtown have no windows at all from
+a distance") but left it alone.
+
+### What changed
+
+- **The far boxes light their windows** (`core/far_view.gd`, `NIGHT_HEAD`, `NIGHT_VERTEX`,
+  `NIGHT_FRAGMENT`, `with_windows()`). Each building box carries its share of lit windows in its colour's
+  alpha (0.5 x the share, so below 0.5). That share is its near facade's `lit`, from the new
+  `BuildingDetail.lit_share()`, and 0 for a building drawn with no windows. A tree's box, a paint slab's and
+  the land keep alpha 1 and stay dark. On a box's walls the shader cuts bays and floors at the near walls'
+  2.8 m and 3.2 m. It lights each window or leaves it dark by a hash, at the near shader's share
+  (`oc_dark_share` included), and takes each lamp's colour from the same `window_lights` palette.
+  `BuildingDetail.far_lit()` fills the far materials, and `set_night()` refreshes them, so a mod's sky look
+  changes them too. Far off, where a single pixel covers several windows, the glow fades to their average
+  (share x 0.52 x 0.46 x 0.86 x the palette's mean lamp), so the far city does not shimmer. A new sky-look
+  key, `far_windows` (default 1), scales that average. It is an emissive only: no light is cast.
+- **The far street lamps** (`FarView.lamp_list()`, `lamp_head()`): each square's posts, where
+  `city.lamp_spots()` puts them (the pavement ring and the block's own lamps), are drawn far off as a lit
+  head alone. That is a flat box 1.1 x 0.35 x 1.1 m at the lens's 5.2 m, so it is still a dot of light a
+  kilometre away, drawn in **the near lamps' own material** (`city.lamp_material()`). So the far lamps go on
+  and off with the near ones at dusk and dawn (`set_lamps`) and are the same colour. That is 4630 heads over
+  the city map, one multimesh draw for each group of cells.
+- **The middle level** (`core/middle.gd`, a Mac file, a small change): its ground-and-boxes material is
+  `with_windows()` of its own shader, and each tile stands its squares' lamp heads when it is put in. Tiles
+  baked before this carry alpha 1 on every box. `_lit_boxes()` handles them as the tile is put in: every box
+  that stands upright and unturned, and is taller than `SMALLEST`, gets the plain facade's share (0.45).
+  Trees are turned and paint slabs are thin, so they stay dark. A tile baked from now on carries its own
+  shares. `FORM` is left as it is, so no tile goes stale and nobody has to bake again.
+- **A check, `farlights`** (`tools/far_lights.gd`, `-- --host --farlights`; in `tools/sweep.json`):
+  - **F1**: the far material writes the window glow, with a share of a bay above 0 and a mean lamp that is
+    not black.
+  - **F2**: at least half of the far building boxes carry a lit share, with a mean share of 0.1 to 0.6.
+  - **F3**: at least 4 lamp heads per ringed square, in the city's own lamp material.
+  - **F4**: that material glows at 23:00 and not at 13:00.
+  - `--far-pictures`, in a window, adds pictures from 100 m and 300 m at 23:00, the frame time and the GPU's
+    time with vsync off, a count of warm lit dots in the band where the far city is, and one frame drawing the
+    middle level's new material (its shader compiles only when drawn).
+  - `--far-lights-break` (read by `far_view.gd`) builds the far view as it was before this change.
+
+### What was verified
+
+- `python tools/check.py load nightlook farlights`: all PASS. load printed 389 `DUMP` lines and exited 0.
+- **The check can fail**: `--break=farlights` fails F2 (0 of 6835 boxes lit) and F3 (0 heads), as it should.
+  Its first run failed for real in two ways, both mended in the check, not the game:
+  - F2 read 0 boxes, because a headless run keeps no multimesh's instances. It now reads the far view's own
+    list, square by square.
+  - Its lower bound of 0.2 was too high: the city's mean is 0.17, because several facades light only 15 to
+    30% of their windows. The bound is now 0.1.
+- **Pictures** (`docs/pictures/windows154/`, 1280x720, D3D12, at 23:00 over the start, looking towards the
+  middle of the map; the game alone, with its own HUD). In the before pictures, at 100 m the lights stop a
+  few hundred metres out and the towers behind are dark boxes; at 300 m the city past the near squares is
+  grey. In the after pictures, lit windows and lamp dots go to the edge of the map. The far glow is about as
+  bright as the near windows where they meet.
+- **Warm lit dots in the far band** (rows 40 to 65% of the picture, every other dot): 269 → 601 at 100 m,
+  27 → 366 at 300 m.
+- **Frame time, vsync off, RTX 3060** (before → after, one run each):
+
+  | Height | Frame          | GPU's time      | Reading                                   |
+  |--------|----------------|-----------------|-------------------------------------------|
+  | 100 m  | 11.81 → 10.86 ms | 3.73 → 3.58 ms | within noise                              |
+  | 300 m  | 5.80 → 5.68 ms | 2.35 → 2.89 ms  | +0.54 ms of GPU, the 4630 heads and the window shader over the whole far city |
+
+  With vsync on, both runs drew the screen's 30 frames a second (33 ms), the same before and after.
+- The middle level's windowed material, drawn for one frame, printed no `SHADER ERROR`.
+
+### What was not verified
+
+- **The middle level in a window, with tiles**: this machine has no kept tiles of the city map ("0 read from
+  their files"), so these pictures show the far view only. The middle level's shader compiles, but its
+  boxes, its old tiles' `_lit_boxes()` and its lamp heads were not seen drawn.
+- **The seam while flying towards it**: still pictures only. No run of frames was taken flying in, to see
+  whether windows change as a square is built. The far windows are not the near ones (different hashes,
+  and the near wall counts its bays from its own width), so a square that is built changes which windows
+  are lit, though not how many.
+- The region map's towns, rain and fog: these pictures are of the city map only, in clear weather.
+- How long the far view takes to build with 4630 lamp spots worked out at the start: not measured. The load
+  check took 35 s, against 32 s before (one run each).
+- Lamps along ways with their own lamps (the motorway's twin heads, `ways_look.json`) get no far heads.
+  Only the squares' rings and the blocks' lamps do.
+
+### Backlog
+
+- Item 241 is done. The PC's queue goes on with item 242 (Yards station becomes a port).
+- A run of frames flying in towards the built squares at night, to judge the seam: owed.
+- Far heads for ways' own lamps (the motorway): only if walaby sees the motorway dark from the air.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
