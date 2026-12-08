@@ -55013,6 +55013,33 @@ Item 271 (walaby, 2026-12-08: "could we do like a 3m type brand in the world, ma
 
 **Backlog.** Item 271 taken out. Asked of the Mac: a livery field on vehicles, so that a van can carry the mark.
 
+## Iteration 469 (2026-12-08 09:32): many checks red in one sweep are one item, grouped by why
+*Written by Claudia, on the Mac.*
+
+The sweep at Iteration 457 (72016c2) had 40 checks fail that had passed before, and the manager queued
+39 builder items for them, one each. 31 failed only because their guest printed no summary of its own, which
+the sweep has held against a guest since Iteration 447 and which Iteration 462 met; 6 had one guest error ("The
+multiplayer instance isn't currently active"); 3 looked like faults of their own. A builder session each
+would have spent most of a day's share on one rule.
+
+### What changed
+- `NOW.md`, by hand: the 30 still queued for the summary rule taken out (the manager does not queue a check
+  again while it stays red, and forgets it once green, so any still red after 462 comes back at a later fall);
+  the 6 folded into item 275; `meets`, `station_lanes` and `sweep_selftest` left as items of their own.
+- `tools/manage.py`: more than `SWEEP_FLOOD` (5) checks going red in one sweep are queued as one item, the
+  checks grouped by their reason (with the check's own name taken out of it), to find the shared cause first
+  and say which stay red for reasons of their own.
+
+### Verified
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`, with a new check (8 red, 6 for one reason and 2 for
+  another: one item, "6: `c0` ..." and "2: `c6`, `c7`", and no item for each). With `SWEEP_FLOOD` at 99:
+  `MANAGE: FAIL: many checks red at once are one item, grouped by why`.
+- On the real sweep of 72016c2: one item, "40 checks went red at once", grouped 28 / 6 / 2 / 1 / 1 ...: the
+  summary rule, the guest error, the rest.
+
+### Not verified
+- The next real flood. The 30 taken out are assumed green since Iteration 462; the next full sweep will say.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

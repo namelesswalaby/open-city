@@ -441,6 +441,9 @@ def sweep_attention(r):
     return out
 
 
+SWEEP_FLOOD = 5   # more checks than this going red in one sweep are queued as one item
+
+
 def sweep_moves(now_text, r, st):
     """The manager's move for the sweep: one [bea] line at the top of the lane's queue for each check that went
     red twice, never the same check twice while it stays red (st["sweep_queued"]); a check green again is forgotten."""
@@ -451,6 +454,29 @@ def sweep_moves(now_text, r, st):
     for name, x in r["checks"].items():
         if x["verdict"] == "PASS":
             queued.pop(name, None)
+    fresh = [n for n in r.get("regressed", []) if n not in queued and "**The sweep: `%s` went red**" % n not in now_text]
+    if on("sweep") and len(fresh) > SWEEP_FLOOD:
+        # Many at once are most likely one cause (2026-12-08: 39 at Iteration 457, 31 of them one rule of the
+        # sweep's own and 6 one guest error, queued as 39 builder items): one item, the checks grouped by why.
+        groups = {}
+        for n in fresh:
+            why = re.sub(r"\b%s\b" % re.escape(n.upper()), "X", plain(r["checks"][n].get("why", ""), 200))
+            why = re.sub(r"\b[A-Z_]{3,}\b", "X", why)
+            groups.setdefault(why[:90], []).append(n)
+        lines = "; ".join("%d: %s (%s)" % (len(v), ", ".join("`%s`" % x for x in v[:12]) + (" ..." if len(v) > 12 else ""), k)
+                          for k, v in sorted(groups.items(), key=lambda kv: -len(kv[1])))
+        lane = "Mac"
+        now_text = put_top(now_text, lane, lambda num: scrub_all(
+            "%d. [bea] **The sweep: %d checks went red at once** at %s (%s; put here by the manager, `tools/manage.py`, "
+            "as one item, since so many at once most likely share a cause): grouped by why, %s. Find the shared cause of "
+            "each group first (a rule of the sweep's own, a guest's error, a tool), mend it, and rerun them "
+            "(`python3 tools/sweep.py run <build> --only=<names>`); say plainly which stay red for reasons of their own, "
+            "for Claudia to queue.\n" % (num, len(fresh), build_name(r), r["commit"][:7], lines.replace("`", "`"))))
+        for n in fresh:
+            queued[n] = r["commit"]
+        moves.append("queued one [bea] item for %d checks the sweep saw go red at once" % len(fresh))
+        st["sweep_queued"] = queued
+        return now_text, moves
     for name in r.get("regressed", []):
         x = r["checks"][name]
         tag = "**The sweep: `%s` went red**" % name
@@ -2185,6 +2211,14 @@ def selftest():
     back = dict(sw, regressed=[], red=[], checks=dict(sw["checks"], kerbs=P))
     sweep_moves(swq, back, sst)
     check("a check green again is forgotten, so a later fall is queued", "kerbs" not in sst["sweep_queued"] and "tighten" in sst["sweep_queued"])
+    many = {"commit": "f" * 40, "subject": "Iteration 171 (2026-12-06 16:00): y", "seconds": 60, "passing": 1, "total": 9,
+            "regressed": ["c%d" % i for i in range(8)], "red": ["c%d" % i for i in range(8)],
+            "checks": dict({"c%d" % i: {"verdict": "FAIL", "lane": "Mac", "tail": [], "last_pass": "e" * 40,
+                                        "why": "the guest began its C%d lines but ended without its summary" % i if i < 6 else "the guest printed ERROR: x"}
+                            for i in range(8)}, load=P)}
+    nf, mf = sweep_moves(swq, many, {})
+    check("many checks red at once are one item, grouped by why", len(mf) == 1 and nf.count("went red at once") == 1
+          and "6: `c0`" in nf and "2: `c6`, `c7`" in nf and "went red**" not in nf)
     vq = add_verifier(swq, "Mac", "Iteration 170 (x): y", "d" * 40, dt.datetime(2026, 12, 6, 15, 0))
     check("Vera's line reads the sweep's result for its build first", "python3 tools/sweep.py show ddddddd" in top_item(vq, "Mac"))
     d_ = tempfile.mkdtemp()
