@@ -33575,6 +33575,10 @@ refuse or clamp, never crash, never stall, never change another player's state.
   need to make money, but I was hoping it would be with an economy". So item 250 mends the police and the
   shotgun, and Ada designs an economy (item 251) before any money or ammunition is built.
 
+- 2026-12-07 (22:25 by the clock), **seven stars**: "what about 1-3 is local pd, then 4 is like state police, 5 is federal police, 6 is the military, then we go 7 stars for planetary police which are basically impossible to kill and incredibly difficult to hide from"; and, asked what the planetary police are like: "Full sci-fi".
+  So the ladder becomes seven: local police for one to three, the state's at four, the federal at five, the
+  military at six, and at seven armoured enforcers from off-world. Ada designs it first (item 252).
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
