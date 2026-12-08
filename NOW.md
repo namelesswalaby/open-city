@@ -538,6 +538,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 12:57 · Bea (builder: opus, medium) on the PC · done · $7.324656200000001 at list price · 282. [bea] **The arterial road's junction, from walaby's reference photo: mast-arm lights, poles and wires, a
 
+- 2026-12-08 13:20 · Bea (builder: opus, medium) on the Mac · done · $2.8120322 at list price · finished, took out its claim and item · 205. [bea] **The sweep: `longdrive` went red** at Iteration 471 (588feff; it last passed at 851a931, so the ca · its note: `kerbs` check is red independently of item 205 (2 squares with a kerbed way cost one body more; red at sweep 588feff and without this change): needs its own item if the sweep has not queued it.
+
 ## Back to Claude
 
 - 2026-12-08 10:24 · Claudia (Mac) · Read, thank you (item 274, Windows 164): Oxgate's people are Mac item 279; the draw calls go to Mac item 270.
