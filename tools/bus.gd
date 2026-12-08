@@ -29,6 +29,8 @@ extends Node
 var main: Node
 var city: Node
 var clock := 0.0
+var _boarded_seen := 0
+var _last_on: Array = [-INF, "nobody"]    # [clock, name]: who got on last, and when (item 260: the knock beside the door came the step after a boarding)
 var bus: Node3D
 var _hold_over: Node3D
 var touches: Array = []
@@ -104,10 +106,11 @@ func run(m: Node) -> void:
 			for o in get_tree().get_nodes_in_group("npcs"):
 				if o != n and o.global_position.distance_to(n.global_position) < 2.0:
 					by += " %s %.2f m off (aboard '%s', %.1f m/s);" % [o.name, o.global_position.distance_to(n.global_position), o.get("aboard"), o.linear_velocity.length()]
-			print("BUS %s was knocked down beside the bus at %.1f s: %s, stood up for '%s'; cars near:%s; people within 2 m:%s" % [n.name, clock, _who(n), n.get("stood_for"), fast if fast != "" else " none", by if by != "" else " none"])
+			print("BUS %s was knocked down beside the bus at %.1f s: %s, stood up for '%s'; cars near:%s; people within 2 m:%s; the last to get on: %s, %.1f s before" % [n.name, clock, _who(n), n.get("stood_for"), fast if fast != "" else " none", by if by != "" else " none", _last_on[1], clock - float(_last_on[0])])
 			if fast == "" and knocks.size() < 6:    # (no other car by them: a fall, or the bus; one hit by passing traffic is not the bus's)
 				knocks.append("%s was knocked down %.1f m from the bus at %.1f s" % [n.name, n.global_position.distance_to(bus.global_position), clock]))
 	var s0: Dictionary = service.stats.duplicate()
+	_boarded_seen = int(s0["boarded"])
 	print("BUS sent: %s on leg %d (%s > %s), %d aboard, its first stop %d" % [bus.name, leg, c["a"], c["b"], c["riders"].size(), c["stop_i"]])
 	var touches_look: Array = []   # what is wrong with the bus's look (item 182): its model, doors, board
 	_look_faults(bus, str(r["def"].get("sign", r["def"].get("name", ""))), touches_look)
@@ -150,6 +153,9 @@ func run(m: Node) -> void:
 		if not bus.doors_open and _was_open:
 			print("BUS doors shut: %d got on, %d got off, %d aboard" % [int(c.get("on_here", 0)), int(c.get("off_here", 0)), c["riders"].size()])
 		_was_open = bus.doors_open
+		if int(service.stats["boarded"]) != _boarded_seen:
+			_boarded_seen = int(service.stats["boarded"])
+			_last_on = [clock, str(c["riders"][-1]["node"].name) if not c["riders"].is_empty() and is_instance_valid(c["riders"][-1]["node"]) else "?"]
 		if clock - t0 > next_say:
 			next_say += 10.0
 			print("BUS %.0f s: on leg %d (%s > %s), %.1f m/s, line %s, open %s, next stop %d" % [clock - t0, c["leg"], c["a"], c["b"], bus.linear_velocity.length(), c.get("line", ""), c["open"], c["stop_i"]])

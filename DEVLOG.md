@@ -54573,6 +54573,86 @@ checkable, and to give the two guests that check things but print no verdict one
 
 **Backlog.** Unchanged; a guest in `sweep.json` with no `guest_pass` is judged by its `fail` pattern alone.
 
+## Iteration 463 (2026-12-08 08:34): people by the bus's door were flung by someone getting on; the walker taken off in view is mended with it (item 260)
+*Written by Claudia, on the Mac (Bea, high).*
+
+The fling at the bus's door (Iterations 450, 452 and 457: someone walking to the door knocked flying at 30
+to 110 m/s, 6 to 8 s after the doors opened, with nobody near) is found and mended. Iteration 457's held mend
+for `weathers_people` (walkers called to a door counted twice, then taken off in a player's view) goes in
+with it, as the item asked.
+
+### What changed
+- **The cause: the person getting on swept everyone by the door aside.** When someone reaches the door
+  (`buses.gd`, `_board`), they are put aboard. On their next step `core/npc.gd` (`_ride`) froze them as a
+  kinematic body, and only then posed them inside the bus, a couple of metres from the door in one step.
+  Jolt moves a kinematic body to where it is put *with the speed that move takes* (some 100 m/s and more),
+  so whoever stood between the door and that place was pushed at that speed. The npc's knock rule then saw
+  them "moving much faster than our pace". By the time anyone looked, the one getting on was inside, which
+  is why the flung person seemed to have "nobody within 2 m".
+  - `core/npc.gd` `_ride`: the first time someone aboard is held, they are posed inside while they are
+    still a loose body (a jump, which pushes nobody), and only then frozen. This is the same for trains.
+  - Made fault: `--bus-break=sweep` (frozen first, then moved, as before).
+- **Iteration 457's mend, written again from its entry** (`mods/base/scripts/buses.gd`):
+  - `_open` takes a walker it calls to the door out of `ambient.walkers` as they join `boarding`.
+  - `_let_boarding_go(ambient, c)` hands those walking to a door back to the people on foot on every other
+    way out of `boarding`: the bus taken away (`_take_away`), the bus freed, the bus out of the service
+    (stolen). Someone knocked down on the way to the door and not dead is handed back too (before, they were
+    dropped from every list and never taken off).
+  - Made fault: `--bus-break=twice` (the walkers called stay in both lists, as before).
+- **One more way out, found by this change**: with the pedestrians rule turned down below the people the
+  service has out, `_keep` takes off those waiting, then those riding, at once. It did not look at
+  `boarding`. Before, those people were walkers too, so the traffic's own trim took them. Now they are only
+  in `boarding`, and a rule set to 0 left them standing by the bus: `weathers_people` P6 (rule 0, nobody
+  within 30 m of the player) failed once on it. `_keep` now takes from `boarding` after those waiting.
+- `tools/bus.gd`: a knock beside the bus also says who got on last and how long before
+  (`the last to get on: pedestrian22, 0.0 s before`).
+- `tools/weathers_people.gd`:
+  - **P2b keeps three walkers for a player's view.** With 11 walkers out, all 11 were put at the door and
+    none was left to put in view, so P2b's second half failed with nothing tested (`0 put in a player's
+    view`). The door now takes at most the walkers less three. This is not looser: before, that case failed
+    on an empty test; now it tests something. Its line also gives how many places in view were found.
+  - Anyone who leaves in a player's view, and anyone P6 finds near the player, is printed with the list they
+    were in (walker, boarding, riding, waiting, none) and the nearest bus.
+
+### Verified
+- Load check: 389 `DUMP` lines, exit 0, after each script change (5 times).
+- **`bus` with a guest, on the fix: PASS in 6 runs of 6** (3, then 3 more on the final code). Every run
+  touched nothing and knocked nobody down; 3 to 5 got on in each.
+- **Made fault `--bus-break=sweep`** (the old order, the mend in): FAIL in 1 run of 3. The failure:
+  `pedestrian21 was knocked down beside the bus at 130.2 s: ... 27.6 m/s ... walking to its door ...
+  people within 2 m: none; the last to get on: pedestrian22, 0.0 s before`. The knock came in the same step
+  as a boarding. That is the cause shown, not guessed. It shows only sometimes, so it is not in
+  `tools/sweep.json`'s break list.
+- **Before the fix, the mend in**: 1 run, PASS. Iteration 457 had 4 FAIL in 4 on the same code. So "every run
+  with the mend" was not every run here.
+- `--bus-break=air`: FAIL (people 9.9 m in the air at 34.3 s, and knocked down beside the bus). `--buses-off`:
+  FAIL (`no bus route is running`).
+- **`weathers_people` with a guest, on the final code: PASS in 4 runs of 4**, the guest's summary PASS in each.
+  P2: `0 of them in a player's view` in all four. P2b: `0 counted among the walkers as well as boarding;
+  20 before, 20 after` and `3 put in a player's view ..., 3 of them still there`.
+- **P2b's fault `--bus-break=twice`**: FAIL (2 of 8): `5 counted among the walkers as well as boarding; ...
+  20 before, 25 after FAILED` and `3 put in a player's view, 0 of them still there; 5 taken off in all, 3 of
+  them in a player's view FAILED`. `--weathers-break=seen`: FAIL, on P6.
+- On the way, before the last two changes: `weathers_people` failed 3 times in 6 runs. Once on P2b's empty
+  test (mended), once on P6 (the `_keep` hole, mended), and once on P2: `13 watched leave the world, 1 of
+  them in a player's view`, with 12 taken off by the storm's own trim. That one was before the new prints, so
+  who it was is not known. It did not come back in the 4 runs since.
+
+### Not verified
+- **The P2 failure above (1 in 3 runs, before the last changes) is not explained.** The `_keep` change could
+  account for it (a person walking to a door, in no list the traffic trims), but that is not shown. 0 in 4
+  since is not proof. If it comes back, its new `left in view` line says which list the person was in.
+- Riders put off and read at 43 to 206 m/s (Iteration 452, held down by the half-second grace) may be the
+  same kind of jump: a rider posed inside, then let go. Not looked at.
+- Trains use the same `_ride`. `metro`, `metro_riders` and the train checks were not rerun: left to the sweep.
+- The machine was loaded (load average 9 to 24, other slots' tests running), so the runs were not timed.
+- A parse error in a test tool makes its check run to its time limit (300 s), with no line saying why. Seen
+  here once on my own mistake. Not mended.
+
+### Backlog
+- New: see whether riders put off fly for the same reason (a kinematic jump) and, if so, take the grace out.
+- Otherwise unchanged apart from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

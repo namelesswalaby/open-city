@@ -53,6 +53,7 @@ const OUT_ALONG := [0.0, -1.0, -2.0, 1.0, -3.0, -4.0, 2.0]   # metres along the 
 const OUT_RADIUS := 0.32         # the room a person getting off needs, m (a little over a pedestrian's own)
 const OUT_LIFT := 0.15           # put a hand's breadth over the surface (a kerb's lip): they settle onto it
 var _break_air := OS.get_cmdline_user_args().has("--bus-break=air")     # made fault: people waiting put 9 m up, and again round a bus standing at their stop, as before item 256 (tools/bus.gd must FAIL)
+var _break_twice := OS.get_cmdline_user_args().has("--bus-break=twice")   # made fault: those called to a door left among the traffic's walkers too, as before item 260 (tools/weathers_people.gd's P2b must FAIL)
 var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
 var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
 var stats := {"routes": 0, "stops": 0, "buses_sent": 0, "buses_gone": 0, "doors_opened": 0, "boarded": 0, "left": 0,
@@ -300,6 +301,14 @@ func _keep(main: Node, ambient: Node) -> void:
 					w.queue_free()
 					over -= 1
 	for c in buses:
+		# (then those walking to a door: since item 260 they are in no other list while they walk, so the
+		# traffic's own trim cannot take them, and a rule turned to 0 left them standing by the bus)
+		while over > 0 and not (c["boarding"] as Array).is_empty():
+			var b = c["boarding"].pop_back()
+			if is_instance_valid(b):
+				b.queue_free()
+				over -= 1
+	for c in buses:
 		while over > 0 and not (c["riders"] as Array).is_empty():
 			var rd: Dictionary = c["riders"].pop_back()
 			if is_instance_valid(rd["node"]):
@@ -395,6 +404,7 @@ func _take_away(ambient: Node, c: Dictionary) -> void:
 			rd["node"].queue_free()
 	for s in c["route"]["stops"]:
 		s["waiting"] = (s["waiting"] as Array).filter(func(n): return is_instance_valid(n))
+	_let_boarding_go(ambient, c)
 	ambient.let_go(c["node"])
 	c["node"].queue_free()
 	buses.erase(c)
@@ -416,6 +426,7 @@ func _step(main: Node, ambient: Node, delta: float) -> void:
 	for c in buses.duplicate():
 		var v = c["node"]
 		if not is_instance_valid(v):
+			_let_boarding_go(ambient, c)
 			buses.erase(c)
 			continue
 		# A hard crash: the people aboard are thrown out, at the speed the bus had.
@@ -431,6 +442,7 @@ func _step(main: Node, ambient: Node, delta: float) -> void:
 				c["stolen"] = true
 				stats["stolen"] += 1
 			c["open"] = false
+			_let_boarding_go(ambient, c)
 			continue
 		var r: Dictionary = c["route"]
 		var s: Dictionary = r["stops"][int(c["stop_i"])]
@@ -461,6 +473,8 @@ func _step(main: Node, ambient: Node, delta: float) -> void:
 		for npc in c["boarding"].duplicate():
 			if not is_instance_valid(npc) or npc.dead or npc.limp:
 				c["boarding"].erase(npc)
+				if is_instance_valid(npc) and not npc.dead:
+					_hand_back(ambient, npc)      # (knocked down on the way: still out, on foot again)
 				continue
 			var gap := Vector2(npc.global_position.x - door_at.x, npc.global_position.z - door_at.z).length()
 			if gap < DOOR_NEAR or float(c["open_for"]) > WALK_MOST:
@@ -511,10 +525,15 @@ func _open(main: Node, ambient: Node, c: Dictionary, s: Dictionary) -> void:
 	for n in s["waiting"]:
 		if is_instance_valid(n) and not coming.has(n):
 			_hand_back(ambient, n)          # (hurt or frightened off: not coming, but still out)
-	for w in ambient.walkers:
+	for w in ambient.walkers.duplicate():
 		var npc = w["node"]
 		if is_instance_valid(npc) and not coming.has(npc) and npc.aboard == "" and not npc.dead and npc.global_position.distance_to(door_at) < float(c["board_reach"]) and randf() < 0.34:
 			coming.append(npc)
+			# (out of the traffic's walkers while the bus has them in `boarding`: item 259, counted in both
+			# lists, people_out() and the walkers together rose with nobody more, and ambient's trim then took
+			# walkers off at once, one in a player's view. _let_boarding_go and _hand_back put them back.)
+			if not _break_twice:
+				ambient.walkers.erase(w)
 	s["waiting"] = []
 	s["filled"] = false
 	for npc in coming:
@@ -618,6 +637,15 @@ func _against(v: Node3D, npc: Node3D) -> bool:
 	var size: Vector3 = v.body_size if v.get("body_size") is Vector3 else Vector3(2.5, 2.7, 11.0)
 	var p: Vector3 = v.global_transform.affine_inverse() * npc.global_position
 	return absf(p.x) < size.x * 0.5 + ALIGHT_ROOM and absf(p.z) < size.z * 0.5 + ALIGHT_ROOM and p.y > -1.5 and p.y < 4.0      # (its cabin stands over the body: 4 m covers both)
+
+
+## Everyone walking to a bus's door given back to the people on foot (the bus taken away, freed, or out of
+## the service): while in `boarding` they are in no other list (_open), so nothing else would ever take them off.
+func _let_boarding_go(ambient: Node, c: Dictionary) -> void:
+	for npc in c["boarding"]:
+		if is_instance_valid(npc) and not npc.dead:
+			_hand_back(ambient, npc)
+	c["boarding"] = []
 
 
 ## Someone the service had (waiting, walking to a door) given back to the traffic script's people on foot.

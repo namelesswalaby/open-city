@@ -274,6 +274,7 @@ func _host() -> void:
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if n != witness and is_instance_valid(n) and not n.dead and n.global_position.distance_to(me.global_position) < 30.0:
 			others += 1
+			print("WEATHERS P6 near the player: %s %.1f m off, aboard '%s', %s" % [n.name, n.global_position.distance_to(me.global_position), n.get("aboard"), _whose(n)])
 	var line_hit := "nothing"
 	if is_instance_valid(witness):
 		var lq := PhysicsRayQueryParameters3D.create(witness.global_position + Vector3.UP * 1.5, me.global_position + Vector3.UP * 0.9, 0xFFFFFFFF, [me.get_rid(), witness.get_rid()])
@@ -364,12 +365,51 @@ func _watch(ambient: Node) -> void:
 			n.tree_exiting.connect(_left.bind(n, ambient))
 
 
+## Which list has `n` (item 260): the traffic's walkers, the bus service's (boarding, riding, waiting), or none.
+func _whose(n: Node) -> String:
+	var ambient: Node = Hooks.get_node_or_null("base_ambient")
+	var said := ""
+	if ambient != null and ambient.walkers.any(func(w): return is_same(w["node"], n)):
+		said += " walker"
+	var svc: Node = Hooks.get_node_or_null("base_buses")
+	if svc != null:
+		for c in svc.buses:
+			if (c["boarding"] as Array).has(n):
+				said += " boarding"
+			if (c["riders"] as Array).any(func(rd): return is_same(rd["node"], n)):
+				said += " riding"
+		for r in svc.routes:
+			for st in r["stops"]:
+				if (st["waiting"] as Array).has(n):
+					said += " waiting"
+	return "in:" + (said if said != "" else " no list")
+
+
 func _left(n: Node, ambient: Node) -> void:
 	if not _watching:
 		return
 	_freed += 1
 	if not n.dead and ambient._in_view(main, (n as Node3D).global_position) != INF:
 		_freed_seen += 1
+		# Who it was (item 260): still a walker, the bus service's (and which list), how near a bus.
+		var walker: bool = ambient.walkers.any(func(w): return is_same(w["node"], n))
+		var svc: Node = Hooks.get_node_or_null("base_buses")
+		var lists := ""
+		var bus_d := INF
+		if svc != null:
+			for c in svc.buses:
+				if is_instance_valid(c["node"]):
+					bus_d = minf(bus_d, (c["node"] as Node3D).global_position.distance_to((n as Node3D).global_position))
+				if (c["boarding"] as Array).has(n):
+					lists += " boarding"
+				if (c["riders"] as Array).any(func(rd): return is_same(rd["node"], n)):
+					lists += " riding"
+			for r in svc.routes:
+				for st in r["stops"]:
+					if (st["waiting"] as Array).has(n):
+						lists += " waiting"
+		print("WEATHERS left in view: %s, a walker still %s, the bus service's:%s, nearest bus %.1f m, aboard '%s', walkers %d, the service's people %d, taken off %d" % [
+			n.name, walker, lists if lists != "" else " no", bus_d, n.get("aboard"), ambient.walkers.size(), svc.people_out() if svc != null else -1, int(ambient.stats.get("walkers_taken_off", 0))])
 
 
 ## P2b (item 259): a bus sent to the street corner nearest the player, a dozen walkers put at its door,
@@ -401,9 +441,12 @@ func _bus_counts(m: Node, ambient: Node) -> void:
 		return
 	var door_at: Vector3 = (c["node"] as Node3D).to_global(c["door"])
 	var at_door: Array = []
+	# (three always left for a player's view below: item 260, with 11 walkers out all 11 went to the door, none
+	# was left to put in view, and the second half failed on an empty test, not on the street)
+	var door_most := mini(12, ambient.walkers.size() - 3)
 	for w in ambient.walkers:
 		var n = w["node"]
-		if is_instance_valid(n) and not n.dead and n.aboard == "" and at_door.size() < 12:
+		if is_instance_valid(n) and not n.dead and n.aboard == "" and at_door.size() < door_most:
 			at_door.append(n)
 	for k in at_door.size():
 		(at_door[k] as Node3D).global_position = door_at + Vector3(1.0 + 0.5 * (k % 4), 0.0, 0.5 * (k / 4))
@@ -454,8 +497,8 @@ func _bus_counts(m: Node, ambient: Node) -> void:
 	_watching = false
 	var kept_seen := seen_put.filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion()).size()
 	_check(seen_put.size() > 0 and _freed_seen == 0 and kept_seen == seen_put.size(),
-		"P2b and the street kept at once: %d put in a player's view, %d of them still there; %d taken off in all, %d of them in a player's view" % [
-			seen_put.size(), kept_seen, _freed, _freed_seen])
+		"P2b and the street kept at once: %d put in a player's view (%d places seen there), %d of them still there; %d taken off in all, %d of them in a player's view" % [
+			seen_put.size(), spots.size(), kept_seen, _freed, _freed_seen])
 	_freed = was[0]
 	_freed_seen = was[1]
 	service._take_away(ambient, c)

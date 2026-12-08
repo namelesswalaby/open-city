@@ -130,6 +130,7 @@ var _nudge_said := -100.0
 var _hurt_at := -100.0
 static var eye_line := 0.6 if OS.get_cmdline_user_args().has("--crowd-break=hip") else 0.7      # metres over their middle a blow is seen from, to 0.3 over the middle of the one struck (=hip: the old line, 0.6 to the middle)
 static var break_aboard_feet := OS.get_cmdline_user_args().has("--metroriders-break=feet")      # made fault: a person aboard posed 0.95 m (FEET) over the floor whatever their height, as before item 210 (tools/metro_riders.gd must FAIL)
+static var break_board_sweep := OS.get_cmdline_user_args().has("--bus-break=sweep")      # made fault: frozen first and then moved inside, as before item 260 (whoever stands by the door may be flung: tools/bus.gd fails some runs, not every one)
 static var crowd_blind :=OS.get_cmdline_user_args().has("--crowd-break=blind")      # tools/crowd.gd must FAIL with it: nobody sees a blow
 var shoots_from := 16.0
 var aim_spread := 4.0
@@ -413,6 +414,14 @@ func _ride(delta: float) -> bool:
 		return true            # (the car is not made here: the host's core/trains.gd takes its riders away with it)
 	if multiplayer.is_server():
 		if not freeze:
+			# Put in their place inside while still a loose body (a jump, as a teleport), and only then held.
+			# Item 260: frozen first, the pose moved them from the bus's door to its inside in one step, and
+			# Jolt moves a kinematic body there with the speed that takes (some 100 m/s): whoever stood by the
+			# door was flung, 6 to 8 s after the doors opened, 40 to 259 m/s, with nothing near them.
+			if not break_board_sweep:
+				linear_velocity = Vector3.ZERO
+				angular_velocity = Vector3.ZERO
+				_pose_aboard(car)
 			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 			freeze = true
 		if knocked > 0.0 and not legless:
