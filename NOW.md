@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 14: Study: read what the recordings give · docs/lessons/study.md, DEVLOG.md · since 2026-12-08 07:57
 - Mac · item 205: The sweep: `world` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the cause is in ... · the files its item names · since 2026-12-08 07:49
 - Mac 6 · item 260: People walking to the bus's door are flung, then the held mend for the walker taken off in view goes ... · the files its item names · since 2026-12-08 07:50
 - Mac 3 · item 261: Checks whose guest prints no summary are red in the sweep (Iteration 457: since Iteration 447 `tools ... · the files its item names · since 2026-12-08 07:50
