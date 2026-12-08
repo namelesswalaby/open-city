@@ -1,4 +1,4 @@
-Written 2026-12-07 23:35 by `tools/manage.py` from `origin/main` (fdc47de), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 23:46 by `tools/manage.py` from `origin/main` (34341cf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,19 +26,19 @@ Written 2026-12-07 23:35 by `tools/manage.py` from `origin/main` (fdc47de), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · hold: BUDGET: hold, spread over the day: 24.1% spent of the 14.9% allowed by 23:35 (14.9% for the whole day) (no try ...
+- **PC** · hold: BUDGET: hold, spread over the day: 24.1% spent of the 14.9% allowed by 23:45 (14.9% for the whole day) (no try ...
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 23:35
-- **Mac 2**: **idle 62 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 89 min** · idle since 22:05 (its last session ended)
-- **Mac 4**: **idle 58 min** · idle since 22:36 (its last session ended)
-- **Mac 5**: **idle 157 min** · idle since 20:57 (its last session ended)
-- **Mac 6**: **idle 111 min** · idle since 21:43 (its last session ended)
-- **PC**: busy · ? (heartbeat 23:35)
-- **PC 2**: **idle 211 min** · idle since 20:04 (heartbeat 23:34)
+- **Mac 2**: **idle 73 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 100 min** · idle since 22:05 (its last session ended)
+- **Mac 4**: **idle 69 min** · idle since 22:36 (its last session ended)
+- **Mac 5**: **idle 168 min** · idle since 20:57 (its last session ended)
+- **Mac 6**: **idle 122 min** · idle since 21:43 (its last session ended)
+- **PC**: busy · ? (heartbeat 23:45)
+- **PC 2**: **idle 222 min** · idle since 20:04 (heartbeat 23:45)
 
 **Next for the Mac:** [vera] Check Iteration 408 (2026-12-07 19: 18): nobody left standing on the metr · [vera] Check Iteration 404 (2026-12-07 18: 45): footsteps on every surface, the  · [vera] Check Iteration 402 (2026-12-07 18: 32): every action rebound through the · [vera] Check Iteration 369 (2026-12-07 14: 53): stepping over small things: kerb
 
@@ -315,7 +315,6 @@ Written 2026-12-07 23:35 by `tools/manage.py` from `origin/main` (fdc47de), the 
 - 23:58 · Iteration 265 (2026-12-06 23:57): everything at once, a host and two guests through tonigh · the Mac (builder)
 - 23:56 · Iteration 264 (2026-12-06 23:45): kerbs over the whole map again: Stanehollow's corners, s · the Mac (builder)
 - 23:50 · Windows 94 (2026-12-06 23:49): the metro's first station, South Ditch: a stair down from t · the PC (builder) · Vera: PASS
-- 23:40 · Windows 93 (2026-12-06 23:38): the worked-out pit and the dirt track · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -339,22 +338,22 @@ Written 2026-12-07 23:35 by `tools/manage.py` from `origin/main` (fdc47de), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 23:34", "rate": 0.0578, "share": 14.95, "source": "measured from 152 readings", "spent": 24.06, "usd_today": 439.57, "week": 25.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:31)
+## Process (today since 00:00, measured to the newest commit, 23:36)
 
-- **Mac**: 35 min idle with an item it may take in the queue, of 379 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 65 min idle with an item it may take in the queue, of 379 min watched (longest 59 min, from 22:33)
-- **Mac 3**: 84 min idle with an item it may take in the queue, of 379 min watched (longest 74 min, from 22:18)
-- **Mac 4**: 65 min idle with an item it may take in the queue, of 379 min watched (longest 55 min, from 22:37)
-- **Mac 5**: 162 min idle with an item it may take in the queue, of 379 min watched (longest 154 min, from 20:58)
-- **Mac 6**: 114 min idle with an item it may take in the queue, of 379 min watched (longest 108 min, from 21:44)
+- **Mac**: 36 min idle with an item it may take in the queue, of 384 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 70 min idle with an item it may take in the queue, of 384 min watched (longest 64 min, from 22:33)
+- **Mac 3**: 89 min idle with an item it may take in the queue, of 384 min watched (longest 79 min, from 22:18)
+- **Mac 4**: 70 min idle with an item it may take in the queue, of 384 min watched (longest 60 min, from 22:37)
+- **Mac 5**: 167 min idle with an item it may take in the queue, of 384 min watched (longest 159 min, from 20:58)
+- **Mac 6**: 119 min idle with an item it may take in the queue, of 384 min watched (longest 113 min, from 21:44)
 
 Items unclaimed over 10 minutes after they were queued: 271 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (21; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1412 min unclaimed, **1412 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1146 min unclaimed, **1146 min of them next for a free slot**
-- PC 235. A wide gap between platform and train, and South Ditch's underground p (slot 1): queued 20:07, still waiting, 204 min unclaimed, **75 min of them next for a free slot**
-- Mac 253. The Discord kit: every channel and its text, for walaby to paste in (slot 3): queued 22:40, still waiting, 50 min unclaimed, **51 min of them next for a free slot**
-- Mac 228. A gentle kerb blew the van up (slot 5): queued 20:07, still waiting, 204 min unclaimed, **41 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1416 min unclaimed, **1417 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1150 min unclaimed, **1151 min of them next for a free slot**
+- PC 235. A wide gap between platform and train, and South Ditch's underground p (slot 1): queued 20:07, still waiting, 208 min unclaimed, **80 min of them next for a free slot**
+- Mac 253. The Discord kit: every channel and its text, for walaby to paste in (slot 3): queued 22:40, still waiting, 55 min unclaimed, **56 min of them next for a free slot**
+- Mac 228. A gentle kerb blew the van up (slot 5): queued 20:07, still waiting, 208 min unclaimed, **46 min of them next for a free slot**
 - PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, taken 20:06, 22 min unclaimed, **21 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
@@ -412,7 +411,7 @@ Sessions that ended without a landed entry (46 of 46 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $811.81 over 180 landed Iteration entries: $4.51 each, of which builders and architects $4.00 each
+- The Mac: $812.68 over 180 landed Iteration entries: $4.51 each, of which builders and architects $4.00 each
 - The PC: $268.58 over 57 landed Windows entries: $4.71 each, of which builders and architects $4.71 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
