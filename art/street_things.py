@@ -82,16 +82,51 @@ p.box((0, -0.235, 0.93), (0.32, 0.02, 0.05), m["dark"])                         
 p.box((0, -0.235, 0.62), (0.26, 0.02, 0.20), m["label"])                                      # the notice of collection times
 done("post_box", p, "Post box, 1.24 m. The slot and notice are on the front.")
 
-# --- A road sign: a pole and an eight-sided plate with a pale bar across it. ---
+# --- A road sign: no parking. A pole and a round plate: a blue disc in a red ring, one red
+# slash from top left to bottom right. (Item 237: until then it was an eight-sided plate with a
+# pale bar, tinted at random; tinted red it read as no entry, which is not what it meant.) The
+# face is never tinted: a sign's colours are its meaning. Never the red disc with a white bar. ---
+def ring_face(part, cz, y, r_in, r_out, material, sides=16, back=False):
+    """A flat ring (r_in > 0) or disc (r_in = 0) in the X-Z plane at depth y, facing -Y
+    (a disc faces +Y instead with back=True)."""
+    import math
+    out = [part._v(math.cos(math.tau * i / sides) * r_out, y, cz + math.sin(math.tau * i / sides) * r_out) for i in range(sides)]
+    slot = part._slot(material)
+    if r_in <= 0:
+        f = part.bm.faces.new(out[::-1] if back else out)   # counter-clockwise seen from -Y: faces the front
+        f.material_index = slot
+        return out
+    inn = [part._v(math.cos(math.tau * i / sides) * r_in, y, cz + math.sin(math.tau * i / sides) * r_in) for i in range(sides)]
+    for i in range(sides):
+        j = (i + 1) % sides
+        f = part.bm.faces.new((out[i], out[j], inn[j], inn[i]))
+        f.material_index = slot
+    return out
+
+
 m = start()
+red = oc.mat("sign_red", "#b3262a", rough=0.6)
+blue = oc.mat("sign_blue", "#1f4f9c", rough=0.6)
 p = oc.Part("sign")
 p.lathe((0, 0), [(-0.2, 0.045), (2.2, 0.045)], 4, m["metal"], turn=45)
-back = {"back": m["metal"]}
-p.prism((0, -0.06, 2.00, 0.26, 0.03), (0, -0.06, 2.18, 0.62, 0.03), m["sign"], back)         # the plate, in three bands that make eight sides
-p.prism((0, -0.06, 2.18, 0.62, 0.03), (0, -0.06, 2.44, 0.62, 0.03), m["sign"], back)
-p.prism((0, -0.06, 2.44, 0.62, 0.03), (0, -0.06, 2.62, 0.26, 0.03), m["sign"], back)
-p.box((0, -0.082, 2.31), (0.44, 0.014, 0.11), m["label"])                                     # the bar
-done("sign", p, "Road sign, 2.6 m. The plate reads from the front; its 'sign' role is tinted per sign by the game.")
+CZ, R, RING, PY = 2.32, 0.30, 0.055, -0.05                                                   # the plate's centre, radius, the ring's width, its front
+front = ring_face(p, CZ, PY, R - RING, R, red)                                                # the red ring
+ring_face(p, CZ, PY, 0.0, R - RING + 0.002, blue)                                             # the blue disc inside it
+back_ring = ring_face(p, CZ, PY + 0.02, 0.0, R, m["metal"], back=True)                        # the plate's back, grey
+for i in range(16):                                                                           # the plate's rim
+    j = (i + 1) % 16
+    f = p.bm.faces.new((front[j], front[i], back_ring[i], back_ring[j]))
+    f.material_index = p._slot(m["metal"])
+s = 2 ** -0.5                                                                                 # the slash, across the disc at 45 degrees, just proud of it:
+L, W = (R - RING) * 2 + 0.01, 0.06                                                            # from the viewer's top left (-X, up) to bottom right
+dx, dz = s * L / 2, -s * L / 2
+nx, nz = s * W / 2, s * W / 2
+sy = PY - 0.006
+quad = [p._v(dx - nx, sy, CZ + dz - nz), p._v(dx + nx, sy, CZ + dz + nz),
+        p._v(-dx + nx, sy, CZ - dz + nz), p._v(-dx - nx, sy, CZ - dz - nz)]                   # wound to face the front
+f = p.bm.faces.new(quad)
+f.material_index = p._slot(red)
+done("sign", p, "Road sign, 2.6 m: no parking (a blue disc in a red ring, one red slash). The plate reads from the front; its colours are its meaning and are never tinted.")
 
 # --- A bus shelter: four posts, a roof, glass behind and at one end, a plank to sit on. ---
 m = start()

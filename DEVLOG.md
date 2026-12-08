@@ -53067,6 +53067,60 @@ because the sweep does not run `--folk` (it is not in `tools/sweep.json`).
   limit. A day of builds went by without this check, so which build broke each part is not known.
   Queued as item 258, with putting `folk` into the sweep.
 
+## Windows 153 (2026-12-08 02:00): the kerb sign reads as no parking, not no entry (item 237)
+
+*Written by Claude, on the PC.*
+
+A playtester, clip 18:55: "why is this no entry sign here, that doesn't mean no parking, it looks like a no
+entry sign". The city's only kerb sign (`street/sign`, stood by ten blocks and the park) was an eight-sided
+plate with a pale bar across it. The game tinted each copy at random: red, blue, yellow or green. Tinted red,
+it was the no-entry face. It never had a meaning, so no colour was right.
+
+### What changed
+
+- **The model** (`art/street_things.py`, `mods/base/models/sign.glb`): a round plate, a blue disc in a red
+  ring, with one red slash from the viewer's top left to bottom right. This is the plain no-parking face. The
+  back and rim are grey. 106 triangles (60 before), still one part for the batches. The pale bar is gone.
+- **The street file** (`mods/base/street/sign.json`): `"meaning": "no_parking"`, and no `tinted`/`tints`.
+  A sign's colours are its meaning, so the game no longer paints its face. The places it stands (police and
+  fire stations, the filling station, the depot and docks, the park's gates, the houses' kerbs) all suit
+  "do not park here".
+- **Every sign's face checked against its meaning.** The game has two road signs: this one, and the quarry's
+  warning board (`quarry_sign`, a falling figure in a black triangle on yellow, inside a red edge: "danger,
+  a drop"). The quarry's board was right already. The shops' boards (motel, mall, car dealer) and the bus
+  shelter's band are names, not road signs.
+- **The check: `tools/check_signs.py`**, in tools/sweep.json as `signs` (lane PC). It runs four tests. S1:
+  every street thing that is a sign has a meaning the check knows (`no_parking`, `no_entry`, `danger`). S2:
+  its face is not tinted. S3: its model's material colours, named by hue, include what the meaning must show
+  and none of what it must never show. For no parking that is red and blue, never white, so never the red
+  disc with a white bar. S4: the quarry's board, which blocks stand in their scenes, is held to `danger`.
+
+### What was verified
+
+- `python tools/check_signs.py`: `SIGNS: PASS (2 signs)`.
+- It can fail. `--break` (the no-parking face given a white material, the old bar) gives `FAIL ... it must
+  never show white`. Against the old `sign.glb` and `sign.json` (stashed back in), S1 fails (no meaning) and
+  S2 fails (tinted, four tints).
+- The load check (`tools/check.py load`): 389 `DUMP` lines, exit 0.
+- Blender's front picture (`art/data/sign_front.png`): a blue disc, a red ring, a red slash, top left to
+  bottom right.
+
+### What was not verified
+
+- **No picture from the game itself**: no windowed run was made. The face was judged from Blender's preview
+  only. Owed: a look at a kerb sign in the game, by day and at night.
+- `tools/check.py signs` could not run on this PC: `python3` here is Windows' store stub. The same holds for
+  `ps_parse`, which was already listed. The tool was run directly with `python`. The Mac's sweep has a real
+  `python3`.
+- Other countries' no-parking designs (a region's own face) are not made. The base game has one design.
+- **Against the bar:** the kerb sign now says one thing and says it plainly, as the era's best street dressing
+  does. The city still has only one kind of road sign. There is no stop, give-way, one-way or speed sign at
+  junctions, and no sign stands where its rule is enforced (cars and the police take no notice of it).
+
+### Backlog
+
+Item 237 is done. Item 241 (the city's lights in the distance at night) is next in the PC's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

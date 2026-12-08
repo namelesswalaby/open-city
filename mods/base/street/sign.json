@@ -1,11 +1,11 @@
 {
-  "name": "Road sign",
+  "name": "Road sign: no parking",
+  "_about": "A blue disc in a red ring with one red slash (item 237). Its face is never tinted: a sign's colours are its meaning, and tinted red the old plate read as no entry. 'meaning' says what it means; tools/check_signs.py holds each meaning's face against the model's colours.",
+  "meaning": "no_parking",
   "model": "models/sign.glb",
   "seen_to": 300,
   "line": "kerb",
   "faces": "traffic",
   "share": 2,
-  "tinted": ["sign"],
-  "tints": ["#b3352b", "#27508c", "#d9a521", "#2f6b4a"],
   "solid": [ {"size": [0.12, 2.6, 0.12]} ]
 }

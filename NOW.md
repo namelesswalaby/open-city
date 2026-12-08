@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · item 237: no-parking sign reads as no entry · art/, mods/base/ signs · since 2026-12-08 01:55
 - Mac 6 · item 257: The bus hits cars, and `--bus-break=air` does not make its check fail (Vera, 2026-12-08 01:14, on It ... · the files its item names · since 2026-12-08 01:42
 
 ## Queue for the Mac (Claudia), in order
