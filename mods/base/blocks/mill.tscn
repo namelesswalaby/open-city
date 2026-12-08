@@ -152,7 +152,7 @@ volume_db = -6.0
 unit_size = 4.0
 max_distance = 70.0
 autoplay = true
-bus = &"Foley"
+bus = &"Ambience"
 metadata/sluice = "mill"
 metadata/about = "The wheel's slow beat (Windows 90): mods/base/sounds/mill_wheel.wav, made by tools/make_mill_sounds.py for the wheel's 6 rpm. Swap it for a recording of the same name."
 
@@ -163,7 +163,7 @@ volume_db = -8.0
 unit_size = 3.0
 max_distance = 40.0
 autoplay = true
-bus = &"Foley"
+bus = &"Ambience"
 metadata/sluice = "mill"
 metadata/about = "The stones' rumble (Windows 90): mods/base/sounds/mill_stones.wav, made by tools/make_mill_sounds.py for the runner's 120 rpm. Swap it for a recording of the same name."
 

@@ -8,7 +8,7 @@ extends Node
 ##      six beds loop, the three thunders do not
 ##   N1 clear: no bed playing, and not even the weather's bus made (W6: clear changes nothing)
 ##   N2 rain in the open: the open bed (light and heavy) playing at sound.json's level for the
-##      record's rain, ending on the Foley bus; the roof's bed silent; the low-pass open
+##      record's rain, ending on the Ambience bus; the roof's bed silent; the low-pass open
 ##   N3 under a roof (a slab laid 5 m over the head): the open bed 6 dB or more down, the roof's bed
 ##      playing and up, the low-pass down to roof_lowpass_hz; back in the open, as at N2
 ##   N4 under the land (the floor of a line's box, the map's first under stretch): every bed silent
@@ -81,10 +81,10 @@ func run(m: Node, t: Node) -> void:
 	var open_db := _open_db()
 	var want_heavy := float(conf["rain_db"]) + float(conf.get("rain_law_db", 10.0)) * log(rain) / log(10.0) + linear_to_db(sin(rain * PI / 2.0))
 	var heavy: AudioStreamPlayer = ws.players["heavy"]
-	var ok2: bool = heavy.playing and absf(heavy.volume_db - want_heavy) < 0.5 and WeatherSound.reaches(heavy.bus, "Foley") \
+	var ok2: bool = heavy.playing and absf(heavy.volume_db - want_heavy) < 0.5 and WeatherSound.reaches(heavy.bus, "Ambience") \
 		and not ws.players["roof"].playing and ws.open == 1.0 and ws.cutoff > 19000.0
-	tool._check(ok2, "N2 rain (%.2f) in the open: the open bed %.1f dB (heavy %.1f, the file says %.1f; light %.1f) on bus %s, which ends on Foley: %s; roof's bed %s; open %.2f, low-pass %.0f Hz" % [
-		rain, open_db, heavy.volume_db, want_heavy, ws.players["light"].volume_db, heavy.bus, "yes" if WeatherSound.reaches(heavy.bus, "Foley") else "NO",
+	tool._check(ok2, "N2 rain (%.2f) in the open: the open bed %.1f dB (heavy %.1f, the file says %.1f; light %.1f) on bus %s, which ends on Ambience: %s; roof's bed %s; open %.2f, low-pass %.0f Hz" % [
+		rain, open_db, heavy.volume_db, want_heavy, ws.players["light"].volume_db, heavy.bus, "yes" if WeatherSound.reaches(heavy.bus, "Ambience") else "NO",
 		"silent" if not ws.players["roof"].playing else "PLAYING", ws.open, ws.cutoff])
 
 	# N3: under a roof
@@ -125,9 +125,9 @@ func run(m: Node, t: Node) -> void:
 		await _stand(me, spot, 0.6)
 		var at_12 := _playing()
 		var ok4: bool = ws.under and at_06.is_empty() and at_12.is_empty() and land == 0.0
-		tool._check(ok4, "N4 under the land (the box's floor at %.1f m): heard as under %s; beds playing after 0.6 s [%s] (the land's share %.2f), after 1.2 s [%s]; (Foley sends to %s)" % [
+		tool._check(ok4, "N4 under the land (the box's floor at %.1f m): heard as under %s; beds playing after 0.6 s [%s] (the land's share %.2f), after 1.2 s [%s]; (Ambience sends to %s)" % [
 			float(u.get("floor", 1.5)), "yes" if ws.under else "NO", ", ".join(at_06), land, ", ".join(at_12),
-			str(AudioServer.get_bus_send(AudioServer.get_bus_index("Foley")))])
+			str(AudioServer.get_bus_send(AudioServer.get_bus_index("Ambience")))])
 		await _stand(me, home, 1.0)
 
 	# N5: thunder 1,715 m off

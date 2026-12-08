@@ -3,7 +3,7 @@
 Synthetic stand-ins, made for the game. Replace any of them with a recording of the same name
 (mono, 22.05 to 48 kHz, 16-bit .wav; keep its .import file's `edit/loop_mode=2` so it loops)
 and the game uses it. Each is placed in the world by mods/base/sets/mill_falls.tscn or
-mods/base/blocks/mill.tscn, on the "Foley" bus (Options: "Footsteps, city air").
+mods/base/blocks/mill.tscn, on the "Ambience" bus (Options: "Ambience").
 
   mill_falls.wav   4.000 s: the dam's falls, a low even sheet over a straight crest landing on
                    an apron. Broadband noise, its spectrum about flat from 150 Hz to 2 kHz and

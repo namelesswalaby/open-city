@@ -3,8 +3,8 @@
 Synthetic stand-ins, made for the game: one loop per place, every layer of the place mixed into
 it. Replace any of them with a recording of the same name (mono, 22.05 to 48 kHz, 16-bit .wav,
 or .ogg) and the game uses it; the file that names it, its level and its range is the place's
-file in mods/base/ambience/ (core/place_sound.gd reads them). All play on the "Foley" bus
-(Options: "Footsteps, city air"), flat, faded by the listener's distance from the place.
+file in mods/base/ambience/ (core/place_sound.gd reads them). All play on the "Ambience" bus
+(Options: "Ambience"), flat, faded by the listener's distance from the place.
 
   place_mill.wav    8.000 s: the mill race (water running fast in a stone channel: broadband
                     noise 250 Hz to 4 kHz with a slow 0.25 Hz swell and a 120 Hz gurgle under

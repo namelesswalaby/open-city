@@ -51,7 +51,7 @@ The drive's settings (each an `@export` of the script). The default is the scrip
 | `grind_at` | metres, the drive's space | (-4.5, 1.0, 28.0) | where the grinding plays when there is no `mill_stone_runner` |
 | `belt_at` | metres, the drive's space | (-6.5, -2.0, 25.5) | where the belt plays when there is no `mill_belt` |
 
-Both sounds are on the Foley bus. Swap either file for a recording of the same name, or point the
+Both sounds are on the Ambience bus. Swap either file for a recording of the same name, or point the
 setting at your own.
 
 ## A worked example

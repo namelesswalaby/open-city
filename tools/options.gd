@@ -34,7 +34,7 @@ func run(m: Node) -> void:
 		"RadioMusic": "Radio", "RadioHosts": "Radio", "RadioOutsideMusic": "RadioOutside", "RadioOutsideHosts": "RadioOutside"}
 	for b in Options.CAR_BUSES:
 		parents[b] = "Cars"
-	for b in ["Gunfire", "Explosions", "Voices", "Foley"]:
+	for b in ["Gunfire", "Explosions", "Voices", "Foley", "Ambience"]:
 		parents[b] = "Effects"
 	var shipped := {"Cars": cars_base, "Radio": -5.0, "RadioOutside": -9.0}
 	var wrong: Array = []
@@ -47,7 +47,7 @@ func run(m: Node) -> void:
 			wrong.append("%s sends to %s" % [b, AudioServer.get_bus_send(i)])
 		if _db(b) != float(shipped.get(b, 0.0)) or _muted(b):
 			wrong.append("%s at %+.1f dB%s" % [b, _db(b), " (muted)" if _muted(b) else ""])
-	_say(wrong.is_empty() and Options.mixer_buses().size() == 16 and Options.MIX.size() == 12,
+	_say(wrong.is_empty() and Options.mixer_buses().size() == 17 and Options.MIX.size() == 13,
 		"%d buses for %d levels, each under its parent and where it sits as shipped (cars %+.0f, radio -5, from outside -9, the rest 0)%s" % [Options.mixer_buses().size(), Options.MIX.size(), cars_base, "" if wrong.is_empty() else ": " + ", ".join(wrong)])
 
 	# --- each level moves its own buses and no other ---
@@ -128,7 +128,20 @@ func run(m: Node) -> void:
 		carried = carried and Options.value(g) == -7.0
 	for g in Options.OLD["effects"]:
 		carried = carried and Options.value(g) == -4.0
-	_say(carried and _db("Engines") == -7.0 and _db("Foley") == -4.0, "a file from before the mixer is read into the levels that replaced its own (cars -7 into engines, sirens, horns, tyres; effects -4 into gunfire, explosions, footsteps): %s" % [Options.values])
+	_say(carried and _db("Engines") == -7.0 and _db("Foley") == -4.0 and _db("Ambience") == -4.0, "a file from before the mixer is read into the levels that replaced its own (cars -7 into engines, sirens, horns, tyres; effects -4 into gunfire, explosions, footsteps, ambience): %s" % [Options.values])
+	# (item 238: "Footsteps, city air" was one level, "foley"; a file from then has it read into both)
+	var one := ConfigFile.new()
+	one.set_value("volume", "foley", -6.0)
+	one.set_value("volume", "voices", -1.0)
+	one.save(Options.path)
+	Options.start(true)
+	var into_both: bool = Options.value("foley") == -6.0 and Options.value("ambience") == -6.0 and _db("Foley") == -6.0 and _db("Ambience") == -6.0
+	var read_as := [Options.value("foley"), _db("Ambience")]
+	one.set_value("volume", "ambience", -2.0)
+	one.save(Options.path)
+	Options.start(true)
+	var apart: bool = Options.value("foley") == -6.0 and Options.value("ambience") == -2.0 and _db("Ambience") == -2.0
+	_say(into_both and apart, "a file from before Ambience had its own level (foley -6 only) is read into both footsteps and ambience (%s: foley %+.0f, ambience %+.0f on the bus); once the file has both they stay apart (%s)" % [into_both, read_as[0], read_as[1], apart])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Options.path))
 	Options.path = Options.PATH
 	Options.start(false)
@@ -183,6 +196,8 @@ func run(m: Node) -> void:
 	_say(shot_bus == "Gunfire" or (DisplayServer.get_name() == "headless" and shot_bus == "none"), "a pistol shot plays on the Gunfire bus (on '%s')" % shot_bus)
 	var made := _scan_scripts()
 	_say(made["sites"] >= 15 and made["wrong"].is_empty(), "every sound player the scripts make names a mixer bus (%d places in %d scripts)%s" % [made["sites"], made["files"], "" if made["wrong"].is_empty() else ": " + "; ".join(made["wrong"])])
+	var split := _two_levels()
+	_say(split["wrong"].is_empty() and split["files"] >= 12, "footsteps and ambience are two levels (item 238), each sound on its own: %d files read; Footsteps (bus Foley): %s; Ambience (bus Ambience): %s%s" % [split["files"], ", ".join(split["Foley"]), ", ".join(split["Ambience"]), "" if split["wrong"].is_empty() else "; WRONG: " + "; ".join(split["wrong"])])
 	var playing := _sweep(get_tree().root)
 	_say(playing["count"] >= 10 and playing["wrong"].is_empty(), "every sound player in the running game (%d of them) is on a mixer bus that exists%s" % [playing["count"], "" if playing["wrong"].is_empty() else ": " + "; ".join(playing["wrong"])])
 	# --- the rules of the game, from the menu (a pad has no R: pool P16, tools/padmap.py) ---
@@ -197,6 +212,40 @@ func run(m: Node) -> void:
 		main._set_ui_open(false)
 	print("OPTIONS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## Item 238: which sounds the "Footsteps" level moves and which "Ambience" does. Every file
+## that plays one of them, with the bus it must name and no other: the body's sounds on Foley,
+## the world's (the weather's beds and thunder, places, machines, bells) on Ambience. Then the
+## two levels, each 10 dB down in turn: the other's bus stays where it was.
+const BODY := ["res://core/footsteps.gd", "res://core/hurt_view.gd", "res://core/player.gd", "res://core/prop.gd"]
+const WORLD := ["res://core/weather_sound.gd", "res://mods/base/weather/sound.json", "res://core/place_sound.gd",
+	"res://core/blocks/mill_drive.gd", "res://core/home_hull.gd", "res://core/hours_keeper.gd",
+	"res://mods/base/blocks/mill.tscn", "res://mods/base/sets/mill_falls.tscn"]
+func _two_levels() -> Dictionary:
+	var out := {"files": 0, "wrong": [], "Foley": [], "Ambience": []}
+	var named := RegEx.create_from_string("(?:bus = &?|\"bus\"\\s*:\\s*|get\\(\"bus\", )\"(Foley|Ambience)\"")
+	for pair in [[BODY, "Foley"], [WORLD, "Ambience"]]:
+		for path: String in pair[0]:
+			var text := FileAccess.get_file_as_string(path)
+			var seen := {}
+			for m in named.search_all(text):
+				seen[m.get_string(1)] = int(seen.get(m.get_string(1), 0)) + 1
+			out["files"] += 1
+			if seen.keys() != [pair[1]]:
+				out["wrong"].append("%s names %s" % [path.get_file(), seen])
+			out[pair[1]].append("%s x%d" % [path.get_file(), int(seen.get(pair[1], 0))])
+	var open_bus := AudioServer.get_bus_index("WeatherOpen")     # (the weather's own bus, made when the weather is: it must end on Ambience)
+	if open_bus != -1 and str(AudioServer.get_bus_send(open_bus)) != "Ambience":
+		out["wrong"].append("WeatherOpen sends to %s" % AudioServer.get_bus_send(open_bus))
+	for pair in [["foley", "Foley", "Ambience"], ["ambience", "Ambience", "Foley"]]:
+		var other_db := _db(pair[2])
+		var own_db := _db(pair[1])
+		Options.set_value(pair[0], -10.0, false)
+		if _db(pair[2]) != other_db or _db(pair[1]) != own_db - 10.0:
+			out["wrong"].append("%s at -10 left %s at %+.1f (was %+.1f) and %s at %+.1f" % [pair[0], pair[2], _db(pair[2]), other_db, pair[1], _db(pair[1])])
+		Options.set_value(pair[0], 0.0, false)
+	return out
 
 
 ## Every mixer bus's level now.

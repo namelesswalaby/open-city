@@ -359,7 +359,7 @@ func _start_bell(key: String) -> void:
 	var s := AudioStreamPlayer3D.new()
 	s.name = "Bell"
 	s.stream = stream
-	s.bus = "Foley"     # (a shop's bell is the world's own sound: the menu's "Footsteps, city air"; never Master, which no slider but the first turns down)
+	s.bus = "Ambience"  # (a shop's bell is the world's own sound: the menu's "Ambience"; never Master, which no slider but the first turns down)
 	((d["box"] as Dictionary)["body"] as Node3D).get_parent().add_child(s)
 	s.finished.connect(func():
 		if _ringing.has(key) and is_instance_valid(s):

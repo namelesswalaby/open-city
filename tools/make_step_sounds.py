@@ -4,7 +4,7 @@ Synthetic stand-ins, made for the game: three takes of one footfall (a heel, the
 the foot) on each surface a body can stand on. Replace any of them with a recording of the same
 name (mono, 22.05 to 48 kHz, 16-bit .wav, or .ogg) and the game uses it; or point a surface at
 other files, or give it more takes, in mods/base/movement/steps.json (core/footsteps.gd reads it).
-All play on the "Foley" bus (Options: "Footsteps, city air"), placed at the feet.
+All play on the "Foley" bus (Options: "Footsteps"), placed at the feet.
 
   step_asphalt_1..3.wav   a soft heel thud (noise under 1.1 kHz) and a gritty scuff (2.5 to 5 kHz)
   step_pavement_1..3.wav  a brighter heel click (a band round 2 kHz) on slabs, a little 800 Hz body

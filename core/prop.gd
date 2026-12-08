@@ -530,7 +530,7 @@ func _player(stream: AudioStream, gain_db: float) -> AudioStreamPlayer3D:
 	pl.volume_db = gain_db
 	pl.set_meta("gain_db", gain_db)
 	pl.unit_size = 4.0
-	# A board's roll, grind and landing are foley: the options menu's "Footsteps, city air" level reaches them.
+	# A board's roll, grind and landing are foley: the options menu's "Footsteps" level reaches them.
 	pl.bus = "Foley"
 	add_child(pl)
 	return pl

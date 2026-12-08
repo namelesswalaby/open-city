@@ -308,7 +308,7 @@ func _dam_and_motor(set_node: Node3D) -> void:
 ## Windows 90, Part 4 item 4, "the mill grinds, and shows it": the runner stone turns with the
 ## wheel, meal falls at the spout, and the three sounds (the falls along the crest, the wheel's
 ## beat, the stones' rumble; tools/make_mill_sounds.py) are in the placed set, playing, looping,
-## on the Foley bus, each fading out by its own reach.
+## on the Ambience bus, each fading out by its own reach.
 ## Item 69: the mill's works, named for its drive (core/blocks/mill_drive.gd): the sluice gate low
 ## in the dam's upstream face (mill_gate, in the set), the wheel, the upright shaft rising from
 ## the stone storey through the ground floor, the flat belt from the shaft's pulley to the
@@ -417,12 +417,12 @@ func _grinds(set_node: Node3D) -> void:
 			var a := p as AudioStreamPlayer3D
 			if a.stream != null and a.stream.resource_path.get_file() == want:
 				var looped: bool = a.stream is AudioStreamWAV and (a.stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED
-				if a.autoplay and looped and str(a.bus) == "Foley" and a.max_distance > 0.0:
+				if a.autoplay and looped and str(a.bus) == "Ambience" and a.max_distance > 0.0:
 					found += 1
 		words.append("%s x%d" % [want, found])
 		if found > 0:
 			good += 1
-	_say(good == 3, "the mill's sounds are placed, looping, on the Foley bus, fading by distance: %s" % ", ".join(words))
+	_say(good == 3, "the mill's sounds are placed, looping, on the Ambience bus, fading by distance: %s" % ", ".join(words))
 
 
 ## The banks (Windows 74, core/blocks/banks.gd under the set's node): solid ground, found by

@@ -109,7 +109,7 @@ tail, 20 ms pre-delay, its top damped) and a low-pass at 5 kHz. Its numbers are 
   Weather   rain_light.wav, rain_heavy.wav, rain_roof.wav, rain_tin.wav, wind.wav and
             tyres_wet.wav (loops), thunder_near.wav, thunder_mid.wav, thunder_far.wav (once):
             ../weather/sound.json names each and sets its level. The beds play flat on the
-            Foley bus ("Footsteps, city air"); thunder from the strike's side, d / 343 s after
+            Ambience bus ("Ambience"); thunder from the strike's side, d / 343 s after
             its flash. Made by tools/make_weather_sounds.py; a recording of the same name
             replaces each (the game loops the beds itself). core/weather_sound.gd says how.
 
@@ -119,7 +119,6 @@ tail, 20 ms pre-delay, its top damped) and a low-pass at 5 kHz. Its numbers are 
             platform's hum, far train and footsteps in the hall; talk and glasses through the
             pub's walls; the chapel's stillness, bell and pigeons; the farm's grass, hens, cow
             and songbird). Each is named, with its level and its range, by its file in
-            ../ambience/ (README.md there). Played flat on the Foley bus ("Footsteps, city
-            air"), at full near the place and silent past its reach. Made by
+            ../ambience/ (README.md there). Played flat on the Ambience bus ("Ambience"), at full near the place and silent past its reach. Made by
             tools/make_place_sounds.py (RMS -24 dBFS); a recording of the same name replaces
             each (the game loops it itself). core/place_sound.gd says how.

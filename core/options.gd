@@ -13,7 +13,10 @@ extends PanelContainer
 ##     Gunfire              every shot, a launcher's too                    bus Gunfire
 ##     Explosions           blasts, a tank's shell, a burning car           bus Explosions
 ##     Voices               what people say and shout                       bus Voices
-##     Footsteps, city air  the body: steps, falls, splashes, being hurt    bus Foley
+##     Footsteps            the body: steps, falls, splashes, being hurt,
+##                          a board's roll                                  bus Foley
+##     Ambience             the city's and the country's air: the weather's
+##                          beds and thunder, places' loops, machines, bells bus Ambience
 ##     Radio                the car radio as a whole, its own level (-5 as shipped); the
 ##                          up and down arrows in a car move the same number
 ##                                                         buses Radio, RadioOutside
@@ -26,7 +29,9 @@ extends PanelContainer
 ## only Master moves it. Everything but Radio is a trim: 0 is the level the game was mixed
 ## at. At the bottom of a slider (LEAST) the thing is muted. They are written to PATH when
 ## they change and read when the game starts; a test run neither reads nor writes it. A
-## file from before the mixer ("cars", "effects") is read into the levels that replaced them.
+## file from before the mixer ("cars", "effects") is read into the levels that replaced them,
+## and one from before Ambience had a level of its own (item 238: it was "Footsteps, city air",
+## the key "foley") has that one level read into both "foley" and "ambience".
 ##
 ## A pad's right stick, kept with them: "pad_look" (look speed, a multiplier on the
 ## controls file's, 0.25 to 2.5), "pad_dead" (the stick's dead zone, also a multiplier,
@@ -89,15 +94,16 @@ const MIX := [
 	["gunfire", "Gunfire", ["Gunfire"]],
 	["explosions", "Explosions", ["Explosions"]],
 	["voices", "Voices", ["Voices"]],
-	["foley", "Footsteps, city air", ["Foley"]],
+	["foley", "Footsteps", ["Foley"]],
+	["ambience", "Ambience", ["Ambience"]],
 	["radio", "Radio", ["Radio", "RadioOutside"]],
 	["music", "Radio music", ["RadioMusic", "RadioOutsideMusic"]],
 	["hosts", "Radio hosts", ["RadioHosts", "RadioOutsideHosts"]],
 ]
 const CAR_BUSES := ["Engines", "Sirens", "Horns", "Crashes"]
-const OLD := {"cars": ["engines", "sirens", "horns", "crashes"], "effects": ["gunfire", "explosions", "foley"]}
+const OLD := {"cars": ["engines", "sirens", "horns", "crashes"], "effects": ["gunfire", "explosions", "foley", "ambience"]}
 const SHIPPED := {"master": 0.0, "engines": 0.0, "sirens": 0.0, "horns": 0.0, "crashes": 0.0, "gunfire": 0.0,
-	"explosions": 0.0, "voices": 0.0, "foley": 0.0, "radio": -5.0, "music": 0.0, "hosts": 0.0}
+	"explosions": 0.0, "voices": 0.0, "foley": 0.0, "ambience": 0.0, "radio": -5.0, "music": 0.0, "hosts": 0.0}
 
 static var values: Dictionary = SHIPPED.duplicate()
 static var keep := false                 # write changes to `path` (switched on by start())
@@ -191,6 +197,8 @@ static func start(use_file: bool) -> void:
 				if file.has_section_key("volume", old):
 					for group in OLD[old]:
 						values[group] = clampf(_num(file, "volume", old, values[group]), LEAST, MOST)
+			if file.has_section_key("volume", "foley") and not file.has_section_key("volume", "ambience"):
+				values["ambience"] = clampf(_num(file, "volume", "foley", values["ambience"]), LEAST, MOST)     # (item 238: one slider was both)
 			for group in SHIPPED:
 				values[group] = clampf(_num(file, "volume", group, values[group]), LEAST, MOST)
 			hints_on = _flag(file, "hints", "on", true)

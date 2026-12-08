@@ -18,7 +18,7 @@ extends Node3D
 ## core/sluice.gd's drive_at() works out from the host's flips and the host's clock, so a guest
 ## sees each part where the host does; nothing is sent while it turns.
 ##
-## Two sounds, on the Foley bus, faded and lowered in pitch with the speed and stopped at rest
+## Two sounds, on the Ambience bus, faded and lowered in pitch with the speed and stopped at rest
 ## (nothing sounds with the sluice shut once it stands): the stones grinding, at the runner
 ## (or `grind_at`), and the belt's slap, at the belt (or `belt_at`, in the basement). Swap
 ## either file for a recording of the same name (tools/make_mill_drive_sounds.py made them).
@@ -75,7 +75,7 @@ func _sound(n: String, path: String, at: Vector3) -> AudioStreamPlayer3D:
 	p.name = n
 	if ResourceLoader.exists(path):
 		p.stream = load(path)
-	p.bus = &"Foley"                 # (the options' "Footsteps, city air"; never Master, which no slider but Master reaches: tools/options.gd)
+	p.bus = &"Ambience"              # (the options' "Ambience", item 238; never Master, which no slider but Master reaches: tools/options.gd)
 	p.unit_size = sound_unit_size
 	p.max_distance = 50.0
 	p.position = at

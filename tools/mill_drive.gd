@@ -104,7 +104,7 @@ func run(m: Node) -> void:
 	for p: AudioStreamPlayer3D in [drive.grind, drive.belt]:
 		var b := _heard(p, down)
 		var d := _heard(p, door)
-		ok4 = ok4 and b > d and p.bus == &"Foley"
+		ok4 = ok4 and b > d and p.bus == &"Ambience"
 		words.append("%s on %s: %.1f dB in the basement, %.1f at the door" % [p.name, p.bus, b, d])
 	_check(ok4, "D4 " + ", ".join(words))
 

@@ -145,7 +145,7 @@ volume_db = -4.0
 unit_size = 9.0
 max_distance = 220.0
 autoplay = true
-bus = &"Foley"
+bus = &"Ambience"
 
 [node name="Crest1" type="AudioStreamPlayer3D" parent="FallsSound"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 2)
@@ -154,7 +154,7 @@ volume_db = -4.0
 unit_size = 9.0
 max_distance = 220.0
 autoplay = true
-bus = &"Foley"
+bus = &"Ambience"
 
 [node name="Crest2" type="AudioStreamPlayer3D" parent="FallsSound"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 1.5, 2)
@@ -163,4 +163,4 @@ volume_db = -4.0
 unit_size = 9.0
 max_distance = 220.0
 autoplay = true
-bus = &"Foley"
+bus = &"Ambience"

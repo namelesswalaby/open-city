@@ -1,7 +1,7 @@
 # The sound of each place
 
-One file per place. Each gives the place a bed: one loop, played flat on the Foley bus (the
-options' "Footsteps, city air"), at full level near the place, fading to silence at its reach, and
+One file per place. Each gives the place a bed: one loop, played flat on the Ambience bus (the
+options' "Ambience"), at full level near the place, fading to silence at its reach, and
 stopped beyond it. core/place_sound.gd reads these files and says every setting at its top.
 
 ## Every key

@@ -105,9 +105,9 @@ func run(m: Node) -> void:
 	var held := _scene_report({"crusher": cr, "crane": crane, "bench": bench})
 	var sounds_ok: bool = cr.crusher != null and cr.belt != null and cr.winch == null and crane.winch != null and crane.crusher == null and crane.belt == null \
 		and bench.belt != null and bench.crusher == null and bench.winch == null \
-		and cr.crusher.bus == &"Foley" and crane.winch.bus == &"Foley" and cr.crusher.stream != null and crane.winch.stream != null
+		and cr.crusher.bus == &"Ambience" and crane.winch.bus == &"Ambience" and cr.crusher.stream != null and crane.winch.stream != null
 	_check(held["ok"] and int(held["shared"]) == 0 and drives.size() >= 3 and sounds_ok,
-		"Q1 the squares built in %.1f s; %d drives of id quarry (3 wanted: crusher, crane, bench); parts in each square (wanted %s): %s; held by two drives at once %s (0 wanted); sounds as named (crusher: rumble and belt; crane: winch; bench: belt; on Foley) %s" % [
+		"Q1 the squares built in %.1f s; %d drives of id quarry (3 wanted: crusher, crane, bench); parts in each square (wanted %s): %s; held by two drives at once %s (0 wanted); sounds as named (crusher: rumble and belt; crane: winch; bench: belt; on Ambience) %s" % [
 			(Time.get_ticks_msec() - began) / 1000.0, drives.size(), SCENE_PARTS, held["what"], held["shared"], sounds_ok])
 
 	# Q2: the pivots, from the parts' own meshes.

@@ -7,7 +7,7 @@ extends RefCounted
 ## What it sounds like and how the surface is found are data: mods/base/movement/steps.json
 ## (its "_about" says the order). A surface is a name ("asphalt", "wood", ...) with any number
 ## of takes; one is picked at random each step and played at the feet on the "Foley" bus (the
-## options' "Footsteps, city air"). A block scene marks a floor by giving the node a meta
+## options' "Footsteps"). A block scene marks a floor by giving the node a meta
 ## "step" (the editor's Node > Metadata), so a modder never touches this file.
 ##
 ## No sound with no screen (headless), but the steps are counted all the same (`counts`, `last`),

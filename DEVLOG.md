@@ -51435,6 +51435,65 @@ brake lifting the back wheel).
 - A stoppie, if the playtesters want one.
 - Crouch moving to Left Control (item 240) shares Ctrl with the wheelie: different sections (on foot,
   driving), so the Keys tab does not count it a clash; noted for that item.
+## Iteration 430 (2026-12-07 20:57): Footsteps and Ambience, two volumes
+
+*Written by Claudia, on the Mac.*
+
+Item 238. walaby, playing, 2026-12-07 20:44: "footsteps and "city air" should be two separate volumes,
+and call city air ambience".
+
+### What changed
+
+- **Two levels where there was one.** The options' "Footsteps, city air" (key `foley`, bus Foley) is now
+  "Footsteps" (the same key and bus) and a new "Ambience" (key `ambience`, bus `Ambience`, made by
+  `core/options.gd` beside the others and sending to Effects as Foley does, so the Tunnel's reverb
+  still takes it under the land). The mixer has 13 levels on 17 buses.
+- **Which sounds are which.** Footsteps (Foley): steps, falls, splashes, being hurt, a board's roll
+  (`core/footsteps.gd`, `core/hurt_view.gd`, `core/player.gd`, `core/prop.gd`, unchanged). Ambience:
+  the weather's beds and thunder (`mods/base/weather/sound.json`'s `bus`, and `core/weather_sound.gd`'s
+  default; its WeatherOpen and Thunder buses send to it), every place's bed (`core/place_sound.gd`), the
+  mill's and quarry's machines (`core/blocks/mill_drive.gd`, which `quarry_drive.gd` extends), the shop's
+  and the mooring's bells (`core/hours_keeper.gd`, `core/home_hull.gd`), and the mill's wheel, stones
+  and falls in `mods/base/blocks/mill.tscn` and `mods/base/sets/mill_falls.tscn`. Those two scenes are
+  the PC's lane: the only change is the `bus` line of their five sound nodes.
+- **A saved file carries over.** A player's options file from before (with `foley` and no `ambience`)
+  has its one level read into both; once the file has both, they are kept apart. A file from before the
+  mixer (`effects`) now reads into ambience too.
+- The words "Footsteps, city air" are gone from the code and the mods' READMEs (`mods/base/ambience/`,
+  `mods/base/weather/`, `mods/base/sounds/README.txt`, `mods/base/blocks/MILL_DRIVE.md`) and the
+  sound makers' notes in `tools/make_*_sounds.py`.
+
+### Verified
+
+- Load check: 383 DUMP lines, exit 0.
+- `options` PASS, with two new verdicts in `tools/options.gd`:
+  - The first lists every file that plays one of these sounds and the bus it names, and fails if any
+    names the other one or both: Footsteps on Foley (footsteps.gd x1, hurt_view.gd x2, player.gd x2,
+    prop.gd x1). Ambience on Ambience (weather_sound.gd x1, sound.json x1, place_sound.gd x1,
+    mill_drive.gd x1, home_hull.gd x1, hours_keeper.gd x1, mill.tscn x2, mill_falls.tscn x3). Then it
+    turns each level 10 dB down in turn: its own bus moves 10, the other's not at all.
+  - The second checks the carry-over: a file with only `foley -6` gives footsteps -6 and ambience -6 on
+    the buses, and a file with both keeps them apart (-6 and -2).
+  - The old verdicts changed to match: 17 buses for 13 levels instead of 16 for 12, Ambience under
+    Effects, and the pre-mixer file's `effects -4` now reaching Ambience as well. That is stricter: one
+    more bus is checked.
+- Shown to fail: with the carry-over line taken out and the mooring's bell put back on Foley,
+  `options` FAILs both new verdicts (ambience +0 instead of -6; home_hull.gd names Foley).
+- `weathers_sound`, `place_sound`, `milldrive` and `quarrydrive` PASS. Their bus asserts now want
+  Ambience, which makes them equally strict. `tools/mill_place.gd` (`--millplace --map=base:region`,
+  not in the sweep) PASS: the mill's five sounds are on Ambience. Run without `--map=base:region`,
+  it FAILs before reaching the sounds, because the mill is not on the default map.
+
+### Not verified
+
+- Heard: nobody has listened to the two sliders yet. The levels are trims at 0 dB, so the shipped mix
+  is unchanged.
+- The menu's look with one more row (13 sliders): the layout was not photographed. The options check
+  does find a visible slider for every level.
+
+### Backlog
+
+Unchanged, but for item 238, done.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

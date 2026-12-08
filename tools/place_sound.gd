@@ -3,7 +3,7 @@ extends Node
 ## own map, with no window:
 ##     godot --headless --path . -- --host --placesound --port=24611        (under a minute)
 ## Verdicts:
-##   A1 places   every place file is read, names a loop that loads, plays on the Foley bus, and is
+##   A1 places   every place file is read, names a loop that loads, plays on the Ambience bus, and is
 ##               somewhere on the map (one square or station at least; the six of the base game:
 ##               chapel, farm, metro, mill, pub, quarry)
 ##   A2 there    heard from its nearest spot (on the ground above the land; on the rail at a
@@ -43,7 +43,7 @@ func run(m: Node) -> void:
 		_say(w in ids, "A1 places: %s is read" % w)
 	for p: Dictionary in ps.places:
 		var pl: AudioStreamPlayer = p["player"]
-		_say(pl.stream != null and str(pl.bus) == "Foley" and (p["anchors"] as Array).size() > 0,
+		_say(pl.stream != null and str(pl.bus) == "Ambience" and (p["anchors"] as Array).size() > 0,
 			"A1 places: %s: loop %s, bus %s, %d spots on the map" % [p["id"], "loaded" if pl.stream else "MISSING", pl.bus, (p["anchors"] as Array).size()])
 	var spots: Dictionary = {}
 	for p: Dictionary in ps.places:

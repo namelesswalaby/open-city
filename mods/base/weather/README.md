@@ -78,7 +78,7 @@ fails if a key the game reads is missing here, or a row names a key nothing read
 | `files.near` | file | sounds/thunder_near.wav | thunder nearer than `near_m` |
 | `files.mid` | file | sounds/thunder_mid.wav | thunder nearer than `mid_m` |
 | `files.far` | file | sounds/thunder_far.wav | thunder nearer than `far_m` |
-| `bus` | bus name | "Foley" | the bus every bed ends on (the options' "Footsteps, city air") |
+| `bus` | bus name | "Ambience" | the bus every bed ends on (the options' "Ambience") |
 | `rain_db` | dB | -11 | the open bed at rain 1 in the open; `rain_law_db` log10(rain) below that |
 | `rain_law_db` | dB a tenfold | 15 | how far every rain bed falls for each tenfold less rain (10 would follow the rain's share; 15 puts a storm well over drizzle, item 215) |
 | `wind_db` | dB | -20 | the wind's bed at wind 1; 20 log10(wind) below that |

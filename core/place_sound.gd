@@ -1,7 +1,7 @@
 extends Node
 ## The sound of each place (pool P50). Node "PlaceSound", a child of main. Each place a mod lists in
 ## its ambience/ folder (mods/base/ambience/<place>.json) has one bed: a loop played flat on the
-## Foley bus (the options' "Footsteps, city air"), at full level within `full_within` metres of the
+## Ambience bus (the options' "Ambience"), at full level within `full_within` metres of the
 ## place, falling away (an equal-power curve, cos) to silence at `reach`, and stopped beyond it, so
 ## a place is quiet when the listener is not there. Each machine makes its own from where its
 ## listener is; nothing is sent.
@@ -45,9 +45,9 @@ func setup(m: Node) -> void:
 	main = m
 
 
-## The places read from the mods (once, when the city is there and the Foley bus is made).
+## The places read from the mods (once, when the city is there and the Ambience bus is made).
 func _make() -> bool:
-	if AudioServer.get_bus_index("Foley") == -1 or main == null or main.get("city") == null:
+	if AudioServer.get_bus_index("Ambience") == -1 or main == null or main.get("city") == null:
 		return false
 	var all: Dictionary = Mods.data(FOLDER)
 	var keys := all.keys()
@@ -68,7 +68,7 @@ func _make() -> bool:
 		var player := AudioStreamPlayer.new()
 		player.name = "Bed_" + id.replace(":", "_")
 		player.stream = _stream(id, str(c.get("sound", "")))
-		player.bus = &"Foley"            # (never Master, which no slider but the first reaches)
+		player.bus = &"Ambience"            # (never Master, which no slider but the first reaches)
 		player.volume_db = SILENT
 		add_child(player)
 		p["player"] = player

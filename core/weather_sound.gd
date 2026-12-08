@@ -3,17 +3,17 @@ extends Node
 ## "WeatherSound", a child of the weather keeper (core/weather_keeper.gd), which steps it. Each
 ## machine makes its own from the record and sends nothing (W1).
 ##
-## - **The beds** play flat, not from a place, and end on the Foley bus (the menu's "Footsteps, city
-##   air"), so the one slider a player already has governs them. Light and heavy rain cross at equal
+## - **The beds** play flat, not from a place, and end on the Ambience bus (the menu's "Ambience",
+##   item 238), so that one slider governs them. Light and heavy rain cross at equal
 ##   power by the record's `rain`, and every rain bed falls `rain_law_db` for each tenfold less rain
 ##   (15: a storm stands well over drizzle; item 215); the wind follows `wind`. Their levels are eased (W5: only what is
 ##   heard); what the game decides by is untouched.
 ## - **Under a roof** (W10: the listener's `open`, 0 with a solid within 40 m straight above, asked
 ##   four times a second and eased across in `roof_ease_s`): the open bed falls `under_roof_db` and is
-##   low-passed down to `roof_lowpass_hz` (its own bus, "WeatherOpen", sending to Foley), and the
+##   low-passed down to `roof_lowpass_hz` (its own bus, "WeatherOpen", sending to Ambience), and the
 ##   roof's bed rises. **In a car with a roof**: the tin bed, the open bed `in_car_db` down.
 ## - **Under the land** (`city.under_at`, asked every frame): every bed falls silent within
-##   `under_land_s`, so none of it rings in the Tunnel's reverb (Foley sends to Effects, which the
+##   `under_land_s`, so none of it rings in the Tunnel's reverb (Ambience sends to Effects, which the
 ##   Tunnel takes under the land: only the half second of the fade could). Thunder there is 18 dB
 ##   down and low-passed at 200 Hz, and does ring.
 ## - **Thunder** (`thunder_at`): a strike at distance d begins d / sound_speed seconds after its
@@ -89,7 +89,7 @@ func stream_of(part: String, loops: bool) -> AudioStream:
 
 
 func _make() -> bool:
-	var bus := str(conf.get("bus", "Foley"))
+	var bus := str(conf.get("bus", "Ambience"))
 	if AudioServer.get_bus_index(bus) == -1:
 		return false                                  # (core/options.gd has not made the buses yet)
 	var low := AudioEffectLowPassFilter.new()

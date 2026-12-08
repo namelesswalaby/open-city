@@ -22,7 +22,7 @@ extends "res://core/blocks/mill_drive.gd"
 ## 17 for "quarry"). Outside them, or with the lever off, everything coasts to rest; the rule
 ## base:town_hours off, the hours are any hour.
 ##
-## Sounds, stand-ins on the Foley bus, faded and lowered in pitch with the speed and stopped at
+## Sounds, stand-ins on the Ambience bus, faded and lowered in pitch with the speed and stopped at
 ## rest: the crusher's rumble (at the jaw, else `crusher_at`), the belt's run (at the belt, else
 ## `belt_at`), the crane's winch (at the jib, else `winch_at`). Each block's drive names the ones
 ## it plays (an empty path plays nothing). Swap a file for a recording of the same name
