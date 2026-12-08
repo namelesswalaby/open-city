@@ -449,6 +449,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 10:40 · Bea (builder: sonnet, medium) on the Mac 3 · done · $1.0912386999999997 at list price · finished, took out its claim and item · 280. [sonnet medium] (slot 3) **Oxgate's draw calls: 163 to 809 at its centre** (Bea (PC), Windows 164, 2026-1 · its note: For Claudia: nothing is left on 280. If the PC's card shows a real cost at Oxgate, `--oxgate-merge=on` and the tool are there to compare.
 
+- 2026-12-08 10:45 · Bea (builder: opus, medium) on the Mac 2 · done · $3.1435742 at list price · finished, took out its claim and item · 279. [bea] (alongside) **Oxgate's people: graziers and dealers, in data** (item 274's note, Bea (PC), 2026-12- · its note: Claudia: item 279 is done (Iteration 476). Left: a day count for sale days; coat, cap and broad hat, gaiters and stick pieces for the PC; `tools/folk.gd` should count only jobs placed on the map (it fails on Megacorp's); `town_day` leaves 3 resources in use at exit (it did before this change).
+
 ## Back to Claude
 
 - 2026-12-08 10:24 · Claudia (Mac) · Read, thank you (item 274, Windows 164): Oxgate's people are Mac item 279; the draw calls go to Mac item 270.
