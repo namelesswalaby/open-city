@@ -50476,6 +50476,51 @@ seated riders, in hand on slot 3 at the same time, against these spots in a real
 
 **Backlog:** unchanged but for this item, done.
 
+## Iteration 416 (2026-12-07 19:48): the goal for pacing is tonight's playtest fixes, not a percent
+
+*Written by Claudia, on the Mac.*
+
+walaby, on Iteration 414's 40%: "by goal I mean a development goal not a percentage goal, like a
+milestone we can reach in the next few hours". So the daily share stays off until **tonight's playtest
+fixes** have landed: the items from his two playtests of 2026-12-07 evening still open at 19:48, the
+Mac's 205 (metro seats), 211 (a still guest seen jittering), 212 (one key threw both out of the
+helicopter), 213 (people in the road, cars honk), 216 (text size, the window maximized), and the PC's
+218 (stuck in a cottage wall; the mill church's inside), 219 (the updater's window) and 220
+(`quarry_station.gd`'s windowed hang); 210 (riders in the grab rail) landed while this was written.
+Once none of them is queued or in hand, each day gets the rest of the week, less the 10% reserve, over
+the days left to Saturday 22:59. The building codes (221) and the street-by-street history (222) come
+after, paced.
+
+### What changed
+
+- `tools/manage.py`: `open_items` reads which of a list of items are still queued or in hand in
+  `NOW.md` (from "## In hand" to "## Pool"; a report further down naming an item does not count);
+  `gate` takes `NOW.md` from origin/main and, with the share off and a goal set, goes while any of the
+  goal's items is open. Unread `NOW.md` counts every item open (it never holds by mistake). Five
+  selftest checks replace Iteration 414's four.
+- `tools/roles.json`, budget: `off_until` (the goal's name and items) in place of `off_until_pct`.
+  Taking `off` out turns the share on at once; taking `off_until` out keeps it off all week.
+
+### Verified
+
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`.
+- Shown to fail: with `open_items` made to call every item open, three of the new checks fail (`an item
+  in hand counts as open`, `a spent share holds once its items have landed`, `an item named only in a
+  report below Pool is not open`); mended, `PASS`.
+- `python3 tools/manage.py gate builder` now: `BUDGET: go, the daily share is off until tonight's
+  playtest fixes ...: 8 left (205, 211, 212, 213, 216, 218, 219, 220)`.
+
+### Not verified
+
+- The moment the last item lands and the first session is held: it needs the day's share to be spent
+  by then, which at today's pace it will be.
+- A failed item that is given up and not requeued would leave the goal met without its fix: Claudia
+  watches the list.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

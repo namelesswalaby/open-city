@@ -689,16 +689,26 @@ def budget(now, rows, readings):
     return out
 
 
-def gate(line, status_text, today):
+def open_items(now_text, nums):
+    """Which of these queue items are still queued or in hand in NOW.md (from "## In hand" to "## Pool")."""
+    m = re.search(r"^## In hand\n(.*?)^## Pool", now_text or "", re.S | re.M)
+    body = m.group(1) if m else ""
+    return [n for n in nums if re.search(r"^%d\. |^- .*?\bitem %d:" % (n, n), body, re.M)]
+
+
+def gate(line, status_text, today, now_text=None):
     """(exit code, one line). line: a role, a queue line, or 'mail'."""
     if on("gate_urgent") and re.search(r"\[[A-Za-z]+!(?: [A-Za-z]+)?\]|\[[A-Za-z]+ [A-Za-z]+!\]", line):
         return 0, "BUDGET: go, walaby's urgent item (its tag ends in !)"
     m = re.search(r"<!-- budget (\{.*?\}) -->", status_text or "")
     b = json.loads(m.group(1)) if m else None
     if BUDGET.get("off"):   # walaby's word turns the daily share off; the weekly limit itself still stops everything at 100%
-        until = BUDGET.get("off_until_pct")   # the goal he asked for (2026-12-07): flat out until the week reaches it, paced after
-        if until is None or not b or b.get("day") != today or b["all"]["week"] < float(until):
-            return 0, "BUDGET: go, the daily share is off%s: %s" % (" until the week reaches %s%%" % until if until is not None else "", BUDGET["off"])
+        goal = BUDGET.get("off_until")   # a development goal (walaby, 2026-12-07): flat out until these items land, paced after
+        if not goal:
+            return 0, "BUDGET: go, the daily share is off: %s" % BUDGET["off"]
+        left = open_items(now_text, goal["items"]) if now_text else goal["items"]
+        if left:
+            return 0, "BUDGET: go, the daily share is off until %s: %d left (%s)" % (goal["name"], len(left), ", ".join(map(str, left)))
     role, model = (line, CFG["roles"][line]["model"]) if line in CFG["roles"] else watch_role.resolve(line)[:2]
     if line == "mail":
         role = "dispatcher"
@@ -1991,7 +2001,7 @@ def selftest():
     def status(a_spent, a_share, f_spent, f_share, day="2026-12-06", week=50.0):
         return "<!-- budget %s -->" % json.dumps({"day": day, "all": {"spent": a_spent, "share": a_share, "week": week}, "fable": {"spent": f_spent, "share": f_share}})
     BUDGET.pop("off", None)   # the checks below are of the gate itself, whatever roles.json says today
-    BUDGET.pop("off_until_pct", None)
+    BUDGET.pop("off_until", None)
     check("the gate goes with share left", gate("1. [bea] x", status(3.1, 13.8, 0, 5), "2026-12-06")[0] == 0)
     check("the gate holds on a spent share", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 1)
     check("walaby's ! item goes on a spent share", gate("1. [bea!] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 0 and gate("1. [bea high!] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 0)
@@ -2000,12 +2010,14 @@ def selftest():
     check("a figure from another day does not hold anybody", gate("1. [bea] x", status(99, 1, 99, 1, "2026-12-05"), "2026-12-06")[0] == 0)
     BUDGET["off"] = "test"
     check("the gate goes on a spent share while walaby has it off", gate("1. [bea] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06") == (0, "BUDGET: go, the daily share is off: test") and gate("1. [ada] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 0)
-    BUDGET["off_until_pct"] = 40
-    check("off until 40%: a spent share goes while the week is under 40%", gate("1. [bea] x", status(14.0, 13.8, 0, 5, week=39.0), "2026-12-06")[0] == 0)
-    check("off until 40%: a spent share holds once the week reaches 40%", gate("1. [bea] x", status(14.0, 13.8, 0, 5, week=40.0), "2026-12-06")[0] == 1)
-    check("off until 40%: share left still goes past 40%", gate("1. [bea] x", status(3.0, 13.8, 0, 5, week=45.0), "2026-12-06")[0] == 0)
-    check("off until 40%: a figure from another day does not hold anybody", gate("1. [bea] x", status(14.0, 13.8, 0, 5, "2026-12-05", week=60.0), "2026-12-06")[0] == 0)
-    del BUDGET["off_until_pct"]
+    BUDGET["off_until"] = {"name": "the goal", "items": [210, 218]}
+    nowt = "## In hand\n- Mac 2 · item 210: x\n## Queue for the PC\n218. [bea] y\n## Pool\n## Back to Claudia\n- finished item 219: z\n"
+    check("a goal: a spent share goes while its items are open", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06", nowt)[0] == 0)
+    check("a goal: an item in hand counts as open", open_items(nowt, [210, 218, 219]) == [210, 218])
+    check("a goal: a spent share holds once its items have landed", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06", nowt.replace("item 210", "item 300").replace("218.", "300."))[0] == 1)
+    check("a goal: unread NOW.md counts every item open", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06", None)[0] == 0)
+    check("a goal: an item named only in a report below Pool is not open", open_items("## In hand\n## Pool\n- item 210: done\n210. x\n", [210]) == [])
+    del BUDGET["off_until"]
     del BUDGET["off"]
     check("the hold line says why", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[1].startswith("BUDGET: hold, Fable's share for today is spent"))
     check("resolve takes the !", watch_role.resolve("1. [ada!] x")[0] == "architect" and watch_role.resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))
@@ -2243,7 +2255,7 @@ def main(argv):
         st = sh("git", "show", "origin/main:STATUS.md")
         if os.environ.get("OC_MANAGE_STATUS"):  # a test reads a STATUS.md of its own (tools/check_watch_gate.ps1)
             st = open(os.environ["OC_MANAGE_STATUS"], encoding="utf-8").read()
-        code, why = gate(line, st, dt.datetime.now().strftime("%Y-%m-%d"))
+        code, why = gate(line, st, dt.datetime.now().strftime("%Y-%m-%d"), sh("git", "show", "origin/main:NOW.md"))
         print(why)
         return code
     if cmd == "history":
