@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ca ... · the files its item names · since 2026-12-08 09:59
 - Mac 2 · item 289: Downtown's pavements ring a bell under your feet (walaby, 2026-12-08, playing on the PC: "sidewalks ... · the files its item names · since 2026-12-08 11:41
+- PC · item 281: the pickup's cab, inside · `art/` (a new model), `mods/base/vehicles/pickup.json`, the car's model loading if needed · since 2026-12-08 11:46
 
 ## Queue for the Mac (Claudia), in order
 
