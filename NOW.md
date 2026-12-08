@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · item 274: the next town outside the ring road, built out in its settlers' style (kit in `art/`, block scenes, wear setting) · art/, mods/base/blocks/, tools/make_map.py, DEVLOG.md · since 2026-12-08 09:44
 - Mac 5 · item 275: The sweep: 6 guests print "ERROR: The multiplayer instance isn't currently active" (the sweep at Ite ... · the files its item names · since 2026-12-08 09:32
 - Mac 4 · item 270: 2000 lights in play, and physics at 24 ms standing still: the steady low frame rate (walaby: 8 to 19 ... · the files its item names · since 2026-12-08 09:32
-- Mac 3 · item 262: "Copy lag report" shows where play was slow, not only start-up freezes, and test runs stay out of th ... · the files its item names · since 2026-12-08 09:33
 
 ## Queue for the Mac (Claudia), in order
 
@@ -83,7 +82,6 @@ about to rebuild the map"):
 
 275. [bea] (slot 5) **The sweep: 6 guests print "ERROR: The multiplayer instance isn't currently active"** (the sweep at Iteration 457, 72016c2; they last passed at e6b6cc4): `modweapon`, `modpeople`, `guestsees`, `crashclasses`, `bumps_guest`, `blaze`, each failed because its guest printed that line, which the sweep holds against a guest since Iteration 447. One cause, most likely a guest's shutdown or a late RPC after the host has gone: find it in `core/` (the guest's quit or disconnect path), mend it once, and show all 6 pass (`python3 tools/sweep.py run <build> --only=modweapon,modpeople,guestsees,crashclasses,bumps_guest,blaze`), with a break that makes the line come back.
 
-262. [bea] (slot 3) **"Copy lag report" shows where play was slow, not only start-up freezes, and test runs stay out of the player's file** (walaby, 2026-12-08: "framerate is much worse"; 10 to 19 fps standing at The Circle's Green, x -186 z -534, base:region, v0.458, HUD cpu 18 to 25 ms and gpu 10 to 23 ms against frames of 50 to 100 ms). His report (1024 moments kept) gave 8 freezes of 0.6 s, nearly all at (0, 5) on base:city at the start of a game, "the city building squares (0 read from the bake, ~185 waiting)"; his steady low frame rate never ranks among single worst moments, and the PC's sessions cannot read his user folder. Do, in `core/lag_recorder.gd` and its data `mods/base/ui/lag.json`: (1) the copied report leads with the places play was slow longest (the slow seconds summed by square of 100 m, as `tools/lag_report.py` does, with each place's minutes, frames a second, and what rose against usual), then the worst single moments; (2) the start of a game is its own line ("the first N s after entering: K freezes, the worst M ms, squares waiting"), kept apart from the rest; (3) a run started headless or by a test switch writes nothing to `user://logs/` (the PC's night tests most likely filled his file at (0, 5)). Show each with `lagrec`, and that a made slow stretch in one place leads the copied report. Then walaby plays and presses it again; the fix for what it finds is a later item.
 
 
 
