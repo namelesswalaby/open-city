@@ -1,0 +1,77 @@
+{
+  "model": "pharma_tank",
+  "file": "mods/base/models/pharma_tank.glb",
+  "bytes": 51068,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 944,
+  "size_m": [
+    8.6,
+    8.625,
+    15.6
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's process tank: steel, 7 m across, 14 m tall, on a plinth, a caged ladder. Zero on the ground at its middle. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_tank",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 856,
+      "roles": [
+        "concrete",
+        "steel",
+        "steel_dark",
+        "yellow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 88,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

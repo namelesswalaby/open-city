@@ -9,7 +9,7 @@
   },
   "founded": 1904,
   "founder": "Halden Merrock",
-  "story": "Halden Merrock and his brother Wyn inherited Stanehollow Quarry from their father in 1903. Halden sold his half to Wyn, kept the family's mark, an M cut in a ring on every block, and opened a stone yard in the city in 1904. Stone became builders' supplies in the Works years, and supplies became hardware shops at the car stops; his son Oswin made it Merrock Corporation in 1955, 'M Corp.' on the lorries, and Megacorp in 1968. The first Mega Mart opened in 1977 and the tower in 1979. Wyn's family still works the quarry. The whole story is in mods/base/lore/city.md, 'The Merrocks'.",
+  "story": "Halden Merrock and his brother Wyn inherited Stanehollow Quarry from their father in 1903. Halden sold his half to Wyn, kept the family's mark, an M cut in a ring on every block, and opened a stone yard in the city in 1904. Stone became builders' supplies in the Works years, and supplies became hardware shops at the car stops; his son Oswin made it Merrock Corporation in 1955, 'M Corp.' on the lorries, and Megacorp in 1968. The first Mega Mart opened in 1977 and the tower in 1979. Oswin's daughter Coral took the chair in 1986 and moved the money on: into internet search in 1994 (a company from the college, on the tower's top floors), and into medicines, a maker bought for its patents in 1998 and Wendwater Laboratories' works north of the city opened in 2004. Stone, then shops, then search, then pharmaceuticals. Wyn's family still works the quarry. The whole story is in mods/base/lore/city.md, 'The Merrocks'.",
   "companies": [
     {
       "id": "mega_mart",
@@ -35,6 +35,23 @@
       "what": "the property arm: landlord of most of the city's commercial buildings (Mac item 283 says which); its plaque is by a tenant's door, its board in an empty unit (item 284)",
       "since": 1968,
       "blocks": []
+    },
+    {
+      "id": "wendwater",
+      "name": "Wendwater Laboratories",
+      "what": "the pharmaceutical company: medicines made at its works north of the city, between the north motorway and the Old Highway, five kilometres east of Tolvermill (the PC's item 287). Named for the Wend, whose water its first plant was licensed to draw",
+      "since": 2004,
+      "sign": "WENDWATER",
+      "under_sign": "A MEGACORP COMPANY",
+      "colors": {
+        "stripe": "#1f8a7a",
+        "letters": "#ffffff",
+        "cladding": "#dfe3e4"
+      },
+      "_colors": "Under the M: the brand's navy disc, gold ring and white M on every sign, with Wendwater's own teal stripe and white letters, its buildings in pale cladding. Read by art/pharma_works.py (python art/build.py pharma_works).",
+      "blocks": [],
+      "story": "Megacorp bought a failing medicines maker in 1998 for its patents and, in 2004, opened Wendwater Laboratories' works on farmland north of the city, where the north motorway's junction meets the old country road to Tolvermill. Most of its first staff came from Tolvermill, which had little else by then.",
+      "_blocks": "Empty until the works has jobs (the Mac's item 288, which lists its blocks here: tools/megacorp_jobs.gd's M3 wants a company whose block is on the map to employ people there). The works is the forty wendwater_* squares tools/make_pharma_works.py writes, on the region map: the gate is wendwater_e1, the lab block wendwater_d1, the lorry gate wendwater_i1."
     }
   ],
   "house_style": {

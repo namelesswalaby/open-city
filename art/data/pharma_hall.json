@@ -1,0 +1,87 @@
+{
+  "model": "pharma_hall",
+  "file": "mods/base/models/pharma_hall.glb",
+  "bytes": 85408,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.24,
+  "triangles": 1392,
+  "size_m": [
+    80.2,
+    41.3,
+    15.3
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's production hall: 80 x 40 m, 12 m to the parapet, pale cladding, the navy band and teal stripe, high windows, three roller doors shut, plant on the roof. Zero at the middle of its front face; the hall to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1380,
+      "roles": [
+        "panel",
+        "panel_seam",
+        "band",
+        "stripe",
+        "glass",
+        "door",
+        "frame",
+        "steel_dark",
+        "yellow",
+        "steel",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter",
+        "plant"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "panel"
+      ]
+    }
+  ]
+}

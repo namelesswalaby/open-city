@@ -1,0 +1,79 @@
+{
+  "model": "pharma_trailer",
+  "file": "mods/base/models/pharma_trailer.glb",
+  "bytes": 16212,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 216,
+  "size_m": [
+    2.59,
+    16.58,
+    4.0
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's box trailer and tractor, parked: white, the teal stripe, 16.5 m. Zero on the ground at its middle, its front to the south. Solid as one box. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_trailer",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "steel_dark",
+        "rubber",
+        "cab",
+        "glass",
+        "white",
+        "stripe"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel_dark"
+      ]
+    }
+  ]
+}

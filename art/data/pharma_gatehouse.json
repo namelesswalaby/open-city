@@ -1,0 +1,80 @@
+{
+  "model": "pharma_gatehouse",
+  "file": "mods/base/models/pharma_gatehouse.glb",
+  "bytes": 19104,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 252,
+  "size_m": [
+    16.8,
+    7.0,
+    5.4
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's gatehouse: a glazed hut 6 x 4 m and a canopy over the lane to its east. Zero at the middle of the hut's front face. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_gatehouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "concrete",
+        "white",
+        "glass",
+        "frame",
+        "band",
+        "stripe",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

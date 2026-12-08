@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+
+[node name="wendwater_d2" type="Node3D"]
+script = ExtResource("block")
+title = "Wendwater Laboratories: lawn"
+ground_color = Color(0.36, 0.47, 0.27, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wendwater Laboratories' works, [-8, -82]: lawn (the PC's item 287). Written by tools/make_pharma_works.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]

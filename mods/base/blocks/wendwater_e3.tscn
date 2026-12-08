@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_piperack.glb" id="piperack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_stack.glb" id="stack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_tank.glb" id="tank"]
+
+[node name="wendwater_e3" type="Node3D"]
+script = ExtResource("block")
+title = "Wendwater Laboratories: stacks"
+ground_color = Color(0.52, 0.53, 0.52, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wendwater Laboratories' works, [-7, -83]: stacks (the PC's item 287). Written by tools/make_pharma_works.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Stack1" parent="Buildings" instance=ExtResource("stack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, -12.0)
+metadata/pad = "works"
+metadata/height = 32.0
+
+[node name="Stack2" parent="Buildings" instance=ExtResource("stack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, -12.0)
+metadata/pad = "works"
+metadata/height = 32.0
+
+[node name="Tank1" parent="Buildings" instance=ExtResource("tank")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, 22.0)
+metadata/pad = "works"
+metadata/height = 15.0
+
+[node name="Tank2" parent="Buildings" instance=ExtResource("tank")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, 22.0)
+metadata/pad = "works"
+metadata/height = 15.0
+
+[node name="Piperack1" parent="Buildings" instance=ExtResource("piperack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 5.0)
+metadata/pad = "works"
+metadata/height = 6.5

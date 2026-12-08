@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_barrier.glb" id="barrier"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="fence"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_gatehouse.glb" id="gatehouse"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_sign.glb" id="sign"]
+
+[node name="wendwater_e1" type="Node3D"]
+script = ExtResource("block")
+title = "Wendwater Laboratories: gate"
+ground_color = Color(0.52, 0.53, 0.52, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wendwater Laboratories' works, [-7, -81]: gate (the PC's item 287). Written by tools/make_pharma_works.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Gatehouse1" parent="Buildings" instance=ExtResource("gatehouse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0, 30.0)
+metadata/pad = "works"
+metadata/height = 5.5
+
+[node name="Barrier1" parent="Buildings" instance=ExtResource("barrier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 26.0)
+metadata/pad = false
+
+[node name="Sign1" parent="Buildings" instance=ExtResource("sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0, 0, 36.0)
+metadata/pad = "works"
+metadata/height = 3.8
+
+[node name="Fence" type="Node3D" parent="."]
+
+[node name="Fence1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.0, 0, 40.0)
+metadata/pad = false
+
+[node name="Fence2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.0, 0, 40.0)
+metadata/pad = false
+
+[node name="Fence3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, 40.0)
+metadata/pad = false
+
+[node name="Fence4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, 40.0)
+metadata/pad = false
+
+[node name="Fence5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 40.0)
+metadata/pad = false
+
+[node name="Fence6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.0, 0, 40.0)
+metadata/pad = false
+
+[node name="Fence7" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 0, 40.0)
+metadata/pad = false
+
+[node name="Fence8" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.0, 0, 40.0)
+metadata/pad = false

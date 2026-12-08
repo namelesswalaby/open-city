@@ -56270,6 +56270,83 @@ wider than it needs on a very slanted crossing (the sine is held at no less than
 
 **Backlog.** Unchanged.
 
+## Windows 171 (2026-12-08 15:20): Megacorp's pharmaceutical works north of the city, Wendwater Laboratories, and Tolvermill's story brought back by it
+
+*Written by Claude, on the PC.*
+
+Item 287 (walaby, 2026-12-08: "there could be a sort of [big drug company's works] like there used to be outside of [the town he grew up near], could be another big employment hub and also the source of a lot of different stories. maybe the mill town had run down and then the pharma subsidiary under m corp revitalized the town"; and his sketch of the region with "pharma factory" north of the city). His hometown and the real company are in no file.
+
+**What changed**
+
+- **Where it is** (`tools/make_layout.py`, `PLACES`: `pharma_works`, built 2004). The site's middle is (-650, -8250): 8.25 km north of the ring's middle and 0.65 km west of it. It is 1.3 km west of the north motorway, 4.1 km from the Old Highway's line, and 5.9 km east-north-east of Tolvermill.
+  - A new layout check holds it to the sketch: about 8 km north and 0.6 km west, 1 to 1.5 km west of the motorway, more than 1.5 km off the Old Highway, and 5 to 6 km from Tolvermill. `LAYOUT: PASS (141 checks)`.
+  - **The roads were already there.** The country road `row_-5_1` runs along z -8050 past the site's whole front. At its east end is the motorway's diamond junction (`row_-5_1_to_north_south_*`), the way in from the city. At its west end, at (-6450, -8050), is `mill_town_link`, the road into Tolvermill. So no new way was laid. The site sits on the road's north side, and both gates open onto it.
+- **The works** (`art/pharma_works.py`, new: 12 Blender models; `tools/make_pharma_works.py`, new: 40 block scenes, `mods/base/blocks/wendwater_a1` to `wendwater_j4`). It is clean and newer than anything in Tolvermill: pale cladding, Megacorp's navy, Wendwater's teal, steel and glass.
+  - **Eight production halls**, each 80 x 40 m and 12 m high. They have a navy band with a teal stripe under it, a strip of high windows, three roller doors and a staff door, plant and rooflights on the roof, and the mark at one corner.
+  - **The lab block**: three floors, white, ribbons of glass, a glazed entrance under a canopy, and a navy board with the mark and WENDWATER over it, facing the road.
+  - **Tanks and stacks.** Twenty steel tanks, 7 m across and 14 m tall, with caged ladders. Two stacks 32 m tall with red bands. Pipe racks behind the halls.
+  - **The main gate**: a glazed gatehouse with a canopy over the lane, a red-and-white barrier (down), and the gate sign. The sign is a navy monolith with the mark, WENDWATER and A MEGACORP COMPANY on both faces.
+  - **The lorry gate**: a second barrier and hut at the east end of the front, opening onto the lorry yard. The yard has three box trailers (white, the teal stripe).
+  - **Staff car parks**: four squares of marked bays, and one behind the lab.
+  - **A fence round all of it**: 2.6 m welded mesh on dark green posts, 10 m pieces, solid, with gaps only at the two gates.
+  - The plan is ten letters by four rows in `PLAN`, so a modder changes the layout there. Built squares are level pads (`level = true`), with no streets of their own.
+  - **Short of the sketch:** the site is 1 km by 400 m, not about 1.5 km across. It stands on the country road's frontage between `col_-1_1` (500 m to its west) and `col_0_1` (100 m to its east). Making it wider means going further west, towards `col_-1_1`, or crossing `col_0_1`. It also still needs the Mac's item 288 (people, shifts, the bus) to read as a big employer.
+- **On the map** (`tools/make_region.py`): it imports `make_pharma_works` and puts its `cells()` into the map's `"cells"` (each square whose scene is written), and its squares into the list the Ditch Line keeps clear of. "Wendwater works" is a named place on the big map. `region.json` is rewritten: only `cells` and `map_view` changed.
+- **The company** (`mods/base/brands/megacorp.json`, one new `companies` entry, nothing else in the file touched but the brand's `story`): **Wendwater Laboratories**, `id` `wendwater`, since 2004, named for the Wend. Its sign is "WENDWATER" over "A MEGACORP COMPANY". Its colours sit under the M: Megacorp's mark as it is, plus Wendwater's own `stripe` #1f8a7a (teal), `letters` #ffffff and `cladding` #dfe3e4. `art/pharma_works.py` reads them, so a mod that recolours it recolours the works when it is rebuilt.
+  - The name is made up. I know of no company by it.
+  - Its `blocks` is empty for now. `tools/megacorp_jobs.gd`'s M3 wants every company whose block is on the map to have at least 5 people working there, and the works' jobs are the Mac's item 288. The entry's `_blocks` says which squares to list (gate `wendwater_e1`, lab `wendwater_d1`, lorry gate `wendwater_i1`).
+- **The lore** (`mods/base/lore/city.md`, `city.json`, the brand's `story`):
+  - **The Merrocks' story now runs in walaby's order: stone, then retail, then internet search, then pharmaceuticals.** Oswin's daughter, Coral Merrock, takes the chair in 1986. In 1994 Megacorp buys a search company two students started at the college, and puts it on the tower's top floors (Mac item 283 gives it a name). It buys a medicines maker for its patents in 1998, and opens the works in 2004.
+  - **Tolvermill rewritten.** It ran down: the mill stopped grinding in 1962, when the grain went to the big mills by the docks. The store shut in 1979 and the schoolroom in 1983. By the 1990s one house in three stood empty. Then the works came, and Tolvermill was the nearest place with houses to be had:
+    - its people work there now;
+    - the frame houses are mended, and a new row stands on the glebe past the church;
+    - the store reopened in 2007, with a café beside it;
+    - the schoolroom reopened in 2008;
+    - the works bus stops on the green;
+    - a few houses are still boarded up, some of them owned by Megacorp Properties;
+    - Wendwater bought the mill in 2006 and turns its wheel for visitors, with its guest rooms upstairs; the miller's family still owns the water and leases it.
+  - The town's detailed section has a new era, **The Works Years** (2004 to now).
+  - **Six story seeds**, each original: the water lease and the dry summer of 2019; the house prices; the sweet smell from the fermentation halls; the withdrawn pill and the technician who wrote down why; the night shift and the green; the gate's guards, who know every village face.
+  - **For Mac item 288:** the lore gives the works bus's times from the green as 05:40, 13:40 and 21:40. Change them in the lore if the shifts in `hours` want others.
+- **A small edit in the Mac's lane, `tools/megacorp_jobs.gd`**: a company with an empty `blocks` list no longer stops the check with an index error. The property arm (Windows 169) has had `[]` since 13:36, so `megacorp_jobs_region` hung on it before this item too.
+
+**Checks**
+
+- **`pharmaworks`, new** (`python tools/make_pharma_works.py --check`, in `tools/sweep.json`, PC lane). It fails if:
+  - the plan lacks a gate or a lorry gate in its front row, or has too few halls, tanks, stacks, labs, car parks or yards;
+  - the site's middle is more than 300 m east or west, or 400 m north or south, of the sketch's place;
+  - a model is not built;
+  - a square on the map does not hold its scene, or a scene is missing;
+  - any way crosses the site (sampled every 10 m; only the front road, along its edge, is allowed);
+  - `row_-5_1` no longer runs from Tolvermill's link to the motorway past the front;
+  - Tolvermill's link does not meet it;
+  - the brand has no `wendwater` entry with its sign and colours.
+  - Result: `PHARMAWORKS: PASS (40 squares, middle -650, -8250)`.
+  - **Shown to fail, each break once:** `--break=gate` ("the front row has no gate"), `--break=road` ("the way broken crosses the works"), `--break=cell` ("[-11, -81] holds None on the map").
+  - Through `tools/check.py` on this PC it reports "Python was not found", like every `python3` check here. I ran it as `python tools/...`.
+- **Load check:** `LOAD: PASS (389 lines match ^DUMP, exit 0)`.
+- `blockscene` PASS. `megacorp` PASS. `megacorp_jobs_region` PASS (5 verdicts; it had hung on the empty `blocks`, see above). `lore` PASS. `check_block_dress` PASS. `layout` PASS (run as `python`).
+
+**Pictures** (windowed, the game alone, on the region map, `tools/pharma_works_views.json`), in `docs/pictures/windows171/`:
+
+- `w01_works_from_above`: the whole site from the south-east, with the halls, tanks, stacks, car parks, the yard's trailers and the fence round it.
+- `w03_lab_front`: the lab block over the fence from the road, with WENDWATER and the mark.
+- `w04_halls_and_stacks`: a hall close, more halls and the tanks beyond.
+- `w07_works_at_night`: at 22:00.
+
+Judged here: it reads as a modern works, clean against the fields, its brand plain from the road.
+
+**Not done, or not verified**
+
+- **Tolvermill's look (part 4 of the item) is not done.** The old frame houses mended beside a few derelict, a row of new houses, a café and a shop open again, a works bus stop. Tolvermill's houses are still the district's generated buildings (`mods/base/districts/mill_town.json`), not a plan of block scenes like Oxgate's. Doing it means a `TOWN_PLANS` entry for `mill_town` and frame-house blocks in item 274's new/old/derelict kit. Only the lore has changed so far. **Proposed as the next PC item.**
+- **Frames at the works and at Tolvermill were not measured.** The pictures were taken but no frame time was read. The whole site is 334 placed models and about 83,000 triangles. The heaviest square, `wendwater_a4`, took 0.98 ms in one frame to put back from its baked file. Owed: a windowed fly-past with `--disable-vsync`, against the same at Stanehollow.
+- **The works is dark at night.** It has no lamps, no lit windows and no lit sign (see `w07`). The quarry yard's lamps and `night_glass.gd` show how; a follow-up.
+- **The fence reads as a solid green wall**, not see-through mesh. It needs a see-through mesh material, or open bars in place of the panel.
+- A guest's view was not run. These are block scenes, which a guest builds from the same files.
+- The sweep runs the rest. `ways_region`, `tighten` and `kerbs` were not run against the new cells.
+
+**Backlog:** item 287 done but for part 4 (Tolvermill's look) and the lamps. Both are proposed above for the PC's queue. Mac item 288 can start: the works' squares, the gates and the car parks are above, and the lore gives the bus times.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

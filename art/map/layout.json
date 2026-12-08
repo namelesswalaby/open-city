@@ -1346,6 +1346,16 @@
    ],
    "era": "motorway",
    "outside": true
+  },
+  {
+   "name": "pharma_works",
+   "at": [
+    -650.0,
+    -8250.0
+   ],
+   "era": "motorway",
+   "outside": true,
+   "built": 2004
   }
  ],
  "levees": {

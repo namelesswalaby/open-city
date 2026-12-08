@@ -1,0 +1,78 @@
+{
+  "model": "pharma_piperack",
+  "file": "mods/base/models/pharma_piperack.glb",
+  "bytes": 26948,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 420,
+  "size_m": [
+    40.3,
+    3.4,
+    6.75
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's pipe rack: 40 m, steel frames every 8 m, five pipes at 6 m. Zero on the ground at its middle, along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_piperack",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 276,
+      "roles": [
+        "steel_dark",
+        "steel",
+        "yellow",
+        "stripe",
+        "white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "steel_dark"
+      ]
+    }
+  ]
+}

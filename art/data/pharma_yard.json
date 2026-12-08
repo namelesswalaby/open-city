@@ -1,0 +1,62 @@
+{
+  "model": "pharma_yard",
+  "file": "mods/base/models/pharma_yard.glb",
+  "bytes": 10724,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 156,
+  "size_m": [
+    90.0,
+    40.0,
+    0.045
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's lorry yard: 90 x 40 m of concrete, joints and a yellow line, drawn only. Zero at its middle, along x.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_yard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "concrete",
+        "concrete_joint",
+        "yellow"
+      ]
+    }
+  ]
+}

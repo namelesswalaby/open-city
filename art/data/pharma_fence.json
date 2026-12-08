@@ -1,0 +1,75 @@
+{
+  "model": "pharma_fence",
+  "file": "mods/base/models/pharma_fence.glb",
+  "bytes": 7396,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.01,
+  "triangles": 96,
+  "size_m": [
+    10.1,
+    0.1,
+    2.7
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's fence: 10 m of tall welded mesh on dark green posts, 2.6 m. Zero at its middle on the ground, its length along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_fence",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "post",
+        "mesh"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "post"
+      ]
+    }
+  ]
+}

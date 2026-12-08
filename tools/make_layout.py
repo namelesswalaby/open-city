@@ -143,6 +143,10 @@ PLACES = [
     {"name": "general_hospital", "at": [2600.0, 900.0], "era": "motorway"},
     {"name": "army_base", "at": [1500.0, -5200.0], "era": "motorway", "outside": True},
     {"name": "dirt_track", "at": [6000.0, 4600.0], "era": "motorway", "outside": True},
+    # Wendwater Laboratories' works, Megacorp's pharmaceutical company (the PC's item 287; walaby's sketch of
+    # 2026-12-08, "pharma factory"): newer than every era here (2004), so "built" says when; the squares are
+    # tools/make_pharma_works.py's, on the country road between the north motorway and the Old Highway.
+    {"name": "pharma_works", "at": [-650.0, -8250.0], "era": "motorway", "outside": True, "built": 2004},
 ]
 LEVEES = {"era": "works", "rivers": ["main", "east"], "where": "inside the ring", "walls": "through the plat and the rail districts"}
 
@@ -688,6 +692,14 @@ def checks():
     check("the canal leaves the main river above the plat and comes back to it below", to_run(canal[0], RIVERS[0]["run"]) < 80 and to_run(canal[-1], RIVERS[0]["run"]) < 80
           and canal[0][1] < c[1] - half and canal[-1][1] > c[1] + half, [round(to_run(canal[0], RIVERS[0]["run"])), round(to_run(canal[-1], RIVERS[0]["run"]))])
     check("the mill town is on the main river", to_run(TOWNS[0]["at"], RIVERS[0]["run"]) < 400, round(to_run(TOWNS[0]["at"], RIVERS[0]["run"])))
+    works = [p for p in PLACES if p["name"] == "pharma_works"][0]["at"]
+    mw = [m for m in MOTORWAYS if m["name"] == "north_south"][0]["run"]
+    east_of = min(abs(p[0] - works[0]) for p in mw if abs(p[1] - works[1]) < 300) if any(abs(p[1] - works[1]) < 300 for p in mw) else 0
+    check("the pharmaceutical works is where walaby's sketch puts it: about 8 km north of the ring's middle and 0.6 km west, "
+          "1 to 1.5 km west of the north motorway, east of the Old Highway, 5 to 6 km from Tolvermill",
+          abs(works[1] + 8000) < 400 and abs(works[0] + 600) < 300 and 1000 <= east_of <= 1500
+          and to_run(works, OLD_HIGHWAY["run"]) > 1500 and 5000 <= math.hypot(works[0] - town_at("mill_town")[0], works[1] - town_at("mill_town")[1]) <= 6000,
+          [works, round(east_of), round(to_run(works, OLD_HIGHWAY["run"])), round(math.hypot(works[0] - town_at("mill_town")[0], works[1] - town_at("mill_town")[1]))])
     story_checks(check)
     return out
 

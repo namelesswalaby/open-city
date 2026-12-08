@@ -84,6 +84,8 @@ OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 # no ramp keeps off the water, and the Lake and Quarry roads are not on the map yet, so the game keeps
 # today's ellipse until its line is settled (DEVLOG, Windows 158).
 import sys
+sys.path.insert(0, HERE)
+import make_pharma_works  # noqa: E402  (Wendwater's works north of the city, the PC's item 287: its squares and scenes)
 RING_1968 = "--ring=1968" in sys.argv
 RING_1968_OUT = os.path.join(HERE, "..", ".test", "region_ring1968.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -2283,6 +2285,7 @@ def build():
     rows = [[H[(i, j)] for i in range(i_lo, i_hi + 1)] for j in range(j_lo, j_hi + 1)]
     squares =[(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
     squares += [tuple(c["at"]) for c in HAND_CELLS]
+    squares += [tuple(c["at"]) for c in make_pharma_works.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
@@ -2314,7 +2317,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "lines": [line, q_line],
-        "cells": HAND_CELLS + town_cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + town_cells() + make_pharma_works.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole), "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
@@ -2332,7 +2335,8 @@ def map_places(pit, hole):
     mill = HAND_CELLS[0]["at"]
     return [{"name": "The mill", "at": [mill[0] * CELL, mill[1] * CELL], "kind": "mill"},
             {"name": "The old pit", "at": middle(pit), "kind": "pit"},
-            {"name": "The Old Hole", "at": middle(hole), "kind": "pit"}]
+            {"name": "The Old Hole", "at": middle(hole), "kind": "pit"}] + ([{"name": "Wendwater works", "at": make_pharma_works.middle(), "kind": "works"}]
+                                                                       if make_pharma_works.cells() else [])
 
 
 def old_pit(land, out_ways):

@@ -1,0 +1,63 @@
+{
+  "model": "pharma_barrier",
+  "file": "mods/base/models/pharma_barrier.glb",
+  "bytes": 8808,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 108,
+  "size_m": [
+    6.8,
+    0.6,
+    1.15
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's gate barrier: a post and a 6 m boom, down, red and white, drawn only. Zero at the post's foot, the boom along +x.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_barrier",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "yellow",
+        "steel_dark",
+        "red",
+        "white"
+      ]
+    }
+  ]
+}

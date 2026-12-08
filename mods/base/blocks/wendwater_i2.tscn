@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_trailer.glb" id="trailer"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_yard.glb" id="yard"]
+
+[node name="wendwater_i2" type="Node3D"]
+script = ExtResource("block")
+title = "Wendwater Laboratories: lorry yard"
+ground_color = Color(0.52, 0.53, 0.52, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wendwater Laboratories' works, [-3, -82]: lorry yard (the PC's item 287). Written by tools/make_pharma_works.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Yard1" parent="Buildings" instance=ExtResource("yard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 0.0)
+metadata/pad = false
+
+[node name="Trailer1" parent="Buildings" instance=ExtResource("trailer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, -2.0)
+metadata/pad = "works"
+metadata/height = 4.0
+
+[node name="Trailer2" parent="Buildings" instance=ExtResource("trailer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -2.0)
+metadata/pad = "works"
+metadata/height = 4.0
+
+[node name="Trailer3" parent="Buildings" instance=ExtResource("trailer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.0, 0, 4.0)
+metadata/pad = "works"
+metadata/height = 4.0

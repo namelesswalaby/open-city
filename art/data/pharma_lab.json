@@ -1,0 +1,84 @@
+{
+  "model": "pharma_lab",
+  "file": "mods/base/models/pharma_lab.glb",
+  "bytes": 86160,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.04,
+  "triangles": 1452,
+  "size_m": [
+    50.2,
+    24.89,
+    16.2
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's lab block: three floors, 50 x 20 m, white with ribbons of glass, a glazed entrance under a canopy, the mark and WENDWATER over it. Zero at the middle of its front face; the block to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_lab",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1440,
+      "roles": [
+        "white",
+        "glass",
+        "frame",
+        "stripe",
+        "steel",
+        "band",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter",
+        "word",
+        "plant"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "white"
+      ]
+    }
+  ]
+}

@@ -66,7 +66,8 @@ func run(m: Node) -> void:
 	var jobs_text: Array = (_text("people/jobs.json") as Dictionary).get("jobs", [])
 	var kind_of_company := {}           # company id -> its first block kind, from the brand's text
 	for c: Dictionary in brand_text.get("companies", []):
-		kind_of_company[str(c["id"])] = str(Array(c.get("blocks", [""]))[0])
+		var blocks := Array(c.get("blocks", []))         # a company with no block of its own (the property arm) has []
+		kind_of_company[str(c["id"])] = str(blocks[0]) if not blocks.is_empty() else ""
 	var company_of_job := {}            # job name -> company id, from jobs.json's text
 	var at_of := {}
 	for j: Dictionary in jobs_text:

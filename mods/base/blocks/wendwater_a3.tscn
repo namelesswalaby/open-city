@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="fence"]
+
+[node name="wendwater_a3" type="Node3D"]
+script = ExtResource("block")
+title = "Wendwater Laboratories: lawn"
+ground_color = Color(0.36, 0.47, 0.27, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wendwater Laboratories' works, [-11, -83]: lawn (the PC's item 287). Written by tools/make_pharma_works.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Fence" type="Node3D" parent="."]
+
+[node name="Fence1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -45.0)
+metadata/pad = false
+
+[node name="Fence2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -35.0)
+metadata/pad = false
+
+[node name="Fence3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -25.0)
+metadata/pad = false
+
+[node name="Fence4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -15.0)
+metadata/pad = false
+
+[node name="Fence5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, -5.0)
+metadata/pad = false
+
+[node name="Fence6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 5.0)
+metadata/pad = false
+
+[node name="Fence7" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 15.0)
+metadata/pad = false
+
+[node name="Fence8" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 25.0)
+metadata/pad = false
+
+[node name="Fence9" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.0, 0, 35.0)
+metadata/pad = false

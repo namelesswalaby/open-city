@@ -44,6 +44,8 @@
 <text x="287.5" y="122.0" text-anchor="middle" fill="#2C2C2A">army base</text>
 <rect x="396.0" y="371.0" width="8" height="8" fill="#444441"/>
 <text x="400.0" y="367.0" text-anchor="middle" fill="#2C2C2A">dirt track</text>
+<rect x="229.8" y="49.8" width="8" height="8" fill="#444441"/>
+<text x="233.8" y="45.8" text-anchor="middle" fill="#2C2C2A">pharma works</text>
 <polyline points="244.0,248.0 167.5,131.5 97.5,79.5 6.5,12.0" fill="none" stroke="#B5764F" stroke-width="2" />
 <polyline points="244.0,248.0 448.0,130.0" fill="none" stroke="#A144A8" stroke-width="2" />
 <polyline points="244.0,248.0 430.0,396.0" fill="none" stroke="#A144A8" stroke-width="2" />

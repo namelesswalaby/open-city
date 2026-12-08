@@ -1,0 +1,10 @@
+[
+  {"name": "w01_works_from_above", "from": [-200, 140, -7750], "at": [-650, 0, -8250], "hour": 11.0, "settle": 8.0},
+  {"name": "w02_gate_from_road", "from": [-650, 1.7, -8044], "at": [-705, 2.5, -8075], "hour": 11.0, "settle": 6.0},
+  {"name": "w03_lab_front", "from": [-770, 1.7, -8046], "at": [-800, 6, -8085], "hour": 11.0, "settle": 5.0},
+  {"name": "w04_halls_and_stacks", "from": [-560, 1.7, -8130], "at": [-700, 14, -8300], "hour": 11.0, "settle": 5.0},
+  {"name": "w05_lorry_gate", "from": [-250, 1.7, -8044], "at": [-300, 2, -8090], "hour": 11.0, "settle": 5.0},
+  {"name": "w06_tanks", "from": [-1100, 30, -8200], "at": [-1000, 6, -8310], "hour": 11.0, "settle": 5.0},
+  {"name": "w07_works_at_night", "from": [-640, 1.7, -8044], "at": [-705, 3, -8080], "hour": 22.0, "settle": 6.0},
+  {"name": "t01_tolvermill_street", "from": [-6150, 1.7, -6850], "at": [-6250, 3, -6850], "hour": 11.0, "settle": 6.0}
+]

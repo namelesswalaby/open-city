@@ -1,0 +1,80 @@
+{
+  "model": "pharma_sign",
+  "file": "mods/base/models/pharma_sign.glb",
+  "bytes": 167684,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.04,
+  "triangles": 3012,
+  "size_m": [
+    5.6,
+    1.2,
+    3.8
+  ],
+  "roles": [
+    "band",
+    "cab",
+    "concrete",
+    "concrete_joint",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "mesh",
+    "panel",
+    "panel_seam",
+    "plant",
+    "post",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tarmac",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "Wendwater's gate sign: a navy monolith 5 m wide, the mark, WENDWATER and A MEGACORP COMPANY on both faces. Zero on the ground at its middle; its faces look north and south. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "pharma_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2988,
+      "roles": [
+        "concrete",
+        "band",
+        "stripe",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter",
+        "word"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

@@ -96,8 +96,15 @@ People say they live *inside the Collar* or *out past it*, and mean more by it t
 - **Tolvermill** grew round a grist mill at the Wend's falls, where farmers brought their
   grain: a low dam across the river, the mill's sandstone base built into its end, a breast
   wheel turned by the race. The covered bridge crosses just above the crest, roofed so its
-  timber trusses stay dry. A dozen frame houses, a general store, a church, a green. The mill
-  still grinds, and the village keeps a festival when the corn is in.
+  timber trusses stay dry. A dozen frame houses, a general store, a church, a green. Then it
+  ran down: the mill stopped grinding in 1962, when the farms sent their grain to the big mills
+  by the docks; the store shut in 1979 and the schoolroom in 1983, and by the 1990s one house in
+  three stood empty. In 2004 Megacorp opened **Wendwater Laboratories'** works five kilometres
+  east, and Tolvermill was the nearest place with houses going cheap. Most of its people work
+  there now. The old frame houses are mended, a row of new ones stands past the church, the
+  store is open again with a café beside it, and the works bus stops on the green. A few houses
+  are still boarded up. Wendwater bought the mill and turns its wheel for visitors, and the
+  festival when the corn is in came back, with the company's name on the tents.
 - **Damhead** was the dam builders' camp, and became a resort when the car line reached it:
   white boards, verandas, a promenade on the water.
 - **Stanehollow** is made of its own quarry: grey stone houses, walls where other places
@@ -128,6 +135,17 @@ companies that sold everything else, the name it was already called by went over
 **Megacorp**, its mark the old M in a ring. The first **Mega Mart** opened in 1977, by the Spine on the
 ground of the old builders' sheds, and the **Megacorp tower** in 1979 in the Circle, on the quarter
 whose stone fronts had come down in 1973. Oswin had the marked stones set into its lobby wall.
+
+Retail was Oswin's; what came after was his daughter's. **Coral Merrock** took the chair when he
+died in 1986, and said the next century's money would not be in shops. In 1994 Megacorp bought a
+company two students had started in a basement at the college, which kept an index of the new
+computer network's pages and let anyone search it, and gave it the tower's top floors: by 2000 the
+city looked everything up through Megacorp, and its name was on the screens round the Circle. The search money went where Coral said: into medicines. In 1998
+Megacorp bought a failing medicines maker for its patents, and in 2004 opened its works on farmland
+north of the city, where the north motorway's junction meets the old country road to Tolvermill:
+**Wendwater Laboratories**, named for the river whose water its licence lets it draw, the mark at its
+gate with a teal stripe under it (below, "Wendwater and Tolvermill"). So the M went from stone, to
+shops, to searching, to pills, in a hundred years.
 
 Wyn's family is still in Stanehollow, in Merrock House, and still works the quarry: old stone money,
 which has never moved and does not shop at Mega Mart. Wyn died in 1951. The brothers are both in the
@@ -513,17 +531,35 @@ builders' camp beside it became the resort.
 **The Mill** (1800 to 1825; the miller; a village). A miller dammed the Wend at its falls and built his mill into the dam's end. The farms brought their grain, and the road was bent to cross where he had put the bridge.
 
 - *Built:* the grist mill on its stone base at the dam's end, the miller's house, the covered bridge. *Tore down:* nothing.
-- *Survives* (as it was built): the mill, the dam and the bridge. The mill still grinds and the miller's family still owns the water.
-- *Shops:* Flour and meal at the mill door.
+- *Survives* (turned to another use): the mill, the dam and the bridge. The mill stopped grinding in 1962, when the farms sent their grain to the big mills by the docks. Wendwater bought it in 2006: the wheel turns again for visitors, and the company's guest rooms are upstairs. The miller's family still owns the water, and leases it.
+- *Shops:* Flour and meal at the mill door, until 1962; a shop in the mill's porch sells bags of it again, ground for show.
 - *Odd:* The bridge has a roof and walls. To keep its timber trusses dry, so that they would last. They have.
 
 **The Green** (1815 to 1860; the farms that brought the miller their grain; a village). The village that grew beside the mill: houses round a green, a store, a church. In autumn, when the corn is in, the festival's tents go up on the street.
 
 - *Built:* a dozen frame houses of one and two floors, a general store with a tin porch, a white church. *Tore down:* nothing.
-- *Survives* (as it was built): all of it. The railway went down the other bank and the motorways went nowhere near; nothing came to change it.
-- *Civic:* Tolvermill Church (1834); the Schoolroom (1852): One room behind the church. Twelve children.
-- *Shops:* The general store, which is also the post office.
-- *Odd:* No house newer than 1860. The miller's family owns the land round the green and has never sold a lot.
+- *Survives* (as it was built): all of it. The railway went down the other bank and the motorways went nowhere near; nothing came to change it, and for a hundred years nothing did.
+- *Civic:* Tolvermill Church (1834); the Schoolroom (1852): One room behind the church. Twelve children. Shut in 1983; open again since 2008, with forty.
+- *Shops:* The general store, which is also the post office: shut in 1979, open again in 2007.
+- *Odd:* No house newer than 1860 until 2005. The miller's family owned the land round the green and never sold a lot; the new row is on the glebe, which the church sold.
+
+**The Works Years** (2004 to now; Wendwater Laboratories and the people it employs; houses). The works opened five kilometres east and the village was the nearest place with houses to be had. Its people bought them, mended them, and drive or take the works bus to their shifts.
+
+- *Built:* a row of new houses on the glebe past the church, a café beside the store, a shelter for the works bus on the green. *Tore down:* nothing; a few houses whose owners were long gone stand boarded up, among them some Megacorp Properties bought in 2005 and has not touched.
+- *Survives* (mended): most of the frame houses, new boards where the old had rotted, new paint, the same shapes.
+- *Shops:* the general store, again; the café, open for the early shift and the late one.
+- *Odd:* The works bus leaves the green at 05:40, 13:40 and 21:40, and the church clock was moved on four minutes to match it.
+
+#### Wendwater and Tolvermill: stories for later
+
+What a works like that brings a small town, good and bad. Each is a seed, not a settled fact of the map.
+
+- *The water.* Wendwater's licence draws from the Wend above the falls, leased from the miller's family. The dry summer of 2019 the falls ran thin and the village blamed the works; the company paid for a study that blamed the summer. Nobody in Tolvermill has read it, and the miller's grandson has not renewed the lease, which runs out next year.
+- *The houses.* The new row was built for the works' staff, and the old families' children cannot buy in the village they grew up in. The boarded-up houses Megacorp Properties owns are, people say, waiting for the price.
+- *The smell.* On still evenings a sweet smell comes west on the wind from the fermentation halls. The company says it is yeast and harmless. The café owner says it is good for business: people come in to get out of it.
+- *The withdrawn pill.* A medicine made at the works was taken off the shelves in 2015. A lab technician from Tolvermill who had written down why lost her job the year before. Half the village says she was right, and half says she nearly cost them theirs.
+- *The night shift.* The late bus brings home people who sleep through the day; the school had to ask the children not to play on the green before noon.
+- *The gate.* Security at the gate knows every face from the village and none from the city; a stranger walking up the lorry road is noticed before he reaches the barrier.
 
 #### Damhead
 
