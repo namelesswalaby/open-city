@@ -1,4 +1,4 @@
-Written 2026-12-08 14:51 by `tools/manage.py` from `origin/main` (1d4e612), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 15:02 by `tools/manage.py` from `origin/main` (ea930b1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-08 14:51 by `tools/manage.py` from `origin/main` (1d4e612), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `bridges` went red at Iteration 471 (588feff; it ...
-- **Mac 2**: idle 9 min · idle since 14:41 (its last session ended)
-- **Mac 3**: **idle 250 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 280 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 286 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 376 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 20 min** · idle since 14:41 (its last session ended)
+- **Mac 3**: **idle 261 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 291 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 297 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 387 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: the pharmaceutical works north of the city, and Tolvermill ...
-- **PC 2**: **idle 348 min** · idle since 09:03 (heartbeat 14:42)
+- **PC 2**: **idle 359 min** · idle since 09:03 (heartbeat 14:53)
 
 **Next for the Mac:** [vera] Check Iteration 485 (2026-12-08 14: 31): a testers' debug menu, part one: · [bea] The sweep: `bridges` went red at Iteration 471 (588feff; it last passed at · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac:  · [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery
 
@@ -48,7 +48,7 @@ Written 2026-12-08 14:51 by `tools/manage.py` from `origin/main` (1d4e612), the 
 
 **NOW.md's size:** 232 KB at the last look (2026-12-08 13:56); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Iteration 471 (588feff), 264 of 299 passing, 147 min; **went red: `bridges`, `churn`, `folk`, `longdrive`, `quarry_station`, `town_day`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod_docs`, `playinfo_guest`, `rain_sound`, `slopes`, `sound_files`, `sounds`, `station_lanes`, `trains`, `trench`, `troll`, `trylist`, `twocopy`; flaky (failed once, passed again): `carfire`, `popin`, `station`; now sweeping e28fce6.
+**The sweep:** at Iteration 478 (e28fce6), 274 of 308 passing, 144 min; **went red: `playinfo`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `bridges`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `folk`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `longdrive`, `meets`, `mod_docs`, `playinfo_guest`, `quarry_station`, `rain_sound`, `sound_files`, `sounds`, `station_lanes`, `town_day`, `trench`, `troll`, `trylist`, `twocopy`; flaky (failed once, passed again): `metropeople`, `station`, `weathers_grip`, `weathers_people`; now sweeping 8cbe993.
 
 **Where it runs:** the Mac mini (lent for business hours today); the mini has 12 GB free (the sweep stops below 8).
 
@@ -66,12 +66,7 @@ Written 2026-12-08 14:51 by `tools/manage.py` from `origin/main` (1d4e612), the 
 
 ## Needs attention
 
-- The sweep: `bridges` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. 0 lines match ^BRIDGES: PASS, 1 wanted; BRIDGES: FAIL: south_bridge; south_bridge rails
-- The sweep: `churn` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. 0 lines match ^CHURN: PASS, 1 wanted; CHURN: FAIL (1) (12 guests in 293 s)
-- The sweep: `folk` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. a line it must not print: FOLK FAIL: all 43 jobs are held, in the shares the data gives (the one farthest out, Megacorp office worker, by 100%), and nobody's ...
-- The sweep: `longdrive` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. 0 lines match ^LONGDRIVE: PASS, 1 wanted; LONGDRIVE: FAIL (1): D1 the city's step
-- The sweep: `quarry_station` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. 0 lines match ^QUARRY_STATION: PASS, 1 wanted; QUARRY_STATION: FAIL: town_way
-- The sweep: `town_day` went red at Iteration 471 (588feff), failing twice; it last passed at 851a931, so the cause is in 851a931..588feff. a line it must not print: ERROR: 3 resources still in use at exit (run with --verbose for details).
+- The sweep: `playinfo` went red at Iteration 478 (e28fce6), failing twice; it last passed at 588feff, so the cause is in 588feff..e28fce6. 0 lines match ^PLAYINFO: PASS, 1 wanted; PLAYINFO: FAIL (11 verdicts, 1 failed)
 
 ## In hand
 
@@ -231,13 +226,6 @@ Written 2026-12-08 14:51 by `tools/manage.py` from `origin/main` (1d4e612), the 
 - 15:14 · Iteration 375 (2026-12-07 15:13): objects by rule, job 1: every thing has a record, worked · the Mac (builder)
 - 15:12 · Windows 133 (2026-12-07 15:12): a guest's first play, watched: what went wrong, and what t · the PC (builder, nothing to test)
 - 15:07 · Iteration 374 (2026-12-07 15:06): the gore switch checked end to end: it held, except for  · the Mac (builder) · Vera: PASS
-- 15:00 · Iteration 373 (2026-12-07 15:00): Claude Radio's second story, renumbered from a second 37 · the Mac (builder, the sweep covers it)
-- 15:00 · Iteration 372 (2026-12-07 15:00): Claude Radio's second story, "It looked finished" · the Mac (builder, nothing to test) · Vera: PASS
-- 14:59 · Iteration 372 (2026-12-07 14:59): cars shrug off kerbs: a blow is split by what it touched · the Mac (builder) · Vera: PASS
-- 14:57 · Iteration 371 (2026-12-07 14:57): the roadmap, a draft for walaby before the Discord · the Mac (builder, the sweep covers it)
-- 14:56 · Iteration 370 (2026-12-07 14:55): a shot into a hydrant no longer brings the police · the Mac (builder) · Vera: PASS
-- 14:54 · Iteration 369 (2026-12-07 14:53): stepping over small things: kerbs, crates, a stair, a be · the Mac (builder) · Vera: PASS
-- 14:53 · Iteration 368 (2026-12-07 14:50): a design: what every thing is, what it does and what a p · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -265,20 +253,20 @@ Written 2026-12-08 14:51 by `tools/manage.py` from `origin/main` (1d4e612), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 14:41", "rate": 0.0579, "share": 13.11, "source": "measured from 237 readings", "spent": 12.0, "usd_today": 210.83, "week": 37.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:50)
+## Process (today since 00:00, measured to the newest commit, 14:52)
 
-- **Mac**: 404 min idle with an item it may take in the queue, of 891 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 63 min idle with an item it may take in the queue, of 891 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 891 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 891 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 891 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 891 min watched (longest 119 min, from 05:52)
+- **Mac**: 404 min idle with an item it may take in the queue, of 893 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 63 min idle with an item it may take in the queue, of 893 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 893 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 893 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 893 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 893 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 159 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 895 min unclaimed, **891 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 895 min unclaimed, **891 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 621 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 896 min unclaimed, **893 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 896 min unclaimed, **893 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 622 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
