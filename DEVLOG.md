@@ -55417,6 +55417,41 @@ The PC found 163 draw calls at the start of the Oxgate work and 809 at its centr
 
 **Backlog**: none new. Oxgate's draw calls are the PC's to judge; if its card shows a cost, `--oxgate-merge=on` and `tools/oxgate_cost.gd` are there to compare.
 
+## Iteration 476 (2026-12-08 10:44): Oxgate's people: graziers and dealers, named, dressed and minded by the town's settlers (item 279)
+
+*Written by Claudia, on the Mac.*
+
+Item 274's note (Windows 164) asked for this, after walaby's word that towns outside the ring road "will allow us to develop the style of the people who settled in those area". The PC put who settled Oxgate in `mods/base/districts/farm_town.json`, `"settlers"`. Now the people who live there come from it too.
+
+**What changed**
+
+- A district's `"settlers"` can hold `"people"`, and the game reads it for any district, so the next town's people need a file, not code. It has `homes` (block -> how many live in one, added to `people/homes.json`'s), `first` and `last` (names used in place of `people/names.json`'s), `nerve` and `temper` (one number, or a [least, most] range drawn by each person's own number; a job may set its own), `jobs` (as `people/jobs.json`'s, plus the `outfit` worn to and at work), `outfits` and `mix` (as `people/clothes.json`'s), and `own_coats` (true unless set false: in rain they keep their own coats). The file's `_people` describes the form for modders.
+- `mods/base/districts/farm_town.json`: Oxgate's people. 8 live in each row block, so 88 in the town; until now nobody lived there. The families are Fallow, Crake, Brannock, Tull, Hesketh, Marrow and Pennick; the first names are Amos, Silas, Joss, Ruth, Nell, Martha, Wilf and 13 more. Ten trades: grazier, drover, cattle dealer, auctioneer, innkeeper, saddler, co-op storeman, silo hand, vet and haulier, at the paddocks, the sale yard and the rows. Graziers start at 04:30, drovers and the haulier at 04:00 to 04:30. Nerve 0.65 to 0.85 and temper 0.2 to 0.4; dealers and the auctioneer have temper 0.4 to 0.6. Five outfits: oilskin (waxed olive and brown coats, 80% in hats), dealer (tweed browns, 90% hats), co-op (brown overalls), townsman, and young (the same boots, with jeans). The everyday mix is oilskin 5, townsman 2, dealer 1, young 2.
+- `core/people.gd`: `learn_map(cells, districts)` reads every district's settlers' people and notes which squares are theirs. It takes the city's districts, or the current scene's city's when not given. `describe()` gives a settled district's residents its names, jobs, `nerve`, `temper`, `outfit` and `district`. `settled_of(who)` is new. `settlers_ignored` is the check's break.
+- `core/clothes.gd`: in a settled district, `dress()` picks from its outfits. The job's outfit is worn near the job's hours, as `by_job` works; otherwise the mix.
+- `mods/base/scripts/people.gd`: the spawn data carries a settler's `nerve` and `temper`, which `core/npc.gd` already reads, so a body on the street has them. The census passes the city's districts.
+- `tools/oxgate_folk.gd` (`-- --host --oxgatefolk --map=base:region`) and its sweep check `oxgate_folk`: Oxgate's census. It reads what to expect from the district file's text.
+- `tools/megacorp_jobs.gd`: M3 counted homes from `homes.json` alone, and failed by 88 (5042 against 4954) once Oxgate was lived in. It now adds each district file's settlers' homes. It is as strict as before: the count must still match exactly.
+
+**Verified** (the Mac, headless):
+
+- `load` PASS (389 DUMP lines, exit 0), before and after the rebase onto Iteration 475.
+- `oxgate_folk` PASS, 5 verdicts. X1: 88 homes, 88 counted. X2: 0 of 88 named outside the lists, 7 families; none of the city's 4954 has a town family name. X3: every resident works at the file's job, at its blocks, in the town; 10 trades held (Grazier 28 the most); somebody is at the paddocks at 05:00. X4: nerve 0.75 and temper 0.34 on average, the 15 dealers' temper 0.51; the spawn data carries both, and a body put out had nerve 0.716, as described. X5: at 09:00 all 23 dealers and co-op hands wear their job's colours; at 20:00 all 88 wear the town's mix, 52 in hats; all keep their own coats in rain; 200 of 200 city people wear none of the town's shirts.
+- `--break=oxgate_folk` (no district's people read) fails all 5 verdicts.
+- `clothes` PASS (20 checks). `megacorp_jobs` and `megacorp_jobs_region` PASS after the fix above.
+- `town_day` prints `TOWNDAY: PASS` but check.py fails it on `ERROR: 3 resources still in use at exit`. It fails the same way with this change taken out, so this change did not cause it.
+- `folk` FAIL: "all 43 jobs are held ... the one farthest out, Megacorp office worker, by 100%". `tools/folk.gd` counts `People.jobs`, which includes jobs that have no block on the map. Since item 272, such jobs go to nobody. The city map has no Oxgate, so this change does not touch it.
+
+**Not verified**
+
+- **The look is the PC's to judge.** The person figure has one hat and no coat, gaiters or stick, so a coat is the shirt's colour, and a flat cap and a broad hat are the same hat. Nothing was drawn to a picture.
+- **Sale days** (every second Thursday: dealers in their best, the inns and the Street full of pick-ups and trailers) are not done. The game does not count days. The file says so.
+- Whether they hold their ground against a car or a shout was not tested in play. Their nerve is what `core/npc.gd` scares by, and that path is unchanged.
+- No guest run. The dress and the nerve travel in the spawn data, as before.
+- Under the check's break (`--oxgatefolk-break=plain`), dress fails only because nobody lives in the town. Dress has no break of its own.
+
+**Backlog:** a day count for sale days (then the dealers' best and the traffic of pick-ups and trailers on the Street); figure pieces for a coat, a flat cap against a broad hat, gaiters and a stick (the PC's, `art/`); settlers' people for Stanehollow, the mill town and the lake town the same way, when their files have `settlers`; `tools/folk.gd` to count only the jobs that have a block on the map; `town_day`'s resources left at exit.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

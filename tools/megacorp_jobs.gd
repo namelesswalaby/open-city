@@ -129,7 +129,13 @@ func run(m: Node) -> void:
 	for k in cells:
 		on_map[str(cells[k].get("block_id", ""))] = true
 	var all: Array = People.everyone()
-	var homes_text: Dictionary = (_text("people/homes.json") as Dictionary).get("homes", {})
+	var homes_text: Dictionary = ((_text("people/homes.json") as Dictionary).get("homes", {}) as Dictionary).duplicate()
+	for file in DirAccess.get_files_at(Mods.dir_of("base").path_join("districts")):    # (a district's settlers' homes join homes.json's: item 279)
+		if not file.ends_with(".json"):
+			continue
+		var d: Variant = _text("districts/" + file)
+		if d is Dictionary and (d as Dictionary).get("settlers", {}).get("people", {}).get("homes") is Dictionary:
+			homes_text.merge(d["settlers"]["people"]["homes"], true)
 	var by_text := 0
 	for k in cells:
 		by_text += int(homes_text.get(str(cells[k].get("block_id", "")), 0))

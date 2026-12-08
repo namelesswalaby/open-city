@@ -94,7 +94,7 @@ func _census() -> bool:
 		return true
 	var began := Time.get_ticks_usec()
 	_ready_for = main.city
-	People.learn_map(main.city.cells)
+	People.learn_map(main.city.cells, main.city.get("districts"))
 	haunts = {}
 	var all: Array = People.everyone(gens)
 	for who in all:
@@ -180,6 +180,11 @@ func spawn_data(who: int, at: Vector3 = Vector3.INF) -> Dictionary:
 		data.merge(clothes_for(who, at))
 	if cast.has(who) and str(cast[who]["lost"]) != "":
 		data["lost"] = str(cast[who]["lost"])
+	if who > 0:
+		var d := People.describe(who)          # (a settled district's people: its nerve and temper, item 279)
+		for quality in ["nerve", "temper"]:
+			if d.has(quality):
+				data[quality] = float(d[quality])
 	var manner := People.manner(who, _hour())        # (the drunk, late on: step T6; in the spawn data, so every machine knows)
 	if manner != "":
 		data["manner"] = manner

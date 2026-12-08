@@ -464,6 +464,10 @@ func _ready() -> void:
 			var trip: Node = load("res://tools/travel.gd").new()
 			add_child(trip)
 			trip.run(self, arg.get_slice("=", 1) if arg.contains("=") else "tour")
+		elif arg == "--oxgatefolk":      # development tool: Oxgate's census, its people dressed, named and minded by its district's settlers (tools/oxgate_folk.gd; item 279), then quit
+			var oxgate_folk: Node = load("res://tools/oxgate_folk.gd").new()
+			add_child(oxgate_folk)
+			oxgate_folk.run(self)
 		elif arg == "--townday":         # development tool: Stanehollow's day lived by its people, homes, work, the quarry, the evening, the streets (tools/town_day.gd; pool P35), then quit
 			var town_day: Node = load("res://tools/town_day.gd").new()
 			add_child(town_day)

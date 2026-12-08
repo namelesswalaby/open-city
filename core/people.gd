@@ -20,6 +20,7 @@ extends RefCounted
 ##     People.draw(kind, 20.0, table)                how much a block of that kind draws walkers
 ##     People.manner(who, 23.5)                      "drunk", or "" (step T6: a manner, for now)
 ##     People.everyone()                             every resident's number (the census)
+##     People.settled_of(who)                        the district's "settlers" "people" a resident lives by, or {}
 ##
 ## Any other number is still a person with a name (a driver put out of a car, an officer),
 ## but with no address: describe() gives a name, and the job its caller passes in.
@@ -35,6 +36,11 @@ extends RefCounted
 ##                  step T6), and "who": whose pastime it follows ("drinks"), in which hours,
 ##                  and what share of them (by their number: the same half every night). In
 ##                  a manner's hours, its people are on the streets by their evening's place.
+## And from a district's file (mods/*/districts/), "settlers": {"people": {...}} (item 279): the
+## people of a town who settled it, read the same way for any district. Its "homes" add to
+## homes.json's; its residents take its "first" and "last" names, its "jobs" (each with the
+## "outfit" worn to work, core/clothes.gd) in place of jobs.json's, and its "nerve" and "temper"
+## (a job's own first), which describe() gives as "nerve" and "temper" for their spawn data.
 ## And from mods/*/hours/people.json (core/hours.gd), "draw": block kind -> a curve, "else"
 ## for a kind not named: which streets walkers are put on at an hour (Iteration 266, T4).
 ## The script mod mods/base/scripts/people.gd is what uses this in a game: who is put on
@@ -67,11 +73,16 @@ static var _home_cells: Array = []         # cells somebody lives in, in order
 static var _households: Dictionary = {}    # cell -> for each place, which household it is in
 static var _known: Dictionary = {}         # who -> what describe() worked out
 static var _placed_jobs: Array = []        # the jobs with a block of their kinds on this map (item 272)
+static var settled: Dictionary = {}        # district id -> its "settlers" "people" (item 279)
+static var _settled_jobs: Dictionary = {}  # district id -> its people's jobs with a block on this map
+static var _district_of: Dictionary = {}   # cell -> the settled district it is in (only those)
+static var settlers_ignored := false       # tests only (tools/oxgate_folk.gd --oxgatefolk-break=plain): no district's people are read, the break
 
 
 ## Read the data files and take in the map: `cells` is Vector2i -> {block_id, ...}
-## (core/city.gd's `cells`). Everything worked out before is forgotten.
-static func learn_map(cells: Dictionary) -> void:
+## (core/city.gd's `cells`). Everything worked out before is forgotten. `districts`: the city's
+## core/districts.gd (its of_square), or null for the current scene's city's, if there is one.
+static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	first_names = []
 	last_names = []
 	homes = {}
@@ -112,6 +123,28 @@ static func learn_map(cells: Dictionary) -> void:
 				else:
 					evening_by_name[str(pastime["name"])] = evenings.size()
 					evenings.append(pastime)
+	# A district's own people (item 279): their homes join the rest; which squares are theirs
+	# comes from the city's districts.
+	settled = {}
+	_settled_jobs = {}
+	_district_of = {}
+	if districts == null:
+		var tree := Engine.get_main_loop() as SceneTree
+		var city: Variant = tree.current_scene.get("city") if tree != null and tree.current_scene != null else null
+		if city is Object and (city as Object).get("districts") != null:
+			districts = city.districts
+	if not settlers_ignored:
+		var files: Dictionary = Mods.data_by_id("districts")
+		var ids: Array = files.keys()
+		ids.sort()
+		for id in ids:
+			var s: Variant = files[id].get("settlers", {})
+			if s is Dictionary and s.get("people") is Dictionary:
+				settled[str(id)] = s["people"]
+				var h: Variant = s["people"].get("homes", {})
+				if h is Dictionary:
+					for kind in h:
+						homes[str(kind)] = 0 if homes_ignored.has(str(kind)) else clampi(int(h[kind]), 0, MOST_IN_A_BLOCK)
 	if first_names.is_empty():
 		first_names = ["Somebody"]
 	if last_names.is_empty():
@@ -137,12 +170,22 @@ static func learn_map(cells: Dictionary) -> void:
 		_by_kind[kind].append(k)
 		if int(homes.get(kind, 0)) > 0:
 			_home_cells.append(k)
+		if districts != null and not settled.is_empty():
+			var id := str(districts.of_square(k))
+			if settled.has(id):
+				_district_of[k] = id
 	# A job whose kinds of block are nowhere on the map waits, given to nobody (item 272): with
 	# no map taken in yet (a name asked for early) every job stands.
 	_placed_jobs = []
 	for job in jobs:
 		if placeless_ignored or _by_kind.is_empty() or on_map(job.get("at", [])):
 			_placed_jobs.append(job)
+	for id in settled:
+		var mine: Array = []
+		for job in settled[id].get("jobs", []):
+			if job is Dictionary and job.has("name") and (placeless_ignored or _by_kind.is_empty() or on_map(job.get("at", []))):
+				mine.append(job)
+		_settled_jobs[id] = mine
 
 
 ## A block's own number: every block of a map of up to 200 by 200 has a different one.
@@ -234,15 +277,33 @@ static func describe(who: int, job: String = "") -> Dictionary:
 	out["home_kind"] = str(_kind_of.get(cell, ""))
 	out["work_kind"] = out["home_kind"]
 	out["household"] = int(_households_of(cell)[int(p["slot"])])
-	out["last"] = str(last_names[Figure.number_for(cell_number(cell) * 977 + int(out["household"]), "last name") % last_names.size()])
+	var lasts := last_names
+	var job_list: Array = _placed_jobs
+	var own: Dictionary = settled.get(_district_of.get(cell, ""), {})
+	if not own.is_empty():
+		# A settled district's people (item 279): its names, its jobs, its nerve and temper.
+		out["district"] = str(_district_of[cell])
+		var firsts: Variant = own.get("first", [])
+		if firsts is Array and not firsts.is_empty():
+			out["first"] = str(firsts[Figure.number_for(who, "first name") % firsts.size()])
+		if own.get("last") is Array and not (own["last"] as Array).is_empty():
+			lasts = own["last"]
+		if not (_settled_jobs.get(out["district"], []) as Array).is_empty():
+			job_list = _settled_jobs[out["district"]]
+	out["last"] = str(lasts[Figure.number_for(cell_number(cell) * 977 + int(out["household"]), "last name") % lasts.size()])
 	out["name"] = "%s %s" % [out["first"], out["last"]]
-	if _job_total > 0:
-		var open_jobs := _open_to(_placed_jobs, cell)
+	if _share_of(job_list) > 0:
+		var open_jobs := _open_to(job_list, cell)
 		var roll := Figure.number_for(who, "job") % maxi(1, _share_of(open_jobs))
 		for j in open_jobs:
 			roll -= maxi(0, int(j.get("share", 1)))
 			if roll < 0:
 				out["job"] = str(j["name"])
+				if not own.is_empty():
+					out["outfit"] = str(j.get("outfit", ""))
+					for quality in ["nerve", "temper"]:
+						if j.has(quality):
+							out[quality] = _drawn(j[quality], who, quality)
 				if j.get("hours") is Array and j["hours"].size() >= 2:
 					out["hours"] = [float(j["hours"][0]), float(j["hours"][1])]
 				var at: Variant = _workplace(who, cell, j.get("at", []))
@@ -263,8 +324,24 @@ static func describe(who: int, job: String = "") -> Dictionary:
 					out["evening_hours"] = [float(e["hours"][0]), float(e["hours"][1])]
 				out["evening_at"] = _first_near(who, cell, e.get("at", []))
 				break
+	if not own.is_empty():
+		for quality in ["nerve", "temper"]:
+			if not out.has(quality) and own.has(quality):
+				out[quality] = _drawn(own[quality], who, quality)
 	_known[who] = out
 	return out
+
+
+## A number from 0 to 1 for a quality: `span` is one number or [least, most], drawn by the person's own number.
+static func _drawn(span: Variant, who: int, quality: String) -> float:
+	if span is Array and (span as Array).size() >= 2:
+		return snappedf(lerpf(float(span[0]), float(span[1]), float(Figure.number_for(who, "settler " + quality) % 1000) / 999.0), 0.001)
+	return clampf(float(span), 0.0, 1.0)
+
+
+## The "settlers" "people" of the district `who` lives in, or {} (a stranger, or a district with none).
+static func settled_of(who: int) -> Dictionary:
+	return settled.get(str(describe(who).get("district", "")), {})
 
 
 ## The jobs (or pastimes) somebody living at `home` may be given: all of them but those marked

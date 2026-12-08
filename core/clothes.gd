@@ -13,6 +13,7 @@ extends RefCounted
 ## changes. Walkers come and go, so the street is in coats within a few minutes of the rain.
 
 const Figure := preload("res://core/figure.gd")
+const People := preload("res://core/people.gd")
 const ROLES := ["shirt", "trousers", "shoes", "hat", "hair", "skin"]
 
 static var ignore_place := false     # tests only (tools/clothes.gd --clothes-break=place): the place is not looked at
@@ -82,10 +83,24 @@ static func in_coat(d: Dictionary, who: int, rain: float) -> bool:
 		and float(Figure.number_for(who, "coat") % 1000) / 1000.0 < float(r.get("share", 0.0))
 
 
+## A district's own people dress by its "settlers" "people" (item 279; core/people.gd): its "outfits",
+## the job's "outfit" near its hours as by_job is, its "mix" the rest of the time; the rain's coat on top.
 static func dress(who: int, district: String, place: String, hour: float, rain: float = 0.0, job: Dictionary = {}) -> Dictionary:
 	var d := data()
 	var outfits: Dictionary = d.get("outfits", {})
 	var out := {"colors": {}, "pieces": {}}
+	var own: Dictionary = People.settled.get(district, {})
+	if own.get("outfits") is Dictionary and not (own["outfits"] as Dictionary).is_empty():
+		var by_job := {}
+		for j in own.get("jobs", []):
+			if j is Dictionary and j.has("outfit"):
+				by_job[str(j.get("name", ""))] = str(j["outfit"])
+		var theirs := {"by_job": by_job, "job_early": d.get("job_early", 1.0), "job_late": d.get("job_late", 1.0),
+			"spreads": [{"mix": own.get("mix", {})}]}
+		_wear(out, own["outfits"].get(outfit_for(theirs, who, district, place, hour, job), {}), who)
+		if in_coat(d, who, rain) and not bool(own.get("own_coats", true)):
+			_wear(out, outfits.get(str(d["rain"].get("outfit", "")), {}), who)
+		return out
 	_wear(out, outfits.get(outfit_for(d, who, district, place, hour, job), {}), who)
 	if in_coat(d, who, rain):
 		_wear(out, outfits.get(str(d["rain"].get("outfit", "")), {}), who)

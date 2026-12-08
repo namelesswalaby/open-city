@@ -58,6 +58,38 @@
       "windows": "sashes, two below and three above, a brick head and a stone sill on the ground floor's",
       "street": "one street 30 m from front to front (the charter: a herd must be able to turn in it), houses standing apart, a wide yard gate between each two",
       "yard": "a cart shed at the back with hay in it, a post-and-rail fence onto the paddocks; the paddocks and the sale yard's pens beyond"
+    },
+    "_people": "Who lives in the town now, read by the game (core/people.gd and core/clothes.gd; item 279), the same way for any district: 'homes' (block -> how many live in one, added to people/homes.json's), 'first' and 'last' (the names its residents are given in place of people/names.json's), 'nerve' and 'temper' (0 to 1, or a [least, most] range drawn by each person's own number; a job may set its own), 'jobs' (as people/jobs.json's, plus 'outfit': what is worn on the way to and from work and at it; a job whose blocks are not on the map is given to nobody), 'outfits' (as people/clothes.json's: role -> colours, 'pieces' -> [piece, share]) and 'mix' (outfit -> share: what they wear the rest of the time, the young in their jeans among them); 'own_coats' (true unless it says false): in the rain they keep their own coats, not the city's rain outfit. The person figure has one hat and no coat, gaiter or stick of its own yet, so a coat is the shirt's colour and the hat's share is the caps and broad hats. Sale days (every second Thursday) wait for the game to count days.",
+    "people": {
+      "homes": {
+        "base:oxgate_row_a": 8,
+        "base:oxgate_row_b": 8,
+        "base:oxgate_row_c": 8
+      },
+      "first": ["Amos", "Silas", "Joss", "Ruth", "Nell", "Martha", "Wilf", "Abel", "Eli", "Hattie", "Ned", "Tess", "Walt", "Agnes", "Seth", "Mabel", "Reuben", "Ada", "Jem", "Dora"],
+      "last": ["Fallow", "Crake", "Brannock", "Tull", "Hesketh", "Marrow", "Pennick"],
+      "nerve": [0.65, 0.85],
+      "temper": [0.2, 0.4],
+      "jobs": [
+        { "name": "Grazier", "at": ["base:oxgate_paddock"], "share": 6, "hours": [4.5, 15], "outfit": "oilskin" },
+        { "name": "Drover", "at": ["base:oxgate_paddock", "base:oxgate_sale_yard"], "share": 3, "hours": [4, 14], "outfit": "oilskin" },
+        { "name": "Cattle dealer", "at": ["base:oxgate_sale_yard"], "share": 3, "hours": [6, 16], "outfit": "dealer", "temper": [0.4, 0.6] },
+        { "name": "Auctioneer", "at": ["base:oxgate_sale_yard"], "share": 1, "hours": [7, 15], "outfit": "dealer", "temper": [0.4, 0.6] },
+        { "name": "Innkeeper", "at": ["base:oxgate_row_a", "base:oxgate_row_b", "base:oxgate_row_c"], "share": 2, "hours": [10, 23.5], "outfit": "townsman" },
+        { "name": "Saddler", "at": ["base:oxgate_row_b", "base:oxgate_row_c"], "share": 1, "hours": [6, 16], "outfit": "townsman" },
+        { "name": "Co-op storeman", "at": ["base:oxgate_sale_yard"], "share": 2, "hours": [5.5, 14], "outfit": "coop" },
+        { "name": "Silo hand", "at": ["base:oxgate_sale_yard"], "share": 2, "hours": [5, 13], "outfit": "coop" },
+        { "name": "Vet", "at": ["base:oxgate_row_a", "base:oxgate_sale_yard", "base:oxgate_paddock"], "share": 1, "hours": [6, 17], "outfit": "oilskin" },
+        { "name": "Haulier", "at": ["base:oxgate_sale_yard"], "share": 2, "hours": [4.5, 15], "outfit": "oilskin" }
+      ],
+      "outfits": {
+        "oilskin": { "shirt": ["#3f4430", "#4a4630", "#5a4a32", "#34382c"], "trousers": ["#4a4436", "#5b5040", "#3d3a33"], "shoes": ["#2e2218", "#3b2a1e"], "hat": ["#3d3a33", "#5b4a36", "#6e6450"], "pieces": { "hair": ["hat", 0.8] } },
+        "dealer": { "shirt": ["#6e5a3e", "#7a6a4a", "#5e5038", "#2f2a26"], "trousers": ["#4a4038", "#3a3530", "#5b5040"], "shoes": ["#2e2218", "#1c1c1f"], "hat": ["#5b4a36", "#3a3530", "#6e6450"], "pieces": { "hair": ["hat", 0.9] } },
+        "coop": { "shirt": ["#6b4a2a", "#7a5634", "#5e4126"], "trousers": ["#6b4a2a", "#7a5634", "#5e4126"], "shoes": ["#2e2218", "#3b2a1e"], "hat": ["#6b4a2a", "#4a4436"], "pieces": { "hair": ["hat", 0.5] } },
+        "townsman": { "shirt": ["#8a7a60", "#6e6450", "#e8e0cc", "#5a4a32"], "trousers": ["#4a4436", "#3d3a33", "#5b5040"], "shoes": ["#2e2218", "#3b2a1e"], "hat": ["#3d3a33", "#5b4a36"], "pieces": { "hair": ["hat", 0.5] } },
+        "young": { "shirt": ["#3f4430", "#8a2a22", "#2f4a6e", "#6e6450", "#d8d0c0"], "trousers": ["#2b3a52", "#34466a", "#1f2a3d"], "shoes": ["#2e2218", "#3b2a1e"], "hat": ["#3d3a33", "#2f4a6e"], "pieces": { "hair": ["hat", 0.3] } }
+      },
+      "mix": { "oilskin": 5, "townsman": 2, "dealer": 1, "young": 2 }
     }
   },
   "_buildings": "The wear of each building on the town's blocks, chosen here (art/lib/oc_wear.py: new, old, derelict; walaby, 2026-12-08: 'older looking and maybe even some derelict structures'). Each key is one block scene (mods/base/blocks/<key>.tscn) written by tools/make_oxgate.py: a row's four houses west to east (each house's yard gate, on its east, and its cart shed take its wear); the sale yard's co-op sheds; the paddock's field barn. A town two hundred years old: mostly old, a few new, a few given up.",
