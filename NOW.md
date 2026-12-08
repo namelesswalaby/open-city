@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 246: More drivers on the roads while travelling across the map (walaby, 2026-12-07 21:24: "im really lovi ... · the files its item names · since 2026-12-07 21:28
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 21:41
 - PC · item 220: tools/quarry_station.gd hangs after its pictures when run with a window · tools/quarry_station.gd, DEVLOG.md · since 2026-12-07 22:05
+- Mac 4 · item 249: In Stanehollow people walk at the side of the road, not on its pavements (walaby, playing, 2026-12-0 ... · the files its item names · since 2026-12-07 22:05
 
 ## Queue for the Mac (Claudia), in order
 
