@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · pool P101: The game on a slow machine (the seed, 22:17). Run the load check and a short drive with the Godot re ... · the files its item names · since 2026-12-08 00:00
 - Mac 5 · item 228: A gentle kerb blew the van up (a playtester, clip 13:09: "different things should have different wei ... · the files its item names · since 2026-12-08 00:00
 - Mac 6 · item 255: The sweep reads a guest's failed check as a pass, and the footsteps check's guest row is mislabelled ... · the files its item names · since 2026-12-08 00:00
+- Mac 3 · item 254: The changelog: each pushed build's headline posted to the Discord (walaby, 22:40; CLAUDE.md "Two mac ... · the files its item names · since 2026-12-08 00:03
 
 ## Queue for the Mac (Claudia), in order
 
