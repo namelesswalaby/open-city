@@ -79,6 +79,8 @@ about to rebuild the map"):
 
 
 
+138. [vera] **Check Iteration 411 (2026-12-07 19: 29): one offer at a time: cars, boards, seats and talk choose one, ...** (pushed 19:30, 7a7a90c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7a7a90c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 139. [vera] **Check Iteration 410 (2026-12-07 19: 25): a guest standing still in a train was seen walking and ...** (pushed 19:27, c1f96c0; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c1f96c0`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
