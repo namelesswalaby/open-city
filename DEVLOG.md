@@ -33580,7 +33580,8 @@ refuse or clamp, never crash, never stall, never change another player's state.
   military at six, and at seven armoured enforcers from off-world. Ada designs it first (item 252).
 
 - 2026-12-07 (22:27 by the clock), **pickups that lower the wanted level**: "I like the idea of the floating stars from the ps2 era [games] that reduce your wanted level and require some skill to acquire". So item 252's design
-  takes them in: our own look, placed where reaching one takes skill.
+  takes them in, placed where reaching one takes skill; their look, his next words: "we could just as easily
+  make it a star with a slash thru it".
 
 ## Questions for walaby
 
