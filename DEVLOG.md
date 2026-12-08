@@ -51915,6 +51915,29 @@ now asks it of all ten, with a verdict for each.
 
 Unchanged.
 
+## Windows 148 (2026-12-07 21:35): Smoove Off Radio, 96.9, a friend's five songs on a station of their own
+
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-07: "my friend said we can use these tracks for radio. can we make a new station called
+smoove off radio?"; asked whether the friend agreed to the songs being public in the repository, "Yes, free
+to share".
+
+**What changed.** A new mod, `mods/smoove_off/`, with one station, `radio/smoove_off_radio/` (Smoove Off
+Radio, 96.9, shuffled): five songs by Smoove Off, as MP3s (Blow Yo Shi 2, 5 and 21, Heart Made of Coal,
+Culvers (Fryer 3)), 16 minutes in all. It is a mod rather than part of `mods/base/`, so the house station
+keeps only music made for the game. Its `README.md` says the songs are not under the game's MIT licence:
+they are Smoove Off's, shared with the game, credited to the artist. The MP3s carry no tags but the
+encoder's. No code changed; the radio already reads MP3 (`core/radio.gd`) and the player's zip carries all
+of `mods/`. The radio is the Mac's lane: the songs were here, so the PC added the data, and said so to Claudia.
+
+**Verified.** Both JSON files parse; the five files' lengths read by ffprobe (178 to 213 s).
+
+**Not verified.** No run of the game: a copy with a window was open on this PC, so the load check and
+hearing the station on the dial are owed (asked of the Mac in `NOW.md`).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
