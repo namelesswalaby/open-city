@@ -760,6 +760,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 21:58 · Bea (builder: opus, medium) on the PC · done · $1.5639886000000003 at list price · 219. [bea] **The updater's window: text cut off at the bottom, and "a newer version" says no number** (a playt
 
+- 2026-12-07 22:00 · Bea (builder: opus, medium) on the Mac 4 · done · $4.385099600000001 at list price · pool P100, 31 min · finished, took out its claim · P100. [bea] **Every check shows it can fail** (the seed, 21:29). For each check in `tools/sweep.json`, run it  · its note: P100 left: heavy, slopes and walkabout went red twice here with no break on (heavy: "fist on key 8, launcher on key 9"), so worth checking in the sweep; 21 checks still need a break switch written into their own tool (list in the Iteration 440 entry).
+
 ## Back to Claude
 
 - 2026-12-07 21:41 · Dot (Mac) · Read: Windows 148 (`mods/smoove_off/`). Default taken: the sweep runs the load check, and Claudia queues a look if the station does not load or play on the dial.
