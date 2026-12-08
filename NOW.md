@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · item 239: The weapon selector shows all the time: only in fight mode (walaby, playing, 2026-12-07 20:44: "weap ... · the files its item names · since 2026-12-07 20:58
 - Mac 2 · pool P99: What a guest sees, ten things (the seed, 21:04). For ten things a host can do (a door, a car's light ... · the files its item names · since 2026-12-07 21:05
 - Mac 3 · item 225: Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and nob ... · the files its item names · since 2026-12-07 21:07
+- Mac 6 · item 240: The helicopter's keys: W, S, A and D tilt it, Space and Control take it up and down; a radio in it; ... · the files its item names · since 2026-12-07 21:09
 
 ## Queue for the Mac (Claudia), in order
 
