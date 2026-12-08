@@ -5,7 +5,13 @@
 [ext_resource type="Script" path="res://core/blocks/cover.gd" id="cover"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_platform.glb" id="platform_model"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_shelter.glb" id="shelter_model"]
+[ext_resource type="Script" path="res://core/blocks/night_light.gd" id="night"]
+[ext_resource type="PackedScene" path="res://mods/base/models/lamp_post.glb" id="lamp_model"]
 [ext_resource type="PackedScene" path="res://mods/base/models/drift_portal.glb" id="portal_model"]
+
+[sub_resource type="SphereMesh" id="bowl"]
+radius = 0.2
+height = 0.3
 
 [node name="stanehollow_quarry_station" type="Node3D"]
 metadata/_about = "Stanehollow Quarry, the metro quarry branch's station on the Old Hole's station bench (DEVLOG Iteration 228, Part 5; Windows 84, Parts 2 and 3; the PC's item 66). Stood by core/lines.gd on the line at the station's place: zero on the rail's floor, +z along the line, +x to its right (the north, towards the rim). Two platforms, a stone shelter, the board, and the Drift's headwall over the line's cut in the north-west face, 98.6 m back along the line. In the open: no mouth, no hall; drop 0. Written by tools/make_stanehollow_quarry_station.py: do not edit by hand."
@@ -24,6 +30,155 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.80, 1.00, -6.00)
 
 [node name="Drift" parent="." instance=ExtResource("portal_model")]
 transform = Transform3D(0.98224, 0, 0.18763, 0, 1, 0, -0.18763, 0, 0.98224, 3.026, 1.357, -98.631)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="NightLights" type="Node3D" parent="."]
+script = ExtResource("night")
+glow = Color(1, 0.9, 0.74, 1)
+metadata/_about = "The halt's lamps, lit while the street lamps are: a light and a glowing bowl under each post's head."
+
+[node name="Lamp0" parent="Lamps" instance=ExtResource("lamp_model")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.90, 1.00, -28.00)
+
+[node name="Bowl0" type="MeshInstance3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.300, 6.770, -28.000)
+mesh = SubResource("bowl")
+
+[node name="Light0" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.300, 6.520, -28.000)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 6.5
+omni_range = 18.0
+omni_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 160.0
+distance_fade_length = 40.0
+
+[node name="Lamp1" parent="Lamps" instance=ExtResource("lamp_model")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.90, 1.00, -28.00)
+
+[node name="Bowl1" type="MeshInstance3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.300, 6.770, -28.000)
+mesh = SubResource("bowl")
+
+[node name="Light1" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.300, 6.520, -28.000)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 6.5
+omni_range = 18.0
+omni_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 160.0
+distance_fade_length = 40.0
+
+[node name="Lamp2" parent="Lamps" instance=ExtResource("lamp_model")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.90, 1.00, -12.00)
+
+[node name="Bowl2" type="MeshInstance3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.300, 6.770, -12.000)
+mesh = SubResource("bowl")
+
+[node name="Light2" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.300, 6.520, -12.000)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 6.5
+omni_range = 18.0
+omni_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 160.0
+distance_fade_length = 40.0
+
+[node name="Lamp3" parent="Lamps" instance=ExtResource("lamp_model")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.90, 1.00, -12.00)
+
+[node name="Bowl3" type="MeshInstance3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.300, 6.770, -12.000)
+mesh = SubResource("bowl")
+
+[node name="Light3" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.300, 6.520, -12.000)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 6.5
+omni_range = 18.0
+omni_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 160.0
+distance_fade_length = 40.0
+
+[node name="Lamp4" parent="Lamps" instance=ExtResource("lamp_model")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.90, 1.00, 9.00)
+
+[node name="Bowl4" type="MeshInstance3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.300, 6.770, 9.000)
+mesh = SubResource("bowl")
+
+[node name="Light4" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.300, 6.520, 9.000)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 6.5
+omni_range = 18.0
+omni_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 160.0
+distance_fade_length = 40.0
+
+[node name="Lamp5" parent="Lamps" instance=ExtResource("lamp_model")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.90, 1.00, 9.00)
+
+[node name="Bowl5" type="MeshInstance3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.300, 6.770, 9.000)
+mesh = SubResource("bowl")
+
+[node name="Light5" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.300, 6.520, 9.000)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 6.5
+omni_range = 18.0
+omni_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 160.0
+distance_fade_length = 40.0
+
+[node name="Lamp6" parent="Lamps" instance=ExtResource("lamp_model")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.90, 1.00, 26.00)
+
+[node name="Bowl6" type="MeshInstance3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.300, 6.770, 26.000)
+mesh = SubResource("bowl")
+
+[node name="Light6" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.300, 6.520, 26.000)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 6.5
+omni_range = 18.0
+omni_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 160.0
+distance_fade_length = 40.0
+
+[node name="Lamp7" parent="Lamps" instance=ExtResource("lamp_model")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.90, 1.00, 26.00)
+
+[node name="Bowl7" type="MeshInstance3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.300, 6.770, 26.000)
+mesh = SubResource("bowl")
+
+[node name="Light7" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.300, 6.520, 26.000)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 6.5
+omni_range = 18.0
+omni_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 160.0
+distance_fade_length = 40.0
+
+[node name="ShelterLight" type="OmniLight3D" parent="NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.65, 3.60, -6.00)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 2.2
+omni_range = 7.0
 
 [node name="Markers" type="Node3D" parent="."]
 

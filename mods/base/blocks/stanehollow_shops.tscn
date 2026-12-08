@@ -94,6 +94,10 @@ omni_range = 10.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, -37.5)
 script = ExtResource("lamp")
 
+[node name="LampStreet" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.5, 0, -37.5)
+script = ExtResource("lamp")
+
 [node name="Things" type="Node3D" parent="."]
 
 [node name="CoopShelf1" type="Node3D" parent="Things"]

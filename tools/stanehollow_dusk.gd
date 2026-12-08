@@ -21,6 +21,7 @@ extends Node
 
 const ROW := [Vector2i(71, 53), Vector2i(72, 53), Vector2i(70, 54), Vector2i(73, 54), Vector2i(73, 55), Vector2i(71, 56), Vector2i(72, 56)]
 const CROSS := [Vector2i(71, 54), Vector2i(72, 54), Vector2i(71, 55), Vector2i(72, 55)]
+const CROSS_AT := Vector2(7150.0, 5450.0)     # where the two streets meet
 const FARM := Vector2i(70, 55)
 const SCENES := {   # the block on each square, for counting the NightGlass its scene holds
 	"base:stone_row": "res://mods/base/blocks/stone_row.tscn",
@@ -110,8 +111,15 @@ func run(m: Node) -> void:
 			for p in city.cell_at(k)["block"].get("lamps", []):
 				p[0] = signf(float(p[0])) * 40.0
 				p[1] = signf(float(p[1])) * 40.0
-		lamps.append(city.lamp_spots(k)[1].size() if city.cells.has(k) else 0)
-	_say(lamps == [1, 1, 1, 1], "the cross has its four lamps, one on each centre square: %s" % str(lamps))
+		# (item 217 gave each centre square a second lamp, out along its street: only the one by the cross is counted)
+		var by_cross := 0
+		if city.cells.has(k):
+			var o: Vector3 = city.origin(k)
+			for xf: Transform3D in city.lamp_spots(k)[1]:
+				if Vector2(o.x + xf.origin.x, o.z + xf.origin.z).distance_to(CROSS_AT) < 20.0:
+					by_cross += 1
+		lamps.append(by_cross)
+	_say(lamps == [1, 1, 1, 1], "the cross has its four lamps, one on each centre square within 20 m of the cross: %s" % str(lamps))
 	_end()
 
 

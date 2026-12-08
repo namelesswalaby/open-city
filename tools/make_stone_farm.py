@@ -27,7 +27,8 @@ The fields: no street passes the corner squares ("roads": false), so a field is 
 walled round, its gateway in the middle of its south wall (towards the town on the north corners;
 the south corners are turned half round), a stile in the north wall, a field barn in its north-east
 part with its doorway to the south.
-No lamps ("lamps only at the cross"), "pavement_ring": false, "roads": false.
+One lamp, a lantern by the farm's gateway onto Quarry Road (FARM_LAMP; item 217, 2026-12-07: "there aren't any
+street lights here"); the fields none. "pavement_ring": false, "roads": false.
 """
 import os
 
@@ -48,7 +49,8 @@ GARDEN_GATE_X = -22.5                  # the garden's gateway, before the door
 YARD = (-10.0, 30.0, -40.0, 0.0)       # the yard's walls: west x, east x, north z, south z
 YARD_GATE_X = 12.5                     # the field gateway in the yard's north wall
 STILE_X = -2.5                         # the stile in the yard's south wall
-BARN = (12.5, 0, -10.0)                # the barn's front middle (BACK: its doorway faces the gateway; it runs to z -1)
+FARM_LAMP = (16.5, -38.0)              # a lantern just inside the yard, east of its gateway, its arm over the wall to the road (item 217)
+BARN = (12.5, 0, -10.0)               # the barn's front middle (BACK: its doorway faces the gateway; it runs to z -1)
 
 # --- The field.
 FIELD = 42.5                           # the field's walls, this far from the middle each way
@@ -102,7 +104,7 @@ FIELD_PROPS = [
 
 def header(w, name, title, about, models):
     w('[gd_scene format=3]\n')
-    for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")):
+    for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd"), ("lamp", "res://core/blocks/lamp.gd")):
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
     w(night_glass_tscn.EXT)
     for rid, model in models:
@@ -164,6 +166,10 @@ def main():
     w('light_color = Color(1, 0.86, 0.62, 1)')
     w('light_energy = 1.0')
     w('omni_range = 10.0\n')
+    w('[node name="Lamps" type="Node3D" parent="."]\n')         # (item 217: the farm's lantern by its gateway lights Quarry Road)
+    w('[node name="LampGate" type="Node3D" parent="Lamps"]')
+    w('transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, 0, %s)' % FARM_LAMP)
+    w('script = ExtResource("lamp")\n')
     tail(w, farm_walls(), FARM_PROPS)
     print("wrote %s (%d wall pieces, %d things)" % (save("stone_farm", s), len(farm_walls()), len(FARM_PROPS)))
 

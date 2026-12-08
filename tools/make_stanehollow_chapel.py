@@ -37,7 +37,8 @@ STONES = (-27.5, 0, GATE_Z)            # the headstones' zero: the middle of the
 STILE_X = -17.5                        # the stile in the south wall, east of the chapel
 GARDEN = (-15.0, 0.0, 15.0)            # the manse's garden: west x (the graveyard's east wall), east x, north z
 GARDEN_S = 35.0
-LAMP = (-37.5, 37.5)                   # off the paving: at 40 J6 (core/square.gd, kept_off_way) took it away, and the cross had no lamps (Windows 112)
+STREET_LAMP = (-37.5, -12.5)           # item 217 ("there aren't any street lights here"): halfway up the north street's arm, the arm west over it
+LAMP = (-37.5, 37.5)                 # off the paving: at 40 J6 (core/square.gd, kept_off_way) took it away, and the cross had no lamps (Windows 112)
 PIECE = 5.0
 
 
@@ -125,6 +126,9 @@ def main():
     w('[node name="Lamps" type="Node3D" parent="."]\n')
     w('[node name="LampCross" type="Node3D" parent="Lamps"]')
     w('transform = ' + ID % (LAMP[0], 0, LAMP[1]))
+    w('script = ExtResource("lamp")\n')
+    w('[node name="LampStreet" type="Node3D" parent="Lamps"]')       # (item 217: one more up the north street, its arm over it)
+    w('transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %s, 0, %s)' % STREET_LAMP)   # (the arm, +z, turned to -x; rows)
     w('script = ExtResource("lamp")\n')
     w('[node name="Things" type="Node3D" parent="."]\n')
     for name, thing, xf, x, y, z in PROPS:

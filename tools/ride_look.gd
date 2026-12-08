@@ -9,6 +9,7 @@ extends Node
 ## Saves .test/<out>/<place>_<view>_<hour>.png and prints RIDESHOT lines. No verdicts: the checks
 ## for what the pictures showed are in --ridecheck (tools/ride_check.gd).
 
+const RideLights := preload("res://core/ride_lights.gd")
 const PLACES := [
 	{"name": "metro_tunnel", "line": "ditch_line", "at": 82},    # (run points: the box is 54 to 98, South Ditch at 65)
 	{"name": "metro_open", "line": "ditch_line", "at": 30},
@@ -113,19 +114,27 @@ func _shots(place: String, body: Node3D, views: Array, me: Node3D) -> void:
 		Rules.set_value("base:time_of_day", hour)
 		lit_bus = body if "lights_on" in body else null
 		night = hour >= 19.0 or hour < 6.0      # (a bus in service has its lights on at night; a parked one is dark: held on here, after its own step)
-		for v: Array in views:
-			var from: Vector3 = body.global_transform * (v[1] as Vector3)
-			var to: Vector3 = body.global_transform * (v[2] as Vector3)
-			me.position = main.ground(Vector3(from.x, 1.0, from.z))
-			me.velocity = Vector3.ZERO
-			main.city.refresh()
-			cam.look_at_from_position(from, to, Vector3.UP)
-			cam.current = true
-			await _wait(2.5)
-			await RenderingServer.frame_post_draw
-			var file := "%s_%s_%02d" % [place, v[0], int(hour)]
-			get_viewport().get_texture().get_image().save_png(dir.path_join(file + ".png"))
-			print("RIDESHOT ", file)
+		# (item 217: a train's car at night dims while it runs and comes up while it stands at a station,
+		# core/ride_lights.gd; stood still here, it is shown both ways)
+		var modes: Array = [["", -1]]
+		if night and body.get_node_or_null("RideLights") != null:
+			modes = [["_station", 1], ["_running", 0]]
+		for mode: Array in modes:
+			RideLights.standing_test = int(mode[1])
+			for v: Array in views:
+				var from: Vector3 = body.global_transform * (v[1] as Vector3)
+				var to: Vector3 = body.global_transform * (v[2] as Vector3)
+				me.position = main.ground(Vector3(from.x, 1.0, from.z))
+				me.velocity = Vector3.ZERO
+				main.city.refresh()
+				cam.look_at_from_position(from, to, Vector3.UP)
+				cam.current = true
+				await _wait(2.5 if mode[1] < 0 else 4.0)
+				await RenderingServer.frame_post_draw
+				var file := "%s_%s_%02d%s" % [place, v[0], int(hour), mode[0]]
+				get_viewport().get_texture().get_image().save_png(dir.path_join(file + ".png"))
+				print("RIDESHOT ", file)
+		RideLights.standing_test = -1
 
 
 ## The vehicle's meshes' box in its own space.

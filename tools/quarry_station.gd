@@ -33,6 +33,11 @@ extends Node
 ##             TOWN_WALK metres: the cross a few minutes' walk from the train
 ##   town_lit  the station's lamps (core/blocks/night_light.gd lights) light the way: one within LIT_GAP m of
 ##             every 10 m of the walk north of the village's edge (the village's own lamps light the rest)
+## Item 217 (walaby and a playtester at night, 2026-12-07: "there aren't any street lights here"; "your train
+## station needs to be lit better"):
+##   halt_lit    the halt has at least 6 lights, and every 14 m along both platforms is within HALT_GAP m of one
+##   village_lit every 10 m of the village's two streets within VILLAGE_GAP m of a lamp (_village_lit);
+##               --quarrystation-break=dark counts only the cross's four, the village as it was: it FAILS
 ## With a window (not --headless) it also saves pictures to .test/quarry_station/.
 ## Ends with QUARRY_STATION: PASS or QUARRY_STATION: FAIL.
 
@@ -43,6 +48,9 @@ const CROSS := Vector2(7150.0, 5450.0)     # Stanehollow's cross, where its two 
 const EDGE_Z := 5250.0                     # the village's north edge (its squares' and their lamp ring's)
 const TOWN_WALK := 520.0                   # the cross to the train, metres on foot at most (about 6 minutes at a walk)
 const LIT_GAP := 22.0
+const HALT_GAP := 13.0                     # item 217: every point of the halt's platforms this near a light
+const VILLAGE_GAP := 34.0                  # item 217: every 10 m of the village's streets this near a lamp (a village's, fewer than the city's)
+const VILLAGE_LAMPS := 16
 
 var main: Node
 var failed: Array = []
@@ -101,6 +109,21 @@ func run(m: Node) -> void:
 		_end()
 		return
 	var drift := node.get_node_or_null("Drift") as Node3D
+	# halt_lit (item 217): the halt lit as a works is
+	var halt_lights: Array = []
+	for l in node.find_children("*", "OmniLight3D", true, false):
+		halt_lights.append((l as Node3D).global_position)
+	var halt_dark: Array = []
+	for side in [5.7, -5.7]:
+		for lz in [-28.0, -14.0, 0.0, 14.0, 28.0]:
+			var pw: Vector3 = xf * Vector3(side, 1.0, lz)
+			var near := 1e9
+			for lp: Vector3 in halt_lights:
+				near = minf(near, lp.distance_to(pw))
+			if near > HALT_GAP:
+				halt_dark.append("(%.1f, %.0f) %.0f m" % [side, lz, near])
+	_verdict("halt_lit", halt_lights.size() >= 6 and halt_dark.is_empty(), "%d lights; 10 points along both platforms %s" % [
+		halt_lights.size(), ("each within %.0f m of one" % HALT_GAP) if halt_dark.is_empty() else "DARK at " + "; ".join(halt_dark)])
 	if OS.get_cmdline_user_args().has("--quarrystation-break=gone"):
 		node.get_parent().remove_child(node)
 		node.queue_free()
@@ -162,6 +185,9 @@ func run(m: Node) -> void:
 
 	# the village's station (item 207)
 	await _town(lines, city, space)
+
+	# the village's own streets lit (item 217)
+	_village_lit(city)
 
 	if DisplayServer.get_name() != "headless" and node.is_inside_tree():
 		await _pictures(xf)
@@ -479,6 +505,49 @@ func _pictures(xf: Transform3D) -> void:
 	for c in hud:
 		c.visible = true
 	cam.queue_free()
+
+
+## village_lit (item 217): every 10 m of the village's two streets, from end to end, within VILLAGE_GAP m
+## of one of its lamps, as the map stands them (city.lamp_spots: the lot lamps each block scene carries,
+## after J6 has taken off any on the paving); and the village has at least VILLAGE_LAMPS of them. Worked
+## out from the map alone. With --quarrystation-break=dark only the four by the cross are counted (the
+## village as it was before item 217): it must FAIL.
+func _village_lit(city: Node) -> void:
+	var spots: Array = []
+	for kx in range(70, 74):
+		for ky in range(53, 57):
+			var k := Vector2i(kx, ky)
+			if not city.cells.has(k):
+				continue
+			var o: Vector3 = city.origin(k)
+			var both: Array = city.lamp_spots(k)
+			for xf: Transform3D in both[0] + both[1]:
+				spots.append(Vector2(o.x + xf.origin.x, o.z + xf.origin.z))
+	if OS.get_cmdline_user_args().has("--quarrystation-break=dark"):
+		spots = spots.filter(func(p: Vector2) -> bool: return p.distance_to(CROSS) < 20.0)
+	var asked := 0
+	var dark: Array = []
+	var worst := 0.0
+	for w: Dictionary in main.map.get("ways", []):
+		if not str(w.get("name", "")) in ["quarry_town_street_ew", "quarry_town_street_ns"]:
+			continue
+		var run: Array = w["run"]
+		for i in run.size() - 1:
+			var a := Vector2(float(run[i][0]), float(run[i][1]))
+			var b := Vector2(float(run[i + 1][0]), float(run[i + 1][1]))
+			var n := maxi(1, int(a.distance_to(b) / 10.0))
+			for j in n + 1:
+				var p := a.lerp(b, float(j) / n)
+				asked += 1
+				var near := 1e9
+				for s: Vector2 in spots:
+					near = minf(near, s.distance_to(p))
+				worst = maxf(worst, near)
+				if near > VILLAGE_GAP and dark.size() < 4:
+					dark.append("(%.0f, %.0f) %.0f m" % [p.x, p.y, near])
+	_verdict("village_lit", spots.size() >= VILLAGE_LAMPS and asked >= 70 and dark.is_empty(),
+		"%d lamps on the village's squares; %d points along its two streets, the farthest %.0f m from a lamp%s" % [
+		spots.size(), asked, worst, ("" if dark.is_empty() else "; DARK at " + "; ".join(dark))])
 
 
 ## A collider named by its last three nodes (a block's "solid" alone says nothing).

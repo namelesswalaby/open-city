@@ -34,7 +34,11 @@ RAMP_L = 10.0                   # art/stanehollow_station.py
 LAMP_SIDE = 9.6                 # the road's lamps: this far east of its middle, on the pavement (main_street: kerb at 7.0, lot edge 11.0)
 LAMP_EVERY = 32.0               # ...and this far apart, from the station down to the village's edge
 LAMP_LIGHT = (0.0, 5.72, 1.6)   # art/data/lamp_post.json: the light under the bowl, the arm to +z
-PLATFORM_LAMPS = (-22.0, 22.0)  # a lamp at the back of each platform this far along it (and one at the ramp's head)
+PLATFORM_LAMPS = (-27.0, -9.0, 9.0, 27.0)  # a lamp at the back of each platform this far along it (and one at the ramp's foot)
+# How bright the lamps are (item 217, walaby and a playtester at night, 2026-12-07: "your train station needs to be lit
+# better"): at 1.6 they were a third of a street lamp's 7.0 (core/square.gd, _hang_light) and the platforms lay dark between.
+LAMP_ENERGY, LAMP_RANGE = 5.5, 16.0
+SHELTER_LIGHT = (2.6, 2.2, 7.0)  # a lamp under the shelter's roof: its height over the platform, energy, range
 
 
 def read_map():
@@ -70,7 +74,9 @@ def yaw_xf(dx, dz, x, y, z):
     """A Transform3D whose +z points along (dx, dz) (station space), y up, at (x, y, z)."""
     L = math.hypot(dx, dz)
     ax, az = dx / L, dz / L
-    return "Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)" % (az, -ax, ax, az, x, y, z)
+    # (A scene's Transform3D is written by the basis's rows, so +z = (ax, 0, az) is the third column. Until item 217 this
+    # wrote the columns, and every post's arm pointed away from its own light and bowl.)
+    return "Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)" % (az, ax, -ax, az, x, y, z)
 
 
 def main():
@@ -156,12 +162,20 @@ def main():
         put('[node name="Light%d" type="OmniLight3D" parent="NightLights"]' % n)
         put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.3f, %.3f, %.3f)' % (lx, ly - 0.2, lz))
         put('light_color = Color(1, 0.82, 0.55, 1)')
-        put('light_energy = 1.6')
-        put('omni_range = 14.0')
+        put('light_energy = %.1f' % LAMP_ENERGY)
+        put('omni_range = %.1f' % LAMP_RANGE)
         put('omni_attenuation = 1.2')
         put('distance_fade_enabled = true')
         put('distance_fade_begin = 160.0')
         put('distance_fade_length = 40.0\n')
+    put('[node name="ShelterLight" type="OmniLight3D" parent="NightLights"]')     # (item 217: the shelter's own lamp, under its roof)
+    put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.2f, %.2f, %.2f)' % (-(EDGE + SHELTER_IN + 0.85), PLAT_TOP + SHELTER_LIGHT[0], SHELTER_Z))
+    put('light_color = Color(1, 0.82, 0.55, 1)')
+    put('light_energy = %.1f' % SHELTER_LIGHT[1])
+    put('omni_range = %.1f' % SHELTER_LIGHT[2])
+    put('distance_fade_enabled = true')
+    put('distance_fade_begin = 120.0')
+    put('distance_fade_length = 30.0\n')
     put('[node name="Markers" type="Node3D" parent="."]\n')
     put('[node name="PlatformRight" type="Node3D" parent="Markers"]')
     put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.2f, %.2f, 0)' % (EDGE, PLAT_TOP))

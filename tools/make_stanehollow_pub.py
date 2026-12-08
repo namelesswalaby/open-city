@@ -39,7 +39,8 @@ GATE_Z = 18.5                          # the gateway in the east wall
 STILE_Z = 13.5                         # the stile in the west wall
 GARDEN_N = 14.0                        # the cottages' gardens' north wall
 GARDEN_W = -20.0                       # ...and their west wall
-LAMP = (37.5, 37.5, 0)                 # off the paving: at 40 J6 (core/square.gd, kept_off_way) took it away, and the cross had no lamps (Windows 112)
+STREET_LAMP = (-25.0, 37.5)            # item 217 ("there aren't any street lights here"): along the west arm of the street, the arm over it
+LAMP = (37.5, 37.5, 0)               # off the paving: at 40 J6 (core/square.gd, kept_off_way) took it away, and the cross had no lamps (Windows 112)
 PIECE = 5.0
 
 
@@ -133,6 +134,9 @@ def main():
     w('[node name="Lamps" type="Node3D" parent="."]\n')
     w('[node name="LampCross" type="Node3D" parent="Lamps"]')
     w('transform = ' + ID % (LAMP[0], 0, LAMP[1]))
+    w('script = ExtResource("lamp")\n')
+    w('[node name="LampStreet" type="Node3D" parent="Lamps"]')       # (item 217: one more down Quarry Road, its arm over it)
+    w('transform = ' + ID % (STREET_LAMP[0], 0, STREET_LAMP[1]))
     w('script = ExtResource("lamp")\n')
     w('[node name="Things" type="Node3D" parent="."]\n')
     for name, thing, xf, x, y, z in PROPS:

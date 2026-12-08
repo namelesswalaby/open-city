@@ -83,7 +83,7 @@ func run(m: Node) -> void:
 	var builds := _buildings(farm)
 	_say(builds.has("Farmhouse") and builds.has("Barn") and builds.size() == 2, "F1 the buildings (level ground and a far box each) are the farmhouse and the barn: %s" % ", ".join(builds.keys()))
 	_say(builds.has("Barn") and bool(builds["Barn"].get("walk_in", false)), "F1 the barn is a walk-in building")
-	_say(farm.get("pavement_ring", true) == false and farm.get("lamps", []).size() == 0, "F1 no pavement ring and no lamp (lamps only at the cross): %d lamps" % farm.get("lamps", []).size())
+	_say(farm.get("pavement_ring", true) == false and farm.get("lamps", []).size() == 1, "F1 no pavement ring and one lamp, by the gateway onto the road (item 217): %d lamps" % farm.get("lamps", []).size())
 	_things(farm, "F1", 5)
 	var fc: Dictionary = cells.get("70,55", {})
 	_say(str(fc.get("block", "")) == "base:stone_farm" and int(fc.get("turn", 0)) == 0, "F1 the base map's square [70, 55] holds base:stone_farm, unturned: %s" % fc)

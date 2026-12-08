@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_cottage.glb" id="cottage"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_cottage_open.glb" id="open"]
@@ -295,6 +296,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.0, 2.2, -30.8)
 light_color = Color(1, 0.86, 0.66, 1)
 light_energy = 1.0
 omni_range = 5.0
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="LampStreet" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 25.0, 0, -37.5)
+script = ExtResource("lamp")
 
 [node name="Things" type="Node3D" parent="."]
 

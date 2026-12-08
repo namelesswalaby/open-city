@@ -50,6 +50,10 @@ COOP = (-24.0, 0, -34.0)
 POST_OFFICE = (-8.0, 0, -34.0)
 SHOP_COTTAGES = [(4.0, 0, -34.0), (10.0, 0, -34.0)]
 GARDENS = (1.0, 16.0, -14.0)           # the cottages' gardens: west x, east x, back z (from the fronts' backs)
+# item 217 (walaby and a playtester at night, 2026-12-07: "there aren't any street lights here"): one more lamp each,
+# along the street arm it fronts, halfway out: x, z, and the basis's rows round the upright (the arm, +z, over the street).
+WORKS_STREET_LAMP = (37.5, 12.5, "0, 0, 1, 0, 1, 0, -1", "0")        # the south arm of the north-south street, the arm east
+SHOPS_STREET_LAMP = (12.5, -37.5, "-1, 0, 0, 0, 1, 0, 0", "-1")       # the east arm of Quarry Road, the arm north
 SHOPS_LAMP = (-37.5, -37.5)            # (the same)
 
 
@@ -97,7 +101,7 @@ SHOPS_PROPS = [
 ]
 
 
-def write(name, title, about, models, buildings, walls, room_lights, lamp, props):
+def write(name, title, about, models, buildings, walls, room_lights, lamp, props, street_lamp=None):
     s = []
     w = s.append
     w('[gd_scene format=3]\n')
@@ -148,6 +152,10 @@ def write(name, title, about, models, buildings, walls, room_lights, lamp, props
     w('[node name="LampCross" type="Node3D" parent="Lamps"]')
     w('transform = ' + ID % (lamp[0], 0, lamp[1]))
     w('script = ExtResource("lamp")\n')
+    if street_lamp:                     # (item 217: one more along its street, its arm over it)
+        w('[node name="LampStreet" type="Node3D" parent="Lamps"]')
+        w('transform = Transform3D(%s, 0, %s, %s, 0, %s)' % (street_lamp[2], street_lamp[3], street_lamp[0], street_lamp[1]))
+        w('script = ExtResource("lamp")\n')
     w('[node name="Things" type="Node3D" parent="."]\n')
     for node, thing, xf, x, y, z in props:
         w('[node name="%s" type="Node3D" parent="Things"]' % node)
@@ -165,13 +173,13 @@ def main():
           "Stanehollow, [71, 55]: the quarry company's office with its clock, the institute hall, a mason's yard (DEVLOG Windows 84, Part 3).",
           [("office", "stone_office"), ("hall", "stone_hall"), ("shed", "mason_shed"), ("stones", "mason_stones")],
           [("Office", "office", OFFICE, 8.6, False), ("Hall", "hall", HALL, 9.3, False)],
-          works_walls(), [], WORKS_LAMP, WORKS_PROPS)
+          works_walls(), [], WORKS_LAMP, WORKS_PROPS, WORKS_STREET_LAMP)
     write("stanehollow_shops", "The Co-op",
           "Stanehollow, [72, 55]: the co-op store (walked into), the post office, two cottages (DEVLOG Windows 84, Part 3).",
           [("coop", "stone_coop"), ("post", "stone_post_office"), ("cottage", "stone_cottage")],
           [("Coop", "coop", COOP, 7.5, True), ("PostOffice", "post", POST_OFFICE, 7.8, False)]
           + [("Cottage%d" % (i + 1), "cottage", at, 7.1, False) for i, at in enumerate(SHOP_COTTAGES)],
-          shops_walls(), [("RoomLightCoop", (COOP[0], 3.2, COOP[2] + 5.0))], SHOPS_LAMP, SHOPS_PROPS)
+          shops_walls(), [("RoomLightCoop", (COOP[0], 3.2, COOP[2] + 5.0))], SHOPS_LAMP, SHOPS_PROPS, SHOPS_STREET_LAMP)
 
 
 if __name__ == "__main__":

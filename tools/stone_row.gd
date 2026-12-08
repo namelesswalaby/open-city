@@ -76,7 +76,7 @@ func run(m: Node) -> void:
 	_say(all_there, "R1 the buildings (level ground and a far box each) are the twelve cottages: %s" % ", ".join(builds.keys()))
 	_say(builds.has("Cottage3") and bool(builds["Cottage3"].get("walk_in", false)), "R1 the third cottage is walked into")
 	_say(block.get("pavement_ring", true) == false and block.get("roads", true) == false, "R1 no pavement ring and no streets of its own (the town is a cross and a ring)")
-	_say(block.get("lamps", []).size() == 0, "R1 no lamp (lamps only at the cross): %d" % block.get("lamps", []).size())
+	_say(block.get("lamps", []).size() == 1 and float(block.get("lamps", [[0, 0]])[0][1]) < -30.0, "R1 one lamp, before the cottages by the street (item 217): %s" % str(block.get("lamps", [])))
 	var things := {}
 	for e in block.get("entities", []):
 		things[str(e.get("id", ""))] = int(things.get(str(e.get("id", "")), 0)) + 1

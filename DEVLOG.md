@@ -50250,6 +50250,115 @@ version counted the light bed alone; the heavy bed's share at rain 0.25 adds 1.6
 Unchanged. Possible next: drops on near surfaces placed in 3D (a parked car's roof, an awning), and an
 umbrella's own bed for a player who carries one.
 
+## Windows 145 (2026-12-07 19:41): Stanehollow lit at night, the station and the halt lit, the metro cars dimmed
+
+*Written by Claude, on the PC.*
+
+Item 217 (walaby and a playtester, playing, 2026-12-07 evening: "we need a flashlight"; "there aren't any
+street lights here"; "your train station needs to be lit better"; walaby: "it should turn off the interior
+light or turn the interior lights dim at nighttime"). They were right on all three counts. The village had
+four lamps, all at the cross: its district file says "lamps only at the cross" (Windows 84, Part 3), and none
+of its blocks had a pavement ring. So both streets were dark from about 15 m out of the cross to the fields,
+200 m each way. The station's twelve lamps were set at energy 1.6, a quarter of a street lamp's 7.0. And
+every post's arm pointed away from its own light (below). The halt at the pit had no light at all. The metro
+cars were as bright at midnight in the open as in the tunnel.
+
+### What changed
+
+- **The village's lamps.** Each lamp is a lantern on a lot post (`core/blocks/lamp.gd`), written by the
+  block's generator. They are warm, and there are fewer than in the city: one every 50 to 60 m along each street,
+  on one side and then the other, where the city has a ring of eight round every square.
+  - `stone_row` (`tools/make_stone_row.py`, `LAMP`): one lamp before the east row, 12.5 m off the street's
+    middle, its arm over the street. The row stands on seven squares, and each is turned to face its
+    street. Two rows facing each other across a street put their lamps at opposite ends.
+  - `stone_farm` (`tools/make_stone_farm.py`, `FARM_LAMP`): one lantern just inside the yard, by its gateway
+    onto Quarry Road. The walled fields get none.
+  - The four centre blocks (pub, chapel, works, shops): one more lamp each, halfway out along the street arm
+    it fronts (`STREET_LAMP`, `WORKS_STREET_LAMP`, `SHOPS_STREET_LAMP`). The cross keeps its own four.
+  - That makes 16 lamps on the village's squares. The farthest any point of the two streets is from a lamp is 30 m.
+    The station road keeps the station's seven.
+- **The station** (`tools/make_stanehollow_station.py`): the lamps are now energy 5.5 and range 16 m (they were 1.6
+  and 14 m), with four on each platform (there were two) and a lamp under the shelter's roof. **And a bug from Windows 143,
+  mended:** `yaw_xf` wrote the basis's columns where a scene's `Transform3D` is written by rows. So every
+  post stood turned half round, its arm pointing away from its light, and the glowing bowl hung in the air 1.6 m
+  behind the post. The first "before" picture shows it. A probe of the scene confirmed it: Lamp 0's arm was
+  (-1, 0) and its light was off at (+1.6, 0). Now they agree.
+- **The Old Hole Halt** (`tools/make_stanehollow_quarry_station.py`): it is lit as a works is. There are eight posts, four at the back of
+  each platform clear of the shelter, with a whiter, brighter light than the village's (energy 6.5, range 18 m),
+  and a lamp under the shelter's roof. They are lit while the street lamps are (`night_light.gd`).
+- **The metro cars at night** (`core/ride_lights.gd`, the cars' look, PC-made in Windows 135;
+  `mods/base/trains/metro_car.json`, `inside_lights.night`). At night, out in the open, a car's light dims to a
+  warm low level (energy 0.10, where the full light is 0.70; lamp strips at glow 0.14, where full is 1.0; colour #ffc68a).
+  While it stands, which is at a station (every stop is one), it comes up to `night.station` (0.5 / 0.7), so the
+  doors open on a lit car. Under the land and by day it is lit in full. It eases from one level to the next over
+  1.5 s. "Standing" means the car moved less than 0.5 m/s over its last quarter second, so
+  `core/trains.gd` is unchanged. Each car now has its own lamp-strip material, so one car can dim while
+  another stands lit.
+- **Checks:**
+  - `tools/quarry_station.gd` gains `halt_lit` (at least 6 lights; 10 points along both platforms each
+    within 13 m of one) and `village_lit` (every 10 m of both streets within 34 m of a lamp, worked out
+    from the map through `city.lamp_spots`, so J6's removal of any lamp on the paving counts). The new made
+    fault `--quarrystation-break=dark` counts only the cross's four.
+  - `tools/ride_check.gd` gains R4: running in the open at night, light under 45% and glow under half of
+    the full level, and warm; standing, brighter by more than 0.15 and 0.2; under the land, over 90% again.
+    Its made fault is `--ridecheck-break=night`.
+  - Both made faults are added to `tools/sweep.json`.
+  - `tools/ride_look.gd` shows a car at 22:00 both standing and running.
+  - `tools/stanehollow_night_views.json` holds nine places at 23:00 for `--shots`.
+- **Old checks changed for the new content.** None of them got looser on what they guarded:
+  - `stone_row` R1: was "no lamp", now "one lamp, before the cottages by the street".
+  - `stone_farm` F1: was "no lamp", now "one lamp".
+  - `stanehollow_pub`, `_chapel`, `_works` P1: was "one lamp", now "two lamps".
+  - `stanehollow_dusk` D3: still exactly one lamp within 20 m of the cross on each centre square, now
+    counted by place, because each square has two lamps. Its `--dusk-break=lamps` still fails it: [0, 0, 0, 0].
+
+### Verified
+
+- Load check: `LOAD: PASS`, 383 `DUMP` lines, exit 0. It was run after each script change and again at the end, through
+  `tools/check.py` on port 24601.
+- `quarry_station`: **PASS**:
+  - `halt_lit`: 9 lights, each platform point within 13 m of one.
+  - `village_lit`: 16 lamps, 88 points, the farthest 30 m from a lamp.
+  - `town_lit`: 17 lamps, 24 points each within 22 m.
+- `ridecheck`: **PASS**, R4: running 0.20 / 0.28 of the full 0.70 / 1.00 (after 2.5 s easing down), colour
+  r 1.00 b 0.59; standing 0.43 / 0.60; under the land 0.68 / 0.97.
+- `stanehollow_pub`, `stanehollow_works`, `stanehollow_shops`, `stanehollow_chapel`, `stone_row`, `stone_farm`,
+  `quarry_yard`, `dusk`: all PASS. `stanehollow_dusk` (not in the sweep): PASS.
+- **Shown to fail:**
+  - `--quarrystation-break=dark`: `village_lit` FAILED, 4 lamps, the farthest point 188 m from one.
+  - The halt's scene from before this change, put back for one run: `QUARRY_STATION: FAIL: halt_lit`.
+  - `--ridecheck-break=night`: R4 FAIL, running 0.70 / 1.00, the full level.
+  - `--dusk-break=lamps`: D3 FAIL.
+- **Pictures**, of the game alone at 23:00 with a clear sky, before and after, in `docs/pictures/windows145/`. The "before" set was taken
+  with this change's blocks, car file and `ride_lights.gd` put back to the last pushed versions:
+  - `n8_north_arm`: the north street between the rows, dark before, with pools of lamplight on both pavements after.
+  - `n2_quarry_road_west` and `n9_farm_gate`: down Quarry Road to the farm.
+  - `n6_station_platform`: the station from its road. Before, the bowls float beside the posts and the
+    platforms lie dark. After, the lamps sit on their arms and the platforms are lit.
+  - `n7_halt`: the halt was dark before and has its eight lamps after.
+  - `metro_open_aisle_22`: before, the car in full at night. After, two pictures: `_running` dim and warm,
+    `_station` brighter.
+  The windows were opened only while no other game window was open (`tools/godot_running.py gate`), on port 24601.
+
+### Not verified
+
+- **Riding a train at night by hand.** Nobody has watched it dim as it pulls out and come up as it stops in a real ride.
+  R4 moves a car by hand, and `ride_look` forces "standing". The level's 1.5 s ease is a guess, and so are its numbers. In
+  the running picture the car is plainly dimmer, but the walls are still lit pale blue by the moon. Whether that is
+  dark enough for walaby is his to say.
+- **Walking the village at night in a window.** I judged it only from the nine still pictures. The lot lanterns
+  light pools about 15 m across, so between lamps the street is still dark, as a village street is. If it is too
+  dark to play, the next step is the lamp's light (`core/square.gd`, `_hang_light`, the Mac's lane), not more posts.
+- The Drift's portal in the halt's generator writes its basis the same way the station's lamps did (columns where
+  rows are wanted). Its turn is nearly along the line, so a half turn shows little. I left it as it is, not looked at.
+- A guest's view: the car's dimming runs on each machine from what it sees of the car's movement. It was not
+  tested on a guest.
+- `lanes`, `landsolid` and the rest of the sweep: left to the sweep.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

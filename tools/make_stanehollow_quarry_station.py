@@ -25,7 +25,11 @@ LINE, STATION, PIT = "quarry_line", "stanehollow_quarry", "stanehollow_quarry"
 EDGE = 4.2                      # a platform's edge from the line's middle (the kind's stand_in, two tracks 3.6 apart)
 SHELTER_IN = 0.6                # the shelter's open front, back from the platform's edge
 SHELTER_Z = -6.0                # its middle along the platform
-BOARD_ON = 1.85                 # the board on the shelter's back wall, inside: this far behind its open front
+HALT_LAMPS = (-28.0, -12.0, 9.0, 26.0)  # item 217: a lamp at the back of each platform this far along it (clear of the shelter, -10.5 to -1.5)
+HALT_GLOW = ("1", "0.9", "0.74")  # a works' light: whiter than the village's
+HALT_ENERGY, HALT_RANGE = 6.5, 18.0
+LAMP_LIGHT = (0.0, 5.72, 1.6)   # art/data/lamp_post.json: the light under the bowl, the arm to +z
+BOARD_ON = 1.85                # the board on the shelter's back wall, inside: this far behind its open front
 
 
 def art_numbers():
@@ -97,7 +101,12 @@ def main():
     put('[ext_resource type="Script" path="res://core/blocks/cover.gd" id="cover"]')
     put('[ext_resource type="PackedScene" path="res://mods/base/models/quarry_platform.glb" id="platform_model"]')
     put('[ext_resource type="PackedScene" path="res://mods/base/models/quarry_shelter.glb" id="shelter_model"]')
+    put('[ext_resource type="Script" path="res://core/blocks/night_light.gd" id="night"]')
+    put('[ext_resource type="PackedScene" path="res://mods/base/models/lamp_post.glb" id="lamp_model"]')
     put('[ext_resource type="PackedScene" path="res://mods/base/models/drift_portal.glb" id="portal_model"]\n')
+    put('[sub_resource type="SphereMesh" id="bowl"]')
+    put('radius = 0.2')
+    put('height = 0.3\n')
     put('[node name="stanehollow_quarry_station" type="Node3D"]')
     put('metadata/_about = "Stanehollow Quarry, the metro quarry branch\'s station on the Old Hole\'s station bench (DEVLOG Iteration 228, Part 5; '
         'Windows 84, Parts 2 and 3; the PC\'s item 66). Stood by core/lines.gd on the line at the station\'s place: zero on the rail\'s floor, '
@@ -114,6 +123,40 @@ def main():
     put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.2f, %.2f, %.2f)\n' % (EDGE + SHELTER_IN, top, SHELTER_Z))
     put('[node name="Drift" parent="." instance=ExtResource("portal_model")]')
     put('transform = ' + portal_xf + '\n')
+    # The halt's lamps, lit as a works is (item 217, walaby and a playtester at night, 2026-12-07: "we need a flashlight"):
+    # posts at the back of both platforms, their arms over the edge, a whiter, brighter light than the village's.
+    put('[node name="Lamps" type="Node3D" parent="."]\n')
+    put('[node name="NightLights" type="Node3D" parent="."]')
+    put('script = ExtResource("night")')
+    put('glow = Color(%s, %s, %s, 1)' % HALT_GLOW)
+    put('metadata/_about = "The halt\'s lamps, lit while the street lamps are: a light and a glowing bowl under each post\'s head."\n')
+    n = 0
+    for zl in HALT_LAMPS:
+        for side in (-1, 1):
+            xl = side * (EDGE + w - 0.3)
+            ux = -side                          # the arm over the platform, towards the line
+            put('[node name="Lamp%d" parent="Lamps" instance=ExtResource("lamp_model")]' % n)
+            # (rows: +z, the arm, along x by ux)
+            put('transform = Transform3D(0, 0, %d, 0, 1, 0, %d, 0, 0, %.2f, %.2f, %.2f)\n' % (ux, -ux, xl, top, zl))
+            lx, ly = xl + ux * LAMP_LIGHT[2], top + LAMP_LIGHT[1]
+            put('[node name="Bowl%d" type="MeshInstance3D" parent="NightLights"]' % n)
+            put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.3f, %.3f, %.3f)' % (lx, ly + 0.05, zl))
+            put('mesh = SubResource("bowl")\n')
+            put('[node name="Light%d" type="OmniLight3D" parent="NightLights"]' % n)
+            put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.3f, %.3f, %.3f)' % (lx, ly - 0.2, zl))
+            put('light_color = Color(%s, %s, %s, 1)' % HALT_GLOW)
+            put('light_energy = %.1f' % HALT_ENERGY)
+            put('omni_range = %.1f' % HALT_RANGE)
+            put('omni_attenuation = 1.2')
+            put('distance_fade_enabled = true')
+            put('distance_fade_begin = 160.0')
+            put('distance_fade_length = 40.0\n')
+            n += 1
+    put('[node name="ShelterLight" type="OmniLight3D" parent="NightLights"]')
+    put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.2f, %.2f, %.2f)' % (EDGE + SHELTER_IN + 0.85, top + 2.6, SHELTER_Z))
+    put('light_color = Color(%s, %s, %s, 1)' % HALT_GLOW)
+    put('light_energy = 2.2')
+    put('omni_range = 7.0\n')
     put('[node name="Markers" type="Node3D" parent="."]\n')
     put('[node name="PlatformRight" type="Node3D" parent="Markers"]')
     put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.2f, %.2f, 0)' % (EDGE, top))

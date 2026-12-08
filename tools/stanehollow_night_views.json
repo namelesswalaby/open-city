@@ -1,0 +1,11 @@
+[
+  {"name": "n1_north_street", "from": [7146, 1.7, 5440], "at": [7150, 3, 5300], "hour": 23.0, "settle": 6.0},
+  {"name": "n2_quarry_road_west", "from": [7140, 1.7, 5456], "at": [6970, 3, 5450], "hour": 23.0, "settle": 6.0},
+  {"name": "n3_quarry_road_east", "from": [7160, 1.7, 5444], "at": [7340, 3, 5450], "hour": 23.0, "settle": 6.0},
+  {"name": "n4_south_street", "from": [7154, 1.7, 5460], "at": [7150, 3, 5640], "hour": 23.0, "settle": 6.0},
+  {"name": "n5_station_road", "from": [7146, 1.7, 5262], "at": [7155, 4, 5030], "hour": 23.0, "settle": 6.0},
+  {"name": "n6_station_platform", "from": [7150, 3.2, 5040], "at": [7175, 2, 4985], "hour": 23.0, "settle": 6.0},
+  {"name": "n8_north_arm", "from": [7144, 1.7, 5360], "at": [7152, 2, 5250], "hour": 23.0, "settle": 6.0},
+  {"name": "n9_farm_gate", "from": [7060, 1.7, 5448], "at": [6990, 2, 5458], "hour": 23.0, "settle": 6.0},
+  {"name": "n7_halt", "from": [7560, 4.0, 5285], "at": [7615, 1, 5294], "hour": 23.0, "settle": 6.0}
+]

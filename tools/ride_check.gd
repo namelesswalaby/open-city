@@ -13,8 +13,11 @@ extends Node
 ##   R3 the glass    the car's glass as drawn is dark (luminance under 0.3) and see-through (alpha
 ##                   under 0.5): the old pale glass (luminance 0.62), lit by the car's lamps like
 ##                   paint, was a flat grey sheet over the dark tunnel and the night
+##   R4 the night    (item 217) at night a car running in the open dims to its file's "night", warm and
+##                   low (under 45% of the full light, under half the glow), standing comes up to the
+##                   night's "station", and under the land is lit in full again
 ## --ridecheck-break=lights: no glow, no lights (R1 must FAIL); =under: never put on the layer (R2);
-## =glass: the old glass colour (R3).
+## =glass: the old glass colour (R3); =night: it never dims (R4).
 
 const RideLights := preload("res://core/ride_lights.gd")
 const Lines := preload("res://core/lines.gd")
@@ -34,6 +37,7 @@ func run(m: Node) -> void:
 			brk = arg.get_slice("=", 1)
 	RideLights.break_lights = brk == "lights"
 	RideLights.break_under = brk == "under"
+	RideLights.break_night = brk == "night"
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	while not main.in_game or main.local_player() == null:
@@ -89,6 +93,37 @@ func run(m: Node) -> void:
 	_check("R2 the tunnel: under the land %d meshes, %d on the under layer, %d the sun or moon light; in the open %d sunlit (of %d)" % [
 		r2_under[0], r2_under[1], r2_under[2], r2_open[3], r2_open[0]],
 		r2_under[0] > 0 and r2_under[1] == r2_under[0] and r2_under[2] == 0 and r2_open[3] == r2_open[0])
+
+	# R4 (item 217): at night, running in the open, dim and warm; standing (at a station), brighter; under the land, in full
+	if rl != null and not rl.full.is_empty():
+		RideLights.night_test = 1
+		var pt0: Vector3 = trains.lines.list[str(OPEN[0])]["run"][int(OPEN[1])]
+		var along0: float = trains.lines.nearest(ride, pt0.x, pt0.z)["along"]
+		for i in 150:                  # 2.5 s, running at 12 m/s
+			var a := along0 + i * 0.2
+			var qf: Vector3 = trains.track_point(ride, "out", a + 6.0)
+			var qb: Vector3 = trains.track_point(ride, "out", a - 6.0)
+			body.global_transform = Transform3D(Basis.looking_at((qf - qb).normalized(), Vector3.UP), (qf + qb) / 2.0)
+			await get_tree().physics_frame
+		var run_now: Dictionary = rl.now.duplicate()
+		var run_under: bool = rl.under
+		for i in 150:                  # 2.5 s standing
+			await get_tree().physics_frame
+		var st_now: Dictionary = rl.now.duplicate()
+		await _stand(trains, ride, body, TUNNEL)
+		for i in 200:
+			await get_tree().physics_frame
+		var tun_now: Dictionary = rl.now.duplicate()
+		RideLights.night_test = -1
+		var fe := float(rl.full["energy"])
+		var fg := float(rl.full["glow_power"])
+		var warm: Color = run_now["color"]
+		_check("R4 the night: running in the open, light %.2f and glow %.2f of the full %.2f and %.2f, colour r %.2f b %.2f; standing %.2f and %.2f; under the land %.2f and %.2f" % [
+			run_now["energy"], run_now["glow_power"], fe, fg, warm.r, warm.b, st_now["energy"], st_now["glow_power"], tun_now["energy"], tun_now["glow_power"]],
+			not run_under and float(run_now["energy"]) < fe * 0.45 and float(run_now["glow_power"]) < fg * 0.5 and float(run_now["energy"]) > 0.0
+			and float(run_now["glow_power"]) > 0.0 and warm.r - warm.b > 0.2
+			and float(st_now["energy"]) > float(run_now["energy"]) + 0.15 and float(st_now["glow_power"]) > float(run_now["glow_power"]) + 0.2
+			and float(tun_now["energy"]) > fe * 0.9 and float(tun_now["glow_power"]) > fg * 0.9)
 
 	# R3
 	var glass_l := -1.0

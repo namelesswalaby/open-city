@@ -66,7 +66,7 @@ func run(m: Node) -> void:
 		"P1 the buildings (level ground and a far box each) are the pub and three cottages: %s" % ", ".join(builds.keys()))
 	_say(builds.has("Pub") and bool(builds["Pub"].get("walk_in", false)), "P1 the pub is a walk-in building")
 	_say(block.get("pavement_ring", true) == false, "P1 no pavement ring (stone flags: Windows 86)")
-	_say(block.get("lamps", []).size() == 1, "P1 one lamp, at the cross: %d" % block.get("lamps", []).size())
+	_say(block.get("lamps", []).size() == 2, "P1 two lamps, one at the cross and one along its street (item 217): %d" % block.get("lamps", []).size())
 	var things := {}
 	for e in block.get("entities", []):
 		things[str(e.get("id", ""))] = int(things.get(str(e.get("id", "")), 0)) + 1

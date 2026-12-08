@@ -18,9 +18,13 @@ yards are walled in dry stone: a back wall at z -17.5 with a field gateway onto 
 walls between every two yards, so each pair of cottages shares one yard. At the bottom of each yard
 a stone shed (coal house and privy) for each cottage, and a washing line in each pair's yard. The
 third cottage from the west is walked into (stone_cottage_open); the rest are shut.
-No lamps ("lamps only at the cross"), "pavement_ring": false (stone flags) and "roads": false (the
+One lamp on each square, a lantern on its post before the east row (LAMP; item 217, walaby and a playtester at night,
+2026-12-07: "there aren't any street lights here"): turned as the squares are, the two rows facing each other across a
+street put theirs at opposite ends, so a street has a lamp every 50 m or so, by one side and then the other, fewer than
+the city's ring of eight. "pavement_ring": false (stone flags) and "roads": false (the
 town is a cross and a ring: Windows 84, Part 3).
 """
+import math
 import os
 
 import night_glass_tscn
@@ -44,6 +48,14 @@ PRIVY_Z = -19.9                        # the sheds' fronts (they stand against t
 PRIVY_OFF = 1.6                        # a shed's middle from its yard's side wall
 LINE_Z = -23.0                         # the washing lines, along x, in the middle of each pair's yard
 COTTAGE_H = 7.1
+LAMP = (25.0, -37.5, 180.0)             # the street lamp: x, z, its arm's turn (180: over the street). 12.5 m off the street's middle, as the cross's (J6)
+
+
+def yaw(lamp):
+    """A lamp's basis and place for a Transform3D: turned about the upright by lamp[2] degrees."""
+    a = math.radians(lamp[2])
+    c, n = round(math.cos(a), 6), round(math.sin(a), 6)
+    return (c, n, -n, c, lamp[0], lamp[1])          # (a scene's Transform3D is written by rows)
 
 
 def cottages():
@@ -120,7 +132,7 @@ def write():
     s = []
     w = s.append
     w('[gd_scene format=3]\n')
-    for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")):
+    for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd"), ("lamp", "res://core/blocks/lamp.gd")):
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
     w(night_glass_tscn.EXT)
     for rid, model in (("cottage", "stone_cottage"), ("open", "stone_cottage_open"), ("privy", "stone_privy"), ("line", "washing_line")):
@@ -164,6 +176,10 @@ def write():
     w('light_color = Color(1, 0.86, 0.66, 1)')
     w('light_energy = 1.0')
     w('omni_range = 5.0\n')
+    w('[node name="Lamps" type="Node3D" parent="."]\n')
+    w('[node name="LampStreet" type="Node3D" parent="Lamps"]')
+    w('transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s, 0, %s)' % yaw(LAMP))
+    w('script = ExtResource("lamp")\n')
     w('[node name="Things" type="Node3D" parent="."]\n')
     for node, thing, xf, x, y, z in PROPS:
         w('[node name="%s" type="Node3D" parent="Things"]' % node)
