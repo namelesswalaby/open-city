@@ -54680,6 +54680,75 @@ each would have stopped at its next item.
 - A watcher running the new script through a real block: slots 2 and 4 are mid-session and will meet it at
   their next item, after restarting on the pushed script. No game file changed, so no load check.
 
+## Iteration 465 (2026-12-08 08:38): the half-second frames on the bus were the walkers and the traffic looking at each other every step, not the city's squares (item 265)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08: "framerate is much worse", "consistently below 8fps" riding the bus. His lag rows blamed
+"the city building squares", but that line only says the city did some block work in that frame or the one
+before; it does not say how much.
+
+### What was found
+- `tools/longdrive.gd` takes a new `--longdrive-route=x,z;x,z;...` (and `--longdrive-speed=M`): it drives
+  that line on the ground and back instead of the motorway. The run used here goes along the bus's stretch of
+  `base:region`, (-150, -160) to (-211, 49) to (-253, 67) to (-300, 150), at 8 m/s for 90 s. It also prints
+  each part's mean per frame and the mean number of physics steps a frame, so one build can be set beside another.
+- **The slow frames are not block work.** In the worst frame at v0.463 (559 ms) the loader (block work) was
+  0.0 ms. Physics scripts took 306 ms and the physics engine 248 ms. All 20 of the worst frames looked like that:
+  physics scripts 110 to 170 ms over 8 physics steps. That is Godot's catch-up spiral: one slow frame means more
+  physics steps in the next, each of which costs more, up to the limit of 8. At 8 steps a frame the game
+  runs at about 8 fps, which is what walaby saw.
+- **Builds compared on the same drive** (headless, uncapped; physics scripts in ms per physics step):
+  2026-12-07 17:58 (`e6a93a84`): 4.9, 99th-centile frame 13.8 ms, worst 90.6 ms;
+  just before Iteration 421: 6.9, 99th 48.2 ms; **Iteration 421 (`b0f807ff`): 9.6**, 99th 81.5 ms;
+  Iteration 442: 10.3, 99th 56 ms; v0.463: 99th 130 ms, worst 559 ms.
+  **Iteration 421** ("people keep out of the driving lanes, and a car that finds one in its way slows") is the
+  largest single step. It added two costs paid every physics step: every person on foot asked
+  `city.in_lanes` up to five times, and every traffic car went through every person on foot (50 cars by about
+  120 people, with a `get()` call for each pair) to find one ahead of it.
+
+### What changed
+- `mods/base/scripts/ambient.gd`: the people a car may slow for are sorted into 24 m squares once a step
+  (`_build_walkers`), and each car looks only in the squares its look can reach. The answer is the same
+  person, the same gap, and the same in front of or beside it.
+- `core/npc.gd`: a walker looks at the lanes once every 3 physics steps (`LANE_EVERY`), spread out between
+  people, and keeps the last look's turn in between. A walker goes about 5 cm between looks and looks 1.2 m ahead.
+- Both are timed (`ambient.stats.walkers_usec`, `npc.gd`'s `lane_usec`), and `tools/longdrive.gd` reports them.
+  `--longdrive-fault=walkers` and `--longdrive-fault=lanes` put back the old cost of each.
+- **New check `busroad`** in `tools/sweep.json`: the route above. D4 has two verdicts. Block work: at most
+  100 ms in one frame (a square built all at once would cost 500 to 770 ms). Looks for walkers: at most
+  1.0 ms per physics step, the cars' looks and the walkers' lane looks together. On a route, D1 (the city's step
+  over 12 ms) is printed but not judged. Its break is `--longdrive-fault=walkers`.
+
+### What was verified
+- Cost of the looks for walkers, ms per physics step: **mended 0.52 to 0.58** (3 runs). With the cars' old
+  look put back: 1.38 and 1.5. With the walkers' old every-step look put back: 1.38 (lane looks 1.15 against 0.34 to 0.37).
+- Frames on the route, mended, after the rebase onto 463: median 7.6 ms, 99th centile 13.5 ms, worst 134.6 ms
+  (the traffic filling the street at 0 s), 26 frames over 16.7 ms. At v0.463 the same drive gave a 99th centile
+  of 130 ms, a worst frame of 559 ms and 717 frames over 16.7 ms. With the lanes fault, the whole drive stayed
+  in the spiral: median frame 119 ms (8 fps), 788 frames over 33 ms.
+- `busroad` PASS (6 verdicts); `--break=busroad` FAIL on "D4 the route, looks for walkers" (1.38 ms a step).
+  `load` PASS (389 DUMP lines, exit 0), before and after the rebase. `roadwalk` PASS and `traffic` PASS on the
+  mended code.
+
+### Not verified
+- **The frame figures move a lot with the machine's load.** Other slots were running headless tests the
+  whole time, and one mended run gave a 99th centile of 119 ms where the next gave 17 ms. The spiral makes a
+  small extra cost on a busy machine into a large drop in frame rate. The cost per step is the steady measure,
+  which is why the check judges that.
+- **Physics scripts are still about 8 ms a step, against 4.9 at 17:58.** About 2 ms of that came in between
+  17:58 and Iteration 421 (6.9 before 421). That stretch was not halved; candidates by name are 404 (footsteps),
+  407 (people sit) and 412 (walking into people). Iteration 442 (more drivers) and 449 to 452 were not set apart from 421.
+- Nothing on a window or on walaby's machine. The drawing (draw calls 2310 in one of his rows) is not measured headless.
+- Godot's limit of 8 physics steps a frame (`physics/common/max_physics_steps_per_frame`) is what lets one
+  slow frame grow into a run of slow ones. A lower limit would make the game slow down instead. It was not
+  changed: on a host it changes how fast the world runs for guests too.
+
+### Backlog
+- New: halve 17:58 to Iteration 421 with runs like `busroad`'s (physics scripts per step) and mend what added the other ~2 ms a step.
+- New, for walaby to decide: a lower `max_physics_steps_per_frame` (for example 4), so a slow frame is not followed by slower ones.
+- Otherwise unchanged apart from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

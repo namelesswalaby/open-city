@@ -1226,10 +1226,35 @@ func _keep_off(dir: Vector3, pace: float, heading: bool) -> Vector3:
 ## (stepped aside into them, or put down there) is turned towards the nearer edge as they go.
 var lane_turns := 0               # steps turned aside from the lanes, for the tests
 
+## (item 265) A fresh look every LANE_EVERY physics steps, staggered between people; between looks the
+## last look's turn is kept. Up to five city.in_lanes asks a person a step, 120 people, was a large share
+## of a frame's scripts on the bus's road; a walker goes 5 cm in the steps between looks, and looks 1.2 m ahead.
+const LANE_EVERY := 3
+var _lane_turn := 0.0
+var _lane_wait := -1
+static var lane_usec := 0         # every person's lane looks added up, for tools/longdrive.gd
+static var lane_fault := false    # --longdrive-fault=lanes: a look every step again, as before item 265
+
 func _keep_lanes(dir: Vector3, pace: float) -> Vector3:
-	var city = get_tree().current_scene.get("city")
-	if city == null or dir == Vector3.ZERO or not city.has_method("in_lanes") or not city.lane_guard:
+	if dir == Vector3.ZERO:
 		return dir
+	if _lane_wait < 0:
+		_lane_wait = get_instance_id() % LANE_EVERY
+	if _lane_wait > 0 and not lane_fault:
+		_lane_wait -= 1
+		return dir if _lane_turn == 0.0 else dir.rotated(Vector3.UP, _lane_turn * PI)
+	_lane_wait = LANE_EVERY - 1
+	var began := Time.get_ticks_usec()
+	_lane_turn = _lane_look(dir, pace)
+	lane_usec += Time.get_ticks_usec() - began
+	return dir if _lane_turn == 0.0 else dir.rotated(Vector3.UP, _lane_turn * PI)
+
+
+## The turn, in half turns (0: none), that keeps this step out of the lanes.
+func _lane_look(dir: Vector3, pace: float) -> float:
+	var city = get_tree().current_scene.get("city")
+	if city == null or not city.has_method("in_lanes") or not city.lane_guard:
+		return 0.0
 	var feet := global_position + Vector3.DOWN * FEET
 	var ahead := maxf(1.2, pace * 0.5)
 	if city.in_lanes(feet):
@@ -1237,16 +1262,16 @@ func _keep_lanes(dir: Vector3, pace: float) -> Vector3:
 			var d := dir.rotated(Vector3.UP, turn * PI)
 			if not city.in_lanes(feet + d * 2.5):
 				lane_turns += 1
-				return d
-		return dir
+				return turn
+		return 0.0
 	if not city.in_lanes(feet + dir * ahead):
-		return dir
+		return 0.0
 	for turn in [0.25, -0.25, 0.5, -0.5]:
 		var d := dir.rotated(Vector3.UP, turn * PI)
 		if not city.in_lanes(feet + d * ahead):
 			lane_turns += 1
-			return d
-	return dir
+			return turn
+	return 0.0
 
 
 ## A traffic car asks them out of its way (mods/base/scripts/ambient.gd, item 213): they step

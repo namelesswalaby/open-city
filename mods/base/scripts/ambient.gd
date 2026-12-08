@@ -683,6 +683,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 func _drive(main: Node, delta: float) -> void:
 	var city = main.city
 	var all_cars: Array = get_tree().get_nodes_in_group("vehicles")
+	_walkers_grid = {}            # (item 265: built at the first car that looks, once a step, not once a car)
+	_walkers_built = false
 	for c in cars.duplicate():
 		var v = c["node"]
 		if not is_instance_valid(v):
@@ -904,7 +906,9 @@ func _drive(main: Node, delta: float) -> void:
 		# Somebody on foot on its line ahead (item 213; mods/base/people/road_sense.json): slower,
 		# down to a walking pace beside them and to a stand short of one in front of it; a short
 		# horn, once, for one standing in its lanes; and they are asked to step out of its way.
+		var looked := Time.get_ticks_usec()
 		var foot: Array = _walker_ahead(v, speed) if city.lane_guard else []
+		stats["walkers_usec"] = int(stats.get("walkers_usec", 0)) + Time.get_ticks_usec() - looked      # (tools/longdrive.gd, item 265)
 		if not foot.is_empty():
 			var sense := _road_sense()
 			var person: Node = foot[0]
@@ -1520,24 +1524,52 @@ func _walker_ahead(v: Node3D, speed: float) -> Array:
 	var look: float = maxf(float(sense["look_least"]), speed * float(sense["look_secs"]))
 	var wide: float = half_w + float(sense["margin"]) + float(sense["beside"])
 	var best: Array = []
+	if not _walkers_built or fault_walkers:
+		_build_walkers()
+	# Only the grid's squares that its look can reach (item 265: every car looking at every person on
+	# foot, every step, was 50 cars by 120 people and most of a frame's scripts on the bus's road).
+	var reach: float = half_len + look + wide
+	var o: Vector3 = v.global_position
+	var lo := Vector2i(floori((o.x - reach) / WALKER_CELL), floori((o.z - reach) / WALKER_CELL))
+	var hi := Vector2i(floori((o.x + reach) / WALKER_CELL), floori((o.z + reach) / WALKER_CELL))
+	for gx in range(lo.x, hi.x + 1):
+		for gz in range(lo.y, hi.y + 1):
+			var cell: Array = _walkers_grid.get(Vector2i(gx, gz), [])
+			for w: Array in cell:
+				var r: Vector3 = w[1] - o
+				if absf(r.y) > 2.5:
+					continue
+				var along: float = r.dot(fwd)
+				if along <= half_len - 0.5 or along > half_len + look:
+					continue
+				var side: float = ((r - fwd * along) * Vector3(1, 0, 1)).length()
+				if side >= wide:
+					continue
+				var gap: float = along - half_len
+				if best.is_empty() or gap < float(best[1]):
+					best = [w[0], gap, side >= half_w + float(sense["margin"])]
+	return best
+
+
+## The people on foot a car may slow for, by WALKER_CELL squares: [node, position], once a step (item 265).
+const WALKER_CELL := 24.0
+var _walkers_grid := {}
+var _walkers_built := false
+var fault_walkers := false        # --longdrive-fault=walkers (tools/longdrive.gd): the grid built again for every car, as costly as before item 265
+
+func _build_walkers() -> void:
+	_walkers_grid = {}
+	_walkers_built = true
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if n.get("dead") == true or n.get("aboard") not in [null, ""]:
 			continue
 		if n.get("knocked") != null and float(n.knocked) > 0.0:
 			continue
-		var r: Vector3 = n.global_position - v.global_position
-		if absf(r.y) > 2.5:
-			continue
-		var along: float = r.dot(fwd)
-		if along <= half_len - 0.5 or along > half_len + look:
-			continue
-		var side: float = ((r - fwd * along) * Vector3(1, 0, 1)).length()
-		if side >= wide:
-			continue
-		var gap: float = along - half_len
-		if best.is_empty() or gap < float(best[1]):
-			best = [n, gap, side >= half_w + float(sense["margin"])]
-	return best
+		var p: Vector3 = n.global_position
+		var k := Vector2i(floori(p.x / WALKER_CELL), floori(p.z / WALKER_CELL))
+		if not _walkers_grid.has(k):
+			_walkers_grid[k] = []
+		_walkers_grid[k].append([n, p])
 
 
 ## What is in the road just ahead of this car (null if nothing). The road itself

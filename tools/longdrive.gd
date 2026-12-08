@@ -7,6 +7,10 @@ extends Node
 ##     --longdrive-from=X  begin where the motorway reaches x X (a short look at one place, with --secs)
 ##     --render-scale=S    draw the 3D at S of the window's size (Godot's scaling_3d_scale, 0.25 to 1; pool P101,
 ##                         the game on a slow machine: with the rules turned down, --rule=base:view_distance=160 ...)
+##     --longdrive-route=x,z;x,z;...  drive this line on the ground instead of the motorway (item 265: the bus's
+##                         stretch of base:region), at --longdrive-speed=M m/s (8), there and back in --secs
+##     --longdrive-fault=walkers  every traffic car sorts every person on foot again, every step (item 265): D4 must FAIL
+##     --longdrive-fault=lanes    every person looks at the lanes every step again (item 265)
 ##     --uncapped          in a window, no 60 cap and no vsync: a frame's total is then what drawing it costs this
 ##                         machine, the card's share too (P101: a capped frame is 16.7 ms however light it is)
 ## Also prints LONGDRIVE memory: the most memory the drive held (Godot's static memory and the card's video
@@ -34,6 +38,9 @@ extends Node
 ## Ends LONGDRIVE: PASS (n verdicts) or LONGDRIVE: FAIL (n): which.
 
 const FrameMarks := preload("res://tools/frame_marks.gd")
+const Npc := preload("res://core/npc.gd")
+const D4_LOADER_MS := 100.0  # route: the city's block work in one frame at most (item 265: a square built at once was 500 to 770 ms)
+const D4_LOOKS_MS := 1.0     # route: the walkers' lane looks and the cars' look for walkers, ms a physics step on average (item 265: 0.55 mended, 1.5 with the cars' old look)
 const CEILING := 12.0
 const OVER_LEAST := 3        # frames of the city's step over the ceiling allowed in ten minutes (a cold disc at the start)
 const WORST := 20
@@ -55,6 +62,7 @@ var _prev := {}
 var _pending := {}           # frame number -> the game's clocks' share of it
 var worst: Array = []        # the worst frames, slowest first
 var parts := {}              # part -> [worst ms, frames over the ceiling]
+var sums := {}               # part -> ms added up over every frame (item 265: the means, to set one build beside another)
 var frames_seen := 0
 var failed: Array = []
 var said := 0
@@ -66,6 +74,9 @@ var totals := PackedFloat32Array()   # every frame's total, for the centiles (P1
 var mem_peak := 0.0            # the most static memory seen while driving, bytes (P101)
 var gpu := PackedFloat32Array()    # the card's time for each frame drawn, ms (RenderingServer's measure; P101)
 var vmem_peak := 0.0           # the most video memory seen while driving, bytes
+var route := PackedVector3Array()   # --longdrive-route (item 265)
+var route_speed := 8.0
+var fault_walkers := false
 var from_x := -INF             # --longdrive-from=X: begin where the motorway reaches x X (a short look at one place)
 
 
@@ -78,6 +89,15 @@ func run(m: Node) -> void:
 			from_x = float(a.get_slice("=", 1))
 		elif a.begins_with("--render-scale="):
 			render_scale = clampf(float(a.get_slice("=", 1)), 0.25, 1.0)
+		elif a.begins_with("--longdrive-route="):
+			for pair in a.get_slice("=", 1).split(";", false):
+				route.append(Vector3(float(pair.get_slice(",", 0)), 0.0, float(pair.get_slice(",", 1))))
+		elif a.begins_with("--longdrive-speed="):
+			route_speed = float(a.get_slice("=", 1))
+		elif a == "--longdrive-fault=walkers":
+			fault_walkers = true
+		elif a == "--longdrive-fault=lanes":
+			Npc.lane_fault = true
 		elif a == "--longdrive-fault":
 			fault = true
 	while not main.in_game or main.local_player() == null:
@@ -85,7 +105,9 @@ func run(m: Node) -> void:
 	city = main.city
 	me = main.local_player()
 	ambient = _ambient()
-	line = _motorway()
+	if fault_walkers and ambient:
+		ambient.set("fault_walkers", true)
+	line = route if route.size() >= 2 else _motorway()
 	if line.size() < 2:
 		print("LONGDRIVE: FAIL (no east_west motorway: run with --map=base:region)")
 		get_tree().quit(1)
@@ -93,6 +115,8 @@ func run(m: Node) -> void:
 	for i in line.size() - 1:
 		length += line[i].distance_to(line[i + 1])
 	speed = clampf(1.2 * length / secs, 25.0, 60.0)     # the whole motorway and a fifth of it back: 40 m/s in ten minutes
+	if route.size() >= 2:
+		speed = route_speed
 	if from_x > -INF:
 		for i in line.size() - 1:
 			if line[i + 1].x >= from_x:
@@ -171,10 +195,11 @@ func _process(_delta: float) -> void:
 	var row := {"total": fr["total"], "physics scripts": fr["physics_scripts"], "physics engine": fr["physics_engine"],
 		"scripts": fr["scripts"], "tidying": fr["tidying"], "drawing": fr["drawing"], "steps": fr["steps"],
 		"loader": mine["loader"], "city step": mine["city step"], "middle": mine["middle"],
-		"traffic": mine["traffic"], "keeping": mine["keeping"], "far crowd": mine["far crowd"],
+		"traffic": mine["traffic"], "keeping": mine["keeping"], "far crowd": mine["far crowd"], "walkers ahead": mine["walkers ahead"], "lane looks": mine["lane looks"],
 		"at": mine["at"], "x": mine["x"], "log": mine["log"], "cars": mine["cars"], "keep parts": mine["keep parts"]}
-	for p in ["total", "physics scripts", "physics engine", "scripts", "tidying", "drawing", "loader", "city step", "middle", "traffic", "keeping", "far crowd"]:
+	for p in ["total", "physics scripts", "physics engine", "scripts", "tidying", "drawing", "loader", "city step", "middle", "traffic", "keeping", "far crowd", "walkers ahead", "lane looks"]:
 		var v := float(row[p])
+		sums[p] = float(sums.get(p, 0.0)) + v
 		var w: Array = parts.get(p, [0.0, 0, 0.0])
 		if v > float(w[0]):
 			w[0] = v
@@ -182,6 +207,7 @@ func _process(_delta: float) -> void:
 		if v > CEILING:
 			w[1] = int(w[1]) + 1
 		parts[p] = w
+	sums["physics steps"] = float(sums.get("physics steps", 0.0)) + float(row["steps"])
 	if float(row["city step"]) > CEILING and said < 12:
 		said += 1
 		print("LONGDRIVE OVER: city step %.1f ms at %.0f s (x %.0f): %s" % [row["city step"], row["at"], row["x"], row["log"] if row["log"] != "" else "?"])
@@ -211,7 +237,8 @@ func _clocks() -> Dictionary:
 	if main.far_crowd:
 		crowd = float(main.far_crowd.stats.get("usec", 0)) / 1000.0
 	return {"loader": loader, "city step": float(city.stats.get("step_usec", 0)) / 1000.0, "middle": mid,
-		"traffic": traffic, "keeping": keep, "far crowd": crowd}
+		"traffic": traffic, "keeping": keep, "far crowd": crowd,
+		"walkers ahead": float(ambient.stats.get("walkers_usec", 0)) / 1000.0 if ambient else 0.0, "lane looks": Npc.lane_usec / 1000.0}
 
 
 func _report() -> void:
@@ -225,6 +252,10 @@ func _report() -> void:
 	for p in parts:
 		var w: Array = parts[p]
 		print("  %-16s %6.1f ms at %4.0f s, %d over%s" % [p, w[0], w[2], w[1], (", %.1f ms over the ceiling" % (float(w[0]) - CEILING)) if float(w[0]) > CEILING else ""])
+	var means := PackedStringArray()
+	for p in sums:
+		means.append("%s %.2f" % [p, float(sums[p]) / maxf(1.0, frames_seen)])
+	print("LONGDRIVE means (ms a frame): %s" % ", ".join(means))
 	var sorted := totals.duplicate()
 	sorted.sort()
 	var p99 := float(sorted[int(sorted.size() * 0.99)]) if sorted.size() > 0 else 0.0
@@ -243,11 +274,18 @@ func _report() -> void:
 		mem_peak / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, vmem_peak / 1048576.0,
 		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT))])
 	_d3()
+	if route.size() >= 2:
+		var steps := maxf(1.0, float(sums.get("physics steps", 0.0)))      # (a step, not a frame: headless frames are uncapped)
+		var looks := (float(sums.get("walkers ahead", 0.0)) + float(sums.get("lane looks", 0.0))) / steps
+		_verdict("D4 the route, block work", float(parts.get("loader", [0.0])[0]) <= D4_LOADER_MS, "the most in one frame %.1f ms (at most %.0f)" % [float(parts.get("loader", [0.0])[0]), D4_LOADER_MS])
+		_verdict("D4 the route, looks for walkers", looks <= D4_LOOKS_MS, "%.2f ms a physics step (at most %.1f): cars' %.2f, walkers' lane looks %.2f" % [
+			looks, D4_LOOKS_MS, float(sums.get("walkers ahead", 0.0)) / steps, float(sums.get("lane looks", 0.0)) / steps])
 	var city_over: int = int(parts.get("city step", [0.0, 0])[1])
-	_verdict("D1 the city's step", city_over <= OVER_LEAST, "%d frames over %.0f ms (at most %d), the worst %.1f ms" % [city_over, CEILING, OVER_LEAST, float(parts.get("city step", [0.0])[0])])
+	# (on a route, item 265, D1 is said but not judged: D4 judges the block work)
+	_verdict("D1 the city's step", city_over <= OVER_LEAST or route.size() >= 2, "%d frames over %.0f ms (at most %d), the worst %.1f ms" % [city_over, CEILING, OVER_LEAST, float(parts.get("city step", [0.0])[0])])
 	var could := _start_along + speed * secs >= length       # (a short look, --secs or --longdrive-from, is not asked to reach the east end)
 	_verdict("D2 the whole way", (reached_east or not could) and _clock >= secs - 0.5, "east end %s, %.0f of %.0f s" % ["reached" if reached_east else ("NOT reached" if could else "not in reach of this run"), _clock, secs])
-	print("LONGDRIVE: %s" % ("PASS (4 verdicts)" if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), ", ".join(failed)]))
+	print("LONGDRIVE: %s" % (("PASS (%d verdicts)" % (6 if route.size() >= 2 else 4)) if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), ", ".join(failed)]))
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0)
 
