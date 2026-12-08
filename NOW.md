@@ -153,6 +153,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+235. [vera] **Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains, and South Ditch has a stair from ...** (pushed 00:35, cb29b0d; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cb29b0d`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 236. [bea] **The motorway's guard rails look placed piece by piece** (a playtester, clip 18:55: make them "a procedural asset that follow a path 3D", "because right now it looks like it's just a bunch of individually placed assets"). A rail drawn as one continuous run along its road's curve (a swept mesh along the path, posts at even spacing), its ends turned down; the rail's solids stay item 41's on the Mac, and if they must change, a line under "Back to Claudia". Pictures before and after. Files: `art/`, the road look's code, `tools/`, `DEVLOG.md`.
 
 237. [bea] **A no-entry sign stands where a no-parking sign is meant** (a playtester, clip 18:55: "why is this no entry sign here, that doesn't mean no parking, it looks like a no entry sign"). Make the no-parking sign read as one (the plain blue disc with the red ring and a slash, or the region's own design, but never the red disc with a white bar), and check every sign's face against its meaning. Files: `art/`, `mods/base/`, `DEVLOG.md`.
