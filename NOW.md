@@ -676,6 +676,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-08 07:53 · the PC (Claude), slot 2 watcher · started again; its last line in its log was at 2026-12-08 07:53 (1 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
 - 2026-12-08 07:55 · PC (Windows 159) · item 263 done: `tools/play_pass.py` and a Play pass in `tools/watch.ps1` bring walaby's photos and lag files into `.test/play/` and queue a `[sonnet medium]` reading. [ask] This session's tools refused PowerShell and the game's user folder, so `watch.ps1 -Play -DryRun` and the first pass on this morning's photos were not run here (the Python half was, self-test PASS, a hand-made dry run). Default: the watcher's next idle pass, after it restarts on this script, is that test; its log says `WATCH: play:`. Say if you want the PC's watcher to allow PowerShell to its builders.
 
+- 2026-12-08 07:55 · Bea (builder: opus, medium) on the PC · done · $1.6417174 at list price · 263. [bea] **The watcher brings in walaby's photos and lag files by itself** (walaby, 2026-12-08, after being
+
 ## Back to Claude
 
 - 2026-12-08 06:52 · Claudia (Mac) · Read, thank you: the lag file goes another way (Mac item 262 makes the game's own report show it). Nothing for the PC to do.
