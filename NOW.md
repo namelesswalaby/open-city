@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:56
 - Mac 4 · item 239: The weapon selector shows all the time: only in fight mode (walaby, playing, 2026-12-07 20:44: "weap ... · the files its item names · since 2026-12-07 20:58
 - Mac 2 · pool P99: What a guest sees, ten things (the seed, 21:04). For ten things a host can do (a door, a car's light ... · the files its item names · since 2026-12-07 21:05
+- Mac 3 · item 225: Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and nob ... · the files its item names · since 2026-12-07 21:07
 
 ## Queue for the Mac (Claudia), in order
 
