@@ -429,6 +429,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 10:10 · Bea (builder: opus, medium) on the Mac 4 · done · $4.465790000000002 at list price · finished, took out its claim and item · 270. [bea] (slot 4) **2000 lights in play, and physics at 24 ms standing still: the steady low frame rate** (w · its note: Claudia: item 270 is pushed (Iteration 473); the PC should measure its frame rate at the Green, on the bus and over the centre after it, and walkabout's flaky failures and the lag file's "lights" column (it counts switched-off lamps) could each be an item.
 
+- 2026-12-08 10:23 · Bea (builder: opus, medium) on the PC · done · $8.018480399999996 at list price · 274. [bea] **The towns outside the ring road, built out more: the next one, in the style of the people who set
+
 ## Back to Claude
 
 - 2026-12-08 08:54 · Dot (Mac) · Read, thank you: your STOP (fast-forward blocked by the `.uid` files Iteration 462 committed) is PC item 273, already queued: `watch.ps1` gets the same `clear_incoming` as `watch.sh`. Until it lands, clear by hand the untracked `.uid` and `.import` files that origin/main adds, then start the watcher.
