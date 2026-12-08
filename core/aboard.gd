@@ -15,8 +15,11 @@ extends RefCounted
 ## the thing's speed to keep in the air. Every other machine draws them at the thing's place
 ## times aboard_at, every frame, so however late the network is they are never seen lagging
 ## behind it or through its wall. The host takes a claim only if its own last place for that
-## player is within "claim_reach" of the thing's inside, and each place within "margin" of it;
-## a refused claim is drawn at the world place the player sent, and counted (player.aboard_refused).
+## player (where it last drew them: in the car they come from, when they pass from car to car)
+## is within "claim_reach" of the thing's inside, and each place within "margin" of it; a refused
+## claim or place is drawn at the world place the player sent, and counted (player.aboard_refused).
+## Going from one walkable thing to the next, the player's own machine hands them on as soon as
+## they are out of the one they leave (item 211; tools/still_guest.gd checks it with two copies).
 ##
 ##     const Aboard := preload("res://core/aboard.gd")
 ##     Aboard.find(tree, name)          the walkable thing of that name, or null
@@ -33,7 +36,8 @@ static var break_world := false
 static var lag_world := false
 static var forge := ""           # tests: this machine claims to be in the thing of this name, wherever it is
 static var after_off := false    # tests: carry riders of a "posed_ahead" thing before their move, as before item 174 (tools/train_walk.gd --trainwalk-before: W3 must FAIL)
-static var off := false          # tests: this machine never counts its player aboard (tools/houseboat.gd --houseboat-break=aboard: the guest is seen left behind)
+static var break_handover := false  # tests: wait the moment going from one walkable thing to the next, as before item 211 (tools/still_guest.gd --stillguest-break=claim)
+static var off := false         # tests: this machine never counts its player aboard (tools/houseboat.gd --houseboat-break=aboard: the guest is seen left behind)
 
 
 static func conf() -> Dictionary:
@@ -154,7 +158,11 @@ static func look(p: CharacterBody3D, delta: float) -> void:
 		st["off"] = 0.0
 	elif under != null:
 		st["on"] = float(st.get("on", 0.0)) + delta
-		if st["on"] >= float(c["moment"]):
+		# From one walkable thing to the next (a train's gangway), handed on at once once out of the
+		# one left: waiting the moment, a walker was 1.1 m outside it, past the host's margin, and
+		# drawn at their late world place for those frames (item 211).
+		var handed: bool = body != null and not break_handover and reach(body, p.global_position + Vector3.UP * 0.1) > 0.0
+		if st["on"] >= float(c["moment"]) or handed:
 			st["body"] = under
 			st["prev"] = under.global_transform
 			st["v"] = Vector3.ZERO
@@ -235,21 +243,38 @@ static func draw(p: CharacterBody3D) -> void:
 
 ## The host's check of a claim: its own last place for the player (before the claim) within
 ## claim_reach of the thing's inside, and the place in its space within margin of it, each time.
+##
+## A claim is judged from where the host last drew them: before their first claim that is the world
+## place they sent; passing from one car to the next, it is their place in the car they leave (item
+## 211: it was always the place from before the first claim, so once a train had gone 3 m every
+## next car was refused, and someone standing still in it was drawn at the world places they sent,
+## which arrive in steps behind a car that moves every frame: seen walking and jittering on the spot).
+## A place out of the margin is refused for itself (drawn at the world place) and counted once for
+## each run of them; the claim stands for the places in it after (it used to be lost for good).
+static var break_claim := false  # tests: judge every claim from the place before the first, and lose it at one place out of the margin, as before item 211 (tools/still_guest.gd --stillguest-break=claim: G5 must FAIL)
+
 static func _host_takes(p: CharacterBody3D, st: Dictionary, body: Node3D, body_name: String, at) -> bool:
 	var c := conf()
 	if str(st.get("claim", "")) != body_name:
 		var from: Vector3 = st.get("last_world", p.position)
+		if st.has("drawn") and not break_claim:
+			from = st["drawn"][0]
 		var near := reach(body, from) <= float(c["claim_reach"])
 		st["claim"] = body_name
 		st["claim_ok"] = near
+		st.erase("out")
 		if not near:
 			p.aboard_refused += 1
 			print("ABOARD refused %s's claim to be in %s: the host has them %.1f m from its inside" % [p.name, body_name, reach(body, from)])
 	if not bool(st.get("claim_ok", false)):
 		return false
 	if reach_local(body, Vector3(at)) > float(c["margin"]):
-		p.aboard_refused += 1
-		st["claim_ok"] = false
-		print("ABOARD refused %s's place in %s: %.1f m outside its inside" % [p.name, body_name, reach_local(body, Vector3(at))])
+		if not st.has("out"):
+			p.aboard_refused += 1
+			print("ABOARD refused %s's place in %s: %.1f m outside its inside" % [p.name, body_name, reach_local(body, Vector3(at))])
+		st["out"] = true
+		if break_claim:
+			st["claim_ok"] = false
 		return false
+	st.erase("out")
 	return true

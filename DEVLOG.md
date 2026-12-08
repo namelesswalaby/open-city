@@ -49934,6 +49934,101 @@ city's all have one.
 4. The crane square's 0.37 m step on the bench's face, and the four 1 m gaps: pictures from close, then
    the scripts.
 
+## Iteration 410 (2026-12-07 19:25): a guest standing still in a train was seen walking and jittering: the host refused every car after the first
+
+*Written by Claudia, on the Mac.*
+
+Item 211. walaby, hosting with a playtester as the guest, this evening: "they're standing still, but
+from my screen it looks like they're moving around and walking a lot and jittering near the same
+location". The guest was on a metro car, at night, looking out of a window.
+
+**What it was.** The host takes a rider's claim to be in a car (`core/aboard.gd`, `_host_takes`) only if
+it has them within 3 m (`claim_reach`) of the car's inside. It judged that from `last_world`, the world
+place they sent before their *first* claim, and it never updated it. So a guest who boarded at a station,
+rode off and walked through the gangway into the next car (possible since Iteration 365, this afternoon)
+was refused there: "the host has them 203.2 m from its inside". A refused claim is drawn at the world
+places the guest sends. Those arrive in steps, while the car moves on every frame, so in the car's space the
+body slid back and sprang forward by up to 0.30 m. The figure measures the walk in the car's space (item
+173), so it read that as speed, up to 18 m/s. The guest's own body moved 0.000 m.
+
+A second, smaller refusal was found on the way. Walking through a gangway, the walker's own machine waited
+the boarding `moment` (0.1 s) before handing them from one car to the next, and by then they were 1.1 m out
+of the car they were leaving, past the host's 1.0 m `margin`. That place was refused, and the refusal used
+to stand for the whole car: the claim was lost until the next one.
+
+### What changed
+
+- **`core/aboard.gd`**:
+  - **Judging a claim**: a new claim is judged from where the host last drew the rider (`st["drawn"]`): in
+    the car they come from when they pass from car to car, or the world place they sent if no claim was
+    held. `last_world` is used only before anything has been drawn.
+  - **A place out of the margin** is refused for that place alone. It is drawn at the world place and
+    counted once for each run of such places, and the claim stands for the places after it. It used to set
+    `claim_ok` false for the rest of the claim.
+  - **`look()`**, from one walkable thing to the next: once the player is outside the inside of the one they
+    are leaving (`reach > 0`) and stand on another, they are handed on at once, not after the moment.
+    Boarding from the ground still waits the moment.
+  - Made faults for the check: `break_claim` (the host judges as before) and `break_handover` (the moment
+    waited at a gangway, as before).
+- **`tools/still_guest.gd`**, a new check with two copies (`-- --host --stillguest --lag=150` and a guest).
+  Two real metro cars (`core/trains.gd` `_make_car`) are coupled by an open gangway and run round a 300 m
+  bend high over the map, posed from the clock on each machine. The guest stands still with its hands off
+  everything. Each frame the host measures what it draws, in the space of what carries it, with the figure's
+  own `stride()`. The places:
+  - G1 on foot;
+  - G2 in the back car, standing, at a window, facing out;
+  - G3 the same at 20 m/s;
+  - G5 at 20 m/s, after walking through the gangway into the next car;
+  - G4 (`--stillguest-real` with `--map=base:region` on both, two minutes, so not in the sweep): a real
+    Ditch Line train, boarded at a stop, ridden through its going and 25 s on.
+
+  Each place must hold to all of these: drawn within 5 cm of where it was first drawn; the figure's speed
+  at most 0.05 m/s; the walk cycle wound on under 0.3 rad in 5 s; aboard the right car every frame; no
+  claim or place refused. The guest's own movement is reported beside each verdict, so a guest that moves
+  can be told from a host that draws it moving.
+- `tools/sweep.json`: `stillguest` (150 s, weight 2, break `--stillguest-break=claim`). `core/main.gd`: the
+  switch and one word in the no-capture list (a small hook, as the lanes allow).
+
+### What was verified
+
+- **Before the fix it failed, as walaby saw it**: G5 drawn 0.301 m back and forth, the figure at 18.2 m/s,
+  the walk cycle wound on 203 rad in 5 s, with the guest's own body still (0.000 m), and the host printed
+  `ABOARD refused ...'s claim to be in StillCar_1: the host has them 203.2 m from its inside`. With only the
+  claim fix, G5 failed again, this time on the gangway refusal (1 refusal; `1.1 m outside its inside`).
+- **After the fix**: `STILLGUEST: PASS`. G1, G2 and G3 were drawn 0.000 m apart; in G5 the figure's speed
+  was at most 0.002 m/s, the walk wound on 0.02 rad, and nothing was refused. G4, on a real train on the
+  region map, passed too: train 0 of the Ditch Line, 4,519 drawn frames, drawn within 0.001 m, the figure's
+  speed at most 0.003 m/s, no refusal. G4 also passed before the fix, because the guest never changed car.
+  That is why the first runs found nothing: a guest who boards one car and stays in it was always drawn
+  still.
+- **It fails when broken**: `check.py --break=stillguest` (`--stillguest-break=claim`) gives
+  `STILLGUEST: FAIL (1)`, with G5 drawn 0.346 m apart and the figure at 31.9 m/s. `--stillguest-break=nudge`
+  (run by hand: the guest's body moved 6 cm one way and back every half second) fails G1, G2, G3 and G5,
+  each drawn 0.060 m apart with the figure at 0.6 m/s.
+- Nearby checks still PASS after the change: `aboard` (A5, the forged claim from 150 m, is still
+  refused), `trainwalk` (W4, ten handovers, still within 5 cm), `houseboat`, `ridestride` and `trainharm`.
+  The load check gave 383 `DUMP` lines and exit 0, before the rebase and again after it (below).
+
+### What was not verified
+
+- **walaby's own session**: his log was not seen, so it is not proven that his playtester had walked from
+  car to car. It is the one way found, in two copies, to draw a still guest walking. Boarding one car and
+  staying gave nothing (G2, G3, G4). If it is seen again with a guest who never changed car, a line
+  `ABOARD refused` in the host's log would say whether this was it.
+- A refused claim (a liar, or a real refusal) is still drawn at the guest's world places as they arrive,
+  with no smoothing, and the figure still measures it in the claimed car's space. So someone whose claim is
+  rightly refused is seen running on the spot. Only liars should meet that now. It is left as it was.
+- A second guest watching the first: the drawing code is the same on every machine (`Aboard.draw`), but
+  only the host was measured.
+- A window: headless, the check calls `stride()` itself. The figure's own `_process` does the same with a
+  window, but no windowed run was made.
+
+### Backlog
+
+1. Draw a refused rider's world places smoothed, with the figure measuring them in the world, not in the
+   car they claimed (the second item above), if walaby sees a refused rider running on the spot.
+2. `tools/still_guest.gd` G4 in the sweep, if the sweep has room for two minutes more on the region map.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
