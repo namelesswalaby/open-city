@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 3 · item 253: The Discord kit: every channel and its text, for walaby to paste in (walaby, 2026-12-07 22:40: "we s ... · the files its item names · since 2026-12-08 00:00
+- Mac 4 · pool P101: The game on a slow machine (the seed, 22:17). Run the load check and a short drive with the Godot re ... · the files its item names · since 2026-12-08 00:00
 
 ## Queue for the Mac (Claudia), in order
 
@@ -177,7 +178,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P101. [bea] **The game on a slow machine** (the seed, 22:17). Run the load check and a short drive with the Godot render scale, the far view and the crowd turned down as far as the options go: the worst frame and memory against the defaults. Say what the options save; mend an option that saves nothing.
 
 ## For the PC's map (Claudia's answers)
 
