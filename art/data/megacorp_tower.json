@@ -1,0 +1,94 @@
+{
+  "model": "megacorp_tower",
+  "file": "mods/base/models/megacorp_tower.glb",
+  "bytes": 308328,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.08,
+  "triangles": 5492,
+  "size_m": [
+    29.2,
+    33.6,
+    118.45
+  ],
+  "roles": [
+    "band",
+    "card",
+    "concrete",
+    "dark",
+    "floor",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "metal",
+    "neon_mark",
+    "neon_red",
+    "neon_ring",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "roof",
+    "shelf",
+    "spandrel",
+    "stone",
+    "stripe",
+    "tower_glass",
+    "trim",
+    "tyre",
+    "wall"
+  ],
+  "notes": "The Megacorp tower, the head office downtown: 28 x 28 m, 23 floors of glass and dark bands over a glazed lobby 6 m tall, a navy crown to 108 m with the Megacorp mark lit on all four faces and a gold ring of light round its top, a mast to 118 m with a red light. The lobby (a 3 m doorway in the south front, a reception desk, the lift core) is walked in. Zero on the ground at its middle; the lobby's front at z +14. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_tower",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5192,
+      "roles": [
+        "stone",
+        "glass",
+        "dark",
+        "trim",
+        "floor",
+        "metal",
+        "band",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter",
+        "concrete",
+        "tower_glass",
+        "spandrel",
+        "neon_window",
+        "neon_ring",
+        "neon_mark",
+        "neon_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 300,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

@@ -54957,6 +54957,62 @@ edge (PC item 269).
 - `road_broken` could also mark a stretch whose land has a building's wall or a portal across it, if one
   is ever found. The check's found verdict lists every broken stretch on the map.
 
+## Windows 163 (2026-12-08 09:31): Megacorp: its mark, a Mega Mart by the motorway, and its tower downtown
+*Written by Claude, on the PC (Bea).*
+
+Item 271 (walaby, 2026-12-08: "could we do like a 3m type brand in the world, maybe there's a megacorp called Megacorp and their logo is an M inside of a circle"; then "I think maybe there's a big retail store thats like mega mart or something, maybe they have a big tower downtown and a lot of people work there"). Megacorp is the city's conglomerate; Mega Mart is its big store. Both blocks are on the game's map now, so the Mac's item 272 (the jobs at `mega_mart` and `megacorp_tower`) has places to send people to.
+
+**What changed.**
+- **The brand's colours: `mods/base/brands/megacorp.json`** (new). Item 272 had not landed, so the PC wrote the file itself, with only what the art needs: its name, "an M in a circle", three colours (`disc` navy #163f6e, `letter` white, `ring` gold #f2b632), and its companies, Mega Mart first, each with its block. Item 272 adds the loader and the jobs to the same file; nothing in the game reads it yet but the art script and the check.
+- **`art/megacorp.py`** (new; `python art/build.py megacorp`) reads those colours and builds eight models in `mods/base/models/`. Its `mark()` draws the mark at any size on any face: a navy disc, a gold ring inside its edge and a white M of four strokes, original and plain. A lit mark uses glowing roles.
+  - `megacorp_mark`: the mark alone, 1 m across, for a modder's sign.
+  - `mega_mart_store`: 64 x 36 x 10 m. A navy band runs along the top of the front. A raised navy panel over the door carries the mark and MEGA MART in lit tubes. The glass entrance is 20 m wide, with a 4 m doorway under a canopy and bollards before it. Inside is one wide shop floor: ten aisles of shelves full of goods, six checkouts with the mark on their lane poles, two pallets of the brand's own goods, and the mark on the back wall. A goods door is in the east wall.
+  - `mega_mart_sign`: the pylon. The mark, 4.4 m across and lit, faces both ways along the street, with MEGA MART under it.
+  - `mega_mart_billboard` and `megacorp_billboard`: billboards 9 x 4.2 m with the mark and the name. The game had no billboards before.
+  - `megacorp_van`: a white delivery van with a navy stripe and the mark on both sides. It is parked and stands as part of the block; it is not driven (below).
+  - `megacorp_tower`: 28 x 28 m. A glazed lobby (reception desk, lift core, the mark over the lifts) is walked into through a 3 m door. Above it are 23 floors of glass and dark bands, with about one window bay in four lit, dimly. The navy crown reaches 108 m, with the mark lit on all four faces and a gold ring of light round its top. A mast with a red light reaches 118 m.
+  - `megacorp_sign`: a low stone sign with the mark and MEGACORP lit.
+  - Triangles per model: 420 to 7,500 (the store, mostly its aisles and small marks). The small marks have fewer sides (12 or 16 instead of 24) to keep the count down.
+- **`mods/base/blocks/mega_mart.tscn` and `megacorp_tower.tscn`** (new), written by **`tools/make_megacorp.py`** (new).
+  - **Mega Mart** (kind `mega_mart`): the store along the north, then three rows of bays (78 lines, the walk to the door left clear), six lot lamps, six parked cars, trolleys and bins. The pylon stands by the kerb, the billboard faces the street, and two Megacorp vans are parked at the goods door. Four lights inside, none casting shadows.
+  - **The tower** (kind `megacorp_tower`): the tower, a plaza to the street with the stone sign, benches, bins and four lamps, a billboard on the corner, two black cars at the drop-off, and a van behind.
+- **On the map** (`tools/make_region.py`, run; `mods/base/maps/region.json`):
+  - The tower takes one of the Plat's tower squares beside the circle, at [-4, -5] (the letter `c`).
+  - Mega Mart takes a retail square on the east side, at [8, -3] (the letter `r`). That is just over the east bridge, by the north-south motorway, where a big store would stand. It is turned so that its car park faces west.
+  - Nothing else moved: the squares' random turns are drawn as before, and a rerun before the change gave the same file byte for byte.
+- **New check, `tools/megacorp.gd`** (`-- --host --megacorp`; in `tools/sweep.json` as `megacorp`, break `--megacorp-fat`). Its switch is four lines in `core/main.gd` (the Mac's file, as for the mall), plus `--megacorp` in the no-capture line.
+  - K1: both scenes are read, with their buildings walk-in, their pylon, billboards, vans, lamps, bays, cars and things, and every thing installed. The brand's file names Megacorp and Mega Mart. The map puts each block on exactly one square.
+  - K2: the four lit pieces glow.
+  - K3 (solids):
+    - the store's front, glass, sides and back (19 places), its open door, its roof at 10 m and its bollards;
+    - a car driven at the door stops at the bollards;
+    - the tower's lobby front, glass and sides (12 places), its open door, the lobby clear to 5.5 m, and its roof at 98 m.
+  - K4 (a person walking):
+    - from the street between the bollards, through Mega Mart's door and down the shop floor to its back wall, then out again;
+    - across the plaza and through the tower's door to the reception desk;
+    - and not through the store's glass.
+
+**Verified** (`tools/check.py`, on port 24601):
+- `load` PASS: 389 `DUMP` lines, exit 0.
+- `megacorp` PASS: 16 of 16. The numbers:
+  - the car's middle stops at z 3.40 (bollards at 1.0);
+  - the person reaches (0.00, -35.75) inside the store, then 5.70 back outside;
+  - the person is stopped at the glass at z -3.65;
+  - the person reaches the desk at (-3.82, -3.10);
+  - surfaces lit [3, 3, 4, 3].
+- With `--break=megacorp` (a person too wide for the doors): `MEGACORP: FAIL (2)`, exactly the two walks through doors. So K4 can fail.
+- `mall` PASS, since the mall's tube letters were copied, not shared.
+- Pictures from a windowed run (`--megacorp-shots`, the game alone, no interface), in `docs/pictures/windows163/`: Mega Mart from the street by day and at night, its shop floor, the pylon and the vans, the tower by day and at night, its lobby, and the plaza's billboard.
+
+**Not verified.**
+- **The blocks in the running game, in place.** The check stands each block on flat ground of its own, high over the city. Nobody has driven to [8, -3] or [-4, -5] to see each block on its square: its pavement, its turn, its ground, its far box. Owed: a look on this PC.
+- **The cost in play.** Neither block was timed in the city. Each adds a few lights (the store four, the tower three) and one big model. The frame rate is short this week (Mac items 265 and 270), so a frame time measured at each block is owed.
+- **The mark on vans that drive.** The vans are parked pieces of the block. The game's vans (`base:van`) have no way to wear a mark: no livery or decal field on a vehicle. That is a vehicle system in `core/` (the Mac's lane), asked for under "Back to Claudia". The goods are the pallets and the boxes on the aisles (part of the store's model), not things you can pick up.
+- **Billboards elsewhere in the city.** The three billboards stand on the Megacorp blocks' own squares. A billboard as a street thing (`street_kinds`) that other blocks could carry is not made.
+- What a guest sees: the blocks are static scenes like the mall's, so a guest builds the same pieces from the same map; not run.
+
+**Backlog.** Item 271 taken out. Asked of the Mac: a livery field on vehicles, so that a van can carry the mark.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

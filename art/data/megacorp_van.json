@@ -1,0 +1,85 @@
+{
+  "model": "megacorp_van",
+  "file": "mods/base/models/megacorp_van.glb",
+  "bytes": 56584,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 948,
+  "size_m": [
+    2.507,
+    6.39,
+    3.15
+  ],
+  "roles": [
+    "band",
+    "card",
+    "concrete",
+    "dark",
+    "floor",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "metal",
+    "neon_mark",
+    "neon_red",
+    "neon_ring",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "roof",
+    "shelf",
+    "spandrel",
+    "stone",
+    "stripe",
+    "tower_glass",
+    "trim",
+    "tyre",
+    "wall"
+  ],
+  "notes": "A Megacorp delivery van, parked: 6.4 m long along z (cab to +Z), white with a navy stripe and the mark on both sides. It stands; it is not driven. Zero on the ground at its middle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_van",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 876,
+      "roles": [
+        "paper",
+        "glass",
+        "band",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter",
+        "tyre",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "paper"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "model": "megacorp_mark",
+  "file": "mods/base/models/megacorp_mark.glb",
+  "bytes": 24192,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.27,
+  "triangles": 420,
+  "size_m": [
+    1.0,
+    0.117,
+    1.0
+  ],
+  "roles": [
+    "band",
+    "card",
+    "concrete",
+    "dark",
+    "floor",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "metal",
+    "neon_mark",
+    "neon_red",
+    "neon_ring",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "roof",
+    "shelf",
+    "spandrel",
+    "stone",
+    "stripe",
+    "tower_glass",
+    "trim",
+    "tyre",
+    "wall"
+  ],
+  "notes": "The Megacorp mark alone: a navy disc 1 m across, a gold ring inside its edge and a white M, facing south (+Z), its middle 0.5 m up. Colours from mods/base/brands/megacorp.json.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_mark",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 360,
+      "roles": [
+        "mark_disc",
+        "mark_ring",
+        "mark_letter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "mark_disc"
+      ]
+    }
+  ]
+}

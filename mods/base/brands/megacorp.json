@@ -1,0 +1,14 @@
+{
+  "_about": "A brand of the city's: Megacorp, the conglomerate, and the companies it owns (walaby, 2026-12-08: 'maybe there's a megacorp called Megacorp and their logo is an M inside of a circle'; 'a big retail store thats like mega mart'). The colours are read by art/megacorp.py, which draws the mark (a white M and a gold ring inside a navy disc) on the Mega Mart, the Megacorp tower, their billboards, vans and goods. The PC set these (Windows 163, item 271); the Mac's item 272 adds the loader and the jobs. A mod renames the brand or adds companies here.",
+  "name": "Megacorp",
+  "mark": "an M in a circle",
+  "colors": {
+    "disc": "#163f6e",
+    "letter": "#ffffff",
+    "ring": "#f2b632"
+  },
+  "companies": [
+    {"id": "mega_mart", "name": "Mega Mart", "what": "the big retail store", "blocks": ["base:mega_mart"]},
+    {"id": "megacorp", "name": "Megacorp", "what": "the head office", "blocks": ["base:megacorp_tower"]}
+  ]
+}

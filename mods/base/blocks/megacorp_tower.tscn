@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_tower.glb" id="megacorp_tower"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_sign.glb" id="megacorp_sign"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_billboard.glb" id="megacorp_billboard"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_van.glb" id="megacorp_van"]
+
+[node name="megacorp_tower" type="Node3D"]
+script = ExtResource("block")
+title = "Megacorp tower"
+ground_color = Color(0.6, 0.59, 0.55, 1)
+street_fill = 0.3
+street_kinds = {"base:bench": 1, "base:bin": 1}
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Tower" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+script = ExtResource("glow")
+roles = {"neon_mark": Color(1, 1, 1, 1), "neon_ring": Color(1, 0.74, 0.25, 1), "neon_red": Color(1, 0.16, 0.12, 1), "neon_window": Color(0.42, 0.36, 0.26, 1)}
+metadata/pad = "megacorp_tower"
+metadata/walk_in = true
+metadata/height = 118.0
+
+[node name="Model" parent="Buildings/Tower" instance=ExtResource("megacorp_tower")]
+
+[node name="StoneSign" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 26)
+script = ExtResource("glow")
+roles = {"neon_mark": Color(1, 1, 1, 1), "neon_ring": Color(1, 0.74, 0.25, 1), "neon_word": Color(1, 1, 1, 1)}
+metadata/pad = false
+
+[node name="Model" parent="StoneSign" instance=ExtResource("megacorp_sign")]
+
+[node name="Billboard" parent="." instance=ExtResource("megacorp_billboard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 36)
+metadata/pad = false
+metadata/height = 9.2
+
+[node name="Van" parent="." instance=ExtResource("megacorp_van")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, -36)
+metadata/pad = false
+metadata/height = 3.2
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="LobbyLightWest" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.6, -2)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.6
+omni_range = 12.0
+
+[node name="LobbyLightEast" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 4.6, -2)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.6
+omni_range = 12.0
+
+[node name="DoorLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.0, 5.5)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.0
+omni_range = 8.0
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 16)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 16)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 34)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 34)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0.3, 10.0)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.06, 0.06, 0.07, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0.3, 16.0)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.08, 0.12, 0.22, 1)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Bench1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 0.4, 16.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0.4, 22.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 0.4, 32.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="PlazaBin1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0.4, 16.0)
+script = ExtResource("spawn")
+thing = "base:trash_can"
+
+[node name="PlazaBin2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0.4, 33.0)
+script = ExtResource("spawn")
+thing = "base:trash_can"

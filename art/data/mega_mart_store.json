@@ -1,0 +1,101 @@
+{
+  "model": "mega_mart_store",
+  "file": "mods/base/models/mega_mart_store.glb",
+  "bytes": 419308,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.1,
+  "triangles": 7500,
+  "size_m": [
+    64.2,
+    41.235,
+    12.4
+  ],
+  "roles": [
+    "band",
+    "card",
+    "concrete",
+    "dark",
+    "floor",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "metal",
+    "neon_mark",
+    "neon_red",
+    "neon_ring",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "roof",
+    "shelf",
+    "spandrel",
+    "stone",
+    "stripe",
+    "tower_glass",
+    "trim",
+    "tyre",
+    "wall"
+  ],
+  "notes": "Mega Mart, the city's big retail store (Megacorp's): 64 x 36 x 10 m, a navy band along its front, a raised navy panel over the entrance with the Megacorp mark and MEGA MART in tubes (lit), a glass entrance 20 m wide with a 4 m doorway under a canopy, bollards. Inside one shop floor: ten aisles of goods, six checkouts, two pallets of the brand's goods, the mark on the back wall. Walk-in. Zero on the ground at its middle; front wall at z +18. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mega_mart_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6924,
+      "roles": [
+        "wall",
+        "glass",
+        "dark",
+        "trim",
+        "band",
+        "stripe",
+        "mark_disc",
+        "neon_ring",
+        "neon_mark",
+        "neon_word",
+        "metal",
+        "concrete",
+        "roof",
+        "floor",
+        "paper",
+        "mark_ring",
+        "mark_letter",
+        "shelf",
+        "goods_a",
+        "goods_b",
+        "goods_c",
+        "goods_d",
+        "goods_e",
+        "card"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 576,
+      "roles": [
+        "wall"
+      ]
+    }
+  ]
+}

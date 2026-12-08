@@ -323,7 +323,7 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
         "T.TSMMST.J",
         "TK.SMMS.TT",
         "STS.OM.STS",
-        "TSMO..MMST",
+        "TSMc..MMST",       # c: the Megacorp tower, by the circle (item 271)
         "TSMM..OMST",
         "DCS.MO.SAT",
         "TT.SMMB.ET",
@@ -333,7 +333,7 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
     "legend": {"T": "base:terrace", "S": "base:shops", "M": "base:offices", "O": "base:towers", "G": "base:warehouses",
                "I": "base:works", "P": "base:park", "B": "base:block_one", "D": "base:depot", "C": "base:town_hall",
                "K": "base:police_station", "A": "base:hospital", "E": "base:fire_station", "L": "base:school",
-               "J": "base:filling_station"},
+               "J": "base:filling_station", "c": "base:megacorp_tower"},
     "seed": 11,                                 # one draw of randrange(4) a listed square, rows north to south
     "turns": {(-6, -7): 3, (-6, -3): 3, (1, -3): 1, (1, -2): 0, (-3, 0): 2, (2, -8): 3},     # K, C, A, E, L, J: set after the draws
     "main_roads": [
@@ -374,15 +374,15 @@ EAST = {                    # the east side, over the east bridge (DEVLOG, Windo
         "MMSPPTHU",
         "JMSPPSTH",         # j = -5: the filling station where the bridge comes in
         "MMSSLSTH",         # j = -4: south of the axis; a school at [11, -4]
-        "GRSMMSTU",
+        "GrSMMSTU",         # r: Mega Mart, by the north-south motorway (item 271)
         "GGISTTHU",
         "IIGGTTHH",         # j = -1, above the cutting
     ],
     "legend": {"G": "base:warehouses", "I": "base:works", "T": "base:terrace", "H": "base:houses", "U": "base:bungalows",
                "S": "base:shops", "R": "base:retail", "M": "base:offices", "P": "base:park", "J": "base:filling_station",
-               "L": "base:school"},
+               "L": "base:school", "r": "base:mega_mart"},
     "seed": 13,
-    "turns": {(7, -5): 0, (11, -4): 2},         # the filling station and the school face the axis
+    "turns": {(7, -5): 0, (11, -4): 2, (8, -3): 1},     # the filling station and the school face the axis; Mega Mart's car park faces west, to the motorway
     "main_roads": [
         {"run": [[7, -9], [15, -9], [15, 0], [7, 0], [7, -9]], "speed": 12},     # its edge
         {"run": [[7, -4], [15, -4]], "speed": 11},                               # the plat's east axis carried on over the bridge

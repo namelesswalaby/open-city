@@ -1,0 +1,83 @@
+{
+  "model": "megacorp_sign",
+  "file": "mods/base/models/megacorp_sign.glb",
+  "bytes": 90044,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 1584,
+  "size_m": [
+    9.2,
+    1.007,
+    2.5
+  ],
+  "roles": [
+    "band",
+    "card",
+    "concrete",
+    "dark",
+    "floor",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "metal",
+    "neon_mark",
+    "neon_red",
+    "neon_ring",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "roof",
+    "shelf",
+    "spandrel",
+    "stone",
+    "stripe",
+    "tower_glass",
+    "trim",
+    "tyre",
+    "wall"
+  ],
+  "notes": "The Megacorp sign before the tower: a stone block 9 x 2.4 m, the mark and MEGACORP in lit letters on its south face. Zero on the ground at its middle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1572,
+      "roles": [
+        "stone",
+        "band",
+        "mark_disc",
+        "neon_ring",
+        "neon_mark",
+        "neon_word"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
