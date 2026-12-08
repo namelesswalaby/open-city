@@ -54,7 +54,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | place: bed | -24.0 | 6 |
 | radio: song | -16.0 | 35 |
 | radio: talk | -20.7 | 39 |
-| weather: bed | -19.1 | 6 |
+| weather: bed | -19.2 | 6 |
 | weather: thunder | -22.7 | 3 |
 
 ## The stand-ins (`mods/base/sounds/`)
@@ -102,10 +102,10 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | quarry_belt.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -25.5 | -25.6 | -5.6 | 0 | 4.00 | 1 | 22050 |
 | quarry_crusher.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.4 | 0 | 4.00 | 1 | 22050 |
 | quarry_winch.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.3 | 0 | 4.00 | 1 | 22050 |
-| rain_heavy.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -17.6 | -17.6 | +1.5 | 0 | 8.00 | 1 | 44100 |
-| rain_light.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -22.1 | -22.1 | -3.0 | 0 | 8.00 | 1 | 44100 |
-| rain_roof.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.0 | -19.0 | +0.0 | 0 | 8.00 | 1 | 44100 |
-| rain_tin.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.1 | -19.1 | -0.0 | 0 | 6.00 | 1 | 44100 |
+| rain_heavy.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.4 | -19.4 | -0.2 | 0 | 8.00 | 1 | 44100 |
+| rain_light.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.1 | -19.1 | +0.2 | 0 | 8.00 | 1 | 44100 |
+| rain_roof.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -18.9 | -18.9 | +0.3 | 0 | 8.00 | 1 | 44100 |
+| rain_tin.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -24.2 | -24.2 | -5.0 | 0 | 6.00 | 1 | 44100 |
 | shop_bell.wav | one-shot: signal | `tools/make_shop_bell_sound.py` | -6.0 | -16.9 | -16.9 | +0.8 | 0 | 1.00 | 1 | 44100 |
 | shotgun.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.9 | -22.3 | -1.0 | 0 | 0.70 | 1 | 44100 |
 | siren_hi_lo.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.7 | -9.7 | +7.6 | 0 | 1.20 | 1 | 44100 |
@@ -123,8 +123,8 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | train_chime.wav | one-shot: signal | `tools/make_train_sounds.py` | -3.0 | -15.5 | -14.9 | +2.8 | 0 | 1.40 | 1 | 22050 |
 | train_roar.wav | loop: vehicle | `tools/make_train_sounds.py` | -6.0 | -18.7 | -18.7 | -1.4 | 0 | 4.00 | 1 | 22050 |
 | train_squeal.wav | loop: vehicle | `tools/make_train_sounds.py` | -6.0 | -15.0 | -14.9 | +2.4 | 0 | 3.00 | 1 | 22050 |
-| tyres_wet.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -17.5 | -17.6 | +1.5 | 0 | 4.00 | 1 | 44100 |
-| wind.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -22.0 | -22.0 | -3.0 | 0 | 12.00 | 1 | 44100 |
+| tyres_wet.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -17.5 | -17.6 | +1.7 | 0 | 4.00 | 1 | 44100 |
+| wind.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -22.0 | -22.0 | -2.8 | 0 | 12.00 | 1 | 44100 |
 | steps/step_asphalt_1.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -28.3 | -28.3 | -2.5 | 0 | 0.38 | 1 | 22050 |
 | steps/step_asphalt_2.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -25.5 | -25.5 | +0.3 | 0 | 0.38 | 1 | 22050 |
 | steps/step_asphalt_3.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -26.4 | -26.4 | -0.6 | 0 | 0.38 | 1 | 22050 |

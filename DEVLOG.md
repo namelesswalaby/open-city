@@ -50170,6 +50170,85 @@ mad ... he doesn't have the mechanics to get mad yet").
 - Windowed run: not done (a session of this slot runs headless).
 
 **Backlog**: unchanged, apart from item 214 being done.
+## Iteration 413 (2026-12-07 19:39): the rain sounded like "diamonds falling": now a pink wash with dull patter, and a storm stands over drizzle
+
+*Written by Claudia, on the Mac.*
+
+Item 215 (walaby, an audio engineer, playing, 2026-12-07 evening: "I don't care for that rain sound. It
+sounds like diamonds falling"). He was right, and the numbers say why: the light bed was thin noise
+from 2 to 9 kHz with **sine rings from 2.5 to 6 kHz** laid over it, twelve a second; its spectrum's
+middle sat at 7.5 kHz. The heavy bed was noise up to 10 kHz (middle at 7.3 kHz), and the tin bed (rain
+on a car's roof) was dense rings from 1 to 4 kHz. Glass, all of it.
+
+### What changed
+
+- **`tools/make_weather_sounds.py`**, the three beds remade, and nothing made of sines any more:
+  - `rain_light.wav` (drizzle): a pink wash (Kellet's filter) from 120 Hz to 4 kHz, a patter of 45
+    small drops a second (each a burst of noise under 2.5 kHz with a soft 1.5 ms attack) and 5 nearer
+    ones a second, a little louder and longer.
+  - `rain_heavy.wav`: a denser pink wash from 80 Hz to 6 kHz, 200 drops a second under 2 kHz, 14 nearer
+    ones, and the splatter under 400 Hz it had.
+  - `rain_tin.wav`: the panel drummed, dense knocks of noise from 250 to 900 Hz over a dull wash under
+    2 kHz.
+  - `rain_roof.wav` keeps its knocks; it, like the three, is high-passed at 30 Hz round its loop
+    (`dc_block`, the filters run once round before the kept pass, so the join stays clean). **The old
+    roof bed carried DC** (its damped low sines: -19.5 dB under 20 Hz), and the first try at the new
+    drops did too: a slip that left the noise out of each drop and made it a smooth positive bump
+    (70% of the tin bed's energy was under 20 Hz). The new check caught it, and now guards it (R0).
+- **The mix follows the weather's strength more** (`mods/base/weather/sound.json`, `core/weather_sound.gd`):
+  a new `rain_law_db` (15) sets how far every rain bed falls for each tenfold less rain, where it was a
+  fixed 10. `rain_db` -14 to -11 and `tin_db` -14 to -10, so drizzle and a storm stay near where they
+  were, though the new beds are less loud for their peak: without the steeper law the storm would have
+  fallen to about 6 dB over drizzle (-32.7 against -38.5); with it, 8.8 dB (it was 9.3). `tools/weathers_sound.gd` N2 reads the law from the data.
+  `mods/base/weather/README.md` lists the key.
+- **`tools/rain_sound.py`** (new; in `tools/sweep.json` as `rain_sound`, with three breaks): each rain
+  bed's octave bands, its energy above 8 kHz and under 20 Hz, its spectral centroid, and a **glint**
+  (the band 2.5 to 12 kHz in 3 ms frames, the 99.5th percentile frame over the median, dB: how far bright
+  transients stand out of the wash). Rules: R0 no DC; R1 rolled off (open beds at most -14 dB over 8 kHz,
+  a surface -24); R2 dull (centroid at most 2.5 kHz open, 1.2 kHz on a surface); R3 no glass (glint at
+  most 9 dB); R4 the mix as Iteration 399's model hears it (the storm in the open at least 3 dB under your
+  car's engine, a storm heard in a car at least 3 dB under the car radio's loudest song, and the storm at
+  least 8 dB over drizzle). A recording that replaces a bed is judged by the same rules.
+- The sounds' credits (`docs/credits.md`) already name each file and its maker; the names did not change.
+  `docs/sounds.md` rewritten by `tools/sounds.py --write`.
+
+### Verified (numbers from `tools/rain_sound.py`)
+
+| bed | over 8 kHz, before / after | centroid, before / after | glint, before / after |
+|---|---|---|---|
+| light | -4.9 / -21.6 dB | 7463 / 1236 Hz | 11.4 / 3.7 dB |
+| heavy | -4.4 / -17.5 dB | 7256 / 1487 Hz | 1.7 / 2.9 dB |
+| roof | -76.0 / -75.9 dB | 351 / 359 Hz | 5.3 / 5.3 dB |
+| tin | -22.6 / -29.8 dB | 2605 / 796 Hz | 8.2 / 8.0 dB |
+
+Octaves after, dB under the total, 125 Hz to 16 kHz: light -12 -7 -6 -7 -7 -11 -18 -26; heavy -10 -8 -7 -7
+-8 -10 -15 -21 (pink-ish to 2 kHz, then rolled off). Before, the light bed's were -44 -40 -34 -22 -12 -4 -5 -7.
+
+The mix (heard, LUFS before Master), before / after: drizzle in the open -38.0 / -38.5; a storm in the open
+-28.7 / -29.7 (the engine -21.2, so 8.5 dB under it); a storm heard in a car -30.1 / -33.6 (the radio's
+loudest song -22.4, so 11.2 under it). Rain at 0.70, -30.9 / -32.0. (The check's first run printed the drizzle before as -39.6: that
+version counted the light bed alone; the heavy bed's share at rain 0.25 adds 1.6 dB.)
+
+- Before the change the new check failed on seven counts (R1 and R2 on light, heavy and tin; R3 on light).
+- `python3 tools/check.py --break=rain_sound`: FAIL, each break shown (R3 on the glassy light bed, R0 on the
+  heavy bed's DC, R4 three times with the beds 15 dB up).
+- `load` 383 `DUMP` lines, exit 0; `rain_sound` PASS; `sound_files` PASS; `weathers_sound` PASS (7 verdicts:
+  N2 heavy -14.3 dB at rain 0.70, as the new law says); `sounds` PASS (166 files, 0 faults; S6, the loops'
+  joins, among them).
+
+### Not verified
+
+- **By ear.** The measures say wash, not glass; whether it sounds like rain is walaby's ear to say. The
+  rules are numbers chosen from what a rain recording tends to measure, not from a recording.
+- Nearer drops are in the bed, not placed in the world: there are no drops struck on things near the
+  listener (a car's bonnet beside you, an umbrella), only the beds by where you are.
+- The mix model is Iteration 399's (no capture of the game's output). The roof bed's level under cover was
+  not judged against the engine or radio.
+
+### Backlog
+
+Unchanged. Possible next: drops on near surfaces placed in 3D (a parked car's roof, an awning), and an
+umbrella's own bed for a player who carries one.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

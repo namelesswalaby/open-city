@@ -79,7 +79,7 @@ func run(m: Node, t: Node) -> void:
 	await _stand(me, home, 1.0)
 	var rain := float(keeper.record.get("rain", 0.0))
 	var open_db := _open_db()
-	var want_heavy := float(conf["rain_db"]) + 10.0 * log(rain) / log(10.0) + linear_to_db(sin(rain * PI / 2.0))
+	var want_heavy := float(conf["rain_db"]) + float(conf.get("rain_law_db", 10.0)) * log(rain) / log(10.0) + linear_to_db(sin(rain * PI / 2.0))
 	var heavy: AudioStreamPlayer = ws.players["heavy"]
 	var ok2: bool = heavy.playing and absf(heavy.volume_db - want_heavy) < 0.5 and WeatherSound.reaches(heavy.bus, "Foley") \
 		and not ws.players["roof"].playing and ws.open == 1.0 and ws.cutoff > 19000.0

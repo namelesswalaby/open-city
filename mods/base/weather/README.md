@@ -9,7 +9,7 @@ sound come in later steps, each reading the record `core/weather.gd` gives.
 | `states.json` | `states`: each weather by name, with only the numbers that differ from clear (the file's `about` lists every key and what it means); `wet_grip`, `hurry`, `sound_speed`; `spray`: [slow, fast] m/s, a car's spray off the back wheels is the wet times the open (W10) times its speed's share between the two (Part 7) | `core/weather.gd` (`value`, `record`) |
 | `chain.json` | `spell`, `turn`, `anchor`, `fair`, `clear_first`; `start` and `then` (lists of `[state, weight]` pairs); `hours` (a span for a state that comes only at some hours) | `core/weather.gd` (`day_states`, `record`) |
 
-| `sound.json` | `files` (the nine sounds by part), `bus`, the beds' levels (`rain_db`, `wind_db`, `roof_db`, `tin_db`), `under_roof_db`, `in_car_db`, the low-pass, the eases, `open_vehicles`, `thunder` (the file by distance, level, low-pass, voices); the file's `about` says each | `core/weather_sound.gd` (WS6, Iteration 311) |
+| `sound.json` | `files` (the nine sounds by part), `bus`, the beds' levels (`rain_db`, `rain_law_db`, `wind_db`, `roof_db`, `tin_db`), `under_roof_db`, `in_car_db`, the low-pass, the eases, `open_vehicles`, `thunder` (the file by distance, level, low-pass, voices); the file's `about` says each | `core/weather_sound.gd` (WS6, Iteration 311) |
 | `lightning.json` | `cell` (metres) and `tick` (seconds of the trains' shared clock) that strikes are worked out in, `most_a_second` (never more flashes in any second), `see` (metres within which a strike is handed to the look, `core/bolt_look.gd`), `cloud_base`; the file's `about` says each | `core/lightning.gd` (WS7) |
 
 Clear's cloud is `looks/sky.json`'s own `clouds`.
@@ -79,10 +79,11 @@ fails if a key the game reads is missing here, or a row names a key nothing read
 | `files.mid` | file | sounds/thunder_mid.wav | thunder nearer than `mid_m` |
 | `files.far` | file | sounds/thunder_far.wav | thunder nearer than `far_m` |
 | `bus` | bus name | "Foley" | the bus every bed ends on (the options' "Footsteps, city air") |
-| `rain_db` | dB | -14 | the open bed at rain 1 in the open; 10 log10(rain) below that |
+| `rain_db` | dB | -11 | the open bed at rain 1 in the open; `rain_law_db` log10(rain) below that |
+| `rain_law_db` | dB a tenfold | 15 | how far every rain bed falls for each tenfold less rain (10 would follow the rain's share; 15 puts a storm well over drizzle, item 215) |
 | `wind_db` | dB | -20 | the wind's bed at wind 1; 20 log10(wind) below that |
 | `roof_db` | dB | -12 | the roof's bed at rain 1, fully under |
-| `tin_db` | dB | -14 | the tin bed at rain 1, in a car with a roof |
+| `tin_db` | dB | -10 | the tin bed at rain 1, in a car with a roof |
 | `under_roof_db` | dB | -10 | the open bed's fall under a roof |
 | `in_car_db` | dB | -12 | the open bed's fall in a car with a roof |
 | `open_lowpass_hz` | Hz | 20000 | the open bed's low-pass in the open |

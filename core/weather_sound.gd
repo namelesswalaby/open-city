@@ -5,7 +5,8 @@ extends Node
 ##
 ## - **The beds** play flat, not from a place, and end on the Foley bus (the menu's "Footsteps, city
 ##   air"), so the one slider a player already has governs them. Light and heavy rain cross at equal
-##   power by the record's `rain`; the wind follows `wind`. Their levels are eased (W5: only what is
+##   power by the record's `rain`, and every rain bed falls `rain_law_db` for each tenfold less rain
+##   (15: a storm stands well over drizzle; item 215); the wind follows `wind`. Their levels are eased (W5: only what is
 ##   heard); what the game decides by is untouched.
 ## - **Under a roof** (W10: the listener's `open`, 0 with a solid within 40 m straight above, asked
 ##   four times a second and eased across in `roof_ease_s`): the open bed falls `under_roof_db` and is
@@ -155,7 +156,7 @@ func open_at(place: Vector3) -> float:
 func bed_db(b: String, rec: Dictionary) -> float:
 	var rain := clampf(float(rec.get("rain", 0.0)), 0.0, 1.0)
 	var wind := clampf(float(rec.get("wind", 0.0)), 0.0, 1.0)
-	var rain_db := 10.0 * log(rain) / log(10.0) if rain > 0.0 else SILENT
+	var rain_db := float(conf.get("rain_law_db", 10.0)) * log(rain) / log(10.0) if rain > 0.0 else SILENT
 	var cover := 1.0 - open                     # 0 in the open, 1 fully under
 	var open_fall := float(conf.get("under_roof_db", -10.0)) * cover
 	if in_car:
