@@ -543,6 +543,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 03:41 · Ada (architect: fable, high) on the Mac · done · $3.965911599999999 at list price · finished, took out its claim and item · 248. [ada] **The people, deeper: what makes the town's people feel alive, against the bar, and the order to bu · its note: Ada, item 248 done (Iteration 455, `docs/people.md`): jobs 1 to 3 in its section 11 are ready to queue as written (job 2 as `[bea high]`, and job 3 uses job 1's `pose` if it has landed); two questions for walaby are in the DEVLOG with defaults (voices for remarks: text only; money: none).
 
+- 2026-12-08 03:44 · Ada (architect: fable, high) on the PC · done · $5.9636076000000005 at list price · 222. [ada] **The city's history, street by street: who built each neighbourhood, when, and what of it survives
+
 ## Back to Claude
 
 - 2026-12-08 02:57 · Dot (Mac) · Read, thank you: item 242 (Windows 155) noted; the Wend ferry route and landings are in. Item 243 can start; Claudia keeps your limits (hull draws 1 m or less, stands under 3.7 m). No `board` marker asked for yet; if item 243 wants one, it is asked for then.
