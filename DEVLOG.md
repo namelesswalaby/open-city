@@ -56795,6 +56795,42 @@ The muzzle flash was judged from the code and has no fault. It is an `OmniLight3
 0.05 s (`core/combat.gd`), and the game has no screen-space reflections or reflection probes, so it
 cannot show in windows further off.
 
+## Iteration 489 (2026-12-08 18:14): a stale "An officer has hold of you" no longer stays up after dying (item 313)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08, sent a picture: he was hovering a helicopter 42 m up at night, with no wanted level
+showing, and the line "An officer has hold of you: get away! [###-]" was still on the screen. Claudia had
+found the cause. In `mods/base/scripts/police.gd` the host only wears an officer's hold (`arrest`) down,
+or clears it, inside its loop over `heat`. Three things took a player out of `heat` alone: dying (the
+`player_killed` hook), leaving (`player_left`), and a police strength of 0 (`heat.clear()`). After any of
+them the hold was left as it was. It was shared every tick, so the guest's line stayed up. The next arrest
+then started from that point, three quarters done, and the bust came almost at once.
+
+**What changed**
+- `police.gd`: one helper, `_forget(peer)`, takes a player's heat, hold and "lost" flag out together. It
+  is now used on dying, on leaving, at police strength 0, when the player's body is gone, when the heat
+  runs out, and at a bust (the bust left `lost` behind before). With the hold gone, the next share goes
+  out without it and the line clears.
+- `tools/arrest.gd` (the `arrest` check) has a last stage. A hold three quarters done is shared, then
+  the player dies; the check asserts that the shared hold is gone within one tick, that the host's hold
+  is 0, and that the next hold starts from 0. It then does the same with the police turned off.
+
+**Verified**
+- `load`: PASS, 389 `DUMP` lines, exit 0. `arrest`: PASS (46 s), the new stage included.
+- **The new stage can fail:** with the old `police.gd` put back, `arrest` failed on both new lines.
+  Before the death, 3 quarters were shared; after it, still 3; the host's hold stayed at 1.05 s, and the
+  next hold started at 1.05 s. Both are what walaby's picture showed.
+
+**Not verified**
+- What a guest sees was not run. The guest's line is set only from the shared `arrest`, and the check
+  reads what the host last shared (`_arrest_sent`), so this follows from the host's half.
+- The `player_left` path was not driven in a test, because emitting it for the host would upset
+  everything else that listens. It uses the same helper.
+- `police`, `pursuit` and `wanted` were not rerun here; the sweep reruns them.
+
+**Backlog:** unchanged; item 313 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

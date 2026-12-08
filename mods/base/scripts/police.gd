@@ -157,10 +157,10 @@ func _ready() -> void:
 	for id in files:
 		response.merge(files[id], true)
 	Hooks.on("player_left", func(info):
-		heat.erase(info.id)
+		_forget(info.id)
 		moving.erase(info.id)
 		_was_at.erase(info.id))
-	Hooks.on("player_killed", func(info): heat.erase(info.id))      # dying wipes the slate
+	Hooks.on("player_killed", func(info): _forget(info.id))      # dying wipes the slate (the hold too: item 313)
 	Hooks.on("npc_killed", func(info):
 		var who = info.get("entity")
 		if multiplayer.is_server() and who != null and who.has_meta("police_unit") and int(info.get("by", 0)) != 0:
@@ -437,20 +437,28 @@ func _is_police(n) -> bool:
 	return false
 
 
+## A player the police no longer want: their heat, an officer's hold on them and whether
+## they were lost go together, so the shared hold clears with the heat (item 313: a hold
+## left behind by dying stayed on the guest's screen, and the next arrest began 3/4 done).
+func _forget(peer) -> void:
+	heat.erase(peer)
+	arrest.erase(peer)
+	lost.erase(peer)
+
+
 func _physics_process(delta: float) -> void:
 	var main := get_tree().current_scene
 	if main == null or not multiplayer.is_server() or not main.get("in_game"):
 		return
 	var strength := float(Rules.get_value("base:police", 1.0))
 	if strength <= 0.0:
-		heat.clear()
+		for peer in heat.keys():
+			_forget(peer)
 
 	for peer in heat.keys():
 		var p: Node3D = main.players.get_node_or_null(str(peer))
 		if p == null:
-			heat.erase(peer)
-			arrest.erase(peer)
-			lost.erase(peer)
+			_forget(peer)
 			continue
 		var here: Vector3 = p.global_position
 		var step: Vector3 = here - (_was_at.get(peer, here) as Vector3)
@@ -503,9 +511,7 @@ func _physics_process(delta: float) -> void:
 		if float(arrest[peer]) >= float(response["arrest_time"]):
 			_bust(main, peer, p)
 		elif float(heat[peer]) <= 0.0:
-			heat.erase(peer)
-			arrest.erase(peer)
-			lost.erase(peer)
+			_forget(peer)
 
 	_tick -= delta
 	if _tick <= 0.0:
@@ -569,8 +575,7 @@ func _able(o) -> bool:
 func _bust(main: Node, peer: int, p: Node) -> void:
 	stats["busts"] += 1
 	stats["when"].append("arrest %.1f s" % (Time.get_ticks_msec() / 1000.0))
-	heat.erase(peer)
-	arrest.erase(peer)
+	_forget(peer)
 	p.teleport.rpc_id(peer, main.come_back_at(peer, "busted"))     # (a hook, a home, or the map's spawn)
 	Modes.announce("Player %d was caught by the police" % peer)
 	Net.share("busted", {"id": peer, "n": stats["busts"]})

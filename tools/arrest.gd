@@ -9,7 +9,9 @@ extends Node
 ## far heavier than the officer, never. Then the whole thing, as play has it: two
 ## officers on the player who sits in a tank get nowhere in six seconds and call for
 ## more (the heat goes up to "call_level"); the same two at a stopped saloon's door
-## make the arrest; and the same at a saloon that keeps rolling do not.
+## make the arrest; and the same at a saloon that keeps rolling do not. Last, a hold
+## that was running when the player died, or when the police were turned off, is gone
+## with the heat, from the host and from what it shares (item 313).
 ## Ends with ARREST: PASS or FAIL.
 
 var main: Node
@@ -84,6 +86,8 @@ func run(m: Node) -> void:
 	_say(at_car["busts"] == 1, "two officers at a stopped saloon's door: the arrest is made (%d, in %.1f s)" % [at_car["busts"], at_car["took"]])
 	var at_roll: Dictionary = await _siege("base:sedan", home + Vector3(0, 0, 10), true)
 	_say(at_roll["busts"] == 0, "two officers beside a saloon kept rolling: no arrest (%d; most hold %.2f s; refused: %s)" % [at_roll["busts"], at_roll["held"], at_roll["refused"]])
+
+	await _stale_hold()
 
 	print("ARREST: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
@@ -186,3 +190,33 @@ func _say(ok: bool, what: String) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+
+## Item 313 (walaby, 2026-12-08: "An officer has hold of you" stayed up after dying): a
+## hold three quarters done, then the player dies; the hold must go with the heat, from
+## the host and from the shared "arrest", and the next one start from nothing. The same
+## when the police strength is set to 0 mid-hold.
+func _stale_hold() -> void:
+	var full := float(cops.response["arrest_time"])
+	for how in ["the player dies", "the police are turned off"]:
+		cops.heat[1] = 1.0
+		cops._last_crime[1] = cops._now()
+		cops.arrest[1] = full * 0.7
+		cops._share_levels()
+		var shared_before := int(cops._arrest_sent.get(1, 0))
+		if how == "the player dies":
+			Hooks.emit("player_killed", {"id": 1, "by": 0, "weapon": ""})
+		else:
+			Rules.set_value("base:police", 0)
+		await _wait(0.7)            # (more than one share tick, 0.5 s)
+		var shared_after := int(cops._arrest_sent.get(1, 0))
+		var left := float(cops.arrest.get(1, 0.0))
+		Rules.set_value("base:police", 1.0)
+		cops.heat[1] = 1.0           # wanted again: the next hold starts from nothing
+		var next := float(cops.arrest.get(1, 0.0))
+		_say(shared_before == 3 and shared_after == 0 and left == 0.0 and next == 0.0,
+			"a hold 3/4 done, then %s: shared %d quarters before, %d after (want 0), the host's hold %.2f s (want 0), the next one starts at %.2f s (want 0)" % [how, shared_before, shared_after, left, next])
+		cops.heat.erase(1)
+		cops.arrest.erase(1)
+		cops.lost.erase(1)
+		await _wait(0.6)
