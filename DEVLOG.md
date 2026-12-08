@@ -33574,6 +33574,11 @@ refuse or clamp, never crash, never stall, never change another player's state.
   public release); asked about the channels: "Write it all". So a kit of the server's text (item 253) and a
   changelog posted from the DEVLOG (item 254), both for him to read before anything is posted.
 
+- 2026-12-07 (22:45 by the clock), **no answering bot on the mini**: told that a bot reading strangers'
+  messages could, by a fault in its code, put a stranger on the machine: "the mini also runs my personal
+  assistant with lots of my personal info so this is a bad idea". So the mini only sends the changelog
+  (item 254), and an answering bot waits for a machine of its own, his to choose (CLAUDE.md, the lanes).
+
 ## Questions for walaby
 
 - A guest can no longer remove or weld what another player spawned while that player is in the game
