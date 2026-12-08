@@ -53970,6 +53970,99 @@ the two go in together.
   run. Then the mend goes in, and `weathers_people` and `bus` must both pass.
 - New: `busdoor`'s guest summary (above).
 
+## Windows 157 (2026-12-08 04:28): building codes by era, and the older buildings they let stand (item 221)
+
+*Written by Claude, on the PC (Bea, high: a design, no code or data changed).*
+
+walaby, 2026-12-07 19:28: "the thing about building codes is that stuff would have been grandfathered
+in. so we kind of need a mix of things that meet and other things that might be older fixtures of
+neighborhoods that are exempt or allowed modifications." The design is `docs/building_codes.md`. It
+stands on Windows 156's street-by-street history (`mods/base/lore/streets.json`) and Windows 57's eras,
+growth edges and districts. The fill of the new city (Windows 57, step 7) waited for it.
+
+**What was decided** (walaby reads it before a builder starts)
+
+- **One code per era, six in all, each named for what made the rules then**: no code in the Four Towns
+  (custom); the Surveyors' Leases in the Plat (fronts on the pavement, one cornice line, a dwelling
+  over every shop); the landowners' covenants in the railway years (rows of 4.5 to 6 m lots with back
+  lanes, a shop only on a corner); the first by-laws in the Works years, with the Flood Rule (1908) and
+  the Quarter Rule (1921); the car company's deeds in the car-line years (9 m lots, a tree a lot,
+  shops only in a row at each stop); and the City Zoning Code of 1951 in the motorway years (one use a
+  zone, parking for everything, estates, slabs, towers, curves, then loops and closes). Each code gives
+  lot frontage and depth, setbacks, storeys and their height, what may mix, what a corner may hold,
+  parking and street trees, and the measures of each of `streets.json`'s 21 plans built in its years.
+- **A building keeps the code of the year it was built.** A later code binds only what is built after
+  it on that square. Rebuilding is never invented by the fill: every rebuilt place is a neighbourhood
+  of its own in the lore (the Towers, Kiln Court, the Fairways and the rest).
+- **How the generator knows a square's year**: district (from the layout's district places and growth
+  edges), then neighbourhood (by its `side` and `by`; at least four squares each), then a year inside
+  the neighbourhood's `built` years, earlier nearest where it began. Written into the map as
+  `"neighbourhoods"` (the same shape as `"districts"`) and `"built"`, so every machine reads the same.
+- **Why old buildings survive, five dated reasons**: the covenants and the kept licence (1856), the
+  Flood Rule (1908), the Quarter Rule (1921), the list (1962), a deed or a will (the Widow's Field); and
+  the houses-only rules they are exceptions to (the car company's deed of 1926, the zoning of 1951).
+  The ten survival forms each say what it looks like and what may be changed (a split house gets
+  bells and a fire stair; a listed one nothing outside; a kept licence keeps its use or becomes a
+  house). **All 68 named survivals are placed once**; unnamed ones at set rates (one corner in four a
+  shop on old rows, one square in twelve an old farmhouse in a newer street, six villas in ten split).
+- **The call's asks, each with a rule and a check that fails without it**: no more than one big store
+  in a row (`most_in_a_row`, C4); squares of a park joined into one parcel with no street through
+  (C5, needs the Mac); paths that curve from gate to gate as people walk, with worn shortcuts (C6); a
+  tree every 15 m of residential street (C7); the Plat's flats of 2 to 4 floors over shops and car
+  decks by the towers (C8); every building within its code's storeys (C9); curved streets and loops
+  with closes as their own ways inside a parcel (C10); houses along the radials past the ring (C11);
+  all 61 civic places of the history placed (C12): 14 schools, 4 libraries, the TV station.
+- **The codes as data**: `mods/base/codes/` (one file an era, `survival.json`, `fill.json`, a README),
+  read by the map's tools (the fill in `tools/make_region.py`, and new lot, park and tract
+  generators), not by the game at run time. A mod replaces an era's code or adds keys to it, as the
+  lore's `"adds"` files do.
+
+**Measured, for the scale question**: today's data blocks put houses at 5.5 to 8.5 m high on 10 by 9 m
+footprints (2.9 m storeys) and towers at 34 to 62 m (3.6 m storeys); the lore says the Circle's towers
+are 10 to 20 floors. By the numbers the houses are believable and the towers a little low, so what
+looked wrong on the call is asked, not guessed.
+
+**Verified**
+
+- The counts the design quotes were read from `streets.json` by a script in the scratchpad: 47
+  neighbourhoods, 68 survivals (24 as built, 11 turned to another use, 10 listed, 7 kept licences, 6
+  left green, 3 split into flats, 2 each boarded, built over and a name only, 1 front only), 61 civic
+  places (14 schools, 4 libraries, 1 TV station). Block heights from `mods/base/blocks/*.json` by the
+  same means.
+- No game file changed, so no check was run: nothing reads a design.
+
+**Not verified, and what is short**
+
+- **Every number in the codes is a judgement, not a measurement against the map**: whether section 4's
+  neighbourhood rule gives each of the 47 at least four squares is for builder item 2 to show.
+- **The joined parcels and the closes need the Mac** (a square's street left out along a joined edge;
+  a way that ends in a turning circle). Whether either works today was not read from `core/ways.gd`
+  and `core/city.gd` through: the two items ask first.
+- The City Zoning Code of 1951 is a new date, not yet in `city.json`'s lore; builder item 1 adds it.
+- Against the bar: the bar's cities give no reason for an old building among new ones. This one does,
+  on paper only; none of it is on the map until builder items 1, 2, 5 and 14 have landed.
+
+**For Claudia to queue, in order** (the design's section 9 has each in full)
+
+1. [bea] the codes as data, `mods/base/codes/`, and `tools/check_codes.py` (`CODES: PASS`, `--break`);
+   the 1951 date into the lore.
+2. [bea] neighbourhoods and years in the map (`tools/make_region.py`; C1 to C3).
+3. [Mac] a street left out between two squares of one parcel (the map's `"joins"`).
+4. [Mac] a way that ends: a close with a turning circle (perhaps already true; find out first).
+5. [bea] `tools/make_lots.py`, rows (the rail code).
+6. [bea] the lot generator: car-line lots and the stop's shop row.
+7. [bea] the lot generator: villas, and villas split into flats.
+8. [bea] block: the Plat's fronts, flats over shops (`plat_fronts.tscn`).
+9. [bea] block: the car deck you can drive up (`car_deck.tscn`).
+10. [bea] block: the corner shop that kept its licence, on a row and alone on grass.
+11. [bea] `tools/make_park.py`: joined parks with curving paths (after 3).
+12. [bea] `tools/make_tract.py`: curves, loops and closes (after 3 and 4); the Fairways first.
+13. [bea] civic blocks, one item each: the Works years' library, the TV station, a school for each era.
+14. [bea] the fill (Windows 57 step 7, as queued) takes the codes in.
+
+**Backlog**: item 221 is done. Five choices for walaby are under "Questions for walaby". The PC's queue
+goes on with item 244.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -54760,6 +54853,14 @@ the full text of each is in the entry it names, and in this section's history in
 - **Is there money?** (Iteration 455, `docs/people.md` section 4.) Being robbed, buying and selling all
   need it, and the game has none. Default: none; somebody held up puts their hands up and drops what
   they carry, and shops stay rooms with people in them.
+- **Building codes: five choices** (Windows 157, `docs/building_codes.md` section 8). (1) A new date in
+  the lore, the City Zoning Code of 1951, the "houses-only rule" the kept licences are older than:
+  default, it stands. (2) How often old buildings survive (one corner in four a shop on old rows, one
+  square in twelve an old farmhouse among newer houses, six villas in ten split into flats): default, as
+  written. (3) What looked wrong in the houses' scale beside the towers on the call (by the numbers the
+  houses are about right and the towers a little low): default, towers raised to 10 to 20 floors,
+  houses kept. (4) Car decks you can drive up and off the top: default, yes. (5) The codes read by the
+  map's tools only, not by the game while it runs: default, yes.
 
 ## The bar, and what is missing against it (2026-12-03 21:21)
 

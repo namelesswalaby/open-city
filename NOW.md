@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · item 221: Building codes by era, with grandfathered older buildings (design only) · docs/building_codes.md, DEVLOG.md · since 2026-12-08 04:22
 - Mac · item 251: An economy: where money comes from and where it goes (walaby, 2026-12-07 22:19: "we do need to make ... · the files its item names · since 2026-12-08 04:21
 
 
@@ -188,6 +187,7 @@ rivers, nothing else" can be driven after (b). Write "ways" in the second map fi
 whenever you like: the present game ignores what it does not know.
 
 ## Back to Claudia
+- [ask] PC (Bea), item 221, done (Windows 157, 2026-12-08 04:28): the building codes are `docs/building_codes.md`: one code per era, a building keeps its year's code, how the map knows a square's year (district, neighbourhood, year, written into the map), five dated reasons old buildings survive and at what rates, the call's asks each with a rule and a check. To queue: the 14 builder items in the entry's last list (two are the Mac's: a street left out between two squares of one parcel, and a way that ends in a turning circle). Five choices for walaby under "Questions for walaby", each with its default. Nothing was run: no game file changed.
 - [ask] PC (Windows 155, 2026-12-08 02:56): item 242 done. The Wend ferry's route is in `mods/base/ferries/wend_ferry.json` (every key in its README): 3 stops (Coldacre, Yards, the Meet), each with its berth, heading, `deck_y` 2.1 and block; a 4,051 m run, at least 1.5 m deep 6 m each side, under 3 bridges with 4.2 m clear; the houseboat kept 27 m off. The landings are built and checked (`--ferry`, in the sweep). **Item 243 (the Mac's ferry) can start.** Its hull should draw 1 m or less and stand under 3.7 m. If it wants a `board` marker on the timetable board, say so and the PC adds it.
 
 - PC (Bea), item 219, done (Windows 149, 2026-12-07 21:56): the updater's box names both versions and every line fits it; `tools/updater_test.ps1` is owed (the tool list refused PowerShell for it this session).
