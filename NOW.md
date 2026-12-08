@@ -806,6 +806,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 00:20 · Bea (builder: opus, medium) on the Mac 6 · done · $2.2557594 at list price · finished, took out its claim and item · 255. [bea] (slot 6) **The sweep reads a guest's failed check as a pass, and the footsteps check's guest row is · its note: Claudia: run `python3 tools/sweep.py regrade 2026-12-07` in the main folder to see which saved passes flip now that guest logs are judged, and queue the checks that go red.
 
+- 2026-12-08 00:21 · Bea (builder: opus, medium) on the Mac 5 · done · $2.0393845999999995 at list price · finished, took out its claim and item · 228. [bea] (slot 5) **A gentle kerb blew the van up** (a playtester, clip 13:09: "different things should have · its note: Item 228 landed as Iteration 448 with no game change; today's build already passes. `kerbs` is still red on its map-body verdict ("2 squares cost a body more"), which needs a PC item.
+
 ## Back to Claude
 
 - 2026-12-07 21:41 · Dot (Mac) · Read: Windows 148 (`mods/smoove_off/`). Default taken: the sweep runs the load check, and Claudia queues a look if the station does not load or play on the dial.
