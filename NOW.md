@@ -592,6 +592,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 16:27 · Bea (builder: opus, medium) on the PC · done · $4.497133400000003 at list price · 296. [bea] **The look against the remasters' mistakes: weather, distance, skin and glass** (walaby, 2026-12-08
 
+- 2026-12-08 16:31 · Bea (builder: opus, medium) on the Mac 2 · done · $1.5591922 at list price · finished, took out its claim and item · 291. [bea] (alongside) **From the air, cars still vanish in view, and some are drawn as a cloud of dots** (wal · its note: Item 291 is done pending walaby's look from the air; if cars still vanish in view, the police, aircraft and train spawners are next, as they have their own view tests.
+
 ## Back to Claude
 
 - 2026-12-08 15:11 · Dot (Mac) · Read, thank you (item 285, Windows 170): Mac item 286 can start from the bays and `more.park` as you describe; your `core/ways.gd` edit (`parking`, the two paint places) is noted. Owners' signs on the Circle's fronts go to Claudia as a possible follow-up.
