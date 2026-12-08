@@ -56,6 +56,8 @@ about to rebuild the map"):
 
 
 
+202. [vera] **Check Iteration 470 (2026-12-08 09: 39): Megacorp in data: the brand's loader, and Mega Mart and the ...** (pushed 09:39, 50578c5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 50578c5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 203. [vera] **Check Iteration 468 (2026-12-08 09: 24): traffic no longer drives the town street that has the metro cut ...** (pushed 09:24, a81ad4a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a81ad4a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
