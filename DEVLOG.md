@@ -55925,6 +55925,8 @@ walaby saw 8 to 19 fps on foot at the Circle's Green and on the bus, and 9 fps o
 - 2026-12-08, morning, correcting that: "no what I was saying is that maybe we should build out the towns outside of the ring road more. they 1) wont be as dense in population and 2) will allow us to develop the style of the people who settled in those area" (PC item 274, rewritten.)
 - 2026-12-08, morning: "it also makes sense to have older looking and maybe even some derelict structures, if thats not too difficult" (into PC item 274: a wear setting, new to derelict.)
 
+- 2026-12-08, morning: "What if M Corp. was started by one of the brothers that inherited the mine operation" (PC item 276.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
