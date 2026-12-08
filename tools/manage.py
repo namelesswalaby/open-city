@@ -693,7 +693,8 @@ def open_items(now_text, nums):
     """Which of these queue items are still queued or in hand in NOW.md (from "## In hand" to "## Pool")."""
     m = re.search(r"^## In hand\n(.*?)^## Pool", now_text or "", re.S | re.M)
     body = m.group(1) if m else ""
-    return [n for n in nums if re.search(r"^%d\. |^- .*?\bitem %d:" % (n, n), body, re.M)]
+    # a [vera] check's number may be one a builder's item had (they are numbered apart): a check never counts
+    return [n for n in nums if re.search(r"^%d\. (?!\[vera)|^- .*?\bitem %d: (?!Check )" % (n, n), body, re.M)]
 
 
 def gate(line, status_text, today, now_text=None):
@@ -2017,6 +2018,7 @@ def selftest():
     check("a goal: a spent share holds once its items have landed", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06", nowt.replace("item 210", "item 300").replace("218.", "300."))[0] == 1)
     check("a goal: unread NOW.md counts every item open", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06", None)[0] == 0)
     check("a goal: an item named only in a report below Pool is not open", open_items("## In hand\n## Pool\n- item 210: done\n210. x\n", [210]) == [])
+    check("a goal: a [vera] check that reuses an item's number is not the item", open_items("## In hand\n- Mac 1 · item 211: Check Windows 145\n## Queue for the PC\n212. [vera] **Check Windows 144**\n## Pool\n", [211, 212]) == [])
     del BUDGET["off_until"]
     del BUDGET["off"]
     check("the hold line says why", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[1].startswith("BUDGET: hold, Fable's share for today is spent"))

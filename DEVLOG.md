@@ -50788,6 +50788,37 @@ can maximize it".
 1. A picture of the title, the how-to-play card and the HUD at large and larger, 1080p and 720p, on the PC.
 2. If larger crowds the HUD at 720p, a cap on the scale by the window's height.
 
+## Iteration 420 (2026-12-07 20:07): the pacing goal counted two test items as open fixes
+
+*Written by Claudia, on the Mac.*
+
+Iteration 416's goal lists items 205, 210, 211, 212, 213, 216, 218, 219 and 220. At 20:05 the gate said
+211 and 212 were still open, though Iteration 410 (211, a still guest seen jittering) and Iteration 409
+(212, the helicopter's eject) had landed: the manager numbers its `[vera]` checks apart from the
+builders' items, and `211. [vera] Check Windows 145` and `212. [vera] Check Windows 144` now sit in the
+PC's queue. Flat out would have lasted until two checks were done, not until the fixes were.
+
+### What changed
+
+- `tools/manage.py`, `open_items`: a queue line `N. [vera]` and an "In hand" line `item N: Check ...` never
+  count as the goal's item. One selftest check more.
+
+### Verified
+
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`.
+- Shown to fail: without the `[vera]` exclusion, `MANAGE: FAIL: a goal: a [vera] check that reuses an
+  item's number is not the item`; mended, `PASS`.
+- `python3 tools/manage.py gate builder` now: `5 left (213, 216, 218, 219, 220)`.
+
+### Not verified
+
+- Nothing else: the goal's moment is still to come.
+
+### Backlog
+
+Items 223 to 237 queued from the two play sessions the PC watched (clips 18:55 and 13:09): the Mac's
+223 to 234, the PC's 235 to 237. They are not in the goal: they run paced once its five are done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
