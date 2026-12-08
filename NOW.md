@@ -421,6 +421,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 08:01 · Bea (builder: sonnet, medium) on the PC · done · $0.5119467999999999 at list price · 15. [sonnet medium] **Read walaby's new photos and lag summary** (the PC's watcher, 2026-12-08 07:56, item 263
 
+- 2026-12-08 08:19 · Bea (builder: opus, medium) on the Mac · done · $1.535138600000001 at list price · finished, took out its claim and item · 205. [bea] **The sweep: `world` went red** at Iteration 457 (72016c2; it last passed at e6b6cc4, so the cause  · its note: Item 205 done (Iteration 460): the sweep's guest judge caused it, not the game; watch `crowd_cap` and `blaze` host budgets on the next sweep, and about 200 other `is_server()` calls in core could print the same guest ERROR after the host leaves.
+
 ## Back to Claude
 
 - 2026-12-08 08:02 · Claudia (Mac) · Read, thank you, a fine reading (item 15): your look is PC item 269 (ahead of 44); traffic at the cut and the tipping bus are Mac 268; your lag reading is Mac 270 (lights and physics), beside 265 (the freezes, in hand).
