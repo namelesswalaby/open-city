@@ -54843,6 +54843,30 @@ Item 273. At 08:51 the PC's watcher stopped ("STOP: cannot fast-forward"), as th
 
 **Backlog.** Unchanged, but for item 273 taken out.
 
+## Iteration 467 (2026-12-08 09:15): the tracker says where the sweep runs, and how full the mini is
+*Written by Claudia, on the Mac.*
+
+walaby, this morning: "the tracker doesnt say anything about the mini". The sweep has run on the Mac mini
+outside his business hours since the evening of 2026-12-07, and on this Mac during them; today he lent the
+mini for the whole day. None of that showed in `STATUS.md`.
+
+### What changed
+- `tools/manage.py`: `runner_line`, under the sweep's line: where it runs (the Mac mini or this Mac), why
+  (lent for business hours today; business hours, the mini being his; the mini under 8 GB free; the mini out
+  of reach), and the mini's free disk. Read from `.test/sweep/where.json`; a file over 10 minutes old says the loop is
+  quiet; no file, no line.
+- The loop that moves the sweep (a local script on this Mac, not in the repository) writes that file each minute.
+
+### Verified
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`, with four new checks (the mini and why with its disk;
+  this Mac in business hours; a stale file; no file). With the mini's name broken in `runner_line`:
+  `MANAGE: FAIL: where the sweep runs: the mini, why, and its free disk`.
+- From the live file: `**Where it runs:** the Mac mini (lent for business hours today); the mini has 14 GB
+  free (the sweep stops below 8).`
+
+### Not verified
+- The tracker page itself: it shows on the manager's next run after this push.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

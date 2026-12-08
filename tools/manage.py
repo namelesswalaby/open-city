@@ -408,6 +408,28 @@ def sweep_line(r, running=None):
     return s + "."
 
 
+def runner_line(info, now):
+    """Where the sweep runs (2026-12-08, walaby: "the tracker doesnt say anything about the mini"): read from
+    `.test/sweep/where.json`, which the loop that moves the sweep between this Mac and the Mac mini writes each
+    minute. Nothing when there is no such file (a clone without the loop)."""
+    if not info:
+        return ""
+    try:
+        at = dt.datetime.strptime(info.get("at", ""), "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return ""
+    age = int((now - at).total_seconds() // 60)
+    if age > 10:
+        return "**Where it runs:** no word from the loop for %d min (is `.test/mini_sweep.sh` running?)." % age
+    where = {"mini": "the Mac mini", "here": "this Mac"}.get(info.get("where"), "?")
+    s = "**Where it runs:** %s" % where
+    if info.get("why"):
+        s += " (%s)" % info["why"]
+    if info.get("free_gb") not in (None, ""):
+        s += "; the mini has %s GB free (the sweep stops below 8)" % info["free_gb"]
+    return s + "."
+
+
 def sweep_attention(r):
     """"Needs attention": each check that passed at an earlier sweep and failed twice at this one."""
     out = []
@@ -1283,6 +1305,11 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     L += [trim_line(st), ""]
     sw, sw_run = sweep_latest()
     L += [sweep_line(sw, sw_run), ""]
+    try:
+        rl = runner_line(json.load(open(os.path.join(sweep_dir(), "where.json"))), now)
+    except (OSError, ValueError):
+        rl = ""
+    L += [rl, ""] if rl else []
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
     running_slots = [int(n[3:] or 1) for n, s in watchers() if n.startswith("mac") and s.startswith("running")]
     claudia = lint_lines(now_text, max(running_slots or [6]))
@@ -2134,6 +2161,12 @@ def selftest():
           "at Iteration 170 (ccccccc)" in line and "2 of 5 passing" in line and "went red: `kerbs`, `tighten`" in line
           and "also red: `old`" in line and "flaky" in line and "`swim`" in line)
     check("no sweep saved is said", "none saved" in sweep_line(None))
+    t9 = dt.datetime(2026, 12, 8, 9, 30)
+    rl = runner_line({"where": "mini", "why": "lent for business hours today", "free_gb": 15, "at": "2026-12-08 09:29:10"}, t9)
+    check("where the sweep runs: the mini, why, and its free disk", "the Mac mini (lent for business hours today)" in rl and "15 GB free" in rl)
+    check("where the sweep runs: this Mac in business hours", "this Mac (business hours" in runner_line({"where": "here", "why": "business hours: the mini is walaby's", "at": "2026-12-08 09:29:00"}, t9))
+    check("where the sweep runs: an old file says the loop is quiet", "no word from the loop for 30 min" in runner_line({"where": "mini", "at": "2026-12-08 09:00:00"}, t9))
+    check("where the sweep runs: no file, no line", runner_line(None, t9) == "")
     att = sweep_attention(sw)
     check("Needs attention names each check that went red, with the commits since it last passed",
           len(att) == 2 and "`kerbs` went red" in att[0] and "aaaaaaa..ccccccc" in att[0])
