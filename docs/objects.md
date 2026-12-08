@@ -421,6 +421,31 @@ Seated, and something happens, all decided on the host in `core/seats.gd`:
 - Not done here: a blast moving a sat-on thing frees it only by the 0.25 m test above, not "first";
   people sitting (job 4).
 
+### As built in job 4 (item 188, Iteration 407)
+
+People sit, on the host, in `core/npc.gd` (the walker's side: choosing, walking to the seat, sitting,
+getting up) and `core/seats.gd` (the rule: `choose_for`, `person_leaves`, `person_sit`,
+`person_stood`), not in `ambient.gd`: every person on foot is a `core/npc.gd`, so one place covers
+walkers, people with a day and those waiting for a bus. The numbers are `sitting` in
+`mods/base/people/sitting.json`; a kind's file can say `sits` (officers and soldiers 0), spawn data
+for one person. Differences from section 5:
+
+- **Ships off for walkers**: `sits` is 0 and `waiting` 0 in the file, so nobody sits until a mod (or
+  a later item) sets them; `tools/sit_people.gd` sets both to 1. With walkers sitting
+  (`[0.0, 0.6]`), the `walkabout` check counted the seated as stuck (8 of 60) and the `bus` check
+  saw a bus touch a person at 0.1 m/s; those checks have to learn about sitters first.
+- The draw is per person *and seat* (`Figure.number_for(person, "sit " + seat)` against `sits`),
+  so the same person passing the same seat decides the same; it is not one draw per pass.
+- A seated person is frozen (kinematic) on the seat's place each step; the alarms' guards let a
+  sitter through, and a sitter alarmed stands (by the seat, where there is room) and then does what
+  alarmed them. What they got up for is kept (`stood_for`): `shot`, `car` (dodge), `fight`, `fire`
+  (back_off), `harm`, `hurt`, `thrown`, `taken`, `time` (stay over or hours over), `rain`,
+  `stranger`, `bus`, `moved`, `gone`.
+- A player may sit on a person's seat: the host gives it to the player and stands the person up.
+- The shy (nerve under `shy_below`) never sit beside someone, and get up if someone sits beside them.
+- In the rain a seat more than `cover` open to the sky is passed by, and its sitter gets up.
+- Not done: a person with a day keeping their stay to it (the hours and the stay are all there is).
+
 ### What every later verb copies from this
 
 1. The rule finds where the verb applies, from data; a kind or a thing can say otherwise.

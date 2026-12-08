@@ -1,4 +1,5 @@
 {
+  "sits": 0,
   "name": "Police Officer",
   "shape": "capsule",
   "radius": 0.3,

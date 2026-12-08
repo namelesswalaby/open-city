@@ -203,6 +203,34 @@ var aboard := ""
 var aboard_at := Vector3.ZERO
 var aboard_yaw := 0.0
 
+## Sitting (objects job 4, item 188; docs/objects.md section 5, "People sit too"). On the host a
+## walker looks for a seat now and then (core/seats.gd choose_for: the people's "sitting" numbers in
+## mods/base/people/sitting.json, their own "sits"), walks to it, sits for a while drawn from their
+## number, and gets up for the time, the rain, a stranger beside the shy, a player taking the seat, the
+## seat going, or anything that alarms them (a shot, a fight, a car, a fire, a blow): they stand first
+## and then do what it did. "sits" (0 to 1, how readily) is the kind's file's, else the people's range
+## drawn by their own number, plus their manner's ("manners" in sitting.json); spawn data can settle it.
+## `sitting` is shared, so every machine poses them; the seat itself is in the seats' table.
+const Seats := preload("res://core/seats.gd")
+var sits := 0.0               # 0 to 1: how readily they sit (host)
+var seat := ""                # host: the seat they sit on, or are walking to ("" for none)
+var sitting := false          # on the seat now. Set by the host, shared with everyone.
+var sit_first := false        # waiting for a bus: the shelter's bench before standing (mods/base/scripts/buses.gd)
+var sat_count := 0            # host: times they sat (for the checks)
+var stood_for := ""           # host: why they last got up (for the checks)
+var _half := 0.85             # half the body's height: its middle over its feet
+var _why := ""                # host: what last alarmed them (the cause a sitter gets up for)
+var _sit_left := 0.0
+var _sit_look := 0.0
+var _sit_rest := 0.0
+var _sit_t := 0.0
+var _sit_from := Vector3.ZERO
+var _sit_going := 0.0
+var _sit_health := 0.0
+var _sit_thing: Node = null
+var _sit_last := ""
+var _up_grace := 0.0          # host: seconds after getting up in which a push is not a blow
+
 
 func setup(def: Dictionary, data: Dictionary) -> void:
 	# Pick a clothing colour that is the same on every player's machine.
@@ -261,6 +289,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		_sway_rate = TAU / maxf(0.5, _span(every, (Figure.number_for(pick, "sway") % 1000) / 999.0))
 		_sway_t = float(Figure.number_for(pick, "sway at") % 628) / 100.0
 		_next_stop = _span(_manner.get("stop_every", [10, 10]), randf())
+	_half = float(def.get("height", 1.7)) * 0.5
+	var sc := Seats.people_conf()
+	sits = float(data["sits"]) if data.has("sits") else (float(def["sits"]) if def.has("sits") else _span(sc.get("sits", 0.0), (Figure.number_for(pick, "sits") % 1000) / 999.0))
+	if manner != "" and sc.get("manners") is Dictionary:
+		sits = clampf(sits + float(sc["manners"].get(manner, 0.0)), 0.0, 1.0)
+	_sit_look = float(Figure.number_for(pick, "sit look") % 100) / 50.0      # (not all on the same step)
 	draws_at = float(def.get("draws_at", 2.0))
 	_crowd = def.get("crowd", {}) if def.get("crowd") is Dictionary else {}
 	anger_time *= 0.5 + temper
@@ -340,7 +374,7 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw"]
+	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:sitting"]
 
 
 func can_pick_up() -> bool:
@@ -429,7 +463,7 @@ func _process(delta: float) -> void:
 		elif _strike_left > 0.0:
 			_strike_left -= delta
 		else:
-			var wanted := "guard" if guard and not limp else ""
+			var wanted := "guard" if guard and not limp else ("sit" if sitting and not limp and not dead else "")
 			if wanted == "" and _umbrella_held and is_instance_valid(figure.held) and str(figure.held.name) == "Umbrella":
 				wanted = str(Umbrella.data().get("pose", "umbrella"))
 			if drawn != "" and _gun != null and not limp:
@@ -585,6 +619,8 @@ func _physics_process(delta: float) -> void:
 		if limp and not freeze and holder == 0 and linear_velocity.length() < 1.5:
 			var spin := angular_velocity.length()
 			angular_velocity = Vector3.ZERO if spin <= roll_brake * delta else angular_velocity * (1.0 - roll_brake * delta / spin)
+		if seat != "" and _sit_step(delta):
+			return
 	if not multiplayer.is_server() or holder != 0 or freeze or dead:
 		return
 	var flat := Vector3(linear_velocity.x, 0, linear_velocity.z)
@@ -612,6 +648,13 @@ func _physics_process(delta: float) -> void:
 
 	# Moving much faster than our own pace means something hit or threw us.
 	var pace := run_speed if scared > 0.0 or angry > 0.0 else walk_pace()
+	if _up_grace > 0.0:
+		# Just up off a seat: a body pressed against them for a moment (a player taking the seat they
+		# left) is pushed off, not taken for a blow (item 188: it knocked them flying).
+		_up_grace -= delta
+		if flat.length() > pace:
+			linear_velocity = Vector3(flat.normalized().x * pace, linear_velocity.y, flat.normalized().z * pace)
+			flat = Vector3(linear_velocity.x, 0, linear_velocity.z)
 	if flat.length() > pace + 1.5:
 		_upright(false)
 		knocked = 4.0
@@ -671,6 +714,8 @@ func _physics_process(delta: float) -> void:
 
 	if minds_rain and _rain_step(delta, flat, pace):
 		return
+	if _sit_choose(delta):
+		return
 	if path.is_empty():
 		return
 	if not _manner.is_empty() and _back_to == null:
@@ -704,6 +749,160 @@ func _physics_process(delta: float) -> void:
 	dir = _keep_off(_round_heavy(dir), pace, false)
 	linear_velocity = Vector3(dir.x * pace, linear_velocity.y, dir.z * pace)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+
+
+## The seats' keeper (core/seats.gd), or null.
+func _seats() -> Node:
+	var m := get_tree().current_scene
+	return m.get("seats") if m != null and m.get("seats") != null else null
+
+
+## Host, walking: now and then, look for a seat to sit on (core/seats.gd choose_for). True when
+## one is chosen (from the next step they walk to it: _sit_step).
+func _sit_choose(delta: float) -> bool:
+	_sit_rest -= delta
+	_sit_look -= delta
+	if _sit_look > 0.0 or _sit_rest > 0.0 or aboard != "" or (sits <= 0.0 and not sit_first) or _back_to != null:
+		return false
+	var c := Seats.people_conf()
+	_sit_look = float(c.get("look_every", 2.0))
+	var keeper := _seats()
+	if keeper == null:
+		return false
+	var s: String = keeper.choose_for(self)
+	if s == "":
+		return false
+	seat = s
+	sitting = false
+	_sit_going = 0.0
+	return true
+
+
+## Host, with a seat chosen or sat on. True while this step was the seat's (walking to it, or on
+## it); false once they have got up, so the rest of the step does what got them up.
+func _sit_step(delta: float) -> bool:
+	var keeper := _seats()
+	var why := ""
+	var fast := Vector3(linear_velocity.x, 0, linear_velocity.z).length() > walk_speed + 1.5 and not sitting
+	if keeper == null:
+		why = "gone"
+	elif dead:
+		why = "dead"
+	elif holder != 0:
+		why = "held"
+	elif knocked > 0.0 or fast:
+		why = "knocked"
+	elif angry > 0.0:
+		why = _why if _why != "" else "fight"
+	elif scared > 0.0 or watching > 0.0:
+		why = _why if _why != "" else "alarm"
+	elif sitting and health < _sit_health:
+		why = "hurt"
+	_why = ""
+	if why != "":
+		stand_up(why, why != "held" and why != "knocked" and why != "dead")
+		return false
+	var xf = keeper.place(seat)
+	var c := Seats.people_conf()
+	if not sitting:
+		# Walking to it: to a point in front of it, then down onto it. Taken meanwhile, gone, or
+		# not reached in "walk_most" seconds (a wall between): they give it up and walk on.
+		_sit_going += delta
+		if xf == null or not keeper.free_for(seat, self) or _sit_going > float(c.get("walk_most", 10.0)):
+			_sit_last = seat
+			seat = ""
+			_sit_rest = 5.0
+			_rejoin()
+			return false
+		var x := xf as Transform3D
+		var front: Vector3 = x.origin - x.basis.z * 0.6
+		var to := front - global_position
+		to.y = 0.0
+		if to.length() < 0.45 or (_sit_going > 4.0 and to.length() < 1.0):
+			if not keeper.person_sit(seat, self):
+				_sit_last = seat
+				seat = ""
+				_sit_rest = 5.0
+				return false
+			sitting = true
+			sat_count += 1
+			_sit_t = 0.0
+			_sit_from = global_position
+			_sit_left = _span(c.get("stay", [20, 120]), (Figure.number_for(person, "stay " + seat) % 1000) / 999.0)
+			_sit_health = health
+			_sit_look = 0.5
+			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+			freeze = true
+			linear_velocity = Vector3.ZERO
+			angular_velocity = Vector3.ZERO
+			_sit_thing = keeper._thing(seat)
+			if _sit_thing is PhysicsBody3D:
+				add_collision_exception_with(_sit_thing)
+			Hooks.emit("npc_sat", {"entity": self, "seat": seat})
+			return true
+		var dir := to.normalized()
+		linear_velocity = Vector3(dir.x * walk_pace(), linear_velocity.y, dir.z * walk_pace())
+		angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+		return true
+	if xf == null:
+		stand_up("gone")
+		return false
+	if not keeper.free_for(seat, self):
+		stand_up("taken")
+		return false
+	# On it: put on the seat's place each step (a seat on a loose thing goes where it goes), facing the
+	# way it looks, the hips on its top (the feet "drop" under it, as a player's).
+	var x2 := xf as Transform3D
+	var look := -x2.basis.z
+	var at: Vector3 = x2.origin - Vector3.UP * float(Seats.conf()["drop"]) + Vector3.UP * _half
+	_sit_t += delta
+	global_transform = Transform3D(Basis(Vector3.UP, atan2(look.x, look.z)), _sit_from.lerp(at, minf(1.0, _sit_t / maxf(0.01, float(Seats.conf()["time"])))))
+	_sit_left -= delta
+	_sit_look -= delta
+	if _sit_left <= 0.0:
+		stand_up("time")
+		return false
+	if _sit_look <= 0.0:
+		_sit_look = 0.5
+		var leave: String = keeper.person_leaves(self)
+		if leave != "":
+			stand_up(leave)
+			return false
+	return true
+
+
+## Host: get up from the seat (or give up walking to it), for `why` (kept in stood_for, for the
+## checks). `move`: stand where there is room by the seat (not when they are being carried, knocked
+## flying, or are dead: they go where that takes them). The seat is freed in the table.
+func stand_up(why: String, move := true) -> void:
+	if seat == "":
+		return
+	var was := seat
+	var keeper := _seats()
+	seat = ""
+	stood_for = why
+	_sit_last = was
+	_sit_rest = float(Seats.people_conf().get("rest", 45.0))
+	if sitting:
+		sitting = false
+		if freeze and holder == 0:
+			freeze = false
+		if move and keeper != null and keeper.place(was) != null:
+			global_position = keeper.stand_spot(was, self) + Vector3.UP * FEET
+			rotation = Vector3(0, rotation.y, 0)
+		linear_velocity = Vector3.ZERO
+		_up_grace = 0.5 if move else 0.0
+		if is_instance_valid(_sit_thing) and _sit_thing is PhysicsBody3D:
+			remove_collision_exception_with(_sit_thing)
+		_sit_thing = null
+		Hooks.emit("npc_stood", {"entity": self, "seat": was, "why": why})
+		if OS.get_cmdline_user_args().has("--sitpeople"):
+			print("SIT person %s got up from %s: %s" % [name, was, why])
+	if keeper != null:
+		keeper.person_stood(was, self)
+	_stuck = 0.0
+	if move and not dead and knocked <= 0.0:
+		_rejoin()
 
 
 ## The weather's step (host; Part 8): the rain first passing "hurry_from" sends one with no
@@ -832,8 +1031,9 @@ func _keep_off(dir: Vector3, pace: float, heading: bool) -> Vector3:
 ## used on a person, and only that is phoned in to the police (item 169: a shot into a hydrant
 ## frightens people, it brought the police until then). Left out of the file: every shot is.
 func hear_shot(from: Vector3, radius: float, by: int = 0, missed_by: float = 0.0) -> void:
-	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0:
+	if not multiplayer.is_server() or dead or (freeze and aboard == "" and not sitting) or holder != 0:
 		return
+	_why = "shot"
 	var away := global_position.distance_to(from)
 	if carries != "" and by != 0 and temper >= draws_at and angry <= 0.0 and knocked <= 0.0 and not legless and away <= radius * 0.6 and bool(Rules.get_value("base:fight_back", true)):
 		Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "shots"})
@@ -885,8 +1085,10 @@ func _runner_call(by: int, at: Vector3) -> void:
 ## A kind with no "crowd" does none of this. `tells` false: a shot that was at nobody (hear_shot):
 ## they watch, but nobody calls. Host only.
 func see_fight(at: Vector3, by: int, loud: bool, tells: bool = true) -> void:
-	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or angry > 0.0 or knocked > 0.0 or scared > 0.0 or _crowd.is_empty():
+	if not multiplayer.is_server() or dead or (freeze and aboard == "" and not sitting) or holder != 0 or angry > 0.0 or knocked > 0.0 or scared > 0.0 or _crowd.is_empty():
 		return
+	if _why != "shot" or not loud:
+		_why = "fight"
 	if not loud:
 		if fighter and by != 0 and temper >= float(_crowd.get("joins_temper", 2.0)) and bool(Rules.get_value("base:fight_back", true)):
 			Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "joined"})
@@ -941,8 +1143,9 @@ func _crowd_alarm(by: int) -> void:
 ## walkabout (tools/walkabout.gd) found seven people within 15 m of a quiet killing, every
 ## one with a clear sight of it, walking on as if nothing had happened. Host only.
 func see_harm(at: Vector3) -> void:
-	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or not flees or angry > 0.0 or knocked > 0.0 or sees_harm <= 0.0:
+	if not multiplayer.is_server() or dead or (freeze and aboard == "" and not sitting) or holder != 0 or not flees or angry > 0.0 or knocked > 0.0 or sees_harm <= 0.0:
 		return
+	_why = "harm"
 	if global_position.distance_to(at) > sees_harm * (1.5 - nerve):
 		return
 	if scared <= 0.0:
@@ -971,8 +1174,9 @@ func _alarm() -> void:
 ## Something nobody stands beside (a car alight): whoever is within `radius` of it moves
 ## off, even someone who does not run from gunfire. Someone in a fight stays in it. Host only.
 func back_off(from: Vector3, radius: float) -> void:
-	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or angry > 0.0 or global_position.distance_to(from) > radius:
+	if not multiplayer.is_server() or dead or (freeze and aboard == "" and not sitting) or holder != 0 or angry > 0.0 or global_position.distance_to(from) > radius:
 		return
+	_why = "fire"
 	if scared <= 0.0:
 		Hooks.emit("npc_scared", {"entity": self, "from": from})
 	scared = maxf(scared, 3.0)
@@ -990,11 +1194,12 @@ func back_off(from: Vector3, radius: float) -> void:
 var dodges := 0                 # times they have got out of something's way (host; for tests)
 
 func dodge(side: Vector3, secs: float) -> void:
-	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or angry > 0.0 or knocked > 0.0 or aboard != "":
+	if not multiplayer.is_server() or dead or (freeze and aboard == "" and not sitting) or holder != 0 or angry > 0.0 or knocked > 0.0 or aboard != "":
 		return
 	side.y = 0.0
 	if side.length() < 0.01:
 		return
+	_why = "car"
 	if scared <= 0.0:
 		Hooks.emit("npc_scared", {"entity": self, "from": global_position - side.normalized() * 3.0})
 	if scared <= 0.0 or _danger.distance_to(global_position - side.normalized() * 3.0) > 1.0:
@@ -1018,6 +1223,9 @@ func make_for(place: Vector3) -> void:
 func hurt(amount: float, by: int, info: Dictionary) -> void:
 	var fatal := false
 	var combat_here = get_tree().current_scene.get("combat")
+	if multiplayer.is_server() and seat != "":
+		_why = "hurt"
+		stand_up("hurt")          # (off the seat first, then hurt as anyone standing: a blow that floors floors them)
 	if not dead and multiplayer.is_server():
 		var took := parry(amount, info)
 		if took < amount:
@@ -1375,6 +1583,8 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 func thrown(from: Vector3, push: Vector3, down: float = 1.8, run: float = 7.0) -> void:
 	if not multiplayer.is_server() or dead:
 		return
+	if seat != "":
+		stand_up("thrown")
 	_upright(false)
 	knocked = down
 	sleeping = false

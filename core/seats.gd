@@ -18,9 +18,18 @@ extends Node
 ## stands up where they were. The host frees a seat when told (request_stand), and by itself when
 ## the sitter dies, leaves, gets into a vehicle, is no longer seated, or the thing is gone: a seat is
 ## never left taken by nobody. A late joiner gets the table with everything else Net shares.
+##
+## People sit too (objects job 4, item 188; section 5, "People sit too"): the table's value for a
+## person is their entity's name (a String) where a player's is their peer id (an int). Who sits and
+## when is the person's own (core/npc.gd, "sits"); the rule they keep is here (choose_for,
+## person_leaves) with its numbers in "sitting" of the people's files (mods/base/people/sitting.json).
+## A player who sits on a person's seat takes it: the person gets up.
 
 const Kinds := preload("res://core/kinds.gd")
 const Controls := preload("res://core/controls.gd")
+const People := preload("res://core/people.gd")
+const Figure := preload("res://core/figure.gd")
+const Weather := preload("res://core/weather.gd")
 const LOOK_EVERY := 0.2              # seconds between the host's looks at who sits
 const GRACE := 1.0                   # seconds after a seat is given before the sitter must be seen seated
 const FACE := 55.0                   # degrees: a seat is offered only if the body faces it (as talking)
@@ -37,7 +46,9 @@ var grabs_refused := 0               # host: grabs of a sat-on loose thing refus
 var knocked := 0                     # host: seats' things knocked loose by a car (for the checks)
 var knock_speed := 0.0               # host: the speed of the last car that did it (for the checks)
 var put_off_count := 0               # host: sitters stood up because their seat's thing was carried or moved
-var no_table := false                # tools/sit.gd --sit-break=table: no table kept (the check must FAIL)
+var people_sat := 0                  # host: seats given to people (for the checks)
+var people_bumped := 0               # host: people stood up by a player taking their seat (for the checks)
+var no_table := false               # tools/sit.gd --sit-break=table: no table kept (the check must FAIL)
 ## tools/sit.gd --sit-break=<what> (objects job 3; each must make its case FAIL): "shield" (a sitter is
 ## run over as if standing), "loose" (a car never knocks a seat's thing loose), "freeze" (a sat-on loose
 ## thing is not held still, and can be picked up), "ragdoll" (a sitter killed stays where the seat put
@@ -148,14 +159,42 @@ func _things(k: Vector2i) -> Array:
 static func seat_of(peer: int) -> String:
 	var t: Dictionary = Net.shared.get("seats", {})
 	for s in t:
-		if int(t[s]) == peer:
+		if peer_in(t[s]) == peer:
 			return str(s)
 	return ""
 
 
-## Who sits on a seat by the table (0 for nobody).
+## Who sits on a seat by the table (0 for nobody, -1 for a person, else a player's peer id).
 static func sitter(seat: String) -> int:
-	return int((Net.shared.get("seats", {}) as Dictionary).get(seat, 0))
+	return peer_in((Net.shared.get("seats", {}) as Dictionary).get(seat, null))
+
+
+## The seat a person (by their entity's name) sits on by the table, "" for none; on any machine.
+static func seat_of_person(who: String) -> String:
+	var t: Dictionary = Net.shared.get("seats", {})
+	for s in t:
+		if t[s] is String and str(t[s]) == who:
+			return str(s)
+	return ""
+
+
+## The people's numbers ("sitting" in the people's files, mods/base/people/; a later mod's key wins).
+static func people_conf() -> Dictionary:
+	var c := {"sits": 0.0, "hours": [7, 22], "near": 6.0, "look_every": 2.0, "stay": [20, 120], "rest": 45.0,
+		"shy_below": 0.3, "rain_from": 0.3, "cover": 0.5, "waiting": 0.0, "manners": {}, "walk_most": 10.0}
+	for file in Mods.data("people").values():
+		if file is Dictionary and file.get("sitting") is Dictionary:
+			c.merge(file["sitting"], true)
+	return c
+
+
+## A table value as a player's peer id: 0 for nobody, -1 for a person (their name, a String).
+static func peer_in(v) -> int:
+	if v == null:
+		return 0
+	if v is int or v is float:
+		return int(v)
+	return -1
 
 
 ## Every seat within `reach` of `at` (flat distance): [[name, place], ...]. Loose things only while
@@ -219,7 +258,7 @@ func offer_for(body: Node3D) -> Array:
 		if d > 0.15 and rad_to_deg(face.angle_to(to.normalized())) > FACE:
 			continue
 		var who := sitter(row[0])
-		if who != 0 and who != body.get("peer_id"):
+		if who > 0 and who != body.get("peer_id"):        # (a person's seat is offered: taking it gets them up)
 			continue
 		if d < best_d:
 			best = row[0]
@@ -229,7 +268,7 @@ func offer_for(body: Node3D) -> Array:
 
 ## Where someone getting up from a seat stands: 0.5 m in front of it, else to a side, else behind,
 ## else on top (the test core/player.gd exit_spot makes for a car), never under the ground there.
-func stand_spot(seat: String, body: CharacterBody3D) -> Vector3:
+func stand_spot(seat: String, body: PhysicsBody3D) -> Vector3:
 	var xf = place(seat)
 	if xf == null:
 		return body.global_position
@@ -330,9 +369,16 @@ func knock_loose(seat: String, v: Node, speed: float) -> void:
 	for s in taken.keys():
 		if not str(s).begins_with(thing):
 			continue
-		var body: Node = main.players.get_node_or_null(str(int(taken[s])))
+		var val = taken[s]
 		taken.erase(s)
 		given_at.erase(s)
+		if val is String:
+			var npc := person(str(val))
+			if npc != null:
+				npc.stand_up("car")
+				npc.thrown((v as Node3D).global_position, (v as RigidBody3D).linear_velocity * 0.9 + Vector3.UP * 3.0)
+			continue
+		var body: Node = main.players.get_node_or_null(str(int(val)))
 		if body != null:
 			main.combat.run_over_player(body, v, speed)
 	if e is RigidBody3D:
@@ -429,8 +475,15 @@ func request_sit(seat: String) -> void:
 	if no_table:
 		return
 	for s in taken.keys():
-		if int(taken[s]) == who:
+		if peer_in(taken[s]) == who:
 			taken.erase(s)
+	if taken.get(seat) is String:
+		# A person sits there: the player takes the seat, and the person gets up (section 5).
+		var npc := person(str(taken[seat]))
+		taken.erase(seat)
+		people_bumped += 1
+		if npc != null:
+			npc.stand_up("taken")
 	taken[seat] = who
 	given_at[seat] = Time.get_ticks_msec()
 	_hold_things()
@@ -445,7 +498,7 @@ func _may_sit(who: int, seat: String) -> String:
 		return "no such seat"
 	if not main.guest_may(who, (xf as Transform3D).origin, float(conf()["reach"]) + 1.5, "sit", 4):
 		return "out of reach, or asked too often"
-	if not no_table and taken.has(seat) and int(taken[seat]) != who:
+	if not no_table and taken.has(seat) and peer_in(taken[seat]) > 0 and peer_in(taken[seat]) != who:
 		return "taken by %d" % int(taken[seat])
 	var body: Node3D = main.players.get_node_or_null(str(who))
 	if body == null or main.combat.is_dead(who) or body.get("vehicle") != null:
@@ -464,7 +517,7 @@ func request_stand() -> void:
 	if who == 0:
 		who = multiplayer.get_unique_id()
 	for s in taken.keys():
-		if int(taken[s]) == who:
+		if peer_in(taken[s]) == who:
 			taken.erase(s)
 	_hold_things()
 	_publish()
@@ -493,6 +546,20 @@ func _process(delta: float) -> void:
 func _look() -> void:
 	var now := Time.get_ticks_msec()
 	for s in taken.keys():
+		if taken[s] is String:
+			# A person: gone, dead, or no longer on it by their own picture, or the seat is. Its loose
+			# thing carried or moved: they are stood up, as a player is.
+			var npc := person(str(taken[s]))
+			var e0 := _thing(str(s))
+			if npc != null and e0 != null and not breaks.has("moved") and (_holder(e0) != 0 or (_held.has(str(e0.name)) and (e0 as Node3D).global_position.distance_to(_held[str(e0.name)]["at"]) > 0.25)):
+				put_off_count += 1
+				npc.stand_up("moved")
+			if npc == null or npc.dead or str(npc.seat) != str(s) or place(s) == null:
+				if npc != null and str(npc.seat) == str(s):
+					npc.stand_up("gone")
+				taken.erase(s)
+				given_at.erase(s)
+			continue
 		var who := int(taken[s])
 		var body: Node3D = main.players.get_node_or_null(str(who))
 		var gone: bool = body == null or main.combat.is_dead(who) or body.get("vehicle") != null or place(s) == null
@@ -514,6 +581,120 @@ func _look() -> void:
 			given_at.erase(s)
 	_hold_things()
 	_publish()
+
+
+# --- people (objects job 4) ---
+
+## A person (an entity under main.entities, by name), or null.
+func person(who: String) -> Node:
+	if main == null or main.entities == null or who == "" or who.contains("/"):
+		return null
+	var n: Node = main.entities.get_node_or_null(NodePath(who))
+	return n if n != null and n.has_method("stand_up") and not n.is_queued_for_deletion() else null
+
+
+## Host: is a seat free for this person (nobody on it, or themselves)?
+func free_for(seat: String, npc: Node) -> bool:
+	return not taken.has(seat) or (taken[seat] is String and str(taken[seat]) == str(npc.name))
+
+
+## Is it raining now, by the people's "rain_from"?
+static func raining(c: Dictionary) -> bool:
+	return float(Weather.now().get("rain", 0.0)) >= float(c.get("rain_from", 0.3))
+
+
+## Host: is anyone but `npc` on another seat of the same thing as `seat` (a stranger beside)?
+func stranger_beside(seat: String, npc: Node) -> bool:
+	var thing := seat.substr(0, seat.rfind(":") + 1)
+	for s in taken:
+		if str(s) != seat and str(s).begins_with(thing) and not (taken[s] is String and str(taken[s]) == str(npc.name)):
+			return true
+	return false
+
+
+## Is the game's hour inside the people's sitting hours?
+static func in_hours(c: Dictionary) -> bool:
+	var h: Variant = c.get("hours", [0, 24])
+	if not h is Array or (h as Array).size() < 2 or (float(h[0]) == 0.0 and float(h[1]) >= 24.0):
+		return true
+	return People.in_hours([fposmod(float(h[0]), 24.0), fposmod(float(h[1]), 24.0)], fposmod(float(Rules.get_value("base:time_of_day", 13.0)), 24.0))
+
+
+## Host: the seat this person would make for now ("" for none), by the rule of section 5: in the
+## hours (someone waiting for a bus: any hour), a free seat within "near" of them, under a roof in the
+## rain, none beside a stranger for the shy (nerve under "shy_below"), and the person's own draw for
+## that seat under their "sits" (the same person and seat draw the same, so a check repeats it).
+## The nearest that passes.
+func choose_for(npc: Node) -> String:
+	var c := people_conf()
+	var sits := float(npc.sits)
+	if bool(npc.sit_first):
+		sits = maxf(sits, float(c.get("waiting", 1.0)))
+	if sits <= 0.0 or main == null or no_table:
+		return ""
+	if not bool(npc.sit_first) and not in_hours(c):
+		return ""
+	var wet := raining(c)
+	var shy := float(npc.nerve) < float(c.get("shy_below", 0.3))
+	var feet: Vector3 = (npc as Node3D).global_position - Vector3.UP * float(npc.FEET)
+	var best := ""
+	var best_d := INF
+	for row in near(feet, float(c.get("near", 6.0))):
+		var seat := str(row[0])
+		if taken.has(seat) or seat == str(npc._sit_last):
+			continue
+		if shy and stranger_beside(seat, npc):
+			continue
+		var at: Vector3 = (row[1] as Transform3D).origin
+		if wet and Weather.open_at(at + Vector3.UP * 0.6, [(npc as CollisionObject3D).get_rid()]) > float(c.get("cover", 0.5)):
+			continue
+		if Figure.number_for(int(npc.person), "sit " + seat) % 1000 >= int(clampf(sits, 0.0, 1.0) * 1000.0):
+			continue
+		var d := Vector2(at.x - feet.x, at.z - feet.z).length()
+		if d < best_d:
+			best = seat
+			best_d = d
+	return best
+
+
+## Host, every half second for someone seated: why they would get up now, or "" (the hours over;
+## the rain on a seat with no roof; a stranger sat down beside the shy).
+func person_leaves(npc: Node) -> String:
+	var c := people_conf()
+	var seat := str(npc.seat)
+	if not bool(npc.sit_first) and not in_hours(c):
+		return "time"
+	if raining(c):
+		var xf = place(seat)
+		if xf != null and Weather.open_at((xf as Transform3D).origin + Vector3.UP * 0.6, [(npc as CollisionObject3D).get_rid()]) > float(c.get("cover", 0.5)):
+			return "rain"
+	if float(npc.nerve) < float(c.get("shy_below", 0.3)) and stranger_beside(seat, npc):
+		return "stranger"
+	return ""
+
+
+## Host: a person sits down on a seat they have walked to. False if it is taken, or gone.
+func person_sit(seat: String, npc: Node) -> bool:
+	if no_table or place(seat) == null or not free_for(seat, npc):
+		return false
+	var e := _thing(seat)
+	if e != null and _holder(e) != 0:
+		return false
+	taken[seat] = str(npc.name)
+	given_at[seat] = Time.get_ticks_msec()
+	people_sat += 1
+	_hold_things()
+	_publish()
+	return true
+
+
+## Host: a person got up (or was stood up): their seat is freed.
+func person_stood(seat: String, npc: Node) -> void:
+	if taken.get(seat) is String and str(taken[seat]) == str(npc.name):
+		taken.erase(seat)
+		given_at.erase(seat)
+		_hold_things()
+		_publish()
 
 
 func _publish() -> void:

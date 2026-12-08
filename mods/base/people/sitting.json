@@ -1,0 +1,17 @@
+{
+  "about": "People sit (objects job 4, item 188; docs/objects.md section 5, 'People sit too'; core/seats.gd choose_for and person_leaves, core/npc.gd). On the host a walker looks for a seat every 'look_every' seconds within 'near' metres: a free seat (a bench, a shelter's bench, anything with a flat top the rule finds) that is not the one they just left, under a roof if it is raining ('rain_from' and more; a seat whose sky is more than 'cover' open is passed by), in 'hours' (from, until, by the game's clock; someone waiting for a bus sits at any hour with 'waiting' readiness). Each person's 'sits' (0 to 1, how readily) is drawn from this range by their own number, plus their manner's ('manners': the drunk sit more); a kind's file can say 'sits' for all of them (officers 0), and spawn data for one. Whether they take a given seat is their own number drawn with the seat's name against 'sits', so the same person passing the same seat decides the same. They stay 'stay' seconds (drawn the same way), and get up when it is over, when the hours end, when it rains on a seat with no roof, when a stranger sits down on the same thing beside someone with nerve under 'shy_below' (and the shy never sit beside one), when a player takes the seat, and for anything that alarms them (a shot, a fight, a car, a fire, a blow): they stand first and then do what it did. After getting up, 'rest' seconds before the next seat. A seat not reached in 'walk_most' seconds is given up. A later mod's 'sitting' replaces the keys it gives.",
+  "sitting": {
+    "sits": 0.0,
+    "manners": { "drunk": 0.3 },
+    "waiting": 0.0,
+    "hours": [7, 22],
+    "near": 6.0,
+    "look_every": 2.0,
+    "stay": [20, 120],
+    "rest": 45,
+    "shy_below": 0.3,
+    "rain_from": 0.3,
+    "cover": 0.5,
+    "walk_most": 10.0
+  }
+}

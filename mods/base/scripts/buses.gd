@@ -469,6 +469,8 @@ func _open(main: Node, ambient: Node, c: Dictionary, s: Dictionary) -> void:
 	s["waiting"] = []
 	s["filled"] = false
 	for npc in coming:
+		if npc.has_method("stand_up"):
+			npc.stand_up("bus")                 # (their bus: up off the bench first)
 		npc.path = [door_at, door_at]
 		npc.path_i = 0
 		c["boarding"].append(npc)
@@ -564,6 +566,8 @@ func _put_waiting(main: Node, ambient: Node, r: Dictionary, s: Dictionary) -> vo
 		var npc: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at, at + Vector3(0.6, 0, 0.4)], "transient": true,
 			"pick": 810_000_000 + randi() % 100_000_000})
 		if npc != null:
+			if npc.get("sit_first") != null:
+				npc.sit_first = true            # (the shelter's bench before standing: core/npc.gd, item 188)
 			s["waiting"].append(npc)
 			stats["waiting_put"] += 1
 

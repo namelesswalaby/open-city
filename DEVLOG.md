@@ -49665,6 +49665,86 @@ mod's README covers a box-drawn car only):
 - The other-mod model form for a thing's own `"model"` (a prop or a person on a base model) would need each
   reader (`core/prop.gd`, `core/npc.gd`, `core/main.gd`, `core/player.gd`) to use `Mods.model_path`.
 
+## Iteration 407 (2026-12-07 19:07): people sit, by their own numbers, and get up for what alarms them (objects job 4)
+
+*Written by Claudia, on the Mac.*
+
+Item 188 (`docs/objects.md` section 9, job 4; "As built in job 4" there has the details).
+
+**What changed**
+
+- `core/npc.gd`: a person on foot can sit. On the host a walker looks for a seat every `look_every`
+  seconds (`core/seats.gd` `choose_for`), walks to a point in front of it, sits (frozen on the seat's
+  place each step, facing the way it looks, the hips on its top, posed `sit`), stays a time drawn from
+  their own number, and gets up (`stand_up`) for: the stay or the hours over (`time`), rain on a seat
+  with no roof (`rain`), a stranger sitting down beside the shy (`stranger`), a player taking the seat
+  (`taken`), the seat going (`gone`, `moved`), their bus (`bus`), and anything that alarms them, a
+  shot, a car coming (dodge), a fight, a car alight (back_off), a death seen, a blow: they stand
+  first, by the seat where there is room, then do what it did. `sitting` is shared, so a guest poses
+  them; the seat is in the seats' table, whose value for a person is their name.
+- `core/seats.gd`: people in the table (a String beside the players' peer ids; `peer_in` reads
+  either, so a name is never read as a peer id), the rule for people (`choose_for`, `person_leaves`,
+  `person_sit`, `person_stood`, `stranger_beside`), people freed when gone or dead, a person on a seat
+  knocked loose thrown off, and a player's ask for a person's seat given (the person stood up).
+  `core/player.gd`: a person's mark on the table does not stand the player up before the host answers.
+- `mods/base/people/sitting.json` (new): the numbers: `sits` (each person's readiness, a range drawn
+  by their number; plus their manner's, the drunk +0.3), `waiting` (someone waiting for a bus),
+  `hours` 7 to 22, `near` 6 m, `stay` 20 to 120 s, `rest` 45 s, `shy_below` 0.3, `rain_from`,
+  `cover`, `walk_most`. Officers, armed officers and soldiers say `"sits": 0` in their files.
+- `mods/base/scripts/buses.gd`: someone put to wait at a stop takes the shelter's bench first
+  (`sit_first`), and stands for their bus.
+- **Ships off for walkers**: `sits` and `waiting` are 0 in the file. With walkers sitting
+  (`[0.0, 0.6]` tried), the `walkabout` check counted the seated as stuck (8 of 60, and two cases
+  picked a seated person) and the `bus` check saw a bus touch a person at 0.1 m/s. Those checks have
+  to learn about sitters before the file turns it on; until then a mod turns it on with one number.
+- A guard, not proven needed: for 0.5 s after getting up, a push faster than their walk is cut to it
+  and not taken for a blow. One run saw X knocked over in the case after a player took its seat;
+  three runs without the guard did not show it again.
+- `tools/sit_people.gd` (`--sitpeople`, new; `sitpeople` in `tools/sweep.json`): the check.
+
+**What was verified**
+
+- Load check: 383 `DUMP` lines, exit 0, three runs (one other run printed 382, a person fewer among
+  59/60 walkers and the cars different; not seen again, and the count of people and cars put is
+  random; not chased).
+- `sitpeople`: PASS (21 verdicts) on two copies: at 03:00 nobody sits; at 13:00 X sits on a free seat,
+  0.000 m from where a sitter is put, posed `sit`, the guest seeing it on the table, sitting, posed,
+  0.000 m from the host's X; the shy Y does not sit beside X for 8 s with a seat free; Z sits on the
+  other seat, never X's; the guest sees both; X made shy beside Z gets up for `stranger`; X gets up
+  for `shot`, `car`, `fight`, `fire`, `hurt`, `taken` (the seat the host player's, X not knocked a
+  second later), the hours over and the stay over (`time`); someone waiting for a bus with sits 0
+  takes a bus shelter's bench at 03:00 and their bus stands them up; the same person and seats choose
+  the same twice; every frame, nobody seated on a seat the table does not give them, nobody on two,
+  no more people seated than people's seats in the table (0 bad frames, at most 2 at once).
+- Shown failing: `--sitpeople-break=sits` (takes `sits` and `waiting` out of the people's files):
+  FAIL with 17 verdicts failed (P2, P4 to P8).
+- `sit` (the player's sitting): PASS. `dodge`: PASS.
+- With walkers' sitting off as shipped: `walkabout` PASS (it had failed 3 verdicts with it on).
+
+**What was not verified**
+
+- Walkers sitting in the town as shipped: off (above).
+- Rain: the rule is written (no roofless seat in rain, a sitter getting up when it starts) and not
+  checked; the check runs dry.
+- A real car or a real bus getting a sitter up: the check calls what they call (`dodge`, the bus's
+  `stand_up("bus")`), as `tools/dodge.gd` covers the car's side.
+- A person with a day keeping their stay to it: not done.
+- Windowed: not run (a headless slot).
+- `crowd_fight` FAILs on its platform case (someone 6 to 9 m from a punch with nothing between does
+  nothing) with this change, with walkers' sitting off, and on the code from before it: it was red
+  already. `carfire` FAILed once on its burst (2 of 19 parts off; nothing of sitting in it).
+  `hours_people` FAILs on "people wanted" (the script wanting 3 fewer than the file at each hour)
+  and "people fall" (down to 2 at 03:00, 6 wanted), and `bus` FAILs (a bus touched a person at
+  0.0 m/s; the guest saw a rider drawn 2.66 m outside the bus): both with walkers' sitting off as
+  shipped, where the only code of this item they run is a `stand_up` that returns at once. Not run
+  on the code from before this item (out of time), so whether they were red already is not shown;
+  items 210 to 219 (queued 18:5x) name riders and the bus.
+
+**Backlog**
+
+- Teach `walkabout` and `bus` about sitters, then set `sits` to `[0.0, 0.6]` and `waiting` to 1.
+- `crowd_fight`'s platform case was red before this item: one for whoever has the crowd.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

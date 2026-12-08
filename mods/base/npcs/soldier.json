@@ -1,4 +1,5 @@
 {
+  "sits": 0,
   "name": "Soldier",
   "shape": "capsule",
   "radius": 0.3,

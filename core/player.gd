@@ -1803,7 +1803,7 @@ func _seat_step(delta: float) -> void:
 	if to == null:
 		unseat(true)
 		return
-	if keeper != 0 and keeper != peer_id:
+	if keeper > 0 and keeper != peer_id:     # (a person on it, -1, is stood up by the host when it gives us the seat)
 		unseat(false, false)                # someone else was first
 		return
 	if weapon != "":
