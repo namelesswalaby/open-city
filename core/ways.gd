@@ -169,11 +169,12 @@ func setup(c: Node, defs) -> void:
 			continue
 		var lanes := maxi(1, int(d.get("lanes", 2)))
 		var median := maxf(0.0, float(d.get("median", 0.0)))
+		var parking := maxf(0.0, float(d.get("parking", 0.0)))    # (item 285: a lane of parking bays each side, outside the driving lanes)
 		var w := {
 			"index": list.size(), "name": str(d.get("name", "way %d" % list.size())), "kind": str(d.get("kind", "")),
 			"lanes": lanes, "median": median, "speed": maxf(1.0, float(d.get("speed", city.map.get("road_speed", 9.0)))),
 			"rank": maxi(1, int(d.get("rank", 1))), "one_way": bool(d.get("one_way", false)), "closed": bool(d.get("closed", false)),
-			"width": lanes * LANE + median, "keys": [], "segs": PackedInt32Array(),
+			"width": lanes * LANE + median + 2.0 * parking, "parking": parking, "keys": [], "segs": PackedInt32Array(),
 			"look": d.get("look", ""),        # (item 282: a look of its own, over its district's: core/districts.gd look_name())
 		}
 		var keys: Array = []
@@ -882,7 +883,7 @@ func strips(k: Vector2i) -> Array:
 			line.append(Vector3(p.x, lerpf(s[4], s[5], t), p.y))
 			across.append(_across(id, t))
 		out.append({
-			"way": w["index"], "name": w["name"], "kind": w["kind"], "lanes": w["lanes"], "median": w["median"], "one_way": w["one_way"],
+			"way": w["index"], "name": w["name"], "kind": w["kind"], "lanes": w["lanes"], "median": w["median"], "one_way": w["one_way"], "parking": w["parking"],
 			"speed": w["speed"], "rank": w["rank"], "width": w["width"], "deck": s[7] > 0.5, "cut": cut_seg.has(id), "levelled": s[6], "line": line, "across": across,
 			"ends": seg_keys[id], "t": [cut.x, cut.y], "look": w["look"],
 		})
@@ -2615,7 +2616,7 @@ static func paint_lines(p: Dictionary, paint: Dictionary) -> Array:
 		"lanes":
 			if p["one_way"]:
 				for i in range(1, int(p["lanes"])):
-					out.append(-w * 0.5 + i * LANE)
+					out.append(-int(p["lanes"]) * LANE * 0.5 + i * LANE)
 			else:
 				for i in range(1, lanes_each_way(p)):
 					out.append(m * 0.5 + i * LANE)
@@ -2623,6 +2624,15 @@ static func paint_lines(p: Dictionary, paint: Dictionary) -> Array:
 		"centre":
 			if m <= 0.0 and not p["one_way"]:
 				out = [0.0]
+		"parking":       # (item 285) the line between the driving lanes and the bays, each side
+			var pk := float(p.get("parking", 0.0))
+			if pk > 0.0:
+				var at := w * 0.5 - pk + inset + wide * 0.5
+				out = [at, -at]
+		"bays":          # (item 285) down the middle of each side's bays: dashed short and wide, it marks the bays off
+			var pk := float(p.get("parking", 0.0))
+			if pk > 0.0:
+				out = [w * 0.5 - pk * 0.5, -(w * 0.5 - pk * 0.5)]
 	if paint.has("double") and not out.is_empty():
 		var two: Array = []
 		for c: float in out:

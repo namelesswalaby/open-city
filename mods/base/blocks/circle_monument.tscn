@@ -1,101 +1,201 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_fronts_36_new.glb" id="city_fronts_36_new"]
+[ext_resource type="PackedScene" path="res://mods/base/models/city_fronts_36_old.glb" id="city_fronts_36_old"]
+[ext_resource type="PackedScene" path="res://mods/base/models/fountain.glb" id="fountain"]
 
-[sub_resource type="StandardMaterial3D" id="mat0"]
-albedo_color = Color(0.6039, 0.5922, 0.5569, 1)
-roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="water_mat"]
+transparency = 1
+albedo_color = Color(0.1137, 0.2235, 0.2510, 0.9)
+roughness = 0.25
+metallic_specular = 0.3
 
-[sub_resource type="BoxMesh" id="m0"]
-material = SubResource("mat0")
-size = Vector3(9, 0.8, 9)
+[sub_resource type="CylinderMesh" id="water0"]
+material = SubResource("water_mat")
+top_radius = 6.38
+bottom_radius = 6.38
+height = 0.02
+radial_segments = 40
+rings = 1
 
-[sub_resource type="StandardMaterial3D" id="mat1"]
-albedo_color = Color(0.6588, 0.6471, 0.6078, 1)
-roughness = 0.85
+[sub_resource type="CylinderMesh" id="water1"]
+material = SubResource("water_mat")
+top_radius = 2.05
+bottom_radius = 2.05
+height = 0.02
+radial_segments = 40
+rings = 1
 
-[sub_resource type="BoxMesh" id="m1"]
-material = SubResource("mat1")
-size = Vector3(6, 1.2, 6)
-
-[sub_resource type="StandardMaterial3D" id="mat2"]
-albedo_color = Color(0.7412, 0.7255, 0.6824, 1)
-roughness = 0.85
-
-[sub_resource type="CylinderMesh" id="m2"]
-material = SubResource("mat2")
+[sub_resource type="CylinderMesh" id="water2"]
+material = SubResource("water_mat")
 top_radius = 0.88
-bottom_radius = 1.1
-height = 14
+bottom_radius = 0.88
+height = 0.02
+radial_segments = 40
+rings = 1
 
-[sub_resource type="StandardMaterial3D" id="mat3"]
-albedo_color = Color(0.7882, 0.6510, 0.2902, 1)
-roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="drop_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.82, 0.9, 0.95, 0.5)
+billboard_mode = 3
 
-[sub_resource type="SphereMesh" id="m3"]
-material = SubResource("mat3")
-radius = 1.6
-height = 3.2
+[sub_resource type="QuadMesh" id="drop"]
+material = SubResource("drop_mat")
+size = Vector2(0.08, 0.2)
 
-[sub_resource type="BoxShape3D" id="s0"]
-size = Vector3(9, 1.8, 9)
+[sub_resource type="ParticleProcessMaterial" id="jet"]
+direction = Vector3(0, 1, 0)
+spread = 16.0
+initial_velocity_min = 2.4
+initial_velocity_max = 3.2
+gravity = Vector3(0, -9.8, 0)
+scale_min = 0.7
+scale_max = 1.3
 
-[sub_resource type="BoxShape3D" id="s1"]
-size = Vector3(6, 1.2, 6)
+[sub_resource type="ParticleProcessMaterial" id="spill0"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 2.25
+emission_ring_inner_radius = 2.15
+radial_velocity_min = 0.25
+radial_velocity_max = 0.45
+gravity = Vector3(0, -9.8, 0)
+scale_min = 0.8
+scale_max = 1.4
 
-[sub_resource type="CylinderShape3D" id="s2"]
-height = 14
-radius = 1.1
-
-[sub_resource type="SphereShape3D" id="s3"]
-radius = 1.6
+[sub_resource type="ParticleProcessMaterial" id="spill1"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 1.08
+emission_ring_inner_radius = 0.98
+radial_velocity_min = 0.25
+radial_velocity_max = 0.45
+gravity = Vector3(0, -9.8, 0)
+scale_min = 0.8
+scale_max = 1.4
 
 [node name="circle_monument" type="Node3D"]
 script = ExtResource("block")
-title = "The Circle's Green, the Monument"
+title = "The Circle's Green, the Fountain"
 ground_color = Color(0.3098, 0.4784, 0.2706, 1)
-more = {"roads": false, "ways_through": true, "scatter": [{"kind": "tree", "count": 1, "area": [6.33, 44.21, 6.43, 44.31], "gap": 1, "seed": 1, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [9.3, 33.11, 9.4, 33.21], "gap": 1, "seed": 2, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [15.04, 23.16, 15.14, 23.26], "gap": 1, "seed": 3, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [23.16, 15.04, 23.26, 15.14], "gap": 1, "seed": 4, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [33.11, 9.3, 33.21, 9.4], "gap": 1, "seed": 5, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [44.21, 6.33, 44.31, 6.43], "gap": 1, "seed": 6, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [-27.32, 29.24, -27.22, 29.34], "gap": 1, "seed": 7, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [-22.55, 16.14, -22.45, 16.24], "gap": 1, "seed": 8, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [16.14, -22.55, 16.24, -22.45], "gap": 1, "seed": 9, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [29.24, -27.32, 29.34, -27.22], "gap": 1, "seed": 10, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}]}
+more = {"roads": false, "ways_through": true, "paint_reach": 50, "scatter": [{"kind": "tree", "count": 1, "area": [6.33, 44.21, 6.43, 44.31], "gap": 1, "seed": 1, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [9.3, 33.11, 9.4, 33.21], "gap": 1, "seed": 2, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [15.04, 23.16, 15.14, 23.26], "gap": 1, "seed": 3, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [23.16, 15.04, 23.26, 15.14], "gap": 1, "seed": 4, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [33.11, 9.3, 33.21, 9.4], "gap": 1, "seed": 5, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [44.21, 6.33, 44.31, 6.43], "gap": 1, "seed": 6, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [20.53, 44.1, 20.63, 44.2], "gap": 1, "seed": 7, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [25.01, 33.28, 25.11, 33.38], "gap": 1, "seed": 8, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [33.28, 25.01, 33.38, 25.11], "gap": 1, "seed": 9, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [44.1, 20.53, 44.2, 20.63], "gap": 1, "seed": 10, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [-36.5, 18.48, -36.4, 18.58], "gap": 1, "seed": 11, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [-33.43, 11.07, -33.33, 11.17], "gap": 1, "seed": 12, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [-29.72, 3.95, -29.62, 4.05], "gap": 1, "seed": 13, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [-25.41, -2.82, -25.31, -2.72], "gap": 1, "seed": 14, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [-2.82, -25.41, -2.72, -25.31], "gap": 1, "seed": 15, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [3.95, -29.72, 4.05, -29.62], "gap": 1, "seed": 16, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [11.07, -33.43, 11.17, -33.33], "gap": 1, "seed": 17, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}, {"kind": "tree", "count": 1, "area": [18.48, -36.5, 18.58, -36.4], "gap": 1, "seed": 18, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}], "paint": [{"pos": [3.5, 0, -41], "size": [93, 0, 4], "color": "#8d8d88"}, {"pos": [-41, 0, 3.5], "size": [4, 0, 93], "color": "#8d8d88"}, {"pos": [44, 0, 44], "size": [12, 0, 12], "color": "#b3ab9b"}, {"pos": [49.25, 0, 17.35], "size": [1.5, 0, 41.3], "color": "#b3ab9b"}, {"pos": [17.35, 0, 49.25], "size": [41.3, 0, 1.5], "color": "#b3ab9b"}, {"pos": [39.311, 0, 39.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [38.311, 0, 38.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [37.311, 0, 37.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [36.311, 0, 36.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [35.311, 0, 35.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [34.311, 0, 34.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [33.311, 0, 33.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [32.311, 0, 32.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [31.311, 0, 31.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [30.31, 0, 30.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [29.31, 0, 29.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [28.31, 0, 28.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [27.31, 0, 27.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [26.31, 0, 26.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [25.31, 0, 25.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [24.31, 0, 24.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [23.31, 0, 23.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [22.31, 0, 22.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [21.31, 0, 21.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [20.31, 0, 20.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [19.31, 0, 19.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [18.31, 0, 18.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [17.31, 0, 17.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [16.31, 0, 16.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [15.31, 0, 15.31], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [14.311, 0, 14.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}, {"pos": [13.311, 0, 13.311], "size": [2.621, 0, 2.621], "color": "#b3ab9b"}], "park": {"benches": [[37.55, 34.16, -45], [34.16, 37.55, 135], [30.48, 27.09, -45], [27.09, 30.48, 135], [37.1, 44, 65.1], [44, 37.1, 24.9]], "fountain": [50, 50, 7, 0.48], "paths": [[38, 38, 50, 50], [48.5, -3.3, 50, 38], [-3.3, 48.5, 38, 50], [38, 38, 40.621, 40.621], [37, 37, 39.621, 39.621], [36, 36, 38.621, 38.621], [35, 35, 37.621, 37.621], [34, 34, 36.621, 36.621], [33, 33, 35.621, 35.621], [32, 32, 34.621, 34.621], [31, 31, 33.621, 33.621], [30, 30, 32.621, 32.621], [29, 29, 31.621, 31.621], [28, 28, 30.621, 30.621], [27, 27, 29.621, 29.621], [26, 26, 28.621, 28.621], [25, 25, 27.621, 27.621], [24, 24, 26.621, 26.621], [23, 23, 25.621, 25.621], [22, 22, 24.621, 24.621], [21, 21, 23.621, 23.621], [20, 20, 22.621, 22.621], [19, 19, 21.621, 21.621], [18, 18, 20.621, 20.621], [17, 17, 19.621, 19.621], [16, 16, 18.621, 18.621], [15, 15, 17.621, 17.621], [14, 14, 16.621, 16.621], [13, 13, 15.621, 15.621], [12, 12, 14.621, 14.621]]}}
+metadata/_about = "Written by tools/make_green_blocks.py: do not edit by hand."
 
-[node name="Monument" type="Node3D" parent="."]
+[node name="Fountain" type="Node3D" parent="."]
 
-[node name="Plinth" type="MeshInstance3D" parent="Monument"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0.4, 50)
-mesh = SubResource("m0")
-metadata/pad = "monument"
-metadata/height = 17.5
+[node name="Stone" parent="Fountain" instance=ExtResource("fountain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 50)
+metadata/pad = "fountain"
+metadata/height = 4.5
 
-[node name="Solid" type="StaticBody3D" parent="Monument/Plinth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Monument/Plinth/Solid"]
-shape = SubResource("s0")
-
-[node name="Step" type="MeshInstance3D" parent="Monument"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 1.4, 50)
-mesh = SubResource("m1")
+[node name="Water0" type="MeshInstance3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0.36, 50)
+mesh = SubResource("water0")
+cast_shadow = 0
 metadata/pad = false
 
-[node name="Solid" type="StaticBody3D" parent="Monument/Step"]
-
-[node name="Shape" type="CollisionShape3D" parent="Monument/Step/Solid"]
-shape = SubResource("s1")
-
-[node name="Column" type="MeshInstance3D" parent="Monument"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 9, 50)
-mesh = SubResource("m2")
+[node name="Water1" type="MeshInstance3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 2.3, 50)
+mesh = SubResource("water1")
+cast_shadow = 0
 metadata/pad = false
 
-[node name="Solid" type="StaticBody3D" parent="Monument/Column"]
-
-[node name="Shape" type="CollisionShape3D" parent="Monument/Column/Solid"]
-shape = SubResource("s2")
-
-[node name="Top" type="MeshInstance3D" parent="Monument"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 16.6, 50)
-mesh = SubResource("m3")
+[node name="Water2" type="MeshInstance3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 3.6, 50)
+mesh = SubResource("water2")
+cast_shadow = 0
 metadata/pad = false
 
-[node name="Solid" type="StaticBody3D" parent="Monument/Top"]
+[node name="Jet" type="GPUParticles3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 4.5, 50)
+cast_shadow = 0
+amount = 160
+lifetime = 1.2
+visibility_aabb = AABB(-3, -4, -3, 6, 6, 6)
+process_material = SubResource("jet")
+draw_pass_1 = SubResource("drop")
+metadata/pad = false
 
-[node name="Shape" type="CollisionShape3D" parent="Monument/Top/Solid"]
-shape = SubResource("s3")
+[node name="Spill0" type="GPUParticles3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 2.4, 50)
+cast_shadow = 0
+amount = 260
+lifetime = 0.75
+visibility_aabb = AABB(-4, -4, -4, 8, 5, 8)
+process_material = SubResource("spill0")
+draw_pass_1 = SubResource("drop")
+metadata/pad = false
+
+[node name="Spill1" type="GPUParticles3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 3.7, 50)
+cast_shadow = 0
+amount = 120
+lifetime = 0.75
+visibility_aabb = AABB(-4, -4, -4, 8, 5, 8)
+process_material = SubResource("spill1")
+draw_pass_1 = SubResource("drop")
+metadata/pad = false
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Front1" parent="Buildings" instance=ExtResource("city_fronts_36_old")]
+transform = Transform3D(0.35837, 0, 0.93358, 0, 1, 0, -0.93358, 0, 0.35837, -17.685, 0.000, 24.018)
+metadata/pad = "front1"
+metadata/height = 17
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Front1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="Front2" parent="Buildings" instance=ExtResource("city_fronts_36_new")]
+transform = Transform3D(0.93358, 0, 0.35837, 0, 1, 0, -0.35837, 0, 0.93358, 24.018, 0.000, -17.685)
+metadata/pad = "front2"
+metadata/height = 17
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Front2"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "dark"
+share = 0.35
+by_world = true
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Bench1" type="Node3D" parent="Things"]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 37.550, 0.400, 34.160)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench2" type="Node3D" parent="Things"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 34.160, 0.400, 37.550)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench3" type="Node3D" parent="Things"]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 30.480, 0.400, 27.090)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench4" type="Node3D" parent="Things"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 27.090, 0.400, 30.480)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench5" type="Node3D" parent="Things"]
+transform = Transform3D(0.42104, 0, 0.90704, 0, 1, 0, -0.90704, 0, 0.42104, 37.100, 0.400, 44.000)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bench6" type="Node3D" parent="Things"]
+transform = Transform3D(0.90704, 0, 0.42104, 0, 1, 0, -0.42104, 0, 0.90704, 44.000, 0.400, 37.100)
+script = ExtResource("spawn")
+thing = "base:bench"

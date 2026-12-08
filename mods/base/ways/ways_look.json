@@ -53,7 +53,9 @@
     "paint": [
       { "at": "centre", "width": 0.12, "color": "#c9b037", "double": 0.12 },
       { "at": "lanes", "width": 0.12, "color": "#e8e6df", "dash": [3.0, 6.0] },
-      { "at": "outer", "inset": 0.0, "width": 0.1, "color": "#e8e6df", "dash": [1.0, 1.0], "_note": "the gutter line, broken" }
+      { "at": "outer", "inset": 0.0, "width": 0.1, "color": "#e8e6df", "dash": [1.0, 1.0], "_note": "the gutter line, broken" },
+      { "at": "parking", "inset": 0.0, "width": 0.12, "color": "#e8e6df", "_note": "item 285: drawn only on a way with parking bays (the Circle): the bays' inner line" },
+      { "at": "bays", "width": 2.0, "color": "#e8e6df", "dash": [0.12, 5.88], "_note": "item 285: the bays' ends, 6 m apart, across the bay lane" }
     ],
     "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
                    "color": "#e8e6df",

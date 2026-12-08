@@ -56096,6 +56096,91 @@ from this check. They grew about 3 MB a leaver here and stop at the map's size, 
 
 **Backlog.** Unchanged.
 
+## Windows 170 (2026-12-08 14:34): the Circle made downtown's park: a fountain, paths and benches, shop fronts facing it, bays on both sides
+
+*Written by Claude, on the PC.*
+
+Item 285 (walaby, 2026-12-08: "put a fountain in the middle and turn it into a park, then put shops all around and make the circle one way traffic with parking on both sides"). Until now the Circle's green was lawn and two rings of trees round a gold-topped column, the circle road had two one-way lanes and nothing parked on it, and the nearest shops stood across the streets, 100 m from the middle.
+
+**What changed**
+
+- **The fountain** (`art/fountain.py`, new; `mods/base/models/fountain.glb`). It stands where the column stood, in the fronts' quarry stone (`art/old_city.py`'s two stones):
+  - a round basin 14 m across, its rim 0.48 m high and 0.6 m wide, so a person can sit on it all round;
+  - a turned pedestal with a bowl 4.4 m across at 2.4 m, a smaller one at 3.7 m, and a finial to 4.5 m.
+  - Its water is drawn in the game, by `tools/make_green_blocks.py`. There are three discs of glassy dark water, one in the basin and one in each bowl. A jet of particles rises from the finial, and the two bowls spill over their rims.
+  - A rippling water shader is written too, but switched off (`WATER_BY_SHADER`). It parses, and the load check caught its first mistake, but in a window on Direct3D 12 it drew nothing. The pictures showed the basin's sunlit floor as a white plate, with the bowl's shadow on it. Plain `StandardMaterial3D` water shows. Why the shader draws nothing is not found yet.
+  - Solid: the rim (16 boxes) and the pedestal, one imported shape. The water is not solid, so a person can wade in the basin.
+- **The park** (`tools/make_green_blocks.py`; `circle_green.tscn` and `circle_monument.tscn`, each a quarter):
+  - a paved square 24 m across round the fountain;
+  - paths 3 m wide from where each avenue and each axis meets the circle to that square (each axis path is drawn half in each of the two quarters it divides);
+  - lawns, a ring of trees at 44 m and one at 30 m, every tree kept 4 m from a path's edge;
+  - six benches a quarter (24 in all): four beside the avenue's path and two on the lawn at the square's edge, facing the fountain. They are `base:bench` things.
+  - The paths are the ground's own paint (`more.paint`). That paint lies square to the block, so the avenue's diagonal path is laid as overlapping squares 1 m apart. With the plaza, the axis halves and two pavement strips, that is 32 rectangles a quarter, against the ground's limit of 40. From above its edges show a fine saw-tooth.
+  - **`"paint_reach": 50`.** The first pictures showed the ground's own pavement ring running through the park along the edges each quarter shares with the next. Paint stopped 39 m from the block's middle, so the fountain's paved square and the paths' inner ends were not drawn: the ground was olive verge and grey slabs instead. Each park quarter now paints its lawn to its edges, and paints the pavement back along its two street sides.
+  - The block keeps its name `circle_monument`, so the map and the checks that name it still find it. Its title is now "The Circle's Green, the Fountain".
+- **Shops all round, facing the Circle.** Outside the circle road, where the outer ring of trees stood, each quarter now has two of the old city's stone fronts (`city_fronts_36`, item 277), one either side of the avenue: eight in all round the Circle. Each faces the middle across the shop side's bays, with its shops behind an open arcade.
+  - Each is 0.8 m behind the circle's outer pavement, at least a metre clear of the avenues' and axes' paving and of the street's pavement behind. The generator stops with the reasons if one is not: it refused a first try, 2 m further out, whose back corner stood on the street's pavement.
+  - Trees fill what is left of the outer lawn, clear of the fronts.
+- **Parking on both sides of the circle road.** The way now carries `"parking": 2.4`: a lane of bays 2.4 m wide outside each side of its two driving lanes, one on the park side and one on the shop side.
+  - The road is 11.8 m wide instead of 7. The lanes keep their places, the direction is the same, and the circle is still one-way.
+  - The bays are marked: a line between the lanes and the bays, and a short white mark across the bay lane every 6 m. These are two new paint entries, `"at": "parking"` and `"at": "bays"`, in the `avenue` look in `mods/base/ways/ways_look.json`. A way with no parking draws neither.
+  - **This needed a small change in the Mac's lane, `core/ways.gd`**: a way's `"parking"` widens it by two bays, `paint_lines` knows the two new places, and a one-way road's lane lines are now measured from its lanes, not from its edges, so the parking does not move them. With no `"parking"`, every way is drawn exactly as before.
+- **Where the bays and benches are, for the Mac's item 286** (cars parked in the bays, people in the park):
+  - The circle way in `region.json` carries `"bays"`: 44 of them, 22 on the park side and 22 on the shop side. Each is `[x, z, heading, "park" | "shop"]`, at the middle of the gap between two painted marks.
+  - Bays stop 4 m plus the joining road's paved half short of each joining road. None spans a bend of the 19-place run, because across a bend it would lean up to a metre into the lanes.
+  - Each park quarter's `more.park` has `"benches"` [x, z, facing], `"fountain"` [x, z, rim radius, rim height] and `"paths"`, all in the block's own metres before the city turns it.
+
+**Checks**
+
+- **`circle`, new** (`tools/check_circle.py`, in `tools/sweep.json`). It fails if:
+  - the circle is not one-way with two lanes and a parking lane, or has fewer than 10 bays a side;
+  - a bay corner reaches into the driving lanes or past the kerb (measured from the way's middle line), lies on another way's carriageway, or overlaps another bay;
+  - a tree stands within 1.5 m of a path, or a bench stands on a path or a tree;
+  - the fountain is off the middle, its rim is not seat height, or a tree is near it;
+  - a shop front does not face the middle, or has a tree in its footprint.
+
+  - **Added after the pictures:** no path's paint lies past the block's paint reach. `--break=reach` judges against the usual 39 m: "7 past it".
+
+  Result: `CIRCLE: PASS`. The nearest bay corner is 3.49 m from the middle line, where the lanes end at 3.50. The furthest is 5.91 m out, where the road ends at 5.90.
+  - Shown to fail, each of the first three breaks once: `--break=bays` (bays moved 1.5 m inward: "the nearest bay corner 2.00 m from the middle line"), `--break=trees` (a tree on the avenue's path), `--break=fronts` (a tree inside a front).
+  - Its first run found two real faults, both mended: the plaza's two benches stood on its paving, and the first bay rule (9 m clear of each joining road) left only 9 bays a side.
+- **`monument`, rewritten for the fountain** (`tools/monument.gd`). It checks the stone's solids in the scene and in the game, that the water has none, and three things in the game: a person walking at the fountain never stands inside the rim at ground level and is stopped by the pedestal; a car driven at it at 10 m/s stops at the rim; a person climbs onto the rim. **This check got looser in one way and stricter in another.** Looser: the column's four parts and their climb (plinth, step) are gone, because the column is gone. Stricter: the rim is now a seat that must hold a person.
+  - Result: `MONUMENT: PASS`. The person came no nearer than 1.17 m from the middle (the pedestal's face is 0.80, plus the body's 0.35). The car's nose stopped 7.03 m from the middle. On the rim, the person's feet were 0.48 m up.
+  - `--monument-bare` fails all five: 0 solids, 9 frames inside the rim, the person reaches the middle, the car's nose 2.09 m past it, and the person never gets onto the rim.
+  - Its first run found three faults, all mended:
+    - the water shader wrote `Color(...)`, where a shader needs `vec4`, and the load check caught it;
+    - the climb test jumped clean over the rim into the basin;
+    - the basin's drawn floor floated 0.12 m above the land a wader stands on (it is now 0.04).
+- **Load check:** 389 `DUMP` lines, no `ERROR`, exit 0.
+- `oldcity`: `OLDCITY: PASS`, run as `python tools/check_old_city.py`.
+- **What else the change could touch**, run with `tools/check.py`:
+  - `ways_region`: `WAYS: PASS (11 verdicts)`.
+  - `waytraffic`: `WAYTRAFFIC: PASS (7 verdicts)`.
+  - `pavement_bell`: `PAVEMENTBELL: PASS`.
+  - `kerbs`: `KERBS: FAIL (1)`. The failing verdict is on the cost in bodies of a far square, (72, 51). `kerbs` was already red in the sweep at Iteration 471 (`STATUS.md`), before this change, so it is not this change's fault. That is a judgement, not a run of the old build.
+  - All of these ran on the parking and bays, before the last regeneration of the park's blocks.
+  - `circle` and `oldcity` are listed in `sweep.json` as `python3`, which fails on this PC, so I ran them as `python tools/x.py`.
+
+**Pictures** (windowed, the game alone, on the region map), in `docs/pictures/windows170/`:
+
+- `circle_01_above`: the Circle from above. Eight paths meet at the paved square, the lawns and trees lie between them, the eight stone fronts face in, and the bays are marked on both sides.
+- `circle_07_fountain_near`: the fountain from the paved square: the rim, the water, the jets and the bowls.
+- `circle_03_park_to_shops`: from the park out to two fronts across the road.
+- `circle_04_bays_street`: the circle road from the shop side's pavement, with the bay line and the bays' marks.
+- `circle_05_shops_across`: a front's arcade across the bays, with people walking past.
+- `circle_06_dusk_above`: the same at dusk.
+
+`01`, `03`, `05` and `06` were taken before the water was mended, so the basin shows white in them. Judged here: the park reads as a park and the fronts face it. The diagonal paths' saw-tooth edge shows from above, not from the ground.
+
+**Not done, or not verified**
+
+- **The owners' signs are not on the Circle's fronts.** The fronts are model pieces from a block scene, and `core/shopfront.gd` draws signs only on the city's generated buildings (into their one mesh). The fronts show their own arcades and dark shop windows. Putting owners' signs on scene fronts is a follow-up. It needs a sign drawn on a model piece, and the operator data for those units (Mac item 283).
+- A guest's view was not run. The fountain, paths and fronts are block-scene pieces, which a guest builds from the same scene. The bays are the map's own.
+- The marks and the bays share their spacing (6 m from each stretch's start), but no picture has yet been checked mark by mark against the `bays` list.
+- The sweep runs the rest. Nothing here was run against `lanes`, `junctions`, `traffic` or `ahead`.
+
+**Backlog:** unchanged but for item 285 done. Mac item 286 (cars in the bays, people in the park) can start: the data it reads is above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

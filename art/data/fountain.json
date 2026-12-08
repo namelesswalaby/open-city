@@ -1,0 +1,53 @@
+{
+  "model": "fountain",
+  "file": "mods/base/models/fountain.glb",
+  "bytes": 113060,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.18,
+  "triangles": 2218,
+  "size_m": [
+    14.3,
+    14.3,
+    4.5
+  ],
+  "roles": [
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "The Circle's fountain: a round basin 14 m across in the fronts' quarry stone, rim 0.48 m high and 0.6 m wide (a seat), floor 0.04 m, water drawn by the game at 0.36 m; a turned pedestal with bowls at [(2.4, 2.2), (3.7, 1.0)] (height, radius) and a finial to 4.5 m. Zero on the ground at the middle. Solid shape: 'solid-colonly' (the rim in 16 boxes and the pedestal).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "fountain",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2014,
+      "roles": [
+        "stone",
+        "stone_light",
+        "stone_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

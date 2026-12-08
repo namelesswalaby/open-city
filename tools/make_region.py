@@ -215,6 +215,56 @@ HOME_PLOTS = [
 HOME_PLOT_BLOCK = "base:home_plot"
 HOUSEBOAT = {"id": "wend_houseboat", "vehicle": "base:houseboat", "river": "main", "clear": 40.0, "in": 14.0}
 
+# The Circle's parking bays (the PC's item 285), written on the circle way as "bays" for the Mac's
+# item 286 (cars parked in them): [x, z, heading in degrees (0 south, 90 east: the way's direction),
+# "park" or "shop"]. They match the marks core/ways.gd paints ("bays" in mods/base/ways/ways_look.json,
+# a mark every BAY_LONG m from each stretch's start, a stretch running from one joining way to the
+# next), and stop BAY_CLEAR m (plus the arm's paved half) short of each joining way's middle.
+BAY_LONG = 6.0
+BAY_CLEAR = 4.0
+
+
+def circle_bays(out_ways, mid):
+    circle = [w for w in out_ways if w["name"] == "circle"][0]
+    run = [tuple(p[:2]) for p in circle["run"]]
+    half_lanes = circle["lanes"] * 3.5 / 2
+    off = half_lanes + circle["parking"] / 2
+    arms = {}                   # an index on the run -> the paved half of the way that joins there
+    for w in out_ways:
+        if w is circle:
+            continue
+        for end in (w["run"][0], w["run"][-1]):
+            for n, p in enumerate(run):
+                if abs(p[0] - end[0]) < 0.2 and abs(p[1] - end[1]) < 0.2:
+                    arms[n] = max(arms.get(n, 0.0), w.get("lanes", 2) * 3.5 / 2 + w.get("median", 0.0) / 2 + 3.8)
+    joins = sorted(arms)
+    bays = []
+    for k, a in enumerate(joins):
+        b = joins[(k + 1) % len(joins)]
+        idx = [a]
+        while idx[-1] != b:
+            idx.append((idx[-1] + 1) % len(run))
+        pts = [run[n] for n in idx]
+        lens = [math.hypot(pts[n + 1][0] - pts[n][0], pts[n + 1][1] - pts[n][1]) for n in range(len(pts) - 1)]
+        total = sum(lens)
+        lo, hi = arms[a] + BAY_CLEAR, total - arms[b] - BAY_CLEAR
+        s = BAY_LONG * 0.5 + 0.06
+        while s < total:
+            d, n = s, 0
+            while n < len(lens) - 1 and d > lens[n]:
+                d -= lens[n]
+                n += 1
+            # (a bay lies on one straight piece of the run: across a bend it would lean into the lanes)
+            if s - BAY_LONG / 2 >= lo and s + BAY_LONG / 2 <= hi and d >= BAY_LONG / 2 and d + BAY_LONG / 2 <= lens[n]:
+                ux, uz = (pts[n + 1][0] - pts[n][0]) / lens[n], (pts[n + 1][1] - pts[n][1]) / lens[n]
+                x, z = pts[n][0] + ux * d, pts[n][1] + uz * d
+                for side in (1, -1):
+                    bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
+                    out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
+                    bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
+            s += BAY_LONG
+    circle["bays"] = bays
+
 
 def homes_record(out_rivers, out_ways, spawn):
     """The map's "homes" and the plots' "cells". The houseboat's berth: of the river's points, the
@@ -331,6 +381,7 @@ RING_RAMP_RIVER = 120.0     # a ring junction's ramps may come this near a river
 MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
+CIRCLE_PARKING = 2.4        # metres of parking bays each side of the circle's two lanes, park side and shop side (item 285; core/ways.gd "parking")
 PLAT_DIAGONAL = 5           # corners an avenue runs through after leaving the circle
 GREENS = {"V": "base:avenue_square", "W": "base:circle_green", "N": "base:circle_monument"}     # block scenes by tools/make_green_blocks.py
 PLAT = {                    # the city inside the ring, tonight: 100 squares round the circle (DEVLOG, Windows 15)
@@ -1333,7 +1384,7 @@ def build():
     places = 19
     radius = 62.0
     round_pts = [(round(cx + radius * math.cos(-2 * math.pi * n / places), 1), round(cz + radius * math.sin(-2 * math.pi * n / places), 1)) for n in range(places)]
-    circle = way("circle", Curve(round_pts, True), {"kind": "avenue", "closed": True, "lanes": 2, "one_way": True, "speed": 8, "rank": 2}, 9)
+    circle = way("circle", Curve(round_pts, True), {"kind": "avenue", "closed": True, "lanes": 2, "parking": CIRCLE_PARKING, "one_way": True, "speed": 8, "rank": 2}, 9)
     for n in range(places):
         station(circle, circle["curve"].s[n], round_pts[n])
     taken = set()
@@ -2055,7 +2106,7 @@ def build():
     for w in ways:
         if "fixed" in w:
             entry = {"name": w["name"], "kind": w["props"]["kind"], "run": w["fixed"]}
-            for key in ("closed", "lanes", "median", "speed", "rank", "one_way", "look"):
+            for key in ("closed", "lanes", "median", "parking", "speed", "rank", "one_way", "look"):
                 if key in w["props"]:
                     entry[key] = w["props"][key]
             out_ways.append(entry)
@@ -2125,7 +2176,7 @@ def build():
             while places and not inside(places[0]):
                 places.pop(0)
         entry = {"name": w["name"], "kind": w["props"]["kind"], "run": places}
-        for key in ("closed", "lanes", "median", "speed", "rank", "one_way", "look"):
+        for key in ("closed", "lanes", "median", "parking", "speed", "rank", "one_way", "look"):
             if key in w["props"]:
                 entry[key] = w["props"][key]
         if w["name"] == sunken["name"]:     # the true cut: heights on its places, and a "cut" span (core/ways.gd)
@@ -2239,6 +2290,7 @@ def build():
     q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
     homes, home_cells = homes_record(out_rivers, out_ways, spawn)
+    circle_bays(out_ways, circle_mid)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
