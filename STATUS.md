@@ -1,4 +1,4 @@
-Written 2026-12-07 20:42 by `tools/manage.py` from `origin/main` (9563f2e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 20:45 by `tools/manage.py` from `origin/main` (7b327eb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -31,7 +31,7 @@ Written 2026-12-07 20:42 by `tools/manage.py` from `origin/main` (9563f2e), the 
 - **Mac** · Vera · Check Iteration 425 (2026-12-07 20: 36): the handbrake drifts: counter-steer holds the t · since 20:40
 - **Mac 2** · Bea · Bus routes are not on the map, and E at a bus door steals the bus (a playtester, clip 18:55: "you ... · since 20:32
 - **Mac 3** · Bea · No way between metro cars: a gangway (a playtester, clip 13:09: "I can't get into a different train ... · since 20:41
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · Footsteps and the city's air get a volume each; the air's is called "Ambience" (walaby, playing, ... · since 20:45
 - **Mac 5** · Bea · The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or ... · since 20:38
 - **Mac 6** · Bea · The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is ... · since 20:21
 - **PC** · Bea · Stuck in a Stanehollow cottage's wall; the mill village's church has no inside · since 20:29
@@ -42,11 +42,11 @@ Written 2026-12-07 20:42 by `tools/manage.py` from `origin/main` (9563f2e), the 
 - **Mac**: busy · in a session (verifier) since 20:40
 - **Mac 2**: busy · in hand: Bus routes are not on the map, and E at a bus door steals ...
 - **Mac 3**: busy · in hand: No way between metro cars: a gangway (a playtester, clip ...
-- **Mac 4**: idle 3 min · idle since 20:38 (its last session ended)
+- **Mac 4**: busy · in hand: Footsteps and the city's air get a volume each; the air's ...
 - **Mac 5**: busy · in hand: The motorbike: a wheelie key and a gentler lean (a ...
 - **Mac 6**: busy · in hand: The runabout drops the frame rate badly, even standing near ...
 - **PC**: busy · in hand: Stuck in a Stanehollow cottage's wall; the mill village's ...
-- **PC 2**: **idle 38 min** · idle since 20:04 (heartbeat 20:40)
+- **PC 2**: **idle 41 min** · idle since 20:04 (heartbeat 20:40)
 
 **Next for the Mac:** [vera] Check Iteration 426 (2026-12-07 20: 37): a pick on the map is a place to  · [vera] Check Iteration 427 (2026-12-07 20: 38): metro trains stand square at the · [vera] Check Iteration 425 (2026-12-07 20: 36): the handbrake drifts: counter-st · [vera] Check Iteration 422 (2026-12-07 20: 26): a first play is told what it was
 
@@ -71,7 +71,6 @@ Written 2026-12-07 20:42 by `tools/manage.py` from `origin/main` (9563f2e), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -85,6 +84,7 @@ Written 2026-12-07 20:42 by `tools/manage.py` from `origin/main` (9563f2e), the 
 - Mac 2 · item 230: Bus routes are not on the map, and E at a bus door steals th · since 20:32
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playteste · since 20:38
 - Mac 3 · item 224: No way between metro cars: a gangway (a playtester, clip 13: · since 20:41
+- Mac 4 · item 238: Footsteps and the city's air get a volume each; the air's is · since 20:45
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -357,7 +357,6 @@ Written 2026-12-07 20:42 by `tools/manage.py` from `origin/main` (9563f2e), the 
 - 20:53 · Iteration 228 (2026-12-06 20:53): the metro: a design (a line under the land, trains by th · the Mac (architect, the sweep covers it)
 - 20:51 · Iteration 227 (2026-12-06 20:50): junctions outside the city keep their solid on the Mac;  · the Mac (builder) · Vera: PASS
 - 20:46 · Iteration 226 (2026-12-06 20:44): the kept city, step 5, first half: the whole map baked i · the Mac (builder) · Vera: PASS
-- 20:43 · Windows 82 (2026-12-06 20:40): a block for the new city: the motel · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -381,19 +380,19 @@ Written 2026-12-07 20:42 by `tools/manage.py` from `origin/main` (9563f2e), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 20:40", "rate": 0.0022, "share": 3.86, "source": "measured from 532 readings", "spent": 0.0, "usd_today": 1016.09, "week": 21.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 19:41", "rate": 0.25, "share": 11.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 17.87, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:41)
+## Process (today since 00:00, measured to the newest commit, 20:42)
 
-- **Mac**: 19 min idle with an item it may take in the queue, of 209 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 5 min idle with an item it may take in the queue, of 209 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 8 min idle with an item it may take in the queue, of 209 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 8 min idle with an item it may take in the queue, of 209 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 7 min idle with an item it may take in the queue, of 209 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 4 min idle with an item it may take in the queue, of 209 min watched (longest 1 min, from 17:34)
+- **Mac**: 19 min idle with an item it may take in the queue, of 210 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 5 min idle with an item it may take in the queue, of 210 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 8 min idle with an item it may take in the queue, of 210 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 210 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 7 min idle with an item it may take in the queue, of 210 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 4 min idle with an item it may take in the queue, of 210 min watched (longest 1 min, from 17:34)
 
 Items unclaimed over 10 minutes after they were queued: 244 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1241 min unclaimed, **1242 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 975 min unclaimed, **976 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1243 min unclaimed, **1243 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 977 min unclaimed, **977 min of them next for a free slot**
 - PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, taken 20:06, 22 min unclaimed, **21 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
