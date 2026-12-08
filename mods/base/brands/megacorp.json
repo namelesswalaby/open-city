@@ -11,7 +11,52 @@
   "founder": "Halden Merrock",
   "story": "Halden Merrock and his brother Wyn inherited Stanehollow Quarry from their father in 1903. Halden sold his half to Wyn, kept the family's mark, an M cut in a ring on every block, and opened a stone yard in the city in 1904. Stone became builders' supplies in the Works years, and supplies became hardware shops at the car stops; his son Oswin made it Merrock Corporation in 1955, 'M Corp.' on the lorries, and Megacorp in 1968. The first Mega Mart opened in 1977 and the tower in 1979. Wyn's family still works the quarry. The whole story is in mods/base/lore/city.md, 'The Merrocks'.",
   "companies": [
-    {"id": "mega_mart", "name": "Mega Mart", "what": "the big retail store", "since": 1977, "blocks": ["base:mega_mart"]},
-    {"id": "megacorp", "name": "Megacorp", "what": "the head office", "since": 1979, "blocks": ["base:megacorp_tower"]}
-  ]
+    {
+      "id": "mega_mart",
+      "name": "Mega Mart",
+      "what": "the big retail store",
+      "since": 1977,
+      "blocks": [
+        "base:mega_mart"
+      ]
+    },
+    {
+      "id": "megacorp",
+      "name": "Megacorp",
+      "what": "the head office",
+      "since": 1979,
+      "blocks": [
+        "base:megacorp_tower"
+      ]
+    },
+    {
+      "id": "megacorp_properties",
+      "name": "Megacorp Properties",
+      "what": "the property arm: landlord of most of the city's commercial buildings (Mac item 283 says which); its plaque is by a tenant's door, its board in an empty unit (item 284)",
+      "since": 1968,
+      "blocks": []
+    }
+  ],
+  "house_style": {
+    "_about": "How a shop Megacorp runs looks, the same on every street (item 284; walaby, 2026-12-08: Megacorp's shops look like one company): read by core/shopfront.gd. 'band' the fascia, a lit box sign; 'trim' the strips above and below it; 'letters' the name, lit at night; 'mark' the brand's mark (in its 'colors') at the fascia's left end; 'frame' the posts between the panes; 'door' where the door is ('middle': the middle pane, on every front alike); 'awning' false: none. 'plaque': the small sign by the door of a tenant in a building the brand owns; 'to_let': the board in an empty unit it owns. A mod restyles the chain here.",
+    "band": "#163f6e",
+    "trim": "#f2b632",
+    "letters": "#f2b632",
+    "mark": true,
+    "frame": "#1d2a3a",
+    "door": "middle",
+    "awning": false,
+    "plaque": {
+      "board": "#163f6e",
+      "edge": "#f2b632"
+    },
+    "to_let": {
+      "board": "#163f6e",
+      "letters": "#ffffff",
+      "by_letters": "#f2b632",
+      "text": "TO LET",
+      "by": "MEGACORP PROPERTIES",
+      "glass": "#cfc9b8"
+    }
+  }
 }

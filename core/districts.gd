@@ -221,6 +221,9 @@ func dress(block: Dictionary, k: Vector2i) -> Dictionary:
 	var floors: Array = def.get("floors", []) if def.get("floors", []) is Array else []
 	var dressed := 0
 	for b: Dictionary in out.get("buildings", []):
+		if str(b.get("front", "")) == "shop":
+			b["district"] = d                              # who runs a shop front is drawn by district (core/shopfront.gd, item 284)
+			b["square"] = "%d,%d" % [k.x, k.y]
 		if b.get("piece", false) or b.has("facade") or b.get("keep", false):
 			continue
 		var s: Array = b.get("size", [10, 4, 10])

@@ -55945,6 +55945,68 @@ test dominated, so the fix is to split the work into smaller parts, not to speed
 ### Backlog
 - `kerbs` red (2 squares with a kerbed way cost one body more): if the sweep has not queued it, it needs an item.
 
+## Windows 169 (2026-12-08 13:36): Megacorp's shops look like one company, the families' like the families that run them
+
+*Written by Claude, on the PC.*
+
+Item 284 (walaby, 2026-12-08: "What if all of the or at least the majority of the businesses inside of the city where Em Corp. and then the stuff outside is more mom and Pop."; corrected the same day: Megacorp owns a lot of the buildings but runs only some of the shops). Until now every shop front (`"front": "shop"`) had a plain coloured band, no name, chosen at random.
+
+**What changed**
+
+- **Who runs a shop decides its sign** (`core/shopfront.gd`, new). A shop's building carries `"operator"` and `"landlord"`, the form that Mac item 283 is to write. `"operator"` is a brand's company id, or `{name, trade, family}` for a family, or `""` for an empty unit. `"landlord"` is a company id, or anything else for a private owner. Every sign is drawn from these, so a shop that changes hands changes its sign.
+  - A shop run by a brand with a `"house_style"` gets that style.
+  - A family's shop gets its district's style.
+  - A tenant in a Megacorp building keeps its own sign and gets a small Megacorp Properties plaque on the pier by the door.
+  - An empty unit has whitened glass, no lit window, a bare band, and the landlord's TO LET board. Megacorp's is navy, with "MEGACORP PROPERTIES" under it.
+- **Megacorp's house style** (`mods/base/brands/megacorp.json`, `"house_style"`): a navy lit box fascia with gold strips and the mark (navy disc, gold ring, white M) at the reader's left end, and gold lettering lit at night. The door is in the middle pane, the posts are dark navy, and there is no awning. Every Megacorp front looks the same on every street (the check holds this). The brand file also gains its property arm, `megacorp_properties`.
+- **The families' styles** (`mods/base/shopfronts/families.json`, new folder). Styles are set by district (else `city` or `towns`):
+  - A painted fascia under a cornice with a console at each end (the city, the mill town), or a carved wooden board in a frame (Oxgate after its settlers, and Stanehollow).
+  - The family's name over the door, with its trade in smaller letters below.
+  - A bell on a bracket over the door (40% of shops in the city, 75 to 85% in the towns).
+  - Sometimes a faded old sign kept, painted on the wall above ("CORN AND SEED", "EST 1851"; 25 to 50% of shops).
+  - Family signs are not lit at night (only their windows are), so Megacorp's lit boxes stand out after dark.
+  - No family colour is close to Megacorp's navy.
+- **The lettering is geometry**: capitals, digits and `& ' . -` as strokes, drawn into the block's one buildings mesh like the rest of a shop front. So no draw calls are added, and the kept city still keeps the buildings piece. A Label3D would have made `core/baked.gd` refuse the piece and build those squares live.
+- **A stand-in until 283 lands**: a shop with no `"operator"` is given one from `stand_in`, the same every time for the same shop (keyed on its district, square, id, x and z; not its height, which standing on the land changes).
+  - Inside the ring road, 70% of buildings are Megacorp's, Megacorp runs about 30% of the shops in those buildings (names from `chain`), and 6% of units are empty.
+  - Outside the ring road, 10%, 4% and 8%.
+  - Family surnames come from the district's settlers (Oxgate's `people.last`) or `families`, trades from `trades`, and name forms ("Delve & Sons", "Mabry's") from `forms`.
+  - When 283 writes real operators these are no longer used. 283 should write the keys in this form, or tell me its own and I will read that.
+- **Small edits in the Mac's files**, said here as the lanes ask:
+  - `core/districts.gd`: `dress()` gives each shop building its `district` and `square`.
+  - `core/baked.gd`: `core/shopfront.gd` is in `SHAPERS`, and the `shopfronts` and `brands` data are in the world part, so a restyle or a renamed company makes kept squares stale.
+  - `core/main.gd`: the `--shopfronts` switch.
+  - `core/building_detail.gd`: `_front` draws a shop's glass, posts, door and awning from `Shopfront.plan()`. The building's `sign_color` still sets a family's band.
+
+**Verified**
+
+- Load check: PASS (389 `DUMP` lines, exit 0).
+- New check `shopfronts` (`tools/shopfronts.gd`, in `tools/sweep.json` as `shopfronts` and `shopfronts_region`, lane PC): PASS on both maps.
+  - S1: a Megacorp-run shop is navy and gold with the mark and its name (20+ strokes), no awning, the door in the middle pane; two of them on different streets are drawn alike to the vertex.
+  - S2: a family's shop has none of the navy, no mark, no plaque, and its name and trade (46 strokes).
+  - S3: a tenant in a Megacorp building has its own sign and the plaque, 0.13 m² of navy.
+  - S4: an empty unit has the board and no lit glass.
+  - S5: one shop given three operators shows three signs.
+  - S6 census: default map, 400 shop fronts, Megacorp owns 72% and runs 26%, 14 empty. Region map, 850 shop fronts, Megacorp owns 74% and runs 22%, 48 empty. Every one has a name.
+- **The check can fail**: `--break=shopfronts` (`--shopfronts-break=nohouse`, a chain's shop drawn as a family's) gives FAIL (6).
+- The check caught two faults of mine before this entry:
+  - A missing `"last"` read as an empty list on a district without settlers, so a script error left fronts half drawn (the load check showed it too).
+  - The plaque was compared by corner count, not area: the mark's 16-sided disc has as many corners as the chain's whole band.
+- **Pictures on the PC** (`-- --host --shopfronts --shopfronts-look`, windowed; pictures in `.test/`, not committed). They show Merrock Builders' navy box sign with the mark, Siddle & Daughter (Chemist) with the Megacorp plaque beside it, Mabry's, and an empty unit with whitened glass and MEGACORP PROPERTIES' TO LET board.
+  - The first pictures showed every name mirrored (the strokes ran along the wall the wrong way for a reader facing it) and a sign naming a different family from the one the check had worked out (the stand-in's key held the building's height). Both are mended.
+- `draws` (region): PASS. `runabout_frames`: FAIL, a physics step of 19.4 ms with 8 runabouts. That is physics scripts at about 100 ms of a 150 ms frame, which shop signs do not touch, and the runabout's frame rate is already the Mac's item 229. I did not rerun it on the old build to prove it was red before.
+
+**Not verified, and where it falls short**
+
+- **Oxgate's and Stanehollow's shops have no signs yet.** Their houses are block scenes (`oxgate_row_*.tscn`, `stanehollow_shops.tscn`), not `"front": "shop"` buildings, so this code never reaches them. The census found no shop front outside the ring road on the region map, so the towns' carved styles have only been drawn by the check, not seen in a town.
+  - Giving a scene a sign needs a marker that stands on its house's pad (`core/square.gd`, `_on_land`, moves only `buildings` and `entities`) and is drawn into the kept buildings mesh (`core/block_scene.gd`, `core/map_builder.gd`). Those are the Mac's files, so I am asking under "Back to Claudia" rather than making it.
+- Night not pictured: the lit box against the families' unlit boards is in the code (`GLOW_SIGN`) but not looked at.
+- Frame time on the region map with signs is not measured. The added geometry is a few hundred corners a shop front in the one mesh a block already draws, and `draws` passes.
+- Megacorp's other companies (hardware, grocery, fuel, search, pharmaceuticals) are 283's. The stand-in's `chain` names are placeholders until then.
+- The letters are one stroke weight in one face, so a painted sign and a carved one differ in board and colour, not in lettering.
+
+**Backlog**: the PC's queue goes on with 285 (the Circle as downtown's park). Signs on the towns' scene shops wait for Claudia's answer on the marker.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -1,0 +1,20 @@
+{
+  "_about": "How the shops look that families run, and who runs a shop until the map says (item 284; walaby, 2026-12-08: 'the businesses inside of the city where Em Corp. and then the stuff outside is more mom and Pop.'). Read by core/shopfront.gd. A shop front ('front': 'shop' in a block file) is drawn from its building's 'operator' and 'landlord', which Mac item 283 writes: 'operator' a company id of a brand (brands/*.json: a brand with a 'house_style' dresses every shop it runs in that style), or {'name', 'trade', 'family'} for a family's shop, or '' for an empty unit; 'landlord' a company id (a brand's property arm puts its plaque by a tenant's door and its board in an empty unit) or anything else for a private owner. So a shop changing hands changes its sign. 'styles': by district id (else 'city' or 'towns'), how a family's sign is made: 'sign' 'painted' (a painted fascia with a cornice and consoles) or 'carved' (a wooden board in a frame, the letters cut and darkened), 'boards' and 'letters' the colours drawn from, 'bell' the share with a bell over the door, 'ghost' the share that keep a faded old sign on the wall above, its words from 'ghosts'. 'stand_in': until a shop has an operator in data, one is drawn for it here, the same every time for the same shop: 'towns' are the districts outside the ring road; in the city a building is Megacorp's at 'owns', a shop Megacorp's own at 'runs', empty at 'empty'; outside it the same from 'towns_owns', 'towns_runs', 'towns_empty'. Its Megacorp shops' names are 'chain'; a family's surname is from its district's settlers' people ('last') or 'families', its trade from 'trades' (no family's colour is the house's navy: a family's shop never reads as Megacorp's), its name's form from 'forms' ({f} the surname, {t} the trade).",
+  "styles": {
+    "city": {"sign": "painted", "boards": ["#7a2a24", "#2e4d3a", "#6a3a2a", "#5a3a5a", "#1f2a2a", "#8a5a1e", "#3c3c3c"], "letters": ["#efe3c2", "#d9b45a", "#f4f1e8"], "bell": 0.4, "ghost": 0.25},
+    "towns": {"sign": "painted", "boards": ["#3d5a3a", "#6e2f22", "#5a5a2a", "#5b4a2a", "#4a2e3e"], "letters": ["#f0e4c4", "#d6b25a"], "bell": 0.75, "ghost": 0.4},
+    "farm_town": {"sign": "carved", "boards": ["#5a3a22", "#4a3020", "#6a4a2a", "#3e2a1a"], "letters": ["#e2c46a", "#f0e2c0", "#2a1a10"], "bell": 0.85, "ghost": 0.45},
+    "quarry_town": {"sign": "carved", "boards": ["#5c5a52", "#4a3a2a", "#3a4038"], "letters": ["#e8dfc8", "#d2ae54"], "bell": 0.8, "ghost": 0.5},
+    "mill_town": {"sign": "painted", "boards": ["#22402e", "#5a2420", "#4a2a3a", "#4c3a22"], "letters": ["#efe2be", "#d4b05a"], "bell": 0.8, "ghost": 0.45}
+  },
+  "ghosts": ["TEAS AND COFFEES", "EST 1851", "PROVISIONS", "SADDLER", "FAMILY GROCER", "CORN AND SEED", "DRAPERY", "ALES AND STOUT", "BOOTS MADE", "IRONMONGER"],
+  "stand_in": {
+    "towns": ["farm_town", "mill_town", "quarry_town", "lake_town", "out_roads"],
+    "owns": 0.7, "runs": 0.3, "empty": 0.06,
+    "towns_owns": 0.1, "towns_runs": 0.04, "towns_empty": 0.08,
+    "chain": ["Mega Mart Local", "Merrock Hardware", "Mega Mart Express", "Merrock Builders"],
+    "families": ["Ashby", "Corran", "Delve", "Faulk", "Greave", "Hollin", "Kettle", "Lusk", "Mabry", "Nettle", "Orme", "Pask", "Rendle", "Siddle", "Thorne", "Vane", "Wick", "Yardley"],
+    "trades": ["Bakery", "Butcher", "Grocer", "Ironmonger", "Draper", "Chemist", "Tobacconist", "Cobbler", "Newsagent", "Florist", "Tailor", "Hardware", "Fishmonger", "Bookseller"],
+    "forms": ["{f}'s", "{f} & Sons", "{f} Bros", "{f}", "{f} & Daughter"]
+  }
+}

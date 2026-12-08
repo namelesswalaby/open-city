@@ -26,6 +26,7 @@ extends RefCounted
 ## Buildings you can walk into keep their real door and window gaps; they get the roof only.
 
 const Look := preload("res://core/look.gd")
+const Shopfront := preload("res://core/shopfront.gd")
 
 const ROOFS := ["#6b3a2e", "#4a4f57", "#5a4636", "#7a4a35", "#3f4a45", "#55514c"]
 const DOORS := ["#2f4a3a", "#5a2a25", "#27384f", "#3b2e22", "#1f2124", "#6a5a2a"]
@@ -710,21 +711,35 @@ static func _front(m: Dictionary, b: Dictionary, size: Vector3, wall: Color, kin
 	var leaf := Color.from_string(DOORS[rng.randi() % DOORS.size()], Color.BLACK)
 	var stone := Color.from_string("#8a8a86", Color.GRAY)
 	if kind == "shop" and width >= 6.0:
-		var band := Color.from_string(str(b.get("sign_color", SIGNS[rng.randi() % SIGNS.size()])), Color.RED)
-		var glass := Color.from_string("#1c2733", Color.BLACK)
+		# Who runs it decides its sign (item 284, core/shopfront.gd): a chain's house style, a
+		# family's own, or an empty unit's "to let".
+		var p := Shopfront.plan(b)
+		var chain: bool = p.has("door")
+		var band: Color = p["band"]
 		var front_w := width - 1.2
-		_slab(m, face + Vector3.UP * 1.45, along, out, front_w, 2.1, 0.08, glass, GLOW_SHOP)
-		# Posts between the panes, and the door in one of the gaps.
+		_slab(m, face + Vector3.UP * 1.45, along, out, front_w, 2.1, 0.08, p["glass"], p["glass_glow"])
+		# Posts between the panes, and the door in one of the gaps (a chain's in the middle one).
 		var panes := maxi(2, int(front_w / 2.6))
+		var post: Color = p["frame"] if chain else wall.darkened(0.35)
 		for n in panes + 1:
-			_slab(m, face + along * (-front_w * 0.5 + front_w * n / panes) + Vector3.UP * 1.45, along, out, 0.16, 2.2, 0.14, wall.darkened(0.35))
+			_slab(m, face + along * (-front_w * 0.5 + front_w * n / panes) + Vector3.UP * 1.45, along, out, 0.16, 2.2, 0.14, post)
 		var gap := rng.randi() % panes
-		_slab(m, face + along * (-front_w * 0.5 + front_w * (gap + 0.5) / panes) + Vector3.UP * 1.12, along, out, 1.1, 2.1, 0.12, leaf)
-		_slab(m, face + Vector3.UP * 0.2, along, out, front_w, 0.4, 0.2, wall.darkened(0.4))
-		_slab(m, face + Vector3.UP * 2.95, along, out, width - 0.3, 0.8, 0.3, band, GLOW_SIGN)
+		if chain and str(p["door"]) == "middle":
+			gap = panes / 2
+		var door_x := -front_w * 0.5 + front_w * (gap + 0.5) / panes
+		_slab(m, face + along * door_x + Vector3.UP * 1.12, along, out, 1.1, 2.1, 0.12, p["frame"] if chain else leaf)
+		_slab(m, face + Vector3.UP * 0.2, along, out, front_w, 0.4, 0.2, post.darkened(0.1) if chain else wall.darkened(0.4))
+		var said := Shopfront.fascia(m, p, face, along, out, width, front_w, door_x, wall, size.y)
 		var roll := rng.randf()
-		if b.get("awning", roll < 0.6):                 # an awning over the pavement: the dice, unless the building's file says ("awning": true or false)
+		var awning: bool = p["awning"] if chain else (b.get("awning", roll < 0.6) and p["kind"] != "empty")   # the dice, unless the building's file says ("awning": true or false)
+		if awning:
 			_slab(m, face + out * 0.75 + Vector3.UP * 2.5, along, out, front_w, 0.12, 1.5, band.darkened(0.25))
+		if m.get("body") is Node:
+			said.merge({"kind": p["kind"], "name": p["name"], "trade": p["trade"], "brand": str(p["brand"].get("id", "")),
+				"landlord": str(p["landlord"].get("id", "")), "stand_in": p["stand_in"], "awning": awning, "door": gap, "panes": panes})
+			var signs: Array = (m["body"] as Node).get_meta("shop_signs", [])
+			signs.append(said)
+			(m["body"] as Node).set_meta("shop_signs", signs)     # (tests read who each front says runs it)
 		return
 	var offset := 0.0 if width < 7.0 else width * rng.randf_range(-0.28, 0.28)
 	var at := face + along * offset

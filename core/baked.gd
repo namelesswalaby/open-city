@@ -57,7 +57,7 @@ extends Resource
 const FORM := 7                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees. 6: no buildings)
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/earthworks.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
-	"res://core/city.gd", "res://core/baked.gd", "res://core/batch.gd"]   # (city.gd until setup()'s shaping is out of it too: Iteration 193)
+	"res://core/city.gd", "res://core/baked.gd", "res://core/batch.gd", "res://core/shopfront.gd"]   # (city.gd until setup()'s shaping is out of it too: Iteration 193)
 const MAP_PLACES := ["grid", "roads", "main_roads", "waters", "rivers", "canals", "ways", "heights", "spawn", "extent"]
 ## Switches known to leave every square as it is (anything else on the command line is part of the stamp).
 const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dump=", "--bake", "--ahead", "--only=", "--secs=",
@@ -144,6 +144,8 @@ static func world_part(city: Node) -> String:
 	parts.append(Mods.data("ways"))
 	parts.append(Mods.data("street"))
 	parts.append(Mods.data("facades"))     # (which facade a building wears is chosen from the table, and drawn into the buildings' mesh)
+	parts.append(Mods.data("shopfronts"))  # (a shop's sign is drawn into the buildings' mesh from these and the brands: item 284)
+	parts.append(Mods.data("brands"))
 	var mods: Array = []
 	for m: Dictionary in Mods.mods:
 		mods.append([str(m.get("id", "")), str(m.get("version", ""))])

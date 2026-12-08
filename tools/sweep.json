@@ -155,6 +155,8 @@
     {"name": "oxgate", "args": ["--host", "--oxgate", "--map=base:region"], "pass": "^OXGATE: PASS", "fail": "OXGATE: FAIL|ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--oxgate-turn", "--oxgate-fat"]},
     {"name": "mill_church", "args": ["--host", "--millplace", "--map=base:region", "--millplace-church"], "pass": "^MILLPLACE: PASS", "secs": 300, "weight": 1, "break": ["--millplace-boxchurch"]},
     {"name": "stone_farm", "args": ["--host", "--stonefarm"], "pass": "^FARM: PASS", "secs": 90, "weight": 1, "break": ["--farm-nowalls"]},
+    {"name": "shopfronts", "args": ["--host", "--shopfronts"], "pass": "^SHOPFRONTS: PASS", "fail": "SHOPFRONTS: FAIL|ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "lane": "PC", "break": ["--shopfronts-break=nohouse"]},
+    {"name": "shopfronts_region", "args": ["--host", "--shopfronts", "--map=base:region"], "pass": "^SHOPFRONTS: PASS", "fail": "SHOPFRONTS: FAIL|ERROR|Parse Error", "exit0": true, "secs": 300, "weight": 1, "lane": "PC", "break": ["--shopfronts-break=nohouse"]},
     {"name": "megacorp_jobs", "args": ["--host", "--megacorpjobs"], "pass": "^MEGACORPJOBS: PASS", "fail": "MEGACORPJOBS: FAIL|ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--megacorpjobs-break=placeless"]},
     {"name": "megacorp_jobs_region", "args": ["--host", "--megacorpjobs", "--map=base:region"], "pass": "^MEGACORPJOBS: PASS", "fail": "MEGACORPJOBS: FAIL|ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 1, "break": ["--megacorpjobs-break=nojobs"]},
     {"name": "town_day", "args": ["--host", "--townday", "--map=base:region"], "pass": "^TOWNDAY: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--townday-break=homeless"]},
