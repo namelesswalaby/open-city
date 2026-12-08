@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac · item 205: The sweep: `world` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the cause is in ... · the files its item names · since 2026-12-08 07:49
 - Mac 2 · item 264: A note beside each photo: where, when, and how the game was running (walaby, 2026-12-08: photo mode ... · the files its item names · since 2026-12-08 07:49
+- PC · item 263: The watcher brings in walaby's photos and lag files by itself · tools/watch.ps1, tools/play_pass.py · since 2026-12-08 07:50
 
 
 ## Queue for the Mac (Claudia), in order
