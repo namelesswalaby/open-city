@@ -159,6 +159,14 @@ func _file(dir: String, path) -> AudioStream:
 
 ## A copy of a sound that plays round and round. A .wav that carries its own loop points
 ## keeps them.
+## A plain (8- or 16-bit) .wav looped end to end is given LOOP_PAD frames of its own end before its
+## start and of its start after its end, and loops between the two (item 290). Played at any pitch
+## but 1, the mixer interpolates between neighbouring frames, and at a loop's ends it found frames
+## that were not the loop's: a three-frame dip at every pass, a pop every 1.65 s in the helicopter
+## (its 1 s turbine loop at 0.6 pitch). plain_loops puts the old way back (tools/heli_pops.gd
+## --helipops-break=seam).
+const LOOP_PAD := 16
+static var plain_loops := false
 static func _looped(stream: AudioStream) -> AudioStream:
 	if stream == null:
 		return null
@@ -168,6 +176,15 @@ static func _looped(stream: AudioStream) -> AudioStream:
 			s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			s.loop_begin = 0
 			s.loop_end = int(round(s.get_length() * s.mix_rate))
+			if not plain_loops and (s.format == AudioStreamWAV.FORMAT_8_BITS or s.format == AudioStreamWAV.FORMAT_16_BITS):
+				var size: int = (1 if s.format == AudioStreamWAV.FORMAT_8_BITS else 2) * (2 if s.stereo else 1)
+				var data: PackedByteArray = s.data
+				var frames: int = data.size() / size
+				var pad: int = mini(LOOP_PAD, frames)
+				if frames > 0:
+					s.data = data.slice((frames - pad) * size, frames * size) + data.slice(0, frames * size) + data.slice(0, pad * size)
+					s.loop_begin = pad
+					s.loop_end = pad + frames
 	elif "loop" in s:
 		s.loop = true
 	return s

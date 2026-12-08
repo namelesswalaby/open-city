@@ -34,6 +34,7 @@ const KINDS := ["ogg", "wav", "mp3"]
 const NEAR := 35.0                  # how far away (m) another car's radio can be heard
 const OUTSIDE := 2                  # how many other cars' radios are played at once
 const SEEK_IF_OFF_BY := 0.3         # a player this far (s) from where the broadcast is gets moved to it
+const FADE := 0.1                   # s: a player fades out before it is moved, stopped or changes track, and in after (item 290)
 
 var main: Node
 var stations: Dictionary = {}       # "mod:folder" -> {id, name, dial, about, order, gain_db, dir, tracks: [{file, path, title, by, gain_db}]}
@@ -413,8 +414,8 @@ func _process(delta: float) -> void:
 	var me: Node3D = main.local_player()
 	var mine: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
 	var id := station_of(mine)
-	var on: Dictionary = _play(_inside, id)
-	_mix_inside(mine, on, delta)
+	_mix_inside(mine, delta)
+	var on: Dictionary = _play(_inside, id, delta)
 	_announce(id, false, on)
 	# Other cars' radios, from outside: the nearest occupied ones.
 	_pick_wait -= delta
@@ -440,10 +441,10 @@ func _process(delta: float) -> void:
 		var car = _outside_cars[i]
 		if car != null and is_instance_valid(car):
 			_outside[i].global_position = car.global_position + Vector3.UP * 0.8
-			_play(_outside[i], station_of(car))
+			_play(_outside[i], station_of(car), delta)
 		else:
 			_outside_cars[i] = null
-			_play(_outside[i], "")
+			_play(_outside[i], "", delta)
 
 
 ## The radio inside the vehicle you are in, against its engine (item 267): the vehicle's own
@@ -455,7 +456,7 @@ const DUCK_ATTACK := 40.0
 const DUCK_RELEASE := 12.0
 var mix_old := false                # tests: leave the vehicle's trim and ducking out (tools/heli_mix.gd --helimix-break)
 var inside_trim_db := 0.0           # what is applied now, dB (tools/heli_mix.gd reads it)
-func _mix_inside(car: Node, on: Dictionary, delta: float) -> void:
+func _mix_inside(car: Node, delta: float) -> void:
 	var want := 0.0
 	if car != null and not mix_old:
 		want = float(car.get("radio_gain_db")) if car.get("radio_gain_db") != null else 0.0
@@ -465,13 +466,96 @@ func _mix_inside(car: Node, on: Dictionary, delta: float) -> void:
 			if bool(v.get("engine", false)):
 				want += duck * clampf(float(v.get("load", 0.0)), 0.0, 1.0)
 	inside_trim_db = move_toward(inside_trim_db, want, delta * (DUCK_ATTACK if want < inside_trim_db else DUCK_RELEASE))
-	if not on.is_empty() and _inside.playing:
-		_inside.volume_db = float(on["gain_db"]) + inside_trim_db
 
 
 ## Keeps one player on a station's broadcast. Returns what is on ({} if silent).
-func _play(player: Node, id: String) -> Dictionary:
+## Nothing is cut hard (item 290; walaby, 2026-12-08: "when flying the helicopter, there is a popping
+## sound"). A jump in a waveform is a click, and the seeks came every few seconds whenever the sound
+## card's clock and the game's ran apart. So a seek back onto the broadcast, a change of track while
+## one still plays, and a stop each fade the player out over FADE first, and every start fades in.
+## The mixer runs on its own clock, in blocks (the dummy driver's are 93 ms long), so a fade timed by
+## frames alone can happen all between two blocks and be heard as the jump it was meant to hide; the
+## player's position says when a block has been mixed. So a player is moved or stopped only once a
+## block has been mixed with it silent, and fades in only once a block has been mixed since it
+## started (each wait is given up after HOLD_MS). hard_cuts puts the old way back (tools/heli_pops.gd
+## --helipops-break).
+const HOLD_MS := 400
+var hard_cuts := false
+var _fades: Dictionary = {}         # player -> {g: its fade now (0..1), move: a seek or change waits, db: the track's gain, hold/zero: [position, ms] waits}
+func _play(player: Node, id: String, delta: float = 1.0 / 60.0) -> Dictionary:
 	var on: Dictionary = what_is_on(id) if id != "" and clock_known() else {}
+	if hard_cuts:
+		return _play_hard(player, on)
+	if not _fades.has(player):
+		_fades[player] = {"g": 0.0, "move": false, "db": 0.0, "hold": [], "zero": []}
+	var f: Dictionary = _fades[player]
+	var now_ms := Time.get_ticks_msec()
+	var want := 1.0
+	if on.is_empty() or on["stream"] == null:
+		want = 0.0
+		on = {}
+	elif not player.playing:
+		if float(on["length"]) - float(on["at"]) < 0.05:       # the last instant of a track: wait for the next
+			return on
+		player.stream = on["stream"]
+		player.bus = bus_for(player, str(on["kind"]))
+		f["db"] = float(on["gain_db"])
+		f["g"] = 0.0
+		f["move"] = false
+		f["zero"] = []
+		_level(player, f)
+		player.play(float(on["at"]))
+		f["hold"] = [player.get_playback_position(), now_ms]
+		stats["starts"] += 1
+	elif player.stream != on["stream"] or (absf(player.get_playback_position() - float(on["at"])) > SEEK_IF_OFF_BY and float(on["length"]) - float(on["at"]) > 0.5):
+		f["move"] = true
+	if f["move"]:
+		want = 0.0
+	if not (f["hold"] as Array).is_empty():
+		if _mixed_since(player, f["hold"], now_ms):
+			f["hold"] = []
+		else:
+			want = 0.0
+	f["g"] = move_toward(float(f["g"]), want, delta / FADE)
+	if player.playing and float(f["g"]) <= 0.0 and (on.is_empty() or f["move"]):
+		if (f["zero"] as Array).is_empty():
+			f["zero"] = [player.get_playback_position(), now_ms]
+		elif _mixed_since(player, f["zero"], now_ms):
+			# A block has been mixed with it silent: now it may jump.
+			f["zero"] = []
+			if on.is_empty():
+				player.stop()
+			else:
+				f["move"] = false
+				if player.stream != on["stream"]:
+					player.stream = on["stream"]
+					player.bus = bus_for(player, str(on["kind"]))
+					f["db"] = float(on["gain_db"])
+					_level(player, f)
+					player.play(float(on["at"]))
+					stats["starts"] += 1
+				else:
+					player.seek(float(on["at"]))
+					stats["seeks"] += 1
+				f["hold"] = [player.get_playback_position(), now_ms]
+	else:
+		f["zero"] = []
+	if player.playing:
+		_level(player, f)
+	return on
+
+
+## Has the mixer played this player since `mark` ([its position then, the time in ms]) was taken?
+func _mixed_since(player: Node, mark: Array, now_ms: int) -> bool:
+	return player.get_playback_position() != float(mark[0]) or now_ms - int(mark[1]) > HOLD_MS
+
+
+func _level(player: Node, f: Dictionary) -> void:
+	player.volume_db = float(f["db"]) + (inside_trim_db if player == _inside else 0.0) + linear_to_db(maxf(float(f["g"]), 0.0001))
+
+
+## The old way (before item 290): every start, stop, seek and change of track at once.
+func _play_hard(player: Node, on: Dictionary) -> Dictionary:
 	if on.is_empty() or on["stream"] == null:
 		if player.playing:
 			player.stop()
@@ -487,6 +571,8 @@ func _play(player: Node, id: String) -> Dictionary:
 	elif absf(player.get_playback_position() - float(on["at"])) > SEEK_IF_OFF_BY and float(on["length"]) - float(on["at"]) > 0.5:
 		player.seek(float(on["at"]))
 		stats["seeks"] += 1
+	if player == _inside:
+		player.volume_db = float(on["gain_db"]) + inside_trim_db
 	return on
 
 

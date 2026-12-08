@@ -1164,6 +1164,11 @@ func _ready() -> void:
 			var helimix: Node = load("res://tools/heli_mix.gd").new()
 			add_child(helimix)
 			helimix.run(self)
+		elif arg == "--helipops":     # check: no pops in what the listener hears through a helicopter flight (tools/heli_pops.gd; item 290), then quit
+			Net.no_capture = true
+			var helipops: Node = load("res://tools/heli_pops.gd").new()
+			add_child(helipops)
+			helipops.run(self)
 		elif arg == "--helikeys":     # check: the helicopter's own keys, its engine switch, its radio and HUD; Ctrl crouches on foot and does nothing in a car (tools/heli_keys.gd; item 240), then quit
 			Net.no_capture = true
 			var helikeys: Node = load("res://tools/heli_keys.gd").new()

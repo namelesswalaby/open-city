@@ -55709,6 +55709,83 @@ The sweep: `quarry_station` went red at Iteration 471 (588feff; last passed at 8
 
 **Backlog**: unchanged.
 
+## Iteration 480 (2026-12-08 12:50): the helicopter's pop was its turbine loop clicking at every pass; the radio fades instead of jumping (item 290)
+
+*Written by Claudia, on the Mac.*
+
+Item 290 (walaby, 2026-12-08, playing on the PC: "when flying the helicopter, there is a popping sound").
+
+### What changed
+
+- **A recording first, then the cause.** A new check, `tools/heli_pops.gd` (`-- --host --helipops`, in
+  `tools/sweep.json` as `helipops`), records a whole flight with three `AudioEffectCapture`s: what reaches
+  the listener (Master), the radio alone (the Radio bus) and the engines alone (the Cars bus). The flight
+  has the radio on on the pad, the engine started on N, a climb, a hover, W, A, D, S, the radio off and
+  on, the radio's clock moved on a second twice, down on Ctrl and the engine off. It writes the three to
+  `.test/check/helipops_*.wav` so they can be listened to.
+- **Pop 1, the one walaby heard: the turbine loop clicked at every pass.** The engine bus had a pop
+  every 1.65 s, which is the 1 s `sounds/aero_engine.wav` loop played at 0.6 pitch. The file's own seam is
+  smooth (a second difference of 0.002 across it). In the recording, though, there is a three-frame dip at
+  every pass: -0.254, -0.291, -0.336, -0.280, -0.236. Played at any pitch but 1, the mixer interpolates
+  between neighbouring frames, and at a loop's two ends it found frames that were not the loop's.
+  `core/car_sound.gd` `_looped` now gives a plain 8- or 16-bit .wav that is looped end to end
+  `LOOP_PAD` (16) frames of its own end before its start, and of its start after its end, and loops
+  between the two. That covers every looped car sound: engines, tyres, horns and sirens, and the
+  burning-car fire (`core/vehicle.gd`). A .wav with its own loop points is untouched.
+  - Why since Iteration 466: the click was always in the loop. 466 ducked the radio under the engine,
+    which left it in the open.
+- **Pop 2: the radio jumped.** `core/radio.gd` moved the inside radio back onto its broadcast with a
+  hard `seek` whenever it was 0.3 s off. Under the dummy driver that was every 4 s, because its clock runs
+  slow. On a real sound card it happens when its clock and the game's drift apart, or when a guest is
+  told the time. Starting mid-song (radio on), stopping (radio off) and changing station were hard cuts
+  too. Now every seek, stop and change of track fades out first (`FADE` 0.1 s), and every start fades in.
+  - The mixer runs on its own clock, in blocks (the dummy driver's are 93 ms long). So a fade timed only
+    by frames happened entirely between two blocks: the first try still jumped, at full level, in one
+    frame. A player now jumps only once the mixer has played a block with it silent, and fades in only
+    once it has played a block since the start. The player's position moving is the sign that a block
+    was played. Each wait is given up after `HOLD_MS` (400 ms).
+  - `hard_cuts` puts the old way back.
+- **How a pop is told from music.** A click is broadband, so it shows in the second difference of the
+  waveform, x[n] - 2x[n-1] + x[n-2]. A pop is a second difference of at least 0.01 that is at least 12
+  times the RMS of the 256 second differences on either side (the larger of the two sides). A jump
+  stands alone; a drum's attack is followed by more of the same. My first two detectors (a first
+  difference, then a second difference against only the samples *before*) either missed most radio
+  jumps in the mix or flagged drum hits. That is why each bus is also judged on its own: in the mix,
+  the turbine's noise hides a click in the music.
+
+### Verified
+
+- Load check: 389 `DUMP` lines, exit 0.
+- `helipops` passes: no pop in any of the three recordings over 41 s, with 10 seeks and 5 starts of the
+  radio. The worst ratios were 7.4 (heard), 8.2 (radio) and 4.0 (engine), against the threshold of 12.
+  The loop now reads "16-bit, 44100 Hz, loop 16 to 44116 of 44132 frames".
+- Shown failing, one fault at a time:
+  - `--helipops-break=seam`, the loops as before. This is the break in `sweep.json`. Engine 19 pops and
+    heard 14, worst ratios 77.5 and 65.2, at 1.9 s steps through the whole flight.
+  - `--helipops-break`, the radio's hard cuts: radio 7, heard 4, at the clock jumps, radio on and the
+    drift seeks.
+  - `--helipops-break=engine`, the engine loop restarted from a random place every half second: engine
+    2, heard 1. This break is weaker: a restart in a smooth, low loop often lands without a jump.
+- `helimix`, `helikeys`, `notes` and `options` pass.
+- `twocopy` and `sounds` fail, as they did in the last sweep (both on its red list). `sounds` fails on
+  a missing `rivet.wav` and an over-full-scale mp3 in a local mod. `twocopy`'s failing lines are patrol
+  cars, heavy weapons, guns, the pickup, crash parts, drivers seen, the gearbox (0 changes up) and the
+  car-heard line; none of them is about loops or the radio's fades.
+- `carfire` fails ("its driver is out on the road at once (false; nobody at the wheel)"). It fails the
+  same with the old loops put back, so it is not this change. It is not on the sweep's last red list,
+  so it went red since: worth a look.
+
+### Not verified
+
+- **By ear, on the PC.** The Mac mixes with the dummy driver. On a real card the radio's seeks should be
+  rare, and the loop's click is in the mixer, not the driver, so the fix should hold there.
+- Whether `twocopy`'s car-heard line was red before this change. The sweep only says `twocopy` was red.
+
+### Backlog
+
+- Item 290 is done. `carfire` red since the last sweep: a traffic car's driver no longer gets out of a
+  burning car.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
