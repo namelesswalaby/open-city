@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 210: Metro riders float with the grab rail through their heads (walaby and a playtester, playing together ... · the files its item names · since 2026-12-07 19:20
 - Mac 6 · item 213: People walk in the road in the country, and cars drive past them without a sound (walaby, playing, 2 ... · the files its item names · since 2026-12-07 19:23
 - Mac 3 · item 205: Metro seats are seats: you sit on a moving train, and riders board and find one (walaby, playing, 20 ... · the files its item names · since 2026-12-07 19:31
 - PC 2 · pool P96: Lit windows across the city at night (the seed, 19:39). From three high places at 23:00: how many wi ... · the files its item names · since 2026-12-07 19:39
@@ -149,7 +148,6 @@ about to rebuild the map"):
 
 
 
-210. [bea] (alongside) **Metro riders float with the grab rail through their heads** (walaby and a playtester, playing together, 2026-12-07 evening: "the person is floating ... their feet are off the ground ... in front of the bench ... the pole above the bench where people would grab normally is going through the NPC's head ... not the only NPC on the train that looks like that"; after item 208, the same file). `_make_riders` in `core/trains.gd` spawns riders at `at + Vector3.UP * 0.95` at x ±0.55, in front of the benches under the rails: find why some stand off the floor and up into the rail (their spawn height against the car's floor, the body's own height, or `core/npc.gd`'s "aboard" keeping them at the wrong height). Every rider's feet on the car's floor, no rider's head within a rail or anything solid, standing where a standing person does (the aisle, the door bays), never in front of a bench where item 205's seated riders go. Also: walaby saw the riders run fast in place once the train moved; Iteration 376 may have mended it: say whether it shows. A check over every car of every line, shown to fail before. Files: `core/trains.gd`, `core/npc.gd`, the cars' data in `mods/base/`, `tools/`, `DEVLOG.md`.
 
 
 
