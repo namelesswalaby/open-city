@@ -1,0 +1,23 @@
+{
+  "name": "Dockhand",
+  "about": "Big, bold and short-tempered: hardly anything frightens them, most hit back, and a fight in front of them is one they join. Hi-vis and a hard hat, worn everywhere (own_clothes).",
+  "street_share": 0.2,
+  "own_clothes": true,
+  "pieces": { "hair": "hat" },
+  "shape": "capsule", "radius": 0.33, "height": 1.8, "mass": 95,
+  "speed": 1.4, "run_speed": 4.8, "health": 140,
+  "nerve": [0.85, 1.0], "temper": [0.75, 1.0],
+  "fights_back": 0.9, "strike_every": 1.0, "anger_time": 30, "stands_blows": 35, "blocks": 0.5,
+  "sees_harm": 8,
+  "crowd": { "sees_blow": 18, "joins_temper": 0.75, "flee_below": 0.3, "watch_secs": [6, 12], "calls_below": 0.0, "call_secs": 4, "runner_calls": 0, "looks_within": 1.0, "shot_at_within": 2.5 },
+  "figure": "base:person",
+  "colors": ["#f26a1b", "#e8d21d"],
+  "build": { "height": [1.02, 1.1], "width": [1.12, 1.25] },
+  "looks": {
+    "hat": ["#f2c41b", "#f2f2ee"],
+    "skin": ["#e0b08a", "#c68e62", "#8d5a3b", "#5e3b28"],
+    "hair": ["#2a1d14", "#6b4a2b", "#8c8c8c"],
+    "trousers": ["#1f2a44", "#2f3440"],
+    "shoes": ["#3b2a1e"]
+  }
+}

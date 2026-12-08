@@ -614,7 +614,7 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			stats["walkers_not_shown"] = int(stats.get("walkers_not_shown", 0)) + 1      # (in plain view: another place)
 			return false
 		stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
-	var data := {"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true}
+	var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true}
 	if float(city.stream.get("things_fade", 0.0)) > 0.0:
 		data["fade_in"] = float(city.stream["things_fade"])     # (comes in see-through, not snapping into sight: item 162)
 	if people != null:
@@ -622,7 +622,7 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			who = int(people.who_for(city.cell_of(at)))
 		if who > 0:
 			# (The same person is the same kind of person each time they are seen.)
-			data["id"] = kinds[who % kinds.size()]
+			data["id"] = walker_kind(kinds, float(who % 1000) / 1000.0)
 			data.merge(people.spawn_data(who, at))
 		else:
 			data.merge(people.clothes_for(absi(int(at.x * 7.0 + at.z * 13.0)), at))      # (a stranger dresses for the place too, by the number core/npc.gd gives them)
@@ -1838,12 +1838,12 @@ func _put_at_door(main: Node, city: Node, loops: Array, anchors: Array, kinds: A
 			route.reverse()
 		var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
 		route = route.map(func(p): return p + lane)
-		var data := {"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": 0, "transient": true}
+		var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": 0, "transient": true}
 		var who := 0
 		if people != null:
 			who = int(people.who_for(pair[1]))
 			if who > 0:
-				data["id"] = kinds[who % kinds.size()]
+				data["id"] = walker_kind(kinds, float(who % 1000) / 1000.0)
 				data.merge(people.spawn_data(who, at))
 			else:
 				data.merge(people.clothes_for(absi(int(at.x * 7.0 + at.z * 13.0)), at))
@@ -1901,6 +1901,23 @@ func _pick_kind(kinds: Array) -> String:
 		if roll <= 0.0:
 			return id
 	return kinds[-1]
+
+
+## Which kind of person on foot to put out, from `share` (0 to 1): each kind in npcs/ takes its
+## "street_share" of the street (1 if left out; the base game's pedestrian is 1, so a mod's kind with
+## 0.25 is about one walker in five beside it). A resident (`who`) is always the same kind.
+static func walker_kind(kinds: Array, share: float) -> String:
+	var total := 0.0
+	for id in kinds:
+		total += maxf(0.0, float(Mods.defs[id].get("street_share", 1.0)))
+	if total <= 0.0:
+		return str(kinds[int(share * kinds.size()) % kinds.size()])
+	var roll := share * total
+	for id in kinds:
+		roll -= maxf(0.0, float(Mods.defs[id].get("street_share", 1.0)))
+		if roll < 0.0:
+			return str(id)
+	return str(kinds[-1])
 
 
 func _ids(kind: String) -> Array:

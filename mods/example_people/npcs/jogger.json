@@ -1,0 +1,20 @@
+{
+  "name": "Jogger",
+  "about": "Light, quick and timid: they jog the pavements, bolt from a raised fist or a shot two streets off, and never hit back or call anybody. Bright running kit, worn everywhere (own_clothes).",
+  "street_share": 0.2,
+  "own_clothes": true,
+  "shape": "capsule", "radius": 0.28, "height": 1.7, "mass": 60,
+  "speed": 2.8, "run_speed": 6.2, "health": 80,
+  "nerve": [0.0, 0.15], "temper": [0.0, 0.1],
+  "fights_back": 0, "sees_harm": 20,
+  "crowd": { "sees_blow": 20, "joins_temper": 2.0, "flee_below": 0.3, "watch_secs": [3, 5], "calls_below": 0.0, "call_secs": 4, "runner_calls": 0, "looks_within": 1.5, "shot_at_within": 2.5 },
+  "figure": "base:person",
+  "colors": ["#19c3d9", "#e83a8c", "#9be83a"],
+  "build": { "height": [0.95, 1.05], "width": [0.85, 0.95] },
+  "looks": {
+    "skin": ["#e0b08a", "#c68e62", "#8d5a3b", "#5e3b28", "#f0c8a0"],
+    "hair": ["#2a1d14", "#a8843c", "#7a2f1c"],
+    "trousers": ["#14141a", "#2b2f3a"],
+    "shoes": ["#f2f2ee", "#19c3d9"]
+  }
+}

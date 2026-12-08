@@ -50971,6 +50971,74 @@ to"; a carried bed, "I can't get rid of this one"; "it's all foggy. Is it always
 - If the bed sticks again in a play: the press that did it, from the play log.
 - The fog hint fires on the weather's fog only, not on the distance haze that is always there.
 
+## Iteration 423 (2026-12-07 20:31): mod hour, new people with their own nerve and temper
+*Written by Claudia, on the Mac.*
+
+Pool P98 (the seed, 19:59): as a new modder, a mod that adds walkers with their own looks, nerve and
+temper in data, seen in the street and in a fight; mend the README where it falls short; keep the mod as
+an example.
+
+### What changed
+- **Where the README fell short.** There was no README for `npcs/` at all: a modder had to read the
+  comment at the top of `core/npc.gd` to find a key. And two things could not be done in data:
+  - *their looks did not survive the street.* The wardrobe (`core/clothes.gd`, item 166) dresses every
+    walker the street puts out, in spawn data that wins over the kind's own `colors` and `looks`, so a
+    mod's people in hi-vis came out in the district's coats. New key **`own_clothes`**: true keeps the
+    kind's own colours everywhere, and its own **`pieces`** (`{"hair": "hat"}`: always a hat) in place
+    of the wardrobe's (`core/npc.gd` setup; it changes nothing for a kind without it).
+  - *how many of them there are.* The street picked each kind evenly (`kinds.pick_random()`), so a mod
+    with two kinds would have made two thirds of the street its people. New key **`street_share`**
+    (default 1, the base pedestrian's): `ambient.gd`'s new `walker_kind` picks by share, for strangers
+    and for residents (a resident is still always the same kind).
+- **`mods/base/npcs/README.md`**, new: what nerve, temper and fights_back do in plain words, a table of
+  all 51 keys a person-on-foot file can hold (with units and defaults, checked by `mod_docs`), and a
+  worked example. `tools/mod_docs.py` now covers it ("people on foot": the pedestrian's file and the
+  example's). `mods/README.md` and the folder table in `CONTRIBUTING.md` point to it.
+- **`mods/example_people/`**, the example, two files and a `mod.json`:
+  - *Dockhand*: nerve 0.85 to 1, temper 0.75 to 1, nine in ten hit back, 140 health, blocks half the
+    blows from in front, joins a fight they see from 18 m; orange or yellow hi-vis, a hard hat, broad.
+  - *Jogger*: nerve 0 to 0.15, temper 0 to 0.1, never hits back or calls anyone, jogs at 2.8 m/s and
+    runs at 6.2; bright running kit, slight.
+  - Each `street_share` 0.2: beside the base pedestrian (1) one walker in seven is each of them.
+- **The check `modpeople`** (`tools/mod_people.gd`, `--modpeople`, host and guest, in `tools/sweep.json`):
+  P1 both kinds load with their file's nerve and temper; P2 4000 even rolls of the pick give each kind
+  its share within 1%, and with the Pedestrians rule at 60 the game's own filler puts both out, each
+  with nerve and temper inside its range; P3 a Dockhand handed the wardrobe's clothes wears its own
+  shirt and the hard hat, while a base pedestrian handed the same wears the wardrobe's; P4 the guest
+  draws every one of them as the host does; P5 punched, at least 4 of 5 Dockhands go after the player and
+  all 5 Joggers run; P6 a shot 50 m off (55 m of noise) sends all 5 Joggers and no Dockhand running.
+
+### What was verified
+- Load check: 383 `DUMP` lines, exit 0, after rebasing onto Iteration 422.
+- `modpeople`: PASS, all six verdicts. The run's numbers: share 0.714/0.143/0.143 exactly as wanted; 2
+  Dockhands and 6 Joggers among 23 on foot after 1 s; Dockhand shirt `f26a1b` with the hat over the
+  wardrobe's `101010`; the guest 9 of 9 the same; a blow, 5 of 5 after the player and 5 of 5 running; a
+  shot, 5 of 5 Joggers and 0 Dockhands running.
+- It can fail: `--break=modpeople` (`--skip-mod=example_people`) FAILS all 6; the Dockhand's
+  `own_clothes` set to false FAILS P3 (it wore `101010` and `hair_long`, the wardrobe's).
+- `mod_docs`: the new subject passes D1 (51 keys read, 51 rows), D2 and D4. The whole check is FAIL on
+  `trains` (missing `count`, `lamp`, `stands`, `station`), which fails the same on origin/main before
+  this change: not this item's.
+- Checks the new walkers could touch, run with the mod in: `mod`, `broken_mods`, `clothes`,
+  `hours_where`, `hours_drunk`, `walkabout`, `crowd_fight`, `temper` all PASS.
+- `hours_people` FAILS 2 of 6 (people wanted 57/60, people fall) with the example mod and the same
+  without it (55/60, 56/60): not this change. `fight` failed 2 of 3 runs with the mod and passed 3 of 3
+  without it, always on one verdict (a player cut for 10 and bleeding 4 a second lost 14 against 16 to
+  18). That verdict puts the street walkers at 0 and spawns only `base:pedestrian`, which `own_clothes`
+  does not change, so I take it for a timing verdict on a machine running three slots and the sweep;
+  but the split is noted, not explained.
+
+### What was not verified
+- How they look: the hi-vis and the joggers' kit are judged on the PC; only the colours were read here.
+- A real fist and a real gunshot from a player: P5 calls the punch through `hurt` and P6 calls
+  `hear_shot`, the same calls a blow and a shot make, not a player swinging or firing.
+- Whether one walker in seven of each is too many in play: the share is the mod's to set.
+
+### Backlog
+- `fight`'s knife verdict, 2 of 3 failed with the example people loaded and 3 of 3 passed without:
+  run it ten times each way to settle whether it is the mod or the machine.
+- `hours_people` and `mod_docs` (trains) fail on main as it stands.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

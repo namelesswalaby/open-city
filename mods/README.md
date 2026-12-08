@@ -11,6 +11,9 @@ earlier one.
   car file, using the base game's model, sounds and driver).
 - **Just a weapon**: `base/weapons/README.md`, "A new weapon in your own mod", and `example_weapon/`
   is the result (one weapon file, the base game's SMG model, a stand-in sound of its own).
+- **Just people on foot**: `base/npcs/README.md` has every key of a kind of person (their looks, their
+  nerve and temper, how much of the street they are), and `example_people/` is the result: a bold,
+  short-tempered Dockhand and a timid Jogger, one file each, in the street as soon as the mod loads.
 - **What each folder in a mod holds**: `CONTRIBUTING.md`, "Where things are", has the table and the
   script whose comment documents each file's form.
 - **To check yours loads**: start a host and look in the log for `Mods: N loaded, ..., R refused` and

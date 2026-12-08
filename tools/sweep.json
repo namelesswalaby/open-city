@@ -106,6 +106,7 @@
     {"name": "dress", "cmd": ["python3", "tools/dress.py", "--godot={godot}", "--port={port}"], "pass": "^DRESS: PASS", "secs": 300, "weight": 2, "break": ["--fault"]},
     {"name": "weapon_table", "cmd": ["python3", "tools/weapon_table.py"], "pass": "^WEAPON_TABLE: PASS", "secs": 60, "break": ["--fault=clone", "--fault=quiet", "--fault=dud"]},
     {"name": "modweapon", "args": ["--host", "--modweapon"], "guest": ["--modweapon"], "pass": "^MODWEAPON: PASS", "fail": "MODWEAPON FAIL|ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--skip-mod=example_weapon"]},
+    {"name": "modpeople", "args": ["--host", "--modpeople"], "guest": ["--modpeople"], "pass": "^MODPEOPLE: PASS", "fail": "MODPEOPLE FAIL|ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--skip-mod=example_people"]},
     {"name": "mod", "cmd":["python3", "tools/mod.py", "--godot={godot}", "--port={port}"], "pass": "^MOD: PASS", "secs": 300, "break": ["--break=horn", "--break=lore", "--break=example"]},
     {"name": "broken_mods", "cmd":["python3", "tools/broken_mods.py", "--godot={godot}", "--port={port}"], "pass": "^BROKENMODS: PASS", "secs": 300, "break": ["--break=unguarded"]},
     {"name": "mod_docs", "cmd": ["python3", "tools/mod_docs.py"], "pass": "^MOD_DOCS: PASS", "secs": 60, "break": ["--break=row", "--break=ghost"]},

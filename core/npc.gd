@@ -339,7 +339,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	for role in looks:
 		if looks[role].size() > 0:
 			colors[role] = Color.from_string(str(looks[role][Figure.number_for(pick, str(role)) % looks[role].size()]), Color.GRAY)
-	var fixed: Dictionary = data.get("colors", {})
+	# (A kind with "own_clothes": true keeps its own "colors" and "looks" in the street: the wardrobe,
+	# mods/base/people/clothes.json, dresses everybody else for the place and hour. A uniform, a mod's people.)
+	var fixed: Dictionary = {} if bool(def.get("own_clothes", false)) else data.get("colors", {})
 	for role in fixed:
 		colors[role] = Color.from_string(str(fixed[role]), Color.GRAY)
 	# "build": {"height": [0.93, 1.07], "width": [0.9, 1.16]} makes each one a little taller
@@ -349,7 +351,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var wide := _between(build.get("width", [1.0, 1.0]), pick, "wide")
 	figure = Figure.new()
 	# data "pieces": {group: piece} chooses pieces of the figure (an outfit's hat: core/clothes.gd).
-	var pieces: Dictionary = data.get("pieces", {}) if data.get("pieces") is Dictionary else {}
+	# (A kind with "own_clothes" wears its own "pieces" instead, {"hair": "hat"}: a dockhand's hard hat.)
+	var pieces_from: Variant = def.get("pieces", {}) if bool(def.get("own_clothes", false)) else data.get("pieces", {})
+	var pieces: Dictionary = pieces_from if pieces_from is Dictionary else {}
 	if def.has("figure") and figure.build(str(def["figure"]), colors, {"pick": pick, "size": Vector3(tall * wide, tall, tall), "look": pieces}):
 		for child in get_children():
 			if child is MeshInstance3D:
