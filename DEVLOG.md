@@ -52306,6 +52306,51 @@ wanted: police waiting on the platform when the train comes in.
 
 Unchanged, but for item 225, done.
 
+## Windows 150 (2026-12-07 22:13): the quarry station's check ends with a window too (item 220)
+
+*Written by Claude, on the PC.*
+
+Vera, checking Windows 143 at 19:02: every verdict of `tools/quarry_station.gd` passed headless and with a
+window, the four town pictures were saved, then a SCRIPT ERROR and the run never ended, no result line.
+
+### What changed
+
+- **The fault** (`tools/quarry_station.gd`). Reproduced with a window before the mend: `SCRIPT ERROR: Cannot
+  call method 'is_inside_tree' on a previously freed instance`, now at line 192 (434 when Vera saw it; the
+  file has grown since). The village's pictures move the player 300 m south, the quarry halt's square streams
+  out and its node is freed; the run then asked that freed node whether it was in the tree before taking the
+  halt's pictures. A SCRIPT ERROR stops a coroutine dead, so `_end()` was never reached. Every such question
+  now asks `is_instance_valid` first: the halt's node before its pictures and in the `drift` verdict, the
+  Drift node, the player moved for each picture, and each HUD layer put back after the pictures (the
+  pattern that was at line 434: a layer freed while hidden).
+- **A failed picture is a FAIL line**: `_shot()` takes and saves each one; one that cannot be taken or saved
+  says `QUARRY_STATION picture_<name>: FAILED.` and the run goes on. `--quarrystation-break=picture` makes
+  every one fail.
+- **A watchdog**: if the run has not ended in 225 s headless (the sweep allows 240) or 540 s with a window,
+  it says `QUARRY_STATION ended: FAILED.`, where the run had got to, and quits with the result line.
+  `--quarrystation-break=stuck` stands still at the start and the watchdog fires in 20 s. It is **not** in
+  `tools/sweep.json`'s break list: the sweep passes all of a check's breaks together, and `stuck` would end
+  the run before the other faults were looked at, so it would hide whether they still fail.
+
+### What was verified
+
+- Load check: 383 `DUMP` lines, exit 0. Headless, `python tools/check.py quarry_station`: PASS, 40 s.
+- With a window, before the mend: the SCRIPT ERROR above and no result line in 280 s. After: every verdict
+  ok, all 12 pictures saved (4 of the village, 8 of the halt), `QUARRY_STATION: PASS`, and it quit.
+- With a window and `--quarrystation-break=picture`: 12 `picture_*` FAIL lines, then `QUARRY_STATION: FAIL`.
+- `--quarrystation-break=stuck`: `ended: FAILED ... the made fault: stuck` after 20 s, then the result line.
+- `--quarrystation-break=gone` alone, headless: platforms, drift and way FAIL, and it ends (the Drift node is
+  freed with the halt; before the mend asking it for its transform would have been a SCRIPT ERROR too).
+
+### What was not verified
+
+- The sweep's combined break run of this check after the change (the sweep reruns it).
+- Whether other tools' picture code has the same freed-layer fault: not looked for here.
+
+### Backlog
+
+Unchanged by this entry.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

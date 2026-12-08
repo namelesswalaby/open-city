@@ -38,7 +38,11 @@ extends Node
 ##   halt_lit    the halt has at least 6 lights, and every 14 m along both platforms is within HALT_GAP m of one
 ##   village_lit every 10 m of the village's two streets within VILLAGE_GAP m of a lamp (_village_lit);
 ##               --quarrystation-break=dark counts only the cross's four, the village as it was: it FAILS
-## With a window (not --headless) it also saves pictures to .test/quarry_station/.
+## With a window (not --headless) it also saves pictures to .test/quarry_station/; one that cannot be taken
+## or saved is a FAIL line, picture_<name> (--quarrystation-break=picture makes every one fail).
+## Item 220: it always ends with its result line. A watchdog says FAIL ("ended", and where the run had got
+## to) if it has not ended in 225 s headless, 540 s with a window: a SCRIPT ERROR stops a coroutine dead,
+## and the run used to hang. --quarrystation-break=stuck stands still at the start: "ended" FAILS in 20 s.
 ## Ends with QUARRY_STATION: PASS or QUARRY_STATION: FAIL.
 
 const NAME := "stanehollow_quarry"
@@ -54,10 +58,24 @@ const VILLAGE_LAMPS := 16
 
 var main: Node
 var failed: Array = []
+var step := "starting"          # where the run has got to, said if it runs out of time
+var ended := false
 
 
 func run(m: Node) -> void:
 	main = m
+	# a watchdog (item 220): a SCRIPT ERROR stops a coroutine dead, and the run would never reach _end();
+	# so if it has not ended in time it says FAIL, and where it had got to, and quits
+	var limit := 225.0 if DisplayServer.get_name() == "headless" else 540.0
+	if OS.get_cmdline_user_args().has("--quarrystation-break=stuck"):
+		limit = 20.0
+	get_tree().create_timer(limit, true, false, true).timeout.connect(func() -> void:
+		if not ended:
+			_verdict("ended", false, "the run had not ended after %.0f s; it had got to: %s (a SCRIPT ERROR above stops a run dead)" % [limit, step])
+			_end())
+	if OS.get_cmdline_user_args().has("--quarrystation-break=stuck"):
+		step = "the made fault: stuck"
+		await get_tree().create_timer(1e6).timeout
 	while not main.in_game:
 		await get_tree().physics_frame
 	for i in 10:
@@ -164,7 +182,7 @@ func run(m: Node) -> void:
 	var open_ok := false
 	var crown_ok := false
 	var where := "no Drift node"
-	if drift != null:
+	if is_instance_valid(drift) and drift.is_inside_tree():
 		var d: Transform3D = drift.global_transform
 		where = "its face at (%.1f, %.1f), %.1f m back along the line" % [d.origin.x, d.origin.z, -(xf.affine_inverse() * d.origin).z]
 		for px in [-6.8, 6.8]:
@@ -177,19 +195,25 @@ func run(m: Node) -> void:
 		open_ok = through.is_empty() or absf((d.affine_inverse() * through["position"]).z) > 1.8
 		var over := space.intersect_ray(PhysicsRayQueryParameters3D.create(d * Vector3(0, 7.8, 4.0), d * Vector3(0, 7.8, -4.0)))
 		crown_ok = not over.is_empty() and absf((d.affine_inverse() * over["position"]).z) < 0.3
-	_verdict("drift", piers == 2 and open_ok and crown_ok and node.is_inside_tree(),
+	_verdict("drift", piers == 2 and open_ok and crown_ok and is_instance_valid(node) and node.is_inside_tree(),
 		"%s; %d of 2 piers solid, the arch %s at 6 m, the wall %s at 7.8 m" % [where, piers, "open" if open_ok else "SHUT", "met" if crown_ok else "NOT met"])
 
 	# way: from the street to the platform on foot
+	step = "the walk from Pit Lane"
 	await _way(xf, space)
 
 	# the village's station (item 207)
+	step = "the village's station"
 	await _town(lines, city, space)
 
 	# the village's own streets lit (item 217)
+	step = "the village's lamps"
 	_village_lit(city)
 
-	if DisplayServer.get_name() != "headless" and node.is_inside_tree():
+	# (the town's pictures move the player away, so the halt's square may have streamed out and its node
+	# be freed by now: ask whether it is still there before asking anything of it, item 220)
+	if DisplayServer.get_name() != "headless":
+		step = "the halt's pictures"
 		await _pictures(xf)
 	_end()
 
@@ -416,6 +440,7 @@ func _town(lines, city: Node, space: PhysicsDirectSpaceState3D) -> void:
 	_verdict("town_lit", lights.size() >= 6 and asked > 10 and dark.is_empty(), "%d lamps; %d points of the walk north of the village's edge, %s" % [
 		lights.size(), asked, ("each within %.0f m of one" % LIT_GAP) if dark.is_empty() else "DARK at " + "; ".join(dark)])
 	if DisplayServer.get_name() != "headless":
+		step = "the village's pictures"
 		await _town_pictures(xf, road_end)
 
 
@@ -444,7 +469,7 @@ func _town_pictures(xf: Transform3D, road_end: Vector2) -> void:
 	var me: Node3D = main.local_player()
 	for key: String in views:
 		cam.global_transform = Transform3D(Basis(), views[key][0]).looking_at(views[key][1], Vector3.UP)
-		if me != null:
+		if is_instance_valid(me) and me.is_inside_tree():
 			var behind: Vector3 = cam.global_transform * Vector3(0, 0, 4.0)
 			me.global_position = Vector3(behind.x, float(city.height(behind.x, behind.z)) + 1.0, behind.z)
 		for c: Vector2i in [city.cell_of(views[key][0]), city.cell_of(views[key][1])]:
@@ -452,11 +477,10 @@ func _town_pictures(xf: Transform3D, road_end: Vector2) -> void:
 				city._load(c)
 		for i in 240:
 			await get_tree().process_frame
-		var img := get_viewport().get_texture().get_image()
-		img.save_png("res://.test/quarry_station/%s.png" % key)
-		print("QUARRY_STATION picture: .test/quarry_station/%s.png" % key)
+		_shot(key)
 	for c in hud:
-		c.visible = true
+		if is_instance_valid(c):
+			c.visible = true
 	cam.queue_free()
 
 
@@ -489,7 +513,7 @@ func _pictures(xf: Transform3D) -> void:
 	for key: String in views:
 		cam.global_transform = Transform3D(Basis(), views[key][0]).looking_at(views[key][1], Vector3.UP)
 		var wait := 60
-		if me != null and key in ["street", "board", "haul_road", "approach"]:
+		if is_instance_valid(me) and me.is_inside_tree() and key in ["street", "board", "haul_road", "approach"]:
 			# (the player stands 4 m behind the camera, so the squares in view come in whole, not as far stand-ins)
 			var behind: Vector3 = cam.global_transform * Vector3(0, 0, 4.0)
 			me.global_position = Vector3(behind.x, float(main.city.height(behind.x, behind.z)) + 1.0, behind.z)
@@ -499,11 +523,10 @@ func _pictures(xf: Transform3D) -> void:
 			wait = 240
 		for i in wait:
 			await get_tree().process_frame
-		var img := get_viewport().get_texture().get_image()
-		img.save_png("res://.test/quarry_station/%s.png" % key)
-		print("QUARRY_STATION picture: .test/quarry_station/%s.png" % key)
+		_shot(key)
 	for c in hud:
-		c.visible = true
+		if is_instance_valid(c):
+			c.visible = true
 	cam.queue_free()
 
 
@@ -556,6 +579,20 @@ func _who(o: Object) -> String:
 	return "/".join(p.slice(maxi(0, p.size() - 3)))
 
 
+## One picture of what the camera sees, saved to .test/quarry_station/<key>.png; a picture that cannot be
+## taken or saved is a FAIL line (picture_<key>), never a stop (item 220).
+func _shot(key: String) -> void:
+	var path := "res://.test/quarry_station/%s.png" % key
+	var img := get_viewport().get_texture().get_image()
+	if OS.get_cmdline_user_args().has("--quarrystation-break=picture"):
+		img = null
+	var err := ERR_INVALID_DATA if img == null or img.is_empty() else img.save_png(path)
+	if err != OK:
+		_verdict("picture_" + key, false, "the picture %s was not saved (%s)" % [path.trim_prefix("res://"), error_string(err)])
+		return
+	print("QUARRY_STATION picture: .test/quarry_station/%s.png" % key)
+
+
 func _verdict(name: String, ok: bool, text: String) -> void:
 	if not ok:
 		failed.append(name)
@@ -563,5 +600,8 @@ func _verdict(name: String, ok: bool, text: String) -> void:
 
 
 func _end() -> void:
+	if ended:
+		return
+	ended = true
 	print("QUARRY_STATION: PASS" if failed.is_empty() else "QUARRY_STATION: FAIL: " + "; ".join(failed))
 	get_tree().quit(0 if failed.is_empty() else 1)
