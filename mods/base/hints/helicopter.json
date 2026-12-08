@@ -1,0 +1,8 @@
+{
+  "when": "in_helicopter",
+  "order": 30,
+  "times": 3,
+  "seconds": 10,
+  "text": "<engine>  engine        <heli_up> <heli_down>  up, down        <heli_nose_down> <heli_nose_up>  nose        <heli_left> <heli_right>  turn",
+  "pad": "{x}  engine        {rt} {lt}  up, down        {ls}  nose and turn        {lb} {rb}  radio"
+}

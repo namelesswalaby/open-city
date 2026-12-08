@@ -79,7 +79,7 @@ func run(m: Node) -> void:
 	Controls.load_user(true)
 	Controls.setup(Mods.data("controls"))
 	_say(_is("jump", _key("J")) and not _is("jump", _key("Space")) and _is("jump", _button(JOY_BUTTON_RIGHT_SHOULDER)), "R4 after the restart, jump is still J and rb (%s / %s)" % [Controls.bound_text("jump", "keys"), Controls.bound_text("jump", "pad")])
-	_say(_is("move_fwd", _key("W")) and _is("drive_fwd", _key("W")) and _is("crouch", _key("C")) and Controls.dropped.is_empty(), "R4 the rest as shipped, nothing dropped %s" % [Controls.dropped])
+	_say(_is("move_fwd", _key("W")) and _is("drive_fwd", _key("W")) and _is("crouch", _key("Ctrl")) and Controls.dropped.is_empty(), "R4 the rest as shipped, nothing dropped %s" % [Controls.dropped])
 	Controls.reset("jump")
 	kept = JSON.parse_string(FileAccess.get_file_as_string(TEST_PATH)) if FileAccess.file_exists(TEST_PATH) else null
 	_say(_is("jump", _key("Space")) and not _is("jump", _key("J")) and _is("jump", _button(JOY_BUTTON_A)) and kept is Dictionary and not kept.get("actions", {}).has("jump"), "R4 As shipped: Space and A jump again, and the file forgets it")
@@ -91,7 +91,7 @@ func run(m: Node) -> void:
 	(tab._rows["crouch"][0] as Button).pressed.emit()
 	var waiting: bool = Controls.listening and (tab._rows["crouch"][0] as Button).text.begins_with("Press")
 	tab._input(_key("K", true))
-	_say(waiting and not Controls.listening and _is("crouch", _key("K")) and not _is("crouch", _key("C")) and (tab._rows["crouch"][0] as Button).text == "K", "R5 a click on crouch's key, K pressed: crouch is K (the row says %s)" % (tab._rows["crouch"][0] as Button).text)
+	_say(waiting and not Controls.listening and _is("crouch", _key("K")) and not _is("crouch", _key("Ctrl")) and (tab._rows["crouch"][0] as Button).text == "K", "R5 a click on crouch's key, K pressed: crouch is K (the row says %s)" % (tab._rows["crouch"][0] as Button).text)
 	(tab._rows["crouch"][1] as Button).pressed.emit()
 	var trigger := InputEventJoypadMotion.new()
 	trigger.axis = JOY_AXIS_TRIGGER_RIGHT
@@ -106,7 +106,7 @@ func run(m: Node) -> void:
 	_say(not Controls.listening and _is("crouch", _key("K")), "R5 a click while it waits leaves it as it was")
 	for b in tab.find_children("AllShipped", "Button", true, false):
 		b.pressed.emit()
-	_say(_is("crouch", _key("C")) and _is("crouch", _button(JOY_BUTTON_B)) and Controls.user.is_empty(), "R5 Every key as shipped: crouch is C and B again")
+	_say(_is("crouch", _key("Ctrl")) and _is("crouch", _button(JOY_BUTTON_B)) and Controls.user.is_empty(), "R5 Every key as shipped: crouch is Ctrl and B again")
 	main.options_panel.hide()
 	main._set_ui_open(false)
 
@@ -274,8 +274,8 @@ func _clash_cases(tab: Node) -> void:
 	_audit(tab, shipped_pairs, "R9 crouch on K")
 	Controls.reset()
 	tab.listen("horn", "keys")
-	tab._input(_key("C", true))
-	_say(_is("horn", _key("C")) and tab.shown_clashes.is_empty(), "R9 the horn put on C, which is crouch: never at work together, not warned %s" % [tab.shown_clashes])
+	tab._input(_key("Ctrl", true))
+	_say(_is("horn", _key("Ctrl")) and tab.shown_clashes.is_empty(), "R9 the horn put on Ctrl, which is crouch and the helicopter's descent: never at work together, not warned %s" % [tab.shown_clashes])
 	tab.listen("pause", "pad")
 	tab._input(_button(JOY_BUTTON_A))
 	var pause_both: int = 0

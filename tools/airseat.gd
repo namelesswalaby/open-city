@@ -117,6 +117,8 @@ func _tap_all(craft: Node3D) -> Array:
 		await _frames(6)
 		if Net.ui_open:                    # (should not happen: the keys that open a screen are left out)
 			Net.ui_open = false
+		if is_instance_valid(craft) and craft.get("engine_on") == false and craft.driver_id == me.peer_id:
+			craft.rpc_id(1, "request_engine", true)      # (N is the engine switch since item 240: the pilot starts it again at once)
 		if me.vehicle != craft or not is_instance_valid(craft):
 			bad.append(OS.get_keycode_string(ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode))
 			break

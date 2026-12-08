@@ -1082,6 +1082,11 @@ func _ready() -> void:
 			var panes: Node = load("res://tools/windows.gd").new()
 			add_child(panes)
 			panes.run(self)
+		elif arg == "--helikeys":     # check: the helicopter's own keys, its engine switch, its radio and HUD; Ctrl crouches on foot and does nothing in a car (tools/heli_keys.gd; item 240), then quit
+			Net.no_capture = true
+			var helikeys: Node = load("res://tools/heli_keys.gd").new()
+			add_child(helikeys)
+			helikeys.run(self)
 		elif arg == "--helland" or arg.begins_with("--helland="):     # check: the helicopter set down on ground, roofs of each kind, bridges, a boat and a bus stands on them (tools/heli_land.gd; item 192), then quit
 			Net.no_capture = true
 			var helland: Node = load("res://tools/heli_land.gd").new()

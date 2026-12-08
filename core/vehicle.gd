@@ -288,6 +288,7 @@ var _want_pitch := 0.0            # guest: the pitch asked for
 var _want_hand := 0.0             # guest: the handbrake asked for
 var _air_parts: Dictionary = {}   # aircraft: part name -> [the part, how it sits at rest]
 var rotor_spin := 0.0             # a helicopter's rotor: 0 stopped, 1 at flying speed (this machine's own sum)
+var engine_on := false            # a helicopter's engine (item 240): the pilot's engine key starts and stops it; off when the pilot leaves. Set by the host, shared.
 var _prop_speed := 0.0
 var _prop_angle := 0.0
 var _blades: Array = []           # aircraft: [mesh, surface] of each propeller blade
@@ -786,6 +787,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty() or not boat.is_empty():
 		shared.append(".:air_seen")
+	if fly.has("rotor"):
+		shared.append(".:engine_on")
 	if def.get("service") is Dictionary:
 		shared.append(".:doors_open")
 	if not tank.is_empty():
@@ -2356,7 +2359,10 @@ func _steer_limit() -> float:
 ##                          "hold": [7, 4.5],  how hard it is held at that lean, and the damping
 ##                          "yaw": [2.4, 2.6], how hard the pedals turn it, and the damping
 ##                          "brake": 0.03,     radians it leans against each m/s of drift, hands off
-##                          "spin_up": 2.5 } } seconds for the rotor to reach flying speed
+##                          "spin_up": 2.5,    seconds for the rotor to reach flying speed
+##                          "spin_down": 4 } } seconds for it to run down with the engine off
+## The engine (item 240) is the pilot's switch (`engine_on`, the "engine" key): off, the rotor
+## runs down and it lifts less and less; on its skids it lifts only at full revs.
 ## Controls: throttle up climbs and back sinks; with it centred it holds its height. Pitch
 ## leans it (nose down goes forwards); roll turns it, and banks it when it is moving. Hands
 ## off it levels itself and slows to a hover. On its skids with the throttle not forward it
@@ -2365,8 +2371,12 @@ func _hover(pitch: float, roll: float) -> void:
 	var r: Dictionary = fly["rotor"]
 	var b := global_transform.basis.orthonormalized()
 	var v := linear_velocity
-	var manned := (driver_id != 0 or autopilot) and not wrecked and not flooded
-	rotor_spin = move_toward(rotor_spin, 1.0 if manned and not has_lost("rotor") else 0.0, get_physics_process_delta_time() / maxf(float(r.get("spin_up", 2.5)), 0.1))
+	var running := ((driver_id != 0 and engine_on) or autopilot) and not wrecked and not flooded and not has_lost("rotor")
+	var dt := get_physics_process_delta_time()
+	if running:
+		rotor_spin = move_toward(rotor_spin, 1.0, dt / maxf(float(r.get("spin_up", 2.5)), 0.1))
+	else:
+		rotor_spin = move_toward(rotor_spin, 0.0, dt / maxf(float(r.get("spin_down", 4.0)), 0.1))
 	brake = brake_power                      # skids do not roll
 	var grounded := false
 	for wheel in get_children():
@@ -2379,7 +2389,7 @@ func _hover(pitch: float, roll: float) -> void:
 	apply_central_force(-flat * flat.length() * mass * 9.8 * tan(most) / (top * top))
 	var ahead := Vector3(b.z.x, 0.0, b.z.z).normalized()
 	flight = {"airspeed": v.dot(ahead), "aoa": 0.0, "slip": 0.0, "lift": 0.0, "stalled": false}
-	if rotor_spin <= 0.0 or (grounded and in_throttle <= 0.0):
+	if rotor_spin <= 0.0 or (grounded and (in_throttle <= 0.0 or rotor_spin < 0.999)):     # (on its skids it lifts only at full revs)
 		return
 	var share := 1.0 + in_throttle * float(r.get("climb", 0.6) if in_throttle > 0.0 else r.get("sink", 0.35))
 	var lift := mass * 9.8 * share / clampf(b.y.y, 0.5, 1.0) * rotor_spin
@@ -2467,7 +2477,9 @@ func _weather_look(delta: float) -> void:
 
 func _show_air(delta: float) -> void:
 	var manned := (driver_id != 0 or autopilot) and not wrecked
-	var seen := Vector3(in_throttle, in_pitch, in_steer) if (multiplayer.is_server() or predicting) else air_seen / 4.0
+	if fly.has("rotor"):
+		manned = ((driver_id != 0 and engine_on) or autopilot) and not wrecked and not has_lost("rotor")
+	var seen :=Vector3(in_throttle, in_pitch, in_steer) if (multiplayer.is_server() or predicting) else air_seen / 4.0
 	if not manned:
 		seen = Vector3.ZERO
 	var full := 30.0 if fly.has("rotor") else 9.0 + 45.0 * maxf(seen.x, 0.0)       # (a rotor turns at one speed; the lever changes its bite)
@@ -2714,6 +2726,15 @@ func leave_hold() -> float:
 		if space.intersect_ray(q):
 			return 0.0
 	return hold
+
+
+## The helicopter's engine switch (item 240): the pilot's "engine" key asks; the host turns it
+## on or off. Started, the rotor runs up over "spin_up" seconds and it lifts only at full revs;
+## stopped in the air, the rotor runs down and it comes down (see _hover).
+@rpc("any_peer", "call_local", "reliable")
+func request_engine(on: bool) -> void:
+	if multiplayer.is_server() and Net.sender() == driver_id and driver_id != 0 and fly.has("rotor") and not wrecked:
+		engine_on = on
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -3082,6 +3103,7 @@ func _step_aside() -> void:
 func clear_driver() -> void:
 	driver_id = 0
 	horn = false
+	engine_on = false
 	in_throttle = 0.0
 	in_steer = 0.0
 	in_brake = 0.0

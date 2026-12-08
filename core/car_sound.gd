@@ -18,6 +18,9 @@ extends Node
 ##       "gears": [10, 18, 28, 42],       the road speed (m/s) each gear runs out at
 ##       "revs": "throttle",              (optional) no gearbox: the throttle sets the revs
 ##                                        (an aircraft). The default, "gears", is a car.
+##       "hover_load": 0.8,               (optional) a helicopter's: how hard the engine works
+##                                        with its engine on and the lever centred (a rotor
+##                                        carries the weight); 0, the throttle alone
 ##       "engine_gain_db": -3, "engine_reach": 9.0,
 ##       "skid": "sounds/skid.wav",       a loop of tyres sliding
 ##       "skid_from": 2.5,                sideways speed (m/s) at which it starts
@@ -130,7 +133,7 @@ func _find_sets() -> void:
 			"id": id, "name": str(d.get("name", id)),
 			"engine": _looped(_file(dir, d.get("engine", ""))), "engine_rpm": maxf(1.0, float(d.get("engine_rpm", 3000.0))),
 			"idle_rpm": float(d.get("idle_rpm", 850.0)), "redline_rpm": float(d.get("redline_rpm", 5600.0)), "gears": gears,
-			"revs": str(d.get("revs", "gears")),
+			"revs": str(d.get("revs", "gears")), "hover_load": clampf(float(d.get("hover_load", 0.0)), 0.0, 1.0),
 			"engine_gain_db": float(d.get("engine_gain_db", -3.0)), "engine_reach": float(d.get("engine_reach", 9.0)),
 			"skid": _looped(_file(dir, d.get("skid", ""))), "skid_from": float(d.get("skid_from", 2.5)), "skid_turn": float(d.get("skid_turn", 10.0)), "skid_brake": float(d.get("skid_brake", 10.0)),
 			"skid_gain_db": float(d.get("skid_gain_db", -5.0)), "skid_reach": float(d.get("skid_reach", 7.0)),
@@ -209,6 +212,8 @@ static func rev(state: Dictionary, speed: float, load: float, delta: float, s: D
 
 
 func _running(car: Node) -> bool:
+	if car.get("engine_on") == false and car.get("autopilot") != true and car.get("fly") is Dictionary and (car.get("fly") as Dictionary).has("rotor"):
+		return false          # a helicopter with its engine switched off (item 240)
 	return car.is_inside_tree() and (int(car.get("driver_id")) != 0 or car.get("autopilot") == true) and not car.get("wrecked") and not car.get("flooded")
 
 
@@ -282,6 +287,9 @@ func _physics_process(delta: float) -> void:
 			# and throttle held back is the wheel brakes, not the engine.
 			var seen = car.get("air_seen")
 			work = maxf(maxf(float(car.get("in_throttle")), 0.0), float(seen.x) / 4.0 if seen is Vector3 else 0.0)
+			# A rotor carries the weight even with the lever centred: "hover_load" (item 240).
+			if car.get("engine_on") == true or car.get("autopilot") == true:
+				work = maxf(work, float(s.get("hover_load", 0.0)))
 		v["load"] = move_toward(v["load"], work, delta * 5.0)
 		rev(v, along, v["load"], delta, s)
 		# Tyres: going sideways, cornering hard, or stopping very hard.

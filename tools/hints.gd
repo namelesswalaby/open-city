@@ -10,7 +10,7 @@ extends Node
 
 const Options := preload("res://core/options.gd")
 const Hints := preload("res://core/hints.gd")
-const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_water", "near_loose", "carrying", "armed", "bare_hands", "wanted", "looking_at_person", "fog", "near_hold"]
+const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_helicopter", "in_aeroplane", "in_water", "near_loose", "carrying", "armed", "bare_hands", "wanted", "looking_at_person", "fog", "near_hold"]
 
 var main: Node
 var hints: Control                # main.hints (core/hints.gd)

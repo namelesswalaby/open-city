@@ -23,7 +23,8 @@ extends PanelContainer
 ##   after_card  (optional) true: when the how-to-play card (core/howto.gd) is put away in a
 ##             game, this one comes next, ahead of the order (the base game's says where
 ##             every control is: F1). While the card is up, no hint shows.
-## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft,
+## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft (either:
+## in_aeroplane, in_helicopter),
 ## in_water, near_loose (bare hands, a loose thing in reach), carrying, armed, bare_hands,
 ## fog (the weather's fog is on this player's eye, core/haze.gd; item 231: "it's all foggy.
 ## Is it always?"). core/home.gd sets "near_hold" while its prompt asks for the use key held.
@@ -117,6 +118,7 @@ func situations() -> Dictionary:
 				out["has_siren"] = true
 		else:
 			out["in_aircraft"] = true
+			out["in_helicopter" if (car.get("fly") as Dictionary).has("rotor") else "in_aeroplane"] = true      # (item 240: a helicopter's keys are its own)
 		return out
 	if me.stance == "swim" or me.stance == "dive":
 		out["in_water"] = true

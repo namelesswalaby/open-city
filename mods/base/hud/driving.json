@@ -26,7 +26,8 @@
     "hand": "(P)",
     "fire": "ON FIRE: GET OUT",
     "smoke": "SMOKING",
-    "radio_off": "Radio off"
+    "radio_off": "Radio off",
+    "kinds": { "car": "CAR", "bike": "BIKE", "boat": "BOAT", "tank": "TANK", "plane": "PLANE", "helicopter": "HELI" }
   },
   "show": { "speed": true, "gear": true, "health": true, "handbrake": true, "radio": true }
 }

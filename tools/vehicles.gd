@@ -281,7 +281,8 @@ func _bike() -> void:
 func _helicopter() -> void:
 	if not await _board():
 		return
-	# Nothing touched for 3 s: the rotor turns and it sits.
+	# The engine switched on (item 240), then nothing touched for 3 s: the rotor turns and it sits.
+	craft.rpc_id(1, "request_engine", true)
 	await _for(3.0, 0.0, 0.0, 0.0)
 	_check("sits on its skids with the rotor turning (%.2f of flying speed) and the throttle centred: zero %.2f m up, moving %.2f m/s" % [craft.rotor_spin, _height(), craft.linear_velocity.length()],
 		craft.rotor_spin > 0.99 and _height() < _rest + 0.1 and craft.linear_velocity.length() < 0.2)

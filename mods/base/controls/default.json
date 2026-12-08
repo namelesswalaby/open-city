@@ -14,7 +14,7 @@
     "who":         { "keys": ["I"], "buttons": ["l3"] },
     "talk":        { "keys": ["T"], "pad_gap": "every button on foot is taken: talk shares Y with use, which talks when somebody faced is the offer that wins, before a car (core/offers.gd, mods/base/scripts/talk.gd)" },
     "auto_move":   { "keys": ["N"], "pad_route": "a stick held forward does what this key spares a keyboard" },
-    "crouch":      { "keys": ["C"], "buttons": ["b"] },
+    "crouch":      { "keys": ["Ctrl"], "buttons": ["b"] },
     "use":         { "keys": ["E"], "buttons": ["y"] },
     "ride":        { "keys": ["B"], "pad_gap": "a passenger seat in a car nobody drives, or a stranger drives: Y beside a player who drives does it, but every button on foot is taken" },
     "view":        { "keys": ["V"], "buttons": ["r3"] },
@@ -27,11 +27,18 @@
     "drive_fwd":   { "keys": ["W"], "axes": ["rt"], "dead_zone": 0.05 },
     "drive_back":  { "keys": ["S"], "axes": ["lt"], "dead_zone": 0.05 },
     "handbrake":   { "keys": ["Space"], "buttons": ["a"] },
-    "wheelie":     { "keys": ["Ctrl", "Shift"], "pad_route": "on a bike the left stick pulled back (pitch_up) does the same" },
+    "wheelie":     { "keys": ["Shift"], "pad_route": "on a bike the left stick pulled back (pitch_up) does the same" },
     "steer_left":  { "keys": ["A"], "axes": ["left_x-"] },
     "steer_right": { "keys": ["D"], "axes": ["left_x+"] },
     "pitch_up":    { "keys": ["Down"], "axes": ["left_y+"] },
     "pitch_down":  { "keys": ["Up"], "axes": ["left_y-"] },
+    "heli_up":     { "keys": ["Space"], "axes": ["rt"], "dead_zone": 0.05 },
+    "heli_down":   { "keys": ["Ctrl"], "axes": ["lt"], "dead_zone": 0.05 },
+    "heli_nose_down": { "keys": ["W"], "axes": ["left_y-"] },
+    "heli_nose_up":   { "keys": ["S"], "axes": ["left_y+"] },
+    "heli_left":   { "keys": ["A"], "axes": ["left_x-"] },
+    "heli_right":  { "keys": ["D"], "axes": ["left_x+"] },
+    "engine":      { "keys": ["N"], "buttons": ["x"] },
     "horn":        { "keys": ["H"], "buttons": ["b", "l3"] },
     "siren":       { "keys": ["T"], "buttons": ["x"] },
     "radio_next":  { "keys": ["Period"], "buttons": ["rb"] },
@@ -115,8 +122,12 @@
     ] },
     "drive": { "order": 30, "title": "Driving and flying", "actions": [
       ["drive_fwd", "Accelerate"], ["drive_back", "Brake, reverse"], ["steer_left", "Steer left"], ["steer_right", "Steer right"],
-      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up"], ["pitch_down", "Nose down"], ["horn", "Horn"], ["siren", "Siren"],
+      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up (an aeroplane)"], ["pitch_down", "Nose down (an aeroplane)"], ["horn", "Horn"], ["siren", "Siren"],
       ["radio_next", "Radio: next station"], ["radio_prev", "Radio: station before"], ["radio_louder", "Radio louder"], ["radio_quieter", "Radio quieter"]
+    ] },
+    "fly": { "order": 35, "title": "Flying a helicopter", "actions": [
+      ["engine", "Engine on or off"], ["heli_up", "Climb"], ["heli_down", "Descend"], ["heli_nose_down", "Nose down, fly forward"],
+      ["heli_nose_up", "Nose up, fly back"], ["heli_left", "Turn left"], ["heli_right", "Turn right"]
     ] },
     "build": { "order": 40, "title": "Building", "with": ["foot", "hands"], "actions": [
       ["menu", "Spawn menu"], ["weld", "Weld"], ["unweld", "Unweld"], ["undo", "Undo"], ["remove", "Remove"], ["rules", "Rules"],
@@ -178,7 +189,7 @@
       { "what": "who is that: hold, looking at someone", "keys": "[I]", "pad": "{l3}", "actions": ["who"] },
       { "what": "talk to someone near you, facing them (again, or walk off, to stop)", "keys": "[T]", "actions": ["talk"] },
       { "what": "jump, climb", "keys": "[Space]", "pad": "{a}", "actions": ["jump"] },
-      { "what": "crouch, dive", "keys": "[C]", "pad": "{b}", "actions": ["crouch"] },
+      { "what": "crouch, dive", "keys": "[Ctrl]", "pad": "{b}", "actions": ["crouch"] },
       { "what": "walk on by itself", "keys": "[N]", "actions": ["auto_move"] },
       { "what": "get in, get out (beside a player who drives)", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
       { "what": "get in as a passenger", "keys": "[B]", "actions": ["ride"] },
@@ -205,7 +216,7 @@
       { "what": "brake, reverse", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
       { "what": "steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
       { "what": "handbrake", "keys": "[Space]", "pad": "{a}", "actions": ["handbrake"] },
-      { "what": "on a bike: wheelie (with the throttle; ease off or brake to come down)", "keys": "[Ctrl] or [Shift]", "actions": ["wheelie"] },
+      { "what": "on a bike: wheelie (with the throttle; ease off or brake to come down)", "keys": "[Shift]", "actions": ["wheelie"] },
       { "what": "horn", "keys": "[H] or [Left mouse]", "pad": "{b}", "actions": ["horn"] },
       { "what": "siren", "keys": "[T]", "pad": "{x}", "actions": ["siren"] },
       { "what": "radio dial", "keys": "[,] [.]", "pad": "{lb} {rb}", "actions": ["radio_prev", "radio_next"] },
@@ -225,11 +236,18 @@
       { "what": "aim the gun", "keys": "Mouse", "pad": "{rs}", "actions": ["look_left", "look_right", "look_up", "look_down"] },
       { "what": "fire the gun", "keys": "[Left mouse]", "pad": "{rb}", "actions": ["gun"] }
     ] },
-    "aircraft": { "order": 50, "title": "In an aircraft", "rows": [
+    "aircraft": { "order": 50, "title": "In an aeroplane", "rows": [
       { "what": "throttle", "keys": "[W]", "pad": "{rt}", "actions": ["drive_fwd"] },
       { "what": "wheel brakes", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
       { "what": "roll, steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
       { "what": "nose up, nose down", "keys": "[Down] [Up]", "pad": "{ls}", "actions": ["pitch_up", "pitch_down"] }
+    ] },
+    "helicopter": { "order": 52, "title": "In a helicopter", "rows": [
+      { "what": "engine on, off (the rotor runs up before it lifts; off in the air, it comes down)", "keys": "[N]", "pad": "{x}", "actions": ["engine"] },
+      { "what": "climb, descend (let go: it holds its height)", "keys": "[Space] [Ctrl]", "pad": "{rt} {lt}", "actions": ["heli_up", "heli_down"] },
+      { "what": "nose down and fly forward, nose up and back", "keys": "[W] [S]", "pad": "{ls}", "actions": ["heli_nose_down", "heli_nose_up"] },
+      { "what": "turn (it banks as it turns)", "keys": "[A] [D]", "pad": "{ls}", "actions": ["heli_left", "heli_right"] },
+      { "what": "radio dial", "keys": "[,] [.]", "pad": "{lb} {rb}", "actions": ["radio_prev", "radio_next"] }
     ] },
     "places": { "order": 55, "title": "Homes, the metro, the mill", "rows": [
       { "what": "take a free home: at its door", "keys": "hold [E]", "pad": "hold {y}", "actions": ["use"] },

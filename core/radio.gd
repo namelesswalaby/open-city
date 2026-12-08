@@ -377,8 +377,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		step(1)
 	elif event.is_action_pressed("radio_prev") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 		step(-1)
-	# radio_louder and radio_quieter (the up and down arrows as shipped; not in an aircraft, whose stick they are).
-	elif InputMap.has_action("radio_louder") and (event.is_action_pressed("radio_louder", true) or event.is_action_pressed("radio_quieter", true)) and me.vehicle.get("has_radio") != false and (me.vehicle.get("fly") as Dictionary).is_empty():
+	# radio_louder and radio_quieter (the up and down arrows as shipped; not in an aeroplane, whose stick they are;
+	# a helicopter's nose is on W and S since item 240, so they work there).
+	elif InputMap.has_action("radio_louder") and (event.is_action_pressed("radio_louder", true) or event.is_action_pressed("radio_quieter", true)) and me.vehicle.get("has_radio") != false and ((me.vehicle.get("fly") as Dictionary).is_empty() or (me.vehicle.get("fly") as Dictionary).has("rotor")):
 		set_volume(Options.value("radio") + (VOLUME_STEP if event.is_action_pressed("radio_louder", true) else -VOLUME_STEP))
 		main.toast("Radio: off (volume)" if volume_db <= VOLUME_LEAST else "Radio: %+d dB" % roundi(volume_db))
 

@@ -1,5 +1,5 @@
 {
-  "when": "in_aircraft",
+  "when": "in_aeroplane",
   "order": 30,
   "times": 3,
   "seconds": 10,

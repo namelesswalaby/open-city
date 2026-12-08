@@ -26,6 +26,7 @@
     {"name": "checksh", "cmd": ["python3", "tools/check.py", "selftest"], "pass": "^CHECKSH: PASS", "secs": 60, "break_env": {"OC_CHECK_BREAK": "1"}},
     {"name": "watchturns", "cmd": ["python3", "tools/check_watch_turns.py"], "pass": "^WATCHTURNS: PASS", "secs": 200},
     {"name": "drivehud", "args": ["--host", "--drivehud"], "pass": "^DRIVEHUD: PASS", "break": ["--drivehud-break"]},
+    {"name": "helikeys", "args": ["--host", "--helikeys"], "pass": "^HELIKEYS: PASS", "fail": "HELIKEYS FAIL|ERROR|Parse Error", "secs": 180, "break": ["--helikeys-break"]},
     {"name": "hudfocus", "args": ["--host", "--hudfocus"], "pass": "^HUDFOCUS: PASS", "break": ["--hudfocus-break", "--hudfocus-break=fight"]},
     {"name": "hudfocus_guest", "args": ["--host", "--hudfocus-host"], "guest": ["--hudfocus"], "pass": "^HUDFOCUS: PASS", "fail": "ERROR|Parse Error", "secs": 180, "weight": 2, "break": ["--hudfocus-break=fight"]},
     {"name": "photo", "args": ["--host", "--photo"], "pass": "^PHOTO: PASS", "break": ["--photo-break"]},

@@ -456,6 +456,15 @@ def mix_cases(radio_song, radio_talk):
     # core/car_sound.gd: engine_gain_db + lerp(-6, 0, load) + lerp(-3, 0, how far up the revs): full load, half way up
     cases.append(("engine", "your car's engine, foot down, half way up the revs", "mods/base/" + car["engine"],
                   float(car.get("engine_gain_db", -3)) - 1.5, "Engines", float(car.get("engine_reach", 9.0)), chase, 90.0))
+    # Item 240: the helicopter has a radio. Its engine at a hover, lever centred: core/car_sound.gd's load is the
+    # set's hover_load, and the revs (no gearbox, standing) 0.86 x the load of the way from idle to redline.
+    heli = _json("mods/base/vehicles/helicopter.json")
+    if heli.get("radio", True) and str(heli.get("sounds", "")).startswith("base:"):
+        hs = _json("mods/base/car_sounds/%s.json" % heli["sounds"].split(":", 1)[1])
+        load = float(hs.get("hover_load", 0.0))
+        cases.append(("engine", "the helicopter's engine at a hover, lever centred", "mods/base/" + hs["engine"],
+                      float(hs.get("engine_gain_db", -3)) + (-6.0 + 6.0 * load) + (-3.0 + 3.0 * 0.86 * load), "Engines",
+                      float(hs.get("engine_reach", 9.0)), float(heli.get("chase_distance", 7.0)), 90.0))
     station = _json("mods/base/radio/claude_radio/station.json")
     for path, bus, what in ((radio_song, "RadioMusic", "your car radio, its loudest song"),
                             (radio_talk, "RadioHosts", "your car radio, its loudest talk")):

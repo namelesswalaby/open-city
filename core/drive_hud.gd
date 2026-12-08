@@ -22,7 +22,10 @@ extends Node
 ##
 ## The settings are a data file, hud/driving.json in a mod (a later mod's replaces an
 ## earlier one's), and each vehicle's own file may say:
-##     "hud": { "needle_top_kmh": 180, "gears": false }
+##     "hud": { "needle_top_kmh": 180, "gears": false, "health_word": "VAN" }
+## The health bar's word is the vehicle's kind from the words' "kinds" (CAR, BIKE, HELI...),
+## or its own "health_word". In an aircraft the speed is not shown here: the flying
+## instruments' airspeed is the one speed on the screen.
 ## Nothing about one vehicle is in this script.
 ##
 ## For script mods and tests, through get_tree().current_scene.drive_hud:
@@ -40,7 +43,8 @@ const DEFAULTS := {"units": "km/h", "h": "end", "needle_top_kmh": 200.0, "font_s
 	"needle_size": [170, 8], "health_size": [170, 6], "low_at": 0.3, "still_kmh": 1.5, "radio_action": "radio_next",
 	"colours": {"text": "#ffffff", "dim": "#ffffff8c", "back": "#0d0f1499", "needle": "#ffd866", "needle_back": "#ffffff24",
 		"health": "#6cd06a", "health_low": "#ff5a4a", "hand_on": "#ff5a4a", "hand_off": "#ffffff30", "fire": "#ff7a2a"},
-	"words": {"health": "CAR", "hand": "(P)", "fire": "ON FIRE: GET OUT", "smoke": "SMOKING", "radio_off": "Radio off"},
+	"words": {"health": "CAR", "hand": "(P)", "fire": "ON FIRE: GET OUT", "smoke": "SMOKING", "radio_off": "Radio off",
+		"kinds": {"car": "CAR", "bike": "BIKE", "boat": "BOAT", "tank": "TANK", "plane": "PLANE", "helicopter": "HELI"}},
 	"show": {"speed": true, "gear": true, "health": true, "handbrake": true, "radio": true}}
 
 var main: Node
@@ -50,6 +54,8 @@ var read: Dictionary = {}
 var shown_for: Node = null          # the vehicle the HUD was made for
 var stats := {"made": 0, "freed": 0}
 
+var kind := ""                      # what is driven: car, bike, boat, tank, plane or helicopter (kind_of)
+var health_word := ""               # the health bar's label: the words' "kinds" for it (item 240: a helicopter's said CAR)
 var _speed: Label
 var _unit: Label
 var _gear: Label
@@ -133,6 +139,7 @@ func _make(car: Node) -> void:
 	var own: Dictionary = def["hud"] if def.get("hud") is Dictionary else {}
 	var fly: Dictionary = car.get("fly") if car.get("fly") is Dictionary else {}
 	var bike: Dictionary = car.get("bike") if car.get("bike") is Dictionary else {}
+	kind = kind_of(car)
 	_top_ms = float(own.get("needle_top_kmh", float(fly["top_speed"]) * 3.6 if fly.has("top_speed") else conf["needle_top_kmh"])) / 3.6
 	_gears = _on("gear") and fly.is_empty() and bike.is_empty() and bool(own.get("gears", true))
 	var size := int(conf["font_size"])
@@ -160,8 +167,9 @@ func _make(car: Node) -> void:
 	_hand.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for n in [_speed, _unit, gap, _hand, _gear]:
 		top.add_child(n)
-	_speed.visible = _on("speed")
-	_unit.visible = _on("speed")
+	var speed_here := _on("speed") and fly.is_empty()       # (an aircraft's speed is the flying instruments' airspeed: one speed on the screen, item 240)
+	_speed.visible = speed_here
+	_unit.visible = speed_here
 	_gear.visible = _gears
 	_hand.visible = _on("handbrake") and car.has_method("has_handbrake") and car.has_handbrake()
 	stack.add_child(top)
@@ -169,13 +177,15 @@ func _make(car: Node) -> void:
 	_needle = Ui.Bar.new().setup(float(ns[0]), float(ns[1]), _colour("needle"))
 	_needle.back = _colour("needle_back")
 	_needle.value = 0.0
-	_needle.visible = _on("speed")
+	_needle.visible = speed_here
 	stack.add_child(_needle)
 	# The vehicle's health.
 	var hrow := HBoxContainer.new()
 	hrow.add_theme_constant_override("separation", 6)
 	hrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var hname := Ui.label(str(conf["words"]["health"]), Ui.SMALL, _colour("dim"))
+	var kinds: Dictionary = conf["words"].get("kinds", {}) if conf["words"].get("kinds") is Dictionary else {}
+	health_word = str(own.get("health_word", kinds.get(kind, conf["words"]["health"])))
+	var hname := Ui.label(health_word, Ui.SMALL, _colour("dim"))
 	var hs: Array = conf["health_size"]
 	_health = Ui.Bar.new().setup(float(hs[0]) - 40.0, float(hs[1]), _colour("health"))
 	_health.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -209,6 +219,19 @@ func _make(car: Node) -> void:
 	Ui.hush(panel)
 	main.vehicle_band.add_child(panel)      # in the band above the bottom row, beside the flying instruments
 	stats["made"] += 1
+
+
+## What kind of vehicle it is, for the health bar's word: "helicopter", "plane", "bike",
+## "boat", "tank" or "car".
+static func kind_of(car: Node) -> String:
+	var fly = car.get("fly")
+	if fly is Dictionary and not (fly as Dictionary).is_empty():
+		return "helicopter" if (fly as Dictionary).has("rotor") else "plane"
+	for k in ["bike", "boat", "tank"]:
+		var d = car.get(k)
+		if d is Dictionary and not (d as Dictionary).is_empty():
+			return k
+	return "car"
 
 
 ## The key or the pad's button that turns the radio's dial, as the list of every control

@@ -378,6 +378,9 @@ func _fly(label: String) -> void:
 	await _wait(1.0)
 	if not await _get_in(heli, label):
 		return
+	await _button(JOY_BUTTON_X)        # the engine (item 240), then the rotor's run-up
+	await _wait(3.0)
+	_say(heli.get("engine_on") == true, "%s: X starts the engine (on: %s)" % [label, heli.get("engine_on")])
 	var y0: float = heli.global_position.y
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	await _wait(6.0)
@@ -390,6 +393,16 @@ func _fly(label: String) -> void:
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	var flat := Vector2(heli.global_position.x - from.x, heli.global_position.z - from.z).length()
 	_say(flat > 5.0, "%s: the left stick forward flies it on %.1f m in 3 s" % [label, flat])
+	# LT brings it down (item 240), so that Y is a tap: in the air it must be held (item 212).
+	var high: float = heli.global_position.y
+	_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	var took := 0.0
+	while took < 30.0 and heli.leave_hold() > 0.0:
+		await _wait(0.25)
+		took += 0.25
+	_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	await _wait(1.5)
+	_say(heli.leave_hold() == 0.0, "%s: LT brings it down %.1f m in %.1f s" % [label, high - heli.global_position.y, took])
 	await _button(JOY_BUTTON_Y)
 	await _wait(1.0)
 	_say(not me.in_car, "%s: Y gets out (stance '%s')" % [label, me.stance])

@@ -51938,6 +51938,99 @@ hearing the station on the dial are owed (asked of the Mac in `NOW.md`).
 
 **Backlog.** Unchanged.
 
+## Iteration 438 (2026-12-07 21:36): the helicopter's own keys, an engine switch, a radio; crouch on Left Control
+
+*Written by Claudia, on the Mac.*
+
+Item 240 (walaby, 2026-12-07 20:44: "lets change the helicopter controls so wsad controls the pitch and
+your height is controlled by space and control. and to make it more intuitive lets change the crouch key
+to left control"; "also lets get a radio in the chopper"; 20:47: "did we ever get an auto move key? maybe
+that should be our engine switch for the helicopter"; and his picture at 20:46 of the HUD saying CAR and
+0 km/h in a helicopter).
+
+### What changed
+
+- **The helicopter's keys are its own** (`mods/base/controls/default.json`, a new section "Flying a
+  helicopter" on the Keys tab, each rebindable): `heli_up` Space (pad RT) climbs, `heli_down` Left Ctrl
+  (pad LT) descends, let go it holds its height; `heli_nose_down` W and `heli_nose_up` S (the left stick
+  forward and back) tilt it, so it flies forward and back; `heli_left` A and `heli_right` D (the stick
+  sideways) turn it. **A and D turn it (yaw), banking as it turns** (Claudia's default: walaby can ask for
+  roll instead). The flight sums in `core/vehicle.gd` `_hover` are as before; only what feeds them
+  changed (`core/player.gd`). Space is not a brake in a helicopter; in a car it is still the handbrake,
+  and an aeroplane keeps its keys (W throttle, the arrows for the nose).
+- **An engine switch**: `engine`, N (pad X), the same key as walking on by itself, which only acts on
+  foot. The helicopter starts with its engine off (`engine_on`, the host's, shared with everyone); N asks
+  the host (`request_engine`). Started, the rotor runs up over `spin_up` (2.5 s) and on its skids it
+  lifts only at full revs; stopped in the air, the rotor runs down over `spin_down` (4 s, new in the file's
+  rotor, optional) and the lift goes with it: from 74 m it came down 9 m in 3 s and kept falling, a hard
+  landing or a wreck unless the engine is started again in time. The engine stops when the pilot gets out.
+  The engine's sound stops with it (`core/car_sound.gd`). A script driving a helicopter
+  (`auto_drive`, the tests) starts the engine when it asks to climb, so the old checks fly as before.
+- **The radio**: `"radio": true` in `mods/base/vehicles/helicopter.json`, and the radio's volume keys
+  (Up, Down) now work in a helicopter, its nose being on W and S (`core/radio.gd`, one condition). The
+  helicopter has its own engine sound set, `mods/base/car_sounds/helicopter.json`: the plane's engine
+  with `hover_load` 0.8 (new, optional: a rotor carries the weight with the lever centred, so the engine
+  works hard at a hover; the plane's set read a hover as idle, -10 dB).
+- **Crouch is Left Ctrl** (was C; the pad's B unchanged): the Keys list, the every-control card, the
+  camera and swimming hints, which now name `<crouch>` so they follow a rebinding. A saved binding is
+  kept: `user://controls.json` holds only what the player changed. **Ctrl is off the wheelie** (it was
+  Ctrl or Shift; now Shift), so Ctrl does nothing anywhere but crouch on foot (dive in water, down in
+  photo mode's free camera, both the crouch action) and the helicopter's descent.
+- **The HUD**: the vehicle's health bar is labelled by its kind, CAR, BIKE, BOAT, TANK, PLANE or HELI
+  (`mods/base/hud/driving.json` `"kinds"`, or a vehicle's own `"hud": {"health_word": ...}`); in an
+  aircraft the driving HUD shows no speed of its own, the flight strip's airspeed being the one speed. In
+  a helicopter the flight strip says "Engine on/OFF" and "Rotor NN%" in place of the throttle.
+- **Hints**: a helicopter's own (`mods/base/hints/helicopter.json`, situation `in_helicopter`); the
+  aeroplane's moved to `in_aeroplane`; `in_aircraft` still holds for both (the get-out-in-the-air hint).
+- **Tests**: `tools/heli_keys.gd` (new, `-- --host --helikeys`, in `tools/sweep.json` as `helikeys`,
+  break `--helikeys-break` = `core/player.gd` HELI_OLD, the controls as before). It sends real key events,
+  so it checks the shipped binding and the code behind it: K1 Ctrl bound to crouch and heli_down only;
+  K2 engine off, Space does nothing; N starts it; no lift while the rotor runs up; it leaves the ground at
+  full revs; K3 let go holds height; K4 Ctrl descends; K5 W noses down and flies forward holding height;
+  K6 A turns left banking; K7 S flies back; K8 the radio plays; K9 the HUD; K10 N in the air stops the
+  engine and it comes down; K11 Ctrl held in a car moves no control; K12 Ctrl crouches on foot.
+  `tools/sounds.py` measures the helicopter's engine at a hover against the radio (the M2 rule now holds
+  the radio under both engines). `tools/vehicles.gd` switches the engine on; `tools/airseat.gd` starts it
+  again after its tap of every key (N among them); `tools/pad_play.gd` presses X before RT, and brings the
+  helicopter down with LT before Y; `tools/remap.gd` expects crouch on Ctrl.
+
+### Verified
+
+- Load check: 383 `DUMP` lines, exit 0.
+- `helikeys` PASS, every part: Space with the engine off rose it 0.00 m, rotor 0.00; N started it; 0.00 m
+  of rise while the rotor ran up; it left the ground with the rotor at 1.00 and climbed 24.6 m in 8 s; let
+  go, 0.34 m of drift in 3 s; Ctrl 2 s, 3.6 m down; W 6 s, nose 22 degrees down, 19.8 m/s forward, height
+  -0.1 m; A 3 s, 62 degrees left, banked 13; S 4 s, nose 22 degrees up, 12.3 m/s backward; radio on
+  `example:open_frequency`; HUD "HELI", no driving-HUD speed, the strip "... Engine on    Rotor 100%";
+  N at 74 m, rotor 0.18 and 9.1 m lower after 3 s; Ctrl in a sedan moved nothing (0.00); Ctrl on foot
+  crouched and stood again.
+- **Shown to fail**: `check.py --break=helikeys` FAIL at K2 (the old way: the rotor already turning,
+  Space climbed 0.0 m, the climb being on W).
+- `sounds`: the helicopter at a hover heard at -19.9 LUFS, the loudest song at -22.4: the radio 2.5 dB
+  under it (the car engine at -21.2, 1.2 dB over the radio, as Iteration 399 left it). With `hover_load` 0
+  it fails: the helicopter at -26.8, the radio 4.4 dB over it. The run still ends `SOUNDS: FAIL (1)` on
+  `mods/base/sounds/rivet.wav` missing (named in `core/combat.gd`), which this change does not touch.
+- `padmap`, `howto`, `drivehud`, `hints`, `remap`, `airseat`, `padplay` PASS (`padplay`: X starts the
+  engine, RT climbs 25.5 m in 6 s, LT brings it down so Y is a tap). `vehicles` PASS (the helicopter: the engine switched on, sits with the rotor at 1.00,
+  climbs 26 m in 6 s, hovers within 0.10 m, 26 m/s nose down, turns 55 degrees banked 13, stops, lands
+  unharmed) and `flight` PASS (the aeroplane, whose keys did not change).
+
+### Not verified
+
+- `hudfocus` failed H2 and H3 before the rebase (the driving HUD and the flight strip 54 px from the
+  bottom, at most 40), the same with this change's two HUD files put back as they were; on the rebased
+  tree (Iteration 434's mend under it) it PASSes, 10 of 10. Load check and `helikeys` PASS again there.
+- Not flown by hand, nor in a window; a guest flying it (the engine is shared and the keys feed the same
+  `drive`, but no guest check flies one with the engine switch). The pad's X for the engine was chosen
+  because a helicopter has no siren; walaby may want another button.
+- A helicopter's rotor winding down sounds like nothing yet: the engine sound stops at once with the
+  switch.
+
+### Backlog
+
+Unchanged, but for item 240, done. Open from it: whether A and D should roll rather than turn (walaby's
+call); a sound for the rotor running down.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

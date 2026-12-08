@@ -2,8 +2,8 @@ extends Control
 ## The flying instruments: shown for this machine's own player while they are at the
 ## controls of an aircraft (a vehicle whose file has "flight"; see core/vehicle.gd). One
 ## line at the bottom of the screen, in the middle, beside the driving HUD (main.vehicle_band):
-## airspeed, height above the ground, climb, throttle, and a warning when the wing is
-## close to letting go or has let go.
+## airspeed, height above the ground, climb, throttle (in a helicopter: the engine, on or off,
+## and the rotor's revs), and a warning when the wing is close to letting go or has let go.
 ##
 ## The settings are a data file, hud/flight.json in a mod. A later mod's file of the same
 ## name replaces an earlier one's:
@@ -73,7 +73,11 @@ func _process(_delta: float) -> void:
 			now = "slow"
 	var units := str(conf["units"]) if PER.has(str(conf["units"])) else "m/s"
 	var words := "Airspeed %3.0f %s    Height %4.0f m    Climb %+5.1f m/s" % [airspeed * float(PER[units]), units, maxf(height, 0.0), vel.y]
-	if live:
+	if craft.fly.has("rotor"):         # a helicopter (item 240): its engine switch and the rotor's revs, not a throttle
+		words += "    Engine %s" % ("on" if bool(craft.get("engine_on")) else "OFF")
+		if live:
+			words += "    Rotor %3.0f%%" % (float(craft.get("rotor_spin")) * 100.0)
+	elif live:
 		words += "    Throttle %3.0f%%" % (maxf(float(craft.in_throttle), 0.0) * 100.0)
 	if now == "stall":
 		words += "    STALL: let the nose down"

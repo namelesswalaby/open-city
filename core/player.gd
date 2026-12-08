@@ -188,8 +188,11 @@ var _pad_aim := false           # the pad's left trigger is down
 var _under := 0.0               # seconds spent under the ground (see _under_ground_check)
 const LIFT_OLD_ARG := "--lines-break=lift"   # made fault: the lift as before the metro's L3, blind to a line's box (tools/lines.gd's "walk it" must FAIL)
 static var LIFT_OLD := OS.get_cmdline_user_args().has(LIFT_OLD_ARG)
+static var HELI_OLD := OS.get_cmdline_user_args().has("--helikeys-break")    # made fault: a helicopter's controls as before item 240 (an aeroplane's keys, no engine switch; tools/heli_keys.gd must FAIL)
 static var HANDS_OLD := OS.get_cmdline_user_args().has("--hands-break")     # made fault: the click as before item 178, fighting whatever the mode (tools/hands.gd must FAIL)
 var auto_move := false          # walking on by itself (the auto_move key); forward or back stops it
+var auto_engine := true         # tests: a script's auto_drive asking a helicopter to climb starts its engine (false: it must press the engine key, tools/heli_keys.gd)
+var _engine_asked := 0          # when the engine was last asked for that way (ms)
 var _run_on := false            # running is switched on (only with the options' run toggle)
 var _still := 0.0               # seconds with no push on the keys or stick (the run toggle drops after a moment)
 var lifted := 0                 # times this player was found under the ground and put back on it
@@ -719,7 +722,20 @@ func _physics_process(delta: float) -> void:
 					braking = space
 				else:
 					hand = space
-				if not vehicle.fly.is_empty():
+				if HELI_OLD and vehicle.fly.has("rotor") and not vehicle.engine_on and Time.get_ticks_msec() - _engine_asked > 500:
+					_engine_asked = Time.get_ticks_msec()
+					vehicle.rpc_id(1, "request_engine", true)      # (the old way: the rotor turned whenever someone sat at the controls)
+				if vehicle.fly.has("rotor") and not HELI_OLD:
+					# A helicopter has its own keys (item 240): Space and Ctrl up and down, W and S
+					# the nose, A and D the turn, the engine key its engine. Space is not a brake here.
+					throttle = Controls.axis("heli_down", "heli_up", "trigger")
+					pitch = Controls.axis("heli_nose_down", "heli_nose_up", "pitch")
+					steer = Controls.axis("heli_right", "heli_left", "steer")
+					braking = 0.0
+					hand = 0.0
+					if InputMap.has_action("engine") and Input.is_action_just_pressed("engine"):
+						vehicle.rpc_id(1, "request_engine", not vehicle.engine_on)
+				elif not vehicle.fly.is_empty():
 					pitch = pad_in["pitch"]
 				elif not vehicle.bike.is_empty():      # the wheelie key, or the stick pulled back (core/vehicle.gd _wheelie)
 					pitch = maxf(Input.get_action_strength("wheelie"), pad_in["pitch"])
@@ -734,6 +750,10 @@ func _physics_process(delta: float) -> void:
 				pitch = auto_drive.w
 			if auto_drive != null:
 				hand = auto_hand
+				# A script flying a helicopter knows no engine key: asking it to climb starts the engine.
+				if throttle > 0.0 and vehicle.fly.has("rotor") and not vehicle.engine_on and auto_engine and Time.get_ticks_msec() - _engine_asked > 500:
+					_engine_asked = Time.get_ticks_msec()
+					vehicle.rpc_id(1, "request_engine", true)
 			vehicle.drive(throttle, steer, braking, pitch, hand)
 			if not vehicle.tank.is_empty():
 				_tank_gun()
