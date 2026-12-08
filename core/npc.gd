@@ -115,6 +115,19 @@ var _call_in := -1.0          # seconds until their call to the police goes in (
 var _call_about := 0          # the player the call is about
 var called := false           # has called the police (host only; for tests)
 var reaction := ""            # how they last met a fight: "fled", "watched", "joined" (host only; for tests)
+## Walked into by a player (item 214; mods/base/people/bumps.json, core/people.gd `bumps`). Host only.
+var party := ""               # people out together (spawn data "party"): friends, as a household is (bumps.json)
+var nudges := 0               # times walked into and stepped aside (for tests)
+var bumped_down := 0          # times run into and knocked down (for tests)
+var bump_answer := ""         # how they last answered being knocked down: back_off, word, shove, fight; joined (a friend's), came_over (an officer)
+var shoves := 0               # shoves given back (for tests)
+var _bump_by := 0             # the player who knocked them down, answered on getting up
+var _bump_mode := ""          # in a fight over a bump: "shove" (one push, then done) or "fists" (bare hands)
+var _aside_left := 0.0
+var _aside_dir := Vector3.ZERO
+var _came_over := false       # an officer standing by after a bump: hold_fire is theirs to give back
+var _nudge_said := -100.0
+var _hurt_at := -100.0
 static var eye_line := 0.6 if OS.get_cmdline_user_args().has("--crowd-break=hip") else 0.7      # metres over their middle a blow is seen from, to 0.3 over the middle of the one struck (=hip: the old line, 0.6 to the middle)
 static var crowd_blind :=OS.get_cmdline_user_args().has("--crowd-break=blind")      # tools/crowd.gd must FAIL with it: nobody sees a blow
 var shoots_from := 16.0
@@ -270,6 +283,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	block_arc = float(def.get("block_arc", 0.0))
 	anger_time = float(def.get("anger_time", 20.0))
 	stands_blows = float(def.get("stands_blows", 25.0))
+	party = str(data.get("party", ""))
 	fighter = bool(data["fighter"]) if data.has("fighter") else Figure.number_for(pick, "nerve") % 1000 < int(float(def.get("fights_back", 0.0)) * 1000.0)
 	shoots_from = float(def.get("shoots_from", 16.0))
 	aim_spread = float(def.get("aim_spread", 4.0))
@@ -636,6 +650,9 @@ func _physics_process(delta: float) -> void:
 				rotation = Vector3(0, rotation.y, 0)
 				angular_velocity = Vector3.ZERO
 				_rejoin()                # (thrown off their pavement: back to it the short way)
+				if _bump_by != 0:
+					_answer_bump(_bump_by)
+					_bump_by = 0
 			else:
 				knocked = 0.5      # still tumbling, check again shortly
 		return
@@ -655,7 +672,19 @@ func _physics_process(delta: float) -> void:
 		if flat.length() > pace:
 			linear_velocity = Vector3(flat.normalized().x * pace, linear_velocity.y, flat.normalized().z * pace)
 			flat = Vector3(linear_velocity.x, 0, linear_velocity.z)
-	if flat.length() > pace + 1.5:
+	# Pressed by a player on foot (item 214): judged here, from where they are and how fast they
+	# go, the same for the host's body (which a person stops dead) and a guest's (which the
+	# network puts down on top of them, and which used to fling them over).
+	var bumper: Node3D = _bumped_by()
+	if bumper != null and (flat.length() > pace + 1.5 or _pressing(bumper)):
+		# (someone already fighting this player keeps their feet: a charge is no way to win a fight)
+		if (bumper.foot_v.length() < float(_bumps().get("knocks_at", 6.5)) or (angry > 0.0 and foe == bumper.peer_id)) and not _break_of().contains(",fall,"):
+			if _aside_left <= 0.0 or flat.length() > pace + 1.5:
+				_nudge(bumper, flat, pace)
+		else:
+			_bump_down(bumper)
+			return
+	elif flat.length() > pace + 1.5:
 		_upright(false)
 		knocked = 4.0
 		var by := culprit()
@@ -670,6 +699,13 @@ func _physics_process(delta: float) -> void:
 
 	if angry > 0.0:                # after whoever hit them
 		_fight(delta, flat, pace)
+		return
+
+	if _aside_left > 0.0:          # stepping out of a player's way (item 214)
+		_aside_left -= delta
+		var aside := float(_bumps().get("aside_speed", 2.2))
+		linear_velocity = Vector3(_aside_dir.x * aside, linear_velocity.y, _aside_dir.z * aside)
+		walked += flat.length() * delta
 		return
 
 	if scared > 0.0:               # run straight away from the danger
@@ -1222,6 +1258,7 @@ func make_for(place: Vector3) -> void:
 ## a limb less, and a part that takes enough comes off. That works on the dead too.
 func hurt(amount: float, by: int, info: Dictionary) -> void:
 	var fatal := false
+	_hurt_at = Time.get_ticks_msec() / 1000.0      # (thrown by a blow just now is no bump: item 214)
 	var combat_here = get_tree().current_scene.get("combat")
 	if multiplayer.is_server() and seat != "":
 		_why = "hurt"
@@ -1383,11 +1420,227 @@ func _provoked(by: int, info: Dictionary) -> void:
 func _calm() -> void:
 	angry = 0.0
 	foe = 0
+	_bump_mode = ""
+	if _came_over:
+		_came_over = false
+		hold_fire = false
 	guard = false
 	drawn = ""
 	relentless = false
 	_stuck = 0.0
 	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)      # (to a stop at once, so the slowdown is not taken for a blow)
+
+
+## Walking into people (item 214; walaby and a playtester, 2026-12-07: "you're knocking everybody
+## over"; "he's not mad ... he doesn't have the mechanics to get mad yet"). The numbers are
+## mods/base/people/bumps.json's (core/people.gd `bumps`); its "about" says what each does.
+## Breaks for tools/bumps.gd, which must FAIL with each: --bumps-break=fall (every walk knocks
+## down, as before) and --bumps-break=deaf (nobody answers).
+static var bumps_break := ""
+static func _break_of() -> String:
+	if bumps_break == "":
+		bumps_break = "-"
+		for a in OS.get_cmdline_user_args():
+			if str(a).begins_with("--bumps-break="):
+				bumps_break += "," + str(a).substr(14) + ","      # (check.py --break passes every break at once)
+	return bumps_break
+
+func _bumps() -> Dictionary:
+	return People.bumps
+
+
+## The player on foot pressed against this person just now, or null: the nearest one touching
+## them (within a body's width), unless a moving vehicle or a throw is the likelier cause.
+func _bumped_by() -> Node3D:
+	if culprit() != 0 or Time.get_ticks_msec() / 1000.0 - _hurt_at < 0.6:
+		return null
+	var players = get_tree().current_scene.get("players")
+	if players == null:
+		return null
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v is RigidBody3D and v.linear_velocity.length() > 2.0 and v.global_position.distance_to(global_position) < 6.0:
+			return null
+	var best: Node3D = null
+	var nearest := 1.25
+	for p in players.get_children():
+		if not p.get("foot_v") is Vector3 or p.in_car or p.dead or str(p.get("aboard")) != "":
+			continue
+		var d: Vector3 = p.global_position - global_position
+		if absf(d.y) > 1.6:
+			continue
+		var flat_d := Vector2(d.x, d.z).length()
+		if flat_d < nearest:
+			nearest = flat_d
+			best = p
+	return best
+
+
+## Is this player walking into them (not past or away)? Their way over the ground leads at them.
+func _pressing(p: Node3D) -> bool:
+	var to: Vector3 = global_position - p.global_position
+	to.y = 0.0
+	return to.length() < 0.95 and p.foot_v.dot(to.normalized()) > 1.0
+
+
+## Run into by a player: down for a moment, and answered on getting up (_answer_bump). No crime by
+## itself (npc_bumped, not npc_knocked). An officer who sees it comes over.
+func _bump_down(p: Node3D) -> void:
+	_upright(false)
+	knocked = float(_bumps().get("down_secs", 2.5))
+	_bump_by = p.peer_id
+	bumped_down += 1
+	_aside_left = 0.0
+	sleeping = false
+	# Thrown off the runner's line, to their own side of it, so the runner is not stopped dead by the
+	# body they have just put down (a first try sent it straight on: the runner caught it up and stuck).
+	var way: Vector3 = p.foot_v
+	way.y = 0.0
+	var side := way.normalized().cross(Vector3.UP)
+	if side.dot(global_position - p.global_position) < 0.0:
+		side = -side
+	var throw := float(_bumps().get("thrown_aside", 3.0))
+	linear_velocity = way * 0.35 + side * throw + Vector3.UP * 0.5
+	angular_velocity = (way * 0.35 + side * throw).cross(Vector3.DOWN) * 0.8          # tips over the way it was sent
+	Hooks.emit("npc_bumped", {"entity": self, "by": _bump_by, "at": global_position})
+	_officers_see(_bump_by)
+
+
+## Walked into: they step aside, off the player's line on their own side of it, and keep their feet.
+## In a fight or running scared they only keep their feet. Event npc_nudged {entity, by} (once a second at most).
+func _nudge(by: Node3D, flat: Vector3, pace: float) -> void:
+	nudges += 1
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _nudge_said > 1.0:
+		Hooks.emit("npc_nudged", {"entity": self, "by": by.peer_id})
+	_nudge_said = now
+	if angry > 0.0 or scared > 0.0:
+		var keep := flat.normalized() * pace
+		linear_velocity = Vector3(keep.x, linear_velocity.y, keep.z)
+		return
+	var away: Vector3 = global_position - by.global_position
+	away.y = 0.0
+	var heading: Vector3 = by.foot_v
+	heading.y = 0.0
+	var dir := away.normalized() if away.length() > 0.01 else Vector3.RIGHT
+	if heading.length() > 0.3:
+		var side := heading.normalized().cross(Vector3.UP)
+		if side.dot(away) < 0.0 or (absf(side.dot(away)) < 0.05 and get_instance_id() % 2 == 0):
+			side = -side
+		dir = (side + heading.normalized() * 0.3).normalized()
+	_aside_dir = dir
+	_aside_left = float(_bumps().get("aside_secs", 0.6))
+	_stop_left = 0.0
+	var aside := float(_bumps().get("aside_speed", 2.2))
+	linear_velocity = Vector3(dir.x * aside, linear_velocity.y, dir.z * aside)
+	sleeping = false
+
+
+## Up again after a player ran them down: they answer by their nerve and temper (bumps.json "answers").
+## Event npc_answered {entity, by, answer}; and npc_word {entity, at, line}, npc_scared, npc_angry as each does.
+func _answer_bump(by: int) -> void:
+	var scene := get_tree().current_scene
+	var who: Node3D = scene.players.get_node_or_null(str(by)) if scene.get("players") else null
+	if who == null or who.in_car or who.dead or dead or _break_of().contains(",deaf,"):
+		return
+	var conf := _bumps()
+	var pick: Dictionary = {}
+	for a in conf.get("answers", []):
+		if not a is Dictionary:
+			continue
+		if a.has("nerve_below") and nerve >= float(a["nerve_below"]):
+			continue
+		if a.has("temper_from") and temper < float(a["temper_from"]):
+			continue
+		if a.has("fighter") and bool(a["fighter"]) != fighter:
+			continue
+		pick = a
+		break
+	var answer := str(pick.get("do", "word"))
+	if (answer == "shove" or answer == "fight") and not bool(Rules.get_value("base:fight_back", true)):
+		answer = "word"
+	if answer == "back_off" and not flees:
+		answer = "word"
+	bump_answer = answer
+	sleeping = false
+	match answer:
+		"back_off":
+			Hooks.emit("npc_scared", {"entity": self, "from": who.global_position})
+			scared = _span(pick.get("secs", [4, 6]), randf()) * (1.5 - nerve)
+			_danger = who.global_position
+			_haven = null
+		"shove", "fight":
+			Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "bumped"})
+			foe = by
+			scared = 0.0
+			_bump_mode = "shove" if answer == "shove" else "fists"
+			angry = float(pick.get("secs", 12)) * (1.0 if answer == "shove" else 0.5 + temper)
+			if answer == "fight":
+				_friends_join(by, float(pick.get("secs", 12)))
+		_:
+			var words: Array = conf.get("words", [])
+			var line := str(words[Figure.number_for(person, "word %d" % bumped_down) % words.size()]) if not words.is_empty() else ""
+			watching = maxf(watching, _span(pick.get("secs", [2, 3]), randf()))
+			_watch_at = who.global_position
+			Hooks.emit("npc_word", {"entity": self, "at": by, "line": line})
+	Hooks.emit("npc_answered", {"entity": self, "by": by, "answer": answer})
+
+
+## Friends of somebody who fights over a bump join in: the same household or the same party, near,
+## on their feet, with temper enough (bumps.json "friends_within", "friends_temper").
+func _friends_join(by: int, secs: float) -> void:
+	var conf := _bumps()
+	var within := float(conf.get("friends_within", 0.0))
+	if within <= 0.0:
+		return
+	var mine: Dictionary = People.describe(person) if person != 0 else {}
+	for other in get_tree().get_nodes_in_group("npcs"):
+		if other == self or other.dead or other.legless or other.knocked > 0.0 or other.angry > 0.0 or other.holder != 0 or other.aboard != "":
+			continue
+		if other.global_position.distance_to(global_position) > within or other.temper < float(conf.get("friends_temper", 0.4)):
+			continue
+		var friends: bool = party != "" and other.party == party
+		if not friends and int(mine.get("household", -1)) >= 0 and other.person != 0:
+			var theirs: Dictionary = People.describe(other.person)
+			friends = int(theirs.get("household", -2)) == int(mine["household"]) and theirs.get("home") == mine.get("home")
+		if not friends:
+			continue
+		Hooks.emit("npc_angry", {"entity": other, "at": by, "why": "friend"})
+		other.foe = by
+		other.scared = 0.0
+		other.watching = 0.0
+		other._bump_mode = "fists"
+		other.angry = secs * (0.5 + other.temper)
+		other.bump_answer = "joined"
+		other.sleeping = false
+
+
+## An officer who sees somebody knocked down comes over to the player who did it and stands by
+## them, without drawing (bumps.json "officer_sees", "officer_secs"). An officer is somebody the
+## police sent (meta police_unit) or of a kind whose name has "officer" in it.
+func _officers_see(by: int) -> void:
+	var conf := _bumps()
+	var sees := float(conf.get("officer_sees", 0.0))
+	if sees <= 0.0 or by == 0:
+		return
+	var space := get_world_3d().direct_space_state
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if o == self or o.dead or o.knocked > 0.0 or o.angry > 0.0 or o.holder != 0 or o.aboard != "":
+			continue
+		if not (o.has_meta("police_unit") or str(o.def_id).contains("officer")):
+			continue
+		if o.global_position.distance_to(global_position) > sees:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(o.global_position + Vector3.UP * 0.7, global_position + Vector3.UP * 0.3, 1, [get_rid(), o.get_rid()])
+		var hit := space.intersect_ray(q)
+		if not hit.is_empty() and hit.collider is StaticBody3D:
+			continue
+		var had: bool = o.hold_fire
+		o.go_after(by, float(conf.get("officer_secs", 8.0)))
+		o.relentless = false
+		if not had:
+			o.hold_fire = true
+			o._came_over = true
+		o.bump_answer = "came_over"
 
 
 ## In a fight (host only): run at the one who hit them and, in reach, hit back.
@@ -1401,7 +1654,7 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 		_calm()
 		return
 	var scene_combat = scene.combat
-	var with_now: String = fights_with if fights_with != "" else str(scene_combat.bare)
+	var with_now: String = fights_with if fights_with != "" and _bump_mode == "" else str(scene_combat.bare)
 	var ranged: bool = str(scene_combat.weapons.get(with_now, {}).get("kind", "melee")) != "melee" and not has_lost_hand()
 	guard = not ranged and not hold_fire
 	drawn = with_now if ranged and not hold_fire else ""
@@ -1427,11 +1680,21 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if hold_fire or who.in_car or now < _next_strike or absf(who.global_position.y - global_position.y) > 2.0:
 		return                       # (someone on a roof or a floor above is out of reach, however near on the map)
+	if _bump_mode == "shove":        # a push back, once, and it is let go (item 214)
+		shoves += 1
+		var push := float(_bumps().get("shove_speed", 3.0))
+		for a in _bumps().get("answers", []):
+			if a is Dictionary and str(a.get("do", "")) == "shove":
+				push = float(a.get("shove", push))
+		who.shove.rpc_id(foe, way * push + Vector3.UP * 1.0)
+		Hooks.emit("npc_shoved", {"entity": self, "at": foe})
+		_calm()
+		return
 	_next_strike = now + strike_every
 	_last_strike = now
 	strikes += 1
 	var combat = scene.combat
-	var with: String = fights_with if fights_with != "" else combat.bare
+	var with: String = fights_with if fights_with != "" and _bump_mode == "" else combat.bare
 	var hits: int = combat.shoot(with, global_position + Vector3.UP * 0.4, who.global_position + Vector3.UP * 0.3, 0, [get_rid()])
 	if hits > 0:
 		who.shove.rpc_id(foe, way * 2.5)

@@ -50092,6 +50092,85 @@ said "[T] Talk" while E put you in the car; with a bench and a person both faced
 3. Find why `boards` fails `reads` (the board shows "Train due: stand back" where its station's name was
    wanted).
 
+## Iteration 412 (2026-12-07 19:33): walking into people nudges them aside; a run knocks them down, and they answer by their temper
+
+*Written by Claudia, on the Mac.*
+
+Item 214 (walaby and a playtester, 2026-12-07 evening: "you're knocking everybody over"; "he's not
+mad ... he doesn't have the mechanics to get mad yet").
+
+**What changed**
+
+- `core/npc.gd`: the host now judges a player pressing into a person itself, from where the two are
+  and how fast the player is going over the ground. It no longer goes only by the speed the physics
+  threw the person at. Slower than `knocks_at` (6.5 m/s; the walk is 5, the run 8.5) is a **nudge**:
+  they step aside for 0.6 s, off the player's line on their own side of it, and stay on their feet.
+  Faster (a run, a board) **knocks them down** for 2.5 s, thrown off the runner's line so the runner
+  is not stopped by the body. A first try sent the body straight on, and the runner caught it up
+  and stuck: 32 m in 12 s down a line of ten. On getting up they **answer** by the first line of
+  `answers` they fit: nerve under 0.3 backs off; temper 0.75 or more, in one who hits back, fights
+  with bare hands (never the gun they may carry); temper 0.45 or more walks up and shoves the player
+  once (the existing host-to-player `shove`), then lets it go; anyone else stops, faces the player
+  and has **a word** (event `npc_word` with a line from `words`. Nothing is shown or spoken yet).
+  Somebody who fights brings in **friends**: the same household (`core/people.gd`) or the same
+  spawn-data `party`, within 8 m, with temper 0.4 or more. An **officer** within 20 m with a clear
+  line comes over to the player and stands by them for 8 s without drawing (`go_after` with
+  `hold_fire`, given back when they calm down). A knock-down like this is event `npc_bumped`, not
+  `npc_knocked`, so it is no crime by itself (`npc_knocked` is "Hit a pedestrian", heat 1, which
+  sent the police for every shoulder); a fight that follows counts as any fight does. Someone already
+  fighting that player keeps their feet when run into (a charge is no way to win a fight), and a
+  person hurt in the last 0.6 s is never taken for a bump, so blows knock down as before.
+- `core/player.gd`: `foot_v`, how each player's body moves over the ground, on every machine. For
+  the body a machine moves, it is the way it means to go (before a person in the way stops it). For
+  anybody else's, it is worked out from where the network puts the body, smoothed, ignoring jumps
+  over 20 m/s (teleports).
+- `mods/base/people/bumps.json` (new): every number above, and its `about`. `core/people.gd` reads
+  it (`People.bumps`; a later mod's keys replace base's).
+- `tools/bumps.gd` (new), `--bumps` and `--bumps=guest`. Both are in `tools/sweep.json` as `bumps`
+  and `bumps_guest`, with a hook in `core/main.gd`.
+- A merge with item 188's seat grace (`_up_grace`, from another slot) in the same place in
+  `_physics_process`: both kept, the grace first.
+
+**Verified** (`tools/check.py`, slot 5)
+
+- `bumps` PASS: the host's player walks (5.0 m/s) 48 m down a line of ten in 10.0 s: **0 knocked
+  down, 10 of 10 nudged aside**. A run (8.5 m/s) down another ten: 10 down, through in 5.8 s.
+  Run into one at a time: nerve 0.1 backs off; temper 0.9, a fighter, fights (17 s), its party friend
+  4 m off joins, a stranger as near does not, and an officer 12 m off comes over with `hold_fire` on
+  and nothing drawn; temper 0.6 shoves once (1 shove, 0 blows, anger 0 afterwards); temper 0.1 has a
+  word ("Watch it!").
+- **Shown to fail**: `--break=bumps` (`--bumps-break=fall`: a walk knocks down; `=deaf`: nobody
+  answers) gives FAIL (9): 10 of 10 knocked down by the walk, none nudged, no answers.
+- `bumps_guest` PASS: a guest walks 48 m down a line of ten on the host (seen on the host at 5.7 m/s):
+  0 down; it runs (9.6 m/s seen): 10 down. `--break=bumps_guest` FAIL: 10 down by the walk. On the
+  **code before this change** it fails too, but differently: the guest was stopped dead by the first
+  person (5 m walked in each leg) and nobody went down.
+- Rerun for what this could touch: `fight`, `temper`, `crowd_fight`, `dodge`, `heavy`, `arrest`,
+  `walkabout`, `limp` all PASS; `bumps`, `bumps_guest`, `fight` again after the merge; the load check
+  alone, 383 `DUMP` lines, exit 0. One load check run beside `bumps_guest` gave 382 lines (381
+  entities). Run alone straight after, it gave 383. The load check is meant to run alone, and this
+  says so.
+
+**Not verified**
+
+- **The fall walaby and the playtester saw was not reproduced headless.** On the old code neither
+  the host's body nor a guest's knocked anyone over here: both were simply stopped by the person.
+  So the cause in their game is still a guess: a guest's body placed by the network over a moving
+  person, a frame rate unlike the test's, or holding run. The new rule judges by the player's
+  speed, not by the fling, so a walk should not knock anyone down whatever the cause. A play
+  verdict from walaby settles it.
+- Nothing is said or shown for "a word" (no speech bubbles or barks in the game yet). A voice
+  would be a swappable file per line, for walaby's recordings.
+- Households as friends: the code is there; the check uses `party`, because the stage's people are
+  not residents.
+- The player has no shove of their own to put someone down on purpose. A run or a blow does it.
+- People walking (not standing) into a player, and a crowded pavement: not measured. A running
+  player knocks down everyone in their line (10 of 10), which may be too many. `knocks_at` and
+  `thrown_aside` are the knobs.
+- Windowed run: not done (a session of this slot runs headless).
+
+**Backlog**: unchanged, apart from item 214 being done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

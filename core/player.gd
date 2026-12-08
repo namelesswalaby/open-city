@@ -80,6 +80,13 @@ const LOOK := 0.0025
 
 var peer_id := 1
 var in_car := false            # shared with everyone
+## How this body moves over the ground, on every machine (item 214): its own speed for the body a
+## machine moves, and for anybody else's worked out from where the network puts it, smoothed. The
+## host tells a walk into somebody (a nudge) from a run (knocked down) by it (core/npc.gd _bumped_by).
+var foot_v := Vector3.ZERO
+var _foot_last := Vector3.INF
+var _meant_v := Vector3.ZERO
+var _meant_frame := -10
 var weapon := ""               # id of the weapon in hand, "" = bare hands (the grab tool). Shared.
 var dead := false              # worked out on every machine from the health the host shares
 var stance := ""               # "" on foot; "climb" or "vault" while pulling up onto something; "swim" or "dive" in water; "crouch"; "fall" coming down fast; "land" for a moment after a hard landing. Shared.
@@ -425,6 +432,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_foot_step(delta)
 	if in_car != _car_state_applied:
 		_car_state_applied = in_car
 		body_mesh.visible = not in_car and not (is_local and first_person)      # (your own body is never drawn over your own eyes: it used to come back when you got out)
@@ -843,6 +851,8 @@ func _physics_process(delta: float) -> void:
 	var snap := floor_snap_length
 	if _step_up(delta) > 0.0:
 		floor_snap_length = 0.0                 # (just lifted onto it: not pulled back down to the ground it came from)
+	_meant_v = Vector3(velocity.x, 0.0, velocity.z)      # (the way it means to go, before a person in the way stops it: item 214)
+	_meant_frame = Engine.get_physics_frames()
 	Aboard.carry(self, delta)
 	move_and_slide()
 	floor_snap_length = snap
@@ -858,6 +868,18 @@ func _physics_process(delta: float) -> void:
 			held = null
 		elif cam:
 			held.carry(cam.global_position - cam.global_basis.z * (hold_dist + arm.get_hit_length()))
+
+
+## foot_v for this step (item 214). A jump of more than 20 m/s is a teleport, not a run, and is left out.
+func _foot_step(delta: float) -> void:
+	var here := global_position
+	if is_local:
+		foot_v = _meant_v if Engine.get_physics_frames() - _meant_frame <= 1 else Vector3(velocity.x, 0.0, velocity.z)
+	elif _foot_last != Vector3.INF and delta > 0.0:
+		var v := Vector3(here.x - _foot_last.x, 0.0, here.z - _foot_last.z) / delta
+		if v.length() < 20.0:
+			foot_v = foot_v.lerp(v, 1.0 - exp(-delta * 8.0))
+	_foot_last = here
 
 
 ## Stepping up onto something low (item 171; walaby, 2026-12-07: "Small objects on the ground

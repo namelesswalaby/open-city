@@ -53,6 +53,7 @@ static var household: Array = [1, 4]
 static var jobs: Array = []
 static var evenings: Array = []
 static var manners: Dictionary = {}        # name -> the manner's data (manners.json)
+static var bumps: Dictionary = {}          # walking into people: bumps.json "bumps" (core/npc.gd; a later mod's keys replace base's)
 static var manners_ignored := false        # tests only (tools/hours.gd --hours=drunk --hours-nomanner): nobody in a manner, the break
 static var near_ignored := false           # tests only (tools/town_day.gd --townday-break=far): "only_near" ignored, the break
 static var homes_ignored: Array = []       # tests only (tools/town_day.gd --townday-break=homeless): these kinds have nobody living in them
@@ -76,6 +77,7 @@ static func learn_map(cells: Dictionary) -> void:
 	jobs = []
 	evenings = []
 	manners = {}
+	bumps = {}
 	reach = 6
 	var by_name: Dictionary = {}
 	var evening_by_name: Dictionary = {}
@@ -94,6 +96,8 @@ static func learn_map(cells: Dictionary) -> void:
 				else:
 					by_name[str(job["name"])] = jobs.size()
 					jobs.append(job)
+		if file.get("bumps") is Dictionary:
+			bumps.merge(file["bumps"], true)
 		var m: Variant = file.get("manners", {})
 		if m is Dictionary:
 			for mname in m:

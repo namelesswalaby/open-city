@@ -1,0 +1,21 @@
+{
+  "about": "Walking into people (item 214; core/npc.gd _bumped_by, _nudge, _answer_bump; tools/bumps.gd). A player on foot who walks into somebody, slower than 'knocks_at' metres a second over the ground, nudges them: they step aside, 'aside_speed' m/s for 'aside_secs' seconds, off the player's line on their own side of it, and stay on their feet. Faster (a run, a skateboard) knocks them down for 'down_secs', thrown 'thrown_aside' m/s off the runner's line to their own side of it (so the runner is not stopped by the body). Getting up, they answer the one who did it by the first line of 'answers' they fit, in order: 'nerve_below' (their nerve under it), 'temper_from' (their temper at least it), 'fighter' (true: only those who hit back, the pedestrian file's 'fights_back'). What each answer is: 'back_off' runs from the player for 'secs' (times 1.5 - nerve); 'word' stands facing them for 'secs' and has its say (a line from 'words', the event npc_word; nothing is shown or spoken yet); 'shove' walks up and shoves them once ('shove' m/s, the push a person gives), then lets it go, giving up after 'secs'; 'fight' goes for them with bare hands (never a weapon they carry) for 'secs' (times 0.5 + temper). With the rule base:fight_back off, 'shove' and 'fight' are a 'word'. Somebody who fights brings in their friends: those of the same household (core/people.gd) or the same 'party' (spawn data) within 'friends_within' metres, on their feet and not in a fight, with temper of 'friends_temper' or more, go for the player too. An officer within 'officer_sees' metres with a clear line to the one knocked down comes over to the player and stands by them for 'officer_secs' seconds, without drawing (0: never). A person knocked down this way is no crime by itself (the event is npc_bumped, not npc_knocked); a fight that follows is, as any fight is.",
+  "bumps": {
+    "knocks_at": 6.5,
+    "aside_speed": 2.2,
+    "aside_secs": 0.6,
+    "down_secs": 2.5,
+    "thrown_aside": 3.0,
+    "answers": [
+      { "do": "back_off", "nerve_below": 0.3, "secs": [4, 6] },
+      { "do": "fight", "temper_from": 0.75, "fighter": true, "secs": 12 },
+      { "do": "shove", "temper_from": 0.45, "secs": 6, "shove": 3.0 },
+      { "do": "word", "secs": [2, 3] }
+    ],
+    "words": ["Hey!", "Watch it!", "Do you mind?", "Look where you're going.", "Oi!"],
+    "friends_within": 8,
+    "friends_temper": 0.4,
+    "officer_sees": 20,
+    "officer_secs": 8
+  }
+}
