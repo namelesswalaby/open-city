@@ -10,8 +10,8 @@
 [node name="quarry_slip" type="Node3D"]
 script = ExtResource("block")
 title = "The Slip"
-ground_color = Color(0.42, 0.41, 0.37, 1)
-more = {"pavement_ring": false, "roads": false}
+ground_color = Color(0.545, 0.529, 0.502, 1)
+more = {"pavement_ring": false, "roads": false, "paint_reach": 50}
 metadata/_about = "Stanehollow's pit, [76, 55]: the slip into the Sump, the pump house, a lorry drowned to its roof, the boat (DEVLOG Windows 84, Part 3). Written by tools/make_quarry_pit.py: do not edit by hand."
 
 [node name="Buildings" type="Node3D" parent="."]

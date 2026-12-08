@@ -49833,6 +49833,107 @@ Item 208. walaby, playing, 2026-12-07 17:50: "pedestrians are spawning in groups
 
 **Backlog:** unchanged, except that item 208 is done.
 
+## Windows 144 (2026-12-07 19:20): where the squares meet, measured over the whole map, and the quarry's stripes and patchwork mended
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+Pool P94 (the seed, 18:44): over the city and Stanehollow, pictures along each road and pavement that
+crosses a square's edge; list the worst ten joins (steps, gaps, colour jumps, kerbs that end) with their
+places, and mend them in the `tools/make_*.py` scripts.
+
+### How it was looked at
+
+A copy of the game with a window was open for the first part of this session, so the joins were
+measured before they were pictured. **`tools/square_joins.gd`** is new (`-- --host --map=base:region
+--squarejoins`, headless, 133 to 177 s). It covers every edge that two named squares share: the city's 783
+named squares and the open country round them, 1,738 edges in all, Stanehollow, the quarry, the mill
+falls and the old pit included. For each edge both squares are built by the loader's own steps, and every
+drawn mesh is copied into a solid on a layer of its own (as `tools/land_solid.gd` does). Then, every metre
+along the edge, a ray finds the drawn top 0.15 m inside each square, with two more tops further in for the
+land's own slope. That makes 173,800 points. A step is what the steeper slope does not explain, a gap is
+one side drawing nothing, and the colour is what each square's ground shader draws at its edge. Things
+standing on the ground (walls, fences) and water are left out. Then, with a window, it took pictures of the
+worst ten over the quarry (`.test/square_joins/`, not committed; two of them in
+`docs/pictures/windows144/`). The bar is a PS2-era crime sandbox, where you never see the tiles a world
+is cut into.
+
+### The worst ten
+
+| # | Join | Place | What | Verdict |
+|---|---|---|---|---|
+| 1 | **Green stripes across the quarry** | every edge between two of its squares, e.g. (7550, 5300) | the quarry's seven block scenes had no `paint_reach`, so from 39 m out the ground shader drew the map's green verge colour (`core/square.gd`, `LOT`): a green band 22 m wide at every edge across the benches. This is the "green bands about 14 m wide at every square's edge" of Windows 96 and 115, which was asked of the Mac but was block data | **mended** |
+| 2 | **The pit a patchwork** | each block square against an open square of the pit, e.g. (7550, 5462), (7450, 5362) | the open squares inside the cut take the earthwork's colour, #8b8780 (`core/earthworks.gd`), but the quarry's blocks had their own darker grey (0.42, 0.41, 0.37): 0.13 a channel, a hard line on 13 edges | **mended** |
+| 3 | **The Ditch Line's portal under a street** | the terrace's south street, (-206 to -222, 50) | where the line goes under, its box stands **2.09 m out of the road**, and for 6 m beside it the terrace square's road has nothing drawn beyond it (the open trough) | short; core/lines.gd, the Mac's (asked below) |
+| 4 | **The haul road's end** | (7450, 5440), the gate square's east edge, 10 m across | the road ends **0.41 m over the land** (road 66.22, land 65.78): the picture shows a slit at the edge with the sky through it (`haul_road_end_slit.png`). `tools/make_quarry_works.py` tilts the road's lengths to `tools/check_earth.py`'s land, and there that land is 0.3 m higher than the game's | short; not mended (below) |
+| 5 | The crane's square over the bench's face | (7746, 5350), 6 m | the crane square's ground stands 0.37 m over the next square's | short |
+| 6 | A metre with nothing drawn | (7750, 5284) and (7791, 5650), the crane's and the Leap's edges | one metre each where one square draws no ground at its edge | short; owed a closer look |
+| 7 | The mill falls' east edge | (-6350, -6731) and (-6350, -6689) | the same, a metre each, the banks' mesh on one side and nothing on the other | short; owed a closer look |
+| 8 | The works' outer edge | x 7350 (the walled field and the stone rows beside the crusher, gate and yard) and z 5250 (the fields north of the crusher, bench and crane) | since mends 1 and 2, a straight grey/green line on the edge (0.22), where before the same line ran 11 m inside the quarry's squares (`works_edge_colour.png`). Along the works' west fence it reads as the yard's boundary; north of the crusher it does not | fair; the next step (below) |
+| 9 | A way's edge by the crusher | (7414, 5250), 1 m | 0.18 m where a way's pavement meets the crusher's ground at the edge | fair |
+| 10 | The circle's kerbs | (-321, -450), (-250, -380), (-250, -520) | 0.15 to 0.23 m where the circle's kerbs cross the square edges at a slant: kerbs, not a fault | meets it |
+
+**The city's own grid is clean.** Across the 1,500-odd edges between the city's blocks there is no step
+over 5 cm on any road, and no colour jump: every listed join is at the quarry, the mill, the metro, or the
+circle's kerbs. There are no kerbs that end either. The check looks for a road where one block has a
+pavement ring and the next has none, and found none: Stanehollow's blocks all have no ring, and the
+city's all have one.
+
+### What changed
+
+- **`tools/make_quarry_pit.py`, `tools/make_quarry_works.py`** (and the seven `mods/base/blocks/quarry_*.tscn`
+  they write): `"paint_reach": 50`, so the ground's colour reaches the square's edge, and the ground
+  colour is the pit's own #8b8780 (Color(0.545, 0.529, 0.502)), as the open squares round them take it from
+  the earthwork.
+- **`tools/quarry_machines.py`**: the lever's prompts are written `Press <use> ...`, as Iteration 384 had
+  put them in `quarry_crusher.tscn` by hand. Running the script had been putting back the old
+  `Press Use` (`prompt_keys` would have caught it).
+- **`tools/square_joins.gd`**, the check (above). It FAILs on a step over 0.12 m on a road, street or way,
+  or on a gap, except for the seven joins in its `KNOWN` list, each with its place and who owes the mend.
+  Each is printed seen or not seen, so a mended one shows, and its line comes out. `--squarejoins-area`
+  asks a few squares only (the quarry: 3 s); `--squarejoins-break` lifts one square 0.3 m. Hooked in
+  `core/main.gd` with five lines beside `--closeten`, one word in the no-capture list (the Mac's file: a
+  small hook, as the lanes allow). Added to `tools/sweep.json` (`squarejoins`, 400 s) and to
+  `CONTRIBUTING.md`'s table.
+
+### What was verified
+
+- `SQJOINS: PASS` over the whole region map (`check.py squarejoins`, 177 s): 1,738 edges, 29 joins
+  listed, the seven known ones all seen. Before the mends: 59 joins, 13 of them colour (the quarry), and
+  `FAIL (15)` with no known list.
+- **It fails when broken**: `check.py --break=squarejoins`, `SQJOINS: FAIL (5)`, the five steps the lifted
+  square makes.
+- After the mends, the quarry's colour joins inside the pit went from 13 to 0. The pictures with a window
+  (`--squarejoins-area=73,52,78,57`) show the pit one grey from the bench to the fields.
+- The seven quarry block checks PASS (`quarry_gate`, `quarry_crusher`, `quarry_yard`, `quarry_bench`,
+  `quarry_crane`, `quarry_slip`, `quarry_leap`), as do `check_quarry_ground.py` and `prompt_keys.py` (the
+  last two run with `python`: `check.py` calls `python3`, which this PC does not have, and they printed
+  no result line through it).
+- The load check: 383 `DUMP` lines, no `ERROR`, exit 0, on the second run. **The first run had 381.** The
+  two runs differ in which people and cars are spawned when the list is taken (pedestrians 61 to 63 and vans
+  4 to 7 in one; pedestrians 12, 14, 18, 34, 38, two runabouts, a pickup and a sedan in the other). So the
+  count can come out two short with nothing changed: a finding for the load check, not caused by this
+  (it touches only the region map's quarry and a switch).
+
+### What was not verified
+
+- **Pictures of the city and Stanehollow's streets**: only the quarry was pictured (ten pictures). The
+  city's joins were measured, not looked at. Owed: `-- --port=24611 --host --map=base:region --squarejoins`
+  with a window (pictures of the map's worst ten).
+- Mends 3 to 7: not made. The 1 m gaps (6, 7) want a picture from closer than the tool's 7 m.
+- A guest: the scenes come from the same files, so nothing differs, but no guest was run.
+
+### Backlog (where the squares meet)
+
+1. [ask] **For the Mac: the Ditch Line's portal at (-213, 50)**: its box stands 2.1 m out of the
+   terrace's south street, and the trough beside it is open under the road (`core/lines.gd`; the portal is
+   where `tools/make_region.py`'s cover rule puts it, on the square's edge). Default: the PC waits for it.
+2. The haul road's end: lay its lengths to the game's own land, not `tools/check_earth.py`'s, which is
+   0.3 m high at the rim. Or the Mac's earthworks and `check_earth.py` brought to agree there.
+3. The works' outer edge: a block whose ground meets green fields on some sides and the pit on others
+   wants a verge colour by side, or the fields' colour brought to the works' fence lines (a map job).
+4. The crane square's 0.37 m step on the bench's face, and the four 1 m gaps: pictures from close, then
+   the scripts.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

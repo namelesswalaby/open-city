@@ -33,8 +33,8 @@ size = Vector3(25.600, 0.012, 1.100)
 [node name="quarry_bench" type="Node3D"]
 script = ExtResource("block")
 title = "The Top Bench"
-ground_color = Color(0.42, 0.41, 0.37, 1)
-more = {"pavement_ring": false, "roads": false}
+ground_color = Color(0.545, 0.529, 0.502, 1)
+more = {"pavement_ring": false, "roads": false, "paint_reach": 50}
 metadata/_about = "Stanehollow's pit, [75, 53]: the conveyor's foot, the magazine, cut blocks, a wrecked drill rig (DEVLOG Windows 84, Part 3). The Drift's headwall is the quarry station's now (stanehollow_quarry_station, the PC's item 66), open over the metro's cut; the fence stops either side of it. Written by tools/make_quarry_pit.py: do not edit by hand."
 
 [node name="Buildings" type="Node3D" parent="."]

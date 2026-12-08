@@ -162,8 +162,14 @@ def write(name, title, about, models, buildings, pieces, things, covers=(), tin=
     w('[node name="%s" type="Node3D"]' % name)
     w('script = ExtResource("block")')
     w('title = "%s"' % title)
-    w('ground_color = Color(0.42, 0.41, 0.37, 1)')
-    w('more = {"pavement_ring": false, "roads": false}')
+    # P94: the pit's own colour, as the open squares round them take it from the earthwork's "color"
+    # (#8b8780, tools/make_region.py's stanehollow_quarry; core/earthworks.gd): the blocks' darker
+    # grey (0.42, 0.41, 0.37) made a patchwork of the quarry, square by square.
+    w('ground_color = Color(0.545, 0.529, 0.502, 1)')
+    # P94 (Windows 144): "paint_reach": 50, the stone's grey to the square's very edge. Without it the
+    # ground shader drew the map's green verge colour from 39 m out (core/square.gd, LOT), and every
+    # edge between two of the quarry's squares was a green band 22 m wide across the benches.
+    w('more = {"pavement_ring": false, "roads": false, "paint_reach": 50}')
     w('metadata/_about = "%s Written by tools/make_quarry_works.py: do not edit by hand."' % about)
     w('')
     w('[node name="Buildings" type="Node3D" parent="."]\n')

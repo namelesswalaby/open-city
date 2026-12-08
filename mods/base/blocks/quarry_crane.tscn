@@ -12,8 +12,8 @@
 [node name="quarry_crane" type="Node3D"]
 script = ExtResource("block")
 title = "The Derrick"
-ground_color = Color(0.42, 0.41, 0.37, 1)
-more = {"pavement_ring": false, "roads": false}
+ground_color = Color(0.545, 0.529, 0.502, 1)
+more = {"pavement_ring": false, "roads": false, "paint_reach": 50}
 metadata/_about = "Stanehollow's pit, [77, 53]: the derrick crane on the north rim, its jib out over the station bench, cut blocks (DEVLOG Windows 84, Part 3). Written by tools/make_quarry_pit.py: do not edit by hand."
 
 [node name="Crane" type="Node3D" parent="."]
