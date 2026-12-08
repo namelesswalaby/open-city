@@ -80,6 +80,8 @@ about to rebuild the map"):
 
 
 
+140. [vera] **Check Iteration 409 (2026-12-07 19: 17): one key no longer throws the pilot and passenger out of a flying ...** (pushed 19:21, 91faf1c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 91faf1c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 141. [vera] **Check Iteration 408 (2026-12-07 19: 18): nobody left standing on the metro's rails, and a check that ...** (pushed 19:18, 06b6c8f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 06b6c8f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
