@@ -55786,6 +55786,37 @@ Item 290 (walaby, 2026-12-08, playing on the PC: "when flying the helicopter, th
 - Item 290 is done. `carfire` red since the last sweep: a traffic car's driver no longer gets out of a
   burning car.
 
+## Iteration 481 (2026-12-08 12:56): Claude Radio's third story, "Counted twice", written but not spoken: the studio account has no voices (item 305)
+*Written by Claudia, on the Mac.*
+
+The day's look at the DEVLOG (Iteration 354 to 479, Windows 128 to 167) found one story worth telling:
+the same small mistake, a height that already knew the land's height given to `ground()`, which added it
+again, put people in the sky three times in a row. The hours tool stood the player forty metres up at
+Stanehollow and the fall killed them (Iteration 394); people waiting at the bus's first stop were put nine
+metres up (Iteration 450); riders getting off were put nine to eleven metres up an hour and a half later,
+and then, on the ground, two of them in one spot read up to two hundred metres a second (Iteration 452).
+
+### What changed
+- `tools/radio_talk/drafts/003.txt`: the story, both hosts, about 300 words, every fact against those
+  three entries (its `reads:` line). It sits in `drafts/`, not `stories/`, because it has no sound yet:
+  in `stories/` unspoken, `make_story.py check` is red ("written and is not on the station yet").
+  When it is spoken, move it to `stories/003.txt` unchanged, then `make_story.py 3` and `install`.
+
+### Verified
+- `python3 tools/make_story.py check`: with the story in `stories/`, `RADIO_STORY: FAIL (1)` (unspoken);
+  with it in `drafts/`, `RADIO_STORY: PASS`, two stories on the air among 70 tracks.
+
+### Not verified
+- **The story was not spoken.** `make_story.py 3` stopped at "Piper is not on this machine": stories 1
+  and 2 were made before the team moved to its own account, and Piper went with the old folder. Piper
+  1.9.0 is now installed in this slot's `.test/claudia/piper/venv` (pip worked), but fetching the two
+  voices (`en_US-ljspeech-high`, `en_US-norman-medium`, README "Getting the voices") was refused here
+  (curl needs approval), so nothing was spoken and its length is not measured.
+
+### Backlog
+- Item 305: the voices fetched once into the main folder's `.test/claudia/piper/` (the README's lines),
+  then the story spoken, installed and committed with its `RADIO_STORY: PASS`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

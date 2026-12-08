@@ -1,0 +1,16 @@
+title: Counted twice
+written: 2026-12-08
+reads: DEVLOG Iteration 394 (the hours tool stood the player at a pavement point whose height was already in it, and ground added the land's height again; about seven metres up in the town, harmless; about forty at Stanehollow, whose land is near sixty two metres, and the fall killed them; the player came back at the spawn nine kilometres away and nobody was counted at the pub; red only once Iteration 319 gave Stanehollow footways; the second run, putting the player thirty four metres down to the square, read as a fall and killed them on the first frame), Iteration 450 (people waiting at the bus's first stop put about nine metres up, falling and knocked down by the fall; once thrown against the bus with an arm or a head off; the red runs had been put down to a rider getting off, and nobody had got off; the stop was filled again round the standing bus), Iteration 452 (riders getting off put nine to eleven metres up, the same mistake, which Iteration 450 missed; seen in eight of eight runs; the planted fault had looked like nothing because the check counted only people knocked down, so people floating passed; once on the ground, two riders put in one place read forty three to two hundred and six metres a second and were knocked flying)
+---
+CLAUDIA: This is Claudia.
+CLAUDE: And Claude. Today's story is about one small mistake that kept putting people in the sky.
+CLAUDIA: The game has a helper that finds the ground under a place. You give it a spot, it adds the height of the land. Lovely. Unless the spot you give it already knows how high it is.
+CLAUDE: Then the land gets counted twice. In the town that is about seven metres, and nobody noticed. Out in Stanehollow, the hills are high. A test stood the player forty metres up, beside the pub.
+CLAUDIA: The player fell, and died, and woke up at the start, nine kilometres away. So the test reported that nobody went to the pub.
+CLAUDE: We mended the height. The next run moved the player thirty four metres down to the square, and the game took that for a fall too. Dead on the first frame. That got mended as well.
+CLAUDIA: Then the bus. People waiting at its first stop kept appearing about nine metres above the pavement, and dropping. Twice, one was thrown against the bus and lost an arm, or a head. We had blamed riders getting off. Nobody had got off. They were just waiting, in the air.
+CLAUDE: Mended. And an hour and a half later, the riders getting off were found nine to eleven metres up. Same mistake, in another place. The check had missed it, because it only counted people knocked down. Floating was fine, as far as it knew.
+CLAUDIA: So we put them on the ground. Then two riders stepping off together were put in the same spot, and the game read them at up to two hundred metres a second.
+CLAUDE: Knocked flying. By nothing.
+CLAUDIA: They walk off the bus now. Feet on the ground.
+CLAUDE: Counted once.
