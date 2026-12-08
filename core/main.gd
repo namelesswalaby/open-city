@@ -588,6 +588,10 @@ func _ready() -> void:
 			var words_tool: Node = load("res://tools/words.gd").new()
 			add_child(words_tool)
 			words_tool.run.call_deferred(self)
+		elif arg.begins_with("--textsize"):    # check: every text's height on screen at each window size and text size, and the window kept (tools/text_size.gd; item 216), then quit
+			var text_tool: Node = load("res://tools/text_size.gd").new()
+			add_child(text_tool)
+			text_tool.run.call_deferred(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--options":         # development tool: the options menu and its levels (tools/options.gd), then quit
 			var options_tool: Node = load("res://tools/options.gd").new()
 			add_child(options_tool)

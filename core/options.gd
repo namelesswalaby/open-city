@@ -52,6 +52,16 @@ extends PanelContainer
 ##
 ## A sound joins in by playing on one of the buses in MIX (a mod's sound too: pick the
 ## name that says what it is). `-- --host --options` fails if any sound plays elsewhere.
+##
+## "text_size": how big everything drawn over the game is, on top of its growing with the
+## window (item 216): "small", "normal", "large" or "larger", TEXT_SIZES times what the
+## window gives. It is the root's content scale (project.godot stretches canvas items, so a
+## 1080p screen already draws the 1152x648 layout 1.67 times as big): every menu, card, hint
+## and HUD line grows together and keeps its place. tools/text_size.gd holds the floors.
+##
+## "window": how the game's window opens, "maximized" (as shipped), "fullscreen" or
+## "windowed": as the player last left it, read back at the next start. Only a real play
+## (start(true), with a window) sets or keeps it; a test's window is left as Godot opens it.
 
 const Controls := preload("res://core/controls.gd")
 const Rumble := preload("res://core/rumble.gd")
@@ -62,6 +72,9 @@ const LEAST := -41.0
 const MOST := 6.0
 const PATH := "user://options.cfg"
 const FLASHES := ["full", "soft", "off"]
+const TEXT_SIZES := {"small": 0.92, "normal": 1.0, "large": 1.3, "larger": 1.6}
+const TEXT_NAMES := ["small", "normal", "large", "larger"]
+const WINDOWS := ["windowed", "maximized", "fullscreen"]
 const LABEL_WIDE := 180                  # (the menus' pixel font runs wide: Windows 63)
 const MIX_LABEL_WIDE := 232
 ## [level, its name in the menu, the buses it moves]. start() makes these buses in this
@@ -104,6 +117,10 @@ static var run_toggle := false           # the run key switches running on and o
 static var speed_unit := ""              # the driving HUD's speed: "km/h", "mph", "" = the HUD file's
 static var flashes := "full"             # lightning's flash: "full", "soft", "off" (core/lightning.gd)
 static var play_log := OS.is_debug_build()   # write the play log (core/play_info.gd)
+static var text_size := "normal"         # TEXT_SIZES: how big menus, cards and the HUD are drawn
+static var window := "maximized"         # WINDOWS: how the window opens, as it was last left
+static var fault_text_scale := false     # tools/text_size.gd --textsize-break=scale: the setting is kept but never drawn (as before item 216)
+static var _window_watched := false
 static var writes := 0                   # times the file was written (for tests)
 static var _buses: Dictionary = {}       # bus name -> [group, the level it has with the group at 0]
 
@@ -118,6 +135,8 @@ var _light_box: CheckBox
 var _run_box: CheckBox
 var _mph_box: CheckBox
 var _flash_pick: OptionButton
+var _text_pick: OptionButton             # "Text size" (item 216)
+var _window_pick: OptionButton           # "Window"
 var _log_box: CheckBox
 var _kind_pick: OptionButton
 var show_help: Callable                  # called when "Every control" is pressed
@@ -150,6 +169,8 @@ static func start(use_file: bool) -> void:
 	speed_unit = ""
 	flashes = "full"
 	play_log = OS.is_debug_build()
+	text_size = "normal"
+	window = "maximized"
 	keep = use_file
 	if use_file:
 		var file := ConfigFile.new()
@@ -197,9 +218,17 @@ static func start(use_file: bool) -> void:
 			if not flashes in FLASHES:
 				flashes = "full"
 			play_log = _flag(file, "debug", "play_log", OS.is_debug_build())
+			text_size = _text(file, "look", "text_size", "normal")
+			if not text_size in TEXT_SIZES:
+				text_size = "normal"
+			window = _text(file, "look", "window", "maximized")
+			if not window in WINDOWS:
+				window = "maximized"
 			var text := FileAccess.get_file_as_string(path)
 			if text != "" and not text.ends_with("\n") and OS.get_environment("OC_FILES_FAULT") != "options":     # (the game writes whole lines: one not whole was cut short)
 				print("FILES dropped: options.cfg: its end (the last line is not whole, so it was cut short): what was read is used, the shipped value for the rest")
+			elif not file.has_section_key("debug", "play_log") and Array(file.get_sections()).all(func(s): return s in ["volume", "hints", "howto", "pad", "controls", "hud", "look"]) and OS.get_environment("OC_FILES_FAULT") != "options":     # (save() writes it last: a file cut on a line's end has whole lines but not it; item 216's two settings moved tools/files.py's cut onto one)
+				print("FILES dropped: options.cfg: its end (the last setting the game writes is not there, so it was cut short): what was read is used, the shipped value for the rest")
 			if not _wrong.is_empty() and OS.get_environment("OC_FILES_FAULT") != "options":
 				print("FILES dropped: options.cfg: %d setting(s) of a kind this game does not read, the shipped value used: %s" % [_wrong.size(), ", ".join(_wrong)])
 	Controls.kind_forced = pad_kind
@@ -211,6 +240,15 @@ static func start(use_file: bool) -> void:
 			if not bus_name.begins_with("Radio"):
 				bus(bus_name, row[0], 0.0, null, "Cars" if bus_name in CAR_BUSES else "Effects")
 	_apply()
+	apply_text_size()
+	if keep and DisplayServer.get_name() != "headless":
+		_apply_window()
+		var root := _root()
+		if root != null and not _window_watched:        # (the player maximizes, restores or goes full screen: kept for the next start)
+			_window_watched = true
+			root.size_changed.connect(_window_moved)
+			root.get_tree().create_timer(1.0).timeout.connect(func():         # (said once in the log, for a bug report)
+				print("OPTIONS window: %s asked, %s now, %dx%d, text %s" % [window, window_now(), root.size.x, root.size.y, text_size]))
 
 
 static var _wrong: Array = []          # the settings start() found of the wrong kind (said in the log)
@@ -304,6 +342,8 @@ static func save() -> void:
 	file.set_value("hud", "speed_unit", speed_unit)
 	file.set_value("look", "flashes", flashes)
 	file.set_value("debug", "play_log", play_log)
+	file.set_value("look", "text_size", text_size)
+	file.set_value("look", "window", window)
 	file.save(path)
 	writes += 1
 
@@ -403,6 +443,77 @@ static func set_play_log(on: bool, write: bool = true) -> void:
 static func set_flashes(how: String, write: bool = true) -> void:
 	flashes = how if how in FLASHES else "full"
 	if write:
+		save()
+
+
+static func _root() -> Window:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root if tree != null else null
+
+
+## How many times the text size draws everything, over what the window's size gives.
+static func text_scale(setting: String = "") -> float:
+	return float(TEXT_SIZES.get(setting if setting != "" else text_size, 1.0))
+
+
+## The height in screen pixels a font size is drawn at, with a window of `screen` pixels and
+## a text size setting: the stretch project.godot asks for (canvas items, "expand": the
+## smaller of the two ratios to the base size) times the setting.
+static func text_px(font_size: float, screen: Vector2, setting: String = "") -> float:
+	var base := Vector2(float(ProjectSettings.get_setting("display/window/size/viewport_width", 1152)),
+		float(ProjectSettings.get_setting("display/window/size/viewport_height", 648)))
+	return font_size * minf(screen.x / base.x, screen.y / base.y) * text_scale(setting)
+
+
+static func apply_text_size() -> void:
+	var root := _root()
+	if root != null:
+		root.content_scale_factor = 1.0 if fault_text_scale else text_scale()
+
+
+## The text size: "small", "normal", "large" or "larger".
+static func set_text_size(setting: String, write: bool = true) -> void:
+	text_size = setting if setting in TEXT_SIZES else "normal"
+	apply_text_size()
+	if write:
+		save()
+
+
+## How the window opens: "windowed", "maximized" or "fullscreen"; set now, kept for the next start.
+static func set_window(mode: String, write: bool = true) -> void:
+	window = mode if mode in WINDOWS else "maximized"
+	if keep and DisplayServer.get_name() != "headless":
+		_apply_window()
+	if write:
+		save()
+
+
+static func _apply_window() -> void:
+	var want := DisplayServer.WINDOW_MODE_MAXIMIZED
+	if window == "windowed":
+		want = DisplayServer.WINDOW_MODE_WINDOWED
+	elif window == "fullscreen":
+		want = DisplayServer.WINDOW_MODE_FULLSCREEN
+	if DisplayServer.window_get_mode() != want:
+		DisplayServer.window_set_mode(want)
+
+
+## The window's mode as WINDOWS says it ("" while minimized: that is not kept).
+static func window_now() -> String:
+	match DisplayServer.window_get_mode():
+		DisplayServer.WINDOW_MODE_WINDOWED:
+			return "windowed"
+		DisplayServer.WINDOW_MODE_MAXIMIZED:
+			return "maximized"
+		DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+			return "fullscreen"
+	return ""
+
+
+static func _window_moved() -> void:
+	var now := window_now()
+	if keep and now != "" and now != window:
+		window = now
 		save()
 
 
@@ -547,6 +658,10 @@ func _ready() -> void:
 	_flash_pick.item_selected.connect(func(i: int): set_flashes(FLASHES[i]))
 	flash_row.add_child(_flash_pick)
 	list.add_child(flash_row)
+	_text_pick = _pick_row(list, "Text size", ["Small", "Normal", "Large", "Larger"],
+		func(i: int): set_text_size(TEXT_NAMES[i]))
+	_window_pick = _pick_row(list, "Window", ["Windowed", "Maximized", "Full screen"],
+		func(i: int): set_window(WINDOWS[i]))
 	_log_box = CheckBox.new()
 	_log_box.text = "Play log: a line a second of frames a second and where you are, kept in the game's own folder (F8 marks a moment; F3 shows it on the screen)"
 	_log_box.focus_mode = Control.FOCUS_ALL
@@ -700,8 +815,27 @@ static func as_shipped() -> void:
 	set_speed_unit("", false)
 	set_flashes("full", false)
 	set_play_log(OS.is_debug_build(), false)
+	set_text_size("normal", false)
 	hints_on = true
 	save()
+
+
+## A row of a name and a pick of words; `chosen` is called with the word's place.
+func _pick_row(list: Control, title: String, words: Array, chosen: Callable) -> OptionButton:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = title
+	label.custom_minimum_size.x = LABEL_WIDE
+	row.add_child(label)
+	var pick := OptionButton.new()
+	pick.name = title.replace(" ", "")
+	pick.focus_mode = Control.FOCUS_ALL
+	for word in words:
+		pick.add_item(word)
+	pick.item_selected.connect(chosen)
+	row.add_child(pick)
+	list.add_child(row)
+	return pick
 
 
 ## A heading for a group of settings.
@@ -733,6 +867,11 @@ func refresh() -> void:
 		_mph_box.set_pressed_no_signal(speed_unit == "mph")
 	if _flash_pick != null:
 		_flash_pick.select(FLASHES.find(flashes))
+	if _text_pick != null:
+		_text_pick.select(TEXT_NAMES.find(text_size))
+	if _window_pick != null:
+		var now := window_now() if keep and DisplayServer.get_name() != "headless" else ""
+		_window_pick.select(WINDOWS.find(now if now != "" else window))
 	if _log_box != null:
 		_log_box.set_pressed_no_signal(play_log)
 	if keys_tab != null:

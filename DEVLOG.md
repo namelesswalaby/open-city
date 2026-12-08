@@ -50725,6 +50725,69 @@ on and find a seat"). The cars' benches were only drawn; nothing offered them, a
    and go to the doors before their stop.
 2. A picture of seated riders on the PC (legs on a 0.48 m bench).
 
+## Iteration 419 (2026-12-07 20:05): the window opens maximized and remembers, and a "Text size" from small to larger
+
+*Written by Claudia, on the Mac.*
+
+Item 216: a playtester on a TV-sized screen, "this is hard to read"; walaby: "it spawns small, but you
+can maximize it".
+
+### What changed
+
+- **The window opens maximized** (or full screen, or windowed, as the player last left it). The options
+  file keeps `look/window`; the game sets it at the start and keeps the window's mode whenever the player
+  maximizes, restores or goes full screen (the root's `size_changed`). A "Window" pick in options' Game tab
+  sets it too. Only a real play does this (`Options.start(true)`, with a window): a test's window is left
+  as Godot opens it, which is why it is in `core/options.gd` and not in `project.godot` (there it would
+  have maximized every windowed tool's window too). The log says once what was asked and what it got:
+  `OPTIONS window: maximized asked, maximized now, <w>x<h>, text normal`.
+- **Text size**: small, normal, large, larger (0.92, 1, 1.3, 1.6), kept as `look/text_size`, picked in the
+  Game tab. It is the root's content scale, on top of what the window's size already gives (project.godot
+  stretches canvas items from 1152x648, so a 1080p screen draws everything 1.67 times as big): every menu,
+  card, hint and HUD line grows together and keeps its place. "As shipped" puts it back to normal.
+- **A cut options file is caught on a line's end too**: the two new settings made `tools/files.py`'s cut
+  (half the file) fall exactly after a whole line, and the old test (the last line is not whole) saw
+  nothing. `save()` writes `debug/play_log` last, so a file of the game's own sections without it is now
+  said as cut short. A file with sections the game does not know (a later build's) is left to the "of a
+  kind this game does not read" line, as before.
+- New check `textsize` (`tools/text_size.gd`, `-- --host --textsize`, headless): every Label, Button,
+  field and tab under main (691 of them: the title menu, the how-to-play card, options, the HUD and its
+  hints, the person's card) has its font size read, and its height on screen worked out at 1280x720,
+  1920x1080 and 3840x2160 at each setting. Floors: 12 px everywhere, 13 px at normal and up, 24 px at large
+  and up on 1080p and up (from a sofa). It also checks that the root's scale follows the setting, that a
+  real text on the person's card is drawn 1.30 times as tall at large, and that both settings go through
+  the file and back (with no file: maximized, normal; a word it does not know: the shipped one).
+  In `tools/sweep.json`. A small hook in `core/main.gd` starts it.
+
+### Verified
+
+- `textsize`: PASS. The smallest text is 12 (the title bars' labels). Drawn at: 1280x720 small 12.3,
+  normal 13.3, large 17.3, larger 21.3; 1920x1080 18.4, 20.0, 26.0, 32.0; 3840x2160 36.8, 40.0, 52.0, 64.0.
+- Shown to fail: `--textsize-break=scale` (the setting kept but not drawn, as before this item: every
+  size at 20.0 px on 1080p, under the sofa's 24) FAIL (3); `--textsize-break=small` (a 9-pixel line on the
+  HUD) FAIL on the floor.
+- A windowed `--solo` run: `OPTIONS window: maximized asked, maximized now, 2560x1186` (this Mac's screen
+  less its menu bar).
+- The load check: 383 `DUMP` lines, exit 0. `options`, `solo` (the title), `howto`, `files`: PASS.
+  `files` had failed (`options_cut`: nothing said) before the cut-short mend, as above; `--fault=options`
+  still turns all five options cases red.
+
+### Not verified
+
+- **How large and larger look**: no picture taken. At larger on a 720p window the screen lays out in
+  720x405 of its own pixels: the title window is shrunk to fit (`Ui.keep_fitted`), but the HUD and the
+  options window may crowd or run off. Judged on the PC, or by the playtester.
+- Full screen and windowed by the pick, and the mode kept after the player moves it: only maximized was
+  seen in a window here. Windows' maximize was not tried (the PC).
+- The pixel font at a scale that is not a whole number (1.67 at normal on 1080p already was) may look soft.
+- `ui` and `menulook` (windowed tools) not rerun: a test run's scale is unchanged (normal, 1.0), so they
+  should be untouched; the sweep runs them.
+
+### Backlog
+
+1. A picture of the title, the how-to-play card and the HUD at large and larger, 1080p and 720p, on the PC.
+2. If larger crowds the HUD at 720p, a cap on the scale by the window's height.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
