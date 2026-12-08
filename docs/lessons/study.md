@@ -173,3 +173,15 @@ Rulers: a standing person 1.8 m; a board about 0.8 m long; a kerb about ankle hi
 9. **D-5, D-7: the views are mostly closed by something else.** Town streets end at 200 to 500 m in the city games; the western closes nearly every view by a crest or trees at 50 to 150 m and keeps long clear views for overlooks, with weather (rain 50 to 200 m, fog 10 to 20 m) pulling the view in further. Haze changes colour with the hour and the weather in all of them (green at night, orange at dusk, grey in rain).
 
 **Still wanted, as clips named for their question:** J-8, B-5 and B-7, and a D clip cut every half second (D-2, D-4, D-5) to time a pop; none of the 464 sheets can show one. And no S-1 to S-9 skating clip has come in yet: section 7's "Found" column is still empty.
+
+## 9. What the third recordings gave (Windows 160, 2026-12-08)
+
+*Read by Claude on the PC from the contact sheets only; neither game's folder nor the capture folder was opened, and no frame or sheet is in the repository.*
+
+**What was read.** The index now holds thirteen clips, 514 sheets, every one "unnamed". The 50 sheets new since section 8 are all one clip, *clip I*, about 22 minutes, and it is **neither studied game: it is our own game** (v0.405, the build of the evening before), played with the desktop and a call beside it. Seven of its sheets were looked at (the start, the night motorway at 4:35 to 5:29 and 9:22 to 10:17, the metro train's inside at 2:08 and 15:37, a town street on foot at 17:38 to 18:04, the bus in town at 19:24 to 19:38, and the end); the rest were not opened, since a sheet of our own game answers no question in sections 1 to 4 or 7. The call's picture is not described.
+
+**So no "Found" cell above changes.** J-1 to J-9, B-1 to B-7, D-1 to D-7, S-1 to S-9 stand as sections 6 and 8 left them, and numbers.txt (S1 to S5) is the same file section 6 read. **Unnamed, and matched to no question:** clip I, all 50 sheets.
+
+**For comparison only, our own build as clip I shows it** [estimated, from small frames]: town junctions carry striped crossings on their arms with a stop line before them, as the later games do (J-3; clip I 19:32.2, 19:33.0); the night motorway's lamps on tall posts read as points some hundreds of metres ahead and the far city as a band of lit points at the horizon, as in the older game (D-6; clip I 4:59.2, 5:14.2, 9:57.5); a town street on foot is seen along to towers several hundred metres off without the view closing (D-7; clip I 17:59.0, 18:02.0). Whether its corners are now round (J-1) cannot be told at this size.
+
+**Still wanted, as clips named for their question and of the two games:** J-8, B-5, B-7, a D clip cut every half second (D-2, D-4, D-5), and the skating clips S-1 to S-9. The shot list at the top of this file still holds.

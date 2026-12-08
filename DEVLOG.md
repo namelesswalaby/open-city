@@ -54383,6 +54383,19 @@ walaby, 2026-12-08: photo mode hides the HUD, so his photos of graphical faults 
 
 **Backlog**: unchanged, apart from item 264 done.
 
+## Windows 160 (2026-12-08 07:58): the third recordings are our own game, and answer no study question
+*Written by Claude, on the PC.*
+
+Item 14 (the PC's watcher, 2026-12-08 02:02: 50 new contact sheets to read against `docs/lessons/study.md`).
+
+**What changed.** `docs/lessons/study.md` gains section 9. The 50 new sheets are all one clip, and it is **our own game** (v0.405) played with the desktop and a call beside it, not either studied game; so no "Found" cell moves, and the clip is listed under "unnamed". Section 9 notes, for comparison only, what our build shows against three rows: striped crossings with a stop line before them at town junctions (J-3, as the later games), lamps and the far city as points at night (D-6), a town street seen along for several hundred metres (D-7). The call's picture is not described; no clip's or file's name, no folder, no frame or sheet is in the repository.
+
+**What was verified.** Seven of the 50 sheets were looked at (start, night motorway twice, metro train twice, town on foot, bus in town, end): every one is our own game. numbers.txt is unchanged from what section 6 read (S1 to S5 stand).
+
+**What was not verified.** The other 43 sheets of the clip were not opened: the seven span its whole length and showed nothing but our game, but a short stretch of another game inside it would have been missed. Whether our corners are round now (J-1) cannot be told at the sheets' size. No code changed, so no check was run.
+
+**Backlog.** Still wanted from walaby, as clips of the two games named for their question: J-8, B-5, B-7, a D clip cut every half second (D-2, D-4, D-5), and the skating clips S-1 to S-9. The watcher could leave clips of our own game out of the study's index.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
