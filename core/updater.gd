@@ -103,11 +103,13 @@ func _run() -> void:
 	if newest == have:
 		_end("newest", "this is the newest version")
 		return
-	_show_panel()
-	_tell("fetching", "Looking at what changed ...")
+	# The newer one's number first, so the box says "0.397 to 0.405" from its first frame (item 219).
 	var project: Array = await _ask("%s/%s/%s/project.godot" % [_raw, repo, newest], "", [], 15.0)
 	var found: RegExMatch = RegEx.create_from_string("(?m)^config/version=\"([^\"]*)\"").search((project[1] as PackedByteArray).get_string_from_utf8()) if project[0] == 200 else null
 	_newest_version = found.get_string(1) if found != null else ""
+	_log("fetching version %s (commit %s) over %s (commit %s)" % [_newest_version if _newest_version != "" else "?", newest.left(7), _version(), have.left(7)])
+	_show_panel()
+	_tell("fetching", "Looking at what changed ...")
 	DirAccess.make_dir_recursive_absolute(_stage(""))
 	var changed: Array = []      # paths to put in place
 	var gone: Array = []         # paths to take away
@@ -419,11 +421,13 @@ func _caption() -> void:
 	var scene := get_tree().current_scene
 	var label = scene.get("edition_label") if scene != null else null
 	if label is Label and is_instance_valid(label) and state in ["asking", "newest", "offline", "failed"]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # (a long line wraps inside the title's window, never widens it past the screen: item 219)
 		label.text = "v%s: %s" % [_version(), said]
 
 
 func _process(_delta: float) -> void:
 	if _panel != null:
+		_fit_panel()
 		_panel.queue_redraw()
 	if state != "off" and Engine.get_process_frames() % 30 == 0:
 		_caption()
@@ -456,6 +460,8 @@ var NAVY := MenuTheme.colour("title_from", Color8(0, 0, 128))
 var FOLDER := MenuTheme.colour("updater_folder", Color8(200, 160, 40))
 var FOLDER_LIGHT := MenuTheme.colour("updater_folder_light", Color8(250, 215, 90))
 const BOX := Vector2(430, 214)
+const BOX_MARGIN := 12.0      # from the screen's edges
+const LINE_LEAST := 9         # a line shrinks to this font size before it is trimmed
 
 
 func _show_panel() -> void:
@@ -474,6 +480,24 @@ func _show_panel() -> void:
 	_panel.draw.connect(_draw_box)
 	_panel.gui_input.connect(_box_input)
 	back.add_child(_panel)
+	_fit_panel()
+
+
+## The box, centred and shrunk to the screen when the screen is smaller than it (a small window,
+## the largest text size): every line of it is always on the screen (item 219).
+func _fit_panel() -> void:
+	var screen: Vector2 = (_panel.get_parent() as Control).size
+	if screen.x <= 0.0 or screen.y <= 0.0:
+		screen = _panel.get_viewport_rect().size
+	var s := box_scale(screen)
+	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_panel.scale = Vector2(s, s)
+	_panel.position = ((screen - BOX * s) * 0.5).floor()
+
+
+static func box_scale(screen: Vector2) -> float:
+	var room := screen - Vector2(BOX_MARGIN, BOX_MARGIN) * 2.0
+	return clampf(minf(room.x / BOX.x, room.y / BOX.y), 0.25, 1.0)
 
 
 func _hide_panel() -> void:
@@ -496,9 +520,32 @@ func _bevel(r: Rect2, sunk: bool = false) -> void:
 		_panel.draw_line(r.position + Vector2(r.size.x - 1, 1), r.end - Vector2(1, 1), SHADE, 1.0)
 
 
-func _words(at: Vector2, text: String, colour: Variant = null, size: int = 13) -> void:
+func _words(at: Vector2, text: String, colour: Variant = null, size: int = 13, room: float = -1.0, from_left: bool = false) -> void:
 	colour = DARK if colour == null else colour
-	_panel.draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, BOX.x - at.x - 12, size, colour)
+	var fitted := fit_line(text, BOX.x - at.x - 12.0 if room < 0.0 else room, size, from_left)
+	_panel.draw_string(ThemeDB.fallback_font, at, fitted[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fitted[1], colour)
+
+
+## [text, font size] that fit `room` pixels: the size shrinks first (to LINE_LEAST), then the text is
+## trimmed with "..." (from the left for a path, whose end is what tells files apart). Item 219.
+static func fit_line(text: String, room: float, size: int = 13, from_left: bool = false) -> Array:
+	var font := ThemeDB.fallback_font
+	var wide := func(t: String, sz: int) -> float: return font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	while size > LINE_LEAST and wide.call(text, size) > room:
+		size -= 1
+	if text == "" or wide.call(text, size) <= room or OS.get_cmdline_user_args().has("--box-break"):
+		return [text, size]
+	var cut := text
+	while cut.length() > 1 and wide.call(("..." + cut) if from_left else (cut + "..."), size) > room:
+		cut = cut.substr(1) if from_left else cut.left(cut.length() - 1)
+	return [("..." + cut) if from_left else (cut + "..."), size]
+
+
+## The box's title: which version this is and which it is fetching.
+func box_title() -> String:
+	if _newest_version != "":
+		return "Open City: version %s to %s" % [_version(), _newest_version]
+	return "Open City: a newer version than %s" % _version()
 
 
 func _folder(at: Vector2) -> void:
@@ -515,7 +562,7 @@ func _cancel_rect() -> Rect2:
 func _draw_box() -> void:
 	_bevel(Rect2(Vector2.ZERO, BOX))
 	_panel.draw_rect(Rect2(3, 3, BOX.x - 6, 20), NAVY)
-	_words(Vector2(8, 18), "Open City: a newer version", LIGHT)
+	_words(Vector2(8, 18), box_title(), LIGHT, 13, BOX.x - 8.0 - 28.0)      # (short of the close button)
 	_bevel(Rect2(BOX.x - 22, 5, 16, 15))
 	_panel.draw_line(Vector2(BOX.x - 18, 9), Vector2(BOX.x - 11, 16), DARK, 1.5)
 	_panel.draw_line(Vector2(BOX.x - 11, 9), Vector2(BOX.x - 18, 16), DARK, 1.5)
@@ -530,7 +577,7 @@ func _draw_box() -> void:
 		for i in 3:
 			_panel.draw_line(sheet + Vector2(3, 5 + i * 4), sheet + Vector2(11, 5 + i * 4), SHADE, 1.0)
 	_words(Vector2(16, 88), said)
-	_words(Vector2(16, 108), _doing)
+	_words(Vector2(16, 108), _doing, null, 13, -1.0, true)
 	# The bar: a sunk trough filled with blocks.
 	var trough := Rect2(16, 120, BOX.x - 32, 20)
 	_bevel(trough, true)
@@ -540,7 +587,7 @@ func _draw_box() -> void:
 	var blocks := int((trough.size.x - 4) / 12.0)
 	for i in int(round(share * blocks)):
 		_panel.draw_rect(Rect2(trough.position + Vector2(3 + i * 12, 3), Vector2(10, 14)), NAVY)
-	_words(Vector2(16, 160), "Version %s  ->  %s" % [_version(), _newest_version if _newest_version != "" else "newer"])
+	_words(Vector2(16, 160), "Version %s  ->  %s" % [_version(), _newest_version if _newest_version != "" else "a newer one"], null, 13, _cancel_rect().position.x - 16.0 - 8.0)
 	var c := _cancel_rect()
 	_bevel(c, _cancelled)
 	_words(c.position + Vector2(18, 17), "Cancel", SHADE if state != "fetching" else DARK)

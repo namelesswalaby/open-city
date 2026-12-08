@@ -52061,6 +52061,67 @@ station with `"order": "shuffle"`.
 
 Unchanged.
 
+## Windows 149 (2026-12-07 21:56): the updater's box fits any screen, and says "0.438 to 0.439" (item 219)
+
+*Written by Claude, on the PC.*
+
+A playtester, starting the game, 2026-12-07 evening: "I can't read the bottom window because it's covered
+up"; asked which, "Open City and newer version". Two windows were meant: the title screen's ("Open City")
+and the updater's box ("Open City: a newer version"), whose title named no version at all.
+
+### What changed
+
+- **The box says both numbers** (`core/updater.gd`). The newer version's `project.godot` is now read before
+  the box opens, so its title reads "Open City: version 0.438 to 0.439" from the first frame (or "a newer
+  version than 0.438" when that one file cannot be had); the line under the bar says the same.
+  `update.log` gains a line: "fetching version X (commit ...) over Y (commit ...)".
+- **Every line fits the box.** Each line used to be drawn at size 13 whatever its length, so a long
+  file path or the "could not be fetched" line ran out under the box's edge. Now a line shrinks (to
+  size 9) and then is cut with "...": from the left for a file path, whose end is what tells files
+  apart. The title stops short of the close button, and the versions line short of Cancel.
+- **The box fits the screen.** It is placed and scaled every frame, centred, and shrunk if the screen
+  (after the stretch and the text size setting) is smaller than it plus a 12 px margin. Under
+  `project.godot`'s stretch (canvas items, expand) that never happens at a size anyone plays at (the
+  pictures below are all at scale 1), but nothing now lets its bottom go off the screen.
+- **The title screen's caption wraps.** The updater writes how its looking went under the title
+  ("v0.438: GitHub could not be reached: this may not be the newest version"). That label did not wrap,
+  so a long line widened the title window and `Ui.keep_fitted` shrank the whole window to make room.
+  It now wraps inside the window.
+- **A check, `updaterbox`** (`tools/updater_box.gd`, in `tools/sweep.json`): the title names both
+  versions; six of the longest lines the box can show each fit the room they are drawn in, measured
+  with the font they are drawn with; a cut path keeps its end; the box fits 26 screens inside its
+  margin (six window sizes from 640x360 to a 3840x2160 TV, at each of the four text sizes, and two
+  smaller still). Run with a window and `-- --pictures=<folder>`, it draws the real box half way through
+  a fetch at four sizes and saves them.
+
+### Verified
+
+- `python tools/check.py updaterbox load`: `UPDATERBOX: PASS` (3 s); `LOAD: PASS (383 lines match ^DUMP,
+  exit 0)`.
+- Shown to fail: `--break=updaterbox` (lines are no longer cut) gives `UPDATERBOX: FAIL (a file fits its
+  402 px (551 px at size 9))`. Its first version passed broken too: the test path fitted at size 9 with no
+  cut, so the break changed nothing. The path was lengthened until it must be cut.
+- With a window, `-- --pictures=.test/upd219`: the box at 1366x768 (text sizes normal and larger),
+  640x360 (larger) and 1920x1080 (large). Every line is inside the box and the box is whole on the
+  screen in all four; the title reads "Open City: version 0.438 to 0.999" (the check's made-up newer
+  number); the long path is cut to "...wn_mod_with_a_long_name/blocks/.../and_a_longer_file_name.tscn".
+
+### Not verified
+
+- **`tools/updater_test.ps1` was not run** (a real update against `tools/updater_server.py`, with a
+  window): the tool list refused PowerShell for it this session. It is owed: it would show the box
+  with a real fetch, and that the version read before the box opens does not break the update's
+  other cases. The change to `_run()` only moves the one `project.godot` request ahead of
+  `_show_panel()`; nothing else in the fetch changed.
+- The playtester's own screen: what size and text size it had is not known. If the bottom they could not
+  read was the game window itself running under the Windows taskbar (a window bigger than the screen),
+  this does not mend that; the game opens maximized from the options (`core/options.gd`), which a
+  maximized window keeps clear of the taskbar.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

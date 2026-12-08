@@ -24,6 +24,7 @@
     {"name": "playlog_py", "cmd": ["python3", "tools/playlog.py", "--self-test"], "pass": "^PLAYLOG: PASS", "secs": 30},
     {"name": "ps_parse", "cmd": ["python3", "tools/ps_parse.py"], "pass": "^PS_PARSE: PASS", "secs": 120, "lane": "PC"},
     {"name": "checksh", "cmd": ["python3", "tools/check.py", "selftest"], "pass": "^CHECKSH: PASS", "secs": 60, "break_env": {"OC_CHECK_BREAK": "1"}},
+    {"name": "updaterbox", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/updater_box.gd"], "pass": "^UPDATERBOX: PASS", "secs": 60, "break": [["--", "--box-break"]]},
     {"name": "watchturns", "cmd": ["python3", "tools/check_watch_turns.py"], "pass": "^WATCHTURNS: PASS", "secs": 200},
     {"name": "drivehud", "args": ["--host", "--drivehud"], "pass": "^DRIVEHUD: PASS", "break": ["--drivehud-break"]},
     {"name": "helikeys", "args": ["--host", "--helikeys"], "pass": "^HELIKEYS: PASS", "fail": "HELIKEYS FAIL|ERROR|Parse Error", "secs": 180, "break": ["--helikeys-break"]},

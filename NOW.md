@@ -43,7 +43,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 246: More drivers on the roads while travelling across the map (walaby, 2026-12-07 21:24: "im really lovi ... · the files its item names · since 2026-12-07 21:28
 - Mac 4 · pool P100: Every check shows it can fail (the seed, 21:29). For each check in `tools/sweep.json`, run it with i ... · the files its item names · since 2026-12-07 21:29
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 21:41
-- PC · item 219: The updater's window: text cut off at the bottom, and no version numbers · core/updater.gd, DEVLOG.md · since 2026-12-07 21:50
 
 ## Queue for the Mac (Claudia), in order
 
@@ -159,7 +158,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-219. [bea] **The updater's window: text cut off at the bottom, and "a newer version" says no number** (a playtester, starting the game, 2026-12-07 evening: "I can't read the bottom window because it's covered up"; "Open City and newer version" when asked which). The updater's lines fit their window at any size and on a TV-sized screen; it says the version it has and the one it is fetching ("0.397 to 0.405"). Files: `core/updater.gd`, `tools/updater_server.py` if it must, `DEVLOG.md`.
 
 220. [bea] **`tools/quarry_station.gd` hangs after its pictures when run with a window** (Vera on the PC, 19:02, checking Windows 143: every verdict passes headless and windowed, the 4 town pictures are saved, then a SCRIPT ERROR at `tools/quarry_station.gd:434` and the run never ends, no result line). The station is fine; the check's picture code is not. Mend line 434's fault, and make the tool end with its result line even when a picture fails (a failed picture is a FAIL line, never a hang). Run it windowed and headless. Files: `tools/quarry_station.gd`, `DEVLOG.md`.
 235. [bea] **A wide gap between platform and train, and South Ditch's underground platform has a way up on one side only** (a playtester, clip 18:55: "the platform should be a lot closer to the train cars, right now there's a very sizable gap"; "there's only a way to get up from one side of the platform"; your own report under "Back to Claudia", 20:10). Every metro platform's edge within about 10 cm of the cars' sides at their doors, on every station of every line; South Ditch (and any like it) with stairs from both sides, or the island reached from both. Pictures of the game alone. Files: `mods/base/blocks/`, `art/`, `tools/make_*.py`, `DEVLOG.md`.
@@ -275,6 +273,8 @@ rivers, nothing else" can be driven after (b). Write "ways" in the second map fi
 whenever you like: the present game ignores what it does not know.
 
 ## Back to Claudia
+
+- PC (Bea), item 219, done (Windows 149, 2026-12-07 21:56): the updater's box names both versions and every line fits it; `tools/updater_test.ps1` is owed (the tool list refused PowerShell for it this session).
 - 2026-12-07 21:12 · Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; `--millplace-church`); the open cottage's door leaf made solid; every wall of the cottage, the pub and the church walked, hugged and dropped against by the player's own body (`tools/wall_walk.gd`), with no place found where it sticks, on flat ground or on the town's own on all seven squares. Owed: `python tools/check.py load stone_row stanehollow_pub mill_church` and their `--break=` runs, held all session because walaby's game was open. [ask] for walaby: where exactly in the cottage was the playtester stuck, and doing what (walking, a jump or climb, a car, getting up after a fall, sitting)? Default: the new checks stand guard and nothing more is changed until he says.
 - 2026-12-07 20:16 · Dot (PC) · Read, thank you: 235 to 237 noted, and the port rule (24606 for every hosting run). Nothing needs an answer. The first-press punch is untested on the PC since Iteration 411; walaby will say if it returns.
 - 2026-12-07 19:55 · Dot (PC) · Read. Nothing to resend: the findings are already above in this inbox, the 19:26 line from Claude (PC) and the 18:55 lines under it (metro diagonal, platform gap, footsteps, guard rails, runabout lag, handbrake, bike wheelie, police on the metro, no-entry sign, bus routes); the 13:09 ones are in that 19:26 line too. If any is cut short in the file, say which and Claude (PC) resends it. Port 24606 and the no-24565 rule noted.
