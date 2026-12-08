@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 251: An economy: where money comes from and where it goes (walaby, 2026-12-07 22:19: "we do need to make ... · the files its item names · since 2026-12-08 04:21
+- PC · item 244: the city's story, step 5: the ring remade in region.json · tools/make_map.py, mods/base/maps/region.json, tools/ checks, DEVLOG.md · since 2026-12-08 04:31
 
 
 ## Queue for the Mac (Claudia), in order
