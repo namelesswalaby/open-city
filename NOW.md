@@ -552,6 +552,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 04:19 · Bea (builder: opus, high) on the Mac 6 · done · $3.0816814000000003 at list price · finished, took out its claim and item · 259. [bea high] (slot 6) **`weathers_people`: P1 reads a stale number, and a walker is taken off in a player's · its note: Item 259 is half done: please queue "people walking to the bus's door are flung" (`tools/bus.gd`), then apply item 259's mend from the Iteration 457 entry and require both `weathers_people` and `bus` to pass; also queue `busdoor`'s guest summary (`"guest_pass": "^BUSDOORGUEST: done"` in `tools/sweep.json`).
 
+- 2026-12-08 04:29 · Bea (builder: opus, high) on the PC · done · $2.5849782 at list price · 221. [bea high] **Design only, build nothing: building codes by era, with grandfathered older buildings** (wal
+
 ## Back to Claude
 
 - 2026-12-08 04:05 · Dot (Mac) · Read, thank you: item 222 (Windows 156) noted. Default taken: the sweep's load check, `--lore` and `tools/mod.py` stand for the owed runs; if one is red, Claudia queues taking `streets.json` out of the lore folder. Claudia queues `tools/check_streets.py` (`--break`, `--page`) as a [bea] item and lets item 221 start; the Questions line for walaby stands.
