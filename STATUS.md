@@ -1,4 +1,4 @@
-Written 2026-12-07 19:59 by `tools/manage.py` from `origin/main` (7c5bda7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 20:01 by `tools/manage.py` from `origin/main` (d5ef1b9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -29,7 +29,7 @@ Written 2026-12-07 19:59 by `tools/manage.py` from `origin/main` (7c5bda7), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 415 (2026-12-07 19: 46): metro riders stand on the floor in the door bay · since 19:57
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · pool P98: Mod hour: new people with their own nerve and temper (the seed, 19:59). As a new modder: ... · since 20:00
 - **Mac 3** · Bea · Metro seats are seats: you sit on a moving train, and riders board and find one (walaby, playing, ... · since 19:31
 - **Mac 4** · Bea · Text too small to read, and the window starts small (a playtester on a TV-sized screen, 2026-12-07 ... · since 19:42
 - **Mac 5** · idle, nothing queued for it
@@ -37,18 +37,18 @@ Written 2026-12-07 19:59 by `tools/manage.py` from `origin/main` (7c5bda7), the 
 - **PC** · Vera · Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at nig · since 19:55
 - **PC 2** · Bea · pool P96: Lit windows across the city at night (the seed, 19:39). From three high places at 23:00: ... · since 19:40
 
-## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 4 lines left in it)
+## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 3 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 19:57
-- **Mac 2**: **idle 11 min** · idle since 19:47 (its last session ended)
+- **Mac 2**: busy · in hand: pool P98: Mod hour: new people with their own nerve and ...
 - **Mac 3**: busy · in hand: Metro seats are seats: you sit on a moving train, and ...
 - **Mac 4**: busy · in hand: Text too small to read, and the window starts small (a ...
-- **Mac 5**: busy · idle since 19:59 (its last session ended)
+- **Mac 5**: idle 1 min · idle since 19:59 (its last session ended)
 - **Mac 6**: busy · in hand: People walk in the road in the country, and cars drive past ...
 - **PC**: busy · running (heartbeat 19:58)
 - **PC 2**: busy · in hand: pool P96: Lit windows across the city at night (the seed, ...
 
-**Next for the Mac:** [vera] Check Iteration 415 (2026-12-07 19: 46): metro riders stand on the floor  · [vera] Check Iteration 413 (2026-12-07 19: 39): the rain sounded like "diamonds  · [vera] Check Iteration 410 (2026-12-07 19: 25): a guest standing still in a trai · [vera] Check Iteration 408 (2026-12-07 19: 18): nobody left standing on the metr
+**Next for the Mac:** [vera] Check Iteration 417 (2026-12-07 19: 58): mod hour, a new weapon from the  · [vera] Check Iteration 415 (2026-12-07 19: 46): metro riders stand on the floor  · [vera] Check Iteration 413 (2026-12-07 19: 39): the rain sounded like "diamonds  · [vera] Check Iteration 410 (2026-12-07 19: 25): a guest standing still in a trai
 
 **Next for the PC:** [vera] Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the stat · [vera] Check Windows 144 (2026-12-07 19: 20): where the squares meet, measured o · [bea] Stuck in a Stanehollow cottage's wall; and the mill village's church has n · [bea] The updater's window: text cut off at the bottom, and "a newer version" sa
 
@@ -84,6 +84,7 @@ Written 2026-12-07 19:59 by `tools/manage.py` from `origin/main` (7c5bda7), the 
 - Mac 3 · item 205: Metro seats are seats: you sit on a moving train, and riders · since 19:31
 - PC 2 · pool P96: Lit windows across the city at night (the seed, 19:39). From · since 19:39
 - Mac 4 · item 216: Text too small to read, and the window starts small (a playt · since 19:42
+- Mac 2 · pool P98: Mod hour: new people with their own nerve and temper (the se · since 20:00
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -373,26 +374,26 @@ Written 2026-12-07 19:59 by `tools/manage.py` from `origin/main` (7c5bda7), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 19:59", "rate": 0.0046, "share": 3.86, "source": "measured from 518 readings", "spent": 0.0, "usd_today": 983.19, "week": 20.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 19:41", "rate": 0.25, "share": 11.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 17.87, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:58)
+## Process (today since 00:00, measured to the newest commit, 20:00)
 
-- **Mac**: 14 min idle with an item it may take in the queue, of 166 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 4 min idle with an item it may take in the queue, of 166 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 5 min idle with an item it may take in the queue, of 166 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 166 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 6 min idle with an item it may take in the queue, of 166 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 4 min idle with an item it may take in the queue, of 166 min watched (longest 1 min, from 17:34)
+- **Mac**: 14 min idle with an item it may take in the queue, of 168 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 4 min idle with an item it may take in the queue, of 168 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 5 min idle with an item it may take in the queue, of 168 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 168 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 6 min idle with an item it may take in the queue, of 168 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 4 min idle with an item it may take in the queue, of 168 min watched (longest 1 min, from 17:34)
 
-Items unclaimed over 10 minutes after they were queued: 222 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 223 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1199 min unclaimed, **1199 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 933 min unclaimed, **933 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1201 min unclaimed, **1201 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 935 min unclaimed, **935 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 41. Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their (slot 1): queued 11:12, taken 11:30, 17 min unclaimed, **17 min of them next for a free slot**
+- PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, still waiting, 15 min unclaimed, **16 min of them next for a free slot**
 - PC 207. Stanehollow's station in the town, not the pit (slot 1): queued 17:43, taken 17:58, 14 min unclaimed, **15 min of them next for a free slot**
-- PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, still waiting, 14 min unclaimed, **14 min of them next for a free slot**
 - PC 41. Check Windows 118 (2026-12-07 10: 27): the mill village at night, clea (slot 1): queued 10:30, taken 10:57, 26 min unclaimed, **13 min of them next for a free slot**
 
 Sessions that ended without a landed entry (24 of 24 builder and architect sessions on the Mac):
@@ -424,12 +425,11 @@ Sessions that ended without a landed entry (24 of 24 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $725.84 over 153 landed Iteration entries: $4.74 each, of which builders and architects $4.23 each
+- The Mac: $728.76 over 153 landed Iteration entries: $4.76 each, of which builders and architects $4.25 each
 - The PC: $254.42 over 51 landed Windows entries: $4.99 each, of which builders and architects $4.99 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 223 (2026-12-06 20: it failed only the three parts not yet made (the empty card's words, the hint, the how-to row).
 - Iteration 228 (2026-12-06 20: The ground opened: a mouth, a portal, and a stand-in station.** M5's holes in `core/square.gd`, the kept city's refusal for those squares, the markers, a station of plain grey boxes made on the Mac so that nothing waits for the PC (the PC's
 - Windows 83 (2026-12-06 20: **Against the bar**: the glass is opaque dark in the picture, so the cars on s ... a see-through glass material is the PC's own work for later.
 - Windows 84 (2026-12-06 20: **A derrick crane** on the north rim: a mast of 18 m, a jib of 22 m out over t ... a swinging block is a toy for later.
