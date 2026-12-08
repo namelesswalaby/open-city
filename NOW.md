@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · item 232: Walk to a place picked on the map, not teleport there (a playtester, clip 13:09: "I don't want to te ... · the files its item names · since 2026-12-07 20:27
 - PC · item 218: Stuck in a Stanehollow cottage's wall; the mill village's church has no inside · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 20:30
 - Mac 2 · item 230: Bus routes are not on the map, and E at a bus door steals the bus (a playtester, clip 18:55: "you ca ... · the files its item names · since 2026-12-07 20:32
+- Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:38
 
 ## Queue for the Mac (Claudia), in order
 
