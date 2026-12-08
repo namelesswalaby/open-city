@@ -643,6 +643,12 @@ def budget(now, rows, readings):
     week0 = reset - dt.timedelta(days=float(BUDGET.get("period_days", 7)))
     if BUDGET.get("week_start"):   # a limit that started over mid-week (2026-12-07 13:00: 99% to 3%): nothing before it counts
         week0 = max(week0, dt.datetime.strptime(BUDGET["week_start"], NOW_FMT))
+    # walaby gets free resets now and then ("I get promo extra and free resets all the time"): a reading that falls
+    # by RESET_DROP points or more from the one before is a reset, and the week is counted from that reading on
+    seen = [(t, a) for t, a, f in readings if t >= week0 and t <= now]
+    for (t0, a0), (t1, a1) in zip(seen, seen[1:]):
+        if a0 - a1 >= float(BUDGET.get("reset_drop", 20)):
+            week0 = max(week0, t1)
     day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
     reserve = float(BUDGET.get("reserve_pct", 10))
     guess = BUDGET.get("guess_pct_per_usd", {"all": 0.1, "fable": 0.25})
@@ -2012,6 +2018,8 @@ def selftest():
     mid = budget(dt.datetime(2026, 12, 7, 21, 0), [], [(dt.datetime(2026, 12, 7, 11, 0), 99.0, 9.0), (dt.datetime(2026, 12, 7, 13, 30), 3.0, 2.0), (dt.datetime(2026, 12, 7, 20, 30), 23.0, 2.0)])
     check("a limit that started over mid-week: the readings before it do not count, today's spend is from the restart", abs(mid["all"]["spent"] - 20.0) < 0.5 and mid["all"]["week"] == 23.0)
     del BUDGET["week_start"]
+    auto = budget(dt.datetime(2026, 12, 7, 21, 0), [], [(dt.datetime(2026, 12, 7, 11, 0), 99.0, 9.0), (dt.datetime(2026, 12, 7, 13, 30), 3.0, 2.0), (dt.datetime(2026, 12, 7, 20, 30), 23.0, 2.0)])
+    check("a free reset is found by itself (a reading 20 points under the one before): the week counts from it", abs(auto["all"]["spent"] - 20.0) < 0.5)
     def status(a_spent, a_share, f_spent, f_share, day="2026-12-06", week=50.0):
         return "<!-- budget %s -->" % json.dumps({"day": day, "all": {"spent": a_spent, "share": a_share, "week": week}, "fable": {"spent": f_spent, "share": f_share}})
     BUDGET.pop("off", None)   # the checks below are of the gate itself, whatever roles.json says today

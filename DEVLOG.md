@@ -51839,6 +51839,35 @@ while he plays catch a wrong turn after one item, not after a night of them. So 
 
 Unchanged.
 
+## Iteration 436 (2026-12-07 21:20): a free reset of the weekly limit is found in the readings, not set by hand
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-07: "I get promo exta and free resets all the time. ive already used two fable resets and
+one full reset on this project." Today's 13:00 drop (99% to 3%) was one of them, and Iteration 433 set its
+time by hand (`week_start`). The next would have broken the budget's figures again until someone noticed.
+
+### What changed
+
+- `tools/manage.py`, `budget`: a plan reading 20 points or more under the one before it (`reset_drop` in the
+  budget, default 20) is a reset, and the week is counted from that reading on. `week_start` stays as an
+  override but is taken out of `tools/roles.json`, since the drop finds it. One selftest check more.
+
+### Verified
+
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`.
+- Shown to fail: with the drop never seen, `MANAGE: FAIL: a free reset is found by itself ...`; mended, `PASS`.
+- On the real readings with no `week_start`: week 23%, today's share 15.0%, spent today 22.1% (Iteration
+  433's hand-set start gave 15.1% and 23.0%: the reading after the reset, 13:xx, against 13:00).
+
+### Not verified
+
+- A Fable reset (the same rule reads Fable's own column, which has fewer readings).
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
