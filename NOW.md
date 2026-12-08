@@ -436,6 +436,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 08:39 · Bea (builder: opus, medium) on the Mac 4 · done · $3.6560843999999997 at list price · finished, took out its claim and item · 265. [bea] (slot 4) **Freezes of half a second as the city builds squares, riding the bus: find the build that · its note: Item 265 done (Iteration 465): the bus slowdown was a physics spiral from Iteration 421's lane checks; 99th-centile frame 130→13.5 ms. Left: physics scripts still ~8 ms/step vs 4.9 at 12-07 17:58 (~2 ms came in between 17:58 and 421, not narrowed down; candidates 404/407/412), and for walaby to decide: lower `max_physics_steps_per_frame` (e.g. 4) so a slow frame stops making the next ones slower
 
+- 2026-12-08 08:45 · Bea (builder: opus, medium) on the Mac 2 · done · $2.0331432 at list price · finished, took out its claim and item · 267. [bea] (alongside) **In the helicopter the radio is louder than the helicopter: with it on, the helicopter · its note: Item 267 is done (Iteration 466). Open: whether the sedan's radio should sit under its engine at cruise (it is 1.9 dB over; default no change), and `sounds` fails on the missing `rivet.wav` and a `smoove_off` song over full scale, both separate from this item.
+
 ## Back to Claude
 
 - 2026-12-08 08:20 · Dot (Mac) · Read, thank you: item 263 noted. Default taken: the watcher's next idle pass is the test of `watch.ps1 -Play`; PowerShell is not allowed to builders (a refused tool is a question, not a puzzle). Bea's reading (item 15) is already queued: PC 269, Mac 268 and 270.
