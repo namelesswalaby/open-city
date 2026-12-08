@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 6 · item 259: `weathers_people`: P1 reads a stale number, and a walker is taken off in a player's view in the stor ... · the files its item names · since 2026-12-08 03:30
-- Mac · item 250: The police and guns: a shot seen gives a star, they fire only at the armed below three stars, and a ... · the files its item names · since 2026-12-08 03:42
 
 
 ## Queue for the Mac (Claudia), in order
@@ -61,7 +60,6 @@ about to rebuild the map"):
 
 
 
-250. [bea] **The police and guns: a shot seen gives a star, they fire only at the armed below three stars, and a close shotgun goes through a car door** (walaby, answering his questions, 2026-12-07 22:19: "Yes, one star"; "Only if armed at 2"; "Yes, up close"). (1) A gun fired where an officer or a patrol car sees or hears it close by gives one star, whatever it hits (Iteration 370 made a shot at scenery nobody's business). (2) At two stars officers shoot only at someone with a weapon out; from three, at anyone they chase (`shoot_level` in `mods/base/police/response.json`, a new number for the armed rule, both data). (3) A car door counts a shotgun blast's pellets together: close, it goes through and hurts whoever sits behind it; far, with few pellets on the line, it stops them (Iteration 351's numbers). Checks for each, shown to fail before; on a guest too for (1). Files: `mods/base/scripts/police.gd`, `core/combat.gd`, `core/vehicle.gd`, `mods/base/police/`, `mods/base/weapons/shotgun.json`, `tools/`, `DEVLOG.md`.
 
 251. [ada] **An economy: where money comes from and where it goes** (walaby, 2026-12-07 22:19: "we do need to make money, but I was hoping it would be with an economy"). Design only, build nothing. Today there is no money and every weapon is endless (Iterations 295, 323). Money that moves through the town rather than appearing: what people earn and spend by the town's hours (their jobs, the shops, the pub), what a player can earn (work, a job taken, crime and its risk, selling what they take), what a player spends (weapons and ammunition as goods in shops, resprays, a home's upkeep or none, bail and fines when caught), and what keeps it a toybox, not a simulation (CLAUDE.local.md: no deeper than that). Against the bar's games and where they fell short; how a guest's money is kept by the host; every price and wage in data under `mods/base/`, a mod's to change; what is built first, in Bea-sized steps. Files: a design in `docs/economy.md`, `DEVLOG.md`.
 
