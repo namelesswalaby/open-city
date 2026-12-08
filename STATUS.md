@@ -1,4 +1,4 @@
-Written 2026-12-07 21:41 by `tools/manage.py` from `origin/main` (40fd4fe), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 21:43 by `tools/manage.py` from `origin/main` (7db946f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -46,11 +46,11 @@ Written 2026-12-07 21:41 by `tools/manage.py` from `origin/main` (40fd4fe), the 
 - **Mac 5**: busy · in hand: The motorbike: a wheelie key and a gentler lean (a ...
 - **Mac 6**: busy · in hand: The runabout drops the frame rate badly, even standing near ...
 - **PC**: busy · running (heartbeat 21:40)
-- **PC 2**: **idle 97 min** · idle since 20:04 (heartbeat 21:41)
+- **PC 2**: **idle 99 min** · idle since 20:04 (heartbeat 21:41)
 
-**Next for the Mac:** [vera] Check Iteration 427 (2026-12-07 20: 38): metro trains stand square at the · [vera] Check Iteration 422 (2026-12-07 20: 26): a first play is told what it was · [vera] Check Iteration 421 (2026-12-07 20: 20): people keep out of the driving l · [vera] Check Iteration 417 (2026-12-07 19: 58): mod hour, a new weapon from the 
+**Next for the Mac:** [vera] Check Iteration 438 (2026-12-07 21: 36): the helicopter's own keys, an en · [vera] Check Iteration 427 (2026-12-07 20: 38): metro trains stand square at the · [vera] Check Iteration 422 (2026-12-07 20: 26): a first play is told what it was · [vera] Check Iteration 421 (2026-12-07 20: 20): people keep out of the driving l
 
-**Next for the PC:** [vera] Check Windows 148 (2026-12-07 21: 36): Smoove Off Radio, 96.9, a friend's · [vera] Check Windows 147 (2026-12-07 21: 08): the cottage's wall walked inside a · [bea] The updater's window: text cut off at the bottom, and "a newer version" sa · [bea] `tools/quarry_station.gd` hangs after its pictures when run with a window 
+**Next for the PC:** [vera] Check Windows 148 (2026-12-07 21: 36): Smoove Off Radio, 96.9, a friend's · [bea] The updater's window: text cut off at the bottom, and "a newer version" sa · [bea] `tools/quarry_station.gd` hangs after its pictures when run with a window  · [bea] A wide gap between platform and train, and South Ditch's underground platf
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 86 pool sessions took up 2496 min a slot would have sat idle (the Mac 1983, the PC 513).
 
@@ -92,7 +92,7 @@ Written 2026-12-07 21:41 by `tools/manage.py` from `origin/main` (40fd4fe), the 
 - 21:36 · Windows 148 (2026-12-07 21:36): Smoove Off Radio, 96.9, a friend's five songs on a station · the PC (builder)
 - 21:27 · Iteration 437 (2026-12-07 21:25): what a guest sees, ten things, each within a second · the Mac (builder) · Vera: PASS
 - 21:20 · Iteration 436 (2026-12-07 21:20): a free reset of the weekly limit is found in the reading · the Mac (builder, the sweep covers it)
-- 21:16 · Windows 147 (2026-12-07 21:08): the cottage's wall walked inside and out by the player's o · the PC (builder)
+- 21:16 · Windows 147 (2026-12-07 21:08): the cottage's wall walked inside and out by the player's o · the PC (builder) · Vera: PASS
 - 21:15 · Iteration 435 (2026-12-07 21:15): each day's share spread over its hours, not spent from m · the Mac (builder, the sweep covers it)
 - 21:15 · Iteration 434 (2026-12-07 21:15): the weapon row shows only in fight mode · the Mac (builder) · Vera: PASS
 - 21:12 · Iteration 433 (2026-12-07 21:12): the budget counted last week's readings, because the lim · the Mac (builder, the sweep covers it)
@@ -351,8 +351,6 @@ Written 2026-12-07 21:41 by `tools/manage.py` from `origin/main` (40fd4fe), the 
 - 21:53 · Iteration 241 (2026-12-06 21:51): the metro L2: open and deck, the line in its trench · the Mac (builder) · Vera: PASS
 - 21:49 · Iteration 240 (2026-12-06 21:47): the kept city, step 5, second half: baked on the title s · the Mac (builder) · Vera: PASS
 - 21:43 · Iteration 239 (2026-12-06 21:43): earthworks, the land cut over an area, with `--earth` · the Mac (builder) · Vera: PASS
-- 21:42 · Iteration 238 (2026-12-06 21:41): player homes H5, the wardrobe: the look chosen, kept, se · the Mac (builder) · Vera: PASS
-- 21:41 · Windows 87 (2026-12-06 21:41): Stanehollow, step 2: the look (grey chips, rough low kerbs, · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -362,43 +360,43 @@ Written 2026-12-07 21:41 by `tools/manage.py` from `origin/main` (40fd4fe), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $7.37
-- Bea (opus, mac): $285.31
+- Bea (opus, mac): $285.57
 - Bea (opus, pc): $90.91
 - Dot (sonnet, mac): $1.68
 - Vera (opus, mac): $28.37
-- In all: $413.64, of which Fable $7.37. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $413.90, of which Fable $7.37. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 24.0% used (last reading 2026-12-07 21:41); today's share 14.9% (6.0 days to the reset, 10% kept back), spent 23.1% ($413.64); rate 0.058% a dollar, measured from 134 readings.
+- Weekly, all models: about 24.0% used (last reading 2026-12-07 21:43); today's share 14.9% (6.0 days to the reset, 10% kept back), spent 23.1% ($413.90); rate 0.058% a dollar, measured from 135 readings.
 - Weekly, Fable: about 2.0% used (last reading 2026-12-07 21:09); today's share 15.1% (6.0 days to the reset, 10% kept back), spent 2.0% ($7.37); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 21:41", "rate": 0.0582, "share": 14.95, "source": "measured from 134 readings", "spent": 23.06, "usd_today": 413.64, "week": 24.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 21:43", "rate": 0.0582, "share": 14.95, "source": "measured from 135 readings", "spent": 23.06, "usd_today": 413.9, "week": 24.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:40)
+## Process (today since 00:00, measured to the newest commit, 21:42)
 
-- **Mac**: 26 min idle with an item it may take in the queue, of 268 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 6 min idle with an item it may take in the queue, of 268 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 268 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 268 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 51 min idle with an item it may take in the queue, of 268 min watched (longest 43 min, from 20:58)
-- **Mac 6**: 5 min idle with an item it may take in the queue, of 268 min watched (longest 1 min, from 17:34)
+- **Mac**: 28 min idle with an item it may take in the queue, of 270 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 6 min idle with an item it may take in the queue, of 270 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 270 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 270 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 53 min idle with an item it may take in the queue, of 270 min watched (longest 45 min, from 20:58)
+- **Mac 6**: 6 min idle with an item it may take in the queue, of 270 min watched (longest 1 min, from 17:34)
 
 Items unclaimed over 10 minutes after they were queued: 259 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1301 min unclaimed, **1301 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1035 min unclaimed, **1035 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1302 min unclaimed, **1303 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1036 min unclaimed, **1037 min of them next for a free slot**
 - PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, taken 20:06, 22 min unclaimed, **21 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
-- PC 218. Check Windows 147 (2026-12-07 21: 08): the cottage's wall walked insid (slot 1): queued 21:18, still waiting, 22 min unclaimed, **19 min of them next for a free slot**
+- PC 218. Check Windows 147 (2026-12-07 21: 08): the cottage's wall walked insid (slot 1): queued 21:18, still waiting, 24 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 41. Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their (slot 1): queued 11:12, taken 11:30, 17 min unclaimed, **17 min of them next for a free slot**
 - PC 207. Stanehollow's station in the town, not the pit (slot 1): queued 17:43, taken 17:58, 14 min unclaimed, **15 min of them next for a free slot**
 
-Sessions that ended without a landed entry (41 of 41 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (42 of 42 builder and architect sessions on the Mac):
 
 - Mac 2, 17:21-17:28, builder: The sweep: `options` went red
 - Mac 2, 17:40-17:52, builder: Two metro riders stand inside each other
@@ -441,15 +439,15 @@ Sessions that ended without a landed entry (41 of 41 builder and architect sessi
 - Mac 6, 19:23-20:21, builder: People walk in the road in the country, and cars drive past them without a sound
 - Mac 6, 20:21-21:08, builder: The runabout drops the frame rate badly, even standing near it
 - Mac 6, 21:09-21:40, builder: The helicopter's keys: W, S, A and D tilt it, Space and Control take it up and ...
+- Mac 6, 21:41-21:43, builder: The runabout drops the frame rate badly, even standing near it
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $789.15 over 174 landed Iteration entries: $4.54 each, of which builders and architects $4.05 each
+- The Mac: $789.23 over 174 landed Iteration entries: $4.54 each, of which builders and architects $4.05 each
 - The PC: $266.09 over 54 landed Windows entries: $4.93 each, of which builders and architects $4.93 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 239 (2026-12-06 21: **`tools/earth.gd` (new)**, `-- --host --earth`: E1 to E9 on the ways tool's map, with a made pit east of the town, so nothing waits for the PC.
 - Iteration 259 (2026-12-06 23: A station whose block has no scene yet is built as plain grey boxes, so nothing waits for the PC.
 - Iteration 283 (2026-12-07 01: `core/main.gd`, small: `--remap`, `load_user` at `_setup_input`, and `_input` stands aside while the Keys tab waits for a key.
 - Iteration 289 (2026-12-07 01: a dismissed keeper leaves the `npcs` group at once, because `queue_free` waits for the end of the frame.
