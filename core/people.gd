@@ -56,6 +56,7 @@ static var manners: Dictionary = {}        # name -> the manner's data (manners.
 static var bumps: Dictionary = {}          # walking into people: bumps.json "bumps" (core/npc.gd; a later mod's keys replace base's)
 static var manners_ignored := false        # tests only (tools/hours.gd --hours=drunk --hours-nomanner): nobody in a manner, the break
 static var near_ignored := false           # tests only (tools/town_day.gd --townday-break=far): "only_near" ignored, the break
+static var placeless_ignored := false     # tests only (tools/megacorp.gd --megacorp-break=placeless): a job with no block on the map is given anyway, the break
 static var homes_ignored: Array = []       # tests only (tools/town_day.gd --townday-break=homeless): these kinds have nobody living in them
 static var _evening_total := 0
 static var reach := 6
@@ -65,6 +66,7 @@ static var _by_kind: Dictionary = {}       # block id -> its cells, in order
 static var _home_cells: Array = []         # cells somebody lives in, in order
 static var _households: Dictionary = {}    # cell -> for each place, which household it is in
 static var _known: Dictionary = {}         # who -> what describe() worked out
+static var _placed_jobs: Array = []        # the jobs with a block of their kinds on this map (item 272)
 
 
 ## Read the data files and take in the map: `cells` is Vector2i -> {block_id, ...}
@@ -135,6 +137,12 @@ static func learn_map(cells: Dictionary) -> void:
 		_by_kind[kind].append(k)
 		if int(homes.get(kind, 0)) > 0:
 			_home_cells.append(k)
+	# A job whose kinds of block are nowhere on the map waits, given to nobody (item 272): with
+	# no map taken in yet (a name asked for early) every job stands.
+	_placed_jobs = []
+	for job in jobs:
+		if placeless_ignored or _by_kind.is_empty() or on_map(job.get("at", [])):
+			_placed_jobs.append(job)
 
 
 ## A block's own number: every block of a map of up to 200 by 200 has a different one.
@@ -229,7 +237,7 @@ static func describe(who: int, job: String = "") -> Dictionary:
 	out["last"] = str(last_names[Figure.number_for(cell_number(cell) * 977 + int(out["household"]), "last name") % last_names.size()])
 	out["name"] = "%s %s" % [out["first"], out["last"]]
 	if _job_total > 0:
-		var open_jobs := _open_to(jobs, cell)
+		var open_jobs := _open_to(_placed_jobs, cell)
 		var roll := Figure.number_for(who, "job") % maxi(1, _share_of(open_jobs))
 		for j in open_jobs:
 			roll -= maxi(0, int(j.get("share", 1)))
@@ -276,6 +284,15 @@ static func _share_of(list: Array) -> int:
 	for item in list:
 		total += maxi(0, int(item.get("share", 1)))
 	return total
+
+
+## Is there a block of one of `kinds` anywhere on the map?
+static func on_map(kinds: Variant) -> bool:
+	if kinds is Array:
+		for kind in kinds:
+			if not (_by_kind.get(str(kind), []) as Array).is_empty():
+				return true
+	return false
 
 
 ## Is there a block of one of `kinds` within `reach` blocks of `home`?

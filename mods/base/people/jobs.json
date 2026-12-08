@@ -1,5 +1,5 @@
 {
-  "about": "What people do with their day (core/people.gd). Each person is given one of these, the likelier the bigger its 'share'. 'at': the kinds of block where they spend their hours (one such block near their home is theirs); 'hours': from when until when, by the game's clock (a pair that runs past midnight is a night shift). Outside their hours they are at home. 'reach': how many blocks from home a place may be before the nearest one anywhere is taken instead. 'only_near': true: the job is given only to people with a block of its kinds within 'reach' of home (the others' shares are then shared among the rest), so a town's quarry is worked by the town, not the city. A later mod's jobs are added to these; one of the same name replaces it.",
+  "about": "What people do with their day (core/people.gd). Each person is given one of these, the likelier the bigger its 'share'. 'at': the kinds of block where they spend their hours (one such block near their home is theirs); 'hours': from when until when, by the game's clock (a pair that runs past midnight is a night shift). Outside their hours they are at home. 'reach': how many blocks from home a place may be before the nearest one anywhere is taken instead. 'only_near': true: the job is given only to people with a block of its kinds within 'reach' of home (the others' shares are then shared among the rest), so a town's quarry is worked by the town, not the city. A job with no block of its kinds anywhere on the map is given to nobody (its share goes to the rest) until such a block is there, so nobody works at a place that does not exist (item 272: Megacorp's tower and Mega Mart wait for their blocks). 'company': the id of the company in brands/*.json the job is with (core/brands.gd). A later mod's jobs are added to these; one of the same name replaces it.",
   "reach": 6,
   "jobs": [
     { "name": "Shop assistant", "at": ["base:shops", "base:retail", "base:stanehollow_shops"], "share": 10, "hours": [8, 18] },
@@ -37,6 +37,13 @@
     { "name": "Firefighter", "at": ["base:fire_station"], "share": 1, "hours": [8, 20] },
     { "name": "Police clerk", "at": ["base:police_station"], "share": 1, "hours": [9, 17] },
     { "name": "Water engineer", "at": ["base:reservoir_dam", "base:reservoir_tower"], "share": 1, "hours": [8, 16] },
+    { "name": "Megacorp office worker", "company": "megacorp", "at": ["base:megacorp_tower"], "share": 10, "hours": [9, 17] },
+    { "name": "Megacorp manager", "company": "megacorp", "at": ["base:megacorp_tower"], "share": 2, "hours": [8, 18] },
+    { "name": "Megacorp security", "company": "megacorp", "at": ["base:megacorp_tower"], "share": 1, "hours": [19, 7] },
+    { "name": "Mega Mart till operator", "company": "mega_mart", "at": ["base:mega_mart"], "share": 4, "hours": [8, 16] },
+    { "name": "Mega Mart late tills", "company": "mega_mart", "at": ["base:mega_mart"], "share": 4, "hours": [15, 23] },
+    { "name": "Mega Mart shelf stacker", "company": "mega_mart", "at": ["base:mega_mart"], "share": 4, "hours": [18, 2] },
+    { "name": "Mega Mart car park attendant", "company": "mega_mart", "at": ["base:mega_mart"], "share": 1, "hours": [10, 22] },
     { "name": "Keeps house", "at": ["base:shops", "base:stanehollow_shops"], "share": 5, "hours": [10, 13] },
     { "name": "Retired", "at": ["base:park", "base:village_green", "base:shops"], "share": 10, "hours": [10, 16] },
     { "name": "Out of work", "at": ["base:shops", "base:park", "base:stanehollow_shops"], "share": 5, "hours": [11, 17] }

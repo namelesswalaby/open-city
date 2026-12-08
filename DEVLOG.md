@@ -55040,6 +55040,33 @@ would have spent most of a day's share on one rule.
 ### Not verified
 - The next real flood. The 30 taken out are assumed green since Iteration 462; the next full sweep will say.
 
+## Iteration 470 (2026-12-08 09:39): Megacorp in data: the brand's loader, and Mega Mart and the tower as two of the city's biggest employers (item 272)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08: "could we do like a 3m type brand in the world, maybe there's a megacorp called Megacorp and their logo is an M inside of a circle"; then "I think maybe there's a big retail store thats like mega mart or something, maybe they have a big tower downtown and a lot of people work there". The PC's Windows 163 (item 271) landed the blocks, the mark and `mods/base/brands/megacorp.json` while this was being built, so this item took the PC's file as it is (`art/megacorp.py` paints the mark from its `colors`) and reads it.
+
+**What changed**
+- `core/brands.gd` (new): brands as data, from every mod's `brands/*.json`, one brand a file (its id is its `id` or the file's name). `Brands.all()`, `brand(id)`, `company(id or name)`, `of_kind(block kind)`. A later mod's file for the same brand replaces its keys one by one and its `colors` role by role; its companies are matched by `id`, so a mod renames Mega Mart with `{"id": "mega_mart", "name": "..."}` or adds a company with a new id. Nothing in the game draws from it yet; it is what a sign, a till or the economy (Iteration 458) will ask.
+- `mods/base/people/jobs.json`: seven jobs with a `company`: Megacorp office worker (9 to 17, share 10), manager (8 to 18, 2) and security (19 to 7, 1) at `base:megacorp_tower`; Mega Mart till operator (8 to 16, 4), late tills (15 to 23, 4), shelf stacker (18 to 2, 4) and car park attendant (10 to 22, 1) at `base:mega_mart`. Each company's shares come to 13, against 12 for the biggest other job (Quarryman, the town's own) and 10 for a shop assistant, so the store open late and the office are each among the biggest employers.
+- `core/people.gd`: **a job with no block of its kinds anywhere on the map is given to nobody** (its share goes to the rest) until such a block is there. Before, such a person was given the job and "worked" at home: on the city map, which has no tower and no store, that was 485 people. With no map taken in yet every job stands, as before. `People.placeless_ignored` is the break.
+- `tools/megacorp_jobs.gd` (`--megacorpjobs`), two sweep checks: `megacorp_jobs` (the city map) and `megacorp_jobs_region` (the region, one tower and one store). M1 the brand as read (name, the mark an M in a circle, colours as the file, Mega Mart first, the store kind Mega Mart's); M1b a mod's file over it (renames, adds a company and a colour, keeps the rest); M2 the jobs' text (each company's shares at least the biggest other job's, at their company's blocks, the store open past 22:00); M3 the map as it is (the census counts every home's people; nobody works at a kind their job does not name; a company with no block has nobody, one with a block has at least five, all working there); M4 a copy of the cells with more towers and stores (the two companies are the two biggest employers; office workers at the tower at 10:00 and gone at 03:00; late tills at the store at 21:00). The PC's `tools/megacorp.gd` (`--megacorp`, the blocks themselves) is left as it is; this one is named apart from it.
+
+**Verified** (slot 2, port 24611)
+- `load`: PASS, 389 `DUMP` lines, exit 0 (after importing the PC's new models in this checkout: before that the load check failed on `mega_mart_store.glb` not yet imported, a checkout's state, not the game's).
+- `megacorp_jobs`: PASS, 5 verdicts. City map: census 2396 of 2396, no tower and no store, nobody holds their jobs, 0 working at a kind their job does not name; with 3 towers and 5 stores put in, Mega Mart 248 and Megacorp 237 people, then Retired 183, Shop assistant 174.
+- `megacorp_jobs_region`: PASS. Region: census 4954 of 4954; Mega Mart's 519 people all at its one block, and Megacorp's all at the tower (at least five, the verdict holds; the count was cut from the line shown); with more put in, Megacorp 541, Mega Mart 519, Shop assistant 414.
+- The breaks fail it: `--break=megacorp_jobs` (`placeless`): M3 FAIL, 485 people with a Megacorp or Mega Mart job working at their own homes' kind (`base:towers` and the like). `--break=megacorp_jobs_region` (`nojobs`, the company jobs taken out of the census): M3 FAIL (0 hold Mega Mart's jobs) and M4 FAIL (the biggest employers Shop assistant, Retired, Clerk).
+- `modpeople` PASS; the PC's `megacorp` PASS in this checkout; `town_day`'s five verdicts all ok, but the check stays red on "3 resources still in use at exit", as it was in the sweep before this (STATUS, Iteration 457).
+
+**Not verified**
+- `hours_people` FAIL (2 of 6, the people wanted by the script against the file's sums at 03:00, and the fall): it was already red in the sweep at Iteration 457, and its verdicts are about walkers per hour, not jobs; not rerun on the commit before this to prove it, so the sweep's next pass says.
+- People seen arriving at and leaving the tower and the store in a running game (`tools/folk.gd`, the street filler): not checked here. The census puts 519 of the region's people at one store and about as many at one tower, a lot of walkers for one square's pavements; whether the street filler and the far crowd show that well is for a look in a windowed game.
+- On the region, people from Stanehollow and the far towns are given these jobs too and travel to the one tower and store (as for the hospital): whether that wants `only_near` or a reach of its own is walaby's taste.
+- Item 234 (Mega Mart's tills doing something) and the money (Iteration 458) are not started.
+
+**Backlog**: unchanged but for item 272, done; item 234 can now name `mega_mart` and `Brands.of_kind`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
