@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 5 · item 214: Walking into people knocks them over, and nobody minds (walaby and a playtester, 2026-12-07 evening: ... · the files its item names · since 2026-12-07 18:59
-- Mac 3 · item 189: Objects by rule, job 5: one offer at a time (after item 188; `docs/objects.md` section 9, job 5). `c ... · the files its item names · since 2026-12-07 19:09
 - PC · item 217: Stanehollow at night: street lamps, the station and halt lit, metro cars dimmed at night · art/, mods/base/blocks/, mods/base/maps/, tools/make_*.py, the cars' look · since 2026-12-07 19:09
 - Mac 2 · item 210: Metro riders float with the grab rail through their heads (walaby and a playtester, playing together ... · the files its item names · since 2026-12-07 19:20
 - Mac 6 · item 213: People walk in the road in the country, and cars drive past them without a sound (walaby, playing, 2 ... · the files its item names · since 2026-12-07 19:23
@@ -138,7 +137,6 @@ about to rebuild the map"):
 
 
 
-189. [bea] (slot 3) **Objects by rule, job 5: one offer at a time** (after item 188; `docs/objects.md` section 9, job 5). `core/offers.gd`: today ten scripts read the use key and each shows a prompt of its own, with nothing choosing between two in reach. One module collects what is offered (cars, boards, seats; then talk and the pad's shared button; then the homes' readers and the lever, one per commit), chooses the nearest in front of the player, shows one prompt, and says what it did, so two things in reach never both fire and a prompt never lies. Keep every existing behaviour. Check: a course with a car, a seat and a person within reach of the player together: exactly one offer, the one in front and nearest, the key does that and only that, turning toward another changes it; each module moved is shown still working by its own old check. Show the check failing with two offers firing on the old code. Load check, the checks of each module moved.
 
 
 
