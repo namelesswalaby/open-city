@@ -1,4 +1,4 @@
-Written 2026-12-08 07:50 by `tools/manage.py` from `origin/main` (2ed11b0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 07:52 by `tools/manage.py` from `origin/main` (ddbc7b4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -22,10 +22,10 @@ Written 2026-12-08 07:50 by `tools/manage.py` from `origin/main` (2ed11b0), the 
 
 - **Mac** · Bea · The sweep: `world` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the cause is ... · since 07:49
 - **Mac 2** · Bea · A note beside each photo: where, when, and how the game was running (walaby, 2026-12-08: photo mode ... · since 07:49
-- **Mac 3** · Bea · Checks whose guest prints no summary are red in the sweep (Iteration 4 · since 07:51
-- **Mac 4** · Bea · Freezes of half a second as the city builds squares, riding the bus: find the bu · since 07:51
+- **Mac 3** · Bea · Checks whose guest prints no summary are red in the sweep (Iteration 457: since Iteration 447 ... · since 07:50
+- **Mac 4** · Bea · Freezes of half a second as the city builds squares, riding the bus: find the build that made it ... · since 07:50
 - **Mac 5** · idle, nothing queued for it
-- **Mac 6** · Bea · People walking to the bus's door are flung, then the held mend for the walk · since 07:50
+- **Mac 6** · Bea · People walking to the bus's door are flung, then the held mend for the walker taken off in view ... · since 07:50
 - **PC** · Bea · The watcher brings in walaby's photos and lag files by itself · since 07:49
 - **PC 2** · idle: nothing queued since 20:04
 
@@ -33,12 +33,12 @@ Written 2026-12-08 07:50 by `tools/manage.py` from `origin/main` (2ed11b0), the 
 
 - **Mac**: busy · in hand: The sweep: `world` went red at Iteration 457 (72016c2; it ...
 - **Mac 2**: busy · in hand: A note beside each photo: where, when, and how the game was ...
-- **Mac 3**: busy · in a session (builder) since 07:51
-- **Mac 4**: busy · in a session (builder) since 07:51
-- **Mac 5**: **idle 449 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: busy · in a session (builder) since 07:50
+- **Mac 3**: busy · in hand: Checks whose guest prints no summary are red in the sweep ...
+- **Mac 4**: busy · in hand: Freezes of half a second as the city builds squares, riding ...
+- **Mac 5**: **idle 451 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: busy · in hand: People walking to the bus's door are flung, then the held ...
 - **PC**: busy · in hand: The watcher brings in walaby's photos and lag files by ...
-- **PC 2**: **idle 706 min** · idle since 20:04 (heartbeat 07:41)
+- **PC 2**: **idle 708 min** · idle since 20:04 (heartbeat 07:51)
 
 **Next for the Mac:** [bea] The sweep: `world` went red at Iteration 457 (72016c2; it last passed at e · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at · [bea] The sweep: `weathers_sums` went red at Iteration 457 (72016c2; it last pas · [bea] The sweep: `weathers_light` went red at Iteration 457 (72016c2; it last pa
 
@@ -108,6 +108,9 @@ Written 2026-12-08 07:50 by `tools/manage.py` from `origin/main` (2ed11b0), the 
 - Mac · item 205: The sweep: `world` went red at Iteration 457 (72016c2; it la · since 07:49
 - Mac 2 · item 264: A note beside each photo: where, when, and how the game was  · since 07:49
 - PC · item 263: The watcher brings in walaby's photos and lag files by itsel · since 07:50
+- Mac 6 · item 260: People walking to the bus's door are flung, then the held me · since 07:50
+- Mac 3 · item 261: Checks whose guest prints no summary are red in the sweep (I · since 07:50
+- Mac 4 · item 265: Freezes of half a second as the city builds squares, riding  · since 07:50
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -303,7 +306,6 @@ Written 2026-12-08 07:50 by `tools/manage.py` from `origin/main` (2ed11b0), the 
 - 08:11 · Iteration 318 (2026-12-07 08:11): weather WS7: lightning, the same strikes on host and gue · the Mac (builder) · Vera: PASS
 - 08:01 · Iteration 317 (2026-12-07 08:01): the morning list brought up to date: what to try first · the Mac (builder, the sweep covers it)
 - 07:57 · Iteration 316 (2026-12-07 07:57): the mill's drive: the sluice turns the gate, the wheel,  · the Mac (builder) · Vera: PASS
-- 07:50 · Windows 111 (2026-12-07 07:47): the mill village looked at as a whole, and the biggest fiv · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -329,25 +331,25 @@ Written 2026-12-08 07:50 by `tools/manage.py` from `origin/main` (2ed11b0), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 06:52", "rate": 0.0575, "share": 13.11, "source": "measured from 191 readings", "spent": 6.0, "usd_today": 84.37, "week": 31.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:49)
+## Process (today since 00:00, measured to the newest commit, 07:51)
 
-- **Mac**: 250 min idle with an item it may take in the queue, of 470 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 52 min idle with an item it may take in the queue, of 470 min watched (longest 51 min, from 06:59)
-- **Mac 3**: 120 min idle with an item it may take in the queue, of 470 min watched (longest 118 min, from 05:52)
-- **Mac 4**: 6 min idle with an item it may take in the queue, of 470 min watched (longest 5 min, from 07:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 470 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 195 min idle with an item it may take in the queue, of 470 min watched (longest 118 min, from 05:52)
+- **Mac**: 250 min idle with an item it may take in the queue, of 472 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 53 min idle with an item it may take in the queue, of 472 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 122 min idle with an item it may take in the queue, of 472 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 472 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 472 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 472 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 52 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 474 min unclaimed, **470 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 474 min unclaimed, **470 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 200 min unclaimed, **197 min of them next for a free slot**
-- Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, still waiting, 118 min unclaimed, **118 min of them next for a free slot**
-- Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, still waiting, 118 min unclaimed, **118 min of them next for a free slot**
-- PC 14. Study: read what the recordings give (slot 1): queued 02:02, still waiting, 347 min unclaimed, **102 min of them next for a free slot**
-- Mac 264. A note beside each photo: where, when, and how the game was running (slot 2): queued 06:58, still waiting, 51 min unclaimed, **51 min of them next for a free slot**
-- PC 263. The watcher brings in walaby's photos and lag files by itself (slot 1): queued 06:58, still waiting, 51 min unclaimed, **51 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 476 min unclaimed, **472 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 476 min unclaimed, **472 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 201 min unclaimed, **197 min of them next for a free slot**
+- Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, still waiting, 120 min unclaimed, **119 min of them next for a free slot**
+- Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, still waiting, 120 min unclaimed, **119 min of them next for a free slot**
+- PC 14. Study: read what the recordings give (slot 1): queued 02:02, still waiting, 349 min unclaimed, **102 min of them next for a free slot**
+- PC 263. The watcher brings in walaby's photos and lag files by itself (slot 1): queued 06:58, still waiting, 53 min unclaimed, **52 min of them next for a free slot**
+- Mac 264. A note beside each photo: where, when, and how the game was running (slot 2): queued 06:58, still waiting, 53 min unclaimed, **51 min of them next for a free slot**
 - Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, taken 04:19, 138 min unclaimed, **43 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
 
