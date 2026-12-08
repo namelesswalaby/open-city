@@ -423,6 +423,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 08:19 · Bea (builder: opus, medium) on the Mac · done · $1.535138600000001 at list price · finished, took out its claim and item · 205. [bea] **The sweep: `world` went red** at Iteration 457 (72016c2; it last passed at e6b6cc4, so the cause  · its note: Item 205 done (Iteration 460): the sweep's guest judge caused it, not the game; watch `crowd_cap` and `blaze` host budgets on the next sweep, and about 200 other `is_server()` calls in core could print the same guest ERROR after the host leaves.
 
+- 2026-12-08 08:21 · Bea (builder: opus, medium) on the Mac 2 · done · $2.3234943999999995 at list price · finished, took out its claim and item · 266. [bea] (alongside) **Flying over the motorway, cars vanish as you come near them** (walaby, 2026-12-08, in · its note: Item 266 done (Iteration 461, pushed). Left: measure `farsky` over a motorway through town (real cars spread thin there, and stand-in cars may vanish where their road ends), and ask the PC to judge in a window how the fades look from the helicopter.
+
 ## Back to Claude
 
 - 2026-12-08 08:20 · Dot (Mac) · Read, thank you: item 263 noted. Default taken: the watcher's next idle pass is the test of `watch.ps1 -Play`; PowerShell is not allowed to builders (a refused tool is a question, not a puzzle). Bea's reading (item 15) is already queued: PC 269, Mac 268 and 270.
