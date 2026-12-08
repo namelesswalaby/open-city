@@ -52864,6 +52864,102 @@ train) are separate items.
 - An option for render scale in the menu (Game tab), if walaby wants one: it is the one thing that would
   help a weak card, and it saves 40 MB of video memory here. Not added: it is a new setting, his to say.
 
+## Iteration 450 (2026-12-08 01:01): people waiting for the bus were put 9 m up and fell beside it (item 256)
+*Written by Claudia, on the Mac.*
+
+Vera's report (00:13, on Iteration 362) and Windows 132 put the `bus` check's red runs down to "a rider
+getting off, touched by the bus". The check, run with what it saw printed, says otherwise. In every run
+before this change, about 7 s after the doors opened at the first stop, one or two people appeared 6 to
+9 m above the pavement beside the bus's front door, fell, and were knocked down by the fall (the npc's
+"moving much faster than our pace" rule). In two runs one was thrown against the standing bus with an
+arm or a head off: `the bus touched pedestrian18 at 35.7 s, at 0.1 m/s`. Nobody had got off: the
+person was "waiting" at the stop, pacing on the spot.
+
+Two faults in `mods/base/scripts/buses.gd`, `_put_waiting`, both mine to mend:
+- **Twice the height.** A stop's `at` is the shelter's place from the map, its height already in it, and
+  `city.ground()` adds the land's height again. On flat stops that is nothing; the first stop stands about
+  9 m up, so its waiting people were put 9 m in the air.
+- **Filled again round the bus.** `_open` empties the stop's waiting list (they walk to the door) and
+  clears its `filled` mark, and the next step saw an empty stop near a bus and put new people there, in
+  the air, while the bus stood at it. The first fill (170 m off) fell out of sight, which is why only
+  the second showed.
+
+### What changed
+- `mods/base/scripts/buses.gd`: waiting people are put on the ground under the stop's flat place; a stop
+  is not filled while a bus stands at it with its doors open. And, for what the item asked: someone who
+  got off stays out of the bus's touch (its collision exception) past `ALIGHT_CLEAR` (2.5 s) while they
+  still stand within `ALIGHT_ROOM` (0.6 m) of its sides or ends, up to `ALIGHT_MOST` (12 s) (`_against`).
+  None of the red runs showed that happening, but the 2.5 s took no account of where they were.
+  `--bus-break=air` (made fault): waiting people put 9 m up and filled round a standing bus, as before.
+- `tools/bus.gd`:
+  - Anyone knocked down within 12 m of the bus with no other car within 6 m of them is now a fault
+    (`npc_knocked`). One hit by passing traffic is printed and not counted.
+  - The bus standing more than 45 s on end with its doors shut is a fault. It prints why: the line, and
+    whoever is in front of it.
+  - Every person the bus touches gets one line: where they stand in its space, their speed, down or
+    not, got off how long ago or walking to its door.
+  - `--bus-near` prints everyone on foot near it while its doors are open.
+  - Its time is now the way along the route at 4 m/s plus 25 s a stop: 1005 m and 326 s for three
+    stops, where it was 70 s a stop (210 s). That is **looser**, and it should be: stop 1 to stop 2 is
+    four streets, 85 to 108 s in runs with nothing wrong, so two runs ran out of time at 2 of 3 stops
+    after a red light or two. Vera's "only 2 of 3 stops in 210 s" was most likely that.
+  - The guest reads where the riders are half a second after it sees the doors open, not on that
+    frame. On that frame a rider the host had just taken off still read `aboard` but was already put
+    outside, before their `aboard` arrived: "a rider drawn 2.60 m (2.77 m) outside the bus" in 2 of 5
+    runs. A guest poses a rider inside in `_process`, so they were never drawn there. Anyone found outside
+    is now named. This is looser in timing only: the 0.6 m limit is the same.
+- `tools/sweep.json`: `bus` has 480 s (was 420), for the longer time; its breaks are `--buses-off` and
+  `--bus-break=air`.
+
+### Verified
+- Load check: 389 `DUMP` lines, no `ERROR`, exit 0 (after each script change).
+- **Before** (5 runs of `--host --bus`, 3 of them with a guest, `--bus-stops=1` and `=2` for the other
+  two): people fell and were knocked down beside the bus at the first stop in 5 of 5 (35.3 to 37.3 s; in
+  the first run, before the new prints, it shows as a head, an arm and forearms touching the bus with
+  the person). `BUS: FAIL` on a touch in 2 of 5 (pedestrian21 at 37.3 s, pedestrian18 at 35.7 s). Two
+  more ran out of the 210 s at 2 of 3 stops, and one of those also had the guest's "rider 2.77 m outside".
+  The one that passed (two stops asked for) still had two people fall beside the bus; the old check did
+  not count that.
+- **The made fault bites**: `--bus-break=air --bus-stops=2`: `BUS: FAIL (the bus touched pedestrian18 at
+  36.0 s, at 0.1 m/s; pedestrian18 was knocked down 5.5 m from the bus at 35.5 s; pedestrian48 was
+  knocked down 6.5 m from the bus at 134.5 s)`. That is the old fault, back again.
+- **After**, 11 full runs (`--host --bus --bus-guest` with a guest each, three at a time on the slot's
+  ports): nobody fell or was put in the air beside the bus, 0 of 11. `BUS: PASS` in 9 of 11, each with 3
+  stops (doors 2.2 to 2.3 m from the shelter), 189 to 221 s to the third stop against 326 s given, and
+  nothing touched. The two that failed:
+  - one on the guest's "rider 2.60 m outside", before its read moved to half a second after the doors
+    open. None in the 9 runs since.
+  - one (f2) on two things that are **not** this item. At 55.9 s the bus, driving at 3.8 m/s just after a
+    turn, brushed a standing car on its left (`kestrel2`, 3.5 m left of its middle). And at 126.8 s and
+    216.1 s, 5.6 to 5.9 s after the doors opened at stops 2 and 3, someone on the ground walking to the
+    door was flung (58.6 and 43.4 m/s, 4 to 5 m from the bus, no car within 6 m) and knocked down. The
+    new knock check caught that; the old check would have passed it. A physics fling next to the door.
+    The two batches run afterwards with a line naming whoever stood within 2 m did not show it again (0
+    of 6).
+- The guest half (`BUSGUEST`) passed in all 9 runs since its change: riders seen inside, the farthest
+  0.00 m from the inside.
+- `--buses-off` was not rerun: nothing on its path changed.
+
+### Not verified
+- Vera's bus "then stood still until the run ended" did not happen in any of these runs. Every stand
+  logged was at a light ("line held/go"), and none reached 45 s. If it comes back, the new 45 s check fails
+  and prints what was in front of it. My guess is someone lying in front of it after a fall, but that
+  is not shown.
+- No run showed a rider getting off touched by the bus. The longer collision exception is a guard,
+  not a fix that was seen to work.
+- Against the bar: people waiting at a stop now stand on the ground and the bus no longer hits anyone
+  at a standstill. Someone on the far side of the street within 9 m (`board_reach`) still walks straight
+  for the door, across the lane.
+
+### Backlog
+- New, for Claudia to queue: someone walking to the bus's door flung at 40 to 60 m/s, 5.6 to 5.9 s after
+  the doors open (1 run in 11, two people in it). `tools/bus.gd` now prints who stood within 2 m and
+  whether they had just stood up from a seat. A sweep run that goes red on "was knocked down ... m from
+  the bus" carries that line.
+- New: the bus brushed a standing car on its left just after a turn (1 in 11): the traffic's turning,
+  `mods/base/scripts/ambient.gd`.
+- Otherwise unchanged apart from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -44,9 +44,12 @@ extends Node
 const THROW_DV := 7.0         # m/s: a change of speed in one step this big throws the people aboard out
 const DOOR_NEAR := 1.6        # metres from the door at which someone walking to it gets on
 const WALK_MOST := 9.0        # seconds anyone is given to walk to the door
-const ALIGHT_CLEAR := 2.5     # seconds before someone who got off can touch the bus again
+const ALIGHT_CLEAR := 2.5     # seconds before someone who got off can touch the bus again...
+const ALIGHT_MOST := 12.0     # ...or longer while they still stand against its side (_against), up to this many
+const ALIGHT_ROOM := 0.6      # metres out from its sides and ends that count as against it
 
 var off := OS.get_cmdline_user_args().has("--buses-off")
+var _break_air := OS.get_cmdline_user_args().has("--bus-break=air")     # made fault: people waiting put 9 m up, and again round a bus standing at their stop, as before item 256 (tools/bus.gd must FAIL)
 var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
 var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
 var stats := {"routes": 0, "stops": 0, "buses_sent": 0, "buses_gone": 0, "doors_opened": 0, "boarded": 0, "left": 0,
@@ -399,6 +402,10 @@ func _step(main: Node, ambient: Node, delta: float) -> void:
 	for i in range(_clear_later.size() - 1, -1, -1):
 		var e: Array = _clear_later[i]
 		e[2] -= delta
+		# (and not while they still stand within reach of its side: item 256, the bus that moved off
+		# touched someone just off who had not yet walked clear; ALIGHT_MOST at the latest)
+		if e[2] <= 0.0 and e[2] > ALIGHT_CLEAR - ALIGHT_MOST and is_instance_valid(e[0]) and is_instance_valid(e[1]) and _against(e[1], e[0]):
+			continue
 		if e[2] <= 0.0 or not is_instance_valid(e[0]) or not is_instance_valid(e[1]):
 			if is_instance_valid(e[0]) and is_instance_valid(e[1]):
 				e[0].remove_collision_exception_with(e[1])
@@ -429,8 +436,9 @@ func _step(main: Node, ambient: Node, delta: float) -> void:
 		var dir: Vector3 = ((city.corner_pos(c["b"]) - from) * Vector3(1, 0, 1)).normalized()
 		var done: float = ((v.global_position - from) * Vector3(1, 0, 1)).dot(dir)
 		var to_stop := halt_for(c, done)
-		# Waiting people at the stop it is coming to, out of sight of the players.
-		if (s["waiting"] as Array).filter(func(n): return is_instance_valid(n)).is_empty() and not s.get("filled", false) and v.global_position.distance_to(s["at"]) < 170.0:
+		# Waiting people at the stop it is coming to, out of sight of the players: not at the one it
+		# stands at (item 256: _open empties that stop's waiting, and it was filled again round the bus).
+		if (not c["open"] or _break_air) and (s["waiting"] as Array).filter(func(n): return is_instance_valid(n)).is_empty() and not s.get("filled", false) and v.global_position.distance_to(s["at"]) < 170.0:
 			s["filled"] = true
 			_put_waiting(main, ambient, r, s)
 		if not c["open"]:
@@ -571,6 +579,13 @@ func _alight(main: Node, ambient: Node, c: Dictionary, rd: Dictionary) -> void:
 	c["off_here"] = int(c.get("off_here", 0)) + 1
 
 
+## Is `npc` within ALIGHT_ROOM of the bus's body (its sides, its ends), at its height?
+func _against(v: Node3D, npc: Node3D) -> bool:
+	var size: Vector3 = v.body_size if v.get("body_size") is Vector3 else Vector3(2.5, 2.7, 11.0)
+	var p: Vector3 = v.global_transform.affine_inverse() * npc.global_position
+	return absf(p.x) < size.x * 0.5 + ALIGHT_ROOM and absf(p.z) < size.z * 0.5 + ALIGHT_ROOM and p.y > -1.5 and p.y < 4.0      # (its cabin stands over the body: 4 m covers both)
+
+
 ## Someone the service had (waiting, walking to a door) given back to the traffic script's people on foot.
 func _hand_back(ambient: Node, npc: Node) -> void:
 	for w in ambient.walkers:
@@ -598,7 +613,10 @@ func _put_waiting(main: Node, ambient: Node, r: Dictionary, s: Dictionary) -> vo
 	var span: Array = r["def"].get("waiting", [1, 3])
 	var city: Node = main.city
 	for k in _make_room(main, ambient, randi_range(int(span[0]), int(span[1]))):
-		var at: Vector3 = city.ground(s["at"] + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6))) + Vector3.UP * 0.95
+		# (s.at is the shelter's place, its height already in it: ground() adds the land's height, so from
+		# the flat point. Item 256: from s.at itself they were put twice as high, 9 m up on a hill, fell,
+		# were knocked down by the fall, and one thrown against the bus standing there.)
+		var at: Vector3 = city.ground(Vector3(s["at"].x, 0, s["at"].z) + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6)) + Vector3.UP * (9.0 if _break_air else 0.0)) + Vector3.UP * 0.95
 		if ambient._in_view(main, at) < ambient.WALKER_SEEN_NEAR:
 			continue                       # (nobody pops up in plain view)
 		var npc: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at, at + Vector3(0.6, 0, 0.4)], "transient": true,

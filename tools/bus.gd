@@ -11,6 +11,11 @@ extends Node
 ## the ground (a car, a person, a post, a wall). PASS when the bus stopped with its doors open at
 ## each stop (the front door within 5 m of the shelter), at least one person got on and one got
 ## off, and it touched nothing. Ends with BUS: PASS or BUS: FAIL.
+## Item 256 added: nobody knocked down within 12 m of the bus with no other car by them (a fall, or
+## the bus), the bus never standing over 45 s with its doors shut (stuck: it prints why), and its
+## time from the way along the route (4 m/s and 25 s a stop), not 70 s a stop.
+##     ... --bus-break=air on the host: people waiting put 9 m up and round the bus at its stop: FAIL
+##     ... --bus-near   prints everyone on foot within 12 m of the bus twice a second while its doors are open
 ## The guest holds its player over the bus too, and counts what it sees: the doors opening (the
 ## shared doors_open), the people aboard drawn inside the bus (each within its "inside", however
 ## it moves), and the bus moving. Ends with BUSGUEST: PASS or FAIL: the doors seen open at as
@@ -26,6 +31,8 @@ var clock := 0.0
 var bus: Node3D
 var _hold_over: Node3D
 var touches: Array = []
+var knocks: Array = []           # people knocked down within 12 m of the bus with no other car by them (item 256)
+const STAND_MOST := 45.0         # seconds the bus may stand with its doors shut (a red light, a queue) before it is stuck
 var _was_open := false
 var _statics: Dictionary = {}
 var _guest_word: Array = []      # [ok, what it saw]: the guest's verdict, on the host
@@ -82,21 +89,53 @@ func run(m: Node) -> void:
 	bus.contact_monitor = true
 	bus.max_contacts_reported = maxi(bus.max_contacts_reported, 8)
 	bus.body_entered.connect(_touched)
+	Hooks.on("npc_knocked", func(i):
+		var n = i.get("entity")
+		if is_instance_valid(bus) and is_instance_valid(n) and n.global_position.distance_to(bus.global_position) < 12.0:
+			var fast := ""
+			for v in get_tree().get_nodes_in_group("vehicles"):
+				if v != bus and v.global_position.distance_to(n.global_position) < 6.0:
+					fast += " %s %.1f m/s %.1f m off;" % [v.name, v.linear_velocity.length(), v.global_position.distance_to(n.global_position)]
+			var by := ""
+			for o in get_tree().get_nodes_in_group("npcs"):
+				if o != n and o.global_position.distance_to(n.global_position) < 2.0:
+					by += " %s %.2f m off (aboard '%s', %.1f m/s);" % [o.name, o.global_position.distance_to(n.global_position), o.get("aboard"), o.linear_velocity.length()]
+			print("BUS %s was knocked down beside the bus at %.1f s: %s, stood up for '%s'; cars near:%s; people within 2 m:%s" % [n.name, clock, _who(n), n.get("stood_for"), fast if fast != "" else " none", by if by != "" else " none"])
+			if fast == "" and knocks.size() < 6:    # (no other car by them: a fall, or the bus; one hit by passing traffic is not the bus's)
+				knocks.append("%s was knocked down %.1f m from the bus at %.1f s" % [n.name, n.global_position.distance_to(bus.global_position), clock]))
 	var s0: Dictionary = service.stats.duplicate()
 	print("BUS sent: %s on leg %d (%s > %s), %d aboard, its first stop %d" % [bus.name, leg, c["a"], c["b"], c["riders"].size(), c["stop_i"]])
 	var touches_look: Array = []   # what is wrong with the bus's look (item 182): its model, doors, board
 	_look_faults(bus, str(r["def"].get("sign", r["def"].get("name", ""))), touches_look)
 	var opened: Array = []         # [stop name, front door from the shelter (m), seconds]
-	var budget := 70.0 * want
+	# Its time: the way to the last stop along the route at 4 m/s, and 25 s for each stop (its doors,
+	# the lights). (Item 256: it was 70 s a stop, and stop 1 to 2 is four streets: 85 to 106 s in good
+	# runs, so a run with a red light or two ran out of time with nothing wrong.)
+	var way := _route_metres(path, leg, 0.35, stops, int(c["stop_i"]), want)
+	var budget := way / 4.0 + 25.0 * want
+	print("BUS the way to stop %d: %.0f m, %.0f s given" % [want, way, budget])
 	t0 = clock
 	var next_say := 10.0
+	var standing := 0.0             # seconds stood still with its doors shut, on end
+	var stood_most := 0.0
 	while clock - t0 < budget and opened.size() < want:
 		await get_tree().physics_frame
 		if not is_instance_valid(bus):
 			_end(false, "the bus was taken away")
 			return
+		standing = standing + get_physics_process_delta_time() if bus.linear_velocity.length() < 0.3 and not bus.doors_open else 0.0
+		if standing > stood_most:
+			stood_most = standing
+			if stood_most > STAND_MOST and stood_most - get_physics_process_delta_time() <= STAND_MOST:
+				var amb: Node = Hooks.get_node_or_null("base_ambient")
+				var foot: Array = amb._walker_ahead(bus, 0.0) if amb != null else []
+				print("BUS stuck: stood %.0f s with its doors shut at %.1f s, line %s, person ahead %s" % [STAND_MOST, clock, c.get("line", ""), "none" if foot.is_empty() else "%s %.1f m (%s)" % [foot[0].name, foot[1], _who(foot[0])]])
 		if bus.doors_open != _was_open:
 			_look_faults(bus, str(r["def"].get("sign", r["def"].get("name", ""))), touches_look)
+		if bus.doors_open and OS.get_cmdline_user_args().has("--bus-near") and Engine.get_physics_frames() % 30 == 0:
+			for n in get_tree().get_nodes_in_group("npcs"):
+				if n.aboard == "" and n.global_position.distance_to(bus.global_position) < 12.0:
+					print("BUS near %.1f s: %s %.2f m over the ground, sitting %s, %s" % [clock, n.name, n.global_position.y - city.height(n.global_position.x, n.global_position.z), n.get("seat"), _who(n)])
 		if bus.doors_open and not _was_open:
 			var s: Dictionary = stops[int(c["stop_i"])]
 			var door: Vector3 = bus.to_global(c["door"])
@@ -108,6 +147,11 @@ func run(m: Node) -> void:
 		if clock - t0 > next_say:
 			next_say += 10.0
 			print("BUS %.0f s: on leg %d (%s > %s), %.1f m/s, line %s, open %s, next stop %d" % [clock - t0, c["leg"], c["a"], c["b"], bus.linear_velocity.length(), c.get("line", ""), c["open"], c["stop_i"]])
+			if bus.linear_velocity.length() < 0.3 and not c["open"]:      # (standing with its doors shut: why, item 256)
+				var amb: Node = Hooks.get_node_or_null("base_ambient")
+				var foot: Array = amb._walker_ahead(bus, 0.0) if amb != null else []
+				print("BUS   standing: wait %.1f, still %.1f, idle %.1f, back %.1f, round %s, person ahead %s" % [float(c.get("wait", 0)), float(c.get("still", 0)), float(c.get("idle", 0)), float(c.get("back", 0)), c.get("round") != null,
+					"none" if foot.is_empty() else "%s %.1f m ahead (%s)" % [foot[0].name, foot[1], _who(foot[0])]])
 	# Out of the last stop.
 	var t1 := clock
 	while clock - t1 < 6.0 and is_instance_valid(bus) and bus.doors_open:
@@ -127,6 +171,9 @@ func run(m: Node) -> void:
 	if int(service.stats["missed"]) > int(s0["missed"]):
 		bad.append("%d stops passed without stopping" % (int(service.stats["missed"]) - int(s0["missed"])))
 	bad.append_array(touches)
+	bad.append_array(knocks)
+	if stood_most > STAND_MOST:
+		bad.append("the bus stood %.0f s on end with its doors shut (more than %.0f s: stuck)" % [stood_most, STAND_MOST])
 	bad.append_array(touches_look)
 	var said := "%d stops (%s), %d got on, %d got off, %d people waiting were put at the stops, touched nothing, %s" % [opened.size(), ", ".join(opened.map(func(o): return "%s door %.1f m off at %.0f s" % o)), got_on, got_off, int(service.stats["waiting_put"]) - int(s0["waiting_put"]), _look_said(bus)]
 	# The guest says what it saw (guest_said); give it a moment to finish and leave first.
@@ -140,6 +187,28 @@ func run(m: Node) -> void:
 	if not _guest_word.is_empty():
 		said += "; the guest: " + str(_guest_word[1])
 	_end(bad.is_empty(), said if bad.is_empty() else "; ".join(bad))
+
+
+## Metres along the route from `share` of the way down street `leg` (path[leg] > path[leg + 1]) to
+## the `want`th stop from stop `first`, by the streets the bus drives.
+func _route_metres(path: Array, leg: int, share: float, stops: Array, first: int, want: int) -> float:
+	var street := func(i: int) -> float: return city.corner_flat(path[posmod(i, path.size())]).distance_to(city.corner_flat(path[posmod(i + 1, path.size())]))
+	var at_leg := leg
+	var at := share * float(street.call(leg))
+	var total := 0.0
+	for k in want:
+		var s: Dictionary = stops[posmod(first + k, stops.size())]
+		var guard := 0
+		while posmod(at_leg, path.size()) != int(s["leg"]) or float(s["along"]) < at:
+			total += float(street.call(at_leg)) - at
+			at_leg += 1
+			at = 0.0
+			guard += 1
+			if guard > path.size() + 1:
+				return total
+		total += float(s["along"]) - at
+		at = float(s["along"])
+	return total
 
 
 ## The bus's look (item 182, art/bus.py): it is drawn as its model, not the stand-in boxes; the
@@ -257,8 +326,9 @@ func _guest() -> void:
 	var moved := 0.0
 	var last := Vector3.INF
 	var look_bad: Array = []
+	var measure_at := 0.0
 	var t0 := clock
-	while clock - t0 < 240.0 and opens < want:
+	while clock - t0 < 360.0 and (opens < want or measure_at > 0.0):          # (over the host's time for the way: _route_metres)
 		await get_tree().physics_frame
 		if bus == null or not is_instance_valid(bus):
 			bus = null
@@ -276,13 +346,22 @@ func _guest() -> void:
 			_look_faults(bus, "", look_bad)
 		if bus.doors_open and not _was_open:
 			opens += 1
+			measure_at = clock + 0.5
+		# The riders, half a second after the doors are seen open (item 256: read on the very frame,
+		# a rider the host had just taken off was still `aboard` here but already put outside, before
+		# its `aboard` came: 2.6 and 2.8 m "outside the bus" in 2 of 5 runs, never drawn there).
+		if measure_at > 0.0 and clock >= measure_at:
+			measure_at = 0.0
 			var here := 0
 			for n in get_tree().get_nodes_in_group("npcs"):
 				if n.get("aboard") == String(bus.name):
 					here += 1
 					var local: Vector3 = bus.global_transform.affine_inverse() * n.global_position
 					var box: AABB = bus.get_meta("inside")
-					outside = maxf(outside, local.clamp(box.position, box.end + Vector3.UP * 1.0).distance_to(local))
+					var off: float = local.clamp(box.position, box.end + Vector3.UP * 1.0).distance_to(local)
+					if off > 0.6:
+						print("BUSGUEST %s is aboard but %.2f m outside its inside, at (%.2f, %.2f, %.2f) in its space" % [n.name, off, local.x, local.y, local.z])
+					outside = maxf(outside, off)
 			riders_seen = maxi(riders_seen, here)
 			print("BUSGUEST doors seen open (%d) with %d aboard, the bus has come %.0f m" % [opens, here, moved])
 		_was_open = bus.doors_open
@@ -335,6 +414,32 @@ func _touched(other: Node) -> void:
 		var what := "the bus touched %s (%s) at %.1f s, at %.1f m/s" % [other.name, other.get_class(), clock, bus.linear_velocity.length() if is_instance_valid(bus) else 0.0]
 		touches.append(what)
 		print("BUS " + what)
+		print("BUS   %s" % _who(other))
+
+
+## What a person the bus touched was doing (item 256): where they stood in the bus's space, how
+## fast, down or not, and the service's word on them (got off here, walking to a door, waiting).
+func _who(n: Node) -> String:
+	if not is_instance_valid(bus) or not (n is Node3D):
+		return "-"
+	var local: Vector3 = bus.global_transform.affine_inverse() * (n as Node3D).global_position
+	var said := "at (%.2f, %.2f, %.2f) in the bus's space, %.1f m/s" % [local.x, local.y, local.z, (n.get("linear_velocity") if n.get("linear_velocity") is Vector3 else Vector3.ZERO).length()]
+	for k in ["limp", "knocked", "aboard", "dead"]:
+		if n.get(k) != null:
+			said += ", %s %s" % [k, n.get(k)]
+	var service: Node = Hooks.get_node_or_null("base_buses")
+	if service != null:
+		for c in service.buses:
+			if c.get("boarding", []).has(n):
+				said += ", walking to its door"
+		for e in service._clear_later:
+			if is_same(e[0], n):
+				said += ", got off %.1f s ago" % (service.ALIGHT_CLEAR - float(e[2]))
+	if n.get("path") is Array and not (n.path as Array).is_empty():
+		var p: Vector3 = n.path[clampi(int(n.path_i), 0, n.path.size() - 1)]
+		var lp: Vector3 = bus.global_transform.affine_inverse() * p
+		said += ", walking to (%.1f, %.1f) in the bus's space" % [lp.x, lp.z]
+	return said
 
 
 func _end(ok: bool, why: String) -> void:

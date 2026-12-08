@@ -100,7 +100,7 @@
     {"name": "shells", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shells"], "pass": "^SHELLS: PASS", "break": ["--rule=base:damage=0"]},
     {"name": "roadscene", "args": ["--host", "--roadscene"], "pass": "^ROADSCENE: PASS", "secs": 120, "break": ["--roadscene-break=nojoin", "--roadscene-break=far", "--roadscene-break=sharp", "--roadscene-break=flat"]},
     {"name": "ways", "args": ["--host", "--ways"], "pass": "^WAYS: PASS", "break": ["--ways-break-mouth"]},
-    {"name": "bus", "args": ["--host", "--bus", "--bus-guest"], "guest": ["--bus"], "pass": "^BUS: PASS", "secs": 420, "weight": 2, "break": ["--buses-off"]},
+    {"name": "bus", "args": ["--host", "--bus", "--bus-guest"], "guest": ["--bus"], "pass": "^BUS: PASS", "secs": 480, "weight": 2, "break": ["--buses-off", "--bus-break=air"]},
     {"name": "wreck", "args": ["--host", "--wreck"], "pass": "^WRECK: PASS", "secs": 240, "break": ["--wreck-blind"]},
     {"name": "soak_trim", "args": ["--host", "--soak", "--soak-trim", "--bake=off"], "pass": "^SOAK TRIM: PASS", "secs": 120, "break": ["--soak-break=knew"]},
     {"name": "comeback", "args": ["--host", "--comeback"], "guest": ["--comeback"], "pass": "^COMEBACK: PASS", "secs": 180, "break": ["--comeback-blind"]},
