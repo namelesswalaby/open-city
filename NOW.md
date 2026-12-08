@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 296 (part four): a gun seen through a car window, pylons not flickering, heat shimmer, pictures and frames · core/ look files, mods/base/weather, sky · since 2026-12-08 17:58
 - Mac · item 292: People walk in circles round one block: give them somewhere to go (walaby, 2026-12-08, playing on th ... · the files its item names · since 2026-12-08 16:03
+- Mac 2 · item 313: A stale "An officer has hold of you" stays on screen after dying (walaby, 2026-12-08, a picture whil ... · the files its item names · since 2026-12-08 18:10
 
 ## Queue for the Mac (Claudia), in order
 
