@@ -39,6 +39,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 
+- PC · item 314: the cottage as a real house, and the spawn moved to its garden · art/, mods/base/homes/, tools/make_region.py, mods/base/maps/ · since 2026-12-08 18:58
+
 ## Queue for the Mac (Claudia), in order
 
 306. [vera] **Check Iteration 489 (2026-12-08 18: 14): a stale "An officer has hold of you" no longer stays up after ...** (pushed 18:15, 92e15f4; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 92e15f4`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
