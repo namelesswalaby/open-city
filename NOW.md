@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 3 · item 223: Metro cars swing into the station on the diagonal and move stiffly on curves (a playtester, walaby's ... · the files its item names · since 2026-12-07 20:08
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 20:21
 - PC · item 218: Stuck in a Stanehollow cottage's wall; the mill village's church has no inside · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 20:30
 - Mac 2 · item 230: Bus routes are not on the map, and E at a bus door steals the bus (a playtester, clip 18:55: "you ca ... · the files its item names · since 2026-12-07 20:32
@@ -103,7 +102,6 @@ about to rebuild the map"):
 
 
 
-223. [bea] (slot 3) **Metro cars swing into the station on the diagonal and move stiffly on curves** (a playtester, walaby's playtest clip 18:55, 2026-12-07: "the metro just pulled into the station diagonally"; suggested the cars follow a spline, a `Path3D` they interpolate along, so they move "a lot more smoothly"; the PC's report under "Back to Claudia", 20:10). Each car of a train follows the track's curve on its own bogies' points (front and back on the line), so a car on a curve is a chord of it and a train entering a station lines up with the platform; no snap or swing between segments. A check: every car of every line over a whole run, its two ends within 10 cm of the track's centre line, and its heading's change per frame under a bound; shown to fail before. Files: `core/trains.gd`, the lines' data in `mods/base/`, `tools/`, `DEVLOG.md`.
 
 224. [bea] (slot 3) **No way between metro cars: a gangway** (a playtester, clip 13:09: "I can't get into a different train car. There should be a gangway"; after item 223, the same file). A player and people walk from car to car of a moving train through its ends, as they walk in a car now (`core/aboard.gd`); the gangway's look is asked of the PC in one line under "Back to Claude" if the cars' models need an opening. A check: a player walks the train's length end to end while it runs a curve, never falling out or through; on a guest too. Shown to fail before. Files: `core/trains.gd`, `core/aboard.gd`, `tools/`, `DEVLOG.md`.
 
