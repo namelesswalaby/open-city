@@ -1,4 +1,4 @@
-Written 2026-12-08 02:29 by `tools/manage.py` from `origin/main` (cba5978), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 02:35 by `tools/manage.py` from `origin/main` (807abee), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,15 +32,15 @@ Written 2026-12-08 02:29 by `tools/manage.py` from `origin/main` (cba5978), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: A lag recorder that is always on: every hitch and slow ...
-- **Mac 2**: **idle 236 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 142 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 110 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 128 min** · idle since 00:20 (its last session ended)
+- **Mac 2**: **idle 242 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 148 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 116 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 134 min** · idle since 00:20 (its last session ended)
 - **Mac 6**: busy · in hand: `--folk` fails now that it parses again, and the sweep ...
 - **PC**: busy · in hand: Yards station becomes a port: a ferry pier, landings and ...
-- **PC 2**: **idle 385 min** · idle since 20:04 (heartbeat 02:20)
+- **PC 2**: **idle 391 min** · idle since 20:04 (heartbeat 02:30)
 
-**Next for the Mac:** [bea] (slot 6) `--folk` fails now that it parses again, and the sweep never ran  · [bea high] (slot 6) `weathers_people`: P1 reads a stale number, and a walker is  · [bea] A lag recorder that is always on: every hitch and slow stretch written dow · [ada] The people, deeper: what makes the town's people feel alive, against the b
+**Next for the Mac:** [vera] Check Iteration 452 (2026-12-08 02: 28): the bus cut left turns into cars · [bea] (slot 6) `--folk` fails now that it parses again, and the sweep never ran  · [bea high] (slot 6) `weathers_people`: P1 reads a stale number, and a walker is  · [bea] A lag recorder that is always on: every hitch and slow stretch written dow
 
 **Next for the PC:** [bea] Yards station by the water becomes a port: a ferry pier, and where the fer · [ada] The city's history, street by street: who built each neighbourhood, when,  · [bea high] Design only, build nothing: building codes by era, with grandfathered · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des
 
@@ -74,6 +74,7 @@ Written 2026-12-08 02:29 by `tools/manage.py` from `origin/main` (cba5978), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 02:34 · Iteration 453 (2026-12-08 02:34): a lag recorder that is always on, and "Copy lag report"  · the Mac (builder)
 - 02:28 · Iteration 452 (2026-12-08 02:28): the bus cut left turns into cars at their line, and ride · the Mac (builder)
 - 02:19 · Windows 154 (2026-12-08 02:18): the far city lights up at night, seen from the air (item 2 · the PC (builder) · Vera: PASS
 - 02:01 · Windows 153 (2026-12-08 02:00): the kerb sign reads as no parking, not no entry (item 237) · the PC (builder) · Vera: PASS
@@ -283,7 +284,6 @@ Written 2026-12-08 02:29 by `tools/manage.py` from `origin/main` (cba5978), the 
 - 02:43 · Windows 103 (2026-12-07 02:41): Stanehollow, step 5: the chapel, its graveyard and the man · the PC (builder) · Vera: PASS
 - 02:41 · Iteration 299 (2026-12-07 02:40): car crashes, fire and bursts against the bar: a hard kno · the Mac (builder) · Vera: PASS
 - 02:38 · Iteration 298 (2026-12-07 02:37): the sweep's red options check: two bells that no slider  · the Mac (builder) · Vera: PASS
-- 02:33 · Iteration 297 (2026-12-07 02:33): gore against the bar: a car now hurts people, and blaste · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -306,19 +306,19 @@ Written 2026-12-08 02:29 by `tools/manage.py` from `origin/main` (cba5978), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 02:28", "rate": 0.0577, "share": 13.11, "source": "measured from 177 readings", "spent": 2.0, "usd_today": 40.45, "week": 27.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 02:29)
+## Process (today since 00:00, measured to the newest commit, 02:34)
 
-- **Mac**: 12 min idle with an item it may take in the queue, of 149 min watched (longest 1 min, from 00:08)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 149 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 149 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 149 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 149 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 33 min idle with an item it may take in the queue, of 149 min watched (longest 27 min, from 01:16)
+- **Mac**: 12 min idle with an item it may take in the queue, of 155 min watched (longest 1 min, from 00:08)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 155 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 155 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 155 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 155 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 34 min idle with an item it may take in the queue, of 155 min watched (longest 27 min, from 01:16)
 
 Items unclaimed over 10 minutes after they were queued: 41 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 153 min unclaimed, **149 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 153 min unclaimed, **149 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 158 min unclaimed, **155 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 158 min unclaimed, **155 min of them next for a free slot**
 - Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, taken 02:28, 72 min unclaimed, **27 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 - PC 235. Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains,  (slot 1): queued 00:37, taken 01:54, 77 min unclaimed, **13 min of them next for a free slot**
@@ -335,7 +335,7 @@ Sessions that ended without a landed entry (7 of 7 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $25.29 over 8 landed Iteration entries: $3.16 each, of which builders and architects $2.18 each
+- The Mac: $25.29 over 9 landed Iteration entries: $2.81 each, of which builders and architects $1.94 each
 - The PC: $15.16 over 4 landed Windows entries: $3.79 each, of which builders and architects $3.79 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
