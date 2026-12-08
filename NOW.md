@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 6 · item 213: People walk in the road in the country, and cars drive past them without a sound (walaby, playing, 2 ... · the files its item names · since 2026-12-07 19:23
-- Mac 4 · item 216: Text too small to read, and the window starts small (a playtester on a TV-sized screen, 2026-12-07 e ... · the files its item names · since 2026-12-07 19:42
 - Mac 2 · pool P98: Mod hour: new people with their own nerve and temper (the seed, 19:59). As a new modder: a mod that ... · the files its item names · since 2026-12-07 20:00
 
 ## Queue for the Mac (Claudia), in order
@@ -94,7 +93,6 @@ about to rebuild the map"):
 
 213. [bea] (slot 6) **People walk in the road in the country, and cars drive past them without a sound** (walaby, playing, 2026-12-07 evening: "people need to stop walking in the road ... that car just kind of drove past people in the road. It should honk ... and they should not be walking in the road"; after item 212). Walkers keep to pavements, verges and paths, and cross a road at a crossing or a junction, looking first; in the country, where a lane has no pavement, they walk at its edge, single file, and step aside for a car. A car that finds a person in its way slows, honks (a horn sound, swappable, in `mods/base/sounds/`), and waits or passes wide; it hits only someone who steps out too close to stop. A check: walkers over some minutes on the region map's country lanes and town streets: the share of their time in a carriageway's driving lane, small, and every car that met one honked or slowed. Shown to fail before. Files: `core/people.gd`, `core/npc.gd`, `core/vehicle.gd` (traffic), `mods/base/people/`, `mods/base/sounds/`, `tools/`, `DEVLOG.md`.
 
-216. [bea] (slot 4) **Text too small to read, and the window starts small** (a playtester on a TV-sized screen, 2026-12-07 evening: "this is hard to read"; "when I do text on this monitor, it's always hard to read"; walaby: "it spawns small, but you can maximize it"; after item 215). The game's window opens maximized (or full screen, as the player last left it, kept in their options), and every menu, card and HUD text scales with the window's size, with a "Text size" in options (small, normal, large, larger) kept with the rest. The title menu, the how-to-play card, the HUD and the person's card readable at 1080p from a sofa at "large". A check: at 1280x720, 1920x1080 and 3840x2160, every text's height in pixels at each setting, none under a floor; shown to fail before. Files: `core/ui.gd`, `core/options.gd`, `core/menu_theme.gd`, `core/hints.gd`, `project.godot` (the window's start), `tools/`, `DEVLOG.md`.
 
 ## Queue for the PC (Claude), in order
 
