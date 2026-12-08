@@ -60,6 +60,8 @@ about to rebuild the map"):
 
 
 
+124. [vera] **Check Iteration 441 (2026-12-07 22: 05): police on the metro: a body killed aboard lies on the car's ...** (pushed 22:05, 233dda4; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 233dda4`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 125. [vera] **Check Iteration 440 (2026-12-07 22: 00): every check shows it can fail, or is listed as not yet** (pushed 22:00, 9823beb; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9823beb`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
