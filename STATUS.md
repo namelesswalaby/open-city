@@ -1,4 +1,4 @@
-Written 2026-12-08 02:17 by `tools/manage.py` from `origin/main` (5a43be1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 02:20 by `tools/manage.py` from `origin/main` (9a8d6f2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 02:17 by `tools/manage.py` from `origin/main` (5a43be1), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Bea on item 241, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,23 +26,23 @@ Written 2026-12-08 02:17 by `tools/manage.py` from `origin/main` (5a43be1), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · The bus hits cars, and `--bus-break=air` does not make its check fail (Vera, 2026-12-08 01:14, on ... · since 01:42
-- **PC** · Bea · far city lights at night (far forms' emissive) · since 02:02
+- **PC** · Bea · Far away, the city stays dark at night: lights do not come on · since 02:02
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: A lag recorder that is always on: every hitch and slow ...
-- **Mac 2**: **idle 224 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 130 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 98 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 116 min** · idle since 00:20 (its last session ended)
+- **Mac 2**: **idle 227 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 133 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 101 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 119 min** · idle since 00:20 (its last session ended)
 - **Mac 6**: busy · in hand: The bus hits cars, and `--bus-break=air` does not make its ...
-- **PC**: busy · in hand: far city lights at night (far forms' emissive)
-- **PC 2**: **idle 373 min** · idle since 20:04 (heartbeat 02:09)
+- **PC**: busy · running (heartbeat 02:17)
+- **PC 2**: **idle 376 min** · idle since 20:04 (heartbeat 02:09)
 
 **Next for the Mac:** [bea] (slot 6) The bus hits cars, and `--bus-break=air` does not make its check  · [bea] (slot 6) `--folk` fails now that it parses again, and the sweep never ran  · [bea high] (slot 6) `weathers_people`: P1 reads a stale number, and a walker is  · [bea] A lag recorder that is always on: every hitch and slow stretch written dow
 
-**Next for the PC:** [vera] Check Windows 153 (2026-12-08 02: 00): the kerb sign reads as no parking, · [bea] Far away, the city stays dark at night: lights do not come on in the dista · [bea] Yards station by the water becomes a port: a ferry pier, and where the fer · [ada] The city's history, street by street: who built each neighbourhood, when, 
+**Next for the PC:** [vera] Check Windows 153 (2026-12-08 02: 00): the kerb sign reads as no parking, · [bea] Yards station by the water becomes a port: a ferry pier, and where the fer · [ada] The city's history, street by street: who built each neighbourhood, when,  · [bea high] Design only, build nothing: building codes by era, with grandfathered
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -69,12 +69,12 @@ Written 2026-12-08 02:17 by `tools/manage.py` from `origin/main` (5a43be1), the 
 
 ## In hand
 
-- PC · item 241: far city lights at night (far forms' emissive) · since 02:03
 - Mac 6 · item 257: The bus hits cars, and `--bus-break=air` does not make its c · since 01:42
 - Mac · item 245: A lag recorder that is always on: every hitch and slow stret · since 02:06
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 02:19 · Windows 154 (2026-12-08 02:18): the far city lights up at night, seen from the air (item 2 · the PC (builder)
 - 02:01 · Windows 153 (2026-12-08 02:00): the kerb sign reads as no parking, not no entry (item 237) · the PC (builder)
 - 01:47 · Iteration 451 (2026-12-08 01:47): `tools/folk.gd` parses again, and what it finds is queue · the Mac (builder, the sweep covers it)
 - 01:18 · Windows 152 (2026-12-08 01:17): the motorway's guard rails are one run along the road (ite · the PC (builder) · Vera: PASS
@@ -307,20 +307,20 @@ Written 2026-12-08 02:17 by `tools/manage.py` from `origin/main` (5a43be1), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 02:05", "rate": 0.0577, "share": 13.11, "source": "measured from 176 readings", "spent": 2.0, "usd_today": 31.94, "week": 27.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 02:07)
+## Process (today since 00:00, measured to the newest commit, 02:19)
 
-- **Mac**: 12 min idle with an item it may take in the queue, of 128 min watched (longest 1 min, from 00:08)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 128 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 128 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 128 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 128 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 33 min idle with an item it may take in the queue, of 128 min watched (longest 27 min, from 01:16)
+- **Mac**: 12 min idle with an item it may take in the queue, of 140 min watched (longest 1 min, from 00:08)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 140 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 140 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 140 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 140 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 33 min idle with an item it may take in the queue, of 140 min watched (longest 27 min, from 01:16)
 
-Items unclaimed over 10 minutes after they were queued: 38 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 41 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 131 min unclaimed, **128 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 131 min unclaimed, **128 min of them next for a free slot**
-- Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, still waiting, 51 min unclaimed, **27 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 143 min unclaimed, **140 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 143 min unclaimed, **140 min of them next for a free slot**
+- Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, still waiting, 63 min unclaimed, **27 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 - PC 235. Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains,  (slot 1): queued 00:37, taken 01:54, 77 min unclaimed, **13 min of them next for a free slot**
 
@@ -336,7 +336,7 @@ Sessions that ended without a landed entry (6 of 6 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $20.13 over 7 landed Iteration entries: $2.88 each, of which builders and architects $1.75 each
-- The PC: $11.82 over 3 landed Windows entries: $3.94 each, of which builders and architects $3.94 each
+- The PC: $11.82 over 4 landed Windows entries: $2.95 each, of which builders and architects $2.95 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
