@@ -67,6 +67,7 @@ const WALL_FOOT := 0.5      # its solid reaches this far below the road
 const WALL_LIP := 0.15      # its top (a coping) stands this far above the land, which may rise between two of its stations
 const CUT_PARAPET := 1.0    # and a parapet this high on its edge over the road (item 269: walaby's photos, cars over the metro cut's lip); a look's "cut_parapet" says its own, 0 none
 const PARAPET_THICK := 0.3
+const CROSS_CLEAR := 3.0    # and none within this of a road's paved edge where it crosses over the cut (item 208: the parapet stood 1 m proud across the street and the south bridge's deck over the metro cut)
 const STATION_CLEAR := 40.0  # no parapet this near (metres across the land) a line's station: its platforms' ramps meet the cut's edge there (item 204); a look's "station_clear" says its own
 const KERB_GAP := 8.0       # metres past the widest way at a meeting place that no kerb has a shape (Ada's J8)
 const KERB_FOOT := 0.4      # a kerb's solid reaches this far below the road (it meets the land however the land lies)
@@ -130,6 +131,7 @@ const HEIGHT_JOIN := 0.05            # ...this near it (the tolerance two runs' 
 var cut_into_land := not OS.get_cmdline_user_args().has("--trench-break=deck")     # a cut's stretches lie in the land (tools/trench.gd's made fault makes them decks again)
 var cut_walls := not OS.get_cmdline_user_args().has("--trench-break=walls")        # a cut has its walls (tools/trench.gd's made fault leaves them out)
 var cut_parapets := not OS.get_cmdline_user_args().has("--trench-break=parapet")   # and a parapet on them (item 269; tools/trench.gd's made fault leaves it out)
+var cross_gaps := not OS.get_cmdline_user_args().has("--bridges-break=parapet")      # and a gap in it where a road crosses over (item 208; the bridges check's made fault leaves the gap out)
 var cut_seg: Dictionary = {}         # stretch -> true: it lies in a cut
 # Item 28 (Windows 49: "A thin green line across the whole road marks where the deck meets the
 # bank: the grass shows through"): a deck's paving is drawn LIFT above its road, as a way on the
@@ -432,8 +434,9 @@ func _build_rail(job: Dictionary, p: Dictionary) -> void:
 		decks.add_child(dcs)
 	if p["cut"] and cut_walls:
 		var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
+		var crossings: Array = _crossings_over(rail[int(p["rail"])]["a"], rail[int(p["rail"])]["b"], off) if cross_gaps else []
 		for s: float in [-1.0, 1.0]:
-			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col, (float(look.get("cut_parapet", CUT_PARAPET)) if cut_parapets else 0.0), _stations_near(p["name"], off), float(look.get("station_clear", STATION_CLEAR))):
+			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col, (float(look.get("cut_parapet", CUT_PARAPET)) if cut_parapets else 0.0), _stations_near(p["name"], off), float(look.get("station_clear", STATION_CLEAR)), crossings):
 				var walls: StaticBody3D = job["walls"]
 				if walls == null:
 					walls = StaticBody3D.new()
@@ -3416,7 +3419,7 @@ func _wall(mesh: Dictionary, st: Array, o: float, y0: float, y1: float, col: Col
 # solid, so nothing on the land beside drives or walks over the edge; 0: none.
 # No parapet stands within `clear_reach` of a point of `clear` (the line's stations, square-local
 # x and z: item 204, the parapet stood across Stanehollow's ramp onto its platform).
-func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color, parapet: float = CUT_PARAPET, clear: Array = [], clear_reach := STATION_CLEAR) -> Array:
+func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color, parapet: float = CUT_PARAPET, clear: Array = [], clear_reach := STATION_CLEAR, crossings: Array = []) -> Array:
 	var shapes: Array = []
 	var before: Array = []
 	for e: Array in st:
@@ -3440,6 +3443,9 @@ func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vect
 			for c: Vector2 in clear:
 				if at.distance_to(c) < clear_reach:
 					by_station = true
+			for c: Array in crossings:
+				if absf((at - c[0]).dot(c[1])) < float(c[2]) + (levelled + PARAPET_THICK) * float(c[3]):      # (a wall stands `levelled` off the middle, so a slanted road meets it that much further along)
+					by_station = true
 			if parapet > 0.0 and not by_station:
 				var up := Vector3.UP * parapet
 				var b_in: Vector3 = before[1]
@@ -3455,6 +3461,52 @@ func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vect
 				shapes.append(rail)
 		before = now
 	return shapes
+
+
+# Where roads and streets cross over a rail stretch (its two places in the world, the whole stretch
+# and not the piece of it in one square: a street lies on a square's edge, so its crossing is at the
+# end of the pieces on both sides), for _cut_wall's gap in its parapet (item 208): each [the crossing,
+# square-local x and z; the stretch's direction across the land; how far along it from the crossing
+# the gap reaches: the road's paved half over the sine of their angle, plus CROSS_CLEAR; and how much
+# further for each metre a wall stands off the middle, the cotangent of their angle]. The stretch
+# is looked at CROSS_CLEAR past each end and more, so a road just beyond its end still makes a gap.
+# A road running beside the cut crosses nothing and keeps its parapet (item 269).
+const CROSS_LOOK := 20.0
+func _crossings_over(from: Vector3, to: Vector3, off: Vector3) -> Array:
+	var out: Array = []
+	var a := Vector2(from.x, from.z)
+	var b := Vector2(to.x, to.z)
+	var length := a.distance_to(b)
+	if length < 0.01:
+		return out
+	var dir := (b - a) / length
+	a -= dir * CROSS_LOOK
+	b += dir * CROSS_LOOK
+	var found: Array = []         # [p, q, paved half]
+	var mid := (a + b) * 0.5
+	for sg: Array in city.road_segments_near([Vector3(mid.x, 0.0, mid.y)], length * 0.5 + CROSS_LOOK + city.cell_size):
+		found.append([city.corner_flat(sg[0]), city.corner_flat(sg[1]), float(city.ROAD_HALF)])
+	var ids := {}
+	var cs: float = city.cell_size
+	var lo := Vector2i(roundi(minf(a.x, b.x) / cs) - 1, roundi(minf(a.y, b.y) / cs) - 1)
+	var hi := Vector2i(roundi(maxf(a.x, b.x) / cs) + 1, roundi(maxf(a.y, b.y) / cs) + 1)
+	for j in range(lo.y, hi.y + 1):
+		for i in range(lo.x, hi.x + 1):
+			for id: int in in_cell.get(Vector2i(i, j), PackedInt32Array()):
+				ids[id] = true
+	for id: int in ids:
+		if id < 0 or id >= seg.size():
+			continue
+		var sw: PackedFloat32Array = seg[id]
+		found.append([Vector2(sw[0], sw[1]), Vector2(sw[2], sw[3]), paved_of(list[seg_way[id]])])
+	for f: Array in found:
+		var hit = Geometry2D.segment_intersects_segment(a, b, f[0], f[1])
+		if hit == null:
+			continue
+		var rd: Vector2 = (f[1] - f[0]).normalized()
+		var sine := maxf(absf(dir.cross(rd)), 0.3)
+		out.append([Vector2(hit.x - off.x, hit.y - off.z), dir, float(f[2]) / sine + CROSS_CLEAR, absf(dir.dot(rd)) / sine])
+	return out
 
 
 # A rail line's stations, square-local x and z (off taken away), for _cut_wall's gap in its parapet.

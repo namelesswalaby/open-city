@@ -56230,6 +56230,46 @@ Item 285 (walaby, 2026-12-08: "put a fountain in the middle and turn it into a p
 
 **Backlog:** unchanged but for item 285 done. Mac item 286 (cars in the bays, people in the park) can start: the data it reads is above.
 
+## Iteration 486 (2026-12-08 15:10): `bridges` was red because the metro cut's new parapet stood a metre proud across the street and the south bridge's deck (item 208)
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** The sweep had `bridges` red from Iteration 471: on `south_bridge` the car driven onto
+the deck stopped before it, and one crash of six into the rail ("start left") went over. The cause is
+in Windows 161 (b030713), not 471: it put a 1 m parapet on every cut wall's top edge (item 269, cars over
+the metro cut's lip). A metro cut, its floor at 0.5 m, runs slantwise under the north end of the south
+bridge, where the street from (-250, 50) meets the deck at (-250, 78). Its walls' tops are level with
+the land there, about 7.3 m, so the parapet stood across the road from 7.3 to 8.3 m, a kerb a metre high
+over the street and the deck's first metres. Shown three ways: with `--cutlip-break=lip` (Iteration
+468's broken roads off) it still failed; with `--trench-break=parapet` (no parapets) both verdicts
+passed; a print of the parapets near there found them crossing x = -250 at z 70 and 87.
+
+**The mend** (`core/ways.gd`, the Mac's file; the PC's parapet itself is unchanged). A rail cut's
+parapet now has a gap wherever a street or a way crosses over the cut, as it already had one at a
+station (item 204). `_crossings_over` finds where the rail's whole stretch (not the piece of it in one
+square: a street lies on a square's edge, so its crossing is at the end of the pieces on both sides,
+which is why a first try with the clipped piece left half the parapet standing) crosses a street
+(`city.road_segments_near`) or a way's stretch (`in_cell`), looking 20 m past each end. The gap reaches
+along the cut the road's paved half over the sine of the angle between them, plus `CROSS_CLEAR` (3 m),
+plus the cotangent of that angle for each metre the wall stands off the cut's middle: a slanted road
+meets each wall a few metres along from the middle (a second try without that term still left a
+parapet in the street's edge and the car stopped). A road running beside the cut crosses nothing and
+keeps its parapet, which is what item 269 wanted. Way cuts (`_build_piece`) get no gaps: no failure
+showed one is needed there.
+
+**Verified.** Load check: 389 `DUMP` lines, exit 0. `bridges`: PASS (10 verdicts; `south_bridge` drove
+6 of 6 stretches, its rails 6 of 6 stayed on). The new fault `--bridges-break=parapet` (leaves the gaps
+out; added to `bridges`' break list in `tools/sweep.json`) on its own: `BRIDGES: FAIL: south_bridge;
+south_bridge rails`, the sweep's own failure. `trench` PASS (5 verdicts: the parapet is still there
+where it should be), `cutlip` PASS (4), `station` PASS.
+
+**Not verified.** How the gaps look (the PC judges looks): the wall's top and face are drawn through a
+crossing as before, only the parapet stops. Whether some other street crossing a cut now has a gap
+wider than it needs on a very slanted crossing (the sine is held at no less than 0.3, so at most about
+3.3 times the road's half plus the wall's offset). The rest of the list is the sweep's.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
