@@ -33579,6 +33579,9 @@ refuse or clamp, never crash, never stall, never change another player's state.
   So the ladder becomes seven: local police for one to three, the state's at four, the federal at five, the
   military at six, and at seven armoured enforcers from off-world. Ada designs it first (item 252).
 
+- 2026-12-07 (22:27 by the clock), **pickups that lower the wanted level**: "I like the idea of the floating stars from the ps2 era [games] that reduce your wanted level and require some skill to acquire". So item 252's design
+  takes them in: our own look, placed where reaching one takes skill.
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
