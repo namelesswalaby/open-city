@@ -100,6 +100,7 @@ How it looks (`look`, `core/ways.gd` and `core/lines.gd`):
 | `look.rail_color` | colour | "#6f6e6a" | "#6f6e6a" | the rails |
 | `look.deck_color` | colour | "#4a4a4c" | "#4a4a4c" | a deck's slab |
 | `look.wall_color` | colour | "#3b3934" | "#8a877f" | a cut's walls and the box's lining |
+| `look.cut_parapet` | metres | 1.0 | 1.0 | the parapet on a cut's walls, over the line (core/ways.gd, item 269); 0: none. A way kind's look (mods/*/ways/) can say it too |
 | `look.bay` | record | below | {} (none) | a model laid along the box |
 | `look.bay.model` | model | "base:models/tunnel_bay.glb" | "" | the model |
 | `look.bay.every` | metres | 6.0 | 0 | laid this often |

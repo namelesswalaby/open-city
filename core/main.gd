@@ -2140,6 +2140,10 @@ func _build_environment() -> void:
 	sun.rotation_degrees = Vector3(-50, -35, 0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 80.0
+	# (Item 269: the Circle's Green showed harsh bands across the lawn where one shadow split met the
+	# next, and striped crowns: the splits blend into each other, and the bias off a faceted crown is more.)
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_normal_bias = 2.6
 	world.add_child(sun)
 	# What is under the land (the metro's box and its bays: core/lines.gd's UNDER_LAYER) is never lit by
 	# the sun or the moon, whose shadows do not reach that far: only the sky's fill and its own lamps (P3).

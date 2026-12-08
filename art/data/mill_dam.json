@@ -2,9 +2,9 @@
   "model": "mill_dam",
   "file": "mods/base/models/mill_dam.glb",
   "bytes": 92344,
-  "blender": "5.3.0",
-  "built": "2026-12-06",
-  "build_seconds": 0.23,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.25,
   "triangles": 1964,
   "size_m": [
     78.646,

@@ -110,11 +110,15 @@ void sky() {
 	// its underside darkening in lumps, and drifts with the wind.
 	float c = 0.0;
 	if (up > -0.05 && clouds > 0.0) {
-		vec2 uv = d.xz / (max(up, 0.0) + 0.12) * 1.4 + drift;
+		// (Item 269: the layer was squeezed hard towards the horizon, d.xz / (up + 0.12), so low
+		// down its lumps drew as torn slivers and flat hard-edged discs, seen most from the air at
+		// dusk. Squeezed less, softer and fainter low down, the layer thins into the haze instead.)
+		vec2 uv = d.xz / (max(up, 0.0) + 0.3) * 1.6 + drift;
 		float n = noise(uv) * 0.55 + noise(uv * 2.7 + 3.1 + drift * 0.6) * 0.3 + noise(uv * 6.3 + 7.7 - drift * 0.4) * 0.15;
-		float soft = 0.3 + 0.25 * overcast;
+		float low = 1.0 - smoothstep(0.0, 0.3, up);
+		float soft = 0.3 + 0.25 * overcast + 0.3 * low;
 		c = smoothstep(1.0 - clouds, 1.0 - clouds + soft, n);
-		c = mix(c * smoothstep(0.0, 0.2, up), max(c, overcast * 0.92), overcast * smoothstep(-0.05, 0.05, up));
+		c = mix(c * smoothstep(0.02, 0.3, up), max(c, overcast * 0.92), overcast * smoothstep(-0.05, 0.05, up));
 		float lump = 0.0;
 		if (overcast > 0.0) {
 			vec2 q = uv * 1.8 + drift * 1.3;

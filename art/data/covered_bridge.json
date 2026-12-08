@@ -1,20 +1,22 @@
 {
   "model": "covered_bridge",
   "file": "mods/base/models/covered_bridge.glb",
-  "bytes": 439780,
-  "blender": "5.3.0",
-  "built": "2026-12-06",
-  "build_seconds": 0.27,
-  "triangles": 8004,
+  "bytes": 526860,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.35,
+  "triangles": 9588,
   "size_m": [
     88.0,
-    13.4,
+    13.27,
     13.4
   ],
   "roles": [
     "concrete",
     "dark",
     "deck",
+    "mortar",
+    "paving",
     "roof",
     "siding",
     "stone",
@@ -33,11 +35,13 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 7128,
+      "triangles": 8712,
       "roles": [
         "deck",
         "timber",
         "concrete",
+        "paving",
+        "mortar",
         "stone",
         "siding",
         "trim",

@@ -2,8 +2,8 @@
   "model": "mill_shaft",
   "file": "mods/base/models/mill_shaft.glb",
   "bytes": 35948,
-  "blender": "5.3.0",
-  "built": "2026-12-07",
+  "blender": "5.3.1",
+  "built": "2026-12-08",
   "build_seconds": 0.02,
   "triangles": 692,
   "size_m": [
@@ -16,6 +16,7 @@
     "dark",
     "floor",
     "glass",
+    "glass_motor",
     "iron",
     "millstone",
     "motor",

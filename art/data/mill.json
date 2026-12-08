@@ -2,9 +2,9 @@
   "model": "mill",
   "file": "mods/base/models/mill.glb",
   "bytes": 980404,
-  "blender": "5.3.0",
-  "built": "2026-12-07",
-  "build_seconds": 0.4,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.37,
   "triangles": 17872,
   "size_m": [
     25.85,

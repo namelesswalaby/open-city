@@ -1,11 +1,11 @@
 {
   "model": "station_hall",
   "file": "mods/base/models/station_hall.glb",
-  "bytes": 209360,
-  "blender": "5.3.0",
+  "bytes": 223080,
+  "blender": "5.3.1",
   "built": "2026-12-08",
-  "build_seconds": 0.3,
-  "triangles": 3684,
+  "build_seconds": 0.36,
+  "triangles": 3924,
   "size_m": [
     21.0,
     80.6,
@@ -16,6 +16,7 @@
     "bench",
     "board",
     "board_frame",
+    "ceiling",
     "concrete",
     "concrete_dark",
     "edge",
@@ -44,7 +45,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 3372,
+      "triangles": 3612,
       "roles": [
         "floor",
         "bed",
@@ -55,6 +56,7 @@
         "edge",
         "concrete_dark",
         "tile_band",
+        "ceiling",
         "light",
         "board_frame",
         "board",

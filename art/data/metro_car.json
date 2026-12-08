@@ -1,17 +1,18 @@
 {
   "model": "metro_car",
   "file": "mods/base/models/metro_car.glb",
-  "bytes": 252224,
-  "blender": "5.3.0",
-  "built": "2026-12-07",
-  "build_seconds": 0.24,
-  "triangles": 4068,
+  "bytes": 276332,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.4,
+  "triangles": 4500,
   "size_m": [
     2.924,
     20.45,
     3.379
   ],
   "roles": [
+    "ceiling",
     "door",
     "floor",
     "glass",
@@ -42,7 +43,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2204,
+      "triangles": 2636,
       "roles": [
         "under",
         "floor",
@@ -51,6 +52,7 @@
         "stripe",
         "rubber",
         "roof",
+        "ceiling",
         "lamp",
         "tail",
         "metal",

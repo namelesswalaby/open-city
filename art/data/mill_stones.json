@@ -2,8 +2,8 @@
   "model": "mill_stones",
   "file": "mods/base/models/mill_stones.glb",
   "bytes": 18344,
-  "blender": "5.3.0",
-  "built": "2026-12-07",
+  "blender": "5.3.1",
+  "built": "2026-12-08",
   "build_seconds": 0.02,
   "triangles": 308,
   "size_m": [
@@ -16,6 +16,7 @@
     "dark",
     "floor",
     "glass",
+    "glass_motor",
     "iron",
     "millstone",
     "motor",

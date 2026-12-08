@@ -36,7 +36,10 @@ ISLAND_RING = 44.0              # a ring of trees on the island (its pavement en
 ISLAND_EVERY = 15.0             # degrees between them
 OUTER_RING = 80.0               # and a ring between the circle and the streets
 OUTER_EVERY = 10.0
-TREE = {"models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}
+# (Item 269, walaby's photo of the Circle's Green: the trees read very dark and their crowns met
+# and clipped into each other. Lighter leaves, and a little shorter, so a crown's 6 to 7 m keeps
+# clear of the next at these spacings.)
+TREE = {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 8.5]}
 
 
 def tree(x, z, seed):

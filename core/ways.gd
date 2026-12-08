@@ -65,6 +65,8 @@ const WALL_THICK := 5.0     # a cut's wall reaches this far from the floor's edg
 const WALL_LEAST := 0.5     # a wall is drawn where the land stands at least this far above the road
 const WALL_FOOT := 0.5      # its solid reaches this far below the road
 const WALL_LIP := 0.15      # its top (a coping) stands this far above the land, which may rise between two of its stations
+const CUT_PARAPET := 1.0    # and a parapet this high on its edge over the road (item 269: walaby's photos, cars over the metro cut's lip); a look's "cut_parapet" says its own, 0 none
+const PARAPET_THICK := 0.3
 const KERB_GAP := 8.0       # metres past the widest way at a meeting place that no kerb has a shape (Ada's J8)
 const KERB_FOOT := 0.4      # a kerb's solid reaches this far below the road (it meets the land however the land lies)
 const NEAREST := 20.0       # places of a run should be at least this far apart...
@@ -126,6 +128,7 @@ var corner_keeps_height := not _made("cornerpull")   # item 12: a place with a h
 const HEIGHT_JOIN := 0.05            # ...this near it (the tolerance two runs' heights for one place already have)
 var cut_into_land := not OS.get_cmdline_user_args().has("--trench-break=deck")     # a cut's stretches lie in the land (tools/trench.gd's made fault makes them decks again)
 var cut_walls := not OS.get_cmdline_user_args().has("--trench-break=walls")        # a cut has its walls (tools/trench.gd's made fault leaves them out)
+var cut_parapets := not OS.get_cmdline_user_args().has("--trench-break=parapet")   # and a parapet on them (item 269; tools/trench.gd's made fault leaves it out)
 var cut_seg: Dictionary = {}         # stretch -> true: it lies in a cut
 # Item 28 (Windows 49: "A thin green line across the whole road marks where the deck meets the
 # bank: the grass shows through"): a deck's paving is drawn LIFT above its road, as a way on the
@@ -427,7 +430,7 @@ func _build_rail(job: Dictionary, p: Dictionary) -> void:
 	if p["cut"] and cut_walls:
 		var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
 		for s: float in [-1.0, 1.0]:
-			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col):
+			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col, (float(look.get("cut_parapet", CUT_PARAPET)) if cut_parapets else 0.0)):
 				var walls: StaticBody3D = job["walls"]
 				if walls == null:
 					walls = StaticBody3D.new()
@@ -1329,7 +1332,7 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	if p["cut"] and cut_walls:
 		var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
 		for s: float in [-1.0, 1.0]:
-			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col):
+			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col, (float(look.get("cut_parapet", CUT_PARAPET)) if cut_parapets else 0.0)):
 				if walls == null:
 					walls = StaticBody3D.new()
 					walls.name = "WayWalls"
@@ -3350,8 +3353,10 @@ func _wall(mesh: Dictionary, st: Array, o: float, y0: float, y1: float, col: Col
 # One side (s: -1 left, 1 right) of a cut's wall along a piece's stations: its face to the
 # road and its top drawn into `mesh`, and one solid shape for each pair of stations where the
 # land stands WALL_LEAST or more above the road. The face stands at the levelled floor's
-# edge; the top is level with the land at the wall's back, WALL_THICK further out.
-func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color) -> Array:
+# edge; the top is level with the land at the wall's back, WALL_THICK further out. On the top's
+# edge over the road stands a parapet `parapet` high and PARAPET_THICK thick (item 269), drawn and
+# solid, so nothing on the land beside drives or walks over the edge; 0: none.
+func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color, parapet: float = CUT_PARAPET) -> Array:
 	var shapes: Array = []
 	var before: Array = []
 	for e: Array in st:
@@ -3370,6 +3375,19 @@ func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vect
 			var shape := ConvexPolygonShape3D.new()
 			shape.points = PackedVector3Array([before[0], before[1], before[2], before[3], now[0], now[1], now[2], now[3]])
 			shapes.append(shape)
+			if parapet > 0.0:
+				var up := Vector3.UP * parapet
+				var b_in: Vector3 = before[1]
+				var n_in: Vector3 = now[1]
+				var b_out: Vector3 = b_in + before[5] * PARAPET_THICK
+				var n_out: Vector3 = n_in + now[5] * PARAPET_THICK
+				var cap := col.lightened(0.18)
+				_quad(mesh, b_in, b_in + up, n_in, n_in + up, col, -now[5])               # its face to the road (on with the wall's)
+				_quad(mesh, b_in + up, b_out + up, n_in + up, n_out + up, cap, Vector3.UP)  # its coping
+				_quad(mesh, b_out, b_out + up, n_out, n_out + up, col, now[5])             # its back, to the land
+				var rail := ConvexPolygonShape3D.new()
+				rail.points = PackedVector3Array([b_in, b_in + up, b_out, b_out + up, n_in, n_in + up, n_out, n_out + up])
+				shapes.append(rail)
 		before = now
 	return shapes
 

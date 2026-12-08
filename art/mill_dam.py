@@ -29,8 +29,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib
 import oc_build as oc
 from oc_game import Build
 
-COLOURS = {"concrete": "#a7a49b", "concrete_wet": "#6f6e66", "timber": "#5b4a38", "stone": "#bba47c",
-           "stone_dark": "#8a7658", "iron": "#5d6064", "gauge": "#b9bcbd"}
+# (Item 269: the stone and concrete were a flat yellow and cream in walaby's photos; greyer, as the covered bridge's.)
+COLOURS = {"concrete": "#8f8c86", "concrete_wet": "#6f6e66", "timber": "#5b4a38", "stone": "#8c8170",
+           "stone_dark": "#6c6354", "iron": "#5d6064", "gauge": "#b9bcbd"}
 
 oc.reset()
 m = {role: oc.mat(role, c, rough=0.4 if role in ("concrete_wet", "iron", "gauge") else 0.9) for role, c in COLOURS.items()}

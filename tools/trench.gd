@@ -16,9 +16,13 @@ extends Node
 ##             a wall ("WayWalls") at the floor's edge on both sides wherever the land stands
 ##             2 m above the road; a ray down 1.5 m behind the wall's face meets its top or the
 ##             land no lower than the land's own height less 10 cm (no gap to fall into)
+##   parapet   (item 269: cars went over the metro cut's lip) at the same places a ray down on the
+##             wall's top 15 cm behind its face meets it at least 0.8 m over the land behind: a
+##             parapet stands on the edge, so nothing on the land drives or walks over it
 ## Made faults, each of which must fail:
 ##     --trench-break=deck    the cut's stretches are decks again (the land is left as it was)
 ##     --trench-break=walls   no walls are drawn
+##     --trench-break=parapet no parapet on the walls' tops
 ## Ends with TRENCH: PASS or TRENCH: FAIL.
 
 const Ways := preload("res://core/ways.gd")
@@ -143,6 +147,9 @@ func run(m: Node) -> void:
 	var gaps := 0
 	var miss_where := ""
 	var gap_where := ""
+	var parapet_rays := 0
+	var low_lips := 0
+	var low_where := ""
 	var wall_bodies := 0
 	for k: Vector2i in ways.in_cell:
 		var cell = city._have(k)
@@ -182,11 +189,26 @@ func run(m: Node) -> void:
 					miss_where = "(%.0f, %.0f) side %d: %s" % [mid.x, mid.z, side, "nothing" if hit.is_empty() else str(hit["collider"].name)]
 				else:
 					off_face = maxf(off_face, absf(Vector2(hit["position"].x - face.x, hit["position"].z - face.z).length()))
+				# (the highest of five rays across the edge, as the walls' face may stand up to 0.6 m off the floor's edge)
+				var lip_top := -INF
+				var lip_what := "nothing"
+				for dl: float in [-0.3, -0.1, 0.15, 0.4, 0.6]:
+					var lip: Vector3 = mid + right * side * (lv + dl)
+					var on_lip := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(lip.x, land + 20.0, lip.z), Vector3(lip.x, mid.y - 2.0, lip.z)))
+					if not on_lip.is_empty() and on_lip["position"].y > lip_top:
+						lip_top = on_lip["position"].y
+						lip_what = "%s at %.2f" % [on_lip["collider"].name, lip_top]
+				parapet_rays += 1
+				if lip_top < land + 0.8:
+					low_lips += 1
+					low_where = "(%.0f, %.0f) side %d: %s, the land %.2f" % [mid.x, mid.z, side, lip_what, land]
 				var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(behind.x, land + 20.0, behind.z), Vector3(behind.x, mid.y - 2.0, behind.z)))
 				if down.is_empty() or down["position"].y < land - 0.1:
 					gaps += 1
 					gap_where = "(%.0f, %.0f) side %d: %s, the land's own %.2f" % [behind.x, behind.z, side, "nothing" if down.is_empty() else "%s at %.2f" % [down["collider"].name, down["position"].y], land]
 			along2 += 10.0
+	_verdict("parapet", parapet_rays > 100 and low_lips == 0,
+		"%d rays down on the walls' edge, %d found no parapet 0.8 m over the land (%s)" % [parapet_rays, low_lips, low_where])
 	_verdict("walls", rays > 100 and missed == 0 and off_face < 0.6 and gaps == 0,
 		"%d squares have walls; %d level rays where the land is 2 m up, %d missed a wall (%s), the face at most %.2f m from the floor's edge; %d rays down behind the face found a gap (%s)" % [
 			wall_bodies, rays, missed, miss_where, off_face, gaps, gap_where])

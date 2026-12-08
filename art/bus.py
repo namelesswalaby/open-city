@@ -44,7 +44,8 @@ paint = oc.mat("paint", "#2f6d9e", rough=0.45)
 roof_paint = oc.mat("roof", "#e8e4d8", rough=0.5)
 belt = oc.mat("stripe", "#d9a521", rough=0.5)
 door_paint = oc.mat("door", "#d9a521", rough=0.5)
-skirt = oc.mat("skirt", "#2a2d31", rough=0.8)
+skirt = oc.mat("skirt", "#55585c", rough=0.8)          # (item 269: was near black, a black slab when the bus tips or is seen low at night)
+under = oc.mat("under", "#3a3d41", rough=0.9)
 glass = oc.mat("glass", "#8fb4c8", rough=0.1)
 trim = oc.mat("trim", "#1e2023", rough=0.7)
 lining = oc.mat("lining", "#c9c5b8", rough=0.8)
@@ -91,6 +92,12 @@ chassis.box((0, 0, (SKIRT_LO + FLOOR) / 2), (HALF * 2 - 0.1, TAIL - NOSE - 0.1, 
 for y in (AXLE_F, AXLE_R):         # wheel humps inside, over each axle (not where the people stand)
     for side in (1, -1):
         chassis.box((side * 0.98, y, 0.70), (0.40, ARCH * 2 + 0.06, 0.52), trim, {"top": floor_mat})
+# What is under it (item 269): two frame rails, a tank and a box at the back, so a bus on its side shows
+# an underbody, not one flat dark slab.
+for side in (1, -1):
+    chassis.box((side * 0.45, 0, SKIRT_LO - 0.03), (0.14, TAIL - NOSE - 1.6, 0.06), under)
+chassis.box((-0.75, -1.2, SKIRT_LO - 0.04), (0.5, 1.4, 0.08), under)
+chassis.box((0, 4.4, SKIRT_LO - 0.04), (1.4, 1.0, 0.08), under)
 chassis.box((0.72, (NOSE + CAB_BACK) / 2 + 0.25, FLOOR + 0.12), (0.95, CAB_BACK - NOSE - 0.5, 0.24), floor_mat)   # the cab's raised floor
 
 # --- The sides: lower wall (sill to belt), the belt, the window band, the rail over it.
@@ -157,9 +164,11 @@ chassis.box((0, (NOSE + 0.05 + TAIL) / 2, (ROOF_LO + ROOF - 0.08) / 2), (HALF * 
             {"bottom": lining})
 chassis.box((0, (NOSE + 0.3 + TAIL - 0.2) / 2, ROOF - 0.04), (HALF * 2 - 0.16, TAIL - NOSE - 0.5, 0.08), roof_paint)
 chassis.box((0, 1.6, ROOF + 0.10), (1.5, 2.6, 0.20), roof_paint)
-# Lamps: two strips down the ceiling, and one over each doorway. They glow at night ("lamp").
-for x in (0.62, -0.62):
-    chassis.box((x, 0.0, ROOF_LO - 0.015), (0.10, 8.6, 0.03), lamp)
+# Lamps: two rows down the ceiling, short lamps with gaps (item 269: one 8.6 m strip each side
+# drew through the windows as a long blown-out bar at night). They glow at night ("lamp").
+for x in (0.55, -0.55):
+    for i in range(6):
+        chassis.box((x, -3.6 + i * 1.44, ROOF_LO - 0.012), (0.08, 0.7, 0.024), lamp)
 
 # --- The front: the panel under the windscreen, the destination board over it.
 chassis.box((0, NOSE + 0.04, (SKIRT_LO + 0.95) / 2), (HALF * 2 - 0.02, 0.08, 0.95 - SKIRT_LO), paint)

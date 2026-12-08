@@ -138,7 +138,7 @@ var doors_open := false:          # Set by the host, shared with everyone.
 				p.visible = not v
 var _door_panels: Array = []      # (and a figure's "doors": the parts of the model hidden while open)
 # Lit inside at night (item 182, the bus): the vehicle file's "cabin_lights" = {"roles": {role:
-# colour}, "light": {"pos", "color", "energy", "range"}}: those roles of the model glow, and one
+# colour}, "glow_power": how bright they glow (2 if left out), "light": {"pos", "color", "energy", "range"}}: those roles of the model glow, and one
 # light inside is on, while lights_on. "signs": boards the spawn's "sign" text is written on (a bus's
 # route name, from its route file), [{"pos": [x, y, z], "turn": degrees, "size": metres a letter}].
 var _cabin_mats: Array = []
@@ -597,7 +597,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		if figure and roles is Dictionary:
 			for role in roles:
 				if figure.roles.has(role):
-					Look.glow(figure.roles[role], lights_on, Color.from_string(str(roles[role]), Color.WHITE), 2.0)
+					Look.glow(figure.roles[role], lights_on, Color.from_string(str(roles[role]), Color.WHITE), float(cabin.get("glow_power", 2.0)))
 					_cabin_mats.append(figure.roles[role])
 		var cl = cabin.get("light")
 		if cl is Dictionary:
@@ -771,12 +771,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 				disc.top_radius = reach
 				disc.bottom_radius = reach
 				disc.height = 0.012
-				disc.radial_segments = 20
+				disc.radial_segments = 32
 				disc.rings = 0
 				_blur.mesh = disc
 				if spinner == "propeller":
 					_blur.rotation.x = PI * 0.5        # the disc faces along the aircraft (a rotor's lies flat, as the mesh is made)
-				_blur.material_override = Look.mat(Color(0.12, 0.12, 0.13, 0.2), {"snap": false})
+				_blur.material_override = _blur_mat(spinner == "rotor", reach)
 				_blur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_blur.visible = false
 				hub.add_child(_blur)
@@ -2473,6 +2473,40 @@ func _weather_look(delta: float) -> void:
 		return
 	open = Weather.open_at(global_position, [get_rid()])
 	spray = Weather.spray_for(wet, open, speed)
+
+
+## The spinning blades' disc (item 269: a flat grey disc at a fifth drew as a pale smeared sheet
+## over the whole view from the helicopter's seat). Clear in the middle of each sweep, with two
+## faint dark streaks turning slowly (as a camera's shutter catches blades) and a thin tip ring,
+## lit by the scene so it is dark at night. Closed and culled, so one face is drawn from any side.
+static var _blur_shader: Shader = null
+static func _blur_mat(rotor: bool, reach: float) -> ShaderMaterial:
+	if _blur_shader == null:
+		_blur_shader = Shader.new()
+		_blur_shader.code = """shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_back, specular_disabled, shadows_disabled;
+uniform vec3 tint = vec3(0.09, 0.09, 0.10);
+uniform float blades = 2.0;
+uniform float reach = 1.0;
+uniform float strength = 0.22;
+varying vec2 at;
+void vertex() { at = VERTEX.xz; }
+void fragment() {
+	float r = length(at) / reach;
+	float a = atan(at.y, at.x) - TIME * 1.7;
+	float streak = pow(0.5 + 0.5 * cos(a * blades), 24.0);
+	float body = 0.035 + streak * strength * smoothstep(0.08, 0.35, r);
+	float tip = smoothstep(0.90, 0.96, r) * (1.0 - smoothstep(0.97, 1.0, r)) * 0.10;
+	ALBEDO = tint;
+	ROUGHNESS = 1.0;
+	ALPHA = clamp((body + tip) * (1.0 - smoothstep(0.97, 1.0, r)), 0.0, 1.0);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = _blur_shader
+	m.set_shader_parameter("blades", 2.0 if rotor else 3.0)
+	m.set_shader_parameter("reach", maxf(reach, 0.1))
+	return m
 
 
 func _show_air(delta: float) -> void:

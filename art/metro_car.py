@@ -33,7 +33,7 @@ Parts (the record, art/data/metro_car.json, lists them all):
 
 Roles: "paint" (the shell: the game may tint it), "stripe" (the belt), "door", "roof", "under"
 (skirt, frame and gear), "floor", "lining" (inside walls), "seat", "seat_frame", "pole",
-"lamp" (ceiling strips and head lamps), "tail", "rubber" (door edges and bellows), "metal"
+"lamp" (ceiling lamps and head lamps), "ceiling" (the lamps' troughs and the ribs), "tail", "rubber" (door edges and bellows), "metal"
 (bogies, coupler), "wheel", "sign", "glass".
 """
 import json
@@ -86,7 +86,8 @@ def build():
     roof = oc.mat("roof", "#5d6268", rough=0.8)
     under = oc.mat("under", "#2c2f33", rough=0.9)
     floor = oc.mat("floor", "#4a4f4c", rough=0.95)
-    lining = oc.mat("lining", "#e8e4da", rough=0.8)
+    lining = oc.mat("lining", "#c4bfb2", rough=0.85)      # (item 269: #e8e4da, lit from a metre off, was a flat cream slab over a low view)
+    ceiling = oc.mat("ceiling", "#9da1a3", rough=0.7)     # the ribs and the lamps' trough down the ceiling
     seat = oc.mat("seat", "#2f5f6e", rough=0.85)
     seat_frame = oc.mat("seat_frame", "#8d9296", rough=0.4)
     pole = oc.mat("pole", "#c9a227", rough=0.3)
@@ -151,8 +152,17 @@ def build():
     # --- the roof, the ceiling's lamps and a low housing for the air ---
     body.box((0, 0, H - WALL / 2), (W - 2 * CHAMFER + 0.06, L, WALL), roof, faces={"bottom": lining})
     body.box((0, 0, H - 0.007), (1.2, 4.0, 0.012), under)        # the air unit's grille, flush (nothing over `height`)
+    # (Item 269: one strip the car's length each side drew as a long bar and left the ceiling one
+    # flat sheet.) A grey trough down each side with short lamps in it, and ribs across between.
+    n_lamps = max(2, int((L - 1.2) / 1.5))
+    step = (L - 1.2) / n_lamps
     for x in (-0.55, 0.55):
-        body.box((x, 0, ROOF_IN - 0.02), (0.14, L - 1.2, 0.04), lamp)
+        body.box((x, 0, ROOF_IN - 0.012), (0.24, L - 1.0, 0.024), ceiling)
+        for i in range(n_lamps):
+            body.box((x, -(L - 1.2) / 2 + step * (i + 0.5), ROOF_IN - 0.03), (0.14, step * 0.6, 0.03), lamp)
+    ribs = int(L / 1.5)
+    for i in range(1, ribs):
+        body.box((0, -L / 2 + i * L / ribs, ROOF_IN - 0.01), (W - 2 * CHAMFER, 0.05, 0.02), ceiling)
 
     # --- both ends alike: a wall with a gangway door between two windows ---
     gw = GW                        # the gangway: a shut door at a train's end, open between two cars

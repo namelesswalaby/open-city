@@ -48,7 +48,7 @@ COLOURS = {
     "floor": "#7a776f", "edge": "#d9b23a", "bed": "#3d3a35", "rail": "#77767a", "sleeper": "#4a4038",
     "board": "#15181a", "board_frame": "#3a3f44", "bench": "#5a4532", "steel": "#4c5156",
     "light": "#f3efe0", "step": "#9c988f", "nosing": "#c9a634", "paving": "#9b968c", "rail_hand": "#2c3a36",
-    "roundel": "#2f6f6a",
+    "roundel": "#2f6f6a", "ceiling": "#a8a49a",
 }
 
 
@@ -102,12 +102,17 @@ for e in (-1, 1):
 RX0, RX1 = STAIR_X0 - WALL, W + WALL
 RZ0, RZ1 = STAIR_Z0 - WALL, STAIR_Z1
 ry = HALL_C + ROOF / 2
-h.box((0, ry, 0), (RX0 * 2, ROOF, HALL_L + WALL * 2), m["concrete_dark"], solid=True)
+h.box((0, ry, 0), (RX0 * 2, ROOF, HALL_L + WALL * 2), m["concrete_dark"], solid=True, faces={"bottom": m["ceiling"]})
 for s in (-1, 1):
     a0, a1 = sorted((s * RZ0, -s * (L + WALL)))       # from the well's foot end to the hall's end behind it
     b0, b1 = sorted((s * RZ1, s * (L + WALL)))        # from the well's top end to the hall's end ahead
     for (z0, z1) in ((a0, a1), (b0, b1)):
-        h.box((s * (RX0 + RX1) / 2, ry, (z0 + z1) / 2), (RX1 - RX0, ROOF, z1 - z0), m["concrete_dark"], solid=True)
+        h.box((s * (RX0 + RX1) / 2, ry, (z0 + z1) / 2), (RX1 - RX0, ROOF, z1 - z0), m["concrete_dark"], solid=True, faces={"bottom": m["ceiling"]})
+# (Item 269) beams across the ceiling every 4 m, so the roof overhead is not one flat sheet
+z = -L + 2.0
+while z < L:
+    h.box((0, HALL_C - 0.12, z), (RX0 * 2, 0.24, 0.3), m["concrete"])
+    z += 4.0
 # light panels under the roof, over each platform
 for s in (-1, 1):
     z = -FLAT + 2.0
@@ -155,6 +160,9 @@ for x in (STAIR_X0 - WALL / 2, STAIR_X1 + WALL / 2):
     za = STAIR_Z0 + (1.5 if x < SX else 0.0)
     st.box((x, (lo + DROP - SURROUND) / 2, (za + STAIR_Z1) / 2), (WALL, DROP - SURROUND - lo, STAIR_Z1 - za), m["tile"], solid=True)
 st.box((SX, (HALL_C + DROP - SURROUND) / 2, STAIR_Z0 - WALL / 2), (SW + WALL * 2, DROP - SURROUND - HALL_C, WALL), m["tile"], solid=True)
+# (Item 269: the front wall's first 1.5 m, left open to the platform, was open above the hall's roof too, a
+# slot past the roof's edge to the land and the street over it.) Over the hall's roof it is closed.
+st.box((STAIR_X0 - WALL / 2, (HALL_C + DROP - SURROUND) / 2, STAIR_Z0 + 0.75), (WALL, DROP - SURROUND - HALL_C, 1.5), m["tile"], solid=True)
 # a handrail along each wall, at 0.9 m over the nosings
 for x in (STAIR_X0 + 0.08, STAIR_X1 - 0.08):
     st.beam((x, PLAT_H + 0.9, STAIR_Z0), (x, DROP + 0.9, STAIR_Z1), 0.05, 0.05, m["rail_hand"])

@@ -42,8 +42,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib
 import oc_build as oc
 from oc_game import Build, bl
 
+# (Item 269: the stone and concrete were a flat yellow and cream in walaby's photos; greyer, as the covered bridge's.)
 COLOURS = {
-    "siding": "#9a3b32", "trim": "#e8e4da", "stone": "#bba47c", "stone_dark": "#8a7658",
+    "siding": "#9a3b32", "trim": "#e8e4da", "stone": "#8c8170", "stone_dark": "#6c6354",
     "roof": "#c9ccc6", "glass": "#262e34", "timber": "#7a5a3a", "floor": "#8c704e",
     "dark": "#1d1a18", "millstone": "#a19a8e", "iron": "#4a4c4e", "sign": "#efece2",
     "sign_ink": "#2f6b3a", "bench": "#5a4632", "motor": "#3e5b4b",

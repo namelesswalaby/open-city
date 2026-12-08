@@ -16,7 +16,7 @@ zero is on the deck's top over the pier. The approaches on the abutments run to 
 at the deck's height, to meet a way's ends. The creek flows to +z (upstream is -z, where the
 pier's cutwater points).
 
-Roles: "siding", "trim", "roof", "timber", "deck", "stone", "concrete", "dark".
+Roles: "siding", "trim", "roof", "timber", "deck", "stone", "concrete", "dark", "mortar", "paving".
 """
 import math
 import os
@@ -26,8 +26,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib
 import oc_build as oc
 from oc_game import Build
 
+# (Item 269, walaby's photos: the stone and concrete read as flat yellow and cream. Greyer, darker
+# stone with its courses picked out, a weathered concrete, and the approaches' tops paved like the road.)
 COLOURS = {"siding": "#8e2c27", "trim": "#e8e4da", "roof": "#8d9193", "timber": "#6e5236",
-           "deck": "#76664f", "stone": "#b09c7a", "concrete": "#a5a299", "dark": "#1f1b18"}
+           "deck": "#76664f", "stone": "#857a68", "concrete": "#8a8781", "dark": "#1f1b18",
+           "mortar": "#4d4840", "paving": "#55534f"}
 
 oc.reset()
 m = {role: oc.mat(role, c, rough=0.45 if role == "roof" else 0.9) for role, c in COLOURS.items()}
@@ -58,17 +61,28 @@ for sign in (-1, 1):
     x0, x1 = sign * (HALF_L - 1.0), sign * REACH
     cx, lx = (x0 + x1) / 2, abs(x1 - x0)
     br.box((cx, (FOOT - 0.3) / 2, 0), (lx, -FOOT - 0.3, CLEAR + 3.0), m["concrete"], solid=True)
-    br.box((cx, -0.15, 0), (lx, 0.3, CLEAR + 2 * WT), m["concrete"], solid=True)          # the approach's top
+    # the approach's top, the abutment's whole width (item 269: only the deck's width was raised, a
+    # 0.3 m step down to a shoulder each side, and a slot between the shoulder and the wing walls)
+    br.box((cx, -0.155, 0), (lx, 0.29, CLEAR + 3.0), m["paving"], solid=True)    # (1 cm under the deck where they meet: no flicker)
     for i in range(1, 10):                                                                # the stone facing's courses
         y = FOOT + 0.62 * i
-        br.box((sign * (HALF_L - 1.02), y, 0), (0.04, 0.05, CLEAR + 3.02), m["stone"])
+        br.box((sign * (HALF_L - 1.02), y, 0), (0.04, 0.05, CLEAR + 3.02), m["mortar"])
     br.box((sign * (HALF_L - 0.95), (FOOT - 0.3) / 2, 0), (0.12, -FOOT - 0.3, CLEAR + 3.0), m["stone"])
     for z in (-1, 1):                                                                     # wing walls along the bank
-        br.box((sign * (HALF_L + 1.5), (FOOT + 0.6) / 2, z * (CLEAR / 2 + 2.0)), (5.0, -FOOT + 0.6, 0.8), m["stone"], solid=True)
+        br.box((sign * (HALF_L + 1.5), (FOOT + 0.6) / 2, z * (CLEAR / 2 + 1.85)), (5.0, -FOOT + 0.6, 0.8), m["stone"], solid=True)
+        for i in range(1, 11):                                                            # its courses, both faces
+            for f in (-1, 1):
+                br.box((sign * (HALF_L + 1.5), FOOT + 0.62 * i, z * (CLEAR / 2 + 1.85) + f * 0.41), (5.02, 0.04, 0.02), m["mortar"])
+    for i in range(1, 10):                                                                # the abutment's sides
+        for f in (-1, 1):
+            br.box((cx, FOOT + 0.62 * i, f * ((CLEAR + 3.0) / 2 + 0.01)), (lx, 0.04, 0.02), m["mortar"])
 br.box((0, (FOOT - 1.0) / 2, 0), (2 * PIER, -FOOT - 1.0, CLEAR + 2.0), m["stone"], solid=True)
 br.seen.prism((0, (CLEAR + 2.0) / 2 + 1.2, FOOT, 2 * PIER, 2.4), (0, (CLEAR + 2.0) / 2 + 0.6, -1.0, 2 * PIER * 0.3, 1.2), m["stone"])
 br.solid.prism((0, (CLEAR + 2.0) / 2 + 1.2, FOOT, 2 * PIER, 2.4), (0, (CLEAR + 2.0) / 2 + 0.6, -1.0, 2 * PIER * 0.3, 1.2), m["stone"])
 br.box((0, -1.1, 0), (2 * PIER + 0.4, 0.2, CLEAR + 2.4), m["concrete"])                # the pier's cap
+for i in range(1, 9):                                                                     # the pier's courses
+    for f in (-1, 1):
+        br.box((f * (PIER + 0.01), FOOT + 0.62 * i, 0), (0.02, 0.04, CLEAR + 2.0), m["mortar"])
 
 # --- The walls: board siding outside, with small square windows two to a span.
 WINDOWS = (-27.0, -12.0, 12.0, 27.0)
