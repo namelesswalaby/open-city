@@ -155,6 +155,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+217. [vera] **Check Windows 148 (2026-12-07 21: 36): Smoove Off Radio, 96.9, a friend's five songs on a station of ...** (pushed 21:36, fceb687; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show fceb687`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 218. [vera] **Check Windows 147 (2026-12-07 21: 08): the cottage's wall walked inside and out by the player's own ...** (pushed 21:16, 7caa127; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7caa127`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 219. [bea] **The updater's window: text cut off at the bottom, and "a newer version" says no number** (a playtester, starting the game, 2026-12-07 evening: "I can't read the bottom window because it's covered up"; "Open City and newer version" when asked which). The updater's lines fit their window at any size and on a TV-sized screen; it says the version it has and the one it is fetching ("0.397 to 0.405"). Files: `core/updater.gd`, `tools/updater_server.py` if it must, `DEVLOG.md`.

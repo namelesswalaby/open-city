@@ -1,4 +1,4 @@
-Written 2026-12-07 21:34 by `tools/manage.py` from `origin/main` (d8ff13e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 21:36 by `tools/manage.py` from `origin/main` (d03ca64), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -46,7 +46,7 @@ Written 2026-12-07 21:34 by `tools/manage.py` from `origin/main` (d8ff13e), the 
 - **Mac 5**: busy · in hand: The motorbike: a wheelie key and a gentler lean (a ...
 - **Mac 6**: busy · in hand: The helicopter's keys: W, S, A and D tilt it, Space and ...
 - **PC**: busy · running (heartbeat 21:32)
-- **PC 2**: **idle 90 min** · idle since 20:04 (heartbeat 21:31)
+- **PC 2**: **idle 92 min** · idle since 20:04 (heartbeat 21:31)
 
 **Next for the Mac:** [vera] Check Iteration 429 (2026-12-07 20: 52): the motorbike pulls wheelies, an · [vera] Check Iteration 427 (2026-12-07 20: 38): metro trains stand square at the · [vera] Check Iteration 422 (2026-12-07 20: 26): a first play is told what it was · [vera] Check Iteration 421 (2026-12-07 20: 20): people keep out of the driving l
 
@@ -88,6 +88,7 @@ Written 2026-12-07 21:34 by `tools/manage.py` from `origin/main` (d8ff13e), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 21:36 · Windows 148 (2026-12-07 21:36): Smoove Off Radio, 96.9, a friend's five songs on a station · the PC (builder)
 - 21:27 · Iteration 437 (2026-12-07 21:25): what a guest sees, ten things, each within a second · the Mac (builder) · Vera: PASS
 - 21:20 · Iteration 436 (2026-12-07 21:20): a free reset of the weekly limit is found in the reading · the Mac (builder, the sweep covers it)
 - 21:16 · Windows 147 (2026-12-07 21:08): the cottage's wall walked inside and out by the player's o · the PC (builder)
@@ -375,27 +376,27 @@ Written 2026-12-07 21:34 by `tools/manage.py` from `origin/main` (d8ff13e), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 21:33", "rate": 0.0583, "share": 14.95, "source": "measured from 131 readings", "spent": 23.06, "usd_today": 406.62, "week": 24.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:33)
+## Process (today since 00:00, measured to the newest commit, 21:35)
 
-- **Mac**: 26 min idle with an item it may take in the queue, of 261 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 6 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 261 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 44 min idle with an item it may take in the queue, of 261 min watched (longest 36 min, from 20:58)
-- **Mac 6**: 5 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 17:34)
+- **Mac**: 26 min idle with an item it may take in the queue, of 263 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 6 min idle with an item it may take in the queue, of 263 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 263 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 263 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 46 min idle with an item it may take in the queue, of 263 min watched (longest 38 min, from 20:58)
+- **Mac 6**: 5 min idle with an item it may take in the queue, of 263 min watched (longest 1 min, from 17:34)
 
-Items unclaimed over 10 minutes after they were queued: 258 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 259 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1294 min unclaimed, **1294 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1028 min unclaimed, **1028 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1295 min unclaimed, **1296 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1029 min unclaimed, **1030 min of them next for a free slot**
 - PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, taken 20:06, 22 min unclaimed, **21 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 41. Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their (slot 1): queued 11:12, taken 11:30, 17 min unclaimed, **17 min of them next for a free slot**
+- PC 218. Check Windows 147 (2026-12-07 21: 08): the cottage's wall walked insid (slot 1): queued 21:18, still waiting, 17 min unclaimed, **17 min of them next for a free slot**
 - PC 207. Stanehollow's station in the town, not the pit (slot 1): queued 17:43, taken 17:58, 14 min unclaimed, **15 min of them next for a free slot**
-- PC 212. Check Windows 144 (2026-12-07 19: 20): where the squares meet, measure (slot 1): queued 19:25, taken 20:29, 63 min unclaimed, **15 min of them next for a free slot**
 
 Sessions that ended without a landed entry (40 of 40 builder and architect sessions on the Mac):
 
