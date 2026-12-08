@@ -79,6 +79,13 @@ import json, math, os, random
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT = os.path.join(HERE, "..", "art", "map", "layout.json")
 OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+# The ring of 1968 (item 244) is built only when asked, `python tools/make_map.py --ring=1968`, and then
+# written to RING_1968_OUT, outside the game: two of its seven junctions stand on the Sedge's bank, where
+# no ramp keeps off the water, and the Lake and Quarry roads are not on the map yet, so the game keeps
+# today's ellipse until its line is settled (DEVLOG, Windows 158).
+import sys
+RING_1968 = "--ring=1968" in sys.argv
+RING_1968_OUT = os.path.join(HERE, "..", ".test", "region_ring1968.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
 
 CELL = 100.0
@@ -293,6 +300,17 @@ DRY = 2.3                   # a town's streets keep to land this far above the w
 ROLL = 2.5
 ROLLING = {("col_-3_1", "east_west")}   # (the way over, the way under)
 RISE_FLAT, RISE_RUN = 40.0, 140.0     # a bridge is level this far each side of the crossing, then comes down over this far
+# The ring of 1968's levels (item 244; the layout's `ring_line` stretches). A bank or levee is the land's
+# corners within LEVEL_REACH of it raised to the stretch's height over the land, eased off over RING_EASE
+# towards the land, the cut or the trestle. The cut goes down over RING_CUT_RAMP at each end, its places
+# RING_CUT_STEP apart or less ("cut" in core/ways.gd, Iteration 184). The trestle is a deck level at
+# PLAIN + its height (the docks and yards are at the plain), climbing from the land over VIADUCT_LEAD.
+RING_EASE = 200.0
+RING_CUT_RAMP = 150.0
+RING_CUT_STEP = 50.0
+VIADUCT_LEAD = 200.0        # (17 m from land at 5 m by the Meet is 144 m at 1 in 12: 120 m gave 1 in 10)
+RING_MOST = 80.0            # the ring of 1968's places at most this far apart: its 600 m bends turn under 20 degrees at a place
+RING_RAMP_RIVER = 120.0     # a ring junction's ramps may come this near a river's middle (40 m wide) where 200 m leaves none
 MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
@@ -1222,9 +1240,57 @@ def build():
         w["hard"][s] = p
         return p
 
-    # (the ring starts in its south-east, away from every crossing)
-    ring = way("ring", Curve([(ring_rx * math.cos(math.radians(45 + 360 * n / 2400.0)), ring_rz * math.sin(math.radians(45 + 360 * n / 2400.0))) for n in range(2400)], True),
-               dict(MOTORWAY, closed=True), 2)
+    # The ring of 1968 (DEVLOG, Windows 57, Part 2 and Part 9 step 5; item 244): the late road round
+    # a city that grew first, on the layout's line (`ring_line`, tools/make_layout.py). Its places are
+    # the layout's with places put between them 10 m apart or less, so how far along it a place is is
+    # how far along the layout's line it is, and the layout's stretches say how each part is built.
+    # (`in_ring` above is still today's ellipse: the land's roll and the country roads keep to it until
+    # the fill, step 7.)
+    R68 = lay["ring_line"]
+    if RING_1968:
+        r68 = [tuple(p) for p in R68["run"]]
+        dense = []
+        for a, b in zip(r68, r68[1:] + r68[:1]):
+            parts = max(1, int(math.ceil(dist(a, b) / 10.0)))
+            dense += [add(a, mul(sub(b, a), k / parts)) for k in range(parts)]
+        ring = way("ring", Curve(dense, True), dict(MOTORWAY, closed=True), 2)
+        ring["most"] = RING_MOST
+        assert abs(ring["curve"].length - R68["length"]) < 1.0, (ring["curve"].length, R68["length"])
+    else:                           # today's ellipse (it starts in its south-east, away from every crossing)
+        ring = way("ring", Curve([(ring_rx * math.cos(math.radians(45 + 360 * n / 2400.0)), ring_rz * math.sin(math.radians(45 + 360 * n / 2400.0))) for n in range(2400)], True),
+                   dict(MOTORWAY, closed=True), 2)
+    STRETCHES = R68["stretches"] if RING_1968 else []
+    LIFTED = ("bank", "levee", "rise")
+
+    def ring_stretch(s):
+        s %= ring["curve"].length
+        return next((st for st in STRETCHES if st["from"] - 1e-6 <= s <= st["to"] + 1e-6), STRETCHES[-1])
+
+    def ring_lift(s):
+        """How far a bank, levee or rise lifts the ring over the land at s (0 on the land, in the cut and
+        on the trestle), eased to 0 over RING_EASE towards a stretch that is not lifted."""
+        if not STRETCHES:
+            return 0.0
+        L = ring["curve"].length
+        s %= L
+        st = ring_stretch(s)
+        if st["level"] not in LIFTED:
+            return 0.0
+        t = (s - st["from"]) / (st["to"] - st["from"])
+        h = max(0.0, st["height"][0] + (st["height"][1] - st["height"][0]) * t)
+        gap = min(min(abs(s - o["from"]), abs(s - o["to"]), L - abs(s - o["from"]), L - abs(s - o["to"]))
+                  for o in STRETCHES if o["level"] in ("land", "trench"))     # (held up to the trestle: its deck climbs from the levee's top)
+        return h * min(1.0, gap / RING_EASE)
+
+    def trench_depth(st, s):
+        """How far the cut's floor is under the land at s: down over RING_CUT_RAMP from each end."""
+        return -st["height"][0] * max(0.0, min(1.0, (s - st["from"]) / RING_CUT_RAMP, (st["to"] - s) / RING_CUT_RAMP))
+    trenches = [st for st in STRETCHES if st["level"] == "trench"]
+    viaducts = [st for st in STRETCHES if st["level"] == "viaduct"]
+    for st in trenches:                  # the cut's places: its ends, and no more than RING_CUT_STEP apart
+        parts = int(math.ceil((st["to"] - st["from"]) / RING_CUT_STEP))
+        for k in range(parts + 1):
+            station(ring, st["from"] + (st["to"] - st["from"]) * k / parts)
     by_name = {"ring": ring}
     for m in lay["motorways"]:
         w = way(m["name"], Curve(through([tuple(p) for p in m["run"]])), dict(MOTORWAY, lanes=m["lanes"], speed=m["speed"]), 0 if "sunken" in m else 1)
@@ -1547,11 +1613,13 @@ def build():
     ramps = []
     said = []
 
-    def dry(pts):
-        return all(river_near.nearest(p)[0] > 200.0 and not in_lake(p, 300.0) for p in pts)
+    def dry(pts, reach=200.0):
+        return all(river_near.nearest(p)[0] > reach and not in_lake(p, 300.0) for p in pts)
 
-    def interchange(upper, su, lower, sl, d_upper, d_lower, speed, must):
-        """Four ramps, one in each quarter of a crossing, each a right turn."""
+    def interchange(upper, su, lower, sl, d_upper, d_lower, speed, must, partial=False, reach=200.0):
+        """Four ramps, one in each quarter of a crossing, each a right turn, every place more than
+        reach from a river's middle. partial: the ramps that would stand nearer are left out, and two
+        or more are enough (a half junction)."""
         arms = [(upper, su, 1, d_upper), (upper, su, -1, d_upper), (lower, sl, 1, d_lower), (lower, sl, -1, d_lower)]
         made = []
         for a, sa, side_a, da in arms:
@@ -1569,11 +1637,15 @@ def build():
                 t0 = turned(mul(a["curve"].tan(s0), -side_a), RAMP_LEAVES)
                 t3 = turned(mul(b["curve"].tan(s3), side_b), -RAMP_LEAVES)
                 pts = bend(p0, t0, p3, t3)
-                if not dry(pts):
+                if not dry(pts, reach):
+                    if partial:
+                        continue
                     assert not must, "a ramp from %s to %s would stand in water" % (a["name"], b["name"])
                     return False
                 made.append((a, s0, b, s3, pts))
-        assert len(made) == 4, len(made)
+        if partial and len(made) < 2 and not must:
+            return False
+        assert len(made) == 4 or partial and len(made) >= 2, (upper["name"], lower["name"], len(made))
         for a, s0, b, s3, pts in made:
             first, last = station(a, s0), station(b, s3)
             c = Curve([first] + pts[1:-1] + [last])
@@ -1596,7 +1668,18 @@ def build():
         upper["over"].append((su, lower, sl))
         lower["under"].append(sl)
         if upper["props"]["kind"] == "motorway":
-            interchange(upper, su, lower, sl, 350.0, 350.0, 20, True)
+            # (the ring of 1968 crosses the east-west motorway at its east junction 70 m from where that
+            # crosses the east river, and the ring crosses the river 108 m on: no ramp there keeps off the
+            # water, so the ring passes over with none until its line moves; item 244, under "Back to Claudia")
+            if upper is not ring:
+                interchange(upper, su, lower, sl, 350.0, 350.0, 20, True)
+            elif not interchange(upper, su, lower, sl, 350.0, 350.0, 20, False):
+                if interchange(upper, su, lower, sl, 350.0, 350.0, 20, False, reach=RING_RAMP_RIVER):
+                    said.append("%s joins %s with its ramps %.0f m or more from a river" % (upper["name"], lower["name"], RING_RAMP_RIVER))
+                elif interchange(upper, su, lower, sl, 350.0, 350.0, 20, False, partial=True, reach=RING_RAMP_RIVER):
+                    said.append("%s joins %s with a half junction (the ramps nearer a river left out)" % (upper["name"], lower["name"]))
+                else:
+                    said.append("%s passes over %s with no junction (every ramp would stand by a river)" % (upper["name"], lower["name"]))
         elif upper is highway:
             interchange(upper, su, lower, sl, 240.0, 300.0, 16, True)
         elif abs(upper.get("line", 0)) in DIAMONDS:
@@ -1703,6 +1786,7 @@ def build():
     # land as it lies: levelling it would cut a step into every slope it runs along, and the
     # roads that cross it would have to climb that step.
     levelled = {}
+    others_levelled = set()             # the corners another motorway levels: the ring's banks leave them be
     for w in ways:
         if w["props"]["kind"] != "motorway":
             continue
@@ -1724,6 +1808,8 @@ def build():
             s += 10.0
         for k, (d, target) in mine.items():
             levelled[k] = min(levelled.get(k, 1e9), target)
+        if w is not ring:
+            others_levelled |= set(mine)
     H.update(levelled)
     # The rivers' beds.
     for k in H:
@@ -1755,6 +1841,32 @@ def build():
         if name == LEVEE["river"] and RIVER_REACH < d <= LEVEE["reach"]:
             H[k] = max(H[k], LEVEE["height"])
             levees.append(k)
+    # The ring's banks and its levee (RING_EASE): each corner within LEVEL_REACH of it takes the land's
+    # height at its nearest place on the ring plus the lift there, never lowered, and never under a
+    # block or a main road, on a river's bed or a street bridge's line, or where another motorway levels it.
+    nearest = {}
+    c = ring["curve"]
+    s = 0.0
+    while s < c.length:
+        p = c.at(s)
+        i0, j0 = int(math.floor(p[0] / CELL + 0.5)), int(math.floor(p[1] / CELL + 0.5))
+        for di in (-1, 0, 1, 2):
+            for dj in (-1, 0, 1, 2):
+                k = (i0 + di, j0 + dj)
+                d = math.hypot((k[0] - 0.5) * CELL - p[0], (k[1] - 0.5) * CELL - p[1])
+                if d <= LEVEL_REACH and k in H and (k not in nearest or d < nearest[k][0]):
+                    nearest[k] = (d, s, p)
+        s += 10.0
+    banked = []
+    for k, (d, s, p) in nearest.items():
+        lift = ring_lift(s)
+        if lift <= 0.0 or k in held or k in on_bridges or k in others_levelled:
+            continue
+        if river_near.nearest(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL))[0] <= RIVER_REACH:
+            continue
+        if natural(p) + lift > H[k]:
+            H[k] = natural(p) + lift
+            banked.append(k)
     for k in CANAL["corners"]:
         assert tuple(k) not in held, ("the canal under a block or a main road", k)
         H[tuple(k)] = CANAL["bed"]
@@ -1784,13 +1896,15 @@ def build():
         for a, b, la, lb, rises, crowns in w["decks"]:
             if a - 1e-6 <= s <= b + 1e-6:
                 base = la + (lb - la) * (s - a) / (b - a)
-                for c0, c1 in crowns:           # B4: level at CROWN over the water, up to it from the ends
+                for crown in crowns:            # B4: level at CROWN over the water, up to it from the ends
+                    c0, c1 = crown[0], crown[1]
+                    t0, t1 = (CROWN, CROWN) if len(crown) < 3 else crown[2]     # (the ring's trestle: its own top, from end to end)
                     if s < c0:
-                        base = max(base, la + (CROWN - la) * (s - a) / (c0 - a))
+                        base = max(base, la + (t0 - la) * (s - a) / (c0 - a))
                     elif s > c1:
-                        base = max(base, lb + (CROWN - lb) * (b - s) / (b - c1))
+                        base = max(base, lb + (t1 - lb) * (b - s) / (b - c1))
                     else:
-                        base = max(base, CROWN)
+                        base = max(base, t0 + (t1 - t0) * (s - c0) / max(1e-9, c1 - c0))
                 up = max([0.0] + [r * min(1.0, max(0.0, 1.0 - (abs(s - s0) - RISE_FLAT) / RISE_RUN)) for s0, r in rises])
                 return max(base + up, land(w["curve"].at(s)), WATER + BANK)
         return None
@@ -1830,6 +1944,9 @@ def build():
                     e += side * 20.0
                 ends.append(e)
             spans.append([ends[0], ends[1], [(su, lower, sl)]])
+        if w is ring:
+            for st in viaducts:
+                spans.append([st["from"] - VIADUCT_LEAD, st["to"] + VIADUCT_LEAD, []])
         spans.sort()
         joined = []
         for sp in spans:
@@ -1867,6 +1984,11 @@ def build():
                         crowns[-1] = (crowns[-1][0], c1)
                     else:
                         crowns.append((c0, c1))
+            if w is ring:
+                for st in viaducts:
+                    if a < st["from"] and st["to"] < b:
+                        c0, c1 = off_corner(c, st["from"], 2.5), off_corner(c, st["to"], -2.5)
+                        crowns.append((c0, c1, (PLAIN + st["height"][0], PLAIN + st["height"][1])))
             rises = []
             for su, lower, sl in over:
                 base = la + (lb - la) * (su - a) / (b - a)
@@ -1878,9 +2000,9 @@ def build():
             w["decks"].append((a, b, la, lb, rises, crowns))
             station(w, a)
             station(w, b)
-            for c0, c1 in crowns:               # places where the climb meets the level, so the file's lines keep the crown
-                station(w, c0)
-                station(w, c1)
+            for crown in crowns:                # places where the climb meets the level, so the file's lines keep the crown
+                station(w, crown[0])
+                station(w, crown[1])
 
     # The street bridges' heights: CLEAR over the motorway at the crossing, level "flat" each
     # side, then down at "grade" (or to the land at the deck's ends); never under the land.
@@ -1948,8 +2070,15 @@ def build():
             def deck_on_corner(k):
                 at = s0 + gap * k / parts
                 return deck_height(w, at % c.length if c.closed else at) is not None and by_corner(c.at(at))
-            while any(abs(s0 + gap * k / parts - u) < 15.0 for k in range(1, parts) for u in w["under"]):
-                parts += 1
+            def at_crossing(parts):
+                return any(abs(s0 + gap * k / parts - u) < 15.0 for k in range(1, parts) for u in w["under"])
+            first_parts = parts         # more places until none is at a crossing, while they stay 20 m apart; else fewer
+            while at_crossing(parts) and gap / (parts + 1) >= 20.0:     # (one part always does: item 244 found a short
+                parts += 1                                              # gap beside a crossing that more never cleared)
+            if at_crossing(parts):
+                parts = first_parts
+                while parts > 1 and at_crossing(parts):
+                    parts -= 1
             for k in range(parts):
                 s = s0 + gap * k / parts
                 if k > 0 and deck_on_corner(k):  # moved along off the corner, the nearer way
@@ -1983,6 +2112,19 @@ def build():
                 q.append(round(y, 1))
             entry["cut"] = [[i0, i1]]
             true_cut = places[i0:i1 + 1]
+        if w is ring and trenches:          # the ring's cut (RING_CUT_RAMP): heights on its places, and a "cut" span
+            spans_ = []
+            for st in trenches:
+                idx = [n for n, (s, _) in enumerate(run) if st["from"] - 0.5 <= s <= st["to"] + 0.5]
+                i0, i1 = idx[0], idx[-1]
+                assert abs(run[i0][0] - st["from"]) < 0.5 and abs(run[i1][0] - st["to"]) < 0.5, "the ring's cut has no place at an end"
+                assert all(len(q) == 2 for q in places[i0:i1 + 1]), "a deck in the ring's cut"
+                for n in range(i0, i1 + 1):
+                    q = places[n]
+                    y = land(q) if n in (i0, i1) else max(BANK, min(land(q), natural(q)) - trench_depth(st, run[n][0]))     # (its floor 2 m over the water at least, as the true cut's)
+                    q.append(round(y, 1))
+                spans_.append([i0, i1])
+            entry["cut"] = spans_
         out_ways.append(entry)
 
     # Leave out whatever cannot be reached from the circle.
@@ -2402,6 +2544,9 @@ def districts_record():
 
 
 def write():
+    global OUT
+    if RING_1968:
+        OUT = RING_1968_OUT
     m, notes = build()
     one = lambda v: json.dumps(v, separators=(",", ":"))
     lines = ["{"]

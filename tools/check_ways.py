@@ -4,12 +4,14 @@ land and water under them. Reads only the file: nothing of tools/make_region.py.
 Run:  python tools/check_ways.py [mods/base/maps/region.json]
 Ends with "WAYS: PASS" or "WAYS: FAIL" (and exits 1).
 
-      python tools/check_ways.py --growth [--break=G1|G2|G3|G5|G6] [--layout=art/map/layout.json]
+      python tools/check_ways.py --growth [--break=G1|G2|G3|G4|G5|G6] [--layout=art/map/layout.json] [--map=mods/base/maps/region.json]
 The city's story (DEVLOG, Windows 57, Part 8): the ring is the late road round a city that
 grew first. Ends with its own verdict, "GROWTH: PASS" or "GROWTH: FAIL", so that WAYS stays
 green while the map is remade a step at a time. Step 1 (Windows 65) judges the layout's new
 ring line (`ring_line` in art/map/layout.json), because the map file does not have it yet;
 when the ring is remade in region.json (step 5), these lines read the map and join WAYS.
+Step 5 (Windows 158, item 244) added G4, which reads the map's ring (its heights against the
+land) as well as the layout's stretches; the other lines still read the layout.
 `--break=` spoils the one thing its line guards, in memory, to show that the line can fail.
 """
 import json, math, os, re, sys
@@ -18,6 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 G1_VARY = 0.15
+CUT_FROM_END = 150.0        # G4: a trench's places this far from its ends are past its ramps (tools/make_region.py RING_CUT_RAMP)
+DISTRICT_NEAR = 500.0       # G4: a district whose place is this near the ring is beside it
+OPEN_DISTRICTS = {"race_oval"}  # G4: open land, not streets: Part 2 runs the ring on a bank straight along the oval's fence (rule 7's flat side)
 
 
 def growth():
@@ -207,6 +212,84 @@ def growth():
             break
     check("G6 radials: four ways, each from within 150 m of a different corner of the plat to within 350 m of a different town",
           match is not None, ", ".join("%s: %s to %s" % m for m in match) if match else "the ways that reach a corner and a town: %s" % {n: v for n, v in reach.items()})
+
+    # G4: level follows age, on the map (step 5, item 244). The ring in the map file is the layout's
+    # line; each of its places is judged in the layout's stretch it lies in, against the land under it
+    # (the map's heights, its corners as the game takes them, straight between). A viaduct's places
+    # (past the climb, VIADUCT_FROM_END) stand 6 m or more over the land; a trench's (past its ramps,
+    # CUT_FROM_END) lie 4 m or more under it, inside a "cut" span of the way; there is at least one
+    # stretch of each and one on the land or a bank. And where the ring passes within DISTRICT_NEAR of
+    # a district of the layout older than the ring, the stretch nearest it is a viaduct or a trench,
+    # or the Works' levee (Windows 57, Part 2: "on the levee's top", the flood land kept clear since 1925).
+    mpath = ([a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--map=")]
+             or [os.path.join(HERE, "..", "mods", "base", "maps", "region.json")])[0]
+    mp = json.load(open(mpath, encoding="utf-8"))
+    mring = next((w for w in mp["ways"] if w["name"] == "ring"), None)
+    cell = float(mp.get("cell_size", 100))
+    hts = mp["heights"]
+
+    def mland(p):
+        fx, fz = p[0] / cell + 0.5, p[1] / cell + 0.5
+        i, j = int(math.floor(fx)), int(math.floor(fz))
+        tx, tz = fx - i, fz - j
+        r0, c0 = j - hts["origin"][1], i - hts["origin"][0]
+        a, b = hts["rows"][r0][c0], hts["rows"][r0][c0 + 1]
+        c, d = hts["rows"][r0 + 1][c0], hts["rows"][r0 + 1][c0 + 1]
+        return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz
+    why4 = []
+    if mring is None:
+        why4.append("no way named ring in %s" % os.path.basename(mpath))
+    else:
+        places = [list(q) for q in mring["run"]]
+        if "G4" in breaks:     # the trestle laid on the land
+            for q in places:
+                if len(q) > 2 and q[2] - mland(q) > 6.0:
+                    del q[2:]
+        lrun = run + run[:1]
+        if to_run(places[0], lrun) > 2.0 or abs(length(places + places[:1]) - length(lrun)) > 0.02 * length(lrun):
+            # Until the 1968 ring's line is settled the game's map keeps today's ellipse (Windows 158), and
+            # G4 is judged on the map `python tools/make_map.py --ring=1968` writes, given with --map=.
+            out.append("wait  G4 level follows age: the map's ring is not the layout's line yet (%.0f m round against %.0f); "
+                       "judge .test/region_ring1968.json with --map=" % (length(places + places[:1]), length(lrun)))
+            mring, places = None, []
+        cuts = [n for a_, b_ in ((mring or {}).get("cut") or []) for n in range(a_, b_ + 1)]
+        kinds = {}
+        for n, q in enumerate(places):
+            s = along(q, lrun)
+            st = next((x for x in ring["stretches"] if x["from"] - 0.5 <= s <= x["to"] + 0.5), None)
+            if st is None:
+                continue
+            off = (q[2] - mland(q)) if len(q) > 2 else 0.0
+            inner = min(s - st["from"], st["to"] - s)
+            if st["level"] == "viaduct":
+                if off < 6.0:
+                    why4.append("%s: place %d only %.1f m over the land" % (st["name"], n, off))
+                else:
+                    kinds["deck"] = True
+            elif st["level"] == "trench":
+                if inner >= CUT_FROM_END:
+                    if off > -4.0 or n not in cuts:
+                        why4.append("%s: place %d %.1f m under the land%s" % (st["name"], n, -off, "" if n in cuts else ", not in a cut span"))
+                    else:
+                        kinds["cut"] = True
+            elif off < 1.0:
+                kinds["land"] = True
+        for k in ("deck", "cut", "land") if mring else ():
+            if not kinds.get(k):
+                why4.append("no stretch %s" % {"deck": "on a deck 6 m up", "cut": "in a cut 4 m down", "land": "on the land or a bank"}[k])
+        eras = {e["name"]: e["years"][0] for e in lay["eras"]}
+        for d in lay["districts"] if mring else ():
+            near = to_run(d["at"], lrun)
+            if near > DISTRICT_NEAR or eras.get(d["era"], 9999) >= (year(ring) or 0) or d["name"] in OPEN_DISTRICTS:
+                continue
+            s = along(d["at"], lrun)
+            st = next((x for x in ring["stretches"] if x["from"] - 0.5 <= s <= x["to"] + 0.5), None)
+            if st is None or st["level"] not in ("viaduct", "trench", "levee"):
+                why4.append("%s (%s, %d) is %.0f m off the ring, which is %s there" % (d["name"], d["era"], eras[d["era"]], near, st["level"] if st else "nothing"))
+    if mring is not None or why4:
+        check("G4 level follows age: the map's ring is the layout's line; its viaduct 6 m over the land, its trench 4 m under it in a cut, a stretch of each and one on the land; old districts beside it passed on a viaduct, in a trench or on the Works' levee",
+          not why4, "; ".join(why4[:6]) + (" (and %d more)" % (len(why4) - 6) if len(why4) > 6 else "") if why4 else
+          "%d places, read %s" % (len(mring["run"]), os.path.relpath(mpath, os.path.join(HERE, "..")).replace("\\", "/")))
 
     for line in out:
         print(line)

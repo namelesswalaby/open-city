@@ -54184,6 +54184,113 @@ Queue item 251. walaby, 2026-12-07 22:19, asked whether the game should have mon
 - "Is there money?" under "Questions for walaby" is answered by his word; five smaller ones take its
   place, each with a default.
 
+## Windows 158 (2026-12-08 05:10): the city's story, step 5, first half: the ring of 1968 built, but not yet in the game
+
+*Written by Claude, on the PC (Bea).*
+
+The PC's queue, item 244: Windows 57's Part 9, step 5, the ring remade in `region.json`. **The game's
+map is unchanged.** The generator can now build the 1968 ring with its levels, but only when asked
+(`python tools/make_map.py --ring=1968`, which writes `.test/region_ring1968.json`, outside the game).
+Built and checked, that ring has **three junctions where today's ring has five**. Two of the line's seven
+junctions stand on the Sedge's bank, where no ramp keeps off the water, and two more wait for roads
+that are not on the map. Pushing that map would have cut the ring off from the east and the south for
+everyone testing from the repository, so it is held, and where the line should go is asked under "Back
+to Claudia".
+
+**What changed**
+
+- `tools/make_region.py` (written by `tools/make_map.py`; with no switch it writes a `region.json` byte
+  for byte the same as before, checked):
+  - `--ring=1968`: the ring is the layout's `ring_line`, its places made 10 m apart, so how far along it a
+    place is matches the layout's stretches. `in_ring` (the land's roll, the country roads) stays today's
+    ellipse until the fill (step 7).
+  - **Banks and the levee**: the land's corners within 120 m of the ring are raised to the stretch's
+    height over the land (bank 2 to 3 m, levee 4 to 5 m, the rise to the levee 0 to 4 m). They are
+    never lowered, and never touched under a block or a main road, on a river's bed, on a street
+    bridge's line or where another motorway levels them. The lift eases off over 200 m towards the land
+    and the cut (`RING_EASE`), and holds up to the trestle.
+  - **The cut**: 650 m by the college, its places 50 m apart or less, going down over 150 m at each end
+    to 6 m under the land, never under 2 m above the water, with a `"cut"` span (core/ways.gd, Iteration 184).
+  - **The trestle**: a deck level at the plain plus 9 to 10 m (17 to 18 m), climbing from the land over
+    200 m at each end (a crown with its own height: `deck_height` takes one now).
+  - **The ring's junctions**: if four ramps will not stand 200 m clear of a river, it tries 120 m, then
+    a half junction, then none, and says which in the generator's output.
+  - **A fault found and mended**: the loop that keeps a lower road's places off a crossing could run
+    for ever when the crossing lies in a short gap between two marks. The 1968 ring's east crossing,
+    70 m from the motorway's river bridge, hung the generator. It now looks for fewer places when more
+    cannot clear the crossing, and one part always can.
+- `tools/make_layout.py`: the north arc follows today's ellipse to -50 degrees, not -60, before the
+  north-east bank turns south. At -60 the line ran **through** an estate square at (18, -27) and 19 m
+  from (18, -26). Now it clears every built square by 118 m, as today's ring does (118.5 m). Its 1968
+  place (1760, -2945) lies on the arc, so the line still passes it.
+- `tools/check_ways.py --growth`: **G4, level follows age**, read from the map. It checks that the
+  map's ring is the layout's line, that the viaduct stands 6 m or more over the land, and that the
+  trench lies 4 m or more under it inside a cut span. It needs a stretch of each and one on the land.
+  An old district within 500 m of the ring must be passed on the viaduct, in the trench or on the
+  Works' levee; the race oval is exempt (open land, and Part 2 runs the ring along its fence on a bank).
+  On today's map the line prints `wait` and counts neither way. `--map=` gives it another map, and
+  `--break=G4` lays the trestle on the land.
+
+**What was verified**
+
+- `python tools/make_map.py` (no switch): `region.json` unchanged against the last commit (`git diff
+  --quiet`). `python tools/check_ways.py`: `WAYS: PASS`. `--growth`: `GROWTH: PASS (6 lines)`, G4 waiting.
+- `python tools/make_layout.py`: `LAYOUT: PASS (138 checks)`. `--growth` on the layout: G1 0.175 and 51.7
+  degrees, G3 seven junctions, nearest 1,305 m apart, G5 the stub 185 m.
+- `python tools/make_map.py --ring=1968` builds without an assert. Its ring is **16.6 km** (today
+  21.7), 265 places, 114 with heights (2.0 to 18.0 m), a cut over places 94 to 107, and the trestle at
+  17 to 18 m. The Ditch Line and the quarry branch keep their plan, place for place, and their stations
+  (the same indices). The Ditch Line's heights do not move; the quarry branch rises by up to 9.6 m to
+  go 6.4 m over the levee, and the generator's own checks on it (slope, clearance, stations level) pass.
+  The grid and every block are the same; the town bus runs within 800 m of the circle and meets no
+  part of either ring.
+- G4 on that map: `ok` before the cut's floor was kept 2 m over the water (below); `--break=G4` FAILs
+  ("the_trestle: place 142 only 0.0 m over the land", and on).
+
+**What was not verified, and what the checks found on the 1968 map** (none of it is in the game)
+
+- **Three junctions, not seven.** The old highway, the north-south motorway's north crossing and the
+  east-west motorway's west crossing are full junctions (12 ramps). **The east crossing** (2398, 56) is
+  42 m from the Sedge, and 70 m from where the motorway crosses it. **The south crossing** (368, 1554)
+  is 93 m from the Sedge. At both, the ring goes over with no ramps. **Lake Road and Quarry Road**
+  (Part 1's radials) are in the layout but not on the map, so their two junctions do not exist yet, and
+  building them crosses the 1,600 m grid at skew angles (Part 7).
+- **The stub is not built.** A ramp that ends in the air needs a barrier the game does not have, and
+  traffic would drive onto it. That is the Mac's.
+- `python tools/check_ways.py .test/region_ring1968.json`: **WAYS: FAIL, 4 of 52**:
+  - the land tilts 1.7 to 2.5 m across the road on the levee where it runs within about 100 m of the
+    Sedge, because the river's bed corners sit beside raised ones;
+  - B1: on the levee at (122 to 138, 1505) the road is 1.7 to 2.0 m above the water within 30 m of it;
+  - a deck dips 0.8 to 0.9 m under the land at (2136, 545) and at the trestle's east end (-148, 1474);
+  - two square corners, [13, -30] and [19, -27], are 117 and 118 m from the ring's middle, where 120 m
+    is the rule. Today's ring clears them by the same rule, and the arc's places are today's ellipse at
+    5 degrees, so the cause is not found yet.
+- **G4 FAILs on that map since the cut's floor was kept 2 m over the water**: the land by the college is
+  about 6 m, so the cut is 4.0 m deep, on G4's edge. A 6 m trench there would sit at the water.
+- **The `qc_` pictures were not taken**: the ring they would show is not in the game. Nor were
+  `--ways`, `--bridges`, `--waytraffic`, `--bodies`, `--junctionsolid`, `--metro` or the bus run on it.
+  The Mac's reruns wait for a map in the game.
+- No Godot run was made: no game file changed (only generators, a check and the layout), so the load
+  check was not owed.
+
+**Against Part 7's sums**: the deck stretches go up, not down: 324 today, 371 on the 1968 map (the ring's
+own 58 become 106, 29 of them the trestle at 45 m a place). Part 7 expected about 40 new and 65 gone.
+Ramps go from 20 to 12; Part 7 counted about 28 for seven junctions. The ring is 5.1 km shorter.
+`--bodies` and the loader's numbers wait for the Mac's runs on a map in the game.
+
+**Against the bar**: the bar's cities have rings that rise over old streets and sink past campuses, and
+their ramps never meet the water. This line puts two junctions on a riverbank, which no real ring
+builder would, and the map grid's 100 m corners cannot make a levee narrow enough to run 100 m from a
+river. The levels themselves (the trestle, the cut, the levee) can be built today. The line has to move
+in two places first.
+
+**Backlog**: item 244 is half done and held. What it waits on is under "Back to Claudia": (1) where the
+ring meets the east-west motorway, off the Sedge (default: about 400 m west, inside the river, crossing
+the Sedge south of the motorway); (2) the levee moved to 175 m or more from the Sedge, or made a low deck
+where it runs nearer; (3) whether Lake Road and Quarry Road are built in this step or the fill's;
+(4) the stub's barrier, the Mac's. Then the 1968 map goes into the game with its `qc_` pictures, and the
+Mac reruns its checks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

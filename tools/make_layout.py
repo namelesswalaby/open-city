@@ -239,7 +239,7 @@ def _ellipse_arc(a0, a1, step=5):
 # the cut's kink 150 m out round the college; and the west side 150 to 200 m out of the
 # table's, so that the race oval is inside.
 RING_STRETCHES = [
-    {"name": "north_arc", "level": "land", "height": [0.0, 1.0], "places": _ellipse_arc(-135, -60),
+    {"name": "north_arc", "level": "land", "height": [0.0, 1.0], "places": _ellipse_arc(-135, -50),
      "table": [[-2490.0, -2400.0], [1760.0, -2945.0]]},
     {"name": "north_east", "level": "bank", "height": [2.0, 3.0], "places": [[2450.0, -1100.0]],
      "table": [[2450.0, -1100.0]]},
