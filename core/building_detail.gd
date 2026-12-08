@@ -45,6 +45,11 @@ uniform vec4 fa[48];      // window: width (of a bay), height and sill (of a flo
 uniform vec4 fb[48];      // pattern: which, its length and height in metres, how dark its joints
 uniform vec4 fc[48];      // band at each floor line, ground-floor tint, windows on the ground floor, share lit at night
 uniform vec4 fd[48];      // glass colour, and whether the window has a ledge
+uniform vec4 lights[8];   // the lamps behind lit windows: colour, and the share of windows up to and including this one (the sky look's "window_lights")
+uniform float blinds = 0.35;      // the share of lit windows with a blind part way down
+uniform vec3 shop_light = vec3(1.0, 0.88, 0.66);    // a shop's lit glass at night
+uniform float shop_glow = 0.75;
+uniform float sign_glow = 0.9;    // a shop's sign band, lit in its own colour at night
 varying vec3 wpos;
 
 void vertex() {
@@ -130,11 +135,25 @@ void fragment() {
 			float r = hash(id, seed);
 			col = mix(g.rgb * 0.62, g.rgb * 1.32, r);
 			rough = 0.25;
-			if (r > 1.0 - o.w * (1.0 - oc_dark_share)) {
-				glow = vec3(1.0, 0.82, 0.52) * oc_night * (0.6 + 0.8 * hash(id + 3.0, seed));
-			}
 			// Glazing bars. `in` is where in the window, 0 to 1; widths are in bays and floors.
 			vec2 in_w = vec2((f.x - x0) / w.x, (f.y - y0) / w.y);
+			if (r > 1.0 - o.w * (1.0 - oc_dark_share)) {
+				// Each lit room has a lamp of its own (P96): picked from the palette by the window's own number.
+				float pick = hash(id + 7.0, seed);
+				vec3 lamp = lights[7].rgb;
+				for (int i = 0; i < 8; i++) {
+					if (pick <= lights[i].a) {
+						lamp = lights[i].rgb;
+						break;
+					}
+				}
+				glow = lamp * oc_night * (0.55 + 0.9 * hash(id + 3.0, seed));
+				glow *= mix(1.1, 0.8, in_w.y);                  // the floor of the room lit more than its ceiling, seen from outside
+				float blind = hash(id + 11.0, seed);
+				if (blind < blinds && in_w.y > 1.0 - (0.25 + 0.6 * blind / max(blinds, 0.001))) {
+					glow *= 0.18;                                // a blind drawn part way down: only a glow through it
+				}
+			}
 			int bars = int(w.w + 0.5);
 			bool bar = false;
 			if (bars == 1) {
@@ -160,11 +179,23 @@ void fragment() {
 			col = wall * 0.72;                             // the shadow under the lintel
 		}
 	}
+	if (abs(kind) < 0.5 && UV2.x > 0.5) {
+		// A plain face marked to light up at night (GLOW_SIGN, GLOW_SHOP): a shop's glass, or its sign band in its own colour.
+		// The glass is lit unevenly along its length, a metre at a time: shelves and racks between the lamps and the street.
+		float racks = 0.7 + 0.45 * hash(vec2(floor((wpos.x + wpos.z) * 0.9), floor(wpos.y * 0.5)), 5.0);
+		glow = (UV2.x < 1.5 ? wall * sign_glow : shop_light * shop_glow * racks) * oc_night;
+	}
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	EMISSION = glow;
 }
 """
+
+# What UV2.x on a plain face (UV2.y 0) says: it lights up at night (P96).
+const GLOW_SIGN := 1.0           # in its own colour (a shop's sign band)
+const GLOW_SHOP := 2.0           # as a lit shop window (shop_light)
+const LIGHTS := [["#ffeab8", 1.0]]      # the lamps behind lit windows, when the sky look names none
+static var _night: Dictionary = {}       # the sky look's keys for the lit windows (set_night)
 
 const PATTERNS := ["plain", "brick", "boards", "ribs", "panels"]
 const BARS := ["none", "cross", "upright", "level", "frame", "grid"]
@@ -243,6 +274,48 @@ static func _fill(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("fb", patterns)
 	mat.set_shader_parameter("fc", others)
 	mat.set_shader_parameter("fd", glasses)
+	mat.set_shader_parameter("lights", lights_table(_night.get("window_lights", LIGHTS)))
+	mat.set_shader_parameter("blinds", clampf(float(_night.get("window_blinds", 0.35)), 0.0, 1.0))
+	var shop := Color.from_string(str(_night.get("shop_light", "#fff2d6")), Color.WHITE).srgb_to_linear()
+	mat.set_shader_parameter("shop_light", Vector3(shop.r, shop.g, shop.b))
+	mat.set_shader_parameter("shop_glow", maxf(0.0, float(_night.get("shop_glow", 0.75))))
+	mat.set_shader_parameter("sign_glow", maxf(0.0, float(_night.get("sign_glow", 0.9))))
+
+
+## The lit windows' keys from the sky look (mods/base/looks/sky.json): "window_lights" (pairs of
+## colour and weight), "window_blinds", "shop_light", "shop_glow", "sign_glow". core/night_look.gd calls it.
+static func set_night(look: Dictionary) -> void:
+	_night = look
+	if _material != null:
+		_fill(_material)
+
+
+## The shared building material (for tests and tools).
+static func material() -> ShaderMaterial:
+	return _the_material()
+
+
+## "window_lights" as the shader's table: each lamp's colour (linear) and the share of windows up
+## to and including it, the last 1. Up to 8; a bad entry is left out.
+static func lights_table(list) -> PackedVector4Array:
+	var good: Array = []
+	var total := 0.0
+	for e in (list if list is Array else []):
+		if e is Array and e.size() >= 2 and float(e[1]) > 0.0 and good.size() < 8:
+			good.append([Color.from_string(str(e[0]), Color.WHITE).srgb_to_linear(), float(e[1])])
+			total += float(e[1])
+	if good.is_empty():
+		good = [[Color.from_string(LIGHTS[0][0], Color.WHITE).srgb_to_linear(), 1.0]]
+		total = 1.0
+	var out := PackedVector4Array()
+	var run := 0.0
+	for g in good:
+		run += g[1]
+		out.append(Vector4(g[0].r, g[0].g, g[0].b, run / total))
+	out[out.size() - 1].w = 1.0
+	while out.size() < 8:
+		out.append(out[out.size() - 1])
+	return out
 
 
 static func _the_material() -> ShaderMaterial:
@@ -601,7 +674,7 @@ static func _front(m: Dictionary, b: Dictionary, size: Vector3, wall: Color, kin
 		var band := Color.from_string(str(b.get("sign_color", SIGNS[rng.randi() % SIGNS.size()])), Color.RED)
 		var glass := Color.from_string("#1c2733", Color.BLACK)
 		var front_w := width - 1.2
-		_slab(m, face + Vector3.UP * 1.45, along, out, front_w, 2.1, 0.08, glass)
+		_slab(m, face + Vector3.UP * 1.45, along, out, front_w, 2.1, 0.08, glass, GLOW_SHOP)
 		# Posts between the panes, and the door in one of the gaps.
 		var panes := maxi(2, int(front_w / 2.6))
 		for n in panes + 1:
@@ -609,7 +682,7 @@ static func _front(m: Dictionary, b: Dictionary, size: Vector3, wall: Color, kin
 		var gap := rng.randi() % panes
 		_slab(m, face + along * (-front_w * 0.5 + front_w * (gap + 0.5) / panes) + Vector3.UP * 1.12, along, out, 1.1, 2.1, 0.12, leaf)
 		_slab(m, face + Vector3.UP * 0.2, along, out, front_w, 0.4, 0.2, wall.darkened(0.4))
-		_slab(m, face + Vector3.UP * 2.95, along, out, width - 0.3, 0.8, 0.3, band)
+		_slab(m, face + Vector3.UP * 2.95, along, out, width - 0.3, 0.8, 0.3, band, GLOW_SIGN)
 		var roll := rng.randf()
 		if b.get("awning", roll < 0.6):                 # an awning over the pavement: the dice, unless the building's file says ("awning": true or false)
 			_slab(m, face + out * 0.75 + Vector3.UP * 2.5, along, out, front_w, 0.12, 1.5, band.darkened(0.25))
@@ -634,9 +707,9 @@ static func _front(m: Dictionary, b: Dictionary, size: Vector3, wall: Color, kin
 # --- building the mesh ---
 
 ## A box stuck on a wall: `width` along the wall, `height` up, standing `depth` out from `at`.
-static func _slab(m: Dictionary, at: Vector3, along: Vector3, out: Vector3, width: float, height: float, depth: float, colour: Color) -> void:
+static func _slab(m: Dictionary, at: Vector3, along: Vector3, out: Vector3, width: float, height: float, depth: float, colour: Color, glow: float = 0.0) -> void:
 	var size := Vector3(absf(along.x) * width + absf(out.x) * depth, height, absf(along.z) * width + absf(out.z) * depth)
-	_box(m, at, size, colour, false)
+	_box(m, at, size, colour, false, false, Vector3.ZERO, glow)
 
 
 ## What a face with the building's wall pattern and no windows carries (see SHADER).
@@ -645,7 +718,7 @@ static func _patterned(m: Dictionary) -> Vector2:
 	return Vector2(0.0, -float(style + 1)) if style > 0 and m.has("uv") else Vector2.ZERO
 
 
-static func _box(m: Dictionary, center: Vector3, size: Vector3, colour: Color, solid: bool, flat: bool = false, outer: Vector3 = Vector3.ZERO) -> void:
+static func _box(m: Dictionary, center: Vector3, size: Vector3, colour: Color, solid: bool, flat: bool = false, outer: Vector3 = Vector3.ZERO, glow: float = 0.0) -> void:
 	var h := size * 0.5
 	for axis in 3:
 		for way in [-1.0, 1.0]:
@@ -665,7 +738,7 @@ static func _box(m: Dictionary, center: Vector3, size: Vector3, colour: Color, s
 			# Top faces catch the light, undersides sit in shade: a little of that is painted in.
 			var shade := colour.lightened(0.08) if n.y > 0.5 and not flat else colour
 			var on_outside: bool = axis != 1 and outer != Vector3.ZERO and absf(mid[axis] - way * outer[axis]) < 0.02
-			_quad(m, mid - du - dv, mid - du + dv, mid + du + dv, mid + du - dv, shade, [], _patterned(m) if on_outside else Vector2.ZERO)
+			_quad(m, mid - du - dv, mid - du + dv, mid + du + dv, mid + du - dv, shade, [], _patterned(m) if on_outside else Vector2(glow, 0.0))
 	if solid:
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()

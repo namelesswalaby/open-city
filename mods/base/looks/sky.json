@@ -43,5 +43,11 @@
   "dusk_ambient": "#7a6470",
   "dusk_ambient_strength": 0.5,
   "lamp_glow_day": 0.35,
-  "windows_lit": [[0, 0.55], [2, 0.3], [4, 0.2], [5.5, 0.35], [7, 0.6], [9, 0.4], [16, 0.5], [18, 0.9], [22, 1.0]]
+  "windows_lit": [[0, 0.55], [2, 0.3], [4, 0.2], [5.5, 0.35], [7, 0.6], [9, 0.4], [16, 0.5], [18, 0.9], [22, 1.0]],
+  "_lit_windows": "Windows 146 (P96): the lamp behind each lit window is picked from window_lights (pairs of colour and weight, up to 8): warm bulbs most, then amber shades, cool tubes, a white LED, a television's blue. window_blinds is the share of lit windows with a blind part way down. A shop's glass glows shop_light at shop_glow at night, and its sign band its own colour at sign_glow. Read by core/building_detail.gd (set_night); checked by --nightlook (L9, L10).",
+  "window_lights": [["#ffe6ad", 5], ["#ffc77a", 3], ["#fff6e8", 2], ["#dfe8ff", 1.2], ["#7f9be6", 0.9], ["#ff9f62", 0.9]],
+  "window_blinds": 0.35,
+  "shop_light": "#fff2d6",
+  "shop_glow": 0.75,
+  "sign_glow": 0.9
 }

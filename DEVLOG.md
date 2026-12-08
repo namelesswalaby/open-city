@@ -50587,6 +50587,73 @@ reached only with a pad.
 **Backlog:** unchanged but for this item, done. Worth an item: a key or the wheel to step through
 weapons on a keyboard, so a mod's weapons past the ninth can be reached.
 
+## Windows 146 (2026-12-07 19:58): lit windows get lamps of their own, and the shops light up at night (pool P96)
+
+*Written by Claude, on the PC.*
+
+The seed asked: from three high places at 23:00, how many windows are lit, how alike they look,
+and whether the shops' colours read. Pictures before and after are in `docs/pictures/windows146/`
+(the town's overview, a far view towards the towers, a shops block from above and from its pavement).
+
+**What the before pictures showed**
+
+- **How many**: at 23:00 the clock's `windows_lit` curve is at 1.0, so each facade lights its
+  own `lit` share: 45% of windows on most walls, 30% on the curtain-wall towers. That number
+  looked right and is left alone.
+- **How alike**: every lit window was the same flat cream (`vec3(1.0, 0.82, 0.52)` in the
+  shader), only brighter or dimmer. From above, the town read as one colour of light.
+- **The shops**: a shop front (`"front": "shop"`) was dark glass with a sign band in plain
+  paint, so at night the shops were the darkest buildings on the street, and their sign
+  colours did not show at all.
+- Not fixed here: the far towers downtown (the far view's boxes) have no windows at all
+  from a distance. The far view draws them, not `building_detail.gd`.
+
+**What changed**
+
+- `core/building_detail.gd`, the building shader: each lit window picks a lamp from a palette
+  by its own number (`window_lights` in `mods/base/looks/sky.json`, pairs of colour and weight,
+  up to 8): warm bulbs most, then amber shades, cool tubes, a white LED, a television's blue,
+  an orange lampshade. A lit room is a little brighter low down than at its ceiling, and 35% of
+  lit windows (`window_blinds`) have a blind part way down, with only a faint glow through it.
+- The same shader lights a plain face that is marked for it in UV2.x (`GLOW_SHOP`, `GLOW_SIGN`):
+  a shop's glass glows `shop_light` at `shop_glow` (0.75; at 1.3 the glass was blown out to flat
+  cream close up), unevenly along its length, a metre at a time, like racks between the lamps and
+  the street; its sign band glows in its own colour at `sign_glow` (0.9). Both follow the night
+  (`oc_night`), so nothing changes by day. `_slab` and `_box` take the mark; only the shop front
+  uses it.
+- `core/night_look.gd` passes the sky look to `BuildingDetail.set_night()`, so a mod sets
+  every one of these numbers in its own `sky` look.
+
+**What was verified**
+
+- `python tools/check.py load nightlook windows nightten`: all PASS (load 383 `DUMP` lines,
+  exit 0).
+- `--nightlook` gets two new checks. **L9**: the building material's lamp table holds 6 lamps
+  (warm and cool among them), the last share 1, blinds 0.35. **L10**: the check walks to the
+  nearest shops block (300 m from where play begins) and finds 1200 corners of lit shop glass
+  and 1200 of sign bands, with shop and sign glow above 0.3. Shown that they can fail:
+  `--break=nightlook` (one lamp, no shop or sign glow) fails L9 and L10, along with L3 and L5 as
+  before. Before the walk was added, L10 failed for real with 0 faces (no shops near the start).
+  So the check is stricter, not looser.
+- The pictures (1280x720, D3D12): in the far view, bright pixels were 85% plain warm before and
+  55% after, with amber going from 0% to 13% and cool from 2% to 12% (a rough count by hue of the
+  bright pixels, `.test/p96/hues.py`, not committed. Lamp-posts and road markings fall in it too).
+  The shops: dark fronts before; after, orange and green sign bands and warm glass that read from
+  across the car park.
+
+**What was not verified**
+
+- How it looks in the region map's towns and in rain or fog: pictures only of the town, at 23:00
+  in clear weather.
+- The shops in block scenes (`.tscn`: the diner, the mall and others) are built differently and
+  do not get the shop glow. The red building with a sign in the overview is one of them, and is
+  still dark.
+- The Mac's Metal picture: a look is judged here, and the Mac's checks say only that it runs.
+- The rest of the sweep: left to the sweep, as usual.
+
+**Backlog**: unchanged. P96 is done. Possible follow-ups: lit windows on the far view's towers;
+night glow for the shop fronts in block scenes.
+
 ## Iteration 418 (2026-12-07 20:00): the metro's benches are seats: you sit on a moving train, and its riders sit
 
 *Written by Claudia, on the Mac.*

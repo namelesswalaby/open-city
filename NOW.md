@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 6 · item 213: People walk in the road in the country, and cars drive past them without a sound (walaby, playing, 2 ... · the files its item names · since 2026-12-07 19:23
-- PC 2 · pool P96: Lit windows across the city at night (the seed, 19:39). From three high places at 23:00: how many wi ... · the files its item names · since 2026-12-07 19:39
 - Mac 4 · item 216: Text too small to read, and the window starts small (a playtester on a TV-sized screen, 2026-12-07 e ... · the files its item names · since 2026-12-07 19:42
 - Mac 2 · pool P98: Mod hour: new people with their own nerve and temper (the seed, 19:59). As a new modder: a mod that ... · the files its item names · since 2026-12-07 20:00
 

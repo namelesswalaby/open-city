@@ -12,6 +12,7 @@ extends Node
 ## (Sky.PROCESS_MODE_INCREMENTAL), redone when the clock moves (once a second).
 
 const Look := preload("res://core/look.gd")
+const BuildingDetail := preload("res://core/building_detail.gd")
 
 const SHADER := """
 shader_type sky;
@@ -154,6 +155,7 @@ func setup(main_node: Node) -> void:
 		if str(id).get_slice(":", 1) == "sky":
 			data.merge(Mods.data("looks")[id], true)
 	Look.global_number("oc_dark_share")
+	BuildingDetail.set_night(data)       # the lamps behind lit windows, the shops' glow (P96)
 	var shader := Shader.new()
 	shader.code = SHADER
 	mat = ShaderMaterial.new()

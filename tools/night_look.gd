@@ -13,8 +13,14 @@ extends Node
 ##   L6 the data moves it: a mod's dusk horizon of green turns the evening's horizon green.
 ##   L7 the street lamps' lights fade out with distance (the cost of a lit town held down).
 ##   L8 the corner map is toned towards blue at night, and left as it is by day.
-## --nightlook-break gives the look a dusk the colour of the day and windows lit all night:
-## L3, L5 must FAIL.
+##   L9 the lamps behind lit windows (P96): the building material's table holds at least four
+##      lamps, warm and cool among them, the last share 1, and a blind share between 0 and 1.
+##   L10 the shops light up at night: a built shop front has faces marked as lit glass and as a
+##      sign band (GLOW_SHOP, GLOW_SIGN), and the material's shop and sign glow are above 0.
+## --nightlook-break gives the look a dusk the colour of the day, windows lit all night, one
+## lamp for every window and shops that never light: L3, L5, L9, L10 must FAIL.
+
+const BuildingDetail := preload("res://core/building_detail.gd")
 
 var main: Node
 var failed := 0
@@ -34,6 +40,10 @@ func run(m: Node) -> void:
 		nl.data["dusk_sun"] = "#ffffff"
 		nl.data["dusk_glow_strength"] = 0.0
 		nl.data["windows_lit"] = [[0, 1.0]]
+		nl.data["window_lights"] = [["#ffe6ad", 1]]
+		nl.data["shop_glow"] = 0.0
+		nl.data["sign_glow"] = 0.0
+		BuildingDetail.set_night(nl.data)
 	var sky: Sky = main.env.sky
 	_check("L1 the sky is the night look's shader (%s), drawn incrementally (%s)" % [sky.sky_material == nl.mat, sky.process_mode == Sky.PROCESS_MODE_INCREMENTAL],
 		nl.mat != null and sky.sky_material == nl.mat and sky.process_mode == Sky.PROCESS_MODE_INCREMENTAL)
@@ -99,6 +109,51 @@ func run(m: Node) -> void:
 	var mini_day: Color = mini.modulate
 	_check("L8 the corner map is toned at night (%s) and as it was by day (%s)" % [mini_night.to_html(false), mini_day.to_html(false)],
 		mini_day == Color.WHITE and mini_night.r < 0.9 and mini_night.b > mini_night.r)
+	var bmat: ShaderMaterial = BuildingDetail.material()
+	var table: PackedVector4Array = bmat.get_shader_parameter("lights")
+	var seen := {}
+	var warm := false
+	var cool := false
+	for e in table:
+		seen[Color(e.x, e.y, e.z).to_html(false)] = true
+		warm = warm or e.x > e.z + 0.3
+		cool = cool or e.z > e.x
+	var blinds := float(bmat.get_shader_parameter("blinds"))
+	_check("L9 the lamps behind lit windows: %d of them (%s), warm %s, cool %s, the last share %.2f, blinds %.2f" % [seen.size(), ", ".join(seen.keys()), warm, cool, table[table.size() - 1].w if table.size() > 0 else 0.0, blinds],
+		table.size() == 8 and seen.size() >= 4 and warm and cool and is_equal_approx(table[7].w, 1.0) and blinds > 0.0 and blinds < 1.0)
+
+	# The nearest shops block ("S" on the town's map) is some 300 m from where play begins: go there.
+	var me: Node3D = main.local_player()
+	var shops_at := Vector3(300, 0, 100)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--nightlook-shops="):
+			var xz := arg.get_slice("=", 1).split(",")
+			shops_at = Vector3(float(xz[0]), 0, float(xz[1]))
+	me.position = main.ground(shops_at + Vector3.UP)
+	me.velocity = Vector3.ZERO
+	main.city.refresh()
+	await _wait(3.0)
+	var shop_faces := 0
+	var sign_faces := 0
+	var nearest_shop := Vector3.INF
+	for mi in get_tree().root.find_children("*", "MeshInstance3D", true, false):
+		if mi.material_override != bmat or not mi.mesh is ArrayMesh:
+			continue
+		var arrays: Array = mi.mesh.surface_get_arrays(0)
+		var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		for i in uv2.size():
+			var u := uv2[i]
+			if u.y == 0.0 and u.x == BuildingDetail.GLOW_SHOP:
+				shop_faces += 1
+				var at: Vector3 = mi.global_transform * arrays[Mesh.ARRAY_VERTEX][i]
+				if at.distance_to(me.position) < nearest_shop.distance_to(me.position):
+					nearest_shop = at
+			elif u.y == 0.0 and u.x == BuildingDetail.GLOW_SIGN:
+				sign_faces += 1
+	var sg := float(bmat.get_shader_parameter("shop_glow"))
+	var ng := float(bmat.get_shader_parameter("sign_glow"))
+	_check("L10 the shops light at night: %d corners of lit shop glass, %d of sign bands; shop glow %.2f, sign glow %.2f; the nearest shop glass at %s" % [shop_faces, sign_faces, sg, ng, nearest_shop.round()],
+		shop_faces > 0 and sign_faces > 0 and sg > 0.3 and ng > 0.3)
 	print("NIGHTLOOK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(0.3)
 	get_tree().quit(1 if failed else 0)
