@@ -54291,6 +54291,54 @@ where it runs nearer; (3) whether Lake Road and Quarry Road are built in this st
 (4) the stub's barrier, the Mac's. Then the 1968 map goes into the game with its `qc_` pictures, and the
 Mac reruns its checks.
 
+## Windows 159 (2026-12-08 07:54): the watcher brings in walaby's photos and lag files by itself
+*Written by Claude, on the PC.*
+
+Item 263 (walaby, 2026-12-08, asked to attach his photo-mode pictures: "cmon Claudia we gotta automate remember").
+Nothing he makes in play should need carrying any more.
+
+**What changed**
+- `tools/play_pass.py` (new): one pass, no model. It copies every new or changed file from the game's user folder
+  (Godot's user:// for "Open City": `photos/*`, the picture and the note photo mode will write beside it, Mac item
+  264; and `logs/lag_*.csv`) into `.test/play/`, which git ignores. It writes the lag rows no session has been given
+  to `.test/play/new/` and runs `tools/lag_report.py --cell=100` on them into `.test/play/lag_summary.md`. Its last
+  line says what is owed and whether to queue a reading: `PLAY: owed_photos=N lag_rows=R slow=0|1 queue=0|1`
+  ("slow" is 5 lag rows or more, `--min-rows`). What a reading item was posted for counts as given only once that
+  item has left NOW.md, so a pass that runs while it waits neither queues a second nor overwrites its summary; rows
+  that come in meanwhile join it. It never prints the user folder. `--self-test` ends `PLAY_PASS: PASS`.
+- `tools/watch.ps1`: a Play pass beside the Study pass (Windows 45), slot 1 only, between sessions, at most every
+  `OC_PLAY_EVERY` seconds (300). When the pass says `queue=1` and no "Read walaby's new photos and lag summary" item
+  is in NOW.md, it queues one PC item, `[sonnet medium]`, whose session reads only `.test/play/`: for each photo what
+  is wrong and where (from its note), for the lag where play was slow and what rose, written under "Back to Claudia"
+  with `[ask]`, proposing items (the look's for the PC, systems' for the Mac). Once the item is up it runs
+  `play_pass.py --posted`. `-Play [-DryRun] [-PlaySrc <folder>]` runs one pass and exits.
+- `tools/sweep.json`: `play_pass` (the self-test; its fault `--break` copies nothing).
+
+**Verified**
+- `python tools/play_pass.py --self-test`: PASS, 11 checks (a dry run copies nothing and says it would queue; the
+  first pass copies the picture, its note and the lag file; the summary is lag_report's, its 6 rows clustered at
+  (1200, -500); a second pass copies nothing again; while the reading item waits no second is asked for and the
+  summary stays; once it has gone nothing is owed; one more lag row is copied but is not slow; a new picture asks
+  again; no line names the user folder). `--self-test --break`: FAIL, as it must.
+- A dry run on a photo, its note and a 7-row lag file put by hand in a folder under `.test/`
+  (`python tools/play_pass.py --dry-run --waiting=0 --src=<that folder>`): "would copy 1 photos, 1 notes, 1 lag
+  files", the summary it would write (7 hitches, draw calls x2.33 marked "rose"), `queue=1`; nothing written.
+- `python tools/ps_parse.py`: PASS (18 files), `tools/watch.ps1` among them.
+
+**Not verified**
+- `powershell -File tools/watch.ps1 -Play -DryRun -PlaySrc <folder>` itself: this session's tools may not start
+  PowerShell, so the watcher's own half (reading NOW.md, the item it would post) has not been run; it is owed, and
+  the first live pass will show it in the watcher's log.
+- walaby's photos of this morning: this session may not open the game's user folder, so the first pass has not been
+  run on them. The watcher's next idle pass (slot 1, within five minutes of its restart on this script) takes them
+  and queues the reading item.
+- The sweep did not run `play_pass` through `tools/check.py`: walaby's game was open and check.py holds every
+  check while it is; the self-test was run by hand instead.
+- The note beside each photo is Mac item 264, in hand there: the pass copies whatever sits beside a picture, so
+  it needs no change when that lands.
+
+**Backlog**: unchanged; item 263 leaves the PC's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

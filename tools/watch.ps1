@@ -31,6 +31,8 @@
 #   powershell -File tools/watch.ps1 -DryRun          say what it would do; start nothing, merge nothing
 #   powershell -File tools/watch.ps1 -DryRun -Fixture f.md   read NOW.md from a file (to try a case)
 #   powershell -File tools/watch.ps1 -Study [-DryRun]   one study pass (the recordings, Study-Pass below), then exit
+#   powershell -File tools/watch.ps1 -Play [-DryRun]    one play pass (walaby's photos and lag files, Play-Pass below), then exit
+#   $env:OC_PLAY_SRC                    with -Play: a folder to read in place of the game's user folder (to try a case)
 #   $env:OC_MACHINE='mac'               the other queue (default pc)
 #   [builder] [architect high] [bea] ...  a tag in the queue item names the ROLE, or a member of
 #                                       the team by name (and, after a space, the effort);
@@ -79,7 +81,7 @@
 # It never stops Godot by its program name: a session that times out is stopped by the
 # process id of the copy this script started (and what that started).
 
-param([switch]$Once, [switch]$DryRun, [string]$Fixture = "", [switch]$Study)
+param([switch]$Once, [switch]$DryRun, [string]$Fixture = "", [switch]$Study, [switch]$Play)
 
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -468,6 +470,44 @@ function Study-Pass {
     Remove-Item $pend, (Join-Path $sd "numbers.owed") -ErrorAction SilentlyContinue
 }
 
+# The Play pass (item 263; walaby, 2026-12-08: "cmon Claudia we gotta automate remember"): what walaby makes
+# in play comes in by itself. Slot 1 only, beside the Study pass, at most every OC_PLAY_EVERY seconds (300),
+# only between sessions, no model. tools/play_pass.py copies new pictures (and the note beside each, Mac item
+# 264) and lag files from the game's user folder into .test/play/ (ignored by git), and runs
+# tools/lag_report.py --cell=100 on the lag rows no session has been given into .test/play/lag_summary.md.
+# When there are new pictures, or a summary of slow play, and no reading item is in NOW.md, it queues one
+# "[sonnet medium]" item that reads only .test/play/. The user folder is never named in the log or NOW.md.
+$PlayEvery = if ($env:OC_PLAY_EVERY) { [int]$env:OC_PLAY_EVERY } else { 300 }
+$script:LastPlay = [datetime]::MinValue
+$script:PlaySaid = ""
+$PlayTitle = "**Read walaby's new photos and lag summary**"
+function Play-Pass {
+    if ($Slot -ne 1 -or $Fixture -or ($DryRun -and -not $Play)) { return }
+    if (-not $Play -and ((Get-Date) - $script:LastPlay).TotalSeconds -lt $PlayEvery) { return }
+    $script:LastPlay = Get-Date
+    $now = Get-Now
+    if ($null -eq $now) { return }                # no NOW.md to read: whether an item waits is not known
+    $waiting = ($now -join "`n").Contains($PlayTitle)
+    $pp = @("tools/play_pass.py", "--waiting=$(if ($waiting) { 1 } else { 0 })"); if ($DryRun) { $pp += "--dry-run" }
+    $out = @(python (Join-Path $RootDir $pp[0]) $pp[1..($pp.Count - 1)] 2>&1 | ForEach-Object { "$_" })
+    $last = ($out | Select-Object -Last 1)
+    if ($DryRun -or $out.Count -gt 1 -or $last -ne $script:PlaySaid) { $script:PlaySaid = $last; $out | ForEach-Object { Say "WATCH: play: $_" } }
+    if ($last -notmatch '^PLAY: owed_photos=([0-9]+) lag_rows=([0-9]+) slow=([01]) queue=1$') { return }
+    $photos = [int]$Matches[1]; $rows = [int]$Matches[2]; $slow = $Matches[3] -eq "1"
+    $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
+    $what = @(); if ($photos -gt 0) { $what += "$photos new photos in ``.test/play/photos/``" }
+    if ($slow) { $what += "a lag summary of $rows slow rows, ``.test/play/lag_summary.md``" }
+    # not "(alongside)": slot 1 works in the main folder, where .test/play/ is; slot 2's sessions cannot read it
+    $item = "15. [sonnet medium] $PlayTitle (the PC's watcher, $stamp, item 263: $($what -join '; and ')): read only ``.test/play/``. For each new photo (``.test/play/state.json`` lists them under ``pending``, else ``owed_photos``), say what is wrong in it and where, from the note beside it (the same name, another ending) when there is one. From ``.test/play/lag_summary.md`` (the rows it read are in ``.test/play/new/``), say where play was slow, when, and what rose with it. Write it under ""Back to Claudia"" with ``[ask]``, a line or two a finding, proposing items for Claudia to queue: the look's for the PC, systems' (frame time, traffic, streaming) for the Mac. Never write a file's name, a folder or anything from this machine into the repository, and commit no picture, lag file or summary. Change no code."
+    Post-Note "## Queue for the PC (Claude), in order" $item "" "NOW: the PC's watcher queues a reading of walaby's play ($photos photos, $rows lag rows)"
+    if ($DryRun) { return }
+    git fetch -q origin main 2>&1 | Out-Null
+    $after = Get-Now
+    if ($null -ne $after -and ($after -join "`n").Contains($PlayTitle)) {   # it went up: what it was posted for is given once it has gone again
+        python (Join-Path $RootDir "tools/play_pass.py") --posted 2>&1 | ForEach-Object { Say "WATCH: play: $_" }
+    }
+}
+
 function Get-Tries([string]$id) {
     if (-not (Test-Path $Tries)) { return 0 }
     $n = 0
@@ -494,6 +534,7 @@ function Step {
         }
     }
     try { Study-Pass } catch { Say "WATCH: study: the pass failed: $_" }   # never stops the watcher
+    try { Play-Pass } catch { Say "WATCH: play: the pass failed: $_" }     # the same (item 263)
     $r = Look; $kind = $r[0]; $text = $r[1]
 
     $mail = @(Get-NewMail)
@@ -660,6 +701,7 @@ function Step {
 }
 
 if ($Study) { Study-Pass; Write-Output "WATCH: study pass done"; exit 0 }
+if ($Play) { Play-Pass; Write-Output "WATCH: play pass done"; exit 0 }
 if (-not $DryRun) {
     if (Test-Path "$Lock/pid") {
         $old = (Get-Content "$Lock/pid" -ErrorAction SilentlyContinue)
