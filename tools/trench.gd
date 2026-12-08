@@ -33,7 +33,7 @@ const Z := -2020.0              # its line, off the squares' corners (a place on
 const X0 := -2480.0
 const PLACES := 21
 const DEPTHS := [0.0, 1.0, 4.0, 7.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 7.0, 4.0, 1.0, 0.0]
-const VERDICTS := 4
+const VERDICTS := 5          # item 269 added "parapet"; item 204 raised this from 4
 const NARROW_MOST := 60.0
 
 var main: Node

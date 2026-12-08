@@ -67,6 +67,7 @@ const WALL_FOOT := 0.5      # its solid reaches this far below the road
 const WALL_LIP := 0.15      # its top (a coping) stands this far above the land, which may rise between two of its stations
 const CUT_PARAPET := 1.0    # and a parapet this high on its edge over the road (item 269: walaby's photos, cars over the metro cut's lip); a look's "cut_parapet" says its own, 0 none
 const PARAPET_THICK := 0.3
+const STATION_CLEAR := 40.0  # no parapet this near (metres across the land) a line's station: its platforms' ramps meet the cut's edge there (item 204); a look's "station_clear" says its own
 const KERB_GAP := 8.0       # metres past the widest way at a meeting place that no kerb has a shape (Ada's J8)
 const KERB_FOOT := 0.4      # a kerb's solid reaches this far below the road (it meets the land however the land lies)
 const NEAREST := 20.0       # places of a run should be at least this far apart...
@@ -430,7 +431,7 @@ func _build_rail(job: Dictionary, p: Dictionary) -> void:
 	if p["cut"] and cut_walls:
 		var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
 		for s: float in [-1.0, 1.0]:
-			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col, (float(look.get("cut_parapet", CUT_PARAPET)) if cut_parapets else 0.0)):
+			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col, (float(look.get("cut_parapet", CUT_PARAPET)) if cut_parapets else 0.0), _stations_near(p["name"], off), float(look.get("station_clear", STATION_CLEAR))):
 				var walls: StaticBody3D = job["walls"]
 				if walls == null:
 					walls = StaticBody3D.new()
@@ -3356,7 +3357,9 @@ func _wall(mesh: Dictionary, st: Array, o: float, y0: float, y1: float, col: Col
 # edge; the top is level with the land at the wall's back, WALL_THICK further out. On the top's
 # edge over the road stands a parapet `parapet` high and PARAPET_THICK thick (item 269), drawn and
 # solid, so nothing on the land beside drives or walks over the edge; 0: none.
-func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color, parapet: float = CUT_PARAPET) -> Array:
+# No parapet stands within `clear_reach` of a point of `clear` (the line's stations, square-local
+# x and z: item 204, the parapet stood across Stanehollow's ramp onto its platform).
+func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color, parapet: float = CUT_PARAPET, clear: Array = [], clear_reach := STATION_CLEAR) -> Array:
 	var shapes: Array = []
 	var before: Array = []
 	for e: Array in st:
@@ -3375,7 +3378,12 @@ func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vect
 			var shape := ConvexPolygonShape3D.new()
 			shape.points = PackedVector3Array([before[0], before[1], before[2], before[3], now[0], now[1], now[2], now[3]])
 			shapes.append(shape)
-			if parapet > 0.0:
+			var by_station := false
+			var at := Vector2((before[1].x + now[1].x) * 0.5, (before[1].z + now[1].z) * 0.5)
+			for c: Vector2 in clear:
+				if at.distance_to(c) < clear_reach:
+					by_station = true
+			if parapet > 0.0 and not by_station:
 				var up := Vector3.UP * parapet
 				var b_in: Vector3 = before[1]
 				var n_in: Vector3 = now[1]
@@ -3390,6 +3398,18 @@ func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vect
 				shapes.append(rail)
 		before = now
 	return shapes
+
+
+# A rail line's stations, square-local x and z (off taken away), for _cut_wall's gap in its parapet.
+func _stations_near(name: String, off: Vector3) -> Array:
+	var out: Array = []
+	if lines == null or not lines.list.has(name):
+		return out
+	var run: PackedVector3Array = lines.list[name]["run"]
+	for s: Dictionary in lines.list[name]["stations"]:
+		var w: Vector3 = run[int(s["at"])]
+		out.append(Vector2(w.x - off.x, w.z - off.z))
+	return out
 
 
 # Two triangles: left and right at one end, left and right at the other, turned so that they face `facing`.

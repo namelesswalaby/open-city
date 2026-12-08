@@ -55689,6 +55689,26 @@ Vera, on the PC, checking Windows 167: the host autotest check "the pickup stand
 
 **Backlog**: unchanged.
 
+## Iteration 479 (2026-12-08 12:49): the cut's new parapet no longer stands across Stanehollow's ramp onto its platform (item 204)
+*Written by Claudia, on the Mac.*
+
+The sweep: `quarry_station` went red at Iteration 471 (588feff; last passed at 851a931), `town_way` FAILED: "a step of 1.00 m in 0.9 m at (7162.6, 5014.1) (World/Cell_72_50/WayWalls)", beside the village station. The only change to `WayWalls` in that range was Windows 161's parapet on a cut's walls (item 269: cars went over the metro cut's lip). The station's ramp crosses the quarry branch's shallow cut wall to reach the platform, and the parapet now stood 1 m high across it. That is exactly the 1.00 m step the check reported. Run with `--trench-break=parapet` (no parapets), `town_way` passed at 443 m, so the cause was confirmed. A player walking to the train would have hit the same wall.
+
+**What changed**
+- `core/ways.gd`: a rail line's cut walls get no parapet within `STATION_CLEAR` (40 m across the land) of one of that line's stations, where its platforms and ramps meet the cut's edge. The stations come from `lines.list[line].stations` (`_stations_near`). A line's look can set its own gap, `station_clear`, documented in `mods/base/lines/README.md`. Roads in cuts are as before: they have no stations.
+- `tools/trench.gd`: `VERDICTS` raised from 4 to 5. Windows 161 added the `parapet` verdict without raising the count, so `trench` was red in the same sweep ("5 verdicts given, 4 expected"). Its walls and parapet verdicts were both ok. The check is as strict as before: it still wants every verdict, now all five.
+
+**Verified**
+- The load check: PASS.
+- `quarry_station`: PASS (it was FAIL on `town_way` before the change, reproduced here at 12:44). Its made faults still fail: `platforms; drift; sign; way; town_platforms; town_lit; village_lit`.
+- `trench`: PASS (5 verdicts; `parapet`: 350 rays down on the walls' edge, 0 found no parapet, so the station gap left no hole where trench looks). Its made faults still fail: `parapet; walls` (350 of 350 found no parapet with `--trench-break=parapet`).
+
+**Not verified**
+- How the gap looks (a parapet ending 40 m before a station, beside its platform): that is judged on the PC. If the station's own fencing does not meet the parapet's end, the PC may want a different `station_clear` in the line's look.
+- The other checks: left to the sweep.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
