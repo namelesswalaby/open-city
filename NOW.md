@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 287: the pharmaceutical works north of the city, and Tolvermill brought back · tools/make_layout.py, tools/make_region.py, art/, mods/base/brands/megacorp.json, lore/city.md, Tolvermill's blocks · since 2026-12-08 14:52
 - Mac · item 208: The sweep: `bridges` went red at Iteration 471 (588feff; it last passed at 851a931, so the cause is ... · the files its item names · since 2026-12-08 14:26
 
 ## Queue for the Mac (Claudia), in order
