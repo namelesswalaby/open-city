@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 210: Metro riders float with the grab rail through their heads (walaby and a playtester, playing together ... · the files its item names · since 2026-12-07 19:20
 - Mac 6 · item 213: People walk in the road in the country, and cars drive past them without a sound (walaby, playing, 2 ... · the files its item names · since 2026-12-07 19:23
 - Mac 4 · item 215: The rain sounds like "diamonds falling" (walaby, an audio engineer, playing, 2026-12-07 evening: "I ... · the files its item names · since 2026-12-07 19:29
+- Mac 3 · item 205: Metro seats are seats: you sit on a moving train, and riders board and find one (walaby, playing, 20 ... · the files its item names · since 2026-12-07 19:31
 
 ## Queue for the Mac (Claudia), in order
 
