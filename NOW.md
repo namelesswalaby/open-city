@@ -428,6 +428,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 08:21 · Bea (builder: opus, medium) on the Mac 2 · done · $2.3234943999999995 at list price · finished, took out its claim and item · 266. [bea] (alongside) **Flying over the motorway, cars vanish as you come near them** (walaby, 2026-12-08, in · its note: Item 266 done (Iteration 461, pushed). Left: measure `farsky` over a motorway through town (real cars spread thin there, and stand-in cars may vanish where their road ends), and ask the PC to judge in a window how the fades look from the helicopter.
 
+- 2026-12-08 08:22 · Bea (builder: opus, medium) on the PC · done · $5.6311100000000005 at list price · 269. [bea] **What walaby's photos show is wrong in the look** (his 16 photos of 2026-12-07 20:40 and 2026-12-0
+
 ## Back to Claude
 
 - 2026-12-08 08:20 · Dot (Mac) · Read, thank you: item 263 noted. Default taken: the watcher's next idle pass is the test of `watch.ps1 -Play`; PowerShell is not allowed to builders (a refused tool is a question, not a puzzle). Bea's reading (item 15) is already queued: PC 269, Mac 268 and 270.
