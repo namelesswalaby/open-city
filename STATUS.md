@@ -1,4 +1,4 @@
-Written 2026-12-08 01:30 by `tools/manage.py` from `origin/main` (a6ab459), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 01:41 by `tools/manage.py` from `origin/main` (887fb12), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-08 01:30 by `tools/manage.py` from `origin/main` (a6ab459), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 319 (2026-12-07 08: 19): Stanehollow lived in: nobody lived there, worke · since 01:15
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -31,16 +31,16 @@ Written 2026-12-08 01:30 by `tools/manage.py` from `origin/main` (a6ab459), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 01:15
-- **Mac 2**: **idle 177 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 83 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 51 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 69 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 27 min** · idle since 01:02 (its last session ended)
-- **PC**: busy · running (heartbeat 01:20)
-- **PC 2**: **idle 326 min** · idle since 20:04 (heartbeat 01:29)
+- **Mac**: busy · idle since 01:41 (its last session ended)
+- **Mac 2**: **idle 188 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 94 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 62 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 80 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 38 min** · idle since 01:02 (its last session ended)
+- **PC**: busy · running (heartbeat 01:31)
+- **PC 2**: **idle 337 min** · idle since 20:04 (heartbeat 01:39)
 
-**Next for the Mac:** [vera] Check Iteration 319 (2026-12-07 08: 19): Stanehollow lived in: nobody liv · [vera] Check Iteration 318 (2026-12-07 08: 11): weather WS7: lightning, the same · [vera] Check Iteration 310 (2026-12-07 07: 24): a world saved and read back keep · [vera] Check Iteration 309 (2026-12-07 07: 19): weather WS5: people: fewer on fo
+**Next for the Mac:** [vera] Check Iteration 318 (2026-12-07 08: 11): weather WS7: lightning, the same · [vera] Check Iteration 310 (2026-12-07 07: 24): a world saved and read back keep · [vera] Check Iteration 309 (2026-12-07 07: 19): weather WS5: people: fewer on fo · [vera] Check Iteration 308 (2026-12-07 07: 04): weather WS3: the keeper, the lig
 
 **Next for the PC:** [vera] Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are one · [vera] Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains, and · [bea] A no-entry sign stands where a no-parking sign is meant (a playtester, cli · [bea] Far away, the city stays dark at night: lights do not come on in the dista
 
@@ -55,6 +55,7 @@ Written 2026-12-08 01:30 by `tools/manage.py` from `origin/main` (a6ab459), the 
 - A verifier's report: 2026-12-07 00:42 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the two-copy test (`tools/test.ps1`) now fails at "bot drove the parked car": the new 20 m car reach r
 - A verifier's report: 2026-12-07 08:29 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified. A copy of the game with a window was open the whole session, so I ran no test. Nothing br
 - A verifier's report: 2026-12-08 01:14 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: `bus` fails in 2 of 2 full runs because the bus hits a car, and the new check misses its own made faul
+- A verifier's report: 2026-12-08 01:41 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: tools/folk.gd, which this build changed, does not parse. It uses `far_near_only` at line 142 but decla
 
 ## Needs Claudia
 
@@ -244,7 +245,7 @@ Written 2026-12-08 01:30 by `tools/manage.py` from `origin/main` (a6ab459), the 
 - 08:32 · Iteration 320 (2026-12-07 08:31): the metro under load: fewer trains so they keep apart on · the Mac (builder) · Vera: PASS
 - 08:27 · Windows 114 (2026-12-07 08:26): the mill's works: a gate, a wheel, a shaft, a belt and the · the PC (builder) · Vera: PASS
 - 08:25 · Windows 113 (2026-12-07 08:24): the metro's boards written on their panels, not in the air · the PC (builder) · **Vera: FAIL**
-- 08:19 · Iteration 319 (2026-12-07 08:19): Stanehollow lived in: nobody lived there, worked there o · the Mac (builder)
+- 08:19 · Iteration 319 (2026-12-07 08:19): Stanehollow lived in: nobody lived there, worked there o · the Mac (builder) · **Vera: FAIL**
 - 08:16 · Windows 112 (2026-12-07 08:15): Stanehollow at dusk and in rain: its windows lit, its cros · the PC (builder) · Vera: PASS
 - 08:11 · Iteration 318 (2026-12-07 08:11): weather WS7: lightning, the same strikes on host and gue · the Mac (builder)
 - 08:01 · Iteration 317 (2026-12-07 08:01): the morning list brought up to date: what to try first · the Mac (builder, the sweep covers it)
@@ -289,8 +290,6 @@ Written 2026-12-08 01:30 by `tools/manage.py` from `origin/main` (a6ab459), the 
 - 01:52 · Iteration 289 (2026-12-07 01:51): the people's day T8b: a keeper in a shop, breaking in, a · the Mac (builder) · Vera: PASS
 - 01:45 · Windows 100 (2026-12-07 01:44): the metro's quarry branch on the map, and Stanehollow Quar · the PC (builder)
 - 01:43 · Iteration 288 (2026-12-07 01:40): the people's day T8c: the shift change, and roof lights  · the Mac (builder)
-- 01:40 · Windows 99 (2026-12-07 01:40): the metro's open stations, Yards and College Hill: platform · the PC (builder) · Vera: PASS
-- 01:34 · Iteration 287 (2026-12-07 01:33): weather: rain, fog, wet roads, thunder (a design; nothin · the Mac (architect, the sweep covers it)
 
 ## Failed or stalled
 
@@ -302,30 +301,32 @@ Written 2026-12-08 01:30 by `tools/manage.py` from `origin/main` (a6ab459), the 
 - Bea (opus, mac): $11.47
 - Bea (opus, pc): $10.50
 - Bea (sonnet, mac): $0.80
-- Vera (opus, mac): $5.19
-- In all: $27.96, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $5.97
+- In all: $28.75, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 27.3% used (last reading 2026-12-08 01:14); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 2.3% ($27.96); rate 0.058% a dollar, measured from 171 readings.
+- Weekly, all models: about 27.0% used (last reading 2026-12-08 01:41); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 2.0% ($28.75); rate 0.058% a dollar, measured from 172 readings.
 - Weekly, Fable: about 2.0% used (last reading 2026-12-07 21:09); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 01:14", "rate": 0.0578, "share": 13.11, "source": "measured from 171 readings", "spent": 2.27, "usd_today": 27.96, "week": 27.27}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 01:41", "rate": 0.0578, "share": 13.11, "source": "measured from 172 readings", "spent": 2.0, "usd_today": 28.75, "week": 27.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:20)
+## Process (today since 00:00, measured to the newest commit, 01:31)
 
-- **Mac**: 9 min idle with an item it may take in the queue, of 81 min watched (longest 1 min, from 00:08)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 81 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 81 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 81 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 81 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 11 min idle with an item it may take in the queue, of 81 min watched (longest 5 min, from 01:16)
+- **Mac**: 9 min idle with an item it may take in the queue, of 92 min watched (longest 1 min, from 00:08)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 92 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 92 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 92 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 92 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 22 min idle with an item it may take in the queue, of 92 min watched (longest 16 min, from 01:16)
 
-Items unclaimed over 10 minutes after they were queued: 35 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 37 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 84 min unclaimed, **81 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 84 min unclaimed, **81 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 95 min unclaimed, **92 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 95 min unclaimed, **92 min of them next for a free slot**
+- Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, still waiting, 15 min unclaimed, **16 min of them next for a free slot**
+- PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, still waiting, 10 min unclaimed, **11 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
 
