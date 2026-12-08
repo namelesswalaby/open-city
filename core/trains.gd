@@ -64,6 +64,13 @@ var stranded_cleared := 0          # host, for tests: people taken away because 
 var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
 var break_cross := false            # made fault (--traintrack-break=cross): each end's crossover `tail` metres past the turned train, over a near station's platform, as before item 223 (tools/train_track.gd's "platform" must FAIL)
 var break_track := false            # made fault (--traintrack-break=track): a car's bogies off the run's way a metre each side, not on the drawn track, as before item 223
+var break_board := false           # made fault (--metropolice-break=board, tools/metro_police.gd): a loose person in a moving car (an officer who ran aboard, a body killed there) is never taken into the car's space, as before item 225 (its "body" must FAIL)
+var break_stairs := false          # made fault (--metropolice-break=stairs): stair_way never routes anybody by a station's stair, as before item 225 (its "stairs" must FAIL)
+var break_meet := false            # made fault (--metropolice-break=meet): the station's officers are put over with the next station's the moment the train comes in, as before item 225 (its "met" must FAIL)
+var break_platform := false        # made fault (--metropolice-break=platform): the station's officers stood by the stand-in's numbers (under_at), not on the scene's platform, as before item 225 (its "aboard" must FAIL on South Ditch)
+var break_doorway := false         # made fault (--metropolice-break=doorway): door_way never leads anybody to a doorway, as before item 225 (its "aboard" must FAIL)
+var boarded := 0                # host, for tests: loose people taken into a car's space (item 225)
+var _board_shape := BoxShape3D.new()
 var break_round := false           # made fault (--trainapart-break=round): trains kept apart by the round gap alone, as before item 206 (tools/train_apart.gd must FAIL)
 ## L8, the host's: the people standing in each train's cars, "line/n" -> [npc], made with the cars and put away with them
 var riders: Dictionary = {}
@@ -603,6 +610,8 @@ func _physics_process(delta: float) -> void:
 				at = train_at(line, n, posed_t)       # (held or let go this step: put where the word says)
 			if shown.has(key):
 				_pose(line, at, shown[key])
+				if multiplayer.is_server() and not break_board:
+					_board_loose(shown[key], absf(float(at["v"])) > 0.05)
 	if multiplayer.is_server():
 		_police_in -= delta
 		if _police_in <= 0.0:
@@ -1518,11 +1527,39 @@ func platform_spot(line: String, stop: Dictionary, k: int) -> Transform3D:
 	var side := 1.0 if stop["leg"] == "out" else -1.0
 	var tf := car_transform(line, {"x": stop["x"], "leg": stop["leg"]}, k)
 	var p: Vector3 = tf * Vector3(side * (float(car["width"]) / 2.0 + 1.6), 0.0, 0.0)
-	var u: Dictionary = main.city.under_at(p + Vector3.UP * (float(car["floor"]) + 0.2)) if main.city != null else {}
-	p.y = float(u["floor"]) if not u.is_empty() else p.y + float(car["floor"])
+	var on_mark = null if break_platform or not stop.has("station") else _on_platform(str(stop["station"]), p)
+	if on_mark != null:
+		p = on_mark
+	else:
+		var u: Dictionary = main.city.under_at(p + Vector3.UP * (float(car["floor"]) + 0.2)) if main.city != null else {}
+		p.y = float(u["floor"]) if not u.is_empty() else p.y + float(car["floor"])
 	var face: Vector3 = tf.origin - p
 	face.y = 0.0
 	return Transform3D(Basis.looking_at(face.normalized() if face.length() > 0.01 else Vector3.FORWARD, Vector3.UP), p)
+
+
+## Item 225: the point on station `station`'s platform (its markers, core/blocks/platform.gd: the
+## edge, the top, +x onto it) by `p`, 0.9 m in from its edge, or null with no platform within a few
+## metres. A scene's platform is not where the stand-in's numbers say (under_at): on South Ditch the
+## officers were stood on the track bed beside the train, a metre under its floor, and could not get in.
+func _on_platform(station: String, p: Vector3) -> Variant:
+	if lines == null:
+		return null
+	var best = null
+	var best_d := 4.0
+	for made: Dictionary in lines.stations:
+		if str(made["name"]) != station:
+			continue
+		for m: Dictionary in made["markers"]["platform"]:
+			var mw: Transform3D = (made["xf"] as Transform3D) * (m["at"] as Transform3D)
+			var size: Vector2 = m["size"]
+			var q := mw.affine_inverse() * p
+			var half := size.x * 0.5
+			var off := Vector2(maxf(0.0, absf(q.z) - half), maxf(0.0, -q.x - 3.0) + maxf(0.0, q.x - size.y))
+			if off.length() < best_d:
+				best_d = off.length()
+				best = mw * Vector3(minf(0.9, size.y * 0.5), 0.0, clampf(q.z, -half + 0.5, half - 0.5))
+	return best
 
 
 func _police_step() -> void:
@@ -1542,6 +1579,9 @@ func _police_step() -> void:
 				if o.freeze:                     # (stood frozen until the platform under them is built)
 					_unfreeze_if_floor(o)
 				elif not o.dead and float(o.angry) <= 0.0 and _rider_free(p, on) and (o as Node3D).global_position.distance_to((p as Node3D).global_position) < float(pc0.get("set_on", 12.0)):
+					# (item 225: guns as the police's own officers use them: below its shoot_level they only
+					# arrest; with their guns out they stood on the platform shooting through the car's window)
+					o.hold_fire = int(cops.level_of(peer)) < int(cops.response.get("shoot_level", 2)) if not break_doorway else false
 					o.go_after(peer, float(pc0.get("chase", 60.0)))
 					police_stats["set_on"] += 1
 		if not car_name.begins_with("Train_"):
@@ -1554,6 +1594,13 @@ func _police_step() -> void:
 		var pc := _police_conf(line)
 		if pc.is_empty() or int(cops.level_of(peer)) < int(pc.get("level", 1)):
 			continue
+		# Item 225: while the train stands at the station its officers wait at, they are kept: next_stop
+		# looks past a stop the train stands at, so the record was put over with the next station's the
+		# moment the train came in, and the officers waiting there were never set on the rider.
+		if not break_meet and not on.is_empty() and str(on["line"]) == line and int(on["n"]) == n:
+			var here := train_at(line, n)
+			if str(here["station"]) == str(on["station"]) and str(here["leg"]) == str(on["leg"]):
+				continue
 		var stop := next_stop(line, n)
 		if stop.is_empty() or (str(on.get("station", "")) == stop["station"] and str(on.get("leg", "")) == stop["leg"] and int(on.get("n", -1)) == n):
 			continue
@@ -1594,6 +1641,136 @@ func _unfreeze_if_floor(o: Node3D) -> void:
 	q.exclude = [(o as CollisionObject3D).get_rid()]
 	if not get_viewport().world_3d.direct_space_state.intersect_ray(q).is_empty():
 		o.set("freeze", false)
+
+
+## Item 225 (a playtester: the officers who followed them aboard "glitching through the floor" once
+## shot): anyone loose standing or lying in one of a train's cars (`bodies`) is taken into that car's
+## space (core/npc.gd's board), as its riders are, while the train moves; a dead or limp one at once,
+## moving or not. Until then an officer who ran aboard was a free body in a car the script moves, and
+## a shot one fell through its floor as it pulled away. A frozen one (seated in the street, held) is
+## left alone. Host, each physics step, one shape query a car.
+func _board_loose(bodies: Array, moving: bool) -> void:
+	var space := get_viewport().world_3d.direct_space_state
+	for body in bodies:
+		if not is_instance_valid(body) or not body is CollisionObject3D:
+			continue
+		var box := Aboard.inside_of(body)
+		if box.size == Vector3.ZERO:
+			continue
+		_board_shape.size = box.size + Vector3(0.0, 0.6, 0.0)       # (and a little under the floor: one sinking through it is caught)
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = _board_shape
+		q.transform = body.global_transform * Transform3D(Basis(), box.get_center() + Vector3.DOWN * 0.3)
+		q.exclude = [(body as CollisionObject3D).get_rid()]
+		for h in space.intersect_shape(q, 24):
+			var o = h["collider"]
+			if not o is Node or not (o as Node).is_in_group("npcs") or o.is_queued_for_deletion() or str(o.get("aboard")) != "":
+				continue
+			if o.freeze or int(o.get("holder")) != 0 or not o.has_method("board"):
+				continue
+			if (moving or o.dead or o.limp) and o.board(body):
+				boarded += 1
+
+
+## Item 225 (a playtester: the officers "don't seem to know how to use the stairs"): the next point
+## for someone at `from` to make for on the way to `to` when one of them is in a station's hall (on
+## its platform or floor, or on its stair) and the other is not on the same one of those: by the
+## stair, its bottom from the platform, its top from the street. null when no stair stands between
+## them (go straight). Host; core/npc.gd asks it while after someone.
+func stair_way(from: Vector3, to: Vector3) -> Variant:
+	if lines == null or break_stairs:
+		return null
+	for h: Dictionary in lines.halls:
+		var sr: Dictionary = h["stair"]
+		if sr.is_empty():
+			continue
+		var inv: Transform3D = h["inv"]
+		var a := inv * from
+		var b := inv * to
+		var la := _level_in(h, a)
+		var lb := _level_in(h, b)
+		if la == lb or (la == "out" and lb == "out"):
+			continue
+		var xf: Transform3D = h["xf"]
+		var mx := (float(sr["x0"]) + float(sr["x1"])) * 0.5
+		var y0 := float(sr["y0"])
+		var top := float(sr["top"])
+		var z0 := float(sr["z0"])
+		var z1 := float(sr["z1"])
+		var slope := float(sr["slope"])
+		if la == "below":                     # up: onto the stair's foot first
+			if absf(a.x - mx) > 0.6 or a.z < z0 - 2.5 or a.z > z0:
+				return xf * Vector3(mx, y0, z0 - 1.5)
+			return xf * Vector3(mx, y0 + slope * 1.0, z0 + 1.0)
+		if la == "stair":
+			return xf * (Vector3(mx, y0, z0 - 1.5) if lb == "below" else Vector3(mx, top, z1 + 3.0))
+		# on the street, for someone down there: to the stair's top, square on to it, then down it
+		var lined: bool = a.x >= float(sr["x0"]) - 0.3 and a.x <= float(sr["x1"]) + 0.3 and a.z >= z1 - 0.5 and a.z <= z1 + 6.0
+		return xf * (Vector3(mx, top - slope * 1.5, z1 - 1.5) if lined else Vector3(mx, top, z1 + 3.0))
+	return null
+
+
+## Item 225: the next point for someone at `from`, outside the train, on the way to `to` in car
+## `car_name` while that train stands at a station with its doors open: in front of the car's platform
+## doorway nearest the two of them, then just inside it. null when the train is not standing open there,
+## or `from` is already in the car (go straight). Before, an officer ran straight at a rider through the
+## car's side wall, and stayed on the platform. Host; core/npc.gd asks it while after someone.
+func door_way(from: Vector3, car_name: String, to: Vector3) -> Variant:
+	if break_doorway:
+		return null
+	var st := car_state(car_name)
+	var body := Aboard.find(get_tree(), car_name)
+	if st.is_empty() or body == null or str(st["station"]) == "" or float(st["door"]) < 0.5:
+		return null
+	var car: Dictionary = circuits[st["line"]]["car"]
+	var half := float(car["width"]) / 2.0
+	var length := float(car["length"])
+	var doors := maxi(int(car["doors"]), 1)
+	var inv := body.global_transform.affine_inverse()
+	var a := inv * from
+	var b := inv * to
+	if absf(a.x) < half - 0.3 and absf(a.z) < length / 2.0:
+		return null
+	var leg := str(train_at(str(st["line"]), int(st["n"]))["leg"])
+	var side := 1.0 if leg == "out" else -1.0
+	var best_z := 0.0
+	var best := INF
+	for i in doors:
+		var z := length * (i + 0.5) / doors - length / 2.0
+		var cost := absf(a.z - z) + absf(b.z - z)
+		if cost < best:
+			best = cost
+			best_z = z
+	var fl := float(car["floor"]) + 0.05
+	if absf(a.z - best_z) > 0.45:          # along the platform to in front of the doorway, then in
+		return body.global_transform * Vector3(side * (half + 0.7), fl, best_z)
+	return body.global_transform * Vector3(side * (half - 0.9), fl, best_z)
+
+
+## Where a point (in a hall's space) is: "stair" on its stair, "below" on its platforms or floor, else "out".
+func _level_in(h: Dictionary, q: Vector3) -> String:
+	var size: Vector3 = h["size"]
+	var sr: Dictionary = h["stair"]
+	var in_x: bool = q.x >= float(sr["x0"]) - 0.2 and q.x <= float(sr["x1"]) + 0.2
+	if in_x and q.z >= float(sr["z0"]) and q.z <= float(sr["z1"]):
+		var fl := float(sr["y0"]) + (q.z - float(sr["z0"])) * float(sr["slope"])
+		if q.y >= fl - 0.6 and q.y <= fl + 2.5:
+			return "stair"
+	if absf(q.z) <= size.z * 0.5 and absf(q.x) <= size.x * 0.5 and q.y >= -0.6 and q.y <= size.y:
+		return "below"
+	return "out"
+
+
+## Item 225: {line, n, k, v (m/s along the line), door (0 shut .. 1 open), station} of a train car by
+## its name ("Train_<line>_<n>_<k>"), or {} for anything else.
+func car_state(car_name: String) -> Dictionary:
+	if not car_name.begins_with("Train_"):
+		return {}
+	var bits := car_name.trim_prefix("Train_").rsplit("_", true, 2)
+	if bits.size() < 3 or not circuits.has(bits[0]):
+		return {}
+	var a := train_at(bits[0], int(bits[1]))
+	return {"line": bits[0], "n": int(bits[1]), "k": int(bits[2]), "v": float(a["v"]), "door": float(a.get("door", 0.0)), "station": str(a.get("station", ""))}
 
 
 ## Every machine: entering a station's hall (its stair, its platform) puts its name up on the

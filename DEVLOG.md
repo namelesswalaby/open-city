@@ -52193,6 +52193,119 @@ still without.
 
 Unchanged.
 
+## Iteration 441 (2026-12-07 22:05): police on the metro: a body killed aboard lies on the car's floor, officers use the stair and the doorway, and the platform's officers meet the train
+
+*Written by Claudia, on the Mac.*
+
+Item 225. A playtester, clip 18:55: "there's cops following me on the train ... I killed those guys and
+they're just kind of glitching through the floor"; "they don't seem to know how to use the stairs"; and
+wanted: police waiting on the platform when the train comes in.
+
+### What changed
+
+- **Anyone loose in a moving car is taken into its space** (`core/trains.gd` `_board_loose`, `core/npc.gd`
+  `board`). An officer who ran aboard after the player was a free body standing in a car that the script
+  moves. When the car pulled away it slid through the walls, and a shot one fell through the floor. Now,
+  on each physics step, the host makes one shape query per car. Anyone standing loose in the car while
+  the train moves is taken into its space (`aboard`, as its riders are), and so is anyone dead or limp,
+  moving or not. A body killed there then lies on the car's floor, carried by the car.
+- **An officer aboard keeps after the player** (`npc.gd` `_chase_aboard`). The fight's own rules (`_fight`:
+  the run at them, the blows, calling it off) say where to go and when to strike. The step is taken in
+  the car's space, kept inside it, and passed through the gangway into the next car of the same train.
+  Once the player is off this train and it stands at a station, the officer steps off after them, on foot.
+  The police script's `_able` now counts an officer carried aboard (frozen in the car's space) as on
+  their feet, so they can arrest there.
+- **The stair** (`trains.gd` `stair_way`, `npc.gd` `_toward`). When one of the two is on a station's
+  platform and the other is in the street or on the stair, an officer heads for the next point by the
+  stair: its foot from the platform, its top from the street (going round to face it squarely), then up or
+  down it. Before, they ran straight at the player and met the ground or the hall's wall.
+- **The doorway** (`trains.gd` `door_way`). With the player in a car of a train standing open at a station,
+  an officer goes along the platform to the nearest doorway, then in. Before, they ran at the car's side.
+- **The platform's officers meet the train.** The meeting already existed (L8), but on the region it
+  never worked, for three reasons, all mended:
+  1. The moment the train came in, `_police_step` replaced the waiting officers' record with one for the
+     next station. `next_stop` skips a stop the train is standing at. So the waiting officers were never
+     set on the rider. Now the record is kept while the train stands at its station.
+  2. They were placed by the stand-in's numbers (`under_at`). On South Ditch, whose station is the PC's
+     scene, that put them on the track bed beside the train, a metre below its floor. They now stand on
+     the scene's own platform marker (`core/blocks/platform.gd`), 0.9 m in from its edge (`_on_platform`).
+  3. Their guns were out: `hold_fire` was never set for them, so they stood on the platform shooting
+     through the window. They now hold fire below the police's `shoot_level`, as officers from cars do.
+- **A new check, `tools/metro_police.gd`** (`metropolice` in the sweep: host only, on the region, 360 s).
+  Six verdicts:
+  - M1, the stair down: an officer from the street beside the stair's top reaches the player on the platform.
+  - M2, the stair up: the same the other way.
+  - M3, the body: on a real train at speed, an officer is killed standing loose in its middle car. They
+    lie inside the car at every look for the rest of the ride: to the next station, through its braking
+    and while it stands there. They are never under its floor. (The test keeps the body past the usual
+    20 s before it is cleared.)
+  - M4, the chase: an officer set on the player from the far car comes through the gangways to them,
+    always inside the train.
+  - M5, the meeting: the player becomes wanted while riding; officers stand on the next platform's floor
+    when the doors open, and one is set on the player.
+  - M6, aboard: once the train pulls away, the officers who got in are carried in its cars.
+  Five made faults: `--metropolice-break=board`, `stairs`, `meet`, `platform` and `doorway`.
+- `core/main.gd`: the `--metropolice` hook. Files touched outside the item's list: `core/main.gd` (the
+  hook) and `mods/base/scripts/police.gd` (`_able`, one line). The item named `core/police.gd`, but the
+  police live in that script.
+
+### Verified
+
+- Load check: PASS (383 DUMP lines, exit 0) after the first change to `core/`. Again after rebasing
+  onto Iteration 440: PASS (383, exit 0).
+- `metropolice` PASS in 128 s on the rebased tree, on South Ditch and the Ditch Line:
+  - M1: there in 8.4 s, with 347 steps on a way by the stair.
+  - M2: there in 8.2 s, with 336 steps.
+  - M3: 2928 looks, 64 of them at the stop. 0.00 m out of the car, 0 under the floor, lying, aboard car 1.
+  - M4: the player reached in 10.6 s, through cars [2, 1, 0], 0.00 m out of the train.
+  - M5: 3 officers on the platform's floor (y 1.5, the car's floor), and one set on the player as the
+    doors opened.
+  - M6: the one set on went in at a doorway within 1 s of the doors opening and was carried at 0.00 m out
+    once the train pulled away.
+- The made faults, each run on its own (`--break=metropolice` runs all five at once; that run gave
+  FAIL (4)):
+  - `board`: M3, M4 and M6 FAIL. The body was under the car's floor at 707 looks and then gone: the
+    playtester's "glitching through the floor", reproduced. The chaser stayed in car 2, 40 m behind.
+  - `stairs`: M1 and M2 FAIL, 0 steps by the stair. One officer stood on the hall's roof in the street.
+    The other was at the platform's foot.
+  - `meet`: M5 and M6 FAIL. Nobody was set on the player.
+  - `platform`: M6 FAIL. The officers stood on the track bed and could not get in.
+  - `doorway`: M6 FAIL. With their guns out, the officers did not go in.
+  - In the first version of the check, M2 and M3 passed with their faults in. M2's street spot was
+    straight up the stair from the platform, so a straight run worked; it now stands over the hall's
+    roof. M3 watched only 5 s at speed, and a body lying loose rode that long. It now watches until the
+    train has stopped, and the corpse timer (20 s) had to be lengthened for that.
+- How the check found its faults: on the first runs M3 and M4 passed and M5 and M6 failed. The officers'
+  trace (positions, `angry`, `aboard` each second of the stop) showed each cause in turn: officers on
+  the track bed at y 0.5; then on the platform, but standing still for 8 s; then walking off the platform
+  edge after the train had gone.
+- `metropeople` FAIL, then PASS (118 s). The first run caught a fault of mine: platform_spot read a
+  stop's "station", and the tools' stops have none (a script error, so no cars were made). Mended:
+  without a station it keeps the old placing. `trainthrough` PASS (156 s).
+- Not rerun: tools/crowd_fight.gd, tools/handplay.gd and tools/metro_load.gd. Each stands someone at
+  `platform_spot` with a real stop, which now gives the scene's platform marker. The sweep has them.
+
+### Not verified
+
+- A guest's view. Boarded officers and bodies use the riders' shared `aboard` state, which guests already
+  draw (tools/metro_people.gd's guest verdict), but this check is host only.
+- Only the nearest of the three platform officers was near enough to be set on (the `set_on` 12 m rule).
+  The third waits on the platform and is left there when the train goes. This was already true before.
+- Open stations: the stair route only exists for halls with a stair (stations under the land). College
+  Hill and the Yards are open, and nobody was routed or measured there. M5 and M6 met the train at South
+  Ditch on these runs; one fault run met it at College Hill instead (M5 passed there).
+- A ragdoll's loose limbs (core/limp.gd) on a body carried in a car hang from a body moved each frame.
+  Whether they jitter or go through the floor was not looked at; that is a matter of the look, on the PC.
+- A finding for the PC: on South Ditch, `lines._hall_at` still gives the floor beside the track as 0.5,
+  where the scene's platform is at 1.5. The scene's stair numbers put the platform's start at x 7.2, but
+  its platform marker lies further in. Anything else reading `under_at` there (the station card, the
+  rain's roof) reads the stand-in's shape, not the scene's.
+- Played by hand, and by the playtester.
+
+### Backlog
+
+Unchanged, but for item 225, done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

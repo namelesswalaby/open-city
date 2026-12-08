@@ -418,6 +418,12 @@ func _ride(delta: float) -> bool:
 		if knocked > 0.0 and not legless:
 			knocked = maxf(knocked - delta, 0.0)
 		limp = dead or legless or knocked > 0.0
+		if angry > 0.0 and not limp and not sitting:
+			if _chase_aboard(car, delta):
+				return true
+			car = Aboard.find(get_tree(), aboard)      # (perhaps the next car: through the gangway)
+			if car == null:
+				return true
 		if sitting:
 			# Item 205 (item 187's rules): a shot, a blow, a fright or a fight gets them up off the seat first.
 			var why := "dead" if dead else ("knocked" if limp else ("fight" if angry > 0.0 else ("alarm" if scared > 0.0 else "")))
@@ -441,6 +447,89 @@ func _ride(delta: float) -> bool:
 			aboard_yaw = 0.0 if dir < 0.0 else PI
 	_pose_aboard(car)
 	return true
+
+
+## Item 225, host: taken into train car `car`'s space where they stand or lie in it (core/trains.gd's
+## _board_loose: an officer who ran aboard, a body killed there), so the car carries them as it does
+## its riders and a body lies on its floor. False if they are not in it.
+func board(car: Node3D) -> bool:
+	if not multiplayer.is_server() or aboard != "" or car == null:
+		return false
+	var box := Aboard.inside_of(car)
+	var local := car.global_transform.affine_inverse() * global_position
+	if local.x < box.position.x - 0.3 or local.x > box.end.x + 0.3 or local.z < box.position.z - 0.3 or local.z > box.end.z + 0.3:
+		return false
+	aboard_at = Vector3(clampf(local.x, box.position.x + 0.3, box.end.x - 0.3), box.position.y, clampf(local.z, box.position.z + 0.3, box.end.z - 0.3))
+	var f := car.global_basis.inverse() * global_basis.z
+	aboard_yaw = atan2(f.x, f.z)
+	aboard = String(car.name)
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = true
+	_chase_v = Vector3.ZERO
+	_pose_aboard(car)
+	return true
+
+
+## Item 225, host: off the train on foot, where they stand in it (it stands at a station).
+func step_off() -> void:
+	if not multiplayer.is_server() or aboard == "":
+		return
+	aboard = ""
+	sitting = false
+	freeze = false
+	sleeping = false
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	rotation = Vector3(0, rotation.y, 0)
+
+
+## Item 225, host: after someone while aboard a train's car. The fight's own rules (_fight: the run
+## at them, the blows, the gun, calling it off) say where to go and when to strike; the step is taken
+## in the car's space, kept inside it, and handed on to the next car of the train through its gangway.
+## Once the one they are after is off this train and it stands at a station, they step off after them.
+## True when they stepped off.
+var _chase_v := Vector3.ZERO     # their speed in the car's space (for the fight's "stuck")
+func _chase_aboard(car: Node3D, delta: float) -> bool:
+	var scene := get_tree().current_scene
+	var trains = scene.get("trains")
+	var st: Dictionary = trains.car_state(aboard) if trains != null else {}
+	var who: Node3D = scene.players.get_node_or_null(str(foe)) if scene.get("players") != null else null
+	var theirs: Dictionary = trains.car_state(str(who.get("aboard"))) if who != null and trains != null else {}
+	var same: bool = not st.is_empty() and not theirs.is_empty() and theirs["line"] == st["line"] and int(theirs["n"]) == int(st["n"])
+	if who != null and not same and not st.is_empty() and absf(float(st["v"])) < 0.05:
+		step_off()
+		return true
+	var basis := car.global_basis
+	_fight(delta, basis * _chase_v, run_speed)
+	var lv := basis.inverse() * Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+	linear_velocity = Vector3.ZERO           # (a frozen body: what the fight asked for is taken here, never pushed into a player)
+	angular_velocity = Vector3.ZERO
+	var was := aboard_at
+	var box := Aboard.inside_of(car)
+	var want := aboard_at + Vector3(lv.x, 0.0, lv.z) * delta
+	var at := Vector3(clampf(want.x, box.position.x + 0.3, box.end.x - 0.3), aboard_at.y, clampf(want.z, box.position.z + 0.3, box.end.z - 0.3))
+	if absf(want.z - at.z) > 0.001 and not st.is_empty():
+		# at an end: through the gangway into the next car of the train, if there is one there
+		var p := car.global_transform * Vector3(at.x, aboard_at.y + 0.1, want.z + signf(want.z - at.z) * 0.4)
+		var prefix := "Train_%s_%d_" % [st["line"], int(st["n"])]
+		for b in get_tree().get_nodes_in_group("walkable"):
+			if b != car and str(b.name).begins_with(prefix) and Aboard.reach(b, p) <= 0.05:
+				var q: Vector3 = b.global_transform.affine_inverse() * p
+				var bb := Aboard.inside_of(b)
+				aboard = String(b.name)
+				aboard_at = Vector3(clampf(q.x, bb.position.x + 0.3, bb.end.x - 0.3), bb.position.y, clampf(q.z, bb.position.z + 0.3, bb.end.z - 0.3))
+				_chase_v = Vector3.ZERO
+				return false
+	aboard_at = at
+	_chase_v = (aboard_at - was) / maxf(delta, 0.0001)
+	walked += (aboard_at - was).length()
+	if who != null:
+		var look: Vector3 = car.global_transform.affine_inverse() * who.global_position - aboard_at
+		if Vector2(look.x, look.z).length() > 0.1:
+			aboard_yaw = atan2(look.x, look.z)
+	return false
 
 
 ## Item 205, host: sit on seat `name` of the car they are aboard (core/seats.gd's t:<car>:<i>), at
@@ -1757,7 +1846,7 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	angry -= delta
 	var scene := get_tree().current_scene
 	var who: Node3D = scene.players.get_node_or_null(str(foe))
-	var to := (who.global_position - global_position) if who != null else Vector3.ZERO
+	var to := (_toward(who.global_position, str(who.get("aboard"))) - global_position) if who != null else Vector3.ZERO
 	to.y = 0.0
 	if angry <= 0.0 or who == null or who.dead or ((who.in_car or to.length() > 45.0 or not bool(Rules.get_value("base:fight_back", true))) and not relentless):
 		_calm()
@@ -1776,7 +1865,7 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 		_stun -= delta
 		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
 		return
-	if to.length() > 1.5:
+	if to.length() > 1.5 or _routed:
 		_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
 		if _stuck > 0.4:            # something in the way: slide along it
 			way = (way + way.cross(Vector3.UP) * 1.5).normalized()
@@ -1911,6 +2000,31 @@ func _round_heavy(way: Vector3) -> Vector3:
 	return (along + _heavy_face * (0.5 if _heavy_near < KEEP_OFF else 0.0)).normalized()
 
 
+## Item 225: where to make for on the way to `target` (a player they are after): straight at it, or,
+## with a station's stair between them (one down on its platform, the other up in the street, or one
+## on the stair), the next point on the way by the stair (core/trains.gd's stair_way). `_routed` says
+## which: a routed one keeps going, and does not stop to strike or shoot at a waypoint. With the one
+## they are after in a train's car standing open at a station (`their_car`), the way is in at its
+## nearest doorway (core/trains.gd's door_way).
+var _routed := false
+var stair_ways := 0              # host, for tests: steps taken on a way by a stair
+func _toward(target: Vector3, their_car := "") -> Vector3:
+	_routed = false
+	if aboard != "":
+		return target
+	var trains = get_tree().current_scene.get("trains")
+	var via = null
+	if trains != null and their_car.begins_with("Train_"):
+		via = trains.door_way(global_position, their_car, target)     # (in at a doorway of a train standing open)
+	if via == null and trains != null:
+		via = trains.stair_way(global_position, target)
+	if via == null:
+		return target
+	_routed = true
+	stair_ways += 1
+	return via
+
+
 func has_lost_hand() -> bool:
 	return figure != null and not figure.can_hold()
 
@@ -1926,7 +2040,7 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
 		return
 	_no_view = maxf(0.0, _no_view - delta)
-	if to.length() > shoots_from or (_no_view > 0.0 and to.length() > 2.5):
+	if to.length() > shoots_from or (_no_view > 0.0 and to.length() > 2.5) or _routed:
 		_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
 		if _stuck > 0.4:
 			way = (way + way.cross(Vector3.UP) * 1.5).normalized()

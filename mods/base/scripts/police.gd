@@ -489,7 +489,8 @@ func at_door(o: Node3D, p: Node3D, v: Node3D) -> bool:
 
 ## On their feet and able to act.
 func _able(o) -> bool:
-	return is_instance_valid(o) and not o.dead and not o.legless and o.knocked <= 0.0 and not o.freeze and o.holder == 0
+	# (frozen aboard a train's car is still on their feet: core/npc.gd carries them in its space, item 225)
+	return is_instance_valid(o) and not o.dead and not o.legless and o.knocked <= 0.0 and (not o.freeze or str(o.get("aboard")) != "") and o.holder == 0
 
 
 func _bust(main: Node, peer: int, p: Node) -> void:
