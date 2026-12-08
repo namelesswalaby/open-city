@@ -1,4 +1,4 @@
-Written 2026-12-08 12:14 by `tools/manage.py` from `origin/main` (70880ae), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 12:17 by `tools/manage.py` from `origin/main` (82788d0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -33,16 +33,16 @@ Written 2026-12-08 12:14 by `tools/manage.py` from `origin/main` (70880ae), the 
 
 - **Mac**: busy · in a session (verifier) since 12:13
 - **Mac 2**: busy · in hand: A popping sound in the helicopter (walaby, 2026-12-08, ...
-- **Mac 3**: **idle 93 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 123 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 129 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 219 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 96 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 126 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 132 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 222 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 12:08)
-- **PC 2**: **idle 191 min** · idle since 09:03 (heartbeat 12:08)
+- **PC 2**: **idle 194 min** · idle since 09:03 (heartbeat 12:08)
 
 **Next for the Mac:** [vera] Check Iteration 477 (2026-12-08 12: 11): no bell under your feet downtown · [vera] Check Iteration 476 (2026-12-08 10: 44): Oxgate's people: graziers and de · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac:  · [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery
 
-**Next for the PC:** [vera] Check Windows 167 (2026-12-08 12: 05): the pickup's cab, inside: a full-s · [bea] The arterial road's junction, from walaby's reference photo: mast-arm ligh · [bea] Megacorp's shops look like one company, the towns' shops like the families · [bea] The Circle as downtown's park: a fountain in the middle, shops all round, 
+**Next for the PC:** [bea] The arterial road's junction, from walaby's reference photo: mast-arm ligh · [bea] Megacorp's shops look like one company, the towns' shops like the families · [bea] The Circle as downtown's park: a fountain in the middle, shops all round,  · [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -57,6 +57,7 @@ Written 2026-12-08 12:14 by `tools/manage.py` from `origin/main` (70880ae), the 
 - A verifier's report: 2026-12-07 00:42 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the two-copy test (`tools/test.ps1`) now fails at "bot drove the parked car": the new 20 m car reach r
 - A verifier's report: 2026-12-07 08:29 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified. A copy of the game with a window was open the whole session, so I ran no test. Nothing br
 - A verifier's report: 2026-12-08 08:36 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: trench check fails on its own verdict count (Windows 161 added a fifth verdict, `parapet`, but left `VE
+- A verifier's report: 2026-12-08 12:16 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: the host autotest check "the pickup stands on its four wheels in its modelled body" now fails. Windows 
 - The watcher mac stopped (08:34): cannot fast-forward; a human decides (CLAUDE.md, Two machines)
 
 ## Needs Claudia
@@ -76,7 +77,7 @@ Written 2026-12-08 12:14 by `tools/manage.py` from `origin/main` (70880ae), the 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 12:12 · Iteration 477 (2026-12-08 12:11): no bell under your feet downtown: an avenue's footway st · the Mac (builder)
-- 12:06 · Windows 167 (2026-12-08 12:05): the pickup's cab, inside: a full-size truck's dash, cluste · the PC (builder)
+- 12:06 · Windows 167 (2026-12-08 12:05): the pickup's cab, inside: a full-size truck's dash, cluste · the PC (builder) · **Vera: FAIL**
 - 11:35 · Windows 166 (2026-12-08 11:24): the old city in its quarry stone: the Circle's fronts, Sta · the PC (builder) · Vera: PASS
 - 10:44 · Iteration 476 (2026-12-08 10:44): Oxgate's people: graziers and dealers, named, dressed an · the Mac (builder)
 - 10:40 · Iteration 475 (2026-12-08 10:39): Oxgate's draw calls on the Mac: merging a block's houses · the Mac (builder)
@@ -245,8 +246,6 @@ Written 2026-12-08 12:14 by `tools/manage.py` from `origin/main` (70880ae), the 
 - 12:28 · Iteration 353 (2026-12-07 12:26): people wear what the place, the hour and the weather say · the Mac (builder) · Vera: PASS
 - 12:26 · Iteration 352 (2026-12-07 12:24): a play overlay on F3 and a play log with F8 marks: frame · the Mac (builder) · Vera: checked (no verdict line)
 - 12:21 · Windows 126 (2026-12-07 12:20): Stanehollow's last steps: walked from the street to the tr · the PC (builder) · Vera: PASS
-- 12:16 · Iteration 351 (2026-12-07 12:16): gore and ragdolls in the places a fight happens: running · the Mac (builder) · Vera: PASS
-- 12:15 · Windows 125 (2026-12-07 12:13): sunrise, noon and sunset across the palette: the dusk sky  · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -274,20 +273,20 @@ Written 2026-12-08 12:14 by `tools/manage.py` from `origin/main` (70880ae), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 12:13", "rate": 0.0578, "share": 13.11, "source": "measured from 221 readings", "spent": 10.0, "usd_today": 167.88, "week": 35.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:13)
+## Process (today since 00:00, measured to the newest commit, 12:16)
 
-- **Mac**: 397 min idle with an item it may take in the queue, of 734 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 61 min idle with an item it may take in the queue, of 734 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 734 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 734 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 734 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 734 min watched (longest 119 min, from 05:52)
+- **Mac**: 397 min idle with an item it may take in the queue, of 737 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 61 min idle with an item it may take in the queue, of 737 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 737 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 737 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 737 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 737 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 146 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 738 min unclaimed, **734 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 738 min unclaimed, **734 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 464 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 740 min unclaimed, **737 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 740 min unclaimed, **737 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 466 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
