@@ -1,4 +1,4 @@
-Written 2026-12-08 01:15 by `tools/manage.py` from `origin/main` (c4c4756), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 01:16 by `tools/manage.py` from `origin/main` (037a34e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-08 01:15 by `tools/manage.py` from `origin/main` (c4c4756), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 01:15
-- **Mac 2**: **idle 162 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 68 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 36 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 54 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 12 min** · idle since 01:02 (its last session ended)
+- **Mac 2**: **idle 163 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 69 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 37 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 55 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 13 min** · idle since 01:02 (its last session ended)
 - **PC**: busy · in hand: The motorway's guard rails as one run
-- **PC 2**: **idle 311 min** · idle since 20:04 (heartbeat 01:09)
+- **PC 2**: **idle 312 min** · idle since 20:04 (heartbeat 01:09)
 
 **Next for the Mac:** [vera] Check Iteration 319 (2026-12-07 08: 19): Stanehollow lived in: nobody liv · [vera] Check Iteration 318 (2026-12-07 08: 11): weather WS7: lightning, the same · [vera] Check Iteration 310 (2026-12-07 07: 24): a world saved and read back keep · [vera] Check Iteration 309 (2026-12-07 07: 19): weather WS5: people: fewer on fo
 
@@ -58,7 +58,7 @@ Written 2026-12-08 01:15 by `tools/manage.py` from `origin/main` (c4c4756), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -316,19 +316,19 @@ Written 2026-12-08 01:15 by `tools/manage.py` from `origin/main` (c4c4756), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 01:14", "rate": 0.0578, "share": 13.11, "source": "measured from 171 readings", "spent": 2.0, "usd_today": 23.23, "week": 27.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:09)
+## Process (today since 00:00, measured to the newest commit, 01:15)
 
-- **Mac**: 8 min idle with an item it may take in the queue, of 70 min watched (longest 1 min, from 00:08)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 70 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 70 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 70 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 70 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 6 min idle with an item it may take in the queue, of 70 min watched (longest 4 min, from 00:20)
+- **Mac**: 9 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:08)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 6 min idle with an item it may take in the queue, of 76 min watched (longest 4 min, from 00:20)
 
-Items unclaimed over 10 minutes after they were queued: 34 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 35 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 73 min unclaimed, **70 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 73 min unclaimed, **70 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 80 min unclaimed, **76 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 80 min unclaimed, **76 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
 
@@ -341,7 +341,7 @@ Sessions that ended without a landed entry (6 of 6 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $16.86 over 6 landed Iteration entries: $2.81 each, of which builders and architects $2.05 each
+- The Mac: $17.46 over 6 landed Iteration entries: $2.91 each, of which builders and architects $2.05 each
 - The PC: $5.77 over 1 landed Windows entries: $5.77 each, of which builders and architects $5.77 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
