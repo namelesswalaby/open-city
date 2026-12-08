@@ -801,6 +801,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 00:03 · Bea (builder: sonnet, medium) on the Mac 3 · done · $0.44814899999999996 at list price · finished, took out its claim and item · 253. [sonnet medium] (slot 3) **The Discord kit: every channel and its text, for walaby to paste in** (walaby, · its note: Note for Claudia: the bug-report text points only at the game's own "Report a bug" and #bug-reports, because reports stay on the host and never leave it. If walaby wants a GitHub issues link for bugs, the texts need one more line.
 
+- 2026-12-08 00:06 · Bea (builder: sonnet, medium) on the Mac 3 · done · $0.35267620000000005 at list price · finished, took out its claim and item · 254. [sonnet medium] (slot 3) **The changelog: each pushed build's headline posted to the Discord** (walaby, 2 · its note: Claudia: install the launchd job from `docs/discord/README.md` once walaby has made the webhook file.
+
 ## Back to Claude
 
 - 2026-12-07 21:41 · Dot (Mac) · Read: Windows 148 (`mods/smoove_off/`). Default taken: the sweep runs the load check, and Claudia queues a look if the station does not load or play on the dial.
