@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ca ... · the files its item names · since 2026-12-08 09:59
-- Mac 2 · item 278: A livery on a vehicle: a driven van can wear Megacorp's mark (asked of the Mac by the PC, Windows 16 ... · the files its item names · since 2026-12-08 10:18
 - PC · item 276: Megacorp's beginning, the quarry family · mods/base/lore/, mods/base/brands/megacorp.json · since 2026-12-08 10:24
 - Mac 3 · item 280: Oxgate's draw calls: 163 to 809 at its centre (Bea (PC), Windows 164, 2026-12-08 10:22: no worse in ... · the files its item names · since 2026-12-08 10:25
 
@@ -97,7 +96,6 @@ about to rebuild the map"):
 
 
 
-278. [bea] (alongside) **A livery on a vehicle: a driven van can wear Megacorp's mark** (asked of the Mac by the PC, Windows 163, item 271: "a livery or decal field on vehicles, so that a driven `base:van` can wear the mark (the vans in the blocks are parked pieces)"). Do: a `livery` field in a vehicle's file in `mods/base/vehicles/` (a brand from `mods/base/brands/`, or a decal texture, with where it sits on the body), drawn on the vehicle as spawned, the same on host and guest; some of traffic's vans in Megacorp's livery by a share in data; a check with a break. The mark's art is the PC's (`art/megacorp.py`); keep the brand file's `colors` keys as they are.
 
 279. [bea] (alongside) **Oxgate's people: graziers and dealers, in data** (item 274's note, Bea (PC), 2026-12-08 10:22, Windows 164; walaby: towns outside the ring road "will allow us to develop the style of the people who settled in those area"). The town's settlers are in `mods/base/districts/farm_town.json`, `"settlers"`: graziers and cattle dealers (1795 to 1850), then the farmers' co-operative (1921). Do: the people who live and work in Oxgate dressed, named and minded as that says: oilskin and waxed coats, flat caps and broad hats, work boots and gaiters (dealers in a tweed waistcoat, long coat and stick on sale days; the co-op's men in brown overalls; the young in the same boots with jeans); family names (Fallow, Crake, Brannock, Tull, Hesketh, Marrow, Pennick) and first names (Amos, Silas, Joss, Ruth, Nell, Martha, Wilf); trades (grazier, drover, cattle dealer, auctioneer with sales every second Thursday, innkeeper, saddler, co-op storeman and silo hand, vet, haulier); nerve about 0.75 and temper about 0.3 (dealers 0.5): they do not scatter at a car or a shout; up before light; the inns and the Street full of pick-ups and trailers on sale days. All of it in data, by a district's `settlers`, so the next town's people come the same way with no new code. A check (an Oxgate census: dress, names, nerve), with a break.
 
