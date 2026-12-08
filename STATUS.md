@@ -1,4 +1,4 @@
-Written 2026-12-08 10:18 by `tools/manage.py` from `origin/main` (a9dc42a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 10:20 by `tools/manage.py` from `origin/main` (04d6ae9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -21,7 +21,7 @@ Written 2026-12-08 10:18 by `tools/manage.py` from `origin/main` (a9dc42a), the 
 ## Who is doing what
 
 - **Mac** · Bea · The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ... · since 09:59
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · A livery on a vehicle: a driven van can wear Megacorp's mark (asked of the Mac by the PC, Windows ... · since 10:18
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
@@ -32,13 +32,13 @@ Written 2026-12-08 10:18 by `tools/manage.py` from `origin/main` (a9dc42a), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `sweep_selftest` went red at Iteration 457 ...
-- **Mac 2**: **idle 38 min** · idle since 09:39 (its last session ended)
-- **Mac 3**: **idle 33 min** · idle since 09:44 (its last session ended)
-- **Mac 4**: idle 7 min · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 13 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 103 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: busy · in hand: A livery on a vehicle: a driven van can wear Megacorp's ...
+- **Mac 3**: **idle 35 min** · idle since 09:44 (its last session ended)
+- **Mac 4**: idle 9 min · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 15 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 105 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: the next town outside the ring road, built out in its ...
-- **PC 2**: **idle 75 min** · idle since 09:03 (heartbeat 10:15)
+- **PC 2**: **idle 77 min** · idle since 09:03 (heartbeat 10:15)
 
 **Next for the Mac:** [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the · [vera] Check Iteration 472 (2026-12-08 10: 03): a guest quitting after its host  · [bea] The sweep: `walkabout_rain` went red at Windows 158 (851a931; it last pass · [bea] The sweep: `standing` went red at Windows 158 (851a931; it last passed at 
 
@@ -61,7 +61,7 @@ Written 2026-12-08 10:18 by `tools/manage.py` from `origin/main` (a9dc42a), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -73,6 +73,7 @@ Written 2026-12-08 10:18 by `tools/manage.py` from `origin/main` (a9dc42a), the 
 
 - PC · item 274: the next town outside the ring road, built out in its settle · since 09:44
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016 · since 09:59
+- Mac 2 · item 278: A livery on a vehicle: a driven van can wear Megacorp's mark · since 10:18
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -257,7 +258,6 @@ Written 2026-12-08 10:18 by `tools/manage.py` from `origin/main` (a9dc42a), the 
 - 10:34 · Windows 119 (2026-12-07 10:34): South Ditch's stair out of the street, and a check that no · the PC (builder) · Vera: PASS
 - 10:29 · Windows 118 (2026-12-07 10:27): the mill village at night, clear and in rain: lamps, lante · the PC (builder) · Vera: PASS
 - 10:29 · Iteration 341 (2026-12-07 10:19): hand-play proof: a guest walks, fights, drives, takes a  · the Mac (builder) · Vera: PASS
-- 10:19 · Iteration 340 (2026-12-07 10:19): people get out of the way: of a car, a plane at head hei · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -285,20 +285,20 @@ Written 2026-12-08 10:18 by `tools/manage.py` from `origin/main` (a9dc42a), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 10:10", "rate": 0.0578, "share": 13.11, "source": "measured from 216 readings", "spent": 8.0, "usd_today": 133.82, "week": 33.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:11)
+## Process (today since 00:00, measured to the newest commit, 10:19)
 
-- **Mac**: 275 min idle with an item it may take in the queue, of 612 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 57 min idle with an item it may take in the queue, of 612 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 123 min idle with an item it may take in the queue, of 612 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 612 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 612 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 612 min watched (longest 119 min, from 05:52)
+- **Mac**: 283 min idle with an item it may take in the queue, of 620 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 58 min idle with an item it may take in the queue, of 620 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 123 min idle with an item it may take in the queue, of 620 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 620 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 620 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 620 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 111 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 114 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 615 min unclaimed, **612 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 615 min unclaimed, **612 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 341 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 623 min unclaimed, **620 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 623 min unclaimed, **620 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 349 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -343,7 +343,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 341 (2026-12-07 10: **H6 metro**: on the Ditch line's platform at Yards, it waits for a train with its doors open and walks in.
 - Iteration 345 (2026-12-07 11: `tools/handplay.gd` H2, a guest's view: after the guest's three clicks the host waits for the person to be up again, has them block a blow from in front, and tells the guest.
 - Windows 121 (2026-12-07 11: a `Model` child would stand still where the stand-in moves, so it is left for when the lever can throw a model's handle (a small change in the Mac's `sluice.gd`: find `Model/Handle`).
 - Windows 123 (2026-12-07 11: Headless the whole map has 6 labels: its sheet is smaller, so the Old Hole's name waits for a closer view, as it should.
