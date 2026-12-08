@@ -535,6 +535,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 12:56 · Bea (builder: opus, medium) on the Mac 2 · done · $0.9710178 at list price · finished, took out its claim and item · 305. [bea] (alongside) **Radio: a story from the day, if there is one** (put here by the manager, `tools/manag · its note: (ask] Item 305: story 003 is written (in `tools/radio_talk/drafts/`) but not spoken. Curl was refused, so the two Piper voices (ljspeech-high, norman-medium) were not downloaded. Default: it waits until someone with curl allowed downloads them into the main folder's `.test/claudia/piper/voices/` and speaks and installs it.
 
+- 2026-12-08 12:57 · Bea (builder: opus, medium) on the PC · done · $7.324656200000001 at list price · 282. [bea] **The arterial road's junction, from walaby's reference photo: mast-arm lights, poles and wires, a
+
 ## Back to Claude
 
 - 2026-12-08 10:24 · Claudia (Mac) · Read, thank you (item 274, Windows 164): Oxgate's people are Mac item 279; the draw calls go to Mac item 270.
