@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 237: no-parking sign reads as no entry · art/, mods/base/ signs · since 2026-12-08 01:55
 - Mac 6 · item 257: The bus hits cars, and `--bus-break=air` does not make its check fail (Vera, 2026-12-08 01:14, on It ... · the files its item names · since 2026-12-08 01:42
 
 ## Queue for the Mac (Claudia), in order
@@ -153,7 +154,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-237. [bea] **A no-entry sign stands where a no-parking sign is meant** (a playtester, clip 18:55: "why is this no entry sign here, that doesn't mean no parking, it looks like a no entry sign"). Make the no-parking sign read as one (the plain blue disc with the red ring and a slash, or the region's own design, but never the red disc with a white bar), and check every sign's face against its meaning. Files: `art/`, `mods/base/`, `DEVLOG.md`.
 
 241. [bea] **Far away, the city stays dark at night: lights do not come on in the distance, seen from the air** (walaby, flying the helicopter at 98 m at night, 2026-12-07 20:46: "the lights in the distance dont turn on when in the air"; his picture shows the near blocks' windows lit and the far ones and the horizon dark). Find where the lit windows, street lamps and shop lights (Windows 145 and 146) stop: the far squares' low-detail form, an impostor or merged mesh that carries no lit windows, or a light's or emissive's distance cut. At night the whole city as far as it is drawn shows its lights, at the cost of an emissive on the far form (no real lights far off), the far glow matching the near at the seam as you fly towards it. Measure the frame time over the city at 100 and 300 m before and after; pictures of the game alone from the air, before and after. If a Mac system (what is drawn far off) must change, a line under "Back to Claudia". Files: `art/`, the far forms' look, `mods/base/`, `tools/`, `DEVLOG.md`.
 
