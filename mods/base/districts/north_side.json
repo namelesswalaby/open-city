@@ -6,7 +6,8 @@
   "wear": 0.3,
   "ways": {
     "street": "street_verge",
-    "main_street": "main_street_verge"
+    "main_street": "main_street_verge",
+    "avenue": "avenue_suburb"
   },
   "lamp": {
     "model": "base:lamp_column",

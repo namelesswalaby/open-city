@@ -1,0 +1,53 @@
+{
+  "model": "utility_pole",
+  "file": "mods/base/models/utility_pole.glb",
+  "bytes": 41204,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 662,
+  "size_m": [
+    40.001,
+    4.63,
+    11.0
+  ],
+  "roles": [
+    "cabinet",
+    "dark",
+    "housing",
+    "lamp",
+    "lamp_amber",
+    "lamp_green",
+    "lamp_red",
+    "metal",
+    "sign_black",
+    "sign_green",
+    "sign_white",
+    "walk",
+    "wire",
+    "wood"
+  ],
+  "notes": "Wooden utility pole, 10.4 m, cross-arm across the road, three wires on top and two lower, each 20 m both ways along X with a sag (poles 40 m apart meet), and a cobra-head lamp 2.7 m to the front (-Y here, +Z in the game) at 8.3 m: the game hangs its light just under the lens.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "utility_pole",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 662,
+      "roles": [
+        "wood",
+        "metal",
+        "cabinet",
+        "sign_white",
+        "wire",
+        "lamp"
+      ]
+    }
+  ]
+}

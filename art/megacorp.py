@@ -15,8 +15,9 @@ Writes eight models to mods/base/models/ and their records to art/data/:
                       pallets of the brand's own goods, the mark on the back wall. A shut
                       goods door in the east wall, a shut fire door in the back.
                       Zero on the ground at its middle; the front wall at z +18. Walked in.
-  mega_mart_sign      the pylon at the kerb: two legs, the mark 4.4 m across on top facing
-                      east and west (along the street), MEGA MART on a navy panel under it.
+  mega_mart_sign      the plaza's pylon by the road (item 282): two legs, a crown with the mark
+                      4.4 m across facing east and west (along the street), MEGA MART under
+                      it, and four made-up tenants' panels below.
   mega_mart_billboard a billboard on two legs, 9 x 4.2 m, facing south: the mark and
                       MEGA MART on white. Its back is plain.
   megacorp_billboard  the same with MEGACORP.
@@ -118,6 +119,19 @@ LETTERS = {
     "C": [((4, 6), (0, 6)), ((0, 6), (0, 0)), ((0, 0), (4, 0))],
     "O": [((0, 0), (0, 6)), ((0, 6), (4, 6)), ((4, 6), (4, 0)), ((4, 0), (0, 0))],
     "P": [((0, 0), (0, 6)), ((0, 6), (4, 6)), ((4, 6), (4, 3)), ((4, 3), (0, 3))],
+    # item 282: the rest the plaza's tenants need
+    "S": [((4, 6), (0, 6)), ((0, 6), (0, 3)), ((0, 3), (4, 3)), ((4, 3), (4, 0)), ((4, 0), (0, 0))],
+    "N": [((0, 0), (0, 6)), ((0, 6), (4, 0)), ((4, 0), (4, 6))],
+    "I": [((2, 0), (2, 6)), ((1, 0), (3, 0)), ((1, 6), (3, 6))],
+    "L": [((0, 6), (0, 0)), ((0, 0), (4, 0))],
+    "H": [((0, 0), (0, 6)), ((4, 0), (4, 6)), ((0, 3), (4, 3))],
+    "W": [((0, 6), (1, 0)), ((1, 0), (2, 3)), ((2, 3), (3, 0)), ((3, 0), (4, 6))],
+    "K": [((0, 0), (0, 6)), ((4, 6), (0, 3)), ((0, 3), (4, 0))],
+    "D": [((0, 0), (0, 6)), ((0, 6), (3, 6)), ((3, 6), (4, 4.5)), ((4, 4.5), (4, 1.5)), ((4, 1.5), (3, 0)), ((3, 0), (0, 0))],
+    "U": [((0, 6), (0, 0)), ((0, 0), (4, 0)), ((4, 0), (4, 6))],
+    "Y": [((0, 6), (2, 3)), ((4, 6), (2, 3)), ((2, 3), (2, 0))],
+    "V": [((0, 6), (2, 0)), ((2, 0), (4, 6))],
+    "F": [((0, 0), (0, 6)), ((0, 6), (4, 6)), ((0, 3), (3, 3))],
     " ": [],
 }
 
@@ -263,19 +277,37 @@ b.done("Mega Mart, the city's big retail store (Megacorp's): 64 x 36 x 10 m, a n
 
 
 # ---------------------------------------------------------------------------------------
-# The pylon sign: the mark on top facing east and west, MEGA MART under it.
+# The pylon sign (item 282, from walaby's photo of a strip plaza): a tall pylon by the road, its
+# crown the anchor store's (the Megacorp mark over MEGA MART), and a stack of the plaza's tenants'
+# panels below, each its own colour with its name in lit tubes. The tenants are our own, made up.
+TENANTS = (("PIPS NAILS", "#b0306a"), ("SUDSY WASH", "#2a74b8"), ("HOT WOK", "#b8281e"), ("VIDEO DEN", "#3b2f6b"))
 m = start()
+for n, (_, colour) in enumerate(TENANTS):
+    m["tenant_%d" % n] = oc.mat("tenant_%d" % n, colour, rough=0.4)
 g = Build("mega_mart_sign")
-for z in (-2.0, 2.0):
-    g.box((0, 5.0, z), (0.4, 10.0, 0.4), m["metal"], solid=True)
-    g.box((0, 0.2, z), (1.0, 0.4, 1.0), m["concrete"], solid=True)
-g.box((0, 7.6, 0), (0.5, 1.8, 6.5), m["band"], solid=True)
+for z in (-2.6, 2.6):
+    g.box((0, 6.6, z), (0.45, 13.2, 0.45), m["metal"], solid=True)
+    g.box((0, 0.2, z), (1.1, 0.4, 1.1), m["concrete"], solid=True)
+g.box((0, 0.9, 0), (0.6, 1.4, 5.6), m["stone"], solid=True)                              # a stone plinth between the legs
+g.box((0, 13.6, 0), (0.6, 5.2, 5.2), m["band"], solid=True)                               # the crown
+g.box((0, 16.3, 0), (0.7, 0.2, 5.4), m["stripe"])                                         # its gold cap
+g.box((0, 10.2, 0), (0.55, 1.5, 6.8), m["band"], solid=True)                              # MEGA MART's panel
+g.box((0, 9.38, 0), (0.6, 0.12, 6.9), m["stripe"])
 for face in (1, -1):
-    mark(g, m, (face * 0.3, 11.6, 0), (face, 0), 2.2, lit=True, depth=0.28)
-    tubes(g, m["neon_word"], "MEGA MART", (face * 0.3, 7.6, 0), right_of((face, 0)), 0.125, tube=0.08)
-g.done("Mega Mart's pylon sign: two legs, the Megacorp mark 4.4 m across at 11.6 m facing east and west, MEGA MART in tubes on a navy panel at 7.6 m "
+    mark(g, m, (face * 0.32, 13.6, 0), (face, 0), 2.2, lit=True, depth=0.28)
+    tubes(g, m["neon_word"], "MEGA MART", (face * 0.3, 10.2, 0), right_of((face, 0)), 0.125, tube=0.08)
+TOP = 8.9
+for n, (word, _) in enumerate(TENANTS):
+    y = TOP - 0.55 - n * 1.3
+    g.box((0, y, 0), (0.5, 1.15, 6.2), m["tenant_%d" % n], solid=True)
+    g.box((0, y - 0.62, 0), (0.55, 0.1, 6.3), m["metal"])                                 # the frame between panels
+    unit = min(0.1, 5.4 / (len(word) * 5.5))
+    for face in (1, -1):
+        tubes(g, m["neon_word"], word, (face * 0.27, y, 0), right_of((face, 0)), unit, tube=0.07)
+g.done("Mega Mart's plaza's pylon sign, 16.4 m: two legs on a stone plinth, a navy crown with the Megacorp mark 4.4 m across at 13.6 m, MEGA MART in tubes "
+       "on a navy panel at 10.2 m, and four made-up tenants' panels below (each its own colour, its name in lit tubes), all facing east and west "
        "(lit roles 'neon_mark', 'neon_ring', 'neon_word'). Zero on the ground between the legs.",
-       shots=(("front", 90, 10), ("back", 270, 10)), middle=bl((0, 8.0, 0)))
+       shots=(("front", 90, 10), ("back", 270, 10)), middle=bl((0, 9.0, 0)))
 
 
 # ---------------------------------------------------------------------------------------

@@ -580,8 +580,14 @@ NORTH_EAST = {              # out to the ring: the last era's wide lots and curv
 # them (J7 wants 30), and turns 90 degrees in 2.3 km (R 1485 m, its bulge 435 m east). Between its
 # ends it meets no street: every square it passes through, or passes within "clear" metres of, is
 # not listed (NORTH_EAST's "."), so the blocks stand beside it with their own streets round them.
+# Item 282 (walaby's photo of a suburban crossroads): the avenues past the old centre wear the
+# suburbs' look (mods/base/ways/ways_look.json "avenue_suburb": a verge, wooden utility poles with
+# their wires, cobra-head lamps). The four diagonals take it only past SUBURB_BEYOND m from the
+# circle's middle (core/districts.gd own_look()); the crescent and the bridges' avenues all along.
+SUBURB = "avenue_suburb"
+SUBURB_BEYOND = 320.0
 CRESCENT = {"name": "crescent", "from": [11, -9], "to": [11, -30], "leaves": -45.0, "clear": 10.0,
-            "props": {"kind": "avenue", "lanes": 2, "speed": 13, "rank": 2}}
+            "props": {"kind": "avenue", "lanes": 2, "speed": 13, "rank": 2, "look": SUBURB}}
 
 
 def arc_between(a, b, head_deg, step=10.0):
@@ -1345,7 +1351,8 @@ def build():
         end = ((round((cx + sx * reach) / CELL + 0.5) - 0.5) * CELL, (round((cz + sz * reach) / CELL + 0.5) - 0.5) * CELL)
         start = off_circle(end)
         corners = [(end[0] - sx * CELL * k, end[1] - sz * CELL * k) for k in range(PLAT_DIAGONAL - 1, -1, -1)]     # every place after the first on a corner: it meets the streets there
-        w = way("avenue_" + name, Curve([start] + corners), {"kind": "avenue", "lanes": 4, "speed": 14, "rank": 2}, 9)
+        w = way("avenue_" + name, Curve([start] + corners), {"kind": "avenue", "lanes": 4, "speed": 14, "rank": 2,
+                                                              "look": {"name": SUBURB, "beyond": [cx, cz, SUBURB_BEYOND]}}, 9)
         station(w, 0.0, start)
         for p in corners:
             station(w, dist(start, corners[0]) + dist(corners[0], p), p)
@@ -1604,7 +1611,7 @@ def build():
         B = ((spec["to"][0] - 0.5) * CELL, (spec["to"][1] - 0.5) * CELL)
         pts = straight(A, B, CELL)
         c = Curve(pts)
-        w = way(spec["name"], c, {"kind": "avenue", "lanes": 2, "speed": 11, "rank": 2}, 4,
+        w = way(spec["name"], c, {"kind": "avenue", "lanes": 2, "speed": 11, "rank": 2, "look": SUBURB}, 4,
                 soft=[c.s[n] for n in range(1, len(pts) - 1)])
         station(w, 0.0, A)
         station(w, c.length, B)
@@ -1770,7 +1777,7 @@ def build():
         along = [0.0] + deck + [spec["meet"], dist(A, B)]
         assert all(along[k + 1] - along[k] >= 20.0 for k in range(len(along) - 1)), (spec["name"], along)
         pts = [add(A, mul(u, s)) for s in along]
-        bw = way(spec["name"], Curve(pts), {"kind": "avenue", "lanes": 2, "speed": 11, "rank": 2}, 9)
+        bw = way(spec["name"], Curve(pts), {"kind": "avenue", "lanes": 2, "speed": 11, "rank": 2, "look": SUBURB}, 9)
         for s, p in zip(along, pts):
             station(bw, s, p)
         J = station(bw, spec["meet"], pts[-2])
@@ -2048,7 +2055,7 @@ def build():
     for w in ways:
         if "fixed" in w:
             entry = {"name": w["name"], "kind": w["props"]["kind"], "run": w["fixed"]}
-            for key in ("closed", "lanes", "median", "speed", "rank", "one_way"):
+            for key in ("closed", "lanes", "median", "speed", "rank", "one_way", "look"):
                 if key in w["props"]:
                     entry[key] = w["props"][key]
             out_ways.append(entry)
@@ -2118,7 +2125,7 @@ def build():
             while places and not inside(places[0]):
                 places.pop(0)
         entry = {"name": w["name"], "kind": w["props"]["kind"], "run": places}
-        for key in ("closed", "lanes", "median", "speed", "rank", "one_way"):
+        for key in ("closed", "lanes", "median", "speed", "rank", "one_way", "look"):
             if key in w["props"]:
                 entry[key] = w["props"][key]
         if w["name"] == sunken["name"]:     # the true cut: heights on its places, and a "cut" span (core/ways.gd)
@@ -2242,7 +2249,10 @@ def build():
                     "scatter": []},         # the trees come back when the city keeps them off ways (asked of the Mac)
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
         "street_mix": {"fill": 0.5},
-        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5},
+        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5,
+                           # item 282: the wide roads and the motorway's feeders wear mast arms over their lanes
+                           "masts": [{"kinds": ["avenue"], "min_width": 12, "model": "base:models/traffic_light_mast.glb"},
+                                     {"kinds": ["avenue", "ramp"], "model": "base:models/traffic_light_mast_short.glb"}]},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],

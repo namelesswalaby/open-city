@@ -4,7 +4,9 @@
   "era": "motorway",
   "year": 1958,
   "wear": 0.4,
-  "ways": {},
+  "ways": {
+    "avenue": "avenue_suburb"
+  },
   "lamp": {
     "model": "base:lamp_bracket",
     "every": 60,

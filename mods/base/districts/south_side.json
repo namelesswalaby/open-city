@@ -6,7 +6,8 @@
   "wear": 0.6,
   "ways": {
     "street": "street_plain",
-    "main_street": "main_street_plain"
+    "main_street": "main_street_plain",
+    "avenue": "avenue_suburb"
   },
   "lamp": {
     "model": "base:lamp_bracket",

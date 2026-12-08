@@ -1,0 +1,49 @@
+{
+  "model": "cobra_lamp",
+  "file": "mods/base/models/cobra_lamp.glb",
+  "bytes": 6260,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.01,
+  "triangles": 84,
+  "size_m": [
+    0.4,
+    3.33,
+    8.88
+  ],
+  "roles": [
+    "cabinet",
+    "dark",
+    "housing",
+    "lamp",
+    "lamp_amber",
+    "lamp_green",
+    "lamp_red",
+    "metal",
+    "sign_black",
+    "sign_green",
+    "sign_white",
+    "walk",
+    "wire",
+    "wood"
+  ],
+  "notes": "Cobra-head street lamp on a steel pole, 8.6 m, the head 2.7 m to the front (-Y here, +Z in the game). The game hangs its light just under the lens.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "cobra_lamp",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "metal",
+        "lamp"
+      ]
+    }
+  ]
+}

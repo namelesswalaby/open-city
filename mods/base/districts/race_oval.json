@@ -4,7 +4,9 @@
   "era": "streetcar",
   "year": 1935,
   "wear": 0.4,
-  "ways": {},
+  "ways": {
+    "avenue": "avenue_suburb"
+  },
   "lamp": {
     "model": "base:lamp_bracket",
     "every": 60,

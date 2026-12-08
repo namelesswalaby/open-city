@@ -71,6 +71,37 @@
     ]
   },
 
+  "avenue_suburb": {
+    "_about": "Item 282, from walaby's photo of a suburban crossroads: an avenue outside the old centre, as wide as 'avenue', with a grass verge between the kerb and the sidewalk, wooden utility poles down one side 40 m apart with their wires slung from pole to pole and a cobra-head lamp on each, and cobra-head lamps on steel poles down the other (art/road_signals.py). The districts past the old centre name it for their avenues.",
+    "surface": { "color": "#3a3a3d", "rough": 0.95, "texture": null },
+    "shoulder": 0.5,
+    "kerb": { "height": 0.15, "width": 0.3, "color": "#a19e95", "pavement": 3.0, "pavement_color": "#8d8d88" },
+    "paint": [
+      { "at": "centre", "width": 0.12, "color": "#c9b037", "double": 0.12 },
+      { "at": "lanes", "width": 0.12, "color": "#e8e6df", "dash": [3.0, 6.0] },
+      { "at": "outer", "inset": 0.0, "width": 0.1, "color": "#e8e6df", "dash": [1.0, 1.0], "_note": "the gutter line, broken" }
+    ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e8e6df",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e8e6df" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e8e6df" },
+                   "_note": "the junction rule, J5 (DEVLOG, iteration 135): metres outward from the arm's mouth; the streets' own numbers (a crossing 0.7 to 3.3 m out, stripes 0.7 on 0.7 off; the line a lane waits at 4.3 to 4.75 m out, a stop line or a broken give-way line by rank), so both kinds of junction read alike" },
+    "corner_radius": 0,
+    "piers": { "every": 30.0, "size": [1.4, 1.4], "across": [-0.6, 0.6], "cap": 0.8, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+    ],
+    "verge": {"width": 1.4, "color": "#66793f"},
+    "lamps": [
+      { "model": "base:models/utility_pole.glb", "every": 40.0, "where": "pavement", "on": "land", "back": 0.5, "sides": "left",
+        "turn": 0, "lights": [[0.0, 8.1, 2.7]], "_note": "its wires reach 20 m both ways, so 'every' stays 40" },
+      { "model": "base:models/cobra_lamp.glb", "every": 40.0, "where": "pavement", "on": "both", "back": 0.5, "sides": "right",
+        "turn": 0, "lights": [[0.0, 8.05, 2.7]] },
+      { "model": "base:models/cobra_lamp.glb", "every": 40.0, "where": "pavement", "on": "deck", "back": 0.4, "sides": "left",
+        "turn": 0, "lights": [[0.0, 8.05, 2.7]], "_note": "on a bridge's deck a steel pole, not a wooden one" }
+    ]
+  },
+
   "street": {
     "_about": "A street of the squares, as a way (Ada's design, DEVLOG, Iteration 159, Part 2, S3). No map uses this kind yet: it waits for the Mac's 'streets as ways', behind its switch. The widths are the ground shader's to the centimetre: 2 lanes of 3.5 m and a shoulder of 3.5 m (where cars park) make the paved half 7.0 (city.gd ROAD_HALF); the kerb 0.3 and pavement 3.7 bring it to 11.0, the block's lot edge (LOT 39 in a 100 m square). The colours are the shader's too: the map's road_color, pavement_color and line_color defaults, and its kerb stone (the pavement x 1.22 in linear light) and white paint (0.80 linear), written as sRGB. Paving slab joints (2 m, 10% darker) have no field in the form yet. No lamps: the block's own ring of posts (city.gd) still lights the town, and a way's lamps would stand beside them.",
     "lanes": 2,

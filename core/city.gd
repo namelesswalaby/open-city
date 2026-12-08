@@ -49,6 +49,10 @@ extends "res://core/square.gd"
 ##                  roles "lamp_red", "lamp_amber" and "lamp_green" are lit one at a time
 ##   also, not      junctions to add (any with three or more ways in) or leave out
 ##   main_roads     false: only the junctions listed under "also"
+##   masts          [{"kinds": ["avenue"], "min_width": 12, "model": "base:models/traffic_light_mast.glb"}, ...]:
+##                  a post on a way of one of these kinds (any, if none listed) at least this wide
+##                  wears this model instead (a mast arm over its lanes); the first that fits.
+##                  Its lamps are lit by the same roles and the same rule (item 282).
 ##   six_arms       false: no lights at the corners where a way's two arms meet four street
 ##                  arms (six_arm_corners); otherwise they have three phases: the way's arms,
 ##                  then north-south, then east-west, with a post facing each arm
@@ -3494,13 +3498,22 @@ func _stand_signals() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Posts"
 	_signal_root.add_child(body)
+	var masts: Array = lights.get("masts", [])
 	for one in signal_posts:
 		var j: Vector2i = one[0]
 		var n: Vector2i = one[1]
 		if true:
-			var model: Node3D = Mods.model(path)
+			var use := path
+			var mast_w = way_of(n, j) if not masts.is_empty() else null
+			if mast_w != null:                   # (item 282: a way of these kinds and width wears a mast arm over its lanes; the lamps and their rule are the post's)
+				for ms in masts:
+					if ms is Dictionary and (ms.get("kinds", []).is_empty() or ms.get("kinds", []).has(str(mast_w["kind"]))) \
+							and float(mast_w["width"]) >= float(ms.get("min_width", 0.0)):
+						use = model_path(str(ms["model"]), str(map.get("mod_dir", Mods.dir_of("base"))))
+						break
+			var model: Node3D = Mods.model(use)
 			if model == null:
-				push_warning("City: no traffic light model at %s." % path)
+				push_warning("City: no traffic light model at %s." % use)
 				return
 			var going: Vector3 = one[3]          # (the lamps face back along it, at the driver)
 			var at: Vector3 = one[2]
@@ -3522,11 +3535,13 @@ func _stand_signals() -> void:
 							mi.set_surface_override_material(i, _signal_mats[group][which])
 			model.name = "Light %d %d from %d %d" % [j.x, j.y, n.x, n.y]
 			model.add_to_group("traffic_lights")
+			if use != path:
+				model.set_meta("mast", use)
 			_signal_root.add_child(model)
 			model.global_transform = Transform3D(Basis.looking_at(going, Vector3.UP), at)
 			var post := CollisionShape3D.new()
 			var shape := CylinderShape3D.new()
-			shape.radius = 0.1
+			shape.radius = 0.1 if use == path else 0.17
 			shape.height = 3.0
 			post.shape = shape
 			body.add_child(post)

@@ -1,15 +1,15 @@
 {
   "model": "mega_mart_sign",
   "file": "mods/base/models/mega_mart_sign.glb",
-  "bytes": 187868,
+  "bytes": 681572,
   "blender": "5.3.1",
   "built": "2026-12-08",
-  "build_seconds": 0.04,
-  "triangles": 3400,
+  "build_seconds": 0.1,
+  "triangles": 12472,
   "size_m": [
-    1.0,
-    6.5,
-    13.8
+    1.1,
+    6.9,
+    16.4
   ],
   "roles": [
     "band",
@@ -38,12 +38,16 @@
     "spandrel",
     "stone",
     "stripe",
+    "tenant_0",
+    "tenant_1",
+    "tenant_2",
+    "tenant_3",
     "tower_glass",
     "trim",
     "tyre",
     "wall"
   ],
-  "notes": "Mega Mart's pylon sign: two legs, the Megacorp mark 4.4 m across at 11.6 m facing east and west, MEGA MART in tubes on a navy panel at 7.6 m (lit roles 'neon_mark', 'neon_ring', 'neon_word'). Zero on the ground between the legs.",
+  "notes": "Mega Mart's plaza's pylon sign, 16.4 m: two legs on a stone plinth, a navy crown with the Megacorp mark 4.4 m across at 13.6 m, MEGA MART in tubes on a navy panel at 10.2 m, and four made-up tenants' panels below (each its own colour, its name in lit tubes), all facing east and west (lit roles 'neon_mark', 'neon_ring', 'neon_word'). Zero on the ground between the legs.",
   "markers": [],
   "parts": [
     {
@@ -55,15 +59,21 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 3340,
+      "triangles": 12340,
       "roles": [
         "metal",
         "concrete",
+        "stone",
         "band",
+        "stripe",
         "mark_disc",
         "neon_ring",
         "neon_mark",
-        "neon_word"
+        "neon_word",
+        "tenant_0",
+        "tenant_1",
+        "tenant_2",
+        "tenant_3"
       ]
     },
     {
@@ -75,7 +85,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 60,
+      "triangles": 132,
       "roles": [
         "metal"
       ]

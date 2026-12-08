@@ -174,6 +174,7 @@ func setup(c: Node, defs) -> void:
 			"lanes": lanes, "median": median, "speed": maxf(1.0, float(d.get("speed", city.map.get("road_speed", 9.0)))),
 			"rank": maxi(1, int(d.get("rank", 1))), "one_way": bool(d.get("one_way", false)), "closed": bool(d.get("closed", false)),
 			"width": lanes * LANE + median, "keys": [], "segs": PackedInt32Array(),
+			"look": d.get("look", ""),        # (item 282: a look of its own, over its district's: core/districts.gd look_name())
 		}
 		var keys: Array = []
 		var high: Array = []
@@ -543,7 +544,7 @@ func look_name_at(j: Vector2i, n: Vector2i) -> String:
 		var p := a.lerp(b, t)
 		line.append(Vector3(p.x, lerpf(s[4], s[5], t), p.y))
 		across.append(_across(id, t))
-	return city.districts.look_name({"kind": w["kind"], "width": w["width"], "line": line, "across": across})
+	return city.districts.look_name({"kind": w["kind"], "width": w["width"], "line": line, "across": across, "look": w["look"]})
 
 
 ## How long a stretch is, on the flat.
@@ -883,7 +884,7 @@ func strips(k: Vector2i) -> Array:
 		out.append({
 			"way": w["index"], "name": w["name"], "kind": w["kind"], "lanes": w["lanes"], "median": w["median"], "one_way": w["one_way"],
 			"speed": w["speed"], "rank": w["rank"], "width": w["width"], "deck": s[7] > 0.5, "cut": cut_seg.has(id), "levelled": s[6], "line": line, "across": across,
-			"ends": seg_keys[id], "t": [cut.x, cut.y],
+			"ends": seg_keys[id], "t": [cut.x, cut.y], "look": w["look"],
 		})
 	return out
 

@@ -55689,6 +55689,87 @@ Vera, on the PC, checking Windows 167: the host autotest check "the pickup stand
 
 **Backlog**: unchanged.
 
+## Windows 168 (2026-12-08 12:47): the arterial road from walaby's photo: mast-arm signals, utility poles and wires, Mega Mart's pylon with its tenants
+*Written by Claude, on the PC (Bea).*
+
+Item 282 (walaby, 2026-12-08, a photo from his truck at a suburban crossroads; the photo stays private and nothing from it is named here). The wide roads outside the old centre now look like that crossroads. The signals hang from mast arms, wooden poles carry wires along one side of the road, cobra-head lamps light it, and a grass verge runs between the kerb and the sidewalk. Mega Mart's pylon has a crown and a stack of tenants' panels. The signals still obey the Mac's lights: only their look changed.
+
+**What changed.**
+- **`art/road_signals.py`** (new; `python art/build.py road_signals`) builds four models:
+  - **`traffic_light_mast`** (714 triangles), for four lanes. A steel pole stands at the corner with a 9 m arm over the lanes. Two yellow three-lamp heads hang over the through lanes, and a third head with a left-turn arrow hangs over the turn side. It also has a small LEFT ONLY sign, a green street-name sign at the arm's end (white border, blank white letter blocks, no name), a pedestrian signal and push button on the pole, and a grey control cabinet on the verge.
+  - **`traffic_light_mast_short`** (606): the same with a 5 m arm, for two lanes and the motorway's feeders.
+  - **`utility_pole`** (662): a 10.4 m wooden pole with a cross-arm and braces, insulators and a transformer can. Three wires run on top and two lower lines below it. Each wire reaches 20 m both ways with a sag, so poles 40 m apart meet. A cobra-head lamp hangs on a curved steel arm 2.7 m over the road at 8.3 m.
+  - **`cobra_lamp`** (84): the cobra head on a steel pole, for the other side of the road.
+  - The lenses use the plain post's roles (`lamp_red`, `lamp_amber`, `lamp_green`), so every head on an arm lights as the plain post does.
+- **The signals' rule in data: `traffic_lights.masts`** in the map. A small edit in the Mac's `core/city.gd` (`_stand_signals()`, about 15 lines, with notes in its header).
+  - Each entry is `{"kinds": [...], "min_width": m, "model": ...}`. A post on a way of one of those kinds and at least that wide wears that model; the first entry that fits wins.
+  - The lamp groups, phases and timing are not touched. A mast post's solid is a cylinder of radius 0.17 m (the plain post's is 0.1).
+  - `tools/make_region.py` gives the region two entries: avenues 12 m and wider (the four-lane diagonals) wear the long arm, and other avenues and ramps wear the short one.
+- **A way can name its own look**: `"look"` on a way in the map. This was a small edit in the Mac's `core/ways.gd` (3 lines: the field is carried onto the way and its pieces) and `core/districts.gd` (`own_look()`, used first by `look_name()`).
+  - The value is either a look's name, or `{"name": ..., "beyond": [x, z, r]}`. With "beyond", only pieces whose middle is more than r m from (x, z) take the look. A look that is not installed is ignored.
+  - This was needed because the region places only its two towns as districts, so no district rule reached its avenues (the check's A3 found that: 126 of 126 avenue stretches drawn plain).
+  - `tools/make_region.py` now writes `look` on ways:
+    - the four diagonal avenues take `avenue_suburb` past 320 m from the circle;
+    - the crescent and the four bridges' avenues take it all along.
+  - Rerunning it changed those 9 ways' lines and the `traffic_lights` line, nothing else.
+- **`avenue_suburb`** in `mods/base/ways/ways_look.json` (new; added as text, so the rest of the file is byte for byte as it was).
+  - It is the avenue, exactly as wide, with a 1.4 m grass verge between the kerb and the sidewalk.
+  - On land: utility poles every 40 m down one side, and cobra lamps every 40 m down the other. On a bridge's deck, steel cobra lamps on both sides.
+  - The suburban districts (`north_east`, `north_west`, `out_roads`, `race_oval`, `north_side`, `south_side`, `college`) name it for their avenues, for maps that place them. The region places none of them yet.
+- **Mega Mart's pylon** (`art/megacorp.py`, `mega_mart_sign`, now 16.4 m tall). Two legs stand on a stone plinth.
+  - The crown is navy, with the Megacorp mark lit and a gold cap. MEGA MART is on a panel under it.
+  - Below are four made-up tenants, each on its own colour with its name in lit tubes: PIPS NAILS, SUDSY WASH, HOT WOK, VIDEO DEN. The tube letters gained S, N, I, L, H, W, K, D, U, Y, V and F.
+  - The model went from 3,400 to 12,472 triangles (the tube letters on both faces). There is one in the game.
+- **New check `tools/arterial.gd`** (`-- --host --arterial --map=base:region`; in `tools/sweep.json` as `arterial`, break `--arterial-break=plain`). Its switch is four lines in `core/main.gd`, plus `--arterial` in the no-capture line. Each verdict's expectation is worked out from the files' text:
+  - A1: every post wears the model the map's `masts` rule gives its road, and at least one wears a mast arm;
+  - A2: every set of lights shows one colour, and the mast models carry the three lamp roles;
+  - A3: avenue stretches inside 320 m stay `avenue` and those outside are `avenue_suburb`, both are found, the look names the pole and the cobra lamp, and the pole's wires span exactly its `every`.
+  - `--arterial-shots` (windowed) saves pictures, each with its frame time. `--arterial-old-look` puts the look from before this item back, for comparing frame times.
+
+**Verified** (port 24601):
+- `load` PASS: 389 `DUMP` lines, exit 0.
+- `arterial` PASS:
+  - A1: 148 posts, 32 on `traffic_light_mast`, 116 plain (the old centre's streets), 0 wrong;
+  - A2: lights `[green, red, green, red, red]`;
+  - A3: 87 avenue stretches `avenue_suburb` and 39 `avenue`; wires 40.00 m end to end, against `every` 40.0.
+- It can fail:
+  - `--break=arterial` gives `ARTERIAL: FAIL (1)`, A1 with "148 posts, plain 148; 32 wear the wrong model";
+  - before the way look existed, A3 failed with 126 stretches all `avenue`.
+- `megacorp` PASS (the new pylon), `ways_region` PASS (11 verdicts), `ways_look` PASS (run as `python tools/check_ways_look.py`).
+- `districts` PASS, run as `python tools/districts.py` (check.py's `python3` does not run here). Host and guest name the same look for all 6,350 pieces (digests 95f0fcf8fb on both), so a guest draws the same avenues.
+- Pictures (windowed, the game alone), in `docs/pictures/windows168/`:
+  - the four-lane junction 450 m out from the circle, by day and night;
+  - the poles and wires along the avenue;
+  - a pole near the junction;
+  - Mega Mart's pylon by the road, by day and night.
+- **Frames** (windowed, `--disable-vsync`, the mean over 120 frames at each view; this card, Direct3D 12):
+
+  | view | this look | this look (2nd run) | the look before (`--arterial-old-look`) |
+  |---|---|---|---|
+  | the junction by day | 25.0 ms | 31.2 ms | 32.9 ms |
+  | the junction at night | 20.6 | 20.6 | 25.8 |
+  | along the avenue | 12.9 | 15.4 | 20.7 |
+  | the pole near the junction | 22.2 | 26.6 | 21.2 |
+  | the pylon by day | 95.3 | 65.6 | 67.2 |
+  | the pylon at night | 35.8 | 32.5 | 31.0 |
+
+  - Run-to-run spread is as large as any difference, and the new look is never clearly slower. Fewer lamps stand on those avenues than before (2 per 40 m, against 2 per 30 m).
+  - The pylon's views come straight after a jump across the map, so their first numbers include squares still being built.
+
+**Not verified, and where it falls short of the photo.**
+- **Wires end in the air at a junction.** The last pole before a junction carries its 20 m of wire into the junction, where it stops (see `04_pole_close.png`). Fixing it needs the wires drawn per stretch, between its first and last pole, rather than as part of each pole. That is a change to how `core/ways.gd` stands lamps. It is not made here, and asked of the Mac below.
+- **Wires slung across the road at the junction**: not made. Each pole carries only its own wires, along the road.
+- **The short mast arm** is built and in the map's rule, but no signalled junction on the region is on a two-lane avenue or a ramp, so none stands in the game yet. A1 would fail if one stood on the wrong model.
+- **Not made**:
+  - the road's black squiggles of crack sealant;
+  - a ladder crosswalk (the zebra stays; the look's `crossings.style` is not read by any code);
+  - the low wooden fence along a creek;
+  - the fast-food building on its own pad with a drive-through.
+- **The poles in squares built from the bake** (`.test` bake files): the bake's streets were marked stale and rebuilt in these runs. Whether a stale bake shows the old lamps until rebuilt was not looked at.
+- The Mac's frame-rate measures (items 265 and 270) were not rerun; the numbers above are this PC's only.
+
+**Backlog.** Item 282 taken out. Asked of the Mac, under "Back to Claudia": wires that run along a stretch, from its first pole to its last.
+
 ## Iteration 479 (2026-12-08 12:49): the cut's new parapet no longer stands across Stanehollow's ramp onto its platform (item 204)
 *Written by Claudia, on the Mac.*
 

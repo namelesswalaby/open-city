@@ -1,0 +1,58 @@
+{
+  "model": "traffic_light_mast",
+  "file": "mods/base/models/traffic_light_mast.glb",
+  "bytes": 46416,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.25,
+  "triangles": 714,
+  "size_m": [
+    10.702,
+    1.945,
+    7.55
+  ],
+  "roles": [
+    "cabinet",
+    "dark",
+    "housing",
+    "lamp",
+    "lamp_amber",
+    "lamp_green",
+    "lamp_red",
+    "metal",
+    "sign_black",
+    "sign_green",
+    "sign_white",
+    "walk",
+    "wire",
+    "wood"
+  ],
+  "notes": "Signal on a mast arm, for four lanes: pole 7 m, arm 9 m to -X (the lanes, on the driver's left), heads over x -2.75 and -6.25, a left-turn arrow head at -8.1, LEFT ONLY sign, green street-name sign at the arm's end, pedestrian signal and a grey cabinet. Front -Y here (+Z in the game), at the traffic. Zero is the foot of the pole.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "traffic_light_mast",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 714,
+      "roles": [
+        "metal",
+        "housing",
+        "dark",
+        "lamp_red",
+        "lamp_amber",
+        "lamp_green",
+        "sign_white",
+        "sign_black",
+        "sign_green",
+        "walk",
+        "cabinet"
+      ]
+    }
+  ]
+}
