@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 274: the next town outside the ring road, built out in its settlers' style (kit in `art/`, block scenes, wear setting) · art/, mods/base/blocks/, tools/make_map.py, DEVLOG.md · since 2026-12-08 09:44
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ca ... · the files its item names · since 2026-12-08 09:59
+- Mac 2 · item 278: A livery on a vehicle: a driven van can wear Megacorp's mark (asked of the Mac by the PC, Windows 16 ... · the files its item names · since 2026-12-08 10:18
 
 ## Queue for the Mac (Claudia), in order
 
