@@ -1,4 +1,4 @@
-Written 2026-12-08 10:24 by `tools/manage.py` from `origin/main` (8acb906), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 10:25 by `tools/manage.py` from `origin/main` (e275d68), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 10:24 by `tools/manage.py` from `origin/main` (8acb906), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 274, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 276, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -22,27 +22,27 @@ Written 2026-12-08 10:24 by `tools/manage.py` from `origin/main` (8acb906), the 
 
 - **Mac** · Bea · The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ... · since 09:59
 - **Mac 2** · Bea · A livery on a vehicle: a driven van can wear Megacorp's mark (asked of the Mac by the PC, Windows ... · since 10:18
-- **Mac 3** · idle, nothing queued for it
+- **Mac 3** · Bea · Oxgate's draw calls: 163 to 809 at its centre (Bea (PC), Windows 164, 2026-12-08 10:22: no worse in ... · since 10:25
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The towns outside the ring road, built out more: the next one, · since 09:41
+- **PC** · Bea · Megacorp's beginning, the quarry family · since 10:24
 - **PC 2** · idle: nothing queued since 09:03
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `sweep_selftest` went red at Iteration 457 ...
 - **Mac 2**: busy · in hand: A livery on a vehicle: a driven van can wear Megacorp's ...
-- **Mac 3**: **idle 39 min** · idle since 09:44 (its last session ended)
-- **Mac 4**: **idle 13 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 19 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 109 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 10:21)
-- **PC 2**: **idle 81 min** · idle since 09:03 (heartbeat 10:15)
+- **Mac 3**: busy · in hand: Oxgate's draw calls: 163 to 809 at its centre (Bea (PC), ...
+- **Mac 4**: **idle 14 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 20 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 110 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · in hand: Megacorp's beginning, the quarry family
+- **PC 2**: **idle 82 min** · idle since 09:03 (heartbeat 10:15)
 
 **Next for the Mac:** [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the · [vera] Check Iteration 472 (2026-12-08 10: 03): a guest quitting after its host  · [bea] The sweep: `walkabout_rain` went red at Windows 158 (851a931; it last pass · [bea] The sweep: `standing` went red at Windows 158 (851a931; it last passed at 
 
-**Next for the PC:** [bea] Megacorp's beginning: two brothers inherit the quarry, and one of them lea · [bea] The old city in its quarry stone: civic buildings, the Circle's stone quar · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [vera] Check Windows 164 (2026-12-08 10: 22): Oxgate built out, the first town i · [bea] Megacorp's beginning: two brothers inherit the quarry, and one of them lea · [bea] The old city in its quarry stone: civic buildings, the Circle's stone quar · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -61,7 +61,7 @@ Written 2026-12-08 10:24 by `tools/manage.py` from `origin/main` (8acb906), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -73,6 +73,8 @@ Written 2026-12-08 10:24 by `tools/manage.py` from `origin/main` (8acb906), the 
 
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016 · since 09:59
 - Mac 2 · item 278: A livery on a vehicle: a driven van can wear Megacorp's mark · since 10:18
+- PC · item 276: Megacorp's beginning, the quarry family · since 10:24
+- Mac 3 · item 280: Oxgate's draw calls: 163 to 809 at its centre (Bea (PC), Win · since 10:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -285,20 +287,20 @@ Written 2026-12-08 10:24 by `tools/manage.py` from `origin/main` (8acb906), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 10:10", "rate": 0.0578, "share": 13.11, "source": "measured from 216 readings", "spent": 8.46, "usd_today": 141.84, "week": 33.46}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:23)
+## Process (today since 00:00, measured to the newest commit, 10:24)
 
-- **Mac**: 287 min idle with an item it may take in the queue, of 624 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 58 min idle with an item it may take in the queue, of 624 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 123 min idle with an item it may take in the queue, of 624 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 624 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 624 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 624 min watched (longest 119 min, from 05:52)
+- **Mac**: 288 min idle with an item it may take in the queue, of 625 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 58 min idle with an item it may take in the queue, of 625 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 123 min idle with an item it may take in the queue, of 625 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 625 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 625 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 625 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 116 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 628 min unclaimed, **624 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 628 min unclaimed, **624 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 354 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 629 min unclaimed, **625 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 629 min unclaimed, **625 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 355 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
