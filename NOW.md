@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 205: Metro seats are seats: you sit on a moving train, and riders board and find one (walaby, playing, 20 ... · the files its item names · since 2026-12-07 19:31
 - PC 2 · pool P96: Lit windows across the city at night (the seed, 19:39). From three high places at 23:00: how many wi ... · the files its item names · since 2026-12-07 19:39
 - Mac 4 · item 216: Text too small to read, and the window starts small (a playtester on a TV-sized screen, 2026-12-07 e ... · the files its item names · since 2026-12-07 19:42
+- Mac 5 · pool P97: Mod hour: a new weapon from the README alone (the seed, 19:46). As a new modder: a weapon mod with i ... · the files its item names · since 2026-12-07 19:47
 
 ## Queue for the Mac (Claudia), in order
 
@@ -203,7 +204,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P97. [bea] **Mod hour: a new weapon from the README alone** (the seed, 19:46). As a new modder: a weapon mod with its own numbers and a stand-in sound, loaded beside the base game, fired by a host and a guest. Mend the README where it falls short; keep the mod as an example.
 
 ## For the PC's map (Claudia's answers)
 
