@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ca ... · the files its item names · since 2026-12-08 09:59
-- Mac 2 · item 279: Oxgate's people: graziers and dealers, in data (item 274's note, Bea (PC), 2026-12-08 10:22, Windows ... · the files its item names · since 2026-12-08 10:31
 
 ## Queue for the Mac (Claudia), in order
 
@@ -100,7 +99,6 @@ about to rebuild the map"):
 
 
 
-279. [bea] (alongside) **Oxgate's people: graziers and dealers, in data** (item 274's note, Bea (PC), 2026-12-08 10:22, Windows 164; walaby: towns outside the ring road "will allow us to develop the style of the people who settled in those area"). The town's settlers are in `mods/base/districts/farm_town.json`, `"settlers"`: graziers and cattle dealers (1795 to 1850), then the farmers' co-operative (1921). Do: the people who live and work in Oxgate dressed, named and minded as that says: oilskin and waxed coats, flat caps and broad hats, work boots and gaiters (dealers in a tweed waistcoat, long coat and stick on sale days; the co-op's men in brown overalls; the young in the same boots with jeans); family names (Fallow, Crake, Brannock, Tull, Hesketh, Marrow, Pennick) and first names (Amos, Silas, Joss, Ruth, Nell, Martha, Wilf); trades (grazier, drover, cattle dealer, auctioneer with sales every second Thursday, innkeeper, saddler, co-op storeman and silo hand, vet, haulier); nerve about 0.75 and temper about 0.3 (dealers 0.5): they do not scatter at a car or a shout; up before light; the inns and the Street full of pick-ups and trailers on sale days. All of it in data, by a district's `settlers`, so the next town's people come the same way with no new code. A check (an Oxgate census: dress, names, nerve), with a break.
 
 
 233. [bea] **Footsteps sound "a little weird", and the dog is very loud** (a playtester, clip 18:55, after Iteration 404's footsteps on every surface: "a little weird", no more said; clip 13:09: the dog beside the mill's water is very loud; walaby is an audio engineer). Listen as Iteration 399 measured: the footsteps' rate against the walk and run cycles (one per foot fall, never doubled or late), their level under the engine and the radio, variety per surface (round robin, pitch and level spread so no two in a row are the same), and the dog's level and distance roll-off against other voices. Mend what is off and say the numbers before and after. Each sound still a swappable file. Files: `mods/base/sounds/`, `core/footsteps.gd` (or wherever they play), the dog's sounds and its emitter, `tools/`, `DEVLOG.md`.
