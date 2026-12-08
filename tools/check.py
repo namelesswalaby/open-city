@@ -94,7 +94,10 @@ class Job:
     @staticmethod
     def stop(p):
         try:       # only the copies this run started, by their own process group
-            os.killpg(p.pid, signal.SIGKILL)
+            if hasattr(os, "killpg"):
+                os.killpg(p.pid, signal.SIGKILL)
+            else:  # Windows has no process groups here: the copy itself, by its own handle (item 296: it hung on p.wait())
+                p.kill()
         except Exception:
             pass
 

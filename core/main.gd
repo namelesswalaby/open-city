@@ -683,6 +683,11 @@ func _ready() -> void:
 			fog_storm_tool.name = "FogStormCheck"
 			add_child(fog_storm_tool)
 			fog_storm_tool.run(self)
+		elif arg == "--looklessons":     # check: item 296, the look against the remasters' mistakes: the sun smooth, each weather its own grade, skin matte and steady (tools/look_lessons.gd), then quit
+			var look_lessons_tool: Node = load("res://tools/look_lessons.gd").new()
+			look_lessons_tool.name = "LookLessonsCheck"
+			add_child(look_lessons_tool)
+			look_lessons_tool.run(self)
 		elif arg == "--ridelook":        # pictures: P84, inside the metro, the train and the bus, day and night (tools/ride_look.gd; with --map=base:region and a window), then quit
 			var ride_look_tool: Node = load("res://tools/ride_look.gd").new()
 			ride_look_tool.name = "RideLook"
@@ -2012,6 +2017,7 @@ func request_teleport(x: float, z: float) -> void:
 ## so everything that reads the hour, and every guest, follows.
 var _clock_owed := 0.0
 func _process(delta: float) -> void:
+	_sun_frame(delta)
 	if not in_game or not multiplayer.is_server():
 		return
 	_clock_owed += delta
@@ -5392,7 +5398,7 @@ func apply_light(hour: float, lamps_too := true) -> void:
 	var cloud := float(w.get("cloud", 0.0))
 	var clear_cloud := float(Weather.files().get("clouds", 0.28)) if not w.is_empty() else 0.0
 	var moon_share := 1.0 if cloud <= clear_cloud else clampf((1.0 - cloud) / maxf(1.0 - clear_cloud, 0.001), 0.0, 1.0)
-	sun.rotation_degrees = Vector3(-(clampf(Daylight.sun_phase(hour, curve), 0.0, 1.0) * 180.0), -35, 0)
+	_sun_to(-(clampf(Daylight.sun_phase(hour, curve), 0.0, 1.0) * 180.0))
 	sun.light_energy = high * sun_share
 	sun.light_color = Daylight.sun_color(hour, curve)
 	sun.visible = high * sun_share > 0.01
@@ -5408,6 +5414,46 @@ func apply_light(hour: float, lamps_too := true) -> void:
 		night_look.apply(hours_light, hour)     # the look of it: core/night_look.gd
 	if city and (lamps_too or Daylight.lamps != lamps_were):     # (the keeper's easing asks often: the lamps only when they change)
 		city.set_lamps(Daylight.lamps)      # street lamps come on at dusk, by the light
+
+
+## The sun's turn, smooth (item 296: shadows moved in steps, once a second, as the clock ticked: at an
+## hour a minute the sun jumped a quarter of a degree, and a low sun's long shadows jumped a metre and
+## more). apply_light gives the angle the clock says; each drawn frame the sun goes on at the pace the
+## last two ticks set (for at most SUN_CARRY seconds after the last), eased with SUN_EASE, so a tick finds
+## it already there. A jump of over SUN_JUMP degrees (the hour set by hand, a bed) is taken at once.
+## Every machine does it for its own sun: a look, not a world setting. Checked by --looklessons (L1).
+const SUN_CARRY := 1.5
+const SUN_EASE := 8.0
+const SUN_JUMP := 3.0
+static var sun_break := false           # tools/look_lessons.gd's break: the sun as the clock gives it, in steps
+var _sun_aim := INF                      # degrees: the clock's angle, as last given
+var _sun_rate := 0.0                     # degrees a second between the last two ticks that moved it
+var _sun_since := 0.0                    # seconds since the last tick that moved it
+
+func _sun_to(x: float) -> void:
+	if sun == null:
+		return
+	if sun_break or not is_finite(_sun_aim) or absf(x - _sun_aim) > SUN_JUMP or absf(x - sun.rotation_degrees.x) > SUN_JUMP:
+		_sun_rate = 0.0
+		_sun_aim = x
+		_sun_since = 0.0
+		sun.rotation_degrees = Vector3(x, -35, 0)
+		return
+	if x == _sun_aim:
+		return
+	_sun_rate = (x - _sun_aim) / maxf(_sun_since, 0.05) if _sun_since <= SUN_CARRY else 0.0
+	_sun_aim = x
+	_sun_since = 0.0
+
+
+func _sun_frame(delta: float) -> void:
+	if sun == null or sun_break or not is_finite(_sun_aim):
+		return
+	_sun_since += delta
+	var carry := _sun_rate * _sun_since if _sun_since <= SUN_CARRY else 0.0
+	var x := lerpf(sun.rotation_degrees.x, _sun_aim + carry, 1.0 - exp(-SUN_EASE * delta))
+	if x != sun.rotation_degrees.x:
+		sun.rotation_degrees = Vector3(x, -35, 0)
 
 
 func _rule_text(value) -> String:

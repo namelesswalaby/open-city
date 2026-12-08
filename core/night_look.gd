@@ -254,8 +254,10 @@ func apply(level: float, hour: float) -> void:
 	if haze_node:
 		haze_node.sky_share = sky_share
 		haze_node.murk = murk
-	mat.set_shader_parameter("fog_color", main.env.fog_light_color)
+	_base_fog = main.env.fog_light_color
+	_lift = lift
 	mat.set_shader_parameter("sky_haze", murk * (1.0 - sky_share))
+	_air_apply()
 	# The corner map, toned a little towards the night's blue, so it does not glare on a dark
 	# screen ("minimap_night": its tint at full night; white leaves it as by day).
 	var map_view = main.get("map_view")
@@ -263,6 +265,106 @@ func apply(level: float, hour: float) -> void:
 		map_view.mini.modulate = Color.WHITE.lerp(_c("minimap_night", "#a3adc8"), night)
 	lit_share = _lit_at(hour)
 	RenderingServer.global_shader_parameter_set("oc_dark_share", 1.0 - lit_share)
+
+
+## The weather's grade (item 296: an overcast day was only more cloud, its colours as bright as a
+## clear one's). Under a lid the colours go dull and the light flat: saturation and contrast go to
+## sky.json's "overcast_saturation" and "overcast_contrast" as the cover comes on, and further, to
+## "fog_saturation" and "fog_contrast", as the fog's murk does (the air between you and everything is
+## pale, so far and near alike lose their colour). Clear, with neither, leaves the picture untouched
+## and the adjustment off (W6). grade_seen holds what was set, for tools/look_lessons.gd (L2).
+var grade_seen := Vector2(1.0, 1.0)      # (saturation, contrast) as last set
+static var grade_break := false          # tools/look_lessons.gd's break: no grade
+
+func _grade(env: Environment) -> void:
+	var sat := 1.0
+	var con := 1.0
+	if not grade_break:
+		sat = lerpf(1.0, float(data.get("overcast_saturation", 0.72)), overcast)
+		con = lerpf(1.0, float(data.get("overcast_contrast", 0.9)), overcast)
+		sat *= lerpf(1.0, float(data.get("fog_saturation", 0.6)), murk)
+		con *= lerpf(1.0, float(data.get("fog_contrast", 0.85)), murk)
+	grade_seen = Vector2(sat, con)
+	sat *= air_now.x
+	var on := absf(sat - 1.0) > 0.001 or absf(con - 1.0) > 0.001
+	env.adjustment_enabled = on
+	if on:
+		env.adjustment_saturation = sat
+		env.adjustment_contrast = con
+		env.adjustment_brightness = 1.0
+
+
+## The air by place (item 296: so the city, the towns and the fields do not all look alike). Where the
+## eye is, its district's "air" (or, with none, sky.json's "air_by_era" for the district's "era"; on a square the map
+## builds on but in no district, "air_built", the city's; out in open country, "air_open") gives {"haze": colour, "share": how far the haze goes to it by day,
+## "saturation": the picture's, a multiplier}. Looked up every AIR_EVERY seconds, eased over
+## sky.json's "air_ease" seconds, so crossing into a town is a slow change, not a cut. By night the haze's
+## share falls with the light (the night's own haze stays), and fog takes it back (the fog is its own
+## colour). A look on each machine for its own eye: nothing is sent.
+const AIR_EVERY := 0.5
+var air_aim := Vector3(1.0, 0.0, 0.0)   # (saturation, share, unused) wanted here
+var air_haze := Color(0.78, 0.76, 0.70)  # the haze colour wanted here
+var air_now := Vector3(1.0, 0.0, 0.0)   # what is drawn, eased towards air_aim
+var air_haze_now := Color(0.78, 0.76, 0.70)
+var air_where := "?"                     # the district last looked up ("" for none), for the check
+var _air_since := 0.0
+var _base_fog := Color(0.78, 0.76, 0.70) # the haze's colour as apply() left it, before the place's
+var _lift := 1.0
+
+static var air_break := false           # tools/look_lessons.gd's break: every place the same air
+
+func _air_for(id: String) -> Dictionary:
+	if air_break:
+		return {}
+	var d = main.city.districts if main and main.get("city") and main.city.get("districts") else null
+	if id == "#built":
+		return data.get("air_built", {})
+	if id == "" or d == null:
+		return data.get("air_open", {})
+	var def: Dictionary = d.defs.get(id, {})
+	if def.has("air"):
+		return def["air"]
+	return (data.get("air_by_era", {}) as Dictionary).get(str(def.get("era", "")), {})
+
+
+func _air_look(delta: float) -> void:
+	_air_since += delta
+	if _air_since >= AIR_EVERY:
+		_air_since = 0.0
+		var keeper: Node = main.get("weather_keeper") if main else null
+		var e = keeper.eye() if keeper else null          # (the camera's place, or with no window the player's)
+		var d = main.city.districts if main and main.get("city") and main.city.get("districts") else null
+		if e is Vector2 and d:
+			var at := Vector3(e.x, 0.0, e.y)
+			var id: String = d.at(at)
+			if id == "" and main.city.get("cells") is Dictionary and main.city.cells.has(main.city.cell_of(at)):
+				id = "#built"            # a square the map builds on, in no district: the city
+			if id != air_where:
+				air_where = id
+				var a: Dictionary = _air_for(id)
+				air_aim = Vector3(float(a.get("saturation", 1.0)), float(a.get("share", 0.0)), 0.0)
+				air_haze = Color.from_string(str(a.get("haze", "#c7c2b3")), Color(0.78, 0.76, 0.70))
+	if air_now.is_equal_approx(air_aim) and air_haze_now.is_equal_approx(air_haze):
+		return
+	var k := 1.0 - exp(-delta * 3.0 / maxf(float(data.get("air_ease", 4.0)), 0.01))
+	air_now = air_now.lerp(air_aim, k)
+	air_haze_now = air_haze_now.lerp(air_haze, k)
+	if (air_now - air_aim).length() < 0.002:
+		air_now = air_aim
+		air_haze_now = air_haze
+	_air_apply()
+
+
+func _air_apply() -> void:
+	if main == null or main.env == null:
+		return
+	var share := air_now.y * smoothstep(0.0, 0.5, _lift) * (1.0 - murk)
+	var fog := _base_fog.lerp(air_haze_now * (0.45 + 0.55 * _lift), share)
+	fog.a = 1.0
+	main.env.fog_light_color = fog
+	if mat:
+		mat.set_shader_parameter("fog_color", fog)
+	_grade(main.env)
 
 
 ## How much the weather's own air holds at a sight of `sight` metres: 0 at "fog_thin_at" (or
@@ -280,6 +382,7 @@ func _murk(sight: float) -> float:
 func _process(delta: float) -> void:
 	if mat == null:
 		return
+	_air_look(delta)
 	if wind > 0.0:
 		drift += Vector2(0.8, 0.45) * wind * float(data.get("cloud_drift", 0.05)) * delta
 		drift = Vector2(fposmod(drift.x, 256.0), fposmod(drift.y, 256.0))     # (kept small for the shader's sums; one step back every half hour or so of wind)

@@ -1,0 +1,6 @@
+[
+  {"name": "a_street_day", "from": [-214, 1.7, -545], "at": [-180, 3, -585], "hour": 13.0, "settle": 6.0},
+  {"name": "b_street_night", "from": [-214, 1.7, -545], "at": [-180, 3, -585], "hour": 0.0, "settle": 6.0},
+  {"name": "c_air_day", "from": [-400, 260, -300], "at": [400, 0, -1200], "hour": 15.0, "settle": 10.0},
+  {"name": "d_motorway_day", "from": [500, 1.7, 3320], "at": [530, 9, 3365], "hour": 13.0, "settle": 6.0}
+]

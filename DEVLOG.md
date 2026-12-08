@@ -56438,6 +56438,112 @@ leaked at exit` (item 306).
 
 **Backlog:** item 306 is done here and waits on the Mac's load check.
 
+## Windows 173 (2026-12-08 16:26): the look against the remasters' mistakes, part one: the sun, the weather's grade, the air by place (item 296)
+
+*Written by Claude, on the PC.*
+
+walaby sent the words of three videos on what went wrong when a PS2-era crime game was ported and
+remastered. Item 296 asks the PC to judge our look against those lessons, in pictures, and mend what
+falls short. This is the first part. Pictures taken with a window on the PC (not committed):
+`tools/look_lessons_views.json` (street by day and at midnight, from 260 m up, the motorway) under
+clear, overcast and fog, and `tools/look_lessons_places.json` (the city, Stanehollow, the mill hill).
+
+**Judged against the bar, before this entry**
+- **Shadows moved in steps.** The host's clock ticks once a second, and the sun was turned only on
+  that tick. At an hour a minute that is a quarter of a degree at once; under a low sun a building's
+  long shadow jumped a metre or more, then stood still. Fault, mended.
+- **Overcast was only more cloud.** The light and sun were already dimmed (`light` 0.72, `sun` 0.35),
+  but colours kept their full strength, so a grey sky sat over a picture as bright and coloured as a
+  clear day. Fault, mended.
+- **Fog was grey, and black at night.** The fog colour (`fog_day` #b9bdc1, then dimmed by the weather)
+  read as a grey wall by day and near black at 23:00 (`fog_night` #2b2a2c). Fault, mended.
+- **Every place had the same air.** The city, the towns and the fields wore one haze. Fault, mended.
+- **Skin: no fault found.** Every figure's skin is built at roughness 0.9 (`art/lib/oc_build.py`), so
+  it is matte, not waxy. Lit by the ambient light, sun and moon at each of the 24 hours, it is never
+  yellower than at noon. At night it goes grey-blue under the night's blue ambient light, which is the
+  night's look, not a cast on skin alone. A check now guards both.
+- **Distance: no new fault found.** From 260 m up, the haze already grows with distance
+  (`core/haze.gd`, Iteration 135). The far city fades into it, and no edge of the map shows. Nothing
+  changed.
+
+**What changed**
+- **The sun turns smoothly** (`core/main.gd`, `_sun_to` and `_sun_frame`). `apply_light` now gives
+  the clock's angle. Every drawn frame, the sun carries on at the pace the last two ticks set (for at
+  most 1.5 s), eased, so a tick finds it already there. A jump of over 3 degrees, such as the hour
+  set by hand or a bed, is taken at once. Each machine does this for its own sun, every frame,
+  before `_process`'s host-only return. It is a small edit to a shared file (the Mac's lane), said
+  here.
+- **The weather's grade** (`core/night_look.gd`, `_grade`; `mods/base/looks/sky.json`). The
+  environment's saturation and contrast go to `overcast_saturation` 0.72 and `overcast_contrast` 0.9
+  as the grey lid comes on. They go further, by `fog_saturation` 0.6 and `fog_contrast` 0.85, as the
+  fog's murk does. Clear leaves the weather's part at 1, and the adjustment is off where the place's
+  air is neutral too.
+- **Fog's colours lifted, in data:** `fog_day` #dde0e2, `fog_dusk` #c4aca2, `fog_night` #3e3f44. Fog
+  reads white by day and pale, lamp-lit grey at night (pictures: `ll_fog`).
+- **The air by place** (`core/night_look.gd`, `_air_look`; `sky.json` `air_by_era`, `air_built`,
+  `air_open`). Every half second the eye's square is looked up. A district's own `air` wins if its file
+  has one. Otherwise its era's air is used. A square the map builds on but gives no district is the
+  city (`air_built`). Anywhere else is open country (`air_open`). Each air gives a haze colour, how far
+  the haze goes to it by day, and a saturation multiplier. The change eases over `air_ease` 4 s. The
+  share falls to nothing at night and in fog. Settings: towns warmer and richer (1.1), the city cooler
+  and a little duller (0.95), rail and works districts sooty (0.84 to 0.86), the fields fresh (1.12).
+  On the region map only the towns have districts so far. The city is "built", the country "open".
+- **`tools/check.py` on Windows** (the Mac's lane: a small fix, said here). A check that ran past
+  its time limit was never stopped, because `os.killpg` does not exist on Windows and the error was
+  swallowed. check.py then waited on the copy for ever: one of mine hung for over ten minutes holding
+  port 24601. It now kills the copy by its own handle when there are no process groups.
+- **New check `tools/look_lessons.gd`**, in the sweep as `looklessons` (L1 to L3, default map) and
+  `looklessons_air` (L4, `base:region`):
+  - L1: at an hour a minute, the sun turns every frame. No step is more than 0.1 degree past what the
+    frame's length allows at 0.6 degrees a second, and under a fifth of the frames stand still.
+  - L2: held clear leaves the weather's grade at 1. Overcast has saturation 0.8 or less, contrast
+    under 1, and an ambient light under clear's. Fog has saturation under overcast's, its colour's
+    luminance at least 0.6 at 13:00 and at least 0.12 at 23:00.
+  - L3: every skin in sight has roughness 0.8 or more, and the skin is never yellower than at noon
+    (by more than 0.03).
+  - L4: in a town and in open country, saturation is at least 0.1 over the city's, and the town's and
+    the city's hazes are apart.
+
+**Verified (on the PC)**
+- `load` (headless, port 24603 while my hung copy held 24601): 389 `DUMP` lines, no `ERROR` or
+  `Parse Error`. Before the hang, `python tools/check.py load` also passed with exit 0 on 24601.
+- `looklessons`: PASS. L1: 219 frames, 1.12 degrees moved, biggest step 0.047, 25 frames still.
+  Overcast saturation 0.78, contrast 0.92, ambient 0.438 against clear's 0.557. Fog saturation 0.53,
+  luminance 0.76 by day and 0.21 at 23:00. Skin least roughness 0.90 over 12 people. Skin yellowness
+  at noon 0.157, at its most 0.158.
+- `looklessons_air`: PASS. Stanehollow (`base:quarry_town`) 1.10, the city 0.95, open country 1.12.
+  The hazes are #cec7b1, #c3c1b9 and #c7c7b9.
+- **Shown to fail:**
+  - `--break=looklessons` (the sun in steps): `L1 ... the biggest step 0.235 deg ... 151 frames
+    still`, FAIL.
+  - `--looklessons-break=grade`: the overcast and fog L2 checks FAIL (saturation 1.00).
+  - `--looklessons-break=air`: L4 FAIL (every place 1.00, haze #c7c2b3).
+  - L3 was not shown to fail: it guards the current state, which passed before any change.
+- Pictures with a window (1280x720, region map). Overcast's yellow line and lit windows are visibly
+  duller under the grey lid. Fog is white by day and pale grey with lamp glows at midnight. From the
+  air the far city goes into the haze. The places' airs are gentle on purpose.
+
+**Not verified, and not done (item 296 has more parts)**
+- **Frames:** not measured. The adjustment is part of Godot's tonemap pass, and the air lookup runs
+  twice a second. Neither should cost a frame, but no frame-time run was made.
+- The sun's disc in the sky still moves with the clock's tick: the sky is redrawn bit by bit and only
+  when the clock moves. Only the light and its shadows are smooth.
+- **Not looked at yet:**
+  - rain splashes that differ on a car from the road;
+  - rain streaks falling the same way however the camera turns;
+  - lightning in the sky rather than a flicker of the ground (the sky flash exists,
+    `core/bolt_look.gd`, but was not judged);
+  - heat shimmer and a rainbow;
+  - the map's edge seen from the air at its far side;
+  - a gun seen through a car's window;
+  - a muzzle flash mirrored in windows;
+  - wires and pylons flickering.
+  These are left in item 296 for a next session.
+- A guest was not run. Everything here is drawn by each machine for its own eye, and nothing is sent.
+
+**Backlog:** item 296 goes on. Its first part has landed (the sun, the grade, the fog's colour, the air
+by place, skin checked). The rest is listed above under "Not looked at yet".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
