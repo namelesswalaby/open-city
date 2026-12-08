@@ -1,4 +1,4 @@
-Written 2026-12-08 04:21 by `tools/manage.py` from `origin/main` (de64a60), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 04:29 by `tools/manage.py` from `origin/main` (cabbd37), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,19 +26,19 @@ Written 2026-12-08 04:21 by `tools/manage.py` from `origin/main` (de64a60), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · Building codes by era, with grandfathered older buildings (design only) · since 04:21
+- **PC** · Bea · Design only, build nothing: building codes by era, with g · since 04:21
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: An economy: where money comes from and where it goes ...
-- **Mac 2**: **idle 348 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 254 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 222 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 240 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: idle 1 min · idle since 04:19 (its last session ended)
-- **PC**: busy · in hand: Building codes by era, with grandfathered older buildings ...
-- **PC 2**: **idle 497 min** · idle since 20:04 (heartbeat 04:13)
+- **Mac 2**: **idle 356 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 262 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 230 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 248 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: idle 9 min · idle since 04:19 (its last session ended)
+- **PC**: busy · running (heartbeat 04:21)
+- **PC 2**: **idle 505 min** · idle since 20:04 (heartbeat 04:24)
 
 **Next for the Mac:** [ada] An economy: where money comes from and where it goes (walaby, 2026-12-07 2 · [ada] Seven stars: local, state, federal, the military, and planetary police (wa · [bea] Footsteps sound "a little weird", and the dog is very loud (a playtester,  · [bea] Shops have nobody in them, and the till and the goods do nothing (a playte
 
@@ -48,7 +48,7 @@ Written 2026-12-08 04:21 by `tools/manage.py` from `origin/main` (de64a60), the 
 
 **NOW.md's size:** 318 KB at the last look (2026-12-08 01:56); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours: that look moved 139 lines, leaving 232 KB.
 
-**The sweep:** at Iteration 424 (d7b3c7b), 227 of 262 passing, 194 min; also red: `ahead`, `arrive`, `boards`, `bodies`, `carfire`, `churn`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_drunk`, `hours_keeper`, `hours_people`, `hours_police`, `hours_traffic`, `hudfocus`, `kerbs`, `landsolid`, `lanes`, `lines`, `mod_docs`, `offers`, `padplay`, `playinfo_guest`, `quarry_ride`, `rain_sound`, `slopes`, `sound_files`, `sounds`, `sweepaudit_selftest`, `train_apart`, `troll`, `trylist`, `twocopy`, `weathers_people`; now sweeping e6b6cc4.
+**The sweep:** at Iteration 444 (e6b6cc4), 244 of 276 passing, 277 min; **went red: `bus`, `playinfo`, `skate`, `town_day`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `carfire`, `churn`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `mod_docs`, `playinfo_guest`, `rain_sound`, `slopes`, `sound_files`, `sounds`, `train_apart`, `troll`, `trylist`, `twocopy`, `weathers_people`; flaky (failed once, passed again): `drivehud`, `firsthints`, `walkabout_rain`; now sweeping 72016c2.
 
 ## Needs walaby
 
@@ -62,15 +62,18 @@ Written 2026-12-08 04:21 by `tools/manage.py` from `origin/main` (de64a60), the 
 
 ## Needs attention
 
-- Nothing: no check went red at the last sweep.
+- The sweep: `bus` went red at Iteration 444 (e6b6cc4), failing twice; it last passed at d7b3c7b, so the cause is in d7b3c7b..e6b6cc4. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (the doors opened at 2 of 3 stops in 210 s)
+- The sweep: `playinfo` went red at Iteration 444 (e6b6cc4), failing twice; it last passed at d7b3c7b, so the cause is in d7b3c7b..e6b6cc4. 0 lines match ^PLAYINFO: PASS, 1 wanted; PLAYINFO: FAIL (11 verdicts, 1 failed)
+- The sweep: `skate` went red at Iteration 444 (e6b6cc4), failing twice; it last passed at d7b3c7b, so the cause is in d7b3c7b..e6b6cc4. 0 lines match ^SKATE: PASS, 1 wanted; SKATE: FAIL (1)
+- The sweep: `town_day` went red at Iteration 444 (e6b6cc4), failing twice; it last passed at d7b3c7b, so the cause is in d7b3c7b..e6b6cc4. a line it must not print: ERROR: 3 resources still in use at exit (run with --verbose for details).
 
 ## In hand
 
-- PC · item 221: Building codes by era, with grandfathered older buildings (d · since 04:22
 - Mac · item 251: An economy: where money comes from and where it goes (walaby · since 04:21
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 04:28 · Windows 157 (2026-12-08 04:28): building codes by era, and the older buildings they let st · the PC (builder, nothing to test)
 - 04:19 · Iteration 457 (2026-12-08 04:18): `weathers_people` catches the walker taken off in view o · the Mac (builder, the sweep covers it)
 - 04:03 · Iteration 456 (2026-12-08 04:02): the police and guns: a shot they hear gives a star, they · the Mac (builder) · Vera: PASS
 - 03:44 · Windows 156 (2026-12-08 03:43): the city's history street by street: 47 neighbourhoods, wh · the PC (builder) · Vera: PASS
@@ -300,23 +303,23 @@ Written 2026-12-08 04:21 by `tools/manage.py` from `origin/main` (de64a60), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 04:19", "rate": 0.0574, "share": 13.11, "source": "measured from 187 readings", "spent": 3.0, "usd_today": 69.01, "week": 28.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 03:41", "rate": 0.1681, "share": 17.75, "source": "measured from 4 readings", "spent": 1.0, "usd_today": 9.93, "week": 3.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:20)
+## Process (today since 00:00, measured to the newest commit, 04:28)
 
-- **Mac**: 52 min idle with an item it may take in the queue, of 261 min watched (longest 35 min, from 02:56)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 77 min idle with an item it may take in the queue, of 261 min watched (longest 43 min, from 02:48)
+- **Mac**: 53 min idle with an item it may take in the queue, of 269 min watched (longest 35 min, from 02:56)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 269 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 269 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 269 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 269 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 77 min idle with an item it may take in the queue, of 269 min watched (longest 43 min, from 02:48)
 
 Items unclaimed over 10 minutes after they were queued: 43 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (9; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 264 min unclaimed, **261 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 264 min unclaimed, **261 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 273 min unclaimed, **269 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 273 min unclaimed, **269 min of them next for a free slot**
 - Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, taken 04:19, 138 min unclaimed, **43 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
 - PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, taken 03:44, 228 min unclaimed, **28 min of them next for a free slot**
-- PC 221. Design only, build nothing: building codes by era, with grandfathered  (slot 1): queued 23:55, still waiting, 264 min unclaimed, **27 min of them next for a free slot**
+- PC 221. Design only, build nothing: building codes by era, with grandfathered  (slot 1): queued 23:55, taken 04:21, 265 min unclaimed, **28 min of them next for a free slot**
 - Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, taken 02:28, 72 min unclaimed, **27 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 - PC 235. Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains,  (slot 1): queued 00:37, taken 01:54, 77 min unclaimed, **13 min of them next for a free slot**
@@ -339,7 +342,7 @@ Sessions that ended without a landed entry (12 of 12 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $41.54 over 13 landed Iteration entries: $3.20 each, of which builders and architects $2.45 each
-- The PC: $27.47 over 6 landed Windows entries: $4.58 each, of which builders and architects $4.58 each
+- The PC: $27.47 over 7 landed Windows entries: $3.92 each, of which builders and architects $3.92 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
