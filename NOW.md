@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · item 214: Walking into people knocks them over, and nobody minds (walaby and a playtester, 2026-12-07 evening: ... · the files its item names · since 2026-12-07 18:59
 - Mac 3 · item 189: Objects by rule, job 5: one offer at a time (after item 188; `docs/objects.md` section 9, job 5). `c ... · the files its item names · since 2026-12-07 19:09
 - PC · item 217: Stanehollow at night: street lamps, the station and halt lit, metro cars dimmed at night · art/, mods/base/blocks/, mods/base/maps/, tools/make_*.py, the cars' look · since 2026-12-07 19:09
+- Mac 2 · item 210: Metro riders float with the grab rail through their heads (walaby and a playtester, playing together ... · the files its item names · since 2026-12-07 19:20
 
 ## Queue for the Mac (Claudia), in order
 
