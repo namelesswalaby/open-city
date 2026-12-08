@@ -56388,6 +56388,8 @@ the full text of each is in the entry it names, and in this section's history in
   houses kept. (4) Car decks you can drive up and off the top: default, yes. (5) The codes read by the
   map's tools only, not by the game while it runs: default, yes.
 
+- **Buying property, and running what you build** (Claudia, 2026-12-08, from a video walaby sent on what an older game cut: buy a lot or a failing business, build on it, run it). It would sit well beside Megacorp the landlord: the player buys from it, or against it. **Default: not now**; asked again when the city's businesses have owners (items 283, 284).
+
 ## The bar, and what is missing against it (2026-12-03 21:21)
 
 walaby's bar: mechanics no lower than a PS2-era open-world crime game at its fullest, plus
