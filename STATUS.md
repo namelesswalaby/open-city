@@ -1,4 +1,4 @@
-Written 2026-12-08 09:13 by `tools/manage.py` from `origin/main` (bf4ca65), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 09:15 by `tools/manage.py` from `origin/main` (ac3f0ed), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -33,12 +33,12 @@ Written 2026-12-08 09:13 by `tools/manage.py` from `origin/main` (bf4ca65), the 
 
 - **Mac**: busy · in a session (verifier) since 09:05
 - **Mac 2**: busy · in hand: Cars leave the road into the metro cut, and the bus tips ...
-- **Mac 3**: **idle 39 min** · idle since 08:33 (its last session ended)
-- **Mac 4**: **idle 33 min** · idle since 08:39 (its last session ended)
-- **Mac 5**: **idle 532 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 38 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 41 min** · idle since 08:33 (its last session ended)
+- **Mac 4**: **idle 35 min** · idle since 08:39 (its last session ended)
+- **Mac 5**: **idle 534 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 40 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: Megacorp: its mark, a Mega Mart, and its tower downtown
-- **PC 2**: idle 10 min · idle since 09:03 (heartbeat 09:03)
+- **PC 2**: **idle 12 min** · idle since 09:03 (heartbeat 09:13)
 
 **Next for the Mac:** [vera] Check Iteration 465 (2026-12-08 08: 38): the half-second frames on the bu · [vera] Check Iteration 461 (2026-12-08 08: 20): From the helicopter, the motorwa · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where, · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at
 
@@ -49,6 +49,8 @@ Written 2026-12-08 09:13 by `tools/manage.py` from `origin/main` (bf4ca65), the 
 **NOW.md's size:** 307 KB at the last look (2026-12-08 07:56); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours: that look moved 144 lines, leaving 186 KB.
 
 **The sweep:** at Iteration 457 (72016c2), 217 of 288 passing, 198 min; **went red: `aboard`, `airseat`, `blaze`, `blood`, `bugreport`, `bumps_guest`, `busdoor`, `comeback`, `crashclasses`, `goreplaces`, `goreswitch`, `guestsees`, `hours_doors`, `hours_drunk`, `hours_traffic`, `houseboat`, `jshape`, `meets`, `metropeople`, `modpeople`, `modweapon`, `nightjoin`, `regen`, `sights`, `sit`, `skatenet`, `station_lanes`, `sweep_selftest`, `trainharm`, `trains`, `trainseats`, `trainthrough`, `walkto`, `weathers_car`, `weathers_day`, `weathers_grip`, `weathers_light`, `weathers_sums`, `wheelie`, `world`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `bus`, `churn`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `mod_docs`, `playinfo`, `playinfo_guest`, `policeguns`, `rain_sound`, `slopes`, `sound_files`, `sounds`, `town_day`, `train_apart`, `troll`, `trylist`, `twocopy`, `weathers_people`; flaky (failed once, passed again): `boatdam`, `longdrive`, `walkabout`; now sweeping 851a931.
+
+**Where it runs:** the Mac mini (lent for business hours today); the mini has 14 GB free (the sweep stops below 8).
 
 ## Needs walaby
 
@@ -112,6 +114,7 @@ Written 2026-12-08 09:13 by `tools/manage.py` from `origin/main` (bf4ca65), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 09:15 · Iteration 467 (2026-12-08 09:15): the tracker says where the sweep runs, and how full the  · the Mac (builder, the sweep covers it)
 - 09:05 · Windows 162 (2026-12-08 09:04): the PC's watcher clears Godot's own incoming files before  · the PC (builder, the sweep covers it)
 - 08:42 · Iteration 466 (2026-12-08 08:41): In the helicopter the rotor and turbine sit over the rad · the Mac (builder) · Vera: PASS
 - 08:39 · Iteration 465 (2026-12-08 08:38): the half-second frames on the bus were the walkers and t · the Mac (builder)
@@ -325,20 +328,20 @@ Written 2026-12-08 09:13 by `tools/manage.py` from `origin/main` (bf4ca65), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 09:05", "rate": 0.0576, "share": 13.11, "source": "measured from 203 readings", "spent": 7.0, "usd_today": 111.22, "week": 32.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:12)
+## Process (today since 00:00, measured to the newest commit, 09:13)
 
-- **Mac**: 257 min idle with an item it may take in the queue, of 553 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 56 min idle with an item it may take in the queue, of 553 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 122 min idle with an item it may take in the queue, of 553 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 8 min idle with an item it may take in the queue, of 553 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 553 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 553 min watched (longest 119 min, from 05:52)
+- **Mac**: 257 min idle with an item it may take in the queue, of 554 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 56 min idle with an item it may take in the queue, of 554 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 122 min idle with an item it may take in the queue, of 554 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 554 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 554 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 554 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 107 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 556 min unclaimed, **553 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 556 min unclaimed, **553 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 282 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 557 min unclaimed, **554 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 557 min unclaimed, **554 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 283 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
