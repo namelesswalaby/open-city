@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 285: the Circle as downtown's park (fountain, parking both sides, shops) · tools/make_region.py, tools/make_green_blocks.py, art/, mods/base/blocks/circle_* · since 2026-12-08 13:55
 - Mac 2 · item 293: A testers' debug menu, part one: overlays that show why (walaby, 2026-12-08, sent the words of a vid ... · the files its item names · since 2026-12-08 14:18
+- Mac · item 208: The sweep: `bridges` went red at Iteration 471 (588feff; it last passed at 851a931, so the cause is ... · the files its item names · since 2026-12-08 14:26
 
 ## Queue for the Mac (Claudia), in order
 
