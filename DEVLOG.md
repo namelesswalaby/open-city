@@ -56830,6 +56830,66 @@ then started from that point, three quarters done, and the bust came almost at o
 - `police`, `pursuit` and `wanted` were not rerun here; the sweep reruns them.
 
 **Backlog:** unchanged; item 313 is done.
+## Windows 176 (2026-12-08 18:30): the look against the remasters' mistakes, part four: heat shimmer on a clear afternoon, far poles that do not crawl, and the gun behind glass judged (item 296)
+*Written by Claude, on the PC.*
+
+The last part of item 296. Parts one to three (Windows 173 to 175) left four things: a gun seen through a car's
+window, pylons flickering, heat shimmer, and a frame-time run.
+
+**What changed**
+- **Heat shimmer** (`core/heat_shimmer.gd`, new; `sky.json` `"shimmer"`). On a clear afternoon the far, low air
+  wavers. A pass over the solid picture moves each pixel near the horizon and more than 60 m off back and forth,
+  by up to 1.6 pixels at 300 m (on a 1080-line screen). It shows from 12:00 to 18:00, eased over an hour at each
+  end, while the sun is 30 to 48 degrees up or higher. Cloud over clear's own, the weather's fog or any rain take
+  it away. It eases in and out over about ten seconds. While its strength is 0 the pass is hidden and costs
+  nothing. It is drawn first of everything see-through: the picture it reads is the solid one, so drawn after
+  glass, rain or smoke it would have painted them out. Every number is in `sky.json`, and `"strength": 0` turns
+  it off.
+- **Poles that do not crawl** (`core/batch.gd`; `sky.json` `"thin_parts"`). Every street thing (telegraph
+  poles, lamp posts, trees, bins) is drawn by the one batch shader. Corners within 0.2 m of a model's own
+  upright axis (a pole's shaft, a lamp post, a trunk) are now pushed out from that axis so the shaft is never
+  narrower than 0.6 pixels either side. Near the eye nothing moves. Far off, a 0.28 m pole stays a steady line
+  1.2 pixels wide where it would be 0.54 pixels at 400 m, breaking up between pixels as the camera moves. No
+  corner moves more than 0.6 pixels on the screen, so no shape changes visibly. Shadows are left alone. It
+  applies to the kept city too: a batch's mesh is rebuilt live with the live material (`core/baked.gd`,
+  `_mesh_of`). The big sign pylons (Mega Mart's, the mall's) are block pieces half a metre or more across, and
+  do not need it.
+- **The gun behind glass: judged from the code, no fault.** A car's glass is the game's own material at alpha
+  0.35 (`glass_color`, `core/vehicle.gd`). It writes no depth, and a gun's materials are solid, so a gun behind or
+  inside a car shows through the window. Nobody holds a gun inside a car in this game: a player in a car is not
+  drawn (`core/player.gd`), and nobody can fire from one (`core/combat.gd`). The muzzle flash was judged in
+  Windows 175: a 7 m light for 0.05 s, with no reflections to mirror it.
+
+**Verified (on the PC)**
+- `load`: PASS, 389 `DUMP` lines, exit 0.
+- `looklessons`: PASS, 13 verdicts.
+  - L10: shimmer 0.76 after 6 s at 14:30, clear, the sun 69.2 degrees up, the pass shown. Overcast, fog, rain,
+    23:00 and 08:00 each want 0.00.
+  - L11: the pole's shaft is 0.140 m from its axis (the rule's 0.20). It is drawn 21.6 px wide at 10 m (its own
+    21.6) and 1.20 px at 400 m.
+- **Shown to fail** (sweep.json's break switched for the run, then put back):
+  - `--looklessons-break=shimmer`: L10 FAIL (0.00, the pass not shown).
+  - `--looklessons-break=thin`: L11 FAIL (0.54 px at 400 m).
+- **Windowed, Direct3D 12:** a picture run (`--shots`, clear, 14:30 and 23:00) printed no shader error. The
+  street and the view from 60 m up drew every lamp post, tree and bin as before, with no stripes or tearing at
+  the horizon. This matters because a headless copy never compiles a shader, so only a windowed run proves the
+  two shaders.
+- **Frames** (`--frames --frames-at=-180,-585 --frames-quick`, clear, 14:30, 1152 by 648, vsync off): GPU
+  1.99 ms with the shimmer on, 1.94 ms with `"strength": 0`. The frame rates (140.6 and 121.0 a second) swing
+  more than that between runs, because the CPU sets them here.
+
+**Not verified**
+- **The shimmer in motion.** A still cannot show it waver: whether 1.6 pixels is too much or too little is
+  walaby's to judge, on a clear afternoon looking down a long road.
+- Far poles in motion, and the wires, were not looked at in a picture. No view taken had poles 200 m or more off.
+- **The rainbow** is still not judged in a picture (Windows 175).
+- The frame run was one run each, at one place, on a 1152 by 648 window. The shimmer pass costs more on a
+  bigger screen.
+- A guest was not run. Both changes are drawn by each machine for its own eye, and nothing is sent.
+- Waited 20 minutes before any run: walaby's game was open, and check.py holds while it is.
+
+**Backlog:** item 296 is done, apart from the pictures owed above (the shimmer in motion, far poles and wires,
+the rainbow). skylook S5 (the night fog's luminance) is still item 307's.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

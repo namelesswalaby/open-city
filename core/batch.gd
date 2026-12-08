@@ -25,9 +25,22 @@ const Look := preload("res://core/look.gd")
 
 const SHADER := """
 shader_type spatial;
+// Thin parts (item 296: a remaster's poles and pylons crawled as the camera moved): a corner within
+// thin_radius metres of the model's own upright axis (a pole's shaft, a lamp post, a trunk) is pushed
+// out from that axis so the shaft is never narrower than thin_pixels either side of it on the
+// screen. Near, nothing moves; far, a pole stays a steady line a pixel wide instead of breaking up
+// between pixels. sky.json "thin_parts" sets both (core/night_look.gd); thin_pixels 0 turns it off.
+uniform float thin_radius = 0.2;
+uniform float thin_pixels = 0.0;
 void vertex() {
 	// Corners marked for tinting (alpha 1) take this copy's colour.
 	COLOR.rgb *= mix(vec3(1.0), INSTANCE_CUSTOM.rgb, COLOR.a);
+	float oc_r = length(VERTEX.xz);
+	if (thin_pixels > 0.0 && !IN_SHADOW_PASS && oc_r > 0.0001 && oc_r < thin_radius) {
+		float oc_z = max(-(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z, 0.05);
+		float oc_px = 2.0 * oc_z / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y) / max(length(MODEL_MATRIX[0].xyz), 0.0001);
+		VERTEX.xz *= max(1.0, thin_pixels * oc_px / oc_r);
+	}
 	//@snap
 }
 void fragment() {
@@ -37,6 +50,24 @@ void fragment() {
 """
 
 static var _material: ShaderMaterial
+
+
+## The thin parts' rule (see SHADER): from sky.json "thin_parts" {"radius", "pixels"}.
+static func set_thin(radius: float, pixels: float) -> void:
+	material().set_shader_parameter("thin_radius", radius)
+	material().set_shader_parameter("thin_pixels", pixels)
+
+
+## How wide (in pixels, both sides together) a shaft `r` metres from its axis is drawn at `dist`
+## metres, on a screen `lines` high with a lens whose PROJECTION[1][1] is `focal`: the shader's sum.
+static func thin_drawn(r: float, dist: float, lines: float, focal: float) -> float:
+	var px := 2.0 * dist / (focal * lines)
+	var pixels := float(material().get_shader_parameter("thin_pixels"))
+	var radius := float(material().get_shader_parameter("thin_radius"))
+	var drawn := r
+	if pixels > 0.0 and r < radius:
+		drawn = maxf(r, pixels * px)
+	return 2.0 * drawn / px
 
 
 ## The material every flattened model's main surface uses.

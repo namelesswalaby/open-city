@@ -39,15 +39,23 @@ extends Node
 ##      under half (it covers a fraction of a pixel there), not as a whole pixel breaking up.
 ##   L9 a rainbow when the rain stops (core/night_look.gd, _rainbow; sky.json "rainbow_*"): in the storm
 ##      at 17:00 there is none; once the weather goes clear the sky's rainbow is over 0.05 within 5 s.
+##   L10 heat shimmer (core/heat_shimmer.gd; sky.json "shimmer"): held clear at 14:30 the far air's
+##      shimmer is over 0.3 within 6 s and the pass is shown; overcast, fog, rain, 23:00 and 08:00 want none.
+##   L11 poles do not crawl (core/batch.gd, the thin parts; sky.json "thin_parts"): the telegraph pole's
+##      shaft lies within the rule's radius, is drawn at its own width at 10 m and a pixel or more wide at
+##      400 m on 1080 lines (it would be under half a pixel, breaking up as the camera moves).
 ## --looklessons-break=sun gives the sun the clock's steps (L1 must FAIL), =grade takes the grade away
 ## (L2), =air gives every place the same air (L4), =rain leaves the beads off cars (L5), =bolt brings back
-## the old flash (L6), =wires draws the wires whole at every distance (L8), =rainbow leaves it out (L9).
+## the old flash (L6), =wires draws the wires whole at every distance (L8), =rainbow leaves it out (L9),
+## =shimmer never shimmers (L10), =thin turns the thin parts off (L11).
 
 const Weather := preload("res://core/weather.gd")
 const Main := preload("res://core/main.gd")
 const NightLook := preload("res://core/night_look.gd")
 const Rain := preload("res://core/rain.gd")
 const Square := preload("res://core/square.gd")
+const HeatShimmer := preload("res://core/heat_shimmer.gd")
+const Batch := preload("res://core/batch.gd")
 
 var main: Node
 var failed := 0
@@ -67,6 +75,9 @@ func run(m: Node) -> void:
 	NightLook.bolt_break = brk == "bolt"
 	Rain.beads_break = brk == "rain"
 	Square.wire_break = brk == "wires"
+	HeatShimmer.shimmer_break = brk == "shimmer"
+	if brk == "thin":
+		Batch.set_thin(0.2, 0.0)
 	if brk == "rainbow":
 		main.night_look.data["rainbow_strength"] = 0.0
 	air_only = "--looklessons-air" in OS.get_cmdline_user_args()
@@ -177,6 +188,8 @@ func run(m: Node) -> void:
 		await _bolt_check()
 		_wire_check()
 		await _rainbow_check()
+		await _shimmer_check()
+		_thin_check()
 
 	if air_only:
 		# L4 the air by place
@@ -237,7 +250,7 @@ func run(m: Node) -> void:
 				tw[0], tw[1], c1.to_html(false), cw[0], cw[1], c2.to_html(false), ow[0], ow[1], (ow[2] as Color).to_html(false), apart],
 				float(tw[1]) > float(cw[1]) + 0.1 and float(ow[1]) > float(cw[1]) + 0.1 and apart >= 0.05)
 
-	var want := 2 if air_only else 11        # L4 and L7; or L1, three L2, two L3, two L5, L6, L8 and L9
+	var want := 2 if air_only else 13        # L4 and L7; or L1, three L2, two L3, two L5, L6, L8, L9, L10 and L11
 	if said != want:
 		print("CHECK FAIL: %d verdicts printed, %d wanted (a part stopped short: look for SCRIPT ERROR above)" % [said, want])
 		failed += 1
@@ -331,6 +344,59 @@ func _rainbow_check() -> void:
 	var up := rad_to_deg(asin(clampf(sun.global_transform.basis.z.normalized().y, -1.0, 1.0))) if sun else 0.0
 	_check("L9 a rainbow when the rain stops: %.2f in the storm (want 0), %.2f once clear, the sky's %.2f (want over 0.05), the sun %.1f deg up" % [
 		during, after, shown, up], during == 0.0 and after > 0.05 and shown > 0.05)
+
+
+## L11: a telegraph pole's shaft is within the thin rule, and drawn a steady pixel wide far off.
+func _thin_check() -> void:
+	# (Read from the model file: a mesh made at run time gives back no corners on a headless renderer.
+	# Batch.flatten keeps the model's own coordinates, its parts' places applied, so they are the same.)
+	var def: Dictionary = Mods.data("street").get("base:telegraph_pole", {})
+	var path: String = main.city.model_path(str(def.get("model", "")), Mods.dir_of("base"))
+	var scene = load(path) if path != "" and ResourceLoader.exists(path) else null
+	var model: Node3D = scene.instantiate() if scene is PackedScene else null
+	if model == null:
+		print("L11: no model at %s" % path)
+	var mesh: Mesh = null
+	var shaft := 0.0
+	if model:
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			mesh = mi.mesh
+			for i in mesh.get_surface_count():
+				for v: Vector3 in mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+					var at: Vector3 = mi.transform * v
+					if at.y < 1.0:          # the shaft's foot, its widest (a prism has corners only at its ends)
+						shaft = maxf(shaft, Vector2(at.x, at.z).length())
+		model.free()
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var focal := 1.0 / tan(deg_to_rad((cam.fov if cam else 70.0) * 0.5))
+	var near := Batch.thin_drawn(shaft, 10.0, 1080.0, focal)
+	var real_near := 2.0 * shaft / (2.0 * 10.0 / (focal * 1080.0))
+	var far := Batch.thin_drawn(shaft, 400.0, 1080.0, focal)
+	var radius := float(Batch.material().get_shader_parameter("thin_radius"))
+	_check("L11 poles do not crawl: the pole's shaft %.3f m from its axis (the rule's %.2f); drawn %.1f px wide at 10 m (its own %.1f) and %.2f px at 400 m (want 1 or more, on 1080 lines)" % [
+		shaft, radius, near, real_near, far], mesh != null and shaft > 0.0 and shaft < radius and absf(near - real_near) < 0.01 and far >= 1.0)
+
+
+## L10: heat shimmer on a clear afternoon, and none under cloud, in fog, in rain or at night.
+func _shimmer_check() -> void:
+	var nl: Node = main.night_look
+	var sh: Node = nl.shimmer
+	var d: Dictionary = nl.data.get("shimmer", {})
+	_hold("clear")
+	_at(14.5)
+	await _wait(6.0)
+	var live: float = sh.strength
+	var shown := float(sh.material_override.get_shader_parameter("strength"))
+	var up: float = nl.sun_height()
+	var others := []
+	var worst := 0.0
+	for c in [["overcast", 14.5, 0.85, 0.0, 0.0], ["fog", 14.5, 0.0, 1.0, 0.0], ["rain", 14.5, 0.6, 0.0, 0.6], ["night", 23.0, 0.0, 0.0, 0.0], ["morning", 8.0, 0.0, 0.0, 0.0]]:
+		var sun_at: float = up if c[1] == 14.5 else (-20.0 if c[1] == 23.0 else 25.0)
+		var w: float = sh.wanted(d, c[1], sun_at, c[2], c[3], c[4])
+		worst = maxf(worst, w)
+		others.append("%s %.2f" % [c[0], w])
+	_check("L10 heat shimmer on a hot clear afternoon: %.2f after 6 s at 14:30, clear, the sun %.1f deg up (the pass's %.2f, shown %s; want over 0.3); %s (want each 0)" % [
+		live, up, shown, sh.visible, ", ".join(others)], live > 0.3 and shown > 0.3 and sh.is_inside_tree() and worst == 0.0)
 
 
 ## L6: a strike 1,500 m east at 22:00 in a storm, lit in the sky and not on the ground.

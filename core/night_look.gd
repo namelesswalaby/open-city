@@ -174,6 +174,10 @@ var _rain_most := 0.0          # the most rain seen since it last stopped
 var _bow_left := 0.0           # seconds of rainbow still to come
 var _rainbow_was := -1.0
 var _flash_was := 0.0
+const HeatShimmer := preload("res://core/heat_shimmer.gd")
+const Batch := preload("res://core/batch.gd")
+var shimmer: MeshInstance3D       # core/heat_shimmer.gd (item 296): the far air wavering on a hot clear afternoon
+var _hour := 12.0
 
 
 func setup(main_node: Node) -> void:
@@ -196,6 +200,11 @@ func setup(main_node: Node) -> void:
 	mat.set_shader_parameter("moon_cos", cos(deg_to_rad(float(data.get("moon_size_degrees", 2.2)) * 0.5)))
 	mat.set_shader_parameter("star_density", float(data.get("star_density", 0.012)))
 	mat.set_shader_parameter("glow_color", _c("dusk_glow", "#ff6a3c"))
+	var thin: Dictionary = data.get("thin_parts", {})
+	Batch.set_thin(float(thin.get("radius", 0.2)), float(thin.get("pixels", 0.0)))      # (item 296: poles that do not crawl)
+	shimmer = HeatShimmer.new()
+	shimmer.setup(data.get("shimmer", {}))
+	main.add_child.call_deferred(shimmer)
 
 
 func _c(key: String, fallback: String) -> Color:
@@ -207,6 +216,7 @@ func apply(level: float, hour: float) -> void:
 	if mat == null:
 		return
 	light = clampf(level, 0.0, 1.0)
+	_hour = fposmod(hour, 24.0)
 	var keeper: Node = main.get("weather_keeper") if main else null
 	var seen: Dictionary = keeper.seen if keeper else {}
 	var rec: Dictionary = keeper.record if keeper else {}
@@ -417,6 +427,7 @@ func _process(delta: float) -> void:
 		_flash_was = flash
 		mat.set_shader_parameter("flash", flash)
 	_rainbow(delta)
+	_shimmer(delta)
 	if flash > 0.0 and flash_dir != _flash_dir_was:
 		_flash_dir_was = flash_dir
 		mat.set_shader_parameter("flash_dir", flash_dir)
@@ -446,6 +457,23 @@ func _rainbow(delta: float) -> void:
 	if absf(rainbow - _rainbow_was) > 0.002 or (rainbow == 0.0 and _rainbow_was != 0.0):
 		_rainbow_was = rainbow
 		mat.set_shader_parameter("rainbow", rainbow)
+
+
+## The heat shimmer's strength now (core/heat_shimmer.gd).
+func _shimmer(delta: float) -> void:
+	if shimmer == null:
+		return
+	var keeper: Node = main.get("weather_keeper") if main else null
+	var rain_now := float((keeper.record if keeper else {}).get("rain", 0.0))
+	shimmer.tick(HeatShimmer.wanted(data.get("shimmer", {}), _hour, sun_height(), overcast, murk, rain_now), delta)
+
+
+## The sun's height above the horizon, in degrees (below 0 when it is down or hidden).
+func sun_height() -> float:
+	var sun: DirectionalLight3D = main.sun if main else null
+	if sun == null or not sun.visible:
+		return -90.0
+	return rad_to_deg(asin(clampf((sun.global_transform.basis.z if sun.is_inside_tree() else sun.transform.basis.z).normalized().y, -1.0, 1.0)))
 
 
 ## The share of lit windows that are lit at `hour`, from "windows_lit" (pairs of hour and
