@@ -55927,6 +55927,8 @@ walaby saw 8 to 19 fps on foot at the Circle's Green and on the bus, and 9 fps o
 
 - 2026-12-08, morning: "What if M Corp. was started by one of the brothers that inherited the mine operation" (PC item 276.)
 
+- 2026-12-08, morning: "If what you say is true, in many of the civic buildings and downtown apartments would be made of stone and would be old." (PC item 277: the lore says so already; the map does not yet.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
