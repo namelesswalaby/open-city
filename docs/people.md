@@ -197,7 +197,7 @@ nothing on is out for a walk and may stop in a shop. That is what can be *seen* 
 | `bumped` | Iteration 412 | `bumps.json` | as today; moved onto the table (job 9) |
 | `car_close` | Iteration 421 | dodge, step aside | as today; gains a `word` after a near miss |
 | **`car_taken`** | a player opens the door of a car somebody is driving, or aims at its driver | the driver is put out and is a walker | by nerve and temper: gets out with `hands_up`; drives off; gets out and `fight`s. **Job 10** (the builder reads `core/vehicle.gd` first: some of this may be there) |
-| **`robbed`** | a player holds `aimed_at` on somebody with their hands up, and asks | nothing; **the game has no money** | `give`: they drop what they carry. More needs money, which is walaby's to decide (the DEVLOG's questions). Not queued |
+| **`robbed`** | a player holds `aimed_at` on somebody with their hands up, and asks | nothing; **the game has no money** | `give`: they drop what they carry. The pocket they drop, and the till a keeper gives up, are `docs/economy.md` (its job 8) |
 | `knew_again` | somebody with a grudge sees that player | go for them, or run | as today; with `regard` (job 11) the other end too: a greeting by name |
 | `spoken_to` | talk | a line or a refusal | section 5 |
 | **`person_fights`** | a person goes after a person in sight | cannot happen | as `fight_seen`, with `by_who`: watch, a share film, friends of either join. Comes with job 2 |
@@ -436,7 +436,8 @@ The rest, in order; Claudia writes each out when the one before lands:
 
 - **Needs, schedules lived out, people tracked off the street**: P6.
 - **News that travels**: only a household knows, only of deeds that were seen.
-- **Money**: there is none; being robbed, buying and selling wait for walaby's word.
+- **Money**: its own design, `docs/economy.md` (walaby, 2026-12-07: an economy); this one only gives it
+  somebody with their hands up.
 - **Conversation trees, quests, people who give jobs**: the playhouse direction.
 - **Police who arrest people**: the police's own design; this one only gives them somebody to come to.
 - **How any pose looks**: the PC's.

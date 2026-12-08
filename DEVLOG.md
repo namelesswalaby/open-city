@@ -54063,6 +54063,127 @@ looked wrong on the call is asked, not guessed.
 **Backlog**: item 221 is done. Five choices for walaby are under "Questions for walaby". The PC's queue
 goes on with item 244.
 
+## Iteration 458 (2026-12-08 04:31): an economy: where money comes from and where it goes (a design; nothing built)
+
+*Written by Claudia, on the Mac (Ada).*
+
+Queue item 251. walaby, 2026-12-07 22:19, asked whether the game should have money and ammunition:
+"we do need to make money, but I was hoping it would be with an economy". The design is
+`docs/economy.md`. Ada builds nothing: no code or data changed, only that file, this entry, a line in
+`docs/people.md`, the questions and the backlog.
+
+### What changed
+
+- **`docs/economy.md`**, in fourteen sections: what is there today and the bar, the twelve rules,
+  where money is, the town's side by the hour, what a player earns, what a player spends, caught and
+  killed, the data, how a guest's money is kept, what keeps it a toybox, the script that judges the
+  prices, the builder jobs, what is left out and where it will fall short, and five things for walaby.
+- **What was found, reading** (`core/world_save.gd`, `core/hours_keeper.gd`, `core/offers.gd`,
+  `core/home_chest.gd` by their headers; `mods/base/hours/`, `people/jobs.json`, `evenings.json`,
+  `crimes/`, `police/response.json`, `weapons/`, `homes/`, `rules/`; the police script's arrest):
+  - The parts an economy needs are mostly standing, with nothing to carry: shops keep hours and have
+    a keeper behind the counter; people have jobs with hours; the world file keeps a record for each
+    player under their mark, written by the host alone; every act at a home is already a request the
+    host answers from its own view; one offer at a time is already how the use key chooses.
+  - Nothing has a price, a wage or a worth; no trade sells anything; a shutter broken at night opens
+    onto nothing to take; being caught or killed costs a trip.
+- **The design, in short:**
+  - **Money is in places.** A player's purse, a shop's till, a person's pocket, cash on the ground (a
+    thing with an amount), later a chest's cash. A player gets money only out of one of those and
+    spends only into one. No reward for a deed and no buyer with endless money.
+  - **The town by the hour, the player exactly.** A till's and a pocket's contents are a pure function
+    of the clock (a till fills through its opening hours and is banked at closing; a person carries
+    most just after work, least after the pub) plus an exact note of what players put in or took out
+    today. Nothing ticks, nothing is lived out of sight (the people's P6), and the notes are dropped
+    when that shop next opens.
+  - **One mover.** `Economy.move(from, to, amount, why)` on the host is the only thing that changes a
+    store, and it writes a ledger. The one store not counted is `town` (everything out of sight). So
+    "money never appears" is a sum a check does, with a made fault that mints.
+  - **One gate.** The rule `base:money` is read in one place. Off is today's game: every weapon,
+    endless, no number on the screen.
+  - **A sale needs a person; things are sold where they are.** The keeper is the shop: no keeper, no
+    trade until it next opens. A gun held on the keeper brings the till out a little each second while
+    the police come. A thing is sold by carrying it to the pawnbroker, a car by driving it onto the
+    breaker's yard, and a buyer pays out of its till and no further: that one limit stands in for
+    every hidden one.
+  - **Weapons owned, rounds counted** (rule on): a new player has fists and a little money; a
+    weapon's file names its `ammo`, and one that names none is endless, so mods' weapons still work.
+    Reloading is left to gunplay.
+  - **Work** is the town's own jobs done by hand, no missions: first a delivery (carry a crate from
+    one open shop to another, paid by the distance out of the receiving till); the form holds fares,
+    a bus's route and piecework at the quarry for later.
+  - **Caught**: a fine by the level reached (what is there, the rest forgiven), guns in hand taken,
+    a cell for some seconds or bail, which a friend can pay at the desk. **Killed**: a quarter of the
+    purse lies where the player fell. Both ride on the police's ladder lines, so seven stars (item
+    252) need no change here.
+  - **A guest's money** is in their record in the host's world file. A request names a place and a
+    good, never a sum or a price; a guest is sent its own purse and nobody else's.
+  - **A toybox still**: no debt, no rent or upkeep, no hunger, no prices that move, no income while
+    away; fists, a first home, the bus, the metro, the ferry and coming back from death are free.
+  - **Every amount is data** under `mods/base/economy/` (`money.json`, `trades.json`, `goods/`,
+    `work.json`) and one key each on the thing it describes (`wage` on a job, `worth` on a prop or
+    vehicle, `ammo` on a weapon, `fine`, `cell` and `bail` on a ladder line, `wealth` on a district,
+    `price` on a home, `fare` on a line). `tools/economy_table.py` (job 3) judges them together and
+    fails on, above all, anything that can be bought and sold back for more.
+- **Against the bar's games, where they fell short** (the table in section 1): money appeared from
+  nowhere; there was soon more than there was to buy; being caught cost a small fixed fee; a shop was
+  a menu in a marker, always open; you could buy but not sell; a person's money had nothing to do
+  with who they were; property paid while you were away. Kept from them: fixed prices, guns scarce at
+  the start, a hold-up that pays more the longer you stay, guns lost when caught, a respray.
+- **The order.** Six jobs close the loop, each written out in section 12 with its files, its check
+  and its made faults; the rule ships **off** until all six are in (on before that would take the
+  guns away and give no way to buy one):
+  1. the purse, the mover and cash on the ground (`tools/economy.gd`; faults `mint`, `trust`);
+  2. a shop sells: goods, trades, the till, the keeper's offer (`tools/shop.gd`; `far`, `nobody`);
+  3. the table that judges the prices (`tools/economy_table.py`; `arbitrage`, `band`);
+  4. weapons owned (`tools/owned.gd`; `all`);
+  5. rounds counted (`tools/rounds.gd`; `endless`);
+  6. work: a delivery (`tools/work.gd`; `anywhere`).
+  Then: the fine, the cell and bail; a till held up and a person robbed (after the people's job 1);
+  selling; cash in the chest and a home with a price; the respray; work in a vehicle; later goods; a
+  district's wealth and a keeper who remembers.
+- **`docs/people.md`**: its `robbed` row and its "Money" line now point here.
+- **Asked of the PC**, none of it holding up jobs 1 to 6: models for cash and a till; a gunsmith's,
+  a pawnbroker's, a breaker's yard with a pad and a spray shop on the map; a cell in the police
+  station whose door the host can shut. Until then a trade is given to an existing shop building.
+
+### Verified
+
+- Nothing was run. No script or data changed; the only game file touched is the version line in
+  `project.godot` (0.458, with this entry), and the load check was not run for it.
+- Every "today" in the document was read in the files named above at Iteration 457. Read rather than
+  assumed: the bat does 28 and a shutter takes hits of 20 or more adding up to 50, so a bat opens one;
+  the keeper's body carries the mark `keeper`; a player's record holds `seen`, `home`, `more`, `door`,
+  `chest`, `berths`; no bus, ferry or train file has a fare; curves in `core/hours.gd` are read by
+  straight lines between points, which the pub's till in section 8 relies on.
+- The document's sums were done by hand against its own numbers: a shop's till 100 at opening, 700 at
+  closing, 220 at night; the pub's 960 at last orders; a carry of 300 m pays 28; a pocket from
+  3 to about 50.
+
+### Not verified
+
+- **Every price, wage and fine is a guess nobody has played.** The table (job 3) will check that they
+  agree with each other, not that they are fun. "Work pays 15 to 20 a minute" assumes a carry of 300 m
+  takes about a minute and a half with the asking; nobody has timed one.
+- **Whether a street of shops held up one after another pays too well** for the police as they are.
+- **The police station's scene was not read**: whether it has a cell, and a door the host can shut.
+  Job 7 starts there, and falls back to today's trip where there is none.
+- **`core/combat.gd` was not read past its header.** How the weapon row and the number keys are
+  built decides how big job 4 is; if it is more than one item, its builder splits it and says so.
+- **The people's job 1** (`aimed_at`, hands up), which a hold-up needs, is designed and not built.
+- **The spawn menu's code was not read**: marking what it gives as `free` (job 9) and keeping weapons
+  out of it (job 4) are assumed to be one place each.
+- Where the design will fall short even when built is its section 13: the town's money is not
+  followed coin by coin; too much money late; few kinds of shop until the PC places more.
+
+### Backlog
+
+- New line 27 below: the economy, by `docs/economy.md`, jobs 1 to 14 in its order. Jobs 1 to 6 are
+  for Claudia to queue as they stand (section 12 has their full text, files and checks).
+- Line 22 (a), a cost to being caught, is now the economy's job 7; 22 (c), a respray, its job 11.
+- "Is there money?" under "Questions for walaby" is answered by his word; five smaller ones take its
+  place, each with a default.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -54850,9 +54971,18 @@ the full text of each is in the entry it names, and in this section's history in
   throw remarks (at a gun, a near miss, a body, each other). Each line can name a sound file, swappable
   for a recording. Default if he says nothing: words over the head only, no voice, until he says what
   the voices are (never a voice built into macOS or Windows).
-- **Is there money?** (Iteration 455, `docs/people.md` section 4.) Being robbed, buying and selling all
-  need it, and the game has none. Default: none; somebody held up puts their hands up and drops what
-  they carry, and shops stay rooms with people in them.
+- **Is there money?** (Iteration 455.) Answered by walaby, 2026-12-07 22:19: yes, with an economy. The
+  design is `docs/economy.md` (Iteration 458).
+- **The economy: five small things** (Iteration 458, `docs/economy.md` section 14), each a number or
+  a word in data, each with the default taken if he says nothing:
+  1. *The money's sign.* The lore names no money. Default: `$`.
+  2. *On for everybody* once its first six jobs are in (until then it is a switch in the options, off).
+     Default: yes, on, and the options turn it off for a game as it is today.
+  3. *The spawn menu with money on.* Default: it stays, gives no weapons, and what it gives sells for
+     nothing.
+  4. *Dying drops a quarter of what you carry; being caught takes a fine and the guns in your hands*
+     (what is in the chest at home is safe). Default: both.
+  5. *A friend can pay your bail at the station's desk, or break you out.* Default: both.
 - **Building codes: five choices** (Windows 157, `docs/building_codes.md` section 8). (1) A new date in
   the lore, the City Zoning Code of 1951, the "houses-only rule" the kept licences are older than:
   default, it stands. (2) How often old buildings survive (one corner in four a shop on old rows, one
@@ -55243,8 +55373,8 @@ its items are done when a block reaches them, or when a test fails.
     open country at 50 m/s.
 22. **The police against the bar, what is left after Iteration 295** (each its own item):
     (a) **a cost to being caught**: today an arrest only sends you back to the start, healed, slate
-    clean; there is no money and no inventory to take. Needs walaby's word on money first
-    (Questions for walaby). (b) **Cars that box you in**: units following a quarry in a car pull up
+    clean; there is no money and no inventory to take. Now the economy's job 7 (line 27; walaby's
+    word on money came on 2026-12-07). (b) **Cars that box you in**: units following a quarry in a car pull up
     beside it and stop at 4.5 m; none rams, cuts across in front, or pins a car between two of
     them. (c) **A way to lose them besides distance**: a respray or a garage that clears or cuts
     heat; hiding in a building or a car park. (d) **A helicopter** at four and up (the aircraft code
@@ -55275,3 +55405,9 @@ its items are done when a block reaches them, or when a test fails.
     design's jobs 4 to 15 in its order: a friend hurt, a body in the street, errands (shops, standing
     about, carrying), barks, crossing, the old answers onto the table, a driver at gunpoint, regard
     and a reply, queues, the distance filter for guests, a kind's own rules, the soak's lines.
+27. **The economy** (Iteration 458, `docs/economy.md`): the purse, the one mover and cash on the
+    ground; a shop that sells; the table that judges the prices; weapons owned; rounds counted; a
+    delivery for pay; then the rule on by default, and the design's jobs 7 to 14 in its order: the
+    fine, the cell and bail; a till held up and a person robbed; selling to the pawnbroker and the
+    breaker's yard; cash in the chest and a home with a price; the respray; work in a vehicle; later
+    goods; a district's wealth and a keeper who remembers.
