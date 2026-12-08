@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · item 260: People walking to the bus's door are flung, then the held mend for the walker taken off in view goes ... · the files its item names · since 2026-12-08 07:50
 - Mac 3 · item 261: Checks whose guest prints no summary are red in the sweep (Iteration 457: since Iteration 447 `tools ... · the files its item names · since 2026-12-08 07:50
 - Mac 4 · item 265: Freezes of half a second as the city builds squares, riding the bus: find the build that made it wor ... · the files its item names · since 2026-12-08 07:50
+- Mac 2 · item 267: In the helicopter the radio is louder than the helicopter: with it on, the helicopter cannot be hear ... · the files its item names · since 2026-12-08 08:22
 
 ## Queue for the Mac (Claudia), in order
 
