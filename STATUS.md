@@ -1,4 +1,4 @@
-Written 2026-12-08 10:51 by `tools/manage.py` from `origin/main` (8f44700), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 10:54 by `tools/manage.py` from `origin/main` (75189ee), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 10:51 by `tools/manage.py` from `origin/main` (8f44700), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 275, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 277, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,23 +26,23 @@ Written 2026-12-08 10:51 by `tools/manage.py` from `origin/main` (8f44700), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 164 (2026-12-08 10: 22): Oxgate built out, the · since 10:39
+- **PC** · Bea · The old city in its quarry stone: civic buildings, the Circle' · since 10:54
 - **PC 2** · idle: nothing queued since 09:03
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `sweep_selftest` went red at Iteration 457 ...
-- **Mac 2**: idle 5 min · idle since 10:45 (its last session ended)
-- **Mac 3**: idle 10 min · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 40 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 46 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 136 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 10:49)
-- **PC 2**: **idle 108 min** · idle since 09:03 (heartbeat 10:47)
+- **Mac 2**: idle 8 min · idle since 10:45 (its last session ended)
+- **Mac 3**: **idle 13 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 43 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 49 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 139 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 10:54)
+- **PC 2**: **idle 111 min** · idle since 09:03 (heartbeat 10:47)
 
 **Next for the Mac:** [vera] Check Iteration 476 (2026-12-08 10: 44): Oxgate's people: graziers and de · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac:  · [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery · [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the
 
-**Next for the PC:** [vera] Check Windows 164 (2026-12-08 10: 22): Oxgate built out, the first town i · [bea] The old city in its quarry stone: civic buildings, the Circle's stone quar · [bea] The pickup's cab, inside: a full-size truck's interior, from walaby's own  · [bea] The arterial road's junction, from walaby's reference photo: mast-arm ligh
+**Next for the PC:** [bea] The old city in its quarry stone: civic buildings, the Circle's stone quar · [bea] The pickup's cab, inside: a full-size truck's interior, from walaby's own  · [bea] The arterial road's junction, from walaby's reference photo: mast-arm ligh · [bea] Megacorp's shops look like one company, the towns' shops like the families
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -79,7 +79,7 @@ Written 2026-12-08 10:51 by `tools/manage.py` from `origin/main` (8f44700), the 
 - 10:40 · Iteration 475 (2026-12-08 10:39): Oxgate's draw calls on the Mac: merging a block's houses · the Mac (builder)
 - 10:33 · Windows 165 (2026-12-08 10:34): Megacorp's beginning: the Merrocks, two brothers and a qua · the PC (builder) · Vera: PASS
 - 10:30 · Iteration 474 (2026-12-08 10:29): a van can wear Megacorp's livery, and some of traffic's  · the Mac (builder)
-- 10:23 · Windows 164 (2026-12-08 10:22): Oxgate built out, the first town in its settlers' style: a · the PC (builder)
+- 10:23 · Windows 164 (2026-12-08 10:22): Oxgate built out, the first town in its settlers' style: a · the PC (builder) · Vera: PASS
 - 10:10 · Iteration 473 (2026-12-08 10:10): the steady low frame rate at the Green was three walkers · the Mac (builder)
 - 10:03 · Iteration 472 (2026-12-08 10:03): a guest quitting after its host left writes a lag row wi · the Mac (builder)
 - 09:44 · Iteration 471 (2026-12-08 09:44): "Copy lag report" leads with where play was slow longest · the Mac (builder) · Vera: PASS
@@ -255,7 +255,6 @@ Written 2026-12-08 10:51 by `tools/manage.py` from `origin/main` (8f44700), the 
 - 11:12 · Windows 121 (2026-12-07 11:10): the quarry's machines get their moving parts, named for th · the PC (builder) · Vera: PASS
 - 11:09 · Iteration 345 (2026-12-07 11:09): fists, a bat and a knife against the bar: the people you · the Mac (builder) · Vera: PASS
 - 11:05 · Iteration 344 (2026-12-07 11:01): the metro's platforms speak in words and chimes: a train · the Mac (builder) · Vera: PASS
-- 10:52 · Windows 120 (2026-12-07 10:50): the five weakest blocks in the town, by picture, and mende · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -283,20 +282,20 @@ Written 2026-12-08 10:51 by `tools/manage.py` from `origin/main` (8f44700), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 10:45", "rate": 0.0578, "share": 13.11, "source": "measured from 219 readings", "spent": 9.0, "usd_today": 150.64, "week": 34.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:50)
+## Process (today since 00:00, measured to the newest commit, 10:53)
 
-- **Mac**: 314 min idle with an item it may take in the queue, of 651 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 59 min idle with an item it may take in the queue, of 651 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 651 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 651 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 651 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 651 min watched (longest 119 min, from 05:52)
+- **Mac**: 317 min idle with an item it may take in the queue, of 654 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 59 min idle with an item it may take in the queue, of 654 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 654 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 654 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 654 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 654 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 124 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 125 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 654 min unclaimed, **651 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 654 min unclaimed, **651 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 380 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 657 min unclaimed, **654 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 657 min unclaimed, **654 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 383 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
