@@ -10,6 +10,7 @@
   "health": 600,
   "engine_force": 4600,
   "brake": 45,
+  "handbrake": {"drift": {"angle": 45, "catch": 3.5, "carry": 0.45, "scrub": 5}},
   "max_steer": 0.46,
   "grip": 2.4,
   "suspension_stiffness": 66,

@@ -197,7 +197,32 @@ var in_hand := 0.0                # the handbrake: 0 off, 1 pulled (locks the ba
 ##                  "grip": 0.35,    share of the back tyres' grip left while it is pulled: the tail slides
 ##                  "release": 1.6 } how fast that grip comes back once it is let go, in shares a
 ##                                   second, so a slide carries on a moment after the button is up
+##                  "drift": {...} } the drift (item 226; false: none, the tail just swings). Once the
+##                                   handbrake has the tail out, the wheel turned against the slide
+##                                   (counter-steer) holds it there and the car slides on round the
+##                                   corner, its path turning after its nose; more counter-steer
+##                                   brings the tail back in; none, or the wheel kept into the turn,
+##                                   and it spins as before. It goes on after the handbrake is let
+##                                   go, until the tail is back in line, so the slide is caught
+##                                   with counter-steer and throttle:
+##     "from": 10       degrees the tail is out (the body off its path) when a drift begins; it
+##                      ends at half this
+##     "angle": 60      degrees the tail is held out at with a touch of counter-steer; full
+##                      counter-steer holds it at none (in between, in between)
+##     "settle": 3      how hard the tail is brought to that angle (1/s: shares of the gap a second)
+##     "catch": 8       the most the counter-steer can change how fast the body turns (rad/s, per
+##                      second): a small number is a heavy tail, slow to catch
+##     "carry": 0.8     how fast the path turns after the nose at full counter-steer (rad/s); the
+##                      speed is kept, so the car drifts round instead of scrubbing to a stop
+##     "throttle": 0.6  share of the handbrake's brake on the back wheels that full throttle eases
+##                      off while it drifts, so they turn and push and the drift carries on
+##     "scrub": 3       the most speed a drift held with counter-steer loses (m/s, per second):
+##                      the tyres sliding sideways would stop it in a second and a half
+##     "lost": 100      degrees out past which it is a spin and nothing catches it
+##     "min_speed": 4   m/s under which there is no drift (a slide at walking pace just stops)
 var handbrake := {}
+var drifting := false             # host, and a guest's own car: a drift is on (see "drift" above); for tests and the HUD
+var _drift_path := Vector3.ZERO   # the path's direction (and speed) a step ago (how fast it is turning)
 var hand_seen := 0.0              # how far the back wheels' grip is let go now (0 none, 1 all the handbrake gives)
 var _rear: Array = []             # the back wheels
 ## The weather's grip (Ada's design, Iteration 287, Part 7, rules W5, W6, W10; WS4). How wet the
@@ -420,9 +445,16 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	brake_power = float(def.get("brake", 40.0))
 	wet_grip = clampf(float(def.get("wet_grip", Weather.wet_grip())), 0.05, 1.0)
 	if not (def.get("handbrake") is bool and not def["handbrake"]):
-		handbrake = {"force": 25.0, "grip": 0.45, "release": 1.6}
+		handbrake = {"force": 25.0, "grip": 0.45, "release": 1.6, "drift": {}}
 		if def.get("handbrake") is Dictionary:
 			handbrake.merge(def["handbrake"], true)
+		if handbrake["drift"] is Dictionary:
+			var drift_def: Dictionary = {"from": 10.0, "angle": 60.0, "settle": 3.0, "catch": 8.0, "carry": 0.8,
+				"scrub": 3.0, "throttle": 0.6, "lost": 100.0, "min_speed": 4.0}
+			drift_def.merge(handbrake["drift"], true)
+			handbrake["drift"] = drift_def
+		else:
+			handbrake["drift"] = {}
 	max_steer = float(def.get("max_steer", 0.5))
 	health = float(def.get("health", 300.0))
 	full_health = health
@@ -2712,9 +2744,55 @@ func _hand(delta: float) -> void:
 	var want := clampf(in_hand, 0.0, 1.0)
 	hand_seen = want if want >= hand_seen else move_toward(hand_seen, want, float(handbrake["release"]) * delta)
 	_grip_share()
+	_drift(delta)
 	if want > 0.0:
+		var eased := 1.0
+		if drifting:
+			eased -= float(handbrake["drift"].get("throttle", 0.0)) * clampf(in_throttle, 0.0, 1.0)
 		for w: VehicleWheel3D in _rear:
-			w.brake = maxf(w.brake, want * float(handbrake["force"]))
+			w.brake = maxf(w.brake, want * float(handbrake["force"]) * eased)
+
+
+## The drift ("drift" in the handbrake, above), every physics step from _hand. The slip is the angle
+## from the car's path to its nose; counter-steer is the front wheels turned back towards the path.
+## With counter-steer the body's turning is brought to the path's own turning plus whatever brings
+## the tail to the angle the counter-steer asks for, and the path is turned after the nose, its
+## speed kept. Not on a bike (it leans instead).
+func _drift(delta: float) -> void:
+	var d: Dictionary = handbrake.get("drift", {})
+	var v := linear_velocity * Vector3(1, 0, 1)
+	var fwd := global_basis.z * Vector3(1, 0, 1)
+	if d.is_empty() or not bike.is_empty() or delta <= 0.0 or v.length() < float(d["min_speed"]) or fwd.length() < 0.5:
+		drifting = false
+		_drift_path = Vector3.ZERO
+		return
+	var slip := v.signed_angle_to(fwd, Vector3.UP)
+	var path_turn := 0.0 if _drift_path == Vector3.ZERO else _drift_path.signed_angle_to(v, Vector3.UP) / delta
+	var was := _drift_path
+	_drift_path = v
+	var from := deg_to_rad(float(d["from"]))
+	if absf(slip) > from and hand_seen > 0.0:
+		drifting = true
+	elif absf(slip) < from * 0.5:
+		drifting = false
+	if was != Vector3.ZERO and was.length() - v.length() > 25.0 * delta:
+		drifting = false              # it hit something (no tyre stops it that fast): the drift is over, its speed not given back
+	if not drifting or absf(slip) > deg_to_rad(float(d["lost"])):
+		return
+	var counter := clampf(-steering / maxf(max_steer, 0.01) * signf(slip), 0.0, 1.0)
+	if counter <= 0.0:
+		return
+	var aim := signf(slip) * deg_to_rad(float(d["angle"])) * (1.0 - counter)
+	var want_turn := path_turn + (aim - slip) * float(d["settle"])
+	var av := angular_velocity
+	av.y = move_toward(av.y, want_turn, float(d["catch"]) * minf(1.0, counter * 3.0) * delta)
+	angular_velocity = av
+	var turn := signf(slip) * minf(absf(slip), counter * float(d["carry"]) * delta)
+	var path := v.rotated(Vector3.UP, turn)
+	if was != Vector3.ZERO:
+		path = path.normalized() * maxf(path.length(), was.length() - float(d["scrub"]) * delta)
+	linear_velocity = Vector3(path.x, linear_velocity.y, path.z)
+	_drift_path = path
 
 
 ## The wet's share of grip now: 1 dry or under a roof, wet_grip on open road wet through.

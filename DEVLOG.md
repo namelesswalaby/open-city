@@ -51071,6 +51071,96 @@ its selftest was red, which could have queued a paid session to chase it.
 
 Unchanged.
 
+## Iteration 425 (2026-12-07 20:36): the handbrake drifts: counter-steer holds the tail out and the car slides round the corner
+
+*Written by Claudia, on the Mac.*
+
+Item 226, from a playtester (clip 18:55): "I was hoping the handbrake would be more of a drifting
+mechanic instead of a spin-out mechanic ... you can't really drift". They were right. Before this, at
+60 km/h with the handbrake held, counter-steering made it **worse**: the sedan turned 237 degrees
+with the tail 180 out (a spin and then some), against 194 with the wheel just held into the turn. The
+front wheels alone could not catch the slide, and the locked back wheels scrubbed the car from 17 to
+4 m/s in under a second and a half, so there was no speed left to drift on.
+
+### What changed
+
+- `core/vehicle.gd`, the handbrake gets a `"drift"` section (its defaults in code, every number
+  overridable per car; `"drift": false` puts back the old swing). Once the handbrake has the tail more
+  than `from` (10) degrees out, a drift is on until the tail is back under half that. While it is on,
+  **counter-steer** (the front wheels turned back towards the car's path, read from the wheels
+  themselves, so a key's slow turn is a slow catch) does three things, each in proportion to how much
+  counter-steer there is:
+  - the body's turning is brought to the path's own turning, plus whatever brings the tail to an angle
+    the counter-steer asks for: `angle` (60) with a touch, none with full lock, in between in between.
+    How fast it can change is `catch` (rad/s per second): a heavy tail is slow to catch;
+  - the path turns after the nose (`carry`, rad/s at full counter-steer), with its speed kept, so the car
+    goes round the corner instead of sliding straight on sideways;
+  - the slide loses at most `scrub` m/s per second, instead of the tyres stopping it.
+  With no counter-steer, or the wheel kept into the turn, none of it acts and the car spins as before;
+  past `lost` (100) degrees out it is a spin and nothing catches it. Throttle while it drifts eases the
+  handbrake's brake on the back wheels (`throttle`, 0.6 of it at full throttle), so they push. It carries
+  on after the handbrake is let go until the tail is in line, so the slide is caught with counter-steer
+  and throttle. Not on a bike (it leans). A speed drop no tyre could make (over 25 m/s² in a step: it
+  hit something) ends the drift, and that speed is not given back.
+  It runs in `_hand`, the step both the host and a guest's own car use, so a guest predicts the same.
+- `mods/base/vehicles/`: the nine road vehicles with a handbrake each carry their own drift numbers:
+  sedan and police car light and quick to catch (police car the quickest, `catch` 9, `carry` 0.85),
+  pickup, the vans and the ambulance slower, the fire engine and army truck slower still, the bus
+  slowest of all (`angle` 40, `catch` 2.5, `carry` 0.35, `scrub` 6).
+- `tools/handbrake.gd`, two new runs per car (sedan, police car), up to 60 km/h on the runway, the
+  handbrake held throughout, the wheel full over until the heading has turned 20 degrees:
+  - **hold**: then counter-steer as far as the tail is out (full at 35 degrees), half throttle. It must
+    still be moving over 5 m/s when it has turned 90 degrees, never turn past 180, keep the tail under
+    60 degrees out, and stay on its wheels;
+  - **spin**: the wheel kept full over. It must spin past 180.
+  `--handbrake-break=drift` takes the drift out of the cars; `tools/sweep.json` has it as the check's
+  `break`.
+
+### Verified
+
+- `python3 tools/check.py handbrake`: `HANDBRAKE: PASS (24 verdicts, 0 failed)`. Hold: the sedan turned
+  123 degrees at most, still at 7.8 m/s at 90, the tail at most 41 out; the police car 121, 8.1 m/s,
+  40 out. Spin: 194 and 195 degrees. The eight older verdicts per car (the tail swings out, the grip
+  comes back, the handbrake alone keeps it straight) are unchanged.
+- It fails without the drift: `--break=handbrake` gives `HANDBRAKE: FAIL (24 verdicts, 2 failed)`, the
+  hold verdicts, with 237 and 210 degrees. Run before the code was written, the hold verdicts failed
+  the same way (237 and 214).
+- A version of the check that let go of the handbrake at 90 degrees passed **without** the drift too
+  (the grip coming back catches it), so it proved nothing and was dropped for the held version the
+  item asks for.
+- `load` (383 `DUMP` lines, exit 0), `drivehud` (14 verdicts), `padfeel` (29 verdicts): PASS.
+- `kerbs`: FAIL on one verdict, the bodies one square costs (square (72, 51), one more body with
+  kerbs), which is map building in `core/ways.gd` and not touched here; every car-over-kerb verdict
+  passed.
+- `twocopy`: FAIL, with the same seven failed verdicts (heavy weapons on keys 7 and 8, aircraft, car
+  sounds, a driven car heard, a driver seen, guns' models, a crash strips the nose) **with and without**
+  this change (run both ways in this checkout); without it one more failed (patrol cars going home). So
+  it was red on main before this.
+
+### Not verified
+
+- The heavy vehicles' numbers (pickup, vans, ambulance, fire engine, army truck, bus) are read from
+  their files but never driven in a drift by a test: only the sedan and the police car are.
+- A guest driving a drift: the code is the guest's own step too, but no check drives one on a guest.
+- How it feels by hand, on keys and on a pad: the test's driver counter-steers in exact proportion to
+  the slide, which a player will not. For walaby or a playtester to try.
+- The spin run's margin is thin (194 against 180 wanted); it is the physics as it was, untouched by
+  this, but a change to the tyres could make it a flaky verdict.
+- A drift into a wall: the speed-drop rule is reasoned, not tested.
+
+### Against the bar
+
+The bar's games let a handbrake turn swing the car round a corner and be caught; this now does, on a
+check. Still short: there is no drift on a bike, no smoke or tyre marks from a drift (the PC's, if
+wanted), and the drift is caught by a helping hand on the body rather than by tyre forces alone, which
+a careful player may feel as a little "on rails" at full counter-steer.
+
+### Backlog
+
+- A drift check on a guest, and one for a heavy vehicle (the bus should barely drift).
+- `twocopy` has been red on main since before this entry: seven verdicts (above). Not looked into.
+- `kerbs`: one square costs a body more (72, 51).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

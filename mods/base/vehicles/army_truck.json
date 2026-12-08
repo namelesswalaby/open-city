@@ -9,6 +9,7 @@
   "burn": {"time": 8, "blast": {"radius": 10, "damage": 800}},
   "engine_force": 5000,
   "brake": 55,
+  "handbrake": {"drift": {"angle": 45, "catch": 3.5, "carry": 0.45, "scrub": 5}},
   "max_steer": 0.46,
   "grip": 2.5,
   "suspension_stiffness": 62,

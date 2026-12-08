@@ -15,7 +15,7 @@
     {"name": "slopes", "godot": ["--fixed-fps", "60"], "args": ["--host", "--slopes"], "pass": "^SLOPES: PASS"},
     {"name": "traffic", "args": ["--host", "--traffic"], "pass": "^TRAFFIC: PASS"},
     {"name": "takecar", "args": ["--host", "--takecar"], "pass": "^TAKECAR: PASS"},
-    {"name": "handbrake", "args": ["--host", "--handbrake"], "pass": "^HANDBRAKE: PASS"},
+    {"name": "handbrake", "args": ["--host", "--handbrake"], "pass": "^HANDBRAKE: PASS", "break": ["--handbrake-break=drift"]},
     {"name": "trylist", "args": ["--host", "--trylist", "--map=base:region"], "pass": "^TRYLIST: PASS", "exit0": true, "break": ["--trylist-break"]},
     {"name": "playinfo", "args": ["--host", "--playinfo"], "pass": "^PLAYINFO: PASS", "secs": 200, "break": ["--playinfo-break=off", "--playinfo-break=pos"]},
     {"name": "playinfo_guest", "args": ["--host", "--map=base:region"], "guest": ["--map=base:region", "--playinfo"], "pass": "^PLAYINFO: PASS", "secs": 240},

@@ -8,8 +8,15 @@ extends Node
 ##             swings out (the body points well away from where it is going), and the back
 ##             tyres get their grip back after it is let go
 ##   straight  the handbrake alone, wheel straight: it slows and stays pointing the same way
+##   hold      a drift (item 226): at 60 km/h the wheel turned hard and the handbrake held the whole
+##             time; once the tail is out the driver counter-steers against the slide (as far as
+##             the slide is wide) on part throttle: it slides on round a corner, through 90 degrees,
+##             and does not spin past 180
+##   spin      the same, but the wheel held hard over into the turn: it spins past 180
 ## Then: an aircraft and a tank have no handbrake (Space stays their brakes), and the
 ## handbrake comes to the host as the driver's own control. Ends HANDBRAKE: PASS or FAIL.
+## --handbrake-break=drift takes the drift out of the cars (as their files' "drift": false would),
+## so the hold check must go red.
 
 const ROAD_Z := -400.0      # the airport's runway (see tools/flight.gd): wide, flat, nothing to hit
 const RUNWAY_WEST := 1262.0
@@ -56,6 +63,19 @@ func run(m: Node) -> void:
 			"%s: stays on its wheels (up %.2f, %.2f)" % [id, drift["up"], turn["up"]])
 		_verdict(straight["slowed"] > 4.0 and straight["yaw"] < 20.0,
 			"%s: the handbrake alone, wheel straight, slows it (%.1f m/s in 1.5 s) and it keeps pointing the same way (%.1f degrees)" % [id, straight["slowed"], straight["yaw"]])
+		var hold: Dictionary = await _hold(id, true, RUNWAY_WEST + 580.0)
+		var spin: Dictionary = await _hold(id, false, RUNWAY_WEST + 760.0)
+		if hold.is_empty() or spin.is_empty():
+			_verdict(false, "%s: could be spawned and drifted twice" % id)
+			continue
+		print("HANDBRAKE %s hold: %s" % [id, hold])
+		print("HANDBRAKE %s spin: %s" % [id, spin])
+		_verdict(hold["v0"] > 16.0 and spin["v0"] > 16.0,
+			"%s got up to 60 km/h for the drifts (%.1f, %.1f m/s)" % [id, hold["v0"], spin["v0"]])
+		_verdict(hold["at90"] > 5.0 and hold["most"] < 180.0 and hold["slip"] < 60.0 and hold["up"] > 0.7,
+			"%s: handbrake held with counter-steer, it slides round through 90 degrees (still at %.1f m/s there) and does not spin past 180, the tail held under 60 degrees out (at most %.0f degrees, the tail at most %.0f out, up %.2f)" % [id, hold["at90"], hold["most"], hold["slip"], hold["up"]])
+		_verdict(spin["most"] > 180.0 and spin["up"] > 0.7,
+			"%s: handbrake held with the wheel hard into the turn, it spins past 180 (%.0f degrees, up %.2f)" % [id, spin["most"], spin["up"]])
 	# Vehicles with no handbrake: Space is their brakes.
 	for id: String in ["base:plane", "base:tank"]:
 		if Mods.defs.has(id):
@@ -127,6 +147,62 @@ func _try(id: String, how: String, from_x: float) -> Dictionary:
 			w += get_physics_process_delta_time()
 		out["after_grip"] = rear.wheel_friction_slip
 		out["after_seen"] = car.hand_seen
+	await _leave(car)
+	return out
+
+
+## A held drift: up to 60 km/h, then the wheel hard over and the handbrake held until the
+## heading has turned 20 degrees; then, if `counter`, the wheel against the slide (as far as the
+## tail is out, all of it at 35 degrees) on part throttle, else the wheel kept hard over. The
+## handbrake is held all the while. Says how far the heading turned (at most) and how fast the
+## car still went when it passed 90 degrees.
+func _hold(id: String, counter: bool, from_x: float) -> Dictionary:
+	var me: Node3D = main.local_player()
+	var car: Node3D = await _spawn(id, Vector3(from_x, 0.6, ROAD_Z))
+	if car == null:
+		return {}
+	if "--handbrake-break=drift" in OS.get_cmdline_user_args():
+		car.handbrake["drift"] = {}       # (a fault on purpose, for tools/check.py --break: the drift as before item 226)
+	var t := 0.0
+	while car.linear_velocity.length() < 16.8 and t < 15.0:
+		me.auto_drive = Vector3(1, _straight(car), 0)
+		me.auto_hand = 0.0
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	var out := {"v0": car.linear_velocity.length(), "most": 0.0, "slip": 0.0, "at90": 0.0, "up": 1.0, "end_v": 0.0, "end_turned": 0.0}
+	var last := _heading(car)
+	var turned := 0.0
+	var side := 0.0           # which way the tail went out (the sign of the slip once the 20 degrees are turned)
+	t = 0.0
+	while t < 4.0:
+		var v: Vector3 = car.linear_velocity * Vector3(1, 0, 1)
+		var fwd: Vector3 = car.global_basis.z * Vector3(1, 0, 1)
+		var slip := v.signed_angle_to(fwd, Vector3.UP) if v.length() > 1.0 else 0.0
+		var steer := STEER * 2.0
+		var gas := 0.0
+		if absf(turned) > deg_to_rad(20.0) and side == 0.0:
+			side = signf(slip)
+		if side != 0.0:
+			gas = 0.5
+			if counter:
+				steer = -STEER * 2.0 * clampf(slip * side / deg_to_rad(35.0), -1.0, 1.0)
+		me.auto_drive = Vector3(gas, steer, 0)
+		me.auto_hand = 1.0
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var h := _heading(car)
+		turned += wrapf(h - last, -PI, PI)
+		last = h
+		out["drifted"] = out.get("drifted", false) or car.drifting
+		out["end_slip"] = rad_to_deg(absf(slip))
+		out["most"] = maxf(out["most"], rad_to_deg(absf(turned)))
+		if v.length() > 2.0:
+			out["slip"] = maxf(out["slip"], rad_to_deg(absf(slip)))
+		if out["at90"] == 0.0 and absf(turned) >= PI * 0.5:
+			out["at90"] = v.length()
+		out["up"] = minf(out["up"], car.global_basis.y.y)
+	out["end_v"] = (car.linear_velocity * Vector3(1, 0, 1)).length()
+	out["end_turned"] = rad_to_deg(turned)
 	await _leave(car)
 	return out
 

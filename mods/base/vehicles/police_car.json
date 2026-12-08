@@ -10,6 +10,7 @@
   "center_of_mass": [0, 0.15, 0],
   "engine_force": 3600,
   "brake": 45,
+  "handbrake": {"drift": {"angle": 60, "catch": 9, "carry": 0.85, "scrub": 3}},
   "max_steer": 0.5,
   "grip": 2.8,
   "body": [
