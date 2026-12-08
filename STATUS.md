@@ -1,4 +1,4 @@
-Written 2026-12-08 11:05 by `tools/manage.py` from `origin/main` (4f3eb88), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 11:15 by `tools/manage.py` from `origin/main` (84ad1f5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-08 11:05 by `tools/manage.py` from `origin/main` (4f3eb88), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `sweep_selftest` went red at Iteration 457 ...
-- **Mac 2**: **idle 19 min** · idle since 10:45 (its last session ended)
-- **Mac 3**: **idle 24 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 54 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 60 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 150 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 29 min** · idle since 10:45 (its last session ended)
+- **Mac 3**: **idle 34 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 64 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 70 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 160 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: the old city in its quarry stone (civic buildings, the ...
-- **PC 2**: **idle 122 min** · idle since 09:03 (heartbeat 10:56)
+- **PC 2**: **idle 132 min** · idle since 09:03 (heartbeat 11:07)
 
 **Next for the Mac:** [vera] Check Iteration 476 (2026-12-08 10: 44): Oxgate's people: graziers and de · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac:  · [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery · [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the
 
@@ -253,9 +253,6 @@ Written 2026-12-08 11:05 by `tools/manage.py` from `origin/main` (4f3eb88), the 
 - 11:41 · Iteration 347 (2026-12-07 11:41): a day in the town, in an hour: sixty game days in Staneh · the Mac (builder, the sweep covers it)
 - 11:31 · Iteration 346 (2026-12-07 11:29): the police one star to five in the city and in Staneholl · the Mac (builder) · Vera: PASS
 - 11:28 · Windows 122 (2026-12-07 11:27): people's clothes by place and hour, in data, with the code · the PC (builder) · Vera: PASS
-- 11:12 · Windows 121 (2026-12-07 11:10): the quarry's machines get their moving parts, named for th · the PC (builder) · Vera: PASS
-- 11:09 · Iteration 345 (2026-12-07 11:09): fists, a bat and a knife against the bar: the people you · the Mac (builder) · Vera: PASS
-- 11:05 · Iteration 344 (2026-12-07 11:01): the metro's platforms speak in words and chimes: a train · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -283,20 +280,20 @@ Written 2026-12-08 11:05 by `tools/manage.py` from `origin/main` (4f3eb88), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 10:45", "rate": 0.0578, "share": 13.11, "source": "measured from 219 readings", "spent": 9.0, "usd_today": 150.64, "week": 34.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:54)
+## Process (today since 00:00, measured to the newest commit, 11:05)
 
-- **Mac**: 318 min idle with an item it may take in the queue, of 655 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 59 min idle with an item it may take in the queue, of 655 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 655 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 655 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 655 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 655 min watched (longest 119 min, from 05:52)
+- **Mac**: 329 min idle with an item it may take in the queue, of 666 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 59 min idle with an item it may take in the queue, of 666 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 666 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 666 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 666 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 666 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 125 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 128 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 659 min unclaimed, **655 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 659 min unclaimed, **655 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 385 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 669 min unclaimed, **666 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 669 min unclaimed, **666 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 395 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -344,8 +341,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 345 (2026-12-07 11: `tools/handplay.gd` H2, a guest's view: after the guest's three clicks the host waits for the person to be up again, has them block a blow from in front, and tells the guest.
-- Windows 121 (2026-12-07 11: a `Model` child would stand still where the stand-in moves, so it is left for when the lever can throw a model's handle (a small change in the Mac's `sluice.gd`: find `Model/Handle`).
 - Windows 123 (2026-12-07 11: Headless the whole map has 6 labels: its sheet is smaller, so the Old Hole's name waits for a closer view, as it should.
 - Windows 124 (2026-12-07 11: **Wipers**: no car model has the `wiper_l` and `wiper_r` parts that `core/vehi ... That is left for an item of its own.
 - Iteration 362 (2026-12-07 14: At each shelter it pulls in, opens its doors for at least five seconds, lets people off, waits for the people at the stop to walk to the door and get on, and carries on.
