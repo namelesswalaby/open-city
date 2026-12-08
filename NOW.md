@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 306: a shader leaks at exit since Windows 170 · the run-time material that leaks (map/blocks code, shaders) · since 2026-12-08 15:36
 - Mac 2 · item 291: From the air, cars still vanish in view, and some are drawn as a cloud of dots (walaby, 2026-12-08, ... · the files its item names · since 2026-12-08 15:27
 
 ## Queue for the Mac (Claudia), in order
@@ -180,7 +181,6 @@ Held, half done (Windows 158, 2026-12-08 05:10: the 1968 ring is built behind `p
 
 
 
-306. [bea] **A shader leaks at exit since Windows 170** (Bea on the Mac, 14:41, and Vera, 15:25: the load check prints `1 RID allocations of type ...DummyShader... were leaked at exit`, with or without the Mac's commits; first seen at Windows 170, the Circle park). The load check must end with no ERROR. Find the material or shader made at run time and not freed (the fountain's water, the paths, the shop fronts are the first suspects: `git show 1a243da1 --stat`), free it or make it a resource, and run the load check to show the line gone.
 
 
 296. [bea] **The look against the remasters' mistakes: weather, distance, skin and glass** (walaby, 2026-12-08, sent the words of three videos: two on what went wrong when a PS2-era crime game was ported and remastered, one on how a later one changed in development; we take the lessons, nothing of theirs, and name no game, studio or person in any file.) Judge each in pictures on the PC and mend what falls short: (1) **each weather looks its own** (`mods/base/weather/states.json` has clear, overcast, drizzle, rain, storm, fog): overcast dull and darker, not only more cloud; rain with splashes that differ on a car from the road, its streaks falling the same way whatever the camera does; lightning in the sky, not a flicker of the ground; fog thick and white, by day and night, not only a shorter draw; add heat shimmer on a hot clear afternoon and a rainbow when rain stops by itself, if cheap; a tint by district in data (the city, the towns, the fields) so places do not all look alike; (2) **distance**: a haze that grows with distance, so from the helicopter the city looks big and the far stand-ins and swaps are hidden (a remaster drew everything to the edge and the map looked small and empty), and a map edge with no wall or square end; (3) **people's skin** matte, its colour steady through all 24 hours (a remaster made skin waxy and turned it yellow at midnight); (4) **glass and reflections**: a gun seen through a car window, a muzzle flash not mirrored in every window around, thin wires and pylons not flickering as the camera moves (item 282 adds wires), shadows moving smoothly rather than in steps. Frames no worse; what is in data stays in data.
