@@ -42,7 +42,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 205: Metro seats are seats: you sit on a moving train, and riders board and find one (walaby, playing, 20 ... · the files its item names · since 2026-12-07 19:31
 - PC 2 · pool P96: Lit windows across the city at night (the seed, 19:39). From three high places at 23:00: how many wi ... · the files its item names · since 2026-12-07 19:39
 - Mac 4 · item 216: Text too small to read, and the window starts small (a playtester on a TV-sized screen, 2026-12-07 e ... · the files its item names · since 2026-12-07 19:42
-- Mac 5 · pool P97: Mod hour: a new weapon from the README alone (the seed, 19:46). As a new modder: a weapon mod with i ... · the files its item names · since 2026-12-07 19:47
 
 ## Queue for the Mac (Claudia), in order
 
