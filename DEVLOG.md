@@ -55583,6 +55583,7 @@ Item 273. At 08:51 the PC's watcher stopped ("STOP: cannot fast-forward"), as th
 - 2026-12-08, morning: "could we do like a 3m type brand in the world, maybe there's a megacorp called Megacorp and their logo is an M inside of a circle"; then, asked where it shows first, "I think maybe there's a big retail store thats like mega mart or something, maybe they have a big tower downtown and a lot of people work there". (PC item 271, Mac item 272.)
 
 - 2026-12-08, morning: "well we did custom assets for the mill and staneshollow, so the city is just another like that but bigger. maybe it helps if we build out the areas around the city first where its not so dense" (PC item 274, ahead of Megacorp.)
+- 2026-12-08, morning, correcting that: "no what I was saying is that maybe we should build out the towns outside of the ring road more. they 1) wont be as dense in population and 2) will allow us to develop the style of the people who settled in those area" (PC item 274, rewritten.)
 
 ## Questions for walaby
 
