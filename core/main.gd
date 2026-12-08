@@ -1318,6 +1318,10 @@ func _ready() -> void:
 			var puller: Node = load("res://tools/handbrake.gd").new()
 			add_child(puller)
 			puller.run(self)
+		elif arg == "--livery" or arg == "--livery=guest":        # test: a company's livery on a van, the same on a guest (see tools/livery.gd; item 278)
+			var dresser: Node = load("res://tools/livery.gd").new()
+			add_child(dresser)
+			dresser.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--wheelie" or arg == "--wheelie=guest":      # test: a bike's wheelie key and its eased lean, and a guest's wheelie (see tools/wheelie.gd)
 			Net.no_capture = true
 			var lifter: Node = load("res://tools/wheelie.gd").new()

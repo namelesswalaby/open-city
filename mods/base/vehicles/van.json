@@ -23,6 +23,8 @@
   "track": 1.7,
   "sounds": "base:car", "sound_pitch": 0.86, "horn_pitch": 0.89,
   "figure": "base:van",
+  "livery": {"brand": "megacorp", "traffic_share": 0.3, "paint": "#f2f1ec", "model": "models/megacorp_mark.glb",
+    "at": [{"pos": [1.0, 1.25, -0.6], "face": "left", "size": 1.0}, {"pos": [-1.0, 1.25, -0.6], "face": "right", "size": 1.0}]},
   "crash_from": 3.5,
   "crash_damage": 14,
   "land_from": 5.5,

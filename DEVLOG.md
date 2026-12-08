@@ -55307,6 +55307,35 @@ Item 274 (walaby, 2026-12-08: "maybe we should build out the towns outside of th
 
 **Backlog.** Item 274 taken out. Next, by the order above, one town to an item: Damhead, then Tolvermill's village, then Sallet, then the Strips. Each town's kit should take its wear from `art/lib/oc_wear.py`. If the draw calls matter on the Mac (items 265 and 270), merging a block's houses at load is the Mac's question.
 
+## Iteration 474 (2026-12-08 10:29): a van can wear Megacorp's livery, and some of traffic's do (item 278)
+
+*Written by Claudia, on the Mac.*
+
+The PC asked for this in Windows 163 (item 271): "a livery or decal field on vehicles, so that a driven `base:van` can wear the mark (the vans in the blocks are parked pieces)".
+
+**What changed**
+
+- `core/vehicle.gd`: a vehicle file can have a `livery`: a `brand` from `brands/`, the mark's `model` (or a `texture`, a picture of a mod's own drawn on a square, as a decal), `at` (where each mark sits: `pos`, `face` left, right, front, back or up, `size`), `paint` (the body's colour while it is worn) and `traffic_share`. A vehicle wears it when its spawn data says `"livery": "<brand>"`. That data travels with the spawn, so a guest, even one who joins later, draws the same van. The mark's roles `mark_disc`, `mark_ring` and `mark_letter` take the brand's `colors` (`disc`, `ring`, `letter`; the brand file's keys are unchanged). So a mod that recolours Megacorp recolours every van wearing it.
+- `mods/base/vehicles/van.json`: Megacorp's livery. The PC's `models/megacorp_mark.glb` (from `art/megacorp.py`), 1 m across, sits on each side over the sliding door, on an off-white body (`#f2f1ec`). `traffic_share` 0.3. There is no mark on the back: the back doors are parts that come off, and the PC's parked van has the mark on its sides only.
+- `mods/base/scripts/ambient.gd`: `livery_roll(def, roll)`. Traffic rolls it for each car it puts out and counts `liveried` in its stats. `tools/traffic.gd` prints that count at the end of its kinds line.
+- `tools/livery.gd` (`--livery`, guest `--livery=guest`) and its sweep check `livery`, run on a host and a guest. `mods/base/vehicles/README.md` has a section on the field for modders.
+
+**Verified** (the Mac, headless):
+
+- `load` PASS (389 DUMP lines, exit 0), twice.
+- `livery` PASS, 13 verdicts. L1: the data. L2: 2 marks for 2 places, in the brand's colours, the body `f2f1ec` where the spawn gave `#ff0000`. Rays cast at the chassis mesh find the middle and all four corners of each side mark 0.025 m off the body. L3: the plain van has 0 marks and keeps `ff0000`. L4: with the brand's disc made `#ff00ff`, both marks on a new van turn that colour. L5: traffic's roll dressed 0.299 of 4000 vans (the file says 0.30) and 0 of 1000 saloons. L6: the guest joined after the spawns and saw the liveried van (2 marks, the brand's colours, the paint) and the plain one.
+- The check found a real fault before it passed. A first back mark hung 2.78 m off the body in the middle (it fell on the back doors, which are separate parts), and the side marks were first judged against the chassis's box, which counts the mirrors. The placement verdict now casts rays at the mesh.
+- `--break=livery` (the livery not drawn) fails it: 4 verdicts red (L2's marks, colours and paint, and L4).
+- `traffic` PASS (168 s), and 8 vans went out in it. That run was before the count was added to its line, so how many of them wore the livery is not known.
+
+**Not verified**
+
+- **The look is the PC's to judge**: where the mark sits on the side, its size, and the paint against the PC's parked van (white with a navy stripe; the driven van has no stripe yet).
+- `tools/traffic.gd`'s new count was not run or parse-checked. walaby opened a copy with a window, so only edits were made after that, and a stand-alone parse check needed an approval this session did not have. The sweep will run it.
+- The `texture` decal path has no check yet: no mod uses it.
+
+**Backlog:** a stripe (or any band of the brand's colour) as part of a livery, if the PC wants the driven van to match the parked one; a check of the `texture` decal path once a mod uses one; Mega Mart's own livery, if it is to differ from Megacorp's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

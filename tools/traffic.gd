@@ -140,7 +140,7 @@ func run(m: Node) -> void:
 	print("TRAFFIC turning across oncoming traffic: %d turns, %d waited for something, %d ran out of patience and went" % [st["across"], st["across_waited"], st["across_went_anyway"]])
 	print("TRAFFIC crashes: traffic into traffic %d %s; traffic into anything else %d %s" % [
 		hits_traffic.size(), str(hits_traffic.slice(0, 6)) if not hits_traffic.is_empty() else "", hits_other.size(), str(hits_other.slice(0, 6)) if not hits_other.is_empty() else ""])
-	print("TRAFFIC backed up and went round %d times; given up on %d; drivers sent out: %s; kinds: %s" % [st["went_round"], st["gave_up"], st["drivers"], st.get("car_kinds", {})])
+	print("TRAFFIC backed up and went round %d times; given up on %d; drivers sent out: %s; kinds: %s; in a company's livery: %d" % [st["went_round"], st["gave_up"], st["drivers"], st.get("car_kinds", {}), int(st.get("liveried", 0))])
 	print("TRAFFIC went round a wreck or a car left standing %d times (waited for the way to clear %d)" % [int(st.get("wreck_round", 0)), int(st.get("wreck_waited", 0))])
 	var crossings: int = st["stops"] + st["rolled"]
 	_say(seen.size() >= 6, "there is traffic to watch (%d cars)" % seen.size())

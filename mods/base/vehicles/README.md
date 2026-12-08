@@ -54,6 +54,17 @@ base game's, written with its mod's id first: `"model": "base:models/driver.glb"
 this, so it needs no model of its own). `"seat"`: keep the copied car's for its figure. No `"driver"`
 section: nobody is shown driving it.
 
+## A company's livery
+
+`"livery": {"brand": "megacorp", "traffic_share": 0.3, "paint": "#f2f1ec", "model":
+"models/megacorp_mark.glb", "at": [{"pos": [1.0, 1.25, -0.6], "face": "left", "size": 1.0}]}` puts a
+brand's mark (`brands/`) on the body where `at` says (+X is the vehicle's left; `face` is left, right,
+front, back or up), in the brand's colours, and paints the body `paint`. `"texture":
+"textures/x.png"` in place of `model` draws a picture of your own there, as a decal. `traffic_share`
+is how many of traffic's vehicles of this kind wear it; a spawn of your own wears it with
+`"livery": "megacorp"` in its data. The base game's van does (`van.json`; `core/vehicle.gd`,
+"A livery").
+
 ## Its sounds
 
 `"sounds": "base:car"` uses the base game's engine, tyres, horn and crashes; `"sound_pitch"` and

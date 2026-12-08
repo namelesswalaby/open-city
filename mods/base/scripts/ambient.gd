@@ -557,6 +557,10 @@ func _keep_population(main: Node) -> void:
 			var spec := {"id": PATROL_CAR if patrol else _pick_kind(car_kinds), "xform": xform, "transient": true, "fade_in": float(reach["fade_in"])}
 			if not patrol:
 				spec["color"] = colour
+				var brand := livery_roll(Mods.defs[spec["id"]], randf())      # some vans in a company's livery (item 278)
+				if brand != "":
+					spec["livery"] = brand
+					stats["liveried"] = int(stats.get("liveried", 0)) + 1
 			var node: Node = main.spawn_entity(spec)
 			if node and patrol:
 				node.set_meta("patrol", true)
@@ -2010,6 +2014,16 @@ func _pick_kind(kinds: Array) -> String:
 		if roll <= 0.0:
 			return id
 	return kinds[-1]
+
+
+## The brand whose livery a traffic vehicle of this kind wears, for a roll from 0 to 1: its file's
+## "livery" "brand" when the roll is under the livery's "traffic_share" (0 if it does not say), else ""
+## (core/vehicle.gd, "A livery", item 278).
+static func livery_roll(def: Dictionary, roll: float) -> String:
+	var liv = def.get("livery")
+	if not (liv is Dictionary) or str(liv.get("brand", "")) == "":
+		return ""
+	return str(liv["brand"]) if roll < clampf(float(liv.get("traffic_share", 0.0)), 0.0, 1.0) else ""
 
 
 ## Which kind of person on foot to put out, from `share` (0 to 1): each kind in npcs/ takes its

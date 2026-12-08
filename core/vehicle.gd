@@ -101,6 +101,24 @@ extends VehicleBody3D
 ## Things the host's car shoves aside (people, light props) the guest's copy drives
 ## through; the host's answer then slows it as much as the shove really did.
 ## Net.predict = false switches this off (the old way), for comparing.
+##
+## A livery (item 278): a company's mark worn on the body. A vehicle file can say how it looks:
+##     "livery": { "brand": "megacorp", "traffic_share": 0.3, "paint": "#f2f1ec",
+##                 "model": "models/megacorp_mark.glb",
+##                 "at": [ {"pos": [1.0, 1.25, -0.55], "face": "left", "size": 1.0}, ... ] }
+##   brand    a brand of brands/ (core/brands.gd): the mark's roles "mark_disc", "mark_ring",
+##            "mark_letter" take that brand's colours "disc", "ring", "letter", so a mod that
+##            recolours the brand recolours every van wearing it
+##   model    the mark, a model in this mod or another ("base:models/..."): its face towards +Z, its
+##            middle 0.5 of its size up from its zero (art/megacorp.py's megacorp_mark, 1 m across).
+##            Or "texture": a picture in the mod ("textures/x.png"), drawn on a square, for a decal.
+##   at       where each mark sits, in the vehicle's own space (+X its left): "pos" the mark's middle,
+##            "face" which way it looks (left, right, front, back, up), "size" how wide, m
+##   paint    the body's colour when the livery is worn (else the colour it was given)
+##   traffic_share  how many of traffic's vehicles of this kind wear it (0 to 1; 0 if not given)
+## Wearing it is the spawn's: its data "livery": the brand's id (traffic rolls the share,
+## mods/base/scripts/ambient.gd livery_roll). The data travels with the spawn, so every machine
+## draws the same vehicle the same way.
 
 const NetBody := preload("res://core/net_body.gd")
 const Look := preload("res://core/look.gd")
@@ -111,6 +129,7 @@ const Controls := preload("res://core/controls.gd")
 const Buoyancy := preload("res://core/buoyancy.gd")
 const Weather := preload("res://core/weather.gd")
 const CarLights := preload("res://core/car_lights.gd")
+const Brands := preload("res://core/brands.gd")
 
 var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
@@ -380,6 +399,9 @@ var _head_part: Node3D
 var _arms: Array = []             # one per arm the model has: see _show_driver
 var arm_spare := 9.0              # tests: the least reach an arm has had to spare, m (below 0: a hand it could not get to)
 var _mod_dir := ""
+var livery := ""                  # the brand whose livery this one wears ("": none); the same on every machine
+var livery_marks: Array = []      # the marks drawn, one Node3D each (tools/livery.gd reads them)
+static var livery_off := false    # tests only: --livery-break=draw (a livery asked for is not drawn)
 var _pick := 0                    # a number that is the same for this vehicle on every machine
 
 # --- a guest driving (see "Who moves it" above) ---
@@ -550,6 +572,10 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var made_at: Vector3 = data.get("xform", Transform3D.IDENTITY).origin
 	_pick = absi(int(made_at.x * 7.0 + made_at.z * 13.0))
 	var color := Color.from_string(str(data.get("color", def.get("color", "#a02c2c"))), Color.RED)
+	var liv: Dictionary = def.get("livery", {}) if def.get("livery") is Dictionary else {}
+	if not liv.is_empty() and not livery_off and str(data.get("livery", "")) != "" and str(data["livery"]) == str(liv.get("brand", "")):
+		livery = str(data["livery"])
+		color = Color.from_string(str(liv.get("paint", "")), color)
 	body_size = _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
 	var cabin_size := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
 	var roof_color := Color.from_string(str(def.get("roof_color", def.get("cabin_color", ""))), color)
@@ -567,6 +593,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	else:
 		figure.free()
 		figure = null
+	if livery != "":
+		_wear_livery(liv)
 	# "body_at": how high the underside of the body box is (0.25, a car's sill). An aircraft's
 	# belly is higher than that, and a box that long and that low stops it lifting its nose.
 	var body_at := float(def.get("body_at", 0.25))
@@ -800,6 +828,51 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		shared.append(".:shots")
 	nb.attach(self, shared)
 	nb.prime()
+
+
+## Draw the livery's marks (see "A livery" above), in its brand's colours.
+func _wear_livery(liv: Dictionary) -> void:
+	var colors: Dictionary = {}
+	var brand_colors: Dictionary = Brands.brand(livery).get("colors", {})
+	for key in brand_colors:
+		colors["mark_" + str(key)] = Color.from_string(str(brand_colors[key]), Color.GRAY)
+	var faces := {"left": Vector3.RIGHT, "right": Vector3.LEFT, "front": Vector3.BACK, "back": Vector3.FORWARD, "up": Vector3.UP}
+	var picture: Texture2D = null
+	if liv.get("texture") is String:
+		var img := Image.load_from_file(Mods.model_path(_mod_dir, str(liv["texture"])))
+		if img != null and not img.is_empty():
+			picture = ImageTexture.create_from_image(img)
+	for spot in liv.get("at", []):
+		if not (spot is Dictionary):
+			continue
+		var mark: Node3D = null
+		if picture != null:
+			var quad := MeshInstance3D.new()
+			var q := QuadMesh.new()
+			q.size = Vector2.ONE
+			q.center_offset = Vector3(0, 0.5, 0.01)
+			quad.mesh = q
+			var m := StandardMaterial3D.new()
+			m.albedo_texture = picture
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			quad.material_override = m
+			mark = quad
+		elif liv.get("model") is String:
+			mark = Mods.model(Mods.model_path(_mod_dir, str(liv["model"])))
+			if mark != null:
+				Look.convert(mark, colors, true)
+		if mark == null:
+			continue
+		var n: Vector3 = faces.get(str(spot.get("face", "left")), Vector3.RIGHT)
+		var size := float(spot.get("size", 1.0))
+		var holder := Node3D.new()
+		holder.name = "Livery%d" % livery_marks.size()
+		var up := Vector3.FORWARD if absf(n.y) > 0.9 else Vector3.UP
+		holder.transform = Transform3D(Basis.looking_at(-n, up).scaled(Vector3.ONE * size), _v3(spot.get("pos"), Vector3.ZERO))
+		mark.position = Vector3(0, -0.5, 0)
+		holder.add_child(mark)
+		add_child(holder)
+		livery_marks.append(holder)
 
 
 func _ready() -> void:
