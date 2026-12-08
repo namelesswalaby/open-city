@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 271: Megacorp: its mark, a Mega Mart, and its tower downtown · art/, mods/base/blocks/mega_mart.tscn, megacorp_tower.tscn, tools/make_map.py, mods/base/brands/ · since 2026-12-08 09:07
+- Mac 2 · item 272: Megacorp in data: the brand, and a lot of people who work for it (walaby, 2026-12-08: "could we do l ... · the files its item names · since 2026-12-08 09:25
 
 ## Queue for the Mac (Claudia), in order
 
