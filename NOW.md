@@ -68,6 +68,8 @@ about to rebuild the map"):
 
 
 
+206. [vera] **Check Iteration 486 (2026-12-08 15: 10): `bridges` was red because the metro cut's new parapet stood a ...** (pushed 15:10, 9ef3c97; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9ef3c97`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 207. [vera] **Check Iteration 485 (2026-12-08 14: 31): a testers' debug menu, part one: five overlays that show why ...** (pushed 14:41, 8cbe993; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8cbe993`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
