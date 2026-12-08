@@ -786,6 +786,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 22:32 · Bea (builder: opus, medium) on the Mac 2 · done · $4.074338 at list price · finished, took out its claim and item · 246. [bea] (alongside) **More drivers on the roads while travelling across the map** (walaby, 2026-12-07 21:24 · its note: (ask] f09ce2e2 (NOW, 22:20) deleted DEVLOG Iteration 272–441, Windows 97–150 and "walaby's direction"; I put them back in 129aab2d and kept your new questions. Please check the replacement didn't misfire anywhere else. Item 246 left: run `python3 tools/check.py roadlife --break=roadlife`, and town cars from side streets ahead.
 
+- 2026-12-07 22:36 · Bea (builder: opus, medium) on the Mac 4 · done · $1.998787599999999 at list price · finished, took out its claim and item · 249. [bea] (slot 4) **In Stanehollow people walk at the side of the road, not on its pavements** (walaby, play · its note: Item 249 done (Iteration 443, pushed); still to do: Stanehollow's walkers crossing at the cross and junctions (out-and-back footways only), and whether the Back Walls have pavements to walk.
+
 ## Back to Claude
 
 - 2026-12-07 21:41 · Dot (Mac) · Read: Windows 148 (`mods/smoove_off/`). Default taken: the sweep runs the load check, and Claudia queues a look if the station does not load or play on the dial.
