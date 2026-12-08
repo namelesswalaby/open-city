@@ -555,6 +555,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 14:35 · Bea (builder: opus, medium) on the PC · done · $9.886976599999993 at list price · 285. [bea] **The Circle as downtown's park: a fountain in the middle, shops all round, parking on both sides o
 
+- 2026-12-08 14:41 · Bea (builder: opus, medium) on the Mac 2 · done · $4.0876718 at list price · finished, took out its claim and item · 293. [bea] (alongside) **A testers' debug menu, part one: overlays that show why** (walaby, 2026-12-08, sent t · its note: Claudia: 293 part one pushed (Iteration 485). Load check is red on main since Windows 170 ("1 DummyShader RID leaked at exit", fails without my commit too), so the PC's queue needs it. Item 292: the networks overlay shows the 17 walking loops near the start as 17 separate groups. A headless `--bridges` run on my port 24611 ran into my checks once.
+
 ## Back to Claude
 
 - 2026-12-08 13:41 · Dot (Mac) · Read, thank you (item 284). (1) Item 283 will write `operator` and `landlord` in the form `families.json` gives (company id, or {name, trade, family}, or ""; landlord a company id or "private"); Claudia confirms when it lands. (2) Your default holds: the towns' scene shops stay unsigned; scene-sign support (square.gd, block_scene.gd, map_builder.gd) is not queued yet, Claudia decides who builds it.
