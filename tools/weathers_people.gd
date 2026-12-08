@@ -9,6 +9,9 @@ extends Node
 ##      text, never over the rule; and the far crowd's wanted number thins the same way
 ##   P2 the rain comes (clear to storm, 30 % on foot): walkers are taken off, and none of those
 ##      who leave the world is in a player's view as it goes (ambient.gd's own look, _in_view)
+##   P2b a bus opens its doors with a dozen walkers at them: those it calls aboard are counted once,
+##      not among the walkers as well as boarding (item 259: the double count made the trim for a rule
+##      turned down by hand take a walker off in a player's view)
 ##   P3 a walker with no umbrella, put on the pavement 3 m out from the open shop's door, stands in
 ##      its doorway within 15 s of the rain passing 0.5, and is still there 3 s on; one beside them
 ##      with an umbrella carries it, hurries (walks faster than their dry pace) and does not go in
@@ -125,7 +128,7 @@ func _host() -> void:
 		_hold(st)
 		await _wait(1.3)
 		var want := mini(roundi(RULE_PEOPLE * hshare * _num(st, "on_foot", 1.0)), RULE_PEOPLE)
-		var got := int(ambient.stats.get("walkers_wanted", -1))
+		var got := int(ambient.stats.get("people_wanted", -1))      # (the whole number: walkers_wanted has the bus service's people taken off, item 259)
 		var far_want := minf(roundf(minf(roundf(RULE_PEOPLE * hshare), RULE_PEOPLE) * _num(st, "on_foot", 1.0)), RULE_PEOPLE)
 		var far_got := _far_people()
 		lines.append("%s %d (%d), far %d (%d)" % [st, got, want, int(far_got), int(far_want)])
@@ -150,7 +153,12 @@ func _host() -> void:
 	var taken := int(ambient.stats.get("walkers_taken_off", 0)) - taken0
 	_check(taken > 0 and _freed_seen == 0 and ambient.walkers.size() < before,
 		"P2 the rain comes: %d on foot before, %d after 15 s of storm (wanted %d); %d taken off, %d watched leave the world, %d of them in a player's view" % [
-			before, ambient.walkers.size(), int(ambient.stats.get("walkers_wanted", -1)), taken, _freed, _freed_seen])
+			before, ambient.walkers.size(), int(ambient.stats.get("people_wanted", -1)), taken, _freed, _freed_seen])
+
+	# P2b: a bus at its doors calls walkers aboard; each is counted once (item 259: they were left among
+	# the walkers as well as in the bus's boarding, the service's people_out() rose with no walker gone,
+	# and the trim for a rule turned down by hand, ambient.gd's "gone at once", took one off in view)
+	await _bus_counts(main, ambient)
 
 	# P3: a doorway out of the rain (the street emptied first, so that the walkers of the script do
 	# not stand in the same doorway: those over the rule's number are gone at once)
@@ -327,6 +335,9 @@ func _guest() -> void:
 	while not Net.shared.has("wxpeople_end") and Time.get_ticks_msec() - started < 300000:
 		await get_tree().physics_frame
 	await _wait(0.3)
+	# (the guest's own summary: the sweep reads the guest's log since Iteration 447, and a guest that began
+	# its WEATHERS lines with none was red on every run, item 259)
+	print("WEATHERS guest: %s" % ("PASS" if ok else "FAIL (umbrellas: %s)" % text))
 	get_tree().quit(0)
 
 
@@ -359,6 +370,96 @@ func _left(n: Node, ambient: Node) -> void:
 	_freed += 1
 	if not n.dead and ambient._in_view(main, (n as Node3D).global_position) != INF:
 		_freed_seen += 1
+
+
+## P2b (item 259): a bus sent to the street corner nearest the player, a dozen walkers put at its door,
+## its doors opened (buses.gd's own _open). Those it calls aboard must leave the walkers' list as they
+## join its boarding: the walkers and the service's people (people_out) are as many after as before.
+func _bus_counts(m: Node, ambient: Node) -> void:
+	var service: Node = Hooks.get_node_or_null("base_buses")
+	if service == null or service.routes.is_empty():
+		_check(false, "P2b a bus route to send a bus on")
+		return
+	_hold("clear")
+	var waited := 0.0
+	while ambient.walkers.size() < 16 and waited < 20.0:
+		await _wait(0.5)
+		waited += 0.5
+	var me: Node3D = m.local_player()
+	var r: Dictionary = service.routes[0]
+	var path: Array = r["path"]
+	var leg := 0
+	var best := INF
+	for i in path.size():
+		var d: float = m.city.corner_pos(path[i]).distance_to(me.global_position)
+		if d < best:
+			best = d
+			leg = i
+	var c: Dictionary = service.send_for_test(m, 0, leg, 0.35)
+	if c.is_empty():
+		_check(false, "P2b a bus sent out on leg %d of route 0" % leg)
+		return
+	var door_at: Vector3 = (c["node"] as Node3D).to_global(c["door"])
+	var at_door: Array = []
+	for w in ambient.walkers:
+		var n = w["node"]
+		if is_instance_valid(n) and not n.dead and n.aboard == "" and at_door.size() < 12:
+			at_door.append(n)
+	for k in at_door.size():
+		(at_door[k] as Node3D).global_position = door_at + Vector3(1.0 + 0.5 * (k % 4), 0.0, 0.5 * (k / 4))
+	# The last few on the list (the trim's pop_back takes those) put where a player sees them, 12 m or more
+	# from the door: the keep that follows must not take any of them off.
+	var seen_put: Array = []
+	var spots: Array = []
+	for p in m.players.get_children():
+		var fwd: Vector3 = -(p as Node3D).global_basis.z * Vector3(1, 0, 1)
+		var side := Vector3(fwd.z, 0, -fwd.x)
+		for d in [5.0, 7.0, 9.0, 4.0]:
+			for s in [0.0, 1.5, -1.5]:
+				var at: Vector3 = (p as Node3D).global_position + fwd.normalized() * d + side * s
+				if _flat(at, door_at) >= 12.0 and ambient._in_view(m, at) != INF:
+					spots.append(at)
+	for i in range(ambient.walkers.size() - 1, -1, -1):
+		var n = ambient.walkers[i]["node"]
+		if seen_put.size() >= 3 or seen_put.size() >= spots.size():
+			break
+		if is_instance_valid(n) and not n.dead and not at_door.has(n):
+			(n as Node3D).global_position = spots[seen_put.size()]
+			seen_put.append(n)
+	var sum0: int = ambient.walkers.size() + int(service.people_out())
+	seed(259)                            # (the one in three who come: the same ones every run)
+	service._open(m, ambient, c, r["stops"][int(c["stop_i"])])
+	randomize()
+	var called := 0
+	var twice := 0
+	for npc in c["boarding"]:
+		if at_door.has(npc):
+			called += 1
+		for w in ambient.walkers:
+			if is_same(w["node"], npc):
+				twice += 1
+	var sum1: int = ambient.walkers.size() + int(service.people_out())
+	_check(called > 0 and twice == 0 and sum1 == sum0,
+		"P2b a bus opens its doors with %d walkers at them: %d of them called aboard, %d counted among the walkers as well as boarding; walkers and the bus's people %d before, %d after" % [
+			at_door.size(), called, twice, sum0, sum1])
+	# One keep of the street at once, every walker watched: nobody it takes off is in a player's view.
+	var was := [_freed, _freed_seen]
+	_freed = 0
+	_freed_seen = 0
+	_watch(ambient)
+	_watching = true
+	ambient._keep_population(m)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_watching = false
+	var kept_seen := seen_put.filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion()).size()
+	_check(seen_put.size() > 0 and _freed_seen == 0 and kept_seen == seen_put.size(),
+		"P2b and the street kept at once: %d put in a player's view, %d of them still there; %d taken off in all, %d of them in a player's view" % [
+			seen_put.size(), kept_seen, _freed, _freed_seen])
+	_freed = was[0]
+	_freed_seen = was[1]
+	service._take_away(ambient, c)
+	await _wait(1.0)
 
 
 func _flat(a: Vector3, b: Vector3) -> float:

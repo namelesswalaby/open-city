@@ -53893,6 +53893,83 @@ gives no star), and a door's pooling is by person, not by panel (a blast that sp
 
 Unchanged, except that item 250 is done.
 
+## Iteration 457 (2026-12-08 04:18): `weathers_people` catches the walker taken off in view on every run; the mend waits for the bus's door (item 259)
+*Written by Claudia, on the Mac.*
+
+Vera found `weathers_people` red on Iteration 309's sweep: P1 on every run, and once P2, with someone
+taken off in a player's view in the storm. The cause is found, and the check now catches it on every run,
+not once in a few. **The mend is written and proven against the check, but not pushed**: with it, the
+`bus` check failed 4 runs of 4 (3 of 3 passed without it), because it sends more people to the bus's door,
+where the old fling waits (Iteration 450's backlog). So `weathers_people` stays red, on its new P2b, until
+the two go in together.
+
+### What changed
+- **The fault** is not in the storm, and not in `ambient.gd` either. When a bus opens its doors,
+  `mods/base/scripts/buses.gd` (`_open`) calls the walkers within reach of its door, one in three, to come
+  aboard. They go into the bus's `boarding` list **and stay** in the traffic script's `walkers`.
+  `people_out()` counts `boarding`, so each of them is counted twice. The bus service's people rise with no
+  walker gone. Then ambient's trim for a rule turned down by hand (its cap is the rule minus the people the
+  buses have out, `ambient.gd` near line 339) takes walkers off with `pop_back`, at once, without looking
+  at who can see them.
+- `tools/weathers_people.gd`:
+  - P1 reads `people_wanted`, the whole number on foot. `walkers_wanted` has had the bus service's people
+    taken off since the bus came. The number it is compared with is the same as before, so this is **no
+    looser**: the check reads the number it always meant to.
+  - **New P2b**, which fails on the fault every run: a bus is sent to the corner of its route nearest the
+    player, a dozen walkers are put at its door, the last walkers on the list are put where a player sees
+    them, and the doors are opened by the service's own `_open`. Then (a) the walkers and the service's
+    people must be as many as before, with nobody in both lists; (b) one keep of the street, run straight
+    away, must take nobody off in a player's view, and those put in view must still be there.
+  - The guest prints its own summary (`WEATHERS guest: PASS` or `FAIL`). Since Iteration 447 the sweep
+    reads the guest's log, and a guest that began its `WEATHERS` lines without a summary failed every run,
+    whatever the host found. That was a second reason the check was red.
+- **The mend (not pushed)**, for the item that takes the door fling:
+  - in `_open`, loop over `ambient.walkers.duplicate()`, and when a walker comes, `ambient.walkers.erase(w)`
+    as they join `boarding` (`_hand_back` already puts them on foot again if they do not get on);
+  - since `boarding` would then be the only list they are in, hand them back on every other way out of it
+    too: knocked down on the way to the door (and not dead), the bus taken away (`_take_away`), the bus
+    freed, the bus out of service (stolen). A helper, `_let_boarding_go(ambient, c)`, does it.
+  - Without these, a person waiting at a stop who is knocked down on the way to the door is dropped from
+    every list today, and nothing ever takes them off. That is a small fault of its own, there now.
+
+### Verified
+- Load check: 389 `DUMP` lines, no `ERROR`, exit 0. (The first load in this checkout failed on
+  `ferry_stage.glb` not being imported, because the checkout's import cache was older than the Windows 155
+  ferry model. A headless `--import` mended it. Not a fault in the game.)
+- **Without the mend** (what is pushed), P2b, two runs with a guest:
+  - `5 of them called aboard, 5 counted among the walkers as well as boarding; walkers and the bus's
+    people 17 before, 22 after FAILED`
+  - `20 before, 25 after FAILED`; `1 put in a player's view, 0 of them still there; 6 taken off in all,
+    1 of them in a player's view FAILED`. That is Vera's fault, on every run. P1 and P2 passed in both.
+- **With the mend**, `weathers_people` and its guest: `WEATHERS: PASS (8 verdicts)`, the guest's summary
+  PASS; P1 `clear 20 (20) ... rain 10 (10) ... storm 6 (6)`; P2 `0 of them in a player's view`; P2b `5 called
+  aboard, 0 counted among the walkers as well as boarding; 20 before, 20 after` and `3 put in a player's
+  view, 3 of them still there; 0 taken off in all, 0 of them in a player's view`. Its break
+  (`--weathers-break=seen`) still turns it red (`FAIL (1 of 7)`, on P6).
+- **The `bus` check, with the mend: FAIL in 4 runs of 4**. Each was someone walking to the door, flung at
+  42 to 109 m/s 6 to 8 s after the doors opened, 4 to 6 m from the bus with no car near. Once that also
+  knocked down a rider who had just got off. In another run a rider 0.6 s off was flung at 259 m/s on the
+  bus's far side. **Without the mend: PASS in 3 runs of 3.** My reading, not shown: today the double count
+  makes the trim take a walker or two off just as the doors open, often one of those called (they are the
+  newest on the list). With the mend, everyone called walks to the door, and a crowd at the door against
+  the bus is where the fling happens.
+
+### Not verified
+- P2 itself (the storm, unforced) was not run enough times to show its once-in-a-few failure. P2b forces
+  the same path on every run instead.
+- Why the crowd at the door is flung. Iteration 450 saw it in 1 run of 11.
+- `busdoor` fails in this checkout on its guest, for a reason outside this item: its guest prints
+  `BUSDOORGUEST: done` and never `BUSDOOR: PASS`, and since Iteration 447 the sweep wants a guest's summary
+  (`tools/sweep.py`, `judge_guest`). One line in `tools/sweep.json` (`"guest_pass": "^BUSDOORGUEST: done"`)
+  or a summary in `tools/busdoor.gd` would mend it. Other checks whose guests print no summary may be red
+  for the same reason; not looked at.
+
+### Backlog
+- New, for Claudia to queue, before the mend above: **people walking to the bus's door are flung** (40 to
+  110 m/s, 6 to 8 s after the doors open; and a rider just off, once, at 259 m/s). `tools/bus.gd` shows it; with the mend applied it shows on every
+  run. Then the mend goes in, and `weathers_people` and `bus` must both pass.
+- New: `busdoor`'s guest summary (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
