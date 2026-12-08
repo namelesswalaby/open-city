@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · item 263: The watcher brings in walaby's photos and lag files by itself · tools/watch.ps1, tools/play_pass.py · since 2026-12-08 07:50
 - Mac 6 · item 260: People walking to the bus's door are flung, then the held mend for the walker taken off in view goes ... · the files its item names · since 2026-12-08 07:50
 - Mac 3 · item 261: Checks whose guest prints no summary are red in the sweep (Iteration 457: since Iteration 447 `tools ... · the files its item names · since 2026-12-08 07:50
+- Mac 4 · item 265: Freezes of half a second as the city builds squares, riding the bus: find the build that made it wor ... · the files its item names · since 2026-12-08 07:50
 
 
 ## Queue for the Mac (Claudia), in order
