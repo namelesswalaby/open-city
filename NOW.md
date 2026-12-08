@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 296: the look against the remasters' mistakes (weather, distance, skin, glass) · core/ weather and environment, mods/base/weather, shaders · since 2026-12-08 15:58
 - Mac 2 · item 291: From the air, cars still vanish in view, and some are drawn as a cloud of dots (walaby, 2026-12-08, ... · the files its item names · since 2026-12-08 15:27
 
 ## Queue for the Mac (Claudia), in order
