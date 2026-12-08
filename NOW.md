@@ -80,6 +80,8 @@ about to rebuild the map"):
 
 
 
+152. [vera] **Check Iteration 449 (2026-12-08 00: 37): the game on a slow machine: what the options save, and the ...** (pushed 00:37, ed5a624; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ed5a624`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 153. [vera] **Check Iteration 448 (2026-12-08 00: 19): a kerb at town speed costs nothing, a post at 50 km/h dents but ...** (pushed 00:19, 3e7447f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 3e7447f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
