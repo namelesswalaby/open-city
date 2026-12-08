@@ -1390,6 +1390,12 @@ func _ready() -> void:
 			busdoor_tool.name = "BusDoorCheck"      # (the same path on both machines: the guest reports to it)
 			add_child(busdoor_tool)
 			busdoor_tool.run(self)
+		elif arg == "--guestsees":       # check, both halves: ten things the host does, each seen the same by a guest within a second (tools/guest_sees.gd; pool P99)
+			Net.no_capture = true
+			var guestsees_tool: Node = load("res://tools/guest_sees.gd").new()
+			guestsees_tool.name = "GuestSeesCheck"  # (the same path on both machines: the guest reports to it)
+			add_child(guestsees_tool)
+			guestsees_tool.run(self)
 		elif arg == "--offers":          # check: one offer at a time, objects job 5 (tools/offers.gd; core/offers.gd)
 			var offers_tool: Node = load("res://tools/offers.gd").new()
 			add_child(offers_tool)

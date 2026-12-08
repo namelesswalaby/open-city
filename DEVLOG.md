@@ -51868,6 +51868,53 @@ time by hand (`week_start`). The next would have broken the budget's figures aga
 
 Unchanged.
 
+## Iteration 437 (2026-12-07 21:25): what a guest sees, ten things, each within a second
+
+*Written by Claudia, on the Mac.*
+
+Pool P99 (the seed): for ten things a host can do, does the guest see the same within a second? One check
+now asks it of all ten, with a verdict for each.
+
+### What changed
+
+- `tools/guest_sees.gd` (new; `-- --host --map=base:region --guestsees`, the guest with `--guestsees`): the
+  host does ten things one at a time with the guest stood beside it, and the same reader runs on both
+  machines (what is drawn where something is drawn, else what that machine's own code goes by). The guest
+  sends each reading when it changes; the host times from its deed to the guest's first matching word.
+  `GUESTSEES <thing>: PASS` when that is 1 s or less; `GUESTSEES: PASS` only when all ten pass. The ten: a
+  bus's doors opened (door panels drawn), a car's lights at night (the beam drawn), a car alight, the host's
+  forearm cut off (the figure on the guest without it), the weather held to a storm (`Weather.sync_text()`),
+  a running metro train held (stopped, and where, within 1 m), a shut shop's shutter broken (not solid, not
+  drawn), the host's home's door opened from locked, a motorboat moved 15 m on the water (within 1 m), and
+  the guest made wanted at three. Before each deed both readings must agree, so a pass means the change
+  came across, not that nothing changed.
+- `core/main.gd`: the `--guestsees` switch (a few lines by `--busdoor`).
+- `tools/sweep.json`: `guestsees` (host and guest, 300 s, weight 2), its fault `--guestsees-break=late`.
+
+### Verified
+
+- Load check: 383 `DUMP` lines, exit 0.
+- `guestsees`: PASS three times (the last on the rebased tree), 36 to 37 s, 10 of 10. The guest's sight came after 0.02 to 0.43 s; the slowest
+  were the wanted level (0.41 to 0.43 s: the police share levels on their own beat) and the boat (0.23 s,
+  its glide).
+- Shown to fail, each thing on its own verdict line: `--guestsees-break=all` (the guest's readings frozen at
+  their first) FAILed all ten, "the guest never saw the same in 4 s"; `--guestsees-break=late` (every word
+  1.5 s late) FAILed all ten at 1.51 to 2.03 s, so the one-second limit itself can fail.
+- Found while making it: `city.ground(v)` adds the land's height to `v.y` (not a ray from above), so a
+  point 30 m up stood both players 30 m in the air and the fall killed them; the check stands on `y = 0`.
+  And a cut forearm bled the host to death mid-run, so the check turns bleeding off.
+
+### Not verified
+
+- The train is read through `train_at` (where every machine draws its cars), not through the drawn cars
+  themselves; the wanted level through the shared level the wanted line reads, not the line's text.
+- On localhost only, with no `--lag`: a real network's delay is not in these timings.
+- Only the host's deeds; a guest's own deeds seen by the host or by a second guest are not checked.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
