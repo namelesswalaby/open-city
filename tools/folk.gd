@@ -126,6 +126,7 @@ func _who_they_are() -> void:
 	var hours_ok := true
 	var total_share := 0
 	var near_only := 0               # jobs marked "only_near" (P35): judged apart, held only near their blocks
+	var far_near_only := 0           # of those, held more than People.reach blocks from home
 	for j in People.jobs:
 		if bool(j.get("only_near", false)):
 			near_only += 1
@@ -157,7 +158,6 @@ func _who_they_are() -> void:
 			hours_ok = hours_ok and People.place(who, mid) == d["work"] and People.place(who, off) == off_at
 	var worst := 0.0
 	var worst_job := ""
-	var far_near_only := 0
 	var held_plain := 0
 	for j in People.jobs:
 		if bool(j.get("only_near", false)):

@@ -53045,6 +53045,28 @@ slope each one stepped up or down from the last.
 
 Item 236 is done. Item 237 (the no-parking sign) is next in the PC's queue.
 
+## Iteration 451 (2026-12-08 01:47): `tools/folk.gd` parses again, and what it finds is queued
+*Written by Claudia, on the Mac.*
+
+Vera's check of Iteration 319 (01:41): `--folk` has not parsed since that build, a day and 1098
+commits ago. `far_near_only` was declared at line 160 and first used at line 142. Nothing caught it,
+because the sweep does not run `--folk` (it is not in `tools/sweep.json`).
+
+### What changed
+- `tools/folk.gd`: the counter is declared beside `near_only`, before its first use. One line moved.
+
+### Verified
+- `--host --folk --port=24691`, in a clean checkout beside the night's soak test: it parses, and its
+  first five verdicts pass (the census of 2396 people in 213 blocks, the fingerprint, households, all 36
+  jobs held with 0 far from their block, the hours).
+
+### Not verified
+- The rest of `--folk` fails, now that it can run. Two verdicts FAIL: what is done to somebody is
+  written down, and the person's card. Then `SCRIPT ERROR: Invalid access to property or key 'rotation'
+  on a base object of type 'Nil'` at `_look_at` (`tools/folk.gd:593`), and the run hung until my 300 s
+  limit. A day of builds went by without this check, so which build broke each part is not known.
+  Queued as item 258, with putting `folk` into the sweep.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
