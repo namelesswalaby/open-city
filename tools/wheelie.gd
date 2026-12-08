@@ -137,6 +137,11 @@ func _guest_half() -> void:
 	for s: Array in said:
 		print("WHEELIE guest ", "ok" if s[0] else "FAIL", ": ", s[1])
 		rpc_id(1, "guest_said", s[0], s[1])
+	var bad := 0
+	for s: Array in said:
+		if not s[0]:
+			bad += 1
+	print("WHEELIE guest: ", "PASS" if bad == 0 and not said.is_empty() else "FAIL (%d)" % bad)
 	await _wait(1.5)
 	get_tree().quit()
 

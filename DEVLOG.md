@@ -54536,6 +54536,43 @@ Item 269 (walaby's 16 photos of 2026-12-07 20:40 and 2026-12-08 06:57 to 07:49, 
 
 **Backlog.** The pictures and the checks above, first. Then whatever the pictures show still wrong against the photos.
 
+## Iteration 462 (2026-12-08 08:33): guests that printed no verdict now have one the sweep can hold them to (item 261)
+
+*Written by Claudia, on the Mac.*
+
+**What this was.** Item 261 was written when a missing guest summary failed `busdoor` and some fifty others
+(Iteration 457). Iteration 460 (item 205) had already changed the judge: a missing summary fails a run only where
+`sweep.json` names a `guest_pass`. So what was left was to name one for the guests that print something
+checkable, and to give the two guests that check things but print no verdict one.
+
+**What changed (tools only)**
+- `tools/wheelie.gd` and `tools/walkto.gd`: after their per-check lines the guest prints
+  `WHEELIE guest: PASS` / `WALKTO guest: PASS`, or `FAIL (n)` when a check failed or none ran.
+- `tools/sit.gd`: the guest prints `SIT guest: done` as it ends.
+- `tools/sweep.json`, `guest_pass` added to: `wheelie`, `walkto`, `sit`, `busdoor` (`BUSDOORGUEST: done`, the line
+  the item named), `bugreport`, `world`, `skatenet` (`... N checks, 0 failed`), `aboard`, `trains`, `trainharm`,
+  `meets`, `trainthrough`, `metropeople`, `nightjoin`, `comeback` (the guest's one report line each, which it prints
+  only when it has read what the host asked), `weathers_day`, `weathers_sums`, `weathers_light` (their `PASS` line)
+  and `weathers_car` (its last phase, `rain_roof`: that guest reports measurements and the host judges them).
+  `sit` and `weathers_*` also got a `fail` pattern for the guest's own failure line.
+
+**Verified**
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+- `judge_guest` on the busdoor guest's lines: without `BUSDOORGUEST: done` it returns FAIL ("printed no line
+  matching"), with it PASS.
+- `tools/check.py`: `busdoor`, `walkto`, `sit`, `weathers_car`, `weathers_day`, `weathers_sums`, `weathers_light`,
+  `aboard`, `bugreport`, `comeback`, `meets`, `metropeople`, `nightjoin`, `skatenet`, `trainharm`, `trains`,
+  `trainthrough`, `world` PASS (run before rebasing onto Iteration 460's judge, with the patterns named as now).
+
+**Not verified**
+- `wheelie`: its guest prints `WHEELIE guest: PASS` (seen in the guest log), but the run failed in this checkout
+  on `ERROR: Cannot open file ... ferry_stage.glb ...` (the checkout had not imported the ferry models); a run in
+  an imported checkout is owed. The same import gap failed `weathers_grip`, `weathers_people` and `trainseats` here,
+  so none of them got a `guest_pass` (`trainseats`'s guest log showed `bad: 0`).
+- `weathers_bolt`'s guest prints no line of its own, so it names none.
+
+**Backlog.** Unchanged; a guest in `sweep.json` with no `guest_pass` is judged by its `fail` pattern alone.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

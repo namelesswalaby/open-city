@@ -605,6 +605,7 @@ func _guest() -> void:
 				report = {"a_by": Seats.sitter(str(st["a"])), "b_by": Seats.sitter(str(st["b"])),
 					"a_off": _off(host, str(st["a"])) if host != null else 9.0, "b_off": _off(g, str(st["b"])) if g != null else 9.0}
 		guest_says.rpc_id(1, step, report)
+	print("SIT guest: done")
 	get_tree().quit()
 
 

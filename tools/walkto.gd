@@ -132,6 +132,11 @@ func _go() -> void:
 	var said := await _picks("guest")
 	for v in said:
 		print("WALKTO guest %s: %s" % ["ok" if v[0] else "FAIL", v[1]])
+	var bad := 0
+	for v in said:
+		if not v[0]:
+			bad += 1
+	print("WALKTO guest: ", "PASS" if bad == 0 and not said.is_empty() else "FAIL (%d)" % bad)
 	_report.rpc_id(1, said)
 
 
