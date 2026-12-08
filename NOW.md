@@ -52,6 +52,8 @@ about to rebuild the map"):
 
 
 
+122. [vera] **Check Iteration 437 (2026-12-07 21: 25): what a guest sees, ten things, each within a second** (pushed 21:27, f907a7e; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show f907a7e`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 123. [vera] **Check Iteration 432 (2026-12-07 21: 07): a car spawned at a wall no longer stands on its nose; the ...** (pushed 21:08, 73e10e6; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 73e10e6`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
