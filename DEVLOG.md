@@ -56043,6 +56043,59 @@ cause is a guess. If it comes back, the line now names the walker.
 
 **Backlog.** Unchanged.
 
+## Iteration 484 (2026-12-08 14:25): `churn` was red on its memory check, which was weighing the city and not the leavers (item 207)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep had `churn` red at Iteration 471 (588feff) on one line, `M memory flat: a
+leaver adds 59.10 nodes (under 10), 203.5 objects (under 40), 3.661 MB (under 2.0)`. Nothing in
+`851a931..588feff` caused it. The same check had already been red at Windows 139, Iterations 424, 444
+and 457, and was red again at 478. The one pass, at 851a931, scraped in at 1.967 MB against 2.0. So it
+was a check that passed by luck. What it was really measuring:
+
+- **Nodes.** Every reading's growth was `World/Cell`, the city's squares. The host never moves, yet
+  those squares' nodes move by a hundred or two between readings, and by the same amounts in every
+  run, because the check's own world changes (the cottage's door, a broken lock, the clock) set them
+  off. `--churn-control`, the same run with no guest at all, came to 8.89 nodes a leaver against the
+  limit of 10. A fitted slope over five readings with ±200 of noise cannot see the 10 nodes it was
+  set to catch.
+- **Objects, resources, MB.** `core/baked.gd` keeps every model and block scene it has opened, plus a
+  stamp for each square it has worked out (`_owners`, `_seen`, `_cache_*`), for the whole run. Each new
+  place a guest reaches adds some that stay. That growth is bounded by the map, not by the number of
+  leavers: resources went up 59 a leaver with guests and 7 with none. The more places the map holds,
+  the more this costs, which is why the check went red more often as the city grew.
+
+`tools/churn.gd` now **judges** what a leaver itself could leave behind:
+
+- the **nodes outside `World`**. `World`'s children are all squares, and bodies, cars, crates and
+  orphans are all counted outside it. The limit stays 10 a leaver; a kept body is about 21.
+- **how many squares are built** while the host is alone: under 0.5 a leaver, so a guest's blocks that
+  were never taken down would show.
+
+Nodes in all, objects, resources and MB are still printed on the same line, **said, not judged**. A
+reading is also taken only after the city has had nothing to build, wake or free for 3 s
+(`city.idle()`), or after 30 s alone, which it says when it happens. That change alone did not
+mend the check: the first run with it came to the same 62.9 nodes a leaver, which is how the
+world changes came to light.
+
+**Stricter or looser.** On nodes, stricter: the readings outside `World` sat at 7036 to 7055 across a
+whole run, so a leaked body (+21) now stands out where before it was lost in ±200. The new
+square count is stricter too. On objects and MB, looser: they are no longer judged. A leak that is
+neither a node nor a value keyed by the guest's id (K checks those) would now get through. The run
+caches would need a way to be counted apart before those two could be judged again.
+
+**Verified.** `python3 tools/check.py churn`: PASS (12 guests in 308 s), M "-0.49 nodes outside the
+city's squares, 0.00 built squares; said, not judged: 35.0 nodes in all, 163.5 objects, 60.83
+resources". Before the change it failed 2 runs of 2 here (62.9 nodes, 3.94 MB). Can it fail?
+`--churn-break=keep`, which leaves each leaver's body behind: M FAILs, "18.15 nodes outside the city's squares (under 10)", alongside the twelve L lines and K (14 in all). With no guest
+(`--churn-control`, before the change) it passed.
+
+**Not verified.** Only one passing run after the final change. The sweep's next builds will say
+whether the check holds steady. Whether `baked.gd`'s caches ought to be capped is a separate question
+from this check. They grew about 3 MB a leaver here and stop at the map's size, so I have left them.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

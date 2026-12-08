@@ -17,10 +17,12 @@ extends Node
 ##   L  the leaver left nothing behind: no body, no car still driven by it, no seat, no crate held,
 ##      no train held by its doorway, no mark (world_save), no list of its spawned things.
 ## and at the end, over every leaver:
-##   M  memory flat: nodes, objects, resources and static memory read whenever the host is alone again
+##   M  memory flat: the nodes outside the city's squares (World), and how many squares are built (the
+##      rest, nodes in all, objects, resources and static memory, said: the city's own world changes and
+##      core/baked.gd's caches of every place seen move them, guests or none; item 207), read whenever the host is alone again
 ##      (every guest gone for SETTLE s; each leaver's car and crate put away by the check), fitted to a
-##      line against the number of leavers from half the guests gone on (the warm-up before); the growth a leaver under M_NODES nodes,
-##      M_OBJECTS objects and M_MB MB. At least three such readings, or it fails (so ten guests or more:
+##      line against the number of leavers from half the guests gone on (the warm-up before); the growth a leaver under M_NODES nodes
+##      and M_SQUARES squares. At least three such readings, or it fails (so ten guests or more:
 ##      six give two) (before every second
 ##      guest the host waits to be alone and read, so that even a short run has them).
 ##   S  no stall: the host's longest frame within NEAR_S of meeting or losing a guest under STALL_MS
@@ -44,9 +46,8 @@ const SHARED_KEYS := ["day", "seed", "trains", "homes", "home_doors", HoursKeepe
 const LEAVES := ["clean", "kill", "door"]
 const AT_ONCE := 3
 const STALL_MS := 250.0
-const M_NODES := 10.0                 # (half a body: a leaked player is about 19 nodes; one stray body between readings is 19 over four or five)
-const M_OBJECTS := 40.0
-const M_MB := 2.0                     # (the host's own static memory still creeps up a megabyte a reading for its first minutes, guests or none)
+const M_NODES := 10.0                 # nodes outside the city's squares (World) (half a body: a leaked player is about 19 nodes; one stray body between readings is 19 over four or five)
+const M_SQUARES := 0.5                # built squares when alone (a guest's blocks never taken down would add one or more a leaver)
 const NEAR_S := 1.0                   # S judges the frames within this of the host meeting or losing a guest
 
 var main: Node
@@ -68,7 +69,7 @@ var said: Dictionary = {}             # "n/step" -> report
 var left_at: Dictionary = {}          # peer -> ticks ms when the host saw it go
 var gone: Array = []
 var slots: Array = []                 # bake slots in use
-var samples: Array = []               # [leavers, nodes, objects, resources, static MB]
+var samples: Array = []               # [leavers, nodes, objects, resources, static MB, nodes outside the built squares, built squares]
 var joined_secs: Array = []
 var gone_secs: Dictionary = {"clean": [], "kill": [], "door": []}
 var line := ""
@@ -567,19 +568,34 @@ func _on_left(peer: int) -> void:
 
 ## Memory is read only when the host is alone again (every guest it started has gone) and has
 ## been for SETTLE seconds: with a guest in, the blocks built round it come and go by thousands of nodes.
+## The city too must have had nothing to build, wake or free for SETTLE s (city.idle()): the blocks
+## built round the host go on filling in after a guest has gone, by a hundred or two nodes and some MB
+## between readings, and read half-built they made M a matter of luck (red in five sweeps of six from
+## Windows 139 to Iteration 478; item 207). If it never settles, read after SETTLE_MAX s alone, and say so.
 const SETTLE := 3.0
+const SETTLE_MAX := 30.0
 
 func _sampler() -> void:
 	var alone_since := -1
+	var quiet_since := -1
 	while finished < joins:
 		await _wait(0.5)
 		var alone: bool = by_n.is_empty()     # (each guest is waited for until the host has seen it go; a body left behind is for M to find, not to wait on)
 		if not alone:
 			alone_since = -1
+			quiet_since = -1
 			continue
 		if alone_since < 0:
 			alone_since = Time.get_ticks_msec()
-		if Time.get_ticks_msec() - alone_since >= int(SETTLE * 1000.0) and int(samples[-1][0]) != gone.size():
+		if not main.city.idle():
+			quiet_since = -1
+		elif quiet_since < 0:
+			quiet_since = Time.get_ticks_msec()
+		var now := Time.get_ticks_msec()
+		var quiet: bool = quiet_since >= 0 and now - quiet_since >= int(SETTLE * 1000.0)
+		if (quiet or now - alone_since >= int(SETTLE_MAX * 1000.0)) and int(samples[-1][0]) != gone.size():
+			if not quiet:
+				print("CHURN MEM the city was still building after %.0f s alone: read anyway" % SETTLE_MAX)
 			_sample(gone.size())
 
 
@@ -587,6 +603,13 @@ func _sample(leavers: int) -> void:
 	var row := [leavers, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
 		snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)]
+	var built := 0
+	for k in main.city.cells:
+		var root = main.city.cells[k].get("root")
+		if root != null and is_instance_valid(root):
+			built += 1
+	row.append(row[1] - _count(main.world))     # (World holds the built squares and nothing else: its children are all Cell*; the squares' roots alone leave out some of their nodes)
+	row.append(built)
 	samples.append(row)
 	var parts := _parts()
 	var grew: Array = []
@@ -597,7 +620,7 @@ func _sample(leavers: int) -> void:
 	_last_parts = parts
 	if not grew.is_empty():
 		print("CHURN MEM where, since the last reading: ", ", ".join(grew))
-	print("CHURN MEM leavers %d: nodes %d, objects %d, resources %d, static %.1f MB, orphans %d, entities %d, players %d" % [row[0], row[1], row[2], row[3], row[4],
+	print("CHURN MEM leavers %d: nodes %d (%d outside World; %d squares built), objects %d, resources %d, static %.1f MB, orphans %d, entities %d, players %d" % [row[0], row[1], row[5], row[6], row[2], row[3], row[4],
 		int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), main.entities.get_child_count(), main.players.get_child_count()])
 
 
@@ -697,13 +720,25 @@ func _end() -> void:
 		await _wait(0.5)
 		settle += 0.5
 	await _wait(SETTLE)
+	settle = 0.0
+	var quiet := 0.0
+	while quiet < SETTLE and settle < SETTLE_MAX:
+		await _wait(0.5)
+		settle += 0.5
+		quiet = quiet + 0.5 if main.city.idle() else 0.0
 	if int(samples[-1][0]) != gone.size():
 		_sample(gone.size())
-	var mem := {"nodes": _slope(1), "objects": _slope(2), "resources": _slope(3), "MB": _slope(4)}
+	var mem := {"nodes": _slope(1), "objects": _slope(2), "resources": _slope(3), "MB": _slope(4), "outside": _slope(5), "squares": _slope(6)}
 	var first: Array = samples.filter(func(r): return int(r[0]) >= _m_from())
 	print("CHURN MEM growth a leaver, from %d readings taken alone: nodes %.2f, objects %.1f, resources %.2f, static %.3f MB (over %d leavers; first alone %s, last %s)" % [first.size(), mem["nodes"], mem["objects"], mem["resources"], mem["MB"], gone.size(), first[0] if not first.is_empty() else [], samples[-1]])
-	_check(not is_nan(mem["nodes"]) and mem["nodes"] < M_NODES and mem["objects"] < M_OBJECTS and mem["MB"] < M_MB,
-		"M memory flat: a leaver adds %.2f nodes (under %.0f), %.1f objects (under %.0f), %.3f MB (under %.1f)" % [mem["nodes"], M_NODES, mem["objects"], M_OBJECTS, mem["MB"], M_MB])
+	# Judged: the nodes outside the built squares, and how many squares are built. Said, not judged: all
+	# the nodes, objects, resources and MB, which take in the city itself: its world changes move its
+	# squares' nodes by a couple of hundred between readings with no guest at all (--churn-control), and
+	# core/baked.gd keeps every model and square a run has seen, so each new place a guest reaches adds
+	# objects, resources and MB that stay, bounded by the map and not by the leavers (item 207: red in
+	# five sweeps of six from Windows 139 to Iteration 478 on 2 to 4 MB, 50 to 200 objects a leaver).
+	_check(not is_nan(mem["outside"]) and mem["outside"] < M_NODES and mem["squares"] < M_SQUARES,
+		"M memory flat: a leaver adds %.2f nodes outside the city's squares (World) (under %.0f) and %.2f built squares (under %.1f); said, not judged: %.1f nodes in all, %.1f objects, %.2f resources, %.3f MB" % [mem["outside"], M_NODES, mem["squares"], M_SQUARES, mem["nodes"], mem["objects"], mem["resources"], mem["MB"]])
 	_frames.sort_custom(func(a, b): return a[0] > b[0])
 	# A frame is the guests' doing when it falls within NEAR_S of the host meeting or losing one (its frame
 	# timed at its end, so up to a frame before too). Other long frames are said, not judged: on a Mac
