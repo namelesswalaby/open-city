@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 225: Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and nob ... · the files its item names · since 2026-12-07 21:07
 - Mac 2 · item 246: More drivers on the roads while travelling across the map (walaby, 2026-12-07 21:24: "im really lovi ... · the files its item names · since 2026-12-07 21:28
 - Mac 4 · pool P100: Every check shows it can fail (the seed, 21:29). For each check in `tools/sweep.json`, run it with i ... · the files its item names · since 2026-12-07 21:29
+- Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 21:41
 
 ## Queue for the Mac (Claudia), in order
 
