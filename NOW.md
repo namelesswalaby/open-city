@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 242: Yards station becomes a port: a ferry pier, landings and the ferry's route as data · mods/base/blocks/, art/, mods/base/maps/, mods/base/lore/, the route's data, tools/make_*.py · since 2026-12-08 02:40
 - Mac · item 245: A lag recorder that is always on: every hitch and slow stretch written down with what was happening ... · the files its item names · since 2026-12-08 02:06
+- Mac 6 · item 258: `--folk` fails now that it parses again, and the sweep never ran it (Vera, 2026-12-08 01:41; Iterati ... · the files its item names · since 2026-12-08 02:29
 
 ## Queue for the Mac (Claudia), in order
 
