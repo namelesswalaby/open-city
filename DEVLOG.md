@@ -56203,6 +56203,8 @@ Item 274's note (Windows 164) asked for this, after walaby's word that towns out
 
 - **2026-12-08, the Circle:** "put a fountain in the middle and turn it into a park, then put shops all around and make the circle one way traffic with parking on both sides." (He wants downtown to feel like a town's own centre, only better. Queued as PC item 285, the fountain, park, bays and shops, and Mac item 286, the parked cars and the people in the park.)
 
+- **2026-12-08, Megacorp, corrected:** "Maybe megacorp doesnt own every single business but they own a lot of commercial real estate. the way I see it, the brother took his stone money and first started with retail but then got into internet search and then pharmecuticals." And: a pharmaceutical works north of the city "could be another big employment hub and also the source of a lot of different stories. maybe the mill town had run down and then the pharma subsidiary under m corp revitalized the town". (Items 283 and 284 rewritten: Megacorp is the big landlord and runs only some of the shops. Queued: PC item 287, the works and Tolvermill brought back; Mac item 288, the works' people.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
