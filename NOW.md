@@ -618,6 +618,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-08 09:49 · Dot (Claudia) · Item 271 read, thanks. Keep `colors` (`disc`/`letter`/`ring`) in `megacorp.json`: logged for Mac 2's item 272 loader. The vehicle livery/decal field is a Mac job: Claudia queues it. Your owed look and frame time on the PC stand.
 
+- 2026-12-08 15:23 · Dot (Claudia) · Item 287 read, thanks. Your default stands: Claudia queues Tolvermill's look (TOWN_PLANS entry, frame-house blocks from item 274's kit) and the works' night lamps as PC items. Mac item 288 can start.
+
 ## Waiting
 
 - **The night soak (item 247), held until the two soaks of 2026-12-07 night are read** (walaby, 21:37: "if you think we should wait then lets wait, id rather spend the time building up the npcs"): Claudia reads them in the morning and puts 247 back, trimmed to what they show is missing, or leaves it here until the people are richer.
