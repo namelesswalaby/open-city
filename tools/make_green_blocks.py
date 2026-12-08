@@ -305,17 +305,19 @@ def scene(name, title, more, fountain=False):
         # The jets: one up from the finial into the top bowl, and the bowls' rims spilling over.
         subs.append('[sub_resource type="StandardMaterial3D" id="drop_mat"]\ntransparency = 1\nshading_mode = 0\nalbedo_color = Color(0.82, 0.9, 0.95, 0.5)\nbillboard_mode = 3\n')
         subs.append('[sub_resource type="QuadMesh" id="drop"]\nmaterial = SubResource("drop_mat")\nsize = Vector2(0.08, 0.2)\n')
-        subs.append('[sub_resource type="ParticleProcessMaterial" id="jet"]\ndirection = Vector3(0, 1, 0)\nspread = 16.0\ninitial_velocity_min = 2.4\ninitial_velocity_max = 3.2\ngravity = Vector3(0, -9.8, 0)\nscale_min = 0.7\nscale_max = 1.3\n')
-        for n, (y, r) in enumerate(FOUNTAIN["bowls"]):
-            subs.append('[sub_resource type="ParticleProcessMaterial" id="spill%d"]\nemission_shape = 6\nemission_ring_axis = Vector3(0, 1, 0)\nemission_ring_height = 0.02\nemission_ring_radius = %g\nemission_ring_inner_radius = %g\nradial_velocity_min = 0.25\nradial_velocity_max = 0.45\ngravity = Vector3(0, -9.8, 0)\nscale_min = 0.8\nscale_max = 1.4\n' % (n, r + 0.2, r + 0.1))
+        # (item 306) The jets are CPUParticles3D, not GPUParticles3D: a ParticleProcessMaterial makes a
+        # shader of its own at run time, and the Mac's load check found one shader leaked at exit from the
+        # day these jets came in (Windows 170). CPU particles draw the same drops with no process shader.
+        # (They have no radial velocity: radial_accel 0.8-1.4 over the spill's 0.75 s moves a drop
+        # 0.2-0.4 m out, as the old radial_velocity 0.25-0.45 did.)
         f = FOUNTAIN
         nodes.append('[node name="Fountain" type="Node3D" parent="."]\n')
         nodes.append('[node name="Stone" parent="Fountain" instance=ExtResource("fountain")]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, 0, %g)\nmetadata/pad = "fountain"\nmetadata/height = %g\n' % (M[0], M[1], f["top"]))
         for n, (y, r) in enumerate(waters):
             nodes.append('[node name="Water%d" type="MeshInstance3D" parent="Fountain"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, %g, %g)\nmesh = SubResource("water%d")\ncast_shadow = 0\nmetadata/pad = false\n' % (n, M[0], y, M[1], n))
-        nodes.append('[node name="Jet" type="GPUParticles3D" parent="Fountain"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, %g, %g)\ncast_shadow = 0\namount = 160\nlifetime = 1.2\nvisibility_aabb = AABB(-3, -4, -3, 6, 6, 6)\nprocess_material = SubResource("jet")\ndraw_pass_1 = SubResource("drop")\nmetadata/pad = false\n' % (M[0], f["top"], M[1]))
+        nodes.append('[node name="Jet" type="CPUParticles3D" parent="Fountain"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, %g, %g)\ncast_shadow = 0\namount = 160\nlifetime = 1.2\nmesh = SubResource("drop")\ndirection = Vector3(0, 1, 0)\nspread = 16.0\ngravity = Vector3(0, -9.8, 0)\ninitial_velocity_min = 2.4\ninitial_velocity_max = 3.2\nscale_amount_min = 0.7\nscale_amount_max = 1.3\nmetadata/pad = false\n' % (M[0], f["top"], M[1]))
         for n, (y, r) in enumerate(FOUNTAIN["bowls"]):
-            nodes.append('[node name="Spill%d" type="GPUParticles3D" parent="Fountain"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, %g, %g)\ncast_shadow = 0\namount = %d\nlifetime = 0.75\nvisibility_aabb = AABB(-4, -4, -4, 8, 5, 8)\nprocess_material = SubResource("spill%d")\ndraw_pass_1 = SubResource("drop")\nmetadata/pad = false\n' % (n, M[0], y + 0.1, M[1], 260 if n == 0 else 120, n))
+            nodes.append('[node name="Spill%d" type="CPUParticles3D" parent="Fountain"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, %g, %g)\ncast_shadow = 0\namount = %d\nlifetime = 0.75\nmesh = SubResource("drop")\nemission_shape = 6\nemission_ring_axis = Vector3(0, 1, 0)\nemission_ring_height = 0.02\nemission_ring_radius = %g\nemission_ring_inner_radius = %g\nspread = 0.0\ninitial_velocity_min = 0.0\ninitial_velocity_max = 0.0\ngravity = Vector3(0, -9.8, 0)\nradial_accel_min = 0.8\nradial_accel_max = 1.4\nscale_amount_min = 0.8\nscale_amount_max = 1.4\nmetadata/pad = false\n' % (n, M[0], y + 0.1, M[1], 260 if n == 0 else 120, r + 0.2, r + 0.1))
     head = '[gd_scene load_steps=%d format=3]\n\n[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]\n%s\n\n' % (2 + len(ext) + len(subs), "\n".join(ext))
     text = head + "\n".join(subs) + ("\n" if subs else "")
     text += '[node name="%s" type="Node3D"]\nscript = ExtResource("block")\ntitle = "%s"\nground_color = %s\nmore = %s\nmetadata/_about = "Written by tools/make_green_blocks.py: do not edit by hand."\n' % (name, title, colour(LAWN), value(more))

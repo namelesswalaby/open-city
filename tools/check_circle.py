@@ -153,7 +153,7 @@ for name in ("circle_green", "circle_monument"):
                   and -1.0 < -((t[0] - at[0]) * d[0] + (t[1] - at[1]) * d[1]) < FRONT_SIZE[1] + 1.0]
         say(not inside, "%s: no tree in %s's footprint%s" % (name, node, ": one at (%.1f, %.1f)" % inside[0] if inside else ""))
     if name == "circle_monument":
-        say('instance=ExtResource("fountain")' in text and "GPUParticles3D" in text and 'id="water_mat"' in text and text.count('mesh = SubResource("water') == 3,
+        say('instance=ExtResource("fountain")' in text and "CPUParticles3D" in text and "ParticleProcessMaterial" not in text and 'id="water_mat"' in text and text.count('mesh = SubResource("water') == 3,
             "%s: the fountain's stone, its three waters and its jets (particles) are in the scene" % name)
 
 print("CIRCLE: %s%s" % ("PASS" if not faults else "FAIL", "" if not faults else " (%d: %s)" % (len(faults), faults[0])))

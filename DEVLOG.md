@@ -56389,6 +56389,55 @@ the new following off; it is in `tools/sweep.json` beside `gate`.
 **Backlog:** item 305 done. The load check's shader leak at exit was red before this change and wants an
 item of its own.
 
+## Windows 172 (2026-12-08 15:46): the Circle's fountain jets are CPU particles, so they make no shader of their own (item 306)
+
+*Written by Claude, on the PC.*
+
+From Windows 170, the Mac's load check ended with `1 RID allocations of type ...DummyShader... were
+leaked at exit` (item 306).
+
+**What changed**
+- The fountain in `circle_monument.tscn` had three `GPUParticles3D` jets. Each had a
+  `ParticleProcessMaterial` saved in the scene, and that kind of material builds a shader of its own
+  at run time. Every block scene is read once at start (`core/block_scene.gd`, `merge`), so these
+  materials were made in every run, even on `base:city`, where the Circle is not on the map. They
+  were the only new run-time shaders in Windows 170.
+- The jets are now `CPUParticles3D` with the same drop mesh. That means no process material and no
+  shader. The settings are carried over: amounts 160/260/120, lifetimes, the jet's direction, spread
+  and speed, the spills' ring emitters and their scales.
+- CPU particles have no radial velocity, so the spills use `radial_accel` 0.8 to 1.4. Over a spill's
+  0.75 s that moves a drop 0.2 to 0.4 m out, about what radial velocity 0.25 to 0.45 did.
+- The change is made in `tools/make_green_blocks.py`, and the scene was written again from it. Only
+  `circle_monument.tscn` changed.
+- `tools/check_circle.py` now wants `CPUParticles3D` and no `ParticleProcessMaterial` in that scene,
+  so this check is stricter.
+- `tools/monument.gd` skips CPU particle nodes the same way it skips GPU ones.
+
+**Verified (on the PC, headless, port 24601)**
+- `load`: 389 `DUMP` lines, exit 0, no `ERROR`, no `leak` line.
+- `monument` (`base:region`, where the Circle stands): PASS, no `ERROR` or `leak` line.
+- `circle`: PASS. **Shown to fail:** run on the old scene, it gives `CIRCLE: FAIL (1: circle_monument:
+  the fountain's stone, its three waters and its jets (particles) are in the scene)`.
+- A probe (a scratch script, not committed) showed that this PC's Godot does print the line. A
+  `ParticleProcessMaterial` kept alive past exit gives `1 RID allocations of type
+  'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit`. A `StandardMaterial3D`
+  kept the same way makes no shader when headless.
+
+**Not verified**
+- **The leak never showed up on this PC, before or after the change.** Clean runs before the change:
+  the load check as it was, the load check after a fresh import of `fountain.glb`, and the fountain
+  scene loaded and freed, both with plain `load` and on the loading threads.
+- So the cause on the Mac is a strong suspect, not a proof. The Mac leaked a shader but no material,
+  which looks like a process shader left without its owner. That is how two process materials with
+  the same key (the two spills) would behave if they raced when built.
+- **Owed on the Mac:** the load check there, to show the line gone. If it is still there, the next
+  suspects are the other run-time shaders that Windows 170 brought into use: `night_glass.gd` on the
+  Circle's shop fronts, and the parking paint in `core/ways.gd`.
+- The spray's look was not judged in a window, so a windowed look at the fountain is owed. The jets
+  should look the same, and the spill's push outward is close but not the same curve.
+
+**Backlog:** item 306 is done here and waits on the Mac's load check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

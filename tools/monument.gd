@@ -171,7 +171,7 @@ func _scenes() -> void:
 		var with_mesh := 0
 		for piece: Dictionary in block.get("pieces", []):
 			var node := top.get_node_or_null(piece["path"])
-			if node == null or node is Light3D or node is GPUParticles3D:
+			if node == null or node is Light3D or node is GPUParticles3D or node is CPUParticles3D:
 				continue
 			var meshes: Array = node.find_children("*", "MeshInstance3D", true, false)
 			if node is MeshInstance3D:
