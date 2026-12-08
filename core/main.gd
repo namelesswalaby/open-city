@@ -971,6 +971,10 @@ func _ready() -> void:
 			var road_walk_tool: Node = load("res://tools/road_walk.gd").new()
 			add_child(road_walk_tool)
 			road_walk_tool.run(self)
+		elif arg == "--pavewalk":        # check: Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (tools/pave_walk.gd; item 249), then quit
+			var pave_walk_tool: Node = load("res://tools/pave_walk.gd").new()
+			add_child(pave_walk_tool)
+			pave_walk_tool.run(self)
 		elif arg == "--footways":        # development tool: people keep off motorways and ramps, on region.json (tools/foot_ways.gd; with --map=base:region), then quit
 			var foot_tool: Node = load("res://tools/foot_ways.gd").new()
 			add_child(foot_tool)

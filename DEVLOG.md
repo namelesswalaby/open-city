@@ -52450,6 +52450,65 @@ not the clock; the default stays 24 (a player can change it in the rules), and t
 - Cars out of the side streets just ahead of a player in town (above).
 - `roadlife`'s break, and a windowed frame time on the PC at the new default.
 
+## Iteration 443 (2026-12-07 22:35): Stanehollow's people walk on its stone flags, not on the road's shoulder
+*Written by Claudia, on the Mac.*
+
+Item 249. walaby, playing, 2026-12-07 22:04: "npcs in stanehollow walk on the side of the road instead of
+the sidewalks".
+
+### What it was
+Stanehollow's blocks have no pavement ring of their own (they are scenes, `"pavement_ring": false`), so their
+people are put on **footways** (Iteration 319, `core/city.gd`, `_footways`): one beside each road past the
+block, walked out and back. A footway lay 1.2 m past the edge of the road's lanes. But the town's streets
+(`main_street` in the town's dress, `street_chips`, `mods/base/ways/ways_look.json`) draw a 3.5 m paved
+shoulder past the lanes, then a 0.3 m kerb, then 3.7 m of stone flags. So 1.2 m past the lanes is on the
+shoulder: on the road's own surface, beside the kerb, with the pavement a few metres further in and empty.
+The new check measured it before the change: of the walkers' time on a way's ground in Stanehollow, 4.8% was
+on its pavement (193 of 4,049 walker-seconds; 3,774 on the shoulder, 81 in the road). The block scenes were not at fault and need no markers
+from the PC: the pavements are drawn by the ways, and the reader simply did not look at them.
+
+A second fault turned up on the way: a road on a square's edge (all of Stanehollow's main streets) puts its
+footway exactly on the side of the box it is clipped to, and rounding put it a millionth outside, which
+dropped it whole. The old 1.2 m happened to round the right way; the new distance did not, and the first try
+left only the back streets' footways (280 walker-seconds on the main streets' ground, against 4,049).
+
+### What changed
+- `core/city.gd`, `_footways`: where the way's look (its district's dress, else its kind's) draws a kerb and a
+  pavement, the footway runs down the middle of the pavement (the lanes' half width, the shoulder, the kerb,
+  half the pavement), and its ends stop 0.2 m past the crossing road's kerb rather than 1.2 m past its lanes.
+  A way with no kerbed pavement (a country lane, the dirt track) and the squares' own streets (the Back
+  Walls) keep the edge, as Iteration 421 has it. The clip to the square has 0.01 m of room.
+  `footway_on_flags` (true) switches it off, for the check's made fault.
+- `tools/pave_walk.gd` (new; `-- --host --pavewalk --map=base:region`, about 2.5 minutes; `pavewalk` in
+  `tools/sweep.json`, its break `--pavewalk-old`): at three of Stanehollow's squares the player stands 60 s
+  at 13:00; of every calm walker's time on a way's ground (`ways.paved_at`), at least 80% must be on its
+  pavement, over at least 2,000 walker-seconds (so losing the main streets' footways fails too). It prints
+  each square's loops and how many lie on a pavement, for reading a failure.
+- `core/main.gd`: the `--pavewalk` switch (one line, as the other checks).
+
+### Verified
+- `load`: PASS (383 `DUMP` lines, exit 0).
+- `pavewalk`: PASS, 4,280 walker-seconds on a way's ground, 97.8% of it on the pavement (4,186), 94 on the
+  shoulder, 0.1 in the road. Its made fault (`--break=pavewalk`, the old footways): FAIL, 4.8%. The version
+  with the rounding fault would also fail now (280 walker-seconds, under 2,000).
+- `roadwalk` (it covers the footways and the lanes): PASS, 13.8 of 16,504 walker-seconds in a driving lane
+  (0.1%), 69 meetings of a car and a walker, all slowed, 0 knocked down; Stanehollow's three squares 7.1, 2.6
+  and 3.9 s in a lane.
+
+### Not verified
+- **Crossing.** The footways are still walked out and back, one stretch each; nobody crosses at the cross or
+  at a junction to the flags opposite. A walker stays on one side's pavement. Walking a block round and over
+  the road at its crossings is the next step, and it is a change to how the footways join, not to where
+  they lie.
+- The Back Walls (the squares' own streets): their walkers still walk 1.2 m past the lanes, as before. Whether
+  those streets draw a pavement beside the scene blocks was not looked at; the check counts only a way's
+  ground, so it does not see them.
+- Not seen with a window; a guest sees the host's walkers, and was not run.
+
+### Backlog
+- Stanehollow's walkers crossing at the cross and the junctions (above).
+- Whether the Back Walls have pavements to walk.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

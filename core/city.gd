@@ -973,7 +973,13 @@ func pavement_loops() -> Array:
 ## may walk beside, or of a street of the squares, a footway FOOTWAY_OUT metres past its lanes' edge on this block's side, kept
 ## inside the square and short of its corners by the same, walked out and back (a loop of two
 ## points). Without it nobody at all could be put on such a town's streets (P35, Iteration 319).
+## Where the way's look (its district's dress, mods/*/ways/) draws a kerb and a pavement, the
+## footway runs down the middle of that pavement, past the shoulder and the kerb, and its ends stop
+## at the crossing road's kerb (item 249: Stanehollow's people walked 1.2 m past the lanes, on the
+## paved shoulder, "on the side of the road instead of the sidewalks"); footway_on_flags false
+## (--pavewalk-old) puts them back at the edge, for the check's made fault.
 const FOOTWAY_OUT := 1.2
+var footway_on_flags := true
 const FOOTWAY_SHORTEST := 6.0
 var _footway_list = null           # the kinds of mods/*/people/footways.json, read once
 
@@ -1007,7 +1013,18 @@ func _footways(k: Vector2i, o: Vector3) -> Array:
 			seen[key] = true
 			var w = way_of(j, n)
 			var walked: bool = w == null or (not kinds.has(str(w.get("kind", ""))) and not (ways != null and ways.is_deck(j, n)))
-			near_strips.append([fa, corner_flat(n), float(w["width"]) * 0.5 if w != null else ROAD_HALF, walked])
+			var way_half: float = float(w["width"]) * 0.5 if w != null else ROAD_HALF
+			# [where the footway runs from the middle, how far its ends keep from the middle]
+			var lie := Vector2(way_half + FOOTWAY_OUT, way_half + FOOTWAY_OUT)
+			if footway_on_flags and w != null and ways != null:
+				var look: Dictionary = ways.look_of(ways.look_name_at(j, n))
+				if look.is_empty():
+					look = ways.look_of(str(w.get("kind", "")))
+				var kerb = look.get("kerb")
+				if kerb is Dictionary and float(kerb.get("pavement", 0.0)) > 0.0:
+					var to_kerb: float = way_half + float(look.get("shoulder", 0.0)) + float(kerb.get("width", 0.3))
+					lie = Vector2(to_kerb + float(kerb["pavement"]) * 0.5, to_kerb + 0.2)
+			near_strips.append([fa, corner_flat(n), way_half, walked, lie])
 	for st: Array in near_strips:
 		if not st[3]:
 			continue
@@ -1018,11 +1035,12 @@ func _footways(k: Vector2i, o: Vector3) -> Array:
 		var n := (b - a).normalized().orthogonal()
 		if n.dot(c - a) < 0.0:
 			n = -n
-		var off := float(st[2]) + FOOTWAY_OUT
+		var off: float = st[4].x
 		var p0 := a + n * off
 		var p1 := b + n * off
-		# (kept to the square shrunk by `off`)
-		var t := _clip_box(p0 - c, p1 - c, half - off)
+		# (kept to the square shrunk by `off`; a road on the square's edge puts its footway on that
+		# box's own side, so a hair of room, or rounding leaves it a millionth outside and drops it)
+		var t := _clip_box(p0 - c, p1 - c, half - off + 0.01)
 		if t.y - t.x <= 0.0 or p0.distance_to(p1) * (t.y - t.x) < FOOTWAY_SHORTEST:
 			continue
 		var q0 := p0.lerp(p1, t.x)
@@ -1042,7 +1060,7 @@ func _footways(k: Vector2i, o: Vector3) -> Array:
 
 static func _off_lanes(p: Vector2, strips: Array) -> bool:
 	for s: Array in strips:
-		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, s[0], s[1])) < float(s[2]) + FOOTWAY_OUT - 0.05:
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, s[0], s[1])) < minf(s[4].x, s[4].y) - 0.05:
 			return false
 	return true
 
