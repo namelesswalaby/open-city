@@ -1,4 +1,4 @@
-Written 2026-12-08 09:28 by `tools/manage.py` from `origin/main` (358a425), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 09:30 by `tools/manage.py` from `origin/main` (ce367f8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -33,16 +33,16 @@ Written 2026-12-08 09:28 by `tools/manage.py` from `origin/main` (358a425), the 
 
 - **Mac**: busy · in a session (verifier) since 09:27
 - **Mac 2**: busy · in hand: Megacorp in data: the brand, and a lot of people who work ...
-- **Mac 3**: **idle 54 min** · idle since 08:33 (its last session ended)
-- **Mac 4**: **idle 48 min** · idle since 08:39 (its last session ended)
-- **Mac 5**: **idle 547 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 53 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: Megacorp: its mark, a Mega Mart, and its tower downtown
-- **PC 2**: **idle 25 min** · idle since 09:03 (heartbeat 09:23)
+- **Mac 3**: **idle 56 min** · idle since 08:33 (its last session ended)
+- **Mac 4**: **idle 50 min** · idle since 08:39 (its last session ended)
+- **Mac 5**: **idle 549 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 55 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 09:26)
+- **PC 2**: **idle 27 min** · idle since 09:03 (heartbeat 09:23)
 
 **Next for the Mac:** [vera] Check Iteration 468 (2026-12-08 09: 24): traffic no longer drives the tow · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at · [bea] The sweep: `weathers_sums` went red at Iteration 457 (72016c2; it last pas · [bea] The sweep: `weathers_light` went red at Iteration 457 (72016c2; it last pa
 
-**Next for the PC:** [bea] The towns outside the ring road, built out more: the next one, in the styl · [bea] Megacorp: its mark, a Mega Mart, and its tower downtown (walaby, 2026-12-0 · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [bea] The towns outside the ring road, built out more: the next one, in the styl · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -109,11 +109,11 @@ Written 2026-12-08 09:28 by `tools/manage.py` from `origin/main` (358a425), the 
 
 ## In hand
 
-- PC · item 271: Megacorp: its mark, a Mega Mart, and its tower downtown · since 09:07
 - Mac 2 · item 272: Megacorp in data: the brand, and a lot of people who work fo · since 09:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 09:30 · Windows 163 (2026-12-08 09:31): Megacorp: its mark, a Mega Mart by the motorway, and its t · the PC (builder)
 - 09:24 · Iteration 468 (2026-12-08 09:24): traffic no longer drives the town street that has the me · the Mac (builder)
 - 09:15 · Iteration 467 (2026-12-08 09:15): the tracker says where the sweep runs, and how full the  · the Mac (builder, the sweep covers it)
 - 09:05 · Windows 162 (2026-12-08 09:04): the PC's watcher clears Godot's own incoming files before  · the PC (builder, the sweep covers it)
@@ -325,20 +325,20 @@ Written 2026-12-08 09:28 by `tools/manage.py` from `origin/main` (358a425), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 09:26", "rate": 0.0577, "share": 13.11, "source": "measured from 207 readings", "spent": 8.0, "usd_today": 116.62, "week": 33.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:27)
+## Process (today since 00:00, measured to the newest commit, 09:28)
 
-- **Mac**: 260 min idle with an item it may take in the queue, of 568 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 57 min idle with an item it may take in the queue, of 568 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 122 min idle with an item it may take in the queue, of 568 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 8 min idle with an item it may take in the queue, of 568 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 568 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 568 min watched (longest 119 min, from 05:52)
+- **Mac**: 260 min idle with an item it may take in the queue, of 569 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 57 min idle with an item it may take in the queue, of 569 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 122 min idle with an item it may take in the queue, of 569 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 569 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 569 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 569 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 108 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 571 min unclaimed, **568 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 571 min unclaimed, **568 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 297 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 572 min unclaimed, **569 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 572 min unclaimed, **569 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 298 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
