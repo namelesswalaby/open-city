@@ -150,6 +150,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+232. [vera] **Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are one run along the road (item 236)** (pushed 01:18, ca02df6; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ca02df6`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 235. [vera] **Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains, and South Ditch has a stair from ...** (pushed 00:35, cb29b0d; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cb29b0d`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 

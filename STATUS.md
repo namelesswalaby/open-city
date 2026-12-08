@@ -1,4 +1,4 @@
-Written 2026-12-08 01:16 by `tools/manage.py` from `origin/main` (037a34e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 01:20 by `tools/manage.py` from `origin/main` (ca02df6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,19 +26,19 @@ Written 2026-12-08 01:16 by `tools/manage.py` from `origin/main` (037a34e), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The motorway's guard rails as one run · since 00:37
+- **PC** · Bea · The motorway's guard rails look placed piece by piece · since 00:37
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 01:15
-- **Mac 2**: **idle 163 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 69 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 37 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 55 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 13 min** · idle since 01:02 (its last session ended)
-- **PC**: busy · in hand: The motorway's guard rails as one run
-- **PC 2**: **idle 312 min** · idle since 20:04 (heartbeat 01:09)
+- **Mac 2**: **idle 167 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 73 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 41 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 59 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 17 min** · idle since 01:02 (its last session ended)
+- **PC**: busy · running (heartbeat 01:12)
+- **PC 2**: **idle 316 min** · idle since 20:04 (heartbeat 01:19)
 
 **Next for the Mac:** [vera] Check Iteration 319 (2026-12-07 08: 19): Stanehollow lived in: nobody liv · [vera] Check Iteration 318 (2026-12-07 08: 11): weather WS7: lightning, the same · [vera] Check Iteration 310 (2026-12-07 07: 24): a world saved and read back keep · [vera] Check Iteration 309 (2026-12-07 07: 19): weather WS5: people: fewer on fo
 
@@ -67,10 +67,11 @@ Written 2026-12-08 01:16 by `tools/manage.py` from `origin/main` (037a34e), the 
 
 ## In hand
 
-- PC · item 236: The motorway's guard rails as one run · since 00:38
+- Nothing in hand.
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 01:18 · Windows 152 (2026-12-08 01:17): the motorway's guard rails are one run along the road (ite · the PC (builder)
 - 01:02 · Iteration 450 (2026-12-08 01:01): people waiting for the bus were put 9 m up and fell besi · the Mac (builder) · **Vera: FAIL**
 - 00:37 · Iteration 449 (2026-12-08 00:37): the game on a slow machine: what the options save, and t · the Mac (builder) · Vera: PASS
 - 00:35 · Windows 151 (2026-12-08 00:34): the platforms meet the trains, and South Ditch has a stair · the PC (builder)
@@ -292,8 +293,6 @@ Written 2026-12-08 01:16 by `tools/manage.py` from `origin/main` (037a34e), the 
 - 01:34 · Iteration 287 (2026-12-07 01:33): weather: rain, fog, wet roads, thunder (a design; nothin · the Mac (architect, the sweep covers it)
 - 01:23 · Iteration 286 (2026-12-07 01:23): the people's day T6: the drunk · the Mac (builder) · Vera: PASS
 - 01:21 · Iteration 285 (2026-12-07 01:20): release readiness: an honest list of what is missing, no · the Mac (builder, the sweep covers it)
-- 01:19 · Iteration 284 (2026-12-07 01:18): the people's day T7: cruisers among the traffic, and a p · the Mac (builder) · Vera: PASS
-- 01:17 · Iteration 283 (2026-12-07 01:17): every control can be rebound, and the change is kept · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -316,19 +315,19 @@ Written 2026-12-08 01:16 by `tools/manage.py` from `origin/main` (037a34e), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 01:14", "rate": 0.0578, "share": 13.11, "source": "measured from 171 readings", "spent": 2.0, "usd_today": 23.23, "week": 27.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:15)
+## Process (today since 00:00, measured to the newest commit, 01:18)
 
-- **Mac**: 9 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:08)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 76 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 6 min idle with an item it may take in the queue, of 76 min watched (longest 4 min, from 00:20)
+- **Mac**: 9 min idle with an item it may take in the queue, of 79 min watched (longest 1 min, from 00:08)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 79 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 79 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 79 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 79 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 9 min idle with an item it may take in the queue, of 79 min watched (longest 4 min, from 00:20)
 
 Items unclaimed over 10 minutes after they were queued: 35 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 80 min unclaimed, **76 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 80 min unclaimed, **76 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 82 min unclaimed, **79 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 82 min unclaimed, **79 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
 
@@ -342,11 +341,10 @@ Sessions that ended without a landed entry (6 of 6 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $17.46 over 6 landed Iteration entries: $2.91 each, of which builders and architects $2.05 each
-- The PC: $5.77 over 1 landed Windows entries: $5.77 each, of which builders and architects $5.77 each
+- The PC: $5.77 over 2 landed Windows entries: $2.89 each, of which builders and architects $2.89 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 283 (2026-12-07 01: `core/main.gd`, small: `--remap`, `load_user` at `_setup_input`, and `_input` stands aside while the Keys tab waits for a key.
 - Iteration 289 (2026-12-07 01: a dismissed keeper leaves the `npcs` group at once, because `queue_free` waits for the end of the frame.
 - Iteration 313 (2026-12-07 07: The motorcycle and the dirt bike get the same share through the same function (the design left two wheels for later);
 - Iteration 323 (2026-12-07 08: Raising the loft would change how every shot arcs, so that is left for walaby to say (below).
