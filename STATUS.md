@@ -1,4 +1,4 @@
-Written 2026-12-08 03:30 by `tools/manage.py` from `origin/main` (0dac889), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 03:41 by `tools/manage.py` from `origin/main` (19b8354), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,25 +20,25 @@ Written 2026-12-08 03:30 by `tools/manage.py` from `origin/main` (0dac889), the 
 
 ## Who is doing what
 
-- **Mac** · Ada · The people, deeper: what makes the town's people feel alive, against the bar, and the order to ... · since 03:30
+- **Mac** · Bea · The people, deeper: what makes the town's people feel alive, against the bar, and the order to ... · since 03:30
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · `weathers_people`: P1 reads a stale number, and a walker is taken off in a player's view in the ... · since 03:30
-- **PC** · Ada · The city's history, street by street: who built each neighbour · since 03:30
+- **PC** · Ada · The city's history, street by street: who built each neighbourhood, when, and what of it survives · since 03:30
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The people, deeper: what makes the town's people feel ...
-- **Mac 2**: **idle 297 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 203 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 171 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 189 min** · idle since 00:20 (its last session ended)
+- **Mac 2**: **idle 308 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 214 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 182 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 200 min** · idle since 00:20 (its last session ended)
 - **Mac 6**: busy · in hand: `weathers_people`: P1 reads a stale number, and a walker is ...
-- **PC**: busy · running (heartbeat 03:30)
-- **PC 2**: **idle 446 min** · idle since 20:04 (heartbeat 03:21)
+- **PC**: busy · in hand: The city's history, street by street: who built each ...
+- **PC 2**: **idle 457 min** · idle since 20:04 (heartbeat 03:31)
 
 **Next for the Mac:** [bea high] (slot 6) `weathers_people`: P1 reads a stale number, and a walker is  · [ada] The people, deeper: what makes the town's people feel alive, against the b · [bea] The police and guns: a shot seen gives a star, they fire only at the armed · [ada] An economy: where money comes from and where it goes (walaby, 2026-12-07 2
 
@@ -70,9 +70,11 @@ Written 2026-12-08 03:30 by `tools/manage.py` from `origin/main` (0dac889), the 
 
 - Mac 6 · item 259: `weathers_people`: P1 reads a stale number, and a walker is  · since 03:30
 - Mac · item 248: The people, deeper: what makes the town's people feel alive, · since 03:30
+- PC · item 222: The city's history, street by street: who built each neighbo · since 03:33
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 03:41 · Iteration 455 (2026-12-08 03:40): the people, deeper: what a person answers and does, agai · the Mac (builder, the sweep covers it)
 - 02:56 · Windows 155 (2026-12-08 02:55): Yards becomes a port: the Wend ferry's three landings, and · the PC (builder) · Vera: PASS
 - 02:47 · Iteration 454 (2026-12-08 02:46): `--folk` passes again, can no longer hang, and the sweep · the Mac (builder, the sweep covers it)
 - 02:34 · Iteration 453 (2026-12-08 02:34): a lag recorder that is always on, and "Copy lag report"  · the Mac (builder) · Vera: PASS
@@ -280,7 +282,6 @@ Written 2026-12-08 03:30 by `tools/manage.py` from `origin/main` (0dac889), the 
 - 03:52 · Windows 106 (2026-12-07 03:51): the sweep's red `tighten`: the Old Pit's track over its ow · the PC (builder) · Vera: PASS
 - 03:49 · Iteration 301 (2026-12-07 03:48): the sweep's red models check: the tunnel's two models re · the Mac (builder) · Vera: PASS
 - 03:42 · Windows 105 (2026-12-07 03:42): the metro, P4: the car's model · the PC (builder) · Vera: PASS
-- 03:31 · Iteration 300 (2026-12-07 03:31): weather WS2: the sums, the files, the two rules and the  · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -289,44 +290,46 @@ Written 2026-12-08 03:30 by `tools/manage.py` from `origin/main` (0dac889), the 
 
 ## Cost today (list price)
 
+- Ada (fable, mac): $3.97
 - Bea (opus, mac): $21.02
 - Bea (opus, pc): $21.50
 - Bea (sonnet, mac): $0.80
 - Dot (sonnet, mac): $0.09
 - Vera (opus, mac): $8.90
-- In all: $52.31, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $56.28, of which Fable $3.97. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 28.0% used (last reading 2026-12-08 02:57); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 3.0% ($52.31); rate 0.058% a dollar, measured from 182 readings.
-- Weekly, Fable: about 2.0% used (last reading 2026-12-07 21:09); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
+- Weekly, all models: about 28.0% used (last reading 2026-12-08 03:41); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 3.0% ($56.28); rate 0.058% a dollar, measured from 183 readings.
+- Weekly, Fable: about 2.0% used (last reading 2026-12-08 03:41); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 0.0% ($3.97); rate 0.168% a dollar, measured from 4 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 02:57", "rate": 0.0576, "share": 13.11, "source": "measured from 182 readings", "spent": 3.0, "usd_today": 52.31, "week": 28.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 03:41", "rate": 0.0575, "share": 13.11, "source": "measured from 183 readings", "spent": 3.0, "usd_today": 56.28, "week": 28.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 03:41", "rate": 0.1681, "share": 17.75, "source": "measured from 4 readings", "spent": 0.0, "usd_today": 3.97, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 03:25)
+## Process (today since 00:00, measured to the newest commit, 03:31)
 
-- **Mac**: 43 min idle with an item it may take in the queue, of 206 min watched (longest 30 min, from 02:56)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 206 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 206 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 206 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 206 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 72 min idle with an item it may take in the queue, of 206 min watched (longest 38 min, from 02:48)
+- **Mac**: 48 min idle with an item it may take in the queue, of 212 min watched (longest 35 min, from 02:56)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 212 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 212 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 212 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 212 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 77 min idle with an item it may take in the queue, of 212 min watched (longest 43 min, from 02:48)
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (8; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 209 min unclaimed, **206 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 209 min unclaimed, **206 min of them next for a free slot**
-- Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, still waiting, 84 min unclaimed, **38 min of them next for a free slot**
-- Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, still waiting, 209 min unclaimed, **30 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 215 min unclaimed, **212 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 215 min unclaimed, **212 min of them next for a free slot**
+- Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, still waiting, 89 min unclaimed, **43 min of them next for a free slot**
+- Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, still waiting, 215 min unclaimed, **35 min of them next for a free slot**
+- PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, still waiting, 215 min unclaimed, **28 min of them next for a free slot**
 - Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, taken 02:28, 72 min unclaimed, **27 min of them next for a free slot**
-- PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, still waiting, 209 min unclaimed, **23 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 - PC 235. Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains,  (slot 1): queued 00:37, taken 01:54, 77 min unclaimed, **13 min of them next for a free slot**
 
-Sessions that ended without a landed entry (9 of 9 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (10 of 10 builder and architect sessions on the Mac):
 
 - Mac, 02:06-02:36, builder: A lag recorder that is always on: every hitch and slow stretch written down ...
+- Mac, 03:30-03:41, architect: The people, deeper: what makes the town's people feel alive, against the bar, ...
 - Mac 3, 00:00-00:02, builder: The Discord kit: every channel and its text, for walaby to paste in
 - Mac 3, 00:03-00:06, builder: The changelog: each pushed build's headline posted to the Discord
 - Mac 4, 00:00-00:38, builder: The game on a slow machine
@@ -355,5 +358,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 379 (2026-12-07 15: `tools/try_list.gd` (`-- --host --trylist --map=base:region`), a check of its own: it stands the player at each place the list gives, waits for the squares round it to build, finds the thing the line names in the live world and measures it 
 - Iteration 405 (2026-12-07 18: **Mended: the options' tabs could not be changed with a pad.** The pad's focus ... Not while the Keys tab waits for a button to bind.
 - Windows 155 (2026-12-08 02: It is not this item's, and is left for whoever owns the trains' README.
+- Iteration 455 (2026-12-08 03: if it cannot, job 1 says so and the first pose waits for the PC.
 
 Claudia queues each one or says why not.
