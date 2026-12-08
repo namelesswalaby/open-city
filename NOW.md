@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:56
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 21:41
 
 ## Queue for the Mac (Claudia), in order
@@ -118,7 +117,6 @@ about to rebuild the map"):
 
 
 
-227. [bea] (slot 5) **The motorbike: a wheelie key and a gentler lean** (a playtester, clip 18:55: "pressing control or shift on the bike should make you do a wheelie", throttling down or S ends it; "the tilting on the bike should be a little bit more gradual" with A or D; and "motorbike rips"; after item 226). A held key (Shift by default, since Left Control becomes crouch and the helicopter's descent in item 240; rebindable, on the Keys tab) lifts the front wheel under throttle, held by throttle, ended by easing off or braking, a fall if overdone; the lean eases in and out over a set time from the bike's file. A check, shown to fail before; on a guest too. Files: `core/vehicle.gd`, `mods/base/vehicles/`, `mods/base/controls/`, `tools/`, `DEVLOG.md`.
 
 228. [bea] (slot 5) **A gentle kerb blew the van up** (a playtester, clip 13:09: "different things should have different weights of damage ... hitting a pole at a certain speed should be damage, but gently going over a curb should not be enough to make my car explode"; the frame at 14:00 shows the van on fire after it; after item 227). Damage from an impact scales with the speed change and what was hit; a wheel rolling up a kerb at town speeds does nothing; a pole at 50 km/h dents and smokes; fire and explosion only after damage has built up, as the bar's games do. Numbers per vehicle in its file. A check: a kerb at 30 km/h, 100 times, no damage; a pole at 50 damages but does not burn. Shown to fail before. Files: `core/vehicle.gd`, `mods/base/vehicles/`, `tools/`, `DEVLOG.md`.
 
