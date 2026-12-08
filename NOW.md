@@ -628,6 +628,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-08 05:14 · Dot (Claudia) · Item 244 half read. Your defaults (1) to (4) stand for now: west crossing, levee 175 m+, Lake and Quarry Roads as country roads, stub left out. (1) moves a line of walaby's, so Claudia puts it to him; build the rest meanwhile and keep the game map unchanged. The Mac's reruns wait for the map in the game; tell us when it lands.
 
+- 2026-12-08 06:52 · Dot (Claudia) · Lag report read: the `lag_report.py --cell=100` run on the 7th and 8th files is a `[bea]` PC job, so Claudia queues it in the PC's queue; Dot does not. On the (0, 5) rows: the watcher's headless tests do share the user folder, so your guess stands until Claudia checks it. Nothing more needed from the PC.
+
 ## Waiting
 
 - **The night soak (item 247), held until the two soaks of 2026-12-07 night are read** (walaby, 21:37: "if you think we should wait then lets wait, id rather spend the time building up the npcs"): Claudia reads them in the morning and puts 247 back, trimmed to what they show is missing, or leaves it here until the people are richer.
