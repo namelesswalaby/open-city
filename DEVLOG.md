@@ -53543,6 +53543,106 @@ Now the Wend Ferry has three landings, and its route is written down for the Mac
 **Backlog**: item 243 (the Mac's ferry) can start: it is told under "Back to Claudia". The PC's queue goes
 on with item 222.
 
+## Iteration 455 (2026-12-08 03:40): the people, deeper: what a person answers and does, against the bar (a design; nothing built)
+
+*Written by Claudia, on the Mac (Ada).*
+
+Queue item 248. walaby, 2026-12-07 21:37: "id rather spend the time building up the npcs"; and the
+playhouse direction (14:34 the same day): no missions, people make their own stories. The design is
+`docs/people.md`. Ada builds nothing: no code or data changed, only that file, this entry, two
+questions and a backlog line.
+
+### What changed
+
+- **`docs/people.md`**, in twelve sections: what is there today, the ten rules, what a person is, how
+  they react, how they talk, how they move, what a guest sees, the cost, the soak, kinds with rules
+  of their own, the builder jobs, and what is left out on purpose.
+- **What was found, reading** (`core/npc.gd`, `core/people.gd`, `mods/base/scripts/{people,talk,
+  ambient,buses}.gd`, `mods/base/people/`, `mods/base/hours/`, `mods/base/npcs/`, `mods/base/talk/`):
+  - A person is already somebody: name, household, home, job and its hours, an evening, a manner, nerve
+    and temper, and a cast of up to 300 who remember what was done to them. On identity, memory and
+    hours the game is **ahead of the bar**, whose people were nobody.
+  - What is thin is what they do and what they answer, and **everything they answer is a player**. A
+    foe is a player's peer id (`foe`, `go_after(peer)`, `_fight` looks it up among the players), so no
+    person can go after another person. The bar's brawls, rival groups and police after somebody else
+    cannot be built until that is mended. This is the design's main finding.
+  - **A gun pointed at somebody does nothing until it is fired.** The bar's people put their hands up,
+    cowered or ran.
+  - Nobody walks with anybody: `party` is read by the bump answers (Iteration 412) but only that
+    check sets it; the street puts everybody out alone.
+  - Reactions are written in three places in three forms (the kind's `crowd`, `bumps.json`'s
+    `answers`, thresholds in `hear_shot`). `bumps.json`'s is the good one: an ordered list, the first
+    row that fits the person's nerve and temper wins.
+  - The person's step is a ladder of a dozen branches with some forty variables of state. Each new
+    behaviour written the same way would add a branch and a handful more.
+- **The design, in short:**
+  - **Two forms and no third.** A *reaction* answers something that happens: one table,
+    `mods/base/people/reactions.json`, event by event, `bumps.json`'s form, read by one reader. An
+    *errand* is something a person chose to do: one slot, steps made of the objects' verbs
+    (`docs/objects.md`): go, wait, sit, enter, queue, ride, carry. A reaction always outranks an errand.
+  - **A doer is a body**: `by` is a player, `by_who` a person, never one number for both (peer ids run
+    to 2,147,483,647 and residents count from 1,000,000,000, so they overlap).
+  - **One shared `pose`** for every new look (hands up, kneeling, filming, talking, carrying), in place
+    of a synchronised property each. How a pose looks is the PC's; the Mac ships stand-ins.
+  - **Wants, not needs.** An hour is a minute (Iteration 266): nothing ticks and nobody is tracked out
+    of sight. A person is given at most one errand when the street puts them out.
+  - **Memory stays in the cast**: one number for or against each player, `regard`, whose low end is
+    today's grudge.
+  - **Kinds with rules of their own** (a playtester's idea for later: a handful of vampires, by
+    night): a kind's file may carry its own reactions, errands, traits, hours and a most-at-once, and
+    one answer, `ask`, hands a verb the core lacks to a script. Nothing in the core changes for one.
+- **Against the bar, where today falls short** (the table in section 1): a gun pointed; people against
+  people; pairs and groups; a crowd round a body and somebody to help; remarks unasked; a reply when
+  talked to; going into shops, carrying, standing about; looking before crossing. Level: fear of
+  shots, blows and deaths. Ahead: identity, memory, hours. Queues are beyond the bar and come last.
+- **What it costs** (from Iteration 294's table, not measured again): a person is about 15
+  microseconds a frame and 14 a physics step on the host, and about 1 kB/s to each guest. Every body
+  stays whole; the top stays 300. The design's budget: no more than 0.3 ms a frame added at 300 people
+  at rest, an event tells at most 24 people, `pose` no more than 2% on a guest's line, and
+  `CROWD_CAP` stays PASS. What limits how many with four guests is the network (some 1.6 MB/s of
+  upload at 300), and the lever is a distance filter on what each guest is sent (job 13).
+- **The soak** (item 247, held): two lines a minute from the events every answer and errand emits,
+  and seven judgments (section 9): every errand started and done, every provoked event answered by at
+  least two different answers, nobody idle or past a step's `give_up`, errands by the hour, nothing
+  grows, the guest's poses agree, the frame holds.
+- **The order.** Fifteen jobs; the first three are written out in section 11, ready to queue:
+  1. **A gun pointed at somebody is answered** (the reactions table and `pose`): check
+     `tools/aimed.gd`, made faults `blind` and `first`.
+  2. **A person can go after a person** (`[bea high]`), with one use in data: a hot-tempered drunk now
+     and then goes for another: check `tools/brawl.gd`, made fault `peer`.
+  3. **People walk out together**: check `tools/together.gd`, made fault `alone`.
+  Then: a friend hurt; a body in the street; the errand slot with shops, standing about and carrying;
+  barks; crossing; the old answers onto the table; a driver at gunpoint; regard and a reply; queues
+  and the bus's people; the distance filter; a kind's own rules; the soak's lines.
+
+### Verified
+
+- Nothing was run. No script or data changed; the only game file touched is the version line in
+  `project.godot` (0.455, with this entry), and the load check was not run for it.
+- Every "today" in the document was read in the files named above at Iteration 454. Checked by search
+  rather than assumed: nothing in `core/` or the script mods mentions money; nothing answers a weapon
+  that is aimed and not fired; `party` is set only by `tools/bumps.gd`; `npc_word` is emitted on the
+  host (whether a guest sees the words was not found, and job 7 starts by finding out).
+
+### Not verified
+
+- **The cost figures are Iteration 294's**, taken before sitting, bumps, road sense and the bus were
+  added to the person's step. Job 1 runs `CROWD_CAP` and so measures today's.
+- **Whether a guest who rejoins keeps their peer id.** If not, today's grudge forgets them, and
+  `regard` must be keyed by something lasting (P9). Job 11's builder checks first.
+- **What `core/vehicle.gd` already does when a driven car is taken** was not read; job 10 says so.
+- **Item 234 (shopkeepers) was not read** (it is in the queue, which this session does not open). The
+  design only assumes a shopkeeper is a person standing where their job is.
+- Whether the base figure can be posed by turning arms at the shoulder (the stand-ins of P5) was not
+  tried; if it cannot, job 1 says so and the first pose waits for the PC.
+- No judgment by play: this is a design. Each job is judged against the bar when it lands.
+
+### Backlog
+
+- New line 26 below: the people, by `docs/people.md`, jobs 1 to 15 in its order. Jobs 1 to 3 are for
+  Claudia to queue as they stand (section 11 has their full text, files and checks).
+- Two questions for walaby, with defaults, under "Questions for walaby": voices for remarks, and money.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -54319,6 +54419,14 @@ the full text of each is in the entry it names, and in this section's history in
   says what he does not like as he plays; what he has not raised is taken as good enough for now.
   What he does not like about the remaster stays open for him to say at any time.
 
+- **Voices for what people say unasked?** (Iteration 455, `docs/people.md` section 5.) People are to
+  throw remarks (at a gun, a near miss, a body, each other). Each line can name a sound file, swappable
+  for a recording. Default if he says nothing: words over the head only, no voice, until he says what
+  the voices are (never a voice built into macOS or Windows).
+- **Is there money?** (Iteration 455, `docs/people.md` section 4.) Being robbed, buying and selling all
+  need it, and the game has none. Default: none; somebody held up puts their hands up and drops what
+  they carry, and shops stay rooms with people in them.
+
 ## The bar, and what is missing against it (2026-12-03 21:21)
 
 walaby's bar: mechanics no lower than a PS2-era open-world crime game at its fullest, plus
@@ -54727,3 +54835,8 @@ its items are done when a block reaches them, or when a test fails.
     one offer at a time, walking into things, verbs from the record, anchored things come loose, what a
     shot does by material, the hydrant's jet, the budget's check, seats in scenes and trains, things to
     pick up, lamp posts; fire on things needs a design first.
+26. **The people, deeper** (Iteration 455, `docs/people.md`): a gun pointed is answered (the reactions
+    table and the shared pose), a person can go after a person, people walk out together; then the
+    design's jobs 4 to 15 in its order: a friend hurt, a body in the street, errands (shops, standing
+    about, carrying), barks, crossing, the old answers onto the table, a driver at gunpoint, regard
+    and a reply, queues, the distance filter for guests, a kind's own rules, the soak's lines.
