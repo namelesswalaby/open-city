@@ -1,4 +1,4 @@
-Written 2026-12-07 21:58 by `tools/manage.py` from `origin/main` (ed3d55e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 21:59 by `tools/manage.py` from `origin/main` (b6cfddc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 21:58 by `tools/manage.py` from `origin/main` (ed3d55e), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 219, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 220, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -34,7 +34,7 @@ Written 2026-12-07 21:58 by `tools/manage.py` from `origin/main` (ed3d55e), the 
 - **Mac 4** · Bea · pool P100: Every check shows it can fail (the seed, 21:29). For each check in `tools/sweep.json`, ... · since 21:29
 - **Mac 5** · Bea · The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or ... · since 20:56
 - **Mac 6** · Bea · The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is ... · since 21:41
-- **PC** · Bea · The updater's window: text cut off at the bottom, and no version numbers · since 21:50
+- **PC** · Bea · tools/quarry_station.gd hangs after its pictures when run with a window · since 21:59
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 1 line left in it)
@@ -45,12 +45,12 @@ Written 2026-12-07 21:58 by `tools/manage.py` from `origin/main` (ed3d55e), the 
 - **Mac 4**: busy · in hand: pool P100: Every check shows it can fail (the seed, 21:29). ...
 - **Mac 5**: busy · in hand: The motorbike: a wheelie key and a gentler lean (a ...
 - **Mac 6**: busy · in hand: The runabout drops the frame rate badly, even standing near ...
-- **PC**: busy · in hand: The updater's window: text cut off at the bottom, and no ...
-- **PC 2**: **idle 114 min** · idle since 20:04 (heartbeat 21:51)
+- **PC**: busy · in hand: tools/quarry_station.gd hangs after its pictures when run ...
+- **PC 2**: **idle 115 min** · idle since 20:04 (heartbeat 21:51)
 
 **Next for the Mac:** [vera] Check Iteration 439 (2026-12-07 21: 54): the radio check held a shuffled  · [vera] Check Iteration 438 (2026-12-07 21: 36): the helicopter's own keys, an en · [vera] Check Iteration 422 (2026-12-07 20: 26): a first play is told what it was · [vera] Check Iteration 421 (2026-12-07 20: 20): people keep out of the driving l
 
-**Next for the PC:** [bea] The updater's window: text cut off at the bottom, and "a newer version" sa · [bea] `tools/quarry_station.gd` hangs after its pictures when run with a window  · [bea] A wide gap between platform and train, and South Ditch's underground platf · [bea] The motorway's guard rails look placed piece by piece (a playtester, clip 
+**Next for the PC:** [bea] A wide gap between platform and train, and South Ditch's underground platf · [bea] The motorway's guard rails look placed piece by piece (a playtester, clip  · [bea] A no-entry sign stands where a no-parking sign is meant (a playtester, cli · [bea] Far away, the city stays dark at night: lights do not come on in the dista
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 86 pool sessions took up 2496 min a slot would have sat idle (the Mac 1983, the PC 513).
 
@@ -85,10 +85,11 @@ Written 2026-12-07 21:58 by `tools/manage.py` from `origin/main` (ed3d55e), the 
 - Mac 2 · item 246: More drivers on the roads while travelling across the map (w · since 21:28
 - Mac 4 · pool P100: Every check shows it can fail (the seed, 21:29). For each c · since 21:29
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near  · since 21:41
-- PC · item 219: The updater's window: text cut off at the bottom, and no ver · since 21:50
+- PC · item 220: tools/quarry_station.gd hangs after its pictures when run wi · since 22:05
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 21:58 · Windows 149 (2026-12-07 21:56): the updater's box fits any screen, and says "0.438 to 0.43 · the PC (builder)
 - 21:54 · Iteration 439 (2026-12-07 21:54): the radio check held a shuffled station to list order · the Mac (builder)
 - 21:39 · Iteration 438 (2026-12-07 21:36): the helicopter's own keys, an engine switch, a radio; cr · the Mac (builder)
 - 21:36 · Windows 148 (2026-12-07 21:36): Smoove Off Radio, 96.9, a friend's five songs on a station · the PC (builder) · **Vera: FAIL**
@@ -359,32 +360,32 @@ Written 2026-12-07 21:58 by `tools/manage.py` from `origin/main` (ed3d55e), the 
 
 - Ada (fable, mac): $7.37
 - Bea (opus, mac): $285.57
-- Bea (opus, pc): $90.91
+- Bea (opus, pc): $92.47
 - Dot (sonnet, mac): $1.68
 - Vera (opus, mac): $29.08
-- In all: $414.62, of which Fable $7.37. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $416.18, of which Fable $7.37. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 24.0% used (last reading 2026-12-07 21:57); today's share 14.9% (6.0 days to the reset, 10% kept back), spent 23.1% ($414.62); rate 0.058% a dollar, measured from 136 readings.
+- Weekly, all models: about 24.1% used (last reading 2026-12-07 21:57); today's share 14.9% (6.0 days to the reset, 10% kept back), spent 23.1% ($416.18); rate 0.058% a dollar, measured from 136 readings.
 - Weekly, Fable: about 2.0% used (last reading 2026-12-07 21:09); today's share 15.1% (6.0 days to the reset, 10% kept back), spent 2.0% ($7.37); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 21:57", "rate": 0.0582, "share": 14.95, "source": "measured from 136 readings", "spent": 23.06, "usd_today": 414.62, "week": 24.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 21:57", "rate": 0.0582, "share": 14.95, "source": "measured from 136 readings", "spent": 23.15, "usd_today": 416.18, "week": 24.09}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 15.11, "source": "a guess (roles.json)", "spent": 2.0, "usd_today": 7.37, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:57)
+## Process (today since 00:00, measured to the newest commit, 21:58)
 
-- **Mac**: 28 min idle with an item it may take in the queue, of 285 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 6 min idle with an item it may take in the queue, of 285 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 285 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 285 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 68 min idle with an item it may take in the queue, of 285 min watched (longest 60 min, from 20:58)
-- **Mac 6**: 20 min idle with an item it may take in the queue, of 285 min watched (longest 14 min, from 21:44)
+- **Mac**: 29 min idle with an item it may take in the queue, of 286 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 6 min idle with an item it may take in the queue, of 286 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 286 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 286 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 69 min idle with an item it may take in the queue, of 286 min watched (longest 61 min, from 20:58)
+- **Mac 6**: 21 min idle with an item it may take in the queue, of 286 min watched (longest 15 min, from 21:44)
 
 Items unclaimed over 10 minutes after they were queued: 262 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (18; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1318 min unclaimed, **1318 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1052 min unclaimed, **1052 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1319 min unclaimed, **1319 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 1053 min unclaimed, **1053 min of them next for a free slot**
 - PC 211. Check Windows 145 (2026-12-07 19: 41): Stanehollow lit at night, the s (slot 1): queued 19:44, taken 20:06, 22 min unclaimed, **21 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
@@ -442,7 +443,7 @@ Sessions that ended without a landed entry (42 of 42 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $790.21 over 175 landed Iteration entries: $4.52 each, of which builders and architects $4.02 each
-- The PC: $266.09 over 54 landed Windows entries: $4.93 each, of which builders and architects $4.93 each
+- The PC: $267.65 over 55 landed Windows entries: $4.87 each, of which builders and architects $4.87 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
