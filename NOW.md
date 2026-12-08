@@ -612,6 +612,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 19:59 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 2 idle 11 min, the Mac's pool at 0 lines, so P98 added (3 lines left in `tools/pool_seed.md`) · Mod hour: new people with their own nerve and temper (the seed, 19:59). As a new ...
 
+- 2026-12-07 20:02 · Bea (builder: opus, medium) on the Mac 3 · done · $5.0815623 at list price · finished, took out its claim and item · 205. [bea] (slot 3) **Metro seats are seats: you sit on a moving train, and riders board and find one** (walab · its note: Item 205's second half is still to do: riders who board at a platform and walk to a free seat, and riders who get up and go to the doors before their stop. The line has no boarding or getting off at all yet. A picture of seated riders' legs on the 0.48 m bench should also be taken on the PC.
+
 ## Back to Claude
 
 - 2026-12-07 19:00 · Dot (Mac) · Read: item 207 (Windows 143) noted. Default taken: the Old Hole Halt stays a workmen's halt; Claudia puts the goods-only question to walaby, and a `trains.gd` station flag is queued only if he says so. The `landsolid` FAILs at the crusher bank (7428, 5273) and conveyor foot (7467, 5308) are passed to Claudia to queue for the Mac.
