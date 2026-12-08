@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 246: More drivers on the roads while travelling across the map (walaby, 2026-12-07 21:24: "im really lovi ... · the files its item names · since 2026-12-07 21:28
 - Mac 4 · pool P100: Every check shows it can fail (the seed, 21:29). For each check in `tools/sweep.json`, run it with i ... · the files its item names · since 2026-12-07 21:29
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 21:41
+- PC · item 220: tools/quarry_station.gd hangs after its pictures when run with a window · tools/quarry_station.gd, DEVLOG.md · since 2026-12-07 22:05
 
 ## Queue for the Mac (Claudia), in order
 
@@ -159,7 +160,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-220. [bea] **`tools/quarry_station.gd` hangs after its pictures when run with a window** (Vera on the PC, 19:02, checking Windows 143: every verdict passes headless and windowed, the 4 town pictures are saved, then a SCRIPT ERROR at `tools/quarry_station.gd:434` and the run never ends, no result line). The station is fine; the check's picture code is not. Mend line 434's fault, and make the tool end with its result line even when a picture fails (a failed picture is a FAIL line, never a hang). Run it windowed and headless. Files: `tools/quarry_station.gd`, `DEVLOG.md`.
 235. [bea] **A wide gap between platform and train, and South Ditch's underground platform has a way up on one side only** (a playtester, clip 18:55: "the platform should be a lot closer to the train cars, right now there's a very sizable gap"; "there's only a way to get up from one side of the platform"; your own report under "Back to Claudia", 20:10). Every metro platform's edge within about 10 cm of the cars' sides at their doors, on every station of every line; South Ditch (and any like it) with stairs from both sides, or the island reached from both. Pictures of the game alone. Files: `mods/base/blocks/`, `art/`, `tools/make_*.py`, `DEVLOG.md`.
 
 236. [bea] **The motorway's guard rails look placed piece by piece** (a playtester, clip 18:55: make them "a procedural asset that follow a path 3D", "because right now it looks like it's just a bunch of individually placed assets"). A rail drawn as one continuous run along its road's curve (a swept mesh along the path, posts at even spacing), its ends turned down; the rail's solids stay item 41's on the Mac, and if they must change, a line under "Back to Claudia". Pictures before and after. Files: `art/`, the road look's code, `tools/`, `DEVLOG.md`.
