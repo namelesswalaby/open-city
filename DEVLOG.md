@@ -56201,6 +56201,8 @@ Item 274's note (Windows 164) asked for this, after walaby's word that towns out
 
 - 2026-12-08, late morning: "What if all of the or at least the majority of the businesses inside of the city where Em Corp. and then the stuff outside is more mom and Pop." (Mac item 283, the owners in data; PC item 284, the look.)
 
+- **2026-12-08, the Circle:** "put a fountain in the middle and turn it into a park, then put shops all around and make the circle one way traffic with parking on both sides." (He wants downtown to feel like a town's own centre, only better. Queued as PC item 285, the fountain, park, bays and shops, and Mac item 286, the parked cars and the people in the park.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
