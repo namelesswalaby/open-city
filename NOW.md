@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · pool P98: Mod hour: new people with their own nerve and temper (the seed, 19:59). As a new modder: a mod that ... · the files its item names · since 2026-12-07 20:00
 - Mac 5 · item 226: The handbrake spins the car out; players want it to drift (a playtester, clip 18:55: "I was hoping t ... · the files its item names · since 2026-12-07 20:07
 - Mac 4 · item 231: A first play: no health on screen, getting out and braking not found, "hold Use" not understood, a c ... · the files its item names · since 2026-12-07 20:07
+- Mac 3 · item 223: Metro cars swing into the station on the diagonal and move stiffly on curves (a playtester, walaby's ... · the files its item names · since 2026-12-07 20:08
 
 ## Queue for the Mac (Claudia), in order
 
