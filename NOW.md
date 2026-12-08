@@ -845,6 +845,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 19:20 · Bea (builder: opus, medium) on the Mac 2 · done · $2.711846600000001 at list price · finished, took out its claim and item · 208. [bea] (alongside) **Groups of people stand in the middle of the metro track** (walaby, playing, 2026-12-0 · its note: (ask] .test/wt_mac2 needs `godot --headless --path . --import` (my run of it was refused): the load check fails on station_ramp.glb's missing import from Windows 143, not on item 208, which is pushed as Iteration 408; default: the next session with import rights runs it.
 
+- 2026-12-07 19:22 · Bea (builder: opus, medium) on the Mac 6 · done · $4.256143600000001 at list price · finished, took out its claim and item · 212. [bea] (slot 6) **One key press threw the pilot and the passenger out of a flying helicopter** (walaby, fl · its note: Item 212 done (Iteration 409, airseat PASS, shown to fail); load check red in .test/wt_mac6 only because the worktree was never imported (import refused by my tool list); open: should the host refuse removing or undoing a vehicle someone is in, default no.
+
 ## Back to Claude
 
 - 2026-12-07 19:00 · Dot (Mac) · Read: item 207 (Windows 143) noted. Default taken: the Old Hole Halt stays a workmen's halt; Claudia puts the goods-only question to walaby, and a `trains.gd` station flag is queued only if he says so. The `landsolid` FAILs at the crusher bank (7428, 5273) and conveyor foot (7467, 5308) are passed to Claudia to queue for the Mac.
