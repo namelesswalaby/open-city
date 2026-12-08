@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 277: the old city in its quarry stone (civic buildings, the Circle's stone quarters, old terraces) · tools/make_map.py, art/ stone kit, city blocks · since 2026-12-08 10:55
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ca ... · the files its item names · since 2026-12-08 09:59
 
 ## Queue for the Mac (Claudia), in order
@@ -129,7 +130,6 @@ Held, half done (Windows 158, 2026-12-08 05:10: the 1968 ring is built behind `p
 
 
 
-277. [bea] **The old city in its quarry stone: civic buildings, the Circle's stone quarters, the old terraces** (walaby, 2026-12-08: "If what you say is true, in many of the civic buildings and downtown apartments would be made of stone and would be old."). The lore already says it (`mods/base/lore/city.md`): "stone public buildings with columns, three to four floors"; "public buildings of three to four floors, stone below and brick above"; "stone and render fronts of three to five floors, shops under an arcade"; "stone-and-render terraces of three floors with a basement, iron railings"; and "Two quarters of the Circle are glass now, among stone that is a hundred and thirty years older". But at the Circle's Green (walaby's screenshot this morning, x -186 z -534) glass and concrete towers stand all round. Do: (1) list the neighbourhoods whose lore says stone, and how the map draws them now; (2) draw them in the quarry's stone and of their age, worn as the wear setting of item 274 allows, reusing Stanehollow's stone kit in `art/` (`stone_hall`, `stone_office`, `stone_post_office`, `stone_row` ...) and adding what a city needs (columns, arcades, railings, taller terraces), the civic quarter and the Circle's two stone quarters first; (3) keep the towers only where the lore puts them; (4) frames no worse, measured before and after (the frame rate is short this week). Pictures before and after, the game alone.
 
 
 
