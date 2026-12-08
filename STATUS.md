@@ -1,4 +1,4 @@
-Written 2026-12-08 07:44 by `tools/manage.py` from `origin/main` (1acf64c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 07:49 by `tools/manage.py` from `origin/main` (424d608), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,19 +26,19 @@ Written 2026-12-08 07:44 by `tools/manage.py` from `origin/main` (1acf64c), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · hold: BUDGET: hold, spread over the day: 6.0% spent of the 5.2% allowed by 07:36 (13.1% for the whole day) (no try ...
+- **PC** · hold: BUDGET: hold, spread over the day: 6.0% spent of the 5.3% allowed by 07:46 (13.1% for the whole day) (no try ...
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: **idle 51 min** · idle since 06:52 (its last session ended)
-- **Mac 2**: **idle 551 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 457 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 425 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 443 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 204 min** · idle since 04:19 (its last session ended)
-- **PC**: busy · ? (heartbeat 07:36)
-- **PC 2**: **idle 700 min** · idle since 20:04 (heartbeat 07:41)
+- **Mac**: **idle 56 min** · idle since 06:52 (its last session ended)
+- **Mac 2**: **idle 556 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 462 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 430 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 448 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 209 min** · idle since 04:19 (its last session ended)
+- **PC**: busy · ? (heartbeat 07:46)
+- **PC 2**: **idle 705 min** · idle since 20:04 (heartbeat 07:41)
 
 **Next for the Mac:** [bea] The sweep: `town_day` went red at Iteration 444 (e6b6cc4; it last passed a · [bea] The sweep: `skate` went red at Iteration 444 (e6b6cc4; it last passed at d · [bea] The sweep: `playinfo` went red at Iteration 444 (e6b6cc4; it last passed a · [bea] The sweep: `bus` went red at Iteration 444 (e6b6cc4; it last passed at d7b
 
@@ -48,7 +48,7 @@ Written 2026-12-08 07:44 by `tools/manage.py` from `origin/main` (1acf64c), the 
 
 **NOW.md's size:** 318 KB at the last look (2026-12-08 01:56); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours: that look moved 139 lines, leaving 232 KB.
 
-**The sweep:** at Iteration 444 (e6b6cc4), 244 of 276 passing, 277 min; **went red: `bus`, `playinfo`, `skate`, `town_day`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `carfire`, `churn`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `mod_docs`, `playinfo_guest`, `rain_sound`, `slopes`, `sound_files`, `sounds`, `train_apart`, `troll`, `trylist`, `twocopy`, `weathers_people`; flaky (failed once, passed again): `drivehud`, `firsthints`, `walkabout_rain`; now sweeping 72016c2.
+**The sweep:** at Iteration 457 (72016c2), 217 of 288 passing, 198 min; **went red: `aboard`, `airseat`, `blaze`, `blood`, `bugreport`, `bumps_guest`, `busdoor`, `comeback`, `crashclasses`, `goreplaces`, `goreswitch`, `guestsees`, `hours_doors`, `hours_drunk`, `hours_traffic`, `houseboat`, `jshape`, `meets`, `metropeople`, `modpeople`, `modweapon`, `nightjoin`, `regen`, `sights`, `sit`, `skatenet`, `station_lanes`, `sweep_selftest`, `trainharm`, `trains`, `trainseats`, `trainthrough`, `walkto`, `weathers_car`, `weathers_day`, `weathers_grip`, `weathers_light`, `weathers_sums`, `wheelie`, `world`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `bus`, `churn`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `mod_docs`, `playinfo`, `playinfo_guest`, `policeguns`, `rain_sound`, `slopes`, `sound_files`, `sounds`, `town_day`, `train_apart`, `troll`, `trylist`, `twocopy`, `weathers_people`; flaky (failed once, passed again): `boatdam`, `longdrive`, `walkabout`; now sweeping 851a931.
 
 ## Needs walaby
 
@@ -62,10 +62,46 @@ Written 2026-12-08 07:44 by `tools/manage.py` from `origin/main` (1acf64c), the 
 
 ## Needs attention
 
-- The sweep: `bus` went red at Iteration 444 (e6b6cc4), failing twice; it last passed at d7b3c7b, so the cause is in d7b3c7b..e6b6cc4. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (the doors opened at 2 of 3 stops in 210 s)
-- The sweep: `playinfo` went red at Iteration 444 (e6b6cc4), failing twice; it last passed at d7b3c7b, so the cause is in d7b3c7b..e6b6cc4. 0 lines match ^PLAYINFO: PASS, 1 wanted; PLAYINFO: FAIL (11 verdicts, 1 failed)
-- The sweep: `skate` went red at Iteration 444 (e6b6cc4), failing twice; it last passed at d7b3c7b, so the cause is in d7b3c7b..e6b6cc4. 0 lines match ^SKATE: PASS, 1 wanted; SKATE: FAIL (1)
-- The sweep: `town_day` went red at Iteration 444 (e6b6cc4), failing twice; it last passed at d7b3c7b, so the cause is in d7b3c7b..e6b6cc4. a line it must not print: ERROR: 3 resources still in use at exit (run with --verbose for details).
+- The sweep: `aboard` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its ABOARD lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `airseat` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its AIRSEAT lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `blaze` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest printed a line it must not print: ERROR: The multiplayer instance isn't currently active.
+- The sweep: `blood` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its BLOOD lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `bugreport` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its BUGREPORT lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `bumps_guest` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest printed a line it must not print: ERROR: The multiplayer instance isn't currently active.
+- The sweep: `busdoor` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its BUSDOOR lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `comeback` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its COMEBACK lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `crashclasses` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest printed a line it must not print: ERROR: The multiplayer instance isn't currently active.
+- The sweep: `goreplaces` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its GOREPLACES lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `goreswitch` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its GORESWITCH lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `guestsees` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest printed a line it must not print: ERROR: The multiplayer instance isn't currently active.
+- The sweep: `hours_doors` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its HOURS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's stamps (0 of 0 dear squares, 233 of 1302 ...
+- The sweep: `hours_drunk` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its HOURS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `hours_traffic` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its HOURS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `houseboat` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its HOUSEBOAT lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `jshape` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its JSHAPE lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `meets` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. 0 lines match ^MEETS: PASS, 1 wanted; MEETS: FAIL (side)
+- The sweep: `metropeople` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its METROPEOPLE lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 ...
+- The sweep: `modpeople` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest printed a line it must not print: ERROR: The multiplayer instance isn't currently active.
+- The sweep: `modweapon` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest printed a line it must not print: ERROR: The multiplayer instance isn't currently active.
+- The sweep: `nightjoin` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its NIGHTJOIN lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `regen` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its REGEN lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `sights` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its SIGHTS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `sit` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its SIT lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world ...
+- The sweep: `skatenet` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its SKATENET lines but ended without its summary; its last: at: cleanup (core/object/object.cpp:2536)
+- The sweep: `station_lanes` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. 0 lines match ^STATION_LANES: PASS, 1 wanted; STATION_LANES: FAIL: south_ditch
+- The sweep: `sweep_selftest` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. 0 lines match ^SWEEP: PASS, 1 wanted; SWEEP: FAIL: no check runs a window-only tool
+- The sweep: `trainharm` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its TRAINHARM lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `trains` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its TRAINS lines but ended without its summary; its last: at: cleanup (core/object/object.cpp:2536)
+- The sweep: `trainseats` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its TRAINSEATS lines but ended without its summary; its last: at: clear (core/io/resource.cpp:822)
+- The sweep: `trainthrough` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its TRAINTHROUGH lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 ...
+- The sweep: `walkto` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its WALKTO lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `weathers_car` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its WEATHERS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `weathers_day` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its WEATHERS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `weathers_grip` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its WEATHERS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `weathers_light` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its WEATHERS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `weathers_sums` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its WEATHERS lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `wheelie` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its WHEELIE lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
+- The sweep: `world` went red at Iteration 457 (72016c2), failing twice; it last passed at e6b6cc4, so the cause is in e6b6cc4..72016c2. the guest began its WORLD lines but ended without its summary; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); ...
 
 ## In hand
 
@@ -266,7 +302,6 @@ Written 2026-12-08 07:44 by `tools/manage.py` from `origin/main` (1acf64c), the 
 - 08:01 · Iteration 317 (2026-12-07 08:01): the morning list brought up to date: what to try first · the Mac (builder, the sweep covers it)
 - 07:57 · Iteration 316 (2026-12-07 07:57): the mill's drive: the sluice turns the gate, the wheel,  · the Mac (builder) · Vera: PASS
 - 07:50 · Windows 111 (2026-12-07 07:47): the mill village looked at as a whole, and the biggest fiv · the PC (builder) · Vera: PASS
-- 07:48 · Iteration 315 (2026-12-07 07:47): the middle from the air: a fifth of the draw calls were  · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -292,25 +327,25 @@ Written 2026-12-08 07:44 by `tools/manage.py` from `origin/main` (1acf64c), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 06:52", "rate": 0.0575, "share": 13.11, "source": "measured from 191 readings", "spent": 6.0, "usd_today": 84.37, "week": 31.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:42)
+## Process (today since 00:00, measured to the newest commit, 07:48)
 
-- **Mac**: 243 min idle with an item it may take in the queue, of 463 min watched (longest 190 min, from 04:33)
-- **Mac 2**: 45 min idle with an item it may take in the queue, of 463 min watched (longest 44 min, from 06:59)
-- **Mac 3**: 113 min idle with an item it may take in the queue, of 463 min watched (longest 111 min, from 05:52)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 463 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 463 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 188 min idle with an item it may take in the queue, of 463 min watched (longest 111 min, from 05:52)
+- **Mac**: 249 min idle with an item it may take in the queue, of 469 min watched (longest 196 min, from 04:33)
+- **Mac 2**: 51 min idle with an item it may take in the queue, of 469 min watched (longest 50 min, from 06:59)
+- **Mac 3**: 119 min idle with an item it may take in the queue, of 469 min watched (longest 117 min, from 05:52)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 469 min watched (longest 4 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 469 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 194 min idle with an item it may take in the queue, of 469 min watched (longest 117 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 52 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 466 min unclaimed, **463 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 466 min unclaimed, **463 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 192 min unclaimed, **190 min of them next for a free slot**
-- Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, still waiting, 110 min unclaimed, **111 min of them next for a free slot**
-- Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, still waiting, 110 min unclaimed, **111 min of them next for a free slot**
-- PC 14. Study: read what the recordings give (slot 1): queued 02:02, still waiting, 339 min unclaimed, **102 min of them next for a free slot**
-- Mac 264. A note beside each photo: where, when, and how the game was running (slot 2): queued 06:58, still waiting, 44 min unclaimed, **44 min of them next for a free slot**
-- PC 263. The watcher brings in walaby's photos and lag files by itself (slot 1): queued 06:58, still waiting, 44 min unclaimed, **44 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 472 min unclaimed, **469 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 472 min unclaimed, **469 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 198 min unclaimed, **196 min of them next for a free slot**
+- Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, still waiting, 116 min unclaimed, **117 min of them next for a free slot**
+- Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, still waiting, 116 min unclaimed, **117 min of them next for a free slot**
+- PC 14. Study: read what the recordings give (slot 1): queued 02:02, still waiting, 345 min unclaimed, **102 min of them next for a free slot**
+- Mac 264. A note beside each photo: where, when, and how the game was running (slot 2): queued 06:58, still waiting, 49 min unclaimed, **50 min of them next for a free slot**
+- PC 263. The watcher brings in walaby's photos and lag files by itself (slot 1): queued 06:58, still waiting, 49 min unclaimed, **50 min of them next for a free slot**
 - Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, taken 04:19, 138 min unclaimed, **43 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
 
