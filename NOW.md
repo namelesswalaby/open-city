@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 230: Bus routes are not on the map, and E at a bus door steals the bus (a playtester, clip 18:55: "you ca ... · the files its item names · since 2026-12-07 20:32
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:38
 - Mac 3 · item 224: No way between metro cars: a gangway (a playtester, clip 13:09: "I can't get into a different train ... · the files its item names · since 2026-12-07 20:41
+- Mac 4 · item 238: Footsteps and the city's air get a volume each; the air's is called "Ambience" (walaby, playing, 202 ... · the files its item names · since 2026-12-07 20:45
 
 ## Queue for the Mac (Claudia), in order
 
