@@ -81,6 +81,9 @@ extends Node
 ## the rails where the station is under the land; its size the kind's "map_station"); every earthwork's rim (its first level's line, core/earthworks.gd) in its face_color;
 ## and every home a player holds (core/home.gd): green for this machine's player's, amber for
 ## another's. Script mods read them through map_lines(), map_rims() and map_homes().
+## Every bus route too (item 230; mods/base/scripts/buses.gd map_routes(), a route a file in a mod's
+## buses/): its loop of streets in the route's colour, dashed, and each stop a round sign in that
+## colour with its name beside it when there is room. map_bus_routes() lists them.
 
 const Look := preload("res://core/look.gd")
 const Controls := preload("res://core/controls.gd")
@@ -877,9 +880,11 @@ func _draw_sheet() -> void:
 # list, core/home.gd's places), so a mod's line, pit or home is on the map with no code. The
 # lines and rims never change in a game, so they are worked out once; the homes at every draw.
 
+var leave_out_bus := false     # tools/busdoor.gd --busdoor-break=map: the bus routes are not on the map (BUSDOOR must FAIL)
 var leave_out_line := ""       # tools/mapmarks.gd --mapmarks-break=line: this line is dropped (MAPMARKS must FAIL)
 var all_open := false          # --mapmarks-break=symbol: every station drawn as open (MAPMARKS must FAIL)
 var lay_as_they_come := false  # tools/mapshots.gd --mapshots-break=overlap: every label where it first wants to be (MAPSHOTS must FAIL)
+const BUS_STOP_R := 4.5        # a bus stop's sign on the big map, pixels from its middle to its rim
 const PLACE_R := 6.0           # a place's symbol on the big map, pixels from its middle to its rim
 var _lines_cache = null
 var _rims_cache = null
@@ -924,6 +929,15 @@ func map_lines() -> Array:
 				"symbol": float((line.get("form", {}) as Dictionary).get("map_station", 7.0))})
 	_lines_cache = out
 	return out
+
+
+## Every bus route on the map: [{id, title, color, points (world x, z, closed), stops: [{title, x, z}]}]
+## (the bus service's own list, mods/base/scripts/buses.gd map_routes(); [] with no service).
+func map_bus_routes() -> Array:
+	var service: Node = Hooks.get_node_or_null("base_buses")
+	if leave_out_bus or service == null or not service.has_method("map_routes"):
+		return []
+	return service.map_routes(city)
 
 
 ## Every earthwork's rim, its first level's line, closed: [{name, color, points (world x, z)}].
@@ -980,11 +994,27 @@ func _draw_overlay(inside: Rect2) -> void:
 		var faded := c.lerp(Color(0.85, 0.85, 0.85), 0.45)
 		for n in on.size() - 1:
 			sheet.draw_line(on[n], on[n + 1], faded if line["under"][n] else c, 3.5, true)
+	for route: Dictionary in map_bus_routes():
+		var on := PackedVector2Array()
+		for p: Vector2 in route["points"]:
+			on.append(to_sheet(p.x, p.y))
+		if on.size() >= 2:
+			sheet.draw_polyline(on, dark, 4.5, true)
+			for n in on.size() - 1:
+				sheet.draw_dashed_line(on[n], on[n + 1], route["color"].lightened(0.25), 2.5, 7.0, true)
 	for line: Dictionary in map_lines():
 		for st: Dictionary in line["stations"]:
 			var at := to_sheet(st["x"], st["z"])
 			if inside.has_point(at):
 				_draw_station(at, line["symbol"], line["color"], st["under"], dark)
+	for route: Dictionary in map_bus_routes():
+		for st: Dictionary in route["stops"]:
+			var at := to_sheet(st["x"], st["z"])
+			if inside.has_point(at):
+				sheet.draw_circle(at, BUS_STOP_R + 2.0, dark)
+				sheet.draw_circle(at, BUS_STOP_R + 1.0, Color.WHITE)
+				sheet.draw_circle(at, BUS_STOP_R, route["color"])
+				sheet.draw_rect(Rect2(at + Vector2(-BUS_STOP_R * 0.45, -BUS_STOP_R * 0.35), Vector2(BUS_STOP_R * 0.9, BUS_STOP_R * 0.55)), Color.WHITE)
 	for p: Dictionary in map_places():
 		var at := to_sheet(p["x"], p["z"])
 		if inside.has_point(at):
@@ -1062,6 +1092,11 @@ func label_boxes() -> Array:
 			var at := to_sheet(st["x"], st["z"])
 			marks_at.append(Rect2(at - Vector2.ONE * (r + 2.0), Vector2.ONE * (r + 2.0) * 2.0))
 			wanted.append([st["title"], at, r + 4.0, 13, Color(0.85, 0.92, 1.0), false])
+	for route: Dictionary in map_bus_routes():
+		for st: Dictionary in route["stops"]:
+			var at := to_sheet(st["x"], st["z"])
+			marks_at.append(Rect2(at - Vector2.ONE * (BUS_STOP_R + 2.0), Vector2.ONE * (BUS_STOP_R + 2.0) * 2.0))
+			wanted.append([st["title"], at, BUS_STOP_R + 4.0, 12, Color(0.8, 0.9, 1.0), false])
 	var out: Array = []
 	for w: Array in wanted:
 		var at: Vector2 = w[1]

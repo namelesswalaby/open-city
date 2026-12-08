@@ -6,7 +6,7 @@ extends Node
 ## never says one thing while the key does another.
 ##
 ## An offer is a Dictionary:
-##     verb     "car", "board", "seat", "talk", ... (a mod's own word for its own)
+##     verb     "car", "ride" (a passenger seat at a door for riding), "board", "seat", "talk", ... (a mod's own word for its own)
 ##     label    what the prompt says after the key: "Get in", "Ride", "Sit", "Talk"
 ##     action   the control whose key the prompt names ("use"; "talk" for talking on a keyboard)
 ##     at       where the thing is offered from (a car's nearest door, a seat's top), world space
@@ -36,7 +36,7 @@ var main: Node
 var offers: Array = []
 var winner: Dictionary = {}
 var done: Array = []
-var fault := ""                      # tools/offers.gd --offers-break=all: every offer in reach fires (the old way, with nothing choosing)
+var fault := ""                      # tools/offers.gd --offers-break=all: every offer in reach fires (the old way, with nothing choosing); "doors": every door gives the wheel (tools/busdoor.gd must FAIL)
 var _look_in := 0.0
 var _prompt: Label
 
@@ -133,9 +133,19 @@ func collect(me: Node3D) -> Array:
 	var c := conf()
 	var pos := me.global_position
 	# Cars: at the wheel if nobody (no player) drives; beside a player who does, if there is a seat.
+	# A vehicle that names its "drive_doors" (a bus, item 230) gives the wheel only from those: at its
+	# other doors the offer is a passenger seat ("Ride"), whoever drives.
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		var d: float = v.reach_from(pos)
-		if d < float(c["car_reach"]) and (v.driver_id == 0 or (v.driver_id != me.get("peer_id") and v.riders.has(0) and not v.wrecked)):
+		if d >= float(c["car_reach"]):
+			continue
+		var role: String = v.door_role(pos) if v.has_method("door_role") and fault != "doors" else ""
+		if role == "ride":
+			if v.riders.has(0) and v.driver_id != me.get("peer_id") and not v.wrecked:
+				out.append({"verb": "ride", "label": "Ride", "action": "use", "at": _door(v, pos), "d": d,
+					"thing": v, "do": me._get_in.bind(v, true)})
+			continue
+		if v.driver_id == 0 or (v.driver_id != me.get("peer_id") and v.riders.has(0) and not v.wrecked):
 			var beside: bool = v.driver_id != 0
 			out.append({"verb": "car", "label": "Get in beside" if beside else "Get in", "action": "use",
 				"at": _door(v, pos), "d": d, "thing": v, "do": me._get_in.bind(v, beside)})

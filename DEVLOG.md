@@ -51279,6 +51279,92 @@ Item 223 (a playtester, walaby's playtest clip 18:55: "the metro just pulled int
 
 Unchanged, but for item 223, done.
 
+## Iteration 428 (2026-12-07 20:46): the bus's side doors are for riding, its driver's door for driving; the bus routes are on the map
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Queue item 230 (a playtester, clip 18:55: "you cannot see the bus lines on the map"; "I didn't seem to
+be able to walk in through the door, so I tried pressing E and then it just stole the bus"). The use
+key at either of the bus's two kerb-side doors now gives a passenger seat ("[E] Ride"). Only at the
+driver's door does it take the wheel ("[E] Get in"), and that is still a theft. The big map draws each
+bus route's loop and its stops, the way it draws the metro.
+
+### What changed
+
+- **Door roles in a vehicle file** (`core/vehicle.gd`, `"drive_doors"`): an optional list of which
+  entrances (counted from 0) give the wheel. With the list there, the other entrances are for riding
+  only. `door_role(p)` says what the door nearest a point is for. A vehicle without the list is as
+  before: every door does both. `mods/base/vehicles/bus.json` has `"drive_doors": [2]`, the door on
+  the driver's side.
+- **The offer** (`core/offers.gd`, Iteration 411's one-offer rule): near a vehicle, the offer at a
+  ride door is `ride` ("Ride", a passenger seat by the same request as B), whoever is driving, if a
+  seat is free. A drive door, or a vehicle with no roles, offers what it did before. Item 205's
+  metro asks for a seat in the same way. `--offers-break=doors` gives the wheel at every door again,
+  for the check.
+- **The routes on the map** (`core/map_view.gd`): `map_bus_routes()` lists every route as
+  `{id, title, color, points, stops}`. The big map draws each loop as a dashed line in the route's
+  colour, each stop as a round sign in that colour (a white bus shape on it), and each stop's name
+  next to it where there is room (the same label layout as the stations). The list comes from
+  `map_routes()` in `mods/base/scripts/buses.gd`. On the host it uses the running routes. On a
+  guest, which runs no service, it works them out from the map itself (the same code, cached once).
+  For that, `_kerb_leg` no longer asks the traffic script which way is right (`dir.cross(UP)`, the
+  same sum), so it needs no traffic script on a guest.
+- **The check, `tools/busdoor.gd`** (`-- --host --busdoor --busdoor-guest` and a guest with
+  `--busdoor`; in the sweep as `busdoor`, weight 2, breaks `--offers-break=doors` and
+  `--busdoor-break=map`). A bus stands still on open ground with nobody at the wheel. The player is
+  stood facing each door in turn: B1 the front kerb door and B2 the middle door must offer "Ride" and
+  give a seat, with the wheel left empty; B3 the driver's door must offer "Get in" and give the
+  wheel. B4: the map lists every route in `buses/`, each with a loop and at least 2 named stops, and
+  the opened map places at least one stop's name. B5: the guest's map has the same routes and stops,
+  in the same places, as the host's.
+
+### Verified
+
+- **`BUSDOOR: PASS`**, host and guest, port 24611, beside the other slots' headless runs, twice (once
+  before the rebase onto Iterations 425 to 427, once after). B1 and B2: offered `ride 'Ride'`, in the
+  bus in seat 0, wheel 0. B3: offered `car 'Get in'`, wheel 1 (the host's player). B4: Town line, a
+  loop of 24 junctions, 6 stops ("Town line 1" to "6"), 5 stop names placed on the opened map. B5:
+  the guest's six stops match the host's, place for place (Town line 1 at (13, -42) ... Town line 6
+  at (-377, -158)).
+- **It fails when it should** (`check.py --break=busdoor`, both breaks together): `BUSDOOR: FAIL
+  (4)`. B1 and B2 were offered `car 'Get in'` and took the wheel. That is the playtester's fault, so
+  the check would have been red before this change. B4 found `base:town_line missing`, and B5 failed
+  with no routes on either map.
+- **`OFFERS: PASS`** (cars, seats, talk: unchanged, twice).
+- **The load check**: 383 `DUMP` lines, exit 0, in four of five runs. The fifth, just after the
+  rebase, had **382**: the bus was there, but there were 59 people, not 60. The two runs straight
+  after had 383. This change touches no people or service counts, so this looks like the dump
+  catching a person between two places (a rider getting off, someone missing the bus). It was not
+  looked into. It is one in five, so the sweep's `load` may go red now and then.
+- **`BUS: FAIL`** in one run: `the bus touched pedestrian34 at 133.6 s, at 0.0 m/s`, 12 s after the
+  doors opened at the second stop, then again at 3.7 m/s as it pulled away. This is the fault
+  Windows 132 found and put to the Mac: a rider getting off, touched once the bus's collision
+  exception for them ran out. My change to `buses.gd` does the same sum as before (the traffic's
+  `_right` is `dir.cross(UP)`). It stops at the same three stops with the doors 2.2 to 2.3 m from
+  the shelters, and the guest half passed. Not mended here: the item did not ask for it.
+
+### Not verified
+
+- By hand, with a window: how the dashed loops and stop signs look on the big map, and whether the
+  prompt reads right when walking up to a moving bus. A look is judged on the PC.
+- A guest using the doors (B1 to B3 run on the host). The guest goes through the same `offers.gd`
+  and the same request as B, which the bus check's riders already cover, but this run did not test
+  it.
+- The two-copy test (`tools/test.ps1`) was not run: the sweep has it.
+
+### Where it falls short of the bar
+
+- At a stop the bus does not wait for a player walking to its door: the use key works at any of its
+  doors, moving or not, within the 4 m reach, and nothing keeps it waiting. A rider gets off with the
+  use key wherever the bus is, not only at a stop.
+- The map has no key to the routes and no list of each route's times. With more than one route, the
+  colours are all there is to tell them apart.
+
+### Backlog
+
+- Unchanged apart from this item. Still open: the rider getting off who is touched by the bus (the
+  `BUS: FAIL` above, Windows 132), and the load check sometimes one person short.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

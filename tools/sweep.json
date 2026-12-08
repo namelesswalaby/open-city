@@ -200,6 +200,7 @@
     {"name": "wardrobe", "args": ["--host", "--wardrobe"], "guest": ["--wardrobe", "--player-secret=wardrobe-guest", "--look-file=wardrobe-guest"], "pass": "^WARDROBE: PASS", "weight": 2, "secs": 180, "break": ["--wardrobe-break=unchecked"]},
     {"name": "sitpeople", "args": ["--host", "--sitpeople"], "guest": ["--sitpeople", "--player-secret=sitpeople-guest"], "pass": "^SITPEOPLE: PASS", "weight": 2, "secs": 300, "break": ["--sitpeople-break=sits"]},
     {"name": "sit", "args": ["--host", "--sit"], "guest": ["--sit", "--player-secret=sit-guest"], "pass": "^SIT: PASS", "weight": 2, "secs": 420, "break": ["--sit-break=table", "--sit-break=shield", "--sit-break=loose", "--sit-break=freeze", "--sit-break=moved", "--sit-break=ragdoll"]},
+    {"name": "busdoor", "args": ["--host", "--busdoor", "--busdoor-guest"], "guest": ["--busdoor"], "weight": 2, "pass": "^BUSDOOR: PASS", "secs": 120, "break": ["--offers-break=doors", "--busdoor-break=map"]},
     {"name": "offers", "args": ["--host", "--offers"], "pass": "^OFFERS: PASS", "secs": 120, "break": ["--offers-break=all"]},
     {"name": "talk", "args": ["--host", "--talk", "--talk-alone"], "pass": "^TALK: PASS", "secs": 180, "break": ["--talk-break=off"]},
     {"name": "bedchest","args": ["--host", "--bedchest"], "guest": ["--bedchest", "--player-secret=bedchest-guest"], "pass": "^BEDCHEST: PASS", "weight": 2, "secs": 180, "break": ["--bedchest-break=one", "--bedchest-break=hands"]},

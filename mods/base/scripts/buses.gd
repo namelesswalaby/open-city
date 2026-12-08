@@ -30,9 +30,13 @@ extends Node
 ## The rule base:buses is how many buses each route keeps awake: each is sent out on its route
 ## where no player is near enough to see it appear (the traffic's reach), and is taken away when
 ## it is past the traffic's reach of every player. 0: no buses.
-## A player takes a seat with B (core/player.gd, the vehicle's "passengers") and the wheel with E,
-## as in any car: then it is the player's (a theft, as any car taken from its driver) and leaves
+## A player takes a seat with B (core/player.gd, the vehicle's "passengers"), or with the use key at
+## a passenger door (item 230: the bus's "drive_doors" give the wheel only from the driver's door,
+## core/offers.gd). The use key at the driver's door takes the wheel: then it is the player's (a theft, as any car taken from its driver) and leaves
 ## the service; whoever is aboard stays aboard. A hard crash throws the people aboard out.
+##
+## The map (core/map_view.gd) draws each route's loop and stops from map_routes(), on every machine:
+## the routes are worked out from the map alone, so a guest has the same ones as the host.
 ##
 ## Tests: `--buses-off` keeps the service from running (tools/bus.gd must then FAIL).
 ## Events: bus_stopped {vehicle, stop, boarded, left}.
@@ -48,6 +52,7 @@ var buses: Array = []         # the traffic script's entries for the buses awake
 var stats := {"routes": 0, "stops": 0, "buses_sent": 0, "buses_gone": 0, "doors_opened": 0, "boarded": 0, "left": 0,
 	"missed": 0, "thrown": 0, "stolen": 0, "waiting_put": 0}
 var _built := false
+var _map_cache = null         # map_routes(), worked out once
 var _warm := 1.5
 var _timer := 0.0
 var _clear_later: Array = []  # [[npc, bus, seconds left]]: someone who got off, kept from touching it for a moment
@@ -173,7 +178,7 @@ func _kerb_leg(city: Node, ambient: Node, at: Vector3) -> Dictionary:
 			var dir := flat / maxf(len, 0.01)
 			var rel: Vector3 = (at - from) * Vector3(1, 0, 1)
 			var along := rel.dot(dir)
-			var side: float = rel.dot(ambient._right(dir))
+			var side: float = rel.dot(dir.cross(Vector3.UP))     # (the traffic's right: ambient._right, worked out here so the map can ask on any machine)
 			if side < 2.0 or side > 14.0 or along < 26.0 or along > len - 20.0:
 				continue
 			if side < nearest:
@@ -212,6 +217,39 @@ func _streets(city: Node, a0: Vector2i, b0: Vector2i, a1: Vector2i, b1: Vector2i
 	if a0 == a1 and b0 == b1:
 		return []
 	return []
+
+
+# --- what the map shows ---
+
+## Every route as the big map draws it, on any machine (item 230: "you cannot see the bus lines on the
+## map"): [{id, title, color, points (world x, z, the loop's junctions in order, closed),
+## stops: [{title, x, z}]}]. The host's running routes when built; else worked out here from the map.
+func map_routes(city: Node) -> Array:
+	if _map_cache != null:
+		return _map_cache
+	var made: Array = routes
+	if made.is_empty() and city != null:
+		var all: Dictionary = Mods.data("buses")
+		for id in all:
+			var r := _route(city, null, str(id), all[id])
+			if not r.is_empty():
+				made = made + [r]       # (a new array: the host's own list is never touched from here)
+	var out: Array = []
+	for r: Dictionary in made:
+		var pts := PackedVector2Array()
+		for k: Vector2i in r["path"]:
+			pts.append(city.corner_flat(k))
+		if pts.size() > 0:
+			pts.append(pts[0])
+		var stops: Array = []
+		for st: Dictionary in r["stops"]:
+			stops.append({"title": str(st["name"]), "x": float(st["at"].x), "z": float(st["at"].z)})
+		var def: Dictionary = r["def"]
+		out.append({"id": str(r["id"]), "title": str(def.get("name", r["id"])), "color": Color(str(def.get("color", "#2f6d9e"))),
+			"points": pts, "stops": stops})
+	if not out.is_empty():
+		_map_cache = out
+	return out
 
 
 # --- what the traffic script asks ---

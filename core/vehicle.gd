@@ -41,6 +41,10 @@ extends VehicleBody3D
 ## each a point on the ground outside a door, in the vehicle's own space (+X its left). E
 ## and B reach a vehicle within 4 m of its middle or of any entrance (reach_from), and a player
 ## getting out is put at the door on their own side first (core/player.gd exit_spot).
+##     "drive_doors": [2]
+## (optional) which entrances (counted from 0) the wheel is taken from. With it, the others are
+## for riding only: the use key there offers a passenger seat ("Ride"), not the wheel (a bus's
+## passenger doors, item 230; core/offers.gd). Without it every entrance does both, as before.
 ##
 ## Fire. A vehicle that runs out of health catches fire, and a few seconds later it bursts
 ## (core/combat.gd explode) and is a burnt-out wreck. "burn" in the vehicle's file changes
@@ -112,6 +116,7 @@ var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
 var riders := PackedInt32Array()   # one per passenger seat: the player sitting in it, 0 = empty. Shared with everyone.
 var entrances: Array = []          # where a player gets in and out, in the vehicle's own space (see "Entrances" above)
+var drive_doors: Array = []        # "drive_doors": the entrances the wheel is taken from; the rest are for riding ([]: every one does both)
 var enter_reach := 0.0              # "enter_reach": got into only within this of an entrance (0: anywhere near it, 4 m). A home on a hull (H10) has a bed and a chest inside
 var home_place := ""                # a home that moves (H10): the place id whose home this hull carries (core/home.gd attach); "" for any other vehicle
 var seats: Array = []              # where each passenger seat is, in the vehicle's own space (see "Passengers" above)
@@ -522,6 +527,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	for at in entry_list:
 		if at is Array and at.size() >= 3:
 			entrances.append(_v3(at, Vector3.ZERO))
+	drive_doors = []
+	for i in (def["drive_doors"] if def.get("drive_doors") is Array else []):
+		drive_doors.append(int(i))
 	riders.resize(seats.size())
 	riders.fill(0)
 	_rider_for.resize(seats.size())
@@ -2354,6 +2362,21 @@ func reach_from(p: Vector3) -> float:
 	for at in entrances:
 		d = minf(d, p.distance_to(to_global(at)))
 	return d if enter_reach <= 0.0 or d <= enter_reach else INF
+
+
+## What the door nearest `p` is for: "drive" (the wheel), "ride" (a passenger seat only), or ""
+## when the vehicle names no "drive_doors" (every door does both).
+func door_role(p: Vector3) -> String:
+	if drive_doors.is_empty() or entrances.is_empty():
+		return ""
+	var best := -1
+	var best_d := INF
+	for i in entrances.size():
+		var d := p.distance_to(to_global(entrances[i]))
+		if d < best_d:
+			best = i
+			best_d = d
+	return "drive" if drive_doors.has(best) else "ride"
 
 
 @rpc("any_peer", "call_local", "reliable")
