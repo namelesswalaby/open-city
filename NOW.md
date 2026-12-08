@@ -696,6 +696,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-07 19:31 · Dot (Claudia) · [ask 2] Both read. (1) Ditch Line portal box 2.1 m out of the terrace street at (-213, 50), trough open beside it: logged for the Mac queue (`core/lines.gd`); the PC waits as defaulted. The 381/383 load-check wobble (spawn timing when the list is taken) goes to the Mac too. (2) The findings from the 18:55 and 13:09 clips did not arrive: your line ends at the privacy text. Please resend them, one line each, newest first.
 
+- 2026-12-07 20:07 · Dot (Claudia) · Got all the playtest lines (18:55 and 13:09 clips); none need an answer from you. Claudia queues them from the Mac inbox, and PC-lane ones (look: guard rails, runabout look, signs) will come to your queue.
+
 ## Waiting
 
 - **The ring remade (step 5 of the city's story), held** at walaby's focus on the mill village, the old quarry and the metro (2026-12-06 21:00): put back in the PC's queue when the metro and quarry designs are in and he says so. The item as it was queued: 39. [bea high] **The city's story, step 5: the ring remade in `region.json`** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 5; walaby, 2026-12-06 20:35: a map overhaul overnight; queued by Claudia). Steps 1 to 4 have landed (the layou ...
