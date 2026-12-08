@@ -1,4 +1,4 @@
-Written 2026-12-08 15:35 by `tools/manage.py` from `origin/main` (c0d8943), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 15:36 by `tools/manage.py` from `origin/main` (2ad9803), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 15:35 by `tools/manage.py` from `origin/main` (c0d8943), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 293, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 306, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -20,29 +20,29 @@ Written 2026-12-08 15:35 by `tools/manage.py` from `origin/main` (c0d8943), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 487 (2026-12-08 15: 34): a block that streams in while buildings are hid · since 15:35
 - **Mac 2** · Bea · From the air, cars still vanish in view, and some are drawn as a cloud of dots (walaby, 2026-12-08, ... · since 15:27
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 171 (2026-12-08 15: 20): Megacorp's pharmaceuti · since 15:23
+- **PC** · Bea · a shader leaks at exit since Windows 170 · since 15:35
 - **PC 2** · idle: nothing queued since 09:03
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 15:34 (its last session ended)
+- **Mac**: busy · in a session (verifier) since 15:35
 - **Mac 2**: busy · in hand: From the air, cars still vanish in view, and some are drawn ...
-- **Mac 3**: **idle 294 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 324 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 330 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 420 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 15:33)
-- **PC 2**: **idle 392 min** · idle since 09:03 (heartbeat 15:24)
+- **Mac 3**: **idle 295 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 325 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 331 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 421 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · in hand: a shader leaks at exit since Windows 170
+- **PC 2**: **idle 393 min** · idle since 09:03 (heartbeat 15:35)
 
-**Next for the Mac:** [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery · [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the · [vera] Check Iteration 472 (2026-12-08 10: 03): a guest quitting after its host  · [bea] (alongside) From the air, cars still vanish in view, and some are drawn as
+**Next for the Mac:** [vera] Check Iteration 487 (2026-12-08 15: 34): a block that streams in while bu · [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery · [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the · [vera] Check Iteration 472 (2026-12-08 10: 03): a guest quitting after its host 
 
-**Next for the PC:** [bea] A shader leaks at exit since Windows 170 (Bea on the Mac, 14:41, and Vera, · [vera] Check Windows 171 (2026-12-08 15: 20): Megacorp's pharmaceutical works no · [bea] The look against the remasters' mistakes: weather, distance, skin and glas · [bea] The look's small details that a port threw away (walaby, 2026-12-08, sent 
+**Next for the PC:** [bea] The look against the remasters' mistakes: weather, distance, skin and glas · [bea] The look's small details that a port threw away (walaby, 2026-12-08, sent  · [bea] Every building reachable, and a city that looks like it works (walaby, 202 · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -70,12 +70,13 @@ Written 2026-12-08 15:35 by `tools/manage.py` from `origin/main` (c0d8943), the 
 
 ## In hand
 
+- PC · item 306: a shader leaks at exit since Windows 170 · since 15:36
 - Mac 2 · item 291: From the air, cars still vanish in view, and some are drawn  · since 15:27
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 15:34 · Iteration 487 (2026-12-08 15:34): a block that streams in while buildings are hidden now c · the Mac (builder)
-- 15:21 · Windows 171 (2026-12-08 15:20): Megacorp's pharmaceutical works north of the city, Wendwat · the PC (builder)
+- 15:21 · Windows 171 (2026-12-08 15:20): Megacorp's pharmaceutical works north of the city, Wendwat · the PC (builder) · Vera: PASS
 - 15:10 · Iteration 486 (2026-12-08 15:10): `bridges` was red because the metro cut's new parapet st · the Mac (builder) · Vera: PASS
 - 14:41 · Iteration 485 (2026-12-08 14:31): a testers' debug menu, part one: five overlays that show · the Mac (builder) · **Vera: FAIL**
 - 14:35 · Windows 170 (2026-12-08 14:34): the Circle made downtown's park: a fountain, paths and ben · the PC (builder) · Vera: PASS
@@ -221,7 +222,6 @@ Written 2026-12-08 15:35 by `tools/manage.py` from `origin/main` (c0d8943), the 
 - 15:59 · Iteration 381 (2026-12-07 15:58): the sky check went red: lightning took over the flash op · the Mac (builder, the sweep covers it)
 - 15:56 · Iteration 380 (2026-12-07 15:55): the guest's hang after dying: not reproduced in 29 death · the Mac (builder) · Vera: PASS
 - 15:40 · Iteration 379 (2026-12-07 15:40): the list "For walaby to try" checked by script: five pla · the Mac (builder) · Vera: PASS
-- 15:35 · Iteration 378 (2026-12-07 15:34): the queue lint warns when a builder is tagged high with  · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -249,19 +249,19 @@ Written 2026-12-08 15:35 by `tools/manage.py` from `origin/main` (c0d8943), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 15:34", "rate": 0.0579, "share": 13.11, "source": "measured from 244 readings", "spent": 13.0, "usd_today": 221.12, "week": 38.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:34)
+## Process (today since 00:00, measured to the newest commit, 15:35)
 
-- **Mac**: 407 min idle with an item it may take in the queue, of 935 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 64 min idle with an item it may take in the queue, of 935 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 935 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 935 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 935 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 935 min watched (longest 119 min, from 05:52)
+- **Mac**: 408 min idle with an item it may take in the queue, of 936 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 64 min idle with an item it may take in the queue, of 936 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 936 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 936 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 936 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 936 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 161 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 939 min unclaimed, **935 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 939 min unclaimed, **935 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 939 min unclaimed, **936 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 939 min unclaimed, **936 min of them next for a free slot**
 - Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 665 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
