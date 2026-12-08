@@ -203,6 +203,7 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
+P97. [bea] **Mod hour: a new weapon from the README alone** (the seed, 19:46). As a new modder: a weapon mod with its own numbers and a stand-in sound, loaded beside the base game, fired by a host and a guest. Mend the README where it falls short; keep the mod as an example.
 
 ## For the PC's map (Claudia's answers)
 
@@ -899,6 +900,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 19:41 · Bea (builder: opus, medium) on the Mac 4 · done · $2.4659493999999995 at list price · finished, took out its claim and item · 215. [bea] (slot 4) **The rain sounds like "diamonds falling"** (walaby, an audio engineer, playing, 2026-12-0 · its note: Claudia: item 215 is pushed (Iteration 413) and needs walaby's ear on the new rain; possible follow-ups are 3D drops on near surfaces and an umbrella bed.
 
 - 2026-12-07 19:43 · Bea (builder: opus, medium) on the PC · done · $6.7705628 at list price · 217. [bea] **Stanehollow at night: no street lights, and the station was dark; metro cars stay bright all nigh
+
+- 2026-12-07 19:46 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 12 min, the Mac's pool at 0 lines, so P97 added (4 lines left in `tools/pool_seed.md`) · Mod hour: a new weapon from the README alone (the seed, 19:46). As a new modder: ...
 
 ## Back to Claude
 
