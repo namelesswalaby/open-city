@@ -1129,6 +1129,11 @@ func _ready() -> void:
 			var panes: Node = load("res://tools/windows.gd").new()
 			add_child(panes)
 			panes.run(self)
+		elif arg == "--helimix":     # check: in the helicopter the rotor and turbine sit over the radio, measured at the listener (tools/heli_mix.gd; item 267), then quit
+			Net.no_capture = true
+			var helimix: Node = load("res://tools/heli_mix.gd").new()
+			add_child(helimix)
+			helimix.run(self)
 		elif arg == "--helikeys":     # check: the helicopter's own keys, its engine switch, its radio and HUD; Ctrl crouches on foot and does nothing in a car (tools/heli_keys.gd; item 240), then quit
 			Net.no_capture = true
 			var helikeys: Node = load("res://tools/heli_keys.gd").new()

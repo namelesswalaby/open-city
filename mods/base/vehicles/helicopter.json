@@ -99,6 +99,8 @@
   "suspension_stiffness": 60,
   "headlight_range": 60,
   "radio": true,
+  "radio_gain_db": -4.0,
+  "radio_duck_db": -6.0,
   "sounds": "base:helicopter",
   "sound_pitch": 0.6,
   "chase_distance": 13.0,

@@ -31,6 +31,7 @@
     {"name": "updaterbox", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/updater_box.gd"], "pass": "^UPDATERBOX: PASS", "secs": 60, "break": [["--", "--box-break"]]},
     {"name": "watchturns", "cmd": ["python3", "tools/check_watch_turns.py"], "pass": "^WATCHTURNS: PASS", "secs": 200, "break": ["--break=cap"]},
     {"name": "drivehud", "args": ["--host", "--drivehud"], "pass": "^DRIVEHUD: PASS", "break": ["--drivehud-break"]},
+    {"name": "helimix", "args": ["--host", "--helimix"], "pass": "^HELIMIX: PASS", "fail": "HELIMIX FAIL|ERROR|Parse Error", "secs": 200, "break": ["--helimix-break"]},
     {"name": "helikeys", "args": ["--host", "--helikeys"], "pass": "^HELIKEYS: PASS", "fail": "HELIKEYS FAIL|ERROR|Parse Error", "secs": 180, "break": ["--helikeys-break"]},
     {"name": "hudfocus", "args": ["--host", "--hudfocus"], "pass": "^HUDFOCUS: PASS", "break": ["--hudfocus-break", "--hudfocus-break=fight"]},
     {"name": "hudfocus_guest", "args": ["--host", "--hudfocus-host"], "guest": ["--hudfocus"], "pass": "^HUDFOCUS: PASS", "fail": "ERROR|Parse Error", "secs": 180, "weight": 2, "break": ["--hudfocus-break=fight"]},

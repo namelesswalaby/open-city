@@ -414,6 +414,7 @@ func _process(delta: float) -> void:
 	var mine: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
 	var id := station_of(mine)
 	var on: Dictionary = _play(_inside, id)
+	_mix_inside(mine, on, delta)
 	_announce(id, false, on)
 	# Other cars' radios, from outside: the nearest occupied ones.
 	_pick_wait -= delta
@@ -443,6 +444,29 @@ func _process(delta: float) -> void:
 		else:
 			_outside_cars[i] = null
 			_play(_outside[i], "")
+
+
+## The radio inside the vehicle you are in, against its engine (item 267): the vehicle's own
+## trim ("radio_gain_db" in its file) and ducking under the engine bus by its load
+## ("radio_duck_db" at full load, scaled by core/car_sound.gd's load, only while its engine is
+## heard). The duck follows with an attack of DUCK_ATTACK and a release of DUCK_RELEASE (dB a
+## second). A vehicle without them (every car as shipped) is played as before.
+const DUCK_ATTACK := 40.0
+const DUCK_RELEASE := 12.0
+var mix_old := false                # tests: leave the vehicle's trim and ducking out (tools/heli_mix.gd --helimix-break)
+var inside_trim_db := 0.0           # what is applied now, dB (tools/heli_mix.gd reads it)
+func _mix_inside(car: Node, on: Dictionary, delta: float) -> void:
+	var want := 0.0
+	if car != null and not mix_old:
+		want = float(car.get("radio_gain_db")) if car.get("radio_gain_db") != null else 0.0
+		var duck: float = float(car.get("radio_duck_db")) if car.get("radio_duck_db") != null else 0.0
+		if duck < 0.0 and main.get("car_sound") != null:
+			var v: Dictionary = main.car_sound.voice_of(car)
+			if bool(v.get("engine", false)):
+				want += duck * clampf(float(v.get("load", 0.0)), 0.0, 1.0)
+	inside_trim_db = move_toward(inside_trim_db, want, delta * (DUCK_ATTACK if want < inside_trim_db else DUCK_RELEASE))
+	if not on.is_empty() and _inside.playing:
+		_inside.volume_db = float(on["gain_db"]) + inside_trim_db
 
 
 ## Keeps one player on a station's broadcast. Returns what is on ({} if silent).

@@ -181,6 +181,8 @@ var _wet_for := 0.0               # host: seconds it has been in water over 0.3 
 var _flood_shown := false
 var radio := "?"                  # the station its radio is on: a station id, "" = off, "?" = never switched on. Set by the host, shared with everyone (core/radio.gd).
 var has_radio := true             # "radio": false in the vehicle's file = it has none
+var radio_gain_db := 0.0          # "radio_gain_db": the radio's trim inside this vehicle, dB (item 267)
+var radio_duck_db := 0.0          # "radio_duck_db": how far the radio is ducked under the engine at full load, dB (scaled by the load; 0 = none)
 var health := 300.0                # Set by the host, shared with everyone (the driving HUD shows it: core/drive_hud.gd).
 var _wet := -INF                  # host: metres of water over the floor, as last measured
 var shot_through := 0.35          # share of a shot's damage that reaches the driver ("shot_through")
@@ -450,6 +452,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		fade = 1.0
 		_fade_rate = -1.0 / float(data["fade_in"])
 	has_radio = bool(def.get("radio", true))
+	radio_gain_db = float(def.get("radio_gain_db", 0.0))
+	radio_duck_db = minf(0.0, float(def.get("radio_duck_db", 0.0)))
 	if not has_radio:
 		radio = ""
 	mass = float(def.get("mass", 1100.0))

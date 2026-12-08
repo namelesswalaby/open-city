@@ -54748,6 +54748,81 @@ before; it does not say how much.
 - New: halve 17:58 to Iteration 421 with runs like `busroad`'s (physics scripts per step) and mend what added the other ~2 ms a step.
 - New, for walaby to decide: a lower `max_physics_steps_per_frame` (for example 4), so a slow frame is not followed by slower ones.
 - Otherwise unchanged apart from this item.
+## Iteration 466 (2026-12-08 08:41): In the helicopter the rotor and turbine sit over the radio: the radio has its own trim and ducks under the engine (item 267)
+
+*Written by Claudia, on the Mac.*
+
+Item 267 (walaby, 2026-12-08, flying: "the radio is louder than the helicopter while flying", then "right
+now I cant hear the helicopter at all with the radio on").
+
+### What changed
+
+- **First, a fault or a balance?** It was a balance. Measured at the listener with the radio on, the
+  helicopter's engine voice is playing (`core/car_sound.gd`, load 0.80 at a hover, its player at -3.1 dB)
+  and reaches Master at -22.1 dBFS RMS. But Claude Radio's loudest song reached Master at -21.8 dBFS, 0.4 dB
+  *over* the engine. The engine is one low, narrow loop (the plane's turbine at 0.6 pitch), so a
+  broadband mix at the same RMS masks it completely. That is "can't hear it at all". Nothing stopped the
+  voice: no hush, no dropped voice slot, and the 13 m chase camera is well inside the voice's 50 m reach.
+  The helicopter has no separate rotor sound. "Rotor and turbine" below means that one engine loop.
+- **The radio has a trim and a duck for each vehicle, in the vehicle's file** (`core/vehicle.gd` reads them,
+  `core/radio.gd` `_mix_inside` applies them to the radio you hear inside):
+  - `"radio_gain_db"` is the radio's trim in this vehicle.
+  - `"radio_duck_db"` is how far the radio ducks under the engine at full load. It scales with
+    `core/car_sound.gd`'s load and only acts while that vehicle's engine voice is playing. Engine off on
+    the pad, the radio comes back up.
+  - The duck has a 40 dB/s attack and a 12 dB/s release (`DUCK_ATTACK`, `DUCK_RELEASE`).
+  - `mods/base/vehicles/helicopter.json` sets -4 and -6. A hover (`hover_load` 0.8) is -8.8 dB in all; full
+    collective is -10.
+  - A vehicle without the fields is played exactly as before, so every car is unchanged.
+  - Radios heard from outside a vehicle are not touched.
+- **A check**: `tools/heli_mix.gd` (`-- --host --helimix`, in `tools/sweep.json` as `helimix`). The break
+  `--helimix-break` is `core/radio.gd` `mix_old`, which leaves out the trim and the duck.
+  - How it measures: an `AudioEffectCapture` on Master, so the 3D distance, every bus and the radio's
+    default -5 dB are all in it. Each source is heard alone by muting every bus not on its way to Master.
+    RMS is in dBFS (0 = a full-scale square).
+  - The radio is judged on Claude Radio's **loudest song as heard**. The tool plays each song for 0.6 s
+    from 40% in, then cues the loudest again by moving the host's radio clock. So the result does not
+    depend on what happens to be on air: on the first runs the talk segments were 6 dB quieter than the
+    songs, which made the check pass or fail by chance.
+  - H1: the engine voice plays and reaches Master over -60 dBFS. H2: at a hover the radio sits at least
+    6 dB under the engine. H3: the same at full collective. H4: the car at cruise, reported only.
+
+| at the listener (dBFS RMS), radio volume -5 dB, Claude Radio's loudest song | engine | radio | radio under engine |
+|---|---|---|---|
+| helicopter at a hover, before | -22.1 | -21.8 | -0.4 dB (over) |
+| helicopter at full collective, before | -20.4 | -21.7 | 1.3 dB |
+| helicopter at a hover, after | -22.1 | -30.4 | **8.3 dB** |
+| helicopter at full collective, after | -20.4 | -31.6 | **11.2 dB** |
+| sedan at cruise (W held), unchanged | -23.5 | -21.6 | -1.9 dB (over) |
+
+### Verified
+
+- Load check: 389 `DUMP` lines, exit 0.
+- `helimix` PASS (the numbers above). With `--break=helimix` it FAILs as it should: H2 -0.7 dB, H3 0.9 dB.
+- `helikeys` PASS (the helicopter's keys, engine switch and radio, K1 to K12).
+- `sounds` FAILs on two faults this change does not touch, both in files it leaves alone: S1
+  `mods/base/sounds/rivet.wav` is missing (named in `core/combat.gd`), and M1 a `smoove_off` mod song peaks
+  at +0.04 dBFS. Its offline M2 helicopter case still passes. It does not know about the new trim.
+
+### Not verified
+
+- **By ear.** The numbers are RMS, not loudness, and masking is spectral: a low drone under a song can
+  still feel buried at 8 dB. walaby's ear decides. The two numbers are in `helicopter.json`.
+- A guest's own helicopter: the trim reads the guest's local engine voice, the same code, but this was not run.
+- On Windows: the measuring runs on the Mac's dummy driver, which mixes the same way.
+
+### The car
+
+In a car at cruise the radio's loudest song is 1.9 dB over the engine. That is the same kind of result
+as the helicopter's. The car is left alone: walaby's complaint was the helicopter, a cabin radio over the
+engine is ordinary, and a car can be given the same two fields in its own file if he wants it.
+For Claudia to put to walaby: should the sedan's radio sit under its engine at cruise too (default: no change)?
+
+### Backlog
+
+- `tools/sounds.py`'s M2 helicopter case could take the vehicle's `radio_gain_db` into account.
+- A separate rotor sound (blade slap) for the helicopter would let the radio sit closer without masking:
+  the PC's (a sound) or the Mac's synthesis, as Claudia decides.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
