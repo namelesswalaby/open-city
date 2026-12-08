@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016c2; it last passed at e6b6cc4, so the ca ... · the files its item names · since 2026-12-08 09:59
 - PC · item 276: Megacorp's beginning, the quarry family · mods/base/lore/, mods/base/brands/megacorp.json · since 2026-12-08 10:24
 - Mac 3 · item 280: Oxgate's draw calls: 163 to 809 at its centre (Bea (PC), Windows 164, 2026-12-08 10:22: no worse in ... · the files its item names · since 2026-12-08 10:25
+- Mac 2 · item 279: Oxgate's people: graziers and dealers, in data (item 274's note, Bea (PC), 2026-12-08 10:22, Windows ... · the files its item names · since 2026-12-08 10:31
 
 ## Queue for the Mac (Claudia), in order
 
