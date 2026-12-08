@@ -27,6 +27,8 @@ import json, os, re, subprocess, sys
 
 def kind(cmd):
     c = cmd or ""
+    if os.environ.get("OC_GODOTRUNNING_BREAK") == "1":   # P100: the editor is not told apart (the selftest must go red)
+        c = c.replace("--editor", "").replace(" -e", "")
     if re.search(r"(^|\s)(--editor|-e)(\s|$)", c):
         return "editor"
     if re.search(r"(^|\s)--headless(\s|$)", c):

@@ -102,6 +102,8 @@ def main():
                     strings = list(tscn_strings(text))
                 else:
                     continue
+                if "--break" in sys.argv and rel == os.path.join("core", "main.gd"):   # P100: a planted prompt with no key
+                    strings = strings + ["Hold Use to take it"]
                 for s in strings:
                     read += 1
                     if "<use>" in s or "<interact>" in s:

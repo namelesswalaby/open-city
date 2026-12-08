@@ -589,7 +589,10 @@ def checks():
     def check(what, ok, got):
         out.append((ok, what, got))
 
-    for town in TOWNS:
+    towns = TOWNS
+    if "--break" in sys.argv:   # P100: the first town put inside the ring, in memory (the check must go red)
+        towns = [dict(TOWNS[0], at=[0.0, 0.0])] + TOWNS[1:]
+    for town in towns:
         gap = ring_gap(town["at"])
         check("%s is out of a pilot's sight from the ring (more than %d m beyond it)" % (town["name"], SIGHT + 1500),
               gap > SIGHT + 1500, round(gap))

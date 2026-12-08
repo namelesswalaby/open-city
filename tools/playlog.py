@@ -63,6 +63,8 @@ def where(r):
 
 def stretches(rows, below, spike):
     bad = [r.get("fps", 0) < below or r.get("worst", 0) > spike for r in rows]
+    if os.environ.get("OC_PLAYLOG_BREAK") == "1":   # P100: the detector sees no slow second (the self-test must go red)
+        bad = [False] * len(rows)
     out, i = [], 0
     while i < len(rows):
         if not bad[i]:

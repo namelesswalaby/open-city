@@ -40,6 +40,8 @@ func run(m: Node) -> void:
 	me.global_position = _on(Vector3.ZERO, 0.05)
 	await _wait(0.5)
 	var def: Dictionary = Mods.defs[KIND]
+	if OS.get_cmdline_user_args().has("--temper-break=nerve"):   # P100: the file's span lost, one nerve for all (must FAIL)
+		def["nerve"] = [0.5, 0.5]
 	var nerve_span: Array = def["nerve"]
 	var temper_span: Array = def["temper"]
 

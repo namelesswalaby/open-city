@@ -443,6 +443,8 @@ def check(station=STATION, spoken_path=SPOKEN, folder=STORIES, shortest=None, lo
     except (OSError, ValueError) as e:
         listed = []
         problems.append("no station.json to read (%s)" % e)
+    if os.environ.get("OC_RADIO_STORY_BREAK") == "1" and len(listed) > 2:   # P100: the first two tracks swapped, so two of a kind meet
+        listed = [listed[1], listed[0]] + listed[2:]
     names = [str(t.get("file", "")) for t in listed]
     for name, _ in on_air(station, spoken_path):
         if name not in names:

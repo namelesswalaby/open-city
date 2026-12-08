@@ -51,6 +51,14 @@ def main(argv):
     watch = os.path.join(HERE, "watch.sh")
     if "--watch" in argv:
         watch = os.path.abspath(argv[argv.index("--watch") + 1])
+    spoilt = None
+    if "--break=cap" in argv:   # P100: a watcher that never passes --max-turns (the check must go red)
+        spoilt = tempfile.mkdtemp()
+        text = open(watch, encoding="utf-8").read()
+        assert "CARGS+=(--max-turns" in text
+        watch = os.path.join(spoilt, "watch.sh")
+        open(watch, "w", encoding="utf-8").write(text.replace("CARGS+=(--max-turns", "CARGS+=(--no-cap-x"))
+        os.chmod(watch, 0o755)
     bad = []
 
     def check(name, ok):

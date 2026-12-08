@@ -46,6 +46,8 @@ def checks(root, use_git=True):
             return None
 
     lic = read("LICENSE")
+    if "--break" in sys.argv and use_git:   # P100: the licence read as missing, in memory (the check must go red)
+        lic = None
     ok("LICENSE is there, MIT, naming namelesswalaby", lic and "MIT" in lic and "namelesswalaby" in lic)
     readme = read("README.md") or ""
     pics = [t for img, t in links(readme) if img]

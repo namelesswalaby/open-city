@@ -52122,6 +52122,77 @@ and the updater's box ("Open City: a newer version"), whose title named no versi
 
 Unchanged.
 
+## Iteration 440 (2026-12-07 22:00): every check shows it can fail, or is listed as not yet
+
+*Written by Claudia, on the Mac.*
+
+Pool P100 (the seed): for each check in `tools/sweep.json`, run it with its break switch and see it go red;
+list the ones with no switch, or one that stays green, and give them one. 65 checks had none. 44 now have
+one; `tools/sweep_audit.py breaks` showed 41 of them green as they are and red with each fault on its own; 21 are
+still without.
+
+### What changed
+
+- **Game checks, a rule turned off from the start** (`--rule=base:<rule>=0`, which `core/main.gd` has
+  always read; no game code changed for these): windows (`windows_break`), carfire (`vehicle_fire`), swim
+  (`swimming`), onfoot (`climbing`), dodge (`dodging`), footing and harm (`fall_harm`), blood (`blood`),
+  wounds (`gore`), cardamage (`vehicle_damage`), fight (`lock_on`), crash (`vehicle_damage`, and `damage`),
+  shells, limp, heavy, fences and passengers (`damage`), arrest and police (`police`), skatenet
+  (`skating`), takecar (`drivers_put_out`), load, load_solo, walkabout and walkabout_rain (`pedestrians`:
+  the load check counts 323 `DUMP` lines, not 383), slopes (`gravity=0.2`), flight, vehicles and uplands
+  (`vehicle_power=0.2`), airbar_ride (`gravity=40`).
+- **Two new switches:** `--temper-break=nerve` (`tools/temper.gd`: the people's file loses its nerve span,
+  one nerve for all) and `--shove-break=blind` (`core/npc.gd` `_round_heavy`: nobody steers round the
+  heavy things in their way; a static read once, nothing changes without the switch).
+- **Scripts** (each spoils the thing its check guards, in memory): `growth` gets its existing
+  `--break=G1` to `G6`; `ps_parse --break` adds a planted `.ps1` with Windows 141's mixed quotes;
+  `release_check --break` reads the licence as missing; `launcher_zip --break` changes a source after the
+  zip was made; `make_layout --check --break` puts the first town inside the ring; `prompt_keys --break`
+  plants "Hold Use to take it"; `check_watch_turns --break=cap` runs a watcher that never passes
+  `--max-turns`. Selftests by variable: `OC_PLAYLOG_BREAK` (the detector sees no slow second),
+  `OC_BUGREPORTS_BREAK` (folders not scrubbed), `OC_WATCHROLE_BREAK` (tags not read),
+  `OC_GODOTRUNNING_BREAK` (the editor not told apart), `OC_RADIO_STORY_BREAK` (the first two tracks
+  swapped, so two of a kind meet). `growth`, `ps_parse`, `launcher_zip` and `layout` are the PC's lane:
+  small lines, said here.
+- **`tools/sweep_audit.py`, two faults of its own.** It found a check's own FAIL line by replacing PASS
+  with FAIL in the pass pattern, so `^PASSENGERS: PASS` became `^FAILENGERS: FAIL` and a real red was
+  called a crash: now only the last PASS is replaced, with a selftest line for it. And its selftest has
+  been red since Iteration 402 gave `remap` (a game check) a `break_env`, which `tools/sweep.py` allows
+  for a check with no guest: the selftest now holds the same rule (looser, to match the sweep).
+- `CONTRIBUTING.md`: the `--rule=` way to make a game check's fault, by the audit's row.
+
+### Verified
+
+- Load check: 383 `DUMP` lines, exit 0 (after the `core/npc.gd` change).
+- `sweep_audit.py breaks`, 6 at once on this slot's ports, five batches: proven (green as it is, red with
+  each fault alone) arrest, blood, cardamage, carfire, crash (both faults), dodge, fences, fight, flight,
+  footing, harm, limp, onfoot, passengers, police, shells, skatenet, swim, takecar, temper, windows,
+  wounds, load, load_solo, shove, vehicles, walkabout_rain, airbar_ride, uplands; and the twelve scripts
+  above (growth with all five of its faults). Red with the fault, but red without it too on this build
+  (so not proven): heavy, slopes, walkabout (below).
+- Tried and dropped, the switch stayed green (the check sets that rule itself, or does not lean on it):
+  notes (`teleport=0`, `radio=0`), hints (`weapons=0`), padfeel and airbar_ride (`vehicle_power=0.2`;
+  airbar_ride took `gravity=40` instead), waytraffic (`traffic=0`), solo (`pedestrians=0` and
+  `traffic=0`), temper (`fight_back=0`, hence its own switch), police (`damage=0`, hence `police=0`),
+  passengers (`drivers_put_out=0`, hence `damage=0`).
+- `sweep.py selftest`, `sweep_audit.py selftest` PASS; the latter FAILs with `OC_SWEEPAUDIT_BREAK=1`.
+
+### Not verified
+
+- **Red with no fault on, twice each, at 4 to 6 checks at once:** heavy ("both load from their files: the
+  fist on key 8, the launcher on key 9"), slopes (a bungalow slope: 1 loose thing slid, up to 5.3 m),
+  walkabout ("somebody calming down goes back to their own pavement"). Not chased here; carfire was red
+  once and green on its second run (a traffic car with nobody at the wheel).
+- **Still with no fault (21):** solo, twocopy, traffic, playinfo_guest, notes, hurtcost, options, words,
+  hints, arrive, blockscene, country, waytraffic, mapaudit, howto, ways_region, land, tighten, standing,
+  padfeel, ahead. Each needs a switch of its own in its tool (the map checks, the frame-time ones and the
+  two-copy ones have no rule to turn off).
+- A `--rule=` fault proves the check sees the feature gone, not every way it can go wrong.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

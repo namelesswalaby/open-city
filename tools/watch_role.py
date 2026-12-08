@@ -23,6 +23,8 @@ MAC_GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
 
 def resolve(text):
     role, effort, model = CFG["default"], None, None
+    if os.environ.get("OC_WATCHROLE_BREAK") == "1":   # P100: the tags are not read (the selftest must go red)
+        text = ""
     for m in re.finditer(r"\[([A-Za-z]+)!?(?: ([A-Za-z]+))?!?\]", text):   # [bea!], [bea high!]: walaby's urgent (manage.py gate)
         a, b = m.group(1).lower(), (m.group(2) or "").lower()
         byname = {v.get("name", "").lower(): k for k, v in CFG["roles"].items()}

@@ -1829,7 +1829,12 @@ var _heavy_side := 0.0           # the side they chose to pass it on, kept while
 var _heavy_lost := 0             # looks since it was last seen ahead
 var _heavy_id := 0               # what it is (an instance id: for tools)
 
+## `-- --shove-break=blind`: nobody steers round the heavy things in their way (tools/shove.gd must FAIL; P100)
+static var _BLIND_TO_HEAVY := OS.get_cmdline_user_args().has("--shove-break=blind")
+
 func _round_heavy(way: Vector3) -> Vector3:
+	if _BLIND_TO_HEAVY:
+		return way
 	# Looked at every third step, each person on a different one.
 	if (Engine.get_physics_frames() + get_instance_id()) % 3 == 0:
 		var space := get_world_3d().direct_space_state

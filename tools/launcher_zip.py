@@ -135,6 +135,9 @@ def main() -> int:
             print(f"LAUNCHERZIP: FAIL ({src} not found)")
             return 1
         sources[inside] = data
+    if "--break" in args:   # P100: a source changed since the zip was made (the check must go red)
+        k = next(iter(sources))
+        sources[k] = sources[k] + b"\n"
     wrong = behind(read(ZIP, rev), sources)
     if check:
         if wrong:

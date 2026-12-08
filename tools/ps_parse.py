@@ -37,13 +37,19 @@ def main(argv):
     if not pwsh:
         print("PS_PARSE: PASS (skipped: no pwsh)")
         return 0
-    files = [os.path.abspath(a) for a in argv[1:]]
+    files = [os.path.abspath(a) for a in argv[1:] if not a.startswith("--")]
     if not files:
         out = subprocess.run(["git", "ls-files", "*.ps1"], cwd=ROOT, capture_output=True, text=True).stdout
         files = [os.path.join(ROOT, f) for f in out.split()]
     if not files:
         print("PS_PARSE: FAIL (no .ps1 files found)")
         return 1
+    planted = None
+    if "--break" in argv:   # P100: a planted file with a string opened by ' and closed by " (Windows 141's fault)
+        with tempfile.NamedTemporaryFile("w", suffix=".ps1", delete=False) as b:
+            b.write("$x = 'opened here\"\nWrite-Output $x\n")
+        planted = b.name
+        files = files + [planted]
     # -File, never -Command: words after -Command are joined onto the command and run, so the files would
     # be run, not parsed (the first version of this tool did exactly that, and passed a broken file)
     with tempfile.NamedTemporaryFile("w", suffix=".ps1", delete=False) as s:
@@ -53,6 +59,8 @@ def main(argv):
                            capture_output=True, text=True, timeout=120)
     finally:
         os.unlink(s.name)
+        if planted:
+            os.unlink(planted)
     bad = None
     for line in r.stdout.splitlines():
         if line.startswith("PS_PARSE: "):

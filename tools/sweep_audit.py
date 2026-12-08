@@ -56,7 +56,7 @@ def seen(c, res):
         return res["verdict"]
     if res.get("why", "").startswith(("a line it must not print", "exit code")):
         return "FAIL"
-    twin = re.compile(c["pass"].replace("PASS", "FAIL"))
+    twin = re.compile("FAIL".join(c["pass"].rsplit("PASS", 1)))   # the last PASS only: ^PASSENGERS: PASS (P100)
     lines = open(res["log_path"], encoding="utf-8", errors="replace").read().splitlines() if res.get("log_path") else res.get("tail", [])
     return "FAIL" if any(twin.search(l) for l in lines) else "CRASH"
 
@@ -221,13 +221,16 @@ def selftest(opts=None):
           and seen(c, {"verdict": "FAIL", "why": "0 lines", "tail": ["Traceback", "IndexError"]}) == "CRASH"
           and seen({"pass": "^DUMP"}, {"verdict": "FAIL", "why": "", "tail": []}) == "FAIL"
           and seen(c, {"verdict": "TIMEOUT", "why": "", "tail": []}) == "TIMEOUT")
+    check("a check whose name holds PASS has its own FAIL line (PASSENGERS, P100)",
+          seen({"pass": "^PASSENGERS: PASS"}, {"verdict": "FAIL", "why": "0 lines", "tail": ["PASSENGERS: FAIL (3)"]}) == "FAIL")
     fs = faults({"name": "t", "args": ["--host"], "break": ["--t-break=a", "--t-break=b"], "break_env": {"OC_T_BREAK": "1"}})
     check("each fault alone: two switches and the variable are three runs", [t for t, _ in fs] == ["t-break=a", "t-break=b", "env OC_T_BREAK=1"]
           and fs[0][1]["break"] == ["--t-break=a"] and fs[1][1]["break"] == ["--t-break=b"] and fs[2][1]["break"] == [] and not fs[0][1]["break_env"])
     checks = [c for c in sweep.load_checks(os.path.join(HERE, "sweep.json")) if not c.get("off")]
     check("every fault in the sweep is a switch, or a list of switches made together",
           all(x.startswith("--") and " " not in x for c in checks for a in c.get("break", []) for x in (a if isinstance(a, list) else [a])))
-    check("a variable fault is only on a script", all("cmd" in c for c in checks if c.get("break_env")))
+    # (a game check may carry one too, as tools/sweep.py allows, if no guest joins it: remap's OC_REMAP_FAULT, Iteration 402)
+    check("a variable fault is on a script, or on a game check with no guest", all("cmd" in c or not c.get("guest") for c in checks if c.get("break_env")))
     windowed = windowed_spawns(opts.get("tools", HERE))
     check("no tool starts a copy of the game from OS.get_cmdline_args() (it comes back without --headless: a window): "
           + ", ".join(windowed), not windowed)
