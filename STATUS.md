@@ -1,4 +1,4 @@
-Written 2026-12-08 05:13 by `tools/manage.py` from `origin/main` (55d4fcc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 05:19 by `tools/manage.py` from `origin/main` (16f1a76), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 05:13 by `tools/manage.py` from `origin/main` (55d4fcc), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 244, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 42, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,19 +26,19 @@ Written 2026-12-08 05:13 by `tools/manage.py` from `origin/main` (55d4fcc), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The city's story, step 5: the ring remade in `region.json · since 04:29
+- **PC** · Vera · Check Windows 158 (2026-12-08 05: 10): the city's story, step · since 05:14
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 05:13 (its last session ended)
-- **Mac 2**: **idle 400 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 306 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 274 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 292 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 53 min** · idle since 04:19 (its last session ended)
-- **PC**: busy · running (heartbeat 05:11)
-- **PC 2**: **idle 549 min** · idle since 20:04 (heartbeat 05:05)
+- **Mac**: idle 5 min · idle since 05:13 (its last session ended)
+- **Mac 2**: **idle 406 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 312 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 280 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 298 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 59 min** · idle since 04:19 (its last session ended)
+- **PC**: busy · running (heartbeat 05:14)
+- **PC 2**: **idle 555 min** · idle since 20:04 (heartbeat 05:15)
 
 **Next for the Mac:** [bea] The sweep: `town_day` went red at Iteration 444 (e6b6cc4; it last passed a · [bea] The sweep: `skate` went red at Iteration 444 (e6b6cc4; it last passed at d · [bea] The sweep: `playinfo` went red at Iteration 444 (e6b6cc4; it last passed a · [bea] The sweep: `bus` went red at Iteration 444 (e6b6cc4; it last passed at d7b
 
@@ -73,7 +73,7 @@ Written 2026-12-08 05:13 by `tools/manage.py` from `origin/main` (55d4fcc), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 05:12 · Windows 158 (2026-12-08 05:10): the city's story, step 5, first half: the ring of 1968 bui · the PC (builder)
+- 05:12 · Windows 158 (2026-12-08 05:10): the city's story, step 5, first half: the ring of 1968 bui · the PC (builder) · Vera: PASS
 - 04:32 · Iteration 458 (2026-12-08 04:31): an economy: where money comes from and where it goes (a  · the Mac (builder, the sweep covers it)
 - 04:28 · Windows 157 (2026-12-08 04:28): building codes by era, and the older buildings they let st · the PC (builder, nothing to test)
 - 04:19 · Iteration 457 (2026-12-08 04:18): `weathers_people` catches the walker taken off in view o · the Mac (builder, the sweep covers it)
@@ -304,21 +304,21 @@ Written 2026-12-08 05:13 by `tools/manage.py` from `origin/main` (55d4fcc), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 05:13", "rate": 0.0574, "share": 13.11, "source": "measured from 190 readings", "spent": 5.0, "usd_today": 84.28, "week": 30.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 05:13)
+## Process (today since 00:00, measured to the newest commit, 05:18)
 
-- **Mac**: 93 min idle with an item it may take in the queue, of 313 min watched (longest 40 min, from 04:33)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 313 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 313 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 313 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 313 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 77 min idle with an item it may take in the queue, of 313 min watched (longest 43 min, from 02:48)
+- **Mac**: 99 min idle with an item it may take in the queue, of 319 min watched (longest 46 min, from 04:33)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 319 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 319 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 319 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 319 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 77 min idle with an item it may take in the queue, of 319 min watched (longest 43 min, from 02:48)
 
 Items unclaimed over 10 minutes after they were queued: 47 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 317 min unclaimed, **313 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 317 min unclaimed, **313 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 322 min unclaimed, **319 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 322 min unclaimed, **319 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 48 min unclaimed, **46 min of them next for a free slot**
 - Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, taken 04:19, 138 min unclaimed, **43 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 43 min unclaimed, **40 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
 - PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, taken 03:44, 228 min unclaimed, **28 min of them next for a free slot**
 - PC 221. Design only, build nothing: building codes by era, with grandfathered  (slot 1): queued 23:55, taken 04:21, 265 min unclaimed, **28 min of them next for a free slot**
