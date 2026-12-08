@@ -53319,6 +53319,88 @@ fault that the new air check found straight away.
   need a `NAME guest: PASS` line, or the check entries need a `guest_pass`.
 - Otherwise unchanged apart from this item.
 
+## Iteration 453 (2026-12-08 02:34): a lag recorder that is always on, and "Copy lag report" (item 245)
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-07 21:10: "did you say there's something recording my FPS during play? cuz there are
+pockets of lag that are hard to replicate". Until now only a frame over 10 s was written down (the
+watchdog, Iteration 380). A hitch of a fraction of a second, or a stretch at low frame rate, left nothing.
+
+### What changed
+- **`core/lag_recorder.gd`** (new), started beside the watchdog in `core/main.gd`. It times each frame
+  from its own `_process` to the next (first in the frame, as the watchdog does). A frame over `frame_ms`
+  (60) is a **hitch**. A second whose average is under `low_fps` (30), over at least `min_frames` (5)
+  frames, is a **slow** second (fewer frames is one long frame, which is a hitch). Each is one row in
+  `user://logs/lag_<date>.csv`, with these columns: the time, the version, host or guest, the map, the
+  player's place and height, what they are in (`on foot` or the vehicle's `def_id`), their speed in km/h;
+  Godot's monitors (process and physics ms, draw calls, objects, nodes, 3D bodies awake, static memory);
+  the game's numbers (people and cars within 80 m, squares waiting to build or wake or work out heights,
+  whether the city did block work that frame, squares read from the bake that frame, street and room
+  lights); ENet's bytes in and out over the last second; the watchdog's `doing`, cleaned as a bug
+  report's log is; and **`usual`**, the same numbers as a slow average of calm seconds (sampled once a
+  second while nothing lags), so each row says what rose. Nothing is recorded for `grace_secs` (5) after
+  a game is entered. At most 4 hitch rows a second. The newest 5 files are kept, each at most 1 MB.
+  Every number is in `mods/base/ui/lag.json`.
+- **"Copy lag report"** on the pause card (`core/options.gd`), beside "Copy log". It copies the 8 worst
+  moments of the kept files: the time, host or guest, what happened (`a 216.6 ms frame` / `a second at
+  6.2 fps`), the place, what the player was in and how fast, the map, the **likely cause by the numbers**,
+  and what `doing` said. The likely cause names the city building squares (block work or bake reads that
+  frame), physics or the scripts taking over 40% of the frame, and the two numbers that rose most against
+  their usual. When nothing rose it says "the machine, the disk or another program, most likely". Each
+  line is cleaned by `BugReport.clean_text`.
+- **`tools/lag_report.py <files...>`** reads such files. It reports the counts and the worst of each kind;
+  where the lag clusters, in squares of `--cell` m (100), the worst first, with the minutes and what the
+  player was in; the busiest minutes; and what rose with it (each number's median over the rows against
+  its usual, the most risen first), and how often the city was building squares. `--self-test` ends
+  `LAG_REPORT: PASS`.
+- **Checks**, both in `tools/sweep.json`: `lagrec` (`--host --lagrec`, `tools/lag_recorder.gd`) and
+  `lag_report_py`. The game check runs in a folder of its own (`user://logs/lag_check_<port>/`), so its
+  rows never land in the player's file.
+  - L1: a minute of play. The check times every frame itself, and the rows must be the lag it saw: as many
+    hitch rows as frames over 69 ms at least, and no more than the frames over 51 ms; the slow seconds
+    likewise, within one. On a calm machine that is "nothing written".
+  - L2: a forced hitch (one frame held 150 ms) is a row with every field: version, host, map, place,
+    on foot, speed, the times, nodes and objects, the usual values, and `doing` with its folder cleaned out.
+  - L3: a forced slow stretch (each frame held 30 ms for 2.5 s) is a slow row under 30 fps.
+  - L4: the recorder costs under 0.1 ms in a frame that writes nothing.
+  - L5: both rows are in the file under its header, and the pause card's button gives a cleaned summary.
+
+### What was verified
+- `tools/check.py load lagrec lag_report_py`: the load check gives 389 `DUMP` lines, exit 0. `LAGREC: PASS`
+  in 84 s. In its minute (8659 frames) it wrote 2 hitch rows, where the check's own timing allowed 1 to 2.
+  It cost **3.9 µs a frame**, and a row costs 0.6 ms to make and write. The forced hitch was written as
+  a 216.6 ms frame. The 150 ms hold plus the frame itself: the machine was carrying the night's soak and
+  a second slot's checks, load average 18. The forced stretch was written as 13.7 fps. `LAG_REPORT: PASS`.
+- The `watchdog` check, rerun for the new button on the pause card: `WATCHDOG: PASS` in 24 s.
+- **Shown to fail.** `--lagrec-break` (nothing recorded) failed all five (L1 among them: 0 rows for the 1
+  frame the check timed over 69 ms). `--lagrec-break=tight` (the bound at 0.5 ms) failed L1: 8668 rows for
+  1 frame. `--lagrec-break=cost` (0.3 ms wasted a frame) failed L4 at 304.3 µs. `OC_LAG_REPORT_BREAK=1`
+  (clusters that ignore place) gave `LAG_REPORT: FAIL`. `tools/check.py --break` runs only the first of a
+  check's break switches. The other two were run by hand.
+- **A finding, from the first run under that load:** after the 5 s grace, the city on `base:city` was still
+  building (150 to 170 squares waiting) at **6 fps** for over ten seconds. Those were real slow seconds,
+  written as such, with the likely cause "the city building squares". The same run's calm minute ran at
+  about 40 fps, with frames over 60 ms. That was the machine: the slot-6 checks and the soak were running.
+  So on a loaded machine, "normal play writes nothing" holds only as "writes only the lag that was there",
+  which is what L1 now checks.
+
+### What was not verified
+- **Not run with a window, and not on the PC.** Draw calls are 0 headless. A guest's rows, with network
+  bytes, were not seen: the check is the host alone. The network columns are 0 in single player, where
+  there is no ENet host.
+- "Copy lag report" puts text on the clipboard only with a window; headless, the check reads the text it
+  made.
+- The day's 1 MB cap was seen to work by accident: the tight-break run filled the shared file before the
+  check had its own folder. It has no check of its own. A day that reaches the cap writes nothing more
+  that day.
+- The 60 ms and 30 fps bounds are first guesses. walaby's file will show whether they catch what he feels
+  or are too eager.
+- **Against the bar:** the era's games kept no such record. This is a tool for finding lag, not a mechanic.
+
+### Backlog
+Item 245 is done. When walaby next feels a pocket of lag: pause, "Copy lag report", paste it to Claudia.
+For a whole session: `python3 tools/lag_report.py <user://logs/lag_*.csv>`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

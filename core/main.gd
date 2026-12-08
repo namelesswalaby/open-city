@@ -34,6 +34,7 @@ const Daylight := preload("res://core/daylight.gd")
 const Options := preload("res://core/options.gd")
 const BugReport := preload("res://core/bug_report.gd")
 const Watchdog := preload("res://core/watchdog.gd")
+const LagRecorder := preload("res://core/lag_recorder.gd")
 const WorldSave := preload("res://core/world_save.gd")
 const Wardrobe := preload("res://core/wardrobe.gd")
 const HomeBed := preload("res://core/home_bed.gd")
@@ -270,6 +271,10 @@ func _ready() -> void:
 	watchdog.name = "Watchdog"
 	add_child(watchdog)
 	watchdog.setup(self)
+	lag_recorder = LagRecorder.new()         # every hitch over 60 ms and every second under 30 fps written to user://logs/lag_<date>.csv, with what was happening (item 245)
+	lag_recorder.name = "LagRecorder"
+	add_child(lag_recorder)
+	lag_recorder.setup(self)
 	bug_report = BugReport.new()             # Report a bug (Esc): a guest's goes to the host, never anywhere else
 	bug_report.name = "BugReport"            # (the same path on every machine: its RPCs find each other by it)
 	add_child(bug_report)
@@ -324,6 +329,10 @@ func _ready() -> void:
 		var t: String = watchdog.copy_text()
 		toast("The game's last %d lines are copied: paste them into your message to us (no folders or names in them)" % Watchdog.KEEP)
 		return t
+	options_panel.copy_lag = func() -> String:
+		var t: String = lag_recorder.copy_text()
+		toast("The worst lag moments are copied: paste them into your message to us (no folders or names in them)")
+		return t
 	options_panel.report_bug = func():
 		options_panel.hide()
 		bug_report.open()
@@ -371,7 +380,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1374,6 +1383,10 @@ func _ready() -> void:
 			var watchdog_tool: Node = load("res://tools/watchdog.gd").new()
 			add_child(watchdog_tool)
 			watchdog_tool.run(self)
+		elif arg == "--lagrec":          # check: the lag recorder writes a forced hitch and a forced slow second, nothing in calm play, at a small cost (tools/lag_recorder.gd; item 245), then quit
+			var lagrec_tool: Node = load("res://tools/lag_recorder.gd").new()
+			add_child(lagrec_tool)
+			lagrec_tool.run(self)
 		elif arg == "--deathhang":       # check: a guest dies every way and comes back at its cottage, and neither game stalls (tools/death_hang.gd; item 190), then quit
 			var death_hang_tool: Node = load("res://tools/death_hang.gd").new()
 			death_hang_tool.name = "DeathHangCheck"    # (the same path on both machines: the guest reports to it)
@@ -5210,6 +5223,7 @@ var home_berth: Node                    # core/home_berth.gd: the berth (player 
 var home_hull: Node                     # core/home_hull.gd: a home on a hull (player homes H10)
 var wardrobe: Node                      # core/wardrobe.gd: the look chosen at a wardrobe (player homes H5)
 var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
+var lag_recorder: Node              # core/lag_recorder.gd: hitches and slow seconds, written down (item 245)
 var watchdog: Node                  # core/watchdog.gd: stalls and the last lines of log (item 190)
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)
 var hints: Hints                       # core/hints.gd: one control at a time, when it first matters

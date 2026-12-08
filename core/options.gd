@@ -154,6 +154,7 @@ var on_title := false                    # opened from the title screen: no game
 var _resume: Button
 var _game_only: Array = []               # the buttons that mean nothing on the title screen
 var report_bug: Callable                 # called when "Report a bug" is pressed (core/bug_report.gd)
+var copy_lag: Callable                   # called when "Copy lag report" is pressed (core/lag_recorder.gd): the text copied
 var copy_log: Callable                   # called when "Copy log" is pressed (core/watchdog.gd): the text copied
 
 
@@ -780,6 +781,15 @@ func _ready() -> void:
 		if copy_log.is_valid():
 			copy_log.call())
 	quit_row.add_child(copy_btn)
+	var lag_btn := Button.new()
+	lag_btn.name = "CopyLag"
+	lag_btn.text = "Copy lag report"
+	lag_btn.tooltip_text = "The worst moments of lag written down, with where you were and the likely cause, for pasting into a message to us. No folders or names in it."
+	lag_btn.focus_mode = Control.FOCUS_ALL
+	lag_btn.pressed.connect(func():
+		if copy_lag.is_valid():
+			copy_lag.call())
+	quit_row.add_child(lag_btn)
 	var leave_btn := Button.new()
 	leave_btn.name = "Leave"
 	_game_only.append(leave_btn)
