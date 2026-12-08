@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:56
 - Mac 3 · item 225: Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and nob ... · the files its item names · since 2026-12-07 21:07
 - Mac 6 · item 240: The helicopter's keys: W, S, A and D tilt it, Space and Control take it up and down; a radio in it; ... · the files its item names · since 2026-12-07 21:09
+- Mac 2 · item 246: More drivers on the roads while travelling across the map (walaby, 2026-12-07 21:24: "im really lovi ... · the files its item names · since 2026-12-07 21:28
 
 ## Queue for the Mac (Claudia), in order
 
