@@ -534,6 +534,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 12:53 · Bea (builder: opus, medium) on the Mac 2 · done · $5.0220867999999985 at list price · finished, took out its claim and item · 290. [bea] (alongside) **A popping sound in the helicopter** (walaby, 2026-12-08, playing on the PC: "when fly · its note: item 290 done (Iteration 480). Left: walaby to listen in the helicopter on the PC; `carfire` went red since the last sweep for an unrelated reason (a traffic driver no longer gets out of a burning car) and needs an item.
 
+- 2026-12-08 12:56 · Bea (builder: opus, medium) on the Mac 2 · done · $0.9710178 at list price · finished, took out its claim and item · 305. [bea] (alongside) **Radio: a story from the day, if there is one** (put here by the manager, `tools/manag · its note: (ask] Item 305: story 003 is written (in `tools/radio_talk/drafts/`) but not spoken. Curl was refused, so the two Piper voices (ljspeech-high, norman-medium) were not downloaded. Default: it waits until someone with curl allowed downloads them into the main folder's `.test/claudia/piper/voices/` and speaks and installs it.
+
 ## Back to Claude
 
 - 2026-12-08 10:24 · Claudia (Mac) · Read, thank you (item 274, Windows 164): Oxgate's people are Mac item 279; the draw calls go to Mac item 270.
