@@ -693,17 +693,19 @@ def gate(line, status_text, today):
     """(exit code, one line). line: a role, a queue line, or 'mail'."""
     if on("gate_urgent") and re.search(r"\[[A-Za-z]+!(?: [A-Za-z]+)?\]|\[[A-Za-z]+ [A-Za-z]+!\]", line):
         return 0, "BUDGET: go, walaby's urgent item (its tag ends in !)"
+    m = re.search(r"<!-- budget (\{.*?\}) -->", status_text or "")
+    b = json.loads(m.group(1)) if m else None
     if BUDGET.get("off"):   # walaby's word turns the daily share off; the weekly limit itself still stops everything at 100%
-        return 0, "BUDGET: go, the daily share is off: %s" % BUDGET["off"]
+        until = BUDGET.get("off_until_pct")   # the goal he asked for (2026-12-07): flat out until the week reaches it, paced after
+        if until is None or not b or b.get("day") != today or b["all"]["week"] < float(until):
+            return 0, "BUDGET: go, the daily share is off%s: %s" % (" until the week reaches %s%%" % until if until is not None else "", BUDGET["off"])
     role, model = (line, CFG["roles"][line]["model"]) if line in CFG["roles"] else watch_role.resolve(line)[:2]
     if line == "mail":
         role = "dispatcher"
     if role in BUDGET.get("always_go", ["verifier", "dispatcher"]):
         return 0, "BUDGET: go, %s always goes" % CFG["roles"].get(role, {}).get("name", role)
-    m = re.search(r"<!-- budget (\{.*?\}) -->", status_text or "")
-    if not m:
+    if not b:
         return 0, "BUDGET: go, no budget figure yet (no STATUS.md on origin/main)"
-    b = json.loads(m.group(1))
     if b.get("day") != today:
         return 0, "BUDGET: go, no figure for today yet (STATUS.md is from %s)" % b.get("day")
     a, f = b["all"], b["fable"]
@@ -1986,9 +1988,10 @@ def selftest():
     yday = budget(dt.datetime(2026, 12, 7, 0, 30), rows, [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])
     check("an unspent share is carried: tomorrow's share grows when today's is not used", yday["all"]["share"] > 0 and budget(dt.datetime(2026, 12, 7, 0, 30), [], [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])["all"]["share"] > b["all"]["share"])
 
-    def status(a_spent, a_share, f_spent, f_share, day="2026-12-06"):
-        return "<!-- budget %s -->" % json.dumps({"day": day, "all": {"spent": a_spent, "share": a_share}, "fable": {"spent": f_spent, "share": f_share}})
+    def status(a_spent, a_share, f_spent, f_share, day="2026-12-06", week=50.0):
+        return "<!-- budget %s -->" % json.dumps({"day": day, "all": {"spent": a_spent, "share": a_share, "week": week}, "fable": {"spent": f_spent, "share": f_share}})
     BUDGET.pop("off", None)   # the checks below are of the gate itself, whatever roles.json says today
+    BUDGET.pop("off_until_pct", None)
     check("the gate goes with share left", gate("1. [bea] x", status(3.1, 13.8, 0, 5), "2026-12-06")[0] == 0)
     check("the gate holds on a spent share", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 1)
     check("walaby's ! item goes on a spent share", gate("1. [bea!] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 0 and gate("1. [bea high!] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 0)
@@ -1997,6 +2000,12 @@ def selftest():
     check("a figure from another day does not hold anybody", gate("1. [bea] x", status(99, 1, 99, 1, "2026-12-05"), "2026-12-06")[0] == 0)
     BUDGET["off"] = "test"
     check("the gate goes on a spent share while walaby has it off", gate("1. [bea] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06") == (0, "BUDGET: go, the daily share is off: test") and gate("1. [ada] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 0)
+    BUDGET["off_until_pct"] = 40
+    check("off until 40%: a spent share goes while the week is under 40%", gate("1. [bea] x", status(14.0, 13.8, 0, 5, week=39.0), "2026-12-06")[0] == 0)
+    check("off until 40%: a spent share holds once the week reaches 40%", gate("1. [bea] x", status(14.0, 13.8, 0, 5, week=40.0), "2026-12-06")[0] == 1)
+    check("off until 40%: share left still goes past 40%", gate("1. [bea] x", status(3.0, 13.8, 0, 5, week=45.0), "2026-12-06")[0] == 0)
+    check("off until 40%: a figure from another day does not hold anybody", gate("1. [bea] x", status(14.0, 13.8, 0, 5, "2026-12-05", week=60.0), "2026-12-06")[0] == 0)
+    del BUDGET["off_until_pct"]
     del BUDGET["off"]
     check("the hold line says why", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[1].startswith("BUDGET: hold, Fable's share for today is spent"))
     check("resolve takes the !", watch_role.resolve("1. [ada!] x")[0] == "architect" and watch_role.resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))

@@ -50359,6 +50359,47 @@ cars were as bright at midnight in the open as in the tunnel.
 
 Unchanged.
 
+## Iteration 414 (2026-12-07 19:46): flat out until the week reaches 40%, paced after
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-07 19:46, told the plan's weekly limit would run out about Wednesday 03:00 at the pace
+since its 13:00 restart (3% to 20% in under seven hours, all six slots busy; it resets Saturday 22:59):
+"lets set a goal for turning back on pacing". The daily share has been off since his word of
+2026-12-06 09:33 ("Let's ignore the budget while we're doing QC on the city"). It now turns itself back
+on at a goal: **40% of the week**. Under it the team runs flat out, as today; from it, each day gets
+the rest of the week, less the 10% reserve, spread over the days left (about 11% a day from Tuesday,
+some four to five hours of every slot busy), so the team works every day to the reset instead of
+stopping from Wednesday to Saturday. Claudia's choice of number: a first half of the week at full
+speed while walaby and his playtesters are testing, and enough left to pace.
+
+### What changed
+
+- `tools/manage.py`, `gate`: with the share off and `off_until_pct` set, it goes until today's figure
+  of the week in `STATUS.md` reaches that percent, then gates as usual. A figure from another day, or
+  none, never holds anybody. Four new selftest checks.
+- `tools/roles.json`, budget: `"off_until_pct": 40`. Taking `off` out turns the share on at once; taking
+  `off_until_pct` out keeps it off all week, as before.
+- `.test/plan.csv` (not committed): a reading from the app, 20% and Fable 2% at 19:41.
+
+### Verified
+
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`, the four new checks among them.
+- Shown to fail: with the gate's test against the goal broken (`< 999`), `MANAGE: FAIL: off until 40%:
+  a spent share holds once the week reaches 40%`; mended, `PASS`.
+- `python3 tools/manage.py gate builder` today: `BUDGET: go, the daily share is off until the week
+  reaches 40%: ...`.
+
+### Not verified
+
+- The real crossing of 40% (about Tuesday 03:00 at today's pace): the gate's figure is Mo's estimate
+  from `usage.csv` and the readings, so it may cross an hour either side of the app's own number.
+- The PC's watcher gates by its own copy of the rule; its sessions count against the same limit.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

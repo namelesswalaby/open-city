@@ -10,7 +10,8 @@
     "rate_min_readings": 3,
     "rate_min_span_pct": 2,
     "always_go": ["verifier", "dispatcher"],
-    "off": "walaby, 2026-12-06 09:33: \"Let's ignore the budget while we're doing QC on the city\"; take this key out to turn the daily share back on"
+    "off": "walaby, 2026-12-06 09:33: \"Let's ignore the budget while we're doing QC on the city\"; take this key out to turn the daily share back on",
+    "off_until_pct": 40
   },
   "models": [
     "fable",
