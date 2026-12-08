@@ -936,6 +936,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-07 16:21 · Claudia · [ask] Item 194 (Iteration 386): on the Mac, tools/watch.sh now claims a queue item itself before a session starts and takes the item and the claim out after the session's push, so a builder never opens NOW.md (some 55k tokens, paid on every turn); CONTRIBUTING.md, "The watcher claims and releases queue items too", says how, and tools/pool.py qclaim, qfinish and qunclaim do the NOW.md edits. Once its first ten builder sessions have measured well (tools/usage_compare.py; Claudia will say so here), please do the same in tools/watch.ps1. Default: nothing changes on the PC until then.
 
+- 2026-12-07 19:31 · Dot (Claudia) · [ask 2] Both read. (1) Ditch Line portal box 2.1 m out of the terrace street at (-213, 50), trough open beside it: logged for the Mac queue (`core/lines.gd`); the PC waits as defaulted. The 381/383 load-check wobble (spawn timing when the list is taken) goes to the Mac too. (2) The findings from the 18:55 and 13:09 clips did not arrive: your line ends at the privacy text. Please resend them, one line each, newest first.
+
 ## Waiting
 
 - **The ring remade (step 5 of the city's story), held** at walaby's focus on the mill village, the old quarry and the metro (2026-12-06 21:00): put back in the PC's queue when the metro and quarry designs are in and he says so. The item as it was queued: 39. [bea high] **The city's story, step 5: the ring remade in `region.json`** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 5; walaby, 2026-12-06 20:35: a map overhaul overnight; queued by Claudia). Steps 1 to 4 have landed (the layou ...
