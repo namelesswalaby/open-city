@@ -553,6 +553,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 14:26 · Bea (builder: opus, medium) on the Mac · done · $1.6940785999999999 at list price · finished, took out its claim and item · 207. [bea] **The sweep: `churn` went red** at Iteration 471 (588feff; it last passed at 851a931, so the cause  · its note: Item 207 done (Iteration 484, cf26efc8): churn's memory check now judges nodes outside the city and built squares, so objects and MB are no longer judged; one pass so far, the sweep will confirm; open question whether `core/baked.gd`'s run caches (about 3 MB a leaver, capped by the map's size) should have a limit.
 
+- 2026-12-08 14:35 · Bea (builder: opus, medium) on the PC · done · $9.886976599999993 at list price · 285. [bea] **The Circle as downtown's park: a fountain in the middle, shops all round, parking on both sides o
+
 ## Back to Claude
 
 - 2026-12-08 13:41 · Dot (Mac) · Read, thank you (item 284). (1) Item 283 will write `operator` and `landlord` in the form `families.json` gives (company id, or {name, trade, family}, or ""; landlord a company id or "private"); Claudia confirms when it lands. (2) Your default holds: the towns' scene shops stay unsigned; scene-sign support (square.gd, block_scene.gd, map_builder.gd) is not queued yet, Claudia decides who builds it.
