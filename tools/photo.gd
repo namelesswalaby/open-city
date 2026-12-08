@@ -13,9 +13,15 @@ extends Node
 ##   P7 the filters: none and the base game's three, in order; choosing one shows its shade
 ##   P8 the second press saves the picture and leaves: with a window, a PNG in user://photos/
 ##      the size of the game's own frame; with none, not judged (said so)
+##   N1 the note (item 264) beside the picture: with a window, photo_<..>.json beside the PNG; with
+##      none, save_note() on a made-up picture path in user://photos/; read back, it has every
+##      field (version, map, x z h, area, heading, hour, weather, riding, fps, worst_ms, cpu_ms,
+##      gpu_ms, people, cars, camera), x and z are the player's as P was pressed, the version is
+##      the game's, and no value names a folder (no slash of either kind)
 ##   P9 out again: the HUD seen, the player's keys back, the player's camera drawing again
 ## Ends PHOTO: PASS or FAIL.
 ## `-- --photo-break` (core/photo_mode.gd) leaves the HUD up in photo mode: P1 and P2 must FAIL.
+## `-- --photo-note-break` writes no note: N1 must FAIL.
 
 var main: Node
 var fails := 0
@@ -67,6 +73,7 @@ func _checks() -> void:
 	var leash := float(photo.conf["leash"])
 
 	# P1
+	var me_at: Vector3 = me.global_position
 	await _press("photo")
 	await get_tree().process_frame
 	_verdict(photo.active and not main.hud.is_visible_in_tree() and get_viewport().get_camera_3d() == photo.cam and Net.ui_open,
@@ -121,6 +128,9 @@ func _checks() -> void:
 		"P7 the filters: %s; black and white chosen %s, its shade seen %s" % [ids, picked, photo._shade.visible])
 	photo.choose_filter("none")
 
+	var test_png := "user://photos/photo_notetest_%d.png" % OS.get_process_id()
+	var test_note := "" if windowed else str(photo.save_note(test_png))    # (while photo mode's camera is up, as shoot() writes it)
+
 	# P8
 	var done := [false, ""]
 	var shoot := func():
@@ -139,6 +149,11 @@ func _checks() -> void:
 			"P8 the picture: %s, %s, frame %s" % [path if path != "" else "none", str(img.get_size()) if img != null else "not read", Vector2i(frame)])
 	else:
 		print("CHECK skip: P8 the picture is not judged with no window (path %s); run with a window for it" % (path if path != "" else "none"))
+	# N1
+	var note_path: String = (path.get_basename() + ".json") if windowed and path != "" else test_note
+	_check_note(note_path, me_at)
+	if not windowed and test_note != "":
+		DirAccess.remove_absolute(test_note)
 	_verdict(not photo.active, "P8 after the picture: out of photo mode %s" % (not photo.active))
 
 	# P9
@@ -147,3 +162,27 @@ func _checks() -> void:
 	_verdict(main.hud.is_visible_in_tree() and not Net.ui_open and back_cam,
 		"P9 out again: HUD seen %s, the player's keys back %s, the player's camera drawing %s" % [main.hud.is_visible_in_tree(), not Net.ui_open, back_cam])
 	Rules.set_value("base:time_of_day", 13.0)
+
+
+func _check_note(note_path: String, me_at: Vector3) -> void:
+	if note_path == "" or not FileAccess.file_exists(note_path):
+		_verdict(false, "N1 the note beside the picture: none written (%s)" % (note_path if note_path != "" else "no path"))
+		return
+	var n = JSON.parse_string(FileAccess.get_file_as_string(note_path))
+	if not n is Dictionary:
+		_verdict(false, "N1 the note: not a JSON object")
+		return
+	var want := ["version", "map", "x", "z", "h", "area", "heading", "hour", "weather", "riding",
+		"fps", "worst_ms", "cpu_ms", "gpu_ms", "people", "cars", "camera"]
+	var missing := want.filter(func(k): return not (n as Dictionary).has(k))
+	var foldered := []
+	for k in n:
+		var v := str(n[k])
+		if "/" in v or "\\" in v:
+			foldered.append(k)
+	var here := Vector2(float(n.get("x", 1e9)), float(n.get("z", 1e9))).distance_to(Vector2(me_at.x, me_at.z))
+	var version_ok := str(n.get("version", "")) == str(ProjectSettings.get_setting("application/config/version", "?"))
+	var cam_ok: bool = n.get("camera") is Dictionary and (n["camera"] as Dictionary).has("fov")
+	_verdict(missing.is_empty() and foldered.is_empty() and here < 1.0 and version_ok and cam_ok,
+		"N1 the note: missing %s, values naming a folder %s, %.2f m from where P was pressed, version %s (%s), camera %s; area '%s', %s people, %s cars"
+		% [missing, foldered, here, n.get("version", "-"), version_ok, cam_ok, n.get("area", "-"), n.get("people", "-"), n.get("cars", "-")])

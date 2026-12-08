@@ -41,7 +41,18 @@ extends Node
 ##     photo.set_fov(f), photo.set_hour(h), photo.move_by(v), photo.choose_filter(id)
 ##     photo.cam               photo mode's camera while active
 ##     photo.last_path         the last picture's path
+##     photo.note              the note taken as photo mode was entered (below)
+##     photo.save_note(png) -> path  write the note beside a picture's path ("" if not written)
 ## `-- --photo-break` leaves the HUD up in photo mode (tools/photo.gd must FAIL).
+## `-- --photo-note-break` writes no note (tools/photo.gd's N checks must FAIL).
+##
+## The note (item 264; walaby: photo mode hides the HUD, so a picture of a graphical fault said
+## nowhere where it was): beside each photo_<date>_<time>.png, photo_<date>_<time>.json with
+##   version, map, x, z, h, area, heading, hour, weather, riding ("foot" or the vehicle's id),
+##   fps, worst_ms, cpu_ms, gpu_ms (null when the F3 line was not measuring it), people, cars
+##   (within NOTE_NEAR metres), all as the HUD had them when P was first pressed; and camera:
+##   x, z, h, heading, fov and filter as the picture was taken. Numbers and the game's own
+##   words only: no file or folder of the machine, no name.
 
 const Ui := preload("res://core/ui.gd")
 const Controls := preload("res://core/controls.gd")
@@ -68,6 +79,7 @@ void fragment() {
 
 const DEFAULTS := {"leash": 8.0, "fov_min": 20.0, "fov_max": 100.0, "fov_step": 4.0,
 	"hour_step": 0.25, "move_speed": 4.0, "folder": "user://photos/"}
+const NOTE_NEAR := 80.0       # people and cars counted within this many metres, for the note
 const LOOK := 0.003            # radians a pixel of mouse movement (as core/player.gd)
 
 var main: Node
@@ -79,6 +91,8 @@ var active := false
 var cam: Camera3D
 var last_path := ""
 var fov := 70.0
+var note: Dictionary = {}               # taken as photo mode was entered (see the top)
+var _note_broken := false
 
 var _offset := Vector3(0.5, 0.4, 3.5)  # the camera from the player's head, in the world's axes
 var _yaw := 0.0
@@ -118,6 +132,7 @@ func setup(m: Node) -> void:
 		var ob := float(filters[b].get("order", 50))
 		return oa < ob if oa != ob else str(a) < str(b))
 	_broken = "--photo-break" in OS.get_cmdline_user_args()
+	_note_broken = "--photo-note-break" in OS.get_cmdline_user_args()
 	main.add_child(self)
 	_build()
 
@@ -189,6 +204,7 @@ func enter() -> bool:
 	if active or not can_enter():
 		return false
 	var me: Node3D = main.local_player()
+	note = _take_note()                 # (before anything of photo mode's own is drawn or counted)
 	active = true
 	_was_ui_open = Net.ui_open
 	_was_mouse = Input.mouse_mode
@@ -326,6 +342,8 @@ func shoot() -> String:
 			path = folder.path_join("photo_%s_%d.png" % [stamp, n])
 		if img.save_png(path) != OK:
 			path = ""
+		else:
+			save_note(path)
 	_shooting = false
 	last_path = path
 	if path != "":
@@ -333,6 +351,57 @@ func shoot() -> String:
 	else:
 		main.toast("No picture could be made")
 	leave()
+	return path
+
+
+## What the HUD's line had as P was first pressed, and where (see the top).
+func _take_note() -> Dictionary:
+	var info: Node = main.get("play_info")
+	var me: Node3D = main.local_player()
+	var n := {"version": str(ProjectSettings.get_setting("application/config/version", "")),
+		"map": str(main.get("map_id"))}
+	if info != null:
+		info._sample(true)
+		var where := " · ".join([str(info.district_name), str(info.place)].filter(func(w: String) -> bool: return w != ""))
+		n.merge({"x": snappedf(info.pos.x, 0.1), "z": snappedf(info.pos.z, 0.1), "h": snappedf(info.pos.y, 0.1),
+			"area": where if where != "" else "open country", "heading": roundi(info.heading),
+			"hour": snappedf(float(info.hour), 0.01), "weather": str(info.weather), "riding": str(info.riding),
+			"fps": roundi(info.fps), "worst_ms": snappedf(info.worst_ms, 0.1)})
+		var gpu = null
+		if info.get("_gpu_on") == true:
+			gpu = snappedf(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()), 0.1)
+		n["gpu_ms"] = gpu
+	n["cpu_ms"] = snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1)
+	var at: Vector3 = me.global_position if me != null else Vector3.ZERO
+	var own = me.get("vehicle") if me != null else null
+	var r2 := NOTE_NEAR * NOTE_NEAR
+	var counts := {"npcs": 0, "vehicles": 0}
+	for group in counts:
+		for t in get_tree().get_nodes_in_group(group):
+			if t is Node3D and t != own and (t as Node3D).global_position.distance_squared_to(at) < r2:
+				counts[group] += 1
+	n["people"] = counts["npcs"]
+	n["cars"] = counts["vehicles"]
+	return n
+
+
+## Write the note beside the picture at `png` (its .json); its path, or "" if not written.
+func save_note(png: String) -> String:
+	if _note_broken or not png.begins_with("user://"):
+		return ""
+	var n := note.duplicate()
+	if cam != null:
+		var fwd := -cam.global_basis.z
+		n["camera"] = {"x": snappedf(cam.global_position.x, 0.1), "z": snappedf(cam.global_position.z, 0.1),
+			"h": snappedf(cam.global_position.y, 0.1), "heading": roundi(fposmod(rad_to_deg(atan2(fwd.x, -fwd.z)), 360.0)),
+			"fov": snappedf(fov, 0.1), "filter": filter_id}
+	var path := png.get_basename() + ".json"
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return ""
+	f.store_string(JSON.stringify(n, "\t", false))
+	f.close()
 	return path
 
 

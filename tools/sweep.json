@@ -34,7 +34,7 @@
     {"name": "helikeys", "args": ["--host", "--helikeys"], "pass": "^HELIKEYS: PASS", "fail": "HELIKEYS FAIL|ERROR|Parse Error", "secs": 180, "break": ["--helikeys-break"]},
     {"name": "hudfocus", "args": ["--host", "--hudfocus"], "pass": "^HUDFOCUS: PASS", "break": ["--hudfocus-break", "--hudfocus-break=fight"]},
     {"name": "hudfocus_guest", "args": ["--host", "--hudfocus-host"], "guest": ["--hudfocus"], "pass": "^HUDFOCUS: PASS", "fail": "ERROR|Parse Error", "secs": 180, "weight": 2, "break": ["--hudfocus-break=fight"]},
-    {"name": "photo", "args": ["--host", "--photo"], "pass": "^PHOTO: PASS", "break": ["--photo-break"]},
+    {"name": "photo", "args": ["--host", "--photo"], "pass": "^PHOTO: PASS", "break": ["--photo-break", "--photo-note-break"]},
     {"name": "roll", "godot": ["--fixed-fps", "60"], "args": ["--host", "--roll"], "pass": "^ROLL: PASS", "secs": 900, "break": ["--rollcom=1.0"]},
     {"name": "fight", "args": ["--host", "--fight"], "pass": "^FIGHT: PASS", "break": ["--rule=base:lock_on=0"]},
     {"name": "onfoot", "args": ["--host", "--onfoot"], "pass": "^ONFOOT: PASS", "break": ["--rule=base:climbing=0"]},

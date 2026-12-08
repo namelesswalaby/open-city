@@ -54339,6 +54339,50 @@ Nothing he makes in play should need carrying any more.
 
 **Backlog**: unchanged; item 263 leaves the PC's queue.
 
+## Iteration 459 (2026-12-08 07:54): a note beside each photo: where, when, and how the game was running (item 264)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08: photo mode hides the HUD, so his photos of graphical faults carried no place.
+
+**What changed**
+
+- `core/photo_mode.gd`: the first press of P takes a note (`photo.note`) from what the F3 line reads
+  (`core/play_info.gd`): the version, the map, x, z and height, the area's name (district and block, or
+  "open country"), the heading, the hour, the weather, on foot or in what, fps, worst ms, cpu ms and gpu ms
+  (null while the F3 line is not measuring the GPU), and the people and cars within 80 m (your own car not
+  counted). When the second press saves `photo_<date>_<time>.png`, `save_note()` writes
+  `photo_<date>_<time>.json` beside it, adding `camera` (where photo mode's camera stood, its heading, field
+  of view and filter). Numbers and the game's own words only: no folder of the machine, no name. The PC's
+  watcher (PC item 263, Windows 159) picks the pair up.
+- `-- --photo-note-break` writes no note.
+- `tools/photo.gd`: new check N1. It reads the note back and wants every field, x and z within 1 m of where
+  P was pressed, the game's version, and no value holding a slash of either kind. With a window it reads the
+  note beside the real picture. With none (no picture is drawn) it calls `save_note()` on a made-up path in
+  `user://photos/` and deletes the file afterwards.
+- `tools/sweep.json`: the photo check's break now passes both `--photo-break` and `--photo-note-break`.
+
+**Verified**
+
+- Load check: 389 `DUMP` lines, no errors (`tools/check.py load`).
+- `photo` with no window: PASS, 10 verdicts. N1: "missing [], values naming a folder [], 0.03 m from where
+  P was pressed, version 0.458 (true), camera true; area 'Shop Row', 0 people, 3 cars".
+- `photo` with a window: PASS, 11 verdicts, the picture 1152x648 and its note read back beside it.
+- It can fail: `--photo-note-break` alone gives "CHECK FAIL: N1 ... none written", PHOTO: FAIL (1 of 10),
+  with every other check still passing. `check.py --break=photo` fails too.
+- Found on the way: this checkout's first load check failed only because the PC's new ferry models had not
+  been imported here yet (`--import` mended it; the rewritten `.import` files were put back, not committed).
+
+**Not verified**
+
+- The note was not opened by hand outside the test. The test reads every field, but nobody has looked at
+  the file in the game's folder.
+- gpu_ms with the F3 line up when P is pressed. The test runs with F3 off, so gpu_ms was null.
+- That the PC's watcher (Windows 159, pushed at the same minute) brings a real note across with its picture.
+  It copies whatever sits beside a picture, so it should need no change.
+
+**Backlog**: unchanged, apart from item 264 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
