@@ -314,10 +314,18 @@ func damage(target: Node, amount: float, by: int = 0, info: Dictionary = {}) -> 
 ##   depth    how far into the vehicle the round is followed (metres)
 ## The first person seated on its line (driver or passenger) takes it; nobody else does. A
 ## round that meets nobody stops inside. (Without "doors", "shot_through" hurts everyone in it.)
+## A blast's pellets are counted together (item 250, walaby 2026-12-07: a close shotgun goes through
+## "Yes, up close"): the pellets of one shot on the line of the same person add up, and once their sum
+## reaches "least" it goes through as one round (and the count starts again). Close, all eight of a
+## shotgun's are on the line at full harm and go through; far, the spread leaves one or two there,
+## weakened by the falloff, and the door stops them. --policeguns-break=pellets: each alone, as before.
 ## Counted in door_stats.
+var pellets_alone := OS.get_cmdline_user_args().has("--policeguns-break=pellets")
 func _through_door(v: Node, amount: float, by: int, info: Dictionary) -> void:
 	var doors: Dictionary = v.doors
-	if amount < float(doors.get("least", 15.0)):
+	var least := float(doors.get("least", 15.0))
+	var pooled := amount < least and info.get("blow") is Dictionary and not pellets_alone
+	if amount < least and not pooled:
 		door_stats["stopped"] += 1
 		return
 	var sitter: Array = doors.get("sitter", [0.28, 0.8]) if doors.get("sitter") is Array else [0.28, 0.8]
@@ -341,8 +349,18 @@ func _through_door(v: Node, amount: float, by: int, info: Dictionary) -> void:
 				break
 			t += 0.04
 	if who == 0:
-		door_stats["inside"] += 1
+		door_stats["inside" if not pooled else "stopped"] += 1
 		return
+	if pooled:
+		var pool: Dictionary = (info["blow"] as Dictionary).get_or_add("door_pool", {})
+		var sum := float(pool.get(who, 0.0)) + amount
+		if sum < least:
+			pool[who] = sum
+			door_stats["stopped"] += 1
+			return
+		pool[who] = 0.0
+		amount = sum
+		door_stats["pooled"] = int(door_stats.get("pooled", 0)) + 1
 	door_stats["through"] += 1
 	door_stats["last"] = who
 	var on := info.duplicate()

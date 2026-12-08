@@ -1452,7 +1452,7 @@ func _police() -> void:
 		await _wait(0.35)
 	await _wait(0.5)
 	_check("a bystander runs from the gunfire", watcher.scared > 0.0 and watcher.position.distance_to(watcher_at) > 2.0, watcher.position.distance_to(watcher_at))
-	_check("killing someone makes you wanted enough to be shot at", cops.level_of(1) >= int(cops.response["shoot_level"]), cops.heat)
+	_check("killing someone makes you wanted enough to be shot at", cops.may_shoot(1), cops.heat)
 	var health_before: float = combat.health_of(1)
 	var waited := 0.0
 	while cops.stats["shots"] < 1 and waited < 30.0:

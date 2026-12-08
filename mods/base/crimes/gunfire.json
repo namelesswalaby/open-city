@@ -1,0 +1,1 @@
+{ "name": "Gunfire", "event": "weapon_fired", "heat": 1.0, "least": true, "guns": true, "police_within": 40, "cooldown": 1.0 }

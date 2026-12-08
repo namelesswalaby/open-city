@@ -53808,6 +53808,91 @@ reason.
 
 **Backlog**: item 222 is done. Item 221 can start. The PC's queue goes on with item 221.
 
+## Iteration 456 (2026-12-08 04:02): the police and guns: a shot they hear gives a star, they shoot only the armed at two stars, and a close shotgun goes through a car door
+
+*Written by Claudia, on the Mac.* (Bea, queue item 250.)
+
+walaby, answering his questions, 2026-12-07 22:19: "Yes, one star"; "Only if armed at 2"; "Yes, up close".
+
+### What changed
+
+- **A shot the police hear gives one star, whatever it hits.** A new crime file,
+  `mods/base/crimes/gunfire.json`, on `weapon_fired`: `"guns": true` (a weapon that is not melee, so
+  fists, a bat or a knife do not count), `"police_within": 40` (an officer on foot, a unit's vehicle or
+  a patrol among the traffic within 40 m of where the shot was fired: seen or heard, no clear line
+  needed), and `"least": true` (the crime's heat, 1.0, is the **least** the player is at afterwards,
+  not added to it: one star from a shot however many shots, and each one keeps the heat from draining
+  as a fresh crime does). The three fields are new in `mods/base/scripts/police.gd` (`not_a_crime`,
+  `_police_unheard`, `_on_crime`) and in its header. Iteration 370's rule still holds for everyone
+  else: a shot into scenery with only the public about is not phoned in.
+- **At two stars the police shoot only at someone with a weapon out; from three, at anyone they
+  chase.** `mods/base/police/response.json`: `shoot_level` goes from 2 to 3, and a new
+  `shoot_armed_level: 2`. `police.gd` `weapon_out(peer)` (a weapon in hand whose file has no
+  `bare_hands`, drawn, which is `combat.armed_of`) and `may_shoot(peer)` replace the three level tests
+  (the crew's `hold_fire` each half second, a crew getting out, the shots from a moving car). Draw at
+  two stars and the officers open fire; holster and they hold it again within a second.
+- **The armoured-vehicle call now goes to three stars.** `arrest_from_vehicle.call_level` 2 to 3: its
+  meaning was always "more units, and they use their weapons", and at 2 they would now stand by a tank
+  holding their fire unless its driver had a gun out.
+- **A car door counts a shotgun blast's pellets together.** `core/combat.gd` `_through_door`: a round
+  under the door's `least` no longer simply stops when it is one pellet of a blast. The pellets of one
+  shot on the line of the same seated person are added up (in the blast's shared `blow` record), and
+  when the sum reaches `least` it goes through as one round (at the door's `keeps`) and the count
+  starts again. A pellet that meets nobody stops, as before. Iteration 351's numbers are unchanged
+  (shotgun 11 a pellet, eight pellets, falloff to 0.4 between 6 and 30 m; a sedan's door `least` 15).
+- `tools/police_guns.gd` (`-- --host --policeguns --policeguns-guest`, the guest `-- --policeguns`),
+  new; wired in `core/main.gd` (one branch), in `tools/sweep.json` as `policeguns` (three breaks) and
+  in `CONTRIBUTING.md`'s table.
+- `tools/playtest.gd`: "killing someone makes you wanted enough to be shot at" asked for
+  `shoot_level`; it now asks `may_shoot(1)` (the player has the pistol out there). **Changed for the
+  new rule: the same strictness, the rule's own answer.**
+
+### What was verified
+
+- The load check: 389 `DUMP` lines, exit 0 (after importing the PC's new ferry models in this
+  checkout, which were what made the first run print errors).
+- `policeguns` PASS, 39 s, host and guest:
+  - A: a pistol shot into the air with no police near, heat 0; the same shot with an officer 25 m off,
+    level 1 and the crime "Gunfire"; 60 m off, no crime; fists swung 6 m from him, no crime; a shot at
+    three stars (heat 6.5), still three, the heat not raised.
+  - B: two officers out of a police car 14 m off, two stars, bare hands: 2 of 2 hold fire, 0 shots in
+    3 s; a pistol drawn: 0 hold fire, 2 shots in 0.2 s (health 100 to 79); put away: both hold fire
+    again; three stars, bare hands: they may shoot and none hold fire. (The arrest is held off for the
+    run by a copy of the response with `arrest_time` 999.)
+  - C: the host's player in a sedan's passenger seat, a shotgun at the chest through the door from
+    2 m: 48 health lost (4 pellets stopped, 4 pooled rounds through); from 25 m: 0 lost (1 pellet
+    reached the door and was stopped).
+  - G, the guest: its shot with nobody near gives no heat on the host; with an officer the host stands
+    20 m off, its next shot gives one star on the host, and the guest's own wanted level reads 1.
+- **Shown to fail**: `--break=policeguns` (the police deaf to the shot, everyone armed, each pellet
+  alone) gave FAIL (6) on the host and FAIL on the guest: G and A's star missing, B's officers firing
+  at bare hands (6 shots), C's close blast doing 0.
+- Rerun for what it could touch: `police` PASS (72 s), `arrest` PASS (43 s, the tank call now to
+  three), `scenery_shots` PASS (86 s), `crowd_fight` PASS (118 s), `metropolice` PASS (127 s); the hosts
+  of `goreplaces` and `blood` print PASS.
+
+### What was not verified
+
+- `goreplaces` and `blood` count as FAIL in `tools/check.py` because their guests end with "... guest:
+  done", not a `PASS` line, which item 255's new guest rule in `tools/sweep.py` asks for. That has
+  nothing to do with this change; it is a finding for whoever owns item 255. `hours_police` FAIL (a
+  patrol count at 02:00) was red in the sweep at 22:22 and 03:00, before this change.
+- `playtest` was not run (the sweep reruns it); its changed line is a parse-checked one-liner.
+- How it feels in play: whether 40 m is the right reach for a shot, and whether a star for every shot
+  near a patrol is too eager in a busy street. Both are numbers in `crimes/gunfire.json`.
+- The windowed run: nothing new is drawn.
+
+### Where it stands against the bar
+
+The bar's game gives a star for a gun fired near the police and holds fire on someone unarmed at its
+lowest levels; both now match. A blast through a door now hurts up close and not far off, as there.
+Still short: an officer does not *see* a weapon drawn without a shot (drawing alone in front of a patrol
+gives no star), and a door's pooling is by person, not by panel (a blast that sprays two people splits).
+
+### Backlog
+
+Unchanged, except that item 250 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

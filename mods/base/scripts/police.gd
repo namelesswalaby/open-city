@@ -15,6 +15,13 @@ extends Node
 ##                      "seen_within" metres (in police/, default 25) with a clear line to them,
 ##                      or a police vehicle that near; or somebody was in the thing (a car the
 ##                      game was driving, a car another player was in)
+##     "police_within": 40
+##                      nothing unless an officer on foot, a unit's vehicle or a patrol among the traffic
+##                      was within that many metres of the event's "from" (or "at"): they saw or heard it
+##                      (item 250, walaby 2026-12-07: a shot the police see gives a star, whatever it hits)
+##     "guns": true     only a weapon that is not "melee" (the event's "weapon": a gun, not a bat or fists)
+##     "least": true    the crime's "heat" is the least the player is at afterwards, not added to it
+##                      (one star from a shot, however many; it holds their heat as a fresh crime does)
 ##     "heard": 45      nothing unless somebody was within that many metres of the event's "at" (a
 ##                      shop's bell): a person, an officer, a unit or a patrol, no clear line needed
 ## A crime against a person (hurt, knocked down, killed, a car taken from its driver) needs
@@ -44,20 +51,23 @@ extends Node
 ##                                    people each carries and who they are (a file in npcs/);
 ##                                    a line may add "every": seconds between new units at that level
 ##                                    (instead of reinforce_every), so a high level fills up sooner
-##     "shoot_level": 2               from this level they use their weapons; below it they only arrest
+##     "shoot_level": 3               from this level they use their weapons on anyone they chase
+##     "shoot_armed_level": 2         from this level, below shoot_level, only on someone with a weapon out (a
+##                                    weapon in hand that is not "bare_hands", drawn); below both they only
+##                                    arrest (item 250, walaby 2026-12-07: "Only if armed at 2")
 ##     "called_heat": 1.0             somebody who watched a fight called it in: the player is at this heat
 ##                                    at least (see _called; 0: calls do nothing)
 ##     "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5
 ##                                    an officer on foot this close (metres) to someone moving slower
 ##                                    than this (m/s), for this long, has caught them
-##     "arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 2}
+##     "arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 3}
 ##                                    someone in a vehicle is caught only when it moves slower than
 ##                                    stopped_below (m/s) and the officer stands within door_reach
 ##                                    of the door beside them; never in a vehicle whose "armour" lets
 ##                                    less than armour_below of some harm through, or that weighs
 ##                                    more than heavier_than officers: then the officers there call
 ##                                    the heat up to call_level (more units, and they use their
-##                                    weapons, from their range). (walaby, 2026-12-05: a tank was
+##                                    weapons, from their range: 3, shoot_level, since item 250). (walaby, 2026-12-05: a tank was
 ##                                    arrested by an officer touching it.)
 ##     "dismount_at": 14              a vehicle this close to someone on foot stops and its crew get out
 ##     "remount_beyond": 40           the quarry this far from the vehicle: the crew near it get back in
@@ -112,10 +122,10 @@ var units: Array = []              # [{node, target, row, crew_in, crew, stuck, 
 var strays: Array = []             # officers left behind by their vehicle: [npc, when to clear them away]
 var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": [], "roadblocks": 0, "seen_far": 0}
 var response := {
-	"shoot_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
+	"shoot_level": 3, "shoot_armed_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
 	"level_at": [1, 2, 6, 14, 26], "heat_most": 30.0, "cool": 0.15,
 	"arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
-	"arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40.0, "call_level": 2},
+	"arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40.0, "call_level": 3},
 	"dismount_at": 14.0, "remount_beyond": 40.0, "bail_at": 0.4,
 	"reinforce_every": 5.0, "arrive_from": 45.0, "arrive_within": 170.0, "clear_of": 15.0,
 	"ahead": {"from_speed": 9.0, "seconds": 6.0, "half_width": 30.0, "spread": 0.6, "smooth": 3.0, "in_view": 150.0},
@@ -193,7 +203,10 @@ func _on_crime(info: Dictionary, crime: Dictionary) -> void:
 	if _now() - float(_crime_at.get(key, -1000.0)) < float(crime.get("cooldown", 0.0)):
 		return
 	_crime_at[key] = _now()
-	heat[by] = minf(float(response["heat_most"]), float(heat.get(by, 0.0)) + float(crime.get("heat", 1.0)))
+	if bool(crime.get("least", false)):
+		heat[by] = minf(float(response["heat_most"]), maxf(float(heat.get(by, 0.0)), float(crime.get("heat", 1.0))))
+	else:
+		heat[by] = minf(float(response["heat_most"]), float(heat.get(by, 0.0)) + float(crime.get("heat", 1.0)))
 	_last_crime[by] = _now()
 	stats["crimes"] += 1
 	Hooks.emit("crime_committed", {"by": by, "crime": crime, "heat": heat[by]})
@@ -244,6 +257,13 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var by := int(info.get("by", 0))
 	if bool(crime.get("owned", false)) and thing != null and thing.has_meta("spawned_by"):
 		return "nobody's: player %d spawned it" % int(thing.get_meta("spawned_by"))
+	if bool(crime.get("guns", false)):
+		var main0 := get_tree().current_scene
+		var weapons: Dictionary = main0.combat.weapons if main0 != null and main0.get("combat") != null else {}
+		if str(weapons.get(str(info.get("weapon", "")), {}).get("kind", "melee")) == "melee":
+			return "not a gun"
+	if crime.has("police_within"):
+		return _police_unheard(info, float(crime["police_within"]))
 	if crime.has("heard"):
 		return _unheard(info, float(crime["heard"]))
 	if not bool(crime.get("seen", false)):
@@ -303,6 +323,59 @@ func _unheard(info: Dictionary, within: float) -> String:
 		if is_instance_valid(body) and not body.dead and body.knocked <= 0.0 and body.global_position.distance_to(at) <= within:
 			return ""
 	return "unheard: nobody within %d m of the bell" % int(within)
+
+
+## A crime file's "police_within": metres. Why the police did not see or hear it ("" if they did):
+## an officer on foot (anyone marked police_unit: a unit's crew, a stray), a unit's vehicle or a patrol
+## among the traffic within that many metres of the event's "from" ("at", else the doer). No clear line
+## needed: a shot is heard. --policeguns-break=deaf: never heard (tools/police_guns.gd must FAIL).
+var deaf_police := OS.get_cmdline_user_args().has("--policeguns-break=deaf")
+func _police_unheard(info: Dictionary, within: float) -> String:
+	var at = info.get("from", info.get("at"))
+	if not at is Vector3:
+		var main := get_tree().current_scene
+		var doer: Node3D = main.players.get_node_or_null(str(int(info.get("by", 0)))) if main != null and main.get("players") != null else null
+		if doer == null:
+			return "no doer"
+		at = doer.global_position
+	if deaf_police:
+		return "police deaf (break)"
+	for u in units:
+		if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(at) <= within:
+			return ""
+	for car in get_tree().get_nodes_in_group("patrols"):
+		if is_instance_valid(car) and not car.wrecked and car.global_position.distance_to(at) <= within:
+			stats["patrol_heard"] = int(stats.get("patrol_heard", 0)) + 1
+			return ""
+	for body in get_tree().get_nodes_in_group("npcs"):
+		if is_instance_valid(body) and body.has_meta("police_unit") and not body.dead and body.knocked <= 0.0 and body.global_position.distance_to(at) <= within:
+			return ""
+	return "no police within %d m of the shot" % int(within)
+
+
+## Someone with a weapon out (item 250): a weapon in hand that is not bare hands ("bare_hands" in its
+## file), drawn (combat.armed_of). --policeguns-break=armed: everyone counts as armed, as before.
+var armed_ignored := OS.get_cmdline_user_args().has("--policeguns-break=armed")
+func weapon_out(peer: int) -> bool:
+	if armed_ignored:
+		return true
+	var main := get_tree().current_scene
+	var p: Node = main.players.get_node_or_null(str(peer)) if main != null and main.get("players") != null else null
+	if p == null or main.get("combat") == null:
+		return false
+	var w := str(p.get("weapon"))
+	if w == "" or bool(main.combat.weapons.get(w, {}).get("bare_hands", false)):
+		return false
+	return main.combat.armed_of(peer)
+
+
+## Whether the police use their weapons on this player now: from "shoot_level" on anyone they
+## chase, from "shoot_armed_level" only while the player has a weapon out (item 250).
+func may_shoot(peer: int) -> bool:
+	var level := level_of(peer)
+	if level >= int(response["shoot_level"]):
+		return true
+	return level >= int(response.get("shoot_armed_level", 99)) and weapon_out(peer)
 
 
 ## How much heat a second drains at this heat, out of sight: a level's worth in 1 / cool seconds.
@@ -549,7 +622,7 @@ func _manage_units(main: Node, strength: float) -> void:
 		if quarry == null:
 			continue
 		for o in u["crew"]:
-			o.hold_fire = level < int(response["shoot_level"])
+			o.hold_fire = not may_shoot(u["target"])
 			if not u.get("roadblock", false) or u.get("met", false):     # (a roadblock's crew stand by it until their quarry comes,
 				o.go_after(u["target"], 5.0)
 			else:                                                       # and the others' gunfire does not send them running)
@@ -849,7 +922,7 @@ func _dismount(main: Node, u: Dictionary, shaken: bool = false) -> void:
 		if o == null:
 			continue
 		o.set_meta("police_unit", true)
-		o.hold_fire = level_of(u["target"]) < int(response["shoot_level"])
+		o.hold_fire = not may_shoot(u["target"])
 		if not u.get("roadblock", false) or u.get("met", false):
 			o.go_after(u["target"], 5.0)
 		if shaken:
@@ -914,7 +987,7 @@ func _drive(main: Node, delta: float) -> void:
 			continue
 		# From a moving vehicle, at someone in one, when wanted badly enough and there is a clear view.
 		u["fire"] = float(u.get("fire", 1.0)) - delta
-		if quarry_car != null and u["fire"] <= 0.0 and level_of(u["target"]) >= int(response["shoot_level"]) and dist < float(response["fire_range"]):
+		if quarry_car != null and u["fire"] <= 0.0 and may_shoot(u["target"]) and dist < float(response["fire_range"]):
 			u["fire"] = float(response["fire_every"]) * randf_range(0.8, 1.3) if shoot_from(main, v, p) else 0.3
 		# Follow the route around buildings: aim at the first corner of it that is a little way ahead.
 		var aim: Vector3 = p.global_position

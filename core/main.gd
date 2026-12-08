@@ -1013,6 +1013,10 @@ func _ready() -> void:
 			var crowd_tool: Node = load("res://tools/crowd_fight.gd").new()
 			add_child(crowd_tool)
 			crowd_tool.run(self)
+		elif arg == "--policeguns":      # development tool: a shot the police hear gives a star, they shoot the armed at two stars, a close shotgun through a car door (tools/police_guns.gd, item 250), then quit
+			var guns_tool: Node = load("res://tools/police_guns.gd").new()
+			add_child(guns_tool)
+			guns_tool.run(self)
 		elif arg == "--sceneryshots":    # development tool: shooting a hydrant, a bin, a sign, a parked car brings no police (tools/scenery_shots.gd, item 169), then quit
 			var scenery_tool: Node = load("res://tools/scenery_shots.gd").new()
 			add_child(scenery_tool)
