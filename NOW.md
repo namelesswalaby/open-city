@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 20:21
 - PC · item 218: Stuck in a Stanehollow cottage's wall; the mill village's church has no inside · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 20:30
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:56
 - Mac 4 · item 239: The weapon selector shows all the time: only in fight mode (walaby, playing, 2026-12-07 20:44: "weap ... · the files its item names · since 2026-12-07 20:58
