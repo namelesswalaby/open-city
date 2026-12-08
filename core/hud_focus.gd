@@ -2,8 +2,13 @@ extends Node
 ## Each part of the bottom row of the HUD shown only while it is relevant (walaby,
 ## 2026-12-07: "the weapon selector ... only viewable when relevant like the rest of the UI
 ## should be"). Every frame it decides, for this machine's own player:
-##   the weapons    on foot, the weapons row; in a vehicle, nothing, unless the vehicle has
-##                  a gun its driver fires (a file with "tank"), and then only that gun
+##   the weapons    on foot, the weapons row only in fight mode (player.armed(): the hands key,
+##                  a weapon drawn, a blow or a shot taken, a chase; item 239, walaby,
+##                  2026-12-07: "weapon selector persists, should only be visible when in
+##                  combat mode"), and for "linger" seconds after the weapon is changed, then
+##                  fading as fight mode ends; in a vehicle, nothing, unless the vehicle has
+##                  a gun its driver fires (a file with "tank"), and then only that gun; in a
+##                  menu (spawn, rules, map, options, bug report), nothing
 ##                  (core/combat.gd builds the row; this only says whether it is seen)
 ##   the crosshair  on foot, and in a vehicle with a gun; not at the wheel of anything else
 ##   the vitals     the panel of stamina, breath and the like only while one of them is up
@@ -14,19 +19,26 @@ extends Node
 ## Each fades in and out over the file's seconds rather than blinking.
 ##
 ## The settings are a data file, hud/focus.json in a mod (a later mod's replaces an earlier one's):
-##     { "fade_in": 0.25, "fade_out": 0.15 }
+##     { "fade_in": 0.25, "fade_out": 0.15, "linger": 1.5 }
 ##
 ## For script mods and tests, through get_tree().current_scene.hud_focus:
 ##     hud_focus.want      {"weapons": bool, "vitals": bool, "aim": bool}: what is relevant now
 ##     hud_focus.armed(v)  does vehicle v have a gun this machine's player fires?
-## `-- --hudfocus-break` leaves the weapons row on in a vehicle (tools/hudfocus.gd must FAIL).
+##     hud_focus.fighting  is the row up for fight mode (or a weapon just changed) now?
+## `-- --hudfocus-break` leaves the weapons row on in a vehicle (tools/hudfocus.gd must FAIL);
+## `-- --hudfocus-break=fight` leaves it on, on foot, out of fight mode and in menus, as before
+## item 239 (tools/hudfocus.gd must FAIL, host and guest).
 
-const DEFAULTS := {"fade_in": 0.25, "fade_out": 0.15}
+const DEFAULTS := {"fade_in": 0.25, "fade_out": 0.15, "linger": 1.5}
 
 var main: Node
 var conf: Dictionary = DEFAULTS.duplicate()
 var want := {"weapons": false, "vitals": false, "aim": true}
+var fighting := false
 var _broken := false
+var _broken_fight := false
+var _weapon_seen := ""
+var _hold := 0.0                # seconds the row stays up after the weapon is changed
 
 
 func setup(m: Node) -> void:
@@ -38,6 +50,7 @@ func setup(m: Node) -> void:
 			conf = DEFAULTS.duplicate()
 			conf.merge(found[id], true)
 	_broken = "--hudfocus-break" in OS.get_cmdline_user_args()
+	_broken_fight = "--hudfocus-break=fight" in OS.get_cmdline_user_args()
 	main.add_child(self)
 
 
@@ -54,7 +67,13 @@ func _process(delta: float) -> void:
 		return
 	var me: Node = main.local_player() if main.get("in_game") == true else null
 	var car: Node = me.vehicle if me != null and is_instance_valid(me.vehicle) else null
-	want["weapons"] = main.weapons_panel.get_child_count() > 0 and (car == null or armed(car) or _broken)
+	_hold = maxf(0.0, _hold - delta)
+	if me != null and str(me.weapon) != _weapon_seen:
+		if _weapon_seen != "" or str(me.weapon) != "":
+			_hold = float(conf.get("linger", 1.5))
+		_weapon_seen = str(me.weapon)
+	fighting = me != null and (me.armed() or _hold > 0.0 or _broken_fight) and (not menu_open() or _broken_fight)
+	want["weapons"] = main.weapons_panel.get_child_count() > 0 and ((car == null and fighting) or (car != null and (armed(car) or _broken)))
 	var any := false
 	for group in main.vitals.get_children():
 		if (group as Control).visible:
@@ -78,6 +97,33 @@ func _process(delta: float) -> void:
 	var row_on: bool = main.weapons_panel.visible or main.vitals_panel.visible
 	if row.visible != row_on:
 		row.visible = row_on
+
+
+## Test (tools/hudfocus.gd, --hudfocus-host): a guest's verdict line, printed in the host's log.
+@rpc("any_peer", "reliable")
+func said(line: String) -> void:
+	if multiplayer.is_server() and "--hudfocus-host" in OS.get_cmdline_user_args():
+		print(line)
+
+
+## Test: the host half, started with the fight fault, puts it on the guest too (so the sweep's
+## --break of hudfocus_guest bites: its switches reach only the host).
+@rpc("authority", "reliable")
+func break_fight() -> void:
+	_broken_fight = true
+
+
+## Is one of the menus over the game open (the weapons row gives way to it)?
+func menu_open() -> bool:
+	for k in ["spawn_menu", "rules_panel", "options_panel"]:
+		var c = main.get(k)
+		if c is Control and (c as Control).visible:
+			return true
+	for k in ["map_view", "bug_report"]:
+		var v = main.get(k)
+		if v != null and is_instance_valid(v) and v.has_method("is_open") and v.is_open():
+			return true
+	return false
 
 
 ## Fade a part towards shown or gone; it is hidden (takes no room) once gone.

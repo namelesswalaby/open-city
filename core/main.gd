@@ -1218,7 +1218,7 @@ func _ready() -> void:
 			var photo_test: Node = load("res://tools/photo.gd").new()
 			add_child(photo_test)
 			photo_test.run(self)
-		elif arg == "--hudfocus":        # test: the bottom row of the HUD only while relevant (see tools/hudfocus.gd)
+		elif arg == "--hudfocus" or arg == "--hudfocus-host":        # test: the bottom row of the HUD only while relevant, alone or a guest's (see tools/hudfocus.gd)
 			var focus_test: Node = load("res://tools/hudfocus.gd").new()
 			add_child(focus_test)
 			focus_test.run(self)

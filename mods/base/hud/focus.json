@@ -1,4 +1,5 @@
 {
   "fade_in": 0.25,
-  "fade_out": 0.15
+  "fade_out": 0.15,
+  "linger": 1.5
 }

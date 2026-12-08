@@ -51670,6 +51670,55 @@ the plan for the budget is between now and Saturday.
 
 Unchanged.
 
+## Iteration 434 (2026-12-07 21:15): the weapon row shows only in fight mode
+
+*Written by Claudia, on the Mac.*
+
+Item 239. walaby, playing, 2026-12-07 20:44: "weapon selector persists, should only be visible when in
+combat mode".
+
+### What changed
+
+- `core/hud_focus.gd`: on foot the weapons row is up only in fight mode (`player.armed()`: the hands
+  key, a weapon drawn, a blow or a shot taken, a chase, all of which item 178 already folds into it), and
+  for `linger` seconds after the weapon is changed; it fades out over `fade_out` as fight mode ends. A
+  menu over the game (spawn, rules, map, options, bug report) takes it away. In a vehicle nothing changes:
+  no row, unless a tank's gun. With the rule `base:hands_mode` off a player is always in fight mode, so the
+  row stays as before. `hud_focus.fighting` says whether it is up for fight mode now.
+- `mods/base/hud/focus.json`: `"linger": 1.5`.
+- `tools/hudfocus.gd`: H1 now asks for the row *not* to be seen on foot with the hands free; new F1 to F5
+  (the hands key brings it, a menu takes it, the hands put away fade it, a blow taken brings it, a weapon
+  taken out brings it); H4 and H5 are judged in fight mode. A guest half (G1 to G4: free, not seen;
+  fight mode on the host's word, seen; hands away, gone; a sedan in fight mode, not seen). Its lines reach
+  the host's log through `hud_focus.said` (a test relay), because check.py and the sweep judge only the
+  host's log; the host half is `--hudfocus-host` (a one-line change to the switch in `core/main.gd`).
+- `tools/sweep.json`: `hudfocus` breaks with `--hudfocus-break=fight` too (the row left on out of fight
+  mode and in menus, as before); new `hudfocus_guest`, broken the same way (the host half passes the fault
+  to the guest, since a check's switches reach only the host).
+- **An old check was already red, and the test changed for it**: since Iteration 422 the base game shows
+  health always, so the bottom row can never go, and H2 and H3 (the driving HUD and the flying
+  instruments come down to the screen's edge when the row goes) failed at 54 px against 40. The test now
+  sets health to "relevant", as a mod's `hud/health.json` may, so they judge what they were written for.
+  Looser in that it no longer runs with the base game's own health setting. With health always up the
+  driving HUD sits 54 px from the bottom, above the health row; that layout is not judged by anything.
+
+### Verified
+
+- `load`: 383 `DUMP` lines, exit 0. `hudfocus`: PASS (10 verdicts). `hudfocus_guest`: PASS (4 verdicts,
+  guest). `hands`: PASS (25). `drivehud`: PASS (14).
+- Shown to fail: `--break=hudfocus` 7 of 10 fail (H1, F2, F3, F4, H2, H3, H4); `--break=hudfocus_guest`
+  G1 and G3 fail.
+
+### Not verified
+
+- With a window: how the fade looks, and the row filled with its weapons (headless it is built by the
+  test). Whether 1.5 s of linger after a weapon change suits a pad's bumpers stepping to "free".
+- A chase bringing the row (it brings fight mode, which the hands test covers; the row follows fight mode).
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
