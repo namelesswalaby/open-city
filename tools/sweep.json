@@ -28,6 +28,7 @@
     {"name": "playlog_py", "cmd": ["python3", "tools/playlog.py", "--self-test"], "pass": "^PLAYLOG: PASS", "secs": 30, "break_env": {"OC_PLAYLOG_BREAK": "1"}},
     {"name": "ps_parse", "cmd": ["python3", "tools/ps_parse.py"], "pass": "^PS_PARSE: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},
     {"name": "signs", "cmd": ["python3", "tools/check_signs.py"], "pass": "^SIGNS: PASS", "secs": 30, "lane": "PC", "break": ["--break"]},
+    {"name": "streets", "cmd": ["python3", "tools/check_streets.py"], "pass": "^STREETS: PASS", "secs": 30, "lane": "PC", "break": ["--break=streets"]},
     {"name": "checksh","cmd": ["python3", "tools/check.py", "selftest"], "pass": "^CHECKSH: PASS", "secs": 60, "break_env": {"OC_CHECK_BREAK": "1"}},
     {"name": "updaterbox", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/updater_box.gd"], "pass": "^UPDATERBOX: PASS", "secs": 60, "break": [["--", "--box-break"]]},
     {"name": "clearincoming", "cmd": ["python3", "tools/check_clear_incoming.py"], "pass": "^CLEARINCOMING: PASS", "secs": 180, "lane": "PC", "break": ["--break=noclear"]},

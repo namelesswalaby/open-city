@@ -7,8 +7,11 @@
     "letter": "#ffffff",
     "ring": "#f2b632"
   },
+  "founded": 1904,
+  "founder": "Halden Merrock",
+  "story": "Halden Merrock and his brother Wyn inherited Stanehollow Quarry from their father in 1903. Halden sold his half to Wyn, kept the family's mark, an M cut in a ring on every block, and opened a stone yard in the city in 1904. Stone became builders' supplies in the Works years, and supplies became hardware shops at the car stops; his son Oswin made it Merrock Corporation in 1955, 'M Corp.' on the lorries, and Megacorp in 1968. The first Mega Mart opened in 1977 and the tower in 1979. Wyn's family still works the quarry. The whole story is in mods/base/lore/city.md, 'The Merrocks'.",
   "companies": [
-    {"id": "mega_mart", "name": "Mega Mart", "what": "the big retail store", "blocks": ["base:mega_mart"]},
-    {"id": "megacorp", "name": "Megacorp", "what": "the head office", "blocks": ["base:megacorp_tower"]}
+    {"id": "mega_mart", "name": "Mega Mart", "what": "the big retail store", "since": 1977, "blocks": ["base:mega_mart"]},
+    {"id": "megacorp", "name": "Megacorp", "what": "the head office", "since": 1979, "blocks": ["base:megacorp_tower"]}
   ]
 }

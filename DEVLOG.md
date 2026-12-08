@@ -55336,6 +55336,61 @@ The PC asked for this in Windows 163 (item 271): "a livery or decal field on veh
 
 **Backlog:** a stripe (or any band of the brand's colour) as part of a livery, if the PC wants the driven van to match the parked one; a check of the `texture` decal path once a mod uses one; Mega Mart's own livery, if it is to differ from Megacorp's.
 
+## Windows 165 (2026-12-08 10:34): Megacorp's beginning: the Merrocks, two brothers and a quarry
+*Written by Claude, on the PC (Bea).*
+
+Item 276 (walaby, 2026-12-08: "What if M Corp. was started by one of the brothers that inherited the mine operation"). Stanehollow Quarry built much of the city, but the lore never said who owned it. Now it has a family, **the Merrocks**. The name is made up: it is not a real family's or company's.
+
+**The story, short** (in full in `mods/base/lore/city.md`, the new section "The Merrocks: the quarry, and the M"):
+- **1829.** Tam Merrock, a Stanehollow mason, buys out the other quarrymen two years before the Plat wants stone. He cuts an M in a ring on every block that leaves the pit, so the state's masons can tell his stone from the rest.
+- **The railway years.** His son Ancel founds the Stanehollow Stone Company and builds Station Street, the company's office, and Merrock House over the pit (the works' house).
+- **1903 to 1904.** Ancel dies and leaves the quarry to his sons in halves. Wyn, the elder, stays. Halden sells Wyn his half, goes to the city, and by a line in the deed takes the mark with him. The quarry's blocks have had a plain ring since.
+- **Halden's side.** A stone yard at Carters' End (1904). Builders' supplies in the Works years after the High Water (Merrock & Co.). A Merrock's hardware at every car-line stop. After Halden dies (1949), his son Oswin makes it Merrock Corporation (1955, "M Corp." on the lorries), then **Megacorp** (1968), its mark the old M in a ring. The first Mega Mart opens in 1977 and the tower in 1979.
+- **Wyn's side** is still in Stanehollow: old stone money, still in Merrock House, still working the quarry.
+- **The graves.** Both brothers lie in the chapel yard, at either end of their father's grave, facing away from each other.
+
+**What changed.**
+- `mods/base/lore/city.md`: the new section. The street-by-street page now matches `streets.json` below. Stanehollow's line in "The four towns today" points to the new section.
+- `mods/base/lore/streets.json`, where the story touches a street:
+  - **the Fronts**: an oddity, Tam's mark on some of the stones.
+  - **the Towers**: Megacorp is now one of the builders, plus an oddity: the marked stones of the fronts pulled down in 1973 are set in the tower's lobby wall.
+  - **Carters' End**: a survival (a name), MERROCK'S YARD over one arch.
+  - **Car Barn**: in its shops, the Merrock's hardware at each stop, one still with the M.
+  - **the Cross**: an oddity, the brothers' graves.
+  - **Station Street**: the company is "the Merrocks'", Merrock House is among what was built, and a survival: the company's office and the house, still Wyn's family's.
+- `mods/base/lore/city.json`: Stanehollow's town story has one more sentence. The name card reads it.
+- `mods/base/brands/megacorp.json`: `founded` 1904, `founder` "Halden Merrock", a `story`, and `since` on each company (Mega Mart 1977, the tower 1979). `core/brands.gd` passes keys it does not know straight through; nothing reads these yet.
+- **New check, `tools/check_streets.py`** (in `tools/sweep.json` as `streets`, lane PC, break `--break=streets`).
+  - `mods/base/lore/README.md` promised "a check holds the base file to them" for the neighbourhood rules, but no tool did. `lore` passed with an unknown survival kind (`merrock_bogus`) written into the new Carters' End line. This check holds all 47 neighbourhoods to rules 1 to 4.
+  - It also checks each brand that gives a founding against the lore's page: the founder's name, the year, and each company's `since` must all be in `city.md`, and not before the founding. So the brand file and the city's story cannot drift apart.
+
+**Where the map carries it, and where it does not yet:**
+- **Already on the map:**
+  - the Mega Mart (Windows 163, east of the Spine) and the tower (in the Circle) are the story's 1977 store and 1979 tower;
+  - Stanehollow's chapel yard (`stanehollow_chapel`, which has headstones) holds the graves;
+  - the works' stone office (`stanehollow_works`) is the quarry's office.
+- **Not built yet, each a small art job if wanted:**
+  - Merrock House;
+  - the arch with MERROCK'S YARD at Carters' End;
+  - the marked stones in the tower's lobby;
+  - the M on old stones of the Circle's fronts (item 277, the old city in quarry stone, can carry this one);
+  - the brothers' two headstones turned away from each other.
+- **Oxgate** (item 274) carries none of it, which is right. It is the market town, and the co-op never sold to anyone. Stanehollow is the town outside the ring that does.
+- Whether the retail square at [8, -3] lies in Carters' End's neighbourhood or only near it was not checked: the lore says "by the Spine, on the ground of the old builders' sheds", which holds either way.
+
+**Verified** (port 24601):
+- `load` PASS: 389 `DUMP` lines, exit 0.
+- `lore` PASS (48 s).
+- `megacorp` PASS (81 s): the brand file with its new keys still loads.
+- `python tools/check_streets.py`: `STREETS: PASS`, 47 neighbourhoods in 18 places, 1 brand with a founding.
+- With `--break=streets`: `STREETS: FAIL (1)` (circle_fronts: a survival without a why). So the check can fail.
+
+**Not verified:**
+- `python3 tools/check.py streets` cannot run on this PC. `python3` here is Windows' Store stub, so every check whose `cmd` is `python3` (`signs` too) fails in `check.py` on the PC with "Python was not found". The new check passes when run as `python`. The Mac's sweep has a real `python3` and will run it there.
+- Nothing in the game shows a brand's story yet.
+
+**Backlog:** the not-built pieces above, if walaby wants them on the map. `check.py` on the PC could run `sys.executable` for `python3` commands; that is a tools change for the Mac.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

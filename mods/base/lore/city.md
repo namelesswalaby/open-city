@@ -101,8 +101,38 @@ People say they live *inside the Collar* or *out past it*, and mean more by it t
 - **Damhead** was the dam builders' camp, and became a resort when the car line reached it:
   white boards, verandas, a promenade on the water.
 - **Stanehollow** is made of its own quarry: grey stone houses, walls where other places
-  have hedges, dust on the road. The dirt track is in a worked-out pit.
+  have hedges, dust on the road. The dirt track is in a worked-out pit. The Merrocks still own
+  the quarry (below).
 - **Oxgate** has a market street wide enough to turn a herd in, a silo and a sale yard.
+
+## The Merrocks: the quarry, and the M
+
+In 1829 **Tam Merrock**, a Stanehollow mason, bought out the other quarrymen's shares in the pit,
+two years before the state's surveyors came looking for stone for the Plat. He cut an M in a ring
+on every block that left the quarry, so that the state's masons could tell his stone from the rest,
+and it is still on the Circle's fronts. His son **Ancel** made it the Stanehollow Stone Company when
+the branch came, built Station Street for his men, the company's office, and **Merrock House** on the
+lip of the pit: the works' house.
+
+Ancel died in 1903 and left the quarry to his two sons in halves. **Wyn**, the elder, stayed. **Halden**
+sold him his half in 1904 and took the money to the city, and by a line in the deed he took the mark
+as well. The quarry's blocks have carried a plain ring ever since.
+
+Halden opened a stone yard at Carters' End, by Quarry Bar, and sold the city his brother's stone.
+Two years later the High Water came, and the Works Board wanted brick, cement, timber and pipe for
+twenty years: the yard became **Merrock & Co.**, builders' supplies, with sheds on the Quarry Road side
+of the East Ditch. When the car lines sold their lots to people who built their own houses, there was
+a Merrock's hardware at every stop. Halden died in 1949. His son **Oswin** made the shops a chain,
+**Merrock Corporation** in 1955, *M Corp.* on the side of every lorry; in 1968, when it had bought
+companies that sold everything else, the name it was already called by went over the door:
+**Megacorp**, its mark the old M in a ring. The first **Mega Mart** opened in 1977, by the Spine on the
+ground of the old builders' sheds, and the **Megacorp tower** in 1979 in the Circle, on the quarter
+whose stone fronts had come down in 1973. Oswin had the marked stones set into its lobby wall.
+
+Wyn's family is still in Stanehollow, in Merrock House, and still works the quarry: old stone money,
+which has never moved and does not shop at Mega Mart. Wyn died in 1951. The brothers are both in the
+chapel yard, at either end of their father's grave, facing away from each other: Wyn would not lie
+beside the brother who sold, and Halden would not be buried anywhere but Stanehollow.
 
 ## Street by street
 
@@ -146,6 +176,7 @@ builders' camp beside it became the resort.
 - *Civic:* the Corn Exchange (1842); the Assembly Rooms (1845).
 - *Shops:* Under the arcades all round the Circle and a block down each avenue: the city's best shops, one front wide each.
 - *Odd:* The four avenues are named for the towns they point at, and none of them reaches one. Each stops at its Bar, where the ditch was.
+- *Odd:* Here and there a stone in the fronts has a small M cut in a ring. Tam Merrock's mark: he cut it on every block that left his quarry, so that the state's masons could tell his stone from the rest. Megacorp's mark is the same M.
 
 **Bar Lanes** (1838 to 1855; merchants, on the state's leases; the surveyors' grid). The merchants' corner, by the bar where the Lake Road came in. The state leased the blocks and the merchants split them with lanes to get more fronts. Half of it is under the Spine's slip roads.
 
@@ -164,12 +195,13 @@ builders' camp beside it became the resort.
 - *Shops:* None on the Walk itself. Kiosks under the trees.
 - *Odd:* The Walk runs on along the Statehouse Quarter's north edge, and the public buildings stop where the Quarter starts. The Quarter's rule of 1921 allowed nothing new to face the Statehouse.
 
-**The Towers** (1963 to 1984; insurance companies and a bank; towers). In the motorway years the offices came back to the middle and went up. Two quarters of the Circle are glass now, among stone that is a hundred and thirty years older, and after six the streets under them are empty.
+**The Towers** (1963 to 1984; insurance companies, a bank, and Megacorp; towers). In the motorway years the offices came back to the middle and went up. Two quarters of the Circle are glass now, among stone that is a hundred and thirty years older, and after six the streets under them are empty.
 
 - *Built:* glass and concrete office towers of ten to twenty floors, two parking decks. *Tore down:* the stone fronts of two of the Circle's four quarters, and the Corn Exchange's hall.
 - *Survives* (the front only): the Corn Exchange's front, standing at the foot of a tower. The condition of the permit.
 - *Survives* (kept its licence): the Surveyor's Chain, a two-floor pub between two towers. The family would not sell, and both towers were drawn round it.
 - *Shops:* A few in the towers' ground floors, shut at six.
+- *Odd:* The tallest tower has a row of old grey stones set into its lobby wall, each cut with an M in a ring. Megacorp built it in 1979, on the rest of the quarter cleared in 1973. Oswin Merrock kept the marked stones from the fronts his great-grandfather's quarry had cut.
 - *Odd:* One whole block is a parking deck of four floors. The fronts came down in 1973 for a tower; the money went in the slump of 1974, and a car deck was what the lot could pay for.
 
 #### Statehouse Quarter
@@ -237,6 +269,7 @@ builders' camp beside it became the resort.
 - *Built:* yards with an arch to the street, a house over the arch, stables behind. *Tore down:* nothing.
 - *Survives* (kept its licence): the Stone Cart, a carters' inn with its yard arch. The oldest licence east of the Plat.
 - *Survives* (turned to another use): the yards. Garages, tyre fitters and a coal merchant: a yard with an arch suits any trade with a vehicle.
+- *Survives* (a name): MERROCK'S YARD, in faded letters over one arch, with an M in a ring on the keystone. Halden Merrock's first stone yard, 1904, where Megacorp began. A tyre fitter has it now and never painted the name out.
 - *Shops:* Along Quarry Road only, both sides, as far as the first bend.
 - *Odd:* Quarry Road is twice the width of any street off it. The stone carts' ruts; the lots were set back to stay out of the mud.
 
@@ -281,7 +314,7 @@ builders' camp beside it became the resort.
 - *Built:* houses of one and two floors on nine-metre lots, render and boards, a hedge and a tree to each. *Tore down:* market gardens.
 - *Survives* (turned to another use): the car barn. The cars stopped in 1955; it has been the bus garage since, with the rails still in its floor.
 - *Civic:* Northcar Library (1931): The car company's gift, so that the lots would sell; Northcar School (1929).
-- *Shops:* A row of brick shops at each old stop, every four hundred metres up the main road: First Stop, Halfway, the Barn.
+- *Shops:* A row of brick shops at each old stop, every four hundred metres up the main road: First Stop, Halfway, the Barn. Each row had a Merrock's hardware, for people building on their lots; the one at the Barn still has the M over its door.
 - *Odd:* No shop anywhere off the main road. The land office sold shop lots only at its stops, where people had to walk past them.
 
 **Ground End** (1935 to 1950; the car company, then small builders; car-line lots). The end of the north line. The company built a football ground in a field to give people a reason to ride that far, and the houses filled in behind it.
@@ -528,11 +561,13 @@ builders' camp beside it became the resort.
 - *Civic:* Stanehollow Chapel (1826).
 - *Shops:* At the cross: a shop, a pub called the Feathers and Wedge.
 - *Odd:* Walls where other places have hedges, and far more wall than anyone needs. Waste stone was free and had to go somewhere.
+- *Odd:* In the chapel yard two brothers' headstones stand at either end of their father's grave, facing away from each other. Wyn Merrock would not lie beside the brother who sold his half of the quarry, and Halden Merrock, who started Megacorp, would not be buried anywhere but Stanehollow.
 
-**Station Street** (1856 to 1880; the Stanehollow Stone Company; rows). When the branch came the company built rows for the men it brought in, on the street up to the station. They are the only houses in Stanehollow that match.
+**Station Street** (1856 to 1880; the Stanehollow Stone Company, the Merrocks'; rows). When the branch came Ancel Merrock's company built rows for the men it brought in, on the street up to the station. They are the only houses in Stanehollow that match.
 
-- *Built:* two stone rows up the north street to the station, the company's office, an institute. *Tore down:* nothing.
+- *Built:* two stone rows up the north street to the station, the company's office, an institute, and Merrock House, the works' house over the pit. *Tore down:* nothing.
 - *Survives* (as it was built): the rows. Sold to their tenants in 1934 when the company cut its men by half.
+- *Survives* (as it was built): the company's office, still the quarry's, and Merrock House above the pit. Wyn Merrock's family still owns the quarry and lives in the house: old stone money, which has never moved.
 - *Civic:* Stanehollow (1868); the Quarrymen's Institute (1873); Stanehollow School (1877).
 - *Shops:* The company's shop, now the co-op.
 - *Odd:* The station is at the top of the hill and the village at the bottom. The line was laid for the stone, to the pit's level; the passengers were an afterthought.
