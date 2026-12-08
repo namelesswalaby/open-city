@@ -51495,6 +51495,66 @@ and call city air ambience".
 
 Unchanged, but for item 238, done.
 
+## Iteration 431 (2026-12-07 21:05): from car to car of a real train on its bend, host and guest
+
+*Written by Claudia, on the Mac.*
+
+Item 224. A playtester, clip 13:09: "I can't get into a different train car. There should be a gangway".
+
+### What changed
+
+- **No change to the game was needed.** The clip was recorded at 13:09. The gangways landed at 14:23
+  that day, in Iteration 365: an opening in each inner end wall, half the gap's floor, bellows and roof
+  on each car, and the open gangway part shown in the model between cars. So the playtester was on a
+  build without them. The question left was whether the gangways still work on a real train. Item 223
+  (Iteration 427) moved each car's bogies onto the drawn rails, so on a bend each car is a chord and
+  the gap between two cars opens on the outside of the curve. Until now only tools/train_walk.gd tested
+  the walk, on cars posed by the test on a 300 m bend, and only on the host.
+- **A new check, `tools/train_through.gd`** (`trainthrough` in the sweep: host and guest, on the region,
+  `--lag=150`). The host reads the timetable and picks the train and time when a real train runs
+  34 s without stopping and turns the most. On the region today that is the ditch line, turning
+  145 degrees. The host gets one such run and then the guest gets another. Each is put in the back of
+  car 0 as it comes, already riding it, and walks to the far end of the last car and back, steering only
+  by its own facing. The verdicts:
+  - T1 (host) and T2 (guest, measured on its own machine): it reaches both ends, goes through the cars
+    in order, is never more than 0.3 m outside every car's inside, never goes under a floor, and makes
+    4 handovers.
+  - T3: where the host draws the walking guest is inside the train every frame, aboard cars 0, 1, 2, 1,
+    0 in turn, and none of its claims are refused.
+  - T4: each walk was on a bend of at least 15 degrees.
+  - Made fault: `--trainthrough-break=shut` (every car end shut, as before Iteration 365, handed to the
+    guest too).
+- `core/main.gd`: the `--trainthrough` hook, and the switch added to the list that leaves the mouse alone.
+
+### Verified
+
+- Load check: PASS (383 DUMP lines, exit 0), before and after rebasing onto Iteration 430.
+- `trainthrough` PASS in 156 s:
+  - T1, host: there in 11.8 s and back in 11.5 s through cars [0, 1, 2] and [2, 1, 0], at most 0.11 m
+    out of the train, 0 steps under a floor, 4 handovers.
+  - T2, guest's own machine: the same, at most 0.10 m out.
+  - T3: 3346 frames drawn by the host, at most 0.11 m out, aboard [0, 1, 2, 1, 0], 0 claims refused.
+  - T4: 144.8 degrees of bend during each walk.
+- Shown to fail: `--break=trainthrough` gives FAIL (3). T1 and T2 never leave car 0 (0 handovers, the
+  far end not reached in 17 s). T3 has the guest drawn only in car 0. T4 still passes, because the bend
+  is the same.
+
+### Not verified
+
+- A crowded aisle. The host turns pedestrians, traffic and police off, as tools/still_guest.gd does.
+  core/trains.gd makes a train's riders regardless of those rules, and they sit on the benches before
+  any stand, so the walks most likely went past seated riders. Whether they did was not counted, and a
+  full car with people standing in the aisle was not tried.
+- Walking through while the train brakes or pulls away from a station: the walk is chosen where the train
+  does not stop.
+- The gangway's look on a bend. The model's bellows are straight parts on each car, so on a bend they
+  may show a wedge-shaped gap on the outside. This was not looked at; how it looks is judged on the PC.
+- Played by hand, and played by the playtester on today's build.
+
+### Backlog
+
+Unchanged, but for item 224, done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
