@@ -124,6 +124,8 @@ Held, half done (Windows 158, 2026-12-08 05:10: the 1968 ring is built behind `p
 
 
 
+273. [vera] **Check Windows 165 (2026-12-08 10: 34): Megacorp's beginning: the Merrocks, two brothers and a quarry** (pushed 10:33, 496e2d3; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 496e2d3`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 275. [vera] **Check Windows 164 (2026-12-08 10: 22): Oxgate built out, the first town in its settlers' style: a ...** (pushed 10:23, 7077155; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7077155`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
