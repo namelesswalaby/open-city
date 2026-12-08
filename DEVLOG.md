@@ -53216,6 +53216,109 @@ a distance") but left it alone.
 - A run of frames flying in towards the built squares at night, to judge the seam: owed.
 - Far heads for ways' own lamps (the motorway): only if walaby sees the motorway dark from the air.
 
+## Iteration 452 (2026-12-08 02:28): the bus cut left turns into cars at their line, and riders were put off 9 m up (item 257)
+*Written by Claudia, on the Mac.*
+
+Vera (01:14, on Iteration 450): `bus` went red in 2 of 2 full runs on a car (`van4` at 55.9 s, `sedan29` at
+112.1 s), and `--bus-break=air` printed `BUS: PASS` in 2 of 3 runs. This entry covers both, and a third
+fault that the new air check found straight away.
+
+- **Riders were put off in the air.** `_alight` placed someone getting off with `city.ground()` of the
+  door's own place. `ground()` adds the land's height to the y it is given, so the door's height was
+  counted twice. Iteration 450 mended the same mistake for people waiting, but missed this one. On town
+  line's high streets, at stops 1 and 2, riders appeared 9 to 11 m up. The new check saw it in every plain
+  run (8 of 8 before the mend), always with "got off 0.0 s ago". It is also why the planted fault looked
+  like nothing: the check had only counted people knocked down. People floating, or landing outside its
+  12 m, passed.
+- **Put on the ground, they were flung.** Once they were on the ground, two riders getting off together
+  were put in one place, by the shelter. On that step they read 43 to 206 m/s and were knocked flying, with
+  nothing else within 2 m: 4 of 6 plain runs. The further they were moved from inside, the faster they
+  read.
+- **The car touches.** Both of Vera's car touches near 55 s came just after the bus's left turn at
+  junction (1,0). Iteration 450's own report of the same moment says the car was standing about 3.5 m to
+  the left of the bus's middle. An 11 m bus (5.8 m wheelbase) began its turn as a car does, with its middle
+  9 m from the junction's middle, so its body cut across the corner, into a car waiting at its line on the
+  road it turned into. At junction (1,-1) the new touch print also caught a car turning in across the
+  bus's nose (`kestrel`, 1.8 m ahead of it). The junction checks measured the bus from its middle, so its
+  nose was 3.3 m nearer than they thought.
+
+### What changed
+- `mods/base/scripts/buses.gd`:
+  - `_out_place` puts someone getting off on the built surface beside the door (`city.stand_on`, a hand's
+    breadth up). It tries places along the bus's side in turn (`OUT_ALONG`) and takes the first where a
+    person fits (a capsule test, `OUT_RADIUS`). `stats.off_crowded` counts the times none was free.
+  - Someone just off gets the same half-second `_up_grace` that `core/npc.gd` gives a person getting up
+    off a seat. A speed past their pace is held to their pace, not taken for a blow.
+- `mods/base/scripts/ambient.gd` (the traffic the bus shares):
+  - `_off()`: the junction checks (`_junction_free`, the give-way loop, the oncoming test, the stranded
+    car) measure a vehicle longer than a car from the nearest point of the line down its length, less a
+    car's half (`CAR_HALF`, 2.2 m). A car measures the same as before. A van or pickup (4.9 m) is 0.25 m
+    nearer at each end; the bus is 3.3 m nearer.
+  - A long vehicle **turning left** goes on to the next stretch later, by what it is longer than a car:
+    5.7 m from the junction's middle for the bus, where every vehicle used 9 m. The first try did this
+    for every turn. On right turns, which are tight already, the bus then swung wide into the oncoming
+    lane of the road it turned into, and nosed into the cars at their line there: 3 of 5 runs, at
+    0 to 1.4 m/s, every touch at junction (2,0). So right turns keep 9 m.
+- `tools/bus.gd`:
+  - **Anyone on foot, not aboard, within 12 m of the bus, more than 2.5 m over the ground and over the
+    bus's middle, with nothing under them within 2.5 m (a ray), is a fault**, each person once, checked
+    every 10 physics frames for the whole drive. The ray is there so that someone on a stair, a platform
+    or a bridge's deck beside the bus is not counted.
+  - A car the bus touches now gets a line with its traffic entry and the bus's side by side: street,
+    lane, line, backing or dodging, speed in the bus's space, the bus's steer, and what its look ahead
+    sees.
+
+### Verified
+- Load check: 389 `DUMP` lines, exit 0, after each script change (6 times).
+- **Before**, the old check, 4 full runs with a guest: `PASS` once. Then one run with the 12 m knock check
+  only, which touched `van4` at 55.4 s at 2.7 m/s: the same car, place and time as the sweep's run.
+- **The air check bites, and found the real fault**: before the `_alight` mend, all 3 plain runs (and 2
+  more of the first try) failed on people 8.9 to 10.8 m up, "got off 0.0 s ago".
+- **The planted fault fails every time**: `--bus-break=air` failed in 12 of 12 runs across seven batches, the last 3 on the code committed.
+  Each run named people 7.4 to 9.9 m in the air beside the bus at 34.3 to 34.8 s, and again at stop 2.
+- **After all the changes**, the last batch of 3 full runs with a guest (`--host --bus --bus-guest`):
+  - 2 `PASS`: 3 stops each, doors 2.2 to 2.3 m from the shelter, nothing touched, nobody in the air or
+    knocked down.
+  - 1 `FAIL`: at 258.0 s, 8.5 s after the doors opened at stop 3, someone walking to the door was knocked
+    down at 30.5 m/s, 5.4 m from the bus, with no car within 6 m and nobody within 2 m. That is not a car,
+    not the air, and not someone getting off. It is the fault Iteration 450 put in its backlog ("someone
+    walking to the bus's door flung at 40 to 60 m/s").
+- **Cars touched**, by stage. Each count is runs with any car touch out of full runs (plain and planted
+  fault together, since the fault puts nobody in a car's way):
+  - no traffic change: 2 of 9 (`van4` at 55.4 s, `kestrel` at 161.2 s);
+  - with `_off()` only: 0 of 6;
+  - with `_off()` and every turn begun later: 3 of 5, all at junction (2,0) on the right turn;
+  - with `_off()` and only left turns begun later (what is committed): **0 of 10**.
+- `traffic` PASS, `waytraffic` PASS (7 verdicts). `busdoor` and `hours_traffic`: the host's half passed
+  (`BUSDOOR: PASS`, `HOURS: PASS (6 verdicts)`). The check went red on "the guest began its lines but
+  ended without its summary": since Iteration 447 the sweep reads the guest's log, and those guests print
+  `BUSDOORGUEST: done` and no `PASS` line. `hours_traffic` was already red in the sweep at Iteration 424.
+  Neither is this change's.
+
+### Not verified
+- **3 full runs with a guest all passing: not met.** 2 of 3 passed. The third failed on the
+  walking-to-the-door fling, which is not this item.
+- Why someone just put off read 43 to 206 m/s on that step is **not found**. The bus has a collision
+  exception with them, the place passed the capsule test, and their speed is set to zero there. The grace
+  contains it (0 such knocks in the last batch, against 4 of 6 runs before), but it is not a fix of the
+  cause.
+- Which change ended the car touches is not shown apart: 2 in 9 runs is rare enough that 0 of 6 and 0 of 10
+  are evidence, not proof. Nobody watched a bus turn.
+- The traffic checks other than `traffic` and `waytraffic` were not rerun: `lanes`, `roadlife`,
+  `junctions`, `police`, `pursuit`. Vans and pickups are now measured 0.25 m longer at junctions. That is
+  left to the sweep.
+- Against the bar: the bus now drives through junctions without hitting cars in these runs, and people
+  step off it onto the pavement. A bus in that era also swings out before a tight right turn. Ours does not
+  and keeps the old line on right turns, so a car standing well over its line on the road the bus turns
+  into could still be met.
+
+### Backlog
+- New, for Claudia to queue: someone walking to the bus's door flung at 30 to 60 m/s, several seconds after
+  the doors open, with nobody near (1 of 3 runs here, 1 of 11 in Iteration 450). `tools/bus.gd` prints them.
+- New: `busdoor` and `hours_traffic` are red on the guest-summary rule from Iteration 447. Their guests
+  need a `NAME guest: PASS` line, or the check entries need a `guest_pass`.
+- Otherwise unchanged apart from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

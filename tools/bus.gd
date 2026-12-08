@@ -11,6 +11,7 @@ extends Node
 ## the ground (a car, a person, a post, a wall). PASS when the bus stopped with its doors open at
 ## each stop (the front door within 5 m of the shelter), at least one person got on and one got
 ## off, and it touched nothing. Ends with BUS: PASS or BUS: FAIL.
+## Item 257 added: nobody on foot within 12 m of the bus over ALOFT m in the air (--bus-break=air: FAIL).
 ## Item 256 added: nobody knocked down within 12 m of the bus with no other car by them (a fall, or
 ## the bus), the bus never standing over 45 s with its doors shut (stuck: it prints why), and its
 ## time from the way along the route (4 m/s and 25 s a stop), not 70 s a stop.
@@ -32,6 +33,9 @@ var bus: Node3D
 var _hold_over: Node3D
 var touches: Array = []
 var knocks: Array = []           # people knocked down within 12 m of the bus with no other car by them (item 256)
+var aloft: Array = []            # people on foot within 12 m of the bus held up in the air (item 257: --bus-break=air put them 9 m up and nobody fell)
+var _aloft_seen: Dictionary = {}
+const ALOFT := 2.5               # metres from a person's middle down to the ground under them, and to the bus's middle, past which they are in the air (standing: about 0.95)
 const STAND_MOST := 45.0         # seconds the bus may stand with its doors shut (a red light, a queue) before it is stuck
 var _was_open := false
 var _statics: Dictionary = {}
@@ -132,6 +136,8 @@ func run(m: Node) -> void:
 				print("BUS stuck: stood %.0f s with its doors shut at %.1f s, line %s, person ahead %s" % [STAND_MOST, clock, c.get("line", ""), "none" if foot.is_empty() else "%s %.1f m (%s)" % [foot[0].name, foot[1], _who(foot[0])]])
 		if bus.doors_open != _was_open:
 			_look_faults(bus, str(r["def"].get("sign", r["def"].get("name", ""))), touches_look)
+		if Engine.get_physics_frames() % 10 == 0:
+			_look_aloft()
 		if bus.doors_open and OS.get_cmdline_user_args().has("--bus-near") and Engine.get_physics_frames() % 30 == 0:
 			for n in get_tree().get_nodes_in_group("npcs"):
 				if n.aboard == "" and n.global_position.distance_to(bus.global_position) < 12.0:
@@ -172,6 +178,7 @@ func run(m: Node) -> void:
 		bad.append("%d stops passed without stopping" % (int(service.stats["missed"]) - int(s0["missed"])))
 	bad.append_array(touches)
 	bad.append_array(knocks)
+	bad.append_array(aloft)
 	if stood_most > STAND_MOST:
 		bad.append("the bus stood %.0f s on end with its doors shut (more than %.0f s: stuck)" % [stood_most, STAND_MOST])
 	bad.append_array(touches_look)
@@ -187,6 +194,35 @@ func run(m: Node) -> void:
 	if not _guest_word.is_empty():
 		said += "; the guest: " + str(_guest_word[1])
 	_end(bad.is_empty(), said if bad.is_empty() else "; ".join(bad))
+
+
+## Anyone on foot, not aboard, within 12 m of the bus and in the air (item 257): over ALOFT m above the
+## ground under them and above the bus's own middle, with nothing under them within ALOFT (so one on a
+## bridge's deck, a station's stair or platform beside it is not counted). Each person once; the bus putting someone in the air (thrown, or put up by a fault) fails.
+func _look_aloft() -> void:
+	if not is_instance_valid(bus):
+		return
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if not (n is Node3D) or str(n.get("aboard")) != "" or _aloft_seen.has(n.get_instance_id()):
+			continue
+		var p: Vector3 = n.global_position
+		if p.distance_to(bus.global_position) > 12.0:
+			continue
+		var up: float = p.y - city.height(p.x, p.z)
+		if up <= ALOFT or p.y - bus.global_position.y <= ALOFT:
+			continue
+		# (Up a station's stair, on a platform or a roof: standing on something. In the air is nothing
+		# under them within ALOFT; item 257's first runs counted people 9 to 11 m up beside stops 1 and 2 with no fault made.)
+		var q := PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * ALOFT)
+		if n is CollisionObject3D:
+			q.exclude = [(n as CollisionObject3D).get_rid()]
+		var under: Dictionary = get_viewport().world_3d.direct_space_state.intersect_ray(q)
+		if not under.is_empty():
+			continue
+		_aloft_seen[n.get_instance_id()] = true
+		print("BUS %s in the air beside the bus at %.1f s: %.2f m over the ground, nothing under them within %.1f m, %s" % [n.name, clock, up, ALOFT, _who(n)])
+		if aloft.size() < 6:
+			aloft.append("%s was %.1f m in the air %.1f m from the bus at %.1f s" % [n.name, up, p.distance_to(bus.global_position), clock])
 
 
 ## Metres along the route from `share` of the way down street `leg` (path[leg] > path[leg + 1]) to
@@ -415,6 +451,8 @@ func _touched(other: Node) -> void:
 		touches.append(what)
 		print("BUS " + what)
 		print("BUS   %s" % _who(other))
+		if other is VehicleBody3D:
+			print("BUS   %s" % _car_word(other))
 
 
 ## What a person the bus touched was doing (item 256): where they stood in the bus's space, how
@@ -440,6 +478,27 @@ func _who(n: Node) -> String:
 		var lp: Vector3 = bus.global_transform.affine_inverse() * p
 		said += ", walking to (%.1f, %.1f) in the bus's space" % [lp.x, lp.z]
 	return said
+
+
+## A car the bus touched (item 257): its traffic entry and the bus's, side by side: which street and
+## lane each was on, where in it, and what each was doing (the bus pulling out, standing, turning).
+func _car_word(o: Node) -> String:
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	if amb == null:
+		return "no traffic"
+	var mine: Dictionary = {}
+	var its: Dictionary = {}
+	for e in amb.cars:
+		if is_same(e["node"], bus):
+			mine = e
+		elif is_same(e["node"], o):
+			its = e
+	var word := func(e: Dictionary) -> String:
+		if e.is_empty():
+			return "not traffic"
+		return "%s>%s>%s lane %s, line '%s', back %.1f, dodge %.1f, wait %.1f, round %s" % [e["a"], e["b"], e["next"], e["lane"], e.get("line", ""), float(e.get("back", 0)), float(e.get("dodge", 0)), float(e.get("wait", 0)), e.get("round") != null]
+	var vel: Vector3 = bus.global_transform.basis.inverse() * (o.linear_velocity as Vector3)
+	return "the car: %s, going (%.1f, %.1f) in the bus's space; the bus: %s, open %s, steer %.2f, ahead sees %s" % [word.call(its), vel.x, vel.z, word.call(mine), bus.doors_open, float(bus.get("in_steer")) if bus.get("in_steer") != null else 0.0, amb._ahead(bus, 4.0, city)]
 
 
 func _end(ok: bool, why: String) -> void:

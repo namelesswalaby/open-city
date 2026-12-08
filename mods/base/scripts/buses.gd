@@ -49,6 +49,9 @@ const ALIGHT_MOST := 12.0     # ...or longer while they still stand against its 
 const ALIGHT_ROOM := 0.6      # metres out from its sides and ends that count as against it
 
 var off := OS.get_cmdline_user_args().has("--buses-off")
+const OUT_ALONG := [0.0, -1.0, -2.0, 1.0, -3.0, -4.0, 2.0]   # metres along the bus from its door tried, in turn, for someone getting off (_out_place)
+const OUT_RADIUS := 0.32         # the room a person getting off needs, m (a little over a pedestrian's own)
+const OUT_LIFT := 0.15           # put a hand's breadth over the surface (a kerb's lip): they settle onto it
 var _break_air := OS.get_cmdline_user_args().has("--bus-break=air")     # made fault: people waiting put 9 m up, and again round a bus standing at their stop, as before item 256 (tools/bus.gd must FAIL)
 var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
 var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
@@ -557,6 +560,33 @@ func _new_rider(main: Node, c: Dictionary) -> Node:
 	return npc
 
 
+## Where someone getting off is put (item 257): beside the door, on the built surface under it (not
+## city.ground() of the door's own place, which adds the land's height again: 9 to 11 m up on town
+## line's high streets), at the first place along the bus's side where a person fits: not in the
+## shelter, nor in someone just put off (two riders off together were put in one place, and both
+## were flung at 100 m/s and more the moment they stood there). If none is free, the door's own.
+func _out_place(main: Node, v: Node3D, c: Dictionary, npc: Node) -> Vector3:
+	var side := -0.8 if c["door"].x < 0.0 else 0.8
+	var space := v.get_world_3d().direct_space_state
+	var shape := CapsuleShape3D.new()
+	shape.radius = OUT_RADIUS
+	shape.height = 1.6
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.exclude = [v.get_rid()] + ([npc.get_rid()] if npc is CollisionObject3D else [])
+	var first := Vector3.INF
+	for dz in OUT_ALONG:
+		var at: Vector3 = v.to_global(c["door"] + Vector3(side, 0, float(dz)))
+		at.y = main.city.stand_on(at) + 0.95 + OUT_LIFT
+		if first == Vector3.INF:
+			first = at
+		q.transform = Transform3D(Basis(), at + Vector3.UP * 0.05)
+		if space.intersect_shape(q, 1).is_empty():
+			return at
+	stats["off_crowded"] = int(stats.get("off_crowded", 0)) + 1
+	return first
+
+
 ## Off at the door, onto the kerb, and away along the pavement.
 func _alight(main: Node, ambient: Node, c: Dictionary, rd: Dictionary) -> void:
 	c["riders"].erase(rd)
@@ -564,12 +594,16 @@ func _alight(main: Node, ambient: Node, c: Dictionary, rd: Dictionary) -> void:
 	if not is_instance_valid(npc):
 		return
 	var v: Node3D = c["node"]
-	var out: Vector3 = v.to_global(c["door"] + Vector3(-0.8 if c["door"].x < 0.0 else 0.8, 0, 0))
-	out = main.city.ground(out) + Vector3.UP * 0.95
+	var out: Vector3 = _out_place(main, v, c, npc)
 	npc.aboard = ""
 	npc.freeze = false
 	npc.global_position = out
 	npc.linear_velocity = Vector3.ZERO
+	if npc.get("_up_grace") != null:
+		# (as one just up off a seat, core/npc.gd: for half a second a speed past their pace is held to it,
+		# not taken for a blow. Item 257: put off at the kerb, some read 43 to 206 m/s on that very step and
+		# were knocked flying with nothing near them; the more the further they were moved from inside.)
+		npc._up_grace = 0.5
 	var back: Vector3 = -v.global_basis.z * Vector3(1, 0, 1)
 	npc.path = [out, out + back.normalized() * 25.0]
 	npc.path_i = 1

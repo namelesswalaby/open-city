@@ -35,6 +35,7 @@ var wait_at_mouth := OS.get_cmdline_user_args().has("--wait-at-mouth")    # (--w
 const HAIRPIN_R := 6.0          # metres: the arc a car drives round a turning that doubles back (a way's 135-degree corner); its top touches the inside corner's kerb (5 was tried: the cars could not hold it)
 const HAIRPIN_WIDE := 0.6       # metres left of its lane's middle a car comes up to such a turning, swinging wide as a driver does (the arc's top then clears the inside corner's kerb)
 const HAIRPIN_LOOK := 6.0       # metres ahead along that arc it steers for
+const CAR_HALF := 2.2          # metres from a car's middle to its nose: a longer vehicle is measured from its ends past this (_off)
 const SLOWING := 2.2           # how hard a driver plans to slow, in metres a second each second
 const SLOW_FROM := 22.0         # by this far from the middle of a junction a car is down to cornering speed
 const WAIT_LIMIT := 9.0         # seconds at a stop line before going anyway (something has stopped in the junction)
@@ -754,7 +755,17 @@ func _drive(main: Node, delta: float) -> void:
 			if _crossing.has(c["in"]) and is_same(_crossing[c["in"]], c):
 				_crossing.erase(c["in"])
 			c["in"] = null
-		if dist < 9.0 or round_done > 0.5:      # at the junction (or half round a turning that doubles back, which never comes that near its middle): on to the road it chose on the way here, and choose the one after
+		# (A longer vehicle turns left later by what it is longer than a car: an 11 m bus turning left from 9 m
+		# swung its middle and back across the corner, into a car standing at its line on the road it turned
+		# into. Not right: that turn is tight already, and begun later the bus swung wide into the oncoming
+		# lane of the road it turned into, nose first into the cars at their line there. Item 257.)
+		var turn_at := 9.0
+		if float(c["half"]) > CAR_HALF and c["next"] != c["a"] and not _straight_on(city, c["a"], c["b"], c["next"]):
+			var w1 := _heading(city, c["a"], c["b"])
+			var w2 := _heading(city, c["b"], c["next"])
+			if w1.x * w2.y - w1.y * w2.x <= 0:
+				turn_at -= float(c["half"]) - CAR_HALF
+		if dist < turn_at or round_done > 0.5:      # at the junction (or half round a turning that doubles back, which never comes that near its middle): on to the road it chose on the way here, and choose the one after
 			if c.get("through", false):       # it had the right of way and went straight on: how fast?
 				stats["through"] += 1
 				stats["through_slowest"] = minf(stats["through_slowest"], v.linear_velocity.length())
@@ -1089,14 +1100,14 @@ func _drive(main: Node, delta: float) -> void:
 					# ...on a square grid. Where the turning is shallow (off an avenue onto a street at
 					# 45 degrees), each crosses the other's lane in the middle: the nearer goes first.
 					if turns_across and (my_way.dot(next_way) > 0.5 or way_o.dot(_heading(city, o["b"], onward)) > 0.5):
-						var its_off: float = Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length()
-						var my_off: float = Vector2(v.global_position.x - junction.x, v.global_position.z - junction.z).length()
+						var its_off: float = _off(o["node"], junction)
+						var my_off: float = _off(v, junction)
 						if its_off < my_off - 0.5 or (absf(its_off - my_off) <= 0.5 and o["node"].get_instance_id() < v.get_instance_id()):
 							crossing = true
-					elif not turns_across and pace > 1.0 and Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length() < bx + pace * GAP:
+					elif not turns_across and pace > 1.0 and _off(o["node"], junction) < bx + pace * GAP:
 						crossing = true
 			for other in all_cars:
-				if other != v and is_instance_valid(other) and not passing.has(other) and Vector2(other.global_position.x - junction.x, other.global_position.z - junction.z).length() < bx and other.linear_velocity.length() > 0.5:
+				if other != v and is_instance_valid(other) and not passing.has(other) and _off(other, junction) < bx and other.linear_velocity.length() > 0.5:
 					crossing = true
 			# Let go by a green light: not while a car the last phase let over its line is still in
 			# the junction, standing there to turn across its oncoming lane. Where an avenue crosses a
@@ -1109,7 +1120,7 @@ func _drive(main: Node, delta: float) -> void:
 			if shows == "green" and stranded_wait:
 				for o in cars:
 					if not is_same(o, c) and o["b"] == c["b"] and o.get("over", false) and float(o.get("stranded", 0.0)) < STRANDED_MOST and is_instance_valid(o["node"]) and city.light_for(o["a"], o["b"]) != "green" \
-							and Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length() < bx + 4.0:
+							and _off(o["node"], junction) < bx + 4.0:
 						crossing = true
 			if across:
 				patience = ACROSS_LIMIT
@@ -1328,19 +1339,19 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 		var other: Dictionary = _crossing[j]
 		var node = other["node"]
 		if is_instance_valid(node) and node != me and other["in"] == j and not node.wrecked and node.driver_id == 0 \
-				and Vector2(node.global_position.x - mid.x, node.global_position.z - mid.z).length() < sizes.x + 6.0:
+				and _off(node, mid) < sizes.x + 6.0:
 			return false
 		_crossing.erase(j)
 	for other in all_cars:
 		if other != me and is_instance_valid(other) and other.linear_velocity.length() > 0.5 \
-				and Vector2(other.global_position.x - mid.x, other.global_position.z - mid.z).length() < bx:
+				and _off(other, mid) < bx:
 			return false
 	for o in cars:                        # traffic coming in along a road with no line: it will not stop
 		var node = o["node"]
 		if not is_instance_valid(node) or node == me or o["b"] != j or city.line_at(o["a"], j) != "":
 			continue
 		var pace: float = node.linear_velocity.length()
-		var off: float = Vector2(node.global_position.x - mid.x, node.global_position.z - mid.z).length()
+		var off: float = _off(node, mid)
 		if off < bx + maxf(pace, 3.6) * GAP:      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
 			return false
 	for other in all_cars:                # a car somebody is driving, heading this way
@@ -1351,6 +1362,21 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 		if going.length() > 3.0 and to.length() < bx + going.length() * GAP and going.dot(to) > 0.9 * going.length() * to.length():
 			return false
 	return true
+
+
+## How far a vehicle is from the middle of a junction on the flat (item 257): from its middle for a car,
+## and for a longer one (a bus, 11 m) from the nearest point of the line down its length, less a car's
+## half. Measured from a bus's middle, its nose was 3.3 m nearer than a car's: a car turning in took
+## the junction for clear with the bus's front already in it, and met its nose.
+func _off(node: Node3D, mid: Vector3) -> float:
+	var flat := Vector2(node.global_position.x - mid.x, node.global_position.z - mid.z)
+	var size = node.get("body_size")
+	var extra: float = maxf(0.0, float(size.z) * 0.5 - CAR_HALF) if size is Vector3 else 0.0
+	if extra <= 0.0:
+		return flat.length()
+	var fwd := Vector2(node.global_basis.z.x, node.global_basis.z.z).normalized()
+	var along := clampf(-flat.dot(fwd), -extra, extra)
+	return (flat + fwd * along).length()
 
 
 ## The right-hand side of a direction of travel.
