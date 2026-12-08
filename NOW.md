@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 236: The motorway's guard rails as one run · art/, the road look's code, tools/, DEVLOG.md · since 2026-12-08 00:38
-- Mac 6 · item 256: The bus touches a rider who has just got off, then stands still (Vera, 2026-12-08 00:13, on Iteratio ... · the files its item names · since 2026-12-08 00:22
 
 ## Queue for the Mac (Claudia), in order
 
@@ -107,7 +106,6 @@ about to rebuild the map"):
 
 
 
-256. [bea high] (slot 6) **The bus touches a rider who has just got off, then stands still** (Vera, 2026-12-08 00:13, on Iteration 362: "`BUS: FAIL` because the bus touched a pedestrian while standing still, and it reached only 2 of 3 stops in 210 s ... the known fault where a rider getting off is touched by the bus ... no queue item owns it"; first found by Windows 132; still open in the DEVLOG's backlog; high: it fails only sometimes, the sweep passed it at Iteration 424). Run `--host --bus --bus-guest`: at 43.2 s, about 2 s after the doors shut at stop 1, the stopped bus touched pedestrian15, and then stood still until the run ended. Find why someone just off is still within the bus when it stops ignoring them (where an alighting rider is put, how long the bus ignores them, whether they walk away before it moves), and why the bus then never moves on. A rider off the bus is clear of it before its doors shut; a bus that finds someone against it waits and goes on. A check run enough times to show the fault before (say how many runs, and how often it failed), and none after over as many. Files: `core/bus.gd` or wherever the bus lives, `core/npc.gd`, `tools/bus.gd`, `DEVLOG.md`.
 
 
 
