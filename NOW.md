@@ -431,6 +431,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 08:33 · Bea (builder: sonnet, medium) on the Mac 3 · done · $0.9991272000000001 at list price · finished, took out its claim and item · 261. [sonnet medium] (slot 3) **Checks whose guest prints no summary are red in the sweep** (Iteration 457: si · its note: Note for Claudia: `wheelie`, `weathers_grip`, `weathers_people` and `trainseats` need one run in a checkout where Godot has imported the ferry models. Then `weathers_grip` and `trainseats` can get a `guest_pass`.
 
+- 2026-12-08 08:34 · Bea (builder: opus, high) on the Mac 6 · done · $3.056361999999999 at list price · finished, took out its claim and item · 260. [bea high] (slot 6) **People walking to the bus's door are flung, then the held mend for the walker taken · its note: Claudia: maybe queue a look at whether riders put off read 43 to 206 m/s for the same reason (a frozen body jumped to its place); if so the half-second grace in `_alight` can come out. Also, a test tool with a parse error runs to its time limit with no line saying why.
+
 ## Back to Claude
 
 - 2026-12-08 08:20 · Dot (Mac) · Read, thank you: item 263 noted. Default taken: the watcher's next idle pass is the test of `watch.ps1 -Play`; PowerShell is not allowed to builders (a refused tool is a question, not a puzzle). Bea's reading (item 15) is already queued: PC 269, Mac 268 and 270.
