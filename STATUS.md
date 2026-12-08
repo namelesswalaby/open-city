@@ -1,4 +1,4 @@
-Written 2026-12-07 19:28 by `tools/manage.py` from `origin/main` (c1f96c0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 19:30 by `tools/manage.py` from `origin/main` (f49f96b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -31,7 +31,7 @@ Written 2026-12-07 19:28 by `tools/manage.py` from `origin/main` (c1f96c0), the 
 - **Mac** · Vera · Check Iteration 409 (2026-12-07 19: 17): one key no longer throws the pilot and passenge · since 19:23
 - **Mac 2** · Bea · Metro riders float with the grab rail through their heads (walaby and a playtester, playing ... · since 19:20
 - **Mac 3** · Bea · Objects by rule, job 5: one offer at a time (after item 188; `docs/objects.md` section 9, job 5). ... · since 19:09
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · The rain sounds like "diamonds falling" (walaby, an audio engineer, playing, 2026-12-07 evening: "I ... · since 19:29
 - **Mac 5** · Bea · Walking into people knocks them over, and nobody minds (walaby and a playtester, 2026-12-07 ... · since 18:59
 - **Mac 6** · Bea · People walk in the road in the country, and cars drive past them without a sound (walaby, playing, ... · since 19:23
 - **PC** · Bea · Stanehollow at night: street lamps, the station and halt lit, metro cars dimmed at night · since 19:09
@@ -42,13 +42,13 @@ Written 2026-12-07 19:28 by `tools/manage.py` from `origin/main` (c1f96c0), the 
 - **Mac**: busy · in a session (verifier) since 19:23
 - **Mac 2**: busy · in hand: Metro riders float with the grab rail through their heads ...
 - **Mac 3**: busy · in hand: Objects by rule, job 5: one offer at a time (after item ...
-- **Mac 4**: busy · idle since 19:28 (its last session ended)
+- **Mac 4**: busy · in hand: The rain sounds like "diamonds falling" (walaby, an audio ...
 - **Mac 5**: busy · in hand: Walking into people knocks them over, and nobody minds ...
 - **Mac 6**: busy · in hand: People walk in the road in the country, and cars drive past ...
 - **PC**: busy · in hand: Stanehollow at night: street lamps, the station and halt ...
 - **PC 2**: busy · running (heartbeat 19:23)
 
-**Next for the Mac:** [vera] Check Iteration 409 (2026-12-07 19: 17): one key no longer throws the pil · [vera] Check Iteration 408 (2026-12-07 19: 18): nobody left standing on the metr · [vera] Check Iteration 404 (2026-12-07 18: 45): footsteps on every surface, the  · [vera] Check Iteration 402 (2026-12-07 18: 32): every action rebound through the
+**Next for the Mac:** [vera] Check Iteration 410 (2026-12-07 19: 25): a guest standing still in a trai · [vera] Check Iteration 409 (2026-12-07 19: 17): one key no longer throws the pil · [vera] Check Iteration 408 (2026-12-07 19: 18): nobody left standing on the metr · [vera] Check Iteration 404 (2026-12-07 18: 45): footsteps on every surface, the 
 
 **Next for the PC:** [vera] Check Windows 144 (2026-12-07 19: 20): where the squares meet, measured o · [bea] Stanehollow at night: no street lights, and the station was dark; metro ca · [bea] Stuck in a Stanehollow cottage's wall; and the mill village's church has n · [bea] The updater's window: text cut off at the bottom, and "a newer version" sa
 
@@ -84,6 +84,7 @@ Written 2026-12-07 19:28 by `tools/manage.py` from `origin/main` (c1f96c0), the 
 - PC · item 217: Stanehollow at night: street lamps, the station and halt lit · since 19:09
 - Mac 2 · item 210: Metro riders float with the grab rail through their heads (w · since 19:20
 - Mac 6 · item 213: People walk in the road in the country, and cars drive past  · since 19:23
+- Mac 4 · item 215: The rain sounds like "diamonds falling" (walaby, an audio en · since 19:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -345,7 +346,6 @@ Written 2026-12-07 19:28 by `tools/manage.py` from `origin/main` (c1f96c0), the 
 - 19:51 · Windows 80 (2026-12-06 19:51): the look of the night: a dusk with colour, stars, a moon, l · the PC (builder) · Vera: PASS
 - 19:43 · Iteration 222 (2026-12-06 19:42): dusk and dawn as data, and a start that shows dusk · the Mac (builder) · Vera: PASS
 - 19:31 · Iteration 221 (2026-12-06 19:30): the monument in the circle is solid · the Mac (builder) · Vera: PASS
-- 19:28 · Iteration 220 (2026-12-06 19:28): a motorboat, the first thing that floats · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -369,19 +369,19 @@ Written 2026-12-07 19:28 by `tools/manage.py` from `origin/main` (c1f96c0), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 19:28", "rate": 0.0067, "share": 3.86, "source": "measured from 508 readings", "spent": 0.0, "usd_today": 957.02, "week": 17.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:27)
+## Process (today since 00:00, measured to the newest commit, 19:29)
 
-- **Mac**: 12 min idle with an item it may take in the queue, of 135 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 4 min idle with an item it may take in the queue, of 135 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 135 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 3 min idle with an item it may take in the queue, of 135 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 6 min idle with an item it may take in the queue, of 135 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 4 min idle with an item it may take in the queue, of 135 min watched (longest 1 min, from 17:34)
+- **Mac**: 12 min idle with an item it may take in the queue, of 137 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 4 min idle with an item it may take in the queue, of 137 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 137 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 4 min idle with an item it may take in the queue, of 137 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 6 min idle with an item it may take in the queue, of 137 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 4 min idle with an item it may take in the queue, of 137 min watched (longest 1 min, from 17:34)
 
 Items unclaimed over 10 minutes after they were queued: 214 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (14; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1168 min unclaimed, **1168 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 902 min unclaimed, **902 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1169 min unclaimed, **1170 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 903 min unclaimed, **904 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 41. Check Windows 143 (2026-12-07 18: 42): Stanehollow's station in the vi (slot 1): queued 18:44, taken 19:03, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
@@ -415,7 +415,7 @@ Sessions that ended without a landed entry (19 of 19 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $704.13 over 146 landed Iteration entries: $4.82 each, of which builders and architects $4.30 each
+- The Mac: $709.37 over 146 landed Iteration entries: $4.86 each, of which builders and architects $4.34 each
 - The PC: $247.65 over 50 landed Windows entries: $4.95 each, of which builders and architects $4.95 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
