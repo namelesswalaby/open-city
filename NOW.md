@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 20:21
 - PC · item 218: Stuck in a Stanehollow cottage's wall; the mill village's church has no inside · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 20:30
-- Mac 2 · item 230: Bus routes are not on the map, and E at a bus door steals the bus (a playtester, clip 18:55: "you ca ... · the files its item names · since 2026-12-07 20:32
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:38
 - Mac 3 · item 224: No way between metro cars: a gangway (a playtester, clip 13:09: "I can't get into a different train ... · the files its item names · since 2026-12-07 20:41
 - Mac 4 · item 238: Footsteps and the city's air get a volume each; the air's is called "Ambience" (walaby, playing, 202 ... · the files its item names · since 2026-12-07 20:45
@@ -125,7 +124,6 @@ about to rebuild the map"):
 
 229. [bea] (slot 6) **The runabout drops the frame rate badly, even standing near it** (a playtester, clip 18:55: "why is it so laggy ... just being around it, not even just driving it"; the frame at 7:09 shows a car stood on its nose on the motorway; "the runabouts look horrible"; after item 240). Measure the frame time with a runabout spawned from the vehicle menu, near and far, still and driven, against another car; find what costs (its collision shape, a contact storm, its wheels, a light or effect) and mend it; and find why one stood on its nose. Its look is the PC's: one line under "Back to Claude". A check: frame time with and without a runabout near, within a bound of another car; shown to fail before. Files: `core/vehicle.gd`, `mods/base/vehicles/`, `tools/`, `DEVLOG.md`.
 
-230. [bea] (alongside) **Bus routes are not on the map, and E at a bus door steals the bus** (a playtester, clip 18:55: "you cannot see the bus lines on the map"; "I didn't seem to be able to walk in through the door, so I tried pressing E and then it just stole the bus"). Use at a bus's passenger door boards it as a rider (a seat, as item 205's metro does); driving it is from the driver's door only, by the offer rule of Iteration 411. The map shows each bus route's line and stops, as it shows the metro's. A check: E at the side door boards, at the driver's door drives; the map lists every route; shown to fail before. Files: `core/buses.gd` (or wherever the bus lives), `core/offers.gd`, the map's code, `tools/`, `DEVLOG.md`.
 
 
 
