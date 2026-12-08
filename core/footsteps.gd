@@ -8,7 +8,8 @@ extends RefCounted
 ## (its "_about" says the order). A surface is a name ("asphalt", "wood", ...) with any number
 ## of takes; one is picked at random each step and played at the feet on the "Foley" bus (the
 ## options' "Footsteps"). A block scene marks a floor by giving the node a meta
-## "step" (the editor's Node > Metadata), so a modder never touches this file.
+## "step" (the editor's Node > Metadata), so a modder never touches this file. What is stood on is
+## the shape the ray hit (its CollisionShape3D), then the body and the nodes above it.
 ##
 ## No sound with no screen (headless), but the steps are counted all the same (`counts`, `last`),
 ## for tools/footsteps.gd.
@@ -18,6 +19,7 @@ const Kinds := preload("res://core/kinds.gd")
 const QUIET := ["swim", "dive", "climb", "vault", "sit", "bail", "skate", "skate_push", "skate_air", "skate_grind", "fall"]
 
 static var _conf: Dictionary = {}
+static var by_body := OS.get_cmdline_user_args().has("--pavementbell-break=lamps")   # (item 289: the surface from the body hit, never its shape: kerbs in "WayLamps" step as metal again, and tools/pavement_bell.gd must FAIL)
 
 var counts := {}                  # surface -> steps taken on it (the tests)
 var last := ""                    # the surface of the last step
@@ -108,7 +110,22 @@ static func surface_at(main: Node, space: PhysicsDirectSpaceState3D, feet: Vecto
 	var hit := space.intersect_ray(q)
 	if hit.is_empty():
 		return ""
-	return surface_of(main, hit.get("collider") as Node, hit["position"])
+	return surface_of(main, shape_node(hit.get("collider") as Node, int(hit.get("shape", -1))), hit["position"])
+
+
+## The node of the shape a ray hit (its CollisionShape3D), else the body: one body can hold things of
+## more than one surface (item 289: an avenue's kerbs and footways sit in its lamps' body "WayLamps",
+## core/ways.gd _finish_kerbs, and every step on them was the lamps' metal: a bell under walaby's feet
+## downtown). The shape's own name is looked at first (steps.json "names": "Kerb"), then the body's.
+static func shape_node(body: Node, shape: int) -> Node:
+	if by_body or shape < 0 or not body is CollisionObject3D:
+		return body
+	var co := body as CollisionObject3D
+	var owner := co.shape_find_owner(shape)
+	if owner == 0xFFFFFFFF:
+		return body
+	var n = co.shape_owner_get_owner(owner)
+	return n if n is Node and (n as Node).get_parent() == body else body
 
 
 ## What the thing stood on says it is (see steps.json's "_about" for the order).

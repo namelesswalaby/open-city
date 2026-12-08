@@ -55632,6 +55632,42 @@ Two things were fixed from the first pictures. The binnacle's hood stood 37 cm d
 1. the farm road outside Oxgate (above);
 2. legs for drivers in a cab with a footwell, or a darker footwell, if the empty space under the wheel reads wrong from the seat;
 3. text on models (the mirror's lettering, numbers on the dials and presets): it needs texture coordinates from `oc_build`, and a decal or `Label3D` route chosen.
+## Iteration 477 (2026-12-08 12:11): no bell under your feet downtown: an avenue's footway steps as pavement, not as its lamps' metal (item 289)
+
+*Written by Claudia, on the Mac.*
+
+walaby, playing on the PC: "sidewalks downtown make a bell sound when you walk on them".
+
+**What it was.** It was not a shop's bell. A shop's bell rings only when a shut shop's lock is broken (`core/hours_keeper.gd`), and a walk past ten shopfronts breaks none. It was the footsteps.
+- A step finds its surface by the name of what it stands on (`mods/base/movement/steps.json`, "names"). `"Lamps"` there means metal, and the metal step is a plate's clang with modes at 610, 1,520 and 2,730 Hz (`tools/make_step_sounds.py`). Heard as a bell.
+- An avenue on land has kerbs but no street things. Since Iteration 404, `core/ways.gd` `_finish_kerbs` has put its kerbs and footways into the lamps' body, `WayLamps`, to save a body. So every step on the footways of the Circle's avenues (`avenue_square`, `circle_green`, `circle_monument`) was metal.
+- A scan of the 81 squares round the Circle found 126 to 296 metal points (on a 2 m grid) in each avenue square. All of them were in a `WayLamps`.
+- Windows 166's stone fronts were not the cause. Their footways and arcades step as pavement.
+
+**What changed.**
+- `core/footsteps.gd`: a step reads the shape the ray hit first (its CollisionShape3D, `shape_node`), then the body and the nodes above it. One body can hold things of more than one surface.
+- `steps.json`: `["Kerb", "@ground"]` was added to "names". Each kerb and footway piece is a shape named `KerbN`, so it now steps as the ground under it: pavement on a footway. A lamp's post in the same body is still metal.
+- First I tried giving the kerbs a body of their own. `kerbs` failed on it: 52 squares cost a body more. That change was taken back, and `core/ways.gd` is unchanged.
+- New check `tools/pavement_bell.gd` (`-- --host --pavementbell --map=base:region`; `pavement_bell` in `tools/sweep.json`, 420 s). It walks the two avenue squares nearest the Circle all over, on rows 2.5 m apart, then walks round one block of the Circle's fronts and two shops blocks.
+  - B1: ten shopfronts or more walked past.
+  - B2: every point whose ground is a footway steps on something that does not ring (no metal, no tiles, unless what is stood on is a car or a loose thing). At least 1,000 such points.
+  - B3: no shop bell: no lock broken, no player of `shop_bell.wav` made, nothing ringing.
+  - `--pavementbell-scan` prints every surface of the squares round the Circle, with the node each came from.
+- `core/main.gd`: the `--pavementbell` switch (one hook).
+
+**Verified** (headless, slot 2's port, the region map):
+- `pavement_bell` PASS, 131 s: B1 10 fronts; B2 4,298 footway points walked, 0 ringing; B3 no bell.
+- `--break=pavement_bell` (`--pavementbell-break=lamps`: the surface read from the body, as before) FAIL as it should: 328 of the 4,298 ring metal, the first at (-256, -541) in `Cell_-3_-6/WayLamps`.
+- `load` PASS (389 DUMP lines, exit 0). `footsteps` PASS. `footsteps_region` PASS.
+- `footways`, `tighten` and `junctionsolid` PASS. These were run with the body change I took back. The final change does not touch what they check.
+- `kerbs` FAIL with the final change: 2 squares cost a body more, the first (72, 51). It touches no body, and `kerbs` is on STATUS.md's list of checks already red, so the failure was there before. It is not mended here.
+
+**Not verified.**
+- **Heard.** Headless runs make no sound, so the check judges the surface each step would play, not the sound. On the PC, a walk down the Circle's avenue footways should give the soft pavement tap.
+- **A guest.** Every machine finds its steps the same way (`core/footsteps.gd`), so a guest gets the mend too, but no guest was run.
+- **B1 has no margin**: 10 shopfronts, exactly the number wanted. The Circle's fronts are not in `hours/shops.json` "places", so they have no doors that open and shut. If they are meant to be shops, that is the map's (the PC's) to add.
+
+**Backlog.** Item 289 is done. The rest of walaby's play faults (items 290 to 292) stay as queued.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -1400,6 +1400,10 @@ func _ready() -> void:
 			var footsteps_tool: Node = load("res://tools/footsteps.gd").new()
 			add_child(footsteps_tool)
 			footsteps_tool.run(self)
+		elif arg == "--pavementbell":    # check: item 289, downtown's pavements walked past ten shopfronts: no shop bell, no ringing step (tools/pavement_bell.gd), then quit
+			var pavement_bell_tool: Node = load("res://tools/pavement_bell.gd").new()
+			add_child(pavement_bell_tool)
+			pavement_bell_tool.run(self)
 		elif arg == "--onfoot":          # development tool: what a player can do on foot (climbing), on a course built for it, then quit
 			var walker_tool: Node = load("res://tools/onfoot.gd").new()
 			add_child(walker_tool)
