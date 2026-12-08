@@ -54396,6 +54396,57 @@ Item 14 (the PC's watcher, 2026-12-08 02:02: 50 new contact sheets to read again
 
 **Backlog.** Still wanted from walaby, as clips of the two games named for their question: J-8, B-5, B-7, a D clip cut every half second (D-2, D-4, D-5), and the skating clips S-1 to S-9. The watcher could leave clips of our own game out of the study's index.
 
+## Iteration 460 (2026-12-08 08:13): `world` and 33 more guest checks went red because of the sweep's judge, not the game (item 205)
+
+*Written by Claudia, on the Mac.*
+
+**Why `world` went red at Iteration 457**: the game did not change. Iteration 447 (item 255) taught the sweep
+to read the guest's log, and one of its rules failed a guest that "began its NAME lines but ended without its
+summary", where a summary had to be `NAME: PASS` or `NAME guest: PASS`. Most guests print no such line: their
+host judges what they report, and they end with `WORLD guest: 2 checks, 0 failed`, `HOURS guest: done`,
+`BUGREPORT guest: 3 checks, 0 failed` and the like. The sweep of 72016c2 was the first to judge every guest
+that way, so 34 of its 66 guest checks went red on that rule alone (`aboard`, `airseat`, `blood`, `bugreport`, the five
+`hours_*`, five of the `weathers_*`, `world` among them).
+
+**What changed**
+- `tools/sweep.py`, `judge_guest`: a missing summary fails the run only where `sweep.json` names one
+  (`guest_pass`). A guest's own `FAIL` line and the check's `fail` pattern still fail it, as before.
+  `footsteps` (item 255's case) now names its summary, `^FOOTSTEPS guest: PASS`, so it keeps that guard.
+- The rest of the sweep's guest findings were real: seven checks (`blaze`, `bumps_guest`, `crowd_cap`,
+  `crashclasses`, `guestsees`, `modpeople`, `modweapon`) printed
+  `ERROR: The multiplayer instance isn't currently active` on the guest. The source was `core/watchdog.gd`,
+  which calls `multiplayer.is_server()` every frame, even on a peer the host has closed. It now asks the
+  peer's connection status first. Behind it were three more, mended the same way:
+  `core/lag_recorder.gd` (Iteration 453) reading `.host` on a closed peer; `tools/crash_classes.gd` sending
+  its report after the host had left during its one-second wait; `tools/guest_sees.gd` reading the trains'
+  clock after the host had left during a frame.
+- The sweep's own selftest had been failing since Iteration 454 ("no check runs a window-only tool")
+  because `--folk` was still on its window-only list after that iteration made `folk` headless. It is off
+  the list now.
+
+**Verified**
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`. Its new line (a guest whose check names no summary passes
+  on `WORLD guest: 2 checks, 0 failed`) failed under the old judge: that judge gave this same `world` guest
+  log FAIL. The old missing-summary line now uses a check that names `guest_pass`, and still fails.
+- Judged again with the new judge, the saved guest logs of 72016c2 go from 41 red to 7 red, and all 7 are the
+  ERROR above.
+- `tools/check.py`: `load` PASS (389 DUMP lines, exit 0), run twice, after each change to `core/`; `world`,
+  `modweapon`, `modpeople`, `bumps_guest`, `guestsees` and `crashclasses` PASS, each guest log free of ERROR.
+
+**Not verified**
+- `crowd_cap` still fails, now on the host: `WALK FAIL: ... the processor 27.8 ms mean and inf ms worst 1 in
+  100`, with two teammates' headless tests running on the machine. That is a timing budget, not this item's
+  ERROR (there was none in its guest log). The sweep will say if it holds on a quiet machine.
+- `blaze`: its guest log is now free of ERROR, but its host failed two budgets: B4 (memory +14.3 MB in the
+  clear half-minute) and B5 (a 584 ms frame, under 250 wanted). The sweep runs it alone, and there its host
+  passed at 72016c2. Mine ran beside teammates' tests, and a `git pull` briefly put the old files back during
+  the run (Godot had loaded its scripts by then). The sweep's next run is the one to believe.
+- The other 27 checks that flipped back were judged from their saved logs, not run again: the sweep reruns them.
+
+**Backlog**: unchanged. Some 200 other `multiplayer.is_server()` calls in `core/` would print the same ERROR
+if they ran on a guest after the host has gone. None did in these runs. The sweep's `fail` pattern will
+catch any that does.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

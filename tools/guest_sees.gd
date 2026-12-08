@@ -145,6 +145,8 @@ func _guest() -> void:
 	print("GUESTSEES guest: in the game")
 	while multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		await get_tree().physics_frame
+		if multiplayer.multiplayer_peer == null or multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+			break       # the host left during the frame (item 205: reading the trains' clock then prints an ERROR)
 		_send_in -= get_physics_process_delta_time()
 		if _send_in > 0.0:
 			continue

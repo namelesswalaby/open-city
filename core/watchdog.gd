@@ -96,7 +96,10 @@ func _process(_delta: float) -> void:
 	_beat = now
 	if main != null and main.get("in_game"):
 		_map = str(main.get("map_id")) if main.get("map_id") != null else ""
-		_role = "host" if multiplayer.multiplayer_peer != null and multiplayer.is_server() else "guest"
+		# Item 205: is_server() on a peer still connecting, or one the host has closed, prints an ERROR
+		var peer := multiplayer.multiplayer_peer
+		var live := peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+		_role = "host" if live and multiplayer.is_server() else "guest"
 	if stalls > _said:
 		_said = stalls
 		print("WATCHDOG: a frame took %.1f s (doing: %s); the last %d lines are in %s" % [took / 1000.0, doing if doing != "" else "nothing named", KEEP, last_file.get_file()])

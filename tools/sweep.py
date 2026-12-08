@@ -14,7 +14,7 @@ require AI"). It is a script, not a model: it costs nothing.
   python3 tools/sweep.py selftest      ends SWEEP: PASS or SWEEP: FAIL; OC_SWEEP_BREAK=1 shows it fails
 
 A check with a guest is judged on both logs: the guest fails it with a line the check must not print, a line of
-the check's own with FAIL in it, or, having begun the check's lines, no summary at the end (judge_guest).
+the check's own with FAIL in it, or, where the check names one ('guest_pass'), no summary (judge_guest).
 
 A build is a commit on origin/main whose subject starts "Iteration N" or "Windows N" (not NOW or STATUS). Each
 is checked out in .test/wt_sweep (one checkout, kept between sweeps, so Godot's import cache is kept), its
@@ -138,8 +138,10 @@ def judge_guest(c, lines):
     """A guest's log (item 255: Vera found the guest's own F3 failing on every footsteps run, and the sweep never
     looking at the guest's log). It fails the run when it prints a line the check must not print (its 'fail'),
     a line of the check's own with FAIL in it (FOOTSTEPS guest FAIL ...), or, having begun the check's lines
-    (FOOTSTEPS guest ok ...), ends without its summary (NAME: PASS / NAME guest: PASS); a check may also name the
-    guest's summary itself ('guest_pass'). A guest whose tool prints nothing of its own is judged by 'fail' alone."""
+    (FOOTSTEPS guest ok ...), ends without the summary its check names ('guest_pass'). Item 205: a summary is wanted
+    only where sweep.json names one; most guests print no PASS line of their own ("WORLD guest: 2 checks, 0 failed",
+    "HOURS guest: done"; the host judges what they report), and wanting one turned 34 checks red at Iteration 457.
+    A guest whose check names no summary is judged by 'fail' and its own FAIL lines alone."""
     if c.get("fail"):
         bad = [l for l in lines if re.search(c["fail"], l)]
         if bad:
@@ -152,8 +154,6 @@ def judge_guest(c, lines):
     if c.get("guest_pass"):
         if not any(re.search(c["guest_pass"], l) for l in lines):
             return "FAIL", "the guest printed no line matching %s%s" % (c["guest_pass"], "; its last: " + lines[-1][:120] if lines else "")
-    elif own and not any(re.match(r"^%s( guest)?: PASS\b" % name, l) for l in own):
-        return "FAIL", "the guest began its %s lines but ended without its summary%s" % (name, "; its last: " + lines[-1][:120] if lines else "")
     return "PASS", ""
 
 
@@ -547,7 +547,7 @@ def selftest():
     check("every check says what passes and how long", all(c.get("pass") and c.get("secs") for c in checks))
     check("no check carries a port of its own", not any("--port" in " ".join(c.get("args", [])) for c in checks))
     check("no check needs a window: every Godot run is headless", all("--headless" in command(c, "/w", 1, "g")[0] for c in checks if "args" in c))
-    check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--folk", "--card", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
+    check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--card", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
     check("each left-out check says why", all(isinstance(c.get("off"), str) and c["off"] for c in checks if "off" in c))
     h, g = command({"name": "b", "args": ["--host", "--blood"], "guest": ["--blood"]}, "/w", 24703, "god")
     check("a guest joins its host's port", g == ["god", "--headless", "--path", "/w", "--", "--port=24703", "--join=127.0.0.1", "--blood"] and "--port=24703" in h)
@@ -569,7 +569,9 @@ def selftest():
     fs = {"name": "footsteps", "pass": "^FOOTSTEPS: PASS", "fail": "ERROR|Parse Error", "secs": 10}
     host = ["FOOTSTEPS ok F3 wood", "FOOTSTEPS: PASS"]
     check("a guest's FAIL line fails the run", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "FOOTSTEPS guest FAIL F3 tiles: walking 0 steps", "FOOTSTEPS guest: PASS"])[0] == "FAIL")
-    check("a guest that ends without its summary fails the run", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "FOOTSTEPS guest ok F3 wood"])[0] == "FAIL")
+    check("a guest that ends without the summary its check names fails the run", judge(dict(fs, guest_pass="^FOOTSTEPS guest: PASS"), host, 0, False, ["FOOTSTEPS guest ok F1", "FOOTSTEPS guest ok F3 wood"])[0] == "FAIL")
+    check("a guest whose check names no summary passes on its own lines (item 205: WORLD guest: 2 checks, 0 failed)",
+          judge({"name": "world", "pass": "^WORLD: PASS", "secs": 10}, ["WORLD: PASS"], 0, False, ["WORLD guest: 2 checks, 0 failed", "BAKE AHEAD: x"]) == ("PASS", ""))
     check("a guest's ERROR line fails the run", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "ERROR: The multiplayer instance isn't currently active.", "FOOTSTEPS guest: PASS"])[0] == "FAIL")
     check("a guest with its summary passes", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "FOOTSTEPS guest: PASS"]) == ("PASS", ""))
     check("a guest that prints nothing of its own passes, and no guest at all", judge(fs, host, 0, False, ["BAKE AHEAD: x"])[0] == "PASS" and judge(fs, host, 0, False)[0] == "PASS")

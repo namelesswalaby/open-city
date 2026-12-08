@@ -521,6 +521,8 @@ func _guest_half() -> void:
 	print("CRASHCLASSES guest: in the game after %.1f s" % waited)
 	while multiplayer.has_multiplayer_peer() and multiplayer.get_peers().has(1):
 		await _wait(1.0)
+		if not (multiplayer.has_multiplayer_peer() and multiplayer.get_peers().has(1)):
+			break       # the host left during the wait (item 205: an rpc to it then prints an ERROR)
 		var seen := {}
 		for body in get_tree().get_nodes_in_group("vehicles"):
 			var p: Vector3 = body.global_position

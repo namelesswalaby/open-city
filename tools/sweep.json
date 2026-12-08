@@ -192,7 +192,7 @@
     {"name": "hands", "args": ["--host", "--hands"], "guest": ["--hands"], "pass": "^HANDS: PASS", "weight": 2, "break": ["--hands-break"]},
     {"name": "firstminutes", "args": ["--host", "--firstminutes"], "guest": ["--firstminutes"], "pass": "^FIRST_MINUTES: PASS", "weight": 2, "secs": 200, "break": ["--firstclick-break", "--healthbar-break"]},
     {"name": "prompt_keys", "cmd": ["python3", "tools/prompt_keys.py"], "pass": "^PROMPT_KEYS: PASS", "secs": 30, "break": ["--break"]},
-    {"name": "footsteps", "args": ["--host", "--footsteps", "--footsteps-guest"], "guest": ["--footsteps"], "pass": "^FOOTSTEPS: PASS", "fail": "ERROR|Parse Error|FOOTSTEPS guest: FAIL", "secs": 240, "break": ["--footsteps-break=wood", "--footsteps-break=rename"]},
+    {"name": "footsteps", "args": ["--host", "--footsteps", "--footsteps-guest"], "guest": ["--footsteps"], "pass": "^FOOTSTEPS: PASS", "fail": "ERROR|Parse Error|FOOTSTEPS guest: FAIL", "guest_pass": "^FOOTSTEPS guest: PASS", "secs": 240, "break": ["--footsteps-break=wood", "--footsteps-break=rename"]},
     {"name": "footsteps_region", "args": ["--host", "--footsteps", "--map=base:region"], "pass": "^FOOTSTEPS: PASS", "fail": "ERROR|Parse Error", "secs": 300, "break": ["--footsteps-break=tiles"]},
     {"name": "stepover", "args": ["--host", "--stepover", "--stepover-guest"], "guest": ["--stepover"], "pass": "^STEPOVER: PASS", "weight": 2, "secs": 480, "break": ["--stepover-break"]},
     {"name": "kinds", "args": ["--kinds"], "pass": "^KINDS: PASS", "weight": 1, "secs": 120, "exit0": true, "break": ["--kinds-break=bound", "--kinds-break=kind", "--kinds-break=rule"]},

@@ -217,7 +217,8 @@ func _sample_usual() -> void:
 ## The network's bytes over the second just ended (ENet's counts, taken and reset here only).
 func _net_second() -> void:
 	var peer := multiplayer.multiplayer_peer
-	if peer is ENetMultiplayerPeer and (peer as ENetMultiplayerPeer).host != null:
+	# Item 205: .host on a closed peer prints an ERROR (the guest after the host has gone), so ask its status first
+	if peer is ENetMultiplayerPeer and peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED and (peer as ENetMultiplayerPeer).host != null:
 		var host := (peer as ENetMultiplayerPeer).host
 		_net_in = int(host.pop_statistic(ENetConnection.HOST_TOTAL_RECEIVED_DATA))
 		_net_out = int(host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA))
