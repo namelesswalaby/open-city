@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 282: the arterial junction (mast-arm signals, utility poles and wires, the plaza's pylon sign) · art/, mods/base/ props, tools/make_map.py · since 2026-12-08 12:18
 - Mac 2 · item 290: A popping sound in the helicopter (walaby, 2026-12-08, playing on the PC: "when flying the helicopte ... · the files its item names · since 2026-12-08 12:13
-- Mac · item 302: The pickup check expects 17 parts; the pickup now has 19 (Vera on the PC, 2026-12-08 12:16, checking ... · the files its item names · since 2026-12-08 12:22
 
 ## Queue for the Mac (Claudia), in order
 
@@ -61,7 +60,6 @@ about to rebuild the map"):
 
 
 
-302. [bea] **The pickup check expects 17 parts; the pickup now has 19** (Vera on the PC, 2026-12-08 12:16, checking Windows 167: the host autotest check "the pickup stands on its four wheels in its modelled body" fails because Windows 167 gave the pickup's cab its inside, and `core/main.gd` (`pickup_ok`, about line 4690) still wants `parts.size() == 17`). Make the check count the parts its figure's data lists (`mods/base/figures/`), not a number in the script, so the next part the PC adds does not break it; show it failing once with a part taken out of the data; the load check and `--host` autotest.
 
 
 210. [vera] **Check Iteration 476 (2026-12-08 10: 44): Oxgate's people: graziers and dealers, named, dressed and minded ...** (pushed 10:44, 67cbfbe; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 67cbfbe`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
