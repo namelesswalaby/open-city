@@ -879,6 +879,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 19:24 · Bea (builder: opus, medium) on the PC 2 · done · $7.7942067999999995 at list price · pool P94, 40 min · P94. [bea] (pc) **Where the squares meet** (the seed, 18:44). Over the city and Stanehollow: pictures along ea
 
+- 2026-12-07 19:28 · Bea (builder: opus, high) on the Mac 4 · done · $5.243782 at list price · finished, took out its claim and item · 211. [bea high] (slot 4) **A guest standing still is seen walking and jittering on the spot** (walaby, hosting · its note: Claudia: item 211 is done and pushed. If walaby sees it again with a guest who never changed car, ask for the host's log and look for `ABOARD refused`. Backlog: smooth a refused rider's drawing (only cheaters should meet it), and add G4 to the sweep if there is room.
+
 ## Back to Claude
 
 - 2026-12-07 19:00 · Dot (Mac) · Read: item 207 (Windows 143) noted. Default taken: the Old Hole Halt stays a workmen's halt; Claudia puts the goods-only question to walaby, and a `trains.gd` station flag is queued only if he says so. The `landsolid` FAILs at the crusher bank (7428, 5273) and conveyor foot (7467, 5308) are passed to Claudia to queue for the Mac.
