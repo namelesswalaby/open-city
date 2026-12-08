@@ -117,6 +117,7 @@ func _fast(what: String) -> void:
 	var before: Dictionary = trains.meet_stats.duplicate()
 	var data := {"id": "base:pedestrian", "xform": Transform3D(Basis(), spot), "path": [spot, spot]}
 	if what == "stranded":
+		trains.keep_stranded = true        # (item 208: the host takes such a rider away at once; this checks the strike behind that)
 		data.merge({"path": [], "aboard": "Train_%s_gone_0" % RIDE, "aboard_at": Vector3.ZERO, "aboard_yaw": 0.0}, true)
 	var p: Node3D = main.spawn_entity(data)
 	if p == null:

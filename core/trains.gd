@@ -56,6 +56,9 @@ var break_patience := false         # made fault (--lines-break=patience): a tra
 var break_aboard := false           # made fault (--trainharm-break=aboard): anyone who names a train car as theirs is passed through, car or no car, as before item 209 (tools/train_harm.gd must FAIL)
 var break_cars := false             # made fault (--trainwalk-break=old): the cars as they were before item 174, shut ends and solid sides (tools/train_walk.gd must FAIL)
 var break_stands := false           # made fault (--lines-break=stands): riders stood by the formula before item 204 (two in one spot; tools/metro_people.gd must FAIL)
+var break_stash := false           # made fault (--trackclear-break=stash, set by tools/track_clear.gd): riders and station police are not transient, so a block put to sleep keeps them and brings them back on the rails, and nobody clears a rider whose car is gone, as before item 208 (tools/track_clear.gd must FAIL)
+var keep_stranded := false         # tools only: tools/train_harm.gd makes a stranded rider on purpose, to see item 209's strike (the last guard) take them
+var stranded_cleared := 0          # host, for tests: people taken away because the train car they stood in was gone (item 208)
 var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
 var break_round := false            # made fault (--trainapart-break=round): trains kept apart by the round gap alone, as before item 206 (tools/train_apart.gd must FAIL)
 ## L8, the host's: the people standing in each train's cars, "line/n" -> [npc], made with the cars and put away with them
@@ -558,6 +561,7 @@ func _physics_process(delta: float) -> void:
 		if _police_in <= 0.0:
 			_police_in = 0.25
 			_police_step()
+			_clear_stranded()
 	_board_in -= delta
 	if _board_in <= 0.0:
 		_board_in = 0.25
@@ -1315,10 +1319,33 @@ func _make_riders(line: String, n: int, bodies: Array) -> Array:
 			var yaw := PI * 0.5 if x < 0.0 else -PI * 0.5        # (facing across the car, as people stand)
 			var who := 700_000_000 + absi(hash("%s/%d/%d/%d" % [line, n, k, i])) % 100_000_000
 			var npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * 0.95),
-				"path": [], "pick": who, "aboard": String(body.name), "aboard_at": at, "aboard_yaw": yaw})
+				"path": [], "pick": who, "aboard": String(body.name), "aboard_at": at, "aboard_yaw": yaw, "transient": not break_stash})
 			if npc != null:
 				out.append(npc)
 	return out
+
+
+## Item 208 (walaby, playing: "pedestrians are spawning in groups in the middle of the train
+## track"): a car's riders, and the officers stood on a platform, are made "transient", so a block
+## put to sleep (core/city.gd, _stash) drops them instead of keeping them to bring back when it
+## wakes. Before, it brought them back standing where their car had been, on the rails, their car
+## long gone. This catches anyone else that ends up there: a person who names a train's car
+## (`aboard`) that is not there, and is not a rider of a train made now, is taken away (host).
+## Item 209's strike (a train hits a rider whose car is gone) stays as the last guard.
+func _clear_stranded() -> void:
+	if break_stash or keep_stranded:
+		return
+	var held := {}
+	for key in riders:
+		for r in riders[key]:
+			held[r] = true
+	for npc in get_tree().get_nodes_in_group("npcs"):
+		if held.has(npc) or not is_instance_valid(npc) or npc.is_queued_for_deletion():
+			continue
+		var on := str(npc.get("aboard")) if npc.get("aboard") != null else ""
+		if on.begins_with("Train_") and Aboard.find(get_tree(), on) == null:
+			stranded_cleared += 1
+			npc.queue_free()
 
 
 ## Item 204: where people stand in a car of this kind, [Vector2(x, z)] in the car's space, each
@@ -1436,7 +1463,7 @@ func _police_step() -> void:
 		var kind := str(pc.get("kind", "base:officer"))
 		for k in mini(int(pc.get("officers", 3)), int(circuits[line]["cars"])):
 			var xf := platform_spot(line, stop, k)
-			var o: Node3D = main.spawn_entity({"id": kind, "xform": Transform3D(xf.basis, xf.origin + Vector3.UP * 0.95), "path": [xf.origin, xf.origin]})
+			var o: Node3D = main.spawn_entity({"id": kind, "xform": Transform3D(xf.basis, xf.origin + Vector3.UP * 0.95), "path": [xf.origin, xf.origin], "transient": not break_stash})
 			if o == null:
 				continue
 			o.set("freeze", true)

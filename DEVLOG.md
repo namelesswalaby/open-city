@@ -49745,6 +49745,34 @@ Item 188 (`docs/objects.md` section 9, job 4; "As built in job 4" there has the 
 - Teach `walkabout` and `bus` about sitters, then set `sits` to `[0.0, 0.6]` and `waiting` to 1.
 - `crowd_fight`'s platform case was red before this item: one for whoever has the crowd.
 
+## Iteration 408 (2026-12-07 19:18): nobody left standing on the metro's rails, and a check that rides the whole line looking
+
+*Written by Claudia, on the Mac.*
+
+Item 208. walaby, playing, 2026-12-07 17:50: "pedestrians are spawning in groups in the middle of the train track".
+
+**What it was.** Each train's riders (`core/trains.gd`, `_make_riders`) were put away along with their car when the train left a player's reach, but they were not made `transient`. When the block they stood in went to sleep first, `core/city.gd`'s `_stash` kept them, as it keeps a parked car, together with their `aboard`, which still named the car. When the block woke they came back as a group of three to eight standing where their car had been, on the track, with no car. Their car could not be found, so `core/npc.gd`'s `_ride` never froze them (some fell from the car's floor height onto the rails) and never moved them. The officers stood on a platform for a wanted rider were made the same way, and would have come back the same way. The new check showed this before the mend: going to the far end of the line and coming back, 44 people in the gauge, every one "back from a sleeping block", aboard a train that was made at frame 2 and put away at frame 722.
+
+**What changed.**
+- `core/trains.gd`: a car's riders and a platform's officers are spawned `"transient": true`, so a block put to sleep drops them, as it drops passing traffic. New `_clear_stranded()`, run by the host every 0.25 s with the police step: anyone whose `aboard` names a train car that is not there, and who is not a rider of a train made now, is taken away. Item 209's strike stays as the last guard behind it. Two switches: `break_stash` (made fault) and `keep_stranded` (tools only, below). `stranded_cleared` counts the people the guard takes away.
+- `tools/track_clear.gd` (new; `-- --host --trackclear --map=base:region`, in `tools/sweep.json` as `trackclear`, 420 s): the host's player is stood 14 m beside the ride, on the land, every 120 m along it, 2 s at each stop, in the open and over the tunnels, for two whole passes. That makes and frees every train more than once, along with its riders, the walkers and the blocks around it. Twice a second it looks at every person of any kind. Anyone not standing in a car that exists, whose feet are within the car's half-width plus 0.3 m of either leg's track (crossovers included) and between the rail's floor and the car's roof, is counted. Verdicts: `gauge` (0 of them), `riders` (people were seen aboard), `looked` (the ride covered). Someone found on the rails is reported with what it knows: whether they are in a train's riders list, whether they came back from a sleeping block, and when that train was made and freed. Made fault: `--trackclear-break=stash` (riders and officers made as before, no clearing).
+- `tools/train_harm.gd`: its `stranded` case makes a rider whose car is gone on purpose, to watch item 209's strike take them. It now sets `trains.keep_stranded` so the new guard leaves that rider alone. Without it, the guard would take them away before the train came. The check is no looser: the strike is still tested, and the guard is tested by `trackclear`.
+- `core/main.gd`: the `--trackclear` switch (two lines, the same as the other checks).
+
+**Verified** (on the Mac, headless, slot 2):
+- `load`: 383 `DUMP` lines, exit 0.
+- `trackclear`: PASS. 714 looks over two passes of the whole ride (`ditch_line`, the city line and the quarry branch joined, 184 stops), 0 people in the gauge, 3648 looks at riders in their cars, 0 cleared by the guard (marking riders and officers `transient` was enough on this run).
+- `--break=trackclear`: FAIL. 44 people on the rails in 115 looks, all in pass 2, after the blocks around the start had slept and woken.
+- `trainharm`: PASS, 79 s. `metropeople`: PASS, 118 s.
+
+**Not verified:**
+- What a guest sees. Riders are the host's, and a guest only draws what the host keeps, so the check is host-only.
+- The guard against a car that vanished some other way has not been seen to act: the first fix left it nothing to clear. Breaking `transient` alone would show it working; the made fault turns off both.
+- Walkers on a level crossing or an open stretch: none came within the gauge in 714 looks, but walkers are kept on pavements, and the check would only catch one that wandered there.
+- No windowed run.
+
+**Backlog:** unchanged, except that item 208 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
