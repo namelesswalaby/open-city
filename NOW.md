@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 282: the arterial junction (mast-arm signals, utility poles and wires, the plaza's pylon sign) · art/, mods/base/ props, tools/make_map.py · since 2026-12-08 12:18
 - Mac · item 205: The sweep: `longdrive` went red at Iteration 471 (588feff; it last passed at 851a931, so the cause i ... · the files its item names · since 2026-12-08 12:51
+- Mac 2 · item 305: Radio: a story from the day, if there is one (put here by the manager, `tools/manage.py`, once every ... · the files its item names · since 2026-12-08 12:53
 
 ## Queue for the Mac (Claudia), in order
 
