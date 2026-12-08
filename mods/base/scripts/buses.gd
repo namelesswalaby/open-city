@@ -41,7 +41,8 @@ extends Node
 ## Tests: `--buses-off` keeps the service from running (tools/bus.gd must then FAIL).
 ## Events: bus_stopped {vehicle, stop, boarded, left}.
 
-const THROW_DV := 7.0         # m/s: a change of speed in one step this big throws the people aboard out
+const ViewCone := preload("res://core/view_cone.gd")
+const THROW_DV := 7.0        # m/s: a change of speed in one step this big throws the people aboard out
 const DOOR_NEAR := 1.6        # metres from the door at which someone walking to it gets on
 const WALK_MOST := 9.0        # seconds anyone is given to walk to the door
 const ALIGHT_CLEAR := 2.5     # seconds before someone who got off can touch the bus again...
@@ -320,7 +321,11 @@ func _keep(main: Node, ambient: Node) -> void:
 			continue                       # (taken by a player, or wrecked: no longer the service's to take away)
 		var d: float = ambient._nearest(v.global_position, anchors)
 		var count_here: int = buses.filter(func(o): return is_same(o["route"], c["route"]) and ambient.cars.has(o)).size()
-		if d > ambient._r("gone") and (ambient._in_view(main, v.global_position) == INF or d > float(ambient.reach["gone_seen"])) or (count_here > want and not c.get("kept", false)) or not city.is_loaded(city.cell_of(v.global_position)):
+		var wanted_off: bool = d > ambient._r("gone") and (ambient._in_view(main, v.global_position) == INF or d > float(ambient.reach["gone_seen"])) or (count_here > want and not c.get("kept", false))
+		# Item 291: never while a player can see it (it drives on until nobody does); no ground under it, at once.
+		if wanted_off and not ambient.view_old and ambient._in_view(main, v.global_position) < INF:
+			wanted_off = false
+		if wanted_off or not city.is_loaded(city.cell_of(v.global_position)):
 			_take_away(ambient, c)
 	if anchors.is_empty() or want <= 0:
 		return
@@ -354,7 +359,7 @@ func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: in
 			var d: float = ambient._nearest(at, anchors)
 			if d < ambient._r("near") or d > ambient._r("far") or not city.ground_ready(at) or not ambient._space_is_clear(at, 22.0):
 				continue
-			if ambient._in_view(main, at) < ambient._r("seen_near"):
+			if ambient._in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) < (ambient._r("seen_near") if ambient.view_old else INF):      # (item 291: only where nobody sees it)
 				continue
 		var node: Node = main.spawn_entity({"id": r["vehicle"], "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "transient": true, "color": str(r["def"].get("color", "#2f6d9e")), "sign": str(r["def"].get("sign", r["def"].get("name", "")))})
 		if node == null:
@@ -406,6 +411,7 @@ func _take_away(ambient: Node, c: Dictionary) -> void:
 		s["waiting"] = (s["waiting"] as Array).filter(func(n): return is_instance_valid(n))
 	_let_boarding_go(ambient, c)
 	ambient.let_go(c["node"])
+	ambient.note_gone(c["node"], "bus service")
 	c["node"].queue_free()
 	buses.erase(c)
 	stats["buses_gone"] += 1

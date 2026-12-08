@@ -57,6 +57,35 @@ const SKY_BAND := 14.0           # ...and draws it whole this much higher
 const REAL_CLEAR := 7.0          # a far car this near a real one is not drawn (one car's length and a bit)...
 const REAL_FADE := 18.0          # ...and drawn whole from this much further off
 var sky_old := OS.get_cmdline_user_args().has("--farsky-old")
+# Item 291 (walaby, 2026-12-08, on the PC: "when airborne some cars appear as a series of dots and cars
+# are still disappearing while in view"). The dither above read as dots from the air, and fading is not
+# what the older games did: a car is taken away only where nobody sees it, added only where nobody
+# sees it, and a stand-in swaps for the real car at the same place in one step. So, unless --view-old:
+# - cars are never dithered: drawn whole or not at all (people keep their fade);
+# - the host hands a far car that is about to cross into a player's ring, in that player's sight, to
+#   the real traffic (mods/base/scripts/ambient.gd): a real car is put at its place, heading, speed and
+#   colour, carrying its id (far_id), and on every machine a far car whose id a real vehicle carries is
+#   not drawn, from the placing that vehicle exists at ("twins");
+# - on each machine, by its own camera (core/view_cone.gd): a far car not drawn on the last placing is
+#   not drawn now while it is in sight nearer than APPEAR_FROM (it waits until it is out of sight), and
+#   one drawn on the last placing that the ring would take away stays while it is in sight and farther
+#   than KEEP_FROM from every player (the helicopter coming down, a hand-over the host could not make);
+# - inside a high player's ring far cars are kept whole, not faded by a real car near them.
+const ViewCone := preload("res://core/view_cone.gd")
+const APPEAR_FROM := 500.0       # metres: a far car may appear in sight past this (the edge of the crowd)
+const KEEP_FROM := 90.0          # metres from every player: nearer, a far car in the ring goes even in sight
+const MERGE := 7.0               # metres: a far car the ring takes with a real one this near goes into it, even in sight
+const HAND_LOOK := 0.8          # seconds ahead the host looks for far cars about to cross into a ring (its looks are 0.5 s apart)
+var _going: Array = []           # each anchor's metres a second, for the hand-over's look ahead
+var view_old := OS.get_cmdline_user_args().has("--view-old")
+var view: Array = []             # this machine's camera: [where, which way, vertical fov, aspect]; empty: nothing is in sight
+var _twins: Dictionary = {}      # Vector2i far car id -> true, for each real vehicle that carries one
+var _shown: Dictionary = {}      # far car ids drawn on the last placing
+var _shown_ready := false
+var _shown_eye := Vector3.ZERO
+var hand_wanted := false         # the host asks for hand-overs on the next placing
+var handovers: Array = []        # ...and gets [id string, place, heading, speed, colour] for each
+var stats_view := {"twins": 0, "held_out": 0, "kept_in": 0}
 var _real: PackedVector3Array = PackedVector3Array()     # the real vehicles' places, gathered when a player is up high
 var stats_sky := {"kept": 0, "faded": 0, "hidden": 0}    # the last placing: far cars kept inside a high player's ring, of them partly faded, and those a real car left out
 var sky_lines: Array = []        # tools/far_sky.gd: with `into`, each far car's [id, fifteenths faded, place]
@@ -150,9 +179,10 @@ func setup(m: Node) -> void:
 	if near_fades:
 		_mats[0].set_shader_parameter("near_from", WALK_FROM)
 		_mats[0].set_shader_parameter("near_band", WALK_FADE)
+	if near_fades and view_old:
 		_mats[1].set_shader_parameter("near_from", CAR_FROM)
 		_mats[1].set_shader_parameter("near_band", CAR_FADE)
-	if not sky_old:
+	if not sky_old and view_old:
 		_mats[1].set_shader_parameter("sky_from", SKY_FROM)
 		_mats[1].set_shader_parameter("sky_band", SKY_BAND)
 	_people = _batch("People", _person_mesh(), _mats[0])
@@ -182,6 +212,8 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or not main.radio.clock_known():
 		return
+	var size := get_viewport().get_visible_rect().size
+	view = [cam.global_position, -cam.global_basis.z, cam.fov, size.x / maxf(1.0, size.y)]
 	step(cam.global_position, delta)
 
 
@@ -434,8 +466,18 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 	var size: float = city.cell_size
 	var sky := _gather_real(anchors)
 	stats_sky = {"kept": 0, "faded": 0, "hidden": 0}
+	stats_view = {"twins": 0, "held_out": 0, "kept_in": 0}
 	if not draw:
 		sky_lines.clear()
+	_gather_twins()
+	if _shown_ready and _flat2(eye, _shown_eye) > 300.0 * 300.0:
+		_shown_ready = false               # (moved far at once: nothing to keep or hold back)
+	_shown_eye = eye
+	var shown_now: Dictionary = {}
+	var hand := hand_wanted
+	hand_wanted = false
+	if hand:
+		handovers.clear()
 	for l: Array in _lanes:
 		var mine: int = l[0]
 		var low: float = l[1]
@@ -456,12 +498,20 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			if _flat2(p, eye) > to2:
 				continue
 			var gone := _sky_gone(p, anchors, from2, sky)
+			var dir := (pts[i + 1] - pts[i]).normalized() * float(way)
+			if not view_old:
+				var key := Vector2i(mine, number - 1)
+				gone = _view_gone(key, p, eye, anchors, gone)
+				if gone >= 15:
+					continue
+				shown_now[key] = true
+				if hand:
+					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18)))
 			if gone >= 15:
 				continue
 			if cars >= most:
 				break
 			if draw:
-				var dir := (pts[i + 1] - pts[i]).normalized() * float(way)
 				var long := 0.9 + 0.3 * _h(mine, number - 1, 14)
 				var high := 0.95 + 0.4 * _h(mine, number - 1, 15) * _h(mine, number - 1, 15)
 				var paint := _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18))
@@ -503,12 +553,20 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			if _flat2(p, eye) > to2:
 				continue
 			var gone := _sky_gone(p, anchors, from2, sky)
+			var dir := run_dir * float(way)
+			if not view_old:
+				var key := Vector2i(mine, who)
+				gone = _view_gone(key, p, eye, anchors, gone)
+				if gone >= 15:
+					continue
+				shown_now[key] = true
+				if hand:
+					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)))
 			if gone >= 15:
 				continue
 			if cars >= most:
 				break
 			if draw:
-				var dir := run_dir * float(way)
 				var long := 0.9 + 0.3 * _h(mine, who, 14)
 				var high := 0.95 + 0.4 * _h(mine, who, 15) * _h(mine, who, 15)
 				var paint := _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18))
@@ -520,7 +578,87 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				into.append("c %d %d %.1f %.1f" % [mine, who, p.x, p.z])
 				sky_lines.append(["%d %d" % [mine, who], gone, p])
 			cars += 1
+	if not view_old:
+		_shown = shown_now
+		_shown_ready = true
 	return cars
+
+
+## Item 291: every real vehicle that carries a far car's id (it was handed over from it).
+func _gather_twins() -> void:
+	_twins.clear()
+	if view_old:
+		return
+	for v: Node in get_tree().get_nodes_in_group("vehicles"):
+		var id = v.get("far_id")
+		if id is String and id != "" and not v.is_queued_for_deletion():
+			var parts: PackedStringArray = (id as String).split(" ")
+			if parts.size() == 2:
+				_twins[Vector2i(int(parts[0]), int(parts[1]))] = true
+
+
+## Item 291: whether a far car is drawn (0) or not (15), by its twin and this machine's sight; `gone`
+## is what the rings say.
+func _view_gone(key: Vector2i, p: Vector3, eye: Vector3, anchors: Array, gone: int) -> int:
+	if _twins.has(key):
+		stats_view["twins"] += 1
+		return 15
+	if not _shown_ready or view.is_empty():
+		return gone
+	if gone >= 15:
+		if _shown.has(key) and not _too_near(p, anchors, KEEP_FROM * KEEP_FROM) and _seen(p) and not _beside_real(p):
+			stats_view["kept_in"] += 1
+			return 0
+		return 15
+	if not _shown.has(key) and _flat2(p, eye) < APPEAR_FROM * APPEAR_FROM and _seen(p):
+		stats_view["held_out"] += 1
+		return 15
+	return gone
+
+
+## Item 291: a real vehicle within MERGE of `p`: a far car in the ring there is let go into it (the
+## host had no room to hand it over because that car stands in its place), in one step.
+func _beside_real(p: Vector3) -> bool:
+	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
+		if v.global_position.distance_squared_to(p) < MERGE * MERGE:
+			return true
+	return false
+
+
+func _seen(p: Vector3) -> bool:
+	return ViewCone.sees(view[0], view[1], float(view[2]), float(view[3]), p + Vector3.UP * 0.8, ViewCone.CAR_MARGIN)
+
+
+## Item 291, on the host: a far car outside every ring that will be inside one within HAND_LOOK.
+func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors: Array, within2: float, paint: Color) -> void:
+	if _too_near(p, anchors, within2):
+		return
+	var next := p + dir * speed * HAND_LOOK
+	for i in anchors.size():
+		var a: Vector3 = anchors[i]
+		var a_next: Vector3 = a + (_going[i] if i < _going.size() else Vector3.ZERO) * HAND_LOOK
+		if _flat2(next, a_next) < within2 and a.y - p.y < SKY_LOW:
+			handovers.append(["%d %d" % [key.x, key.y], p, dir, speed, paint])
+			return
+
+
+## Item 291: the host's far cars about to cross into a player's ring, worked out now (a headless host
+## does not draw, so it looks round here first).
+func hand_overs(anchors: Array, t: float, going: Array = []) -> Array:
+	if view_old or anchors.is_empty():
+		return []
+	_going = going
+	if DisplayServer.get_name() == "headless" or (_lanes.is_empty() and _way_lanes.is_empty()):
+		_look_round(anchors[0])
+	if not _on:
+		return []
+	hand_wanted = true
+	var shown := _shown
+	var ready := _shown_ready
+	_place_cars(anchors[0], t, anchors, false, [])
+	_shown = shown                      # (what this machine draws is not changed by the host's look)
+	_shown_ready = ready
+	return handovers.duplicate()
 
 
 ## Item 266: whether any player is SKY_LOW or more over the ground (then the real vehicles' places
@@ -555,6 +693,9 @@ func _sky_gone(p: Vector3, anchors: Array, within2: float, sky: bool) -> int:
 				return 15
 			inside = true
 	if not inside:
+		return 0
+	if not view_old:
+		stats_sky["kept"] += 1                # (item 291: whole, never faded by a real car near it)
 		return 0
 	var nearest := INF
 	for r: Vector3 in _real:

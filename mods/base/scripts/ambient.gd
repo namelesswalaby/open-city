@@ -82,6 +82,7 @@ var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wre
 var reach_old := OS.get_cmdline_user_args().has("--reach-old")
 var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0}
 var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
+var _moving: Dictionary = {}    # player -> metres a second, flat, over the last look
 var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
 # Drivers ahead of a traveller (item 246; walaby, 2026-12-07: "id love to see more drivers"): a
 # player going faster than reach.json's ahead_from has new cars put on the road the way they are
@@ -99,6 +100,11 @@ const Hours := preload("res://core/hours.gd")
 # And by the weather (Iteration 287, Part 8, WS5): the record's on_foot and cars times the hour's
 # share, never over the rule's number (R5), nobody freed in view (R6, as for the hour). Clear is 1.
 const Weather := preload("res://core/weather.gd")
+const ViewCone := preload("res://core/view_cone.gd")
+## Item 291: --view-old, the view test by the body's facing as before (tools/far_sky.gd must FAIL).
+var view_old := OS.get_cmdline_user_args().has("--view-old")
+const EYE_CLEAR := 2.0          # metres out from a camera that its line of sight starts (popin: a motorway lamp beside the camera hid every car ahead)
+const HIDE_SHORT := 4.0         # metres: something solid this near the car (the road under it, a kerb beside it) does not hide it
 const TAKE_EACH := 3            # at most this many taken off each look (every half second) when the hour wants fewer
 const TAKE_LOOKS := 12          # ...out of this many, the farthest first, looked at to see whether a player can see them
 var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
@@ -198,17 +204,36 @@ func let_go(node: Node) -> void:
 
 
 ## Takes a traffic car off the road: at once when no player can see it, or faded out on
-## every machine when one can (the host frees it when the fade is done).
-func _retire(main: Node, c: Dictionary) -> void:
+## every machine when one can (the host frees it when the fade is done). Item 291: unless --view-old,
+## a car a player can see is not taken off at all (false): it drives on until nobody sees it.
+## Item 291, for the tests (tools/far_sky.gd): the last few traffic vehicles taken away, [place, why].
+var gone_log: Array = []
+var put_log: Array = []          # ...and the last few put on: [place, the view test's metres (inf: unseen), msec]
+func note_gone(node: Node, why: String) -> void:
+	if node is Node3D:
+		gone_log.append([(node as Node3D).global_position, why])
+		if gone_log.size() > 40:
+			gone_log.pop_front()
+
+
+func _retire(main: Node, c: Dictionary) -> bool:
 	var node: Node = c["node"]
+	if not view_old and not reach_old and _in_view(main, node.global_position) < INF:
+		stats["kept_in_view"] = int(stats.get("kept_in_view", 0)) + 1
+		return false
 	cars.erase(c)
+	if not view_old:
+		note_gone(node, "retired")
+		node.queue_free()
+		return true
 	if reach_old or float(reach["fade_out"]) <= 0.0 or _in_view(main, node.global_position) == INF or not node.has_method("fade_away"):
 		node.queue_free()
-		return
+		return true
 	node.autopilot = false
 	node.in_throttle = 0.0
 	node.fade_away.rpc(float(reach["fade_out"]))
 	stats["faded_out"] = int(stats.get("faded_out", 0)) + 1
+	return true
 
 
 ## Wrecks of traffic taken away by their rule (see `wrecks` above): past wreck_secs and burnt
@@ -407,6 +432,7 @@ func _keep_population(main: Node) -> void:
 	for p in main.players.get_children():
 		if _was_at.has(p):
 			var moved: Vector3 = (p.global_position - _was_at[p]) * Vector3(1, 0, 1)
+			_moving[p] = moved / 0.5 if moved.length() / 0.5 < 400.0 else Vector3.ZERO      # (item 291's hand-over: where they will be)
 			if moved.length() / 0.5 > fastest:
 				fastest = moved.length() / 0.5
 				heading = moved.normalized()
@@ -428,6 +454,7 @@ func _keep_population(main: Node) -> void:
 	for c in cars.duplicate():
 		var d_car := _nearest(c["node"].global_position, anchors)
 		if not city.is_loaded(city.cell_of(c["node"].global_position)):
+			note_gone(c["node"], "no ground")
 			c["node"].queue_free()      # (no ground under it: it would fall)
 			cars.erase(c)
 		elif d_car > maxf(gone, float(reach["gone_seen"])) or (d_car > gone and (reach_old or _in_view(main, c["node"].global_position) == INF)):
@@ -446,8 +473,15 @@ func _keep_population(main: Node) -> void:
 	stats["cars_by_hour"] = want_cars
 	# A host turning the rule down by hand: gone at once, as ever (the most any hour could want).
 	var cars_cap := want_cars if free_in_view else mini(roundi(rule_cars * (1.0 if hours_flat else _cars_peak())), _cars_most())
-	while cars.size() > cars_cap:
-		_retire(main, cars.back())
+	# (Item 291: those nobody sees, from the newest back; one in sight stays until it is out of it.)
+	var over := cars.size() - cars_cap
+	if over > 0:
+		var newest := cars.duplicate()
+		newest.reverse()
+		for c in newest:
+			if cars.size() <= cars_cap:
+				break
+			_retire(main, c)
 	# The rush ends and fewer are wanted: cars that drive out of range are not replaced, and of
 	# the rest a few at a time are taken off, the farthest first, only where no player can see
 	# them (a car in view is not even faded: it drives on until it is out of sight or range).
@@ -497,6 +531,8 @@ func _keep_population(main: Node) -> void:
 				break
 	parts["roads near (%d)" % segments.size()] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
+	if not view_old and not car_kinds.is_empty():
+		_hand_over(main, city, anchors, want_cars + int(reach.get("hand_extra", 4)), car_kinds)
 	var ahead := anchor_heading != Vector3.ZERO
 	var spawn_from: Array = city.road_segments_near(anchors, _r("far") + float(reach["ahead_far"]) + city.cell_size * 0.5) if ahead else segments
 	var put := 0
@@ -540,14 +576,17 @@ func _keep_population(main: Node) -> void:
 			var d := _nearest(at, anchors)
 			if d < _r("near") or d > far_ok or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
 				continue
-			var watched := _in_view(main, at)
-			if watched < _r("seen_near"):
+			var watched := _in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD)      # (item 291: well clear of the screen's edge, as the camera turns)
+			if watched < _r("seen_near") or (not view_old and watched < INF):      # (item 291: only where nobody sees it)
 				stats["cars_not_shown"] = int(stats.get("cars_not_shown", 0)) + 1      # (a place in plain view: try another)
 				continue
 			if watched < INF:
 				stats["nearest_car_spawn_seen"] = minf(float(stats.get("nearest_car_spawn_seen", INF)), watched)
 			else:
 				stats["nearest_car_spawn_unseen"] = minf(float(stats.get("nearest_car_spawn_unseen", INF)), d)
+			put_log.append([at, watched, Time.get_ticks_msec(), _view_why(main, at)])      # (tools/popin.gd: what the view test said when it was put on)
+			if put_log.size() > 40:
+				put_log.pop_front()
 			# On the road, not above it (it used to be let down from half a metre up), and already under way.
 			at.y -= 0.42
 			# A vehicle's front is +Z, so look "backwards" along the road.
@@ -1050,8 +1089,9 @@ func _drive(main: Node, delta: float) -> void:
 			var near := INF
 			for p in main.players.get_children():
 				near = minf(near, p.global_position.distance_to(v.global_position))
-			if near > 40.0:
+			if near > 40.0 and (view_old or _in_view(main, v.global_position) == INF):      # (item 291: not while one can see it)
 				stats["gave_up"] += 1
+				note_gone(v, "gave up")
 				v.queue_free()
 				cars.erase(c)
 				continue
@@ -1976,23 +2016,147 @@ func _put_at_door(main: Node, city: Node, loops: Array, anchors: Array, kinds: A
 	return false
 
 
-func _in_view(main: Node, at: Vector3) -> float:
+## Item 291: far stand-in cars (core/far_crowd.gd) about to cross into a player's ring, where a player
+## can see them, become real traffic at the same place, heading, speed and colour, in one step: the
+## real car carries the far car's id, and every machine stops drawing that far car the placing it
+## exists. One nobody sees is left to go (the ring takes it). Up to `most` cars in all.
+func _hand_over(main: Node, city: Node, anchors: Array, most: int, car_kinds: Array) -> void:
+	var far = main.get("far_crowd")
+	if far == null or not main.has_method("spawn_entity"):
+		return
+	var going: Array = []
+	for p in main.players.get_children():
+		going.append(_moving.get(p, Vector3.ZERO))
+	for h: Array in far.hand_overs(anchors, main.radio.now(), going):
+		if cars.size() >= most:
+			stats["hand_full"] = int(stats.get("hand_full", 0)) + 1
+			break
+		var p: Vector3 = h[1]
+		var dir: Vector3 = (h[2] as Vector3) * Vector3(1, 0, 1)
+		if dir.length() < 0.01 or _in_view(main, p, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) == INF:
+			continue
+		var road := _road_at(city, p, dir.normalized())
+		if road.is_empty() or not city.ground_ready(p) or not _space_is_clear(p, 6.0):
+			stats["hand_skipped"] = int(stats.get("hand_skipped", 0)) + 1
+			var why := "hand_no_road" if road.is_empty() else ("hand_no_ground" if not city.ground_ready(p) else "hand_no_room")
+			stats[why] = int(stats.get(why, 0)) + 1      # (no room: a real car is already there, and the far car is let go into it: core/far_crowd.gd MERGE)
+			continue
+		var a: Vector2i = road[0]
+		var b: Vector2i = road[1]
+		var at := Vector3(p.x, city.road_height(a, b, p.x, p.z) + 0.08, p.z)
+		var paint: Color = h[4]
+		var spec := {"id": _pick_kind(car_kinds), "xform": Transform3D(Basis.looking_at(-dir.normalized(), Vector3.UP), at), "transient": true,
+				"color": "#" + Color(paint.r, paint.g, paint.b).linear_to_srgb().to_html(false), "far_id": str(h[0])}
+		var node: Node = main.spawn_entity(spec)
+		if node == null:
+			continue
+		node.autopilot = true
+		node.linear_velocity = dir.normalized() * float(h[3])
+		var car := {"node": node, "a": a, "b": b, "next": _pick_next(city, a, b), "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": int(road[2])}
+		car.merge(_new_driver(node))
+		cars.append(car)
+		stats["handed_over"] = int(stats.get("handed_over", 0)) + 1
+		stats["cars_sent"] = int(stats.get("cars_sent", 0)) + 1
+
+
+## Item 291: the stretch of road a place is on, driven the way `dir` points: [a, b, lane], or [] if
+## none near enough or that way is not allowed (a one-way stretch).
+func _road_at(city: Node, p: Vector3, dir: Vector3) -> Array:
+	var best := 16.0                 # (a wide way's outer lane is well off its middle line)
+	var out: Array = []
+	var flat := Vector3(p.x, 0.0, p.z)
+	for seg: Array in city.road_segments_near([p], city.cell_size):
+		var a: Vector2i = seg[0]
+		var b: Vector2i = seg[1]
+		var pa: Vector3 = city.corner_pos(a) * Vector3(1, 0, 1)
+		var pb: Vector3 = city.corner_pos(b) * Vector3(1, 0, 1)
+		if (pb - pa).dot(dir) < 0.0:
+			var t := a
+			a = b
+			b = t
+			var tp := pa
+			pa = pb
+			pb = tp
+		var along := (pb - pa).normalized()
+		if along.dot(dir) < 0.9 or not city.roads.get(a, []).has(b) or city.road_broken(a, b):
+			continue
+		var off := flat.distance_to(Geometry3D.get_closest_point_to_segment(flat, pa, pb))
+		if off >= best:
+			continue
+		var lane := 0
+		var way = city.way_of(a, b)
+		if way != null:
+			var side := (flat - pa).dot(_right(along))
+			var nearest := INF
+			for n in city.ways.lanes_each_way(way):
+				var d := absf(side - _lane_off(city, a, b, n))
+				if d < nearest:
+					nearest = d
+					lane = n
+		best = off
+		out = [a, b, lane]
+	return out
+
+
+func _in_view(main: Node, at: Vector3, margin: float = ViewCone.CAR_MARGIN, spare: float = ViewCone.SPARE_FOV) -> float:
 	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var best := INF
 	for p in main.players.get_children():
 		var eye: Vector3 = p.global_position + Vector3.UP * 1.6
 		var to: Vector3 = at + Vector3.UP * 1.0 - eye
 		var flat := Vector3(to.x, 0.0, to.z)
-		var facing: Vector3 = -p.global_basis.z
-		facing.y = 0.0
-		if flat.length() >= best or flat.length() < 0.1 or facing.length() < 0.01 or rad_to_deg(facing.angle_to(flat)) > VIEW_HALF:
+		if flat.length() >= best:
 			continue
+		# Item 291: the player's own camera (where it is, which way, its field of view and the screen's
+		# shape: core/view_cone.gd), from the air too. --view-old: the body's facing, 65 degrees, flat.
+		var lens: Vector2 = p.get("view_lens") if p.get("view_lens") != null else Vector2.ZERO
+		if not view_old and lens.x > 0.0:
+			eye = p.view_at
+			to = at + Vector3.UP * 1.0 - eye
+			if not ViewCone.sees(eye, p.view_dir, lens.x + spare, lens.y, at + Vector3.UP * 0.8, margin):
+				continue
+			if to.length() > EYE_CLEAR * 2.0:      # (the line of sight starts a little out from the lens: a lamp post beside the camera hides nothing)
+				eye += to.normalized() * EYE_CLEAR
+				to = at + Vector3.UP * 1.0 - eye
+		else:
+			var facing: Vector3 = -p.global_basis.z
+			facing.y = 0.0
+			if flat.length() < 0.1 or facing.length() < 0.01 or rad_to_deg(facing.angle_to(flat)) > VIEW_HALF:
+				continue
 		var q := PhysicsRayQueryParameters3D.create(eye, eye + to)
 		q.exclude = [p.get_rid()]
 		var hit: Dictionary = space.intersect_ray(q)
 		if hit.is_empty() or not (hit.collider is StaticBody3D):      # (a car in the way hides little)
 			best = flat.length()
+		elif not view_old and (_not_hiding(hit, eye + to) or _clear_to(space, p, eye, at + Vector3.UP * 2.4)):
+			best = flat.length()       # (item 291: the road or a kerb beside it, or its roof shows over a wall)
 	return best
+
+
+## Item 291, for tools/popin.gd: why the view test said what it did about `at`, for each player.
+func _view_why(main: Node, at: Vector3) -> String:
+	var out: Array = []
+	for p in main.players.get_children():
+		var lens: Vector2 = p.get("view_lens") if p.get("view_lens") != null else Vector2.ZERO
+		var cone := ViewCone.sees(p.view_at, p.view_dir, lens.x + ViewCone.SPARE_ADD, lens.y, at + Vector3.UP * 0.8, ViewCone.CAR_MARGIN) if lens.x > 0.0 else false
+		var q := PhysicsRayQueryParameters3D.create(p.view_at, at + Vector3.UP)
+		q.exclude = [p.get_rid()]
+		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+		out.append("lens %.0f/%.2f cone %s at %s dir %s; hit %s" % [lens.x, lens.y, cone, p.view_at.snapped(Vector3.ONE * 0.1), p.view_dir.snapped(Vector3.ONE * 0.01),
+			"none" if hit.is_empty() else "%s %s n %s %.0f m short" % [hit.collider.get_class(), hit.collider.name, (hit.normal as Vector3).snapped(Vector3.ONE * 0.01), (hit.position as Vector3).distance_to(at + Vector3.UP)]])
+	return " | ".join(out)
+
+
+## Item 291: a hit that does not hide what is behind it: something right beside the car.
+func _not_hiding(hit: Dictionary, target: Vector3) -> bool:
+	return (hit.position as Vector3).distance_to(target) < HIDE_SHORT
+
+
+func _clear_to(space: PhysicsDirectSpaceState3D, p: Node, from: Vector3, to: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [p.get_rid()]
+	var hit: Dictionary = space.intersect_ray(q)
+	return hit.is_empty() or not (hit.collider is StaticBody3D) or _not_hiding(hit, to)
 
 
 func _space_is_clear(at: Vector3, radius: float) -> bool:

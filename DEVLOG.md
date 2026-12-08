@@ -56544,6 +56544,94 @@ clear, overcast and fog, and `tools/look_lessons_places.json` (the city, Staneho
 **Backlog:** item 296 goes on. Its first part has landed (the sun, the grade, the fog's colour, the air
 by place, skin checked). The rest is listed above under "Not looked at yet".
 
+## Iteration 488 (2026-12-08 16:29): traffic comes and goes only out of sight, the far car swaps for the real one in one step, no dots (item 291)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08, playing on the PC: "when airborne some cars appear as a series of dots and cars are
+still disappearing while in view". The dots were the dither Iteration 461 used to fade a far stand-in car
+out near a real one. The cars vanishing in view were the real traffic being taken off by a view test that
+used the body's facing, flat, 65 degrees either side: from a helicopter the camera sits behind and above
+and looks down, and a wide screen sees more to the sides. The older open-world games remove a car only
+where nobody can see it, add one only where nobody can see it, and swap a stand-in for the real car in
+one frame. A video walaby sent showed two ways to get this wrong: a port whose view test was wrong for a
+wide screen, and a remaster whose new cars faded in as see-through ghosts. This entry does what the old
+games did. The work was started by a session that hit its turn cap. Its unpushed work was saved and is
+finished and pushed here.
+
+**What changed**
+- `core/view_cone.gd` (new): whether a point is on a camera's screen, using the real vertical field of
+  view and the screen's aspect ratio (horizontal half angle `atan(tan(fov/2) * aspect)`). It works with a
+  margin round the point, so a car with any corner on screen counts. It reads no engine camera, so a host
+  can work it out for a guest's screen.
+- `core/player.gd`: each player shares its camera's place, direction and lens (`view_at`, `view_dir`,
+  `view_lens`), synced to the host.
+- `mods/base/scripts/ambient.gd`: `_in_view` uses each player's own camera (from the air too). A line of
+  sight starts 2 m out from the lens, and the road or a kerb right beside a car does not hide it.
+  - A car in sight is never taken off: not by the rule's number, not past `gone_seen`, not when its
+    driver gives up. It drives on until nobody sees it. The one exception is a car whose ground is
+    unloaded, which goes at once, as before.
+  - New cars are put on only out of sight, with 30 degrees spare round the screen in case the camera
+    turns.
+  - No fades: `reach.json` `fade_in` and `fade_out` are 0.
+- **The hand-over:** the host looks 0.8 s ahead for far stand-in cars about to cross into a player's
+  ring in that player's sight. For each one it puts a real car at the far car's place, heading, speed and
+  colour, carrying the far car's id (`far_id`, `core/vehicle.gd`).
+  - On every machine, a far car whose id a real vehicle carries is not drawn, from the placing that
+    vehicle exists. That is one step, with no fade.
+  - `reach.json` `hand_extra` (4) lets hand-overs go that many over the cars wanted.
+  - When a real car already stands in the far car's place (no room), the far car is let go into it
+    (`MERGE`, 7 m).
+- `core/far_crowd.gd`: no dither on cars (people keep their fade). A far car not drawn on the last placing
+  does not appear in sight nearer than 500 m. One the ring would take away stays while it is in sight and
+  farther than 90 m from every player.
+- `mods/base/scripts/buses.gd`: buses are sent out only out of sight, and are not taken away in sight.
+- `--view-old` brings back the old view test, the fades and the dither, for the tests to fail on.
+- Tests: `tools/far_sky.gd` gains verdicts at 30, 60 and 100 m up. They check the cone, real vehicles
+  taken away on a 70-degree 21:9 screen, real vehicles appearing on screen within 300 m that were not
+  handed over, and dithered far cars. The cone verdict tests the view test against the engine's own camera
+  at 1920x1080, 2560x1080 (21:9) and 1600x1200. `tools/popin.gd` checks that each hand-over put the real
+  car within 6 m of the far car's last place. In `tools/sweep.json`, `farsky` breaks with `--view-old` and
+  `--farsky-break=aspect`, and its time limit is now 260 s. These checks are stricter: they look for any
+  car lost in view at any height, where before they looked only at far cars going.
+
+**Verified (headless, slot 2, port 24611)**
+- `load`: PASS, 389 `DUMP` lines, exit 0 (before and after the rebase onto Windows 173).
+- `farsky`: PASS, 16 verdicts. On the 21:9 screen, 0 real vehicles were taken away in view, 0 appeared
+  that were not handed over, and 0 far car looks were dithered at 30, 60 and 100 m. Cone: 0 points of 4000
+  judged differently from the engine's camera at each of the three screens. Motorway inside 150 m: 17.5 to
+  22.3 cars, far or real.
+  - **Shown to fail:** `--break=farsky` gives `FARSKY: FAIL (10)`: cone, real, added and dither at every
+    height. For example, at 100 m it reported 5 real vehicles taken away in view, 3 that appeared
+    unannounced, and 754 dithered looks.
+- `farsky_guest`: PASS, judged by the guest on its own screen: 0 taken away, 0 unannounced, 0 dithered at
+  every height.
+- `popin`: PASS.
+  - Car run: 0 cars popped in or out drawn whole. 37 far cars were handed over, and the real car was at
+    most 3.8 m from the far car's last place.
+  - Jet run, 40 m up: 0 cars added in sight.
+  - **Shown to fail** with `--reach-old`: `POPIN: FAIL (2)`.
+- `bus`: PASS (3 stops, 7 on, 5 off).
+- Frames, this change against the commit before it, one run each, with the first slot's errands test
+  running beside them:
+  - `greencost` PASS on both. Physics step: Green 7.62 → 7.91 ms, by the bus 7.91 → 7.43 ms, Green from
+    the air 6.13 → 6.72 ms.
+  - `longdrive` PASS on both. Median 6.8 → 6.9 ms, 99th centile 11.5 → 12.5 ms, traffic 0.63 → 0.72 ms a
+    frame.
+  - So it is about the same, within what one run varies. The motorway's 99th centile is 1 ms worse on one
+    run, which is not proof either way.
+
+**Not verified**
+- No windowed run and no look on the PC: whether a helicopter pass now looks right is walaby's to judge
+  in play. The Mac draws with Metal.
+- Only cars and buses from the traffic were changed. Police called to a crime, aircraft and trains have
+  their own spawners, and these were not looked at for being added or taken away in view.
+- A car whose ground is unloaded still goes at once, in view or not.
+- The frame comparison is one run each, on a shared machine.
+
+**Backlog:** item 291 is done here, pending walaby's look from the air. Next, if he still sees cars
+vanish: the police and other spawners, which have their own view tests.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

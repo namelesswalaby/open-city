@@ -122,6 +122,12 @@ var _probe: CapsuleShape3D     # a body a little smaller than our own, for askin
 
 var is_local := false
 var pitch := -0.2               # how far up (+) or down (-) this player is looking, in radians. Shared, so others see where a gun points.
+# Item 291: where this player's camera is, which way it looks, and its lens (vertical field of view in
+# degrees, width / height of the screen). Shared, so the host puts traffic on and takes it off only out
+# of every player's sight (core/view_cone.gd). view_lens.x 0: not known yet (the old facing test).
+var view_at := Vector3.ZERO
+var view_dir := Vector3.ZERO
+var view_lens := Vector2.ZERO
 var first_person := false
 var hold_dist := 3.0
 
@@ -287,7 +293,7 @@ func setup(id: int) -> void:
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	var cfg := SceneReplicationConfig.new()
-	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance", ".:aiming", ".:aboard", ".:aboard_at", ".:aboard_yaw"]:
+	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance", ".:aiming", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:view_at", ".:view_dir", ".:view_lens"]:
 		var np := NodePath(p)
 		cfg.add_property(np)
 		cfg.property_set_spawn(np, true)
@@ -1508,6 +1514,19 @@ func _process(delta: float) -> void:
 		_pad_step(delta)
 	_sight_step(delta)
 	_seat_view()         # (every frame as well as every physics step, so the mouse is felt at once)
+	if is_local:
+		_share_view()
+
+
+## Item 291: what this player's screen shows, for core/view_cone.gd on the host.
+func _share_view() -> void:
+	var c := get_viewport().get_camera_3d()
+	if c == null:
+		return
+	var size := get_viewport().get_visible_rect().size
+	view_at = c.global_position
+	view_dir = -c.global_basis.z
+	view_lens = Vector2(c.fov, size.x / maxf(1.0, size.y))
 
 
 ## Which way the keys or the left stick push, with walking on by itself added: auto_move

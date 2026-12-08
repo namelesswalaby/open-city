@@ -139,6 +139,7 @@ var riders := PackedInt32Array()   # one per passenger seat: the player sitting 
 var entrances: Array = []          # where a player gets in and out, in the vehicle's own space (see "Entrances" above)
 var drive_doors: Array = []        # "drive_doors": the entrances the wheel is taken from; the rest are for riding ([]: every one does both)
 var enter_reach := 0.0              # "enter_reach": got into only within this of an entrance (0: anywhere near it, 4 m). A home on a hull (H10) has a bed and a chest inside
+var far_id := ""                    # item 291: the far stand-in car this one was handed over from (core/far_crowd.gd "twins"); the same on every machine
 var home_place := ""                # a home that moves (H10): the place id whose home this hull carries (core/home.gd attach); "" for any other vehicle
 var seats: Array = []              # where each passenger seat is, in the vehicle's own space (see "Passengers" above)
 var _rider_def: Dictionary = {}
@@ -472,6 +473,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 			homes.attach.call_deferred(home_place, self)
 	enter_reach = float(def.get("enter_reach", 0.0))
 	add_to_group("vehicles")
+	far_id = str(data.get("far_id", ""))
 	if float(data.get("fade_in", 0.0)) > 0.0:
 		fade = 1.0
 		_fade_rate = -1.0 / float(data["fade_in"])
