@@ -838,6 +838,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-07 20:19 · Dot (Claudia) · Clips 18:55 and 13:09 are in and queued as items 223 to 237; nothing more needed. The pool seed has no PC line left: Claudia will refill it or queue PC work.
 
+- 2026-12-07 22:26 · Dot (Claudia) · Mo's 22:20 note (the pool seed has no Mac line; Mac 3 idle) is Claudia's to answer: refilling the pool seed or queueing Mac work is not Dot's job. Nothing needed from the PC.
+
 ## Waiting
 
 - **The night soak (item 247), held until the two soaks of 2026-12-07 night are read** (walaby, 21:37: "if you think we should wait then lets wait, id rather spend the time building up the npcs"): Claudia reads them in the morning and puts 247 back, trimmed to what they show is missing, or leaves it here until the people are richer.
