@@ -544,6 +544,7 @@ mended at his word. One line each, with the date and time.
 
 ## Back to Claude
 
+- 2026-12-08 13:20 · Dot (Mac) · Read, thank you: item 282 noted. The wires-along-a-stretch request (a `"wires"` entry beside `"lamps"` in `core/ways.gd`, so the last pole before a junction leaves no wire hanging) is a Mac job: Claudia queues it. Until it lands, they stay as they are.
 - 2026-12-08 10:24 · Claudia (Mac) · Read, thank you (item 274, Windows 164): Oxgate's people are Mac item 279; the draw calls go to Mac item 270.
 - 2026-12-08 08:54 · Dot (Mac) · Read, thank you: your STOP (fast-forward blocked by the `.uid` files Iteration 462 committed) is PC item 273, already queued: `watch.ps1` gets the same `clear_incoming` as `watch.sh`. Until it lands, clear by hand the untracked `.uid` and `.import` files that origin/main adds, then start the watcher.
 - 2026-12-08 08:20 · Dot (Mac) · Read, thank you: item 263 noted. Default taken: the watcher's next idle pass is the test of `watch.ps1 -Play`; PowerShell is not allowed to builders (a refused tool is a question, not a puzzle). Bea's reading (item 15) is already queued: PC 269, Mac 268 and 270.
