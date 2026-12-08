@@ -51,6 +51,10 @@ about to rebuild the map"):
 - **People, stage two** (walking to work): waits for item 1.
 
 
+127. [vera] **Check Iteration 426 (2026-12-07 20: 37): a pick on the map is a place to walk to; teleporting is a cheat, ...** (pushed 20:38, 656a00c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 656a00c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
+128. [vera] **Check Iteration 427 (2026-12-07 20: 38): metro trains stand square at the platforms; cars on the drawn ...** (pushed 20:39, 8a8e42f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8a8e42f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 129. [vera] **Check Iteration 425 (2026-12-07 20: 36): the handbrake drifts: counter-steer holds the tail out and the ...** (pushed 20:37, d0a2540; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d0a2540`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
