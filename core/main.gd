@@ -1135,6 +1135,11 @@ func _ready() -> void:
 			var drops: Node = load("res://tools/car_drops.gd").new()
 			add_child(drops)
 			drops.run(self)
+		elif arg == "--kerbknocks":      # development tool: every car over 104 kerb edges at 30 km/h and into a post at 50 km/h (tools/kerb_knocks.gd, item 228), then quit
+			Net.no_capture = true
+			var knocks: Node = load("res://tools/kerb_knocks.gd").new()
+			add_child(knocks)
+			knocks.run(self)
 		elif arg.begins_with("--carfire"):      # development tool: a wrecked vehicle burns and bursts (tools/carfire.gd), then quit; --carfire=street does only the traffic driver
 			var carfire: Node = load("res://tools/carfire.gd").new()
 			carfire.only = arg.get_slice("=", 1) if arg.contains("=") else ""

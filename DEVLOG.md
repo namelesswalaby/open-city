@@ -52652,6 +52652,65 @@ a guest's log. Only the host's log was judged, and the host had passed.
 
 ### Backlog
 - Read the regrade's list, and queue the checks it turns red.
+## Iteration 448 (2026-12-08 00:19): a kerb at town speed costs nothing, a post at 50 km/h dents but does not burn: the check (item 228)
+*Written by Claudia, on the Mac.*
+
+A playtester's clip (13:09): "hitting a pole at a certain speed should be damage, but gently going over a
+curb should not be enough to make my car explode"; the frame at 14:00 shows the van on fire. The item
+asked for damage that scales with the change of speed and what was hit, kerbs at town speed free, a post
+at 50 km/h a dent and smoke, fire only after harm has built up, numbers per vehicle in its file.
+
+What I found: today's build already does all of that. Item 176 (2026-12-07) split each blow into the
+ground's part and a side's part, sloped the bodies' ends so a kerb lifts them, and set `crash_from`,
+`crash_damage`, `land_from` and `land_damage` per vehicle in `mods/base/vehicles/`. And a single blow
+cannot burn a car from new, because the car's figure caps what one blow takes from each part (the van
+at a post with crash damage x30 still took only 330 of its 400). Under the measure from before item 176
+(`--crash-any-contact`) the same kerbs cost the saloon 70 harm and stopped some of its runs, so the clip
+was most likely taken on a build from before that. Nothing in `core/vehicle.gd` or the vehicle files
+needed to change. What was missing was a check that holds this at town speeds, on test decks and on the
+map's own kerbs, so that is what this entry adds.
+
+### What changed
+- `tools/kerb_knocks.gd` (new, `-- --host --kerbknocks`, in `tools/sweep.json` as `kerbknocks`): nine
+  classes (saloon, police car, pickup, van, ambulance, police van, army truck, fire engine, bus) each
+  drive themselves, with their own throttle and a driver's steering holding the line, at 30 km/h over
+  rows of raised kerbs 0.15 m and 0.22 m high (0.22 is the tallest kerb in `ways/ways_look.json`). They
+  meet the kerbs at 90, 60, 40 and 20 degrees and go up each one and off it again: 112 kerb edges per
+  car. Then each class is run into a lamp post (0.22 m, 5.2 m tall, as the squares stand them) at
+  50 km/h. Verdicts: K1 the speeds; D1 the kerbs cost nothing; P1 the post does harm and leaves a mark;
+  P2 the post neither sets it alight nor wrecks it. Breaks: `--crash-any-contact` (the old measure: D1
+  FAILs) and `--kerbknocks-break=worn` (each post car worn to 8% first: the post finishes it, it burns,
+  P2 FAILs).
+- `tools/kerbs.gd`: a new verdict (item 228): on the map's own kerb (`--map=base:region`) the 10 m/s and
+  5 m/s runs cost the saloon no harm. The 20 m/s run's harm is listed but not judged.
+- `core/main.gd`: the `--kerbknocks` switch (one small hook).
+
+### Verified
+- Load check: 389 `DUMP` lines, no `ERROR`, exit 0.
+- `kerbknocks`, all nine classes: PASS. 112 edges each, 0 harm for every class. The post at 13.7 m/s:
+  saloon and police car 87 harm (bumper, lamps and bonnet off, windscreen cracked); van, ambulance,
+  police van and fire engine 68; pickup 75; army truck 74; bus 40 (bumper dented). Every one has smoke
+  0, fire 0 and is not a wreck.
+- Breaks: `--crash-any-contact` on the van and saloon: FAIL (D1: saloon 70 harm and only 70 of 112
+  edges crossed, van 4). `--kerbknocks-break=worn` on the van: FAIL (P2: fire 2, a wreck).
+- `kerbs` (`--map=base:region`): the new verdict passes (0 harm at 10 m/s, 0 at 5 m/s, 0 at 20 m/s).
+  The run as a whole is still FAIL (1) on the older bodies verdict: "2 squares cost a body more, 8
+  squares whose ways had no body got one for their kerbs". That is the map's kerb bodies, not this
+  item, and it was not changed here.
+- These runs were started directly, beside slot 4's windowed `--longdrive` test on another port.
+  `tools/check.py` held while that window was open.
+
+### Not verified
+- A guest driving over the kerbs. The host decides damage and simulates the guest's car from its
+  controls, so I expect the same result, but it was not run.
+- Measured against the bar: the smoke stages are at 50% and 25% of health, and fire comes at 0. A post
+  at 50 km/h takes 10 to 30% of a car's health, so it dents but does not smoke, where the item hoped
+  for "dents and smokes" (the smoke stages were left as they are). A wall at 40 m/s still wrecks and burns a
+  car in one blow (crash_classes C2/C4 want that).
+- The clip itself: which build the playtester was on is not known.
+
+### Backlog
+- `kerbs`' bodies verdict (above) is red on its own: the map's lane, for the PC.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

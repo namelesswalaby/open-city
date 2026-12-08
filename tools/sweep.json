@@ -54,6 +54,7 @@
     {"name": "cardamage", "args": ["--host", "--cardamage"], "pass": "^CARDAMAGE: PASS", "break": ["--rule=base:vehicle_damage=0"]},
     {"name": "carfire", "args": ["--host", "--carfire"], "pass": "^CARFIRE: PASS", "break": ["--rule=base:vehicle_fire=0"]},
     {"name": "crash", "args": ["--host", "--crash"], "pass": "^CRASH: PASS", "break": ["--rule=base:vehicle_damage=0", "--rule=base:damage=0"]},
+    {"name": "kerbknocks", "args": ["--host", "--kerbknocks"], "pass": "^KERBKNOCKS: PASS", "fail": "ERROR|Parse Error", "secs": 600, "break": ["--crash-any-contact", "--kerbknocks-break=worn"]},
     {"name": "cardrops", "args": ["--host", "--cardrops"], "pass": "^CARDROPS: PASS", "fail": "ERROR|Parse Error", "secs": 420, "break": ["--crash-any-contact"]},
     {"name": "crashclasses", "args": ["--host", "--crashclasses"], "guest": ["--crashclasses=guest"], "pass": "^CRASHCLASSES: PASS", "fail": "ERROR|Parse Error", "secs": 420, "weight": 2, "break": ["--crash-late-old", "--vehicle-no-ccd", "--crashclasses-break=post", "--crashclasses-break=far"]},
     {"name": "windows", "args": ["--host", "--windows"], "pass": "^WINDOWS: PASS", "break": ["--rule=base:windows_break=0"]},

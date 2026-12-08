@@ -17,6 +17,8 @@ extends Node
 ##      kerb's height higher (a kerb a car cannot cross at 10 m/s is a fault);
 ##   2. slow, SLOW m/s at SLOW_ANGLE degrees: it is turned away by the kerb: it ends running
 ##      along it or away from it, and its middle never gets onto the pavement.
+##   3. (item 228) runs 1b and 2 cost the car no harm: the map's own kerb at town speeds
+##      does nothing (run 1, at 20 m/s, is listed, not judged).
 ## Then the bodies: every square of the map with a kerbed way is built twice off the tree,
 ## its kerbs solid and not, and the bodies and kerb shapes it has are counted. A kerb must
 ## cost a square no body (it goes into the square's WayThings body, or its lamps' or decks'),
@@ -175,6 +177,9 @@ func run(m: Node) -> void:
 	_say(slow["end_angle"] <= 1.0 and slow["deepest"] < paved + float(kerb.get("width", 0.3)) and slow["went"] > 8.0,
 		"a car at %.0f m/s, %.0f degrees to the kerb, is turned away by it: it ends %.1f degrees towards the kerb (1 or less wanted: along it or away), its middle %.2f m from the road's middle at most (the pavement begins at %.2f), %.1f m driven" % [
 			SLOW, SLOW_ANGLE, slow["end_angle"], slow["deepest"], paved + float(kerb.get("width", 0.3)), slow["went"]])
+	# --- item 228: the map's own kerb at town speeds costs nothing (a playtester: "gently going over a curb should not be enough to make my car explode") ---
+	_say(over["harm"] <= 0.0 and slow["harm"] <= 0.0,
+		"the map's kerb costs nothing at town speeds (item 228): %.0f harm at %.0f m/s, %.0f at %.0f m/s (%.0f at %.0f m/s, not judged)" % [over["harm"], MID, slow["harm"], SLOW, fast["harm"], FAST])
 	print("KERBS road height at the spot %.2f" % road_y)
 	_end()
 
@@ -215,6 +220,7 @@ func _drive(at: Vector3, along: Vector3, toward: Vector3, speed: float, angle: f
 	car.autopilot = true            # (coasting: nobody at the wheel holds a quarter of the brakes on)
 	await _wait(0.8)
 	var y0: float = car.global_position.y
+	var hp0: float = car.health
 	var centre_line := at                                       # `at` is on the way's middle line
 	car.linear_velocity = way * speed
 	car.set("_last_vel", way * speed)
@@ -240,6 +246,7 @@ func _drive(at: Vector3, along: Vector3, toward: Vector3, speed: float, angle: f
 				break
 		if speed < 10.0 and out["went"] > 25.0:
 			break
+	out["harm"] = hp0 - car.health
 	car.queue_free()
 	await _wait(0.3)
 	return out
