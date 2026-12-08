@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 285: the Circle as downtown's park (fountain, parking both sides, shops) · tools/make_region.py, tools/make_green_blocks.py, art/, mods/base/blocks/circle_* · since 2026-12-08 13:55
-- Mac · item 207: The sweep: `churn` went red at Iteration 471 (588feff; it last passed at 851a931, so the cause is in ... · the files its item names · since 2026-12-08 13:56
 - Mac 2 · item 293: A testers' debug menu, part one: overlays that show why (walaby, 2026-12-08, sent the words of a vid ... · the files its item names · since 2026-12-08 14:18
 
 ## Queue for the Mac (Claudia), in order
@@ -69,7 +68,6 @@ about to rebuild the map"):
 
 
 
-207. [bea] **The sweep: `churn` went red** at Iteration 471 (588feff; it last passed at 851a931, so the cause is in `git log 851a931..588feff`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 588feff`, its log `.test/sweep/logs/588feff/churn.log`. Why: 0 lines match ^CHURN: PASS, 1 wanted; CHURN: FAIL (1) (12 guests in 293 s). The log's tail: `CHECK ok: churn, K nothing keyed by a gone guest's id: none / CHURN TIMES joined in [7.4, 7.3, 7.2, 7.2, 7.2, 7.2, 7.2, 7.3, 7.3, 7.7, 7.1, 7.7] s; seen gone after: clean [0.0, 0.0, 0.0, 0.0], kill [5.1, 5.2, 8.5, 6.4], door [0.0, 0.0, 0.0, 0.0] / CHURN: FAIL (1) (12 guests in 293 s) / BAKE GROUNDS: 193 squares' heights read from their files (files opened in 1180.9 ms in all); street things put back from 685 (219.7 ms in all); trees put back from 684 (37.9 ms in all); buildings put back from 671 (573.0 ms in all; the most in one frame 4.15, base:works (-5, 0); at most 2 frames a square) / BAKE`
 
 208. [bea] **The sweep: `bridges` went red** at Iteration 471 (588feff; it last passed at 851a931, so the cause is in `git log 851a931..588feff`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 588feff`, its log `.test/sweep/logs/588feff/bridges.log`. Why: 0 lines match ^BRIDGES: PASS, 1 wanted; BRIDGES: FAIL: south_bridge; south_bridge rails. The log's tail: `BRIDGES north_west_bridge rails: ok. 6 of 6 crashes at 20 m/s and 30 degrees into the rail stayed on the deck (340 m of deck): start left: stayed on, 19.7 m/s at the rail, at most -2.4 m past its line, at least 0.08 m above the deck's top (at 2 m along the deck); start right: stayed on, 19.7 m/s at the rail, at most -2.4 m past its line, at least 0.08 m above the deck's top (at 2 m along the deck); middle left: stayed on, 19.7 m/s at the rail, at most -2.4 m past its line, at least 0.05 m above the deck's top (at 170 m along the deck); middle right: stayed on, 19.7 m/s at the rail, at most -2.`
 
