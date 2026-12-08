@@ -1,4 +1,4 @@
-Written 2026-12-08 09:03 by `tools/manage.py` from `origin/main` (88c758f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 09:05 by `tools/manage.py` from `origin/main` (b09ea4d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,29 +20,29 @@ Written 2026-12-08 09:03 by `tools/manage.py` from `origin/main` (88c758f), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 466 (2026-12-08 08: 41): In the helicopter the rotor and turbine sit ove · since 08:54
+- **Mac** · Vera · Check Iteration 465 (2026-12-08 08: 38): the half-second frames on the bus were the walk · since 09:05
 - **Mac 2** · Bea · Cars leave the road into the metro cut, and the bus tips onto two wheels (walaby's photos, read by ... · since 08:46
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · watch.ps1 clears Godot's own incoming files before a fast-forward · since 09:01
+- **PC** · Bea · The PC's watcher stops on Godot's own files that a build commi · since 09:01
 - **PC 2** · idle: nothing queued since 09:03
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 08:54
+- **Mac**: busy · in a session (verifier) since 09:05
 - **Mac 2**: busy · in hand: Cars leave the road into the metro cut, and the bus tips ...
-- **Mac 3**: **idle 29 min** · idle since 08:33 (its last session ended)
-- **Mac 4**: **idle 23 min** · idle since 08:39 (its last session ended)
-- **Mac 5**: **idle 522 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 28 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: watch.ps1 clears Godot's own incoming files before a ...
-- **PC 2**: busy · idle since 09:03 (heartbeat 09:03)
+- **Mac 3**: **idle 31 min** · idle since 08:33 (its last session ended)
+- **Mac 4**: **idle 25 min** · idle since 08:39 (its last session ended)
+- **Mac 5**: **idle 524 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 30 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 09:01)
+- **PC 2**: idle 2 min · idle since 09:03 (heartbeat 09:03)
 
-**Next for the Mac:** [vera] Check Iteration 466 (2026-12-08 08: 41): In the helicopter the rotor and  · [vera] Check Iteration 465 (2026-12-08 08: 38): the half-second frames on the bu · [vera] Check Iteration 461 (2026-12-08 08: 20): From the helicopter, the motorwa · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where,
+**Next for the Mac:** [vera] Check Iteration 465 (2026-12-08 08: 38): the half-second frames on the bu · [vera] Check Iteration 461 (2026-12-08 08: 20): From the helicopter, the motorwa · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where, · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at
 
-**Next for the PC:** [bea] The PC's watcher stops on Godot's own files that a build commits (2026-12- · [bea] Megacorp: its mark, a Mega Mart, and its tower downtown (walaby, 2026-12-0 · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [bea] Megacorp: its mark, a Mega Mart, and its tower downtown (walaby, 2026-12-0 · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -107,12 +107,12 @@ Written 2026-12-08 09:03 by `tools/manage.py` from `origin/main` (88c758f), the 
 
 ## In hand
 
-- PC · item 273: watch.ps1 clears Godot's own incoming files before a fast-fo · since 09:01
 - Mac 2 · item 268: Cars leave the road into the metro cut, and the bus tips ont · since 08:46
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 08:42 · Iteration 466 (2026-12-08 08:41): In the helicopter the rotor and turbine sit over the rad · the Mac (builder)
+- 09:05 · Windows 162 (2026-12-08 09:04): the PC's watcher clears Godot's own incoming files before  · the PC (builder, the sweep covers it)
+- 08:42 · Iteration 466 (2026-12-08 08:41): In the helicopter the rotor and turbine sit over the rad · the Mac (builder) · Vera: PASS
 - 08:39 · Iteration 465 (2026-12-08 08:38): the half-second frames on the bus were the walkers and t · the Mac (builder)
 - 08:37 · Iteration 464 (2026-12-08 08:37): a watcher is no longer stopped by Godot's own files that · the Mac (builder, the sweep covers it)
 - 08:34 · Iteration 463 (2026-12-08 08:34): people by the bus's door were flung by someone getting o · the Mac (builder) · Vera: PASS
@@ -312,34 +312,34 @@ Written 2026-12-08 09:03 by `tools/manage.py` from `origin/main` (88c758f), the 
 - Ada (fable, mac): $8.60
 - Ada (fable, pc): $5.96
 - Bea (opus, mac): $41.04
-- Bea (opus, pc): $40.26
+- Bea (opus, pc): $41.48
 - Bea (sonnet, mac): $1.80
 - Bea (sonnet, pc): $0.51
 - Dot (sonnet, mac): $0.70
-- Vera (opus, mac): $10.75
-- In all: $109.63, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $11.12
+- In all: $111.22, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 32.0% used (last reading 2026-12-08 08:53); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 7.0% ($109.63); rate 0.058% a dollar, measured from 202 readings.
+- Weekly, all models: about 32.0% used (last reading 2026-12-08 09:05); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 7.0% ($111.22); rate 0.058% a dollar, measured from 203 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 2.0% ($14.56); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 08:53", "rate": 0.0576, "share": 13.11, "source": "measured from 202 readings", "spent": 7.0, "usd_today": 109.63, "week": 32.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 09:05", "rate": 0.0576, "share": 13.11, "source": "measured from 203 readings", "spent": 7.0, "usd_today": 111.22, "week": 32.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:02)
+## Process (today since 00:00, measured to the newest commit, 09:03)
 
-- **Mac**: 257 min idle with an item it may take in the queue, of 543 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 56 min idle with an item it may take in the queue, of 543 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 122 min idle with an item it may take in the queue, of 543 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 8 min idle with an item it may take in the queue, of 543 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 543 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 543 min watched (longest 119 min, from 05:52)
+- **Mac**: 257 min idle with an item it may take in the queue, of 544 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 56 min idle with an item it may take in the queue, of 544 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 122 min idle with an item it may take in the queue, of 544 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 544 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 544 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 544 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 106 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 107 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 547 min unclaimed, **543 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 547 min unclaimed, **543 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 547 min unclaimed, **544 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 547 min unclaimed, **544 min of them next for a free slot**
 - Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 273 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
