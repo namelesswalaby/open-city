@@ -678,6 +678,11 @@ func _ready() -> void:
 			ride_check_tool.name = "RideCheck"
 			add_child(ride_check_tool)
 			ride_check_tool.run(self)
+		elif arg == "--greencost":       # check: item 270, lights switched on and the physics step at the Green, on the bus route and from the air (tools/green_cost.gd), then quit
+			var green_cost_tool: Node = load("res://tools/green_cost.gd").new()
+			green_cost_tool.name = "GreenCostCheck"
+			add_child(green_cost_tool)
+			green_cost_tool.run(self)
 		elif arg == "--farlights":       # check: item 241, the far city's windows and street lamps lit at night (tools/far_lights.gd; --far-pictures in a window adds pictures and frame times), then quit
 			var far_lights_tool: Node = load("res://tools/far_lights.gd").new()
 			far_lights_tool.name = "FarLightsCheck"

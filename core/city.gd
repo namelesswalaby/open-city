@@ -868,7 +868,85 @@ func road_points_near(pos: Vector3, within: float) -> Array:
 ## The place on the roads nearest somewhere: {"ends": [junction, junction], "t": how far
 ## along from the first to the second (0 to 1), "point", "length": of that stretch, "off":
 ## how far from the road the place is}. Empty if the map has no roads.
+## (item 270) Looked up in a grid of ROAD_BUCKET metres, each stretch listed in every bucket its box
+## touches, ring by ring outwards from the place until the nearest found is nearer than the next ring
+## could be: the same answer as a look at every stretch, which on base:region was some 3 ms a call,
+## two calls a step for each swaying walker (core/npc.gd _sway), 7 ms a step a person at the Green.
+## green_cost_fault (--green-cost-break, tools/green_cost.gd) looks at every stretch again.
+const ROAD_BUCKET := 50.0
+var _road_grid := {}                  # Vector2i bucket -> PackedInt32Array of stretches (road_segments() order) whose box touches it
+var _road_grid_of := -1               # how many stretches the grid was made for
+var _road_grid_lo := Vector2i.ZERO
+var _road_grid_hi := Vector2i.ZERO
+var green_cost_fault := "--green-cost-break" in OS.get_cmdline_user_args()      # (any run: tools/green_cost.gd's fault, or a check run with it to compare)
+
+func _road_grid_make() -> void:
+	var all := road_segments()
+	_road_grid.clear()
+	_road_grid_of = all.size()
+	_road_grid_lo = Vector2i(1 << 30, 1 << 30)
+	_road_grid_hi = -_road_grid_lo
+	for i in all.size():
+		var a := corner_flat(all[i][0])
+		var b := corner_flat(all[i][1])
+		var lo := Vector2i(floori(minf(a.x, b.x) / ROAD_BUCKET), floori(minf(a.y, b.y) / ROAD_BUCKET))
+		var hi := Vector2i(floori(maxf(a.x, b.x) / ROAD_BUCKET), floori(maxf(a.y, b.y) / ROAD_BUCKET))
+		_road_grid_lo = Vector2i(mini(_road_grid_lo.x, lo.x), mini(_road_grid_lo.y, lo.y))
+		_road_grid_hi = Vector2i(maxi(_road_grid_hi.x, hi.x), maxi(_road_grid_hi.y, hi.y))
+		for bx in range(lo.x, hi.x + 1):
+			for bz in range(lo.y, hi.y + 1):
+				var k := Vector2i(bx, bz)
+				if not _road_grid.has(k):
+					_road_grid[k] = PackedInt32Array()
+				_road_grid[k].append(i)
+
+
 func on_road(pos: Vector3) -> Dictionary:
+	var all := road_segments()
+	if all.is_empty() or green_cost_fault:
+		return _on_road_every(pos)
+	if _road_grid_of != all.size():
+		_road_grid_make()
+	var p := Vector2(pos.x, pos.z)
+	var home := Vector2i(floori(p.x / ROAD_BUCKET), floori(p.y / ROAD_BUCKET))
+	var most := maxi(maxi(absi(home.x - _road_grid_lo.x), absi(home.x - _road_grid_hi.x)), maxi(absi(home.y - _road_grid_lo.y), absi(home.y - _road_grid_hi.y)))
+	var best_i := -1
+	var best_d := INF
+	var best_t := 0.0
+	var seen := {}
+	for r in most + 1:
+		for bx in range(home.x - r, home.x + r + 1):
+			var edge := absi(bx - home.x) == r
+			var bz := home.y - r
+			while bz <= home.y + r:
+				var list = _road_grid.get(Vector2i(bx, bz))
+				if list != null:
+					for i: int in list:
+						if seen.has(i):
+							continue
+						seen[i] = true
+						var a := corner_flat(all[i][0])
+						var along := corner_flat(all[i][1]) - a
+						var t := clampf((p - a).dot(along) / maxf(along.length_squared(), 0.001), 0.0, 1.0)
+						var d := p.distance_to(a + along * t)
+						if d < best_d or (d == best_d and i < best_i):      # (the first in road_segments() order on a tie, as the look at every stretch)
+							best_d = d
+							best_i = i
+							best_t = t
+				bz += 1 if edge else 2 * r        # (inside the ring: an earlier ring's; only its top and bottom rows are new)
+				if r == 0:
+					break
+		if best_i >= 0 and best_d < r * ROAD_BUCKET:
+			break                      # anything not yet seen is at least r buckets off
+	if best_i < 0:
+		return {}
+	var seg: Array = all[best_i]
+	return {"ends": [seg[0], seg[1]], "t": best_t, "length": (corner_flat(seg[1]) - corner_flat(seg[0])).length(), "off": best_d,
+		"point": corner_pos(seg[0]).lerp(corner_pos(seg[1]), best_t)}
+
+
+## on_road by a look at every stretch on the map (as before item 270): the fault, and the grid's own test.
+func _on_road_every(pos: Vector3) -> Dictionary:
 	var best := {}
 	var best_d := INF
 	var p := Vector2(pos.x, pos.z)
@@ -2791,6 +2869,7 @@ func _build_roads() -> void:
 	_segments.clear()
 	_seg_mid.clear()
 	_seg_grid.clear()
+	_road_grid_of = -1
 	_lines.clear()
 
 

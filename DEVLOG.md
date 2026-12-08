@@ -55149,6 +55149,39 @@ with Iteration 453, inside e6b6cc4..72016c2, the range in which the six went red
 ### Backlog
 Unchanged.
 
+## Iteration 473 (2026-12-08 10:10): the steady low frame rate at the Green was three walkers asking for the nearest road, 3.7 ms a time (item 270)
+
+*Written by Claudia, on the Mac.*
+
+walaby saw 8 to 19 fps on foot at the Circle's Green and on the bus, and 9 fps over the centre in the helicopter. His lag file showed lights at 2025 where 1612 was usual, and physics at 24 ms a step with no body awake. The item asked what those lights and that physics time were.
+
+**What was measured** (a new check, `tools/green_cost.gd`, `--greencost`, on base:region at 22:00; it goes to the Green (-200, -600), the bus route (-250, -150), and the Green again with a camera 60 m up):
+
+- **Lights are not the cost.** 2200 to 2450 lights are in the tree, but only **145 to 187 are switched on** (113 to 139 street lamps of about 2000, 8 to 22 room lamps of about 300). The street lamps of blocks further than 130 m away are loaded but switched off. **None casts shadows** (only the sun does). From 60 m up, 44 of them are in view. The lag file's "lights" column counts the switched-off ones too (`core/lag_recorder.gd`, the two groups' sizes), so its 2025 says how many blocks are loaded, not what is lit. It is left as it is, so that old lag files still compare.
+- **The physics step is the cost: 8 to 61 ms, 23 to 24 ms in most runs at the Green and from the air.** Jolt itself spends about 1.5 ms of that (0 bodies awake, 0 pairs). The rest is scripts, and nearly all of it was **two or three people at a time, 5 to 7 ms a step each**, while the other 30 cost 0.05 ms each. They were walkers with the swaying manner (the drunk's, `core/npc.gd _sway`). Each step it asks `city.on_road` twice whether the side it leans to is the road, and `on_road` looked at **all 6660 stretches of road on base:region, 3.7 ms a call**. On the bus route it cost the same whenever a swaying walker was near (one run 1.8 ms a step, the next 17).
+
+**What changed**
+
+- `core/city.gd` `on_road`: a grid of 50 m buckets, with each stretch listed in every bucket its box touches. The search goes out ring by ring from the place and stops once the nearest stretch found is nearer than the next ring could be. The answer is the same as before (on a tie, the first stretch in `road_segments()` order, as before); the old look at every stretch stays as `_on_road_every`. The grid is made again when the stretches change (with `_segments`). Every caller gets the speed-up (routes on the map, the walkabout tool, `_sway`).
+- `--green-cost-break` (read by `core/city.gd`, any run) brings back the look at every stretch, so any check can be compared with it.
+- `tools/green_cost.gd` and its sweep check `greencost` (alone, 300 s): it fails over **400 lights switched on**, or a **median physics step over 12 ms**, at any place, or if G0 (the grid against every stretch, at the places and 2000 more over the map) differs anywhere. Its lines say where a step goes: GREENSTEP (main's children), GREENENT (each person by name), GREENWHO (what a person over 1 ms a step is doing). `core/main.gd` gets the switch, and `CONTRIBUTING.md` a row.
+
+**Verified** (the Mac, headless):
+
+- G0 on base:region: the grid and every stretch agree at **2003 of 2003 places**, 0.101 ms a call against 3.728 ms. On base:city: 2003 of 2003, 0.025 ms against 0.543 ms.
+- The physics step after the change: **Green 8.9 ms, bus route 8.4, the Green from the air 8.3** (Entities 2.0 to 2.4 ms a step, no person over 0.1 ms). Before it, over seven runs: the Green 10.7 to 61.2 ms, the bus route 7.9 to 25.0 (depending on whether a swaying walker was near), from the air 23.1 to 38.7. On base:city, 5.0 to 5.3 ms.
+- `greencost` PASS. With `--break=greencost` (both faults at once) it fails: 1775 to 2080 lights on, and a 31.4 ms step at the Green and 23.8 ms from the air. The road fault on its own is the code as it was, which failed the step limit in every run before the change.
+- `hours_drunk`: all five of its verdicts pass, the drunk walk among them (6 put out, 6 swaying, 0 looks in the road). The sweep marks it FAIL only for the import errors below. `ways` PASS.
+
+**Not verified**
+
+- **The frame rate on the PC is the PC's to confirm.** These are Mac headless physics times, with nothing drawn. The step was over 16.7 ms, so frames with walkers near got up to 8 physics steps each, which fits a steady 8 to 19 fps. A step of about 9 ms should end that, but Direct3D's draw time at the Green and over the centre (towers, lit windows, draw calls) is not measured here. From the air, walaby's 9 fps "in the city center" may also be partly drawing.
+- **This checkout was missing the Megacorp models' imports** (Windows 163, pushed minutes before; a direct `godot --import` is not on this session's tool list). So `load` fails on their ERROR lines (389 DUMP lines, otherwise clean), and the Mega Mart and the tower downtown were not in the measured city. The sweep imports before it runs.
+- `walkabout` is red on main already (STATUS). Here it failed in different ways run to run, with the grid (people falling through the ground in two runs, 0 in the third, which failed on a wall) and with `--green-cost-break` (15 people stuck). `on_road`'s answers are identical, so this is the walkabout's own flakiness, not this change. It is still red.
+- Lights were not cut: they are not where the time goes, and a cap would make no difference to this frame rate.
+
+**Backlog:** the PC's frame rate at the Green, on the bus and over the centre after this build (Direct3D: draw time and draw calls over the centre); the lag recorder could count lights switched on as well as loaded, in a column of its own; the walkabout's flakiness.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
