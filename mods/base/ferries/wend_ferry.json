@@ -1,0 +1,319 @@
+{
+ "_about": "The Wend ferry's route (the PC's item 242, written by tools/make_ferry.py: do not edit by hand). For the Mac's ferry (item 243). Metres, the map's own x and z; heights over the water (0). README.md in this folder has every key.",
+ "name": "wend_ferry",
+ "title": "The Wend Ferry",
+ "kind": "ferry",
+ "map": "base:region",
+ "water_level": 0.0,
+ "least_depth": 1.5,
+ "half_width": 6.0,
+ "least_clear": 4.2,
+ "keep_clear": [
+  {
+   "what": "the houseboat's mooring",
+   "home": "wend_houseboat",
+   "at": [
+    -1016.5,
+    -238.7
+   ],
+   "reach": 20.0
+  }
+ ],
+ "stops": [
+  {
+   "name": "coldacre",
+   "title": "Coldacre",
+   "block": "base:ferry_coldacre",
+   "cell": [
+    -22,
+    -26
+   ],
+   "at": 0,
+   "berth": [
+    -2235.0,
+    -2560.0
+   ],
+   "heading": 180.0,
+   "along": [
+    0.0,
+    1.0
+   ],
+   "out": [
+    -1.0,
+    0.0
+   ],
+   "edge": [
+    -2232.0,
+    -2560.0
+   ],
+   "deck_y": 2.1,
+   "stage": [
+    8.0,
+    24.0
+   ],
+   "land": [
+    -2164.0,
+    -2560.0
+   ],
+   "story": "Below the ring's bridge, on the east bank: the landing of Coldacre, the ferry village, whose green is half a kilometre up the lane."
+  },
+  {
+   "name": "yards",
+   "title": "Yards",
+   "block": "base:ferry_yards",
+   "cell": [
+    -9,
+    -3
+   ],
+   "at": 25,
+   "berth": [
+    -914.0,
+    -266.0
+   ],
+   "heading": 180.0,
+   "along": [
+    0.0,
+    1.0
+   ],
+   "out": [
+    -1.0,
+    0.0
+   ],
+   "edge": [
+    -911.0,
+    -266.0
+   ],
+   "deck_y": 2.1,
+   "stage": [
+    8.0,
+    24.0
+   ],
+   "land": [
+    -783.0,
+    -266.0
+   ],
+   "story": "On the Wend's low bank beside Yards station: down the platform's north ramp and out along the walk."
+  },
+  {
+   "name": "meet",
+   "title": "The Meet",
+   "block": "base:ferry_meet",
+   "cell": [
+    -9,
+    10
+   ],
+   "at": 38,
+   "berth": [
+    -872.0,
+    1000.0
+   ],
+   "heading": 180.0,
+   "along": [
+    0.0,
+    1.0
+   ],
+   "out": [
+    1.0,
+    0.0
+   ],
+   "edge": [
+    -875.0,
+    1000.0
+   ],
+   "deck_y": 2.1,
+   "stage": [
+    8.0,
+    24.0
+   ],
+   "land": [
+    -953.0,
+    1000.0
+   ],
+   "story": "On the west bank opposite the Meet Pumps, where the old ferry crossed before there was a city."
+  }
+ ],
+ "run": [
+  [
+   -2235.0,
+   -2560.0
+  ],
+  [
+   -2246.7,
+   -2546.5
+  ],
+  [
+   -2176.9,
+   -2449.6
+  ],
+  [
+   -2108.0,
+   -2352.0
+  ],
+  [
+   -2040.2,
+   -2253.7
+  ],
+  [
+   -1973.4,
+   -2154.7
+  ],
+  [
+   -1907.6,
+   -2055.0
+  ],
+  [
+   -1842.9,
+   -1954.6
+  ],
+  [
+   -1779.4,
+   -1853.5
+  ],
+  [
+   -1717.1,
+   -1751.6
+  ],
+  [
+   -1656.0,
+   -1648.9
+  ],
+  [
+   -1596.2,
+   -1545.5
+  ],
+  [
+   -1537.8,
+   -1441.4
+  ],
+  [
+   -1480.8,
+   -1336.4
+  ],
+  [
+   -1425.2,
+   -1230.7
+  ],
+  [
+   -1371.1,
+   -1124.3
+  ],
+  [
+   -1318.5,
+   -1017.0
+  ],
+  [
+   -1267.7,
+   -908.9
+  ],
+  [
+   -1218.6,
+   -800.0
+  ],
+  [
+   -1171.2,
+   -690.4
+  ],
+  [
+   -1125.8,
+   -579.9
+  ],
+  [
+   -1082.8,
+   -468.5
+  ],
+  [
+   -1041.4,
+   -356.5
+  ],
+  [
+   -1045.0,
+   -300.0
+  ],
+  [
+   -1035.0,
+   -266.0
+  ],
+  [
+   -914.0,
+   -266.0
+  ],
+  [
+   -945.0,
+   -235.0
+  ],
+  [
+   -950.0,
+   -150.0
+  ],
+  [
+   -933.7,
+   -15.0
+  ],
+  [
+   -908.2,
+   101.7
+  ],
+  [
+   -887.0,
+   219.2
+  ],
+  [
+   -869.6,
+   337.4
+  ],
+  [
+   -855.1,
+   455.9
+  ],
+  [
+   -843.3,
+   574.8
+  ],
+  [
+   -833.9,
+   693.8
+  ],
+  [
+   -826.4,
+   813.0
+  ],
+  [
+   -820.8,
+   932.3
+  ],
+  [
+   -840.0,
+   985.0
+  ],
+  [
+   -872.0,
+   1000.0
+  ]
+ ],
+ "bridges": [
+  {
+   "way": "east_west",
+   "at": [
+    -885.4,
+    229.7
+   ],
+   "under": 4.2
+  },
+  {
+   "way": "west_bridge",
+   "at": [
+    -1076.0,
+    -450.0
+   ],
+   "under": 4.2
+  },
+  {
+   "way": "north_west_bridge",
+   "at": [
+    -1241.1,
+    -850.0
+   ],
+   "under": 4.2
+  }
+ ]
+}

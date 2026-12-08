@@ -170,7 +170,11 @@ TOWN_PLANS = {
                   "70,56": 2, "73,56": 2},   # walled_field's gateway is in its south wall: the south corners' turned to face the town (item 55)
     },
 }
-HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"}]
+HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
+              # The Wend ferry's landings (item 242), on squares of open water: tools/make_ferry.py writes the blocks
+              # and the route, and holds these squares in its LANDINGS (change both together).
+              {"at": [-22, -26], "block": "base:ferry_coldacre"}, {"at": [-9, -3], "block": "base:ferry_yards"},
+              {"at": [-9, 10], "block": "base:ferry_meet"}]
 # Player homes on the map (the PC's item 65; Ada's design, Iteration 216, S4; core/home.gd reads the
 # map's "homes"). A cottage (base:cottage, mods/base/homes/) stands in the middle of a home plot
 # (base:home_plot, a garden square with nothing else on it) set on a square of open country beside

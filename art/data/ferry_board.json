@@ -1,0 +1,65 @@
+{
+  "model": "ferry_board",
+  "file": "mods/base/models/ferry_board.glb",
+  "bytes": 15340,
+  "blender": "5.3.0",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 204,
+  "size_m": [
+    2.1,
+    0.5,
+    2.55
+  ],
+  "roles": [
+    "board",
+    "deck",
+    "deck_dark",
+    "felt",
+    "frame",
+    "iron",
+    "lamp",
+    "mark",
+    "pile",
+    "plate",
+    "post",
+    "rail",
+    "strake"
+  ],
+  "notes": "The Wend ferry's timetable board: a dark board 1.6 by 1.1 m in a pale frame on two posts, a little roof. Zero on the ground under its middle; the face looks to -z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "ferry_board",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "post",
+        "frame",
+        "board",
+        "mark",
+        "felt"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "post"
+      ]
+    }
+  ]
+}

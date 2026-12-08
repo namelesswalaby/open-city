@@ -1,0 +1,63 @@
+{
+  "model": "ferry_sign",
+  "file": "mods/base/models/ferry_sign.glb",
+  "bytes": 11928,
+  "blender": "5.3.0",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 168,
+  "size_m": [
+    1.26,
+    0.16,
+    2.8
+  ],
+  "roles": [
+    "board",
+    "deck",
+    "deck_dark",
+    "felt",
+    "frame",
+    "iron",
+    "lamp",
+    "mark",
+    "pile",
+    "plate",
+    "post",
+    "rail",
+    "strake"
+  ],
+  "notes": "The sign at the way in to the Wend ferry: a post with a blue plate, an anchor over a wave and an arrow pointing to +x. Zero on the ground at the post's foot; the face looks to -z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "ferry_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "post",
+        "plate",
+        "mark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "post"
+      ]
+    }
+  ]
+}

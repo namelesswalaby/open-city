@@ -61,6 +61,11 @@ The old railway did not end at College Hill: the stone came in that way, and **t
 Branch** still runs out past the Collar, across the fields, and into the pit at **Stanehollow
 Quarry** through a short tunnel in its wall.
 
+The ferry outlived the inn. In the railway years the docks had landings up and down the Wend;
+the one that is left is **the Wend Ferry**, a launch that runs from **Coldacre**, the ferry village,
+down past **Yards**, where a timber walk goes out from the end of the station's platform, to the old
+crossing at **the Meet**, opposite the Pumps.
+
 So the city built a road round itself: **the Collar**, begun in 1968 and joined up in 1979.
 It went where the built edge had reached, and it shows what was in its way:
 

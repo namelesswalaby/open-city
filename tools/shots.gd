@@ -260,7 +260,12 @@ const DISTRICTS := [
 	# "abs_from" / "abs_at": that height is above sea level, not above the ground (a deck's height, or an eye over the water).
 	# The east-west motorway's true cut east of the interchange (item 48), and the place where the
 	# Ditch Line's College Hill will stand in it, beside its north wall.  -- --host --districts=qc_m48 --map=base:region
-	{"name": "qc_m48_cut_above", "from": [990, 48, 40], "at": [1200, 2.0, 120], "abs_from": true, "abs_at": true, "settle": 5.0},
+	# The Wend ferry's landings (item 242).  -- --host --districts=qc_ferry --map=base:region
+	{"name": "qc_ferry_yards_platform", "from": [-780, 4.8, -244], "at": [-850, 2.6, -268], "abs_from": true, "abs_at": true, "settle": 6.0},
+	{"name": "qc_ferry_yards_water", "from": [-975, 5.0, -235], "at": [-870, 2.8, -266], "abs_from": true, "abs_at": true, "settle": 6.0},
+	{"name": "qc_ferry_meet", "from": [-820, 6.0, 975], "at": [-905, 2.6, 1000], "abs_from": true, "abs_at": true, "settle": 6.0},
+	{"name": "qc_ferry_coldacre", "from": [-2285, 6.0, -2535], "at": [-2200, 2.6, -2560], "abs_from": true, "abs_at": true, "settle": 6.0},
+	{"name": "qc_m48_cut_above","from": [990, 48, 40], "at": [1200, 2.0, 120], "abs_from": true, "abs_at": true, "settle": 5.0},
 	{"name": "qc_m48_cut_driver", "from": [930, 3.8, 142.5], "at": [1300, 3.6, 121], "abs_from": true, "abs_at": true, "settle": 5.0},
 	{"name": "qc_m48_college_hill", "from": [1130, 3.8, 121], "at": [1230, 5.0, 104], "abs_from": true, "abs_at": true, "settle": 5.0},
 	{"name": "qc_b1_east_bank","from": [362, 1.8, -392], "at": [414, 13.0, -450], "abs_at": true, "settle": 5.0},

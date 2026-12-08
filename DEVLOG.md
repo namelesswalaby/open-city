@@ -53447,6 +53447,102 @@ two FAILs, then a SCRIPT ERROR, and then it hung. Every fault was in the tool. T
 ### Backlog
 Item 258 is done. `folk` is in the sweep from this build.
 
+## Windows 155 (2026-12-08 02:55): Yards becomes a port: the Wend ferry's three landings, and its route as data (item 242)
+
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-07 21:03: "yards station is so close to the water it should also be a port, maybe for a
+ferry?" The lore already had a ferry at the Meet before the city, and docks down both banks of the Wend.
+Now the Wend Ferry has three landings, and its route is written down for the Mac's ferry (item 243).
+
+**What changed**
+
+- **Three landings, each a block** (`mods/base/blocks/ferry_coldacre.tscn`, `ferry_yards.tscn`,
+  `ferry_meet.tscn`). Each has a timber landing stage on piles (8 m by 24 m, with bollards and a rubbing
+  strake on the berth edge and a rail round the other three sides), a railed timber walk from the bank out
+  to it, a waiting shelter with a bench, a timetable board, and a sign at the way in (a blue plate with an
+  anchor and an arrow, and words: "WEND FERRY / Coldacre - Yards - The Meet"). Everything hangs from one
+  `stand_at.gd` node at the water's level, with `pad` false, as the mill falls does, so the decks stand at
+  2.1 m over the water whatever the river bed does, and no ground is levelled under them. They are listed
+  on three squares of open water in the map's `cells` (`tools/make_region.py`, HAND_CELLS; `region.json`'s
+  diff is that one line).
+  - **Yards**: on the Wend's east bank, 47 m from the station. Walk down the west platform's north ramp,
+    turn onto the open end of the walk at x -783 (the bank there is level with the rails, 2.0), and go
+    128 m west along it to the stage, over the shallows of the canal's mouth.
+  - **The Meet**: on the west bank opposite the Meet Pumps, where the old ferry crossed.
+  - **Coldacre**: on the east bank 60 m downstream of the ring's bridge, which crosses the river at a slant
+    right where the village's nearest bank is. A first place, under the bridge's deck, was moved.
+- **Models**: `art/ferry_landing.py` (`python art/build.py ferry_landing`) builds `ferry_stage` (1,596
+  triangles), `ferry_walk` (600, a 10 m length, laid end to end), `ferry_shelter` (156), `ferry_board`
+  (204) and `ferry_sign` (168). Every one has its own solid shape.
+- **The route as data**: `mods/base/ferries/wend_ferry.json`, with `README.md` beside it (every key). It
+  has three stops, each with its berth (where the ferry's middle lies, 3 m out from the stage's edge), its
+  heading (compass 180, along the bank), `along` and `out` directions, the stage's edge, `deck_y` 2.1
+  (where a gangway lands) and the walk's land end. The `run` is 4,051 m and 39 places, from Coldacre's
+  berth through Yards' to the Meet's, down the Wend's own middle line. It promises `least_depth` 1.5 m
+  across 6 m each side of the run, and `least_clear` 4.2 m (the lowest bridge's underside). Three bridges
+  cross the run: west_bridge, north_west_bridge and east_west, each 4.8 m to the deck's top, minus the
+  0.6 m deck. `keep_clear` lists the moored houseboat. Above Yards the Wend runs west of a levee's
+  island (land up to 5 m, x -1000 to -900, z -380 to -310), and its east arm is the canal's mouth, 1 m
+  deep. So the run goes down the west arm and crosses the pool to the berth along z -266, 27 m south of
+  the houseboat. My first route cut straight across the island, and the new check caught it (2.2 m of
+  land under the run at (-970, -318)).
+- **The lore**: `mods/base/lore/city.json` has a `ferries` list with the Wend Ferry and its three stops;
+  `city.md` has a paragraph after the Ditch; the lore README has a `ferries` row.
+- **Tools**: `tools/make_ferry.py` writes the route and the three blocks, using numbers measured in the
+  game. `tools/ferry.gd` (`--ferry`) is the check. `tools/ferry_probe.gd` (`--ferryprobe=X,Z,REACH,STEP`)
+  prints the game's ground as a grid of heights round a place, which is how the berths and the way round
+  the island were found. There are two hooks in `core/main.gd` (a small edit to a shared file: one line
+  each, beside `--millplace`), and four views in `tools/shots.gd` (`--districts=qc_ferry`).
+
+**Verified**
+
+- `ferry` (new, in `tools/sweep.json`), `FERRY: PASS`, 38 s, on the map the game builds
+  (`--map=base:region`):
+  - R1: 3 stops, each berth on the run, each landing listed and built on its square.
+  - R2: 3,177 places along the run sampled with `city.height`, middle and 6 m each side. The shallowest is
+    1.73 m at (-1411, -1216); 20 places are between 1.7 and 2.0 m, and none is under 1.5.
+  - R3: 3 bridges, the lowest underside 4.20 m, every one listed.
+  - R4: the houseboat is passed 27.3 m off (reach 20).
+  - R5, at all three landings: the deck and walk meet a ray down every 2 m at 2.10 m, 0.000 m off. The bank
+    rises through the deck nowhere. The land ends are at 1.84 (Coldacre), 1.97 (Yards) and 2.10 (the Meet).
+    Both lots of words are there.
+  - R6: from Yards' platform top (3.00) down its north ramp, onto the walk's open end and out to the
+    stage: 148 m walked, the biggest step 0.25 m, every metre with a floor, nothing in the way at the waist.
+- **It can fail.** `--break=ferry` gave FAIL: `--ferry-break=deck` looks for the decks 3 m higher, and R5
+  failed at all three landings, and R6 too. In development, a straight run over the island failed R2. A
+  walk approached across its side rail failed R6 ("blocked at the waist ... by Walk12"). The first R6 found
+  no floor at all, because the land's solids are built only round a player. The check now stands the host's
+  player on the platform first.
+- `load`: 389 `DUMP`, exit 0, run again after the rebase onto Iteration 454. `blockscene`: PASS. `lore`:
+  PASS.
+- **Pictures, of the game alone** (`.test/districts/qc_ferry_*.png`, windowed, D3D12; not committed):
+  from Yards' platform, the walk running out over the water with the sign beside its end. From the water,
+  the stage and shelter in front of the station, with the train and the town behind. The Meet's and
+  Coldacre's stages on their banks, Coldacre with the ring's bridge beside it.
+
+**Not verified, and short of the bar**
+
+- **No ferry yet**: that is item 243, the Mac's. Nothing reads the route in the game until it lands. The
+  board is a model with pale lines for times: the Mac's ferry may want a `board` marker on it, as the
+  metro's boards have. I have not added one, so as not to guess its form.
+- **No road reaches the Meet's or Coldacre's landings.** Each stands on open country by the water, and you
+  walk across the fields to it. Coldacre's green is not built yet (it waits for the map's fill), and is
+  about 500 m away. The bar's ferries land at a street, so this falls short of it until the fill brings
+  streets there.
+- At Yards you step off the walk 1.7 m from a passing train's side, at the end of the platform. That is
+  safe as the bank is, but there is no fence along the line there.
+- `least_depth` is 1.5 m and not 2: the Wend's bed, made from 100 m corners, has 20 places along the run
+  between 1.7 and 2.0 m deep. A river launch draws about a metre, so the Mac's hull must draw no more
+  than 1 m.
+- `mod_docs` was already FAIL before this change (`mods/base/trains/README.md` lacks 7 keys the game
+  reads: `benches`, `count`, `lamp`, `seats`, `stands`, `station`, `x`). It is not this item's, and is
+  left for whoever owns the trains' README.
+- No guest run: nothing here moves or is sent, and the blocks are built the same way on a guest. Not run.
+
+**Backlog**: item 243 (the Mac's ferry) can start: it is told under "Back to Claudia". The PC's queue goes
+on with item 222.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

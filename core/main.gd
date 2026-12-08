@@ -1101,6 +1101,14 @@ func _ready() -> void:
 			var vg_tool: Node = load("res://tools/village_ground.gd").new()
 			add_child(vg_tool)
 			vg_tool.run(self)
+		elif arg == "--ferry":           # check: the Wend ferry's route and landings (tools/ferry.gd, item 242; with --map=base:region), then quit
+			var ferry_tool: Node = load("res://tools/ferry.gd").new()
+			add_child(ferry_tool)
+			ferry_tool.run(self)
+		elif arg.begins_with("--ferryprobe"):      # development tool: the ground across the Wend at the ferry's landings (tools/ferry_probe.gd, item 242), then quit
+			var fp_tool: Node = load("res://tools/ferry_probe.gd").new()
+			add_child(fp_tool)
+			fp_tool.run(self)
 		elif arg == "--millplace":       # development tool: the mill falls placed on the Wend (tools/mill_place.gd; with --map=base:region), then quit
 			var place_tool: Node = load("res://tools/mill_place.gd").new()
 			add_child(place_tool)

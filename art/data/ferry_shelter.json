@@ -1,0 +1,64 @@
+{
+  "model": "ferry_shelter",
+  "file": "mods/base/models/ferry_shelter.glb",
+  "bytes": 12204,
+  "blender": "5.3.0",
+  "built": "2026-12-08",
+  "build_seconds": 0.02,
+  "triangles": 156,
+  "size_m": [
+    2.85,
+    6.6,
+    2.7
+  ],
+  "roles": [
+    "board",
+    "deck",
+    "deck_dark",
+    "felt",
+    "frame",
+    "iron",
+    "lamp",
+    "mark",
+    "pile",
+    "plate",
+    "post",
+    "rail",
+    "strake"
+  ],
+  "notes": "The Wend ferry's waiting shelter: timber back and ends, a felt roof falling to the back, a bench. Zero on the deck at the middle of its open front (looking to -x); 6 m along z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "ferry_shelter",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "deck_dark",
+        "felt",
+        "deck",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "deck_dark"
+      ]
+    }
+  ]
+}

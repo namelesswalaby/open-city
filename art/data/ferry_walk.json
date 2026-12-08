@@ -1,0 +1,64 @@
+{
+  "model": "ferry_walk",
+  "file": "mods/base/models/ferry_walk.glb",
+  "bytes": 36276,
+  "blender": "5.3.0",
+  "built": "2026-12-08",
+  "build_seconds": 0.03,
+  "triangles": 600,
+  "size_m": [
+    10.08,
+    3.0,
+    8.135
+  ],
+  "roles": [
+    "board",
+    "deck",
+    "deck_dark",
+    "felt",
+    "frame",
+    "iron",
+    "lamp",
+    "mark",
+    "pile",
+    "plate",
+    "post",
+    "rail",
+    "strake"
+  ],
+  "notes": "A 10 m length of the walk out to the ferry's stage: a timber deck 3 m wide on piles, a rail each side. Zero on the deck's top at the middle of its west end; it runs to +x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "ferry_walk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 516,
+      "roles": [
+        "deck",
+        "deck_dark",
+        "pile",
+        "rail"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "deck"
+      ]
+    }
+  ]
+}

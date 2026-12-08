@@ -1,0 +1,68 @@
+{
+  "model": "ferry_stage",
+  "file": "mods/base/models/ferry_stage.glb",
+  "bytes": 92648,
+  "blender": "5.3.0",
+  "built": "2026-12-08",
+  "build_seconds": 0.35,
+  "triangles": 1596,
+  "size_m": [
+    8.24,
+    24.16,
+    11.2
+  ],
+  "roles": [
+    "board",
+    "deck",
+    "deck_dark",
+    "felt",
+    "frame",
+    "iron",
+    "lamp",
+    "mark",
+    "pile",
+    "plate",
+    "post",
+    "rail",
+    "strake"
+  ],
+  "notes": "The Wend ferry's landing stage: a timber deck 8 m across and 24 m along the berth on tarred piles 7 m deep, a rubbing strake and four bollards on the berth edge (-x), a rail round the other three sides with a 3 m gap in the back for the walk, two lamps. Zero on the deck's top at the middle of its berth edge. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "ferry_stage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1296,
+      "roles": [
+        "deck",
+        "deck_dark",
+        "pile",
+        "strake",
+        "iron",
+        "rail",
+        "post",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 300,
+      "roles": [
+        "deck"
+      ]
+    }
+  ]
+}
