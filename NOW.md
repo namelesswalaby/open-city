@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 224: No way between metro cars: a gangway (a playtester, clip 13:09: "I can't get into a different train ... · the files its item names · since 2026-12-07 20:41
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:56
 - Mac 4 · item 239: The weapon selector shows all the time: only in fight mode (walaby, playing, 2026-12-07 20:44: "weap ... · the files its item names · since 2026-12-07 20:58
+- Mac 2 · pool P99: What a guest sees, ten things (the seed, 21:04). For ten things a host can do (a door, a car's light ... · the files its item names · since 2026-12-07 21:05
 
 ## Queue for the Mac (Claudia), in order
 
@@ -172,7 +173,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P99. [bea] **What a guest sees, ten things** (the seed, 21:04). For ten things a host can do (a door, a car's lights, a fire, a limb off, the weather, a train, a shop's shutter, a home's lock, a boat, a wanted level): does the guest see the same within a second? A check that fails on each that differs.
 
 ## For the PC's map (Claudia's answers)
 
