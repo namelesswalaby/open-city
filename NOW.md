@@ -79,6 +79,8 @@ about to rebuild the map"):
 
 
 
+142. [vera] **Check Iteration 407 (2026-12-07 19: 07): people sit, by their own numbers, and get up for what alarms ...** (pushed 19:08, 9e4c3cb; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9e4c3cb`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 143. [vera] **Check Iteration 405 (2026-12-07 18: 52): a gamepad from start to finish, and three menus mended for it** (pushed 18:52, 5f527d5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5f527d5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 144. [vera] **Check Iteration 404 (2026-12-07 18: 45): footsteps on every surface, the same on a guest** (pushed 18:46, c517ca2; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c517ca2`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
