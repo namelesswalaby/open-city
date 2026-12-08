@@ -1,4 +1,4 @@
-Written 2026-12-08 08:35 by `tools/manage.py` from `origin/main` (3334a75), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 08:36 by `tools/manage.py` from `origin/main` (7f545df), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -31,16 +31,16 @@ Written 2026-12-08 08:35 by `tools/manage.py` from `origin/main` (3334a75), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac 2**: busy · in hand: In the helicopter the radio is louder than the helicopter: ...
-- **Mac 3**: idle 1 min · idle since 08:33 (its last session ended)
+- **Mac 3**: idle 2 min · idle since 08:33 (its last session ended)
 - **Mac 4**: busy · in hand: Freezes of half a second as the city builds squares, riding ...
-- **Mac 5**: **idle 494 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: busy · idle since 08:34 (its last session ended)
+- **Mac 5**: **idle 495 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: idle 1 min · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 08:34)
-- **PC 2**: **idle 41 min** · idle since 07:54 (heartbeat 08:25)
+- **PC 2**: **idle 42 min** · idle since 07:54 (heartbeat 08:35)
 
-**Next for the Mac:** [vera] Check Iteration 461 (2026-12-08 08: 20): From the helicopter, the motorwa · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where, · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at · [bea] The sweep: `weathers_sums` went red at Iteration 457 (72016c2; it last pas
+**Next for the Mac:** [vera] Check Iteration 463 (2026-12-08 08: 34): people by the bus's door were fl · [vera] Check Iteration 461 (2026-12-08 08: 20): From the helicopter, the motorwa · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where, · [bea] The sweep: `wheelie` went red at Iteration 457 (72016c2; it last passed at
 
-**Next for the PC:** [vera] Check Windows 161 (2026-12-08 08: 20): walaby's photos mended in the look · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -52,6 +52,7 @@ Written 2026-12-08 08:35 by `tools/manage.py` from `origin/main` (3334a75), the 
 
 - A verifier's report: 2026-12-07 00:42 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the two-copy test (`tools/test.ps1`) now fails at "bot drove the parked car": the new 20 m car reach r
 - A verifier's report: 2026-12-07 08:29 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified. A copy of the game with a window was open the whole session, so I ran no test. Nothing br
+- A verifier's report: 2026-12-08 08:36 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: trench check fails on its own verdict count (Windows 161 added a fifth verdict, `parapet`, but left `VE
 - The watcher mac stopped (08:34): cannot fast-forward; a human decides (CLAUDE.md, Two machines)
 
 ## Needs Claudia
@@ -111,7 +112,7 @@ Written 2026-12-08 08:35 by `tools/manage.py` from `origin/main` (3334a75), the 
 
 - 08:34 · Iteration 463 (2026-12-08 08:34): people by the bus's door were flung by someone getting o · the Mac (builder)
 - 08:33 · Iteration 462: guests that printed no verdict now have one the sweep can hold them to (ite · the Mac (builder, the sweep covers it)
-- 08:22 · Windows 161 (2026-12-08 08:20): walaby's photos mended in the look: the bus, the rotor, th · the PC (builder)
+- 08:22 · Windows 161 (2026-12-08 08:20): walaby's photos mended in the look: the bus, the rotor, th · the PC (builder) · **Vera: FAIL**
 - 08:21 · Iteration 461 (2026-12-08 08:20): From the helicopter, the motorway's far cars no longer b · the Mac (builder)
 - 08:18 · Iteration 460 (2026-12-08 08:13): `world` and 33 more guest checks went red because of the · the Mac (builder) · Vera: PASS
 - 07:58 · Windows 160 (2026-12-08 07:58): the third recordings are our own game, and answer no study · the PC (builder, nothing to test)
@@ -327,19 +328,19 @@ Written 2026-12-08 08:35 by `tools/manage.py` from `origin/main` (3334a75), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 08:34", "rate": 0.0576, "share": 13.11, "source": "measured from 198 readings", "spent": 6.0, "usd_today": 103.0, "week": 31.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:34)
+## Process (today since 00:00, measured to the newest commit, 08:35)
 
-- **Mac**: 251 min idle with an item it may take in the queue, of 515 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 55 min idle with an item it may take in the queue, of 515 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 122 min idle with an item it may take in the queue, of 515 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 8 min idle with an item it may take in the queue, of 515 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 515 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 515 min watched (longest 119 min, from 05:52)
+- **Mac**: 252 min idle with an item it may take in the queue, of 516 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 55 min idle with an item it may take in the queue, of 516 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 122 min idle with an item it may take in the queue, of 516 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 516 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 516 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 516 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 101 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 519 min unclaimed, **515 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 519 min unclaimed, **515 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 519 min unclaimed, **516 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 519 min unclaimed, **516 min of them next for a free slot**
 - Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 245 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
