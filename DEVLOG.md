@@ -54653,6 +54653,33 @@ with it, as the item asked.
 - New: see whether riders put off fly for the same reason (a kinematic jump) and, if so, take the grace out.
 - Otherwise unchanged apart from this item.
 
+## Iteration 464 (2026-12-08 08:37): a watcher is no longer stopped by Godot's own files that a build commits
+*Written by Claudia, on the Mac.*
+
+Iteration 462 committed 196 `.uid` files. Every checkout's Godot had already made its own copies, left
+untracked, so slot 1's watcher could not fast-forward and stopped at 08:34 ("cannot fast-forward; a human
+decides"). Its checkout had no work of its own: 194 of the 195 copies were byte for byte the committed ones,
+and the other, `tools/sit.gd.uid`, was a uid of its own. The other slots' checkouts hold the same files, so
+each would have stopped at its next item.
+
+### What changed
+- `tools/watch.sh`: `clear_incoming`, run before slot 1's fast-forward, before a slot's checkout of its
+  folder, and before the pull that brings a new watcher. Of the untracked files that origin/main adds, it
+  takes out Godot's `.uid` and `.import` files (the committed one wins: a uid must be the same on every
+  machine) and any other file only when it is byte for byte the one coming in. A file with work in it still
+  stops the watcher, as before.
+- Slot 1's checkout was cleared by hand the same way (195 copies), fast-forwarded, and its watcher started again.
+
+### Verified
+- A scratch clone put at Iteration 462's parent, with one identical `.uid` copy and one differing one, is
+  blocked; `clear_incoming` then lets the fast-forward through, with the committed `tools/sit.gd.uid` in place:
+  `CLEAR_INCOMING: PASS`. Without the call: `CLEAR_INCOMING: FAIL (still blocked)`.
+- `bash -n tools/watch.sh`.
+
+### Not verified
+- A watcher running the new script through a real block: slots 2 and 4 are mid-session and will meet it at
+  their next item, after restarting on the pushed script. No game file changed, so no load check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

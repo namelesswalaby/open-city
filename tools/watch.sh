@@ -221,12 +221,28 @@ compose() {
   PROMPT="$intro Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $MINUTES minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$turnline$beside The item: $TEXT$tail"
 }
 
+# Untracked files that origin/main now adds stop a fast-forward or a checkout (2026-12-08: Iteration 462
+# committed 196 .uid files that each checkout's Godot had already made, and slot 1 stopped). Godot's own
+# .uid and .import files are taken out (the committed one wins: a uid must be the same everywhere); any
+# other file only when it is byte for byte the one coming in. Run in the folder to be moved.
+clear_incoming() {
+  git diff --name-only --diff-filter=A HEAD origin/main 2>/dev/null | while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 && continue
+    case "$f" in
+      *.uid|*.import) rm -f -- "$f" ;;
+      *) [ "$(git hash-object -- "$f")" = "$(git rev-parse "origin/main:$f" 2>/dev/null)" ] && rm -f -- "$f" ;;
+    esac
+  done
+  return 0
+}
+
 step() {
   C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
   [ -n "$FIXTURE" ] || git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
   NEWEST=$(git rev-parse -q origin/main:tools/watch.sh 2>/dev/null)
   if [ -n "$NEWEST" ] && [ "$NEWEST" != "$SELF_HASH" ] && [ "$DRY" = 0 ]; then
-    [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || git merge --ff-only -q origin/main >>"$LOG" 2>&1
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { clear_incoming; git merge --ff-only -q origin/main >>"$LOG" 2>&1; }
     if [ "$(git hash-object tools/watch.sh)" = "$NEWEST" ]; then
       log "WATCH: a pull brought a new tools/watch.sh; restarting on it"
       rm -rf "$LOCK"; exec "$ROOTDIR/tools/watch.sh" "${ARGS[@]}"
@@ -327,12 +343,12 @@ step() {
 
   if [ "$SLOT" != 1 ]; then
     WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
-    if [ -d "$WT" ]; then ( cd "$WT" && git fetch -q origin main && git checkout -q --detach origin/main ) >>"$LOG" 2>&1 \
+    if [ -d "$WT" ]; then ( cd "$WT" && git fetch -q origin main && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1 \
          || { log "WATCH: STOP: the checkout $WT cannot go to origin/main (work left in it?); a human looks"; return 1; }
     else git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 || { log "WATCH: could not make $WT; will try again"; return 0; }; fi
     WORKDIR="$WT"
   elif [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-    git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
+    clear_incoming; git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
   NAME=$(python3 "$ROOTDIR/tools/watch_role.py" name "$ROLE")
   compose
