@@ -829,7 +829,7 @@ func _physics_process(delta: float) -> void:
 	# Blocked for a moment (someone coming the other way, a bench): step around to the right.
 	if _stuck > 0.6:
 		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
-	dir = _keep_off(_round_heavy(dir), pace, false)
+	dir = _keep_lanes(_keep_off(_round_heavy(dir), pace, false), pace)
 	linear_velocity = Vector3(dir.x * pace, linear_velocity.y, dir.z * pace)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
 
@@ -1116,6 +1116,52 @@ func _keep_off(dir: Vector3, pace: float, heading: bool) -> Vector3:
 			return d
 	kept_off += 1
 	return Vector3.ZERO
+
+
+## A walk keeps out of a road's driving lanes (item 213; city.in_lanes, which leaves junctions out:
+## there people cross). A step that would go in is turned aside, a quarter or half round, the way
+## that keeps them out; if none does, they are crossing and it is taken. One already in the lanes
+## (stepped aside into them, or put down there) is turned towards the nearer edge as they go.
+var lane_turns := 0               # steps turned aside from the lanes, for the tests
+
+func _keep_lanes(dir: Vector3, pace: float) -> Vector3:
+	var city = get_tree().current_scene.get("city")
+	if city == null or dir == Vector3.ZERO or not city.has_method("in_lanes") or not city.lane_guard:
+		return dir
+	var feet := global_position + Vector3.DOWN * FEET
+	var ahead := maxf(1.2, pace * 0.5)
+	if city.in_lanes(feet):
+		for turn in [0.25, -0.25, 0.5, -0.5]:
+			var d := dir.rotated(Vector3.UP, turn * PI)
+			if not city.in_lanes(feet + d * 2.5):
+				lane_turns += 1
+				return d
+		return dir
+	if not city.in_lanes(feet + dir * ahead):
+		return dir
+	for turn in [0.25, -0.25, 0.5, -0.5]:
+		var d := dir.rotated(Vector3.UP, turn * PI)
+		if not city.in_lanes(feet + d * ahead):
+			lane_turns += 1
+			return d
+	return dir
+
+
+## A traffic car asks them out of its way (mods/base/scripts/ambient.gd, item 213): they step
+## `side`-wards for `secs`, as from a player who walks into them (_nudge: _aside_dir, the bumps
+## file's "aside_speed"), unless they are busy with something that matters more.
+var asides := 0                   # times asked and done, for the tests
+
+func step_aside(side: Vector3, secs: float) -> void:
+	if not multiplayer.is_server() or dead or knocked > 0.0 or scared > 0.0 or angry > 0.0 or aboard != "" or sitting or holder != 0 or _aside_left > 0.0:
+		return
+	side.y = 0.0
+	if side.length() < 0.01:
+		return
+	_aside_dir = side.normalized()
+	_aside_left = secs
+	_stop_left = 0.0
+	asides += 1
 
 
 ## A gun went off. Called on everyone on foot; those close enough run: how close is a

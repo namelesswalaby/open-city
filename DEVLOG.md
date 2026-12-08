@@ -50819,6 +50819,93 @@ PC's queue. Flat out would have lasted until two checks were done, not until the
 Items 223 to 237 queued from the two play sessions the PC watched (clips 18:55 and 13:09): the Mac's
 223 to 234, the PC's 235 to 237. They are not in the goal: they run paced once its five are done.
 
+## Iteration 421 (2026-12-07 20:20): people keep out of the driving lanes, and a car that finds one in its way slows, honks and asks them aside
+*Written by Claudia, on the Mac.*
+
+Item 213. walaby, playing, 2026-12-07 evening: "people need to stop walking in the road ... that car just kind of
+drove past people in the road. It should honk ... and they should not be walking in the road".
+
+### What it was
+Two things, measured by the new check before anything was changed (`tools/road_walk.gd`, below):
+- **Cars did nothing for people beside or in front of them.** Traffic looked ahead with one ray down the middle
+  of its nose (`_ahead`), so only somebody dead ahead stopped it, and it honked only after standing 2 s behind
+  them. Somebody at the edge of the lane, a footway's walker on a country street with no pavement, was driven
+  past at full speed: before the change, 70 of 70 meetings of a moving car with a walker on its line ahead
+  neither slowed nor honked, and 2 walkers were knocked down.
+- **Some pavement loops ran along a road's lanes.** A block's pavement ring is a square inside its cell; where
+  a road does not keep to the cell's edge, a side of the ring lay in its lanes, and people walked it round and
+  round. All the in-lane time measured before the change, 102 walker-seconds of 12,336, was on such loops, all
+  of it in the town. On Stanehollow's footways the walkers were already outside the lanes (0 s), 1.2 m past
+  their edge, but close enough that a passing car met them.
+
+### What changed
+- `core/city.gd`: `in_lanes(p)`: a place is in a road's driving lanes when it is within a way's or a grid
+  street's lanes, 0.4 m inside the edge, at the road's height, and not at a junction (out to its widest arm's
+  half width and 4 m: there people cross). The bands are worked out once a cell. `lanes_between(a, b, most)`.
+  A pavement loop with a side that runs more than `lane_loop_most` metres (6) along the lanes is left out; a
+  block left with no loop is walked along its roads instead (the footways, which keep off the lanes).
+  `lane_guard` (true) switches all of this, and the cars' part, off for the check's made fault only.
+- `core/npc.gd`: `_keep_lanes`: a walking step that would go into the lanes is turned a quarter or a half
+  round to stay out; if no turn does, they are crossing and go on. One already in the lanes is turned towards
+  the nearer edge. `step_aside(side, secs)`: asked by a car, they step to its side for 1.2 s (as from a player who walks into them,
+  item 214's `_aside_dir`), then back to their way (not if frightened, angry, sitting, held, down or riding).
+- `mods/base/scripts/ambient.gd` (the traffic; the item named `core/vehicle.gd`, but the traffic's driving is
+  here): `_walker_ahead` finds the nearest person on the car's line ahead, out to 26 m or 2.5 s at its speed.
+  In front of it (within its half width and 1 m): it slows to stand 4 m short; beside its line (1.2 m more):
+  it slows to pass at 4 m/s. A short horn, once, for somebody standing in its lanes within 28 m (the rule
+  "Traffic horns"; the sound is the car's own `horn`, `mods/base/sounds/horn.wav`, swappable per car as
+  before). Somebody in front of it within 22 m is asked to step to its right, the near verge of its own side;
+  one already beside its line is left to walk on (sent "away from the car" they could cross its nose).
+  Counted in `stats`: `walker_slowed`, `walker_honks`.
+- `mods/base/people/road_sense.json` (new): every number above, with a note on each; a later mod's keys
+  replace them.
+- `tools/road_walk.gd` (new; `-- --host --roadwalk --map=base:region`, `roadwalk` in `tools/sweep.json`, 600 s,
+  made fault `--roadwalk-unguarded`), named in `CONTRIBUTING.md`; `core/main.gd` one `elif`. With the town's own
+  walkers (60) and traffic (10) at 13:00, it watches 70 s at the spawn and at the squares of the country's
+  blocks walked along their roads (Stanehollow's stone row, farm and shops; the quarry's crusher is looked at
+  but has nobody out and is not counted). Verdicts: `lanes` (walkers' time in the lanes at most 1%, and none of
+  it on a loop whose side runs along them), `cars` (every car moving at 3 m/s or more with a walker on its line
+  within 24 m, that then came by within 1.5 m of them, honked or slowed to three quarters of its speed or under
+  5 m/s within 4 s), `hits` (at most one walker knocked down by a car that met them).
+
+### What was verified
+- `load`: PASS, 383 `DUMP` lines, exit 0 (after this checkout's models were imported: the first run printed
+  the missing-import errors earlier entries describe; `godot --headless --import` in this checkout mended it).
+- `roadwalk`: PASS. 16,495 walker-seconds over four places, 49.8 of them in a lane (0.3%: 46.6 s off their loop,
+  stepping back from an aside or round someone, 3.1 s fleeing, none on a loop); 93 meetings, 92 slowed, 18
+  honked, none did neither (44 more where the car turned off at a junction or the walker was clear first); 0
+  knocked down; 4 loops left out for the lanes.
+- It fails without the change. Before any of it: `cars` FAIL, 70 meetings, 0 honked, 1 slowed (on the first
+  run 12 meetings, 2 knocked down). With `--break=roadwalk`: FAIL on `lanes` and `cars` (0 honks, 5 drove past).
+- The check was mended twice on the way, each from its own lines: its first "why" sums rounded every step's
+  share to nothing; and the cars' first verdict counted a car turning at a junction, whose nose swept over a
+  walker on the corner, as a meeting (7 to 9 m off its line by the end), which is now left out unless it came by
+  them close.
+- `traffic`, `walkabout`, `dodge` (0), `footways`: PASS, on the change before it was rebased. After the rebase
+  (Iteration 412's walking into people had brought a `_aside_left` of its own; a car's step aside now uses
+  theirs, `_aside_dir` at the bumps file's `aside_speed`, for 1.2 s): `load` PASS (383, exit 0), `roadwalk` PASS
+  (16,501 walker-seconds, 28.5 in a lane, 0.2%, none on a loop; 103 meetings, 102 slowed, 21 honked, none did
+  neither; 0 knocked down; 3 loops left out), `bumps` PASS. The first run after the rebase found the clash as a
+  parse error in `core/npc.gd` and hung on it (main.gd never loaded, so the game never quit): mended before
+  the run that passed.
+
+### What was not verified
+- **The `cars` verdict is looser than it looks against the old code**: with the guards off, 38 of 43 meetings
+  still count as slowed (slow cars on Stanehollow's streets are under 5 m/s anyway, and the old dead-ahead ray
+  stops for some). It fails, but on 5 meetings, not on most.
+- What a guest sees and hears: the horn is the shared `horn` the host sets, as for a held-up car before; not
+  run with a guest. No windowed run: how a step aside looks, and whether the horn is too often, were not seen
+  or heard. The town's walkers on Stanehollow's footways still walk 0.3 to 2.1 m past the lanes' edge (the
+  footway's 1.2 m and each walker's own line of up to 0.9 m either side): at the edge, not single file.
+- The costs: each walker asks `in_lanes` once or twice a step, and each traffic car looks at every person each
+  step; not timed apart (the `walkabout` check's numbers are below).
+- Walkers at a crossing are let across anywhere within 4 m past a junction's widest arm; nobody "looks first":
+  traffic slows for them instead.
+
+### Backlog
+- Single file at a lane's edge, and walkers at the edge passing one another on the verge side.
+- A walker who crosses at a junction could wait for a gap in traffic first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

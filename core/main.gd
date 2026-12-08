@@ -946,6 +946,10 @@ func _ready() -> void:
 			var land_tool: Node = load("res://tools/land.gd").new()
 			add_child(land_tool)
 			land_tool.run(self)
+		elif arg == "--roadwalk":        # check: people keep out of the driving lanes, traffic slows or honks for them, on region.json (tools/road_walk.gd; item 213), then quit
+			var road_walk_tool: Node = load("res://tools/road_walk.gd").new()
+			add_child(road_walk_tool)
+			road_walk_tool.run(self)
 		elif arg == "--footways":        # development tool: people keep off motorways and ramps, on region.json (tools/foot_ways.gd; with --map=base:region), then quit
 			var foot_tool: Node = load("res://tools/foot_ways.gd").new()
 			add_child(foot_tool)

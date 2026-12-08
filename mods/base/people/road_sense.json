@@ -1,0 +1,18 @@
+{
+  "about": "People on foot and the traffic (item 213; walaby, playing, 2026-12-07: \"people need to stop walking in the road ... It should honk\"). Walkers keep out of a road's driving lanes except where roads meet (core/city.gd in_lanes; core/npc.gd), and a pavement loop that runs along the lanes is not handed out. A traffic car that finds somebody on its line ahead slows, sounds its horn for one in the lanes, and asks them to step aside (mods/base/scripts/ambient.gd, _walker_ahead). A later mod's 'road_sense' keys replace these.",
+  "road_sense": {
+    "lane_loop_most": 6.0,
+    "look_least": 26.0,
+    "look_secs": 2.5,
+    "margin": 1.0,
+    "beside": 1.2,
+    "pass_speed": 4.0,
+    "slow_plan": 2.0,
+    "stop_short": 4.0,
+    "honk_within": 28.0,
+    "honk_secs": [0.35, 0.7],
+    "aside_within": 22.0,
+    "aside_secs": 1.2
+  },
+  "note": "lane_loop_most: metres of a pavement loop's side that may lie in a road's lanes before the loop is left out (a loop crossing a lane is a crossing; one running along it is walking in the road). look_least, look_secs: metres ahead a traffic car looks for people on its line, at least, or this many seconds at its speed; margin: metres beyond its half width that count as in front of it; beside: metres past that which count as beside its line (it passes them at pass_speed: somebody at the edge of a lane with no pavement). pass_speed: m/s it passes somebody at (a car never slows below it for one who is beside its line, and stops short, stop_short metres off, for one who is in front of it); slow_plan: how hard it plans to slow for them, in m/s each second. honk_within: metres ahead at which it sounds its horn, once, for somebody standing in its lanes (the rule 'Traffic horns'), honk_secs how long. aside_within: metres ahead at which it asks them to step out of its way, which they do a few quick steps for aside_secs seconds, to its right (one already beside its line walks on)."
+}

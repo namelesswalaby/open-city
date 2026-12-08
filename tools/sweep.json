@@ -236,6 +236,7 @@
     {"name": "train_apart", "args": ["--host", "--trainapart", "--map=base:region"], "pass": "^TRAIN_APART: PASS", "secs": 300, "godot": ["--fixed-fps", "60"], "break": ["--trainapart-break=round"]},
     {"name": "quarry_ride", "args": ["--host", "--quarryride", "--map=base:region", "--lag=150"], "guest": ["--quarryride", "--map=base:region", "--lag=150"], "pass": "^QUARRY_RIDE: PASS", "secs": 300, "weight": 2, "break": ["--quarryride-break=join"]},
     {"name": "boards", "args": ["--host", "--boards", "--map=base:region"], "pass": "^BOARDS: PASS", "secs": 240, "break": ["--boards-break=float"]},
+    {"name": "roadwalk", "godot": ["--fixed-fps", "60"], "args": ["--host", "--roadwalk", "--map=base:region"], "pass": "^ROADWALK: PASS", "weight": 2, "secs": 600, "break": ["--roadwalk-unguarded"]},
     {"name": "footways", "godot": ["--fixed-fps", "60"], "args": ["--host", "--footways", "--map=base:region"], "pass": "^FOOTWAYS: PASS", "weight": 2, "secs": 420, "break": ["--footways-unguarded"]},
     {"name": "bodies", "args": ["--host", "--bodies", "--map=base:region"], "pass": "^BODIES: PASS", "weight": 2, "break": ["--bodies-share=0.02"]},
     {"name": "standing", "args": ["--host", "--standing", "--map=base:region"], "pass": "^STANDING: PASS", "weight": 2, "secs": 360, "alone": true},

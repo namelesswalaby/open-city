@@ -845,6 +845,31 @@ func _drive(main: Node, delta: float) -> void:
 			want = minf(want, corner)
 		if room < INF:                    # no faster than leaves room to stop 2.5 m behind the car ahead
 			want = minf(want, leader["node"].linear_velocity.length() + sqrt(2.0 * SLOWING * maxf(0.0, room - 2.5)))
+		# Somebody on foot on its line ahead (item 213; mods/base/people/road_sense.json): slower,
+		# down to a walking pace beside them and to a stand short of one in front of it; a short
+		# horn, once, for one standing in its lanes; and they are asked to step out of its way.
+		var foot: Array = _walker_ahead(v, speed) if city.lane_guard else []
+		if not foot.is_empty():
+			var sense := _road_sense()
+			var person: Node = foot[0]
+			var pid: int = person.get_instance_id()
+			var gap: float = foot[1]
+			var floor_speed: float = float(sense["pass_speed"]) if foot[2] else 0.0
+			want = minf(want, floor_speed + sqrt(2.0 * float(sense["slow_plan"]) * maxf(0.0, gap - float(sense["stop_short"]))))
+			if int(c.get("slowed_for", 0)) != pid:
+				c["slowed_for"] = pid
+				stats["walker_slowed"] = int(stats.get("walker_slowed", 0)) + 1
+			if gap < float(sense["honk_within"]) and int(c.get("honked_for", 0)) != pid and city.in_lanes(person.global_position + Vector3.DOWN * 0.95) \
+					and bool(Rules.get_value("base:traffic_horns", true)):
+				c["honked_for"] = pid
+				var hs: Array = sense["honk_secs"]
+				v.honk_for(randf_range(float(hs[0]), float(hs[1])))
+				stats["honks"] += 1
+				stats["walker_honks"] = int(stats.get("walker_honks", 0)) + 1
+			if not foot[2] and gap < float(sense["aside_within"]) and person.has_method("step_aside"):
+				# (one in front of it steps to its right, the near verge of its own side; one already
+				# beside its line is left to walk on: sent "away from the car" they could cross its nose)
+				person.step_aside(_right((v.global_basis.z * Vector3(1, 0, 1)).normalized()), float(sense["aside_secs"]))
 		if stop_for < INF and not c.get("stopping", false):
 			c["stop_from"] = "%.1f m from the line at %.1f m/s on %s" % [stop_for, speed, shows]
 		c["stopping"] = stop_for < INF
@@ -1397,6 +1422,50 @@ func _nearest(at: Vector3, anchors: Array) -> float:
 	var best := INF
 	for a in anchors:
 		best = minf(best, a.distance_to(at))
+	return best
+
+
+## The road sense file (mods/*/people/*.json "road_sense", a later one's keys over an earlier's), read once.
+var _sense = null
+func _road_sense() -> Dictionary:
+	if _sense == null:
+		_sense = {"lane_loop_most": 6.0, "look_least": 26.0, "look_secs": 2.5, "margin": 1.0, "pass_speed": 4.0, "slow_plan": 2.0,
+				"stop_short": 4.0, "honk_within": 28.0, "honk_secs": [0.35, 0.7], "aside_within": 22.0, "aside_secs": 1.2, "beside": 1.2}
+		for file in Mods.data("people").values():
+			if file is Dictionary and file.get("road_sense") is Dictionary:
+				_sense.merge(file["road_sense"], true)
+	return _sense
+
+
+## The nearest person on foot on this traffic car's line ahead (item 213): [them, metres from its
+## nose to them, beside its line (true) or in front of it (false)], or [] if nobody is. In front of
+## it is within its half width and road_sense's "margin" of its line, beside it "beside" metres more,
+## out to "look_least" metres or "look_secs" at its speed.
+func _walker_ahead(v: Node3D, speed: float) -> Array:
+	var sense := _road_sense()
+	var fwd: Vector3 = (v.global_basis.z * Vector3(1, 0, 1)).normalized()
+	var half_len: float = v.body_size.z * 0.5 if v.get("body_size") is Vector3 else 2.2
+	var half_w: float = v.body_size.x * 0.5 if v.get("body_size") is Vector3 else 0.9
+	var look: float = maxf(float(sense["look_least"]), speed * float(sense["look_secs"]))
+	var wide: float = half_w + float(sense["margin"]) + float(sense["beside"])
+	var best: Array = []
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.get("dead") == true or n.get("aboard") not in [null, ""]:
+			continue
+		if n.get("knocked") != null and float(n.knocked) > 0.0:
+			continue
+		var r: Vector3 = n.global_position - v.global_position
+		if absf(r.y) > 2.5:
+			continue
+		var along: float = r.dot(fwd)
+		if along <= half_len - 0.5 or along > half_len + look:
+			continue
+		var side: float = ((r - fwd * along) * Vector3(1, 0, 1)).length()
+		if side >= wide:
+			continue
+		var gap: float = along - half_len
+		if best.is_empty() or gap < float(best[1]):
+			best = [n, gap, side >= half_w + float(sense["margin"])]
 	return best
 
 

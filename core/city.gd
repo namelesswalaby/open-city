@@ -186,6 +186,7 @@ var lo := Vector2i.ZERO          # the map reaches from this square...
 var hi := Vector2i.ZERO          # ...to this one: its "extent", and every listed block
 var _up: Dictionary = {}         # Vector2i -> true: every square with something built or half built on it. refresh() looks at these and at what is near a player, never at the whole map.
 var foot_guard := true           # false: no_foot() says no everywhere (only for tools/foot_ways.gd to show its check can fail)
+var lane_guard := true           # false: people walk the lanes and traffic neither slows nor honks for them (item 213; only for tools/road_walk.gd to show its check can fail)
 var districts: RefCounted        # which district each square is in, and the look its ways wear there (core/districts.gd; the map's "districts", mods/*/districts/)
 var _tick := 0.0
 var _to_wake: Array = []         # cells waiting to be brought to life, nearest first (refresh() makes the lists)
@@ -1083,6 +1084,22 @@ func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
 		out.append(loop)
 	if out.is_empty() and cell["block"].get("pavement_ring", true) == false and _footway_kinds().has(str(cell.get("block_id", ""))):
 		out.append_array(_footways(k, o))
+	# (a loop with a side that runs along a road's lanes is walking in the road, item 213: left
+	# out, and a block left with none is walked beside its roads instead)
+	if lane_guard and not out.is_empty():
+		var most := _lane_loop_most()
+		var kept: Array = out.filter(func(loop: Array) -> bool:
+			for i in loop.size():
+				if loop.size() == 2 and i == 1:
+					break
+				if lanes_between(loop[i], loop[(i + 1) % loop.size()], most):
+					return false
+			return true)
+		if kept.size() < out.size():
+			lane_loops_dropped += out.size() - kept.size()
+			if kept.is_empty():
+				kept = _footways(k, o)
+		out = kept
 	if ways == null or _foot_bands(k).is_empty():
 		return out
 	return out.filter(func(loop: Array) -> bool:
@@ -2746,6 +2763,92 @@ func _foot_bands(k: Vector2i) -> Array:
 					out.append([Vector2(line[0].x, line[0].z), Vector2(line[1].x, line[1].z), float(st["width"]) * 0.5 + FOOT_ROOM, line[0].y, line[1].y, bool(st["deck"])])
 	cell["foot_ways"] = out
 	return out
+
+
+## Is a place in the world (a person's feet) in a road's driving lanes (item 213)? Within a way's
+## or a street's lanes, LANE_IN inside their edge, at its height (FOOT_HEIGHT), and not where
+## roads meet: a junction, out to its widest arm's half width and JUNCTION_ROOM, is where people
+## cross. People on foot keep out of the lanes otherwise (core/npc.gd, _keep_off; pavement loops
+## that run along them are not handed out, _foot_loops); tools/road_walk.gd measures it.
+const LANE_IN := 0.4
+const JUNCTION_ROOM := 4.0
+var _lane_cache := {}              # cell -> {"bands": [[a, b, reach, height a, height b, deck]], "junctions": [[point, radius]]}
+
+var lane_loops_dropped := 0        # pavement loops left out for running along a road's lanes (for the tests)
+var _loop_most = null
+
+func _lane_loop_most() -> float:
+	if _loop_most == null:
+		_loop_most = 6.0
+		for file in Mods.data("people").values():
+			if file is Dictionary and file.get("road_sense") is Dictionary and file["road_sense"].has("lane_loop_most"):
+				_loop_most = float(file["road_sense"]["lane_loop_most"])
+	return _loop_most
+
+
+func in_lanes(p: Vector3) -> bool:
+	var lb: Dictionary = _lane_bands(cell_of(p))
+	var q := Vector2(p.x, p.z)
+	for j: Array in lb["junctions"]:
+		if q.distance_to(j[0]) < j[1]:
+			return false
+	for band: Array in lb["bands"]:
+		var a: Vector2 = band[0]
+		var b: Vector2 = band[1]
+		var c := Geometry2D.get_closest_point_to_segment(q, a, b)
+		if q.distance_to(c) >= band[2]:
+			continue
+		var t := 0.0 if a.distance_squared_to(b) < 0.0001 else a.distance_to(c) / a.distance_to(b)
+		var road: float = lerpf(band[3], band[4], t) if band[5] else height(c.x, c.y)
+		if absf(p.y - road) < FOOT_HEIGHT:
+			return true
+	return false
+
+
+## Is the walk from a to b in a road's lanes for more than `most` metres all told (looked at every metre)?
+func lanes_between(a: Vector3, b: Vector3, most: float) -> bool:
+	var n := maxi(1, ceili(a.distance_to(b)))
+	var step := a.distance_to(b) / n
+	var inside := 0.0
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		if in_lanes(Vector3(p.x, height(p.x, p.z), p.z)):
+			inside += step
+			if inside > most:
+				return true
+	return false
+
+
+func _lane_bands(k: Vector2i) -> Dictionary:
+	if _lane_cache.has(k):
+		return _lane_cache[k]
+	var bands: Array = []
+	var junctions: Array = []
+	if ways != null:
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
+					var line: PackedVector3Array = st["line"]
+					bands.append([Vector2(line[0].x, line[0].z), Vector2(line[1].x, line[1].z), float(st["width"]) * 0.5 - LANE_IN, line[0].y, line[1].y, bool(st["deck"])])
+	var o := origin(k)
+	var reach := cell_size * 1.6
+	for j: Vector2i in roads:
+		var fj := corner_flat(j)
+		if absf(fj.x - o.x) > reach or absf(fj.y - o.z) > reach:
+			continue
+		var out_arms: Array = arms(j)
+		var widest := 0.0
+		for n: Vector2i in out_arms:
+			var w = way_of(j, n)
+			var half: float = float(w["width"]) * 0.5 if w != null else ROAD_HALF
+			widest = maxf(widest, half)
+			if w == null:          # a street of the squares (a way's own strips are above; a two-way street is listed from both ends)
+				bands.append([fj, corner_flat(n), half - LANE_IN, 0.0, 0.0, false])
+		if out_arms.size() != 2:
+			junctions.append([fj, widest + JUNCTION_ROOM])
+	var got := {"bands": bands, "junctions": junctions}
+	_lane_cache[k] = got
+	return got
 
 
 ## The nearest place off the no-foot way a place is on (a metre past its reach, flat), or
