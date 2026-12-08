@@ -1,4 +1,4 @@
-Written 2026-12-08 04:20 by `tools/manage.py` from `origin/main` (b364157), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 04:21 by `tools/manage.py` from `origin/main` (de64a60), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 04:20 by `tools/manage.py` from `origin/main` (b364157), the 
 
 ### Can you play on the PC now?
 
-- **Yes**: PC is idle; PC 2 is idle (nothing in a window; a session that wants the game waits for yours) (since 20:04)
+- **Maybe**: PC runs Bea on item 221, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -20,29 +20,29 @@ Written 2026-12-08 04:20 by `tools/manage.py` from `origin/main` (b364157), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Ada · An economy: where money comes from and where it goes (walaby, 2026-12-07 22:19: "we do need to make ... · since 04:21
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · hold: BUDGET: hold, spread over the day: 4.0% spent of the 3.4% allowed by 04:15 (13.1% for the whole day) (no try ...
+- **PC** · Bea · Building codes by era, with grandfathered older buildings (design only) · since 04:21
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: idle 2 min · idle since 04:17 (its last session ended)
-- **Mac 2**: **idle 347 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 253 min** · idle since 00:06 (its last session ended)
-- **Mac 4**: **idle 221 min** · idle since 00:38 (its last session ended)
-- **Mac 5**: **idle 239 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: busy · idle since 04:19 (its last session ended)
-- **PC**: busy · ? (heartbeat 04:15)
-- **PC 2**: **idle 496 min** · idle since 20:04 (heartbeat 04:13)
+- **Mac**: busy · in hand: An economy: where money comes from and where it goes ...
+- **Mac 2**: **idle 348 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 254 min** · idle since 00:06 (its last session ended)
+- **Mac 4**: **idle 222 min** · idle since 00:38 (its last session ended)
+- **Mac 5**: **idle 240 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: idle 1 min · idle since 04:19 (its last session ended)
+- **PC**: busy · in hand: Building codes by era, with grandfathered older buildings ...
+- **PC 2**: **idle 497 min** · idle since 20:04 (heartbeat 04:13)
 
 **Next for the Mac:** [ada] An economy: where money comes from and where it goes (walaby, 2026-12-07 2 · [ada] Seven stars: local, state, federal, the military, and planetary police (wa · [bea] Footsteps sound "a little weird", and the dog is very loud (a playtester,  · [bea] Shops have nobody in them, and the till and the goods do nothing (a playte
 
-**Next for the PC:** [bea high] Design only, build nothing: building codes by era, with grandfathered · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5 · [bea] Study: read what the recordings give (the PC's watcher, 2026-12-08 02:02, 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -66,7 +66,8 @@ Written 2026-12-08 04:20 by `tools/manage.py` from `origin/main` (b364157), the 
 
 ## In hand
 
-- Nothing in hand.
+- PC · item 221: Building codes by era, with grandfathered older buildings (d · since 04:22
+- Mac · item 251: An economy: where money comes from and where it goes (walaby · since 04:21
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -299,24 +300,24 @@ Written 2026-12-08 04:20 by `tools/manage.py` from `origin/main` (b364157), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 04:19", "rate": 0.0574, "share": 13.11, "source": "measured from 187 readings", "spent": 3.0, "usd_today": 69.01, "week": 28.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 03:41", "rate": 0.1681, "share": 17.75, "source": "measured from 4 readings", "spent": 1.0, "usd_today": 9.93, "week": 3.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:19)
+## Process (today since 00:00, measured to the newest commit, 04:20)
 
-- **Mac**: 51 min idle with an item it may take in the queue, of 260 min watched (longest 35 min, from 02:56)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 260 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 260 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 260 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 260 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 77 min idle with an item it may take in the queue, of 260 min watched (longest 43 min, from 02:48)
+- **Mac**: 52 min idle with an item it may take in the queue, of 261 min watched (longest 35 min, from 02:56)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 261 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 77 min idle with an item it may take in the queue, of 261 min watched (longest 43 min, from 02:48)
 
 Items unclaimed over 10 minutes after they were queued: 43 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (9; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 264 min unclaimed, **260 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 264 min unclaimed, **260 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 264 min unclaimed, **261 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 264 min unclaimed, **261 min of them next for a free slot**
 - Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, taken 04:19, 138 min unclaimed, **43 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
 - PC 222. The city's history, street by street: who built each neighbourhood, wh (slot 1): queued 23:55, taken 03:44, 228 min unclaimed, **28 min of them next for a free slot**
+- PC 221. Design only, build nothing: building codes by era, with grandfathered  (slot 1): queued 23:55, still waiting, 264 min unclaimed, **27 min of them next for a free slot**
 - Mac 257. The bus hits cars, and `--bus-break=air` does not make its check fail (slot 6): queued 01:15, taken 02:28, 72 min unclaimed, **27 min of them next for a free slot**
-- PC 221. Design only, build nothing: building codes by era, with grandfathered  (slot 1): queued 23:55, still waiting, 264 min unclaimed, **26 min of them next for a free slot**
 - PC 232. Check Windows 152 (2026-12-08 01: 17): the motorway's guard rails are  (slot 1): queued 01:20, taken 01:43, 23 min unclaimed, **23 min of them next for a free slot**
 - PC 235. Check Windows 151 (2026-12-08 00: 34): the platforms meet the trains,  (slot 1): queued 00:37, taken 01:54, 77 min unclaimed, **13 min of them next for a free slot**
 
