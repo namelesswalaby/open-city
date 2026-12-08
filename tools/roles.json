@@ -4,6 +4,7 @@
   "budget": {
     "_": "The plan's weekly limits, read by tools/manage.py (walaby, 2026-12-06: dispatch the team within the plan). Each limit's remaining percent, less the reserve, is spread evenly over the days left to the reset; a day's unspent share is carried to the next. guess_pct_per_usd is percent of a limit per dollar of list price, a GUESS used until rate_min_readings readings that move by rate_min_span_pct exist in .test/plan.csv; 'fable' counts only Fable's dollars against Fable's own limit. The guess: 5% at 01:32 with $1.32 logged, still 5% at 02:12 with about $11 logged, so under 0.1% a dollar; Fable's limit is taken as smaller.",
     "reset_utc": "2026-12-13T03:59:00Z",
+    "week_start": "2026-12-07 13:00",
     "period_days": 7,
     "reserve_pct": 10,
     "guess_pct_per_usd": {"all": 0.1, "fable": 0.25},

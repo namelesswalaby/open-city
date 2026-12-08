@@ -641,6 +641,8 @@ def budget(now, rows, readings):
     """The day's figures for each limit: week %, today's share and spend (percent), the rate and its source."""
     reset = reset_after(now)
     week0 = reset - dt.timedelta(days=float(BUDGET.get("period_days", 7)))
+    if BUDGET.get("week_start"):   # a limit that started over mid-week (2026-12-07 13:00: 99% to 3%): nothing before it counts
+        week0 = max(week0, dt.datetime.strptime(BUDGET["week_start"], NOW_FMT))
     day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
     reserve = float(BUDGET.get("reserve_pct", 10))
     guess = BUDGET.get("guess_pct_per_usd", {"all": 0.1, "fable": 0.25})
@@ -1853,6 +1855,7 @@ def process_data(git, now, day0):
 def selftest():
     import tempfile
     bad = []
+    BUDGET.pop("week_start", None)   # the checks are of the rules, whatever this week's roles.json says
 
     def check(name, ok):
         if not ok:
@@ -1999,6 +2002,10 @@ def selftest():
     yday = budget(dt.datetime(2026, 12, 7, 0, 30), rows, [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])
     check("an unspent share is carried: tomorrow's share grows when today's is not used", yday["all"]["share"] > 0 and budget(dt.datetime(2026, 12, 7, 0, 30), [], [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])["all"]["share"] > b["all"]["share"])
 
+    BUDGET["week_start"] = "2026-12-07 13:00"
+    mid = budget(dt.datetime(2026, 12, 7, 21, 0), [], [(dt.datetime(2026, 12, 7, 11, 0), 99.0, 9.0), (dt.datetime(2026, 12, 7, 13, 30), 3.0, 2.0), (dt.datetime(2026, 12, 7, 20, 30), 23.0, 2.0)])
+    check("a limit that started over mid-week: the readings before it do not count, today's spend is from the restart", abs(mid["all"]["spent"] - 20.0) < 0.5 and mid["all"]["week"] == 23.0)
+    del BUDGET["week_start"]
     def status(a_spent, a_share, f_spent, f_share, day="2026-12-06", week=50.0):
         return "<!-- budget %s -->" % json.dumps({"day": day, "all": {"spent": a_spent, "share": a_share, "week": week}, "fable": {"spent": f_spent, "share": f_share}})
     BUDGET.pop("off", None)   # the checks below are of the gate itself, whatever roles.json says today

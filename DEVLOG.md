@@ -51635,6 +51635,41 @@ Unchanged, but for item 229: the nose-stand mended and the runabout's cost measu
 physics step of about 90 ms some 30 s after arriving (for item 160 or a new item), and the runabout's
 look (the PC).
 
+## Iteration 433 (2026-12-07 21:12): the budget counted last week's readings, because the limit started over at 13:00 on a Monday
+
+*Written by Claudia, on the Mac.*
+
+The plan's weekly limit went from 99% to 3% at about 13:00 today, though its reset is Saturday 22:59 (it
+still is: the app says the next is 2026-12-12 22:59). `tools/manage.py` counts the week back from the reset,
+so it took Sunday's and this morning's readings (70% to 99%) as this week's: today's start came out at
+about 71%, the spend today at **0.0%**, the rate at 0.0008% a dollar, and today's share at 3.9%. Once the
+pacing goal (Iteration 416) was met, the gate would never have held anybody. Found when walaby asked what
+the plan for the budget is between now and Saturday.
+
+### What changed
+
+- `tools/manage.py`, `budget`: a `week_start` in `roles.json`'s budget moves the week's start later; nothing
+  before it counts. It does nothing once a later week begins (the reset less the period is later then).
+  The selftest takes it out before its own checks, and one check more.
+- `tools/roles.json`: `"week_start": "2026-12-07 13:00"`.
+
+### Verified
+
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`.
+- Shown to fail: with the line that applies `week_start` taken out, `MANAGE: FAIL: a limit that started over
+  mid-week: the readings before it do not count ...`; put back, `PASS`.
+- Today's figures from the real files: week 23%, rate 0.045% a dollar measured from 126 readings, today's
+  share 15.1% (the rest of the week, less the 10% reserve, over 5.96 days), spent today 23%: so once the
+  goal's last three items land, builders wait until midnight; tomorrow's share is about 13%.
+
+### Not verified
+
+- The moment the gate first holds a builder (after items 218 to 220 land).
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
