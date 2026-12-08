@@ -1,4 +1,4 @@
-Written 2026-12-08 00:01 by `tools/manage.py` from `origin/main` (2793c33), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 00:03 by `tools/manage.py` from `origin/main` (d3ea7f4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-08 00:01 by `tools/manage.py` from `origin/main` (2793c33), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 23:56
-- **Mac 2**: **idle 88 min** · idle since 22:32 (its last session ended)
+- **Mac 2**: **idle 90 min** · idle since 22:32 (its last session ended)
 - **Mac 3**: busy · in hand: The Discord kit: every channel and its text, for walaby to ...
 - **Mac 4**: busy · in hand: pool P101: The game on a slow machine (the seed, 22:17). ...
 - **Mac 5**: busy · in hand: A gentle kerb blew the van up (a playtester, clip 13:09: ...
 - **Mac 6**: busy · in hand: The sweep reads a guest's failed check as a pass, and the ...
 - **PC**: busy · in hand: platform edge close to the metro cars; South Ditch's island ...
-- **PC 2**: **idle 237 min** · idle since 20:04 (heartbeat 23:55)
+- **PC 2**: **idle 239 min** · idle since 20:04 (heartbeat 23:55)
 
 **Next for the Mac:** [vera] Check Iteration 369 (2026-12-07 14: 53): stepping over small things: kerb · [vera] Check Iteration 362 (2026-12-07 14: 12): a bus: a service on the streets, · [vera] Check Iteration 351 (2026-12-07 12: 16): gore and ragdolls in the places  · [vera] Check Iteration 323 (2026-12-07 08: 45): every weapon, one table: three g
 
@@ -75,6 +75,7 @@ Written 2026-12-08 00:01 by `tools/manage.py` from `origin/main` (2793c33), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 00:02 · Iteration 445: the Discord kit: every channel and its text · the Mac (builder, the sweep covers it)
 - 22:52 · Iteration 444 (2026-12-07 22:52): a queue item edited while its session ran is still taken · the Mac (builder, the sweep covers it)
 - 22:36 · Iteration 443 (2026-12-07 22:35): Stanehollow's people walk on its stone flags, not on the · the Mac (builder) · Vera: PASS
 - 22:32 · Iteration 442 (2026-12-07 22:31): more drivers on the roads for a traveller: cars put on a · the Mac (builder) · Vera: PASS
@@ -320,37 +321,37 @@ Written 2026-12-08 00:01 by `tools/manage.py` from `origin/main` (2793c33), the 
 
 ## Cost today (list price)
 
-- Nothing yet.
-- In all: $0.00, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $0.45
+- In all: $0.45, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 25.0% used (last reading 2026-12-07 23:55); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.058% a dollar, measured from 155 readings.
+- Weekly, all models: about 26.0% used (last reading 2026-12-08 00:02); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 1.0% ($0.45); rate 0.058% a dollar, measured from 156 readings.
 - Weekly, Fable: about 2.0% used (last reading 2026-12-07 21:09); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-07 23:55", "rate": 0.0577, "share": 13.11, "source": "measured from 155 readings", "spent": 0.0, "usd_today": 0, "week": 25.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 00:02", "rate": 0.0577, "share": 13.11, "source": "measured from 156 readings", "spent": 1.0, "usd_today": 0.45, "week": 26.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:00)
+## Process (today since 00:00, measured to the newest commit, 00:02)
 
-- **Mac**: 0 min idle with an item it may take in the queue, of 1 min watched
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
+- **Mac**: 0 min idle with an item it may take in the queue, of 3 min watched
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 3 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 3 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 3 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 1 min idle with an item it may take in the queue, of 3 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 3 min watched (longest 2 min, from 00:00)
 
 Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (1 of 1 builder and architect sessions on the Mac):
 
-- None.
+- Mac 3, 00:00-00:02, builder: The Discord kit: every channel and its text, for walaby to paste in
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.00 over 0 landed Iteration entries
+- The Mac: $0.45 over 1 landed Iteration entries: $0.45 each, of which builders and architects $0.45 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
