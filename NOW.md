@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 267: In the helicopter the radio is louder than the helicopter: with it on, the helicopter cannot be hear ... · the files its item names · since 2026-12-08 08:22
 
 ## Queue for the Mac (Claudia), in order
 
@@ -154,7 +153,6 @@ about to rebuild the map"):
 
 
 
-267. [bea] (alongside) **In the helicopter the radio is louder than the helicopter: with it on, the helicopter cannot be heard at all** (walaby, 2026-12-08, flying: "the radio is louder than the helicopter while flying", then "right now I cant hear the helicopter at all with the radio on": first find whether the engine and rotor are still playing with the radio on (`core/car_sound.gd`, Iteration 438's engine switch and radio), a fault rather than a balance, and mend that before the mix; he is an audio engineer: use real terms, keep every level in data). Iteration 438 gave the helicopter a radio. Do: (1) measure, at the listener, the RMS (dBFS) of the rotor and turbine at hover and at full collective, and of the radio at its default volume, inside the helicopter, against the same in a car at cruise; (2) set the helicopter's mix so the rotor and turbine sit clearly over the radio: the radio's level in this vehicle, and/or ducking under the engine bus by its load, as numbers in the helicopter's file in `mods/base/` (not in a script), with the car's mix unchanged unless the measure shows it has the same fault; (3) a check that fails when, in the helicopter at hover, the radio is within a set number of dB of the rotor, and a break that shows it can fail. Report the levels before and after in dB.
 
 268. [bea] (alongside) **Cars leave the road into the metro cut, and the bus tips onto two wheels** (walaby's photos, read by the PC, 2026-12-08 08:30): at night by the cut, the bus tipped onto two wheels beside a police car and a sedan nose-to-tail on the cut's lip; at the tunnel mouth a green sedan hangs tilted in the air and another sits on the retaining wall's edge; and on the train the player lay face-down on the floor. Do: find how traffic leaves its lane at the cut (the lane's path, a car pushed off, a spawn over the edge) and keep it on the road; why the bus tipped (a car under it, its centre of mass, a kerb); and why the player lay face-down aboard (a fall or a ragdoll on a moving train). The PC is asked for a kerb or rail at the cut's edge (PC item 269); this item is traffic's side. A check for each, with a break.
 
