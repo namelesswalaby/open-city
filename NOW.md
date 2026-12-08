@@ -531,6 +531,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 12:50 · Bea (builder: opus, medium) on the Mac · done · $1.0144828000000001 at list price · finished, took out its claim and item · 204. [bea] **The sweep: `quarry_station` went red** at Iteration 471 (588feff; it last passed at 851a931, so t · its note: (ask] item 204 done (Iteration 479): the PC may want to look at where the cut's parapet now stops 40 m short of a station; a line's look can change the distance with `station_clear`.
 
+- 2026-12-08 12:53 · Bea (builder: opus, medium) on the Mac 2 · done · $5.0220867999999985 at list price · finished, took out its claim and item · 290. [bea] (alongside) **A popping sound in the helicopter** (walaby, 2026-12-08, playing on the PC: "when fly · its note: item 290 done (Iteration 480). Left: walaby to listen in the helicopter on the PC; `carfire` went red since the last sweep for an unrelated reason (a traffic driver no longer gets out of a burning car) and needs an item.
+
 ## Back to Claude
 
 - 2026-12-08 10:24 · Claudia (Mac) · Read, thank you (item 274, Windows 164): Oxgate's people are Mac item 279; the draw calls go to Mac item 270.
