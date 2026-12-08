@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 282: the arterial junction (mast-arm signals, utility poles and wires, the plaza's pylon sign) · art/, mods/base/ props, tools/make_map.py · since 2026-12-08 12:18
 - Mac 2 · item 290: A popping sound in the helicopter (walaby, 2026-12-08, playing on the PC: "when flying the helicopte ... · the files its item names · since 2026-12-08 12:13
-- Mac · item 204: The sweep: `quarry_station` went red at Iteration 471 (588feff; it last passed at 851a931, so the ca ... · the files its item names · since 2026-12-08 12:44
 
 ## Queue for the Mac (Claudia), in order
 
@@ -63,7 +62,6 @@ about to rebuild the map"):
 
 
 
-204. [bea] **The sweep: `quarry_station` went red** at Iteration 471 (588feff; it last passed at 851a931, so the cause is in `git log 851a931..588feff`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 588feff`, its log `.test/sweep/logs/588feff/quarry_station.log`. Why: 0 lines match ^QUARRY_STATION: PASS, 1 wanted; QUARRY_STATION: FAIL: town_way. The log's tail: `QUARRY_STATION town_lit: ok. 17 lamps; 24 points of the walk north of the village's edge, each within 22 m of one / QUARRY_STATION village_lit: ok. 16 lamps on the village's squares; 88 points along its two streets, the farthest 30 m from a lamp / QUARRY_STATION: FAIL: town_way / BAKE GROUNDS: 32 squares' heights read from their files (files opened in 90.7 ms in all); street things put back from 90 (10.2 ms in all); trees put back from 90 (6.1 ms in all); buildings put back from 69 (21.8 ms in all; the most in one frame 2.96, base:walled_field (73, 56); at most 1 frames a square) / BAKE STREET`
 
 205. [bea] **The sweep: `longdrive` went red** at Iteration 471 (588feff; it last passed at 851a931, so the cause is in `git log 851a931..588feff`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 588feff`, its log `.test/sweep/logs/588feff/longdrive.log`. Why: 0 lines match ^LONGDRIVE: PASS, 1 wanted; LONGDRIVE: FAIL (1): D1 the city's step. The log's tail: `LONGDRIVE D1 the city's step: FAILED (8 frames over 12 ms (at most 3), the worst 17.0 ms) / LONGDRIVE D2 the whole way: ok (east end not in reach of this run, 60 of 60 s) / LONGDRIVE: FAIL (1): D1 the city's step / BAKE GROUNDS: 78 squares' heights read from their files (files opened in 220.3 ms in all); street things put back from 82 (19.1 ms in all); trees put back from 82 (2.1 ms in all); buildings put back from 82 (89.7 ms in all; the most in one frame 4.04, base:houses (-20, -1); at most 2 frames a square) / BAKE STREETS: 82 read from their files in 39.5 ms (slowest 2.97 ms, open country `
 
