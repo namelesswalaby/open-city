@@ -116,7 +116,7 @@ class Job:
             self.gf.close()
         self.f.close()
         lines = open(self.path, encoding="utf-8", errors="replace").read().splitlines()[1:]   # not the "$ command" line
-        verdict, why = sweep.judge(self.c, lines, self.p.returncode, over)
+        verdict, why = sweep.judge(self.c, lines, self.p.returncode, over, sweep.read_guest(self.path[:-4] + ".guest.log") if self.g else None)
         if BREAK_SELF and verdict == "FAIL":
             verdict = "PASS"        # the selftest's fault: a failure reported as a pass
         return verdict, why, lines, round(time.time() - self.t0)

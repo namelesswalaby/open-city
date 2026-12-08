@@ -13,6 +13,7 @@ extends Node
 ##       (a node named "Station") and a gravel one marked with a "step" meta: walked across, each
 ##       gives its own steps and no other, about one a stride; run across, fewer a metre;
 ##   F4  dropped 1.5 m onto a floor: a landing step;
+##   F6  (host) no body in the built world has lost its surface to a name Godot made for it;
 ##   F5  (host, with a guest) the host's copy of the guest's body takes steps on the guest's wood
 ##       floor, from the position it is sent alone.
 ## The host ends FOOTSTEPS: PASS or FOOTSTEPS: FAIL (n); the guest FOOTSTEPS guest: PASS or FAIL (n).
@@ -66,12 +67,15 @@ func run(m: Node) -> void:
 	# F2: the city's ground (the host only: the guest's map is the same).
 	if not guest:
 		_city_ground()
+		_renamed_floors()
 
 	# F3, F4: floors in the air. Both machines build both rows, so each sees the other's body stand.
 	var kinds := [["wood", "step", "wood"], ["metal", "step", "metal"], ["stone", "", "stone"], ["tiles", "name", "Station"], ["gravel", "step", "gravel"]]
-	for at in [AT, AT + GUEST_OFF]:
+	# Each row its own names (item 255): two siblings both called "StationFloor" leave the second renamed by
+	# Godot ("@StaticBody3D@N"), without "Station", and the guest's tiles floor was stone on every run.
+	for row in 2:
 		for i in kinds.size():
-			_floor(at + Vector3(i * 8.0, 0, 0), kinds[i])
+			_floor(AT + GUEST_OFF * row + Vector3(i * 8.0, 0, 0), kinds[i], "Host" if row == 0 else "Guest")
 	await _wait(0.5)
 	var watching: bool = multiplayer.is_server() and args.has("--footsteps-guest")
 	if watching:
@@ -247,10 +251,38 @@ func _city_ground() -> void:
 		_say(false, "F2 fewer than three kinds of ground found on the map to tell apart")
 
 
+## F6 (item 255): core/footsteps.gd reads a floor's surface from its name, and Godot renames a node added
+## beside a sibling of the same name ("@StaticBody3D@12"), so a floor built in code could lose its mark and
+## fall to the fallback. Every body in the built world whose name Godot made, with no "step" meta and nothing
+## above it that names a surface, is listed: none is wanted.
+func _renamed_floors() -> void:
+	var fallback := str(Footsteps.conf().get("fallback", "stone"))
+	var lost: Array = []
+	var bodies := 0
+	if OS.get_cmdline_user_args().has("--footsteps-break=rename"):     # two floors of one name side by side: F6 must FAIL
+		for i in 2:
+			var twin := StaticBody3D.new()
+			twin.name = "Station"
+			main.add_child(twin)
+	var stack: Array = [main]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		if not (n is StaticBody3D):
+			continue
+		bodies += 1
+		if not str(n.name).begins_with("@"):
+			continue
+		if Footsteps.surface_of(main, n, (n as Node3D).global_position) == fallback and not n.has_meta("step"):
+			lost.append(str(n.get_path()).trim_prefix(str(main.get_path()) + "/"))
+	_say(lost.is_empty(), "F6 %d bodies in the built world; %d named by Godot and falling to %s%s" % [bodies, lost.size(), fallback,
+		"" if lost.is_empty() else ": " + ", ".join(lost.slice(0, 6))])
+
+
 ## A floor 6 m by 30: [surface, how it is marked ("step" a meta, "name" a node name, "" nothing), the mark].
-func _floor(at: Vector3, kind: Array) -> void:
+func _floor(at: Vector3, kind: Array, row: String) -> void:
 	var body := StaticBody3D.new()
-	body.name = str(kind[2]) + "Floor" if kind[1] == "name" else "TestFloor"
+	body.name = (str(kind[2]) + "Floor" if kind[1] == "name" else "TestFloor_" + str(kind[0])) + row
 	if kind[1] == "step":
 		body.set_meta("step", kind[2])
 	var shape := CollisionShape3D.new()
@@ -265,6 +297,8 @@ func _floor(at: Vector3, kind: Array) -> void:
 	body.add_child(mesh)
 	main.add_child(body)
 	body.global_position = at + Vector3(0, FLOOR - 0.5, 12)
+	if not str(body.name).ends_with(row):
+		_say(false, "F3 a test floor was renamed by Godot to %s: its name no longer marks it" % body.name)
 
 
 ## Walk (or run) north... along a floor from its near end for 3 s: {counts: steps by surface, far}.
@@ -312,11 +346,16 @@ func _watch_guest() -> void:
 		steps = n - was
 		if steps >= 3 and int(them.footsteps.counts.get("metal", 0)) >= 3:
 			break
-	_watched = true
-	_say(steps >= 3 and them != null and is_instance_valid(them) and int(them.footsteps.counts.get("metal", 0)) >= 3,
-		"F5 the host's copy of the guest's body: %d steps on wood, %d on metal (its counts %s)" % [steps,
-		int(them.footsteps.counts.get("metal", 0)) if them != null and is_instance_valid(them) else 0,
+	var metal: int = int(them.footsteps.counts.get("metal", 0)) if them != null and is_instance_valid(them) else 0
+	_say(steps >= 3 and metal >= 3,
+		"F5 the host's copy of the guest's body: %d steps on wood, %d on metal (its counts %s)" % [steps, metal,
 		them.footsteps.counts if them != null and is_instance_valid(them) else {}])
+	# Then wait for the guest to finish and leave (item 255): a host that quit here cut the guest off in the
+	# middle of its own F3, and its log ended "The multiplayer instance isn't currently active." with no summary.
+	while them != null and is_instance_valid(them) and not them.is_queued_for_deletion() and t < WATCH:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	_watched = true
 
 
 func _wait(secs: float) -> void:

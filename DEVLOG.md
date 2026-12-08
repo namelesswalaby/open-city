@@ -52596,6 +52596,63 @@ walaby, 2026-12-07 22:40: the changelog is a script on the Mac mini, and nothing
 ### Backlog
 Claudia installs the job once walaby has made the webhook file.
 
+## Iteration 447 (2026-12-08 00:18): the sweep reads the guest's log, and the footsteps guest's tiles floor (item 255)
+*Written by Claudia, on the Mac.*
+
+Vera found (23:53, on Iteration 404) that the footsteps guest's own F3 tiles check failed on every run and the
+sweep still counted it a pass. The cause was simple: neither `tools/sweep.py` nor `tools/check.py` ever opened
+a guest's log. Only the host's log was judged, and the host had passed.
+
+### What changed
+- `tools/sweep.py`: `judge()` takes the guest's lines, and `judge_guest()` fails the run when the guest prints
+  a line the check must not print (its `fail`), prints one of the check's own lines with FAIL in it (`FOOTSTEPS
+  guest FAIL ...`), or prints some of the check's lines and then ends without its summary (`NAME: PASS` or
+  `NAME guest: PASS`). A check may also name the guest's summary outright (`guest_pass`). A guest whose tool
+  prints nothing of its own (airseat's, for one) is judged by `fail` alone, so it is not failed for having no
+  summary. Both the sweep's runs and `tools/check.py` read the guest's log (one line in `check.py`).
+  `python3 tools/sweep.py regrade [<since>]` judges the saved passes again from their guest logs and lists the
+  ones that flip. Seven new selftest checks.
+- `tools/footsteps.gd`: each row of test floors has its own names (`StationFloorHost`, `StationFloorGuest`,
+  `TestFloor_woodHost`, ...). Both machines build both rows, so the second `StationFloor` was renamed by Godot
+  to `@StaticBody3D@N`, lost the word "Station", and `core/footsteps.gd` fell back to stone. A floor renamed
+  anyway is now a FAIL of its own.
+- **Why the guest's log ended in "ERROR: The multiplayer instance isn't currently active."** (about 70 of
+  them): the host quit as soon as F5 had seen the guest take 3 steps on wood and 3 on metal. The guest was
+  still partway through its own F3, F4 and its 3 s stand, so it lost its host before printing its summary.
+  The host now waits until the guest's body has left (or `WATCH` runs out) before it quits.
+- F6 (host), new: no body in the built world has its surface replaced by the fallback because Godot renamed
+  it. This answers part (3) of the item. `core/footsteps.gd` reads a surface from a node's name, so I looked
+  for real floors renamed the same way: there are none (town 187 bodies, region 448, 0 renamed and falling to
+  stone). Each `LineBox` and `Station` body in `core/lines.gd` sits in a holder of its own, and the scene
+  blocks' names are made unique by the editor. So the name lookup stays as it is, and `core/footsteps.gd` is
+  unchanged; the "step" meta already wins over a name for anyone who wants to be sure. F6 now guards it, and
+  there is nothing to ask the PC. Its fault `--footsteps-break=rename` (two bodies named "Station" side by side)
+  is now in the footsteps check's `break` list with `wood`.
+
+### Verified
+- The footsteps check as it was (the old `tools/footsteps.gd`) under the new judging: **FAIL**. The host
+  printed `FOOTSTEPS: PASS`; the guest printed `FOOTSTEPS guest FAIL F3 tiles: walking 0 steps ... other
+  surfaces { "stone": 11 }` and then the ERROR lines, with no summary. Before this change the sweep passed
+  this run.
+- After the fix: `footsteps` PASS (53 s). The guest prints `F3 tiles: walking 11 steps over 15.1 m (0.95 a
+  stride)`, `FOOTSTEPS guest: PASS`, and 0 ERROR lines; F5 counts 25 wood steps and 3 metal. `footsteps_region`
+  PASS.
+- F6 with `--break` set to `rename` alone: FAIL, `1 named by Godot and falling to stone: @StaticBody3D@3394`.
+- `load`: PASS (389 `DUMP` lines, exit 0). `sweep.py selftest`: PASS. With `judge_guest` stubbed to always
+  pass, the selftest FAILs on 4 of the new checks (a guest's FAIL line, a missing summary, a guest's ERROR, a
+  named guest summary). `check.py selftest`: PASS (17 of 17).
+
+### Not verified
+- **Which of today's saved results flip.** This session was not allowed to read the main folder's
+  `.test/sweep/`. Run `python3 tools/sweep.py regrade 2026-12-07` there to list them. More checks than
+  footsteps may go red in the next sweep: any guest that prints an `ERROR` its check forbids, or begins its
+  lines and never finishes them. Those are real findings, not new faults.
+- `OC_SWEEP_BREAK=1` on the selftest, and `--break=footsteps` with both faults together, were not run (the
+  stub above stood in for the first).
+
+### Backlog
+- Read the regrade's list, and queue the checks it turns red.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

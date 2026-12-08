@@ -9,7 +9,12 @@ require AI"). It is a script, not a model: it costs nothing.
   python3 tools/sweep.py run [<commit>] [--only=a,b] [--break=name] [--out=DIR] [--no-rerun]
                                        sweep one commit (default origin/main's newest build) now, whatever is saved
   python3 tools/sweep.py show [<commit>]  one line a check from a saved result (default the newest)
+  python3 tools/sweep.py regrade [<since>]  the saved passes (finished on or after <since>, e.g. 2026-12-07)
+                                       that their guest's whole log turns into a FAIL (item 255)
   python3 tools/sweep.py selftest      ends SWEEP: PASS or SWEEP: FAIL; OC_SWEEP_BREAK=1 shows it fails
+
+A check with a guest is judged on both logs: the guest fails it with a line the check must not print, a line of
+the check's own with FAIL in it, or, having begun the check's lines, no summary at the end (judge_guest).
 
 A build is a commit on origin/main whose subject starts "Iteration N" or "Windows N" (not NOW or STATUS). Each
 is checked out in .test/wt_sweep (one checkout, kept between sweeps, so Godot's import cache is kept), its
@@ -102,8 +107,8 @@ def command(c, wt, port, gd, broken=False):
     return host, guest
 
 
-def judge(c, lines, code, timed_out):
-    """PASS, FAIL or TIMEOUT, and why."""
+def judge(c, lines, code, timed_out, guest=None):
+    """PASS, FAIL or TIMEOUT, and why; `guest` the guest's log lines, when the check has a guest."""
     if timed_out:
         return "TIMEOUT", "over its %d s" % c["secs"]
     pat = re.compile(c["pass"])
@@ -118,7 +123,70 @@ def judge(c, lines, code, timed_out):
     if (n != want) if "count" in c else (n < want):
         last = [l for l in lines if re.search(r"\b(FAIL|PASS)\b", l)]
         return "FAIL", ("%d lines match %s, %d wanted" % (n, c["pass"], want)) + ("; " + last[-1][:160] if last else "")
+    if guest is not None:
+        return judge_guest(c, guest)
     return "PASS", ""
+
+
+def tool_name(c):
+    """The word a check's tool starts its lines with: FOOTSTEPS for a pass pattern '^FOOTSTEPS: PASS'."""
+    m = re.match(r"^\^?([A-Z][A-Z0-9_]*)", c.get("pass", ""))
+    return m.group(1) if m else None
+
+
+def judge_guest(c, lines):
+    """A guest's log (item 255: Vera found the guest's own F3 failing on every footsteps run, and the sweep never
+    looking at the guest's log). It fails the run when it prints a line the check must not print (its 'fail'),
+    a line of the check's own with FAIL in it (FOOTSTEPS guest FAIL ...), or, having begun the check's lines
+    (FOOTSTEPS guest ok ...), ends without its summary (NAME: PASS / NAME guest: PASS); a check may also name the
+    guest's summary itself ('guest_pass'). A guest whose tool prints nothing of its own is judged by 'fail' alone."""
+    if c.get("fail"):
+        bad = [l for l in lines if re.search(c["fail"], l)]
+        if bad:
+            return "FAIL", "the guest printed a line it must not print: " + bad[0][:150]
+    name = tool_name(c)
+    own = [l for l in lines if name and re.match(r"^%s\b" % name, l)]
+    failed = [l for l in own if re.search(r"\bFAIL\b", l)]
+    if failed:
+        return "FAIL", "the guest: " + failed[0][:160]
+    if c.get("guest_pass"):
+        if not any(re.search(c["guest_pass"], l) for l in lines):
+            return "FAIL", "the guest printed no line matching %s%s" % (c["guest_pass"], "; its last: " + lines[-1][:120] if lines else "")
+    elif own and not any(re.match(r"^%s( guest)?: PASS\b" % name, l) for l in own):
+        return "FAIL", "the guest began its %s lines but ended without its summary%s" % (name, "; its last: " + lines[-1][:120] if lines else "")
+    return "PASS", ""
+
+
+def read_guest(path):
+    """A guest's log lines, or None when it has none."""
+    try:
+        return open(path, encoding="utf-8", errors="replace").read().splitlines()
+    except OSError:
+        return None
+
+
+def regrade(out=None, since=""):
+    """The saved sweeps (finished on or after `since`) judged again with their guests' logs: the checks that flip.
+    A saved result keeps only its host's tail, so a check is judged again from its whole logs on disk."""
+    out = out or OUT
+    checks = {c["name"]: c for c in load_checks(os.path.join(HERE, "sweep.json"))}
+    flips = []
+    for r in results(out):
+        if r.get("finished", "") < since or r.get("broken"):
+            continue
+        for name, x in sorted(r.get("checks", {}).items()):
+            c = checks.get(name)
+            if not c or not c.get("guest") or x.get("verdict") != "PASS":
+                continue
+            d = os.path.join(out, "logs", r["commit"][:7])
+            g = os.path.join(d, "again", name + ".guest.log") if x.get("flaky") else os.path.join(d, name + ".guest.log")
+            lines = read_guest(g)
+            if lines is None:
+                continue
+            v, why = judge_guest(c, lines)
+            if v != "PASS":
+                flips.append((r["commit"][:7], r.get("finished", ""), name, why))
+    return flips
 
 
 # ---------------------------------------------------------------- the machine
@@ -192,7 +260,7 @@ class Run:
             self.gf.close()
         self.f.close()
         lines = open(self.path, encoding="utf-8", errors="replace").read().splitlines()
-        verdict, why = judge(self.c, lines, self.p.returncode, over)
+        verdict, why = judge(self.c, lines, self.p.returncode, over, read_guest(self.gpath) if self.g else None)
         return {"verdict": verdict, "why": why, "seconds": round(time.time() - self.t0), "tail": lines[-TAIL:], "log": os.path.relpath(self.path, ROOT)}
 
 
@@ -497,6 +565,16 @@ def selftest():
     check("a PASS line passes", judge(c, ["a", "X: PASS (3 verdicts)"], 0, False)[0] == "PASS")
     check("no PASS line fails", judge(c, ["X: FAIL (2 of 3)"], 0, False)[0] == "FAIL")
     check("a time-out is a TIMEOUT", judge(c, ["X: PASS"], -9, True)[0] == "TIMEOUT")
+    # the guest's log (item 255)
+    fs = {"name": "footsteps", "pass": "^FOOTSTEPS: PASS", "fail": "ERROR|Parse Error", "secs": 10}
+    host = ["FOOTSTEPS ok F3 wood", "FOOTSTEPS: PASS"]
+    check("a guest's FAIL line fails the run", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "FOOTSTEPS guest FAIL F3 tiles: walking 0 steps", "FOOTSTEPS guest: PASS"])[0] == "FAIL")
+    check("a guest that ends without its summary fails the run", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "FOOTSTEPS guest ok F3 wood"])[0] == "FAIL")
+    check("a guest's ERROR line fails the run", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "ERROR: The multiplayer instance isn't currently active.", "FOOTSTEPS guest: PASS"])[0] == "FAIL")
+    check("a guest with its summary passes", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "FOOTSTEPS guest: PASS"]) == ("PASS", ""))
+    check("a guest that prints nothing of its own passes, and no guest at all", judge(fs, host, 0, False, ["BAKE AHEAD: x"])[0] == "PASS" and judge(fs, host, 0, False)[0] == "PASS")
+    check("a guest summary a check names is wanted", judge(dict(fs, guest_pass="^FOOTSTEPS guest: PASS"), host, 0, False, ["BAKE"])[0] == "FAIL")
+    check("a host's own failure still comes first", judge(fs, ["FOOTSTEPS: FAIL (1)"], 0, False, ["FOOTSTEPS guest: PASS"])[1].startswith("0 lines"))
     ld = {"name": "load", "pass": "^DUMP", "count": 3, "fail": "ERROR|Parse Error", "exit0": True, "secs": 10}
     check("the load check: the count, no ERROR, exit 0", judge(ld, ["DUMP"] * 3, 0, False)[0] == "PASS"
           and judge(ld, ["DUMP"] * 2, 0, False)[0] == "FAIL" and judge(ld, ["DUMP"] * 3 + ["ERROR: x"], 0, False)[0] == "FAIL"
@@ -606,6 +684,12 @@ def main(argv):
         r = sweep(h, s, only=only, broken=broken, out=opts.get("out"), rerun="no-rerun" not in opts,
                   cores=int(opts["cores"]) if "cores" in opts else None)
         show(r)
+        return 0
+    if cmd == "regrade":
+        flips = regrade(opts.get("out"), pos[0] if pos else "")
+        for h, fin, name, why in flips:
+            print("REGRADE %s %s %-20s PASS -> FAIL: %s" % (h, fin, name, why[:160]))
+        print("REGRADE: %d saved passes fail on their guest's log" % len(flips))
         return 0
     if cmd == "show":
         rs = results(opts.get("out"))
