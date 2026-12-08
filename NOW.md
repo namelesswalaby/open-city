@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · item 212: One key press threw the pilot and the passenger out of a flying helicopter (walaby, flying with a pl ... · the files its item names · since 2026-12-07 18:56
 - Mac 4 · item 211: A guest standing still is seen walking and jittering on the spot (walaby, hosting, with a playtester ... · the files its item names · since 2026-12-07 18:56
 - Mac 5 · item 214: Walking into people knocks them over, and nobody minds (walaby and a playtester, 2026-12-07 evening: ... · the files its item names · since 2026-12-07 18:59
+- Mac 3 · item 189: Objects by rule, job 5: one offer at a time (after item 188; `docs/objects.md` section 9, job 5). `c ... · the files its item names · since 2026-12-07 19:09
 
 ## Queue for the Mac (Claudia), in order
 
