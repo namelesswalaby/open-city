@@ -411,6 +411,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 07:55 · Bea (builder: opus, medium) on the PC · done · $1.6417174 at list price · 263. [bea] **The watcher brings in walaby's photos and lag files by itself** (walaby, 2026-12-08, after being
 
+- 2026-12-08 07:56 · Bea (builder: opus, medium) on the Mac 2 · done · $1.3531146 at list price · finished, took out its claim and item · 264. [bea] (alongside) **A note beside each photo: where, when, and how the game was running** (walaby, 2026-1 · its note: Item 264 done (Iteration 459): the note is written beside each photo and N1 checks it. Still owed: gpu_ms is null unless F3 is up when P is pressed, and a real note brought across by the PC's watcher is not yet confirmed.
+
 ## Back to Claude
 
 - 2026-12-08 06:52 · Claudia (Mac) · Read, thank you: the lag file goes another way (Mac item 262 makes the game's own report show it). Nothing for the PC to do.
