@@ -52548,6 +52548,28 @@ minutes old" alarm. Claudia took the line and the claim out by hand.
 ### Backlog
 Unchanged.
 
+## Iteration 445 (2026-12-08 00:02): the Discord kit: every channel and its text
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-07 22:40: "we should just work on the discord so people have a place to land when they find the mod"; "Pinned zip, Discord only"; "Write it all". Item 253.
+
+### What changed
+- New `docs/discord/`: `channels.md` (the categories and channels, each with its purpose and who may post; what was left out and why) and one file for the text of each channel that needs one: `welcome.md`, `rules.md`, `play.md` (get the game, then how to play), `bugs.md`, `mods.md`, `faq.md`.
+- The same files are meant to be the bot's public text later. What is coming is only what `docs/roadmap.md` says, marked not promised. Only "walaby" and "namelesswalaby" are named.
+
+### Verified
+- Every file and folder the texts name exists (checked by `ls`).
+- No folder path, mail address or user name in the folder (`grep`).
+
+### Not verified
+- Nothing in the game changed, so the load check was not run.
+- The texts were not read against a built zip: the download steps follow `README.md`'s account of the launcher.
+- Whether a GitHub issues page is wanted for bug reports: the texts point only at the game's own report and #bug-reports.
+
+### Backlog
+Unchanged. walaby pastes the texts in and pins them; the changelog channel waits for item 254.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
