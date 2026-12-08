@@ -52711,6 +52711,87 @@ map's own kerbs, so that is what this entry adds.
 
 ### Backlog
 - `kerbs`' bodies verdict (above) is red on its own: the map's lane, for the PC.
+## Windows 151 (2026-12-08 00:34): the platforms meet the trains, and South Ditch has a stair from each platform (item 235)
+
+*Written by Claude, on the PC.*
+
+A playtester, clip 18:55: "the platform should be a lot closer to the train cars, right now there's a very
+sizable gap"; and at South Ditch, "there's only a way to get up from one side of the platform".
+
+### What changed
+
+- **The gap was 0.94 m.** Each platform's edge stood 4.2 m from the line's middle. The tracks are 3.6 m apart
+  and a car is 2.9 m wide, with a belt and door rubbers 6 mm proud (art/metro_car.py), so a car's side was at
+  3.256 m. Every platform's edge on every station of both lines is now **3.32 m from the middle, 6.4 cm from a
+  car's side**. The backs of the platforms stay where they were, so the stairs, the footbridge, the ramps, the
+  lamps and the shelters do not move. Each platform is wider instead: South Ditch's 6.88 m (was 6),
+  Yards' and College Hill's 3.88 m (was 3), and Stanehollow's and Stanehollow Quarry's stone platform
+  (`quarry_platform`) 3.88 m (was 3), whose shelters keep their place (`SHELTER_IN` 1.48).
+  Files: art/metro_station.py, art/metro_station_open.py, art/stanehollow_quarry_station.py (the models,
+  rebuilt), station_under.tscn and station_open.tscn (the markers), tools/make_stanehollow_station.py and
+  tools/make_stanehollow_quarry_station.py (run; only the edges and the markers' widths changed in their
+  output). The open station's boards stay where they hung, and its canopy cover markers are widened to the
+  wider platform (5.36 m out, 3.5 m wide).
+- **South Ditch: a second stair, from the left platform** (`StairLeft`). It is the same stair model turned
+  half round about the hall's middle, with its own mouth in the land (`MouthLeft`). The hall's roof is open over
+  it and its light panels skip it. The left board moved to +20 m along, off the new well, and the
+  left benches moved off its ground. The left mouth comes up on the pavement of the street beside the line
+  (picture `left_street.png`), short of the roadway: its surround reaches 42.9 m against a kerb at about 43.
+  **Whether it looks right there is walaby's to judge.**
+- **A small edit in the Mac's lane, said here:** core/lines.gd and core/trains.gd knew one stair per hall.
+  The scene says `metadata/twin = true`; `lines.gd` gives each hall a `stairs` list, the twin flagged `turn`.
+  `under_at` (`_hall_at`) gives the floor on either stair. `trains.gd`'s `stair_way`, which item 225's
+  police take, routes by the stair the person is on, or else by the nearer one.
+  Without this, someone on the left stair above the hall's 5 m roof was "not under" anywhere.
+- **The checks.** `tools/check_platform_gap.py`, new, in tools/sweep.json as `check_platform_gap`, reads every
+  map's lines, each kind's track spacing and car, and each station's scene. It checks that every edge is 2 to
+  10 cm from a car's side, faces away from the track and has a platform on each side; that every platform
+  under the land has a mouth and a stair of its own; and that the models' `EDGE` and the quarry platform's
+  place and width agree with the markers. `tools/station.gd` walks South Ditch by the left stair too ("the
+  left way down"), asks `under_at` on the left stair, and with a window takes pictures of the left stair and of
+  a train standing at the platform with its doors open (`gap.png`, `gap_low.png`).
+
+### What was verified
+
+- Load check: 389 `DUMP` lines, exit 0, before and after the models were re-imported.
+- `python tools/check_platform_gap.py`: `PLATFORM_GAP: PASS (4 stations' scenes, 38 ok, 0 wrong)`, every
+  edge 0.064 m from a car. Each break fails: `--break=gap` (the old 4.2 m edges): 10 wrong, 0.944 m;
+  `--break=oneside`: South Ditch's left platform "0 mouth, 0 stair"; `--break=drawn`: art says 4.2.
+- After `--import`: `station` PASS (the right way down and the left way down both reached every leg, 0
+  lifts, 0 wet frames, ending on the street; `under_at` names South Ditch on both stairs and nothing on the
+  street past either surround); `station_open` PASS; `quarry_station` PASS; `metropolice` PASS (run with the
+  core change, before the re-import).
+- `--station-break=oneside` alone (the left stair's node freed): `the left way down: FAILED`, `STATION: FAIL`.
+- With a window: `STATION: PASS`, nine pictures. Five are in docs/pictures/windows151/. `gap.png` and
+  `gap_low.png`: a car at South Ditch with its doors open, the yellow line and the edge a hand's width from its
+  side. `left_stair.png`: the new stair from the left platform. `left_street.png`: its head on the street.
+  `hall.png`: the hall.
+- **A finding about the test itself:** the first run of these checks was on the old models. Godot had not
+  re-imported the rebuilt `.glb` files, so `station_open` failed (rays at 3.7 m met the ground under the old
+  platform) and `quarry_station`'s walk met a 1.18 m step where the old, narrower platform ended. Both
+  passed after `godot --headless --import`. A session that rebuilds a model must import before testing.
+
+### What was not verified
+
+- `boards` fails (`reads`: the top row shows the metro voice's "Doors open" / "Train due" where the
+  station's name is wanted), and `lines` fails (`mouth`, `cost`, on the test map's stand-in, with a 13.6 s
+  stalled frame). Both were already red in the sweep at Iteration 424 (STATUS.md), and neither reads what
+  this changed. Not mended here.
+- `check_platform_gap` through `tools/check.py` on this PC: the list runs it as `python3`, which this PC
+  does not have, so it was run directly with `python`. The Mac's sweep runs it as listed.
+- The sweep runs a check's breaks together. For `station`, `fit` ends the run at `stood` before `oneside` is
+  looked at, so the sweep's break run proves only `fit`. `oneside` was shown to fail alone, above.
+- No picture of the open stations' or Stanehollow's new edges with a train beside them. Their edge numbers
+  are checked, not looked at.
+- `mods/base/lines/metro.json`'s `stand_in` keeps its 4.2 m edge. Every station on the maps has a scene, and
+  the stand-in is only built for one whose scene does not fit the land. It is the Mac's file.
+- A guest's view: the change is geometry every machine loads from the same files, and the stair routing is the
+  host's. Not run with a guest.
+
+### Backlog
+
+Item 235 is done. The metro's other notes from clip 18:55 (cars swinging in on the diagonal, police and the
+train) are separate items.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

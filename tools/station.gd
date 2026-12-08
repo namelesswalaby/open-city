@@ -13,6 +13,10 @@ extends Node
 ##   the way down  a bot (the host's own player) walks from the street down the stair, along the
 ##             platform, down its end, onto the track, back off it, up onto the platform, up the stair
 ##             and onto the street: every leg reached, never lifted, never wet
+##   the left way down  the same by the left platform's own stair (item 235: the scene's second
+##             stair, turned half round), so nobody need cross the tracks to get out
+##   Made fault: --station-break=oneside (the left walk is told to go by the right stair's well,
+##   turned: as before item 235, when the left platform had no stair, so "the left way down" FAILS).
 ##   Made fault: --station-break=fit (the scene is told its drop is 1 m more, so the land does not fit
 ##   it and the stand-in is built: stood FAILS).
 ## With a window (not --headless) it also saves pictures to .test/station/.
@@ -62,7 +66,7 @@ func run(m: Node) -> void:
 	var sr: Dictionary = s.get("stair", {})
 	var drop := float(s["drop"])
 	var start: Vector3 = xf * Vector3(8.7, drop + 0.4, 26.0)
-	for c: Vector2i in [k, city.cell_of(xf * Vector3(8.7, 0, 14.4)), city.cell_of(start), city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40))]:
+	for c: Vector2i in [k, city.cell_of(xf * Vector3(8.7, 0, 14.4)), city.cell_of(start), city.cell_of(xf * Vector3(-8.7, 0, -14.4)), city.cell_of(xf * Vector3(-8.7, 0, -26.0)), city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40))]:
 		if not city.is_loaded(c):
 			city._load(c)
 	var node: Node3D = null
@@ -157,7 +161,8 @@ func run(m: Node) -> void:
 
 	# under
 	var asks := {"the right platform": Vector3(5.5, 1.1, -10.0), "the left platform": Vector3(-6.0, 1.1, 10.0), "the track": Vector3(1.8, 0.1, 0.0),
-		"the stair halfway": Vector3(8.7, 1.0 + (14.4 - 8.0) * 0.5 + 0.1, 14.4), "the stair's top": Vector3(8.7, drop - 0.2, 20.4)}
+		"the stair halfway": Vector3(8.7, 1.0 + (14.4 - 8.0) * 0.5 + 0.1, 14.4), "the stair's top": Vector3(8.7, drop - 0.2, 20.4),
+		"the left stair halfway": Vector3(-8.7, 1.0 + (14.4 - 8.0) * 0.5 + 0.1, -14.4), "the left stair's top": Vector3(-8.7, drop - 0.2, -20.4)}
 	var u_ok := 0
 	var u_said: Array = []
 	for key: String in asks:
@@ -168,11 +173,41 @@ func run(m: Node) -> void:
 	var past: Vector3 = xf * Vector3(8.7, drop + 0.2, 31.0)
 	var u_street: Dictionary = city.under_at(past)
 	u_said.append("the street 3 m past the surround %s" % ("not under" if u_street.is_empty() else "UNDER " + str(u_street)))
-	_verdict("under", u_ok == asks.size() and u_street.is_empty(), "; ".join(u_said))
+	var past_l: Vector3 = xf * Vector3(-8.7, drop + 0.2, -31.0)
+	var u_street_l: Dictionary = city.under_at(past_l)
+	u_said.append("the street 3 m past the left surround %s" % ("not under" if u_street_l.is_empty() else "UNDER " + str(u_street_l)))
+	_verdict("under", u_ok == asks.size() and u_street.is_empty() and u_street_l.is_empty(), "; ".join(u_said))
 
-	# the way down
+	# the way down, by the right stair and (item 235) by the left one, the same walk turned half round
+	var trains: Node = main.get("trains")
+	if trains != null:
+		trains.process_mode = Node.PROCESS_MODE_DISABLED
+		for key in trains.shown.keys():
+			for body: Node in trains.shown[key]:
+				body.queue_free()
+		trains.shown.clear()
+	await _way_down(city, xf, drop, 1.0, "the way down")
+	if OS.get_cmdline_user_args().has("--station-break=oneside"):
+		var gone := 0
+		for n: Node in node.find_children("StairLeft*", "", true, false):
+			n.queue_free()
+			gone += 1
+		print("STATION made fault: the left stair taken out (%d nodes)" % gone)
+		for i in 3:
+			await get_tree().physics_frame
+	await _way_down(city, xf, drop, -1.0, "the left way down")
+
+	if DisplayServer.get_name() != "headless":
+		await _pictures(xf, drop)
+	_end()
+
+
+## The walk from the street down a stair, along its platform, onto the track and back, and up to the street:
+## `side` 1 the right stair, -1 the left (item 235: the same turned half round about the hall's middle).
+func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: String) -> void:
 	var me: Node = main.local_player()
-	var lw := func(x: float, z: float) -> Vector3: return xf * Vector3(x, 0.0, z)
+	var lw := func(x: float, z: float) -> Vector3: return xf * Vector3(x * side, 0.0, z * side)
+	var start: Vector3 = xf * Vector3(8.7 * side, drop + 0.4, 26.0 * side)
 	var legs: Array = [
 		["onto the surround", lw.call(8.7, 22.0), 10.0],
 		["down the stair", lw.call(8.7, 6.0), 25.0],
@@ -186,13 +221,6 @@ func run(m: Node) -> void:
 		["along it to the stair", lw.call(8.7, 7.0), 25.0],
 		["up the stair to the street", lw.call(8.7, 25.0), 25.0],
 	]
-	var trains: Node = main.get("trains")
-	if trains != null:
-		trains.process_mode = Node.PROCESS_MODE_DISABLED
-		for key in trains.shown.keys():
-			for body: Node in trains.shown[key]:
-				body.queue_free()
-		trains.shown.clear()
 	var held := 0
 	while held < 30:
 		me.global_position = start
@@ -237,13 +265,9 @@ func run(m: Node) -> void:
 			break
 	var end: Vector3 = me.global_position
 	var on_street: bool = absf(end.y - city.height(end.x, end.z)) < 0.7 and city.under_at(end + Vector3.UP * 0.1).is_empty()
-	_verdict("the way down", ok and on_street and wet == 0 and me.lifted == lifted0,
+	_verdict(title, ok and on_street and wet == 0 and me.lifted == lifted0,
 		"from (%.0f, %.0f) %.2f m up; %s; lifted %d times, wet %d frames; the lowest %.2f m over the rails; ends %s" % [
 		start.x, start.z, start.y, "; ".join(said_l), me.lifted - lifted0, wet, lowest - xf.origin.y, "on the street" if on_street else "NOT on the street (%.2f m over the land)" % (end.y - city.height(end.x, end.z))])
-
-	if DisplayServer.get_name() != "headless":
-		await _pictures(xf, drop)
-	_end()
 
 
 func _find_station(root: Node, nm: String) -> Node3D:
@@ -273,6 +297,8 @@ func _pictures(xf: Transform3D, drop: float) -> void:
 		"stair": [Vector3(8.7, drop + 1.6, 22.0), Vector3(8.7, 1.5, 6.0)],
 		"hall": [Vector3(-6.5, 2.7, -36.0), Vector3(2.0, 1.5, 20.0)],
 		"platform": [Vector3(6.0, 2.6, 34.0), Vector3(7.0, 1.4, -20.0)],
+		"left_street": [Vector3(-15.5, drop + 2.2, -31.0), Vector3(-8.7, drop - 1.5, -15.0)],
+		"left_stair": [Vector3(-8.7, 1.0 + 1.7, 2.0), Vector3(-8.7, 4.0, -16.0)],
 	}
 	for key: String in views:
 		cam.global_transform = Transform3D(Basis(), xf * views[key][0]).looking_at(xf * views[key][1], Vector3.UP)
@@ -281,6 +307,35 @@ func _pictures(xf: Transform3D, drop: float) -> void:
 		var img := get_viewport().get_texture().get_image()
 		img.save_png("res://.test/station/%s.png" % key)
 		print("STATION picture: .test/station/%s.png" % key)
+	# Item 235: a train at the platform, the gap between its doors and the edge. The trains run again, and
+	# the camera waits (up to 120 s) for one standing with its doors open here, then looks along the edge.
+	var trains: Node = main.get("trains")
+	if trains != null:
+		trains.process_mode = Node.PROCESS_MODE_INHERIT
+		var waited := 0
+		var shot := false
+		while waited < 7200 and not shot:
+			await get_tree().process_frame
+			waited += 1
+			if waited % 30 != 0:
+				continue
+			for key in trains.shown.keys():
+				for body: Node in trains.shown[key]:
+					if body is Node3D and is_instance_valid(body) and (body as Node3D).global_position.distance_to(xf.origin) < 25.0 and float(body.get_meta("door", 0.0)) > 0.9:
+						var q: Vector3 = xf.affine_inverse() * (body as Node3D).global_position
+						var sd := 1.0 if q.x > 0.0 else -1.0
+						for view: Array in [["gap", Vector3(sd * 3.9, 2.4, q.z + 12.0), Vector3(sd * 3.3, 1.0, q.z - 6.0)], ["gap_low", Vector3(sd * 3.6, 1.6, q.z + 2.6), Vector3(sd * 3.2, 0.6, q.z - 2.0)]]:
+							cam.global_transform = Transform3D(Basis(), xf * (view[1] as Vector3)).looking_at(xf * (view[2] as Vector3), Vector3.UP)
+							for i in 20:
+								await get_tree().process_frame
+							get_viewport().get_texture().get_image().save_png("res://.test/station/%s.png" % view[0])
+							print("STATION picture: .test/station/%s.png (a train's car at %.1f along, its doors open)" % [view[0], q.z])
+						shot = true
+						break
+				if shot:
+					break
+		if not shot:
+			print("STATION picture: no train stood with its doors open here in 120 s, so no picture of the gap")
 	for c in hud:
 		c.visible = true
 	cam.queue_free()

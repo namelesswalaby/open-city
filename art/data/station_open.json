@@ -1,10 +1,10 @@
 {
   "model": "station_open",
   "file": "mods/base/models/station_open.glb",
-  "bytes": 358896,
+  "bytes": 358924,
   "blender": "5.3.0",
-  "built": "2026-12-07",
-  "build_seconds": 0.16,
+  "built": "2026-12-08",
+  "build_seconds": 0.35,
   "triangles": 6480,
   "size_m": [
     15.0,
@@ -32,7 +32,7 @@
     "steel",
     "step"
   ],
-  "notes": "The metro's open station (Yards, College Hill): two side platforms 3 m wide at 1 m, the edges 4.2 m from the middle, 64 m flat and a ramp at each end; canopies on posts; a footbridge 6 m over the rails with a stair up from each platform. Zero on the rail's floor at the station's place; +z along the line. Solid shape: 'solid-colonly'.",
+  "notes": "The metro's open station (Yards, College Hill): two side platforms 3.88 m wide at 1 m, the edges 3.32 m from the middle, 64 m flat and a ramp at each end; canopies on posts; a footbridge 6 m over the rails with a stair up from each platform. Zero on the rail's floor at the station's place; +z along the line. Solid shape: 'solid-colonly'.",
   "markers": [],
   "parts": [
     {

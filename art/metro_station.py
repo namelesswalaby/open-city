@@ -3,14 +3,16 @@ L4's markers, Iteration 259). Two models, both measured in the station's own spa
 rail's floor in the middle of the hall, +z along the line, +x to its right, y up.
 
   station_hall   the hall under the land: 80 m long, 20.4 m wide inside, 5 m clear. Two side
-                 platforms 6 m wide and 1 m high (their edges 4.2 m from the middle, as L4's
-                 stand-in), a ramp down at each end and 2 m of floor past its foot, the two
-                 tracks between them, the end walls round the line's box (8.4 m wide, 4.5 m
-                 clear), the roof open over the stair, a dark board on each side wall, benches,
+                 platforms 6.88 m wide and 1 m high (their edges 3.32 m from the middle: 6 cm
+                 from a car's side at its doors, item 235), a ramp down at each end and 2 m of
+                 floor past its foot, the two tracks between them, the end walls round the line's
+                 box (8.4 m wide, 4.5 m clear), the roof open over both stairs, a dark board on
+                 each side wall, benches,
                  light panels and a yellow edge line. Solid: the floor, platforms, ramps, walls,
                  roof and benches.
   station_stair  the way down: a straight stair at 1 in 2 (40 steps of 0.16 m) on the back of
-                 the right-hand platform, from its top (1 m) up to the street (DROP), between
+                 the right-hand platform (the scene stands a second one turned half round on the
+                 left-hand platform, item 235: a way up from each), from its top (1 m) up to the street (DROP), between
                  walls; the well's walls up through the land; at the street a surround 0.6 m
                  thick that reaches 1.5 m past the hole on every side, railings round the well
                  on three sides and a plain post with a blank roundel. Drawn as steps, solid as
@@ -29,7 +31,8 @@ from oc_game import Build, bl
 DROP = 7.4              # the street over the rails at South Ditch (Iteration 237's region: rail floor 0.5, land 7.9)
 HALL_W, HALL_C, HALL_L = 20.4, 5.0, 80.0
 WALL, ROOF = 0.3, 0.5
-EDGE, PLAT_W, PLAT_H = 4.2, 6.0, 1.0
+PLAT_H = 1.0
+EDGE = 3.32             # item 235: a car's side is 3.256 m from the middle (track 1.8, half car 1.456 with its skirt), so 6 cm of gap
 END_RAMP, END_CLEAR = 4.0, 2.0
 BOX_W, BOX_C = 8.4, 4.5
 TRACK_APART, GAUGE = 3.6, 1.435
@@ -38,6 +41,7 @@ STAIR_Z0, SLOPE = 8.0, 0.5
 STAIR_Z1 = STAIR_Z0 + (DROP - PLAT_H) / SLOPE      # 20.8
 MARGIN, PAST = 1.2, 1.5                  # the hole round the stair, and the surround past the hole
 SURROUND = 0.6
+PLAT_W = HALL_W / 2 - EDGE              # 6.88: the platform's back stays at the hall's wall
 
 COLOURS = {
     "concrete": "#8f8c85", "concrete_dark": "#5e5c58", "tile": "#d8d3c4", "tile_band": "#2f6f6a",
@@ -93,32 +97,37 @@ for e in (-1, 1):
         x0, x1 = BOX_W / 2, W + WALL
         h.box((s * (x0 + x1) / 2, HALL_C / 2, z), (x1 - x0, HALL_C, WALL), m["tile"], solid=True)
     h.box((0, (BOX_C + HALL_C) / 2, z), (BOX_W, HALL_C - BOX_C, WALL), m["concrete_dark"], solid=True)
-# the roof, open over the stair (x STAIR_X0 - WALL .. STAIR_X1 + WALL, z STAIR_Z0 - WALL .. STAIR_Z1)
+# the roof, open over each stair (x STAIR_X0 - WALL .. STAIR_X1 + WALL, z STAIR_Z0 - WALL .. STAIR_Z1, and the
+# same turned half round on the left: item 235)
 RX0, RX1 = STAIR_X0 - WALL, W + WALL
 RZ0, RZ1 = STAIR_Z0 - WALL, STAIR_Z1
 ry = HALL_C + ROOF / 2
-h.box(((-W - WALL + RX0) / 2, ry, 0), (RX0 + W + WALL, ROOF, HALL_L + WALL * 2), m["concrete_dark"], solid=True)
-h.box(((RX0 + RX1) / 2, ry, (-L - WALL + RZ0) / 2), (RX1 - RX0, ROOF, RZ0 + L + WALL), m["concrete_dark"], solid=True)
-h.box(((RX0 + RX1) / 2, ry, (RZ1 + L + WALL) / 2), (RX1 - RX0, ROOF, L + WALL - RZ1), m["concrete_dark"], solid=True)
+h.box((0, ry, 0), (RX0 * 2, ROOF, HALL_L + WALL * 2), m["concrete_dark"], solid=True)
+for s in (-1, 1):
+    a0, a1 = sorted((s * RZ0, -s * (L + WALL)))       # from the well's foot end to the hall's end behind it
+    b0, b1 = sorted((s * RZ1, s * (L + WALL)))        # from the well's top end to the hall's end ahead
+    for (z0, z1) in ((a0, a1), (b0, b1)):
+        h.box((s * (RX0 + RX1) / 2, ry, (z0 + z1) / 2), (RX1 - RX0, ROOF, z1 - z0), m["concrete_dark"], solid=True)
 # light panels under the roof, over each platform
 for s in (-1, 1):
     z = -FLAT + 2.0
     while z < FLAT:
-        if not (s > 0 and RZ0 - 1.0 < z < RZ1 + 1.0):
+        if not (RZ0 - 1.0 < s * z < RZ1 + 1.0):
             h.box((s * (EDGE + 2.0), HALL_C - 0.05, z), (0.5, 0.06, 2.4), m["light"])
         z += 4.0
-# the boards, one on each side wall, a quarter of the way along (the board markers' places)
+# the boards, one on each side wall, a quarter of the way along (the board markers' places; the left one at
+# +z, item 235, since its stair's well now stands at -z)
 for s in (-1, 1):
-    h.box((s * (W - 0.05), PLAT_H + 2.4, -HALL_L / 4), (0.06, 0.8, 2.2), m["board_frame"])
-    h.box((s * (W - 0.09), PLAT_H + 2.4, -HALL_L / 4), (0.02, 0.6, 2.0), m["board"])
+    h.box((s * (W - 0.05), PLAT_H + 2.4, -s * HALL_L / 4), (0.06, 0.8, 2.2), m["board_frame"])
+    h.box((s * (W - 0.09), PLAT_H + 2.4, -s * HALL_L / 4), (0.02, 0.6, 2.0), m["board"])
 # benches against the side walls
 for s in (-1, 1):
-    for z in (-24.0, -6.0, 26.0) if s > 0 else (-24.0, -6.0, 8.0, 26.0):
+    for z in (-24.0, -6.0, 26.0) if s > 0 else (-26.0, 6.0, 24.0):        # (none on either stair's ground)
         h.box((s * (W - 0.35), PLAT_H + 0.45, z), (0.45, 0.06, 2.0), m["bench"], solid=True)
         for dz in (-0.8, 0.8):
             h.box((s * (W - 0.35), PLAT_H + 0.21, z + dz), (0.06, 0.42, 0.06), m["steel"])
-h.done("South Ditch's hall: 80 m long, 20.4 m wide, 5 m clear, two side platforms 6 m wide at 1 m, the edges 4.2 m "
-       "from the middle. Zero on the rail's floor in the middle; +z along the line. Solid shape: 'solid-colonly'.",
+h.done("South Ditch's hall: 80 m long, 20.4 m wide, 5 m clear, two side platforms 6.88 m wide at 1 m, the edges 3.32 m "
+       "from the middle, the roof open over a stair on each. Zero on the rail's floor in the middle; +z along the line. Solid shape: 'solid-colonly'.",
        shots=(("front", 30, 25), ("back", 210, 25)), middle=bl((0, 2.0, 0)))
 
 

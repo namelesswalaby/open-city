@@ -1681,32 +1681,48 @@ func stair_way(from: Vector3, to: Vector3) -> Variant:
 	if lines == null or break_stairs:
 		return null
 	for h: Dictionary in lines.halls:
-		var sr: Dictionary = h["stair"]
-		if sr.is_empty():
+		var sr0: Dictionary = h["stair"]
+		if sr0.is_empty():
 			continue
-		var inv: Transform3D = h["inv"]
-		var a := inv * from
-		var b := inv * to
-		var la := _level_in(h, a)
-		var lb := _level_in(h, b)
-		if la == lb or (la == "out" and lb == "out"):
-			continue
-		var xf: Transform3D = h["xf"]
-		var mx := (float(sr["x0"]) + float(sr["x1"])) * 0.5
-		var y0 := float(sr["y0"])
-		var top := float(sr["top"])
-		var z0 := float(sr["z0"])
-		var z1 := float(sr["z1"])
-		var slope := float(sr["slope"])
-		if la == "below":                     # up: onto the stair's foot first
-			if absf(a.x - mx) > 0.6 or a.z < z0 - 2.5 or a.z > z0:
-				return xf * Vector3(mx, y0, z0 - 1.5)
-			return xf * Vector3(mx, y0 + slope * 1.0, z0 + 1.0)
-		if la == "stair":
-			return xf * (Vector3(mx, y0, z0 - 1.5) if lb == "below" else Vector3(mx, top, z1 + 3.0))
-		# on the street, for someone down there: to the stair's top, square on to it, then down it
-		var lined: bool = a.x >= float(sr["x0"]) - 0.3 and a.x <= float(sr["x1"]) + 0.3 and a.z >= z1 - 0.5 and a.z <= z1 + 6.0
-		return xf * (Vector3(mx, top - slope * 1.5, z1 - 1.5) if lined else Vector3(mx, top, z1 + 3.0))
+		# Item 235: a hall may have two stairs (a twin, turned half round, from the other platform). Take the
+		# one `from` is on, else the one nearest the two ends of the way (by its foot from below, its top from above).
+		var best = null
+		var best_cost := INF
+		for sr: Dictionary in h.get("stairs", [sr0]):
+			var flip := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) if sr.get("turn", false) else Transform3D()
+			var inv: Transform3D = flip * (h["inv"] as Transform3D)
+			var a := inv * from
+			var b := inv * to
+			var la := _level_in(h, sr, a)
+			var lb := _level_in(h, sr, b)
+			if la == lb or (la == "out" and lb == "out"):
+				continue
+			var xf: Transform3D = (h["xf"] as Transform3D) * flip
+			var mx := (float(sr["x0"]) + float(sr["x1"])) * 0.5
+			var y0 := float(sr["y0"])
+			var top := float(sr["top"])
+			var z0 := float(sr["z0"])
+			var z1 := float(sr["z1"])
+			var slope := float(sr["slope"])
+			var foot := Vector3(mx, y0, z0)
+			var head := Vector3(mx, top, z1)
+			var cost := 0.0 if la == "stair" else (a.distance_to(foot) + b.distance_to(head) if la == "below" else a.distance_to(head) + b.distance_to(foot))
+			if cost >= best_cost:
+				continue
+			best_cost = cost
+			if la == "below":                     # up: onto the stair's foot first
+				if absf(a.x - mx) > 0.6 or a.z < z0 - 2.5 or a.z > z0:
+					best = xf * Vector3(mx, y0, z0 - 1.5)
+				else:
+					best = xf * Vector3(mx, y0 + slope * 1.0, z0 + 1.0)
+			elif la == "stair":
+				best = xf * (Vector3(mx, y0, z0 - 1.5) if lb == "below" else Vector3(mx, top, z1 + 3.0))
+			else:
+				# on the street, for someone down there: to the stair's top, square on to it, then down it
+				var lined: bool = a.x >= float(sr["x0"]) - 0.3 and a.x <= float(sr["x1"]) + 0.3 and a.z >= z1 - 0.5 and a.z <= z1 + 6.0
+				best = xf * (Vector3(mx, top - slope * 1.5, z1 - 1.5) if lined else Vector3(mx, top, z1 + 3.0))
+		if best != null:
+			return best
 	return null
 
 
@@ -1747,10 +1763,9 @@ func door_way(from: Vector3, car_name: String, to: Vector3) -> Variant:
 	return body.global_transform * Vector3(side * (half - 0.9), fl, best_z)
 
 
-## Where a point (in a hall's space) is: "stair" on its stair, "below" on its platforms or floor, else "out".
-func _level_in(h: Dictionary, q: Vector3) -> String:
+## Where a point (in the space of stair `sr` of a hall: core/lines.gd stair_space) is: "stair" on that stair, "below" on its platforms or floor, else "out".
+func _level_in(h: Dictionary, sr: Dictionary, q: Vector3) -> String:
 	var size: Vector3 = h["size"]
-	var sr: Dictionary = h["stair"]
 	var in_x: bool = q.x >= float(sr["x0"]) - 0.2 and q.x <= float(sr["x1"]) + 0.2
 	if in_x and q.z >= float(sr["z0"]) and q.z <= float(sr["z1"]):
 		var fl := float(sr["y0"]) + (q.z - float(sr["z0"])) * float(sr["slope"])

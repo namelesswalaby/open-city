@@ -736,6 +736,7 @@ func _make(cell_size: float) -> void:
 				var at: Transform3D = xf * m["at"]
 				var hall := {"line": name, "station": made["name"], "xf": at, "inv": at.affine_inverse(), "size": m["size"], "stair": made["stand"].get("stair", made.get("stair", {})),
 					"ramp": float(made["stand"].get("ramp", made.get("ramp", 0.0))), "gap": float(made["stand"].get("gap", made.get("gap", 0.0)))}
+				hall["stairs"] = stairs_of(hall["stair"], bool(made.get("twin", false)))
 				halls.append(hall)
 				# the line's box is not built where the hall stands: the stretch of it the hall's length covers
 				var mid := nearest(name, at.origin.x, at.origin.z)
@@ -829,6 +830,7 @@ func _read_scene(made: Dictionary, path: String) -> void:
 	var sr = top.get_meta("stair", {})
 	if sr is Dictionary and not sr.is_empty():
 		made["stair"] = sr
+		made["twin"] = bool(top.get_meta("twin", false))      # item 235: the same stair turned half round, from the other platform
 		made["ramp"] = float(top.get_meta("ramp", 0.0))
 		made["gap"] = float(top.get_meta("gap", 0.0))
 	top.free()
@@ -1107,6 +1109,24 @@ func _build_stand_in(s: Dictionary, holder: Node3D, o: Vector3) -> int:
 	return n
 
 
+## Item 235: a hall's stairs, each as its stair dict (x0, x1, z0, z1, y0, slope, top); with `twin` a second,
+## the same turned half round about the hall's middle ("turn": true: in its own space x and z are negated).
+static func stairs_of(sr: Dictionary, twin: bool) -> Array:
+	if sr.is_empty():
+		return []
+	var out: Array = [sr]
+	if twin:
+		var t := sr.duplicate()
+		t["turn"] = true
+		out.append(t)
+	return out
+
+
+## A point in a hall's space, in the space of stair `sr` (turned half round for a twin).
+static func stair_space(sr: Dictionary, q: Vector3) -> Vector3:
+	return Vector3(-q.x, q.y, -q.z) if sr.get("turn", false) else q
+
+
 ## Under a station's hall (or on its stair, in the well): {line, station, floor, roof}, else {}.
 func _hall_at(p: Vector3) -> Dictionary:
 	for h: Dictionary in halls:
@@ -1117,11 +1137,15 @@ func _hall_at(p: Vector3) -> Dictionary:
 		var fl := 0.0
 		var roof := size.y
 		var sr: Dictionary = h["stair"]
-		var on_stair: bool = not sr.is_empty() and q.x >= float(sr["x0"]) and q.x <= float(sr["x1"]) and q.z >= float(sr["z0"]) and q.z <= float(sr["z1"])
-		if on_stair:
-			fl = float(sr["y0"]) + (q.z - float(sr["z0"])) * float(sr["slope"])
-			roof = maxf(size.y, float(sr["top"]) + 2.0)
-		elif not sr.is_empty() and absf(q.x) >= float(sr["x0"]) - 0.01:
+		var on_stair := false
+		for s2: Dictionary in h.get("stairs", [sr] if not sr.is_empty() else []):
+			var qs := stair_space(s2, q)
+			if qs.x >= float(s2["x0"]) and qs.x <= float(s2["x1"]) and qs.z >= float(s2["z0"]) and qs.z <= float(s2["z1"]):
+				on_stair = true
+				fl = float(s2["y0"]) + (qs.z - float(s2["z0"])) * float(s2["slope"])
+				roof = maxf(size.y, float(s2["top"]) + 2.0)
+				break
+		if not on_stair and not sr.is_empty() and absf(q.x) >= float(sr["x0"]) - 0.01:
 			var flat := size.z * 0.5 - float(h["ramp"]) - float(h["gap"])
 			fl = float(sr["y0"]) * clampf(1.0 - (absf(q.z) - flat) / maxf(float(h["ramp"]), 0.01), 0.0, 1.0)      # (a platform, its end ramps, the floor past them)
 		if q.y >= fl - 0.3 and q.y <= roof:

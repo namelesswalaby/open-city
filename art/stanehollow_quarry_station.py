@@ -34,7 +34,7 @@ COLOURS = {
     "timber": "#5a4532", "iron": "#2f3133", "dark": "#0d0d0e",
 }
 
-PLAT_W, PLAT_TOP, PLAT_FLAT, PLAT_RAMP = 3.0, 1.0, 60.0, 4.0
+PLAT_W, PLAT_TOP, PLAT_FLAT, PLAT_RAMP = 3.88, 1.0, 60.0, 4.0     # item 235: 3.88 wide, so with its edge 3.32 m from the line (6 cm from a car) its back stays at 7.2
 SHELTER_L, SHELTER_D, SHELTER_H = 9.0, 2.3, 2.9
 PORTAL_W, PORTAL_H, PORTAL_T = 18.0, 8.6, 1.6
 PORTAL_OPEN, PORTAL_SPRING = 9.2, 2.4
@@ -59,7 +59,7 @@ for s in (-1, 1):                                                               
     z0, z1 = s * half, s * (half + PLAT_RAMP)
     p.slab([(0.0, z0), (PLAT_W, z0), (PLAT_W, z1), (0.0, z1)], 0.0, PLAT_TOP, m["stone_dark"], solid=True,
            top_y=[PLAT_TOP, PLAT_TOP, 0.02, 0.02])
-p.done("Stanehollow Quarry's platform: stone flags on a stone wall 3 m wide and 1 m over the rail's floor, 60 m level and a 4 m ramp "
+p.done("Stanehollow Quarry's platform: stone flags on a stone wall 3.88 m wide and 1 m over the rail's floor, 60 m level and a 4 m ramp "
        "at each end, a pale coping on its track edge. Zero on the rail's floor at the track edge's middle; it lies to +x, along z. "
        "Solid shape: 'solid-colonly'.", shots=(("front", 60, 20), ("back", 240, 20)), middle=bl((PLAT_W / 2, 0.5, 0)))
 

@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · item 235: platform edge close to the metro cars; South Ditch's island reached from both sides · `mods/base/blocks/`, `art/`, `tools/make_*.py` · since 2026-12-08 00:00
 - Mac 4 · pool P101: The game on a slow machine (the seed, 22:17). Run the load check and a short drive with the Godot re ... · the files its item names · since 2026-12-08 00:00
 - Mac 6 · item 256: The bus touches a rider who has just got off, then stands still (Vera, 2026-12-08 00:13, on Iteratio ... · the files its item names · since 2026-12-08 00:22
 

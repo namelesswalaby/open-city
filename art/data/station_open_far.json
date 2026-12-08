@@ -1,10 +1,10 @@
 {
   "model": "station_open_far",
   "file": "mods/base/models/station_open_far.glb",
-  "bytes": 29408,
+  "bytes": 29432,
   "blender": "5.3.0",
-  "built": "2026-12-07",
-  "build_seconds": 0.02,
+  "built": "2026-12-08",
+  "build_seconds": 0.04,
   "triangles": 420,
   "size_m": [
     15.0,

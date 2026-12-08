@@ -2,8 +2,8 @@
 L4's markers). One model, measured in the station's own space: zero on the rail's floor at the
 station's place, +z along the line, +x to its right, y up.
 
-  station_open   two side platforms in the open, 3 m wide and 1 m high, their edges 4.2 m from the
-                 middle (as L4's stand-in), 64 m of flat top and a ramp down at each end onto the
+  station_open   two side platforms in the open, 3.88 m wide and 1 m high, their edges 3.32 m from the
+                 middle (6 cm from a car's side, item 235), 64 m of flat top and a ramp down at each end onto the
                  bed, so the way in from the land at the rails' level is up a ramp; a canopy on posts
                  over each, open over the stairs; a footbridge across both tracks, its deck 6 m over
                  the rails, with a stair at 1 in 2 up from the back of each platform; a dark board
@@ -26,7 +26,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib
 import oc_build as oc
 from oc_game import Build, bl
 
-EDGE, PLAT_W, PLAT_H = 4.2, 3.0, 1.0
+PLAT_H = 1.0
+EDGE = 3.32             # item 235: a car's side is 3.256 m from the middle (track 1.8, half car 1.456 with its skirt), so 6 cm of gap
+PLAT_W = 7.2 - EDGE     # 3.88: the platforms' back (OUT) stays at 7.2, where the stairs and footbridge stand
 FLAT, RAMP = 32.0, 4.0                 # the flat top runs to |z| = FLAT, the ramp on to FLAT + RAMP
 TRACK_APART, GAUGE = 3.6, 1.435
 BED_W, BED_L = 8.4, 80.0
@@ -124,10 +126,10 @@ for s in (-1, 1):
             b.box((s * (POST_X - 0.35), CANOPY_Y - 0.25, z), (0.5, 0.08, 0.2), m["lamp"])
 # the boards, hung under each canopy facing the track, the board markers' places
 for s in (-1, 1):
-    b.box((s * (EDGE + 1.0), PLAT_H + 2.6, -12.0), (0.08, 0.8, 2.2), m["board_frame"])
-    b.box((s * (EDGE + 0.95), PLAT_H + 2.6, -12.0), (0.02, 0.6, 2.0), m["board"])
-    b.box((s * (EDGE + 1.0), PLAT_H + 3.25, -12.6), (0.03, 0.5, 0.03), m["steel"])
-    b.box((s * (EDGE + 1.0), PLAT_H + 3.25, -11.4), (0.03, 0.5, 0.03), m["steel"])
+    b.box((s * (OUT - 2.0), PLAT_H + 2.6, -12.0), (0.08, 0.8, 2.2), m["board_frame"])
+    b.box((s * (OUT - 2.05), PLAT_H + 2.6, -12.0), (0.02, 0.6, 2.0), m["board"])
+    b.box((s * (OUT - 2.0), PLAT_H + 3.25, -12.6), (0.03, 0.5, 0.03), m["steel"])
+    b.box((s * (OUT - 2.0), PLAT_H + 3.25, -11.4), (0.03, 0.5, 0.03), m["steel"])
 # benches against the posts, and a railing along each platform's back
 for s in (-1, 1):
     for z in (-24.0, -4.0, 26.0):
@@ -142,7 +144,7 @@ for s in (-1, 1):
         while z <= zb:
             b.box((x, PLAT_H + 0.52, z), (0.05, 1.05, 0.05), m["rail_hand"])
             z += 2.0
-b.done("The metro's open station (Yards, College Hill): two side platforms 3 m wide at 1 m, the edges 4.2 m from the "
+b.done("The metro's open station (Yards, College Hill): two side platforms 3.88 m wide at 1 m, the edges 3.32 m from the "
        "middle, 64 m flat and a ramp at each end; canopies on posts; a footbridge 6 m over the rails with a stair "
        "up from each platform. Zero on the rail's floor at the station's place; +z along the line. Solid shape: 'solid-colonly'.",
        shots=(("front", 30, 25), ("back", 210, 25)), middle=bl((0, 2.5, 0)))
