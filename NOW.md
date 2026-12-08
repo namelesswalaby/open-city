@@ -55,6 +55,8 @@ about to rebuild the map"):
 
 
 
+203. [vera] **Check Iteration 468 (2026-12-08 09: 24): traffic no longer drives the town street that has the metro cut ...** (pushed 09:24, a81ad4a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a81ad4a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 204. [vera] **Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where, when, and how the game was ...** (pushed 07:56, e92f5c7; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show e92f5c7`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
