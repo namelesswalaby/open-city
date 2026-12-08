@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 291: From the air, cars still vanish in view, and some are drawn as a cloud of dots (walaby, 2026-12-08, ... · the files its item names · since 2026-12-08 15:27
-- Mac · item 305: `debugmenu` D4 fails when a block streams in mid-check (Vera, 2026-12-08 15:25, checking Iteration 4 ... · the files its item names · since 2026-12-08 15:30
 
 ## Queue for the Mac (Claudia), in order
 
@@ -74,7 +73,6 @@ about to rebuild the map"):
 
 
 
-305. [bea] **`debugmenu` D4 fails when a block streams in mid-check** (Vera, 2026-12-08 15:25, checking Iteration 485: `FAIL D4 6 kinds present, each drawn not at all once hidden and again after: buildings 1 hidden, 118 back`; 116 were drawn before the check began, so a block finished loading between hiding and counting). Make D4 count only the nodes it hid, or hold streaming still (or wait until nothing is loading) for the length of D4, whichever is honest about what the toggle does; a building that streams in while its kind is hidden must come in hidden too, and if it does not, that is the bug, not the check. Show the check can still fail (break the hide once). Files: the debug menu's script and `--debugmenu` in `core/main.gd`.
 
 
 212. [vera] **Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery, and some of traffic's do (item ...** (pushed 10:30, 68d211b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 68d211b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
