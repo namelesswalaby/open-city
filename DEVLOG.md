@@ -55067,6 +55067,37 @@ walaby, 2026-12-08: "could we do like a 3m type brand in the world, maybe there'
 
 **Backlog**: unchanged but for item 272, done; item 234 can now name `mega_mart` and `Brands.of_kind`.
 
+## Iteration 471 (2026-12-08 09:44): "Copy lag report" leads with where play was slow longest, the start of a game on its own line, and test runs write no lag file (item 262)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08: "framerate is much worse": 10 to 19 fps standing at The Circle's Green on the region. His copied report gave 8 freezes of 0.6 s, nearly all at (0, 5) on the city at the start of a game, and his steady low frame rate never ranked among the single worst moments. The PC's night tests most likely wrote those rows into his file.
+
+**What changed**
+- `core/lag_recorder.gd`, "Copy lag report", now has three parts in this order:
+  1. **Where play was slow longest**: the slow time summed for each 100 m square, as `tools/lag_report.py` does it (a slow second counts as 1 s, a hitch counts as its frame), the longest first, the top 5. Each line gives the map and square, the seconds, the slow seconds and hitches, how many minutes and which, the average fps of its slow seconds, what the player was in, and what rose: each number's median against the median of its usual value.
+  2. **Start of a game**, one line of its own: in the first `start_secs` (60) after entering, the freezes and the worst of them, the slow seconds, the most squares waiting, how often the city was building squares, and where. These rows are kept out of the places and the worst moments.
+  3. **The worst single moments** after the start, as before.
+- Rows now carry `since_s`, the seconds since entering, as a new last column. Rows appended under an older file's header are read by the new column list, so today's file still reads. Older rows cannot say when they happened and count as play.
+- **Only a player's game writes to `user://logs/`**: a headless run, or one with any switch besides `--host`, `--solo`, `--join=` and `--name=` (`main.plays_only()`), keeps its rows in memory only. `tools/lag_recorder.gd` now gives its own runs a folder outside `user://logs/`.
+- `mods/base/ui/lag.json`: `start_secs` 60, `cell_m` 100, `places` 5.
+- `tools/lag_recorder.gd` (`lagrec`) has 8 verdicts, up from 5. The new ones:
+  - L5b: the copy leads with the player's square, and a hitch forced 2 s after the grace sits on the start line, not among the worst moments.
+  - L6: a made file copying walaby's case: 20 slow seconds at 15 fps in one square, two worse 600 ms hitches in another, and five 600 ms freezes at the start with 185 squares waiting, all under the older header. The slow square must lead (with its fps and the lights that rose), the freezes appear only on the start line, and the 600 ms hitches lead the worst moments.
+  - L7: this headless run writes no file.
+  - New faults in `tools/sweep.json`: `--lagrec-break=places` (places ranked by their single worst moment) and `--lagrec-break=file` (a test run writes to the player's folder).
+
+**Verified** (slot 3, port 24621)
+- `lagrec`: PASS, all 8 verdicts, twice. In the live run the copy led with `base:city (-100, 0)`, the square the player stood in. The start line held 2 freezes, the worst 215 ms (the forced one at 7.6 s), 38 squares waiting. The L2 hitch at 73.6 s came first among the worst moments.
+- The faults, each run alone: `places` turns L6 red and nothing else (the 600 ms square led). `file` turns L7 red and nothing else (folder `user://logs/`). `--break=lagrec` with all faults together: FAIL (8).
+
+**Not verified**
+- `load`: 389 `DUMP` lines and no `Parse Error`, but FAIL on `Cannot open file res://.godot/imported/...` for the ferry, Mega Mart and Megacorp models. This checkout's import cache is missing them (as Iteration 470 found in its own), and running `--import` here was refused, so the load check stays owed in this checkout. The sweep runs it.
+- His real file. It goes through the new copy, but its rows have no `since_s`, so its start-of-game freezes at (0, 5) still count as play until new rows come in. Next: walaby plays and presses "Copy lag report" again. Fixing what it finds is a later item.
+- A windowed player's run writing its file (`player_run` true): not run here. The made file and the test folder cover the reading and writing.
+
+**Backlog**: unchanged except item 262, done. Next is walaby's new report from the Green.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

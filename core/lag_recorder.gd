@@ -15,20 +15,32 @@ extends Node
 ## lags), so a row says what rose. The newest `keep_files` files are kept, each at most `file_bytes`.
 ## The numbers are in mods/base/ui/lag.json.
 ##
-## "Copy lag report" on the pause card: copy_text(), the worst moments with their likely cause,
-## cleaned as a bug report is (core/bug_report.gd). tools/lag_report.py reads the files.
+## "Copy lag report" on the pause card: copy_text(), cleaned as a bug report is (core/bug_report.gd).
+## It leads with the places play was slow longest (item 262: the slow time summed by square of
+## `cell_m`, as tools/lag_report.py does, with each place's minutes, frames a second and what rose),
+## then the start of a game on its own line (the first `start_secs` after entering: freezes there are
+## the city being built, and must not drown the rest), then the worst single moments after the start.
+## tools/lag_report.py reads the files.
+##
+## Only a player's game writes to user://logs/ (item 262: the night's test runs most likely filled
+## walaby's file): a run started headless, or with any switch besides those a player's game has
+## (main.plays_only()), keeps its rows in memory, unless a check gives it a folder of its own.
 
 const BugReport := preload("res://core/bug_report.gd")
 const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_secs": 5.0, "near_m": 80.0,
-	"keep_files": 5, "file_bytes": 1000000, "hitch_rows_a_second": 4, "worst": 8, "rose": 1.5}
+	"keep_files": 5, "file_bytes": 1000000, "hitch_rows_a_second": 4, "worst": 8, "rose": 1.5,
+	"start_secs": 60.0, "cell_m": 100.0, "places": 5}
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
-	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual"]
+	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s"]
 ## The numbers compared with their usual (calm-play) values.
 const USUAL := ["process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near", "squares_waiting", "lights", "memory_mb"]
 
 var main: Node
-var folder := "user://logs/"     # where the files go (tools/lag_recorder.gd gives its runs a folder of their own)
+const PLAYER_FOLDER := "user://logs/"
+var folder := PLAYER_FOLDER      # where the files go; "" writes none (a test run; tools/lag_recorder.gd gives its runs a folder of their own)
+var player_run := true           # a player's game (not headless, no test switch): only it writes to PLAYER_FOLDER
+var break_places := false        # --lagrec-break=places: places ranked by their single worst moment (L6 must FAIL)
 var conf := SHIPPED.duplicate(true)
 var off := false                 # --lagrec-break: nothing is recorded (tools/lag_recorder.gd must FAIL)
 var rows := 0                    # rows written this run (tests)
@@ -73,6 +85,10 @@ func setup(m: Node) -> void:
 	if args.has("--lagrec-break=tight"):      # (a made fault: every frame a hitch, so calm play writes rows and L1 must FAIL)
 		conf["frame_ms"] = 0.5
 	cost_waste = args.has("--lagrec-break=cost")   # (a made fault: 0.3 ms wasted a frame, so L4 must FAIL)
+	break_places = args.has("--lagrec-break=places")
+	player_run = DisplayServer.get_name() != "headless" and main.plays_only()
+	if not player_run and not args.has("--lagrec-break=file"):    # (a made fault: a test run writes to the player's folder, so L7 must FAIL)
+		folder = ""
 	_words = BugReport.own_words()
 	_version = str(ProjectSettings.get_setting("application/config/version", ""))
 	_last = Time.get_ticks_usec()
@@ -167,6 +183,7 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 		if _usual.has(key):
 			usual.append("%s=%s" % [key, snappedf(float(_usual[key]), 0.01)])
 	r["usual"] = ";".join(usual)
+	r["since_s"] = snappedf((Time.get_ticks_usec() - _since) / 1000000.0, 0.1)
 	return r
 
 
@@ -245,6 +262,8 @@ func _write(r: Dictionary) -> void:
 	if recent.size() > 64:
 		recent.pop_front()
 	rows += 1
+	if folder == "":
+		return
 	var day := Time.get_date_string_from_system()
 	if day != _today:
 		_today = day
@@ -276,6 +295,8 @@ func _write(r: Dictionary) -> void:
 
 ## The newest keep_files lag files are kept.
 func _prune() -> void:
+	if folder == "":
+		return
 	var dir := DirAccess.open(folder)
 	if dir == null:
 		return
@@ -285,9 +306,16 @@ func _prune() -> void:
 		dir.remove(str(olds.pop_front()))
 
 
-## The rows of the kept files, newest file last.
+## The rows of the kept files, newest file last (a run that writes no file: the newest rows it kept).
 func read_rows() -> Array:
 	var out: Array = []
+	if folder == "":
+		for r in recent:
+			var c := {}
+			for key in r:
+				c[key] = str(r[key])
+			out.append(c)
+		return out
 	var dir := DirAccess.open(folder)
 	if dir == null:
 		return out
@@ -300,11 +328,14 @@ func read_rows() -> Array:
 		var head := f.get_csv_line()
 		while not f.eof_reached():
 			var cells := f.get_csv_line()
+			var keys: Array = Array(head)
 			if cells.size() != head.size():
-				continue
+				if cells.size() != COLUMNS.size():
+					continue
+				keys = COLUMNS      # (a row appended under an older header, before since_s)
 			var r := {}
-			for i in head.size():
-				r[head[i]] = cells[i]
+			for i in keys.size():
+				r[keys[i]] = cells[i]
 			out.append(r)
 	return out
 
@@ -338,14 +369,170 @@ func cause(r: Dictionary) -> String:
 	return "; ".join(bits)
 
 
-## Copy lag report: the worst moments, cleaned, for the clipboard.
+## Is a row from the start of a game (the first start_secs after entering)? Rows from before since_s
+## was written (item 262) cannot say, and count as play.
+func is_start(r: Dictionary) -> bool:
+	var since := str(r.get("since_s", ""))
+	return since != "" and float(since) < float(conf["start_secs"])
+
+
+## The time a row stands for: a slow second is one second, a hitch its frame.
+static func slow_secs(r: Dictionary) -> float:
+	if str(r.get("kind")) == "hitch":
+		return float(r.get("frame_ms", 0)) / 1000.0
+	return 1.0
+
+
+static func _median(values: Array) -> float:
+	if values.is_empty():
+		return 0.0
+	var v := values.duplicate()
+	v.sort()
+	var n := v.size()
+	return float(v[n / 2]) if n % 2 == 1 else (float(v[n / 2 - 1]) + float(v[n / 2])) / 2.0
+
+
+## The square of cell_m a row fell in, as "(x, z)" by its south-west corner (as tools/lag_report.py).
+func square_of(r: Dictionary) -> String:
+	if str(r.get("x", "")) == "":
+		return "not in the world"
+	var cell := maxf(1.0, float(conf["cell_m"]))
+	return "(%d, %d)" % [int(floorf(float(r.get("x")) / cell) * cell), int(floorf(float(r.get("z")) / cell) * cell)]
+
+
+## The places play was slow longest, the longest first: each {map, square, secs, worst, hitches,
+## slows, minutes, first, last, fps, ins, rose}. The rows given are play's, not the start's.
+func places(rows: Array) -> Array:
+	var groups := {}
+	for r in rows:
+		var key := "%s %s" % [r.get("map", ""), square_of(r)]
+		if not groups.has(key):
+			groups[key] = {"map": str(r.get("map", "")), "square": square_of(r), "rows": []}
+		groups[key]["rows"].append(r)
+	var out: Array = []
+	for key in groups:
+		var g: Dictionary = groups[key]
+		var rs: Array = g["rows"]
+		var secs := 0.0
+		var worst := 0.0
+		var minutes := {}
+		var fps_sum := 0.0
+		var slows := 0
+		var ins := {}
+		for r in rs:
+			secs += slow_secs(r)
+			worst = maxf(worst, _badness(r))
+			minutes[str(r.get("time", "")).substr(0, 16)] = true
+			if str(r.get("kind")) == "slow":
+				fps_sum += float(r.get("fps", 0))
+				slows += 1
+			var what := str(r.get("in", ""))
+			ins[what] = int(ins.get(what, 0)) + 1
+		var mins: Array = minutes.keys()
+		mins.sort()
+		var in_list: Array = ins.keys()
+		in_list.sort_custom(func(a, b): return ins[a] > ins[b])
+		g["secs"] = secs
+		g["worst"] = worst
+		g["hitches"] = rs.size() - slows
+		g["slows"] = slows
+		g["minutes"] = mins.size()
+		g["first"] = str(mins[0]) if not mins.is_empty() else ""
+		g["last"] = str(mins[-1]) if not mins.is_empty() else ""
+		g["fps"] = fps_sum / slows if slows > 0 else 0.0
+		g["ins"] = in_list.slice(0, 2)
+		g["rose"] = _rose(rs)
+		g.erase("rows")
+		out.append(g)
+	if break_places:
+		out.sort_custom(func(a, b): return a["worst"] > b["worst"])
+	else:
+		out.sort_custom(func(a, b): return a["secs"] > b["secs"])
+	return out
+
+
+## What rose over these rows: each number's median against the median of its usual, the most risen
+## first (as tools/lag_report.py says it).
+func _rose(rs: Array) -> String:
+	var bits: Array = []
+	for key in USUAL:
+		var nows: Array = []
+		var wases: Array = []
+		for r in rs:
+			for pair in str(r.get("usual", "")).split(";", false):
+				if pair.get_slice("=", 0) == key:
+					nows.append(float(r.get(key, 0)))
+					wases.append(float(pair.get_slice("=", 1)))
+		if nows.is_empty():
+			continue
+		var now := _median(nows)
+		var was := _median(wases)
+		if was > 0.0 and now >= was * float(conf["rose"]) and now - was >= 1.0:
+			bits.append([now / was, "%s %s (usually %s)" % [key.replace("_", " "), snappedf(now, 0.1), snappedf(was, 0.1)]])
+	bits.sort_custom(func(a, b): return a[0] > b[0])
+	var out := PackedStringArray()
+	for i in mini(3, bits.size()):
+		out.append(str(bits[i][1]))
+	return ", ".join(out) if not out.is_empty() else "nothing in the game's numbers"
+
+
+## The start of a game, as one line, or "" when no row came from it.
+func start_line(rows: Array) -> String:
+	if rows.is_empty():
+		return ""
+	var freezes := 0
+	var slows := 0
+	var worst := 0.0
+	var waiting := 0
+	var building := 0
+	var squares := {}
+	for r in rows:
+		if str(r.get("kind")) == "hitch":
+			freezes += 1
+			worst = maxf(worst, float(r.get("frame_ms", 0)))
+		else:
+			slows += 1
+		waiting = maxi(waiting, int(r.get("squares_waiting", 0)))
+		if int(r.get("squares_read", 0)) > 0 or int(r.get("block_work", 0)) > 0:
+			building += 1
+		squares["%s %s" % [r.get("map", ""), square_of(r)]] = true
+	var where: Array = squares.keys()
+	where.sort()
+	return "Start of a game (the first %d s after entering, the first %d not timed): %d freezes, the worst %d ms; %d slow seconds; up to %d squares waiting, the city building squares in %d of %d; at %s." % [
+		int(conf["start_secs"]), int(conf["grace_secs"]), freezes, int(worst), slows, waiting, building, rows.size(), ", ".join(where.slice(0, 3))]
+
+
+## Copy lag report: where play was slow longest, the start of a game, then the worst single moments;
+## cleaned, for the clipboard.
 func copy_text() -> String:
 	var all := read_rows()
+	var start: Array = []
+	var play: Array = []
+	for r in all:
+		if is_start(r):
+			start.append(r)
+		else:
+			play.append(r)
 	var out := PackedStringArray()
 	out.append("Open City %s lag report, %s UTC: %d moments kept (hitches over %d ms, seconds under %d fps)" % [_version, Time.get_datetime_string_from_system(true, true), all.size(), int(conf["frame_ms"]), int(conf["low_fps"])])
-	all.sort_custom(func(a, b): return _badness(a) > _badness(b))
-	for i in mini(int(conf["worst"]), all.size()):
-		var r: Dictionary = all[i]
+	var ranked := places(play)
+	if not ranked.is_empty():
+		out.append("Where play was slow longest (squares of %d m, after the start):" % int(conf["cell_m"]))
+	for i in mini(int(conf["places"]), ranked.size()):
+		var g: Dictionary = ranked[i]
+		var span: String = g["first"] if g["minutes"] <= 1 else "%s to %s" % [g["first"], str(g["last"]).substr(11)]
+		var fps: String = ("%.0f fps in its slow seconds" % g["fps"]) if g["slows"] > 0 else "no slow second"
+		var line := "  %d. %s %s: %.1f s slow (%d slow seconds, %d hitches) over %d minute%s, %s; %s; in: %s. Rose: %s." % [
+			i + 1, g["map"], g["square"], g["secs"], g["slows"], g["hitches"], g["minutes"], "" if g["minutes"] == 1 else "s", span, fps, ", ".join(g["ins"]), g["rose"]]
+		out.append(BugReport.clean_text(line, 400, _words, false)[0])
+	var head := start_line(start)
+	if head != "":
+		out.append(BugReport.clean_text(head, 400, _words, false)[0])
+	play.sort_custom(func(a, b): return _badness(a) > _badness(b))
+	if not play.is_empty():
+		out.append("The worst single moments (after the start):")
+	for i in mini(int(conf["worst"]), play.size()):
+		var r: Dictionary = play[i]
 		var what := ("a %s ms frame" % r.get("frame_ms")) if r.get("kind") == "hitch" else ("a second at %s fps" % r.get("fps"))
 		var place := "at %s, %s (height %s), %s, %s km/h" % [r.get("x"), r.get("z"), r.get("y"), r.get("in"), r.get("speed_kmh")] if str(r.get("x")) != "" else "not in the world"
 		var line := "%s %s: %s %s, map %s. Likely: %s." % [r.get("time"), r.get("role"), what, place, r.get("map"), cause(r)]

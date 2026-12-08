@@ -10,10 +10,19 @@ extends Node
 ##   L4 the recorder's own cost over the calm minute is under 0.1 ms a frame
 ##   L5 both rows are in today's file under its header, and "Copy lag report" on the pause card gives
 ##      a cleaned summary naming the hitch, with no folder in it
+##      (item 262: led by where play was slow longest, the player's square first, with the start of the
+##      game on its own line holding a hitch forced 2 s after the grace, kept out of the worst moments)
+##   L6 a made file (walaby's case: 20 slow seconds in one square, two 600 ms hitches in another, five
+##      600 ms freezes at the start with 185 squares waiting, under an older header): Copy lag report
+##      leads with the slow square, puts the freezes on the start line only, the hitches first among
+##      the worst moments
+##   L7 this run (headless, test switches) writes nothing to the player's user://logs/
 ## Ends LAGREC: PASS or FAIL (n). Made faults: `--lagrec-break` (nothing recorded: L2, L3, L5 FAIL),
-## `--lagrec-break=tight` (every frame a hitch: L1 FAILS), `--lagrec-break=cost` (L4 FAILS).
+## `--lagrec-break=tight` (every frame a hitch: L1 FAILS), `--lagrec-break=cost` (L4 FAILS),
+## `--lagrec-break=places` (places ranked by their worst moment: L6 FAILS), `--lagrec-break=file`
+## (a test run writes to the player's folder: L7 FAILS).
 
-const CHECKS := 5
+const CHECKS := 8
 
 var main: Node
 var failed := 0
@@ -40,12 +49,22 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	var rec: Node = main.lag_recorder
-	rec.folder = "user://logs/lag_check_%d/" % int(main._port_arg)      # (its own files: a run never fills the player's, nor reads another run's)
+	var player_folder: bool = rec.folder != ""
+	_check(not player_folder and not rec.player_run, "L7 a headless run with a test switch writes no file (folder '%s', a player's run %s)" % [rec.folder, rec.player_run])
+	rec.folder = "user://lag_check_%d/" % int(main._port_arg)      # (its own files, outside the player's user://logs/: a run never fills his, nor reads another run's)
 	var old := DirAccess.open(rec.folder)
 	if old != null:
 		for f in old.get_files():
 			old.remove(f)
-	await _wait(float(rec.conf["grace_secs"]) + 8.0)
+	await _wait(float(rec.conf["grace_secs"]) + 2.0)
+	var rows_start: int = rec.rows
+	_hold_once = 150                  # (a freeze at the start of the game: the start line's, not the worst moments')
+	await _wait(0.5)
+	var start_hitch: Dictionary = {}
+	for r in rec.recent.slice(maxi(0, rec.recent.size() - (rec.rows - rows_start))):
+		if r.get("kind") == "hitch" and float(r.get("frame_ms", 0)) > 140.0:
+			start_hitch = r
+	await _wait(5.5)
 
 	# L1 and L4: a calm minute. What is calm on a loaded test machine is not calm everywhere, so the
 	# check also times every frame itself, and the rows must be the lag it saw: none when it saw none.
@@ -112,9 +131,74 @@ func run(m: Node) -> void:
 	if btn is Button:
 		(btn as Button).pressed.emit()
 	var copied: String = rec.last_copied
+	var lines := copied.split("\n")
+	var start_at := -1
+	var worst_at := -1
+	for i in lines.size():
+		if lines[i].begins_with("Start of a game") and start_at < 0:
+			start_at = i
+		if lines[i].begins_with("The worst single moments") and worst_at < 0:
+			worst_at = i
+	var square: String = rec.square_of(slow) if not slow.is_empty() else "?"
+	var led: bool = lines.size() > 2 and lines[1].begins_with("Where play was slow longest") and lines[2].contains(square)
+	var start_ok: bool = not start_hitch.is_empty() and float(start_hitch.get("since_s", 99)) < float(rec.conf["start_secs"]) and float(hitch.get("since_s", 0)) >= float(rec.conf["start_secs"]) \
+		and start_at > 1 and worst_at > start_at and copied.contains("freezes")
+	_check(led and start_ok, "L5b the copy leads with the player's square %s (%s), the start line holds the hitch forced at %s s (%s; the later one at %s s)" % [square, led, start_hitch.get("since_s", "-"), start_ok, hitch.get("since_s", "-")])
 	_check(in_file and btn is Button and copied.begins_with("Open City ") and copied.contains("moments kept") and copied.split("\n").size() >= 3 and copied.contains("Likely:") and not copied.contains("/Users/") and not body.contains("/Users/"),
 		"L5 both rows in %s (%s), Copy lag report (%s; a moment %s, Likely %s, no folder %s %s): %s" % [path.get_file(), in_file, btn is Button, copied.split("\n").size() >= 3, copied.contains("Likely:"), not copied.contains("/Users/"), not body.contains("/Users/"), copied.substr(0, 1500)])
+	_made_file(rec)
 	_end()
+
+
+## L6: walaby's case, made: a slow stretch in one square must lead the copy, though another square's
+## single hitches are worse and the start's freezes worse still.
+func _made_file(rec: Node) -> void:
+	var cols: Array = rec.get_script().COLUMNS
+	var old_head: Array = cols.slice(0, cols.size() - 1)       # (an older header, before since_s: the rows must still read)
+	var folder := "user://lag_check_%d_made/" % int(main._port_arg)
+	DirAccess.make_dir_recursive_absolute(folder)
+	var f := FileAccess.open(folder + "lag_2026-12-08.csv", FileAccess.WRITE)
+	f.store_line(",".join(old_head))
+	var usual := "draw_calls=900;nodes=40000;lights=40;people_near=10"
+	var made: Array = []
+	for i in 20:      # the Green: 20 seconds at 15 fps, the lights doubled
+		made.append({"time": "2026-12-08 09:%02d:%02d" % [10 + i / 6, (i % 6) * 10], "kind": "slow", "frame_ms": 66.7, "fps": 15, "x": 1210, "y": 30, "z": -410, "in": "on foot", "since_s": 300 + i, "draw_calls": 950, "nodes": 40100, "lights": 95, "people_near": 11, "squares_waiting": 0})
+	for i in 2:       # elsewhere: two worse single hitches
+		made.append({"time": "2026-12-08 09:30:0%d" % i, "kind": "hitch", "frame_ms": 600, "fps": 1.7, "x": 350, "y": 5, "z": 250, "in": "car_small", "since_s": 900 + i, "draw_calls": 900, "nodes": 40000, "lights": 40, "people_near": 10, "squares_waiting": 0})
+	for i in 5:       # the start of a game: five freezes building the city
+		made.append({"time": "2026-12-08 09:0%d:00" % i, "kind": "hitch", "frame_ms": 600 + i, "fps": 1.7, "x": 0, "y": 5, "z": 5, "in": "on foot", "since_s": 8 + i * 3, "draw_calls": 900, "nodes": 40000, "lights": 40, "people_near": 10, "squares_waiting": 185, "block_work": 1})
+	for m in made:
+		var line := PackedStringArray()
+		for key in cols:
+			var v = m.get(key, {"version": "0.0", "role": "host", "map": "base:region", "usual": usual, "doing": ""}.get(key, 0))
+			line.append(str(v))
+		f.store_line(",".join(line))
+	f.close()
+	var was: String = rec.folder
+	rec.folder = folder
+	var text: String = rec.copy_text()
+	rec.folder = was
+	var lines := text.split("\n")
+	var start_at := -1
+	var worst_at := -1
+	for i in lines.size():
+		if lines[i].begins_with("Start of a game") and start_at < 0:
+			start_at = i
+		if lines[i].begins_with("The worst single moments") and worst_at < 0:
+			worst_at = i
+	var places_ok: bool = lines.size() > 3 and lines[1].begins_with("Where play was slow longest") and lines[2].contains("base:region (1200, -500)") \
+		and lines[2].contains("20 slow seconds") and lines[2].contains("15 fps") and lines[2].contains("lights 95") and lines[3].contains("(300, 200)")
+	var start_ok: bool = start_at > 3 and lines[start_at].contains("5 freezes, the worst 604 ms") and lines[start_at].contains("185 squares waiting") and lines[start_at].contains("(0, 0)")
+	var kept_apart := true
+	for i in lines.size():
+		if i != start_at and lines[i].contains("(0, 0)") or (i > worst_at and lines[i].contains("604")):
+			kept_apart = false
+	var worst_ok: bool = worst_at > start_at and worst_at + 1 < lines.size() and lines[worst_at + 1].contains("a 600 ms frame") and lines[worst_at + 1].contains("at 350, 250")
+	_check(places_ok and start_ok and kept_apart and worst_ok, "L6 the made file: the slow square leads %s, the start line %s, the freezes kept apart %s, the hitches lead the worst %s: %s" % [places_ok, start_ok, kept_apart, worst_ok, text.substr(0, 1600)])
+	var dir := DirAccess.open(folder)
+	if dir != null:
+		for name in dir.get_files():
+			dir.remove(name)
 
 
 func _process(_delta: float) -> void:
