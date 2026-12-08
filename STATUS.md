@@ -1,4 +1,4 @@
-Written 2026-12-08 13:47 by `tools/manage.py` from `origin/main` (4973960), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 13:53 by `tools/manage.py` from `origin/main` (430de75), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-08 13:47 by `tools/manage.py` from `origin/main` (4973960), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 851a931, so the c · since 13:47
+- **Mac** · Bea · The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 851a931, so the cause is in ... · since 13:47
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -31,18 +31,18 @@ Written 2026-12-08 13:47 by `tools/manage.py` from `origin/main` (4973960), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (builder) since 13:47
-- **Mac 2**: **idle 50 min** · idle since 12:56 (its last session ended)
-- **Mac 3**: **idle 186 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 216 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 222 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 312 min** · idle since 08:34 (its last session ended)
+- **Mac**: busy · in hand: The sweep: `folk` went red at Iteration 471 (588feff; it ...
+- **Mac 2**: **idle 56 min** · idle since 12:56 (its last session ended)
+- **Mac 3**: **idle 192 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 222 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 228 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 318 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 13:47)
-- **PC 2**: **idle 284 min** · idle since 09:03 (heartbeat 13:40)
+- **PC 2**: **idle 290 min** · idle since 09:03 (heartbeat 13:51)
 
 **Next for the Mac:** [bea] The sweep: `folk` went red at Iteration 471 (588feff; it last passed at 85 · [bea] The sweep: `churn` went red at Iteration 471 (588feff; it last passed at 8 · [bea] The sweep: `bridges` went red at Iteration 471 (588feff; it last passed at · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac: 
 
-**Next for the PC:** [vera] Check Windows 169 (2026-12-08 13: 36): Megacorp's shops look like one com · [bea] The Circle as downtown's park: a fountain in the middle, shops all round,  · [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought  · [bea] The look against the remasters' mistakes: weather, distance, skin and glas
+**Next for the PC:** [bea] The Circle as downtown's park: a fountain in the middle, shops all round,  · [bea] Megacorp's pharmaceutical works north of the city, and Tolvermill brought  · [bea] The look against the remasters' mistakes: weather, distance, skin and glas · [bea] The look's small details that a port threw away (walaby, 2026-12-08, sent 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -75,11 +75,11 @@ Written 2026-12-08 13:47 by `tools/manage.py` from `origin/main` (4973960), the 
 
 ## In hand
 
-- Nothing in hand.
+- Mac · item 206: The sweep: `folk` went red at Iteration 471 (588feff; it las · since 13:47
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 13:37 · Windows 169 (2026-12-08 13:36): Megacorp's shops look like one company, the families' like · the PC (builder)
+- 13:37 · Windows 169 (2026-12-08 13:36): Megacorp's shops look like one company, the families' like · the PC (builder) · Vera: PASS
 - 13:19 · Iteration 482 (2026-12-08 13:19): `longdrive` was red from the motorway's swept guard rail · the Mac (builder) · Vera: PASS
 - 12:57 · Windows 168 (2026-12-08 12:47): the arterial road from walaby's photo: mast-arm signals, u · the PC (builder) · Vera: PASS
 - 12:56 · Iteration 481 (2026-12-08 12:56): Claude Radio's third story, "Counted twice", written but · the Mac (builder, the sweep covers it)
@@ -241,10 +241,6 @@ Written 2026-12-08 13:47 by `tools/manage.py` from `origin/main` (4973960), the 
 - 14:17 · Iteration 363 (2026-12-07 14:12): combat and free hands: a key puts the fists and guns awa · the Mac (builder) · Vera: PASS
 - 14:13 · Iteration 362 (2026-12-07 14:12): a bus: a service on the streets, stopping at the shelter · the Mac (builder) · **Vera: FAIL**
 - 14:01 · Windows 131 (2026-12-07 14:01): a pipeline to read a play session's recording · the PC (builder, the sweep covers it)
-- 13:52 · Windows 130 (2026-12-07 13:51): the look of rain on every block, and the worst three mende · the PC (builder) · Vera: PASS
-- 13:51 · Iteration 361 (2026-12-07 13:49): the sweep's contributing check green again: five new too · the Mac (builder, the sweep covers it)
-- 13:49 · Iteration 360 (2026-12-07 13:49): the manager keeps NOW.md's inboxes short, and reads the  · the Mac (builder, the sweep covers it)
-- 13:49 · Iteration 359 (2026-12-07 13:48): an hour on foot with a guest: the soak, and a guest that · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -272,20 +268,20 @@ Written 2026-12-08 13:47 by `tools/manage.py` from `origin/main` (4973960), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 13:47", "rate": 0.0579, "share": 13.11, "source": "measured from 234 readings", "spent": 12.0, "usd_today": 194.21, "week": 37.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:46)
+## Process (today since 00:00, measured to the newest commit, 13:52)
 
-- **Mac**: 402 min idle with an item it may take in the queue, of 827 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 62 min idle with an item it may take in the queue, of 827 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 827 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 827 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 827 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 827 min watched (longest 119 min, from 05:52)
+- **Mac**: 402 min idle with an item it may take in the queue, of 833 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 62 min idle with an item it may take in the queue, of 833 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 833 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 833 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 833 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 833 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 157 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 158 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (18; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 831 min unclaimed, **827 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 831 min unclaimed, **827 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 557 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 837 min unclaimed, **833 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 837 min unclaimed, **833 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 563 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -334,7 +330,7 @@ Sessions that ended without a landed entry (35 of 35 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $105.66 over 38 landed Iteration entries: $2.78 each, of which builders and architects $2.31 each
+- The Mac: $106.09 over 38 landed Iteration entries: $2.79 each, of which builders and architects $2.31 each
 - The PC: $88.12 over 19 landed Windows entries: $4.64 each, of which builders and architects $4.64 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
