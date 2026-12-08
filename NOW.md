@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 20:21
 - PC · item 218: Stuck in a Stanehollow cottage's wall; the mill village's church has no inside · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 20:30
-- Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:38
 - Mac 3 · item 224: No way between metro cars: a gangway (a playtester, clip 13:09: "I can't get into a different train ... · the files its item names · since 2026-12-07 20:41
 - Mac 4 · item 238: Footsteps and the city's air get a volume each; the air's is called "Ambience" (walaby, playing, 202 ... · the files its item names · since 2026-12-07 20:45
 
