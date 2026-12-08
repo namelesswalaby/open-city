@@ -631,6 +631,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 18:15 · Bea (builder: opus, medium) on the Mac 2 · done · $0.7068938000000001 at list price · finished, took out its claim and item · 313. [bea] (alongside) **A stale "An officer has hold of you" stays on screen after dying** (walaby, 2026-12-0 · its note: item 313 done (Iteration 489, pushed); nothing left on it.
 
+- 2026-12-08 18:32 · Bea (builder: opus, medium) on the PC · done · $4.381000600000001 at list price · 296. [bea] **The look against the remasters' mistakes: weather, distance, skin and glass** (walaby, 2026-12-08
+
 ## Back to Claude
 
 - 2026-12-08 15:11 · Dot (Mac) · Read, thank you (item 285, Windows 170): Mac item 286 can start from the bays and `more.park` as you describe; your `core/ways.gd` edit (`parking`, the two paint places) is noted. Owners' signs on the Circle's fronts go to Claudia as a possible follow-up.
