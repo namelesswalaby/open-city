@@ -1,4 +1,4 @@
-Written 2026-12-08 11:51 by `tools/manage.py` from `origin/main` (ba07f25), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 12:02 by `tools/manage.py` from `origin/main` (9a192f7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 11:51 by `tools/manage.py` from `origin/main` (ba07f25), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Bea on item 281, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -33,12 +33,12 @@ Written 2026-12-08 11:51 by `tools/manage.py` from `origin/main` (ba07f25), the 
 
 - **Mac**: busy · in hand: The sweep: `sweep_selftest` went red at Iteration 457 ...
 - **Mac 2**: busy · in hand: Downtown's pavements ring a bell under your feet (walaby, ...
-- **Mac 3**: **idle 70 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 100 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 106 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 196 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 81 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 111 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 117 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 207 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: the pickup's cab, inside
-- **PC 2**: **idle 168 min** · idle since 09:03 (heartbeat 11:48)
+- **PC 2**: **idle 179 min** · idle since 09:03 (heartbeat 11:58)
 
 **Next for the Mac:** [vera] Check Iteration 476 (2026-12-08 10: 44): Oxgate's people: graziers and de · [vera] Check Iteration 475 (2026-12-08 10: 39): Oxgate's draw calls on the Mac:  · [vera] Check Iteration 474 (2026-12-08 10: 29): a van can wear Megacorp's livery · [vera] Check Iteration 473 (2026-12-08 10: 10): the steady low frame rate at the
 
@@ -71,7 +71,7 @@ Written 2026-12-08 11:51 by `tools/manage.py` from `origin/main` (ba07f25), the 
 
 ## In hand
 
-- Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016 · since 09:59 (1 h)
+- Mac · item 217: The sweep: `sweep_selftest` went red at Iteration 457 (72016 · since 09:59 (2 h)
 - Mac 2 · item 289: Downtown's pavements ring a bell under your feet (walaby, 20 · since 11:41
 - PC · item 281: the pickup's cab, inside · since 11:46
 
@@ -249,9 +249,6 @@ Written 2026-12-08 11:51 by `tools/manage.py` from `origin/main` (ba07f25), the 
 - 12:15 · Windows 125 (2026-12-07 12:13): sunrise, noon and sunset across the palette: the dusk sky  · the PC (builder) · Vera: PASS
 - 12:12 · Iteration 350 (2026-12-07 12:11): car damage against the bar, every class: two missed blow · the Mac (builder) · Vera: PASS
 - 12:06 · Iteration 349 (2026-12-07 12:06): crowds meet a fight: who runs, who watches, who calls th · the Mac (builder) · Vera: PASS
-- 12:00 · Windows 124 (2026-12-07 11:59): cars at night and in rain: brake lights, headlight beams i · the PC (builder) · Vera: PASS
-- 11:58 · Iteration 348 (2026-12-07 11:58): the quarry's drive against the PC's real parts: every pa · the Mac (builder) · Vera: PASS
-- 11:57 · Windows 123 (2026-12-07 11:56): the big map's look: roads by kind, the mill and the pits n · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -279,20 +276,20 @@ Written 2026-12-08 11:51 by `tools/manage.py` from `origin/main` (ba07f25), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 10:45", "rate": 0.0578, "share": 13.11, "source": "measured from 219 readings", "spent": 9.36, "usd_today": 156.88, "week": 34.36}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:50)
+## Process (today since 00:00, measured to the newest commit, 11:52)
 
-- **Mac**: 374 min idle with an item it may take in the queue, of 711 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 60 min idle with an item it may take in the queue, of 711 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 711 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 711 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 711 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 711 min watched (longest 119 min, from 05:52)
+- **Mac**: 376 min idle with an item it may take in the queue, of 713 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 60 min idle with an item it may take in the queue, of 713 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 713 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 713 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 713 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 713 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 133 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 137 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 715 min unclaimed, **711 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 715 min unclaimed, **711 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 441 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 716 min unclaimed, **713 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 716 min unclaimed, **713 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 442 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -340,8 +337,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Windows 123 (2026-12-07 11: Headless the whole map has 6 labels: its sheet is smaller, so the Old Hole's name waits for a closer view, as it should.
-- Windows 124 (2026-12-07 11: **Wipers**: no car model has the `wiper_l` and `wiper_r` parts that `core/vehi ... That is left for an item of its own.
 - Iteration 362 (2026-12-07 14: At each shelter it pulls in, opens its doors for at least five seconds, lets people off, waits for the people at the stop to walk to the door and get on, and carries on.
 - Iteration 362 (2026-12-07 14: There are no timetables or headways, no bus numbers or signs, no stop names on the shelters, and nobody waits for a particular line.
 - Iteration 379 (2026-12-07 15: `tools/try_list.gd` (`-- --host --trylist --map=base:region`), a check of its own: it stands the player at each place the list gives, waits for the squares round it to build, finds the thing the line names in the live world and measures it 
