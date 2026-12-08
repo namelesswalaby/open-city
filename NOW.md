@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:56
-- Mac 3 · item 225: Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and nob ... · the files its item names · since 2026-12-07 21:07
 - Mac 2 · item 246: More drivers on the roads while travelling across the map (walaby, 2026-12-07 21:24: "im really lovi ... · the files its item names · since 2026-12-07 21:28
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 21:41
 - PC · item 220: tools/quarry_station.gd hangs after its pictures when run with a window · tools/quarry_station.gd, DEVLOG.md · since 2026-12-07 22:05
@@ -119,7 +118,6 @@ about to rebuild the map"):
 
 
 
-225. [bea] (slot 3) **Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and nobody meets a wanted rider at the platform** (a playtester, clip 18:55: "there's cops following me on the train ... I killed those guys and they're just kind of glitching through the floor"; "they don't seem to know how to use the stairs"; wanted: when you are wanted aboard, police waiting on the platform when it arrives; after item 224). A body or ragdoll killed aboard is carried by the car as a living one is, and lies on its floor; officers path up and down a station's stairs and onto a train; a wanted player aboard has officers sent to the next station to meet the train. A check for each, shown to fail before. Files: `core/trains.gd`, `core/aboard.gd`, `core/police.gd`, `core/npc.gd`, `tools/`, `DEVLOG.md`.
 
 
 227. [bea] (slot 5) **The motorbike: a wheelie key and a gentler lean** (a playtester, clip 18:55: "pressing control or shift on the bike should make you do a wheelie", throttling down or S ends it; "the tilting on the bike should be a little bit more gradual" with A or D; and "motorbike rips"; after item 226). A held key (Shift by default, since Left Control becomes crouch and the helicopter's descent in item 240; rebindable, on the Keys tab) lifts the front wheel under throttle, held by throttle, ended by easing off or braking, a fall if overdone; the lean eases in and out over a set time from the bike's file. A check, shown to fail before; on a guest too. Files: `core/vehicle.gd`, `mods/base/vehicles/`, `mods/base/controls/`, `tools/`, `DEVLOG.md`.
