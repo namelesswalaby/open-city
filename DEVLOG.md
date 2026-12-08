@@ -56315,6 +56315,8 @@ Item 277 (walaby, 2026-12-08: "If what you say is true, in many of the civic bui
 
 - **2026-12-08, Megacorp, corrected:** "Maybe megacorp doesnt own every single business but they own a lot of commercial real estate. the way I see it, the brother took his stone money and first started with retail but then got into internet search and then pharmecuticals." And: a pharmaceutical works north of the city "could be another big employment hub and also the source of a lot of different stories. maybe the mill town had run down and then the pharma subsidiary under m corp revitalized the town". (Items 283 and 284 rewritten: Megacorp is the big landlord and runs only some of the shops. Queued: PC item 287, the works and Tolvermill brought back; Mac item 288, the works' people.)
 
+- **2026-12-08, playing:** "sidewalks downtown make a bell sound when you walk on them. when flying the helicopter, there is a popping sound. when airborne some cars appear as a series of dots and cars are still disappearing while in view. npcs seem to just be wandering without destinations, if you watch them long enough they just walk in circles on the same block." (Items 289 to 292.) And on learning from the older games: studying them "isnt copyright infringement any more than learning a guitar chord is".
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
