@@ -4654,6 +4654,23 @@ func _on_slope_ok() -> bool:
 
 
 ## What the built blocks' buildings are wearing (see core/building_detail.gd).
+
+
+## True when a vehicle's figure holds every part and wheel its data (mods/base/figures/) names. The model may
+## carry more (a cab's inside, a steering wheel): those are decoration, so a part the PC adds does not break it.
+func _figure_has_its_parts(v: Node3D) -> bool:
+	if v == null or v.figure == null:
+		return false
+	var fdef: Dictionary = v.figure.def
+	var names: Array = fdef.get("parts", {}).keys() + fdef.get("wheels", {}).keys()
+	if names.size() < 5:
+		return false
+	for part_name in names:
+		if not v.figure.parts.has(part_name):
+			return false
+	return true
+
+
 ## A second kind of car: a pickup. It stands on its wheels, and what is dropped in its bed
 ## stays there. Also checks that every vehicle's data names only parts its model has.
 func _pickup_test() -> void:
@@ -4687,7 +4704,7 @@ func _pickup_test() -> void:
 	combat_test["pickup"] = {"parts": truck.figure.parts.size() if truck.figure else 0, "height": snappedf(truck.global_position.y - city.surface(truck.global_position.x, truck.global_position.z), 0.01),
 		"tilt": snappedf(rad_to_deg(truck.global_basis.y.angle_to(Vector3.UP)), 0.1), "crate_in_bed": [snappedf(in_bed.x, 0.01), snappedf(in_bed.y, 0.01), snappedf(in_bed.z, 0.01)],
 		"parts_listed": listed, "parts_missing": missing}
-	combat_test["pickup_ok"] = truck.figure != null and truck.figure.parts.size() == 17 and truck._wheels.size() == 4 and absf(truck.global_position.y - city.surface(truck.global_position.x, truck.global_position.z)) < 0.25 and truck.global_basis.y.angle_to(Vector3.UP) < 0.1
+	combat_test["pickup_ok"] = _figure_has_its_parts(truck) and truck._wheels.size() == 4 and absf(truck.global_position.y - city.surface(truck.global_position.x, truck.global_position.z)) < 0.25 and truck.global_basis.y.angle_to(Vector3.UP) < 0.1
 	# A third kind: a van. It stands level on its wheels in its modelled body, and is as tall as it should be.
 	var van: Node3D = _server_spawn({"id": "base:van", "xform": Transform3D(Basis(), ground(Vector3(71, 0.5, 44))), "transient": true})
 	if van != null:
@@ -4699,7 +4716,7 @@ func _pickup_test() -> void:
 				top = maxf(top, box.end.y - city.surface(van.global_position.x, van.global_position.z))
 		combat_test["van"] = {"parts": van.figure.parts.size() if van.figure else 0, "wheels": van._wheels.size(), "tall": snappedf(top, 0.01),
 			"tilt": snappedf(rad_to_deg(van.global_basis.y.angle_to(Vector3.UP)), 0.1)}
-		combat_test["van_ok"] = van.figure != null and van.figure.parts.size() == 17 and van._wheels.size() == 4 and top > 1.95 and top < 2.3 and van.global_basis.y.angle_to(Vector3.UP) < 0.12
+		combat_test["van_ok"] = _figure_has_its_parts(van) and van._wheels.size() == 4 and top > 1.95 and top < 2.3 and van.global_basis.y.angle_to(Vector3.UP) < 0.12
 	# The bed floor is 0.78 up; a 1 m crate resting on it has its middle near 1.3, inside the walls.
 	combat_test["pickup_carries"] = absf(in_bed.x) < 0.5 and in_bed.z < -0.5 and in_bed.z > -2.2 and in_bed.y > 0.9 and in_bed.y < 1.6
 	combat_test["vehicle_parts_ok"] = listed >= 80 and missing.is_empty()

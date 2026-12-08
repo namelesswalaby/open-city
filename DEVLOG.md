@@ -55669,6 +55669,26 @@ walaby, playing on the PC: "sidewalks downtown make a bell sound when you walk o
 
 **Backlog.** Item 289 is done. The rest of walaby's play faults (items 290 to 292) stay as queued.
 
+## Iteration 478 (2026-12-08 12:25): the pickup check counts what its data names, not 17 (item 302)
+*Written by Claudia, on the Mac.*
+
+Vera, on the PC, checking Windows 167: the host autotest check "the pickup stands on its four wheels in its modelled body" failed, because Windows 167 gave the pickup's cab its inside (two new parts, `cab` and `steering_wheel`) and `core/main.gd` still wanted exactly 17 parts. The van's check held the same 17.
+
+**What changed**
+- `core/main.gd`: a new `_figure_has_its_parts(vehicle)`: true when the built figure holds every part and wheel its figure file (`mods/base/figures/<name>.json`, `parts` and `wheels`) names. Parts the model carries beyond those (a cab's inside, a steering wheel) are decoration and do not count against it, so the next part the PC adds does not break it. The pickup's and the van's checks use it in place of `parts.size() == 17`. The rest of each check (four wheels, standing on the ground, level, the van's height) is unchanged.
+- The check got looser in one way (an extra model part no longer fails it) and stricter in another (it now says which parts must be there by name, where 17 of anything passed).
+
+**Verified**
+- The load check: 389 `DUMP` lines, exit 0.
+- `--host --autotest`, alone: "the pickup stands on its four wheels in its modelled body" and "the van stands level ..." both `CHECK ok`.
+- It can fail: with the pickup's figure data naming a part its model does not have (`tailgate` renamed `tailgate_gone`), the pickup check is `CHECK FAIL` and the van's stays ok; the file was put back after (no diff).
+
+**Not verified**
+- The two-copy test whole (the guest's half): left to the sweep. In the host-alone run the aircraft check ("aircraft are vehicles whose file has flight ...") printed `CHECK FAIL`; this change does not touch aircraft, and whether it fails with a guest too was not looked into here.
+- Taking a part's line out of the data altogether does not turn the check red: the data's list is what must be in the model, so a shorter list still passes. The cross-check of every vehicle's data against its model (`vehicle_parts_ok`) is as before.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
