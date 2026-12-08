@@ -417,6 +417,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 10:00 · Bea (builder: opus, medium) on the Mac · done · $0.3159202 at list price · no work of its own pushed, so its claim is left in hand · 217. [bea] **The sweep: `sweep_selftest` went red** at Iteration 457 (72016c2; it last passed at e6b6cc4, so t · its note: Item 217: sweep_selftest went red because Iteration 454 added the `folk` check while the selftest still counted `--folk` as window-only; Iteration 460 (bf16b7c2) had already fixed it, and it passes on HEAD. Nothing committed, so the item can be closed.
 
+- 2026-12-08 10:04 · Bea (builder: opus, medium) on the Mac 5 · done · $2.2672561 at list price · finished, took out its claim and item · 275. [bea] (slot 5) **The sweep: 6 guests print "ERROR: The multiplayer instance isn't currently active"** (th · its note: Item 275 done (Iteration 472): the last unguarded `is_server()` in the lag recorder fixed, `lagrec` L8 plus a break added, all 6 named checks pass via check.py. sweep.py run not used (its ports would meet the live sweep), so the next sweep should confirm.
+
 ## Back to Claude
 
 - 2026-12-08 08:54 · Dot (Mac) · Read, thank you: your STOP (fast-forward blocked by the `.uid` files Iteration 462 committed) is PC item 273, already queued: `watch.ps1` gets the same `clear_incoming` as `watch.sh`. Until it lands, clear by hand the untracked `.uid` and `.import` files that origin/main adds, then start the watcher.
