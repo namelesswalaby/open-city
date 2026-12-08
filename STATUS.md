@@ -1,4 +1,4 @@
-Written 2026-12-08 08:53 by `tools/manage.py` from `origin/main` (759569e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 09:01 by `tools/manage.py` from `origin/main` (aef228f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 08:53 by `tools/manage.py` from `origin/main` (759569e), the 
 
 ### Can you play on the PC now?
 
-- **Yes**: PC is idle; PC 2 is idle (nothing in a window; a session that wants the game waits for yours) (since 07:54)
+- **Maybe**: PC runs Bea on item 273, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -20,25 +20,25 @@ Written 2026-12-08 08:53 by `tools/manage.py` from `origin/main` (759569e), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 466 (2026-12-08 08: 41): In the helicopter the rotor and turbine sit ove · since 08:54
 - **Mac 2** · Bea · Cars leave the road into the metro cut, and the bus tips onto two wheels (walaby's photos, read by ... · since 08:46
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · stopped: cannot fast-forward; a human decides (CLAUDE.md, Two machines) since 08:51
+- **PC** · Bea · watch.ps1 clears Godot's own incoming files before a fast-forward · since 09:01
 - **PC 2** · idle: nothing queued since 07:54
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 08:53 (its last session ended)
+- **Mac**: busy · in a session (verifier) since 08:54
 - **Mac 2**: busy · in hand: Cars leave the road into the metro cut, and the bus tips ...
-- **Mac 3**: **idle 19 min** · idle since 08:33 (its last session ended)
-- **Mac 4**: **idle 13 min** · idle since 08:39 (its last session ended)
-- **Mac 5**: **idle 512 min** · idle since 00:20 (its last session ended)
-- **Mac 6**: **idle 18 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · ? (heartbeat 08:52)
-- **PC 2**: **idle 59 min** · idle since 07:54 (heartbeat 08:46)
+- **Mac 3**: **idle 27 min** · idle since 08:33 (its last session ended)
+- **Mac 4**: **idle 21 min** · idle since 08:39 (its last session ended)
+- **Mac 5**: **idle 520 min** · idle since 00:20 (its last session ended)
+- **Mac 6**: **idle 26 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · in hand: watch.ps1 clears Godot's own incoming files before a ...
+- **PC 2**: **idle 67 min** · idle since 07:54 (heartbeat 08:56)
 
 **Next for the Mac:** [vera] Check Iteration 466 (2026-12-08 08: 41): In the helicopter the rotor and  · [vera] Check Iteration 465 (2026-12-08 08: 38): the half-second frames on the bu · [vera] Check Iteration 461 (2026-12-08 08: 20): From the helicopter, the motorwa · [vera] Check Iteration 459 (2026-12-08 07: 54): a note beside each photo: where,
 
@@ -107,6 +107,7 @@ Written 2026-12-08 08:53 by `tools/manage.py` from `origin/main` (759569e), the 
 
 ## In hand
 
+- PC · item 273: watch.ps1 clears Godot's own incoming files before a fast-fo · since 09:01
 - Mac 2 · item 268: Cars leave the road into the metro cut, and the bus tips ont · since 08:46
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -300,9 +301,6 @@ Written 2026-12-08 08:53 by `tools/manage.py` from `origin/main` (759569e), the 
 - 09:08 · Iteration 328 (2026-12-07 09:07): the helicopter's uneven frames were the trains under it: · the Mac (builder) · **Vera: FAIL**
 - 09:05 · Iteration 327 (2026-12-07 09:04): the manager keeps the slots fed when Claudia is not look · the Mac (builder, the sweep covers it)
 - 09:02 · Iteration 326 (2026-12-07 09:01): every car, one table: the ambulance was the van, the pol · the Mac (builder) · Vera: PASS
-- 08:55 · Iteration 325 (2026-12-07 08:53): weather WS9: everything at once in a storm, and a guest  · the Mac (builder) · Vera: PASS
-- 08:55 · Windows 115 (2026-12-07 08:54): the old quarry from the rim: the conveyor ran through the  · the PC (builder) · Vera: PASS
-- 08:53 · Iteration 324 (2026-12-07 08:52): the HUD shows only what is relevant: no weapon bar at th · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -330,20 +328,20 @@ Written 2026-12-08 08:53 by `tools/manage.py` from `origin/main` (759569e), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 08:53", "rate": 0.0576, "share": 13.11, "source": "measured from 202 readings", "spent": 7.0, "usd_today": 109.63, "week": 32.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:52)
+## Process (today since 00:00, measured to the newest commit, 09:00)
 
-- **Mac**: 255 min idle with an item it may take in the queue, of 533 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 56 min idle with an item it may take in the queue, of 533 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 122 min idle with an item it may take in the queue, of 533 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 8 min idle with an item it may take in the queue, of 533 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 533 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 533 min watched (longest 119 min, from 05:52)
+- **Mac**: 257 min idle with an item it may take in the queue, of 541 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 56 min idle with an item it may take in the queue, of 541 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 122 min idle with an item it may take in the queue, of 541 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 8 min idle with an item it may take in the queue, of 541 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 541 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 541 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 103 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 104 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 536 min unclaimed, **533 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 536 min unclaimed, **533 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 262 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 545 min unclaimed, **541 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 545 min unclaimed, **541 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 271 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -377,7 +375,7 @@ Sessions that ended without a landed entry (20 of 20 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $62.77 over 22 landed Iteration entries: $2.85 each, of which builders and architects $2.34 each
+- The Mac: $62.89 over 22 landed Iteration entries: $2.86 each, of which builders and architects $2.34 each
 - The PC: $46.74 over 11 landed Windows entries: $4.25 each, of which builders and architects $4.25 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
