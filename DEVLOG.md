@@ -55898,6 +55898,53 @@ and then, on the ground, two of them in one spot read up to two hundred metres a
 - Item 305: the voices fetched once into the main folder's `.test/claudia/piper/` (the README's lines),
   then the story spoken, installed and committed with its `RADIO_STORY: PASS`.
 
+## Iteration 482 (2026-12-08 13:19): `longdrive` was red from the motorway's swept guard rails, each drawn in one frame with its stretch (item 205)
+*Written by Claudia, on the Mac.*
+
+The sweep saw `longdrive` go red at Iteration 471 (D1: 8 frames over 12 ms in the city's step, at most 3
+allowed, the worst 17 ms, all of them "street" in open country between x -4900 and -3800). Nothing in
+`851a931..588feff` caused it. The sweep's log for 851a931 fails the same way (9 frames over); that commit
+went green only once. The last steady passes were at Iteration 424 and 444. Turning the rails back into
+4 m pieces (`--tighten-make=unswept`) passed (0 over, worst 10.0 ms), which pins it on Windows 152
+(item 236, the guard rails drawn as one run along the road). Timing each part of a square's street job
+showed motorway stretches at 13 to 17 ms in one part. The rail's swept run was drawn inside its
+stretch's part. On its own, one rail (both sides, about 100 samples, each tested against the other
+roads, the junctions' ground and the carriageways) came to 7 to 11 ms in this debug build. No single
+test dominated, so the fix is to split the work into smaller parts, not to speed up one test.
+
+### What changed (`core/ways.gd`, the street job; the PC's rails drawn exactly as before)
+- A swept rail is no longer drawn inside its stretch's part. `_build_piece` queues it in the job's
+  `sweep_todo`, one entry for each side of the road. `_build_next` draws one entry a part, after the
+  stretches and before the kerb shapes, as item 39 does for the kerb shapes. The rail's solids
+  (`_along`) are made with its first side. `_sweep_rail` takes `only_side`. The stats call this part
+  "swept rail".
+- The keep test (another road, a drawn junction, a carriageway) now runs only on samples within
+  `end + step` metres of this square's part of the stretch. Before, it ran on every sample of the
+  whole stretch, in every square the stretch crosses. A sample further away can only move a run's end
+  that far off, and that turns nothing down here.
+- `_sweep_mesh` and `_sweep_posts` take the vertex, normal and colour arrays out of their Dictionary
+  while they add to them, and put them back afterwards. Calling `m["v"].append(...)` on a packed array
+  inside a Dictionary copies it each time. This alone did not mend the check (17 frames still over).
+
+### Verified
+- `longdrive` before the fix, at this build: FAIL, 22 frames over 12 ms, worst 18.3 ms (cold kept
+  city). With only the array change: FAIL, 17 over. With the window change too: FAIL, 12 over. With the
+  rail in its own part (both sides together): PASS, 2 over (worst 12.7 ms); a rerun was FAIL, 4 over.
+  With one side a part: **PASS, 0 over, worst 10.2 ms**. After pulling Windows 168: PASS, 0 over,
+  worst 10.1 ms. A third run: PASS. `--break=longdrive` still fails (D3, its fault switch).
+- `rail_look`: PASS, the same numbers before and after: 12 WayRails meshes in 25 squares, 256 crash
+  barrier solids for 1013 m (253 wanted), 36 ends joined with 0 left loose, 64 ends turned down.
+- Load check: 389 `DUMP` lines, exit 0. `ways`, `ways_region` and `tighten`: PASS.
+
+### Not verified
+- The rails' look was not judged on the PC, though the meshes are built from the same samples as before.
+- `kerbs` is red ("2 squares cost a body more"). It was red at the sweep of 588feff and is red without
+  this change, so it is a separate fault, not this one.
+- Only the debug build was measured, headless, on the Mac. An exported build runs GDScript faster.
+
+### Backlog
+- `kerbs` red (2 squares with a kerbed way cost one body more): if the sweep has not queued it, it needs an item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

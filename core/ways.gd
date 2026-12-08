@@ -1029,6 +1029,7 @@ func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
 		"decks": null, "walls": null,
 		"things": [],
 		"rail_solids": [],          # [street kind, xform]: a swept rail's solids, its pieces' boxes without their models (item 236)
+		"sweep_todo": [],           # each a swept rail still to draw, _sweep_rail's arguments: one a part, after the stretches (item 205)
 		"rmesh": {},                # "metal|rough" -> {v, c, n}: the swept rails, one mesh a finish (WayRails)
 		"kerb_grind": [],          # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
 		"kerb_shapes": [],          # the kerbs' and pavements' solid, one shape a side a station (into the WayThings body)
@@ -1103,6 +1104,8 @@ func _next_name(job: Dictionary) -> String:
 		return "junction %d" % at
 	if at < n_recs + n_pieces:
 		return "stretch %d of %d" % [at - n_recs, n_pieces]
+	if not (job["sweep_todo"] as Array).is_empty():
+		return "swept rail"
 	if not (job["kerb_todo"] as Array).is_empty():
 		return "kerb shapes"
 	return ["draw", "things", "lamps", "kerbs"][mini(at - n_recs - n_pieces, 3)]
@@ -1125,6 +1128,13 @@ func _build_next(job: Dictionary) -> bool:
 			_build_rail(job, p)
 		else:
 			_build_piece(job, p)
+	elif not (job["sweep_todo"] as Array).is_empty():
+		var a: Array = (job["sweep_todo"] as Array).pop_front()
+		if float(a[13]) < 0.0:
+			for xf in _along(a[0], a[1], a[3], a[4], a[5], a[6], a[7], a[8], a[9]):
+				(job["rail_solids"] as Array).append([str(a[1]["id"]), xf])
+		_sweep_rail(job, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13])
+		return false             # ("at" stays until the rails are drawn)
 	elif not (job["kerb_todo"] as Array).is_empty():
 		_kerb_solid_part(job)
 		return false             # ("at" stays until the runs are done)
@@ -1357,9 +1367,11 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 		if sweep_rails and sweep is Dictionary:
 			# Item 236: drawn as one run along the way's curve (the street kind's "sweep"); its
 			# pieces' solids stand where they always did, without their models (item 41's).
-			for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
-				(job["rail_solids"] as Array).append([str(spec["id"]), xf])
-			_sweep_rail(job, p, spec, sweep, st, paved, kerb_w, kerb_h, outer, off, roads_near, own, span_d, stretch_len)
+			# Item 205: each run swept in a part of the job of its own, after the stretches (with
+			# it, a motorway stretch was up to 17 ms in one part, past the frame's 12), and each side
+			# in one of its own (one run was up to 11 ms); its solids with the first side.
+			for side: float in [-1.0, 1.0]:
+				(job["sweep_todo"] as Array).append([p, spec, sweep, st, paved, kerb_w, kerb_h, outer, off, roads_near, own, span_d, stretch_len, side])
 			continue
 		for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
 			things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
@@ -1506,7 +1518,7 @@ func _rail_at(st: Array, d: float, reach: float, s: float, paved: float, kerb_w:
 ## way's end, a junction, a place _along leaves out: another road, a drawn junction's ground) its
 ## last sweep.end metres turned down into the ground. Where the stretch carries on into the next
 ## of its own way, the run carries on: the stations' across is mitred at a place, so both meet.
-func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictionary, st: Array, paved: float, kerb_w: float, kerb_h: float, outer: float, off: Vector3, near: Dictionary, own: int, span_d: Vector2, stretch_len: float) -> void:
+func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictionary, st: Array, paved: float, kerb_w: float, kerb_h: float, outer: float, off: Vector3, near: Dictionary, own: int, span_d: Vector2, stretch_len: float, only_side := 0.0) -> void:
 	var on := str(spec.get("on", "both"))
 	var deck: bool = p["deck"]
 	if on == "land" and deck or on == "deck" and not deck:
@@ -1544,6 +1556,10 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 		match str(spec.get("sides", "both")):
 			"left": sides = [-1.0]
 			"right": sides = [1.0]
+	if only_side != 0.0:             # (one side a part of the job: item 205)
+		if not sides.has(only_side):
+			return
+		sides = [only_side]
 	if hi - lo < 0.1:
 		return
 	# A stretch end that is no junction's carries the run on into the next stretch of its own
@@ -1588,8 +1604,17 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 	var posts: Dictionary = sweep["posts"] if sweep.get("posts") is Dictionary else {}
 	for s: float in sides:
 		# Which samples are kept: _along's tests (another road, a drawn junction's ground, a street's carriageway).
+		# Only the samples within end_len (and a step) of this square's part are tested (item 205:
+		# every sample of the whole stretch was, in each square it crosses, and a motorway stretch
+		# came to 16 ms in one frame). One further out changes nothing drawn here: a run's end that
+		# far away turns nothing down in d0 to d1, so it is taken as kept.
+		var w_lo := d0 - end_len - step
+		var w_hi := d1 + end_len + step
 		var kept: Array = []
 		for d: float in ds:
+			if d < w_lo or d > w_hi:
+				kept.append(true)
+				continue
 			var ra := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
 			var w: Vector3 = ra[0] + off
 			var ok := not _on_another(own, w)
@@ -1658,6 +1683,15 @@ func _sweep_mesh(m: Dictionary, pts: Array, profile: Array, col: Color) -> void:
 		var p1: Array = profile[(i + 1) % count]
 		area += float(p0[0]) * float(p1[1]) - float(p1[0]) * float(p0[1])
 	var turn := 1.0 if area > 0.0 else -1.0        # (which side of each edge is outside)
+	# (item 205: the arrays taken out of m while they grow, and put back after: m["v"].append(...)
+	# on a packed array held in a Dictionary copies the whole of it on every call, and one motorway
+	# stretch's rails came to 16 ms in one frame)
+	var vv: PackedVector3Array = m["v"]
+	var nn: PackedVector3Array = m["n"]
+	var cc: PackedColorArray = m["c"]
+	m["v"] = PackedVector3Array()
+	m["n"] = PackedVector3Array()
+	m["c"] = PackedColorArray()
 	for j in range(1, pts.size()):
 		var A: Array = pts[j - 1]
 		var B: Array = pts[j]
@@ -1676,13 +1710,16 @@ func _sweep_mesh(m: Dictionary, pts: Array, profile: Array, col: Color) -> void:
 			# (wound as _quad winds, so the face toward its normal is the front: a two-sided
 			# material turns a back face's normal round, and the median wall was drawn dark)
 			if (b1 - a0).cross(a1 - a0).dot(na + nb) >= 0.0:
-				m["v"].append_array(PackedVector3Array([a0, a1, b1, a0, b1, b0]))
-				m["n"].append_array(PackedVector3Array([na, na, nb, na, nb, nb]))
+				vv.append_array(PackedVector3Array([a0, a1, b1, a0, b1, b0]))
+				nn.append_array(PackedVector3Array([na, na, nb, na, nb, nb]))
 			else:
-				m["v"].append_array(PackedVector3Array([a0, b1, a1, a0, b0, b1]))
-				m["n"].append_array(PackedVector3Array([na, nb, na, na, nb, nb]))
+				vv.append_array(PackedVector3Array([a0, b1, a1, a0, b0, b1]))
+				nn.append_array(PackedVector3Array([na, nb, na, na, nb, nb]))
 			for k in 6:
-				m["c"].append(col)
+				cc.append(col)
+	m["v"] = vv
+	m["n"] = nn
+	m["c"] = cc
 
 
 # The posts: a box every posts.every metres of the stretch (the same places in every square),
@@ -1697,6 +1734,12 @@ func _sweep_posts(m: Dictionary, pts: Array, posts: Dictionary, st: Array, reach
 	var from: float = pts[0][3]
 	var to: float = pts[pts.size() - 1][3]
 	var d := ceilf(from / every) * every
+	var vv: PackedVector3Array = m["v"]      # (taken out while they grow, as in _sweep_mesh: item 205)
+	var nn: PackedVector3Array = m["n"]
+	var cc: PackedColorArray = m["c"]
+	m["v"] = PackedVector3Array()
+	m["n"] = PackedVector3Array()
+	m["c"] = PackedColorArray()
 	while d < to - 0.001:
 		var j := 1
 		while j < pts.size() - 1 and float(pts[j][3]) < d:
@@ -1718,16 +1761,19 @@ func _sweep_posts(m: Dictionary, pts: Array, posts: Dictionary, st: Array, reach
 				var p1: Vector3 = corners[(i + 1) % 4]
 				var nrm := ((p0 + p1) * 0.5 - c).normalized()
 				var v := [p0 + Vector3.UP * y0, p1 + Vector3.UP * y0, p1 + Vector3.UP * h, p0 + Vector3.UP * h]
-				m["v"].append_array(PackedVector3Array([v[0], v[1], v[2], v[0], v[2], v[3]]))
+				vv.append_array(PackedVector3Array([v[0], v[1], v[2], v[0], v[2], v[3]]))
 				for k in 6:
-					m["n"].append(nrm)
-					m["c"].append(col)
+					nn.append(nrm)
+					cc.append(col)
 			var t := [corners[0] + Vector3.UP * h, corners[1] + Vector3.UP * h, corners[2] + Vector3.UP * h, corners[3] + Vector3.UP * h]
-			m["v"].append_array(PackedVector3Array([t[0], t[1], t[2], t[0], t[2], t[3]]))
+			vv.append_array(PackedVector3Array([t[0], t[1], t[2], t[0], t[2], t[3]]))
 			for k in 6:
-				m["n"].append(Vector3.UP)
-				m["c"].append(col)
+				nn.append(Vector3.UP)
+				cc.append(col)
 		d += every
+	m["v"] = vv
+	m["n"] = nn
+	m["c"] = cc
 
 
 func _finish_lamps(job: Dictionary) -> void:
