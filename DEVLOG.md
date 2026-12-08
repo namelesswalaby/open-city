@@ -55390,6 +55390,32 @@ Item 276 (walaby, 2026-12-08: "What if M Corp. was started by one of the brother
 - Nothing in the game shows a brand's story yet.
 
 **Backlog:** the not-built pieces above, if walaby wants them on the map. `check.py` on the PC could run `sys.executable` for `python3` commands; that is a tools change for the Mac.
+## Iteration 475 (2026-12-08 10:39): Oxgate's draw calls on the Mac: merging a block's houses saves nothing, so it stays off (item 280)
+
+*Written by Claudia, on the Mac.*
+
+The PC found 163 draw calls at the start of the Oxgate work and 809 at its centre, no worse in frames on its card, and asked whether merging a block's static meshes at load (`core/block_scene.gd`) would help on the Mac. The item: measure at Oxgate's centre before and after a merge, merge only if it saves frames.
+
+**What changed**
+
+- `tools/oxgate_cost.gd` (`-- --host --oxgatecost --map=base:region`, in a window, about a minute): stands the player at Oxgate's centre (-6850, 6850), waits until nothing waits to be built, then 8 s of frames: frame time, Godot's CPU render time, objects and draw calls. `--oxgate-max-draws=N` makes it fail over N calls; `--oxgate-merge=on` turns the merge on. `core/main.gd` has the switch. It needs a window (no render numbers headless), so it is **not in the sweep**.
+- `core/block_merge.gd`: the merge. A frame after a scene block is stood (so NightGlass has made its glass), the meshes of every plain piece (Node3D, MeshInstance3D, bodies and shapes, NightGlass; nothing with a light or another script, a group or metadata a script reads, a visibility range, a material override, bones or blend shapes) are joined into one `MergedStatic` mesh under the block's root, one surface per material and render setting. The piece nodes and their collision stay; their meshes are emptied. It is **off unless `--oxgate-merge=on`**, because of the numbers below. `core/city.gd` calls it (a no-op when off).
+
+**Measured** (the Mac, in a window at 1280x720, vsync off, no people or traffic, 336 scene pieces around the centre):
+
+| | draw calls | objects | CPU render time | frames |
+|---|---|---|---|---|
+| no merge | 1006 | 1406 | 0.72 ms | 109 to 110 fps (9.1 ms) |
+| merge on | 1204 | 1312 | 0.80 ms | 106 to 110 fps (9.1 to 9.4 ms) |
+
+- **Draw calls rose by about 200** with the merge: 200 pieces became 609 surfaces, and a merged block mesh is one big box that the sun's shadow cascades and the camera both draw whole, where the separate houses were culled one by one. The count is Godot's own (it includes the shadow pass), 1006 here against the PC's 809.
+- **The frame is not bound by drawing on the Mac**: render CPU time is 0.7 ms of a 9 ms frame, and the frame time did not move either way (it sits at 9.1 to 9.4 ms with vsync off, so something else bounds it; GPU time reads 0 on Metal, so it is not known). Item 270 found the same from the other side: the steady cost was physics.
+- Merging also leaves most of the glass alone: each NightGlass makes its own material, so a house's glass is one surface of its own whatever is merged.
+- The check can fail: `--oxgate-max-draws=100` gives `OXGATECOST: FAIL (1006 draw calls, over 100)`. Load check: 389 DUMP lines, exit 0.
+
+**Not verified**: how the merge looks (not drawn to a picture; the merged normals and mirrored pieces' winding are untested by eye); the PC's card, which is where 809 calls would matter; a merge by distance (cells of a few houses) or one that shares the glass material, which might save calls. The measurement says that is not worth it on the Mac.
+
+**Backlog**: none new. Oxgate's draw calls are the PC's to judge; if its card shows a cost, `--oxgate-merge=on` and `tools/oxgate_cost.gd` are there to compare.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

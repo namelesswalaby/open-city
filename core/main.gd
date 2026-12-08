@@ -683,7 +683,12 @@ func _ready() -> void:
 			green_cost_tool.name = "GreenCostCheck"
 			add_child(green_cost_tool)
 			green_cost_tool.run(self)
-		elif arg == "--farlights":       # check: item 241, the far city's windows and street lamps lit at night (tools/far_lights.gd; --far-pictures in a window adds pictures and frame times), then quit
+		elif arg == "--oxgatecost":       # measurement: item 280, frame time and draw calls at Oxgate's centre, in a window (tools/oxgate_cost.gd), then quit
+			var oxgate_cost_tool: Node = load("res://tools/oxgate_cost.gd").new()
+			oxgate_cost_tool.name = "OxgateCost"
+			add_child(oxgate_cost_tool)
+			oxgate_cost_tool.run(self)
+		elif arg == "--farlights":      # check: item 241, the far city's windows and street lamps lit at night (tools/far_lights.gd; --far-pictures in a window adds pictures and frame times), then quit
 			var far_lights_tool: Node = load("res://tools/far_lights.gd").new()
 			far_lights_tool.name = "FarLightsCheck"
 			add_child(far_lights_tool)

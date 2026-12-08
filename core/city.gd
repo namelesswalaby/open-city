@@ -85,6 +85,7 @@ extends "res://core/square.gd"
 const FarView := preload("res://core/far_view.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 const Baked := preload("res://core/baked.gd")
+const BlockMerge := preload("res://core/block_merge.gd")
 const BakeAhead := preload("res://core/bake_ahead.gd")
 const Middle := preload("res://core/middle.gd")
 const Districts := preload("res://core/districts.gd")
@@ -1941,6 +1942,7 @@ func _build_step(k: Vector2i) -> bool:
 						more = true
 				if not more:
 					_stand_pieces(k, root, b["pc_job"]["out"])
+					get_tree().process_frame.connect(BlockMerge.later(root.get_instance_id()), CONNECT_ONE_SHOT)      # (item 280: next frame, after NightGlass has lit its glass)
 					_light_rooms(root, cell.get("lit", false))
 					_note_buildings_job(k, bj)
 					if b.has("keep"):    # (the square is being kept: its buildings read off what was just made; refused, the rest is kept all the same)
