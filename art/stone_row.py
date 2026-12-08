@@ -89,10 +89,11 @@ for x in (COT_DOOR_X, 1.3):
     c.box((x, up0 - 0.06, S), (1.2, 0.12, 0.2), m["stone_light"])
     c.box((x, (up0 + up1) / 2, S - 0.12), (0.05, up1 - up0, 0.04), m["frame"])
 # The doorway: the lintel stone, the step (low: walked over), the door itself standing open
-# against the inside of the wall to the west (a leaf turned back, not across the way in).
+# against the inside of the wall to the west (a leaf turned back, not across the way in), solid
+# where it is drawn (item 218: walked through, it read as being in the wall).
 c.box((COT_DOOR_X, 2.28, S - 0.02), (1.5, 0.36, 0.12), m["stone_light"])
 c.box((COT_DOOR_X, 0.04, S + 0.2), (1.3, 0.08, 0.4), m["stone_light"])
-c.box((COT_DOOR_X - COT_DOOR_W / 2 + 0.05, COT_DOOR_H / 2, S - T - 0.5), (0.06, COT_DOOR_H, 0.95), m["door"])
+c.box((COT_DOOR_X - COT_DOOR_W / 2 + 0.05, COT_DOOR_H / 2, S - T - 0.5), (0.06, COT_DOOR_H, 0.95), m["door"], solid=True)   # solid as drawn (item 218)
 # The back wall, the back door shut; the gables.
 c.wall("x", N + T / 2, W, E, COT_EAVES, m["stone"], thick=T, gaps=[(BACK_DOOR_X, 0.9, 0.0, 2.0), (-1.6, 0.9, 1.0, 2.0)])
 c.box((BACK_DOOR_X, 1.0, N + T / 2), (0.9, 2.0, 0.12), m["door"], solid=True)

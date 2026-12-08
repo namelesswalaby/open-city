@@ -22,6 +22,7 @@ extends Node
 ## .test/stone_row/.
 
 const BlockScene := preload("res://core/block_scene.gd")
+const WallWalk := preload("res://tools/wall_walk.gd")
 const MAP := "res://mods/base/maps/region.json"
 const O := Vector3(0, 600, 0)
 # From tools/make_stone_row.py and art/stone_row.py. Every cottage is turned to face north: a point
@@ -214,10 +215,93 @@ func run(m: Node) -> void:
 	_say(reached and in_yard, "R3 a person walks down the ginnel, round the back wall and in through the gateway to the washing in the yard: at (%.2f, %.2f)%s" % [rat.x, rat.z, "" if reached else " (blocked)"])
 	rambler.queue_free()
 
+	# --- R4: the player's own body against every wall of the open cottage, inside and out (item 218).
+	await _walls_walked(oc, "--row-wallsonly" in args)
+	if "--row-live" in args:
+		await _live_walls("--row-wallsonly" in args)
+
 	if "--row-shots" in args:
 		await _shots()
 	print("ROW: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## R4 (item 218; walaby and a playtester, 2026-12-07: "I got stuck in the wall"): the host's own
+## player against every wall of the open cottage, inside and out (tools/wall_walk.gd). Its gables
+## meet its neighbours', so only the front and back are walked outside.
+func _walls_walked(oc: Vector3, verbose: bool) -> void:
+	var me: Node3D = main.local_player()
+	if me == null:
+		_say(false, "R4 there is a local player to walk the walls with")
+		return
+	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+		Rules.set_value(rule, 0)
+	var walk = WallWalk.new()
+	walk.verbose = verbose
+	var xf := Transform3D(Basis(Vector3.UP, PI), O + oc)
+	if "--row-trap" in OS.get_cmdline_user_args():          # (to see R4 fail: a solid bar across the room 0.9 m off the back wall, a trap a body walks into and cannot leave)
+		var trap := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(4.0, 2.0, 0.1)
+		cs.shape = bx
+		trap.add_child(cs)
+		holder.add_child(trap)
+		trap.global_transform = xf * Transform3D(Basis(), Vector3(0, 1.0, -5.1))
+	var r: Dictionary = await walk.run(self, me, xf, {"w": -3.0, "e": 3.0, "n": -6.5, "s": 0.0, "t": 0.5,
+		"outside": ["front", "back"], "doors": [["front", DOOR_X, 1.0]], "drop": 0.7,
+		"keep_out": [Rect2(TABLE.x - 0.7, TABLE.z - 0.45, 1.4, 0.9), Rect2(1.8, RANGE.z - 1.1, 0.7, 2.2), Rect2(2.6, -9.5, 1.0, 3.0), Rect2(-3.6, -9.5, 1.0, 3.0),
+			Rect2(DOOR_X - 0.5, -1.5, 0.1, 1.0)]})
+	_say(r["stuck"].is_empty() and r["pushes"] > 30, "R4 the player walks into each of the open cottage's walls, inside and out, and away again: %d of %d places stuck%s" % [r["stuck"].size(), r["pushes"], (": " + "; ".join(r["stuck"].slice(0, 6))) if not r["stuck"].is_empty() else ""])
+	_say(r["risen"].is_empty(), "R4 walking into a wall never lifts the player off the floor: %d places%s" % [r["risen"].size(), (": " + "; ".join(r["risen"].slice(0, 6))) if not r["risen"].is_empty() else ""])
+	_say(r["wedged"].is_empty() and r["drops"] > 10, "R4 let fall by every wall inside, the player comes to rest standing, never held up in a gap narrower than itself: %d of %d held%s" % [r["wedged"].size(), r["drops"], (": " + "; ".join(r["wedged"].slice(0, 6))) if not r["wedged"].is_empty() else ""])
+	_say(r["stalls"].is_empty() and r["hugs"] >= 5, "R4 the player walks along each wall's face, inside and out, leaning into it, without being held: %d of %d stalled%s" % [r["stalls"].size(), r["hugs"], (": " + "; ".join(r["stalls"])) if not r["stalls"].is_empty() else ""])
+
+## The same walk on the city as loaded (--row-live, base:region): the open cottage on each of the
+## seven squares and the pub at [71, 54], on the town's own ground.
+func _live_walls(verbose: bool) -> void:
+	var me: Node3D = main.local_player()
+	var city: Node = main.get("city")
+	if me == null or city == null:
+		_say(false, "R5 a player and a city to walk the live walls in")
+		return
+	var walk = WallWalk.new()
+	walk.verbose = verbose
+	var places: Array = []
+	for k: Vector2i in SQUARES:
+		places.append([k, "Cottage3"])
+	places.append([Vector2i(71, 54), "Pub"])
+	var all_stuck := 0
+	var all_stalls := 0
+	var notes: Array = []
+	for pl in places:
+		var k: Vector2i = pl[0]
+		var centre := Vector3(k.x * 100.0, 0, k.y * 100.0)
+		me.global_position = main.ground(centre) + Vector3.UP * 1.0
+		var t := 0.0
+		while t < 30.0 and not city.is_loaded(k):
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+		for i in 30:
+			await get_tree().physics_frame
+		var node: Node3D = null
+		for n in get_tree().get_nodes_in_group("scene_pieces"):
+			if n is Node3D and str(n.name).begins_with(pl[1]) and Vector2((n as Node3D).global_position.x - centre.x, (n as Node3D).global_position.z - centre.z).length() < 70.0:
+				node = n
+		if node == null:
+			_say(false, "R5 the live %s on %s is found" % [pl[1], k])
+			continue
+		var room := {"w": -3.0, "e": 3.0, "n": -6.5, "s": 0.0, "t": 0.5, "outside": ["front", "back"], "doors": [["front", DOOR_X, 1.0]],
+			"keep_out": [Rect2(TABLE.x - 0.7, TABLE.z - 0.45, 1.4, 0.9), Rect2(1.8, RANGE.z - 1.1, 0.7, 2.2), Rect2(2.6, -9.5, 1.0, 3.0), Rect2(-3.6, -9.5, 1.0, 3.0)]}
+		if pl[1] == "Pub":
+			room = {"w": -7.5, "e": 7.5, "n": -8.0, "s": 0.0, "t": 0.5, "doors": [["front", -2.5, 1.3]],
+				"keep_out": [Rect2(-0.5, -7.5, 7.0, 1.25), Rect2(-7.0, -5.2, 0.6, 2.4)]}
+		var r: Dictionary = await walk.run(self, me, node.global_transform.orthonormalized(), room)
+		all_stuck += r["stuck"].size()
+		all_stalls += r["stalls"].size()
+		notes.append("%s %s: %d of %d stuck, %d of %d hugs stalled%s" % [pl[1], k, r["stuck"].size(), r["pushes"], r["stalls"].size(), r["hugs"],
+			(" (" + "; ".join(r["stuck"].slice(0, 4) + r["stalls"].slice(0, 4)) + ")") if r["stuck"].size() + r["stalls"].size() > 0 else ""])
+	_say(all_stuck == 0 and all_stalls == 0, "R5 on the town's own ground: %s" % "; ".join(notes))
 
 
 ## True if a point lies on one of the runs (within 1 m of a stretch).

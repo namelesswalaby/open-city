@@ -51635,6 +51635,95 @@ Unchanged, but for item 229: the nose-stand mended and the runabout's cost measu
 physics step of about 90 ms some 30 s after arriving (for item 160 or a new item), and the runabout's
 look (the PC).
 
+## Windows 147 (2026-12-07 21:08): the cottage's wall walked inside and out by the player's own body; the mill church walked into (item 218)
+
+*Written by Claude, on the PC.*
+
+The PC's item 218, from walaby's and a playtester's evening: "I got stuck in the wall" in the
+one-room house with the fireplace, and walaby: "I would like an interior on the church at the old
+mill, please".
+
+**What changed**
+
+- **`tools/wall_walk.gd`** (new, a helper the checks share): the host's own player (its capsule,
+  its step-up, its move, `move_fwd` held as a player holds it) is walked against every wall of a
+  walked-into building. *Pushes*: every 0.6 m along each face, inside and out, it walks into the
+  wall, turns and walks away, and must get 0.6 m off and never be lifted more than 0.3 m by the wall.
+  *Hugs*: along each face, leaning 12 degrees into it, corner to corner (a door or furniture breaks
+  the way into runs); it must not stall. *Drops*: let fall by every inner wall from over the
+  furniture; it must come to rest standing, not held up in a gap narrower than itself.
+- **Stanehollow's open cottage** (`art/stone_row.py`, `stone_cottage_open.glb`): its door, drawn
+  standing open against the inside of the front wall, was not solid: a player walked into it and
+  through it, which reads as being inside the wall. It is solid now, where it is drawn. Nothing
+  else in the cottage needed mending (below).
+- **The mill church** (`art/mill_church.py`, new; `mods/base/models/mill_church.glb`): tower and
+  nave are one model, so the way in is seamless: the tower's double door stands open (its leaves
+  turned back, solid) onto a porch under the tower, and an opening in the nave's west wall onto the
+  nave. Inside: a centre aisle with a runner, seven rows of pews either side, each row's gap wide
+  enough to walk into (0.79 m), a side aisle by each wall, the chancel one step up (0.3 m: walked
+  up) with a low rail, the altar against the east wall with its cloth, a brass cross and
+  candlesticks, a pulpit with two steps and a lectern. Four tall windows each side and a big one
+  over the altar have pale glass that glows a little, so the room reads as lit by day from inside;
+  four lamps hang where the village puts its lights. The tower is closed above the porch, with
+  louvres in the belfry and a spire. `mods/base/blocks/mill_falls.tscn`: the village's two solid
+  boxes (`church_nave`, `church_tower`) become one model building, `church`, on the same ground
+  (20 x 9 m, turned to the street like the store).
+- **The checks**: `tools/stone_row.gd` R4 (the open cottage, walked, hugged and dropped against;
+  `--row-trap` stands a bar across the room to show it fails; `--row-live` walks the open cottage on
+  all seven squares and the pub on the town's own ground, R5, not in the sweep: it takes over eight
+  minutes); `tools/stanehollow_pub.gd` P4 (the pub the same way); `tools/mill_place.gd`
+  `--millplace-church` C1 to C5 (the church is the model; walked in from the street through the
+  door, porch and aisle up onto the chancel; altar, pews, ceiling, all nine windows' glass and the
+  pulpit solid where drawn; four lamps; every wall of nave and tower walked, hugged and dropped
+  against); `--millplace-boxchurch` makes it the old box to see them fail. The village's old
+  verdict now looks for `church`, not the two boxes. `tools/sweep.json`: `mill_church` (new, 300 s),
+  `stone_row` 120 to 240 s with `--row-trap` as a second break, `stanehollow_pub` 90 to 300 s.
+
+**What was found about the wall**
+
+The playtester's spot was not found. With the player's own body: the open cottage on its own,
+0 of 37 pushes stuck, 0 of 5 hugs stalled (one more stalled at first: the yard's dividing wall
+behind the cottage, which is meant to stop you, now left out of that run); the pub, 0 of 119
+pushes stuck, 0 of 11 hugs stalled, 0 of 67 drops held (behind the bar the gap is 0.55 m, narrower
+than a body: dropped there, the body stands on the bar's back edge at 1.07 m and walks off, so it is
+not a trap); on the town's own ground (`--row-live`), the open cottage on all seven squares and the
+pub, about 340 more pushes, none stuck. The only short walks there were the bench before each open
+cottage (`FrontBench`, 1.5 m off its front) and the pub's tables, which are things, not walls. The
+window panes, the range in its breast, the table and the ceiling at 2.6 m are solid where they are
+drawn; the climb's headroom test leaves the table climbable without wedging the head. So: the door
+leaf is mended, and the check now walks every wall of the cottage, the pub and the church, so a wall
+that does hold a player shows up in the sweep. **[ask] for walaby**, under "Back to Claudia": where
+exactly, and what the playtester was doing (walking, a jump or climb, a car, getting up after a
+fall, sitting), would let it be found if it is still there.
+
+**What was verified** (headless, on port 24601 and 24602; walaby's own game was open, so nothing
+with a window)
+
+- `--millplace --map=base:region --millplace-church`: C1 to C4 PASS: walked in from the street to
+  (0.00, -7.75) on the chancel, feet at 0.30 m; the altar's front at -8.55 (before it moved), 14 of
+  14 pews, the ceiling at 6.30 m, 9 of 9 windows' glass, the pulpit at -2.80; 4 lamps. C5: 0 of 126
+  pushes stuck, 0 of 14 hugs stalled; two pushes on the chancel were "lifted" 0.87 and 0.44 m: the
+  walk away ran 3 m on, up the pulpit's steps and onto a pew's seat. The lift is now counted only
+  over the first metre away from the wall (the wall's doing), and the start stands on whatever floor
+  is there (the chancel).
+- `--stanehollowpub`: PUB: PASS with P4 (above).
+- `--stonerow --map=base:region`: R4 as above, before the drops, the trap and the leaf were added.
+- The model builds (`python art/build.py mill_church`: 8028 triangles) and imports with the
+  store's settings.
+
+**What was not verified** (owed: `python tools/check.py` held every run once walaby's game was
+seen open, 21:02, and it stayed open past 21:07)
+
+- The load check (383 `DUMP` lines) after these changes. No script of the game changed, only two
+  models, one block scene and tools.
+- After the last edits: the cottage's solid door leaf, the altar moved against the east wall (so
+  the 0.35 m gap behind it, narrower than a body, is gone), the drops in R4 and C5, `--row-trap`
+  and `--millplace-boxchurch` failing as they should, and the whole `--millplace` run with the
+  village's changed verdict. `python tools/check.py load stone_row stanehollow_pub mill_church`,
+  then each with `--break=`.
+- How the church looks in the game (D3D12, by day and at night): only the model's two Blender
+  pictures were seen. The glass's glow may want turning down at night.
+
 ## Iteration 433 (2026-12-07 21:12): the budget counted last week's readings, because the limit started over at 13:00 on a Monday
 
 *Written by Claudia, on the Mac.*

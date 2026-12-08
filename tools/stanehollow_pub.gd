@@ -22,6 +22,7 @@ extends Node
 ## --pub-shots (with a window) saves pictures to .test/stanehollow_pub/.
 
 const BlockScene := preload("res://core/block_scene.gd")
+const WallWalk := preload("res://tools/wall_walk.gd")
 const SCENE := "res://mods/base/blocks/stanehollow_pub.tscn"
 const MAP := "res://mods/base/maps/region.json"
 const O := Vector3(0, 600, 0)
@@ -184,6 +185,23 @@ func run(m: Node) -> void:
 		var over := await _walk(climber, stile + Vector3(2.5, 0, 0), 6.0)
 		print("PUB said: a capsule walked at the stile from the west %s (at x %.2f, the wall at %.1f)" % ["got over" if over else "did not get over", climber.global_position.x - O.x, stile.x])
 		climber.queue_free()
+
+	# --- P4: the player's own body against every wall of the pub, inside and out (item 218).
+	var me: Node3D = main.local_player()
+	if me == null:
+		_say(false, "P4 there is a local player to walk the walls with")
+	else:
+		for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+			Rules.set_value(rule, 0)
+		var walk = WallWalk.new()
+		walk.verbose = "--pub-wallsonly" in args
+		var r: Dictionary = await walk.run(self, me, Transform3D(Basis(), O + PUB), {"w": -PUB_W / 2, "e": PUB_W / 2, "n": -PUB_D, "s": 0.0, "t": 0.5,
+			"doors": [["front", DOOR_X, 1.3]], "drop": 1.25,
+			"keep_out": [Rect2(BAR.x - 3.5, -PUB_D + 0.5, 7.0, 1.25), Rect2(-PUB_W / 2 + 0.5, -PUB_D / 2 - 1.2, 0.6, 2.4)]})
+		_say(r["stuck"].is_empty() and r["pushes"] > 80, "P4 the player walks into each of the pub's walls, inside and out, and away again: %d of %d places stuck%s" % [r["stuck"].size(), r["pushes"], (": " + "; ".join(r["stuck"].slice(0, 6))) if not r["stuck"].is_empty() else ""])
+		_say(r["risen"].is_empty(), "P4 walking into a wall never lifts the player off the floor: %d places%s" % [r["risen"].size(), (": " + "; ".join(r["risen"].slice(0, 6))) if not r["risen"].is_empty() else ""])
+		_say(r["wedged"].is_empty() and r["drops"] > 20, "P4 let fall by every wall inside (over the bar, by the fireplace), the player comes to rest standing, never held up in a gap narrower than itself: %d of %d held%s" % [r["wedged"].size(), r["drops"], (": " + "; ".join(r["wedged"].slice(0, 6))) if not r["wedged"].is_empty() else ""])
+		_say(r["stalls"].is_empty() and r["hugs"] >= 8, "P4 the player walks along each wall's face, inside and out, leaning into it, without being held: %d of %d stalled%s" % [r["stalls"].size(), r["hugs"], (": " + "; ".join(r["stalls"])) if not r["stalls"].is_empty() else ""])
 
 	if "--pub-shots" in args:
 		await _shots(block)

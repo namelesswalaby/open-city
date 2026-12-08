@@ -99,6 +99,10 @@ func run(m: Node) -> void:
 		return
 	for i in 5:
 		await get_tree().physics_frame
+	if "--millplace-church" in OS.get_cmdline_user_args():
+		await _church(set_node)
+		_end()
+		return
 	if off:
 		set_node.global_position.y += 3.0
 		set_node.rotate_y(PI / 2.0)
@@ -756,9 +760,9 @@ func _village(set_node: Node3D) -> void:
 	var solid: StaticBody3D = v.find_child("BuildingSolid", true, false) as StaticBody3D if v != null else null
 	var street: Node = v.get_node_or_null("MainStreet") if v != null else null
 	var green: Node = v.get_node_or_null("Green") if v != null else null
-	_say(houses >= 8 and "store" in ids and "church_nave" in ids and "church_tower" in ids and solid != null and street != null and green != null,
+	_say(houses >= 8 and "store" in ids and "church" in ids and solid != null and street != null and green != null,
 		"the village is there: %d houses, %s, %s, %s, the street %s, the green %s" % [houses,
-		"the store" if "store" in ids else "NO store", "the church" if "church_nave" in ids else "NO church",
+		"the store" if "store" in ids else "NO store", "the church" if "church" in ids else "NO church",
 		"solid (%d shapes)" % solid.get_child_count() if solid != null else "NOT solid", street != null, green != null])
 	if v == null:
 		return
@@ -966,6 +970,125 @@ func _reference(set_node: Node3D) -> void:
 	_say(absf(ceiling - 3.6) < 0.1 and cd < 1.6 and bz > -5.8 and bz < -5.0 and lamps == 3,
 		"the store's room: its ceiling at %.2f m (3.6), the counter %.2f m in front of a customer, the back wall's shelves at z %.2f, %d lamps lit" % [ceiling, cd, bz, lamps])
 	walk_holder.queue_free()
+
+
+## Item 218 (walaby, 2026-12-07: "I would like an interior on the church at the old mill, please"):
+## the church (art/mill_church.py, a model in the village) walked into. --millplace-church runs this
+## alone; --millplace-boxchurch makes it a solid box again, to see these fail.
+const CH_DOOR_Z := 10.0                           # art/mill_church.py: the tower's front (TF)
+const CH_ARCH_Z := 5.0                            # the nave's front wall (NF)
+const CH_CHANCEL_Z := -7.0
+const CH_CHANCEL_H := 0.3
+const CH_ALTAR := Vector3(0.0, 0.0, -9.35)        # 2.2 wide, 0.9 deep, 1.0 high, on the chancel against the east wall
+const CH_PEWS := [3.0, 1.7, 0.4, -0.9, -2.2, -3.5, -4.8]
+const CH_WINDOWS := [-8.2, -5.0, -1.6, 1.9]
+const CH_EAVES := 6.5
+const WallWalk := preload("res://tools/wall_walk.gd")
+
+
+func _church(set_node: Node3D) -> void:
+	var args := OS.get_cmdline_user_args()
+	var v: Node3D = set_node.get_node_or_null("Village") as Node3D
+	if v != null and "--millplace-boxchurch" in args:
+		var list: Array = v.buildings.duplicate(true)
+		for b in list:
+			if str(b.get("id", "")) == "church":
+				b.erase("model")
+				b["color"] = "#f0ece2"
+				b["door"] = "west"
+		v.buildings = list
+		v.build()
+		for i in 3:
+			await get_tree().physics_frame
+	var church: Node3D = v.find_child("church", true, false) as Node3D if v != null else null
+	var ids: Array = (v.get_meta("feet", []) as Array).map(func(f): return str(f[0])) if v != null else []
+	_say(church != null and church.has_meta("walk_in") and not "church_nave" in ids and not "church_tower" in ids,
+		"C1 the church is one model walked into, tower and nave (it is %s)" % ("missing" if church == null else ("the model" if church.has_meta("walk_in") else "a solid box")))
+	var me: Node3D = main.local_player()
+	if church == null or not church.has_meta("walk_in") or me == null:
+		_say(false, "C2 the church's inside: no model or no player")
+		return
+	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+		Rules.set_value(rule, 0)
+	var ct := church.global_transform.orthonormalized()
+	var back := ct.affine_inverse()
+	var space := church.get_world_3d().direct_space_state
+	for i in 30:
+		me.global_position = ct * Vector3(0, 0.3, CH_DOOR_Z + 6.0)
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+	# C2: in from the street, through the tower's door and porch, down the aisle, up onto the chancel.
+	var route := [Vector3(0, 0, CH_DOOR_Z + 1.0), Vector3(0, 0, CH_DOOR_Z - 1.5), Vector3(0, 0, CH_ARCH_Z - 1.0), Vector3(0, 0, CH_CHANCEL_Z + 0.8), Vector3(0, 0, -8.1)]
+	var got := 0
+	for p: Vector3 in route:
+		if await _player_go(me, ct, p, 8.0):
+			got += 1
+		else:
+			break
+	var at: Vector3 = back * me.global_position
+	_say(got == route.size() and absf(at.y - CH_CHANCEL_H) < 0.1, "C2 the player walks in from the street through the tower's door and porch, down the aisle and up onto the chancel before the altar: at (%.2f, %.2f), feet %.2f m (%.2f wanted)%s" % [at.x, at.z, at.y, CH_CHANCEL_H, "" if got == route.size() else " BLOCKED before stop %d" % (got + 1)])
+	# C3: what is drawn is solid where it stands.
+	var ray := func(a: Vector3, b: Vector3) -> Vector3:
+		var q := PhysicsRayQueryParameters3D.create(ct * a, ct * b)
+		q.exclude = [me.get_rid()]
+		var hit := space.intersect_ray(q)
+		return Vector3(99, 99, 99) if hit.is_empty() else back * hit["position"]
+	var altar: Vector3 = ray.call(Vector3(0, 0.9, -7.5), Vector3(0, 0.9, -11.0))
+	var pew_hits := 0
+	for z: float in CH_PEWS:
+		for s in [-1.0, 1.0]:
+			var h: Vector3 = ray.call(Vector3(0, 0.25, z + 0.22), Vector3(s * 4.0, 0.25, z + 0.22))
+			pew_hits += 1 if absf(absf(h.x) - 0.8) < 0.06 else 0
+	var ceiling: Vector3 = ray.call(Vector3(0, 1.5, -2.0), Vector3(0, 12.0, -2.0))
+	var panes := 0
+	for z: float in CH_WINDOWS:
+		for s in [-1.0, 1.0]:
+			var h: Vector3 = ray.call(Vector3(s * 3.6, 2.8, z), Vector3(s * 6.0, 2.8, z))
+			panes += 1 if absf(absf(h.x) - 4.35) < 0.08 else 0
+	var east: Vector3 = ray.call(Vector3(0, 4.0, -8.0), Vector3(0, 4.0, -12.0))
+	panes += 1 if absf(east.z + 9.85) < 0.08 else 0
+	var pulpit: Vector3 = ray.call(Vector3(-1.0, 0.9, -6.1), Vector3(-5.0, 0.9, -6.1))
+	_say(absf(altar.z + 8.9) < 0.08 and pew_hits == CH_PEWS.size() * 2 and absf(ceiling.y - (CH_EAVES - 0.2)) < 0.1 and panes == 9 and absf(pulpit.x + 2.8) < 0.08,
+		"C3 solid where drawn: the altar's front at z %.2f (-8.9), %d of %d pews, the ceiling at %.2f m (%.1f), %d of 9 windows' glass, the pulpit at x %.2f (-2.8)" % [altar.z, pew_hits, CH_PEWS.size() * 2, ceiling.y, CH_EAVES - 0.2, panes, pulpit.x])
+	var lamps := church.find_children("*", "OmniLight3D", false, false).size()
+	_say(lamps == 4, "C4 the church's four lamps are lit: %d" % lamps)
+	# C5: every wall of the nave and the tower walked, inside and out (tools/wall_walk.gd).
+	var walk = WallWalk.new()
+	walk.verbose = "--millplace-why" in args
+	var pews_keep := [Rect2(0.8, -4.8, 2.6, 8.35), Rect2(-3.4, -4.8, 2.6, 8.35)]
+	var nave: Dictionary = await walk.run(self, me, ct, {"w": -4.5, "e": 4.5, "n": -10.0, "s": 5.0, "t": 0.2,
+		"outside": ["back", "west", "east"], "doors": [["front", 0.0, 1.8]], "drop": 1.45,
+		"keep_out": pews_keep + [Rect2(-1.1, -9.8, 2.2, 0.9), Rect2(-4.3, -6.95, 1.5, 1.4), Rect2(2.7, -6.6, 0.6, 0.6),
+			Rect2(-3.5, -7.2, 0.1, 0.1), Rect2(-1.4, -7.2, 0.1, 0.1), Rect2(1.3, -7.2, 0.1, 0.1), Rect2(3.4, -7.2, 0.1, 0.1)]})
+	var tower: Dictionary = await walk.run(self, me, ct, {"w": -2.5, "e": 2.5, "n": 5.0, "s": 10.0, "t": 0.2,
+		"outside": ["front", "west", "east"], "doors": [["front", 0.0, 1.6], ["back", 0.0, 1.8]],
+		"keep_out": [Rect2(-0.86, 9.0, 0.06, 0.8), Rect2(0.8, 9.0, 0.06, 0.8)]})
+	var stuck: Array = nave["stuck"] + tower["stuck"]
+	var stalls: Array = nave["stalls"] + tower["stalls"]
+	var risen: Array = nave["risen"] + tower["risen"]
+	_say(stuck.is_empty() and risen.is_empty() and nave["pushes"] + tower["pushes"] > 80, "C5 the player walks into each of the church's walls, inside and out, and away again: %d of %d places stuck, %d lifted%s" % [stuck.size(), nave["pushes"] + tower["pushes"], risen.size(), (": " + "; ".join((stuck + risen).slice(0, 6))) if not (stuck + risen).is_empty() else ""])
+	_say(nave["wedged"].is_empty() and nave["drops"] > 20, "C5 let fall by every wall of the nave (over the altar, the pulpit, the pews' ends), the player comes to rest standing, never held up in a gap narrower than itself: %d of %d held%s" % [nave["wedged"].size(), nave["drops"], (": " + "; ".join(nave["wedged"].slice(0, 6))) if not nave["wedged"].is_empty() else ""])
+	_say(stalls.is_empty() and nave["hugs"] + tower["hugs"] >= 8, "C5 the player walks along each of the church's walls, inside and out, without being held: %d of %d stalled%s" % [stalls.size(), nave["hugs"] + tower["hugs"], (": " + "; ".join(stalls)) if not stalls.is_empty() else ""])
+
+
+## The host's own player walked (move_fwd held, turned toward it) to a point in a frame; true if within 0.4 m.
+func _player_go(me: Node3D, frame: Transform3D, local_goal: Vector3, seconds: float) -> bool:
+	var goal := frame * local_goal
+	var t := 0.0
+	Input.action_press("move_fwd")
+	var ok := false
+	while t < seconds:
+		var d := Vector3(goal.x - me.global_position.x, 0, goal.z - me.global_position.z)
+		if d.length() < 0.4:
+			ok = true
+			break
+		me.rotation.y = atan2(-d.x, -d.z)
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	Input.action_release("move_fwd")
+	for i in 6:
+		await get_tree().physics_frame
+	return ok
 
 
 func _walker(at: Vector3) -> CharacterBody3D:

@@ -1,0 +1,83 @@
+{
+  "model": "mill_church",
+  "file": "mods/base/models/mill_church.glb",
+  "bytes": 447676,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.34,
+  "triangles": 8028,
+  "size_m": [
+    9.6,
+    21.1,
+    21.9
+  ],
+  "roles": [
+    "altar",
+    "beam",
+    "board_line",
+    "boards",
+    "brass",
+    "cloth",
+    "dark",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "lamp",
+    "pew",
+    "pew_end",
+    "plaster",
+    "roof",
+    "runner",
+    "trim"
+  ],
+  "notes": "The mill village's church: white frame, a tower with a spire before a nave 15 x 9 m; walked into through the tower's open door and the porch under it: pews either side of an aisle, the chancel one step up with the altar, a pulpit, a lectern, tall windows lit by day. Zero on the ground at the floor's level in the middle of the footprint; the front (the door) to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_church",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6888,
+      "roles": [
+        "footing",
+        "floor",
+        "boards",
+        "board_line",
+        "trim",
+        "glass",
+        "plaster",
+        "beam",
+        "roof",
+        "dark",
+        "iron",
+        "pew_end",
+        "runner",
+        "altar",
+        "cloth",
+        "brass",
+        "pew",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1140,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}
