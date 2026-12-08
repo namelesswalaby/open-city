@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 289: Downtown's pavements ring a bell under your feet (walaby, 2026-12-08, playing on the PC: "sidewalks ... · the files its item names · since 2026-12-08 11:41
 
 ## Queue for the Mac (Claudia), in order
 
@@ -69,7 +68,6 @@ about to rebuild the map"):
 
 214. [vera] **Check Iteration 472 (2026-12-08 10: 03): a guest quitting after its host left writes a lag row without ...** (pushed 10:03, efeef4a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show efeef4a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-289. [bea] (alongside) **Downtown's pavements ring a bell under your feet** (walaby, 2026-12-08, playing on the PC: "sidewalks downtown make a bell sound when you walk on them"). Likely suspects: a shop door's bell (`mods/base/sounds/shop_bell.wav`) set off by walking past a shopfront rather than through its door, perhaps since Windows 166 gave the Circle's fronts and the old city their stone (the Mac mends it here and says so in the DEVLOG, a small change in the PC's lane), or the new stone pavement's surface mapped to a metal footstep set. Find which by walking a downtown pavement in a headless run and logging every sound started; mend it so a bell rings only when a door opens. A check that walks the pavement past ten shopfronts and fails if the bell or a metal step plays, shown failing once.
 
 290. [bea] (alongside) **A popping sound in the helicopter** (walaby, 2026-12-08, playing on the PC: "when flying the helicopter, there is a popping sound"). Since Iteration 466 re-mixed the rotor, turbine and radio. Suspects: a loop that restarts instead of looping (a click at each restart), pitch or volume set in a step without smoothing, the radio's duck switching hard, or a sample with no fade at its loop point (`mods/base/sounds`). Render the helicopter's audio bus to a file in a headless flight (take-off, climb, turns, radio on and off) and look for discontinuities (a jump between samples far above the signal's own); mend each found. A check that fails on a step over a threshold, shown failing with one hard restart put back.
 
