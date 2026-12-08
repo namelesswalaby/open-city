@@ -50741,6 +50741,12 @@ to stand for the whole car: the claim was lost until the next one.
   main goals is to find ways to save tokens on development cost. so you do whatever you think is best
   for my wallet." So Claudia measures where the money goes and cuts it without asking first, reporting
   what each cut saved (Iteration 392 is the first).
+- 2026-12-07 (19:28 by the clock), **building codes and the city's history**: "the thing about
+  building codes is that stuff would have been grandfathered in. so we kind of need a mix of things
+  that meet and other things that might be older fixtures of neighborhoods that are exempt or allowed
+  modifications. this is why I wanted to develop the local history first because it would inform how
+  people built houses and businesses." So each era of Windows 57's story gets its own code, and a
+  building keeps the code it was built under (item 221, a design first).
 
 ## Questions for walaby
 - **Should a person still be able to carry a dumpster?** (Iteration 368, the design in `docs/objects.md`.)
