@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 274: the next town outside the ring road, built out in its settlers' style (kit in `art/`, block scenes, wear setting) · art/, mods/base/blocks/, tools/make_map.py, DEVLOG.md · since 2026-12-08 09:44
 - Mac 5 · item 275: The sweep: 6 guests print "ERROR: The multiplayer instance isn't currently active" (the sweep at Ite ... · the files its item names · since 2026-12-08 09:32
 - Mac 4 · item 270: 2000 lights in play, and physics at 24 ms standing still: the steady low frame rate (walaby: 8 to 19 ... · the files its item names · since 2026-12-08 09:32
 - Mac 3 · item 262: "Copy lag report" shows where play was slow, not only start-up freezes, and test runs stay out of th ... · the files its item names · since 2026-12-08 09:33
