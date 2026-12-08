@@ -1,4 +1,4 @@
-Written 2026-12-08 00:20 by `tools/manage.py` from `origin/main` (6e50c14), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 00:25 by `tools/manage.py` from `origin/main` (3d1b7ec), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -24,21 +24,21 @@ Written 2026-12-08 00:20 by `tools/manage.py` from `origin/main` (6e50c14), the 
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · pool P101: The game on a slow machine (the seed, 22:17). Run the load check and a short drive with ... · since 00:00
-- **Mac 5** · Bea · A gentle kerb blew the van up (a playtester, clip 13:09: "different things should have different ... · since 00:00
-- **Mac 6** · Bea · The sweep reads a guest's failed check as a pass, and the footsteps check's guest row is ... · since 00:00
+- **Mac 5** · idle, nothing queued for it
+- **Mac 6** · Bea · The bus touches a rider who has just got off, then stands still (Vera, 2026-12-08 00:13, on ... · since 00:22
 - **PC** · Bea · platform edge close to the metro cars; South Ditch's island reached from both sides · since 00:00
 - **PC 2** · idle: nothing queued since 20:04
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 00:19
-- **Mac 2**: **idle 107 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 13 min** · idle since 00:06 (its last session ended)
+- **Mac 2**: **idle 112 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 18 min** · idle since 00:06 (its last session ended)
 - **Mac 4**: busy · in hand: pool P101: The game on a slow machine (the seed, 22:17). ...
-- **Mac 5**: busy · in hand: A gentle kerb blew the van up (a playtester, clip 13:09: ...
-- **Mac 6**: busy · in hand: The sweep reads a guest's failed check as a pass, and the ...
+- **Mac 5**: idle 4 min · idle since 00:20 (its last session ended)
+- **Mac 6**: busy · in hand: The bus touches a rider who has just got off, then stands ...
 - **PC**: busy · in hand: platform edge close to the metro cars; South Ditch's island ...
-- **PC 2**: **idle 256 min** · idle since 20:04 (heartbeat 00:16)
+- **PC 2**: **idle 261 min** · idle since 20:04 (heartbeat 00:16)
 
 **Next for the Mac:** [vera] Check Iteration 323 (2026-12-07 08: 45): every weapon, one table: three g · [vera] Check Iteration 322 (2026-12-07 08: 44): aircraft against the bar: a roof · [vera] Check Iteration 321 (2026-12-07 08: 38): boats and the water against the  · [vera] Check Iteration 320 (2026-12-07 08: 31): the metro under load: fewer trai
 
@@ -58,7 +58,7 @@ Written 2026-12-08 00:20 by `tools/manage.py` from `origin/main` (6e50c14), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -69,11 +69,11 @@ Written 2026-12-08 00:20 by `tools/manage.py` from `origin/main` (6e50c14), the 
 
 - PC · item 235: platform edge close to the metro cars; South Ditch's island  · since 00:00
 - Mac 4 · pool P101: The game on a slow machine (the seed, 22:17). Run the load  · since 00:00
-- Mac 5 · item 228: A gentle kerb blew the van up (a playtester, clip 13:09: "di · since 00:00
-- Mac 6 · item 255: The sweep reads a guest's failed check as a pass, and the fo · since 00:00
+- Mac 6 · item 256: The bus touches a rider who has just got off, then stands st · since 00:22
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 00:19 · Iteration 448 (2026-12-08 00:19): a kerb at town speed costs nothing, a post at 50 km/h de · the Mac (builder)
 - 00:19 · Iteration 447: the sweep reads the guest's log, and the footsteps guest's tiles floor (ite · the Mac (builder, the sweep covers it)
 - 00:05 · Iteration 446: the changelog poster for the Discord (item 254) · the Mac (builder, the sweep covers it)
 - 00:02 · Iteration 445: the Discord kit: every channel and its text · the Mac (builder, the sweep covers it)
@@ -308,7 +308,6 @@ Written 2026-12-08 00:20 by `tools/manage.py` from `origin/main` (6e50c14), the 
 - 00:36 · Iteration 272 (2026-12-07 00:35): the people's day T5: shops open and shut · the Mac (builder) · Vera: PASS
 - 00:26 · Iteration 271 (2026-12-07 00:24): a hostile guest: every request tried with garbage, and t · the Mac (builder) · **Vera: FAIL**
 - 00:25 · Windows 96 (2026-12-07 00:25): Stanehollow's pit in the map: the Old Hole cut into the lan · the PC (builder) · Vera: PASS
-- 00:20 · Iteration 270 (2026-12-07 00:20): the people's day T1: the town's hours, read from data · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -330,19 +329,19 @@ Written 2026-12-08 00:20 by `tools/manage.py` from `origin/main` (6e50c14), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 00:20", "rate": 0.0579, "share": 13.11, "source": "measured from 162 readings", "spent": 1.0, "usd_today": 6.67, "week": 26.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-07 21:09", "rate": 0.25, "share": 17.75, "source": "a guess (roles.json)", "spent": 0.0, "usd_today": 0, "week": 2.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:19)
+## Process (today since 00:00, measured to the newest commit, 00:23)
 
-- **Mac**: 3 min idle with an item it may take in the queue, of 20 min watched (longest 1 min, from 00:08)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 20 min watched (longest 1 min, from 00:00)
-- **Mac 3**: 2 min idle with an item it may take in the queue, of 20 min watched (longest 1 min, from 00:00)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 20 min watched (longest 1 min, from 00:00)
-- **Mac 5**: 1 min idle with an item it may take in the queue, of 20 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 20 min watched (longest 2 min, from 00:00)
+- **Mac**: 3 min idle with an item it may take in the queue, of 24 min watched (longest 1 min, from 00:08)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 24 min watched (longest 1 min, from 00:00)
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 24 min watched (longest 1 min, from 00:00)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 24 min watched (longest 1 min, from 00:00)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 24 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 6 min idle with an item it may take in the queue, of 24 min watched (longest 4 min, from 00:20)
 
 Items unclaimed over 10 minutes after they were queued: 31 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 23 min unclaimed, **20 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 23 min unclaimed, **20 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 27 min unclaimed, **24 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 27 min unclaimed, **24 min of them next for a free slot**
 
 Sessions that ended without a landed entry (4 of 4 builder and architect sessions on the Mac):
 
@@ -353,7 +352,7 @@ Sessions that ended without a landed entry (4 of 4 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $4.63 over 3 landed Iteration entries: $1.54 each, of which builders and architects $1.02 each
+- The Mac: $6.67 over 4 landed Iteration entries: $1.67 each, of which builders and architects $1.27 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
