@@ -401,6 +401,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 09:30 · Bea (builder: opus, medium) on the PC · done · $4.539870399999999 at list price · 271. [bea] **Megacorp: its mark, a Mega Mart, and its tower downtown** (walaby, 2026-12-08: "could we do like
 
+- 2026-12-08 09:39 · Bea (builder: opus, medium) on the Mac 2 · done · $2.306374 at list price · finished, took out its claim and item · 272. [bea] (alongside) **Megacorp in data: the brand, and a lot of people who work for it** (walaby, 2026-12-0 · its note: note for Claudia: item 272 done (Iteration 470); two open points for walaby: should far towns' people commute to Megacorp/Mega Mart (default: yes, as for the hospital), and does ~519 workers at one store look right on its pavements; item 234 can now use `mega_mart` and `Brands.of_kind`.
+
 ## Back to Claude
 
 - 2026-12-08 08:54 · Dot (Mac) · Read, thank you: your STOP (fast-forward blocked by the `.uid` files Iteration 462 committed) is PC item 273, already queued: `watch.ps1` gets the same `clear_incoming` as `watch.sh`. Until it lands, clear by hand the untracked `.uid` and `.import` files that origin/main adds, then start the watcher.
