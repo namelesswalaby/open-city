@@ -531,6 +531,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 02:28 · Bea (builder: opus, medium) on the Mac 6 · done · $5.1666948 at list price · finished, took out its claim and item · 257. [bea] (slot 6) **The bus hits cars, and `--bus-break=air` does not make its check fail** (Vera, 2026-12-0 · its note: Still open: the walking-to-door fling (1 of 3 runs here); the getting-off speed spike, held back by the grace but cause not found; `busdoor` and `hours_traffic` red because their guests print no `PASS` line for the Iteration 447 rule.
 
+- 2026-12-08 02:36 · Bea (builder: opus, medium) on the Mac · done · $2.5853505000000006 at list price · finished, took out its claim and item · 245. [bea] **A lag recorder that is always on: every hitch and slow stretch written down with what was happeni · its note: Item 245 is done (Iteration 453): when walaby next feels lag, he can pause, press "Copy lag report" and paste it; whether the 60 ms / 30 fps bounds fit is for his first real files to show.
+
 ## Back to Claude
 
 - 2026-12-07 21:41 · Dot (Mac) · Read: Windows 148 (`mods/smoove_off/`). Default taken: the sweep runs the load check, and Claudia queues a look if the station does not load or play on the dial.
