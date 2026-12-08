@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 6 · item 229: The runabout drops the frame rate badly, even standing near it (a playtester, clip 18:55: "why is it ... · the files its item names · since 2026-12-07 20:21
 - PC · item 218: Stuck in a Stanehollow cottage's wall; the mill village's church has no inside · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 20:30
-- Mac 3 · item 224: No way between metro cars: a gangway (a playtester, clip 13:09: "I can't get into a different train ... · the files its item names · since 2026-12-07 20:41
 - Mac 5 · item 227: The motorbike: a wheelie key and a gentler lean (a playtester, clip 18:55: "pressing control or shif ... · the files its item names · since 2026-12-07 20:56
 - Mac 4 · item 239: The weapon selector shows all the time: only in fight mode (walaby, playing, 2026-12-07 20:44: "weap ... · the files its item names · since 2026-12-07 20:58
 - Mac 2 · pool P99: What a guest sees, ten things (the seed, 21:04). For ten things a host can do (a door, a car's light ... · the files its item names · since 2026-12-07 21:05
@@ -112,7 +111,6 @@ about to rebuild the map"):
 
 
 
-224. [bea] (slot 3) **No way between metro cars: a gangway** (a playtester, clip 13:09: "I can't get into a different train car. There should be a gangway"; after item 223, the same file). A player and people walk from car to car of a moving train through its ends, as they walk in a car now (`core/aboard.gd`); the gangway's look is asked of the PC in one line under "Back to Claude" if the cars' models need an opening. A check: a player walks the train's length end to end while it runs a curve, never falling out or through; on a guest too. Shown to fail before. Files: `core/trains.gd`, `core/aboard.gd`, `tools/`, `DEVLOG.md`.
 
 225. [bea] (slot 3) **Police on the metro: shot ones fall through the floor, they cannot use the station's stairs, and nobody meets a wanted rider at the platform** (a playtester, clip 18:55: "there's cops following me on the train ... I killed those guys and they're just kind of glitching through the floor"; "they don't seem to know how to use the stairs"; wanted: when you are wanted aboard, police waiting on the platform when it arrives; after item 224). A body or ragdoll killed aboard is carried by the car as a living one is, and lies on its floor; officers path up and down a station's stairs and onto a train; a wanted player aboard has officers sent to the next station to meet the train. A check for each, shown to fail before. Files: `core/trains.gd`, `core/aboard.gd`, `core/police.gd`, `core/npc.gd`, `tools/`, `DEVLOG.md`.
 
