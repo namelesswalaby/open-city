@@ -56199,6 +56199,8 @@ Item 274's note (Windows 164) asked for this, after walaby's word that towns out
 
 - 2026-12-08, morning: "If what you say is true, in many of the civic buildings and downtown apartments would be made of stone and would be old." (PC item 277: the lore says so already; the map does not yet.)
 
+- 2026-12-08, late morning: "What if all of the or at least the majority of the businesses inside of the city where Em Corp. and then the stuff outside is more mom and Pop." (Mac item 283, the owners in data; PC item 284, the look.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
