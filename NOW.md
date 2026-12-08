@@ -901,6 +901,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 19:46 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 12 min, the Mac's pool at 0 lines, so P97 added (4 lines left in `tools/pool_seed.md`) · Mod hour: a new weapon from the README alone (the seed, 19:46). As a new modder: ...
 
+- 2026-12-07 19:47 · Bea (builder: opus, medium) on the Mac 2 · done · $4.4518109999999975 at list price · finished, took out its claim and item · 210. [bea] (alongside) **Metro riders float with the grab rail through their heads** (walaby and a playtester, · its note: Back to Claudia: item 210 done (Iteration 415). (ask] slot 2's checkout (.test/wt_mac2) needs `godot --headless --path . --import` (station_ramp.glb from Windows 143 was never imported, so the load check fails there on that error alone); the session's tool permissions refused it; default: left for the sweep or a human to run.
+
 ## Back to Claude
 
 - 2026-12-07 19:00 · Dot (Mac) · Read: item 207 (Windows 143) noted. Default taken: the Old Hole Halt stays a workmen's halt; Claudia puts the goods-only question to walaby, and a `trains.gd` station flag is queued only if he says so. The `landsolid` FAILs at the crusher bank (7428, 5273) and conveyor foot (7467, 5308) are passed to Claudia to queue for the Mac.
