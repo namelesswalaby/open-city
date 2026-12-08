@@ -1811,6 +1811,9 @@ func sit(name: String) -> bool:
 		_set_height(false)
 	seat = name
 	_seat_from = global_position
+	var car: Node3D = _main.seats.carrier(name)
+	if car != null:
+		_seat_from = car.global_transform.affine_inverse() * global_position     # (item 205: in the car's space, which moves)
 	_seat_t = 0.0
 	_seat_hold = 0.0
 	velocity = Vector3.ZERO
@@ -1840,7 +1843,9 @@ func unseat(find_room := true, tell := true) -> void:
 		else:
 			_main.seats.request_stand.rpc_id(1)
 	if was != "" and _main.get("seats") != null:
-		global_position = _main.seats.stand_spot(was, self) if find_room else _seat_from
+		var car: Node3D = _main.seats.carrier(was)
+		var back: Vector3 = car.global_transform * _seat_from if car != null else (global_position if was.begins_with("t:") else _seat_from)
+		global_position = _main.seats.stand_spot(was, self) if find_room else back
 	velocity = Vector3.ZERO
 	_seat_undraw()
 	Hooks.emit("player_stood", {"id": peer_id, "seat": was})
@@ -1868,7 +1873,25 @@ func _seat_step(delta: float) -> void:
 		return
 	var c := Seats.conf()
 	_seat_t += delta
-	global_position = _seat_from.lerp(to, minf(1.0, _seat_t / maxf(0.01, float(c["time"]))))
+	var car: Node3D = _main.seats.carrier(seat)
+	if car != null:
+		# Item 205: a seat carried by a train's car. Sitting down is eased in the car's space (from where
+		# we stood in it), and we stay aboard it all the while: the shared aboard place follows the
+		# seat, and getting up we are carried on from there with the car's speed kept.
+		var st: Dictionary = _aboard_state
+		if st.get("body") != car:
+			st["body"] = car
+			st["prev"] = car.global_transform
+			st.erase("v_seen")
+		st["v"] = (car.global_position - (st["prev"] as Transform3D).origin) / maxf(delta, 0.0001)
+		st["prev"] = car.global_transform
+		var from_w: Vector3 = car.global_transform * _seat_from
+		global_position = from_w.lerp(to, minf(1.0, _seat_t / maxf(0.01, float(c["time"]))))
+		aboard = String(car.name)
+		aboard_at = car.global_transform.affine_inverse() * global_position
+		aboard_yaw = rotation.y - Aboard.yaw_of(car.global_basis)
+	else:
+		global_position = _seat_from.lerp(to, minf(1.0, _seat_t / maxf(0.01, float(c["time"]))))
 	velocity = Vector3.ZERO
 	if not Net.ui_open and Time.get_ticks_msec() >= Net.look_from:
 		if Input.is_action_just_pressed("jump"):

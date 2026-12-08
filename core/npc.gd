@@ -216,6 +216,9 @@ func walk_pace() -> float:
 var aboard := ""
 var aboard_at := Vector3.ZERO
 var aboard_yaw := 0.0
+## Item 205: seated on a car's bench, their middle is this far over aboard_at (their feet on the car's
+## floor in front of the seat's middle), not FEET. Shared, so every machine draws them on the seat.
+var aboard_sit := 0.0
 
 ## Sitting (objects job 4, item 188; docs/objects.md section 5, "People sit too"). On the host a
 ## walker looks for a seat now and then (core/seats.gd choose_for: the people's "sitting" numbers in
@@ -389,7 +392,7 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:sitting"]
+	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"]
 
 
 func can_pick_up() -> bool:
@@ -411,6 +414,13 @@ func _ride(delta: float) -> bool:
 		if knocked > 0.0 and not legless:
 			knocked = maxf(knocked - delta, 0.0)
 		limp = dead or legless or knocked > 0.0
+		if sitting:
+			# Item 205 (item 187's rules): a shot, a blow, a fright or a fight gets them up off the seat first.
+			var why := "dead" if dead else ("knocked" if limp else ("fight" if angry > 0.0 else ("alarm" if scared > 0.0 else "")))
+			if why == "" and Aboard.find(get_tree(), aboard) != null and (_seats() == null or _seats().place(seat) == null):
+				why = "gone"
+			if why != "":
+				stand_up(why, not limp)
 		if scared > 0.0 and not limp:
 			scared -= delta
 			var box := Aboard.inside_of(car)
@@ -429,6 +439,38 @@ func _ride(delta: float) -> bool:
 	return true
 
 
+## Item 205, host: sit on seat `name` of the car they are aboard (core/seats.gd's t:<car>:<i>), at
+## once: put in the seats' table, drawn on it by every machine (aboard_at their feet before it on the
+## floor, aboard_sit their middle over that). False when the seat is gone or taken.
+func sit_aboard(name: String) -> bool:
+	var keeper := _seats()
+	var car: Node3D = Aboard.find(get_tree(), aboard)
+	if keeper == null or car == null:
+		return false
+	var xf = keeper.place(name)
+	if xf == null:
+		return false
+	if seat != "" and seat != name:
+		stand_up("moved", false)
+	seat = name
+	if not keeper.person_sit(name, self):
+		seat = ""
+		return false
+	var local: Transform3D = car.global_transform.affine_inverse() * (xf as Transform3D)
+	var floor_y := Aboard.inside_of(car).position.y
+	var look := -local.basis.z
+	aboard_at = Vector3(local.origin.x, floor_y, local.origin.z)
+	aboard_yaw = atan2(look.x, look.z)
+	aboard_sit = local.origin.y - float(Seats.conf()["drop"]) + _half - floor_y
+	sitting = true
+	sat_count += 1
+	_sit_left = INF                   # (a rider keeps their seat until their stop or a fright)
+	_sit_health = health
+	_pose_aboard(car)
+	Hooks.emit("npc_sat", {"entity": self, "seat": name})
+	return true
+
+
 ## Item 209: no longer aboard a train's car, and loose (a rider left on the rails when their car
 ## was not there: frozen and passed through by every train until then). Host only; `aboard` is shared.
 func off_train() -> void:
@@ -444,6 +486,8 @@ func _pose_aboard(car: Node3D) -> void:
 	var up := _half       # (item 210: the body's own half-height, its feet on the floor; FEET, 0.95, stood a 1.7 m person 0.1 m off it)
 	if break_aboard_feet:
 		up = FEET
+	if sitting and aboard_sit > 0.0:
+		up = aboard_sit       # (item 205: seated on a bench, their middle this far over the floor)
 	if limp:
 		b = b * Basis(Vector3.RIGHT, -PI / 2.0)      # lying on the car's floor
 		up = 0.25
@@ -922,6 +966,18 @@ func stand_up(why: String, move := true) -> void:
 	stood_for = why
 	_sit_last = was
 	_sit_rest = float(Seats.people_conf().get("rest", 45.0))
+	if sitting and aboard != "":
+		# Item 205: up off a car's bench, into the aisle in front of it (in the car's space; they stay
+		# frozen to the car, as standing riders are).
+		sitting = false
+		aboard_sit = 0.0
+		if move:
+			aboard_at.x *= 0.3          # (near the aisle's middle: clear of the grab rail over the bench, item 210)
+		linear_velocity = Vector3.ZERO
+		Hooks.emit("npc_stood", {"entity": self, "seat": was, "why": why})
+		if keeper != null:
+			keeper.person_stood(was, self)
+		return
 	if sitting:
 		sitting = false
 		if freeze and holder == 0:

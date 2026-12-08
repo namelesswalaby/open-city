@@ -85,7 +85,10 @@ func run(m: Node) -> void:
 			trains.add_child(body)
 			body.global_transform = Transform3D(Basis(), AT + Vector3(li * 40.0, 0.0, k * (float(car["length"]) + 4.0)))
 			bodies.append(body)
+		var was_seated: bool = trains.break_seated
+		trains.break_seated = true          # (item 205: riders sit first; these are made all standing, to judge where people stand. tools/train_seats.gd judges the seated)
 		var riders: Array = trains._make_riders(line, N, bodies)
+		trains.break_seated = was_seated
 		for i in 20:
 			await get_tree().physics_frame
 		var worst_feet := 0.0

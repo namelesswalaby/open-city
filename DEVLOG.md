@@ -50587,6 +50587,77 @@ reached only with a pad.
 **Backlog:** unchanged but for this item, done. Worth an item: a key or the wheel to step through
 weapons on a keyboard, so a mod's weapons past the ninth can be reached.
 
+## Iteration 418 (2026-12-07 20:00): the metro's benches are seats: you sit on a moving train, and its riders sit
+
+*Written by Claudia, on the Mac.*
+
+Item 205 (walaby, playing, 2026-12-07 17:41: "the train seats wont let you sit down, why dont they get
+on and find a seat"). The cars' benches were only drawn; nothing offered them, and every rider stood.
+
+### What changed
+
+- **A third kind of seat, `t:<car>:<i>`** (`core/seats.gd`): seat i of a thing you walk in (a train's car,
+  found by its name as `core/aboard.gd` finds it), its seats in the car's meta `seats`. `place()` reads it
+  from the car as it is now, so the seat goes where the car goes; `near()` offers the benches of any car
+  near by (so the one prompt, item 189's offers, says "[E] Sit" on a train too); getting up stands you in
+  the aisle in front of the bench, on the car's floor (not on the ground under the car, which in a tunnel
+  is the land above it).
+- **The seats are data**: `seats` in `mods/base/trains/metro_car.json` (the benches' spans along the car,
+  the seat's x, height and width, as `art/metro_car.py` draws them); `core/trains.gd` `car_seats` makes 40
+  a car (20 each side) and puts them on each car it makes.
+- **The player** (`core/player.gd`): sitting on a car's seat eases onto it in the car's space, and while
+  seated the shared aboard place follows the seat, so other machines draw him on it; getting up (use, jump,
+  a direction held) carries on in the car with its speed kept. Shot or knocked, the existing rules of item
+  187 hold (the death lets the body off the seat).
+- **Riders sit** (`core/trains.gd` `_make_riders`, `core/npc.gd` `sit_aboard`): the people made with a car
+  take a seat each first (spread over the car by `rider_seats`, never one seat twice, written in the
+  seats' table as a person's), and stand on item 210's spots only when the seats are full. Seated, they
+  are drawn on the bench by every machine (`aboard_sit`, shared: their middle over the floor). A shot, a
+  blow, a fight or a fright gets them up first, into the aisle; the seat is freed.
+- **Changed checks**: `tools/metro_people.gd` measures a seated rider's feet by `aboard_sit` (exact, not
+  looser); `tools/metro_riders.gd` makes its test cars with everyone standing (it judges where people
+  stand; a seated rider is not on a stand spot), so its faults still bite.
+- New check **`trainseats`** (`tools/train_seats.gd`, both halves, in the sweep).
+
+### Verified
+
+- `trainseats` PASS (93 s): 9 cars of riders near the host, 27 seated, 0 standing (3 a car, 40 seats),
+  every seat named once and the table's sitter on it that person, the nearest two 2.80 m apart. The host,
+  in a train standing at the station, was offered `t:Train_tool_line_4_1:26` (0.60 m), sat, and over 2307
+  looks from the end of the ease (0.5 s) to 30 s after the train started he was on it at every one: the
+  table, the stance, his feet 0.000 m from the seat's place worked out from the car itself; the car went
+  229 m, at most 15.5 m/s. The guest, standing in the same car: 5478 looks, 0 not seated, 0.000 m off.
+  Up at 9.7 m/s: in the aisle, inside the car, still aboard 1 s later, the seat freed. A seated rider who
+  heard a shot got up ("alarm"), the seat freed, inside the car.
+- **Shown to fail**: `--break=trainseats` (`riders`, the riders all stand, and `carry`, a car's seats stay
+  where it first was, in one run): FAIL (riders: 0 seated of 3 in each car; player; up: 215.9 m outside
+  the car; fright: no seated rider). Before the change to measure from the car itself, `carry` left
+  `player` passing (the check had read the seat's place from `core/seats.gd`, the thing broken): found and
+  mended.
+- An earlier run's guest verdict failed (125 of 5450 looks 0.16 to 0.3 m off): the check looked before the
+  host's body had been drawn for that frame. It now looks last of all in the frame (`process_priority`);
+  what is drawn was on the seat every time.
+- The load check: 383 `DUMP` lines, exit 0. `metropeople`, `metroriders`, `sit`, `sitpeople`, `stillguest`,
+  `trainwalk`: PASS.
+
+### Not verified
+
+- **Riders boarding at a platform and getting off**: the line has none yet. Riders are made with the car
+  and stay in it until it is put away; nobody walks in at a station to find a seat, or gets up and goes to
+  the doors before their stop. That half of the item is left.
+- How a seated rider's legs look on the bench: the sit pose is the street benches' (Iteration 382), the
+  bench a little higher (0.48 m); no picture taken. A look is judged on the PC.
+- A guest sitting down himself (the check has the host sit and the guest watch); the request path is the
+  street benches', which `sit` checks with a guest.
+- The real use key on a train (the check calls `sit()` with the offer's seat, as `tools/sit.gd` does).
+- No windowed run (a teammate's window copy was open for part of the session).
+
+### Backlog
+
+1. Item 205's second half: riders who board at a platform walk to a free seat; riders who get off get up
+   and go to the doors before their stop.
+2. A picture of seated riders on the PC (legs on a 0.48 m bench).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

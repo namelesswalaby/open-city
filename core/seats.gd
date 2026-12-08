@@ -10,6 +10,9 @@ extends Node
 ##   s:<cx>,<cz>,<n>:<i>   seat i of street thing n of square (cx, cz) (city.street_things: known from
 ##                         the map alone, even for a square not built)
 ##   p:<entity>:<i>        seat i of a loose thing (an entity under main.entities), where it is now
+##   t:<car>:<i>           seat i of a moving thing one walks in (a train's car, core/aboard.gd's
+##                         "walkable", found by its name), its seats in its meta "seats" (item 205:
+##                         core/trains.gd car_seats); the seat goes where the car goes
 ## Every machine draws each sitter at its seat's place worked out here, never at a place sent over.
 ##
 ## The player's own machine sits them at once (core/player.gd sit()) and asks the host
@@ -30,6 +33,7 @@ const Controls := preload("res://core/controls.gd")
 const People := preload("res://core/people.gd")
 const Figure := preload("res://core/figure.gd")
 const Weather := preload("res://core/weather.gd")
+const Aboard := preload("res://core/aboard.gd")
 const LOOK_EVERY := 0.2              # seconds between the host's looks at who sits
 const GRACE := 1.0                   # seconds after a seat is given before the sitter must be seen seated
 const FACE := 55.0                   # degrees: a seat is offered only if the body faces it (as talking)
@@ -54,7 +58,8 @@ var no_table := false               # tools/sit.gd --sit-break=table: no table k
 ## thing is not held still, and can be picked up), "ragdoll" (a sitter killed stays where the seat put
 ## them), "moved" (a seat's thing carried or moved leaves its sitter on it).
 var breaks: Dictionary = {}
-var _held: Dictionary = {}           # host: a sat-on loose thing's name -> {"was": its freeze before, "at": where it was held}
+var _frozen: Dictionary = {}         # tests only (breaks "carry"): a car's name -> where it was first
+var _held: Dictionary = {}          # host: a sat-on loose thing's name -> {"was": its freeze before, "at": where it was held}
 var offered := ""                    # this machine: the seat the one prompt offers now, "" for none (set by core/offers.gd)
 var _look_in := 0.0
 var _published: Dictionary = {}
@@ -107,6 +112,14 @@ func place(seat: String) -> Variant:
 			return null
 		rec = Kinds.of("props/" + str(e.get("def_id")))
 		xf = e.global_transform.orthonormalized()
+	elif seat.begins_with("t:"):
+		var car := carrier(seat)
+		if car == null:
+			return null
+		rec = {"seats": car.get_meta("seats", [])}
+		xf = car.global_transform.orthonormalized()
+		if breaks.has("carry"):          # (tools/train_seats.gd --trainseats-break=carry: the seat stays where the car first was; "player" must FAIL)
+			xf = _frozen.get_or_add(car.name, xf)
 	else:
 		return null
 	var seats: Array = rec.get("seats", [])
@@ -129,6 +142,18 @@ func body_at(seat: String) -> Variant:
 	if xf == null:
 		return null
 	return (xf as Transform3D).origin - Vector3.UP * float(conf()["drop"])
+
+
+## Item 205: the moving thing a seat is carried by (a train's car, for t:<car>:<i>), or null. Found by
+## its name, the same on every machine (core/aboard.gd), with its seats in its meta "seats".
+func carrier(seat: String) -> Node3D:
+	if not seat.begins_with("t:") or main == null:
+		return null
+	var mid := seat.substr(2, seat.rfind(":") - 2)
+	if mid == "" or mid.contains("/"):
+		return null
+	var car := Aboard.find(main.get_tree(), mid)
+	return car if car != null and not car.is_queued_for_deletion() and car.has_meta("seats") else null
 
 
 static func upright(e: Node3D) -> bool:
@@ -216,6 +241,16 @@ func near(at: Vector3, reach: float) -> Array:
 			var count: int = (Kinds.of("props/" + str(e.get("def_id"))).get("seats", []) as Array).size()
 			for i in count:
 				_add_near(out, "p:%s:%d" % [e.name, i], at, reach)
+	# Item 205: the benches of a train's car near by (moving or not: the seat is carried by the car).
+	for car in main.get_tree().get_nodes_in_group("walkable"):
+		var list = car.get_meta("seats") if is_instance_valid(car) and car.has_meta("seats") else null
+		if not list is Array or (list as Array).is_empty():
+			continue
+		var half := (car.get_meta("inside", AABB()) as AABB).size.length() * 0.5
+		if Vector2(car.global_position.x - at.x, car.global_position.z - at.z).length() > reach + half:
+			continue
+		for i in (list as Array).size():
+			_add_near(out, "t:%s:%d" % [car.name, i], at, reach)
 	return out
 
 
@@ -259,6 +294,12 @@ func stand_spot(seat: String, body: PhysicsBody3D) -> Vector3:
 	if xf == null:
 		return body.global_position
 	var x := xf as Transform3D
+	var car := carrier(seat)
+	if car != null:
+		# Item 205: up off a car's bench, into the aisle in front of it on the car's floor (the ground
+		# under the car is not where they stand: in a tunnel it is the land far above).
+		var local: Vector3 = car.global_transform.affine_inverse() * x.origin
+		return car.global_transform * Vector3(local.x * 0.3,Aboard.inside_of(car).position.y + 0.05, local.z)
 	var ahead := -x.basis.z
 	var side := x.basis.x
 	var base := x.origin

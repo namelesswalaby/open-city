@@ -77,7 +77,7 @@ func _physics_process(_delta: float) -> void:
 			looks["slow"] += 1
 			continue
 		var local: Vector3 = car.global_transform.affine_inverse() * (npc as Node3D).global_position
-		var feet := local - Vector3.UP * (0.25 if npc.limp else float(npc._half))      # (item 210: their own half-height; 0.95 before)
+		var feet := local - Vector3.UP * (0.25 if npc.limp else (float(npc.aboard_sit) if npc.sitting and float(npc.aboard_sit) > 0.0 else float(npc._half)))      # (item 210: their own half-height; 0.95 before. Item 205: seated, aboard_sit)
 		looks["n"] += 1
 		looks["worst"] = maxf(float(looks["worst"]), Aboard.reach_local(car, feet))
 		looks["drawn_off"] = maxf(float(looks["drawn_off"]), feet.distance_to(npc.aboard_at) if not npc.limp else 0.0)

@@ -58,6 +58,7 @@ var break_cars := false             # made fault (--trainwalk-break=old): the ca
 var break_stands := false           # made fault (--lines-break=stands): riders stood by the formula before item 204 (two in one spot; tools/metro_people.gd must FAIL)
 static var break_spots := OS.get_cmdline_user_args().has("--metroriders-break=spots")      # made fault (--metroriders-break=spots): riders stood on item 204's spots, in front of the benches under the grab rails, as before item 210 (tools/metro_riders.gd must FAIL)
 var break_stash := false           # made fault (--trackclear-break=stash, set by tools/track_clear.gd): riders and station police are not transient, so a block put to sleep keeps them and brings them back on the rails, and nobody clears a rider whose car is gone, as before item 208 (tools/track_clear.gd must FAIL)
+var break_seated := false          # made fault (--trainseats-break=riders, tools/train_seats.gd): riders made with a car all stand, as before item 205 (its "riders" must FAIL)
 var keep_stranded := false         # tools only: tools/train_harm.gd makes a stranded rider on purpose, to see item 209's strike (the last guard) take them
 var stranded_cleared := 0          # host, for tests: people taken away because the train car they stood in was gone (item 208)
 var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
@@ -1248,6 +1249,7 @@ func _make_car(car: Dictionary, open_neg := false, open_pos := false) -> Animata
 				leaves.append(leaf)
 	body.set_meta("leaves", leaves)
 	body.set_meta("inside", car_inside(car, open_neg, open_pos))
+	body.set_meta("seats", car_seats(car))             # (item 205: its benches' seats, core/seats.gd's t:<car>:<i>)
 	body.set_meta("open_ends", [open_neg, open_pos])
 	body.add_to_group("walkable")
 	# Item 174: the physics engine (Jolt) puts a body where it is set only in the physics step
@@ -1314,10 +1316,21 @@ func _make_riders(line: String, n: int, bodies: Array) -> Array:
 	for k in bodies.size():
 		var body: Node3D = bodies[k]
 		var floor_y := Aboard.inside_of(body).position.y
-		var here := rider_spots(car, each, k, break_stands)    # (item 204: a spot each; a full car takes no more)
-		for i in here.size():
-			var x: float = here[i].x
-			var at := Vector3(x, floor_y, here[i].y)
+		# Item 205: they sit first, a seat each (never two in one), and stand only when the seats are full.
+		var seats: Array = body.get_meta("seats", []) if not break_seated else []
+		var sat := rider_seats(seats.size(), each, k, n)
+		for i in sat.size():
+			var who_s := 700_000_000 + absi(hash("%s/%d/%d/%d" % [line, n, k, i])) % 100_000_000
+			var sat_npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(), Vector3(0, floor_y + 0.95, 0)),
+				"path": [], "pick": who_s, "aboard": String(body.name), "aboard_at": Vector3(0, floor_y, 0), "aboard_yaw": 0.0, "transient": not break_stash})
+			if sat_npc != null:
+				sat_npc.sit_aboard("t:%s:%d" % [body.name, int(sat[i])])
+				out.append(sat_npc)
+		var here := rider_spots(car, each - sat.size(), k, break_stands)    # (item 204: a spot each; a full car takes no more)
+		for i0 in here.size():
+			var i: int = i0 + sat.size()
+			var x: float = here[i0].x
+			var at := Vector3(x, floor_y, here[i0].y)
 			var yaw := PI * 0.5 if x < 0.0 else -PI * 0.5        # (facing across the car, as people stand)
 			var who := 700_000_000 + absi(hash("%s/%d/%d/%d" % [line, n, k, i])) % 100_000_000
 			var npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * half),
@@ -1348,6 +1361,44 @@ func _clear_stranded() -> void:
 		if on.begins_with("Train_") and Aboard.find(get_tree(), on) == null:
 			stranded_cleared += 1
 			npc.queue_free()
+
+
+## Item 205: the seats on a car's benches, as core/seats.gd reads a thing's seats: [{pos: [x, y, z]
+## (the seat top's middle in the car's space), yaw (the way it looks, radians about up from -z)}],
+## from the car file's `seats` (benches along z, one each side of the aisle). [] with none.
+static func car_seats(car: Dictionary) -> Array:
+	var out: Array = []
+	var sc = car.get("seats")
+	if not sc is Dictionary:
+		return out
+	var x := float(sc.get("x", 1.1))
+	var y := float(car["floor"]) + float(sc.get("height", 0.48))
+	var w := maxf(float(sc.get("width", 0.575)), 0.3)
+	for b in sc.get("benches", []):
+		var za := float(b[0])
+		var zb := float(b[1])
+		var n := int(floor((zb - za) / w + 0.001))
+		var pad := ((zb - za) - n * w) / 2.0
+		for j in n:
+			var z := za + pad + w * (j + 0.5)
+			for side in [1.0, -1.0]:
+				out.append({"pos": [side * x, y, z], "yaw": PI * 0.5 if side > 0.0 else -PI * 0.5})
+	return out
+
+
+## Item 205: which of a car's `count` seats its `each` riders take (car k of train n): a spread over
+## the car, never one seat twice. The rest of the riders stand (rider_spots).
+static func rider_seats(count: int, each: int, k: int, n: int) -> Array:
+	var out: Array = []
+	if count <= 0:
+		return out
+	var stride := 7
+	while count % stride == 0:
+		stride += 2
+	var start := (k * 5 + n * 3) % count
+	for i in mini(each, count):
+		out.append((start + i * stride) % count)
+	return out
 
 
 ## Item 204: where people stand in a car of this kind, [Vector2(x, z)] in the car's space, each
