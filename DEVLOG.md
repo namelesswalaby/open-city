@@ -54447,6 +54447,67 @@ that way, so 34 of its 66 guest checks went red on that rule alone (`aboard`, `a
 if they ran on a guest after the host has gone. None did in these runs. The sweep's `fail` pattern will
 catch any that does.
 
+## Iteration 461 (2026-12-08 08:20): From the helicopter, the motorway's far cars no longer blink out as you come near (item 266)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08, in the helicopter: "I was just flying over the highway and cars disappeared as I got
+closer to them".
+
+**What it was** (measured by the new check, hovering over the east-west motorway at about x -3000, with the
+far crowd as it was): the far stand-in cars (`core/far_crowd.gd`) are never placed inside 150 m (`CAR_FROM`)
+of a player, and are faded out by dither between 150 and 220 m. On the ground that band is hidden by the
+street. From the air it is in plain view: every far car driving towards you went from mostly drawn to mostly
+gone at about 185 m, with no real car anywhere near where it went. In 10 seconds of looks: 10 such at 30 m up,
+10 at 60 m, 12 at 100 m. Far cars drawn: about 80. Inside 150 m: none. The real traffic was not missing
+there: 10 to 12 real vehicles inside 150 m, all of them on the motorway (out in the country it is the only
+road near). So the fault was the blinking, not too few real cars. No more real cars were added (frame rate
+is short this week, items 262 and 265).
+
+**What changed**
+- `core/far_crowd.gd`: a far car inside a player's ring is kept when that player is 10 m (`SKY_LOW`) or more
+  above its road. Near a real vehicle it fades out by dither: gone within 7 m, whole from 25 m. So it does
+  not sit inside a real car, and it never simply blinks out. The real vehicles' places are gathered only
+  while some player is that high, and only cars inside the ring look at them.
+- The shader draws those cars inside the ring only for a camera high above them. It starts to draw them at
+  14 m and draws them whole from 28 m. A player on the ground (or in a car) sees exactly what they saw before.
+  A car's fade (in fifteenths) rides in its colour's red channel (red + 2 x fifteenths), so the batch needs
+  no new data.
+- Host and guest: the kept cars depend only on where the players and real vehicles are, both of which every
+  machine already has. So a guest works out the same far crowd for itself, and nothing new is sent.
+- `--farsky-old`: the far crowd as before (the break).
+- New check `tools/far_sky.gd` (`--farsky`; in `tools/sweep.json` as `farsky` and `farsky_guest`). It
+  hovers at 30, 60 and 100 m and works out, every 0.1 s, how much of each far car the shader draws. It
+  fails if a far car within 270 m goes from half drawn or more to less with no real vehicle within 25 m of
+  its place. It also prints the counts this entry quotes. A second verdict wants at least 3 cars on
+  average on the motorway inside 150 m, far or real.
+
+**Verified**
+- `farsky` PASS: 0 blink-outs at each height. Far cars inside 150 m, all on the motorway, per look:
+  7.4 at 30 m, 5.1 at 60 m, 7.8 at 100 m. Most of them are partly faded beside a real car (6.4, 4.5 and 6.8
+  of those). Cars on the motorway inside the ring, far and real together: 17.9, 16.6 and 17.3 (before:
+  real only, 10.5 to 11.7).
+- `farsky --break=farsky` (`--farsky-old`) FAIL: 10, 10 and 12 blink-outs, at 185 to 188 m. So the check
+  can fail.
+- `farsky_guest` PASS. The guest hovers, the host stands far off: 0 blink-outs, 9.2, 7.5 and 9.6 far cars
+  inside the ring. Run once by hand with `--farsky-old` on the guest: FAIL, 9, 9 and 14 blink-outs. The
+  sweep's breaks go to the host only, so that entry has no `break`. `farsky` covers the same code.
+- `load` PASS (389 DUMP lines, exit 0). `popin` PASS (its jet run is 40 m over the road). `traffic` PASS.
+
+**Not verified**
+- Nothing was looked at in a window. The dither fade near a real car and the fade-in as you climb (14 to
+  28 m) are judged by arithmetic that copies the shader, not by a picture. A look is judged on the PC.
+- The `filled` verdict passes with the old far crowd too at this spot: the real traffic alone fills this
+  stretch of country motorway, so that verdict does not bite here. Not measured: a motorway through town,
+  where the 16 real cars are spread over many streets and the ring would rely on far cars more.
+- Far cars kept inside the ring still drive through junctions and vanish where their line or run of road
+  ends, as they always did out past 150 m. Nothing like that came within 270 m at this spot. Over town it
+  may show from the air.
+- Frame cost: no frame time was measured. The extra work is one pass over the vehicles group and one
+  nearest-car search per kept car, five times a second, and only while a player is high up.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

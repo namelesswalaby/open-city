@@ -42,6 +42,24 @@ const PLACE_EVERY := 0.1         # seconds between working out where everybody i
 const CAR_FADE := 70.0
 const WALK_FADE := 40.0
 var near_fades := not OS.get_cmdline_user_args().has("--reach-old")
+# Item 266 (walaby, 2026-12-08, in the helicopter: "I was just flying over the highway and cars
+# disappeared as I got closer to them"). From the air the ring inside CAR_FROM is in plain view, and
+# the real traffic (16 cars over every road within 140 m) leaves a motorway in it nearly empty. So a
+# far car is kept inside the ring of a player who is SKY_LOW or more above its road, unless a real
+# vehicle is near its place: then it fades out by dither, wholly within REAL_CLEAR (3D metres), from
+# REAL_CLEAR + REAL_FADE. The shader draws those inside the ring only for a camera high above them
+# (from SKY_FROM, whole from SKY_FROM + SKY_BAND), so a player on the ground sees nothing new. Every
+# machine works it out the same way: the players and the real cars are the same on each.
+# --farsky-old: as before (tools/far_sky.gd must FAIL).
+const SKY_LOW := 10.0            # metres a player must be above a far car's road for it to be kept inside the ring
+const SKY_FROM := 14.0           # the camera's metres above a car where the shader starts to draw it inside the ring...
+const SKY_BAND := 14.0           # ...and draws it whole this much higher
+const REAL_CLEAR := 7.0          # a far car this near a real one is not drawn (one car's length and a bit)...
+const REAL_FADE := 18.0          # ...and drawn whole from this much further off
+var sky_old := OS.get_cmdline_user_args().has("--farsky-old")
+var _real: PackedVector3Array = PackedVector3Array()     # the real vehicles' places, gathered when a player is up high
+var stats_sky := {"kept": 0, "faded": 0, "hidden": 0}    # the last placing: far cars kept inside a high player's ring, of them partly faded, and those a real car left out
+var sky_lines: Array = []        # tools/far_sky.gd: with `into`, each far car's [id, fifteenths faded, place]
 # How many far people follows the hour (core/hours.gd, hours/people.json's on_foot), as the near
 # ones do. --hours-flat: not (tools/hours.gd --hours=people must FAIL).
 const Hours := preload("res://core/hours.gd")
@@ -56,14 +74,23 @@ global uniform float oc_night;
 uniform float since = 0.0;       // seconds since everybody was last put in place
 uniform float near_from = 0.0;   // nearer the camera than this, not drawn at all (the real ones' ground: CAR_FROM, WALK_FROM)...
 uniform float near_band = 0.0;   // ...and drawn whole only this much further out: in between, faded in by dither (item 64)
+uniform float sky_from = 0.0;    // item 266: a camera this far above a car draws it inside near_from too...
+uniform float sky_band = 0.0;    // ...wholly from this much higher (0: never)
 varying vec3 paint;
 varying float lamp;
 varying float near_a;
 void vertex() {
 	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	near_a = near_band > 0.0 ? clamp((distance(origin.xz, CAMERA_POSITION_WORLD.xz) - near_from) / near_band, 0.0, 1.0) : 1.0;
+	if (sky_band > 0.0) {
+		near_a = mix(near_a, 1.0, clamp((CAMERA_POSITION_WORLD.y - origin.y - sky_from) / sky_band, 0.0, 1.0));
+	}
+	// Item 266: how far a car is faded out by a real one near it, in fifteenths, rides in its red
+	// (red + 2 * fifteenths: a colour's own red is never 2 or more).
+	float gone = floor(INSTANCE_CUSTOM.r * 0.5);
+	near_a *= 1.0 - gone / 15.0;
 	// A corner's own colour (alpha 1), or the one this person or car was given (alpha 0).
-	paint = mix(INSTANCE_CUSTOM.rgb, COLOR.rgb, COLOR.a);
+	paint = mix(vec3(INSTANCE_CUSTOM.r - 2.0 * gone, INSTANCE_CUSTOM.g, INSTANCE_CUSTOM.b), COLOR.rgb, COLOR.a);
 	lamp = UV.x;
 	// Each is put in place a few times a second; in between it is carried forward here, at
 	// its own speed (the fourth number it was given), the way it faces.
@@ -125,6 +152,9 @@ func setup(m: Node) -> void:
 		_mats[0].set_shader_parameter("near_band", WALK_FADE)
 		_mats[1].set_shader_parameter("near_from", CAR_FROM)
 		_mats[1].set_shader_parameter("near_band", CAR_FADE)
+	if not sky_old:
+		_mats[1].set_shader_parameter("sky_from", SKY_FROM)
+		_mats[1].set_shader_parameter("sky_band", SKY_BAND)
 	_people = _batch("People", _person_mesh(), _mats[0])
 	_cars = _batch("Cars", _car_mesh(), _mats[1])
 
@@ -402,6 +432,10 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 	var to := minf(CAR_TO, float(city.shell_within))
 	var to2 := to * to
 	var size: float = city.cell_size
+	var sky := _gather_real(anchors)
+	stats_sky = {"kept": 0, "faded": 0, "hidden": 0}
+	if not draw:
+		sky_lines.clear()
 	for l: Array in _lanes:
 		var mine: int = l[0]
 		var low: float = l[1]
@@ -419,7 +453,10 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var i := mini(int(u), pts.size() - 2)
 			var offset: Vector3 = l[3]
 			var p := pts[i].lerp(pts[i + 1], u - i) + offset
-			if _flat2(p, eye) > to2 or _too_near(p, anchors, from2):
+			if _flat2(p, eye) > to2:
+				continue
+			var gone := _sky_gone(p, anchors, from2, sky)
+			if gone >= 15:
 				continue
 			if cars >= most:
 				break
@@ -429,11 +466,13 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				var high := 0.95 + 0.4 * _h(mine, number - 1, 15) * _h(mine, number - 1, 15)
 				var paint := _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18))
 				paint.a = speed / long                          # carried forward along its own length, which is stretched
+				paint.r += 2.0 * gone                           # (faded by a real car near it: the shader's `gone`)
 				# A vehicle's front is +Z, so look "backwards" along the road (as the real traffic does).
 				_cars.set_instance_transform(cars, Transform3D(Basis.looking_at(-dir, Vector3.UP).scaled(Vector3(1, high, long)), p))
 				_cars.set_instance_custom_data(cars, paint)
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, number - 1, p.x, p.z])
+				sky_lines.append(["%d %d" % [mine, number - 1], gone, p])
 			cars += 1
 	# On ways: a lane of a way has round(length / CAR_SLOT) places for a car, evenly spaced,
 	# going round its run; car n is always car n, so nobody jumps as the clock goes on.
@@ -461,7 +500,10 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var u := clampf((at - along[i]) / maxf(along[i + 1] - along[i], 0.001), 0.0, 1.0)
 			var run_dir := ((pts[i + 1] - pts[i]) * Vector3(1, 0, 1)).normalized()
 			var p := pts[i].lerp(pts[i + 1], u) + run_dir.cross(Vector3.UP) * float(l[4])
-			if _flat2(p, eye) > to2 or _too_near(p, anchors, from2):
+			if _flat2(p, eye) > to2:
+				continue
+			var gone := _sky_gone(p, anchors, from2, sky)
+			if gone >= 15:
 				continue
 			if cars >= most:
 				break
@@ -471,12 +513,59 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				var high := 0.95 + 0.4 * _h(mine, who, 15) * _h(mine, who, 15)
 				var paint := _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18))
 				paint.a = speed / long
+				paint.r += 2.0 * gone
 				_cars.set_instance_transform(cars, Transform3D(Basis.looking_at(-dir, Vector3.UP).scaled(Vector3(1, high, long)), p))
 				_cars.set_instance_custom_data(cars, paint)
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, who, p.x, p.z])
+				sky_lines.append(["%d %d" % [mine, who], gone, p])
 			cars += 1
 	return cars
+
+
+## Item 266: whether any player is SKY_LOW or more over the ground (then the real vehicles' places
+## are gathered, for _sky_gone); false with --farsky-old.
+func _gather_real(anchors: Array) -> bool:
+	_real.clear()
+	if sky_old:
+		return false
+	var high := false
+	for a: Vector3 in anchors:
+		if a.y - main.ground(Vector3(a.x, 0.0, a.z)).y >= SKY_LOW:
+			high = true
+			break
+	if not high:
+		return false
+	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
+		if not v.is_queued_for_deletion():
+			_real.append(v.global_position)
+	return true
+
+
+## How far (in fifteenths, 15 = not at all) a far car at `p` is left out: wholly if it is inside the
+## ring of a player who is not SKY_LOW over it; inside only the rings of players high over it, by the
+## nearest real vehicle (item 266). Outside every ring, 0.
+func _sky_gone(p: Vector3, anchors: Array, within2: float, sky: bool) -> int:
+	var inside := false
+	for a: Vector3 in anchors:
+		var dx := p.x - a.x
+		var dz := p.z - a.z
+		if dx * dx + dz * dz < within2:
+			if not sky or a.y - p.y < SKY_LOW:
+				return 15
+			inside = true
+	if not inside:
+		return 0
+	var nearest := INF
+	for r: Vector3 in _real:
+		nearest = minf(nearest, r.distance_squared_to(p))
+	var gone := 15 - clampi(int(floor((sqrt(nearest) - REAL_CLEAR) / REAL_FADE * 15.0)), 0, 15)
+	if gone >= 15:
+		stats_sky["hidden"] += 1
+	else:
+		stats_sky["kept"] += 1
+		stats_sky["faded"] += 1 if gone > 0 else 0
+	return gone
 
 
 func _flat2(a: Vector3, b: Vector3) -> float:

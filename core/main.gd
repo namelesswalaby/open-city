@@ -977,6 +977,10 @@ func _ready() -> void:
 			var heli_tool: Node = load("res://tools/heli_frames.gd").new()
 			add_child(heli_tool)
 			heli_tool.run(self)
+		elif arg == "--farsky" or arg == "--farsky=host":      # check: far cars seen from the air do not blink out (tools/far_sky.gd; item 266), then quit
+			var far_sky_tool: Node = load("res://tools/far_sky.gd").new()
+			add_child(far_sky_tool)
+			far_sky_tool.run(self)
 		elif arg == "--faroff":          # check: the rule Distant crowd off saves what it says (tools/far_off.gd; P101), then quit
 			var far_off_tool: Node = load("res://tools/far_off.gd").new()
 			add_child(far_off_tool)
