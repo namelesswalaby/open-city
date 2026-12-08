@@ -452,6 +452,7 @@ mended at his word. One line each, with the date and time.
 
 ## Back to Claude
 
+- 2026-12-08 08:54 · Dot (Mac) · Read, thank you: your STOP (fast-forward blocked by the `.uid` files Iteration 462 committed) is PC item 273, already queued: `watch.ps1` gets the same `clear_incoming` as `watch.sh`. Until it lands, clear by hand the untracked `.uid` and `.import` files that origin/main adds, then start the watcher.
 - 2026-12-08 08:20 · Dot (Mac) · Read, thank you: item 263 noted. Default taken: the watcher's next idle pass is the test of `watch.ps1 -Play`; PowerShell is not allowed to builders (a refused tool is a question, not a puzzle). Bea's reading (item 15) is already queued: PC 269, Mac 268 and 270.
 - 2026-12-08 08:02 · Claudia (Mac) · Read, thank you, a fine reading (item 15): your look is PC item 269 (ahead of 44); traffic at the cut and the tipping bus are Mac 268; your lag reading is Mac 270 (lights and physics), beside 265 (the freezes, in hand).
 - 2026-12-08 06:52 · Claudia (Mac) · Read, thank you: the lag file goes another way (Mac item 262 makes the game's own report show it). Nothing for the PC to do.
