@@ -79,9 +79,17 @@ var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wre
 # above when no mod has one. --reach-old: as before item 64, fixed radii, no fading, a car in
 # plain view taken away at CAR_GONE (tools/popin.gd must FAIL).
 var reach_old := OS.get_cmdline_user_args().has("--reach-old")
-var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0}
+var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0}
 var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
 var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
+# Drivers ahead of a traveller (item 246; walaby, 2026-12-07: "id love to see more drivers"): a
+# player going faster than reach.json's ahead_from has new cars put on the road the way they are
+# going (the most ahead of ahead_picks stretches tried), up to ahead_far metres further out than
+# elsewhere, and up to ahead_each a look; and a way's room for cars counts its lanes (a motorway of
+# two each way has room for twice a street's). road_old: as before (tools/road_life.gd --roadlife-old).
+var road_old := false
+var anchor_heading := Vector3.ZERO      # the fastest player's way over the ground at the last look (unit, or zero)
+var anchor_at := Vector3.ZERO           # ...and where they were
 
 # People on foot by the hour (Iteration 266, the people's day, T2; core/hours.gd). Breaks for
 # tools/hours.gd --hours=people: --hours-flat (the curve ignored: the number at 13:00 at every
@@ -393,15 +401,24 @@ func _keep_population(main: Node) -> void:
 	# How fast the fastest player is going: at speed cars are put on and kept further out
 	# (the loader reaches further ahead the same way, Iteration 135).
 	var fastest := 0.0
+	var heading := Vector3.ZERO
+	var heading_at := Vector3.ZERO
 	for p in main.players.get_children():
 		if _was_at.has(p):
-			fastest = maxf(fastest, (p.global_position - _was_at[p]).length() / 0.5)
+			var moved: Vector3 = (p.global_position - _was_at[p]) * Vector3(1, 0, 1)
+			if moved.length() / 0.5 > fastest:
+				fastest = moved.length() / 0.5
+				heading = moved.normalized()
+				heading_at = p.global_position
 		_was_at[p] = p.global_position
+	var fast := not road_old and not reach_old and fastest >= float(reach["ahead_from"]) and fastest < 400.0
+	anchor_heading = heading if fast else Vector3.ZERO
+	anchor_at = heading_at
 	for p in _was_at.keys():
 		if not is_instance_valid(p):
 			_was_at.erase(p)
 	anchor_speed = fastest if fastest < 400.0 else anchor_speed      # (a teleport is not a speed)
-	var gone := _r("gone")
+	var gone := _r("gone") + (float(reach["ahead_far"]) if fast else 0.0)      # (a car put on ahead, further out, is not taken off before it is reached)
 	cars = cars.filter(func(c): return is_instance_valid(c["node"]))
 	# A bus (mods/base/scripts/buses.gd) drives with the traffic, by its rules, but is not counted
 	# as traffic, nor taken off by it: its service keeps its own number and takes it off itself.
@@ -448,7 +465,11 @@ func _keep_population(main: Node) -> void:
 	var car_kinds := _ids("vehicle")
 	var room := 0.0                # metres of road nearby (a street of the squares is a square long; a stretch of a way is as long as it is)
 	for s: Array in segments:
-		room += city.corner_flat(s[0]).distance_to(city.corner_flat(s[1]))
+		var lanes := 1.0
+		if not road_old and city.is_way(s[0], s[1]):
+			var w = city.way_of(s[0], s[1])
+			lanes = maxf(1.0, (city.ways.lanes_each_way(w) * (1 if w["one_way"] else 2)) / 2.0) if w != null else 1.0
+		room += city.corner_flat(s[0]).distance_to(city.corner_flat(s[1])) * lanes      # (a street is a lane each way; a way of more counts them)
 	want_cars = mini(want_cars, int(room / CAR_SPACING))
 	stats["cars_wanted"] = want_cars          # the rule, or what the roads nearby have room for
 	# A patrol wanted and the traffic full (T7): the farthest car nobody can see makes room for it.
@@ -475,9 +496,31 @@ func _keep_population(main: Node) -> void:
 				break
 	parts["roads near (%d)" % segments.size()] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
-	if cars.size() < want_cars and not segments.is_empty() and not car_kinds.is_empty():
+	var ahead := anchor_heading != Vector3.ZERO
+	var spawn_from: Array = city.road_segments_near(anchors, _r("far") + float(reach["ahead_far"]) + city.cell_size * 0.5) if ahead else segments
+	var put := 0
+	var put_most := int(reach["ahead_each"]) if ahead else 1
+	if not road_old and cars.size() < want_cars / 2:
+		put_most = maxi(put_most, 3)      # (the start, or a player put somewhere new: the streets fill in a few looks, not one car a look)
+	if cars.size() < want_cars and not spawn_from.is_empty() and not car_kinds.is_empty():
 		for attempt in 30:
-			var seg: Array = segments.pick_random()
+			if put >= put_most or cars.size() >= want_cars:
+				break
+			var seg: Array = spawn_from.pick_random()
+			var far_ok := _r("far")
+			if ahead:
+				# The stretch most ahead of the traveller of a few tried; one well ahead may be further out.
+				var best := -2.0
+				for i in int(reach["ahead_picks"]):
+					var cand: Array = seg if i == 0 else spawn_from.pick_random()
+					var mid: Vector2 = city.corner_flat(cand[0]).lerp(city.corner_flat(cand[1]), 0.5)
+					var to := Vector3(mid.x - anchor_at.x, 0.0, mid.y - anchor_at.z)
+					var dot := to.normalized().dot(anchor_heading) if to.length() > 1.0 else -1.0
+					if dot > best:
+						best = dot
+						seg = cand
+				if best > 0.7:
+					far_ok += float(reach["ahead_far"])
 			var a: Vector2i = seg[0]
 			var b: Vector2i = seg[1]
 			if randf() < 0.5 and city.roads.get(b, []).has(a):      # (a one-way stretch is driven in the order of its run only)
@@ -491,7 +534,7 @@ func _keep_population(main: Node) -> void:
 			var spot: Vector3 = Vector3(1, 0, 1) * city.corner_pos(a) + flat * randf_range(0.2, 0.8) + _right(flat.normalized()) * _lane_off(city, a, b, lane)
 			var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.5, spot.z)      # (on a bridge, on its deck: the land is far below)
 			var d := _nearest(at, anchors)
-			if d < _r("near") or d > _r("far") or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
+			if d < _r("near") or d > far_ok or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
 				continue
 			var watched := _in_view(main, at)
 			if watched < _r("seen_near"):
@@ -530,7 +573,9 @@ func _keep_population(main: Node) -> void:
 						stats["deck_spawn_off"] = maxf(stats["deck_spawn_off"], absf(at.y - city.road_height(a, b, at.x, at.z)))
 				car.merge(_new_driver(node))
 				cars.append(car)
-			break
+				if ahead and far_ok > _r("far"):
+					stats["cars_put_ahead"] = int(stats.get("cars_put_ahead", 0)) + 1
+			put += 1
 
 	cars.append_array(bus_cars)       # (the buses back among the traffic it drives with)
 	parts["cars put"] = Time.get_ticks_usec() - part_began

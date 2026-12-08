@@ -52351,6 +52351,105 @@ window, the four town pictures were saved, then a SCRIPT ERROR and the run never
 
 Unchanged by this entry.
 
+## Iteration 442 (2026-12-07 22:31): more drivers on the roads for a traveller: cars put on ahead, a fuller default, a night that is quiet but never empty
+
+*Written by Claudia, on the Mac.*
+
+Item 246. walaby, 2026-12-07 21:24: "im really loving traveling across the map, and id love to see more
+drivers. I wonder if the answer to more NPCs isnt the timescale of the game".
+
+### What changed
+
+- **A new check measures what a traveller sees** (`tools/road_life.gd`, `-- --host --roadlife
+  --map=base:region`, in `tools/sweep.json` as `roadlife`, alone, break `--roadlife-old`). A player is carried
+  along drive_popin's routes: the motorway at 40 m/s, the country road at 25, the street through the middle
+  of town at 14, and that street 120 m up at 60 m/s (a helicopter), each at 13:00, 18:00 and 02:00. Four
+  times a second it counts the real traffic a player can see (the traffic script's own look, walls hide)
+  and the far crowd's stand-ins drawn ahead, and prints different cars seen a kilometre, how often nothing
+  was in sight, how often no real car was within 300 m ahead, and the frames.
+- **Cars are put on ahead of a fast player** (`mods/base/scripts/ambient.gd`, numbers in
+  `mods/base/traffic/reach.json`): over 8 m/s, the stretch of road most the way the fastest player is going
+  of four tried is used, up to 100 m further out than elsewhere (and not taken off before it is reached),
+  two a look. Before, a new car went on a stretch picked at random all round, half of them behind.
+- **A way's room for cars counts its lanes**: a motorway of two lanes each way has room for twice a
+  street's cars (the roads' room was the cap on the motorway: 7 to 11 cars, whatever the rule said).
+- **The Traffic rule's default is 16** (was 10; most still 40, `mods/base/rules/traffic.json`).
+- **While fewer than half the wanted cars are out** (the start, a player put somewhere new), up to three
+  are put on a look, not one: 16 cars at one a look took about 8 s, so the load check's count flickered.
+- **The night is raised** (`mods/base/hours/traffic.json`): 0.45 at midnight (was 0.3), 0.35 at 03:00
+  (0.15), 0.45 at 05:00 (0.3), 0.65 at 21:00 (0.6), 0.5 at 23:00 (0.4). At 02:00 that is 6 cars of 16
+  where it was 2 of 10.
+- **The far crowd's cars follow the hour** (`core/far_crowd.gd`), as its people already did, but never
+  below `far_night_floor` (0.75) of the rule; and **on a way's lanes they are 1.6 times as many**
+  (`far_way_fill`). Before, the stand-ins were the same at every hour on every road.
+- `tools/hours.gd`, `traffic night`: was "no more than two cars at 03:00"; now "no more than the hour wants
+  plus one (a car in sight is never taken off), and the hour wants between one and four of ten". Looser by
+  one car, and stricter in that 03:00 must not be empty.
+- The load check prints **389** `DUMP` lines (was 383: six more traffic cars). `tools/sweep.json`,
+  `tools/check.py`, `tools/cold_start.py`, `CLAUDE.md` and `CONTRIBUTING.md` say so.
+- `DEVLOG.md`: a NOW commit at 22:20 (f09ce2e2), meant to replace the old "Questions for walaby", took out
+  everything from Iteration 271's own questions to the end of "walaby's direction", Iteration 272 to 441,
+  Windows 97 to 150 (19,879 lines). Put back in a commit of its own just before this one, with the new
+  questions and the three new direction lines kept (one of them began with a stray `#`).
+
+### What was verified
+
+`roadlife` on this Mac, headless. Before (the old code, rule 10) and after (rule 16), real / stand-in cars
+seen a km, nothing in sight, no real car within 300 m ahead:
+
+| run | before | after |
+|---|---|---|
+| motorway 13:00 | 6.3 / 135 · 0% · 42% | 25.0 / 244 · 0% · 2% |
+| motorway 02:00 | 2.5 / 113 · 0% · 63% | 7.5 / 209 · 0% · 28% |
+| country 13:00 | 19.1 / 19 · 22% · 23% | 33.9 / 34 · 0% · 4% |
+| country 02:00 | 4.2 / 17 · 17% · 83% | 14.8 / 28 · 4% · 7% |
+| town 13:00 | 3.6 / 18 · 63% · 81% | 25.0 / 29 · 35% · 47% |
+| town 02:00 | 0.0 / 18 · 77% · 100% | 7.1 / 39 · 26% · 38% |
+| heli 13:00 | 2.5 / 73 · 19% · 80% | 21.7 / 112 · 9% · 25% |
+| heli 02:00 | 0.0 / 73 · 5% · 100% | 8.3 / 79 · 14% · 44% |
+
+- Frames, headless, mean 6.9 to 8.3 ms on every run after (worst 35 ms, the helicopter at 13:00); before,
+  6.9 to 22.5 (the 22.5 was the first town run, the city loading round it).
+- The verdicts sit between the two: motorway at 13:00 at least 12 real cars a km and one ahead in 85% of
+  the looks; at 02:00 every route at least 15 cars a km and nothing in sight at most 45% of the time; the
+  real cars a km at 02:00 summed over the four runs at least 15 (before 6.7, after 37.7); at 13:00 at least
+  55 (before 31.4, after 105.6); every run's mean frame under 16.7 ms. The before run fails five of them
+  (motorway 6.3 and 58%, town 02:00 77% empty, 02:00 summed 6.7, 13:00 summed 31.4, and the 22.5 ms town frame).
+- One after run with the far crowd at the curve's 0.38 at night (no floor yet) put the town at 02:00 at 98%
+  empty: that is why the floor is there. The pass above is the run after it.
+- `load` 389 lines, steady over three runs after the change; `hours_traffic` PASS (6 verdicts), and FAIL
+  with its break (`--hours-flat`, 4 of 6); `traffic` PASS.
+
+### What was not verified
+
+- `roadlife --break=roadlife` (`--roadlife-old`) was not run: time ran short. The before run above is the
+  old code itself and fails five verdicts as they stand, but the switch's own run is owed to the sweep.
+- The `roadlife` pass was taken before the "three a look when under half" change; that change only acts
+  below half the wanted cars, and `load` and `hours_traffic` ran after it, `roadlife` did not.
+- Frames in a window, and on the PC: these are headless numbers (the traffic's and the far crowd's cost to
+  the processor). Six more real cars each drive physics and are sent to every guest (about 0.7 kB/s each
+  by `hours_traffic`'s cost). For the PC: the same rule, a stronger processor; it should be lighter there,
+  but nobody has measured it.
+- In town the street ahead is in plain view, and no new car is put on in sight nearer than about 156 m, so
+  a straight town street still shows no real car ahead in about half the looks: cars coming out of the side
+  streets just ahead would be the next step.
+- Guests: the far crowd's hour comes from the shared clock and rules, as its people's did; not run with a
+  guest.
+
+### On the clock
+
+A longer day does not make less of play night: with the same curve, about three eighths of the day (21:00
+to 06:00) has the roads quiet, at 24, 48 or 96 minutes alike. What it changes is how long each stretch
+lasts: at 24 minutes a night is 9 real minutes and a rush (the two hours round 08:00 or 17:00) 2; at 48,
+18 and 4; at 96, 36 and 8. A half-hour play at 96 minutes is likely all day or all night, and may see no
+rush at all; at 24 it sees most of a whole day. So more drivers came from the night's floor and the rule,
+not the clock; the default stays 24 (a player can change it in the rules), and the question is below.
+
+### Backlog
+
+- Cars out of the side streets just ahead of a player in town (above).
+- `roadlife`'s break, and a windowed frame time on the PC at the new default.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -53092,6 +53191,12 @@ Unchanged by this entry.
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
 the full text of each is in the entry it names, and in this section's history in git.
+
+- **A longer day?** (Iteration 442, item 246.) walaby wondered whether more drivers lay in the game's
+  timescale. A day of 48 or 96 minutes keeps the same share of play at night (about three eighths) but
+  makes each night 18 or 36 real minutes and each rush 4 or 8; a half-hour play may then be all night.
+  Default: the day stays 24 minutes (the rule "Day length" is in the options for anyone who wants it
+  longer); the drivers came from the rule's new 16 and the raised night instead.
 
 - **Answered by walaby that night** (his words under "walaby's direction"): firing seen by the police
   (Iteration 370), the shotgun and a car door (351), the police and someone unarmed (346): item 250;

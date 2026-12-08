@@ -16,5 +16,17 @@
 	"wreck_secs": 60,
 	"_wreck_secs": "a wreck of traffic, once burnt out, is taken away this many seconds after it was wrecked, when no player can see it (pool P53)",
 	"wrecks_most": 8,
+	"ahead_from": 8,
+	"_ahead_from": "metres a second: a player going faster has new traffic put on ahead of them (item 246)",
+	"ahead_picks": 4,
+	"_ahead_picks": "of this many stretches of road tried, the one most the way the fastest player is going is used",
+	"ahead_far": 100,
+	"_ahead_far": "a car put on well ahead of a fast player may be this many metres further out than 'far' (and is not taken off before 'gone' plus this)",
+	"ahead_each": 2,
+	"_ahead_each": "cars put on ahead of a fast player each look (every half second), at most; one when nobody is fast",
+	"far_night_floor": 0.75,
+	"_far_night_floor": "the far crowd's cars follow hours/traffic.json's curve but never below this share of the Traffic rule (a town street at 02:00 seen from 150 to 700 m was empty in 98% of the looks at the curve's 0.38: tools/road_life.gd, item 246)",
+	"far_way_fill": 1.6,
+	"_far_way_fill": "the far crowd's stand-in cars (core/far_crowd.gd) on a way's lanes (motorways, main roads) are this many times as many as on a street's",
 	"_wrecks_most": "more wrecks of traffic than this at once: the oldest burnt out one goes even if a player can see it, faded out over fade_out"
 }

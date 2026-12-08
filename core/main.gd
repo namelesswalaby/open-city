@@ -945,6 +945,11 @@ func _ready() -> void:
 			var draws_tool: Node = load("res://tools/draws.gd").new()
 			add_child(draws_tool)
 			draws_tool.run(self)
+		elif arg == "--roadlife":        # development tool and check: drivers seen a km on the motorway, a country road, in town and from a helicopter at 13, 18 and 02 (tools/road_life.gd; item 246), then quit
+			Net.no_capture = true
+			var road_life_tool: Node = load("res://tools/road_life.gd").new()
+			add_child(road_life_tool)
+			road_life_tool.run(self)
 		elif arg == "--drivepopin":      # development tool and check: what pops in while driving, at 40 m/s (and 10, 20) on four routes, against the haze (tools/drive_popin.gd; item 162), then quit
 			Net.no_capture = true
 			var drive_popin_tool: Node = load("res://tools/drive_popin.gd").new()

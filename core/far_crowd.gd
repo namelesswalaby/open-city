@@ -99,6 +99,13 @@ var _timer := 0.0
 var _on := true
 var _walk_fill := 0.0
 var _car_fill := 0.0
+var _way_fill := 0.0
+# Item 246 (walaby, 2026-12-07: "id love to see more drivers"): the far cars follow the hour as the
+# near ones do (hours/traffic.json's cars, so 02:00 is quiet on every road at every distance), and a
+# way's lanes are fuller than a street's by traffic/reach.json's far_way_fill (the motorways and
+# main roads carry the traffic). road_old: as before, the same at every hour and on every road
+# (tools/road_life.gd --roadlife-old).
+var road_old := false
 
 
 func setup(m: Node) -> void:
@@ -184,11 +191,16 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 	if not hours_flat:
 		want_people = minf(roundf(want_people * Hours.share("people", "on_foot", float(Rules.get_value("base:time_of_day", 13.0)))), want_people)
 	var want_cars := float(Rules.get_value("base:traffic", 0)) if rules.is_empty() else float(rules[1])
+	if not hours_flat and not road_old:      # (never below reach.json's far_night_floor: far off, a few lamps on the roads all night)
+		var floor := float(Mods.data_by_id("traffic").get("base:reach", {}).get("far_night_floor", 0.0))
+		want_cars = want_cars * maxf(floor, Hours.share("traffic", "cars", float(Rules.get_value("base:time_of_day", 13.0))))
 	var sky := Weather.now()
 	want_people = minf(roundf(want_people * float(sky.get("on_foot", 1.0))), want_people)
 	want_cars = minf(roundf(want_cars * float(sky.get("cars", 1.0))), want_cars)
 	_walk_fill = clampf(want_people * WALK_SLOT / NEAR_PAVEMENT, 0.0, 1.0) * share
 	_car_fill = clampf(want_cars / NEAR_SEGMENTS * 0.5 * CAR_SLOT / city.cell_size, 0.0, 1.0) * share
+	var way_more := 1.0 if road_old else float(Mods.data_by_id("traffic").get("base:reach", {}).get("far_way_fill", 1.0))
+	_way_fill = clampf(want_cars * way_more / NEAR_SEGMENTS * 0.5 * CAR_SLOT / city.cell_size, 0.0, 1.0) * share
 	_walkers.clear()
 	_lanes.clear()
 	_way_lanes.clear()
@@ -217,7 +229,7 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 					var way := 1.0 if _h(key, slot, 2) < 0.5 else -1.0
 					_walkers.append([key, slot, pts, slot * WALK_SLOT + _h(key, slot, 3) * WALK_SLOT, way * (1.25 + 0.6 * _h(key, slot, 4)),
 							(_h(key, slot, 5) - 0.5) * 1.6, 0.92 + 0.16 * _h(key, slot, 6), _shirt(_h(key, slot, 7), _h(key, slot, 8), _h(key, slot, 9))])
-	if _car_fill > 0.0:
+	if _car_fill > 0.0 or _way_fill > 0.0:
 		var far := minf(CAR_TO, float(city.shell_within))
 		var way_near: Dictionary = {}    # way -> its stretches in range, by their place in its run
 		for seg in city.road_segments_near([eye], far + size * 0.5):
@@ -412,7 +424,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var at := base + number * spacing
 			var who := posmod(number, places)
 			number += 1
-			if _h(mine, who, 13) >= _car_fill:
+			if _h(mine, who, 13) >= _way_fill:
 				continue
 			var i := clampi(along.bsearch(at, false) - 1, 0, pts.size() - 2)
 			var u := clampf((at - along[i]) / maxf(along[i + 1] - along[i], 0.001), 0.0, 1.0)

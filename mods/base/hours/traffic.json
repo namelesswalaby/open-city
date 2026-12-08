@@ -1,5 +1,6 @@
 {
   "about": "Traffic by the hour (core/hours.gd; Iteration 266, the people's day). 'cars': a curve, [[hour, share], ...] read round the clock with straight lines between the points: the share of the Traffic rule's number of cars wanted at that hour, never more than the rule's most. The rule's number is the number at 13:00, so the curve reads exactly 1.0 there (tools/hours.gd holds it to that); the rushes at 08 and 17 go above it. Read by mods/base/scripts/ambient.gd (how many traffic cars drive near the players; when the number falls, those over it are taken off only out of every player's sight). A mod's traffic.json replaces only the keys it names.",
-  "cars": [[0, 0.3], [3, 0.15], [5, 0.3], [7, 0.9], [8, 1.4], [9.5, 0.9], [12, 1.0], [14, 1.0],
-           [16, 1.1], [17, 1.4], [18.5, 0.9], [21, 0.6], [23, 0.4]]
+  "cars": [[0, 0.45], [3, 0.35], [5, 0.45], [7, 0.9], [8, 1.4], [9.5, 0.9], [12, 1.0], [14, 1.0],
+           [16, 1.1], [17, 1.4], [18.5, 0.9], [21, 0.65], [23, 0.5]],
+  "_cars": "Item 246 raised the night (it was 0.3 at midnight, 0.15 at 03:00, 0.6 at 21:00, 0.4 at 23:00): quiet at 02:00, never empty. The far crowd's stand-in cars (core/far_crowd.gd) follow this curve too."
 }

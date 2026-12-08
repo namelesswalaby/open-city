@@ -82,7 +82,10 @@ extends Node
 ##             cars measured, and under 10 kB/s each
 ##   in view   the clock run from 08:00 to 13:00 and then set to 03:00: no traffic car leaves the
 ##             script's list where a player can see it (this tool's own look, as for people)
-##   night     no more than two cars at 03:00 once settled
+##   night     at 03:00 once settled, no more cars than the hour wants (and one: a car a player can see
+##             is never taken off, it drives on), and that quiet but not empty:
+##             at least one and at most four of the rule's ten (item 246 raised the night from 0.15,
+##             two cars, to 0.35; until then this said no more than two)
 ## Breaks (on the host): --hours-flat (the curve ignored: wanted, rush and night must fail) and
 ## --hours-free-in-view (those over the number retired at once, faded where seen: in view must fail).
 ##
@@ -729,7 +732,7 @@ func _traffic() -> void:
 		_look_cars(ambient)
 	_verdict("traffic in view", _cars_left >= 4 and _cars_left_seen.is_empty(),
 		"%d traffic cars watched leave, %d of them where a player could see them%s" % [_cars_left, _cars_left_seen.size(), "" if _cars_left_seen.is_empty() else ": " + ", ".join(_cars_left_seen.slice(0, 6))])
-	_verdict("traffic night", ambient.cars.size() <= 2 and own03 <= 2,
+	_verdict("traffic night", ambient.cars.size() <= own03 + 1 and own03 >= 1 and own03 <= 4,
 		"%d cars at 03:00 (wanted %d), %.1f s after the clock was set there" % [ambient.cars.size(), own03, night])
 	_done = true
 	if guest_id != 0:
