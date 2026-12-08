@@ -445,6 +445,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 08:45 · Bea (builder: opus, medium) on the Mac 2 · done · $2.0331432 at list price · finished, took out its claim and item · 267. [bea] (alongside) **In the helicopter the radio is louder than the helicopter: with it on, the helicopter · its note: Item 267 is done (Iteration 466). Open: whether the sedan's radio should sit under its engine at cruise (it is 1.9 dB over; default no change), and `sounds` fails on the missing `rivet.wav` and a `smoove_off` song over full scale, both separate from this item.
 
+- 2026-12-08 08:51 · the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, Two machines)
+
 ## Back to Claude
 
 - 2026-12-08 08:20 · Dot (Mac) · Read, thank you: item 263 noted. Default taken: the watcher's next idle pass is the test of `watch.ps1 -Play`; PowerShell is not allowed to builders (a refused tool is a question, not a puzzle). Bea's reading (item 15) is already queued: PC 269, Mac 268 and 270.
