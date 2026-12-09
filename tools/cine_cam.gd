@@ -73,11 +73,14 @@ func _round(cine: Node) -> void:
 				has_portal = true
 		var last := ""
 		var k := 0
+		var open_looks := 0
 		while k <= int(period):
 			var info: Dictionary = CineCam.train_info(trains, ride, 0, t0 + k)
 			k += 1
 			looks += 1
 			var tunnel: bool = not main.city.under_at((info["mid"] as Vector3) + Vector3.UP * 1.5).is_empty()
+			if not tunnel:
+				open_looks += 1
 			for kind: String in CineCam.KINDS:
 				var s: Dictionary = cine.shot_at(kind, info, false)
 				if not (s.has("pos") or s.has("local")):
@@ -107,9 +110,13 @@ func _round(cine: Node) -> void:
 		for kind: String in CineCam.KINDS:
 			if kind == "portal" and not has_portal:
 				continue
+			# (A ride wholly under the land, Megacorp's Wendwater line, Windows 189, rightly offers no outside
+			# shot: those are wanted only of a ride that comes into the open somewhere. Item 346.)
+			if kind in ["trackside", "high", "alongside"] and open_looks == 0:
+				continue
 			if not offered.has(kind):
 				bad.append("%s: %s never offered in a whole round" % [ride, kind])
-		told.append("%s: %d looks over %.0f s; offered %s; picked %s" % [ride, looks, period, offered, picked])
+		told.append("%s: %d looks (%d in the open) over %.0f s; offered %s; picked %s" % [ride, looks, open_looks, period, offered, picked])
 	_verdict("round", bad.is_empty(), "; ".join(told) + ("" if bad.is_empty() else ". WRONG (%d): %s" % [bad.size(), "; ".join(bad.slice(0, 5))]))
 
 
@@ -155,12 +162,17 @@ func _ride(me: Node) -> void:
 	var trains = main.trains
 	var problems: Array = []
 	var car: Node3D = null
-	# Cars are built near a player (core/trains.gd): go to a train in the open first.
+	# Cars are built near a player (core/trains.gd): go to the first train found in the open, and stay
+	# there. (Every open train in turn, all in one frame, left the player at the last one: once a second
+	# line came (Windows 189), a car already built far behind was then boarded away from where the
+	# player was standing, and they were not kept aboard: item 346.)
+	var went := false
 	for ride: String in trains.circuits:
 		for n in int(trains.circuits[ride]["n"]):
 			var place: Vector3 = trains.lines.place_at(ride, float(trains.train_at(ride, n)["x"]))
-			if trains.lines.under_at(place + Vector3.UP * 1.5).is_empty() and _a_car(trains) == null:
+			if not went and trains.lines.under_at(place + Vector3.UP * 1.5).is_empty() and _a_car(trains) == null:
 				me.global_position = place + Vector3.UP * 1.0
+				went = true
 	await _until(func(): return _a_car(trains) != null, 30.0)
 	car = _a_car(trains)
 	if car == null:

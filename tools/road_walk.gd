@@ -44,6 +44,7 @@ var _t := 0.0
 var _walk_t := 0.0
 var _lane_t := 0.0
 var _why := {}                   # why somebody was in the lanes -> seconds
+var _told := {}                  # walkers whose "loop in lanes" was printed
 var _meets := {}                 # "car:walker" -> {t0, v0, honked, slowed, closed, ok, hit}
 var _knocked_was := {}
 var place_lane := []             # per place [walker seconds, lane seconds]
@@ -148,10 +149,27 @@ func _physics_process(delta: float) -> void:
 		if city.in_lanes(feet):
 			_lane_t += delta
 			var why := "fleeing" if n.scared > 0.0 else ("watching" if n.watching > 0.0 else ("angry" if n.angry > 0.0 else "walking"))
-			if why == "walking" and not n.path.is_empty():
-				var a: Vector3 = n.path[(n.path_i - 1 + n.path.size()) % n.path.size()]
-				var b: Vector3 = n.path[n.path_i % n.path.size()]
+			# (An errand's route, Iteration 511, is walked one way, not round: its first leg is from where they
+			# stood onto the network and past its end there is none, so it is not wrapped round as a loop is:
+			# wrapped, the route's end and its start made a leg across the town that "ran along the lanes".
+			# Item 346.)
+			var one_way: bool = n.get("one_way") == true
+			var i: int = n.path_i
+			if why == "walking" and not n.path.is_empty() and one_way and (i < 1 or i >= n.path.size()):
+				why = "off its loop"
+			elif why == "walking" and not n.path.is_empty():
+				var a: Vector3 = n.path[(i - 1 + n.path.size()) % n.path.size()]
+				var b: Vector3 = n.path[i % n.path.size()]
 				why = "loop in lanes" if city.lanes_between(a, b, 0.0) else "off its loop"
+				# (A join of the walkers' network crosses a road on purpose, over at most the errands' lane_most
+				# metres of lanes (core/walk_net.gd), and the walker looks first (npc.crossings): a crossing,
+				# counted in the share but not the side of a loop run along the lanes, which stays at none.)
+				var crossings = n.get("crossings")
+				if why == "loop in lanes" and one_way and crossings is PackedInt32Array and (crossings as PackedInt32Array).has(i - 1):
+					why = "crossing"
+				if why == "loop in lanes" and not _told.has(n.get_instance_id()) and _told.size() < 6:
+					_told[n.get_instance_id()] = true
+					print("ROADWALK loop in lanes: %s from %s to %s (leg %d of %d, one way %s, crossings %s)" % [n.name, a.round(), b.round(), i, n.path.size(), one_way, n.get("crossings")])
 			_why[why] = float(_why.get(why, 0.0)) + delta
 	for c in ambient.cars:
 		var v: Node = c.get("node")

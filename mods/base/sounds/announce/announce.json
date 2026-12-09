@@ -88,5 +88,47 @@
    "spoken": "",
    "words": "This is Yards."
   }
+ },
+ "megacorp_wendwater": {
+  "arriving_megacorp_tower_north_back": {
+   "spoken": "",
+   "words": "The train to Wendwater Labs is now arriving."
+  },
+  "arriving_megacorp_tower_north_out": {
+   "spoken": "",
+   "words": "The train to Wendwater Labs is now arriving."
+  },
+  "arriving_megacorp_wendwater_back": {
+   "spoken": "",
+   "words": "The train to Megacorp Tower is now arriving."
+  },
+  "arriving_megacorp_wendwater_out": {
+   "spoken": "",
+   "words": "The train to Megacorp Tower is now arriving."
+  },
+  "next_megacorp_tower_north": {
+   "spoken": "",
+   "words": "The next station is Megacorp Tower."
+  },
+  "next_megacorp_wendwater": {
+   "spoken": "",
+   "words": "The next station is Wendwater Labs."
+  },
+  "stand_clear": {
+   "spoken": "",
+   "words": "Please stand clear of the doors."
+  },
+  "terminates": {
+   "spoken": "",
+   "words": "This train terminates here."
+  },
+  "this_megacorp_tower_north": {
+   "spoken": "",
+   "words": "This is Megacorp Tower."
+  },
+  "this_megacorp_wendwater": {
+   "spoken": "",
+   "words": "This is Wendwater Labs."
+  }
  }
 }

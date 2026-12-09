@@ -226,7 +226,7 @@
     {"name": "metropeople", "args": ["--host", "--metropeople"], "guest": ["--metropeople"], "guest_pass": "^METROPEOPLE guest: \\{", "pass": "^METROPEOPLE: PASS", "secs": 300, "weight": 2, "break": ["--lines-break=police", "--lines-break=stands"]},
     {"name": "staffline", "args": ["--host", "--staffline", "--map=base:region"], "pass": "^STAFFLINE: PASS", "fail": "STAFFLINE: FAIL|Parse Error", "exit0": true, "secs": 240, "break": ["--staffline-break=kind", "--staffline-break=pass", "--staffline-break=line"]},
     {"name": "metroriders", "args": ["--host", "--metroriders", "--map=base:region"], "pass": "^METRORIDERS: PASS", "secs": 180, "break": ["--metroriders-break=feet", "--metroriders-break=spots"]},
-    {"name": "trackclear", "args": ["--host", "--trackclear", "--map=base:region"], "pass": "^TRACKCLEAR: PASS", "secs": 420, "break": ["--trackclear-break=stash"]},
+    {"name": "trackclear", "args": ["--host", "--trackclear", "--map=base:region"], "pass": "^TRACKCLEAR: PASS", "secs": 900, "break": ["--trackclear-break=stash"]},
     {"name": "metro_sound", "args": ["--host", "--metro-sound"], "pass": "^METRO_SOUND: PASS", "secs": 240, "break": ["--metro-sound-break=bus", "--metro-sound-break=far"]},
     {"name": "cinecam", "args": ["--host", "--cinecam", "--map=base:region"], "pass": "^CINECAM: PASS", "secs": 240, "break": ["--cinecam-break=wall"]},
     {"name": "metro_voice", "args": ["--host", "--metro-voice", "--map=base:region"], "guest": ["--metro-voice", "--map=base:region"], "guest_pass": "^CHECK ok: metro_voice spoken inside: ", "pass": "^METRO_VOICE: PASS", "secs": 300, "break": ["--metro-voice-break=idle", "--metro-voice-break=missing", "--metro-voice-break=spoken"]},

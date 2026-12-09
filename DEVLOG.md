@@ -60258,6 +60258,74 @@ Judged here:
 - **No test drives the bus:** `RAM["path"]` is a line I drew, and the trailing-axle model is a model, not the game's car physics.
 - `kerbs` and `squarejoins` are red at the places named above. The sweep reruns the rest.
 
+## Iteration 519 (2026-12-09 07:24): the 7 red at Windows 191: a second metro line three checks had not met, a check that read an errand's route as a loop, one map fault, and two that passed again (item 346)
+
+*Written by Claudia, on the Mac.*
+
+The sweep of Windows 191 (6df2c08) had 7 checks go red that last passed at Iteration 507 (c60e32b). They fall
+into four groups, by cause.
+
+**What changed**
+
+- **Megacorp's Wendwater line (Windows 189) is the second ride on the region, and three checks had only ever
+  seen one.**
+  - `metro_voice`: the new line's words were not in `mods/base/sounds/announce/announce.json`. Written with
+    `python3 tools/make_announcements.py words` (no Piper needed). The spoken files are still owed for both
+    lines (32 keys; the Piper voice is not fetched in the studio account, and `make_announcements.py check`
+    said FAIL (32) before this too; no sweep check runs it).
+  - `cinecam` (`tools/cine_cam.gd`), two faults of the check's own. "round" wanted every kind of shot offered
+    on every ride, but the Wendwater line is under the land from end to end, where trackside, high and
+    alongside shots are rightly never offered: those three are now wanted only of a ride that is in the open
+    somewhere (its looks in the open are counted and printed: the ditch line 929 of 1062, Wendwater 0 of 702).
+    "ride" put the player at every open train in turn, all in one frame, so they stood at the last one found;
+    with two lines the car then boarded was one built elsewhere, and they were not kept aboard. It goes to the
+    first open train only. The check got no looser for a ride that comes into the open.
+  - `trackclear`: twice the track to walk beside. One round is now about 309 s (618 looks at two a second), so
+    the two rounds plus loading took 650 s on a quiet machine against a limit of 420. Its limit in
+    `tools/sweep.json` is 900 s (the same as `helland`), the check itself unchanged.
+- **`roadwalk` read an errand's route as a loop** (`tools/road_walk.gd`). Since Iteration 511 a walker on an
+  errand walks a route one way (`one_way`, `path_i` from 0), and the check wrapped `path_i - 1` round as for
+  a loop, so it judged a leg from the route's end back to its start, across the town, and called the time
+  "loop in lanes", which must be none. Now a one-way route's leg before its first point or past its end is
+  "off its loop", and a leg the network made to cross a road (the walker's own `crossings`, Iteration 511) is
+  "crossing": counted in the share in the lanes (at most 1%) like all the rest, but not in the "none" rule
+  for a loop run along the lanes. The first few walkers still found walking a loop in the lanes are printed,
+  with their leg, so a failure says where.
+- **`junctionsolid` is a real map fault, the PC's** (not mended here): one ray of 12,217, at a junction corner
+  of `base:megacorp_tower` at town (-359.0, -455.5), finds nothing solid where a surface is drawn 7.08 m up;
+  junction (-3, -4) of square (-4, -5), live and from the file alike. Most likely Windows 189's station under
+  the tower opened the ground there.
+- **`hours_drunk` and `homelife` passed again on this build** with nothing changed: the sweep's runs had 4 of
+  90 walkers drunk by the pub at 23:30, and a guest not put to bed on the houseboat. Neither is mended; both
+  look like checks that are red only sometimes.
+
+**Verified** (on 753f7ad3 plus these changes, then again on 103a1ecf for the metro checks)
+
+- The seven, rerun before any change: `hours_drunk` PASS, `homelife` PASS; `cinecam`, `metro_voice`,
+  `junctionsolid`, `roadwalk` FAIL as in the sweep; `trackclear` TIMEOUT at 420 s.
+- `metro_voice` PASS (83 s), and again after the pull. `cinecam` PASS twice (38 s), and again after the pull;
+  with `--break=cinecam` FAIL (round, loading). `trackclear` PASS in 650 s (3 verdicts).
+- `roadwalk` PASS (209 s): 16,378.6 walker-seconds, 83.9 in a driving lane (0.5%): crossing 17.8, off its
+  loop 35.1, fleeing 31.0, no loop in the lanes. With `--break=roadwalk` still FAIL, on cars (11 drove past,
+  0 honked) and hits, **but no longer on lanes** (0.9%, no loop in the lanes): with errands most walkers are
+  on routes, not on the loops the guard leaves out, so the made fault bites through cars only now.
+- `load` PASS (389 DUMP lines, exit 0) with these changes before the pull. After pulling Windows 197 it
+  printed `ERROR: Cannot open file` for its new `secure_apron.glb`, not yet imported in this checkout (an
+  import run was refused here); nothing in this change touches models.
+
+**Not verified**
+
+- `roadwalk`'s first run here was 1.0% in the lanes, 86.9 s of it "fleeing" (people who ran, Iteration 512):
+  at the limit by chance. Whether that is sometimes over is not known.
+- The sweep's own rerun of the seven (`tools/sweep.py run <build> --only=...`): left to the next sweep.
+
+**Backlog**
+
+- For the PC: the junction corner at `base:megacorp_tower`, town (-359.0, -455.5), with no solid under it.
+- `roadwalk`'s made fault no longer turns `lanes` red; a fault that does (a walker sent down a lane) would.
+- `hours_drunk` (4 of 90 drunk at the pub) and `homelife` (houseboat bed), red only sometimes.
+- The metro's spoken announcements, 32 files owed, need the Piper voice fetched where the studio runs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
