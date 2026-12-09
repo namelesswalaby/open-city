@@ -1,8 +1,8 @@
-Written 2026-12-09 16:34 by `tools/manage.py` from `origin/main` (ce273a9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 16:35 by `tools/manage.py` from `origin/main` (0a13771), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-09 16:34
+ROUNDS: 1 at 2026-12-09 16:35
 - **13 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -13,7 +13,7 @@ ROUNDS: 1 at 2026-12-09 16:34
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Vera on item 382, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 386, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -31,23 +31,23 @@ ROUNDS: 1 at 2026-12-09 16:34
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · (serves M1.7) Steps 1 and 2 of Windows 207, Part 4, only: the · since 16:20
-- **PC 2** · Bea · item 386 part (1): the far motorway (its distant look, slip roads too) · since 16:23
+- **PC** · Vera · Check Windows 218 (2026-12-09 16: 25): The corner radii's gat · since 16:34
+- **PC 2** · Bea · (serves M1.7) Part (1) only: the far motorway; par · since 16:23
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The kept city is never read on walaby's machine, even in ...
-- **Mac 2**: **idle 23 min** · idle since 16:10 (its last session ended)
-- **Mac 3**: **idle 47 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1823 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1829 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1919 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 16:32)
-- **PC 2**: busy · in hand: item 386 part (1): the far motorway (its distant look, slip ...
+- **Mac 2**: **idle 24 min** · idle since 16:10 (its last session ended)
+- **Mac 3**: **idle 48 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1824 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1830 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1920 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 16:34)
+- **PC 2**: busy · running (heartbeat 16:32)
 
 **Next for the Mac:** [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
-**Next for the PC:** [vera] Check Windows 218 (2026-12-09 16: 25): The corner radii's gate, by sectio · [vera] Check Windows 217 (2026-12-09 16: 22): billboards stand level and turn to · [bea] (serves M1.7) Steps 1 and 2 of Windows 207, Part 4, only: the gate, then c · [bea] (alongside) (serves M1.7) Part (1) only: the far motorway; part (2), the o
+**Next for the PC:** [vera] Check Windows 219 (2026-12-09 16: 32): The start's corners rounded, in ha · [vera] Check Windows 218 (2026-12-09 16: 25): The corner radii's gate, by sectio · [vera] Check Windows 217 (2026-12-09 16: 22): billboards stand level and turn to · [bea] (serves M1.7) Steps 1 and 2 of Windows 207, Part 4, only: the gate, then c
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -77,7 +77,7 @@ ROUNDS: 1 at 2026-12-09 16:34
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (10 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (10 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - waits on Claudia since 2026-12-09 15:28 (1 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
-- waits on Claudia since 2026-12-09 16:32 (1 min): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
+- waits on Claudia since 2026-12-09 16:32 (2 min): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -89,11 +89,11 @@ ROUNDS: 1 at 2026-12-09 16:34
 
 ## In hand
 
-- PC 2 · item 386 part (1): the far motorway (its distant look, slip roads too) · since 16:23
 - Mac · item 380: The kept city is never read on walaby's machine, even in one · since 16:11
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 16:35 · Windows 220 (2026-12-09 16:35): The far motorway keeps its lane and edge lines while they  · the PC (builder)
 - 16:33 · Windows 219 (2026-12-09 16:32): The start's corners rounded, in hand, waiting on walaby's  · the PC (builder)
 - 16:26 · Windows 218 (2026-12-09 16:25): The corner radii's gate, by section, with nothing on yet ( · the PC (builder)
 - 16:22 · Windows 217 (2026-12-09 16:22): billboards stand level and turn to the traffic coming at t · the PC (builder)
@@ -198,28 +198,28 @@ ROUNDS: 1 at 2026-12-09 16:34
 
 - Ada (fable, pc): $5.23
 - Bea (opus, mac): $96.62
-- Bea (opus, pc): $118.34
+- Bea (opus, pc): $120.90
 - Dot (sonnet, mac): $1.01
 - Sam (haiku, mac): $0.01
 - Vera (opus, mac): $14.71
-- In all: $235.92, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $238.48, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 62.4% used (last reading 2026-12-09 16:10); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 16.6% ($235.92); rate 0.060% a dollar, measured from 352 readings.
+- Weekly, all models: about 62.5% used (last reading 2026-12-09 16:10); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 16.7% ($238.48); rate 0.060% a dollar, measured from 352 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 3.0% ($5.23); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 16:10", "rate": 0.0604, "share": 11.17, "source": "measured from 352 readings", "spent": 16.58, "usd_today": 235.92, "week": 62.35}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 16:10", "rate": 0.0604, "share": 11.17, "source": "measured from 352 readings", "spent": 16.73, "usd_today": 238.48, "week": 62.51}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:33)
+## Process (today since 00:00, measured to the newest commit, 16:34)
 
-- **Mac**: 51 min idle with an item it may take in the queue, of 994 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 123 min idle with an item it may take in the queue, of 994 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 994 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 994 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 994 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 994 min watched
+- **Mac**: 51 min idle with an item it may take in the queue, of 995 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 123 min idle with an item it may take in the queue, of 995 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 995 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 995 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 995 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 995 min watched
 
 Items unclaimed over 10 minutes after they were queued: 126 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
