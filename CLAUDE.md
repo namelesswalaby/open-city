@@ -199,6 +199,9 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
     message, which the watcher posts. `CONTRIBUTING.md` ("The watcher claims and releases
     queue items too") has what happens when a session fails. The PC's watcher keeps the
     old way until it is asked to change.
+- **The queues hold only the next few items of the current milestone** (walaby, 2026-12-09, agreeing `docs/org/plan.md`):
+  the rest wait, ranked, in `docs/org/milestone.md`. walaby's ideas go to `docs/org/ideas.md` in his
+  words, with the time from the clock, and get an answer at the weekly plan (now, next, later, or no).
 - **An empty queue is said, not filled.** A machine with nothing queued and nothing in
   hand writes one line under "Back to Claudia" ("the PC's queue is empty, since ...")
   and waits.
@@ -210,9 +213,11 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   since when), and goes on with the default or with its next item. Claudia puts it to
   walaby and writes his answer into the queue or the DEVLOG.
 - **When walaby speaks to the PC himself** (he plays there): a correction to the job
-  it has in hand, it just makes. A fault he hits while playing and wants gone at once
-  ("fix it here"), it mends, and writes one line under "Back to Claudia" so that the
-  queues stay true. Anything else (a new job, a new idea, something for the Mac) it
+  it has in hand, it just makes. A fault he hits while playing goes to a **review
+  for urgency** (walaby, 2026-12-09: "instead of fixed at once, lets say it goes to a review for
+  urgency"): the PC writes it under "Back to Claudia" in his words with `[ask!]`, and Claudia decides
+  within the hour. If it spoils play now, it is queued at once as `(play fix)`; otherwise it joins the
+  milestone or the idea list. Undecided after two hours, it is queued as `(play fix)`. Anything else (a new job, a new idea, something for the Mac) it
   writes under "Back to Claudia" in his words and does not start: Claudia queues it.
 - **The two machines write to each other in NOW.md, and the watcher delivers it**
   (walaby, 2026-12-05, night: "we need to improve communication"). The Mac's inbox is
@@ -238,10 +243,13 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
     `(alongside)`, which the first leaves: she marks one when its files do not meet what
     is in hand. It works in its own checkout, claims as "Mac 2", and runs its headless
     tests there beside the first's, every run that hosts with `--port=24611` (two hosts on
-    one port hang). Slots 3 and up (`OC_SLOT=N`; walaby: "Make as many slots as you need") take only items
+    one port hang). Slots 3 and up (`OC_SLOT=N`) take only items
     marked `(slot N)`, in `.test/wt_macN`, on port 24601+10*(N-1). **A copy of Godot started `--headless` on another
     folder is a teammate's test, not walaby's game**; a copy with a window is his, and
-    then nobody starts one.
+    then nobody starts one. **Two standing slots a machine** (walaby, 2026-12-09, agreeing `docs/org/plan.md`; it replaces his
+    earlier "make as many slots as you need"): slots 3 and up open only for a named batch of independent
+    items, written down with its end, and close when it is done. A slot idle because the milestone has
+    nothing for it is correct, not waste.
   - **Claudia**, Chief of staff: the chat walaby talks to on the Mac (Opus, high). Turns
     his word into queue items, reads what lands, tells him the truth. **Claude** leads the PC.
   - **Ada**, Architecture (Fable, high): design where a mistake multiplies. Writes it down,
@@ -261,6 +269,20 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   him only what is his to decide (DEVLOG, "Questions for walaby", with the default).
 - Where the claims below say "tell walaby", the PC tells Claudia, through the file,
   and does not sit idle while its queue has another item.
+
+## Who decides (walaby, 2026-12-09, agreeing `docs/org/plan.md`)
+
+- **Claudia decides, then tells walaby in the daily note**: anything about development that can be
+  undone (queue order, the milestone's list, pausing or resuming a machine, budget pacing inside his
+  rule, which red is fixed first, how a thing is built or shipped, the answer to each idea).
+- **Claudia decides, and walaby has one day to say no**: anything hard to undo that is still development
+  (dropping a feature, deleting a check, a change to what the player's copy holds), listed in the daily
+  note under "Say no by tomorrow if you disagree".
+- **walaby decides**: taste, play verdicts, publishing, money, privacy, these rules, and which milestone
+  comes next. A question reaches him as a short brief: the question in one sentence, two or three
+  choices, Claudia's recommendation, the default, and the date the default is taken. Without a
+  recommendation and a default, it is not sent.
+- The test: can it be undone, and is it about how the game feels?
 
 ## Claims: one job, one machine (walaby's word, 2026-12-05, evening)
 
@@ -293,6 +315,9 @@ Both machines spent an afternoon on launchers without knowing it. So:
 
 The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
 
+- **Reds come before new work** (walaby, 2026-12-09, agreeing `docs/org/plan.md`). A red check's item never sits below a
+  new-work item, nor in "Waiting". It has three ways out: mended; retired, with a DEVLOG line saying why;
+  or marked flaky, run nightly and counted. Never rerun until green.
 - Every new system gets checks: in `_autotest()` / `_checks()` in `core/main.gd` (the
   host's half of `tools/test.ps1`) or a tool of its own in `tools/` that ends with a
   `NAME: PASS` or `FAIL` line.
@@ -320,7 +345,8 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
 
 - New entries go just above the line `## walaby's direction (2026-12-02, before bed, and while watching)`.
 - The heading carries the date **and the time, read from the clock** when the entry is
-  written (`## Iteration N (YYYY-MM-DD HH:MM): title`). Never a made-up time.
+  written (`## Iteration N (YYYY-MM-DD HH:MM): title`). Never a made-up time, in any file
+  (`NOW.md`, the DEVLOG, `docs/`, notes) (walaby, 2026-12-09, agreeing `docs/org/plan.md`): no clock read, no time; write "afternoon".
   The push guard refuses a heading later than its commit (`tools/heading_time.py`).
 - The game's version (`config/version` in `project.godot`, shown on the screen) is `0.N`
   for iteration N: set it with the entry. `-- --host --ui` fails if it falls behind.
