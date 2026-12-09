@@ -476,6 +476,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 22:35 · Bea (builder: opus, medium) on the PC · done · $5.6823368 at list price · 336. [bea] **The house, mended where walaby walked it** (walaby, 2026-12-08 22:00, after walking through Windo
 
+- 2026-12-08 22:41 · Bea (builder: opus, medium) on the Mac · done · $5.592361400000001 at list price · finished, took out its claim and item · 323. [bea] **On the train: a cinematic camera, and the station announcements spoken in Claudia's voice** (wala · its note: (ask] Can Piper be installed in this account (`pip install piper-tts==1.9.0` into `.test/claudia/piper/venv`, plus the voice download in tools/radio_talk/README.md "Getting the voices")? My tools refused it; once it's there, one run of `python3 tools/make_announcements.py` makes the 22 files and `make_announcements.py check` can go into the sweep. Default until then: the chimes and words alone.
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
