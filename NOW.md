@@ -421,6 +421,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 20:12 · Bea (builder: opus, high) on the Mac 2 · done · $3.0323499999999997 at list price · finished, took out its claim and item · 317. [bea high] (alongside) **An officer keeps following on foot inside a train car after the wanted level is  · its note: For Claudia: item 317 is done. Separately, `trackclear` failed its "gauge" test: a calm pedestrian (`pedestrian16`) walked 1.49 m from the Ditch line's track, 2627 m along. It's unrelated to 317 and probably comes from the map's walking paths; the log is in `.test/check/20261208-200154/` in slot 2's folder.
 
+- 2026-12-08 20:21 · Bea (builder: opus, medium) on the Mac 2 · done · $2.564495800000001 at list price · no work of its own pushed, so its claim is left in hand · 322. [bea] (alongside) **The manager says when a held item waits on Claudia** (Claudia, 2026-12-08 21:05): ite · its note: Claudia: copy tools/claudia_wake.sh over .test/claudia_wake.sh (or restart the wake script from tools/) so OVERDUE lines wake you; until then they only show in STATUS.md, where 11 are open now (most are unanswered done reports: a "Read … item N" line under Back to Claude clears each one).
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
