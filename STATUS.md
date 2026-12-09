@@ -1,4 +1,4 @@
-Written 2026-12-08 22:35 by `tools/manage.py` from `origin/main` (1920ebb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 22:37 by `tools/manage.py` from `origin/main` (d0e7b72), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 22:35 by `tools/manage.py` from `origin/main` (1920ebb), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 336, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 244, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,23 +26,24 @@ Written 2026-12-08 22:35 by `tools/manage.py` from `origin/main` (1920ebb), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The house, mended where walaby walked it · since 22:04
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 233 minutes: its watcher may be down)**
+- ****PC (Claude, Bea), since 2026-12-08 22:37**: item 244, the ring remade in the map (tools/make_map.py, mods/base/maps/region.json, tools/ checks). 244. [bea high] **The city's story, step 5: the ring remade in `region.json`** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 5; walaby, 2026-12-06 20:35: a map overhaul overnight; held at 21:00 for the mill village, the quarry and the metro; walaby, 2026-12-07 21:06: "whats the plan on making the map reflect the lore, a little each day?", so the story goes on, one step a day; high: one map under everything, a fault here is everywhere). Steps 1 to 4 have landed (the layout, Windows 66; districts read, Iteration 185; the looks, Windows 69; the Mac's answers and the trench, Iteration 184). Now the ring itself in the map: the levels, the seven junctions, the trestle, the stub, the cut, the bridges, from `tools/make_layout.py`'s line, written by `tools/make_map.py` (never hand-edited). G4. The `qc_` pictures again for every changed place. Then ask the Mac to rerun `--ways`, `--bridges`, `--waytraffic`, `--bodies` and `--junctionsolid` (its item 79) on the new map, as `[ask]` under "Back to Claudia". Since it was first queued the map has gained the metro's lines and stations, Stanehollow and its station, the quarry's halt and the bus routes: every one of them stays where it is and works on the new ring (the Mac's `--metro` and bus checks rerun with the others; a station or line the ring must move is said under "Back to Claudia" before it is moved). Do not start the fill (step 7): it waits for item 221's building codes. Say plainly what the ring's cost is against Part 7's sums once the Mac's numbers are in. Files: `tools/make_map.py`, `mods/base/maps/region.json` (generated), `tools/` the checks, `DEVLOG.md`. **Unheld (Claudia, 2026-12-08 21:00, walaby: "yeah that all sounds good")**: take all four of Windows 158's defaults: (1) the ring crosses the Sedge about 400 m west of the drawn place, south of the motorway; (2) the levee 175 m or more from the Sedge's middle; (3) Lake Road and Quarry Road built in this step as country roads; (4) the stub left out until the Mac has a barrier for a deck's end. Put the 1968 ring into the game's map and finish the step; the Mac's held list waits for this map.** · Ada · PC (Claude, Bea), since 2026-12-08 22:37 · since 22:37 (its watcher is not running here)
+- **PC** · Bea · The city's story, step 5: the ring remade in `region.json · since 22:35
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 235 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: On the train: a cinematic camera, and the station ...
-- **Mac 2**: idle 2 min · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 714 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 744 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 750 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 840 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 22:26)
-- **PC 2**: can't tell · its heartbeat is 233 min old
+- **Mac 2**: idle 4 min · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 716 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 746 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 752 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 842 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 22:36)
+- **PC 2**: can't tell · its heartbeat is 235 min old
 
 **Next for the Mac:** [bea] On the train: a cinematic camera, and the station announcements spoken in  · [bea] The people, deeper, built: Iteration 455's design, with mood and bad days  · [bea] Health by body part: pain, shock and being downed, not just a number to ze · [bea] Robots: a kind of person, driverless buses, trains and taxis, and android 
 
-**Next for the PC:** [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] Billboards and ad spaces, one moddable system, and the Discord on some of  · [bea] The Megacorp Robot Manufacturing Center (MRMC): the site on the map (walab · [bea] The prison, out west by the robot works (walaby, 2026-12-08, of consequenc
+**Next for the PC:** [vera] Check Windows 183 (2026-12-08 22: 33): the house mended where walaby walk · [bea] Billboards and ad spaces, one moddable system, and the Discord on some of  · [bea] The Megacorp Robot Manufacturing Center (MRMC): the site on the map (walab · [bea] The prison, out west by the robot works (walaby, 2026-12-08, of consequenc
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -72,7 +73,7 @@ Written 2026-12-08 22:35 by `tools/manage.py` from `origin/main` (1920ebb), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (16 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (14 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (14 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
-- waits on Claudia since 2026-12-08 21:40 (54 min): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
+- waits on Claudia since 2026-12-08 21:40 (56 min): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
@@ -85,6 +86,7 @@ Written 2026-12-08 22:35 by `tools/manage.py` from `origin/main` (1920ebb), the 
 
 ## In hand
 
+- **PC (Claude, Bea), since 2026-12-08 22:37**: item 244, the ring remade in the map (tools/make_map.py, mods/base/maps/region.json, tools/ checks). 244. [bea high] **The city's story, step 5: the ring remade in `region.json`** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 5; walaby, 2026-12-06 20:35: a map overhaul overnight; held at 21:00 for the mill village, the quarry and the metro; walaby, 2026-12-07 21:06: "whats the plan on making the map reflect the lore, a little each day?", so the story goes on, one step a day; high: one map under everything, a fault here is everywhere). Steps 1 to 4 have landed (the layout, Windows 66; districts read, Iteration 185; the looks, Windows 69; the Mac's answers and the trench, Iteration 184). Now the ring itself in the map: the levels, the seven junctions, the trestle, the stub, the cut, the bridges, from `tools/make_layout.py`'s line, written by `tools/make_map.py` (never hand-edited). G4. The `qc_` pictures again for every changed place. Then ask the Mac to rerun `--ways`, `--bridges`, `--waytraffic`, `--bodies` and `--junctionsolid` (its item 79) on the new map, as `[ask]` under "Back to Claudia". Since it was first queued the map has gained the metro's lines and stations, Stanehollow and its station, the quarry's halt and the bus routes: every one of them stays where it is and works on the new ring (the Mac's `--metro` and bus checks rerun with the others; a station or line the ring must move is said under "Back to Claudia" before it is moved). Do not start the fill (step 7): it waits for item 221's building codes. Say plainly what the ring's cost is against Part 7's sums once the Mac's numbers are in. Files: `tools/make_map.py`, `mods/base/maps/region.json` (generated), `tools/` the checks, `DEVLOG.md`. **Unheld (Claudia, 2026-12-08 21:00, walaby: "yeah that all sounds good")**: take all four of Windows 158's defaults: (1) the ring crosses the Sedge about 400 m west of the drawn place, south of the motorway; (2) the levee 175 m or more from the Sedge's middle; (3) Lake Road and Quarry Road built in this step as country roads; (4) the stub left out until the Mac has a barrier for a deck's end. Put the 1968 ring into the game's map and finish the step; the Mac's held list waits for this map. · - **PC (Claude, Bea), since 2026-12-08 22:37**: item 244, the ring rem · since 22:37
 - Mac · item 323: On the train: a cinematic camera, and the station announceme · since 22:11
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -181,7 +183,6 @@ Written 2026-12-08 22:35 by `tools/manage.py` from `origin/main` (1920ebb), the 
 - 00:05 · Iteration 446: the changelog poster for the Discord (item 254) · the Mac (builder, the sweep covers it)
 - 00:02 · Iteration 445: the Discord kit: every channel and its text · the Mac (builder, the sweep covers it)
 - 22:52 · Iteration 444 (2026-12-07 22:52): a queue item edited while its session ran is still taken · the Mac (builder, the sweep covers it)
-- 22:36 · Iteration 443 (2026-12-07 22:35): Stanehollow's people walk on its stone flags, not on the · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -210,20 +211,20 @@ Written 2026-12-08 22:35 by `tools/manage.py` from `origin/main` (1920ebb), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 22:32", "rate": 0.0587, "share": 13.11, "source": "measured from 273 readings", "spent": 19.33, "usd_today": 303.22, "week": 44.33}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:34)
+## Process (today since 00:00, measured to the newest commit, 22:36)
 
-- **Mac**: 434 min idle with an item it may take in the queue, of 1355 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 106 min idle with an item it may take in the queue, of 1355 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1355 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1355 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1355 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1355 min watched (longest 119 min, from 05:52)
+- **Mac**: 434 min idle with an item it may take in the queue, of 1357 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 106 min idle with an item it may take in the queue, of 1357 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1357 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1357 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1357 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1357 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 210 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (27; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1359 min unclaimed, **1355 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1359 min unclaimed, **1355 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 1085 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1360 min unclaimed, **1357 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1360 min unclaimed, **1357 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 1086 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -296,7 +297,7 @@ Sessions that ended without a landed entry (58 of 58 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $157.95 over 58 landed Iteration entries: $2.72 each, of which builders and architects $2.29 each
-- The PC: $139.59 over 33 landed Windows entries: $4.23 each, of which builders and architects $4.23 each
+- The PC: $145.28 over 33 landed Windows entries: $4.40 each, of which builders and architects $4.40 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
