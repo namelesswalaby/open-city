@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: " ... · the files its item names · since 2026-12-09 13:04
 - PC · item 371: Every prop's draw distance in its data, one block first · the block near Warehouses' station, core/ where blocks are built · since 2026-12-09 14:11
+- Mac · item 361: The sweep: `options` went red at Windows 204 (36d993f; it last passed at 7e2f377, so the cause is in ... · the files its item names · since 2026-12-09 14:25
 
 ## Queue for the Mac (Claudia), in order
 
