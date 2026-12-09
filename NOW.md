@@ -130,6 +130,8 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 
+339. [vera] **Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot works west of the ring, with its own ...** (pushed 00:35, de548fe; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show de548fe`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 340. [bea] **The posters never change with the clock, and the check that should catch it cannot fail** (Vera, 2026-12-09 00:04, FAIL on Windows 185, the billboards: placing, the guest's match, the mod's poster and the road check all hold). The pick hashes `"id|step"` with `String.hash`, which moves by about one per step, so a frame keeps its poster for good (at hour 19 the digest equals hour 13's). Mend: mix the step properly (`hash(id) ^ (step * 0x9E3779B1)` then a finaliser, or `rand_from_seed`), so each frame changes every `change_hours` and frames side by side do not change together; same on every machine (still from clock and place only). The check: count how many frames show a different poster after `change_hours` (most should, say over 60%), and break it once (`--ads-break=still`, the old hash) to show it fails.
 
 
