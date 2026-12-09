@@ -8,12 +8,17 @@
     "spread_ahead_h": 2,
     "period_days": 7,
     "reserve_pct": 10,
-    "guess_pct_per_usd": {"all": 0.1, "fable": 0.25},
+    "guess_pct_per_usd": {
+      "all": 0.1,
+      "fable": 0.25
+    },
     "rate_min_readings": 3,
     "rate_min_span_pct": 2,
-    "always_go": ["verifier", "dispatcher"],
-    "off": "walaby, 2026-12-06 09:33: \"Let's ignore the budget while we're doing QC on the city\"; take this key out to turn the daily share back on",
-    "off_until": {"name": "tonight's playtest fixes (walaby, 2026-12-07: a development goal, not a percent)", "items": [205, 210, 211, 212, 213, 216, 218, 219, 220]}
+    "always_go": [
+      "verifier",
+      "dispatcher"
+    ],
+    "on_again": "walaby, 2026-12-09 15:20: \"we're supposed to be stayin in the budget\"; the share was off since 2026-12-06 (city QC) and the week ran at about 22% a day (37% to 60% in 25 h)"
   },
   "models": [
     "fable",
