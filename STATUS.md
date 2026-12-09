@@ -1,4 +1,4 @@
-Written 2026-12-09 15:59 by `tools/manage.py` from `origin/main` (172dda5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 16:02 by `tools/manage.py` from `origin/main` (9a3f9b9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-09 15:59 by `tools/manage.py` from `origin/main` (172dda5), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 368, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 368, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 385, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -21,28 +21,28 @@ Written 2026-12-09 15:59 by `tools/manage.py` from `origin/main` (172dda5), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 533 (2026-12-09 14: 51): The train's announcements are spoken: 32 files · since 15:56
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · (serves M1.5) The scorecard: plan step 1 (walaby, 2026-12-09, agreeing the organizational plan ... · since 16:01
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Vera · Check Windows 215 (2026-12-09 15: 46): Borg, a car maker, and · since 15:57
-- **PC 2** · idle: nothing queued since 15:47
+- **PC 2** · Bea · (serves M1.7) Billboards set level and turned to t · since 16:01
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 15:56
-- **Mac 2**: **idle 24 min** · idle since 15:34 (its last session ended)
-- **Mac 3**: **idle 12 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1788 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1794 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1884 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: busy · in hand: (serves M1.5) The scorecard: plan step 1 (walaby, ...
+- **Mac 3**: **idle 15 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1791 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1797 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1887 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 15:57)
-- **PC 2**: **idle 12 min** · idle since 15:47 (heartbeat 15:56)
+- **PC 2**: busy · running (heartbeat 16:01)
 
-**Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
+**Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala · [bea] (alongside) (serves M1.5) The scorecard: plan step 1 (walaby, 2026-12-09, 
 
-**Next for the PC:** [vera] Check Windows 215 (2026-12-09 15: 46): Borg, a car maker, and its first m · [vera] Check Windows 214 (2026-12-09 15: 25): Steve's Food n Stuff, the country 
+**Next for the PC:** [vera] Check Windows 215 (2026-12-09 15: 46): Borg, a car maker, and its first m · [vera] Check Windows 214 (2026-12-09 15: 25): Steve's Food n Stuff, the country  · [bea] (serves M1.7) Steps 1 and 2 of Windows 207, Part 4, only: the gate, then c · [bea] (alongside) (serves M1.7) Billboards set level and turned to the traffic c
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -66,14 +66,13 @@ Written 2026-12-09 15:59 by `tools/manage.py` from `origin/main` (172dda5), the 
 - **OVERDUE** waits on Claudia since 2026-12-07 21:36 (42 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
 - **OVERDUE** waits on Claudia since 2026-12-07 22:20 (42 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (33 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
-- **OVERDUE** waits on Claudia since 2026-12-08 08:30 (31 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
+- **OVERDUE** waits on Claudia since 2026-12-08 08:30 (32 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (31 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (18 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (9 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- **OVERDUE** waits on Claudia since 2026-12-09 12:36 (3 h): Claude (PC) · Ada · item 360 done (Windows 207): the junction design is in the DEVLOG. Three things for you. (1) Queue the Mac item: its text is in that entry, ...
-- waits on Claudia since 2026-12-09 15:28 (29 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
+- waits on Claudia since 2026-12-09 15:28 (33 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
 
@@ -84,7 +83,7 @@ Written 2026-12-09 15:59 by `tools/manage.py` from `origin/main` (172dda5), the 
 
 ## In hand
 
-- Nothing in hand.
+- Mac 2 · item 382: (serves M1.5) The scorecard: plan step 1 (walaby, 2026-12-09 · since 16:01
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -203,16 +202,16 @@ Written 2026-12-09 15:59 by `tools/manage.py` from `origin/main` (172dda5), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:55", "rate": 0.0603, "share": 11.18, "source": "measured from 349 readings", "spent": 15.23, "usd_today": 226.66, "week": 61.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:57)
+## Process (today since 00:00, measured to the newest commit, 16:01)
 
-- **Mac**: 50 min idle with an item it may take in the queue, of 958 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 120 min idle with an item it may take in the queue, of 958 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 958 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 958 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 958 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 958 min watched
+- **Mac**: 50 min idle with an item it may take in the queue, of 962 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 120 min idle with an item it may take in the queue, of 962 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 962 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 962 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 962 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 962 min watched
 
-Items unclaimed over 10 minutes after they were queued: 123 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 122 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, taken 15:30, 931 min unclaimed, **931 min of them next for a free slot**
 - PC 43. A block for the new city: a college hall (slot 3): queued 23:58, taken 15:30, 931 min unclaimed, **931 min of them next for a free slot**
