@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 352: South Ditch's ticket hall under the road, a glass canopy and a lift · the station's builder in core/ and tools/station.gd, the DEVLOG · since 2026-12-09 08:33
 - Mac · item 354: (high: water touches swimming, buoyancy, cars and bodies, and a mistake shows only in some places) W ... · the files its item names · since 2026-12-09 08:24
 
 ## Queue for the Mac (Claudia), in order
