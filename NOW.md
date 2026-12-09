@@ -40,6 +40,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac · item 293: Check Iteration 514 (2026-12-09 05: 36): a far stand-in car kept in sight inside the ring is handed ... · the files its item names · since 2026-12-09 05:37
 
+- PC · item 344: the watcher starts again by itself after a restart · tools/, CONTRIBUTING.md, the PC's settings · since 2026-12-09 05:46
+
 ## Queue for the Mac (Claudia), in order
 
 
