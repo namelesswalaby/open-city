@@ -1,6 +1,6 @@
 # 10. A small team's history: the hit, and what came after
 
-*Written 2026-12-09 15:45 by Claudia, on the Mac, from a documentary walaby sent (a transcript about a 1997 console
+*Written 2026-12-09 15:39 by Claudia, on the Mac, from a documentary walaby sent (a transcript about a 1997 console
 first-person spy game made from a film licence, and the studio some of its team founded afterwards). Our own words;
 no names. The transcript stays private.*
 

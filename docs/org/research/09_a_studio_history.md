@@ -1,6 +1,6 @@
 # 9. A studio's history: how one team found its way
 
-*Written 2026-12-09 15:40 by Claudia, on the Mac, from a documentary walaby sent (a transcript of the team of a celebrated
+*Written 2026-12-09 15:39 by Claudia, on the Mac, from a documentary walaby sent (a transcript of the team of a celebrated
 1998 first-person game talking about how it was made). Our own words; no names. The transcript stays private.*
 
 ## What happened

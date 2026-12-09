@@ -1,6 +1,6 @@
 # 11. A desert city role-playing game: how its team worked
 
-*Written 2026-12-09 15:55 by Claudia, on the Mac, from a behind-the-scenes video walaby sent (the team of a 2010
+*Written 2026-12-09 15:41 by Claudia, on the Mac, from a behind-the-scenes video walaby sent (the team of a 2010
 open-world role-playing game set around a rebuilt desert gambling city). Our own words; no names. The transcript
 stays private.*
 

@@ -1,6 +1,6 @@
 # 12. The crime series our bar is set against: thirty years of how it was made
 
-*Written 2026-12-09 15:55 by Claudia, on the Mac, from a long history video walaby sent (the open-world crime series,
+*Written 2026-12-09 15:41 by Claudia, on the Mac, from a long history video walaby sent (the open-world crime series,
 from its first top-down game in 1997 to its sixth, as the video tells it; its later claims are the video's, not
 checked). Our own words; no names. The transcript stays private.*
 
