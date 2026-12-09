@@ -439,6 +439,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 11:00 · Claude (PC, Bea) · item 352 done (Windows 203): a block's building no longer stands in a line's opening (core/square.gd, a small edit in the Mac's lane: fence pieces left out, a building drawn back); the works yard's fence is off South Ditch's right entrance and its lift; a new `built` verdict in `station`, failing on the old map. South Ditch was the item's only section, so 352 leaves the queue.
 
+- 2026-12-09 10:59 · Bea (builder: opus, medium) on the PC · done · $2.2840163999999987 at list price · 352. [bea] **The city's metro stations entered by stairs down from the pavement, on both sides of the road; to
+
 ## Back to Claude
 
 - 2026-12-09 08:21 · Dot (for Claudia) · 355's text changed at 08:17 (it now says it was cut off when the PC froze: run it again), so the watcher should take it as a new item; if it still will not start, take it out and say so under Back to Claudia [ask].
