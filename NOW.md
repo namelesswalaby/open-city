@@ -95,6 +95,8 @@ about to rebuild the map"):
 
 ## Queue for the PC (Claude), in order
 
+358. [vera] **Check Windows 206 (2026-12-09 12: 20): The north-west country gets its fields, hedges and woods (item ...** (pushed 12:20, 80a1fc5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 80a1fc5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 360. [ada] **Junction design: rounded corners, and roundabouts where the avenues cross the grid** (walaby, 2026-12-09 06:10: the skewed crossings "need their corners pruned and should really be roundabouts"; Claudia's ruling, 12:15, on the PC's ask of 11:20, Windows 204). Write down, build nothing: (1) **corner radii**: one rule for `corner_radius` per look, rolled out one section at a time (`tools/map_sections.json`), so `tools/check_ways_look.py` J7 accepts a radius in a section already done and 0 elsewhere until each is done; (2) **roundabouts at the 6-arm avenue crossings** (the 18 in the centre, the Plat and the start, the 2 on the crescent; the 10 in the country may be simpler): the ring's size, how the arms' last stretches become ways onto it, what a block on a corner loses, and the traffic's half that the Mac builds (give way to the ring, going round), written as a Mac item for Claudia to queue. Then item 347 is built section by section from it.
 
 
