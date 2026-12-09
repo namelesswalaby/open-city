@@ -20,13 +20,22 @@ extends Node
 ##   G2 the guest drives the same course dry and in the rain (twice from rest to 15 m/s, a swerve,
 ##      and the brake full on to a stand): its car is put right by the host (pulls and jumps) no
 ##      more often in the wet than in the dry, and no further apart on average (allowing a quarter
-##      and three more, and half again apart: the count from one dry run to the next went 19 to 69)
+##      and three more, or under WET_RATE_CEIL; and half again apart: the count from one dry run to the
+##      next went 12 to 105)
 ##      (and the same in its stops alone, where a wet share on one machine only shows most)
 ## `--weathers-break=host` on the host (which tells the guest) gives the wet's share on the host
 ## only (Vehicle.wet_on_guest false on the guest): the guest's car brakes and corners as if dry
 ## while the host's copy slides, so G1 and both G2 must FAIL.
 
 const Weather := preload("res://core/weather.gd")
+## G2's counts swing on unchanged code (item 377: over 17 sweep runs the dry course was put right
+## 12 to 105 times, 5 runs failed on the course's count
+## and 4 on the stops'), so a wet count under these passes
+## whatever the dry one did: healthy runs reached 0.107 a step (0.171 in the stops), the break
+## 0.276 (0.464). The distance apart, which never went over 0.027 m healthy and 0.045 m (0.079)
+## broken, is still held to the dry one's.
+const WET_RATE_CEIL := 0.15
+const WET_STOP_CEIL := 0.25
 const Vehicle := preload("res://core/vehicle.gd")
 
 const ROAD_Z := -400.0                 # the airport's runway (tools/flight.gd)
@@ -143,11 +152,11 @@ func _host() -> void:
 	print("WEATHERS grip the guest's stops alone: dry %d steps, put right %d times, %.4f m apart on average; wet %d steps, %d, %.4f m" % g.slice(9, 15))
 	var dry_rate := float(g[1] + g[2]) / maxf(1.0, float(g[0]))
 	var wet_rate := float(g[5] + g[6]) / maxf(1.0, float(g[4]))
-	_check(g[0] > 300 and g[4] > 300 and int(g[5] + g[6]) <= int(g[1] + g[2]) * 1.25 + 3 and int(g[6]) <= int(g[2]) and float(g[7]) <= float(g[3]) * 1.5 + 0.01,
+	_check(g[0] > 300 and g[4] > 300 and (int(g[5] + g[6]) <= int(g[1] + g[2]) * 1.25 + 3 or wet_rate <= WET_RATE_CEIL) and int(g[6]) <= int(g[2]) and float(g[7]) <= float(g[3]) * 1.5 + 0.01,
 		"G2 the guest's own car is put right no more often in the wet (%d pulls and jumps in %d steps, %.4f a step; %.4f m apart on average) than in the dry (%d in %d, %.4f; %.4f m)" % [g[5] + g[6], g[4], wet_rate, g[7], g[1] + g[2], g[0], dry_rate, g[3]])
 	var dry_stop := float(g[10]) / maxf(1.0, float(g[9]))
 	var wet_stop := float(g[13]) / maxf(1.0, float(g[12]))
-	_check(g[9] > 60 and g[12] > 60 and wet_stop <= dry_stop * 1.5 + 0.02 and float(g[14]) <= float(g[11]) * 1.5 + 0.01,
+	_check(g[9] > 60 and g[12] > 60 and (wet_stop <= dry_stop * 1.5 + 0.02 or wet_stop <= WET_STOP_CEIL) and float(g[14]) <= float(g[11]) * 1.5 + 0.01,
 		"G2 and in its stops alone, where the brake meets the wet (%d put right in %d steps, %.3f a step, %.4f m apart, against %d in %d, %.3f, %.4f m dry)" % [g[13], g[12], wet_stop, g[14], g[10], g[9], dry_stop, g[11]])
 	_rain(false)
 	_end()

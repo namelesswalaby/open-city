@@ -63361,6 +63361,35 @@ a reading fault to mend there.
 
 **Backlog**: unchanged by this entry, except the PC's run of `keptback` above.
 
+## Iteration 540 (2026-12-09 17:08): `weathers_grip` was red on a noisy count, not on Windows 210 (item 377)
+*Written by Claudia, on the Mac.*
+
+**What was found.** The sweep put `weathers_grip` red at Windows 210 (38fc5a3). That range holds only the
+PC's underground-station drawing and queue notes, nothing that touches a car or the weather. The verdict
+that failed, G2, counts how often the host puts the guest's own car right on a dry course and then on a wet
+one. It asked the wet count to stay within a quarter, plus three, of the dry count. Over the 17 runs the sweep
+has kept, all on unchanged physics, the dry count went from 12 to 105 and the wet from 15 to 83. 5 runs failed
+on the course's count and 4 on the stops' count, either way round (wet 67 against dry 12, then wet 15
+against dry 78). The jumps were 0 in every run, and the average distance apart stayed between 0.014 and
+0.027 m, wet and dry alike. So the check failed about one run in three by chance. It was not a regression.
+
+**What changed** (`tools/weathers_grip.gd` only). Each count gets a ceiling that the noise stays under.
+Above the ceiling, the old comparison with the dry run still decides: `WET_RATE_CEIL` is 0.15 corrections
+a step on the course (healthy runs reached 0.107; the break 0.276 and 0.283) and `WET_STOP_CEIL` is 0.25 in
+the stops (healthy 0.171; the break 0.464 and 0.460). The distance check is unchanged: no more than half
+again the dry distance plus a centimetre. So is the jump check: no more wet jumps than dry. These are what
+separate the break sharply (broken, 0.043 to 0.045 m on the course and 0.079 to 0.081 m in the stops;
+healthy, 0.027 m at most). The check got looser on the counts only, by numbers read from the sweep's logs.
+
+**Verified.** The load check: 389 `DUMP` lines, exit 0. `weathers_grip`: PASS (9 verdicts). With
+`--break=weathers_grip` (`--weathers-break=host`) it failed both times it was run: G1 (wet share 1.0 on the
+guest, 0.72 on the host) and both G2 verdicts, on count and on distance.
+
+**Not verified.** Only one healthy run since the change. The sweep's runs from here will show whether the
+ceilings hold (none of the 17 earlier runs would have failed under them).
+
+**Backlog**: unchanged by this entry.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
