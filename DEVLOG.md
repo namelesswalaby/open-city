@@ -63101,6 +63101,52 @@ straighten this out please."
 
 **Backlog.** Unchanged, less item 385.
 
+## Windows 218 (2026-12-09 16:25): The corner radii's gate, by section, with nothing on yet (item 384, step 1)
+
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-09 06:10, of the skewed crossings: they "need their corners pruned and should really be roundabouts".
+Windows 207 designed it; Part 4's step 1 is the gate a radius is rolled out behind, one map section at a time. This
+entry is that step and nothing else: **no look wears a radius yet, so nothing on the ground changes.**
+
+**What changed**
+
+- `tools/make_region.py`: `corners_gate()` writes `"junctions": {"corners": [[i0, j0, i1, j1, on], ...]}` into
+  `region.json`, one box for each box of `tools/map_sections.json`'s sections that have squares, in their order (19
+  boxes). A box is on when its section's `done` holds item 384 (`CORNERS_ITEM`), and one more may be: the section a
+  session is rounding (`CORNERS_IN_HAND`, empty now). All 19 are off. `region.json` gains that one line and nothing
+  else (the tool rebuilt the map byte for byte before the change).
+- `core/junctions.gd` (the Mac's file, a small edit as Windows 207 asked): `_corners_on()`, read once in `make()`. A
+  junction takes the first box holding the square its middle is in (`floor(x / 100 + 0.5)`, the same for z); in a box
+  that is off, or in none, every arm's `radius` is 0. A map with no `corners` wears its looks' radii everywhere (a
+  modder's map; `city.json`, the test map, which has no ways, so its arms all wear `street`'s 0).
+- `tools/check_ways_look.py`, J7 rewritten as CR5: (a) a look's `corner_radius` is 0 or CR2's value (3, 4.5 or 6 m by
+  the age of the districts that name it or its `main_` twin; 0 for the motorway and ramps), and that value once a
+  section that is on wears it (its districts' looks, plus `street`, `main_street`, `avenue` and `country`); (b)
+  `region.json`'s boxes are the sections' boxes in order, on for every section done for 384 and at most one more; (c)
+  once every section with squares is done, every look has its value and no installed map still carries the gate.
+  The check also learnt item 285's two paints (`parking`, `bays`, the Circle's bays), which it had been failing on
+  since they came: it was in no sweep, so nobody saw.
+- `tools/sweep.json`: the check joins the sweep as `ways_look`, breaks `--break=look` and `--break=gate`.
+
+**What was verified**
+
+- `ways_look` on today's map before the gate: FAIL, "region.json: no junctions.corners, though 19 of 19 sections are
+  not done for item 384". After: PASS, 27 kinds, 0 faults. `--break=look` (the `street` look given 5 m): FAIL, 1
+  fault. `--break=gate` (the first box turned on): FAIL, six looks worn in the start without their radius.
+- The records are the same with the gate as without it: `jshape` host and guest digest `bb3f5c6859a9…` both ways,
+  1078 records.
+- Load check: 389 `DUMP` lines, PASS. `sections` selftest PASS.
+
+**Not verified / short of the bar**
+
+- `jshape` is red with or without this change, the same both ways: verdict 8, 3 outline faults and R2's 30 junctions
+  past the roundabout rule (Part 2's and Part 3's job, steps 3 to 6), and 16 `SCRIPT ERROR`s from its stub city
+  (`look_name_at` in `core/ways.gd` asks the stub for `districts`). Not mended here: not this item's.
+- `check.py` cannot run the Python checks on this PC (`python3` is not found); they were run as `python`.
+
+**Backlog.** Item 384 stays queued: step 2, the corners of the start, comes next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

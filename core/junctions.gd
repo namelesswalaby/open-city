@@ -93,6 +93,7 @@ func _arm_keys(j: Vector2i) -> Array:
 ## One junction's record, from the map.
 func make(j: Vector2i) -> Dictionary:
 	var at: Vector2 = city.corner_flat(j)
+	var rounded := _corners_on(at)
 	var arms: Array = []
 	var ways = city.ways
 	for n: Vector2i in _arm_keys(j):
@@ -124,7 +125,7 @@ func make(j: Vector2i) -> Dictionary:
 			a["outer"] = float(city.cell_size) * 0.5 - float(city.LOT)
 			a["kerb_w"] = float(look["kerb"].get("width", 0.3)) if look.get("kerb") is Dictionary else 0.0
 			a["kerb_h"] = 0.0             # (until the streets are ways: Part 2)
-		a["radius"] = 0.0 if ignore_radius else maxf(0.0, float(look.get("corner_radius", 0.0)))
+		a["radius"] = 0.0 if ignore_radius or not rounded else maxf(0.0, float(look.get("corner_radius", 0.0)))
 		a["crossings"] = look.get("crossings") is Dictionary
 		arms.append(a)
 	arms.sort_custom(func(p, q): return p["bearing"] < q["bearing"] or (p["bearing"] == q["bearing"] and p["to"] < q["to"]))
@@ -138,6 +139,23 @@ func make(j: Vector2i) -> Dictionary:
 	rec["through_arms"] = through
 	_finish(rec)
 	return rec
+
+
+# The corner radii's roll-out gate (item 384; DEVLOG, Windows 207, CR3): the map's "junctions": {"corners":
+# [[i0, j0, i1, j1, on], ...]}, boxes of 100 m squares. A junction takes the first box holding the square its
+# middle is in; in one that is off, or in none, its corners are square. A map with no "corners" wears its
+# looks' radii everywhere (a modder's map, and ours when the roll-out is over).
+func _corners_on(at: Vector2) -> bool:
+	var jm = city.map.get("junctions") if "map" in city and city.map is Dictionary else null
+	if not (jm is Dictionary) or not (jm.get("corners") is Array):
+		return true
+	var cs := float(city.cell_size)
+	var i := int(floor(at.x / cs + 0.5))
+	var k := int(floor(at.y / cs + 0.5))
+	for b in jm["corners"]:
+		if b is Array and b.size() >= 5 and i >= int(b[0]) and i <= int(b[2]) and k >= int(b[1]) and k <= int(b[3]):
+			return int(b[4]) == 1
+	return false
 
 
 # N3: two arms of one way that carry on (150 degrees or more apart) and have the right of

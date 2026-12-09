@@ -771,6 +771,21 @@ def lands_within():
             "out": [b for s in secs[:first] for b in s["squares"]]}
 
 
+# Item 384 (Windows 207, Part 1, CR3 and CR4): the corner radii's roll-out gate, by section. One box for each
+# box of map_sections.json's sections that have squares, in their order, [i0, j0, i1, j1, on]; a junction whose
+# middle lies in a box that is off has square corners whatever its looks' corner_radius (core/junctions.gd,
+# _corners_on). A section is on when its "done" holds CORNERS_ITEM, and one more may be: CORNERS_IN_HAND, the
+# section a session is rounding now. When every section is done the key goes (tools/check_ways_look.py, J7 (c)).
+CORNERS_ITEM = "384"
+CORNERS_IN_HAND = ""
+
+
+def corners_gate():
+    secs = json.load(open(os.path.join(HERE, "map_sections.json"), encoding="utf-8"))["sections"]
+    return {"corners": [list(b) + [1 if CORNERS_ITEM in s.get("done", {}) or s["name"] == CORNERS_IN_HAND else 0]
+                        for s in secs for b in s.get("squares", [])]}
+
+
 # --- geometry ----------------------------------------------------------------------------
 
 def sub(a, b): return (a[0] - b[0], a[1] - b[1])
@@ -2524,6 +2539,7 @@ def build():
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole), "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
+        "junctions": corners_gate(),
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
     }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes, "quarry_line": q_notes, "megacorp_lines": mega_notes, "old_hole": hole_notes}
 

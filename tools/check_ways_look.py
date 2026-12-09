@@ -1,7 +1,7 @@
 """Checks mods/base/ways/ways_look.json, what a way of each kind wears, against the files it
 names and the maps that use it. No Godot needed.
 
-    python tools/check_ways_look.py [look file]
+    python tools/check_ways_look.py [look file] [--break=look | --break=gate]
 
 Fails when:
   - a kind of way used by an installed map ("ways" in mods/*/maps/*.json) has no look;
@@ -16,7 +16,13 @@ Fails when:
     high or more (the bridge rule, B6 and B9: DEVLOG, iteration 135, Part 3);
   - the junction rule (J5, J7: DEVLOG, iteration 135, Part 2): a kind with a kerb has no
     "crossings"; a crossing is not measured "from" the mouth, or its stop line or give-way
-    line is missing or not behind it; "corner_radius" is anything but 0;
+    line is missing or not behind it;
+  - the corner radii's roll-out (J7 as DEVLOG, Windows 207, CR5 has it; item 384): a look's
+    "corner_radius" is neither 0 nor the value CR2 gives it by the age of the districts that
+    wear it, or is not that value where a section whose corners are on wears it; region.json's
+    junctions.corners are not tools/map_sections.json's boxes in order, on for every section done
+    for the item and at most one more; once every section is done, a look short of its value or a
+    map that still carries the gate. --break=look and --break=gate show it failing;
   - the squares' streets as ways (DEVLOG, Iteration 159, S3): the "street" and "main_street"
     looks are missing, or do not draw what the ground shader in core/city.gd paints now (its
     widths, colours, centre line, crossings and waiting lines, read from the script itself).
@@ -31,7 +37,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOOK = os.path.join(ROOT, "mods", "base", "ways", "ways_look.json")
 HEX = re.compile(r"^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
-PAINT_AT = {"outer", "inner", "lanes", "centre"}
+PAINT_AT = {"outer", "inner", "lanes", "centre", "parking", "bays"}   # parking, bays: item 285 (core/ways.gd)
 WHERE = {"edge", "median", "pavement"}
 ON = {"land", "deck", "both"}
 SIDES = {"both", "left", "right"}
@@ -122,8 +128,9 @@ def check_kind(name, look, used):
         where = "%s.paint[%d]" % (name, i)
         if p.get("at") not in PAINT_AT:
             fault("%s: at %r is not one of %s" % (where, p.get("at"), sorted(PAINT_AT)))
-        if not isinstance(p.get("width"), (int, float)) or not 0 < p["width"] <= 0.5:
-            fault("%s: width must be over 0 and at most 0.5 m" % where)
+        most = 3.0 if p.get("at") == "bays" else 0.5     # (a bay's end runs across its lane: item 285)
+        if not isinstance(p.get("width"), (int, float)) or not 0 < p["width"] <= most:
+            fault("%s: width must be over 0 and at most %.1f m" % (where, most))
         colour(where, p.get("color"))
         dash = p.get("dash")
         if dash is not None and (not isinstance(dash, list) or len(dash) != 2 or min(dash) <= 0):
@@ -163,9 +170,6 @@ def check_kind(name, look, used):
             fault("%s.crossings.give_way: dash must be [on, off], both metres over 0" % name)
     elif kerb is not None:
         fault("%s: a kind with a kerb and a pavement has no crossings (J5: where people walk, a junction has its striped crossing, as the streets' do)" % name)
-    radius = look.get("corner_radius")
-    if radius != 0:
-        fault("%s: corner_radius must be 0 (J7: a true corner, until the junction cut draws rounded ones), not %r" % (name, radius))
     deck_edge = False
     for i, p in enumerate(look.get("pieces", [])):
         where = "%s.pieces[%d] (%s)" % (name, i, p.get("id"))
@@ -355,6 +359,111 @@ def check_districts(kinds):
     return len(paths)
 
 
+CORNERS_ITEM = "384"       # tools/make_region.py's: a section done for it has its corners rounded
+REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
+SECTIONS = os.path.join(ROOT, "tools", "map_sections.json")
+
+
+def radius_rule(name, named):
+    """CR2 (DEVLOG, Windows 207, Part 1): a look's corner_radius by the age of what wears it. named: look ->
+    the years of the districts that name it."""
+    if name in ("motorway", "ramp"):
+        return 0.0
+    if name in ("avenue", "avenue_suburb", "boulevard", "country"):
+        return 6.0
+    if name == "dirt_track":
+        return 3.0
+    base = name[5:] if name.startswith("main_") else name
+    years = named.get(base, []) + named.get("main_" + base, [])
+    if not years:
+        return 4.5
+    return 3.0 if min(years) < 1900 else 6.0
+
+
+def check_corners(kinds, breaks=()):
+    """J7, as Windows 207's CR5 has it: (a) every look's corner_radius is 0 or CR2's value, and that value
+    once a section that is on wears it (its districts' looks, the kinds no district dresses, and the squares'
+    "street" and "main_street"); (b) region.json's junctions.corners are map_sections.json's boxes in order,
+    on for every section done for the item and for at most one other; (c) once every section with squares is
+    done, every look has its value and no installed map carries "corners"."""
+    named, district_looks = {}, {}
+    for path in sorted(glob.glob(os.path.join(ROOT, "mods", "*", "districts", "*.json"))):
+        try:
+            d = json.load(open(path, encoding="utf-8"))
+        except ValueError:
+            continue
+        did = "%s:%s" % (os.path.basename(os.path.dirname(os.path.dirname(path))), os.path.basename(path)[:-5])
+        for kind, look in (d.get("ways") or {}).items():
+            named.setdefault(look, []).append(int(d.get("year", 9999)))
+            district_looks.setdefault(did, set()).add(look)
+    rule = {n: radius_rule(n, named) for n in kinds}
+    if "look" in breaks:         # --break=look: one look wears a radius CR2 does not give it
+        kinds = dict(kinds, street=dict(kinds["street"], corner_radius=5.0))
+    for n, look in sorted(kinds.items()):
+        r = look.get("corner_radius")
+        if not isinstance(r, (int, float)) or (abs(r) > 1e-6 and abs(r - rule[n]) > 1e-6):
+            fault("%s: corner_radius %r, J7 allows 0 or %.1f (CR2: by the age of the districts that wear it)" % (n, r, rule[n]))
+    try:
+        secs = json.load(open(SECTIONS, encoding="utf-8"))["sections"]
+        region = json.load(open(REGION, encoding="utf-8"))
+    except (OSError, ValueError, KeyError) as e:
+        fault("corners: cannot read the sections or region.json (%s)" % e)
+        return
+    with_squares = [s for s in secs if s.get("squares")]
+    done = [s["name"] for s in with_squares if CORNERS_ITEM in (s.get("done") or {})]
+    have = (region.get("junctions") or {}).get("corners")
+    if "gate" in breaks:         # --break=gate: one box turned on that no section's state allows
+        have = [list(b) for b in have or []]
+        for b in have:
+            if b[4] == 0:
+                b[4] = 1
+                break
+        else:
+            have = have[:-1]
+    if len(done) == len(with_squares):
+        for n in kinds:
+            if abs(float(kinds[n].get("corner_radius") or 0) - rule[n]) > 1e-6:
+                fault("%s: every section is done for item %s, so its corner_radius must be %.1f (J7 (c))" % (n, CORNERS_ITEM, rule[n]))
+        for path in sorted(glob.glob(os.path.join(ROOT, "mods", "*", "maps", "*.json"))):
+            m = json.load(open(path, encoding="utf-8"))
+            if isinstance(m, dict) and "corners" in (m.get("junctions") or {}):
+                fault("%s: still carries junctions.corners though every section is done (J7 (c): delete the key)" % os.path.basename(path))
+        print("  corners: every section done; looks at their radii")
+        return
+    if not isinstance(have, list):
+        fault("region.json: no junctions.corners, though %d of %d sections are not done for item %s (J7 (b))" % (len(with_squares) - len(done), len(with_squares), CORNERS_ITEM))
+        return
+    want = [list(b) for s in with_squares for b in s["squares"]]
+    owner = [s["name"] for s in with_squares for b in s["squares"]]
+    if len(have) != len(want) or any(list(h[:4]) != w for h, w in zip(have, want)):
+        fault("region.json: junctions.corners has %d boxes, not map_sections.json's %d in order (J7 (b); run tools/make_region.py)" % (len(have), len(want)))
+        return
+    on = {owner[n] for n, h in enumerate(have) if h[4] == 1}
+    for n, h in enumerate(have):
+        if h[4] not in (0, 1):
+            fault("region.json: corners box %r is neither on nor off" % (h,))
+        if owner[n] in done and h[4] != 1:
+            fault("region.json: section %s is done for item %s but its corners box is off (J7 (b))" % (owner[n], CORNERS_ITEM))
+    extra = sorted(on - set(done))
+    if len(extra) > 1:
+        fault("region.json: corners on in %s, more than the one section in hand beyond those done (J7 (b))" % ", ".join(extra))
+    # (a)'s second half: a look worn in a section that is on has its value there
+    worn = {}
+    for s in with_squares:
+        if s["name"] not in on:
+            continue
+        looks = {"street", "main_street", "avenue", "country"}
+        for did in s.get("districts", []):
+            looks |= district_looks.get(did, set())
+        for n in looks:
+            worn.setdefault(n, s["name"])
+    for n, sec in sorted(worn.items()):
+        if n in kinds and abs(float(kinds[n].get("corner_radius") or 0) - rule[n]) > 1e-6:
+            fault("%s: worn in section %s, whose corners are on, so its corner_radius must be %.1f (J7 (a))" % (n, sec, rule[n]))
+    print("  corners: %d boxes, on in %s; done for item %s: %s" % (len(have), ", ".join(sorted(on)) or "none",
+          CORNERS_ITEM, ", ".join(done) or "none"))
+
+
 def _lin(c):
     c /= 255.0
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
@@ -476,7 +585,9 @@ def check_streets(kinds):
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else LOOK
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    breaks = [a[len("--break="):] for a in sys.argv[1:] if a.startswith("--break=")]
+    path = args[0] if args else LOOK
     try:
         look = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -494,6 +605,7 @@ def main():
               len(entry.get("paint", [])), "" if u else "  (no map uses it yet)"))
     check_streets(kinds)
     check_districts(kinds)
+    check_corners(kinds, breaks)
     print("WAYS_LOOK: %s (%d kinds, %d faults)" % ("PASS" if not faults else "FAIL", len(kinds), len(faults)))
     return 1 if faults else 0
 
