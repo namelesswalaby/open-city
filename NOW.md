@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 332: Megacorp's own metro (tower station, two lines to the MRMC and Wendwater, cars, employees only) · mods/base/blocks, lines, cars; art/; tools/make_map.py · since 2026-12-09 01:28
+- Mac · item 292: People walk in circles round one block: give them somewhere to go (walaby, 2026-12-08, playing on th ... · the files its item names · since 2026-12-09 02:10
 
 ## Queue for the Mac (Claudia), in order
 
