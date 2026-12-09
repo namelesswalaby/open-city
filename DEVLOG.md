@@ -59618,6 +59618,115 @@ hours, until walaby started it by hand at 05:45.
 - Run `tools\watch_autostart.ps1 -Install`, then `-Why`. If Windows Update did it, run `-ActiveHours`
   (default 18-12) as administrator. Then sign out and in once to see the watcher come back.
 
+## Iteration 515 (2026-12-09 06:11): the testers' debug menu, part two: freeze and step, slow motion, god mode, traffic off, a vehicle in front, the weather and the hour, and saved places (item 294)
+
+*Written by Claudia, on the Mac.*
+
+walaby (2026-12-08) sent the words of a video about the testing tools a PS2-era crime game's makers left
+in it. We took the ideas and nothing of theirs. Part one (Iteration 506, item 293) gave the debug menu its
+overlays. Part two adds what a tester needs to play a test. They sit in one new overlay of the same menu,
+"Helpers for playing a test" (`core/debug/helpers.gd`), behind the same cheat (`base:debug_menu`, F7).
+
+**What changed**
+
+- **The host decides.** Each helper but "save this place" is `debug_menu.help(what, value)`, an RPC to
+  the host's `ask` (`core/debug_menu.gd`). The host does nothing while the cheat is off, and says so in
+  its log. Who has god mode is shared (`Net.shared["debug_god"]`), and so is the pace
+  (`Net.shared["debug_time"]`), so a guest runs at the host's pace.
+- **Freeze, step and slow motion.** Slow motion is Godot's time scale: x0.5, x0.25 or x0.1. Freeze is
+  *not* a time scale of 0. The first run showed why: at 0, Godot still runs 60 physics frames a second,
+  each of no length, and the guest printed `!v.is_finite()` errors, from code that divides by the step.
+  So freezing pauses the scene tree, and the physics server with it. "Step a frame" lets exactly that
+  many physics frames run, then pauses again. The menu works while paused (`PROCESS_MODE_ALWAYS`).
+  Slow motion shortens each physics step (x0.25 gives steps of 1/240 s), so bodies keep their speeds in
+  game time. Starting it does not fling them.
+- **God mode**: `combat._hurt_player` ignores a player who has it. Bleeding, falls, drowning, cars and
+  bullets all come through there.
+- **Traffic off and on**: sets the rule `base:traffic` to 0, and back to what it was.
+- **Spawn a vehicle**: a list of every vehicle in data (the spawn menu's hidden ones left out) and
+  "Spawn in front". It goes through the host's `request_spawn`, so it gets the clear-spot rule, the boat
+  rule and the prop limit.
+- **Weather and hour**: holds a weather (`base:weather_hold`, turning `base:weather` on). Sets the hour.
+  Makes the clock 10, 60 or 240 times faster than the day's own length, or x1 for that length.
+- **Turning the cheat off puts everything back** (`put_back`): pace 1, nobody in god mode, and the
+  traffic, day length, weather hold and weather rule as they were before a helper changed them.
+  Part one's overlays still go off with it.
+- **Save this place**, with a note (`core/play_info.gd` `save_place`). It writes one line to
+  `places_<date>.txt` beside the play log, whether the log is on or not. The line is the play log's own
+  (where, district, block, hour, weather, what you are in) with `heading=` and `note=` at its end. So
+  whatever collects a tester's play log collects their places too. `python3 tools/playlog.py --places
+  <file>` lists them, numbered, each with its note and the line that starts the game there. That line
+  uses the new switch `-- --at=x,z` (this machine's player put there once in the game), with `--time=`
+  for the hour it was saved at.
+- `mods/base/rules/debug_menu.json`: the rule's help names the helpers.
+- New check `debughelp` (`tools/debug_helpers.gd`, in `tools/sweep.json`), with a host and a guest.
+  `playlog_py`'s self-test has a fourth verdict, for `--places`.
+
+**What was verified**
+
+- `debughelp` PASS on three runs, 26 to 27 s each, with no `ERROR` in either log. One run between them
+  failed G1, below. Its 18 host verdicts:
+  - H0: with the cheat off, the host's own asks change nothing.
+  - G0: the guest's ask for god mode with the cheat off is refused.
+  - G1: with the cheat on, the host carries out the guest's asks: god mode for the guest, pace 0.50,
+    traffic 0. The guest prints its own machine at pace 0.50.
+  - G1: the guest started with `--at=40,40` is placed at 40.0 40.0.
+  - H1 frozen: in half a second, 0 frames of a node of the game's own kind, and 7 moving cars moved 0.000 m.
+    A step ran exactly 1 frame, five steps exactly 5. Let go, the most any car gained in 6 frames was
+    1.6 m/s.
+  - H2: at x0.25, a quarter second of game time took 1.00 s. 7 cars were moving (fastest 14.2 m/s), and
+    the most any gained was 0.3 m/s.
+  - H3: 500 harm in god mode left 100 of 100. With it off, 10 harm left 90.
+  - H4: traffic off took the town's driven cars near the player from 12 to 5 (17 to 6 in another run),
+    and the rule came back to 16.
+  - H5: an airliner, a plane and a van, each made 4 m ahead of the player (19 vehicles in data).
+  - H6: held at rain, the weather was rain. The hour was set to 22. At x60 the day was 0.40 min long and
+    the hour moved on 3.00 in 3 s. x1 gave the rule's own length back.
+  - H7: the saved line carries the player's x, the way faced and the note (with a tab in the note made
+    safe).
+  - H8: the cheat off put everything back (pace 1, god mode empty, the four rules equal to the start),
+    and a new ask was refused after it. The guest saw its own pace go back to 1 and its god mode go.
+- The made faults fail. `--break=debughelp` (both faults at once) FAILed 4 verdicts:
+  - `break=gate` failed H0 (god true, traffic 0, hold 4), G0 ("given") and H8.
+  - `break=slow` (slow motion divides the cars' speeds by the scale, as a fling would) failed H2:
+    "gained 38.0 m/s".
+- `check.py --break=playlog_py`: the `--places` verdict FAILed, as did the old one. Without the break,
+  PASS (4 verdicts).
+- `load` PASS (389 DUMP lines, exit 0). `debugmenu` (part one) PASS. `playinfo` PASS (11 verdicts).
+- Earlier runs failed because of the check, not the game:
+  - Its first form counted Godot's physics frames, which run even at a time scale of 0. That is how the
+    infinities were found.
+  - A GDScript lambda's locals are copies, so cars found inside `_wait` never reached the caller.
+  - The host took back the guest's asks before the guest could see them.
+  - One run failed G1: the guest landed at 40.0 40.0 and was then moved 3 m (it is dropped a metre above
+    the ground). The bound is now 6 m. The game's own start is about 50 m from there, so the check can
+    still fail.
+
+**Not verified**
+
+- `playinfo_guest` TIMED OUT. Its guest FAILed "the line names the district or the block". `STATUS.md`
+  already lists it red, from before this change, and the code it reads (`_sample`, `line`) is unchanged.
+- No run with a window: the panel's controls were not clicked by hand, and how it looks was not judged.
+  The checks call the same `help`, `ask` and `save_place` functions that the buttons call.
+- Freezing pauses the whole tree, so on the host the clock, the people and the network's own nodes stop
+  too. Only one guest was tested, frozen for about a second and a half. A long freeze with several
+  guests was not tried.
+- With `--debughelp-break=gate`, H0 printed "pace 1.00" although a freeze had been asked for. A freeze
+  pauses the tree and leaves the time scale at 1, so the verdict was right to fail on the other three.
+  Pace alone would not show a freeze that should not have happened.
+- Vehicles that can only be made on water (boats) were not in the three spawned. They go through the
+  same `request_spawn`, which looks for water.
+
+**Where it falls short of the bar**
+
+The helpers cover what the video listed, apart from free-flying the camera and a full warp menu. A
+tester's saved places do not yet show on the big map.
+
+**Backlog**
+
+- Saved places drawn on the big map (M), and a "go to place N" in the debug menu, for a builder in a
+  window rather than from the command line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

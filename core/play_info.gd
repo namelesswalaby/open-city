@@ -129,6 +129,35 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## "Save this place" (the testers' debug menu, core/debug/helpers.gd; item 294): one line in
+## places_<date>.txt beside the play log, the play log's own line (where, the district and the
+## block, the hour, the weather) with the way faced and the tester's note at its end:
+##     ...  heading=45  note=the car sinks into the kerb here
+## whether the play log is on or not (a tester asked for it). tools/playlog.py --places <file>
+## lists them, each with the line that starts the game there (-- --at=x,z). Returns the line.
+var places_saved := 0
+func save_place(note: String) -> String:
+	_sample(true)
+	places_saved += 1
+	var row := line() + "\theading=%d\tnote=%s" % [roundi(heading), _clean(note.strip_edges())]
+	if log_dir != "user://" and not DirAccess.dir_exists_absolute(log_dir):
+		DirAccess.make_dir_recursive_absolute(log_dir)
+	var path := log_dir + "places_%s.txt" % Time.get_date_string_from_system()
+	var f := FileAccess.open(path, FileAccess.READ_WRITE) if FileAccess.file_exists(path) else FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		main.toast("The place could not be saved")
+		return ""
+	f.seek_end()
+	f.store_line(row)
+	f.close()
+	main.toast("Place %d saved (x %d z %d)" % [places_saved, roundi(pos.x), roundi(pos.z)])
+	return row
+
+
+func places_path() -> String:
+	return log_dir + "places_%s.txt" % Time.get_date_string_from_system()
+
+
 ## F8: a marked line in the log, now.
 func mark() -> void:
 	marks += 1

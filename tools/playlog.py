@@ -4,6 +4,8 @@
     python3 tools/playlog.py <playlog_DATE.txt>            the worst stretches, the worst places, the marks
     python3 tools/playlog.py <file> --mark 2               the half minute round the second F8 press
     python3 tools/playlog.py <file> --below 45 --top 5     a stretch is frames a second under 45; show 5
+    python3 tools/playlog.py --places <places_DATE.txt>    the places a tester saved (the debug menu's helpers), each with
+                                                           the line that starts the game there
     python3 tools/playlog.py --self-test                   made logs: a planted stretch must be found (PLAYLOG: PASS or FAIL)
 
 The log is in the game's own folder (Godot's user:// for Open City; on a player's machine,
@@ -149,6 +151,27 @@ def made_log(path, slow_place, slow_from, slow_len, mark_at):
             f.write("\t".join(fields) + "\n")
 
 
+def places(path):
+    """The places in a places file (core/play_info.gd save_place): [(n, row)], each row the play log's line with
+    heading= and note= at its end."""
+    rows = [r for r in read(path) if "x" in r and "z" in r]
+    if os.environ.get("OC_PLAYLOG_BREAK") in ("1", "places"):   # item 294: the last place lost (its verdict must go red)
+        rows = rows[:-1]
+    return list(enumerate(rows, 1))
+
+
+def show_places(path):
+    found = places(path)
+    if not found:
+        print("PLAYLOG: no places in the file")
+    for n, r in found:
+        where = " / ".join(w for w in (r.get("district", ""), r.get("place", "")) if w)
+        print(f"{n:3d}  {r['t']}  x {r['x']:.0f} z {r['z']:.0f}  {where or '-'}  {r.get('in', '')}, {r.get('weather', '')}, hour {r.get('hour', 0):.2f}")
+        print(f"     note: {r.get('note', '') or '-'}")
+        print(f"     start there: godot --path . -- --host --at={r['x']:.1f},{r['z']:.1f} --time={r.get('hour', 13):.2f}")
+    return found
+
+
 def self_test():
     import io
     import contextlib
@@ -176,7 +199,20 @@ def self_test():
         ok = "<-- F8" in buf.getvalue() and "22 fps" in buf.getvalue()
         print(f"PLAYLOG {'ok' if ok else 'FAIL'}: --mark 1 shows the seconds round the F8 press")
         fails += not ok
-    print(f"PLAYLOG: {'PASS' if fails == 0 else 'FAIL'} (3 verdicts, {fails} failed)")
+        ppath = os.path.join(d, "places_test.txt")
+        with open(ppath, "w", encoding="utf-8") as f:
+            f.write("06:01:57\tfps=60\tworst=18.5\tx=-120.3\tz=7.2\th=6.6\tdistrict=old_town\tplace=Shop Row\tspeed=0.0\tin=foot"
+                    "\tweather=rain\thour=1.00\tpeople=41\tcars=17\theading=90\tnote=the kerb here, a note\n")
+            f.write("06:03:10\tfps=60\tworst=18.5\tx=300.0\tz=-40.0\th=2.0\tdistrict=\tplace=\tspeed=0.0\tin=foot"
+                    "\tweather=clear\thour=13.50\tpeople=0\tcars=0\theading=0\tnote=\n")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            got = show_places(ppath)
+        out = buf.getvalue()
+        ok = len(got) == 2 and "--at=-120.3,7.2 --time=1.00" in out and "note: the kerb here, a note" in out and "--at=300.0,-40.0" in out
+        print(f"PLAYLOG {'ok' if ok else 'FAIL'}: --places lists 2 saved places, each with its note and the line that starts there")
+        fails += not ok
+    print(f"PLAYLOG: {'PASS' if fails == 0 else 'FAIL'} (4 verdicts, {fails} failed)")
     return 1 if fails else 0
 
 
@@ -187,10 +223,14 @@ def main():
     ap.add_argument("--spike", type=float, default=100.0)
     ap.add_argument("--top", type=int, default=8)
     ap.add_argument("--mark", type=int)
+    ap.add_argument("--places", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
+    if a.places and a.file:
+        show_places(a.file)
+        return 0
     if not a.file:
         ap.error("give a play log, or --self-test")
     report(read(a.file), a.below, a.spike, a.top, a.mark)

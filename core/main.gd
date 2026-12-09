@@ -1650,6 +1650,10 @@ func _ready() -> void:
 			var train_through: Node = load("res://tools/train_through.gd").new()
 			add_child(train_through)
 			train_through.run(self)
+		elif arg == "--debughelp":       # check, both halves (host and guest): the debug menu's helpers for playing a test (item 294; tools/debug_helpers.gd), then quit
+			var debug_help: Node = load("res://tools/debug_helpers.gd").new()
+			add_child(debug_help)
+			debug_help.run(self)
 		elif arg == "--stillguest":      # check, both halves (host and guest): a guest standing still is drawn standing still, on foot and in a metro car (item 211; tools/still_guest.gd)
 			var still_guest: Node = load("res://tools/still_guest.gd").new()
 			add_child(still_guest)

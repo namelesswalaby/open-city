@@ -400,6 +400,8 @@ func heal(peer: int, amount: float = INF) -> void:
 func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	if _dead.has(peer) or not health.has(peer):
 		return
+	if main.debug_menu != null and main.debug_menu.god.has(peer):     # god mode, a testers' helper behind the cheat (core/debug_menu.gd; item 294)
+		return
 	# The truce at home (player homes H4, core/home.gd): no harm from one player to another while
 	# either of them is inside a home that keeps it.
 	if by > 0 and by != peer and main.homes != null and main.homes.truce(by, peer):
