@@ -126,6 +126,8 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 
+328. [vera] **Check Windows 182 (2026-12-08 21: 39): no sun in the puddles under cloud, and why the readout said ...** (pushed 21:38, b19980e; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show b19980e`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 333. [vera] **Check Windows 181 (2026-12-08 21: 14): the home by the start is a six-bedroom family house with a ...** (pushed 21:16, a38b995; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a38b995`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
