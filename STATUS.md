@@ -1,4 +1,4 @@
-Written 2026-12-09 06:18 by `tools/manage.py` from `origin/main` (794c1dd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 06:22 by `tools/manage.py` from `origin/main` (e01140a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,29 +20,29 @@ Written 2026-12-09 06:18 by `tools/manage.py` from `origin/main` (794c1dd), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **Mac 2** · idle, nothing queued for it
+- **Mac** · Bea · The lag report shows this play, not yesterday's (walaby, 2026-12-09 06:00, after three reports in a ... · since 06:18
+- **Mac 2** · Bea · The map, one section at a time: set it up (the Mac builds the tools; walaby, 2026-12-09 07:30, on ... · since 06:22
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · item 353, the map's sections set up (Bea) · since 06:14
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 696 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 700 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 06:17 (its last session ended)
-- **Mac 2**: **idle 465 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 1177 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1207 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1213 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1303 min** · idle since 08:34 (its last session ended)
+- **Mac**: busy · in hand: The lag report shows this play, not yesterday's (walaby, ...
+- **Mac 2**: busy · in hand: The map, one section at a time: set it up (the Mac builds ...
+- **Mac 3**: **idle 1181 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1211 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1217 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1307 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: item 353, the map's sections set up (Bea)
-- **PC 2**: can't tell · its heartbeat is 696 min old
+- **PC 2**: can't tell · its heartbeat is 700 min old
 
-**Next for the Mac:** [bea] The lag report shows this play, not yesterday's (walaby, 2026-12-09 06:00, · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you · [bea] Small things that made the old games feel alive, where ours lack them (wal
+**Next for the Mac:** [bea] (alongside) The map, one section at a time: set it up (the Mac builds the  · [bea] The lag report shows this play, not yesterday's (walaby, 2026-12-09 06:00, · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you
 
-**Next for the PC:** [vera] Check Windows 193 (2026-12-09 06: 12): the house's front doorway and gara · [bea] The map, one section at a time: set it up (walaby, 2026-12-09 07:15: "list · [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0
+**Next for the PC:** [vera] Check Windows 193 (2026-12-09 06: 12): the house's front doorway and gara · [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby,
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -71,9 +71,9 @@ Written 2026-12-09 06:18 by `tools/manage.py` from `origin/main` (794c1dd), the 
 - **OVERDUE** waits on Claudia since 2026-12-07 22:20 (32 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (23 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (22 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
-- **OVERDUE** waits on Claudia since 2026-12-08 08:51 (21 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
+- **OVERDUE** waits on Claudia since 2026-12-08 08:51 (22 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (9 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -89,6 +89,8 @@ Written 2026-12-09 06:18 by `tools/manage.py` from `origin/main` (794c1dd), the 
 
 ## In hand
 
+- Mac · item 346: The lag report shows this play, not yesterday's (walaby, 202 · since 06:18
+- Mac 2 · item 353: The map, one section at a time: set it up (the Mac builds th · since 06:22
 - PC · item 353, the map's sections set up (Bea) · since 06:15
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -209,19 +211,19 @@ Written 2026-12-09 06:18 by `tools/manage.py` from `origin/main` (794c1dd), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 06:17", "rate": 0.0593, "share": 11.18, "source": "measured from 303 readings", "spent": 4.24, "usd_today": 69.24, "week": 50.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:17)
+## Process (today since 00:00, measured to the newest commit, 06:21)
 
-- **Mac**: 18 min idle with an item it may take in the queue, of 378 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 378 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 378 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 378 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 378 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 378 min watched
+- **Mac**: 19 min idle with an item it may take in the queue, of 382 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 382 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 382 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 382 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 382 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 382 min watched
 
-Items unclaimed over 10 minutes after they were queued: 67 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 68 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 379 min unclaimed, **378 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 379 min unclaimed, **378 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 383 min unclaimed, **382 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 383 min unclaimed, **382 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
