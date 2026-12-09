@@ -36,6 +36,7 @@ the city's story steps, 348 part 2 (the open country's land), and 347 steps 3 to
 
 Queued now: plan steps 1 and 2 (Mac 2), 380 and 381 (Mac), 347 steps 1 and 2 (PC), 349 and 348 part 1 (PC 2).
 
+0. **Play fault, reviewed 2026-12-09 17:04: walkers cannot get up the kerb and twitch at its foot** (walaby, a picture of 0.539 at x 261 z -635 by a house plot, near a crossing: "these npcs cant get over the curb and are twtiching out"). Urgency: not spoiling play now (the player is not stuck), so first on Mac slot 1 when the pause lifts, before the reds. Mac lane (`core/npc.gd`, the walkers' step over a kerb; Iteration 512 mended the wait at a kerb, not the step). Vera writes the failing check first (Ada's idea 6): a walker sent across a road at a crossing reaches the far pavement within N s, its height rising onto the kerb, with no back-and-forth. (M1.7)
 1. Plan steps 3 to 6, one at a time on Mac 2, each after the one before lands (they share `tools/manage.py`). (M1.5)
 2. The red checks, grouped by cause, on Mac slot 1 after 381: 215 `walkabout_rain`, 216 `standing`,
    218 `station_lanes`, 227 `meets`, 247 `town_day`, 248 `skate`, 249 `playinfo`, 250 `bus`, then the rest the
