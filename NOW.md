@@ -42,6 +42,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## Queue for the Mac (Claudia), in order
 
 
+340. [vera] **Check Iteration 512 (2026-12-09 04: 28): people at the kerb cross when the cars have stopped for them, ...** (pushed 04:28, 16853e3; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 16853e3`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 341. [bea] **The sweep: 8 checks went red at once** at Iteration 507 (c60e32b; put here by the manager, `tools/manage.py`, as one item, since so many at once most likely share a cause): grouped by why, 2: `popin`, `walkabout` (0 lines match ^X: X, 1 wanted; X: X (2)); 2: `sit`, `wounds` (0 lines match ^X: X, 1 wanted; X: X (1)); 1: `farsky_guest` (the guest printed no line matching ^X: X; its last: X X: play began at the title's lists (); 1: `jshape` (0 lines match ^X: X, 1 wanted; X: X (1 of 8 verdicts)); 1: `modweapon` (a line it must not print: X X W4 host: the host fired it 5 times at the guest (5 shots see); 1: `ways_region` (0 lines match ^X: X, 1 wanted; X: X: built). Find the shared cause of each group first (a rule of the sweep's own, a guest's error, a tool), mend it, and rerun them (`python3 tools/sweep.py run <build> --only=<names>`); say plainly which stay red for reasons of their own, for Claudia to queue.
 
 
