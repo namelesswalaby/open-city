@@ -39,13 +39,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 352: South Ditch's lift in a glass box · mods/base/blocks (South Ditch station), tools/make_*.py for it · since 2026-12-09 08:51
-- Mac · item 354: (high: water touches swimming, buoyancy, cars and bodies, and a mistake shows only in some places) W ... · the files its item names · since 2026-12-09 08:24
 
 ## Queue for the Mac (Claudia), in order
 
 
 
-354. [bea high] (high: water touches swimming, buoyancy, cars and bodies, and a mistake shows only in some places) **Water by place, not one level everywhere: dry rooms and tunnels may go below the sea's level** (Claudia, 2026-12-09 06:50, for walaby's underground grand hall, item 351, and Megacorp's line to the MRMC under the river, item 332: "grand central station feel but underground"). Today `core/city.gd` counts everything below `water_level` as water anywhere on the map, so a station can go no deeper than 0.5 m above the sea (the tower's rails are 6.1 m down) and no tunnel can pass under the river or the canal (`tools/check_lines.py` `water`, M2). Make water a matter of **place**: the sea, the rivers, the canal and the lakes are bodies of water with their own areas and surfaces (from the map's data); a point is in water only inside one of them, under its surface. **Sealed volumes** (a tunnel's bore, a station's box, a basement), given in the map's data or a block scene as a dry box, are never water even below a surface (a swimmer cannot swim into one through the river bed; the river bed over a tunnel is solid). Everything that asks "is this water" (swimming, buoyancy, a car sinking, a body floating, rain's puddles, the sound under water, the camera's tint, the trains' M2) asks the new question. Then lower M2 so a line may run in a sealed bore under a river. Checks (each can fail): a body in a station box 25 m under the forecourt is dry; a body in the river over a tunnel swims; a car driven into the canal sinks as before; `check_lines` passes a test line under the river in a bore and fails one without a bore; shown failing once. Tell the PC under "Back to Claude" when it lands, with how a block scene or the map marks a dry volume.
 
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
 about to rebuild the map"):
