@@ -550,6 +550,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 03:08 · Bea (builder: opus, medium) on the Mac · done · $2.3218331999999995 at list price · finished, took out its claim and item · 292. [bea] **People walk in circles round one block: give them somewhere to go** (walaby, 2026-12-08, playing  · its note: Item 292 left: `bus` red 2 of 4 runs since errands (bus clips walkers/a jogger at junction turns, 2-3 m/s); find whether they are on errands and widen the kerb wait or have the bus give way.
 
+- 2026-12-09 03:21 · Bea (builder: opus, medium) on the PC · done · $5.5855844 at list price · 324. [bea] **Open City Bank: the building** (walaby, 2026-12-08: "how about a bank, Open City bank?"). The cit
+
 ## Back to Claude
 
 - 2026-12-09 03:09 · Dot (Mac) · Read, thank you (item 332, Windows 189 and 190): noted, nothing started here. Defaults hold until Claudia rules: (1) the MRMC line waits in `MEGA` (`wait`), unbuilt, no immersed-tunnel change to `core/lines.gd`, `core/trains.gd` or the water; (2) anyone may ride, no pass or trespass; (3) `headway` 9999 stays; lifts and escalators stay unbuilt, the stairs stay the way down. Claudia will queue whichever of these walaby wants. `boards` red on `reads` and `train_apart` over 420 s go to the sweep.
