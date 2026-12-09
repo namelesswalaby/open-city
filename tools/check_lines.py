@@ -15,8 +15,10 @@ Each rule's line begins with its name, so a made fault is refused by name:
   bend      no bend tighter than the kind's "tightest_bend" (150 m), the circle through each
             three places in a row
   station   each station stands on "station_straight" (80 m) of the line straight and level
-  water     the floor is "above_water" (0.5 m) over the water everywhere (M2: a line never
-            goes below the water), at every place and half way between
+  water     the floor is "above_water" (0.5 m) over the water at every place and half way
+            between, out of a sealed bore (M2, lowered by item 354: an "under" stretch is a sealed
+            box, and may run below the water, under a river, held by "cover" under the bed; a place
+            is in the bore when the stretches on both its sides lie under, so a portal keeps the margin)
   cover     under: the land is the kind's "cover" (0.8 m) over the box's roof at every 2 m
             of the box's whole width, every 2 m along
   lore      every line of the map has its entry in the map's lore (mods/<mod>/lore/*.json whose
@@ -35,7 +37,7 @@ within a cut's wall (step L2 lays the open stretches in their cut).
 --break=NAME spoils, in memory, the first line of the map (or its land or water) so that the
 rule of that name must fail; run on a map that has a line (tools/lines.gd writes one):
   height   the middle place of the line loses its height
-  water    the water stands 0.5 m above the line's lowest floor
+  water    the water stands 0.5 m above the line's lowest floor out of its bores
   bend     the middle place of an open span is moved sideways to make a bend of 80 m
   cover    the land's corner nearest the middle of an under span is lowered to leave 0.3 m
            of cover at the least
@@ -201,7 +203,9 @@ if breaks and records:
         run[mid] = run[mid][:2]
         broke.append("height: place %d of %s has no height" % (mid, rec["name"]))
     if "water" in breaks:
-        WATER = min(p[2] for p in run if len(p) > 2) + 0.5
+        # (0.5 m over the lowest floor out of the bores: one in a bore may lie under the water, item 354)
+        unbored = [p for n, p in enumerate(run) if len(p) > 2 and any(lie_of(rec, s) != "under" for s in ([n - 1] if n > 0 else []) + ([n] if n + 1 < len(run) else []))]
+        WATER = min(p[2] for p in (unbored or [p for p in run if len(p) > 2])) + 0.5
         held = {}
         broke.append("water: the water at %.2f" % WATER)
     if "bend" in breaks:
@@ -246,6 +250,7 @@ if breaks and records:
         broke.append("lore: %s's first station renamed Nowhere Junction" % rec["name"])
 
 read_bad, no_height, steep, tight, station_bad, wet, thin, level = [], [], [], [], [], [], [], []
+bored = []          # metres under the water of each place or middle in a sealed bore (item 354), said
 worst = {"slope": 0.0, "bend": math.inf, "cover": math.inf, "above": math.inf, "clear": math.inf}
 crossings = 0
 on_land = []        # ways that cross over an open or deck stretch with a stretch on the land (said: step L2)
@@ -313,9 +318,22 @@ for rec in records:
         if uneven or bent:
             station_bad.append("%s's %s: %s%s" % (name, st.get("name", at), ("not level at places %s " % uneven[:4]) if uneven else "",
                                                 ("bent at places %s" % bent[:4]) if bent else ""))
-    # water: at every place and half way between
+    # water: at every place and half way between, but not inside a sealed bore (item 354): a place
+    # whose stretches on both sides lie "under", or the middle of an "under" stretch, may be below the
+    # water, under a river; the cover rule holds the bed over its roof. A portal is held to the margin.
     for n in range(len(P)):
-        for (x, z, y) in [P[n]] + ([tuple((P[n][c] + P[n + 1][c]) / 2 for c in range(3))] if n + 1 < len(P) else []):
+        sealed = all(lie_of(rec, s) == "under" for s in ([n - 1] if n > 0 else []) + ([n] if n + 1 < len(P) else []))
+        here = [] if sealed else [P[n]]
+        if n + 1 < len(P):
+            mid = tuple((P[n][c] + P[n + 1][c]) / 2 for c in range(3))
+            if lie_of(rec, n) == "under":
+                if mid[2] < water(mid[0], mid[1]):
+                    bored.append(mid[2] - water(mid[0], mid[1]))
+            else:
+                here.append(mid)
+        if sealed and P[n][2] < water(P[n][0], P[n][1]):
+            bored.append(P[n][2] - water(P[n][0], P[n][1]))
+        for (x, z, y) in here:
             above = y - water(x, z)
             worst["above"] = min(worst["above"], above)
             if above < k["above_water"] - 1e-6:
@@ -413,7 +431,8 @@ else:
     check("slope", "no stretch steeper than the kind's steepest", not steep, few(steep) if steep else "steepest %.2f in 100" % (worst["slope"] * 100))
     check("bend", "no bend tighter than the kind's tightest", not tight, few(tight) if tight else "tightest %s" % num(worst["bend"], "%.0f m"))
     check("station", "every station on the kind's straight and level length", not station_bad, few(station_bad))
-    check("water", "the floor over the water by the kind's margin everywhere", not wet, few(wet) if wet else "least %s over it" % num(worst["above"], "%.2f m"))
+    check("water", "the floor over the water by the kind's margin everywhere out of a sealed bore", not wet,
+          (few(wet) if wet else "least %s over it" % num(worst["above"], "%.2f m")) + ("; %d under the water in a bore, at most %.2f m" % (len(bored), -min(bored)) if bored else ""))
     check("cover", "under: the kind's cover of land over the roof across the box's whole width", not thin, ("least %s; " % num(worst["cover"], "%.2f m") + few(thin)) if thin else "least %s" % num(worst["cover"], "%.2f m"))
     check("crossing", "no way meets a line on the level", not level, few(level) if level else "%d crossing%s, least %s clear" % (crossings, "" if crossings == 1 else "s", num(worst["clear"], "%.2f m")))
     if on_land:

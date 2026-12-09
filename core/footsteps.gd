@@ -100,7 +100,7 @@ static func surface_at(main: Node, space: PhysicsDirectSpaceState3D, feet: Vecto
 	if city != null:
 		if not city.under_at(feet + Vector3.UP * 0.1).is_empty():
 			return "tiles"                  # (first: a tunnel may run under a river)
-		if float(city.water_at(feet.x, feet.z)) - feet.y > float(c.get("wade", 0.05)):
+		if float(city.water_depth_at(feet)) > float(c.get("wade", 0.05)):
 			return "water"
 	if space == null:
 		return ""

@@ -487,6 +487,8 @@ func _physics_process(delta: float) -> void:
 			collision_mask = 1
 	if is_local and not in_car:
 		_under_ground_check(delta)
+		if _main != null and _main.get("city") != null:
+			_main.city.pass_seabed(self)         # (item 354: through the seabed's slab in a sealed volume under it)
 	if _main != null:
 		footsteps.tick(self, _main, delta, in_car or dead or riding >= 0 or aboard != "" or on_board())
 	if is_local and _main != null:
@@ -1146,15 +1148,15 @@ func _climb_step(delta: float) -> void:
 
 
 ## How deep the water is over this player's feet (negative: that far above it, or dry land).
-## Water is everywhere below the map's "water_level", and below the level of the map's own
-## water where it has some standing higher (city.water_at()).
+## Water is a matter of place (item 354, city.water_over()): under a body's surface where the ground
+## is below it, never in a sealed volume (a tunnel, a station, a basement); -INF out of all water.
 func water_depth() -> float:
 	var city = _main.get("city") if _main else null
 	if aboard != "":                 # in a hull that keeps the water out (a houseboat's cabin floor is under the waterline: H10)
 		var hull := Aboard.find(get_tree(), aboard)
 		if hull != null and hull.get("flooded") != true:      # (a train's car has no "flooded")
 			return -INF
-	return float(city.water_at(global_position.x, global_position.z)) - global_position.y if city != null else -INF
+	return float(city.water_depth_at(global_position)) if city != null else -INF
 
 
 ## One step of swimming (this machine's own player). At the surface the body settles with
@@ -2547,8 +2549,8 @@ func _under_ground_check(delta: float) -> void:
 	if global_position.y > top - 1.0 or aboard != "":
 		_under = 0.0                  # (aboard: where the car is, which may be a cut under the land's surface: P33 found a rider lifted off a train in the cut before a portal)
 		return
-	if not LIFT_OLD and not city.under_at(global_position).is_empty():
-		_under = 0.0                  # in a line's box (the metro, M1): under the land, and meant to be
+	if not LIFT_OLD and city.sealed_at(global_position):
+		_under = 0.0                  # in a line's box (the metro, M1) or a sealed volume (item 354, core/dry.gd): under the land, and meant to be
 		return
 	_under += delta
 	if _under < 0.5:
@@ -3138,7 +3140,7 @@ func _restand_on_ground() -> void:
 			var k := k0 + Vector2i(dx, dz)
 			if city.in_map(k) and not city.is_loaded(k):
 				built = false
-	if city.under_at(global_position).is_empty():
+	if not city.sealed_at(global_position):
 		var space := get_world_3d().direct_space_state
 		var skip: Array[RID] = [get_rid()]
 		for i in 12:

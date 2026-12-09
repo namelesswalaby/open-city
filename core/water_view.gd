@@ -78,7 +78,7 @@ func _process(_delta: float) -> void:
 		eye = cam.global_position
 	elif me != null and not me.in_car:
 		eye = me.global_position + Vector3(0, 1.6, 0)
-	var now_under: bool = city != null and main.get("in_game") == true and eye.y < float(city.water_at(eye.x, eye.z))
+	var now_under: bool = city != null and main.get("in_game") == true and eye.y < float(city.water_over(eye))
 	if now_under != under:
 		under = now_under
 		_wash.visible = under

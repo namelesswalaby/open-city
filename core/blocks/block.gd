@@ -16,6 +16,10 @@ extends Node3D
 ##     glass) that the host puts there when the block comes to life;
 ##   - lamp.gd: a lamp post in the lot;  paint.gd: a rectangle of paint on the ground;
 ##   - a Path3D named after what walks it ("pavement").
+##   - a dry box (item 354, core/dry.gd): a node with the metadata "dry" is a sealed volume, never
+##     water even below the sea or a river (a basement, a station's box, a tunnel's bore), and a body
+##     in it is not lifted onto the land nor stopped by the seabed. A Node3D: "dry" = a Vector3, the
+##     box's size, centred on the node and turned with it; a MeshInstance3D (hide it): its mesh's box.
 ## A plain Node3D with no script is a folder: use them to keep the list tidy.
 
 @export var title := ""

@@ -20,6 +20,7 @@ extends RefCounted
 
 const Look := preload("res://core/look.gd")
 const HeldWater := preload("res://core/held_water.gd")
+const Dry := preload("res://core/dry.gd")
 
 static var _packed: Dictionary = {}     # a block scene's path -> its PackedScene, once pieces() has needed it
 static var _asked: Dictionary = {}      # a block scene's path -> the name its threaded load was asked under ("" if the asking failed): out on Godot's loading threads (item 38)
@@ -155,7 +156,7 @@ static func _gather(top: Node3D, parent: Node, at: Transform3D, block: Dictionar
 				var p: Vector3 = here * curve.get_point_position(i)
 				points.append([p.x, p.y, p.z])
 			block["paths"][str(child.name).to_lower()] = points
-		elif child.get_class() == "Node3D" and child.get_script() == null and child.scene_file_path == "":
+		elif child.get_class() == "Node3D" and child.get_script() == null and child.scene_file_path == "" and not child.has_meta("dry"):
 			_gather(top, child, here, block)       # a folder
 		else:
 			_piece(top, child, here, block)
@@ -164,8 +165,8 @@ static func _gather(top: Node3D, parent: Node, at: Transform3D, block: Dictionar
 static func _piece(top: Node3D, node: Node3D, at: Transform3D, block: Dictionary) -> void:
 	block["pieces"].append({"path": top.get_path_to(node), "id": str(node.name), "pos": [at.origin.x, at.origin.y, at.origin.z], "basis": at.basis})
 	var pad = _meta(node, "pad", null)
-	if node is Light3D or (pad is bool and not pad):
-		return
+	if node is Light3D or (pad is bool and not pad) or node.has_meta("dry"):
+		return                                   # (item 354: a dry box is a sealed volume, not a building)
 	var box := AABB()
 	var first := true
 	var colour := Color(0.6, 0.57, 0.52)
@@ -268,7 +269,8 @@ static func pieces_more(job: Dictionary, usec: int) -> bool:
 ## begins "mill_" goes in "drive_parts", for a mill's drive to find (core/blocks/mill_drive.gd);
 ## since P55, one beginning "quarry_" too (core/blocks/quarry_drive.gd).
 ## Since P43, a MeshInstance3D with the metadata "water_level" holds water at its sheet's height
-## (core/held_water.gd).
+## (core/held_water.gd). Since item 354, a node with the metadata "dry" is a sealed volume, never water
+## (core/dry.gd): a plain Node3D with it is placed as a piece (not read as a folder), and none is a building.
 static func _mark_grinds(node: Node) -> void:
 	if node.has_meta("grind"):
 		node.add_to_group("grinds")
@@ -276,6 +278,8 @@ static func _mark_grinds(node: Node) -> void:
 		node.add_to_group("sluice_followers")
 	if node.has_meta("water_level") and node is MeshInstance3D:
 		HeldWater.hold(node)                     # (P43: a sheet of water held above the map's, a mill's pool: core/held_water.gd)
+	if node.has_meta("dry") and node is Node3D:
+		Dry.hold(node)                           # (item 354: a sealed volume, never water: core/dry.gd)
 	if String(node.name).begins_with("mill_") or String(node.name).begins_with("quarry_"):
 		node.add_to_group("drive_parts")         # (item 154: a mill drive turns the ones it knows by name, core/blocks/mill_drive.gd; P55, the quarry's, core/blocks/quarry_drive.gd)
 	for c in node.get_children():

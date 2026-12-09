@@ -66,10 +66,14 @@ static func conf(boat: Dictionary, size: Vector3, bottom: float) -> Dictionary:
 
 ## Is there water at (x, z), and how high does it stand? [surface, bed]; the surface is -INF
 ## where the ground is above the water (dry land).
-static func water(city, x: float, z: float) -> Vector2:
+## Given `y` (a hull's point), a point in a sealed volume (a tunnel, a station: city.water_over(), item
+## 354) has none either, nor a bed of the map's (the box's own floor carries it).
+static func water(city, x: float, z: float, y: float = INF) -> Vector2:
 	if city == null:
 		return Vector2(-INF, 0.0)
 	var top := float(city.water_at(x, z))
+	if y < top and city.has_method("water_over") and float(city.water_over(Vector3(x, y, z))) == -INF and float(city.height(x, z)) < top:
+		return Vector2(-INF, -INF)
 	var bed := float(city.height(x, z))
 	return Vector2(top if bed < top else -INF, bed)
 
@@ -129,7 +133,7 @@ static func step(v: RigidBody3D, b: Dictionary, city, throttle: float, steer: fl
 	var lifted := 0.0                 # newtons the water carries, bobbing aside
 	for p_local: Vector3 in hull:
 		var p: Vector3 = xf * p_local
-		var w := water(city, p.x, p.z)
+		var w := water(city, p.x, p.z, p.y)
 		if w.y > p.y - 0.06:
 			aground += 1
 		if w.x == -INF:
@@ -176,7 +180,7 @@ static func step(v: RigidBody3D, b: Dictionary, city, throttle: float, steer: fl
 		v.apply_torque(-basis.x * stiff * float(b["trim"]) * go * go * wet_share)
 	# The propeller, where it is: only under water does it push.
 	var prop: Vector3 = xf * (b["prop_at"] as Vector3)
-	var pw := water(city, prop.x, prop.z)
+	var pw := water(city, prop.x, prop.z, prop.y)
 	# Ahead, the propeller pushes only under the surface and clear of the bed (on a shoal it digs in
 	# and stops: a boat does not drive itself up a beach). Astern the leg is tilted up and works in
 	# any water 0.15 m deep, so a boat run aground can back off.

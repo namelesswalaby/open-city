@@ -639,7 +639,7 @@ func request_drown() -> void:
 	var p: Node = main.players.get_node_or_null(str(peer))
 	var swim: Dictionary = Movement.conf()["swim"]
 	var city = main.get("city")
-	var deep_enough: bool = p != null and city != null and float(city.water_at(p.global_position.x, p.global_position.z)) - p.global_position.y > float(swim["float"]) + float(swim["under"]) - 0.2
+	var deep_enough: bool = p != null and city != null and float(city.water_depth_at(p.global_position)) > float(swim["float"]) + float(swim["under"]) - 0.2
 	if not deep_enough or p.in_car or _dead.has(peer) or not bool(Rules.get_value("base:swimming", true)) or _now() < float(_drown_next.get(peer, 0.0)):
 		drowned["refused"] += 1
 		return
@@ -736,7 +736,7 @@ func water_soaks(p: Node) -> float:
 	var city = main.get("city")
 	if city == null:
 		return 0.0
-	var top := float(city.water_at(p.global_position.x, p.global_position.z))
+	var top := float(city.water_over(p.global_position + Vector3.UP * 0.05))     # (item 354: -INF in a sealed volume or on dry land)
 	if top <= p.global_position.y - 0.05:
 		return 0.0
 	var def: Dictionary = Mods.rules.get("base:fall_harm", {})

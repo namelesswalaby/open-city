@@ -1903,6 +1903,10 @@ func _physics_process(delta: float) -> void:
 		if _vel_ring.size() > LOOK_BACK:
 			_vel_ring.pop_front()
 	_age += 1
+	if _age % 3 == 1 and not freeze:
+		var sea_city = get_tree().current_scene.get("city")
+		if sea_city != null:
+			sea_city.pass_seabed(self)           # (item 354: through the seabed's slab in a sealed volume under it)
 	if _age % 6 == 3 and (not autopilot or fly.has("rotor")):      # (traffic is left out; a police helicopter's rotor is not)
 		warn_walkers(linear_velocity)
 	if not bike.is_empty():
@@ -1912,7 +1916,7 @@ func _physics_process(delta: float) -> void:
 		_wet = -INF                       # (a boat is meant to be in it: its own step says when it is under)
 	elif _age % 6 == 0:
 		var city = get_tree().current_scene.get("city")
-		_wet = float(city.water_at(global_position.x, global_position.z)) - global_position.y if city != null else -INF
+		_wet = float(city.water_depth_at(global_position)) if city != null else -INF      # (item 354: water by place)
 		if _wet > wade and not flooded:
 			flooded = true
 			horn = false

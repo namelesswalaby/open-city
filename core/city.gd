@@ -15,6 +15,10 @@ extends "res://core/square.gd"
 ## Inside those cells everything below that level is under water: you swim in it, it is
 ## drawn, and the shore shows on the map. The land round the cells has to stand above the
 ## level, or the water would end in a wall (tools/make_map.py checks). See water_at().
+## Water is a matter of place (item 354): only where the ground is under a body's surface, and never
+## inside a sealed volume, a box that stays dry even below the sea (a tunnel's bore, a basement):
+##       "dry": [ { "name": "the bore under the Wend", "min": [x, y, z], "max": [x, y, z] } ]
+## (core/dry.gd; a block scene marks one with a node's metadata "dry"). See water_over().
 ##
 ## A big map is easier drawn than listed. "grid" is a picture of the map, one letter a cell,
 ## and "legend" says which block each letter is ("turns", the same shape, gives each cell
@@ -94,6 +98,7 @@ const BakeAhead := preload("res://core/bake_ahead.gd")
 const Middle := preload("res://core/middle.gd")
 const SquareFade := preload("res://core/square_fade.gd")
 const Districts := preload("res://core/districts.gd")
+const Dry := preload("res://core/dry.gd")
 
 const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
 const LIVE_WITHIN := 110.0       # a block this close to a player is brought to life
@@ -298,6 +303,8 @@ func setup(m: Node, map_def: Dictionary) -> void:
 		if stream.has(key):
 			stream[key] = float(own_stream[key])
 	waters = map.get("waters", [])
+	for fault in Dry.read_map(map.get("dry", [])):
+		push_warning("City: %s" % fault)        # (item 354: the map's sealed volumes, never water: core/dry.gd)
 	for w in waters:
 		for c in w.get("cells", []):
 			_water_of[Vector2i(int(c[0]), int(c[1]))] = float(w.get("level", water_level))
@@ -464,6 +471,64 @@ func under_at(p: Vector3) -> Dictionary:
 	if ways == null or ways.lines == null:
 		return {}
 	return ways.lines.under_at(p)
+
+
+## Item 354: water by place. The surface of the water over point p, or -INF where p is in no water.
+## Everything that asks "is this water" (swimming, a car flooding, the camera's tint, footsteps,
+## a boat's hull) asks this, and the depth is water_over(p) - p.y. A point is in water only:
+##   - not inside a sealed volume: a map's or block scene's dry box (core/dry.gd) or a metro line's
+##     box or a station's hall (under_at()), even below a surface: the bed over a bore is solid;
+##   - inside a body of water: a held sheet's box (a mill's pool, core/held_water.gd), or where the
+##     ground (height()) is below the map's water there (the sea, a river, the canal, a "waters" lake).
+##     A room under dry land is not in the sea, however deep it goes.
+## At or above the surface the answer is the surface as water_at() gives it, so a height over the
+## water reads as before. Dry.off (--dry-break) is the old answer: one level everywhere.
+func water_over(p: Vector3) -> float:
+	var held := HeldWater.level_at(p.x, p.z, -INF)
+	var base: float = water_level if _water_of.is_empty() else float(_water_of.get(Vector2i(roundi(p.x / cell_size), roundi(p.z / cell_size)), water_level))
+	var top := maxf(held, base)
+	if p.y >= top or Dry.off:
+		return top
+	if Dry.has(p) or not under_at(p).is_empty():
+		return -INF
+	if held > base:
+		return held                              # (a sheet's water is where its box is: the scene placed it)
+	if height(p.x, p.z) >= base:
+		return -INF                              # (dry land here: whatever is under it is no body of water)
+	return base
+
+
+## Is p inside a sealed volume: a line's box or a station's hall (under_at()), or a dry box of the map's or
+## a block scene's (core/dry.gd)? A body there is under the land and meant to be: it is not lifted onto the
+## land (core/player.gd). (Not turned off by --dry-break, which is about the water only.)
+func sealed_at(p: Vector3) -> bool:
+	return Dry.has(p, true) or not under_at(p).is_empty()
+
+
+## The seabed's slab (_build_sea) is solid 40 m down under the whole map, so nothing falls out of the
+## world; a body in a sealed volume deeper than the seabed (a station 25 m under a forecourt, a bore under
+## a river) passes through it: the slab is left out of its collisions while it is in one there, and put
+## back once it is not (item 354). Called each step by core/player.gd (this machine's own body) and
+## core/vehicle.gd. Cheap above the seabed: only a body within SEABED_PASS of it or under asks sealed_at().
+const SEABED_PASS := 3.0
+var seabed_body: StaticBody3D
+func pass_seabed(body: PhysicsBody3D) -> void:
+	if seabed_body == null or body == null:
+		return
+	var through: bool = body.global_position.y < seabed + SEABED_PASS and sealed_at(body.global_position + Vector3.UP * 0.5)
+	if through != body.has_meta("through_seabed"):
+		if through:
+			body.add_collision_exception_with(seabed_body)
+			body.set_meta("through_seabed", true)
+		else:
+			body.remove_collision_exception_with(seabed_body)
+			body.remove_meta("through_seabed")
+
+
+## How deep p is under the water (water_over(p) - p.y): -INF where it is in none.
+func water_depth_at(p: Vector3) -> float:
+	var top := water_over(p)
+	return top - p.y if top > -INF else -INF
 
 
 ## Is (x, z) in or within HOLE_MARGIN of a line's opening in the ground (a station's stair well, a tunnel's
@@ -3092,6 +3157,7 @@ func no_foot_between(a: Vector3, b: Vector3) -> bool:
 func _build_sea() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Seabed"
+	seabed_body = body                       # (item 354: a body in a sealed volume under it passes through: pass_seabed())
 	body.position.y = seabed
 	# The sea reaches 2.5 km past the map on every side, wherever the map is and however big.
 	var sea_lo := Vector2(lo)
