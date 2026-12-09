@@ -1,4 +1,4 @@
-Written 2026-12-09 15:28 by `tools/manage.py` from `origin/main` (bd62072), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 15:30 by `tools/manage.py` from `origin/main` (f330249), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -34,15 +34,15 @@ Written 2026-12-09 15:28 by `tools/manage.py` from `origin/main` (bd62072), the 
 - **Mac**: busy · in hand: Fewer cars, nearer, and cheap when far, as the old games ...
 - **Mac 2**: busy · in hand: The cinematic camera goes back to first person by itself ...
 - **Mac 3**: busy · in hand: A ceiling on draw calls in the speed tour ...
-- **Mac 4**: **idle 1757 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1763 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1853 min** · idle since 08:34 (its last session ended)
+- **Mac 4**: **idle 1759 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1765 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1855 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: Omni Mart, the filling station at a motorway exit
 - **PC 2**: busy · in hand: Borg, a car maker, and the Borg 220 pickup
 
 **Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea] Fewer cars, nearer, and cheap when far, as the old games did (`docs/lesson · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
-**Next for the PC:** [vera] Check Windows 214 (2026-12-09 15: 25): Steve's Food n Stuff, the country  · [bea] Omni Mart, the filling stations at the highway exits outside the city, one · [bea] (alongside) Borg, a car maker, and its first model, the Borg 220 pickup (w · [bea] Billboards set level and turned to the traffic coming at them (walaby, 202
+**Next for the PC:** [vera] Check Windows 214 (2026-12-09 15: 25): Steve's Food n Stuff, the country  · [bea] Omni Mart, the filling stations at the highway exits outside the city, one · [bea] (alongside) Borg, a car maker, and its first model, the Borg 220 pickup (w
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -204,22 +204,22 @@ Written 2026-12-09 15:28 by `tools/manage.py` from `origin/main` (bd62072), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.0601, "share": 11.18, "source": "measured from 343 readings", "spent": 14.49, "usd_today": 207.09, "week": 60.26}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:27)
+## Process (today since 00:00, measured to the newest commit, 15:28)
 
-- **Mac**: 48 min idle with an item it may take in the queue, of 928 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 119 min idle with an item it may take in the queue, of 928 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 928 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 928 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 928 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 928 min watched
+- **Mac**: 48 min idle with an item it may take in the queue, of 929 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 119 min idle with an item it may take in the queue, of 929 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 929 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 929 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 929 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 929 min watched
 
 Items unclaimed over 10 minutes after they were queued: 119 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 929 min unclaimed, **928 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 929 min unclaimed, **928 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 929 min unclaimed, **929 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 929 min unclaimed, **929 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
-- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 571 min unclaimed, **38 min of them next for a free slot**
+- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 572 min unclaimed, **38 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 350. Check Windows 202 (2026-12-09 10: 02): South Ditch's passage under the (slot 1): queued 10:08, taken 10:23, 15 min unclaimed, **15 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
