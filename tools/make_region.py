@@ -210,7 +210,9 @@ HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
 # the flow, its mooring (the motorboat's berth, 4 m to its +X) towards the middle of the river.
 # Ids are written here, never made from a place (S4). tools/check_homes.py checks them.
 HOME_PLOTS = [
-    {"id": "cottage_spawn", "at": [3, -6]},      # beside the centre, about 500 m east of the spawn
+    # the home by the start: the family house (base:house, item 316; walaby, 2026-12-08: "we need a proper like
+    # six bedroom house with a garage at a minimum"), its garden the house plot. The id stays, so a home taken is kept.
+    {"id": "cottage_spawn", "at": [3, -6], "home": "base:house", "block": "base:house_plot"},
     {"id": "cottage_docks", "at": [-12, -2]},    # the old west quarter, by the docks and the canal
     {"id": "cottage_south", "at": [-2, 10]},     # the town's south edge
 ]
@@ -274,8 +276,8 @@ def homes_record(out_rivers, out_ways, spawn):
     river runs) is more than HOUSEBOAT["clear"] metres from every way's middle."""
     homes, cells = [], []
     for p in HOME_PLOTS:
-        cells.append({"at": list(p["at"]), "block": HOME_PLOT_BLOCK})
-        homes.append({"id": p["id"], "home": "base:cottage", "at": [p["at"][0] * CELL, p["at"][1] * CELL], "yaw": 0})
+        cells.append({"at": list(p["at"]), "block": p.get("block", HOME_PLOT_BLOCK)})
+        homes.append({"id": p["id"], "home": p.get("home", "base:cottage"), "at": [p["at"][0] * CELL, p["at"][1] * CELL], "yaw": 0})
     hb = HOUSEBOAT
     river = next(r for r in out_rivers if r["name"] == hb["river"])
     run = river["run"]
@@ -414,11 +416,12 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
         {"run": [[-7, -4], [-3, -4]], "speed": 11}, {"run": [[-1, -4], [3, -4]], "speed": 11},
     ],
     # The spawn: in the garden of the home by the start, cottage_spawn (HOME_PLOTS, at [3, -6], its
-    # middle at x 300 z -600, its door to +Z), on the path 10 m in front of the door, 6 m clear of the
-    # porch, facing the street (the PC's item 314; walaby, 2026-12-08: "set this as the spawn in
-    # location"). It was (-200, -559), by the town's middle, until then. spawn_yaw is the way a new
+    # middle at x 300 z -600, its door to +Z), on the path 12.5 m in front of the house's middle, 6.5 m
+    # out from its front wall, facing the street (the PC's item 314; walaby, 2026-12-08: "set this as the
+    # spawn in location"; moved with the family house's front door, item 316, which is 0.55 m west of the
+    # middle). It was (-200, -559), by the town's middle, until then. spawn_yaw is the way a new
     # player faces, in degrees (0 faces -Z, as a body stands by default; 180 faces +Z, the gate).
-    "spawn": (300.0, -590.0),
+    "spawn": (299.45, -587.5),
     "spawn_yaw": 180.0,
     # Where the houseboat's berth is looked for from: the spawn as it was before item 314, so that
     # moving the spawn does not move the boat.

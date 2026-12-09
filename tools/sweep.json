@@ -30,6 +30,8 @@
     {"name": "ps_parse", "cmd": ["python3", "tools/ps_parse.py"], "pass": "^PS_PARSE: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},
     {"name": "homes_py", "cmd": ["python3", "tools/check_homes.py"], "pass": "^HOMES: PASS", "secs": 30, "lane": "PC", "break": ["--break=spawn"]},
     {"name": "homes_selftest", "cmd": ["python3", "tools/check_homes.py", "--selftest"], "pass": "^HOMES SELFTEST: PASS", "secs": 30, "lane": "PC"},
+    {"name": "house_scene", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/house_scene.gd"], "pass": "^HOUSESCENE: PASS", "fail": "HOUSESCENE: FAIL|Parse Error", "secs": 60, "lane": "PC", "break": [["--", "--break=roller"]]},
+    {"name": "homes_walk", "cmd": ["python3", "tools/check_homes.py", "--only=H7"], "pass": "^HOMES: PASS", "secs": 30, "lane": "PC", "break": ["--break=doorway"]},
     {"name": "signs", "cmd": ["python3", "tools/check_signs.py"], "pass": "^SIGNS: PASS", "secs": 30, "lane": "PC", "break": ["--break"]},
     {"name": "streets", "cmd": ["python3", "tools/check_streets.py"], "pass": "^STREETS: PASS", "secs": 30, "lane": "PC", "break": ["--break=streets"]},
     {"name": "circle", "cmd": ["python3", "tools/check_circle.py"], "pass": "^CIRCLE: PASS", "fail": "CIRCLE: FAIL", "secs": 30, "lane": "PC", "break": ["--break=bays", "--break=trees", "--break=fronts", "--break=reach"]},

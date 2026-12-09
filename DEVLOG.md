@@ -57470,6 +57470,131 @@ repository, so two fetches at once collide.
 **Backlog**
 - Item 333 done.
 
+## Windows 181 (2026-12-08 21:14): the home by the start is a six-bedroom family house with a garage for two cars (item 316)
+
+*Written by Claude, on the PC.*
+
+walaby, after Windows 178's cottage: "buddy whats with the house. we need a proper like six bedroom house
+with a garage at a minimum. theres plenty of space there." The cottage was one room, 7 by 8 m, on a plot
+of 60 by 60 m. The home by the start (`cottage_spawn`) is now a family house of two storeys. The two other
+plots keep their cottages.
+
+**What changed**
+- **One plan, drawn and made solid from the same numbers.** `art/lib/house_plan.py` holds the house's
+  walls (with their doorways and windows), floors, stairs, rooms, beds and furniture. `art/house.py` draws
+  the model from it (`python art/build.py house`: `mods/base/models/house.glb`, 4488 triangles), and
+  `tools/make_house.py` writes the scene from it (`mods/base/homes/house.tscn`: 82 solid boxes, 16 room
+  boxes, the markers, the night lights and 22 window panes). So the walls you see and the walls that stop
+  you cannot drift apart. Change the plan and run both; do not edit the scene by hand.
+- **The house** (`mods/base/homes/house.json`, `base:house`). It is 16 by 12 m, rendered walls on a brick
+  plinth, with a slate roof over the whole of it, two chimneys, white-framed windows, a green front door
+  under a hood on posts, and a band between the storeys.
+  - **Downstairs:** the hall (the front door and the stairs), the living room (sofa, armchair, hearth), the
+    kitchen with a dining table for six and worktops, a utility room (washer, and a door to the garage),
+    and a study (desk).
+  - **Upstairs:** the landing, three bedrooms on the west side, a corridor east to over the garage, two
+    bathrooms (a bath, a shower, basins), the main bedroom (the home's bed, wake point, chest and
+    wardrobe), and two more bedrooms over the garage.
+  - **Six beds, each solid**, one per bedroom, and every bedroom has a window. Doorways are 1.2 to 1.4 m
+    wide. The stairs are a 32-degree slope 1.3 m wide, with the stairwell open above them and a rail
+    round it. Windows are solid in the scene (only the model has openings, glazed by the panes), so a
+    locked house cannot be got into through a window, and the camera keeps the walls.
+  - The chest holds 24 kinds of thing (the cottage holds 12).
+- **The garage** (7.5 by 12 m, two cars side by side) is on the house's east side, under the two
+  bedrooms. Inside it are two car berths: `drive` (the cottage's berth name, so a car already kept at this
+  home keeps its place, and `tools/world_keeps.gd`'s berth still exists) and `garage`. A car kept at home
+  is now kept in the garage. It has a concrete floor and an apron down to the drive.
+- **The roller door**, `core/homes/garage_door.gd`, a new optional marker for any home's scene. It is
+  solid and drawn while down. It rolls up into a drum at its head in 1.6 s when a driven car comes within
+  9 m, or someone on foot within 2.5 m, and rolls down 3 s after the last one has gone. Every machine runs
+  it from what it sees. While the home is locked it opens only for the owner, so the garage is no way
+  round a locked front door. Its numbers are inspector settings; `mods/base/homes/README.md` has the row.
+- **The garden** (`mods/base/blocks/house_plot.json`, `base:house_plot`, set on this square only;
+  hand-kept like `home_plot.json`). Windows 178's pieces are moved to suit the bigger house:
+  - the path runs from the door to the gate (0.55 m west, with the door);
+  - the drive runs from the garage door to the street through its own gap in the hedge, and a lamp moves
+    off it;
+  - the beds are by the door, the post box and bin by the gate;
+  - six trees, two of them new, in the back garden;
+  - a stone terrace behind the kitchen and a long bed along the back hedge.
+- **The spawn** moves with the front door: (299.45, -587.5), on the path 6.5 m out from the front wall,
+  still facing the street. Set in `tools/make_region.py` (HOME_PLOTS now takes a `home` and a `block`
+  for each plot), and `mods/base/maps/region.json` regenerated from it. The only change in that file is
+  this plot's home, block and the spawn.
+- **`core/home.gd` was not changed.** It already took any number of inside boxes, and the house is just
+  sixteen of them.
+
+**The checks** (each can fail)
+- `tools/check_homes.py` H7 (new; its walk is in `tools/home_walk.py`, which reads the scene's text, no
+  Godot). Over the two floors it checks:
+  - every room is reached from the front door's way out by a body 0.9 m wide (a carried one, or a
+    ragdoll), joined at the stairs;
+  - the stairs are 40 degrees or less, with 2.1 m clear over them;
+  - six beds, each in a bedroom of its own with a window, with the home's bed and wake point in the main
+    bedroom;
+  - two bathrooms;
+  - both car berths are inside the garage, the roller door is in its front, and the drive in front of it
+    is reached;
+  - the spawn stands clear and walks to the door.
+
+  The real map: `HOMES: PASS`, 12 verdicts. The selftest gained four broken scenes, each FAIL as it
+  should: a shut bedroom doorway, a bed taken away, a berth outside the garage, stairs at 50 degrees.
+  `HOMES SELFTEST: PASS`. `--only=H7 --break=doorway`: `HOMES: FAIL (1 of 6)`. A new sweep entry,
+  `homes_walk`, runs it.
+- `tools/check_homes.py` itself:
+  - **H2 now samples every half metre.** At 1 m, the selftest's moved house stepped clean over a 0.7 m
+    hedge. Stricter.
+  - **H4 and H5 now test only the ground's edge, and skip ways that are far off.** With the bigger ground
+    the selftest took 35 s, over the sweep's 30. It takes 12 s now, with the same verdicts.
+  - **H6 measures the path from the door, not the house's middle.** No looser.
+- `tools/house_scene.gd` (new; sweep entry `house_scene`, headless, no port):
+  - S1: the scene stands, with 82 solids, its model, and the garage door with its leaf.
+  - S2: the roller is down with a driven car 30 m off (0.00), up with it 6 m off (1.00), and down again 6
+    s after it has gone (0.00).
+  - S3: an empty car kept 3 m inside the door leaves it down (0.00). This was added after a first version
+    let an empty car within 6.3 m hold the door up, which a car kept in the garage would have done for
+    ever.
+
+  `--break=roller` (a 1 m reach): `HOUSESCENE: FAIL (1)`. Its first run caught a real fault: the door
+  stopped at 0.99999 and never counted as up (`is_equal_approx` stopped it short). Mended.
+- `tools/home_life.gd` (the Mac's check of living in a home) follows a home's `Route`, if it has one.
+  The house's scene has a Route: just inside the door, the stairs' foot, their head, the corridor, the
+  main bedroom's door. A walk in a straight line cannot climb stairs. On the first run with the house, L6
+  (sleep) failed because the player got only 6 m towards an upstairs bed. The bed marker also moved
+  beside the bed, out of its solid. Small change, in the Mac's lane; said here.
+- `tools/homes_map.gd` takes each land home's shape from a table: the house's corners, inside and drive,
+  as well as the cottage's. It also accepts `base:house_plot`. `tools/heli_land.gd` skips the house
+  plot as it skips the home plot.
+- Run with `python tools/check.py`, on port 24601, between walaby's games:
+  - `load`, `house_scene`, `homelife`: `CHECKS: PASS (3 of 3)`. homelife's L1 to L7 all pass at the
+    house: walked to the door, taken, locked, walked in, slept upstairs, walked out.
+  - `home`, `homedoor`, `berth`: PASS.
+  - The Python checks pass when run as `python`; check.py's `python3` is not found on this PC.
+
+**Not done, or not verified**
+- **Pictures and frame times are owed.** walaby's game was open on this PC for most of the session (and
+  again at its end), and the window guard refused a window. Owed: by day and by night, outside, the hall,
+  a bedroom, and the garage with a car in it; frame time inside and in the garden, before and after.
+  Only Blender's own previews were seen (`art/data/house_front.png`). From the street it reads as one
+  long block. A gable or a step in the roofline would break it up; that is for when the pictures are
+  judged.
+- **`worldkeeps` was not run.** It needs `python3`, and walaby's game came back. The sweep runs it. Its
+  kept car now stands in the garage's `drive` berth. An empty car never opens the roller, so a car kept in
+  the garage does not hold it up; one driven from inside rolls it up from 5 m.
+- `homesmap` (`tools/homes_map.gd`'s new house shape) was parse-checked only.
+- The empty-car fix in `core/homes/garage_door.gd` came after the `load`, `homelife`, `home`, `homedoor`
+  and `berth` runs (walaby's game was open by then). It is two lines taken out, and `house_scene` was rerun
+  headless after it. The sweep reruns the rest.
+- The roller door was tested on the scene alone, not in a game with a car driven up to it by a player or
+  a guest.
+- The house has no back door; there is one front door, as the home system has one lock.
+- Against the bar: a crime sandbox's safehouse of that era had a garage that stored and repaired the
+  car, and a bed that saved the game. Here the garage keeps two cars (the berth system keeps one kind
+  for each berth) and the bed sleeps. Nothing in it mends a car yet.
+
+**Backlog:** item 316 done. Owed from it: the pictures and frame times above, judged on this PC; then
+the house's look (its massing from the street) if the pictures say so.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

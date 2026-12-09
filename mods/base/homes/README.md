@@ -1,7 +1,10 @@
 # homes/: a player's home
 
 A home is two files of one name: `<name>.json` (its numbers) and `<name>.tscn` (its rooms, a Godot
-scene). `core/home.gd` reads them (the player homes, DEVLOG Iteration 216 for the design). A home is
+scene). The base game has three: the cottage (one room), the houseboat (a home that moves) and the family
+house by the start (`house`: six bedrooms and a garage, item 316; its scene is written by
+`tools/make_house.py` and its model by `art/house.py`, both from `art/lib/house_plan.py`, so change the plan
+and run both rather than editing the scene by hand). A home with many rooms gives each its own inside box. `core/home.gd` reads them (the player homes, DEVLOG Iteration 216 for the design). A home is
 stood where a map's `homes` list puts one; a home that moves (the houseboat) is carried by a vehicle.
 
 | file | what | read by |
@@ -60,6 +63,7 @@ any depth. The door, the wake point and at least one inside box are required.
 | `chest.gd` | no | - | the chest |
 | `berth.gd` | no | `berth_name`, `takes` ("boat", "car", "air") | a place outside for one kept vehicle |
 | `wardrobe.gd` | no | - | the wardrobe (nothing reads it yet) |
+| `garage_door.gd` | no | `size` (m, the door's box), `reach` (m, a car opens it from this near), `foot` (m, a body on foot), `stay` (s, up after the last has gone), `roll` (s, to roll up or down), `color` | a garage's roller door: solid and drawn while down, rolled up as a car comes to it; while the home is locked, only for its owner |
 
 ## In a mod
 

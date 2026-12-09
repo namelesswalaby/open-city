@@ -1,0 +1,77 @@
+{
+  "model": "house",
+  "file": "mods/base/models/house.glb",
+  "bytes": 255860,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.33,
+  "triangles": 4488,
+  "size_m": [
+    24.5,
+    14.131,
+    10.74
+  ],
+  "roles": [
+    "blanket",
+    "brick",
+    "carpet",
+    "ceiling",
+    "door",
+    "floor",
+    "garage_floor",
+    "hearth",
+    "inner",
+    "pillow",
+    "plinth",
+    "pot",
+    "ridge",
+    "roof",
+    "sofa",
+    "step",
+    "tile",
+    "trim",
+    "wall",
+    "white",
+    "wood",
+    "worktop"
+  ],
+  "notes": "The family house on the home plot by the start (item 316): two storeys, 16 x 12 m, a garage for two cars on its east side under two more bedrooms, a slate roof over the whole, six bedrooms, two bathrooms, a hall with stairs, living room, kitchen with a dining table, utility room and study. Drawn only (the scene's Solids, from art/lib/house_plan.py, are what is solid); the panes are the scene's WindowLights. Zero on the ground at the hall's middle, the door to +Z.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4488,
+      "roles": [
+        "wall",
+        "inner",
+        "floor",
+        "garage_floor",
+        "carpet",
+        "ceiling",
+        "tile",
+        "wood",
+        "trim",
+        "plinth",
+        "door",
+        "step",
+        "roof",
+        "blanket",
+        "pillow",
+        "worktop",
+        "sofa",
+        "hearth",
+        "white",
+        "ridge",
+        "brick",
+        "pot"
+      ]
+    }
+  ]
+}

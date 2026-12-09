@@ -1,0 +1,10 @@
+{
+  "name": "House",
+  "note": "The family house by the start (the PC's item 316; walaby, 2026-12-08: \"we need a proper like six bedroom house with a garage at a minimum\"): two storeys, 16 by 12 m, a hall with the front door and the stairs, a living room, a kitchen with a dining table, a utility room and a study downstairs; a landing, six bedrooms and two bathrooms upstairs; a garage for two cars on its east side, its roller door rolling up as a car comes to it (core/homes/garage_door.gd), with the home's two berths inside. Its scene is written by tools/make_house.py and its model by art/house.py, both from art/lib/house_plan.py. Stood by the map's homes list on the house plot (mods/base/blocks/house_plot.json).",
+  "scene": "homes/house.tscn",
+  "door": { "reach": 3.0, "hold": 0.8 },
+  "chest": { "slots": 24, "stack": 20 },
+  "bed": { "wake": 7.0 },
+  "berth": { "reach": 4.0, "every": 60.0 },
+  "truce": true
+}

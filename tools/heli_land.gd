@@ -26,7 +26,7 @@ extends Node
 const ALL := ["ground", "slope", "roofs", "bridge", "boat", "bus"]
 const NEAR := 0.05                    # how near the skids must stand to the surface (m)
 const FLAT := 2.6                     # half the width of the flat place a landing needs (m)
-const SKIP_KINDS := ["base:park", "base:sports_ground", "base:village_green", "base:circle_green", "base:walled_field", "base:quarry_bench", "base:quarry_leap", "base:quarry_slip", "base:old_pit_track", "base:home_plot", "base:mill_falls"]
+const SKIP_KINDS := ["base:park", "base:sports_ground", "base:village_green", "base:circle_green", "base:walled_field", "base:quarry_bench", "base:quarry_leap", "base:quarry_slip", "base:old_pit_track", "base:home_plot", "base:house_plot", "base:mill_falls"]
 
 var main: Node
 var me: Node3D

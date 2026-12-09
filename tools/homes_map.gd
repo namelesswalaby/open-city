@@ -6,7 +6,7 @@ extends Node
 ## It goes to each place in turn (the player stood beside it, so the city builds the square) and asks:
 ##   cottages (a home that stands on the land):
 ##     M1 it stood: the place is in core/home.gd's list, its node in the world, its square live and
-##        holding the home plot (base:home_plot)
+##        holding a home plot (base:home_plot, or base:house_plot for the family house, item 316)
 ##     M2 the ground is level under it: the land at its corners, its door's `out` and its drive is
 ##        within 0.3 m of its floor's foot
 ##     M3 nothing else is in it: no solid but its own (and the ground) inside its walls, at its door's
@@ -20,6 +20,16 @@ extends Node
 ## `--homesmap-break` stands a copy of every place moved onto what is wrong (a cottage 40 m along,
 ## onto the plot's hedge and the street; the houseboat 45 m to its side, onto the bank) and checks
 ## those instead: M2, M3 and W2 must FAIL. Ends HOMESMAP: PASS or FAIL (n).
+
+# Each land home's shape, in its own space (item 316: the family house is not the cottage): the
+# corners and other points whose land must be level, the box inside it and the drive that must hold
+# nothing else, and where its picture is taken from.
+const SHAPES := {
+	"base:cottage": {"level": [Vector3(-3.5, 0, -4), Vector3(3.5, 0, -4), Vector3(-3.5, 0, 4), Vector3(3.5, 0, 4), Vector3(7.5, 0, 0), Vector3(7.5, 0, 4.5)],
+		"inside": [Vector3(0, 1.5, 0), Vector3(6.4, 2.0, 7.4)], "drive": [Vector3(7.5, 1.2, 2.0), Vector3(2.4, 1.6, 4.6)], "shot": Vector3(9, 2.2, 15)},
+	"base:house": {"level": [Vector3(-8, 0, -6), Vector3(15.5, 0, -6), Vector3(-8, 0, 6), Vector3(15.5, 0, 6), Vector3(11.75, 0, 8), Vector3(11.75, 0, 14)],
+		"inside": [Vector3(3.75, 1.5, 0), Vector3(23.0, 2.0, 11.4)], "drive": [Vector3(11.75, 1.2, 12.0), Vector3(5.6, 1.6, 8.0)], "shot": Vector3(14, 4.0, 26)},
+}
 
 var main: Node
 var homes: Node
@@ -85,7 +95,7 @@ func _cottage(entry: Dictionary) -> void:
 	var node: Node3D = p.get("node") if not p.is_empty() else null
 	var k: Vector2i = main.city.cell_of(centre)
 	var block := str(main.city.cells.get(k, {}).get("block_id", ""))
-	_say(node != null and is_instance_valid(node) and main.city.is_live(k) and (block == "base:home_plot" or broken),
+	_say(node != null and is_instance_valid(node) and main.city.is_live(k) and (block in ["base:home_plot", "base:house_plot"] or broken),
 		"M1 %s stood at %s on square %s (%s)" % [id, centre.snapped(Vector3.ONE), k, block])
 	if node == null or not is_instance_valid(node):
 		return
@@ -94,7 +104,8 @@ func _cottage(entry: Dictionary) -> void:
 	var door: Node3D = p["door"]
 	var worst := 0.0
 	var where := ""
-	for q in [Vector3(-3.5, 0, -4), Vector3(3.5, 0, -4), Vector3(-3.5, 0, 4), Vector3(3.5, 0, 4), door.out, Vector3(7.5, 0, 0), Vector3(7.5, 0, 4.5)]:
+	var shape: Dictionary = SHAPES.get(str(entry.get("home", "")), SHAPES["base:cottage"])
+	for q in shape["level"] + [door.out]:
 		var w: Vector3 = xf * Vector3(q.x, 0, q.z)
 		var off := absf(main.city.height(w.x, w.z) - foot)
 		if off > worst:
@@ -106,12 +117,12 @@ func _cottage(entry: Dictionary) -> void:
 		own.append((c as CollisionObject3D).get_rid())
 	if me is CollisionObject3D:
 		own.append((me as CollisionObject3D).get_rid())
-	var inside := _solids(xf * Vector3(0, 1.5, 0), xf.basis, Vector3(6.4, 2.0, 7.4), own)
+	var inside := _solids(xf * shape["inside"][0], xf.basis, shape["inside"][1], own)
 	var outside := _solids(xf * (door.out + Vector3(0, 0.9, 0)), xf.basis, Vector3(1.0, 1.4, 1.0), own)
-	var drive := _solids(xf * Vector3(7.5, 1.2, 2.0), xf.basis, Vector3(2.4, 1.6, 4.6), own)
+	var drive := _solids(xf * shape["drive"][0], xf.basis, shape["drive"][1], own)
 	_say(inside.is_empty() and outside.is_empty() and drive.is_empty(),
 		"M3 %s: nothing else inside it %s, at its door's way out %s, or on its drive %s" % [id, inside, outside, drive])
-	var front := xf * Vector3(9, 2.2, 15)
+	var front: Vector3 = xf * shape["shot"]
 	shots.append([id, front, xf * Vector3(0, 1.6, 0)])
 
 

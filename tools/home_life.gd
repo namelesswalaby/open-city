@@ -183,6 +183,10 @@ func _home(pid: String, held: String, other: String) -> void:
 	var wake := float(bed.get("wake", 7.0))
 	# (walked there from the wake point, not put there: a body put somewhere on a moving hull can be
 	# taken back to where it stood aboard)
+	if not _route(pid).is_empty():           # (a home of many rooms, item 316: from inside its door along its Route)
+		await _put(me, door.global_position + _inward(pid) * 1.2 + Vector3(0, -0.8, 0))
+		for at in _route(pid):
+			await _walk_to(me, at, 5.0)
 	await _walk_to(me, _bed_spot(pid), 5.0)
 	var d_bed := me.global_position.distance_to(_bed_spot(pid))
 	await _press(0.15)
@@ -278,6 +282,19 @@ func _inward(pid: String) -> Vector3:
 
 func _side(pid: String) -> Vector3:
 	return _inward(pid).cross(Vector3.UP).normalized()
+
+
+## A home's Route (item 316: a house of many rooms and stairs), the points from just inside its door
+## to its bed, in the world; empty for a home of one room.
+func _route(pid: String) -> Array:
+	var out: Array = []
+	var node = homes.places.get(pid, {}).get("node")
+	var route: Node = (node as Node).get_node_or_null("Route") if node != null and is_instance_valid(node) else null
+	if route != null:
+		for c in route.get_children():
+			if c is Node3D:
+				out.append((c as Node3D).global_position)
+	return out
 
 
 func _bed_spot(pid: String) -> Vector3:
@@ -379,7 +396,10 @@ func guest_step(step: String, arg: Dictionary) -> void:
 				way = way.normalized()
 				await _until(func(): return mine.is_on_floor(), 10.0)
 				await _walk_to(mine, door.global_position + way * 1.5, 4.0)
-				await _walk_to(mine, (homes.places[pid]["wake"] as Node3D).global_position, 3.0)
+				if _route(pid).is_empty():
+					await _walk_to(mine, (homes.places[pid]["wake"] as Node3D).global_position, 3.0)
+				for at in _route(pid):               # (a home of many rooms, item 316)
+					await _walk_to(mine, at, 5.0)
 				var bed_at: Vector3 = homes.mark_of(pid, BedMark).global_position
 				await _walk_to(mine, bed_at, 5.0)
 				r = {"inside": homes.is_inside(pid, mine.global_position), "bed_m": snappedf(mine.global_position.distance_to(bed_at), 0.01)}
