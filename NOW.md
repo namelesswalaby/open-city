@@ -136,6 +136,8 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 
+345. [bea] **The house again: something drawn in the front doorway, half the garage opening drawn as wall, and the garage door shut to the owner on foot inside** (walaby, 2026-12-09 05:55, playing 0.514, two pictures: "there is still some geometery blocking the door although it has no collision. garage door is still narrow and now won't open for player on foot while inside."). (1) **The front door:** the green door stands open to one side, but the doorway behind it is filled by a flat panel in the wall's colour, drawn but not solid: the model (`house.glb`, rebuilt in Windows 183) has a face across the opening the scene leaves clear: find it (the hall's wall, the door's own leaf drawn shut, or an old opening's position) and take it away. (2) **The garage:** the frame is the new 6.4 m wide, but its left half is drawn as rendered wall and only the right half as the door, so it reads as one narrow door: the model's opening and the roller (`core/homes/garage_door.gd`) must both span the whole frame (or two doors side by side, each with its own roller). (3) **On foot inside the garage, the door does not open for the owner**: the roller opens for the owner within 2.5 m on foot from outside; make it open from inside too (and for a car inside). Then **a check that the model and the scene agree**: for every doorway and opening in the plan, a ray through its middle at waist height meets no face in the model (the house's views tool, `tools/house_scene.gd`, can do it), shown failing on today's model. Pictures from the path and from the drive, judged here.
+
 
 
 
