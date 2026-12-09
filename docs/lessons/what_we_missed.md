@@ -28,6 +28,20 @@ again: each lesson has a status, and a lesson marked **gap** has an item.
 | 9 | **Weather picked from a table each game hour, blended over the hour** ([1]). | Weather keeper, in data. | Done. |
 | 10 | **One slow core, 32 MB: every cost was cut to the bone.** | We have many cores, gigabytes and a graphics card, and use one core for nearly everything: only a square's ground heights and file reads go to other cores (`core/city.gd`, `core/middle.gd`); making a square's meshes and nodes, the traffic and physics all run on the main one (Jolt is not set to its own thread in `project.godot`). | **Gap.** Mac item 374. Their lessons are about not doing wasted work; our hardware is for doing more of the right work (farther draw, more cars near), on all the cores. |
 
+## The 2013 game (walaby, 2026-12-09: "look at [the 2013 game] too. we wont be able to achieve that kind of graphical fidelity but we can learn from everything else")
+
+Its looks are out of reach; its organisation is not. From a published frame study ([5]) and the public map-making tools' documentation ([6], [7], [8]).
+
+| # | What it does | Open City today | Status |
+|---|---|---|---|
+| 11 | **A yardstick: about 4,150 draw calls for a whole busy city frame**, its four shadow cascades (about 1,000) and reflections (about 700) included ([5]). | 5,300 to 5,600 standing on one underground platform, 2,500 on a usual street. | **Gap.** Mac item 375: a draw-call ceiling in the speed tour. |
+| 12 | **Interiors are rooms joined by portals** (a doorway's four corners). The outside world is one more room ("limbo"). From inside a room you draw that room, and through each portal only what that portal looks onto ([7]). Box and low-poly occluders hide what is behind big solid things outside ([6]). | Nothing hides anything: occlusion culling off, no rooms. | **Gap.** Item 369 is built as rooms and portals in the station's data, one station first. |
+| 13 | **A district far off is one mesh**: several square kilometres of hills in one draw of 2,500 triangles ([5]). Every detailed model has a far parent at the same place; the parent names the distance at which its children take over ([8]). | The far view draws groups of cells as one sheet and one batch of boxes (`core/far_view.gd`). | Done. |
+| 14 | **What is placed is apart from what it is**: a model's definition (mesh, collision, rooms) in one file, each placed copy (where, which far parent, its distance, a priority) in another ([7], [8]). Map pieces with a big draw distance are kept in their own group. | Blocks and models in `mods/base/`, placed by the map. | Done; per-copy draw distance is row 2. |
+| 15 | **Load from a priority**: a detailed copy may be marked low priority, and the game skips making it when it is behind ([8]). | The loader keeps a time ceiling a frame, and builds a square whole. | Not yet: once item 371 gives props their own data, a prop gets a priority, and the low ones wait when squares are waiting. |
+| 16 | **Extra views draw less**: reflections draw scenery only, no cars or people; a mirror out of view or far away draws nothing; grass is never drawn past a distance; distant lights and far cars' lamps are flat quads ([5]). | Shadows to 80 m (`core/main.gd`), high aircraft wake no squares (`core/city.gd`); no reflection probes. | Done in part; small things are row 2. |
+| 17 | **Its known limits**: a sudden camera jump (switching who you play) costs about 5 s of loading, hidden behind a camera pull-up; flying drops detail and caps the aircraft's speed on purpose ([5]). | Same idea as row 7. | Keep in mind for any fast travel. |
+
 ## What they got wrong, so we need not
 
 - The map was built before streaming existed, so the artists cut and shared textures and the city came out
@@ -52,3 +66,7 @@ director's blog on the trilogy's making)
 [2]: https://www.grandtheftwiki.com/Item_Definition
 [3]: https://www.grandtheftwiki.com/Cullzone.dat ; https://www.grandtheftwiki.com/Interior
 [4]: https://libertycity.net/news/8122-how-cars-appear-and-disappear-in-the.html
+[5]: https://www.adriancourreges.com/blog/2015/11/02/gta-v-graphics-study/ (and its part 2)
+[6]: https://docs.sollumz.org/documentation/maps/occluders
+[7]: https://docs.sollumz.org/2.8/tutorials/creating-interiors/create-ytyp ; https://docs.sollumz.org/documentation/maps
+[8]: https://docs.fivem.net/docs/assets-manual/beginner-series/part-6/ ; https://docs.sollumz.org/documentation/maps/entities
