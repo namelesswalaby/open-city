@@ -1,0 +1,66 @@
+{
+  "model": "megacorp_hall_lamp",
+  "file": "mods/base/models/megacorp_hall_lamp.glb",
+  "bytes": 36868,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.01,
+  "triangles": 684,
+  "size_m": [
+    1.74,
+    1.74,
+    6.26
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "clock_face",
+    "flap",
+    "flap_head",
+    "flap_text",
+    "hand",
+    "lamp",
+    "mark_disc",
+    "mark_letter",
+    "navy",
+    "stone",
+    "stone_dark",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Megacorp's bronze lamp standard (item 351): a stone plinth, a fluted bronze column, four globes on a cross arm and one on top, 6.2 m.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_hall_lamp",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 660,
+      "roles": [
+        "stone",
+        "bronze",
+        "brass",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

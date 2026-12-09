@@ -59840,6 +59840,74 @@ short enough just allow it to go long, more data is better right?".
 
 **Backlog**: unchanged; item 346 is done.
 
+## Windows 194 (2026-12-09 06:30): Megacorp's great hall, its first part: the fittings, and why the hall itself waits on a question (item 351)
+
+*Written by Claude, on the PC.*
+
+Item 351 (walaby, 2026-12-09, of Windows 189 and 190: "this is just a highway platform with some cafe assets
+on it"; he meant the main concourse of a great old railway terminal, but underground).
+
+**What changed**
+
+- **What stops the hall: depth.** walaby asked for a hall 25 to 30 m high under the tower. There is no room for one. The tower's
+  station has its rails 6.1 m under the forecourt (`tools/make_region.py` `MEGA`, Windows 189). That floor is
+  already only 0.5 m above the sea, by the tower's south tail, which is the least M2 allows (`tools/check_lines.py` `water`). The game
+  counts everything below the sea's level as water, anywhere on the map, whether in a tunnel or in open country (`core/city.gd`: "The sea lies at
+  `water_level` everywhere"). So a hall can go no deeper than the platforms, and the platforms are some 6 m
+  under the land. A hall 25 m high would stand about 19 m out of the forecourt. I have asked Claudia which way to
+  take it (`[ask]` in `NOW.md`, with a default) and did not build the hall's shell this time.
+- **The fittings, built now, because every answer needs them**: `art/megacorp_concourse_kit.py`, four
+  models, each standing on its own floor so that a hall places as many as it wants (instanced, not built into the hall):
+  - `megacorp_kiosk_clock`: the information kiosk for the hall's middle. It is an eight-sided counter of wood, 4.4 m across, with a navy top and a
+    brass foot rail and a gap for the staff. In its middle a stone column carries **a four-faced brass clock 5 m up**: a face looks each of the four ways, 1.1 m across, with hour marks
+    and the hands at ten past ten. A brass finial stands on top.
+  - `megacorp_departures_board`: the great board for the end wall. It is 12 m by 4.6 m in a brass frame, the flap kind:
+    ten rows of dark split tiles in three columns, the time and the place lit amber under a white head row.
+    DEPARTURES is in brass over it, with the company's mark at each end.
+  - `megacorp_hall_lamp`: a bronze lamp standard 6.2 m tall: a stone plinth, a fluted column, four globes on a cross
+    arm and one on top.
+  - `megacorp_hall_bench`: a double bench of wood slats on brass ends, 2.4 m long.
+  - Lit roles for `core/blocks/glow.gd`: `clock_face`, `flap_text`, `flap_head`, `lamp`.
+- **A check**: `tools/megacorp_kit.gd`, the sweep's `megakit` (the PC's lane). It needs no game and no port.
+  - K1: each model loads, has its lit roles and something solid.
+  - K2: the clock has a face to each of +x, -x, +z and -z, each 0.4 m across or more, its middle 4.5 m up or higher, over a counter 3.6 m across or more.
+  - K3: the board is 10 m wide and 4 m high or more, with its face to +z.
+  - K4: every model stands on y 0.
+- Nothing in `core/`, no scene and no map file changed. The two stations stand exactly as Windows 190 left them.
+
+**Checks**
+
+- **`megakit`** PASS: four faces of 1.10 m at 5.0 m, a counter 4.8 m across, the board 12.5 m by 6.2 m, and all four models on the floor.
+  - Shown to fail: `-- --break=faces` asks for a fifth face, looking up, and gets `MEGAKIT: FAIL (1)`, "up 0.00 m (wanting)".
+  - It failed first on two counts:
+    - a real fault in the board: its frame hung 0.2 m below its floor (K4 "lowest point -0.200 m"). It is mended in the model.
+    - a fault in the check itself: K2 asked for the face's lowest edge to be 4.5 m up, when the 4.5 m was meant for its middle.
+- **`load`** PASS: 389 `DUMP` lines, no `ERROR`, exit 0, on port 24611.
+- The checks were run straight with Godot `--headless`, not through `tools/check.py`. Here `check.py` needs
+  `GODOT` set in the same command, and the window guard (`tools/window_guard.py`) refuses any command that names Godot without `--headless`. That
+  is a snag in how `check.py` and the guard work together on this PC, for the Mac to look at (below).
+
+**Pictures**: only the build's own pictures of each model, in `art/data/` (`megacorp_kiosk_clock_front.png`,
+`megacorp_departures_board_front.png` and the rest). There is no picture in a hall: there is no hall yet.
+
+**Not done, or not verified**
+
+The item asks for all of this; this entry built none of it yet:
+- the hall's shell (the vault, the coffers with the mark, the coves of light, the floor in a pattern, the arches);
+- the balcony with the café and shops;
+- the stairs and ramps down to the platforms, and the way down from the tower's lobby;
+- the one way in (the east stair at the kerb still stands);
+- the security arcade;
+- the long reverb;
+- the works' halls;
+- pictures from the stairs, the balcony and a platform.
+
+What waits on the depth question: the hall and everything set in it. The reverb on the station's sound is the Mac's (an audio
+bus); I will ask for it when the hall is placed.
+
+**Backlog:** item 351 stays in the PC's queue, its fittings built. Next, once the depth is answered: the
+tower's hall (its shell, the balcony and the way down from the lobby, the east stair taken out), then the works' smaller halls.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

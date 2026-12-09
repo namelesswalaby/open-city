@@ -1,0 +1,69 @@
+{
+  "model": "megacorp_kiosk_clock",
+  "file": "mods/base/models/megacorp_kiosk_clock.glb",
+  "bytes": 157900,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.12,
+  "triangles": 2912,
+  "size_m": [
+    4.957,
+    4.957,
+    6.77
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "clock_face",
+    "flap",
+    "flap_head",
+    "flap_text",
+    "hand",
+    "lamp",
+    "mark_disc",
+    "mark_letter",
+    "navy",
+    "stone",
+    "stone_dark",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Megacorp's information kiosk (item 351): an eight-sided counter of wood, navy and brass round a stone column, a four-faced brass clock 5 m up. Stands on its own floor, its middle at 0.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_kiosk_clock",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2816,
+      "roles": [
+        "wood",
+        "navy",
+        "brass",
+        "stone_dark",
+        "stone",
+        "clock_face",
+        "hand"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "wood"
+      ]
+    }
+  ]
+}

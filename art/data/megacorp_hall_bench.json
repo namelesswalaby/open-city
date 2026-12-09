@@ -1,0 +1,64 @@
+{
+  "model": "megacorp_hall_bench",
+  "file": "mods/base/models/megacorp_hall_bench.glb",
+  "bytes": 23820,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.01,
+  "triangles": 396,
+  "size_m": [
+    1.08,
+    2.4,
+    1.2
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "clock_face",
+    "flap",
+    "flap_head",
+    "flap_text",
+    "hand",
+    "lamp",
+    "mark_disc",
+    "mark_letter",
+    "navy",
+    "stone",
+    "stone_dark",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Megacorp's hall bench (item 351): a double bench of wood slats on brass ends, a seat each side of a shared back, 2.4 m.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_hall_bench",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 372,
+      "roles": [
+        "wood",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "wood"
+      ]
+    }
+  ]
+}

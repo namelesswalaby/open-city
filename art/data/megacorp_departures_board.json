@@ -1,0 +1,69 @@
+{
+  "model": "megacorp_departures_board",
+  "file": "mods/base/models/megacorp_departures_board.glb",
+  "bytes": 952664,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.06,
+  "triangles": 17536,
+  "size_m": [
+    12.5,
+    0.34,
+    6.21
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "clock_face",
+    "flap",
+    "flap_head",
+    "flap_text",
+    "hand",
+    "lamp",
+    "mark_disc",
+    "mark_letter",
+    "navy",
+    "stone",
+    "stone_dark",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Megacorp's departures board (item 351): 12 m by 4.6 m in a brass frame, ten rows of flaps in three columns lit amber under a white head row, DEPARTURES in brass over it, the company's mark at each end. Its back at z 0, its face to +z.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_departures_board",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 17524,
+      "roles": [
+        "brass",
+        "navy",
+        "flap_head",
+        "flap",
+        "flap_text",
+        "mark_disc",
+        "mark_letter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "brass"
+      ]
+    }
+  ]
+}
