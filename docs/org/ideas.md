@@ -34,3 +34,14 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
     makes people walk, drive and flee, and every fix to one is a fix to the other. Its logs (where it got stuck, where
     traffic jammed, where it fell) then tune the NPCs' routes and numbers, which stay in data files.
   - First view: **now, folded into the robot player** when it is built after M1's reds: one brain for both.
+
+- **2026-12-09 17:17 · Family farms across Tolvermill's covered bridge, against the machines' farms by the works.** walaby,
+  looking round the mill: "there really should be something on the other side of the covered bridge. maybe a farm was
+  tehre back in the day and thats why the mill still stands. lots of land over there, could be a couple of family farms
+  left competing against android agriculture that is going on around the factory".
+  - It fits the lore already written (`mods/base/lore/city.md`): Tolvermill grew round a grist mill where farmers
+    brought their grain; the mill stopped grinding in 1962 when the farms sent their grain to the big mills; Megacorp's
+    works opened in 2004 on farmland north of the city, on the old road to Tolvermill. So the farms across the bridge are
+    the ones that once fed the mill, and the machine-worked fields round the works are what is left of the rest.
+  - The map and blocks are the PC's lane. It joins the held 348 part 2 (the open country's land, fields and walls).
+  - First view: **later**: a place, so out of M1; a strong candidate for a country milestone after the Circle.
