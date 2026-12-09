@@ -17,6 +17,34 @@ def bl(p):
     return (p[0], -p[2], p[1])
 
 
+def wall_pieces(a, b, bottom, top, gaps):
+    """The solid pieces (p0, p1, y0, y1) of a wall from a to b, bottom to top, less its gaps
+    (middle, width, sill, head). Gaps may share x (a window over a door): the wall is cut into
+    columns at every gap's edge and each column keeps what no gap over it takes (item 345: a
+    first-floor window over the front door and one over the garage each drew a 'sill' from the
+    ground up across the opening below). Gaps that do not share x give the same pieces as before."""
+    eps = 1e-6
+    spans = [(m - w / 2, m + w / 2, s, h) for m, w, s, h in gaps]
+    edges = sorted({a, b} | {min(max(x, a), b) for l, r, _, _ in spans for x in (l, r)})
+    cols = []
+    for x0, x1 in zip(edges, edges[1:]):
+        if x1 - x0 < eps:
+            continue
+        cuts = sorted((max(s, bottom), min(h, top)) for l, r, s, h in spans if l <= x0 + eps and r >= x1 - eps)
+        solid, y = [], bottom
+        for s, h in cuts:
+            if s > y + eps:
+                solid.append((y, s))
+            y = max(y, h)
+        if top > y + eps:
+            solid.append((y, top))
+        if cols and abs(cols[-1][1] - x0) < eps and cols[-1][2] == solid:
+            cols[-1][1] = x1
+        else:
+            cols.append([x0, x1, solid])
+    return [(x0, x1, y0, y1) for x0, x1, solid in cols for y0, y1 in solid]
+
+
 class Build:
     def __init__(self, name, solid_name="solid-colonly"):
         self.name = name
@@ -51,19 +79,7 @@ class Build:
     def wall(self, along, at, a, b, top, material, gaps=(), thick=0.25, bottom=0.0, solid=True):
         """A wall from a to b along "x" or "z", standing at `at` on the other axis, from
         `bottom` to `top`, with gaps: (middle, width, sill, head)."""
-        cursor, pieces = a, []
-        for mid, width, sill, head in sorted(gaps):
-            left, right = mid - width / 2, mid + width / 2
-            if left > cursor:
-                pieces.append((cursor, left, bottom, top))
-            if head < top:
-                pieces.append((left, right, head, top))
-            if sill > bottom:
-                pieces.append((left, right, bottom, sill))
-            cursor = right
-        if cursor < b:
-            pieces.append((cursor, b, bottom, top))
-        for p0, p1, y0, y1 in pieces:
+        for p0, p1, y0, y1 in wall_pieces(a, b, bottom, top, gaps):
             mid, long = (p0 + p1) / 2, p1 - p0
             if along == "x":
                 self.box((mid, (y0 + y1) / 2, at), (long, y1 - y0, thick), material, solid=solid)

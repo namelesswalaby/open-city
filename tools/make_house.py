@@ -181,6 +181,17 @@ def build():
     for i, (axis, at, mid, width, base) in enumerate(P.doorways()):
         pos = (mid, base, at) if axis == "x" else (at, base, mid)
         s.node("D%d" % (i + 1), "Marker3D", "Doorways", [xf(pos, None if axis == "x" else about_y(90)) if axis != "x" else xf(pos), "metadata/gap = %s" % f(width)])
+    # Every opening of every wall (item 345), for tools/house_scene.gd S7: the model must draw nothing in one.
+    s.node("Openings", "Node3D", ".", ['metadata/_about = "One marker every gap in the plan\'s walls (doors, the garage, windows), at its middle on the wall\'s line; metadata/axis is the wall\'s, metadata/gap its width and height, metadata/window whether it is a window. Read by tools/house_scene.gd S7 (a ray through it meets no face of the Model)."'])
+    k = 0
+    for axis, at, a, b, bottom, top, gaps, thick in P.WALLS:
+        for mid, width, sill, head in gaps:
+            k += 1
+            lo = max(sill, bottom, P.FLOOR0 if sill < P.LEVEL1 else P.FLOOR1)
+            hi = min(head, top)
+            pos = (mid, (lo + hi) / 2, at) if axis == "x" else (at, (lo + hi) / 2, mid)
+            s.node("O%d" % k, "Marker3D", "Openings", [xf(pos), 'metadata/axis = "%s"' % axis, "metadata/gap = Vector2(%s, %s)" % (f(width), f(hi - lo)),
+                   "metadata/window = %s" % ("true" if is_window((mid, width, sill, head)) else "false")])
 
     # Lights: on while the street lamps are (core/blocks/night_light.gd).
     s.node("NightLights", "Node3D", ".", [xf((0, 0, 0)), 'script = ExtResource("%s")' % light_s,

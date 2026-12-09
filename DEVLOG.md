@@ -59727,6 +59727,69 @@ tester's saved places do not yet show on the big map.
 - Saved places drawn on the big map (M), and a "go to place N" in the debug menu, for a builder in a
   window rather than from the command line.
 
+## Windows 193 (2026-12-09 06:12): the house's front doorway and garage drawn open, and the roller opens from inside (item 345)
+
+*Written by Claude, on the PC.*
+
+walaby, playing 0.514: "there is still some geometery blocking the door although it has no collision. garage
+door is still narrow and now won't open for player on foot while inside."
+
+**What changed**
+- **Why the doorway and the garage were drawn shut.** The fault was in `art/lib/oc_game.py`'s `wall()`, which
+  draws every model's walls from (middle, width, sill, head) gaps. It assumed no two gaps share any x, but
+  the house's front wall has a first-floor window over the front door (at -0.6 m, 0.9 wide) and one over
+  the garage (11.75 m, 1.8 wide).
+  - Each first-floor window drew a "sill" piece from the ground up to 4.3 m across its width, straight across
+    the front door. That was the flat panel in the doorway.
+  - Sorted by its middle, the window over the garage came before the garage, so the wall ran on from the
+    window at 4.75 m to 10.85 m at full height. That was the left half of the garage drawn as wall.
+  - The ground-floor windows under first-floor ones were filled the same way, behind their dark panes.
+  - The scene's solids (`tools/make_house.py`) leave the windows out, so none of this was solid. That is
+    why walaby could walk through it.
+  - Now `wall_pieces()` (new, in the same file) cuts the wall into columns at every gap's edge. Each column
+    keeps what no gap over it takes. Gaps that do not share x give exactly the pieces they gave before.
+- **The model is rebuilt** (`python art/build.py house`: 4644 triangles). Other models built with `wall()` are
+  not rebuilt. Any of them with stacked gaps will open up the same way when it is next built.
+- **The garage's roller** (`core/homes/garage_door.gd`) measured who was near from the middle of the door,
+  1.65 m up. On foot it opened only within 2.5 m of that point.
+  - Inside, with the two kept cars across the middle, you stand to one side: 2.6 m to the side and 1 m in is
+    3.2 m from the middle, so it stayed shut.
+  - Now `near_leaf()` measures level, on either side, to the nearest point across the leaf's 6.6 m. A body
+    on foot within 2.5 m, or a driven car within 9 m, opens it from inside as from outside.
+  - The lock still holds: while the home is locked only the owner opens it.
+  - The roller was already 6.6 m wide in the scene, so its width is unchanged.
+- **The scene lists its openings**: `tools/make_house.py` writes `Openings`, one marker for every gap in the
+  plan's walls (doors, the garage, windows), with its axis, width and height.
+
+**The checks**
+- `tools/house_scene.gd` (the sweep's `house_scene`) gained:
+  - **S6**: from inside the garage the roller rolls up for a body on foot 1 m in and 2.6 m to one side, rolls
+    down after it leaves, and rolls up for a driven car 5 m in. **Shown failing** with the old
+    `garage_door.gd`: the body on foot left it at 0.00.
+  - **S7**: the model and the scene agree. Rays cross every opening in `Openings`, 0.6 m each side of the
+    wall: a door's at waist height (its middle and 0.15 m in from each side), a window's a third of the way
+    up and a quarter in from each side (clear of the glazing bars). None may meet a face of the Model.
+    **Shown failing on the model as it was this morning**: 26 of 90 rays blocked, among them the front
+    door's middle and side and the garage at x 8.70 and 11.75. On the rebuilt model: 0 of 90.
+  - `--break=opening` puts a box in the front door's opening in the Model. S7 fails with 3 rays blocked.
+    It is in `tools/sweep.json` beside `--break=roller`.
+- `load` PASS (389 `DUMP`, exit 0). `house_scene` PASS (S1 to S7). `check_homes.py` PASS, `--selftest`
+  PASS, `--only=H7` PASS, the last three run as `python` by hand because `check.py` calls `python3`, which
+  is missing on this PC.
+
+**Pictures**, windowed, Direct3D 12, 13:00, on the region map (`.test/oc345/`, not committed):
+- From the street: the roller fills the whole garage frame.
+- From the drive: the roller fills the whole garage frame, with no wall in its left half.
+- From inside the garage: the roller's back fills the opening from wall to wall.
+- From the path: the green leaf is shut in its frame.
+
+**Not done, or not verified**
+- **No picture with the front door open.** The shots tool cannot open the leaf. That the doorway behind it is
+  empty is shown by S7's rays, not by a picture.
+- Not walked in a game: the owner on foot inside a locked home's garage, a guest watching it, a car driven
+  out. The roller was tested in the scene alone, with the home free.
+- Other models were not rebuilt with the new `wall()`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

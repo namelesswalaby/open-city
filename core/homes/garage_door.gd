@@ -11,9 +11,9 @@ extends Node3D
 
 ## The door's box: width, height and depth, round this node's place.
 @export var size := Vector3(6.0, 2.5, 0.12)
-## Metres from this node at which a vehicle opens it.
+## Metres from the leaf (across its width, either side) at which a vehicle opens it.
 @export var reach := 9.0
-## Metres from this node at which a body on foot opens it.
+## Metres from the leaf (across its width, either side) at which a body on foot opens it.
 @export var foot := 2.5
 ## Seconds it stays up after the last one has gone.
 @export var stay := 3.0
@@ -83,16 +83,27 @@ func _allowed(peer: int) -> bool:
 	return true
 
 
+## Whether a point is within `d` metres of the door's leaf, level, on either side: measured to the
+## nearest point across its width, not to its middle (item 345: "won't open for player on foot while
+## inside"; standing at one side of the 6.6 m door, or with a kept car between, was over 2.5 m from
+## the middle). A point well above or below the opening does not count.
+func near_leaf(p: Vector3, d: float) -> bool:
+	var l := to_local(p)
+	if l.y < -size.y * 0.5 - 1.0 or l.y > size.y * 0.5 + 1.0:
+		return false
+	var dx := maxf(absf(l.x) - size.x * 0.5, 0.0)
+	return dx * dx + l.z * l.z < d * d
+
+
 func wanted() -> bool:
-	var here := global_position
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		if v is Node3D and (v as Node3D).global_position.distance_to(here) < reach:
+		if v is Node3D and near_leaf((v as Node3D).global_position, reach):
 			var d := int(v.get("driver_id")) if v.get("driver_id") != null else 0
 			if d > 0 and _allowed(d):
 				return true          # (only a driven car: a car kept in the garage, empty, must not hold it up)
 	if _main != null and _main.get("players") != null:
 		for b in _main.players.get_children():
-			if b is Node3D and b.get("vehicle") == null and (b as Node3D).global_position.distance_to(here) < foot:
+			if b is Node3D and b.get("vehicle") == null and near_leaf((b as Node3D).global_position, foot):
 				if _allowed(int(b.get("peer_id")) if b.get("peer_id") != null else 0):
 					return true
 	return false
