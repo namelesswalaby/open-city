@@ -1,4 +1,4 @@
-Written 2026-12-09 10:08 by `tools/manage.py` from `origin/main` (41bfe5f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 10:19 by `tools/manage.py` from `origin/main` (1e41cb6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-09 10:08 by `tools/manage.py` from `origin/main` (41bfe5f), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 352, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 350, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,23 +26,23 @@ Written 2026-12-09 10:08 by `tools/manage.py` from `origin/main` (41bfe5f), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The city's metro stations entered by stairs down from the pave · since 09:27
+- **PC** · Vera · Check Windows 202 (2026-12-09 10: 02): South Ditch's passage · since 10:08
 - **PC 2** · idle: nothing queued since 08:15
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Small things that made the old games feel alive, where ours ...
-- **Mac 2**: **idle 166 min** · idle since 07:21 (its last session ended)
-- **Mac 3**: **idle 1407 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1437 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1443 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1533 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 10:02)
-- **PC 2**: **idle 113 min** · idle since 08:15 (heartbeat 10:08)
+- **Mac 2**: **idle 177 min** · idle since 07:21 (its last session ended)
+- **Mac 3**: **idle 1418 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1448 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1454 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1544 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 10:08)
+- **PC 2**: **idle 124 min** · idle since 08:15 (heartbeat 10:18)
 
 **Next for the Mac:** [bea] Small things that made the old games feel alive, where ours lack them (wal · [bea high] (high: an AI that flies near the ground fails only sometimes, and the · [bea] The world says why, and the police chase others too (walaby, 2026-12-08, s · [bea] Mod data read strictly, loading measured, and the old games' quiet data bu
 
-**Next for the PC:** [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby, · [bea] Billboards set level and turned to the traffic coming at them (walaby, 202
+**Next for the PC:** [vera] Check Windows 202 (2026-12-09 10: 02): South Ditch's passage under the tr · [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby,
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -183,7 +183,6 @@ Written 2026-12-09 10:08 by `tools/manage.py` from `origin/main` (41bfe5f), the 
 - 10:33 · Windows 165 (2026-12-08 10:34): Megacorp's beginning: the Merrocks, two brothers and a qua · the PC (builder) · Vera: PASS
 - 10:30 · Iteration 474 (2026-12-08 10:29): a van can wear Megacorp's livery, and some of traffic's  · the Mac (builder) · Vera: PASS
 - 10:23 · Windows 164 (2026-12-08 10:22): Oxgate built out, the first town in its settlers' style: a · the PC (builder) · Vera: PASS
-- 10:10 · Iteration 473 (2026-12-08 10:10): the steady low frame rate at the Green was three walkers · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -206,19 +205,19 @@ Written 2026-12-09 10:08 by `tools/manage.py` from `origin/main` (41bfe5f), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 09:59", "rate": 0.0596, "share": 11.18, "source": "measured from 321 readings", "spent": 7.55, "usd_today": 132.37, "week": 53.31}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:07)
+## Process (today since 00:00, measured to the newest commit, 10:08)
 
-- **Mac**: 32 min idle with an item it may take in the queue, of 608 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 12 min idle with an item it may take in the queue, of 608 min watched (longest 10 min, from 06:35)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 608 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 608 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 608 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 608 min watched
+- **Mac**: 32 min idle with an item it may take in the queue, of 609 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 12 min idle with an item it may take in the queue, of 609 min watched (longest 10 min, from 06:35)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 609 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 609 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 609 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 609 min watched
 
 Items unclaimed over 10 minutes after they were queued: 83 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 609 min unclaimed, **608 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 609 min unclaimed, **608 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 610 min unclaimed, **609 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 610 min unclaimed, **609 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
@@ -250,7 +249,7 @@ Sessions that ended without a landed entry (20 of 20 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $63.37 over 16 landed Iteration entries: $3.96 each, of which builders and architects $3.34 each
-- The PC: $63.73 over 17 landed Windows entries: $3.75 each, of which builders and architects $3.75 each
+- The PC: $69.00 over 17 landed Windows entries: $4.06 each, of which builders and architects $4.06 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
