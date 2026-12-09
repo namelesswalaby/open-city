@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 2 · item 322: The manager says when a held item waits on Claudia (Claudia, 2026-12-08 21:05): item 244, the new ma ... · the files its item names · since 2026-12-08 20:13
 - PC · item 316: the home by the start, a six-bedroom house with a garage · mods/base/homes/, art/, the cottage_spawn plot, tools/check_homes.py, tools/homes_map.gd · since 2026-12-08 20:37
+- Mac · item 307: The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause is in ... · the files its item names · since 2026-12-08 20:39
 
 ## Queue for the Mac (Claudia), in order
 
