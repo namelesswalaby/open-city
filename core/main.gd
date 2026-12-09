@@ -986,6 +986,10 @@ func _ready() -> void:
 			var piers_tool: Node = load("res://tools/piers.gd").new()
 			add_child(piers_tool)
 			piers_tool.run(self)
+		elif arg == "--railbridge":      # check: a railway over water stands on piers with parapets; lists every crossing of water (tools/rail_bridge.gd; item 364; with --map=base:region), then quit
+			var rb_tool: Node = load("res://tools/rail_bridge.gd").new()
+			add_child(rb_tool)
+			rb_tool.run(self)
 		elif arg == "--tighten":         # development tool: the map's ways tightened: pavement in lanes, roads near water, deck rails (tools/tighten.gd), then quit
 			var tighten_tool: Node = load("res://tools/tighten.gd").new()
 			add_child(tighten_tool)

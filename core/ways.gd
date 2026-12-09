@@ -103,6 +103,7 @@ var things_clear := not OS.get_cmdline_user_args().has("--things-in-roads")     
 var keep_drawn := false              # build() keeps what it drew that is not carriageway in `drawn` (tools/tighten.gd reads it)
 var keep_piers := false              # build() keeps each pier column it stands in `piers_made` (tools/piers.gd reads it)
 var piers_made: Array = []           # each {at (its foot's middle, in the world, on the land), top, bottom, size: Vector2(across, along), side, along: Vector3, own, name, cap}
+var rail_bridges := not OS.get_cmdline_user_args().has("--railbridge-break=bare")   # false: a rail deck is the bare slab again, no piers or parapets (tools/rail_bridge.gd must FAIL; item 364)
 var piers_clear := not OS.get_cmdline_user_args().has("--piers-break=lanes")   # false: piers stand where the look puts them, roads below or not (tools/piers.gd must FAIL)
 var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
 var fit_rails := true                # the bridge rule, B6 to B8: rails fitted, carried on, never missing (--tighten-make=unfit turns it off to show the finder fails)
@@ -432,6 +433,12 @@ func _build_rail(job: Dictionary, p: Dictionary) -> void:
 		dcs.shape = shape
 		dcs.set_meta("rail", p["name"])
 		decks.add_child(dcs)
+		# Item 364 (walaby, 2026-12-09: the branch over the east river "a thin dark strip lying on" the
+		# water): a rail deck stands on piers and has a parapet each side, as its look says.
+		if rail_bridges and look.get("deck_parapet") is Dictionary:
+			_rail_parapets(mesh, decks, st, half, depth, look["deck_parapet"], str(p["name"]))
+		if rail_bridges and look.get("piers") is Dictionary:
+			_rail_piers(p, look["piers"], half, depth, off, mesh, decks)
 	if p["cut"] and cut_walls:
 		var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
 		var crossings: Array = _crossings_over(rail[int(p["rail"])]["a"], rail[int(p["rail"])]["b"], off) if cross_gaps else []
@@ -447,6 +454,132 @@ func _build_rail(job: Dictionary, p: Dictionary) -> void:
 				wcs.shape = shape
 				wcs.set_meta("rail", p["name"])
 				walls.add_child(wcs)
+
+
+## Item 364: a rail deck's parapets, one each side on the slab's edge, `height` over the bed and
+## `thick` thick, their outer face carried down over the slab's side so the edge reads as a girder.
+## Solid: a shape in the deck's own body (outside the trains' sweep: the box's inside_width is the deck).
+func _rail_parapets(mesh: Dictionary, body: StaticBody3D, st: Array, half: float, depth: float, spec: Dictionary, line_name: String) -> void:
+	var h := float(spec.get("height", 1.0))
+	var thick := float(spec.get("thick", 0.35))
+	var col := Color.from_string(str(spec.get("color", "#6d6a63")), Color.GRAY)
+	var m0: Vector3 = st[0][0]
+	var m1: Vector3 = st[st.size() - 1][0]
+	var a0: Vector3 = st[0][1]
+	var a1: Vector3 = st[st.size() - 1][1]
+	var up := Vector3.UP * h
+	var down := Vector3.DOWN * depth
+	for s: float in [-1.0, 1.0]:
+		var in0: Vector3 = m0 + a0 * (half - thick) * s
+		var in1: Vector3 = m1 + a1 * (half - thick) * s
+		var out0: Vector3 = m0 + a0 * half * s
+		var out1: Vector3 = m1 + a1 * half * s
+		var side: Vector3 = a0 * s
+		_quad(mesh, in0, in1, in0 + up, in1 + up, col, -side)                   # its inner face, to the rails
+		_quad(mesh, out0 + down, out1 + down, out0 + up, out1 + up, col, side)  # its outer face, down over the slab
+		_quad(mesh, in0 + up, in1 + up, out0 + up, out1 + up, col, Vector3.UP)  # its top
+		var shape := ConvexPolygonShape3D.new()
+		var pts := PackedVector3Array()
+		for c: Vector3 in [in0, in1, out0, out1]:
+			pts.append(c - Vector3.UP * deck_lift)
+			pts.append(c - Vector3.UP * deck_lift + up)
+		shape.points = pts
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		cs.set_meta("rail", line_name)
+		cs.set_meta("parapet", true)
+		body.add_child(cs)
+
+
+## Item 364: a rail deck's piers, as its look's "piers" says (the same record a way's look has: every,
+## size, across, cap, color, min_height, clear, sink, shift). A bent stands every `every` metres along
+## the line, counted from the line's start, so each square stands the ones whose place falls in its
+## piece whichever builds them; moved along up to `shift` of `every` to keep `clear` of a road below,
+## left out where none fits or the deck is under `min_height` over the land there. Each column stands
+## on the land or the river's bed, sunk `sink` into it; solid, in the deck's own body.
+func _rail_piers(p: Dictionary, spec: Dictionary, half: float, depth: float, off: Vector3, mesh: Dictionary, body: StaticBody3D) -> void:
+	if lines == null or not lines.list.has(p["name"]):
+		return
+	var name := str(p["name"])
+	var line: Dictionary = lines.list[name]
+	var r: Dictionary = rail[int(p["rail"])]
+	var n: int = r["at"]
+	var dist: PackedFloat32Array = line["dist"]
+	var seg_len := dist[n + 1] - dist[n]
+	var d0: float = dist[n] + seg_len * float(p["t"][0])
+	var d1: float = dist[n] + seg_len * float(p["t"][1])
+	# The deck span this piece is in: a bent is never moved off it.
+	var lo := d0
+	var hi := d1
+	for span: Array in line["lie"]:
+		if span[0] == "deck" and n >= int(span[1]) and n < int(span[2]):
+			lo = dist[int(span[1])]
+			hi = dist[int(span[2])]
+	var every := maxf(4.0, float(spec.get("every", 24.0)))
+	var size: Array = spec.get("size", [1.4, 1.4]) if spec.get("size") is Array else [1.4, 1.4]
+	var hx := float(size[0]) * 0.5
+	var hz := float(size[1]) * 0.5
+	var across: Array = spec.get("across", [0.0]) if spec.get("across") is Array else [0.0]
+	var cap := float(spec.get("cap", 0.0))
+	var col := Color.from_string(str(spec.get("color", "#8f8c84")), Color.GRAY)
+	var min_h := float(spec.get("min_height", 2.5))
+	var clear := float(spec.get("clear", 1.0))
+	var sink := float(spec.get("sink", 1.5))
+	var reach := float(spec.get("shift", 0.4)) * every
+	var near: Dictionary = _carriageways_near(-1, p["line"], half)
+	var i := ceili(d0 / every)
+	while i * every < d1:
+		var nominal := i * every
+		i += 1
+		var tries: Array = [0.0]
+		var o := 2.0
+		while o <= reach + 0.001:
+			tries.append(o)
+			tries.append(-o)
+			o += 2.0
+		for shift: float in tries:
+			var d: float = nominal + shift
+			if d < lo + 2.0 or d > hi - 2.0:
+				continue
+			var at: Vector3 = lines.place_at(name, d)
+			var ahead: Vector3 = lines.place_at(name, minf(d + 1.0, line["length"])) - lines.place_at(name, maxf(d - 1.0, 0.0))
+			var dir := Vector2(ahead.x, ahead.z).normalized()
+			var side2 := Vector2(-dir.y, dir.x)
+			var c := Vector2(at.x, at.z)
+			var top: float = at.y + deck_lift - depth
+			var feet: Array = []
+			var ok := true
+			for f in across:
+				var m: Vector2 = c + side2 * float(f) * half
+				var low := INF
+				var high := -INF
+				for u: float in [-1.0, 0.0, 1.0]:
+					for v: float in [-1.0, 0.0, 1.0]:
+						var q: Vector2 = m + side2 * u * (hx + clear) + dir * v * (hz + clear)
+						var g: float = city.height(q.x, q.y)
+						low = minf(low, g)
+						high = maxf(high, g)
+						if piers_clear and in_carriageway(near, Vector3(q.x, g, q.y)):
+							ok = false
+				if top - high < min_h:
+					ok = false
+				if not ok:
+					break
+				feet.append([m, low])
+			if not ok:
+				continue
+			var side3 := Vector3(side2.x, 0.0, side2.y)
+			var along3 := Vector3(dir.x, 0.0, dir.y)
+			for foot: Array in feet:
+				var m: Vector2 = foot[0]
+				var bottom: float = foot[1] - sink
+				_pier_box(mesh, body, Vector3(m.x, 0.0, m.y) - off, side3, along3, hx, hz, bottom - off.y, top - off.y, col, false)
+				if keep_piers:
+					piers_made.append({"at": Vector3(m.x, city.height(m.x, m.y), m.y), "top": top, "bottom": bottom, "size": Vector2(hx * 2.0, hz * 2.0),
+						"side": side3, "along": along3, "own": -1, "name": name, "cap": cap > 0.0, "rail": true, "d": d})
+			if cap > 0.0:
+				_pier_box(mesh, body, Vector3(c.x, 0.0, c.y) - off, side3, along3, half, hz * 1.2, top - cap - off.y, top - off.y, col.darkened(0.08), true)
+			break
 
 
 # A place's key: the corner of the squares it sits on, a made key that is already there, or a new one.

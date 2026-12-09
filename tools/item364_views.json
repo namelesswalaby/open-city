@@ -1,0 +1,8 @@
+[
+  {"name": "rb_night_train", "from": [2060, 12.6, 305], "at": [2170, 4.0, 405], "abs_from": true, "abs_at": true, "hour": 2.8, "settle": 8.0},
+  {"name": "rb_night_shore", "from": [1992, 1.7, 446], "at": [2140, 3.0, 380], "abs_at": true, "hour": 2.8, "settle": 8.0},
+  {"name": "rb_night_above", "from": [2235, 28, 480], "at": [2135, 3.0, 375], "abs_from": true, "abs_at": true, "hour": 2.8, "settle": 8.0},
+  {"name": "rb_day_train", "from": [2060, 12.6, 305], "at": [2170, 4.0, 405], "abs_from": true, "abs_at": true, "hour": 14.0, "settle": 8.0},
+  {"name": "rb_day_shore", "from": [1992, 1.7, 446], "at": [2140, 3.0, 380], "abs_at": true, "hour": 14.0, "settle": 8.0},
+  {"name": "rb_day_above", "from": [2235, 28, 480], "at": [2135, 3.0, 375], "abs_from": true, "abs_at": true, "hour": 14.0, "settle": 8.0}
+]

@@ -62003,6 +62003,91 @@ tree or hedge piece, and the PC's next sections are measured by `squarecost` (at
 24 surfaces over rough). What is left of walaby's slow play is the windowed loader frame (heliframes over the north
 side at 95 m) and the bake made stale by every version. Each is an item of its own; neither is queued.
 
+## Windows 209 (2026-12-09 13:28): The Quarry Branch crosses the east river on a bridge, not a dark strip on the water (item 364)
+
+*Written by Claude, on the PC.*
+
+walaby, riding the train at night in 0.526 (x 2027, z 274, heading north-west), saw the line run across a wide water
+as a thin dark strip lying on it, with no deck, piers or rails standing up from the water.
+
+**What it was.** The map had the bridge. The Quarry Branch is on a deck from place 15 to place 52 (`lie` in
+`region.json`), and it crosses the east river at places 45 to 51: about 160 m over the water, the rails 4 to 6 m above it.
+Its near drawing was the fault. `core/ways.gd` `_build_rail` gave a railway deck only a slab, 1 m deep and dark grey
+(`#4a4a4c`), with 1.5 cm rails on it. It had no piers and no sides, although every road deck has had piers since item 18.
+From the bank, by day or night, that reads as a strip lying on the water: the first before picture below. The far view
+(`core/far_view.gd`) draws no railways at all. That did not cause this sighting, because walaby was about 150 m from the
+river, inside the near squares.
+
+**What changed**
+- `core/ways.gd`: a railway deck now stands on piers and has a parapet each side, both set by the line kind's look.
+  - `_rail_piers` stands a bent every `every` metres, counted from the line's start, so whichever square builds the
+    piece stands the same ones. A bent is two columns and a cap beam under the slab.
+  - Each column stands on the land or the river's bed, sunk into it. Columns keep clear of any road below: a bent moves
+    along, or is left out, as road piers do. None stands where the deck is too low over the land.
+  - Columns are solid shapes in the deck's own `WayDecks` body, so they add no bodies.
+  - `_rail_parapets` puts a 1 m wall on each edge of the slab, solid. Its outer face runs down over the slab's side, so
+    the edge reads as a girder.
+  - `--railbridge-break=bare` turns both off again.
+- `mods/base/lines/metro.json` `look`: the numbers, as data. `piers` (every 24 m, two 1.5 by 1.8 m columns at half the
+  deck's half width, a 0.8 m cap, concrete `#8f8c84`) and `deck_parapet` (1.0 m high, 0.35 m thick, `#7f7c75`), with a
+  `deck_about` explaining them. A kind without them keeps the bare slab. The Megacorp kind is unchanged.
+- `tools/rail_bridge.gd` (`--railbridge`), a new check in `tools/sweep.json` as `railbridge`, lane PC. It builds every
+  square where a railway piece lies over water and judges five things:
+  - `over`: every stretch over water is a deck;
+  - `piers`: a column stands in the water, and no span over the water is longer than 2.5 times `every`;
+  - `stands`: each column's foot is in the land or the bed, and its top is at the slab's underside to within 5 cm;
+  - `parapet`: there are two parapets over the water, both clear of the trains;
+  - `solid`: a ray across each column meets `WayDecks`.
+
+  It then lists every place a way or a line crosses water.
+- `core/main.gd`: one line, the `--railbridge` switch.
+- `tools/item364_views.json`: the picture spots. `docs/pictures/windows209/`: the pictures.
+
+**Verified** (headless; walaby's game had closed before the windowed runs, which were run with `--port=24601`)
+- `load`: PASS. 390 `DUMP` lines, exit 0.
+- `railbridge`: PASS. Over the water from 867 m to 1027 m along the branch: a deck, 6 bents (864 to 984 m), 10 columns
+  standing in the water, 18 parapet pieces whose inner faces are 3.85 m from the middle (the trains need 3.40), 16 columns
+  in the 4 squares built.
+- **It fails with the fault put back**: `check.py railbridge --break=railbridge` gives `RAILBRIDGE: FAIL (3)`:
+  - piers: no column standing in the water;
+  - piers: a span of 160 m with no bent;
+  - parapet: 0 parapet pieces.
+- `quarry_ride`: PASS (7 verdicts). Its `clear` verdict sweeps a train's box along both tracks of the branch, and it
+  meets nothing new.
+- `--piers` (the road piers check; not in the sweep), run directly: PASS. It also judged 8 of the branch's columns, in
+  the squares it shares with the ring road's deck, against the roads below them.
+- `lines`: FAIL, on `walls` (rays across the cut meet a train) and `mouth` (a `BuildingSolid` at a stair's mouth). It was
+  already red at Iteration 521 (`STATUS.md`), before this change. Neither verdict looks at a deck's piers or parapets.
+- **Pictures**, windowed, overcast, at 02:48 and at 14:00, from the train on the deck, from the north-west bank and from
+  above (`docs/pictures/windows209/rb_*.png`). There are two before pictures, from the bank with the fault put back
+  (`before_rb_*_shore.png`).
+  - Before, by day, it is exactly walaby's strip: a thin dark line lying across the water with nothing under it.
+  - After, by day and by night, the bents stand in the river under a deck with a pale girder edge.
+  - From the train, both parapets now run beside the tracks.
+  - At night over the water, the deck reads as a dark bridge against dark water. (The water in these pictures, overcast at
+    02:48, is dark navy, not the glowing blue of walaby's photo: that is item 365, untouched here.)
+
+**Every place a line or road crosses water** (the check's list, on `region.json`): **32 crossings. All 32 are on a deck,
+and none lies on the water with no deck.**
+- The motorways: the ring 5 times, `north_south` once, `east_west` 4 times.
+- The country roads: rows and columns across the rivers, 14 pieces.
+- The mill town's bridge, the lake road, and the west and north-west avenue bridges.
+- The Quarry Branch is the only line that crosses water. Every road deck already had piers through its look, so no other
+  crossing is a bare slab the way this one was. Nothing is left from this list for later items. (The list joins a road's
+  pieces crudely: one long bridge can show as two lines.)
+
+**Not verified**
+- How it looks on walaby's own machine, from a moving train, with the cinematic camera.
+- What a guest sees: the guest builds the same squares from the same code and data, but no guest run was made.
+- The Megacorp line, which has no piers in its look.
+
+**Backlog**
+- The far view draws no railways at all. Past the near squares, a line and its bridges vanish from the distance. That is
+  one item if wanted, not queued.
+- `--piers` reports 30 road deck stretches long enough for a bent that have none. Whether any of them is over water was not
+  looked at.
+- `lines` is still red, on `walls` and `mouth`, as before.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
