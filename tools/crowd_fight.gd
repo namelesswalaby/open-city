@@ -264,11 +264,12 @@ func _scene(label: String, victim: Node3D, at: Vector3, fill: bool) -> void:
 	await _wait(1.0)
 	var near := _near(victim, 14.0)
 	victim.health = 1000.0
+	var lines := _sight(near, victim)        # (in the frame of the blow: a train between then may be gone 0.6 s on, item 312)
 	combat.damage(victim, 5.0, 1, {"weapon": "base:fists"})
 	await _wait(0.6)
 	var t1 := _tally(near)
 	var missed: Array = []
-	print("CROWD %s: why the ones who did nothing did: %s" % [label, _why_not(near, victim, missed)])
+	print("CROWD %s: why the ones who did nothing did: %s" % [label, _why_not(near, victim, lines, missed)])
 	_say(missed.is_empty(), "%s: nobody within 14 m with a clear line from eye to chest did nothing at the punch (%d did)" % [label, missed.size()])
 	await _wait(9.0)
 	var calls := near.filter(func(p): return is_instance_valid(p) and p.called).size()
@@ -314,18 +315,28 @@ func _near(victim: Node3D, within: float) -> Array:
 
 ## For each one near who did nothing at a blow: how far, and what stands between (the line
 ## core/npc.gd _crowd_alarm looks along).
-func _why_not(people: Array, victim: Node3D, missed: Array) -> String:
-	var said: Array = []
+## Their lines of sight (as core/npc.gd _crowd_alarm draws them, at the moment it does): for
+## each one near, what the line from eye to chest meets first, {} for nothing.
+func _sight(people: Array, victim: Node3D) -> Dictionary:
 	var space := me.get_world_3d().direct_space_state
+	var out := {}
 	for p in people:
-		if not is_instance_valid(p) or not is_instance_valid(victim) or p.angry > 0.0 or p.scared > 0.0 or p.watching > 0.0:
+		if is_instance_valid(p) and is_instance_valid(victim):
+			out[p] = space.intersect_ray(PhysicsRayQueryParameters3D.create(p.global_position + Vector3.UP * 0.7, victim.global_position + Vector3.UP * 0.3, 1, [victim.get_rid(), p.get_rid()]))
+	return out
+
+
+func _why_not(people: Array, victim: Node3D, lines: Dictionary, missed: Array) -> String:
+	var said: Array = []
+	for p in people:
+		if not is_instance_valid(p) or not is_instance_valid(victim) or p.angry > 0.0 or p.scared > 0.0 or p.watching > 0.0 or not lines.has(p):
 			continue
-		var q := PhysicsRayQueryParameters3D.create(p.global_position + Vector3.UP * 0.7, victim.global_position + Vector3.UP * 0.3, 1, [victim.get_rid(), p.get_rid()])
-		var hit := space.intersect_ray(q)
-		if (hit.is_empty() or not (hit.collider is StaticBody3D)) and p.knocked <= 0.0:
+		var hit: Dictionary = lines[p]
+		var gone := not hit.is_empty() and not is_instance_valid(hit.get("collider"))
+		if (hit.is_empty() or not (hit.collider is StaticBody3D)) and not gone and p.knocked <= 0.0:
 			missed.append(p)
-		var what := "nothing between" if hit.is_empty() else "%s (%s)" % [hit.collider.name, hit.collider.get_class()]
-		said.append("%.1f m, %s, %.1f m above it" % [p.global_position.distance_to(victim.global_position), what, p.global_position.y - victim.global_position.y])
+		var what := "nothing between" if hit.is_empty() else ("something since gone" if gone else "%s (%s)" % [hit.collider.name, hit.collider.get_class()])
+		said.append("%.1f m, %s, %.1f m above it (%s, sees %.0f m%s%s%s%s)" % [p.global_position.distance_to(victim.global_position), what, p.global_position.y - victim.global_position.y, p.name, float(p._crowd.get("sees_blow", 0.0)), ", frozen" if p.freeze else "", ", aboard " + str(p.aboard) if p.aboard != "" else "", ", held" if p.holder != 0 else "", ", sitting" if p.sitting else ""])
 		if said.size() >= 6:
 			break
 	return "; ".join(said) if not said.is_empty() else "none"
@@ -446,4 +457,4 @@ func _say(ok: bool, what: String) -> void:
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, true, true).timeout      # (in physics time, as the countdowns it waits on: a slow frame drops physics steps, and an idle timer ran 0.5 s ahead of a runner's call, item 312)

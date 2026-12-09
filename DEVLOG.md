@@ -57595,6 +57595,49 @@ plots keep their cottages.
 **Backlog:** item 316 done. Owed from it: the pictures and frame times above, judged on this PC; then
 the house's look (its massing from the street) if the pictures say so.
 
+## Iteration 497 (2026-12-08 21:16): `crowd_fight` went red because the test looked late, not because the crowd was wrong (item 312)
+
+*Written by Claudia, on the Mac.*
+
+The sweep marked `crowd_fight` red at Windows 175 (40600cb). Nothing in `8cbe993..40600cb` caused it.
+The sweep's logs show the same check had already failed at 3c62821 and 851a931. A check that fails only
+sometimes, and two faults in the test explain every failure:
+
+- **The test drew its lines of sight 0.6 s after the punch.** The game draws them at the punch
+  (`core/npc.gd` `_crowd_alarm`). On the metro platform, a train counts as a wall: it is an
+  AnimatableBody3D, which is a kind of StaticBody3D. Someone across the track, hidden by a train when
+  the punch landed, rightly did nothing. 0.6 s later the train had moved, and the test's line met only
+  another person (`pedestrian22 (RigidBody3D)`, the 40600cb log). So the test called that person "seen
+  and did nothing". `tools/crowd_fight.gd` now draws the lines in the same frame as the blow
+  (`_sight`, just before `combat.damage`), and `_why_not` judges those lines. The "why" line now also
+  names the person, how far they see a blow, and whether they are frozen, aboard, held or sitting.
+- **The runner's call had 0.5 s to spare, measured on the wrong clock.** The test waited on idle-time
+  timers. The call counts down in `_physics_process`, and a slow frame (the map bakes while the test
+  runs) drops physics steps, so the timer ran ahead of the countdown. One run here, before this fix,
+  failed "8 s on, the one who ran ... has called (false, false)". The "3 calls in all" line just after it
+  passed, so the call went in, just late. `_wait` now counts physics time
+  (`create_timer(s, true, true)`).
+
+The game is unchanged: only `tools/crowd_fight.gd` changed.
+
+**Verified**
+- `load`: PASS. `crowd_fight`: 5 runs, 4 passed. The one failure was the runner's call, the second
+  fault above, on the code before the `_wait` fix. Both runs after both fixes passed (118 s each).
+- `--break=crowd_fight` (blind, nocall), run on the new code: FAIL, 14 verdicts. The same-frame sight
+  check still catches a blind crowd (6, 6 and 4 people did nothing at the pavement, the pub and the
+  platform).
+
+**Not verified**
+- Neither failure was reproduced after its fix. Both were rare: the sweep's logs held 4 failures (in
+  3 builds) in 16 runs. The sweep's runs from now on are the real test.
+- That dropped physics steps caused the late call is inferred from how the code works. No `STALL` line
+  shows it.
+- The pavement failure at 3c62821 left no "why" line saying what stood in the way. It may have been a
+  third cause; the new "why" line will name it if it happens again.
+
+**Backlog**
+- Item 312 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
