@@ -60326,6 +60326,52 @@ into four groups, by cause.
 - `hours_drunk` (4 of 90 drunk at the pub) and `homelife` (houseboat bed), red only sometimes.
 - The metro's spoken announcements, 32 files owed, need the Piper voice fetched where the studio runs.
 
+## Windows 198 (2026-12-09 07:28): a map item done section by section is started again after each section (item 358)
+
+*Written by Claude, on the PC.*
+
+Windows 196 did item 352 for its first section and left the item, as the map's rule now says, but the PC's
+watcher never starts an item twice with the same text ("started once and is still there"), so the next
+section waited for a hand. The watcher keeps that rule (it is what stops a finished-but-not-taken-out item
+running all night); instead the session that finishes a section now changes the item's line.
+
+**What changed** (tools only)
+
+- `tools/sections_done.py <item> <section> "Windows N"`: on NOW.md, appends `**Sections done:** <section>
+  (Windows N)` to that item's queue line, or adds `, <section> (Windows N)` to the list already there. The
+  changed text hashes to a new id, so the watcher starts the item again for the next section. It refuses
+  (exit 1) a section already in the list and an item not on a queue.
+- `tools/watch.ps1`: every builder session's prompt now ends with `$SectionsTail`, which says when and how to
+  run it, and that the item is taken out as usual once its last section is done. With
+  `OC_WATCH_SIMULATE`, `OC_WATCH_PROMPT_OUT` writes the session's prompt to a file, for checks.
+- New check `watchsections` (`tools/check_watch_sections.py`, in `tools/sweep.json`, lane PC; in
+  `CONTRIBUTING.md`). `tools/watch.sh` (the Mac's) is not changed: map items are the PC's.
+- Item 352 itself is not marked here: PC 1 has it in hand as this is written; its session marks its own
+  section when it finishes (the prompt now tells it how).
+
+**Verified**
+
+- `watchsections` PASS: six looks of the watcher at one fixture queue with a stand-in session. The map item
+  starts; unchanged, it does not start again; with one section marked it starts again, and its prompt names
+  `tools/sections_done.py`; unchanged again, no start; with a second section in the list it starts again;
+  unchanged, no start. Also, a section already listed is refused, and so is an item not on a queue.
+- It can fail: with `--break` (`sections_done.py` leaves the line as it was) six cases FAIL, the "started
+  again" ones among them, on "already started once". With the `$SectionsTail` line taken out of
+  `watch.ps1` by hand, just the prompt case FAILs.
+- No change to the old watcher checks: `check_watch_beat.py` PASS (10 cases), `watch_role.py selftest` PASS.
+
+**Not verified**
+
+- `python tools/check.py watchsections` could not run it here: the sweep entry's `python3` is the
+  Microsoft Store stand-in on this PC (as with every `python3` check here). The check was run straight with
+  `python`. The sweep on the Mac skips it (lane PC).
+- No real session has marked a section yet: the first real proof is item 352's next session.
+
+**Backlog**
+
+- Item 352's next section: its session runs `tools/sections_done.py 352 <section> "Windows N"` when it
+  finishes.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

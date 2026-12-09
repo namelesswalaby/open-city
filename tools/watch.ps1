@@ -71,6 +71,11 @@
 #   $env:OC_WATCH_SIMULATE=ok|fail|timeout|login   with -DryRun -Fixture only (tools/check_watch_beat.ps1):
 #                                       go through a queue session's path with a stand-in for claude
 #   $env:OC_WATCH_LIMIT_SECONDS         with OC_WATCH_SIMULATE: the session's time limit in seconds
+#   $env:OC_WATCH_PROMPT_OUT            with OC_WATCH_SIMULATE: write the session's prompt to this file (tools/check_watch_sections.py)
+#
+# A map item done one section at a time (item 358): the session that finishes a section and leaves the item runs
+# tools/sections_done.py, which adds "**Sections done:** <name> (Windows N)" to its line; the changed text is a new
+# item to the "started once" rule below, so it is started again for the next section. Its prompt says so ($SectionsTail).
 #
 # The pool (item 91, as tools/watch.sh): a slot whose own queue has nothing it may take takes the top
 # line of "## Pool" in NOW.md that the PC may take (marked "(pc)" or "(any)"; an unmarked line is the
@@ -122,6 +127,9 @@ $EmptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"   # git's empty tree: a 
 # session by Run-Session; the same words as PRIVACY_RULE in tools/watch.sh
 $PrivacyRule = 'Privacy: the repository is public, and every file you commit (NOW.md and DEVLOG.md included) and every commit message is published. Never write a folder path from this machine (no /Users/..., C:\Users\..., /Volumes/...; write paths from the project''s root, and say ''the scratchpad'' or ''$TMPDIR'' for temporary ones), a user or machine name, or walaby''s real name or mail address; he is ''walaby''. A picture you commit shows the game alone, never a desktop, a window title or a file browser. tools/hooks/pre-push refuses a push that holds one of these: then take it out of your unpushed commit and push again; never use --no-verify.'
 # a verifier's last line, which alone sets the flag on her report (tools/watch.sh, TAIL)
+# Item 358: a map item is done one section at a time (CLAUDE.md, the map's lane), and an item is never started twice
+# with the same text; so the session that finishes a section and leaves the item changes its line, and is told how.
+$SectionsTail = " A map item done section by section (tools/map_sections.json; CLAUDE.md, the map's lane): when you finish one section and the item applies to others not yet done, leave the item in the queue and, in the commit that finishes the section, run 'python tools/sections_done.py <item number> <section> ""Windows N""' on NOW.md: it adds the section to the item's '**Sections done:**' list, which changes the item's text, so the watcher starts it again for the next section (an item left with the same text is never started a second time). When the last section it applies to is done, take the item out as usual."
 $VerdictTail = " The LAST line of your final message, alone on its line and unformatted, must be exactly 'VERDICT: PASS' when the change holds, or 'VERDICT: FAIL: <what>' when a test it should pass fails (a failure already known and owned by another item is said in the report, not a FAIL of this change)."
 $script:Doing = "starting"
 $script:DoingSince = Get-Date
@@ -353,6 +361,7 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     # every session gets tools/window_guard.py as a PreToolUse hook, which refuses a windowed Godot run then.
     $Prompt = $Prompt + " Game windows (item 200): never open a game window while one that is not your own is open (walaby's game, a hosted game, another slot's test). A hook (tools/window_guard.py) refuses any Bash or PowerShell call that starts Godot without --headless while one is: it says 'WINDOW: refused'. Then run it --headless, or wait with 'python tools/godot_running.py gate --wait=300' and try once more; if it is still refused, log the windowed run as owed and say so in your report. Never get round the hook another way (a script, Start-Process, Python's subprocess)."
     [System.IO.File]::WriteAllText($inFile, $Prompt, (New-Object System.Text.UTF8Encoding($false)))
+    if ($Sim -and $env:OC_WATCH_PROMPT_OUT) { [System.IO.File]::WriteAllText($env:OC_WATCH_PROMPT_OUT, $Prompt, (New-Object System.Text.UTF8Encoding($false))) }   # a check reads what a session is told
     $budget = if ($env:OC_WATCH_BUDGET) { " --max-budget-usd $($env:OC_WATCH_BUDGET)" } else { "" }
     $allowed = ($tools | ForEach-Object { '"' + $_ + '"' }) -join " "
     $dir = if ($script:WorkDir) { $script:WorkDir } else { $RootDir }
@@ -656,7 +665,7 @@ function Step {
     if ($kind -eq "pool") { $intro = "You are $Who, started by tools/watch.ps1 because your own queue has nothing for you and the pool in NOW.md ('## Pool') had a line. The watcher has already claimed it for you: your line in 'In hand' is '$poolClaim'. Do not claim it again and take no other pool or queue item. $brief Pull first, then do that item only (CLAUDE.md, 'One dispatcher'), take your In hand line out in the commit that finishes it, and push." }
     $started = Get-Date
     $prompt = "$intro Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $minutes minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$beside The item: $text"
-    if ($role -eq "verifier") { $prompt += $VerdictTail }
+    if ($role -eq "verifier") { $prompt += $VerdictTail } else { $prompt += $SectionsTail }
     $rs = Run-Session $role $model $effort $minutes (Short $text 60) $prompt $claude
     $script:WorkDir = ""                        # slot 2's checkout stays for the next session; it is not removed
     $poolNote = ""

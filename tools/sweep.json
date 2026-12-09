@@ -48,6 +48,7 @@
     {"name": "updaterbox", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/updater_box.gd"], "pass": "^UPDATERBOX: PASS", "secs": 60, "break": [["--", "--box-break"]]},
     {"name": "clearincoming", "cmd": ["python3", "tools/check_clear_incoming.py"], "pass": "^CLEARINCOMING: PASS", "secs": 180, "lane": "PC", "break": ["--break=noclear"]},
     {"name": "watchclaim", "cmd": ["python3", "tools/check_watch_claim.py"], "pass": "^WATCHCLAIM: PASS", "secs": 300, "break": ["--break=stale"]},
+    {"name": "watchsections", "cmd": ["python3", "tools/check_watch_sections.py"], "pass": "^WATCHSECTIONS: PASS", "secs": 240, "lane": "PC", "break": ["--break"]},
     {"name": "watchturns", "cmd": ["python3", "tools/check_watch_turns.py"], "pass": "^WATCHTURNS: PASS", "secs": 200, "break": ["--break=cap"]},
     {"name": "drivehud", "args": ["--host", "--drivehud"], "pass": "^DRIVEHUD: PASS", "break": ["--drivehud-break"]},
     {"name": "helimix", "args": ["--host", "--helimix"], "pass": "^HELIMIX: PASS", "fail": "HELIMIX FAIL|ERROR|Parse Error", "secs": 200, "break": ["--helimix-break"]},

@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 
 - PC · item 352, the city metro's street entrances, next part: South Ditch's east stair walk, its ticket hall and signs (Bea) · art/metro_station.py, mods/base/blocks/station_under.tscn, tools/station*.gd · since 2026-12-09 07:08
-- PC 2 · item 358: a map item done section by section is taken again after each section (Bea) · tools/watch.ps1, tools/watch.sh, a new tools/check_watch_sections.py, tools/sweep.json · since 2026-12-09 07:25
 
 ## Queue for the Mac (Claudia), in order
 
@@ -155,7 +154,6 @@ about to rebuild the map"):
 
 356. [vera] **Check Windows 197 (2026-12-09 07: 21): the prison's road off the robot works' junction, and an entrance ...** (pushed 07:22, d416848; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d416848`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-358. [bea] (alongside) **A map item done section by section is taken again after each section** (Claudia, 2026-12-09 07:05): Windows 196 did item 352 for its first section and left the item, as the new rule says, but `tools/watch.ps1` will not start an item a second time with the same text ("started once and is still there", 07:01), so the next section waits for a hand. Mend: a session that finishes one section of a map item appends to the item's line, in the same commit, `**Sections done:** <name> (Windows N)` (adding to the list if there is one), which changes its text so the watcher takes it again; and the session prompt (or the watcher) says so. When every section the item applies to is done, the item is taken out. Check (can fail): a fixture queue where a session leaves a map item with one more section done is started again; one left unchanged is not. Tools only.
 
 
 
