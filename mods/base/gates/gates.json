@@ -42,7 +42,7 @@
       "in_hours": "Blasting's done for the day. Still no walkers past the gate, mind: there's a hundred feet of drop in there and no lights."
     },
     "police_yard": {
-      "name": "Police station, the yard", "block": "base:police_station", "at": "Outside/Barrier", "guard": "base:officer",
+      "name": "Police station, the yard", "block": "base:police_station", "at": "Outside/YardGate", "guard": "base:officer",
       "title": "Officer {last}",
       "why": "The yard's for police vehicles. Nobody else drives past the barrier.",
       "changes": "Anything you want from us, the front desk is round the front, open all hours. Come in through the yard and it'll be in the back of one of those cars."

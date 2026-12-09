@@ -63457,6 +63457,38 @@ them). They are other items. The yard guard may also be what turned `blockscene`
 
 **Backlog.** Unchanged.
 
+## Iteration 542 (2026-12-09 17:28): The police yard's guard stood inside the station and fell through the floor; now they stand at the yard gate (item 379)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep had `blockscene` red from Windows 210 (38fc5a3). Windows 210 did not cause it. As in
+Iteration 541, the cause is Iteration 527's yard guard (item 303), which landed in the same range. The check's part 6
+found an officer 22 m under the ground inside the police block (`FELL: base:officer at (301.6, -5.2, -1102.0)`, with the
+ground at 16.8). The gate named `Outside/Barrier` as the place to stand its guard. But `Barrier` is a spawn marker
+(`core/blocks/spawn.gd`): `core/block_scene.gd` turns it into a thing in the block's list and does not keep it as a node
+in the built square. So `anchor_in` in `mods/base/scripts/gates.gd` could not find it and used the square's root, which is
+the middle of the block, inside the station. A debug print showed this: anchor (300, 17.1, -1100), spot (301.6, 16.8,
+-1101.6). The guard was stood on the station's floor there and then fell out of the world. Two changes:
+- `mods/base/blocks/police_station.tscn`: a `Marker3D`, `Outside/YardGate`, between the two barriers at (31, 0, 21.5).
+  A plain node with no mesh is kept as a piece, so it is in the built square. It is a small edit in the PC's lane (a
+  block), made because the gate needs a node it can find. It adds no building and draws nothing.
+- `mods/base/gates/gates.json`: `police_yard` now names `Outside/YardGate`.
+- `tools/blockscene.gd`: the `FELL` note now gives where each fallen thing is and the ground's height there. That is
+  how this one was found.
+The game changed, so the version is 0.542.
+
+**Verified.** `blockscene` red twice at HEAD before the change (the same `FELL: base:officer` as the sweep), PASS after
+it. `load` PASS (389 `DUMP`, exit 0, so the guard is still put), `gates_words`, `gates_map` and `gates_py` PASS. The two
+red runs before the change show that the check can fail.
+
+**Not verified.** Where the guard stands now was not looked at in a picture. I did not check whether the guard falling
+through the station's floor is a separate fault of its own, on a floor the ray had just hit. With the guard outside it no
+longer shows. A gate that names a node its block lacks still falls back to the block's middle. I left that as it is,
+because the six other gates were not checked for it. Their nodes (`Buildings/Barrier1`, `Buildings/Gatehouse1`,
+`Road/Gates`) are buildings and pieces, which are kept.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

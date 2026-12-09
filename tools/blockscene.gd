@@ -191,7 +191,7 @@ func run(m: Node) -> void:
 			var id := str(e.get("def_id"))
 			counts[id] = int(counts.get(id, 0)) + 1
 			if e.global_position.y < city.height(e.global_position.x, e.global_position.z) - 0.5:
-				fallen.append(id)
+				fallen.append("%s at (%.1f, %.1f, %.1f), the ground %.1f" % [id, e.global_position.x, e.global_position.y, e.global_position.z, city.height(e.global_position.x, e.global_position.z)])
 	var wanted: Dictionary = {}
 	for e in block.get("entities", []):
 		wanted[str(e["id"])] = int(wanted.get(str(e["id"]), 0)) + 1

@@ -142,6 +142,10 @@ script = ExtResource("spawn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.45, 28)
 thing = "base:barrier"
 
+[node name="YardGate" type="Marker3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 21.5)
+metadata/_about = "Where the yard's guard stands, between the two barriers (mods/base/gates/gates.json, police_yard; mods/base/scripts/gates.gd). A spawn marker such as Barrier becomes a thing and is no node in the built block, so a gate cannot name one: it names this."
+
 [node name="Cone" type="Node3D" parent="Outside"]
 script = ExtResource("spawn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.3, 28)
