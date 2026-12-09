@@ -1,0 +1,80 @@
+{
+  "model": "bank_cash_trolley",
+  "file": "mods/base/models/bank_cash_trolley.glb",
+  "bytes": 145168,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 2760,
+  "size_m": [
+    1.47,
+    0.76,
+    1.1
+  ],
+  "roles": [
+    "band_paper",
+    "bronze",
+    "carpet",
+    "cash",
+    "concrete",
+    "dark",
+    "floor_dark",
+    "glass",
+    "gold",
+    "granite",
+    "green",
+    "leather",
+    "marble",
+    "neon_clock",
+    "neon_mark",
+    "neon_screen",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "plaster",
+    "rope",
+    "spandrel",
+    "steel",
+    "stone",
+    "tower_glass",
+    "tyre",
+    "vault",
+    "wood",
+    "yellow"
+  ],
+  "notes": "A cash trolley in Open City Bank's vault: a steel frame on castors, two shelves stacked with bricks of banknotes in paper bands. Zero on the ground at its middle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "bank_cash_trolley",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2724,
+      "roles": [
+        "steel",
+        "tyre",
+        "cash",
+        "band_paper"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}

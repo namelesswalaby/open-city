@@ -59251,6 +59251,100 @@ they just walk in circles on the same block". This carries on from the session c
 so, make the kerb wait cover a crossing begun before the bus came (or have the bus give way to someone already
 crossing).
 
+## Windows 191 (2026-12-09 03:21): Open City Bank, the building: a 1960s tower in the Towers by the Circle, walked into from the street down to the vault (item 324)
+
+*Written by Claude, on the PC.*
+
+Item 324 (walaby, 2026-12-08: "how about a bank, Open City bank?"). The Mac's books for the bank (Iteration 508, item 325) had no building. This is the building, with the nodes item 325 drives.
+
+**What changed**
+
+- **Where it is.** The lore puts "insurance companies, a bank, and Megacorp" in the Towers (`circle_towers`, 1963-84, `mods/base/lore/streets.json`). The bank takes one square of the Towers' south-east quarter by the Circle, `[-1, -4]`, with its middle at (-100, -400). It was a `base:towers` square. It faces north onto the avenue that runs east from the Circle (`PLAT` in `tools/make_region.py`: the letter `b`, turn 2). `region.json` changes in that one letter and the legend. No way moved.
+  - `tools/check_old_city.py` counts `base:bank` as one of the Towers in C2 and C3. That makes the check no looser: the quarter still has to hold towers on both squares.
+- **The mark** is made up and is the bank's own, not Megacorp's: a bottle-green lozenge with a gold rim and a gold keyhole.
+- **The building** (`art/bank.py`, new: five models, 26,284 triangles in all; `python art/build.py bank`). It is built in the code of the motorway era (`docs/building_codes.md`).
+  - **The tower:** a glass slab of 18 floors (48 x 16 m) with blank stone ends, to 76 m. On top is a plant room with the mark lit front and back. One office bay in four is lit at a low glow.
+  - **The podium:** 60 x 30 m, pale stone on a dark granite plinth. **OPEN CITY BANK** runs across its front in lit bronze letters 3 m tall, with the mark at each end.
+  - **The way in.** A flight of 20 steps (0.2 m each) climbs from the street to a landing at the hall's floor, 4 m up. At the top are a **revolving door** and a **side door** on each side.
+    - The revolving door's drum has solid curved sides, and its four wings are drawn only, so you walk straight through it.
+  - **The banking hall** is 56 x 12 m and 7 m tall, with a marble floor. It has:
+    - the **long counter** (36 m), with a glass screen, six **tellers' windows** (each with a slot, a numbered board, a till and a stool behind it) and bronze dividers;
+    - a **queue of brass posts and red ropes**;
+    - three **desks** with chairs, a **waiting bench** between two plants, and a writing table;
+    - a **clock** and the mark on the wall over the tellers;
+    - long lamps under the ceiling.
+  - **The manager's office** has a door from the hall, carpet, a desk and chair, cabinets, the office safe and the mark.
+  - **The staff door** east of the counter leads to the back: the tellers' side and an office of desks and cabinets. From there, **stairs go down** (20 steps) with rails round the well.
+  - **Below the hall** (floor 0, ceiling 3.7 m):
+    - **the dock room**, with a signing-in counter and a **roller shutter** in the side wall to **the loading bay**;
+    - **the vault**, 18 x 10 m, with a steel floor. Its east wall is 0.7 m of steel with a **round doorway**. **Safe-deposit boxes** cover its three other walls, 455 small doors with brass locks. A table stands in the middle.
+  - **Four cash machines** are set into the plinth's street front, two each side of the steps, with lit screens.
+  - **The round vault door** is its own model: a 2.9 m plug, 0.7 m thick, with bolts, a brass wheel and the hinge's barrel.
+  - **The other models:** a **bar gate** inside the doorway, **cash trolleys** (bricks of banknotes in paper bands on two shelves), and **the armoured van** (bottle green, a gold band, the mark, slit windows, steel rear doors). The van is parked backed up to the shutter.
+- **The block** (`tools/make_bank.py`, new; it writes `mods/base/blocks/bank.tscn`). It holds the tower (walk-in, lit roles), the lights (hall, office, back, vault, dock, canopy, bay), lamp posts, benches and bins. It also holds the **named nodes for item 325**:
+  - `VaultDoor` and `VaultGate`: each is the hinge, with its model as a child. **Both are placed open**, so the vault can be walked into today. `metadata/shut` is the hinge's transform when shut, and `metadata/open_deg` is the turn about y from shut to open (the door turns -100°, out into the dock; the gate +90°, into the vault).
+  - `Tills/Till1..6`, on each till behind the counter.
+  - `Cash/CashTrolley1..4`: each one a model node, to hide or free when it is taken.
+  - `VanBay`: its -Z points to the shutter. `VanBay/Van` is the parked van, there until the Mac's van takes its place.
+  - `CashMachines/CashMachine1..4`: where a body stands, facing the machine.
+  - `GuardPost`, `Manager` and `Counter`, for items 318 and 319's people.
+- `core/main.gd` (small, in the Mac's lane): the `--bankwalk` switch starts the walk check.
+
+**Checks**
+
+- **`bank_scene`, new** (`python tools/make_bank.py --check`, PC lane). It checks every named node, the hinges' metadata, the five models built and imported, the door's swing clear of the stairs and off its doorway, and that the map holds `base:bank` once. Result: `BANKSCENE: PASS (the scene's 49 nodes, 5 models, the map's square)`.
+  - I first named it `bank`. That name is already the Mac's (`tools/bank.gd`, Iteration 508), so I renamed it.
+  - Each break fails with its own line: `--break=vault`, `=till`, `=cash`, `=bay`, `=map`, `=door`.
+- **`bankwalk`, new** (`tools/bank_walk.gd`, `-- --host --bankwalk`, about 30 s). It stands the whole block scene alone and checks:
+  - W1: the nodes are there;
+  - W2: nine solids, and the roof at 11.60 m;
+  - W3: the revolving door, both side doors, the staff and manager's doors, the shutter and the vault's doorway are open, and putting the door to `shut` closes the doorway;
+  - W4: the front steps and the stairs both run 0.00 to 4.00 m, with the highest step 0.20 m and none under 2 m of headroom;
+  - W5: a capsule walks from the landing through the revolving door to the counter, and from the stairs' foot through the vault door and gate to the trolleys.
+  - Result: `BANKWALK: PASS`.
+  - **Shown to fail:** `--bankwalk-break=shut` fails W3 (the doorway closed) and W5 (blocked at x 19.75). `=fat` fails both walks.
+  - **It failed twice before passing, and each failure was the check's fault:**
+    - W4's ray over the stairs began over the hall's slab, so it read a 4 m step. It now starts inside the stairwell.
+    - The vault walk cut the corner of the stairs' side wall. It now goes round it.
+- **The load check:** `load` PASS (389 `DUMP` lines, exit 0), run after the last script change.
+- Also passed: `blockscene`, `megacorp`, `oldcity`, `layout` (141 checks) and `check_block_dress`. The python ones were run directly as `python`, because `python3` is not on this PC.
+- `contributing`: the two new checks and the pictures have their rows, so its R2 no longer names them. The check stays red for 189 other lines, `prison`'s and the Mac's `bank` among them, which were red before this.
+
+**Pictures** (windowed, Direct3D 12, the game alone, on the region map, `tools/bank_views.json`), in `docs/pictures/windows191/`:
+
+- `b01_bank_from_the_avenue` and `b08_..._at_night`
+- `b02_bank_from_the_air` and `b09_..._at_night`
+- `b03_the_banking_hall` and `b10_..._at_night`
+- `b04_the_vault_from_the_dock` (the round door open, the gate, the boxes)
+- `b05_inside_the_vault` (boxes on every wall, the trolleys of cash)
+- `b06_the_loading_bay` (the van backed up)
+- `b07_the_managers_office`
+- `b11_the_stairs_down_to_the_vault`
+
+The first run showed the inside of a staircase in b04: I had moved the stairs and the shutter in the script and not rebuilt the model. It was rebuilt and every picture taken again.
+
+Judged here:
+
+- The vault is the best of it. The round door standing open on its barrel, the gate behind it and walls of boxes read as a bank vault at once.
+- The front reads as a 60s bank from the avenue: the name across the podium, the steps, and the slab over it. At night the letters and the marks carry it.
+- **Short of the brief:**
+  - The hall is bare for its size. Its back wall is plain plaster, and from inside the front glass is dark.
+  - The side doors' open leaves read as dark slabs.
+  - No guard, tellers or customers stand in it. Those are the people items' (318, 319); `GuardPost` and the tills are where they go.
+  - The tower's lit windows are a regular pattern.
+  - The stairwell is dim from above.
+  - The shutter is drawn rolled up, with no leaf to lower.
+
+**Not done, or not verified**
+
+- **Nothing moves yet.** The vault door, the gate, the tills, the cash and the van are nodes for the Mac's item 325 to drive. The door and gate stand open until then.
+- **The vault is under the raised hall, not under the ground.** The land is one surface, and a basement would need a hole cut in it, like the metro's. The hall is 4 m up the front steps instead, so the vault is still "down the stairs".
+- **Stairs climbed by the game's own body:** W4 measures the steps, and the walking capsule in W5 stays on one floor each time. I did not walk the steps or the stairs by hand, or with the player's body.
+- **The hours keeper** (`core/hours_keeper.gd`) reads walk-in buildings. Whether it now shuts the bank by some trade's hours was not looked at. That is the Mac's.
+- Not run: a guest's view, and the cost in frames downtown. The tower is 22,236 triangles. The sweep runs the rest.
+
+**Backlog:** item 324 done. Next for the bank, in my lane: dress the hall (panelled back wall, lit glass, a lowerable shutter leaf, varied lit windows). In the Mac's: item 325 drives the nodes (the time lock on `VaultDoor`, the tills, the cash, the van into `VanBay`, the cash machines as offers), and items 318 and 319 people the hall.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

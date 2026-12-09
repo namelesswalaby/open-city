@@ -1,0 +1,80 @@
+{
+  "model": "bank_vault_door",
+  "file": "mods/base/models/bank_vault_door.glb",
+  "bytes": 24992,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.02,
+  "triangles": 424,
+  "size_m": [
+    3.0,
+    1.035,
+    2.9
+  ],
+  "roles": [
+    "band_paper",
+    "bronze",
+    "carpet",
+    "cash",
+    "concrete",
+    "dark",
+    "floor_dark",
+    "glass",
+    "gold",
+    "granite",
+    "green",
+    "leather",
+    "marble",
+    "neon_clock",
+    "neon_mark",
+    "neon_screen",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "plaster",
+    "rope",
+    "spandrel",
+    "steel",
+    "stone",
+    "tower_glass",
+    "tyre",
+    "vault",
+    "wood",
+    "yellow"
+  ],
+  "notes": "Open City Bank's vault door: a round steel plug 2.9 m across and 0.7 m thick, a ring of bolts and a brass wheel on its face (+z), the hinge's barrel at its zero; the leaf along +x. The scene's VaultDoor node is its hinge and turns it.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "bank_vault_door",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 320,
+      "roles": [
+        "vault",
+        "steel",
+        "gold",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 104,
+      "roles": [
+        "vault"
+      ]
+    }
+  ]
+}

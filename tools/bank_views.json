@@ -1,0 +1,13 @@
+[
+  {"name": "b01_bank_from_the_avenue", "from": [-114, 1.7, -458], "at": [-100, 9, -412], "hour": 11.0, "settle": 10.0},
+  {"name": "b02_bank_from_the_air", "from": [-170, 95, -540], "at": [-100, 25, -400], "hour": 11.0, "settle": 8.0},
+  {"name": "b03_the_banking_hall", "from": [-115, 5.7, -414.5], "at": [-94, 5.2, -403], "hour": 11.0, "settle": 6.0},
+  {"name": "b04_the_vault_from_the_dock", "from": [-123, 1.7, -390], "at": [-106, 1.3, -391], "hour": 11.0, "settle": 6.0},
+  {"name": "b05_inside_the_vault", "from": [-116.5, 1.7, -393.8], "at": [-102, 1.1, -388], "hour": 11.0, "settle": 5.0},
+  {"name": "b06_the_loading_bay", "from": [-141, 3, -410], "at": [-130, 1.5, -397], "hour": 11.0, "settle": 5.0},
+  {"name": "b07_the_managers_office", "from": [-79.5, 5.7, -402.5], "at": [-76, 5, -393], "hour": 11.0, "settle": 5.0},
+  {"name": "b08_bank_from_the_avenue_at_night", "from": [-114, 1.7, -458], "at": [-100, 9, -412], "hour": 22.0, "settle": 8.0},
+  {"name": "b09_bank_from_the_air_at_night", "from": [-170, 95, -540], "at": [-100, 25, -400], "hour": 22.0, "settle": 6.0},
+  {"name": "b10_the_banking_hall_at_night", "from": [-115, 5.7, -414.5], "at": [-94, 5.2, -403], "hour": 22.0, "settle": 5.0},
+  {"name": "b11_the_stairs_down_to_the_vault", "from": [-127.2, 5.7, -396.0], "at": [-127.2, 0.8, -388.5], "hour": 11.0, "settle": 4.0}
+]

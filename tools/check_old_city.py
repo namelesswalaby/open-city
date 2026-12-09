@@ -9,7 +9,7 @@ tools/make_old_city.py. Prints one line a verdict and ends OLDCITY: PASS or OLDC
       mods/base/models/ and imported (its .import beside it), and each has a height for the far view;
   C2  the Circle (mods/base/lore/city.md, "The Fronts", "The Towers"): of its four quarters (the two
       squares next to the circle's greens on each corner), two are the stone fronts on both their
-      squares, and the other two hold the towers (base:towers or base:megacorp_tower) on both;
+      squares, and the other two hold the towers (base:towers, base:megacorp_tower or base:bank) on both;
   C3  towers stand only there: no base:towers anywhere else inside the Plat;
   C4  Statehouse Square, Clerks' Rows and Ditch Walk are drawn: at least four squares of halls, four
       of rows, three of the Walk; the Quarter (the Plat's west half, west of the circle) holds no
@@ -32,7 +32,7 @@ MODELS = os.path.join(ROOT, "mods", "base", "models")
 SCENES = ("circle_fronts", "statehouse_square", "clerks_rows", "ditch_walk")
 PLAT = (-7, -9, 10)             # the Plat's first square (i, j) and its size, as PLAT in tools/make_region.py
 GREENS = ("base:circle_green", "base:circle_monument")
-TOWERS = ("base:towers", "base:megacorp_tower")
+TOWERS = ("base:towers", "base:megacorp_tower", "base:bank")      # Open City Bank is one of the Towers (item 324)
 
 brk = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 fails = 0

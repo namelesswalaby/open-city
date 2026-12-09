@@ -1,0 +1,78 @@
+{
+  "model": "bank_vault_gate",
+  "file": "mods/base/models/bank_vault_gate.glb",
+  "bytes": 13256,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.02,
+  "triangles": 204,
+  "size_m": [
+    2.2,
+    0.18,
+    2.6
+  ],
+  "roles": [
+    "band_paper",
+    "bronze",
+    "carpet",
+    "cash",
+    "concrete",
+    "dark",
+    "floor_dark",
+    "glass",
+    "gold",
+    "granite",
+    "green",
+    "leather",
+    "marble",
+    "neon_clock",
+    "neon_mark",
+    "neon_screen",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "plaster",
+    "rope",
+    "spandrel",
+    "steel",
+    "stone",
+    "tower_glass",
+    "tyre",
+    "vault",
+    "wood",
+    "yellow"
+  ],
+  "notes": "Open City Bank's vault gate: steel bars on a frame, 2.2 x 2.6 m, its zero at the hinge, the leaf along +x. The scene's VaultGate node turns it.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "bank_vault_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 192,
+      "roles": [
+        "steel",
+        "gold"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}

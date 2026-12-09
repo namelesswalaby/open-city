@@ -404,7 +404,7 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
         "kK.FMMF.TT",
         "SkF.OF.FTS",       # F: the Circle's stone fronts, on its two listed quarters, north-east and south-west, and a block down each avenue (item 277)
         "kqqc..FMST",       # c: the Megacorp tower, by the circle (item 271); q: Statehouse Square's stone halls (item 277)
-        "kqqF..OMST",       # the towers keep only the two quarters the lore gives them: north-west (Megacorp's) and south-east
+        "kqqF..bMST",       # the towers keep only the two quarters the lore gives them: north-west (Megacorp's) and south-east; b: Open City Bank (item 324)
         "DCF.FO.FAT",
         "TT.FMMB.ET",
         "G.TSPPST.I",
@@ -413,11 +413,11 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
     "legend": {"T": "base:terrace", "S": "base:shops", "M": "base:offices", "O": "base:towers", "G": "base:warehouses",
                "I": "base:works", "P": "base:park", "B": "base:block_one", "D": "base:depot", "C": "base:town_hall",
                "K": "base:police_station", "A": "base:hospital", "E": "base:fire_station", "L": "base:school",
-               "J": "base:filling_station", "c": "base:megacorp_tower",
+               "J": "base:filling_station", "c": "base:megacorp_tower", "b": "base:bank",
                # the old city in its quarry stone (item 277; tools/make_old_city.py, art/old_city.py)
                "F": "base:circle_fronts", "q": "base:statehouse_square", "k": "base:clerks_rows", "h": "base:ditch_walk"},
     "seed": 11,                                 # one draw of randrange(4) a listed square, rows north to south
-    "turns": {(-6, -7): 3, (-6, -3): 3, (1, -3): 1, (1, -2): 0, (-3, 0): 2, (2, -8): 3},     # K, C, A, E, L, J: set after the draws
+    "turns": {(-6, -7): 3, (-6, -3): 3, (1, -3): 1, (1, -2): 0, (-3, 0): 2, (2, -8): 3, (-1, -4): 2},     # K, C, A, E, L, J, b (the bank faces the avenue off the Circle, north): set after the draws
     "main_roads": [
         {"run": [[-7, -9], [3, -9], [3, 1], [-7, 1], [-7, -9]], "speed": 12},       # the edge: the corner squares are not listed
         {"run": [[-2, -9], [-2, -5]], "speed": 11}, {"run": [[-2, -3], [-2, 1]], "speed": 11},

@@ -1,0 +1,102 @@
+{
+  "model": "bank_tower",
+  "file": "mods/base/models/bank_tower.glb",
+  "bytes": 1220740,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.35,
+  "triangles": 22236,
+  "size_m": [
+    61.0,
+    38.5,
+    82.488
+  ],
+  "roles": [
+    "band_paper",
+    "bronze",
+    "carpet",
+    "cash",
+    "concrete",
+    "dark",
+    "floor_dark",
+    "glass",
+    "gold",
+    "granite",
+    "green",
+    "leather",
+    "marble",
+    "neon_clock",
+    "neon_mark",
+    "neon_screen",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "plaster",
+    "rope",
+    "spandrel",
+    "steel",
+    "stone",
+    "tower_glass",
+    "tyre",
+    "vault",
+    "wood",
+    "yellow"
+  ],
+  "notes": "Open City Bank: a glass slab of 18 floors with stone ends (to 76 m, a plant room to 82 with the bank's mark lit) over a stone podium 60 x 30 m on a granite plinth, OPEN CITY BANK in big lit letters across its front. Walked in: steps to a revolving door and two side doors, the banking hall 4 m up (the counter with glass screens and six tellers' windows, a queue of rope posts, desks, a bench, a clock), the manager's office, a staff door to the back, stairs down to the dock room (its shutter to the loading bay on the east side) and the vault (a round doorway, safe-deposit boxes on three walls). Four cash machines in the plinth's front. Zero on the ground at the block's middle; the front at z +16.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "bank_tower",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 20448,
+      "roles": [
+        "floor_dark",
+        "granite",
+        "steel",
+        "yellow",
+        "concrete",
+        "marble",
+        "plaster",
+        "vault",
+        "gold",
+        "neon_clock",
+        "stone",
+        "glass",
+        "bronze",
+        "neon_word",
+        "green",
+        "neon_mark",
+        "neon_screen",
+        "dark",
+        "wood",
+        "leather",
+        "paper",
+        "rope",
+        "carpet",
+        "tower_glass",
+        "spandrel",
+        "neon_window"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1788,
+      "roles": [
+        "floor_dark"
+      ]
+    }
+  ]
+}

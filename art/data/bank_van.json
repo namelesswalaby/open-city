@@ -1,0 +1,82 @@
+{
+  "model": "bank_van",
+  "file": "mods/base/models/bank_van.glb",
+  "bytes": 40856,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 660,
+  "size_m": [
+    2.626,
+    6.96,
+    2.6
+  ],
+  "roles": [
+    "band_paper",
+    "bronze",
+    "carpet",
+    "cash",
+    "concrete",
+    "dark",
+    "floor_dark",
+    "glass",
+    "gold",
+    "granite",
+    "green",
+    "leather",
+    "marble",
+    "neon_clock",
+    "neon_mark",
+    "neon_screen",
+    "neon_window",
+    "neon_word",
+    "paper",
+    "plaster",
+    "rope",
+    "spandrel",
+    "steel",
+    "stone",
+    "tower_glass",
+    "tyre",
+    "vault",
+    "wood",
+    "yellow"
+  ],
+  "notes": "Open City Bank's armoured van, parked: 7 m along z (its cab to +Z), bottle green with a gold band and the mark on its sides, slit windows, steel rear doors. It stands; it is not driven.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "bank_van",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 636,
+      "roles": [
+        "green",
+        "glass",
+        "gold",
+        "dark",
+        "tyre",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "green"
+      ]
+    }
+  ]
+}
