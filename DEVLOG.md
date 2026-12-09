@@ -57699,6 +57699,28 @@ What changed (`core/lag_recorder.gd`, `mods/base/ui/lag.json`):
 - Item 334 done. Once walaby has played on 0.498, his next "Copy lag report" should show the evening,
   and its first line should give his PC's cap.
 
+## Iteration 499 (2026-12-08 21:29): the city is Port Accord, "the AC", and its courts are run by AI (item 328)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08, of the city's first name: "I hate that name. lets work on that"; then "port accord and people call it the AC. but if we do that we need to build an actual port in the area of yards station like I said before." And of the courts: "if anyone asks about courts, well in this universe the courts are now all handled by AI and everything in public is recorded 24/7 so convictions are swift, effective, and accurate."
+
+**What changed**
+- `mods/base/lore/city.json`: `city.name` "Port Accord", `people_say` "the AC". The story gains the name's reason: the Accord of 1831 that settled which town got the capital, and "Port" for the river docks the Dock Board built at the Staithes (1870 to 1900), which item 329 makes a working port again. A new `city.now`, lines about the city today: its courts are run by AI and every public place is recorded day and night, so a conviction is swift and sure; why the game has no trial and the police need only catch you; and a line the radio, a poster or a person may say. The top-level `now` stays the year (2020), which `tools/check_streets.py` reads.
+- `mods/base/lore/city.md`: the new name in its title and opening, a paragraph on the Accord and the port under the Plat, and "The AC today: the courts".
+- `mods/base/lore/streets.json`, `docs/building_codes.md`: the name; the college and the racing club are "Port Accord State College" and "the Port Accord Racing Club". `mods/base/lore/README.md` gives `city.now` in the form. Ids are as they were.
+- New check `city_name` (`tools/check_city_name.py`, in `tools/sweep.json`): every text file under `mods/`, `core/` and `docs/` is read, and the check fails on the old name or its short form; it also wants the new name, short name and the courts line in `city.json`. The DEVLOG is not read: past entries keep the old name.
+
+**Verified**
+- `city_name` FAIL on the old files (15 found), PASS after; `--break=city_name` turns it red.
+- Load check PASS (389 `DUMP` lines, exit 0); `lore` PASS; `streets` PASS; `tools/check_lines.py` PASS with its lore verdict `ok` (2 lines, 0 failed).
+- The first load and lore runs failed with "Couldn't create an ENet host": another session's test held port 24611 at the time. Rerun once it had gone, both passed; the change touches no networking.
+
+**Not verified**
+- Nothing in the game shows the city's own name yet (the cards are districts' and towns'), so the new name is not seen on screen; no radio story says the change yet (the next one may, on air).
+
+**Backlog**: unchanged, but for item 328 done; item 329 (a working port at the Staithes, by Yards station) is the map's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

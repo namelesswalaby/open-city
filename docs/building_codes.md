@@ -8,7 +8,7 @@ in. so we kind of need a mix of things that meet and other things that might be 
 neighborhoods that are exempt or allowed modifications. this is why I wanted to develop the local
 history first because it would inform how people built houses and businesses."
 
-The inputs: Fenmoot's six eras (`mods/base/lore/city.json`, Windows 57), its 47 neighbourhoods street
+The inputs: Port Accord's six eras (`mods/base/lore/city.json`, Windows 57), its 47 neighbourhoods street
 by street (`mods/base/lore/streets.json`, Windows 156), the districts (`mods/base/districts/`), the
 growth edges of 1905 and 1950 and the fringe sites (`art/map/layout.json`), and the blocks there are
 today (`mods/base/blocks/`). The fill of the new city (Windows 57, Part 9, step 7) waits for this.
@@ -178,7 +178,7 @@ Fairways are older than it.
   of a later neighbourhood, as Kiln Court is of Eastfield, the Towers of the Circle), or it **alters
   it within an exemption** (section 5's forms: split into flats, turned to another use, the front
   only). A rebuilt square is a new year and a new code; it may still keep one named older building.
-- **Rebuilding is said by the lore, never invented by the fill.** Every rebuilding in Fenmoot is a
+- **Rebuilding is said by the lore, never invented by the fill.** Every rebuilding in Port Accord is a
   neighbourhood of its own in `streets.json` (the Towers, Kiln Court, Under the Trestle, Fenceside,
   Bank Foot, the Fairways, Lakegate Cross). The fill does not tear down a square that no
   neighbourhood says was torn down.
@@ -209,7 +209,7 @@ nothing about it; Part 4's rule 6):
    a legend of letters to ids, rows), so a tool or the game reads either the same way.
 3. **Year.** Each square's year is inside its neighbourhood's `built` years: the earliest at the
    squares nearest what the neighbourhood began from (its `by`, else the district's place), the
-   latest at its far edge, so a neighbourhood grows outward as Fenmoot did. Written as `"built"` in
+   latest at its far edge, so a neighbourhood grows outward as Port Accord did. Written as `"built"` in
    the map, one year a square (a list of rows of numbers, as `"heights"` is). **The year chooses
    the code** by the eras' years.
 
@@ -432,4 +432,4 @@ The bar's cities read as lived in because their districts differ at a glance. No
 why an old building stands among new ones; their corner shops and odd old houses are set dressing.
 This gives each such building a dated reason that a player can find (a plaque, a sign, a story) and
 keeps the variety from being a dice roll. On paper only: nothing here is on the map until items 1,
-2, 5 and 14 have landed, and until then Fenmoot's blocks are today's handful, repeated.
+2, 5 and 14 have landed, and until then Port Accord's blocks are today's handful, repeated.

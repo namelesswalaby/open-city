@@ -1,5 +1,5 @@
 {
-  "_about": "Fenmoot street by street: the neighbourhoods inside each district, village and town of city.json, in the order they were built, with who built each, what it tore down, what survives in it from earlier times and why, its civic places, where its shops are, and its oddities. \"adds\": true, so the game reads it into city.json's lore (core/lore.gd, added()); a tool reads city.json and then this file. A mod adds a neighbourhood with a file of the same form. Every name is made up for Open City. Nothing in the game reads the neighbourhoods yet: the building codes (docs/building_codes.md, to come) and the map's fill do. The form is in README.md, 'Neighbourhoods'.",
+  "_about": "Port Accord street by street: the neighbourhoods inside each district, village and town of city.json, in the order they were built, with who built each, what it tore down, what survives in it from earlier times and why, its civic places, where its shops are, and its oddities. \"adds\": true, so the game reads it into city.json's lore (core/lore.gd, added()); a tool reads city.json and then this file. A mod adds a neighbourhood with a file of the same form. Every name is made up for Open City. Nothing in the game reads the neighbourhoods yet: the building codes (docs/building_codes.md, to come) and the map's fill do. The form is in README.md, 'Neighbourhoods'.",
   "map": "base:region",
   "adds": true,
 
@@ -241,7 +241,7 @@
       "story": "The end of the north line. The company built a football ground in a field to give people a reason to ride that far, and the houses filled in behind it." },
 
     { "id": "the_halls", "name": "the Halls", "in": "college", "side": "middle", "by": [],
-      "built": [1927, 1939], "era": "streetcar", "builder": { "kind": "institution", "name": "Fenmoot State College" }, "plan": "grounds",
+      "built": [1927, 1939], "era": "streetcar", "builder": { "kind": "institution", "name": "Port Accord State College" }, "plan": "grounds",
       "homes": "brick-and-stone halls of three to four floors round quadrangles, behind railings",
       "tore_down": "Hallow Farm",
       "survives": [
@@ -299,7 +299,7 @@
       "story": "The Collar was put on the Sedge levee in 1977. It took the street that faced the river and the river with it; the lots under the bank were never rebuilt." },
 
     { "id": "the_course", "name": "the Course", "in": "race_oval", "side": "middle", "by": [],
-      "built": [1929, 1934], "era": "streetcar", "builder": { "kind": "club", "name": "the Fenmoot Racing Club" }, "plan": "grounds",
+      "built": [1929, 1934], "era": "streetcar", "builder": { "kind": "club", "name": "the Port Accord Racing Club" }, "plan": "grounds",
       "homes": "the oval, a board grandstand, stables, ticket huts; gravel lanes",
       "tore_down": "nothing: river meadow",
       "survives": [ { "what": "the grandstand", "from": "streetcar", "as": "as_built", "why": "Board, repainted every spring, older than the fire rules that would forbid it." } ],

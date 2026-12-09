@@ -24,6 +24,7 @@
     {"name": "playinfo", "args": ["--host", "--playinfo"], "pass": "^PLAYINFO: PASS", "secs": 200, "break": ["--playinfo-break=off", "--playinfo-break=pos"]},
     {"name": "playinfo_guest", "args": ["--host", "--map=base:region"], "guest": ["--map=base:region", "--playinfo"], "pass": "^PLAYINFO: PASS", "secs": 240},
     {"name": "model_holes", "cmd": ["python3", "tools/model_holes.py"], "pass": "^MODEL_HOLES: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},
+    {"name": "city_name", "cmd": ["python3", "tools/check_city_name.py"], "pass": "^CITY_NAME: PASS", "secs": 30, "break": ["--break"]},
     {"name": "lag_report_py", "cmd": ["python3", "tools/lag_report.py", "--self-test"], "pass": "^LAG_REPORT: PASS", "secs": 30, "break_env": {"OC_LAG_REPORT_BREAK": "1"}},
     {"name": "play_pass", "cmd": ["python3", "tools/play_pass.py", "--self-test"], "pass": "^PLAY_PASS: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},
     {"name": "playlog_py", "cmd": ["python3", "tools/playlog.py", "--self-test"], "pass": "^PLAYLOG: PASS", "secs": 30, "break_env": {"OC_PLAYLOG_BREAK": "1"}},

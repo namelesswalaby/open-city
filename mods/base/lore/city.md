@@ -1,6 +1,8 @@
-# Fenmoot: how the city came to look the way it does
+# Port Accord: how the city came to look the way it does
 
 *The story in `city.json`, as a page. Every name is made up for Open City. The year is 2020.*
+
+The city is **Port Accord**, and everybody calls it **the AC**.
 
 ## The Four Towns (1795 to 1830)
 
@@ -18,6 +20,11 @@ flat, dried it, and drew a town on it: a circle, four avenues to the corners, st
 compass. That square is still called **the Plat**. Each road to a town left it by a plank
 bridge at a corner, and at each bridge stood a toll bar: **Highway Bar**, **Lake Bar**,
 **Quarry Bar** and **Drovers' Bar**. The bars are gone. The names are on the junctions.
+
+The quarrel took years, and the agreement that ended it, signed in 1831, was called the
+Accord; the new capital was named for it. **Port** came later, with the river docks the Dock
+Board built at **the Staithes** between 1870 and 1900 (see the Yards, below). The name has
+outlived the docks' best years, and people shorten it anyway: **the AC**.
 
 ## The Railway Years (1856 to 1905)
 
@@ -90,6 +97,15 @@ houses still run out along the four old roads, a few lots deep, and the land bet
 is still farmed.
 
 People say they live *inside the Collar* or *out past it*, and mean more by it than a road.
+
+## The AC today: the courts
+
+Port Accord's courts are run by AI, and every public place in the city is recorded day and
+night, so a conviction is swift, effective and accurate. Nobody sits through a trial: once
+the police have caught you, the rest is already settled. That is why the game has no
+courtroom and why the police need only catch you. It is a thing people in the city say, on
+the radio, on posters and in the street: *nobody gets away with anything in the AC; the
+cameras saw it, and the court has already read it.*
 
 ## The four towns today
 
@@ -345,7 +361,7 @@ builders' camp beside it became the resort.
 
 #### College Hill
 
-**The Halls** (1927 to 1939; Fenmoot State College; grounds). The state put its college on the hill east of the city, where the car line had just reached and the land was still a farm. The farmhouse is the porter's lodge.
+**The Halls** (1927 to 1939; Port Accord State College; grounds). The state put its college on the hill east of the city, where the car line had just reached and the land was still a farm. The farmhouse is the porter's lodge.
 
 - *Built:* brick-and-stone halls of three to four floors round quadrangles, behind railings. *Tore down:* Hallow Farm.
 - *Survives* (turned to another use): Hallow Farm's house, as the porter's lodge. It stood at the gate and saved building one.
@@ -397,7 +413,7 @@ builders' camp beside it became the resort.
 
 #### The Oval
 
-**The Course** (1929 to 1934; the Fenmoot Racing Club; grounds). A racing club bought the meadow on the west edge when it was nobody's idea of the city. Forty years later the Collar had to flatten itself against the back straight.
+**The Course** (1929 to 1934; the Port Accord Racing Club; grounds). A racing club bought the meadow on the west edge when it was nobody's idea of the city. Forty years later the Collar had to flatten itself against the back straight.
 
 - *Built:* the oval, a board grandstand, stables, ticket huts; gravel lanes. *Tore down:* nothing: river meadow.
 - *Survives* (as it was built): the grandstand. Board, repainted every spring, older than the fire rules that would forbid it.

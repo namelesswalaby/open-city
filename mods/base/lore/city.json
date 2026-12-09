@@ -4,10 +4,14 @@
   "now": 2020,
   "card": { "settle": 1.2, "show": 4.0, "again_after": 30.0 },
   "city": {
-    "name": "Fenmoot",
-    "people_say": "the Moot",
+    "name": "Port Accord",
+    "people_say": "the AC",
     "founded": 1831,
-    "story": "A capital drawn on a drained marsh where two rivers meet, because the four older towns could not agree which of them should have it. It grew along its roads, filled the fields between them, flooded once, and only then needed a road round itself."
+    "story": "A capital drawn on a drained marsh where two rivers meet, because the four older towns could not agree which of them should have it. It grew along its roads, filled the fields between them, flooded once, and only then needed a road round itself. It is named for the accord that settled the quarrel in 1831; 'Port' was added for the river docks the Dock Board built at the Staithes between 1870 and 1900.",
+    "now": [
+      "Port Accord's courts are run by AI, and every public place in the city is recorded day and night, so a conviction is swift, effective and accurate. There is no trial to sit through: once the police have caught you, the rest is settled.",
+      "It is why the game has no courtroom, and why the police need only catch you. A line the radio, a poster or a person in the street may say: 'Nobody gets away with anything in the AC. The cameras saw it, the court has already read it.'"
+    ]
   },
   "waters": [
     { "id": "main", "name": "the Wend", "story": "The big river, north-west to south. The railway, the mills and the docks took its low bank; nobody rich has lived beside it since." },

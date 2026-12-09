@@ -37,7 +37,7 @@ era's, a district's, a way's name, a town's, a place's. Names are for people. Ev
 |---|---|
 | `map` | the map this is the lore of |
 | `now` | the year the game is set in |
-| `city` | `name`, `people_say` (the short name), `founded`, `story` |
+| `city` | `name`, `people_say` (the short name), `founded`, `story`, `now` (lines about the city today, for the radio, posters and people to say) |
 | `waters` | each river, canal and lake: `id`, `name`, `story` |
 | `eras` | in order: `id`, `name`, `years` `[from, to]`, `story` |
 | `roads` | each named way: `way` (its name in the map), `name`, `built` (a year, or `[from, to]`), `to` and `gate` for a road to a town, `story`, and `why_it_bends` (a list, one line a bend) |
