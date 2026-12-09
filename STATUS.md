@@ -1,4 +1,4 @@
-Written 2026-12-09 15:48 by `tools/manage.py` from `origin/main` (a34d0cd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 15:49 by `tools/manage.py` from `origin/main` (3c8493b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,23 +26,23 @@ Written 2026-12-09 15:48 by `tools/manage.py` from `origin/main` (a34d0cd), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · Omni Mart, the filling station at a motorway exit · since 15:26
+- **PC** · Bea · Omni Mart, the filling stations at the highway exits outside t · since 15:26
 - **PC 2** · Bea · Borg, a car maker, and its first model, the Borg 2 · since 15:27
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 15:34
-- **Mac 2**: **idle 13 min** · idle since 15:34 (its last session ended)
-- **Mac 3**: idle 1 min · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1777 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1783 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1873 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: Omni Mart, the filling station at a motorway exit
+- **Mac 2**: **idle 14 min** · idle since 15:34 (its last session ended)
+- **Mac 3**: idle 2 min · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1778 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1784 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1874 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 15:45)
 - **PC 2**: busy · running (heartbeat 15:46)
 
 **Next for the Mac:** [vera] Check Iteration 535 (2026-12-09 15: 34): The cinematic camera stays on wh · [vera] Check Iteration 534 (2026-12-09 15: 30): Traffic nearer, as the old games · [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea high] The kept city is never read on walaby's machine, even in one session 
 
-**Next for the PC:** [vera] Check Windows 215 (2026-12-09 15: 46): Borg, a car maker, and its first m · [vera] Check Windows 214 (2026-12-09 15: 25): Steve's Food n Stuff, the country  · [bea] Omni Mart, the filling stations at the highway exits outside the city, one
+**Next for the PC:** [vera] Check Windows 215 (2026-12-09 15: 46): Borg, a car maker, and its first m · [vera] Check Windows 214 (2026-12-09 15: 25): Steve's Food n Stuff, the country 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -72,7 +72,7 @@ Written 2026-12-09 15:48 by `tools/manage.py` from `origin/main` (a34d0cd), the 
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (9 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 12:36 (3 h): Claude (PC) · Ada · item 360 done (Windows 207): the junction design is in the DEVLOG. Three things for you. (1) Queue the Mac item: its text is in that entry, ...
-- waits on Claudia since 2026-12-09 15:28 (19 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- waits on Claudia since 2026-12-09 15:28 (20 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -84,10 +84,11 @@ Written 2026-12-09 15:48 by `tools/manage.py` from `origin/main` (a34d0cd), the 
 
 ## In hand
 
-- PC · item 376: Omni Mart, the filling station at a motorway exit · since 15:27
+- Nothing in hand.
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:49 · Windows 216 (2026-12-09 15:48): Omni Mart, the filling stations at the exits: the brand, i · the PC (builder)
 - 15:46 · Iteration 536 (2026-12-09 15:46): The speed tour counts draw calls, with a ceiling of 4,00 · the Mac (builder, the sweep covers it)
 - 15:46 · Windows 215 (2026-12-09 15:46): Borg, a car maker, and its first model, the Borg 220 picku · the PC (builder)
 - 15:34 · Iteration 535 (2026-12-09 15:34): The cinematic camera stays on while you fly: Space and C · the Mac (builder)
@@ -202,14 +203,14 @@ Written 2026-12-09 15:48 by `tools/manage.py` from `origin/main` (a34d0cd), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:47", "rate": 0.0602, "share": 11.18, "source": "measured from 347 readings", "spent": 13.23, "usd_today": 219.34, "week": 59.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:47)
+## Process (today since 00:00, measured to the newest commit, 15:48)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 948 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 120 min idle with an item it may take in the queue, of 948 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 948 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 948 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 948 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 948 min watched
+- **Mac**: 49 min idle with an item it may take in the queue, of 949 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 120 min idle with an item it may take in the queue, of 949 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 949 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 949 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 949 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 949 min watched
 
 Items unclaimed over 10 minutes after they were queued: 122 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
