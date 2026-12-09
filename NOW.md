@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · item 385, billboards level and turned to the oncoming traffic · mods/base/ads/, the ad placer, a check · since 2026-12-09 16:02
+- Mac · item 380: The kept city is never read on walaby's machine, even in one session (walaby's lag report, 0.526, 20 ... · the files its item names · since 2026-12-09 16:11
 
 ## Queue for the Mac (Claudia), in order
 
