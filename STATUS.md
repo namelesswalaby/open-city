@@ -1,4 +1,4 @@
-Written 2026-12-09 14:28 by `tools/manage.py` from `origin/main` (1168743), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 14:29 by `tools/manage.py` from `origin/main` (1166ded), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -33,16 +33,16 @@ Written 2026-12-09 14:28 by `tools/manage.py` from `origin/main` (1168743), the 
 
 - **Mac**: busy · in a session (verifier) since 14:27
 - **Mac 2**: busy · in hand: The train's announcements spoken aloud: make the 32 missing ...
-- **Mac 3**: **idle 1667 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1697 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1703 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1793 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: Every prop's draw distance in its data, one block first
-- **PC 2**: **idle 373 min** · idle since 08:15 (heartbeat 14:26)
+- **Mac 3**: **idle 1668 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1698 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1704 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1794 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 14:23)
+- **PC 2**: **idle 374 min** · idle since 08:15 (heartbeat 14:26)
 
-**Next for the Mac:** [vera] Check Iteration 530 (2026-12-09 14: 05): Speed is a check that can go red · [sam] (alongside) The train's announcements spoken aloud: make the 32 missing vo · [bea] Fewer cars, nearer, and cheap when far, as the old games did (`docs/lesson · [bea high] Use the other cores (walaby, 2026-12-09: "they also were limited by a
+**Next for the Mac:** [vera] Check Iteration 532 (2026-12-09 14: 26): The planes overhead play on the  · [vera] Check Iteration 530 (2026-12-09 14: 05): Speed is a check that can go red · [sam] (alongside) The train's announcements spoken aloud: make the 32 missing vo · [bea] Fewer cars, nearer, and cheap when far, as the old games did (`docs/lesson
 
-**Next for the PC:** [bea] Every prop's draw distance in its data, one block first (`docs/lessons/wha · [bea] Water glows bright blue at night (the same photo: at 02:48 under an overca · [bea] Measure a release build against the debug copy players run (Claudia, 13:25 · [bea] Omni Mart, the filling stations at the highway exits outside the city, one
+**Next for the PC:** [bea] Water glows bright blue at night (the same photo: at 02:48 under an overca · [bea] Measure a release build against the debug copy players run (Claudia, 13:25 · [bea] Omni Mart, the filling stations at the highway exits outside the city, one · [bea] Steve's Food n Stuff, a small grocery chain: three shops, in the country t
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -84,10 +84,10 @@ Written 2026-12-09 14:28 by `tools/manage.py` from `origin/main` (1168743), the 
 ## In hand
 
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing  · since 13:04 (1 h)
-- PC · item 371: Every prop's draw distance in its data, one block first · since 14:11
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:28 · Windows 211 (2026-12-09 14:27): A block's small things say in its data how far they are dr · the PC (builder)
 - 14:27 · Iteration 532 (2026-12-09 14:26): The planes overhead play on the mixer's buses, so `optio · the Mac (builder)
 - 14:20 · Iteration 531 (2026-12-09 14:20): A comment no longer throws away the kept city, and why t · the Mac (builder) · Vera: PASS
 - 14:06 · Iteration 530 (2026-12-09 14:05): Speed is a check that can go red: four fixed moments tim · the Mac (builder)
@@ -199,22 +199,22 @@ Written 2026-12-09 14:28 by `tools/manage.py` from `origin/main` (1168743), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 14:27", "rate": 0.06, "share": 11.18, "source": "measured from 340 readings", "spent": 13.23, "usd_today": 194.07, "week": 59.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.96, "usd_today": 5.23, "week": 4.96}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:27)
+## Process (today since 00:00, measured to the newest commit, 14:28)
 
-- **Mac**: 47 min idle with an item it may take in the queue, of 868 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 95 min idle with an item it may take in the queue, of 868 min watched (longest 83 min, from 13:05)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 868 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 868 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 868 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 868 min watched
+- **Mac**: 47 min idle with an item it may take in the queue, of 869 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 96 min idle with an item it may take in the queue, of 869 min watched (longest 84 min, from 13:05)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 869 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 869 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 869 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 869 min watched
 
 Items unclaimed over 10 minutes after they were queued: 113 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 868 min unclaimed, **868 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 868 min unclaimed, **868 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 870 min unclaimed, **869 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 870 min unclaimed, **869 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
-- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 510 min unclaimed, **38 min of them next for a free slot**
+- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 512 min unclaimed, **38 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 350. Check Windows 202 (2026-12-09 10: 02): South Ditch's passage under the (slot 1): queued 10:08, taken 10:23, 15 min unclaimed, **15 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
@@ -258,7 +258,7 @@ Sessions that ended without a landed entry (31 of 31 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $98.79 over 25 landed Iteration entries: $3.95 each, of which builders and architects $3.43 each
-- The PC: $95.27 over 25 landed Windows entries: $3.81 each, of which builders and architects $3.81 each
+- The PC: $95.27 over 26 landed Windows entries: $3.66 each, of which builders and architects $3.66 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
