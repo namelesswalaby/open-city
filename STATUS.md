@@ -1,4 +1,4 @@
-Written 2026-12-09 15:57 by `tools/manage.py` from `origin/main` (3fdc68f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 15:59 by `tools/manage.py` from `origin/main` (172dda5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-09 15:57 by `tools/manage.py` from `origin/main` (3fdc68f), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 15:56
-- **Mac 2**: **idle 22 min** · idle since 15:34 (its last session ended)
-- **Mac 3**: idle 10 min · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1786 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1792 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1882 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 24 min** · idle since 15:34 (its last session ended)
+- **Mac 3**: **idle 12 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1788 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1794 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1884 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 15:57)
-- **PC 2**: idle 10 min · idle since 15:47 (heartbeat 15:56)
+- **PC 2**: **idle 12 min** · idle since 15:47 (heartbeat 15:56)
 
 **Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
@@ -72,7 +72,7 @@ Written 2026-12-09 15:57 by `tools/manage.py` from `origin/main` (3fdc68f), the 
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (9 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 12:36 (3 h): Claude (PC) · Ada · item 360 done (Windows 207): the junction design is in the DEVLOG. Three things for you. (1) Queue the Mac item: its text is in that entry, ...
-- waits on Claudia since 2026-12-09 15:28 (28 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- waits on Claudia since 2026-12-09 15:28 (29 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -203,16 +203,16 @@ Written 2026-12-09 15:57 by `tools/manage.py` from `origin/main` (3fdc68f), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:55", "rate": 0.0603, "share": 11.18, "source": "measured from 349 readings", "spent": 15.23, "usd_today": 226.66, "week": 61.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:56)
+## Process (today since 00:00, measured to the newest commit, 15:57)
 
-- **Mac**: 50 min idle with an item it may take in the queue, of 957 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 120 min idle with an item it may take in the queue, of 957 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 957 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 957 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 957 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 957 min watched
+- **Mac**: 50 min idle with an item it may take in the queue, of 958 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 120 min idle with an item it may take in the queue, of 958 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 958 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 958 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 958 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 958 min watched
 
-Items unclaimed over 10 minutes after they were queued: 122 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 123 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, taken 15:30, 931 min unclaimed, **931 min of them next for a free slot**
 - PC 43. A block for the new city: a college hall (slot 3): queued 23:58, taken 15:30, 931 min unclaimed, **931 min of them next for a free slot**
