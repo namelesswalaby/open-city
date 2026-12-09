@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · item 385, billboards level and turned to the oncoming traffic · mods/base/ads/, the ad placer, a check · since 2026-12-09 16:02
-- Mac 2 · item 382: (serves M1.5) The scorecard: plan step 1 (walaby, 2026-12-09, agreeing the organizational plan (`doc ... · the files its item names · since 2026-12-09 16:01
 
 ## Queue for the Mac (Claudia), in order
 
@@ -54,7 +53,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-382. [bea] (alongside) (serves M1.5) **The scorecard: plan step 1** (walaby, 2026-12-09, agreeing the organizational plan (`docs/org/plan.md`)). Build step 1 of `docs/org/plan.md`, section 5, exactly as its row says, with the measures of section 8: one line a day in `docs/org/score.csv`, from facts `tools/manage.py` already has; 2026-12-09 is the "before". Read section 5's preamble (the break switch) and section 8. Check (can fail): the self-test on a made-up day gives the known numbers; with `OC_MANAGE_BREAK=score` it fails.
 
 383. [bea] (alongside) (serves M1.5) **The Rounds: plan step 2** (walaby, 2026-12-09, agreeing the organizational plan (`docs/org/plan.md`)). Build step 2 of `docs/org/plan.md`, section 5, exactly as its row says: a block at the top of `STATUS.md`, eight lines at most, each with what, since when, whose, the fallback and when it is taken; "ROUNDS: all clear" and the time when empty. Slots that are off by design (two standing slots a machine, CLAUDE.md) are not idle lines. Check (can fail): the row's self-test, and `OC_MANAGE_BREAK=rounds` makes it fail. After 382.
 
