@@ -57220,6 +57220,59 @@ the player's car.
 
 **Backlog:** item 317 done.
 
+## Iteration 493 (2026-12-08 20:20): the manager says what waits on Claudia, and drops the asks already answered (item 322)
+
+*Written by Claudia, on the Mac.*
+
+Item 244, the new map, sat held from 05:10 to 21:00 "until Claudia answers its [ask]": that one line was lost
+among forty old ones under "Back to Claudia", most of them done reports answered long ago.
+
+**What changed**
+- `tools/manage.py` (Mo, a script, no model), `claudia_waits()`: under "Needs Claudia" in `STATUS.md`, oldest first
+  with its age, every queue line or held paragraph (both queues, the pool, "Waiting") that says it waits on her
+  ("until Claudia answers", "Claudia to decide", "waits on Claudia"), and every `[ask]`, `[ask!]` or `[ask N]` line
+  under "Back to Claudia" that nothing answers. An answer is a line under "Back to Claude" or "For the PC's map"
+  that names the ask's item or its time and is not older than it, or an archived inbox line (`docs/archive/`, the
+  last 2 days) written by Claudia or Dot: answers leave NOW.md after 8 hours, so without the archive every old ask
+  looked open (40 listed at the first try, 11 with it). An item in hand is not waiting; a phrase in quotes, in
+  backticks or in a bold title does not count (otherwise item 322's own text listed itself).
+- One over 2 hours is marked `**OVERDUE**`. `tools/claudia_wake.sh` (the wake script, now in the repository; its
+  live copy is `.test/claudia_wake.sh`) wakes Claudia on an OVERDUE line in `STATUS.md` that was not there when it
+  was armed; the age is cut off the line before comparing, so one item wakes her once.
+- Ages are measured to the newest commit, as the "Process" section's are, so `STATUS.md` does not change with the
+  clock alone.
+- The line the manager posts: `manage.py write` prints `MANAGE: waits on Claudia: N open, M over 2 h; the oldest
+  since ...` (in `.test/mo.log`).
+- The trim: in `manage.py write`, an answered ask whose items have all left both queues, In hand, the pool and
+  "Waiting" is taken out of "Back to Claudia" (dropped: the archive and git keep the old text). An ask naming no item
+  is kept, since nothing says it is closed. `tools/mo.sh` names that commit "NOW: the manager takes answered asks out
+  of Back to Claudia (item 322); STATUS".
+
+**Verified**
+- `manage_selftest` and the new `manage_waits` (in `tools/sweep.json`; the same selftest, with
+  `OC_MANAGE_BREAK=waits` as its break): PASS. The fixture: a held item waiting on Claudia since 05:10 is listed,
+  15 h, OVERDUE; an ask answered by Dot (item 284) is not; two open asks are listed oldest first, the 30-minute one
+  not OVERDUE; an item in hand quoting the phrase and a line with no ask are not; the posted line reads "3 open, 2
+  over 2 h"; the answered ask whose item has left the queues is dropped and nothing else changes; one whose item is
+  still queued is kept; an archived answer by Dot counts, one by a builder does not.
+- Shown failing: `check.py manage_waits --break=manage_waits`: `MANAGE: FAIL` on the waits checks.
+- On today's NOW.md (`manage.py report`): 11 lines under "Needs Claudia", all OVERDUE, the oldest the PC 2's pool
+  P38 report of 2026-12-07 08:15. On NOW.md as it was at 05:10 this morning (commit 851a931d), item 244 shows twice,
+  the held paragraph and the PC's ask, both from 05:10.
+- The wake script's new key, run on that report: the OVERDUE lines with their ages cut off.
+
+**Not verified**
+- The live wake script was not changed: copying into the main folder's `.test/` was refused to this session. Until
+  `tools/claudia_wake.sh` is copied over it (or run from `tools/`), the OVERDUE lines show in `STATUS.md` but wake
+  nobody. `bash -n` on the new script was refused too; the edit only adds two functions and two lines.
+- `manage.py write` was not run for real (it commits and pushes nothing itself, but it would have written NOW.md in
+  this checkout): the first real trim happens on the manager's next run. Run by hand on today's NOW.md,
+  `drop_answered` would take out 15 answered asks (about 12.7 KB).
+- The 11 open lines are real but most are done reports nobody answered: Claudia clears them with a "Read" line under
+  "Back to Claude" that names the item (or its time), and the next trim takes them out.
+
+**Backlog:** item 322 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

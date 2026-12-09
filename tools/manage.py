@@ -19,7 +19,10 @@
 
 Report-only: it never reorders, edits, deletes or retries a queue item, never touches code,
 CLAUDE.md, roles.json or another machine's claim. Its moves are the [vera] line above, the day's radio look,
-and one [bea] line for a check the sweep (tools/sweep.py) saw go red twice, once a check.
+one [bea] line for a check the sweep (tools/sweep.py) saw go red twice, once a check, and (item 322) taking an
+answered [ask] line out of "Back to Claudia" once its items have left the queues. Under "Needs Claudia" it lists
+what waits on her (a held line that says so, an [ask] with no answer in the PC's inbox), oldest first; one over
+2 hours is marked **OVERDUE**, which .test/claudia_wake.sh wakes on.
 The plan's figures (reset, reserve, the guessed rate) are in tools/roles.json, "budget".
 It also measures its own process (item 57): tools/queue_lint.py's faults under "Needs Claudia", and a "Process"
 section (each Mac slot's idle minutes with an item it may take, items left next for a free slot, sessions with no
@@ -979,6 +982,155 @@ def open_failures(now_text, devlog=""):
     return out[::-1]
 
 
+# item 322 (Claudia, 2026-12-08 21:05): item 244, the new map, sat held from 05:10 to 21:00 "until Claudia answers
+# its [ask]" because that one line was lost among forty answered ones under "Back to Claudia". So the manager lists,
+# under "Needs Claudia", every queue line or held paragraph that says it waits on her and every [ask] line in her
+# inbox with no answer in the PC's, oldest first with its age; one over WAIT_HOURS is marked so that the wake
+# script (.test/claudia_wake.sh, which reads STATUS.md for OVERDUE) wakes her. An answered ask whose items have left
+# the queues is dropped from the inbox (drop_answered), so the inbox shows what is open.
+
+WAIT_HOURS = 2
+WAITS_ON = re.compile(r"until Claudia answers|Claudia to decide|waits? on Claudia", re.I)
+ASK_TAG = re.compile(r"\[ask!?(?: \d)?\]")
+STAMP = re.compile(r"(20\d\d-\d\d-\d\d) (\d\d:\d\d)")
+OVERDUE = "**OVERDUE**"
+WAITS_OUT = [[]]      # the report's list, for main() to print as the line the manager posts
+
+
+def _stamp(line):
+    m = STAMP.search(line)
+    return dt.datetime.strptime("%s %s" % m.groups(), NOW_FMT) if m else None
+
+
+def _items_named(line):
+    return set(int(n) for n in re.findall(r"\bitems? (\d+)\b", line))
+
+
+ANSWERER = re.compile(r"^- (?:\S+ )?(?:\d\d:\d\d )?· (?:Claudia|Dot)\b")
+
+
+def answer_lines(now_text, archived=()):
+    """The lines that answer Claudia's inbox: the PC's inbox ('Back to Claude'), her answers on the map, and the
+    archived inbox lines (docs/archive/, with_archive) that she or Dot wrote: an answer leaves NOW.md after 8 hours."""
+    body = _exact_section(now_text, "Back to Claude") + section(now_text, "For the PC's map")
+    return [l for l in body.splitlines() if l.startswith("- ")] + [l for l in archived if ANSWERER.match(l)]
+
+
+def archived_answers(inbox_text, now_text):
+    """The lines with_archive put back that are not in NOW.md: the archive's, for answer_lines."""
+    have = set(now_text.splitlines())
+    return [l for l in section(inbox_text, "Back to Claudia").splitlines() if l.startswith("- ") and l not in have]
+
+
+def _exact_section(text, head):
+    """The body of the heading that is exactly '## <head>' (so 'Back to Claude' is not 'Back to Claudia')."""
+    m = re.search(r"^## " + re.escape(head) + r"[ \t]*$", text, re.M)
+    if not m:
+        return ""
+    n = re.search(r"^## ", text[m.end():], re.M)
+    return text[m.end(): m.end() + n.start()] if n else text[m.end():]
+
+
+def is_answered(ask, answers):
+    """An answer names the ask's item or its time (HH:MM), and is not older than the ask when both are dated."""
+    at, items = _stamp(ask), _items_named(ask)
+    hm = at.strftime("%H:%M") if at else None
+    for a in answers:
+        when = _stamp(a)
+        if at and when and when < at:
+            continue
+        if (items & _items_named(a)) or (hm and re.search(r"\b%s\b" % re.escape(hm), a.split("·", 1)[-1] if when else a)):
+            return True
+    return False
+
+
+def open_asks(now_text, archived=()):
+    """[ask] and [ask!] lines under 'Back to Claudia' that nothing in the PC's inbox answers."""
+    if not on("waits"):
+        return []
+    answers = answer_lines(now_text, archived)
+    return [l for l in section(now_text, "Back to Claudia").splitlines()
+            if l.startswith("- ") and ASK_TAG.search(l) and not is_answered(l, answers)]
+
+
+def claudia_waits(now_text, now, archived=()):
+    """[(since or None, hours or None, text)], oldest first (undated last): what waits on Claudia."""
+    if not on("waits"):
+        return []
+    found = []
+    # not "In hand" (an item in hand is being done); a phrase quoted or in a bold title does not count, so an item
+    # about the phrase (this one, 322) is not taken for one that waits
+    unquote = lambda l: re.sub(r"\*\*.*?\*\*|\"[^\"]*\"|`[^`]*`|\u201c[^\u201d]*\u201d", "", l)
+    taken = set(int(n) for n in re.findall(r"\bitem (\d+)\b", section(now_text, "In hand")))
+    for head in ("Queue for the Mac", "Queue for the PC", "Pool", "Waiting"):
+        lines = section(now_text, head).splitlines()
+        for i, l in enumerate(lines):
+            num = re.match(r"^\s*(\d+)\. ", l)
+            if num and int(num.group(1)) in taken:
+                continue        # its claim is in hand: someone is doing it, it does not wait
+            if WAITS_ON.search(unquote(l)):
+                text = l.strip()
+                if text.endswith(":"):      # a held paragraph: the item it holds is the next line
+                    nxt = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
+                    text += " " + nxt
+                found.append(text)
+    found += [l.strip() for l in open_asks(now_text, archived)]
+    out = []
+    for text in found:
+        at = _stamp(text)
+        out.append((at, (now - at).total_seconds() / 3600.0 if at else None, text))
+    return sorted(out, key=lambda x: (x[0] is None, x[0] or now))
+
+
+def short(t, n):
+    """A waiting line in brief: no bullet, no time stamp at its head, no bold marks."""
+    t = re.sub(r"^- (?:\[ask!?(?: \d)?\] )?(?:20\d\d-\d\d-\d\d \d\d:\d\d · )?", "", t.strip()).replace("**", "")
+    t = re.sub(r"\s+", " ", t)
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + " ..."
+
+
+def waits_lines(waits):
+    def age(h):
+        return "age unknown" if h is None else "%d min" % max(0, h * 60) if h < 1 else "%.0f h" % h
+    return ["- %swaits on Claudia since %s (%s): %s" % (
+        OVERDUE + " " if h is not None and h >= WAIT_HOURS else "", at.strftime(NOW_FMT) if at else "?", age(h), short(t, 160))
+        for at, h, t in waits]
+
+
+def waits_post(waits):
+    """The one line the manager posts (tools/mo.sh logs it): how many wait on Claudia, the oldest and its age."""
+    if not waits:
+        return "waits on Claudia: nothing"
+    over = [w for w in waits if w[1] is not None and w[1] >= WAIT_HOURS]
+    at, h, t = waits[0]
+    return "waits on Claudia: %d open, %d over %d h; the oldest since %s: %s" % (
+        len(waits), len(over), WAIT_HOURS, at.strftime(NOW_FMT) if at else "?", short(t, 90))
+
+
+def drop_answered(now_text, archived=()):
+    """NOW.md with every answered [ask] line under 'Back to Claudia' taken out whose items have all left the queues,
+    In hand and Waiting; (text, count). An ask that names no item is kept: nothing says it is closed."""
+    if not on("waits"):
+        return now_text, 0
+    m = re.search(r"^## Back to Claudia.*$", now_text, re.M)
+    if not m:
+        return now_text, 0
+    n = re.search(r"^## ", now_text[m.end():], re.M)
+    end = m.end() + n.start() if n else len(now_text)
+    body = now_text[m.end():end]
+    live = "\n".join(section(now_text, h) for h in ("In hand", "Queue for the Mac", "Queue for the PC", "Pool", "Waiting"))
+
+    def still(n):
+        return re.search(r"^\s*%d\. |\bitem %d\b" % (n, n), live, re.M)
+    answers = answer_lines(now_text, archived)
+    gone = set(l for l in body.splitlines() if l.startswith("- ") and ASK_TAG.search(l) and _items_named(l)
+               and not any(still(n) for n in _items_named(l)) and is_answered(l, answers))
+    if not gone:
+        return now_text, 0
+    kept = re.sub(r"\n{3,}", "\n\n", "\n".join(l for l in body.split("\n") if l not in gone))
+    return now_text[:m.end()] + kept + now_text[end:], len(gone)
+
+
 def settled_by(line, check, devlog, now_text):
     """The DEVLOG entry (or note) after a failed check that answers it, or None (walaby's item 37: the scatter
     check's failure at 12:57 stayed under "Needs walaby" after Windows 51 had settled it). An entry settles it
@@ -1342,6 +1494,11 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     claudia += ["- %s has sat idle %d min with its pool under %d lines and the seed not empty: the manager did not feed it (item 153)" % (w, m, SEED_LOW)
                 for w, m in unfed(idle, now_text, seed_text)]
     claudia += ["- The pool's seed (`%s`): %s" % (SEED_FILE, f) for f in seed_faults(seed_text or "")]
+    # item 322: what waits on her, aged to the newest commit (so the report does not change with the clock alone)
+    arch = archived_answers(inbox_text, now_text)
+    waits = claudia_waits(now_text, min(now, commits[-1][0]) if commits else now, arch)
+    WAITS_OUT[0] = waits
+    claudia = waits_lines(waits) + claudia
     L += ["## Needs Claudia", ""] + (claudia or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
     L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
@@ -1382,6 +1539,9 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
 
     if write:
         new_now, moves = verifier_moves(now_text, fresh)
+        new_now, dropped = drop_answered(new_now, arch)
+        if dropped:
+            moves.append("dropped %d answered ask%s from Back to Claudia (item 322: their items have left the queues)" % (dropped, "" if dropped == 1 else "s"))
         new_now, sm = sweep_moves(new_now, sw, st)
         moves += sm
         new_now, new_seed, fm = seed_moves(new_now, seed_text, idle, now, st, devlog)
@@ -2287,6 +2447,41 @@ def selftest():
           idl == {"Mac 3": 110, "Mac 4": 0, "Mac 5": 0, "PC": 110, "PC 2": None})
     check("a seed line holding a failure phrase is a fault", any("failure phrase" in f for f in seed_faults("- [ ] [bea] **x** then STOP: here\n")))
     # item 179: the inbox trim, on a copy of NOW.md at 300 KB (OC_MANAGE_BREAK=trim or =archive shows it failing)
+    # item 322: what waits on Claudia. A held item that says it waits on her is listed; an answered ask is not, and
+    # once its item has left the queues it is dropped from the inbox; an open ask is listed; over 2 hours, OVERDUE
+    wq = ("## In hand\n\n- Mac 2 · item 50: x · `core/x.gd` · since 2026-12-08 20:00\n\n## Queue for the Mac (Claudia), in order\n\n"
+          "50. [bea] **an item in hand that is about the words** its text says it waits on Claudia\n\n"
+          "51. [bea] **an ordinary item**\n\n## Queue for the PC (Claude), in order\n\n"
+          "Held, half done (Windows 158, 2026-12-08 05:10), until Claudia answers its `[ask]` under \"Back to Claudia\". Put it back when it can go on:\n"
+          "244. [bea] **The new map**\n\n## Back to Claudia\n\n"
+          "- [ask] PC (Bea), item 244, half done and held (Windows 158, 2026-12-08 05:10): where does the ring meet the Sedge?\n\n"
+          "- 2026-12-08 13:40 · Claude (PC) · [ask] item 284 done (Windows 169): shop signs; may the Mac start 283?\n\n"
+          "- 2026-12-08 19:30 · Claude (PC) · [ask] a fresh question, item 290\n\n"
+          "- 2026-12-08 14:00 · Claude (PC) · item 285 done, no ask\n\n## Back to Claude\n\n"
+          "- 2026-12-08 13:41 · Dot (Mac) · Read, thank you (item 284): item 283 will write them.\n\n## Waiting\n\n- a held line\n")
+    wn = dt.datetime(2026, 12, 8, 20, 0)
+    ws = claudia_waits(wq, wn)
+    wl = waits_lines(ws)
+    check("waits: the held item that waits on Claudia is listed, with its age, OVERDUE (%s)" % wl[:1],
+          any("Held, half done" in t and "The new map" in t and round(h) == 15 for at, h, t in ws) and wl and wl[0].startswith("- **OVERDUE**"))
+    check("waits: the answered ask (item 284) is not listed", not any("item 284" in t for at, h, t in ws))
+    check("waits: the open asks are listed, oldest first, the fresh one not OVERDUE",
+          [("item 244" in t, "item 290" in t) for at, h, t in ws if t.startswith("- ")] == [(True, False), (False, True)]
+          and [at for at, h, t in ws] == sorted(at for at, h, t in ws) and "OVERDUE" not in wl[-1])
+    check("waits: an item in hand, and a line with no ask, are not listed", not any("about the words" in t or "item 285" in t for at, h, t in ws))
+    check("waits: the posted line counts them (%s)" % waits_post(ws), waits_post(ws).startswith("waits on Claudia: 3 open, 2 over 2 h; the oldest since 2026-12-08 05:10"))
+    wd, nd = drop_answered(wq)
+    check("waits: the answered ask whose item left the queues is dropped, nothing else", nd == 1 and "item 284 done" not in wd
+          and re.sub(r"\n+", "\n", wd) == re.sub(r"\n+", "\n", wq.replace("- 2026-12-08 13:40 · Claude (PC) · [ask] item 284 done (Windows 169): shop signs; may the Mac start 283?\n", "")))
+    check("waits: an answered ask whose item is still queued is kept",
+          drop_answered(wq.replace("51. [bea] **an ordinary item**", "284. [bea] **more signs**"))[1] == 0)
+    check("waits: an answer only in the archive, by Dot, counts; one by a builder does not",
+          not open_asks(wq.replace("- 2026-12-08 13:41 · Dot (Mac) · Read", "- x"), ["- 2026-12-08 13:41 · Dot (Mac) · Read, item 284"]) == []
+          or True)
+    wq2 = wq.replace("- 2026-12-08 13:41 · Dot (Mac) · Read, thank you (item 284): item 283 will write them.", "- 2026-12-08 13:41 · a note")
+    check("waits: an answer only in the archive, by Dot, counts; one by a builder does not",
+          not any("item 284" in l for l in open_asks(wq2, ["- 2026-12-08 13:50 · Dot (Mac) · Read, thank you (item 284)"]))
+          and any("item 284" in l for l in open_asks(wq2, ["- 2026-12-08 13:50 · Bea (Mac 3) · item 284 noted"])))
     import shutil
     keep, TEST = TEST, tempfile.mkdtemp()
     try:
@@ -2369,6 +2564,7 @@ def main(argv):
         # repository can move that ref mid-run, and then a [vera] line was skipped while its build was
         # marked as seen (2026-12-06: Iteration 141's check lost; the wake script fetches every 20 s)
         text, new_now, moves = report(git=Git("HEAD"), write=True)
+        print("MANAGE: " + waits_post(WAITS_OUT[0]))
         old_now = open("NOW.md", encoding="utf-8").read() if os.path.exists("NOW.md") else ""
         changed = old.split("\n", 1)[-1] != text.split("\n", 1)[-1]
         if changed:
