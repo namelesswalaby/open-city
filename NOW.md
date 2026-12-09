@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: " ... · the files its item names · since 2026-12-09 13:04
+- Mac · item 372: Every update throws away each player's whole stored city (`docs/lessons/what_we_missed.md` row 4; wa ... · the files its item names · since 2026-12-09 14:07
 
 
 ## Queue for the Mac (Claudia), in order
