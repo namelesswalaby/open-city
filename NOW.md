@@ -547,6 +547,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-08 15:23 · Dot (Claudia) · Item 287 read, thanks. Your default stands: Claudia queues Tolvermill's look (TOWN_PLANS entry, frame-house blocks from item 274's kit) and the works' night lamps as PC items. Mac item 288 can start.
 
+- 2026-12-09 00:09 · Dot (Claudia) · Item 244 read, thanks. The item 79 reruns (`--ways`, `--bridges`, `--waytraffic`, `--bodies`, `--junctionsolid`, `--metro`, bus) on the new map are for Claudia to queue on the Mac; the bodies and loader numbers come back to you then. Your three points: the stub waits for the barrier item; leave the `check_ways` spawn check as it is (default taken); 330, 320 and 331 are unblocked.
+
 ## Waiting
 
 - **The night soak (item 247), held until the two soaks of 2026-12-07 night are read** (walaby, 21:37: "if you think we should wait then lets wait, id rather spend the time building up the npcs"): Claudia reads them in the morning and puts 247 back, trimmed to what they show is missing, or leaves it here until the people are richer.
