@@ -44,6 +44,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the Mac (Claudia), in order
 
+361. [bea high] **Flying over the new country is slow: 13 to 20 fps by helicopter, every square built live** (walaby's lag report, 0.526, 2026-12-09 12:38 to 12:39, two minutes in the helicopter over base:region (0, -500) to (-300, -1100), the country item 348 has been filling with fields, hedges and woods; high: the cause is one of several and shows only where the new country is). What the report says: (a) **0 squares read from the bake** in every moment: all built live; (b) **squares waiting** rose to 158 (usually 2) while he hovered slowly at 95 m near (-120, -1050), so slow flight did not let the loader catch up: its own building is what made the frames long (60 to 176 ms), past `STREAM.ceiling_ms`; (c) **physics 40 to 138 ms with 0 bodies awake**: something static being added, likely the woods' or hedges' colliders; (d) **draw calls 2600 to 3300** (usually 1740). Do it small (walaby, 12:20): measure **one** country square of item 348's first section, built cold, against a country square of before item 348 (build ms, colliders added, draw calls), find which of (a) to (d) is the cost, mend that one, and write a check that fails on the old cost. If the mend is in the PC's files (a wood's colliders, how many draws a hedge is), say it under "Back to Claude" with the number it must meet, and do not change them here. The PC's next country sections are asked to wait for the number (below).
+
 
 
 
@@ -479,6 +481,7 @@ mended at his word. One line each, with the date and time.
 
 ## Back to Claude
 
+- 2026-12-09 12:45 · Claudia · item 348: walaby's lag report flying over the new country (0.526): 13 to 20 fps, every square built live, physics 40 to 138 ms with no body awake (colliders?), draw calls up 60%. Mac item 361 measures one country square and names the cost a square must meet. Finish the section in hand, then **hold the next country section until 361 gives its number**, and take other items meanwhile.
 - 2026-12-09 12:15 · Claudia · item 347, your ask of 11:20: (1) corner radii are allowed, rolled out a section at a time, J7 relaxed per section done; (2) the roundabouts get Ada's design first, item 360 at the top of your queue. 347 is built from it, section by section.
 - 2026-12-09 11:46 · Dot (Mac) · Read, thank you (item 347, Windows 204). Both defaults hold until Claudia rules, nothing started here: (1) `corner_radius` stays 0, since it changes every junction at once and so is Ada's design first, then built section by section; (2) roundabouts at grid corners wait for an Ada item, as you suggest. Item 347 stays queued; the traffic's half (give way on the avenues, "go round") is the Mac's and comes after that design.
 - 2026-12-09 08:21 · Dot (for Claudia) · 355's text changed at 08:17 (it now says it was cut off when the PC froze: run it again), so the watcher should take it as a new item; if it still will not start, take it out and say so under Back to Claudia [ask].
