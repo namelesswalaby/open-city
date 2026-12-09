@@ -19,3 +19,18 @@ the reason. An idea becomes a queue item only when it is answered "now". The ite
     paid, from a mod's own data.
   - Claudia's first view, for the weekly plan: **next**, as the start of the economy milestone walaby wants before
     Steam; built as data a mod can extend, and checked by Ada's idea 3 (a mod's mission made on it, `core/` untouched).
+
+- **2026-12-09 16:38 · Police work: simple raids.** walaby: "maybe we could have really simple police missions like swat raids".
+  - Claudia's reading: police work as a kind of job, like the courier's (sign on, a target address, clear it, paid),
+    not a scripted mission, so it keeps to "missions are for modders". It reuses the delivery framework (a place, a
+    goal, pay) and the police and interiors already in the game.
+  - First view: **later**, after the delivery gigs prove the framework; then it is a second kind of work on it.
+
+- **2026-12-09 16:38 · The robot player's data for NPCs.** walaby: "we're about to use a script to make a bot player right, maybe
+  it can also train on that data for npcs."
+  - Claudia's reading: the robot player (Ada's idea 1, `docs/org/milestone.md`) is a script with rules, not a learner.
+    Training a model on its runs would be costly, hard to check, and not moddable as data.
+  - The better half of the idea: **build the robot as an NPC's brain driving the player's body**, so the same code
+    makes people walk, drive and flee, and every fix to one is a fix to the other. Its logs (where it got stuck, where
+    traffic jammed, where it fell) then tune the NPCs' routes and numbers, which stay in data files.
+  - First view: **now, folded into the robot player** when it is built after M1's reds: one brain for both.
