@@ -1071,6 +1071,10 @@ func _ready() -> void:
 			var draws_tool: Node = load("res://tools/draws.gd").new()
 			add_child(draws_tool)
 			draws_tool.run(self)
+		elif arg == "--prop-seen":       # check: a block's small things drawn only as far as their seen_to, and what that saves (tools/prop_seen.gd; item 371), then quit
+			var prop_seen_tool: Node = load("res://tools/prop_seen.gd").new()
+			add_child(prop_seen_tool)
+			prop_seen_tool.run(self)
 		elif arg == "--zones":           # check: an underground station draws only itself and what its portals look onto (tools/zones.gd; item 369), then quit
 			var zones_tool: Node = load("res://tools/zones.gd").new()
 			add_child(zones_tool)

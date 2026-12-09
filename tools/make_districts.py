@@ -305,6 +305,10 @@ sheds = {
         {"id": "base:cone", "pos": [-8, 0.3, 14]}, {"id": "base:cone", "pos": [8, 0.3, 14]},
     ],
 }
+# How far each small thing is drawn (item 371; docs/lessons/what_we_missed.md row 2): it fades out over
+# "seen_margin" metres past "seen_to" and is not drawn beyond (core/prop.gd, _seen). The cars and the
+# buildings are not given one: a car hides its own small parts, and the block's boxes are one mesh.
+SEEN_SMALL = {"base:cone": 45, "base:crate": 60, "base:dumpster": 90, "base:barrier": 90}
 for i, (x, colour, roof) in enumerate(((-25, "#6b7a8a", "#4f5a66"), (0, "#8a8170", "#5f584c"), (25, "#5f7a6a", "#465a4e"))):
     sheds["buildings"].append({"id": "shed_%d" % i, "pos": [x, 0, -18], "size": [23, 10.5, 36], "color": colour, "windows": False,
                                "facade": "base:sheet", "roof": "pitched", "roof_color": roof, "front": "none"})
@@ -318,6 +322,10 @@ for i, (x, z) in enumerate(((-14, 24), (-14, 28), (6, 24), (6, 30), (-14, 33))):
     sheds["buildings"].append(plain("trailer_%d" % i, x, 1.1, z, 12.2, 2.6, 2.44, random.choice(box_colours), facade="base:sheet", footing=False))
     sheds["buildings"].append(plain("trailer_%d_wheels" % i, x + 3.8, 0, z, 3.4, 1.1, 2.2, "#26262a"))
     sheds["buildings"].append(plain("trailer_%d_legs" % i, x - 4.6, 0, z, 0.4, 1.1, 1.8, "#55555a"))
+for e in sheds["entities"]:
+    if e["id"] in SEEN_SMALL:
+        e["seen_to"] = SEEN_SMALL[e["id"]]
+        e["seen_margin"] = 10
 save("warehouses", sheds)
 
 # --- Container terminal: stacks four high and two cranes along the quay (drawn with the water to the south). ---

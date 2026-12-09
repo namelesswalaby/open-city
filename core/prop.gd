@@ -57,6 +57,28 @@ var _land: AudioStreamPlayer3D
 var _grind: AudioStreamPlayer3D
 
 
+## Item 371 (docs/lessons/what_we_missed.md row 2: the old games named each object's draw distance in
+## its file, and faded it in and out there). A thing is drawn only as far as its "seen_to" (metres),
+## read where its block places it, else from its own file in mods/base/props/; none or 0: as far as
+## the view. Past that it fades out over "seen_margin" metres (SEEN_FADE if not given) and is not drawn;
+## coming back it fades in. Its body stays: only the drawing goes. Godot measures to the thing's box.
+## seen_fault (--prop-seen-fault): none is kept, and tools/prop_seen.gd must FAIL.
+const SEEN_FADE := 10.0
+static var seen_fault := false
+var seen_to := 0.0
+
+func _seen(def: Dictionary, data: Dictionary) -> void:
+	var to := float(data.get("seen_to", def.get("seen_to", 0.0)))
+	if to <= 0.0 or seen_fault:
+		return
+	seen_to = to
+	var margin := float(data.get("seen_margin", def.get("seen_margin", SEEN_FADE)))
+	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		g.visibility_range_end = to
+		g.visibility_range_end_margin = margin
+		g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
 func setup(def: Dictionary, data: Dictionary) -> void:
 	def_id = def["id"]
 	name = def_id.get_slice(":", 1)
@@ -136,6 +158,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		cs.shape = shape
 		add_child(cs)
 
+	_seen(def, data)
 	if def.get("grind") is Array:       # edges a board grinds (core/skate.gd): polylines in the prop's own space, its middle at 0
 		set_meta("grind", def["grind"])
 		add_to_group("grinds")

@@ -419,6 +419,9 @@ static func _entity(e: Dictionary, origin: Vector3) -> Dictionary:
 		out["color"] = e["color"]
 	if e.has("size"):      # a thing whose size is set where it is used (a pane of glass)
 		out["size"] = _v3(e["size"], Vector3.ONE)
+	for key in ["seen_to", "seen_margin"]:      # how far it is drawn, where its block places it (core/prop.gd, item 371)
+		if e.has(key):
+			out[key] = float(e[key])
 	return out
 
 

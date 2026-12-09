@@ -62185,6 +62185,111 @@ only what each portal looks onto.
 
 **Backlog**: unchanged but for the list above, which Claudia may queue item by item.
 
+## Windows 211 (2026-12-09 14:27): A block's small things say in its data how far they are drawn, and fade out there (item 371, the first block)
+
+*Written by Claude, on the PC.*
+
+`docs/lessons/what_we_missed.md` row 2: in the old games each object's file named how far it was drawn, and it faded
+in and out at that distance. Ours set `visibility_range_end` in five places in code, and in no prop's data at all.
+Street things already had one (`seen_to` in `mods/base/street/`, item P34). A block's props did not: every crate,
+cone and dumpster a block places was drawn out to the edge of the view, one draw call or more each.
+
+**What changed**
+- `core/prop.gd`: a thing is drawn only as far as its **`seen_to`** (metres). The value is read where its block places
+  it, and if not there, from its own file in `mods/base/props/`. None or 0 means as far as the view, as before. Past
+  that it fades out over **`seen_margin`** metres (10 if not given) with Godot's own fade, and is not drawn beyond.
+  Coming back it fades in. Its body stays; only the drawing goes. `--prop-seen-fault` keeps none.
+- `core/map_builder.gd` (`_entity`): a block's placement passes `seen_to` and `seen_margin` on to the thing, so they
+  reach a guest with the rest of its spawn data, and stay with it when its square is put away and brought back.
+- **The block: Warehouses**, the square at (-7, -1) on base:region, the warehouses square nearest the Ditch Line's
+  Yards station (161 m; in map section `plat`). `tools/make_districts.py` gives its 16 things a `seen_to`, and
+  `mods/base/blocks/warehouses.json` is written again from it. Only that file changed:
+  - cones 45 m, crates 60 m, the dumpster and the barrier 90 m;
+  - margin 10 m on each.
+  The van and the pickup are cars and hide their own small parts. Lamps and street things are covered elsewhere (below).
+- `tools/prop_seen.gd` (new; `-- --host --prop-seen --map=base:region`, in `tools/sweep.json` as `prop_seen`).
+  It finds that square and checks that every thing of the block whose data has a `seen_to` wears it on all its meshes,
+  with the margin and the fade. It then stands at eye height at three places on the street along the block's east side:
+  150 m south of the south-east corner, at the corner, and 150 m north past the block. At each it counts the draws in
+  view, all of them and the block's own things alone. In a window it also reads the renderer's count and saves a
+  picture to `.test/prop_seen/`. It passes if every thing wears its value, some are drawn at the corner and none are
+  drawn 150 m off.
+- `core/main.gd`: the `--prop-seen` switch, one hook (the Mac's file; a hook is allowed).
+
+**What was verified**
+- The load check: PASS, 390 `DUMP` lines, exit 0.
+- `prop_seen` headless: PASS. All 16 things carry a `seen_to` and all 16 wear it.
+- `--break=prop_seen` (no `seen_to` kept): **FAIL**, "16 of 16 things do not wear their seen_to; before: 16 of the
+  block's things drawn 173 m off; after: 16 ... 170 m off". So the check can fail. The draws, the census's count:
+
+  | Where | The block's things, without | With | All in view, without | With |
+  |---|---|---|---|---|
+  | 150 m before | 28 draws (16 things) | 0 | 1,579 | 1,551 |
+  | At the corner | 28 (16) | 18 (10) | 1,886 | 1,876 |
+  | 150 m past | 28 (16) | 0 | 1,138 | 1,102 |
+
+  (That pair used the south-west corner and the street along the block's south side. The west of the block turned
+  out to be the river: the "before" camera was under water. The tool now uses the east street. Run again there, it
+  gives the same for the block's things: without, 28 draws at each of the three places; with, 0 / 10 / 0. It FAILs
+  the same way. The totals in view swing by hundreds from run to run (at the corner, 1,425 in one run and 1,027 in
+  the next), because what else has streamed in differs. So the block's own column is the number to trust, not the
+  difference in totals.)
+- In a window, Direct3D 12, east street. The renderer's own count / the census's / the block's things:
+
+  | Where | Renderer | Census | The block's things |
+  |---|---|---|---|
+  | 150 m before | 2,091 | 2,380 | 0 |
+  | At the corner | 1,625 | 1,775 | 10 draws (6 things within reach) |
+  | 150 m past | 1,850 | 1,810 | 0 |
+
+  The pictures (`.test/prop_seen/before.png`, `corner.png`, `after.png`, not committed) show the yard from the
+  corner: the trailers, the van, the dumpster by the green shed, cones by the bays. From 150 m south, the street, the
+  trees and the blue shed's side, with no small thing to see at that distance. From 150 m past, looking back down
+  the street through the terraces, the green shed is a patch at the end of the road.
+
+**What it is worth, plainly:** 28 draw calls for one block seen from 150 m, about 2% of the view. That is small for
+one square. It counts because every square in view draws its props the same way. The saving grows with the number of
+blocks given values, which is the list below.
+
+**What was not verified**
+- The fade itself, by eye in motion (walking towards the block across 45 to 100 m). Godot's `FADE_SELF` makes the
+  meshes see-through over the margin. The stills do not show the fade.
+- A guest. The values travel in the spawn data, so a guest's copy wears the same, but I did not run one.
+
+**Not done here, on purpose**
+- **The block's buildings** (doors, number plates, the trailers' wheels and legs) are boxes joined into the block's
+  one `Buildings` mesh (`core/building_detail.gd`, `finish`). A `seen_to` on one of them would split it into a mesh
+  of its own. That is one draw more up close and none saved far off, because the joined mesh is drawn anyway. So they
+  get none.
+- **Lamps' bodies**: a square's lamp posts are one batch with their glowing lenses (`core/square.gd`,
+  `_stand_lamps`). Hiding the batch at tens of metres would put out the street lights at night. The lens has to be
+  split from the post first, and that is its own item.
+- **Street things** (the hydrants, signs and bins of this block) already carry `seen_to` in their files (bin 250 m).
+  Shortening those would change every block's at once. That is a change to the data, not to code, and wants
+  walaby's eye on how a street looks from 100 m.
+
+**Which other blocks share the same props (cone, crate, dumpster, barrier), for later items, one block each**
+- Data blocks:
+  - `shops` (crates 11, dumpsters 2), `hangars` (crates 10, cones 4, dumpster 1), `works` (crates 7, dumpster 1,
+    barrier 1), `retail` (crates 5, dumpster, barrier, cones 2), `air_terminal` (crates 6, cones 4)
+  - `depot` (barriers 4, dumpsters 2, crates 3), `fire_station` (crates 4, cones 2, dumpster), `docks` (crates 3,
+    dumpster, barriers 2), `apron` (cones 4, crate, barrier), `hospital` (cones 4), `block_one` (crates 2, dumpster,
+    cones 2)
+  - `offices`, `school`, `sports_ground`, `summit`, `terrace`, `terminal`, `towers`, `filling_station`, `dam_outfall`,
+    `estate`, `farm`, `field`, `park`, `woods` (one to four each)
+- Scene blocks: `police_station.tscn` (cones 2, crates 5, dumpster, barriers 2), `mall.tscn`, `car_dealer.tscn`,
+  `motel.tscn`, the quarry's seven (`quarry_gate`, `_yard`, `_bench`, `_leap`, `_slip`, `_crane`, `_crusher`),
+  Stanehollow's four (`_pub`, `_works`, `_shops`, `_chapel`), Oxgate's four (`oxgate_row_a/b/c`, `_sale_yard`),
+  `stone_farm`, `stone_row`, `walled_field`, `old_pit_track`.
+- A scene block places its things through `core/blocks/spawn.gd` (`block_item`), into the same entity data. That node
+  has no `seen_to` yet. The first scene block's item adds one, an `@export` that goes into `block_item`'s data;
+  `core/prop.gd` then reads it as it reads a data block's.
+- Once a few blocks agree on the values, they could move into the props' own files (`mods/base/props/cone.json` and
+  so on), which `core/prop.gd` already reads as the default. That is the old games' way, and one change for every
+  block. It is a sweeping change, so it is walaby's word through Claudia, not done here.
+
+**Backlog**: unchanged but for the list above, which Claudia may queue a block at a time.
+
 ## Iteration 530 (2026-12-09 14:05): Speed is a check that can go red: four fixed moments timed on every build (item 367)
 
 *Written by Claudia, on the Mac.*
