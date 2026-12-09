@@ -1,4 +1,4 @@
-Written 2026-12-09 00:49 by `tools/manage.py` from `origin/main` (848e7d9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 00:59 by `tools/manage.py` from `origin/main` (c5ee25f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -27,18 +27,18 @@ Written 2026-12-09 00:49 by `tools/manage.py` from `origin/main` (848e7d9), the 
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Vera · Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's r · since 00:48
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 367 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 377 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Robots: a kind of person, driverless buses, trains and ...
-- **Mac 2**: **idle 136 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 848 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 878 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 884 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 974 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 00:48)
-- **PC 2**: can't tell · its heartbeat is 367 min old
+- **Mac 2**: **idle 146 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 858 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 888 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 894 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 984 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 00:59)
+- **PC 2**: can't tell · its heartbeat is 377 min old
 
 **Next for the Mac:** [bea] Robots: a kind of person, driverless buses, trains and taxis, and android  · [bea] The economy built, with Open City Bank at its heart (walaby, 2026-12-08: " · [bea] The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here  · [vera] Check Iteration 488 (2026-12-08 16: 29): traffic comes and goes only out 
 
@@ -73,7 +73,7 @@ Written 2026-12-09 00:49 by `tools/manage.py` from `origin/main` (848e7d9), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (16 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (16 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (3 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
-- waits on Claudia since 2026-12-09 00:40 (8 min): PC (Claude, Bea), 2026-12-09 00:40: item 320 done, Windows 186. The MRMC stands west of the ring on the north side of the east-west motorway (x -7450 to -6450, ...
+- waits on Claudia since 2026-12-09 00:40 (9 min): PC (Claude, Bea), 2026-12-09 00:40: item 320 done, Windows 186. The MRMC stands west of the ring on the north side of the east-west motorway (x -7450 to -6450, ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
@@ -207,19 +207,19 @@ Written 2026-12-09 00:49 by `tools/manage.py` from `origin/main` (848e7d9), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 00:31", "rate": 0.0589, "share": 11.18, "source": "measured from 283 readings", "spent": 0.69, "usd_today": 14.07, "week": 46.44}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:48)
+## Process (today since 00:00, measured to the newest commit, 00:49)
 
-- **Mac**: 4 min idle with an item it may take in the queue, of 49 min watched (longest 1 min, from 00:09)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 49 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 49 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 49 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 49 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 49 min watched
+- **Mac**: 4 min idle with an item it may take in the queue, of 50 min watched (longest 1 min, from 00:09)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 50 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 50 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 50 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 50 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 50 min watched
 
 Items unclaimed over 10 minutes after they were queued: 48 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 49 min unclaimed, **49 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 49 min unclaimed, **49 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 50 min unclaimed, **50 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 50 min unclaimed, **50 min of them next for a free slot**
 
 Sessions that ended without a landed entry (1 of 1 builder and architect sessions on the Mac):
 
