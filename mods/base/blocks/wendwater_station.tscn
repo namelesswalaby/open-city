@@ -7,9 +7,12 @@
 [ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
 [ext_resource type="PackedScene" path="res://mods/base/models/megacorp_station_hall.glb" id="hall_model"]
 [ext_resource type="PackedScene" path="res://mods/base/models/megacorp_station_stair.glb" id="stair_model"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_station_dress.glb" id="dress_model"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_station_gate.glb" id="gate_model"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_works_lobby.glb" id="lobby_model"]
 
 [node name="wendwater_station" type="Node3D"]
-metadata/_about = "Megacorp's own station under Wendwater Laboratories (the PC's item 332, Windows 189): the end of the line from the tower, employees only. art/megacorp_station.py's hall and stair, for a drop of 6.1 m (the land over the rails at both stairs' mouths, tools/make_region.py MEGA); the stairs come up on the works' inner lawn, inside the fence. The concourse of amenities walaby asked for (a cafe, a shop, lockers, screens of shift notices, the security line and the escalators into the works) is not built yet. As megacorp_tower_station.tscn otherwise."
+metadata/_about = "Megacorp's own station under Wendwater Laboratories (the PC's item 332, Windows 189): the end of the line from the tower, employees only. art/megacorp_station.py's hall and stair, for a drop of 6.1 m (the land over the rails at both stairs' mouths, tools/make_region.py MEGA); the stairs come up on the works' inner lawn, inside the fence. Windows 190 dressed it: the company's mark, screens of departures, a security line of turnstiles and a guard's booth at each stair's top, and at each platform's far end a lobby with a cafe, a shop, lockers, a bench, planters and shift notices. Escalators into the works are not built: the stairs are the way up. As megacorp_tower_station.tscn otherwise."
 metadata/drop = 6.1
 metadata/stair = {"x0": 7.2, "x1": 10.2, "z0": 8.0, "z1": 18.2, "y0": 1.0, "slope": 0.5, "top": 6.1}
 metadata/twin = true
@@ -27,6 +30,31 @@ metadata/_about = "P72 (Windows, the night pass): the hall's light panels glow, 
 [node name="StairLeft" parent="." instance=ExtResource("stair_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 metadata/_about = "Item 235: the stair turned half round, from the left platform up to the street (the metadata twin)."
+
+[node name="Dress" parent="." instance=ExtResource("dress_model")]
+script = ExtResource("glow")
+roles = {"screen_text": Color(1, 0.74, 0.33, 1), "screen_head": Color(0.96, 0.95, 0.93, 1), "menu": Color(1, 0.94, 0.8, 1), "reader": Color(0.37, 0.88, 0.54, 1), "booth_light": Color(1, 0.96, 0.86, 1)}
+power = 2.0
+metadata/_about = "Windows 190 (item 332): art/megacorp_station_dress.py: the company's mark in brass and MEGACORP on each side wall, a screen of departures hung over each platform, planters. Its screens' rows glow."
+
+[node name="Gate" parent="." instance=ExtResource("gate_model")]
+script = ExtResource("glow")
+roles = {"screen_text": Color(1, 0.74, 0.33, 1), "screen_head": Color(0.96, 0.95, 0.93, 1), "menu": Color(1, 0.94, 0.8, 1), "reader": Color(0.37, 0.88, 0.54, 1), "booth_light": Color(1, 0.96, 0.86, 1)}
+power = 2.0
+metadata/_about = "Windows 190 (item 332): the security line at the right stair's top: four turnstile cabinets, three lanes 0.93 m wide, and the guard's glass booth (art/megacorp_station_dress.py). In the stair's space, as Stair is."
+
+[node name="GateLeft" parent="." instance=ExtResource("gate_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("glow")
+roles = {"screen_text": Color(1, 0.74, 0.33, 1), "screen_head": Color(0.96, 0.95, 0.93, 1), "menu": Color(1, 0.94, 0.8, 1), "reader": Color(0.37, 0.88, 0.54, 1), "booth_light": Color(1, 0.96, 0.86, 1)}
+power = 2.0
+metadata/_about = "The same at the left stair's top, turned half round as StairLeft is."
+
+[node name="Lobby" parent="." instance=ExtResource("lobby_model")]
+script = ExtResource("glow")
+roles = {"screen_text": Color(1, 0.74, 0.33, 1), "screen_head": Color(0.96, 0.95, 0.93, 1), "menu": Color(1, 0.94, 0.8, 1), "reader": Color(0.37, 0.88, 0.54, 1), "booth_light": Color(1, 0.96, 0.86, 1)}
+power = 2.0
+metadata/_about = "Windows 190 (item 332; walaby: \"a nice employee station with some amenities in a lobby before ascending into the facility\"): at each platform's far end, past the train, a cafe, a small shop, lockers, a bench, planters and lit shift notices (art/megacorp_station_dress.py)."
 
 [node name="Markers" type="Node3D" parent="."]
 

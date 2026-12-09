@@ -1,0 +1,96 @@
+{
+  "model": "megacorp_works_lobby",
+  "file": "mods/base/models/megacorp_works_lobby.glb",
+  "bytes": 408700,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.09,
+  "triangles": 7496,
+  "size_m": [
+    20.4,
+    67.54,
+    3.5
+  ],
+  "roles": [
+    "booth_light",
+    "brass",
+    "cup",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "leaf",
+    "leaf_dark",
+    "leather",
+    "locker",
+    "mark_disc",
+    "mark_letter",
+    "menu",
+    "navy",
+    "reader",
+    "screen",
+    "screen_head",
+    "screen_text",
+    "soil",
+    "steel",
+    "stone",
+    "stone_dark",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Megacorp's works station's lobby (item 332): at each platform's far end a caf\u00e9, a small shop, lockers, a bench, planters and lit shift notices. In the station's space, as art/metro_station.py's.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_works_lobby",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7232,
+      "roles": [
+        "wood",
+        "navy",
+        "brass",
+        "steel",
+        "reader",
+        "cup",
+        "menu",
+        "wood_dark",
+        "leather",
+        "stone",
+        "goods_a",
+        "goods_b",
+        "goods_c",
+        "goods_d",
+        "goods_e",
+        "screen",
+        "screen_text",
+        "locker",
+        "soil",
+        "leaf",
+        "leaf_dark",
+        "screen_head"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "wood"
+      ]
+    }
+  ]
+}

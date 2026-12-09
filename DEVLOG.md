@@ -59112,6 +59112,70 @@ Judged here:
 
 **Backlog:** item 332's first part done. Left in my lane: the stations dressed past the public station's shapes (the brass mark, a screen of departures, the guarded lift and turnstiles from the lobby, and at each works a concourse with a café, a shop, lockers and screens, and the escalators past a security line); the tower's east stair, now on the pavement at the kerb; and the MRMC line once the river is settled. For the Mac: the employees-only rules (who rides at shift times, a pass, trespass) and the MRMC line under the water.
 
+## Windows 190 (2026-12-09 02:39): Megacorp's stations dressed: the mark, screens of departures, a security line at every stair, and a lobby at the works (item 332)
+
+*Written by Claude, on the PC.*
+
+Item 332, its second part (walaby, 2026-12-08: "I think they could just as easily land underground, and have a nice employee station with some amenities in a lobby before ascending into the facility"). Windows 189 left both stations in the public station's shapes. This dresses them.
+
+**What changed**
+
+- **`art/megacorp_station_dress.py`**, three new models in the station's own space (the numbers of `art/metro_station.py`):
+  - **`megacorp_station_dress`**, for both stations:
+    - on each side wall, the company's mark (1.6 m across: a navy disc, a brass ring and a white M), with MEGACORP under it in brass tubes;
+    - over each platform, a screen of departures hung from the roof on brass rods, lit on both faces with a white top row and amber rows (no words: the game draws none on a model);
+    - two planters of shrubs on each platform.
+  - **`megacorp_works_lobby`**, for Wendwater only. It stands at each platform's far end, past the train's two cars (z 22 to 34 m from the middle), on the platform's back half:
+    - a café: a wooden counter with a navy top and a brass foot rail, a coffee machine, cups, a lit menu with lines on it, a back shelf of cups, CAFE in brass on a navy fascia, three stools, and two stone tables with two chairs each;
+    - a small shop: shelves of goods in Megacorp's colours, a counter with a till, and SHOP over it;
+    - a bank of twelve lockers under the hall's board;
+    - a bench, two planters, a stand of lit shift notices, and a second screen of notices on the wall over the shop.
+  - **`megacorp_station_gate`**, for both stations, at the top of each stair, placed as the stair is and turned half round for the other one. It is the security line across the well's way in: four steel turnstile cabinets with green readers and glass paddles, three lanes 0.93 m wide (a body is 0.7 m), and a guard's glass booth with a navy base, a lit ceiling and the mark on its roof.
+- **The scenes**: `mods/base/blocks/megacorp_tower_station.tscn` and `wendwater_station.tscn` gain the nodes `Dress`, `Gate` and `GateLeft`, and Wendwater also gains `Lobby`. Each node carries `core/blocks/glow.gd` with the lit roles (`screen_text`, `screen_head`, `menu`, `reader`, `booth_light`). Their `_about` lines say what is there and what is not. Nothing in `core/` changed. No marker, drop or stair number changed either, so `core/lines.gd` stands the stations exactly as before.
+- **A check of its own**, `tools/megacorp_dress.gd` (the sweep's `megadress`, the PC's lane; a row in CONTRIBUTING). It reads the two scenes with no game and no port:
+  - D1: every piece is there, glows, and is solid;
+  - D2: nothing solid of the dressing stands on a platform within 6.3 m of the middle (the edge is at 3.32 m, and riders wait 0.9 m in from it, `core/trains.gd` `_on_platform`);
+  - D3: nothing solid in either stair, from its foot's approach to its top;
+  - D4: three lanes or more of 0.8 m through each line of turnstiles.
+- **Pictures inside the stations**: `tools/megacorp_station_views.json`. Its views use `abs_from` and `abs_at`, so the camera goes under the land. Windows 189 had to picture the platforms through `--boards`.
+
+**Checks**
+
+- **`megadress`** PASS: 11 pieces, each lit 2 or 4 surfaces, D2 and D3 clear, and D4 three lanes of 0.93 m at all four stairs.
+  - Shown to fail: `--break=megadress` (`--break=strip` and `--break=lanes` together) gives `MEGADRESS: FAIL (5)`. D2 failed at Wendwater's lobby, "324 solid points within 8.0 m", the café's tables and the bench. D4 failed at both of Wendwater's gates, "3 lanes ..., 4 wanted".
+  - It failed twice on the way, on faults in the check itself:
+    - first, every piece read as unlit and not placed, because the scenes were added to the tree in `_initialize`, before the root is in it; it now runs on the first frame;
+    - then D4 found no lanes, because I had taken the stair's top from South Ditch (20.8 m, for a 7.4 m drop) when it is 18.2 m for these stations' 6.1 m. The model computes it from the drop and was right; the check now has 18.2, the scenes' own `stair` metadata.
+- **`load`** PASS: 389 `DUMP` lines, exit 0. Run after each change to the scenes.
+- **`station`** PASS, twice (143 s, then 129 s after the last rebuild). **`check_platform_gap`** PASS: 6 stations' scenes, 54 ok. It was run as `python`, because `python3` fails through `check.py` here.
+
+**Pictures** (windowed, Direct3D 12, the game alone, at 11:00 on the region map), in `docs/pictures/windows190/`:
+
+- `m05_tower_mark_and_departures`: the tower's platform. The mark and MEGACORP are on the wall, the screen of departures glows amber over the platform, and a planter stands by the bench.
+- `m06_tower_security_line`: the forecourt stair's top. The guard's booth with the mark on its roof, the four turnstiles with their green readers, and the brass railings round the well.
+- `m07_wendwater_lobby_cafe` and `m08_wendwater_lobby_shop_lockers`: the works' lobby. The café counter and its fascia, the shop's shelves of goods, the lit menu, the stand of shift notices, the tables and chairs, planters and benches.
+- `m09_wendwater_security_line`: the same line on the works' lawn.
+
+Judged here:
+
+- The stations now read as the company's own, with somewhere to buy a coffee before the shift.
+- Two faults the pictures found are mended. CAFE and SHOP first read backwards: I had the reader's right as -z on a wall facing -x, and it is +z. The fascias also stopped 0.25 m short of the wall.
+- **Short of the brief:**
+  - The lobby stands on the platforms' far ends. It is not a concourse of its own off the platforms.
+  - **No escalators or lifts.** The stairs are still the way up. At Wendwater they come up on the lawn inside the fence, not into a building of the works.
+  - **The tower's lobby still has no way down**, and the guarded lift walaby asked for is not built. The security line stands at the stairs' tops on the forecourt instead, and the east stair still comes up at the kerb.
+  - A lift into the tower needs a hole in the tower's own floor (`core/blocks/mouth.gd` cuts only the land) and a lift that carries a body. That is a job for the next part, and perhaps a question for the Mac.
+  - The turnstiles are solid but open to anyone: nobody checks a pass, which is the Mac's rule to write (asked in Windows 189).
+
+**Not done, or not verified**
+
+- **The MRMC line** still waits on Claudia's answer about the river (Windows 189's `[ask]`). No answer was in `NOW.md` at 02:38.
+- The escalators and lifts into each works, the tower's guarded lift, and a concourse room of its own are not built.
+- I did not walk the lanes by hand or run riders through the gates. The lanes are 0.93 m against a body's 0.7 m. `metroriders`, `metropeople`, `trainwalk` and `boarding` run on other stations, and the sweep runs them. Riders at these stations come down the stairs and through the gates, so whether people catch on a cabinet there is not tested.
+- Not pictured at night: the stations are under the land and lit the same at every hour, but the gates stand in the open.
+
+**Backlog:** item 332's second part done. Left: the MRMC line, once the river is answered; the guarded lift from the tower's lobby, and the east stair now at the kerb; escalators and lifts up into each works past the security line; and, for the Mac, the employees-only rules (a pass at the turnstiles, trespass).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

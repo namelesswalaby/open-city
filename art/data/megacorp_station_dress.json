@@ -1,0 +1,85 @@
+{
+  "model": "megacorp_station_dress",
+  "file": "mods/base/models/megacorp_station_dress.glb",
+  "bytes": 229580,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.3,
+  "triangles": 4120,
+  "size_m": [
+    20.4,
+    33.84,
+    3.9
+  ],
+  "roles": [
+    "booth_light",
+    "brass",
+    "cup",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "leaf",
+    "leaf_dark",
+    "leather",
+    "locker",
+    "mark_disc",
+    "mark_letter",
+    "menu",
+    "navy",
+    "reader",
+    "screen",
+    "screen_head",
+    "screen_text",
+    "soil",
+    "steel",
+    "stone",
+    "stone_dark",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Megacorp's stations dressed (item 332): the mark in brass and navy on each side wall with MEGACORP under it, a screen of departures hung over each platform, two planters a platform. In the station's space, as art/metro_station.py's.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_station_dress",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4072,
+      "roles": [
+        "mark_disc",
+        "brass",
+        "mark_letter",
+        "screen",
+        "screen_head",
+        "screen_text",
+        "stone",
+        "soil",
+        "wood_dark",
+        "leaf",
+        "leaf_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "brass"
+      ]
+    }
+  ]
+}

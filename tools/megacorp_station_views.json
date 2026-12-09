@@ -1,0 +1,7 @@
+[
+  {"name": "m05_tower_mark_and_departures", "from": [-374, 3.45, -472], "at": [-379, 3.75, -457], "hour": 11.0, "settle": 6.0, "abs_from": true, "abs_at": true},
+  {"name": "m06_tower_security_line", "from": [-381, 8.95, -494], "at": [-377, 7.35, -488.7], "hour": 11.0, "settle": 6.0, "abs_from": true, "abs_at": true},
+  {"name": "m07_wendwater_lobby_cafe", "from": [-755, 22.1, -8158], "at": [-759.5, 21.3, -8149], "hour": 11.0, "settle": 6.0, "abs_from": true, "abs_at": true},
+  {"name": "m08_wendwater_lobby_shop_lockers", "from": [-755.2, 22.1, -8146], "at": [-759.5, 21.3, -8157], "hour": 11.0, "settle": 6.0, "abs_from": true, "abs_at": true},
+  {"name": "m09_wendwater_security_line", "from": [-762, 27.7, -8204], "at": [-758, 26.1, -8198.7], "hour": 11.0, "settle": 6.0, "abs_from": true, "abs_at": true}
+]

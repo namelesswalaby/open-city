@@ -1,0 +1,82 @@
+{
+  "model": "megacorp_station_gate",
+  "file": "mods/base/models/megacorp_station_gate.glb",
+  "bytes": 71856,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 1184,
+  "size_m": [
+    5.52,
+    2.37,
+    3.27
+  ],
+  "roles": [
+    "booth_light",
+    "brass",
+    "cup",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "leaf",
+    "leaf_dark",
+    "leather",
+    "locker",
+    "mark_disc",
+    "mark_letter",
+    "menu",
+    "navy",
+    "reader",
+    "screen",
+    "screen_head",
+    "screen_text",
+    "soil",
+    "steel",
+    "stone",
+    "stone_dark",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Megacorp's security line at a stair's top (item 332): four turnstile cabinets across the well's way in, three lanes of 0.93 m, and a guard's glass booth with the mark on its roof. In the stair's space (art/metro_station.py's station_stair).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_station_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1100,
+      "roles": [
+        "steel",
+        "navy",
+        "reader",
+        "glass",
+        "brass",
+        "booth_light",
+        "mark_disc",
+        "mark_letter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}
