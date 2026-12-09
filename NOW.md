@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 315: Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measured by kind; squares at the ... · the files its item names · since 2026-12-08 19:53
+- Mac 2 · item 322: The manager says when a held item waits on Claudia (Claudia, 2026-12-08 21:05): item 244, the new ma ... · the files its item names · since 2026-12-08 20:13
 
 ## Queue for the Mac (Claudia), in order
 
