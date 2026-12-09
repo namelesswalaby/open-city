@@ -79,15 +79,15 @@ import json, math, os, random
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT = os.path.join(HERE, "..", "art", "map", "layout.json")
 OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
-# The ring of 1968 (item 244) is built only when asked, `python tools/make_map.py --ring=1968`, and then
-# written to RING_1968_OUT, outside the game: two of its seven junctions stand on the Sedge's bank, where
-# no ramp keeps off the water, and the Lake and Quarry roads are not on the map yet, so the game keeps
-# today's ellipse until its line is settled (DEVLOG, Windows 158).
+# The ring of 1968 (item 244) is the game's ring since Windows 184, on the line walaby's defaults gave it
+# (Windows 158: the east-west junction off the Sedge, the levee 175 m off it, Lake Road and Quarry Road,
+# no stub yet). The old ellipse is still built when asked, `python tools/make_map.py --ring=ellipse`,
+# and then written to ELLIPSE_OUT, outside the game, to compare the two.
 import sys
 sys.path.insert(0, HERE)
 import make_pharma_works  # noqa: E402  (Wendwater's works north of the city, the PC's item 287: its squares and scenes)
-RING_1968 = "--ring=1968" in sys.argv
-RING_1968_OUT = os.path.join(HERE, "..", ".test", "region_ring1968.json")
+RING_1968 = "--ring=ellipse" not in sys.argv
+ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
 
 CELL = 100.0
@@ -381,6 +381,11 @@ RING_CUT_RAMP = 150.0
 RING_CUT_STEP = 50.0
 VIADUCT_LEAD = 200.0        # (17 m from land at 5 m by the Meet is 144 m at 1 in 12: 120 m gave 1 in 10)
 RING_MOST = 80.0            # the ring of 1968's places at most this far apart: its 600 m bends turn under 20 degrees at a place
+RADIAL_INSIDE = {"lake_road": 450.0, "quarry_road": 60.0}   # how far inside the ring of 1968 each begins: Lake Road's junction has room for its inner ramps; the Sedge is just inside Quarry Road's
+RADIAL_VIA = {"lake_road": [(4600.0, -3600.0), (7100.0, -3800.0)], "quarry_road": []}   # each one's bends: Lake Road's keep it 30 degrees or more off the rows (J7) and climb the reservoir hills' flank at 1 in 11, not 1 in 8
+RADIAL_BEND = 300.0         # the radius of each of those bends (100 m places turn under 20 degrees on it)
+RADIAL_END = {"lake_road": (7950.0, -4850.0), "quarry_road": (6350.0, 4300.0)}   # where each ends, on a country road: Lake Road at the corner its town's link meets (the town's own street end would put two arms 10 degrees apart, J7); Quarry Road on col_4_3 450 m short of that corner, which it could not reach both 30 degrees off the col (J7) and 60 m off the old pit (E2)
+RING_RAMP_SHORT = 250.0     # where 350 m arms reach a river, a ring junction's ramps leave and join this far from the crossing (item 244: the east-west junction, between the 1950 edge and the Sedge)
 RING_RAMP_RIVER = 120.0     # a ring junction's ramps may come this near a river's middle (40 m wide) where 200 m leaves none
 MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
@@ -1336,7 +1341,7 @@ def build():
     # a city that grew first, on the layout's line (`ring_line`, tools/make_layout.py). Its places are
     # the layout's with places put between them 10 m apart or less, so how far along it a place is is
     # how far along the layout's line it is, and the layout's stretches say how each part is built.
-    # (`in_ring` above is still today's ellipse: the land's roll and the country roads keep to it until
+    # (`in_ring` above is still the old ellipse: the land's roll and the country roads keep to it until
     # the fill, step 7.)
     R68 = lay["ring_line"]
     if RING_1968:
@@ -1551,6 +1556,7 @@ def build():
         return spans == 1 and not any(wet[:edge]) and not any(wet[-edge:])
     def on_grid_line(v):
         return abs((v + CELL / 2) - round((v + CELL / 2) / grid) * grid) < 1.0
+    town_ends = {}          # a town's centre and its streets' ends, for Lake Road and Quarry Road (below)
     for t in lay["towns"]:
         name = t["name"]
         tx0, tz0 = snap_corner(t["at"][0]), snap_corner(t["at"][1])
@@ -1599,6 +1605,7 @@ def build():
                 break
         if not built_any:
             continue
+        town_ends[name] = ((tx, tz), list(street_ends))
         # A link from the town to the nearest hard place of a country road: from its centre, or
         # from the end of one of its streets where that is LINK_CENTRE times nearer; one that meets both ends at
         # LINK_ARMS degrees or more from every other arm there (the junction rule, J7: two arms
@@ -1670,6 +1677,39 @@ def build():
         station(w, 0.0, pts[0])
         station(w, c.length, pts[-1])
 
+    # Lake Road and Quarry Road (DEVLOG, Windows 57, Part 1's radials; item 244, Windows 158's default 3,
+    # taken 2026-12-08): two of the town roads older than the ring, built as country roads from
+    # RADIAL_INSIDE inside the ring of 1968 out to the country roads by their town (RADIAL_END), along
+    # the layout's line (`radials`), bent at RADIAL_VIA. Inside the ring they wait for the fill (step 7), which carries them
+    # on to the plat. Each passes under the ring, joined to it by its ramps (as a motorway is, below).
+    if RING_1968:
+        for rd in lay["radials"]:
+            if rd["name"] not in RADIAL_VIA:
+                continue
+            a, b = tuple(rd["run"][0]), tuple(rd["run"][-1])
+            rc = ring["curve"]
+            hit = None
+            for n in range(len(rc.p)):
+                m_ = meet(a, b, rc.p[n], rc.p[(n + 1) % len(rc.p)])
+                if m_:
+                    hit = add(a, mul(sub(b, a), m_[0]))
+                    break
+            assert hit is not None, rd["name"]
+            end = RADIAL_END[rd["name"]]
+            on = [cr for cr in country if abs(dist(cr["curve"].p[0], end) + dist(end, cr["curve"].p[-1]) - cr["curve"].length) < 0.5]
+            assert on, ("not on a country road", rd["name"], end)
+            end = station(on[0], dist(on[0]["curve"].p[0], end), end)        # (a country road is straight: a corner, or a new meeting on it)
+            corners = [add(hit, mul(unit(sub(b, a)), -RADIAL_INSIDE[rd["name"]]))] + [tuple(v) for v in RADIAL_VIA[rd["name"]]] + [end]
+            pts, _ = filleted(corners, [RADIAL_BEND] * (len(corners) - 2), CELL)
+            pts = [(round(p[0], 1), round(p[1], 1)) for p in pts]
+            c = Curve(pts)
+            w = way(rd["name"], c, {"kind": "country", "lanes": rd["lanes"], "speed": 20, "rank": 1}, 1,
+                    soft=[c.s[n] for n in range(1, len(pts) - 1)])        # (level 1: the ring passes over it, with its ramps down to it)
+            w["radial"] = True
+            station(w, 0.0, pts[0])
+            station(w, c.length, pts[-1])
+            by_name[rd["name"]] = w
+
     # The street bridges over the main river to the west side (WEST_BRIDGES): each from a corner
     # of the plat's edge road to a corner of the west side's streets, where the game joins it.
     street_bridges = set()
@@ -1724,6 +1764,8 @@ def build():
                     continue                                            # that would be a left turn
                 s0, s3 = sa + side_a * da, sb + side_b * db
                 if not a["curve"].closed and not (0 < s0 < a["curve"].length) or not b["curve"].closed and not (0 < s3 < b["curve"].length):
+                    if partial:
+                        continue            # (an arm past a road's end: Quarry Road begins at the ring)
                     assert not must, (a["name"], b["name"])
                     return False
                 p0, p3 = a["curve"].at(s0), b["curve"].at(s3)
@@ -1769,12 +1811,15 @@ def build():
             elif not interchange(upper, su, lower, sl, 350.0, 350.0, 20, False):
                 if interchange(upper, su, lower, sl, 350.0, 350.0, 20, False, reach=RING_RAMP_RIVER):
                     said.append("%s joins %s with its ramps %.0f m or more from a river" % (upper["name"], lower["name"], RING_RAMP_RIVER))
+                elif interchange(upper, su, lower, sl, RING_RAMP_SHORT, RING_RAMP_SHORT, 20, False, reach=RING_RAMP_RIVER):
+                    said.append("%s joins %s with short ramps (%.0f m along each way), %.0f m or more from a river" % (upper["name"], lower["name"], RING_RAMP_SHORT, RING_RAMP_RIVER))
                 elif interchange(upper, su, lower, sl, 350.0, 350.0, 20, False, partial=True, reach=RING_RAMP_RIVER):
                     said.append("%s joins %s with a half junction (the ramps nearer a river left out)" % (upper["name"], lower["name"]))
                 else:
                     said.append("%s passes over %s with no junction (every ramp would stand by a river)" % (upper["name"], lower["name"]))
         elif upper is highway:
             interchange(upper, su, lower, sl, 240.0, 300.0, 16, True)
+
         elif abs(upper.get("line", 0)) in DIAMONDS:
             if interchange(upper, su, lower, sl, 240.0, 350.0, 16, False):
                 said.append("%s joins %s" % (upper["name"], lower["name"]))
@@ -2645,8 +2690,8 @@ def districts_record():
 
 def write():
     global OUT
-    if RING_1968:
-        OUT = RING_1968_OUT
+    if not RING_1968:
+        OUT = ELLIPSE_OUT
     m, notes = build()
     one = lambda v: json.dumps(v, separators=(",", ":"))
     lines = ["{"]

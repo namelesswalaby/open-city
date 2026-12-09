@@ -247,10 +247,9 @@ def growth():
                     del q[2:]
         lrun = run + run[:1]
         if to_run(places[0], lrun) > 2.0 or abs(length(places + places[:1]) - length(lrun)) > 0.02 * length(lrun):
-            # Until the 1968 ring's line is settled the game's map keeps today's ellipse (Windows 158), and
-            # G4 is judged on the map `python tools/make_map.py --ring=1968` writes, given with --map=.
-            out.append("wait  G4 level follows age: the map's ring is not the layout's line yet (%.0f m round against %.0f); "
-                       "judge .test/region_ring1968.json with --map=" % (length(places + places[:1]), length(lrun)))
+            # The game's map has had the 1968 ring since Windows 184 (it waited until then, Windows 158), so a
+            # map whose ring is not the layout's line fails (`--ring=ellipse` writes the old one to compare).
+            why4.append("the map's ring is not the layout's line (%.0f m round against %.0f)" % (length(places + places[:1]), length(lrun)))
             mring, places = None, []
         cuts = [n for a_, b_ in ((mring or {}).get("cut") or []) for n in range(a_, b_ + 1)]
         kinds = {}

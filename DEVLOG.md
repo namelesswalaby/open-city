@@ -58306,6 +58306,179 @@ officer. Car theft and its chase are **not** in it (below).
   in (item 318, part 1). Next for item 318: a break that steals a car, once item 303 lets the police
   chase somebody who is not a player; regard folded into the cast's grudge, and two people's regard
   for each other; a trait's own break; the pose drawn (the PC).
+## Windows 184 (2026-12-08 23:31): the city's story, step 5: the ring of 1968 is the game's ring (item 244)
+
+*Written by Claude, on the PC (Bea).*
+
+The PC's queue, item 244, finished with walaby's four defaults from Windows 158 (Claudia, 2026-12-08 21:00, walaby:
+"yeah that all sounds good"). **The game's map now has the ring of 1968**: the layout's line, with its levels
+(the bank, the cut, the levee, the trestle), seven junctions, Lake Road and Quarry Road, and no stub. It is
+16.9 km round where the old ellipse was 21.7 km. The old ellipse can still be built to compare
+(`python tools/make_map.py --ring=ellipse`, written to `.test/region_ellipse.json`). That map is byte for byte
+the `region.json` of the last commit, so nothing else in the generator moved.
+
+**What changed**
+
+- `tools/make_layout.py` (the ring's line; `LAYOUT: PASS`, 141 checks):
+  - **The east-west junction** (default 1): moved 432 m west of the drawn place, from (2398, 56) to (1966, 80),
+    336 m off the Sedge. The ring crosses the Sedge 480 m south of the motorway, at (1985, 557), at about 50
+    degrees to the river. Part 2's table place for it is now (1950, 80).
+  - **The 1950 edge pulled in by about 300 m between bearings 8 and 25** (reach 2200 to 2000 m, was 2300 to
+    2230). The rule that it lies 150 m or more inside the ring and the default put the junction on the edge
+    itself, 19 m from it. The ring cannot run between that edge and the Sedge: the gap there is 210 m, and the
+    rules want 150 m on one side and 175 m on the other. Nothing on the map reads the edge yet (the fill will,
+    step 7). The 1905 edge still lies 250 m or more inside it.
+  - **The levee** (default 2): its places are 175 m or more from the Sedge's middle, (2120, 1030), (1350, 1650),
+    (800, 1700), (150, 1690) and (-500, 1460). Only the bridge's own approaches come nearer: 164 m and less
+    within 230 m of the crossing.
+  - **The cut moved north**, to (2540, -1350) to (2590, -1000), 400 to 650 m north of the college. Where Part 2
+    put it, by the college, the land is 3 to 5 m high (it falls to the Sedge), and the floor must stay 2 m over
+    the water, so the cut could not be 4 m deep. G4 failed there in Windows 158. North of z = -1000 the land
+    is 7 to 9 m high and the cut is 5 to 6 m deep. Part 2's table place (2500, -500) is still on the line.
+  - **The stretch past the college is on the levee** (4 m), not a rise from the cut. The college (a 1926
+    streetcar district) is 270 m from the ring, and G4 wants an old district passed on a viaduct, in a cut or
+    on the Works' levee. Part 1 has levees down both rivers after the flood, so it is the levee.
+  - **The north arc's places are 1 degree apart, not 5.** Two square corners, [13, -30] and [19, -27], were 117 and
+    118 m from the ring where 120 m is the rule (Windows 158 left the cause unfound). The cause was the chord: a
+    5 degree chord on the ellipse sags 3.3 m. They are now 120 m or more away. The arc's two end places keep 5 degree
+    gaps, so the bends at its ends stay under 20 degrees.
+- `tools/make_region.py` (writes `region.json` through `tools/make_map.py`):
+  - The ring of 1968 is built by default. `--ring=ellipse` builds the old one, outside the game.
+  - **Ring junctions with short ramps**: where 350 m arms would reach a river, a junction tries ramps 250 m along
+    each way (`RING_RAMP_SHORT`). The east-west junction gets all four that way.
+  - **A half junction may leave out an arm that runs past a road's end**, as it already left out one by a river.
+  - **Lake Road and Quarry Road** (default 3; `RADIAL_INSIDE`, `RADIAL_VIA`, `RADIAL_END`, `RADIAL_BEND`): country
+    roads on the layout's lines. Each starts inside the ring (Lake Road 450 m in, Quarry Road 60 m in, where the
+    Sedge is just inside), passes under the ring, and joins it by ramps.
+    - **Lake Road** runs out to the corner of the country roads at (7950, -4850), where Lake Town's link begins.
+      It has two 300 m bends: one keeps it 30 degrees or more off the rows (J7), and one climbs the reservoir hills'
+      flank at 1 in 11 to 1 in 13. Straight, it climbed at 1 in 8.
+    - **Quarry Road** runs to a new meeting on `col_4_3` at (6350, 4300), 450 m short of the corner where Stanehollow's
+      link begins. It could not reach that corner both 30 degrees off the col (J7) and 60 m off the old pit's rim
+      (E2). Ending at the town's own street put it 10 degrees from the town's link, and through the pit's track.
+  - Inside the ring both roads wait for the fill (step 7), which carries them on to the plat.
+- `tools/check_ways.py`: G4 is now judged on the game's map. A map whose ring is not the layout's line **fails**
+  (it used to print `wait`): **stricter**.
+- `tools/shots.gd`: 24 views, `qc_ring1` to `qc_ring12`, each from above and from a driver's seat
+  (`-- --host --districts=qc_ring --map=base:region`).
+- `mods/base/maps/region.json`, `art/map/layout.json`, `art/map/layout_city.svg`: written by the generators.
+
+**The ring's junctions on the map**: old highway (4 ramps); north-south north (4); Lake Road (4); east-west east (4,
+short ramps); Quarry Road (2, a half junction: the Sedge is inside); north-south south (2, a half junction: the
+motorway's northern arms are over the Sedge); east-west west (4). That makes 24 ring ramps where the ellipse had 20.
+The stub is left out (default 4) until the Mac has a barrier for a deck's end.
+
+**What was verified** (port 24601; no other copy of Godot running)
+
+- `python tools/make_layout.py`: `LAYOUT: PASS` (141 checks); `--check` the same.
+- `python tools/make_map.py`: the new `region.json`, 142 ways (the ellipse's map had 136), 5,358 places. Its
+  output: "ring joins east_west with short ramps (250 m along each way), 120 m or more from a river; ring joins
+  north_south with a half junction ...; ring joins quarry_road with a half junction". The other junctions are full.
+- `python tools/make_map.py --ring=ellipse`: `.test/region_ellipse.json` is byte for byte the last commit's
+  `region.json` (`cmp`).
+- `python tools/check_ways.py`: 51 of 52 ok. The one FAIL is "the spawn is on a pavement" (square [3, -6], 37.5 m
+  from its street), and it fails the same on the last commit's map: Windows 183 moved the spawn into the house's
+  garden. It is not this change, and it is said under "Back to Claudia". Every check the 1968 map failed in
+  Windows 158 is ok now: B1 by the Sedge, the decks under the land, and the two corners at 117 and 118 m.
+- `python tools/check_ways.py --growth`: `GROWTH: PASS (6 lines)`, and G4 is now judged on the game's map:
+  "7 junctions, the nearest two 1245 m apart"; G5 the stub (in the layout) 185 m.
+  - `--break=G4` (the trestle laid on the land): FAIL, "the_trestle: place 195 only 0.0 m over the land" and on.
+  - `--map=.test/region_ellipse.json`: FAIL, "the map's ring is not the layout's line (21741 m round against
+    16897)". So both of the line's halves can fail.
+- `python tools/check_lines.py`: `CHECK_LINES: PASS (2 lines on region.json)`. The Ditch Line, the quarry branch and
+  their stations have not moved, Stanehollow's included.
+- `python tools/check_earth.py`: PASS. Quarry Road keeps 60 m off the old pit, which was E2's FAIL at 39 m and
+  then 47 m on the way.
+- `check_streets`, `check_circle`, `check_old_city`, `check_homes`, `check_quarry_ground`, `check_platform_gap`,
+  `make_pharma_works --check`, `check_block_dress`, `check_signs`: all PASS, run as `python` (check.py's `python3`
+  is not found on this PC).
+- `python tools/check_ways_look.py`: FAIL with 3 faults, the circle's paint (`parking`, `bays`), and it fails the
+  same without this change (Windows 170's bays). Not this change.
+- Through `tools/check.py` on port 24601: `load` PASS (389 `DUMP` lines, exit 0); `ways` PASS (16 verdicts);
+  `junctionsolid` PASS (4 verdicts, 1,078 junctions); `waytraffic` PASS (7 verdicts, 119 s).
+- `bridges`, run directly on port 24605 beside the others: `BRIDGES: PASS (10 verdicts)`. `bus` through check.py,
+  with its guest: `BUS: PASS` (3 stops, doors 2.2 to 2.3 m off). The town line does not touch the ring.
+- **`bodies`: TIMEOUT twice, so not passed.** Both runs had another copy of Godot running beside them (bridges on
+  24605). The second built its 131 blocks in 155 s (539 still waiting) and printed its last load report:
+  "2241 in all = 743 in blocks + traffic 188 + wrecks 246 + gore 286 + 778 else", 2 % of the engine's limit.
+  check.py then stopped it at 300 s, before its verdict line. That is the machine being shared, not a fault the
+  log shows. It is owed and asked of the Mac.
+- **Pictures, windowed, Direct3D 12** (`-- --port=24603 --host --districts=qc_ring --map=base:region`, 24 in
+  `.test/districts/`, not committed):
+  - the east-west junction: four ramps, the Sedge behind it, clear of the water;
+  - the cut: a sunk carriageway between low walls;
+  - the Sedge bridge: the ring on a deck over the river beside the quarry branch's;
+  - Quarry Road's half junction: two ramps out, and its short end inside the ring;
+  - the south half junction: ramps on the motorway's dry side only;
+  - Lake Road's junction: four ramps. One ramp, from the ring to Lake Road's inner end, shows two hard kinks
+    from above;
+  - the trestle: traffic on its deck.
+
+**Not verified**
+
+NOT_- `python tools/make_layout.py`: `LAYOUT: PASS` (141 checks); `--check` the same.
+- `python tools/make_map.py`: the new `region.json`, 142 ways (the ellipse's map had 136), 5,358 places. Its
+  output: "ring joins east_west with short ramps (250 m along each way), 120 m or more from a river; ring joins
+  north_south with a half junction ...; ring joins quarry_road with a half junction". The other junctions are full.
+- `python tools/make_map.py --ring=ellipse`: `.test/region_ellipse.json` is byte for byte the last commit's
+  `region.json` (`cmp`).
+- `python tools/check_ways.py`: 51 of 52 ok. The one FAIL is "the spawn is on a pavement" (square [3, -6], 37.5 m
+  from its street), and it fails the same on the last commit's map: Windows 183 moved the spawn into the house's
+  garden. It is not this change, and it is said under "Back to Claudia". Every check the 1968 map failed in
+  Windows 158 is ok now: B1 by the Sedge, the decks under the land, and the two corners at 117 and 118 m.
+- `python tools/check_ways.py --growth`: `GROWTH: PASS (6 lines)`, and G4 is now judged on the game's map:
+  "7 junctions, the nearest two 1245 m apart"; G5 the stub (in the layout) 185 m.
+  - `--break=G4` (the trestle laid on the land): FAIL, "the_trestle: place 195 only 0.0 m over the land" and on.
+  - `--map=.test/region_ellipse.json`: FAIL, "the map's ring is not the layout's line (21741 m round against
+    16897)". So both of the line's halves can fail.
+- `python tools/check_lines.py`: `CHECK_LINES: PASS (2 lines on region.json)`. The Ditch Line, the quarry branch and
+  their stations have not moved, Stanehollow's included.
+- `python tools/check_earth.py`: PASS. Quarry Road keeps 60 m off the old pit, which was E2's FAIL at 39 m and
+  then 47 m on the way.
+- `check_streets`, `check_circle`, `check_old_city`, `check_homes`, `check_quarry_ground`, `check_platform_gap`,
+  `make_pharma_works --check`, `check_block_dress`, `check_signs`: all PASS, run as `python` (check.py's `python3`
+  is not found on this PC).
+- `python tools/check_ways_look.py`: FAIL with 3 faults, the circle's paint (`parking`, `bays`), and it fails the
+  same without this change (Windows 170's bays). Not this change.
+- Through `tools/check.py` on port 24601: `load` PASS (389 `DUMP` lines, exit 0); `ways` PASS (16 verdicts);
+  `junctionsolid` PASS (4 verdicts, 1,078 junctions); `waytraffic` PASS (7 verdicts, 119 s).
+- `bridges`, run directly on port 24605 beside the others: `BRIDGES: PASS (10 verdicts)`. `bus` through check.py,
+  with its guest: `BUS: PASS` (3 stops, doors 2.2 to 2.3 m off). The town line does not touch the ring.
+- **`bodies`: TIMEOUT twice, so not passed.** Both runs had another copy of Godot running beside them (bridges on
+  24605). The second built its 131 blocks in 155 s (539 still waiting) and printed its last load report:
+  "2241 in all = 743 in blocks + traffic 188 + wrecks 246 + gore 286 + 778 else", 2 % of the engine's limit.
+  check.py then stopped it at 300 s, before its verdict line. That is the machine being shared, not a fault the
+  log shows. It is owed and asked of the Mac.
+- **Pictures, windowed, Direct3D 12** (`-- --port=24603 --host --districts=qc_ring --map=base:region`, 24 in
+  `.test/districts/`, not committed):
+  - the east-west junction: four ramps, the Sedge behind it, clear of the water;
+  - the cut: a sunk carriageway between low walls;
+  - the Sedge bridge: the ring on a deck over the river beside the quarry branch's;
+  - Quarry Road's half junction: two ramps out, and its short end inside the ring;
+  - the south half junction: ramps on the motorway's dry side only;
+  - Lake Road's junction: four ramps. One ramp, from the ring to Lake Road's inner end, shows two hard kinks
+    from above;
+  - the trestle: traffic on its deck.
+
+**Against Part 7's sums**: places with heights (decks, banks and the cut) go up: the ring's own from 65 to 128, and all the
+map's from 363 to 436. Part 7 expected about 40 new deck stretches and 65 raised places gone with the old line. The
+trestle, the cut's walls and the levee's bridge are more raised places than it counted. **Ramps**: 24 at the ring's
+seven junctions against Part 7's "about 28", because two are half junctions; 58 on the map against 54.
+**Meetings**: Lake Road meets the 1,600 m grid three times (at 33 and 87 degrees, and a corner), Quarry Road three
+(two crossings 120 m apart and a new T on `col_4_3`): 6 skew meetings, where Part 7 said "about a dozen" for three
+roads. **The ring is 4.8 km shorter** (16.9 km against 21.7), so the land the fill must cover inside it is about 0.6
+of what Part 7 summed for the ellipse: fewer squares for `--bodies` and the loader, once the fill moves `in_ring`.
+**What it costs in frames waits for the Mac's numbers** (`--bodies` and the loader on its machine).
+
+**Against the bar**: the ring now does what the bar's rings do. It goes round the old town on banks and a levee,
+sinks into a cut on high ground, and crosses the docks and the Wend on a trestle. Its junctions stand clear of the
+water. Two are half junctions, so from Quarry Road and at the south crossing of the north-south motorway you can join
+or leave the ring in one direction only. The bar's cities would build a full junction there, with longer ramps on
+fill. Inside the ring, Lake Road and Quarry Road stop short, waiting for the fill.
+
+**Backlog**: item 244 done. Owed from it: the Mac's reruns (asked); a guest on the new map; Lake Road's kinked
+ramp; the stub when the Mac has a deck-end barrier; and step 7's fill, which waits for item 221's building codes.
+Items 330, 320 and 331 (billboards, the robot works, the prison) were waiting for this map and can start.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

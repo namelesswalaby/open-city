@@ -243,16 +243,16 @@ def _ellipse_arc(a0, a1, step=5):
 # the cut's kink 150 m out round the college; and the west side 150 to 200 m out of the
 # table's, so that the race oval is inside.
 RING_STRETCHES = [
-    {"name": "north_arc", "level": "land", "height": [0.0, 1.0], "places": _ellipse_arc(-135, -50),
+    {"name": "north_arc", "level": "land", "height": [0.0, 1.0], "places": _ellipse_arc(-135, -135) + _ellipse_arc(-130, -55, 1) + _ellipse_arc(-50, -50),
      "table": [[-2490.0, -2400.0], [1760.0, -2945.0]]},
-    {"name": "north_east", "level": "bank", "height": [2.0, 3.0], "places": [[2450.0, -1100.0]],
+    {"name": "north_east", "level": "bank", "height": [2.0, 3.0], "places": [[2430.0, -1700.0]],
      "table": [[2450.0, -1100.0]]},
     {"name": "the_cut", "place": "ring_trench", "level": "trench", "height": [-6.0, -6.0],
-     "places": [[2625.0, -800.0], [2500.0, -500.0]], "table": [[2500.0, -500.0]]},
-    {"name": "east_junction", "level": "rise", "height": [-6.0, 4.0], "places": [[2400.0, 80.0]],
-     "table": [[2350.0, 50.0]]},
-    {"name": "the_levee", "level": "levee", "height": [4.0, 5.0], "places": [[1850.0, 1050.0], [1300.0, 1450.0], [800.0, 1620.0], [-500.0, 1420.0]],
-     "table": [[1700.0, 950.0], [800.0, 1580.0], [-500.0, 1350.0]]},
+     "places": [[2540.0, -1350.0], [2590.0, -1000.0]], "table": [[2500.0, -500.0]]},
+    {"name": "east_junction", "level": "levee", "height": [4.0, 4.0], "places": [[2500.0, -500.0], [1850.0, 85.0]],
+     "table": [[1950.0, 80.0]]},
+    {"name": "the_levee", "level": "levee", "height": [4.0, 5.0], "places": [[2120.0, 1030.0], [1350.0, 1650.0], [800.0, 1700.0], [150.0, 1690.0], [-500.0, 1460.0]],
+     "table": [[2050.0, 1050.0], [800.0, 1580.0], [-500.0, 1350.0]]},
     {"name": "the_trestle", "place": "ring_viaduct", "level": "viaduct", "height": [9.0, 10.0], "places": [[-1700.0, 950.0]],
      "table": [[-1700.0, 950.0]]},
     {"name": "west", "level": "bank", "height": [2.0, 3.0], "places": [[-2550.0, 300.0], [-2600.0, -800.0], [-2600.0, -1400.0]],
@@ -456,7 +456,7 @@ VILLAGES = [
 # drawn straight. The fringe belts lie on them: what needed cheap land at the edge of its day.
 EDGES = [
     {"year": 1905, "reach": {-180: 1350, -135: 1650, -90: 1450, -45: 1650, 0: 1400, 45: 1500, 90: 1150, 135: 1400}},
-    {"year": 1950, "reach": {-180: 2100, -135: 2600, -90: 2500, -45: 2600, 0: 2400, 45: 2100, 90: 1550, 135: 1750}},
+    {"year": 1950, "reach": {-180: 2100, -135: 2600, -90: 2500, -45: 2600, 0: 2400, 8: 2200, 15: 2000, 25: 2000, 45: 2100, 90: 1550, 135: 1750}},
 ]
 
 
