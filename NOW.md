@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: " ... · the files its item names · since 2026-12-09 13:04
-- Mac · item 367: Speed as a check that can go red: a fixed tour, timed on every build (walaby, 2026-12-09 13:20, afte ... · the files its item names · since 2026-12-09 13:22
 
 
 ## Queue for the Mac (Claudia), in order
@@ -49,7 +48,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-367. [bea] **Speed as a check that can go red: a fixed tour, timed on every build** (walaby, 2026-12-09 13:20, after three slow reports in an hour: "So it's the development process"; Claudia: yes, items are checked for working, not for what they cost a frame). A new sweep check, `cost_tour`: headless on the mini, the same four moments every build, each held 20 s after nothing waits: hovering at 95 m over item 348's country near (-120, -1050); a pickup at 6 km/h among 20 traffic cars near (-220, -245); standing at Warehouses' underground platform with a train in; the first 60 s after entering. For each: process ms, physics ms, block work ms, the slowest frame, squares built live and read from the bake (headless has no drawing, so no GPU: say so). It keeps each build's numbers (`.test/sweep/cost.csv`) and goes **red when a moment is 15% slower than the build before**, so the manager queues it like any red check, naming the build. Do the tour and the record first; the red rule only once three builds have been timed and the noise between runs of one build is known (say what it is). Show it goes red with a fault put in (a 10 ms wait in the city's loader).
 
 372. [bea high] **Every update throws away each player's whole stored city** (`docs/lessons/what_we_missed.md` row 4; walaby's reports, 0.526: 0 squares read from the bake in every moment). A square's stamp hashes the 14 code files in `core/baked.gd` `SHAPERS`; they changed in 29 commits in two days, so each update rebuilds every square live on the player's machine. The old games built their sectors once and shipped them. First prove it: a square baked at one build, then a build that changes only a comment in `core/city.gd`: is it read or rebuilt? Then mend it the smallest way that keeps a stale square from ever being read: the stamp from what a square's build produces or the data and code paths that actually shape it, not every byte of 14 files; or the mini bakes the city for each build and the zip carries it (that half is the PC's: say so under "Back to Claude" with what to pack, and do not touch `tools/pack.ps1`). Check: a comment-only change keeps every kept square; a change that does alter a square's shape still rebuilds it (show both, and that the second fails if the stamp ignores it). high: a stamp that misses a real change shows an old square only sometimes.
 
