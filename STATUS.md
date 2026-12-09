@@ -1,8 +1,8 @@
-Written 2026-12-09 16:12 by `tools/manage.py` from `origin/main` (464902c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 16:14 by `tools/manage.py` from `origin/main` (e089454), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-09 16:12
+ROUNDS: 1 at 2026-12-09 16:14
 - **13 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -37,12 +37,12 @@ ROUNDS: 1 at 2026-12-09 16:12
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The kept city is never read on walaby's machine, even in ...
-- **Mac 2**: idle 1 min · idle since 16:10 (its last session ended)
-- **Mac 3**: **idle 25 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1801 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1807 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1897 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 16:11)
+- **Mac 2**: idle 3 min · idle since 16:10 (its last session ended)
+- **Mac 3**: **idle 27 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1803 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1809 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1899 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 16:12)
 - **PC 2**: busy · in hand: item 385, billboards level and turned to the oncoming ...
 
 **Next for the Mac:** [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
@@ -76,7 +76,7 @@ ROUNDS: 1 at 2026-12-09 16:12
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (19 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (10 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- waits on Claudia since 2026-12-09 15:28 (43 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- waits on Claudia since 2026-12-09 15:28 (45 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -210,16 +210,16 @@ ROUNDS: 1 at 2026-12-09 16:12
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 16:10", "rate": 0.0604, "share": 11.17, "source": "measured from 352 readings", "spent": 16.23, "usd_today": 230.1, "week": 62.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:11)
+## Process (today since 00:00, measured to the newest commit, 16:13)
 
-- **Mac**: 51 min idle with an item it may take in the queue, of 972 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 123 min idle with an item it may take in the queue, of 972 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 972 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 972 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 972 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 972 min watched
+- **Mac**: 51 min idle with an item it may take in the queue, of 974 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 123 min idle with an item it may take in the queue, of 974 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 974 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 974 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 974 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 974 min watched
 
-Items unclaimed over 10 minutes after they were queued: 122 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 125 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, taken 15:30, 931 min unclaimed, **931 min of them next for a free slot**
 - PC 43. A block for the new city: a college hall (slot 3): queued 23:58, taken 15:30, 931 min unclaimed, **931 min of them next for a free slot**
