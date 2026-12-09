@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 380: The kept city is never read on walaby's machine, even in one session (walaby's lag report, 0.526, 20 ... · the files its item names · since 2026-12-09 16:11
 
 ## Queue for the Mac (Claudia), in order
 
@@ -46,7 +45,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-380. [bea high] **The kept city is never read on walaby's machine, even in one session** (walaby's lag report, 0.526, 2026-12-09: the squares round (-75, 33) were built at 12:48 and again at 13:05, and round (-777, -250) at 12:46 and 13:04, every moment saying "0 read from the bake"; and walaby, afternoon: "why would it not ship the pre built city?"). A square built in play is kept (`core/city.gd` `_keep_street`) and should be read when he comes back to it 17 minutes later with no update between, so either it is not written on his copy, or its stamp differs between the writing and the reading, or the reader never asks. Find which, on a copy made as the players' is (`tools/pack.ps1`'s layout: Godot's program beside the project folder, `install.json`, a debug engine): play a square, leave it, come back, and count reads. Note what shipping a pre-built city would and would not do: the updater (`core/updater.gd`) fetches changed files from the repository, so a city in the zip helps only the first start unless the baked files live in the repository (96 MB rebuilt each build, kept by git forever) or are hosted elsewhere (walaby's call). Mend the reading first; say in the DEVLOG what the next step is. Check: a square built, left and come back to is read, not rebuilt; shown to fail with the mend undone.
 
 381. [bea] **Keep what was built in memory, up to a budget, instead of freeing it** (walaby, 2026-12-09, afternoon: "I thought we learned from the ps2 era gta games that reloading sections over and over was a waste"; `docs/lessons/what_we_missed.md` row 10). The old games freed a section the moment they left it because they had 32 MB; we have gigabytes, and today a square taken down behind the player is freed (`core/city.gd` `_to_free`), so coming back builds or reads it again. Instead: a taken-down square is hidden and kept, its physics off, up to a budget in `STREAM` (megabytes, start 2,048; least recently seen freed first); coming back shows it at once. Measure what one square holds in memory first and say it. Check: drive out and back along the tour's line, the squares on the way back are shown from memory (0 built, 0 read), memory stays under the budget, and the check fails with the budget at 0.
 
