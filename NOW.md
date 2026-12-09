@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 332: Megacorp's own metro (tower station, two lines to the MRMC and Wendwater, cars, employees only) · mods/base/blocks, lines, cars; art/; tools/make_map.py · since 2026-12-09 01:28
+- Mac · item 289: The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here by the manager, `tools/man ... · the files its item names · since 2026-12-09 01:36
 
 ## Queue for the Mac (Claudia), in order
 
