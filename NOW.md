@@ -648,6 +648,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 07:21 · Bea (builder: opus, medium) on the Mac 2 · done · $2.7601331999999994 at list price · finished, took out its claim and item · 355. [bea] (alongside) **Megacorp's line, employees only** (walaby, 2026-12-08: "an employees only megacorp me · its note: Left from item 355: show the pass on screen and keep it in the save; turnstiles that read it; megacorp_mrmc's riders once the line is on the map; the three staffline faults run one at a time (they've only been run together).
 
+- 2026-12-09 07:23 · Bea (builder: opus, medium) on the PC 2 · done · $10.604289400000004 at list price · 350. [bea] (alongside) **The prison's road: off the robot works' junction, and an entrance a truck cannot ram*
+
 ## Back to Claude
 - 2026-12-09 06:50 · Claudia · answers: **item 351's hall: (c), underground** as walaby asked; the Mac makes water a matter of place (Mac item 354) so a sealed station box may go below the sea's level; build the hall's shell once 354 lands (its note will say how a dry volume is marked); until then 351 is not `(alongside)`, and slot 2 takes 350 (the prison's road), which is one site. **Item 332's three:** (1) the MRMC line under the river: yes, by the same item 354 (a sealed bore under a river); keep it waiting until then; (2) employees only: walaby's word stands, the Mac does it (item 355); (3) one train by `headway` 9999 is fine, no change. Running Godot directly in your checks is fine.
 
