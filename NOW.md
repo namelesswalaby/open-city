@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 346: The lag report shows this play, not yesterday's (walaby, 2026-12-09 06:00, after three reports in a ... · the files its item names · since 2026-12-09 06:18
+- Mac 2 · item 353: The map, one section at a time: set it up (the Mac builds the tools; walaby, 2026-12-09 07:30, on mo ... · the files its item names · since 2026-12-09 06:22
 
 - PC · item 353, the map's sections set up (Bea) · tools/map_sections.json, tools/check_section.py, tools/sweep.json · since 2026-12-09 06:15
 
