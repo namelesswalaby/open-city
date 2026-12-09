@@ -57975,6 +57975,8 @@ the player's car.
 
 - **2026-12-08, playing:** "sidewalks downtown make a bell sound when you walk on them. when flying the helicopter, there is a popping sound. when airborne some cars appear as a series of dots and cars are still disappearing while in view. npcs seem to just be wandering without destinations, if you watch them long enough they just walk in circles on the same block." (Items 289 to 292.) And on learning from the older games: studying them "isnt copyright infringement any more than learning a guitar chord is".
 
+- **2026-12-08, evening, the towns are municipalities:** of the Old Hole's company town (PC item 326), "this should apply to the design of all of our towns, because they would have had their own municipalities before the big city was built"; of the police, "in the police rework we should also think about how the police work in some of these smaller towns and how many of them have their own dept and how many are just covered by county sherrif. for example I think mill town proper would be county sheriff"; and the principle: "remember the design principles we are practicing in the smaller outlying towns will be lessons we learn when building the big city". (The lore agrees: Fenmoot was drawn as the capital in 1831 because the four older towns could not agree which should have it. PC item 327 gives each town its own civic life; Mac item 252, the seven-star design, says which towns police themselves and which the county sheriff covers.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
