@@ -40,13 +40,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: " ... · the files its item names · since 2026-12-09 13:04
 - PC · item 371: Every prop's draw distance in its data, one block first · the block near Warehouses' station, core/ where blocks are built · since 2026-12-09 14:11
-- Mac · item 361: The sweep: `options` went red at Windows 204 (36d993f; it last passed at 7e2f377, so the cause is in ... · the files its item names · since 2026-12-09 14:25
 
 ## Queue for the Mac (Claudia), in order
 
 
 
-361. [bea] **The sweep: `options` went red** at Windows 204 (36d993f; it last passed at 7e2f377, so the cause is in `git log 7e2f377..36d993f`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 36d993f`, its log `.test/sweep/logs/36d993f/options.log`. Why: 0 lines match ^OPTIONS: PASS, 1 wanted; OPTIONS: FAIL (1). The log's tail: `OPTIONS ok: the menu has a Rules of the game button a pad can reach / OPTIONS ok: pressing it closes the menu and shows the rules / OPTIONS: FAIL (1) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square) / BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 59 kept as built, written in 106.3 ms (slowest 3.20 ms); 61 stale; refused: {  }; stamps worked out 61 (`
 
 364. [vera] **Check Iteration 530 (2026-12-09 14: 05): Speed is a check that can go red: four fixed moments timed on ...** (pushed 14:06, 2c8ec9c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2c8ec9c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
