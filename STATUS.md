@@ -1,4 +1,4 @@
-Written 2026-12-08 20:30 by `tools/manage.py` from `origin/main` (0fbe19d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 20:31 by `tools/manage.py` from `origin/main` (332a4ed), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,23 +26,23 @@ Written 2026-12-08 20:30 by `tools/manage.py` from `origin/main` (0fbe19d), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · the sweep's `streets` red at Windows 175 · since 20:28
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 108 minutes: its watcher may be down)**
+- **PC** · Bea · The sweep: `streets` went red · since 20:28
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 109 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `slopes` went red at Windows 175 (40600cb; it ...
 - **Mac 2**: busy · in hand: The manager says when a held item waits on Claudia ...
-- **Mac 3**: **idle 589 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 619 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 625 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 715 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: the sweep's `streets` red at Windows 175
-- **PC 2**: can't tell · its heartbeat is 108 min old
+- **Mac 3**: **idle 590 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 620 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 626 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 716 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 20:28)
+- **PC 2**: can't tell · its heartbeat is 109 min old
 
 **Next for the Mac:** [bea] The sweep: `slopes` went red at Windows 175 (40600cb; it last passed at 8c · [bea] The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8 · [bea] The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed  · [vera] Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the 
 
-**Next for the PC:** [bea] The sweep: `streets` went red at Windows 175 (40600cb; it last passed at 8 · [vera] Check Windows 179 (2026-12-08 19: 44): models with no holes: a check over · [bea high] The home by the start: a six-bedroom house with a garage, at a minimu · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des
+**Next for the PC:** [vera] Check Windows 179 (2026-12-08 19: 44): models with no holes: a check over · [bea high] The home by the start: a six-bedroom house with a garage, at a minimu · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] Billboards and ad spaces, one moddable system, and the Discord on some of 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -87,10 +87,10 @@ Written 2026-12-08 20:30 by `tools/manage.py` from `origin/main` (0fbe19d), the 
 
 - Mac 2 · item 322: The manager says when a held item waits on Claudia (Claudia, · since 20:13
 - Mac · item 306: The sweep: `slopes` went red at Windows 175 (40600cb; it las · since 20:23
-- PC · item 305: the sweep's `streets` red at Windows 175 · since 20:35
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 20:31 · Windows 180 (2026-12-08 20:30): `streets` was red because the lore's year was still 1986 a · the PC (builder)
 - 20:22 · Iteration 494 (2026-12-08 20:20): Iteration 491 checked; its quick check had no reason for · the Mac (builder, the sweep covers it)
 - 20:21 · Iteration 493 (2026-12-08 20:20): the manager says what waits on Claudia, and drops the as · the Mac (builder, the sweep covers it)
 - 20:12 · Iteration 492 (2026-12-08 20:08): no officer follows you down the train car once you are n · the Mac (builder)
@@ -209,34 +209,34 @@ Written 2026-12-08 20:30 by `tools/manage.py` from `origin/main` (0fbe19d), the 
 - Ada (fable, mac): $8.60
 - Ada (fable, pc): $5.96
 - Bea (opus, mac): $108.45
-- Bea (opus, pc): $122.30
+- Bea (opus, pc): $123.11
 - Bea (sonnet, mac): $2.89
 - Bea (sonnet, pc): $0.51
 - Dot (sonnet, mac): $1.25
 - Vera (opus, mac): $21.36
-- In all: $271.32, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $272.13, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 42.2% used (last reading 2026-12-08 20:22); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 17.2% ($271.32); rate 0.058% a dollar, measured from 258 readings.
+- Weekly, all models: about 42.2% used (last reading 2026-12-08 20:22); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 17.2% ($272.13); rate 0.058% a dollar, measured from 258 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 2.0% ($14.56); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 20:22", "rate": 0.0581, "share": 13.11, "source": "measured from 258 readings", "spent": 17.19, "usd_today": 271.32, "week": 42.19}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 20:22", "rate": 0.0581, "share": 13.11, "source": "measured from 258 readings", "spent": 17.24, "usd_today": 272.13, "week": 42.24}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Process (today since 00:00, measured to the newest commit, 20:30)
 
-- **Mac**: 414 min idle with an item it may take in the queue, of 1230 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 76 min idle with an item it may take in the queue, of 1230 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1230 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1230 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1230 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1230 min watched (longest 119 min, from 05:52)
+- **Mac**: 414 min idle with an item it may take in the queue, of 1231 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 77 min idle with an item it may take in the queue, of 1231 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1231 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1231 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1231 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1231 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 194 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (24; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1234 min unclaimed, **1230 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1234 min unclaimed, **1230 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1234 min unclaimed, **1231 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1234 min unclaimed, **1231 min of them next for a free slot**
 - Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 960 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
