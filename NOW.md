@@ -46,6 +46,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## Queue for the Mac (Claudia), in order
 
 
+345. [vera] **Check Iteration 518 (2026-12-09 07: 21): Megacorp's line, employees only (item 355)** (pushed 07:21, 374af6e; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 374af6e`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 353. [vera] **Check Iteration 517 (2026-12-09 07: 00): the flying readout keeps still on the ground: fixed-width ...** (pushed 07:01, d575ee7; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d575ee7`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
