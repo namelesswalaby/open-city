@@ -378,6 +378,83 @@ static func _in_lanes(at: Vector2, a: Dictionary, q: Vector2, more: float) -> bo
 	return Vector2(ds, dx).length() < more
 
 
+## R2 (item 347, tools/check_section.py): for every junction on the map, how far its ground's
+## outline reaches outside every arm's lanes (the wedges of asphalt past the kerbs), its
+## sharpest corner and its arms; a junction past the roundabout rule (a corner sharper than
+## R2_SKEW_DEG, or R2_ARMS arms or more) that is not on a roundabout is named. One line a
+## junction that breaks a rule ("JSHAPE R2 fault: ... at (x, z): ..."), then a count.
+## (--jshape-break-r2: every junction's reach read 10 m more: the check must fail.)
+const R2_REACH := 4.0        # metres the ground may reach outside the nearest arm's lanes (a corner's arc takes about 2)
+const R2_SKEW_DEG := 50.0    # a corner between two arms sharper than this wants a roundabout
+const R2_ARMS := 5           # ...and so do this many arms or more
+func _r2_lines(js: RefCounted) -> void:
+	var ways = main.city.ways
+	var breaking := args.has("--jshape-break-r2")
+	var n_reach := 0
+	var n_round := 0
+	var worst := 0.0
+	var judged := 0
+	var keys: Array = js.records.keys()
+	keys.sort()
+	for k: Vector2i in keys:
+		var rec: Dictionary = js.records[k]
+		var at: Vector2 = rec["at"]
+		var arms: Array = rec["arms"]
+		# A slip road's merge or parting (a ramp's arm) is a gore by design, sharp and long: not judged here.
+		var slip := false
+		for a: Dictionary in arms:
+			slip = slip or str(a["kind"]) == "ramp"
+		if slip:
+			continue
+		var reach := 0.0
+		for piece: Dictionary in rec["pieces"]:
+			for q: Vector2 in piece["outline"]:
+				var near := INF
+				for a: Dictionary in arms:
+					near = minf(near, _off_lanes(at, a, q))
+				reach = maxf(reach, near)
+		if breaking:
+			reach += 10.0
+		worst = maxf(worst, reach)
+		var sharp := 360.0
+		for c: Dictionary in rec["corners"]:
+			if c["kind"] == "corner":
+				sharp = minf(sharp, rad_to_deg(float(c["angle"])))
+		var round_ := false
+		for a: Dictionary in arms:
+			if int(a["way"]) >= 0 and ways != null:
+				var nm := str(ways.list[int(a["way"])]["name"])
+				if nm == "circle" or nm.begins_with("roundabout"):
+					round_ = true
+		var wants := sharp < R2_SKEW_DEG or arms.size() >= R2_ARMS
+		var why := PackedStringArray()
+		if reach > R2_REACH:
+			why.append("its asphalt reaches %.1f m past its lanes (most %.1f)" % [reach, R2_REACH])
+			n_reach += 1
+		if wants and not round_:
+			why.append("not a roundabout, with %s" % ("%d arms" % arms.size() if arms.size() >= R2_ARMS else "a corner of %.0f deg" % sharp))
+			n_round += 1
+		judged += 1
+		if not why.is_empty():
+			var far := 0.0
+			for a: Dictionary in arms:
+				far = maxf(far, float(a["mouth"]))
+			print("JSHAPE R2 fault: %s at (%.1f, %.1f): %d arms (%s), sharpest corner %.0f deg, crossings up to %.1f m out; %s" % [k, at.x, at.y, arms.size(),
+				", ".join(arms.map(func(a): return "%s %.0f deg" % [a["kind"], rad_to_deg(a["bearing"])])), sharp, far, "; ".join(why)])
+	print("JSHAPE R2: %d junctions judged (%d slip roads' gores left out), %d reach more than %.1f m past their lanes (the most %.1f), %d past the roundabout rule (a corner under %.0f deg or %d arms) are not roundabouts" % [judged, keys.size() - judged, n_reach, R2_REACH, worst, n_round, R2_SKEW_DEG, R2_ARMS])
+
+
+# How far a place lies outside an arm's lanes (0 inside), along its whole first stretch.
+static func _off_lanes(at: Vector2, a: Dictionary, q: Vector2) -> float:
+	var u: Vector2 = a["dir"]
+	var d := q - at
+	var s := d.dot(u)
+	var x := absf(d.cross(u))
+	var ds := maxf(0.0, maxf(-s, s - float(a["reach"])))
+	var dx := maxf(0.0, x - float(a["paved"]))
+	return Vector2(ds, dx).length()
+
+
 static func _to_outline(poly: PackedVector2Array, p: Vector2) -> float:
 	var best := INF
 	for k in poly.size():
@@ -455,6 +532,7 @@ func _map_checks(js: RefCounted) -> void:
 	for kind in bad:
 		for f: String in bad[kind].slice(0, 40):
 			print("JSHAPE fault (%s): %s" % [kind, f])
+	_r2_lines(js)
 	_say(main.map_id == "base:region" and js.records.size() == want and faults == 0,
 		"8. on the real map (%s): %d junctions of three arms or more, %d records (%d through, %d with lights), %d faults (mouth %d, outline %d, arc %d, slot %d); N11: %d pairs within 4 m" % [main.map_id, want, js.records.size(), through, lit, faults, bad["mouth"].size(), bad["outline"].size(), bad["arc"].size(), bad["slot"].size(), pairs.size()])
 

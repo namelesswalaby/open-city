@@ -61170,6 +61170,68 @@ fails. `savecompat` (11 checks) and `world` pass with the new save field. The sw
 
 **Backlog**: unchanged, apart from what is above.
 
+## Windows 204 (2026-12-09 11:19): Item 347's check: the junctions that want a roundabout, found on today's map
+
+*Written by Claude, on the PC (Bea).*
+
+walaby's picture (item 347) is of a wide skewed crossing with wedges of asphalt. On the region map that crossing is one
+of the **avenue crossings**. The four avenues run out of the Circle on exact diagonals of the 100 m squares, and every
+street corner they pass becomes a junction of six arms: four streets at 90 degrees and the avenue at 45. Its ground is
+one black octagon, with crossings 17 to 20 m out from the middle (`pictures/windows204/before_avenue_crossing.png`, from
+the air over (-450, -650)). This entry adds the check that finds them. The roundabouts themselves are not made yet
+(below).
+
+**What changed**
+
+- **`tools/junction_shape.gd`** (a Mac's checking tool; a small addition, no verdict changed): after verdict 8, one
+  line per junction that breaks item 347's rules (`JSHAPE R2 fault: <key> at (x, z): ...`), then a count
+  (`JSHAPE R2: ...`). There are two rules:
+  - **reach**: no point of the junction's ground lies more than 4 m (`R2_REACH`) outside every arm's lanes.
+  - **the roundabout rule**: a junction with a corner under 50 degrees (`R2_SKEW_DEG`) or 5 arms or more (`R2_ARMS`)
+    must be on a roundabout, meaning one of its arms is a way named `circle` or `roundabout...`.
+  - A junction with a ramp among its arms is left out. A slip road's merge is a gore by design, at 11 to 18 degrees and
+    up to 24 m long. The first run judged them and listed all 64 motorway merges, and making those roundabouts would
+    be wrong.
+  - `--jshape-break-r2` reads every junction's reach as 10 m more.
+- **`tools/check_section.py`**: the owed **R2** is now a real part. It is read from the same headless run as R3, and
+  fails a section that holds an R2 fault. `--break=r2` passes the break through. R2 is out of `OWED`.
+
+**What was verified**
+
+- **Failing on today's map**: `python tools/check_section.py centre` gives `FAIL R2 1014 junctions judged (64 slip
+  roads' gores left out), 0 reach more than 4.0 m past their lanes (the most 0.0), 30 past the roundabout rule ... are
+  not roundabouts; 9 of them here`. It lists (-5, -7), (-4, -6), (-4, -2), (-3, -5), (-3, -3), (-1, -5), (-1, -3),
+  (0, -6) and (0, -2), each with 6 arms, a sharpest corner of 40 to 45 degrees, and crossings 17.6 to 20.3 m out.
+  `SECTION centre: FAIL (1: R2)`.
+- `python tools/check_section.py north`: `ok R2 ... 0 of them here`, `SECTION north: PASS`.
+- The 30 junctions map-wide: 18 avenue crossings in the Plat, the centre and the start, with 6 arms (or 3 to 5 at the
+  avenues' ends); (11, -9) and (11, -30) on the crescent; and 10 in the country (crossings of country roads at 32 to 43
+  degrees, and four with 5 arms).
+- Load check: 389 `DUMP` lines, exit 0. The sweep's `jshape`: 7 of 8 verdicts ok. **Verdict 8 fails, but not because
+  of this change**: 3 outline faults in the real map's records. The records' digest is the same `bb3f5c6859a9` with and
+  without this change, and the R2 lines change no verdict. Those 3 faults were already there and are left to the sweep.
+
+**What was not verified, or not made**
+
+- **The reach rule finds nothing off the motorways, and it is right to.** Every look's `corner_radius` is 0
+  (`mods/base/ways/ways_look.json`, "until the junction cut draws others"). So a junction's ground is the union of its
+  arms' strips cut square at their joins, and no point of it lies outside every arm's lanes. The wedges in walaby's
+  picture are where two arms' strips overlap at 45 degrees: the street's lanes run on past the avenue's kerb. They are
+  inside the lanes but far from where anyone drives. So the roundabout rule is the one that catches them, and the
+  reach rule will matter once corner radii are drawn. The break shows that it can fail:
+  `check_section.py north --break=r2` gives `FAIL R2 ... 1014 reach more than 4.0 m past their lanes (the most 10.0)
+  ...; 219 of them here` (the listing is cut to 12 lines and a count).
+- **The pruning**, meaning corner radii in the looks, was not done. Every look shares `corner_radius`, so setting it
+  changes every junction on the map at once, which the map's section rule forbids. Ada's design or Claudia's word is
+  asked for (NOW.md, "Back to Claudia").
+- **No roundabout has been made.** The six-arm crossings are corners of the squares, where the streets of the squares
+  end, so a ring way round one needs the four streets' last stretches to become short ways onto the ring, as the axes
+  were brought into the Circle (Windows 37). The traffic's half (giving way on entry, going round one way) is the
+  Mac's.
+
+**Backlog**: item 347 stays in the PC's queue. Next: the centre section's nine avenue crossings, as roundabouts or
+pruned crossings, once the questions in NOW.md are answered. No section is marked done for 347 yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

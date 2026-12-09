@@ -1,7 +1,7 @@
 """The map checks over one section of the map only (the PC's item 353; walaby, 2026-12-09 07:15: "id rather
 you focus more specifically on smaller sections"; CLAUDE.md, the map's lane).
 
-    python tools/check_section.py <section> [--quick] [--pictures] [--port=N] [--break=buildings|stations|ways|junctions]
+    python tools/check_section.py <section> [--quick] [--pictures] [--port=N] [--break=buildings|stations|ways|junctions|r2]
     python tools/check_section.py list
     python tools/check_section.py --mark <section> <item> <open|in hand|done> [--by=<who>]
     python tools/check_section.py --selftest [--break=loose|order]
@@ -13,8 +13,11 @@ Prints one line a part and ends with "SECTION <name>: PASS" or "SECTION <name>: 
   R1 roads and junctions: tools/check_ways.py over the whole map, and of its FAIL lines those that
      name a place (metres, or a square or corner) in this section. A line that names no place is
      shown, as "not placed", and judged by hand: it fails no section.
-  R2 asphalt within its lanes and kerbs, junction corners pruned (item 347's rules): OWED, item 347
-     adds it here when it does its first section.
+  R2 asphalt within its lanes, and the roundabout rule (item 347), from the same run as R3: no junction's
+     ground reaches more than 4 m outside every arm's lanes, and every junction with a corner under 50
+     degrees or five arms or more is on a roundabout (a way named "circle" or "roundabout..."). A slip
+     road's merge (an arm that is a ramp) is a gore by design and left out. --break=r2 reads every
+     junction's reach 10 m more (tools/junction_shape.gd --jshape-break-r2). --quick leaves it out.
   R3 the junctions: the game's record of every junction (tools/junction_shape.gd, headless, on --port):
      its faults (a mouth, an outline that turns back, an arc, a slot) and its N11 pairs (two junctions'
      grounds within 4 m) at a place in this section. --quick leaves it out (no Godot).
@@ -58,8 +61,7 @@ STREET_TAKES = 11.0         # a square's street half (7.0) and kerb and pavement
 STREET_HALF = 7.0           # a street of the squares' paved half, on each corner line between listed squares
 WAY_NEAR = 30.0             # a placed point this near a way's place belongs to that way (for the road sections)
 GAME_PORT = 24565           # Net.PORT in core/net.gd: walaby's game; never hosted on here
-OWED = [("R2", "asphalt within its lanes, junction corners pruned", "item 347"),
-        ("K1", "kerbs on the section's kerbed ways", "the first map item that needs it"),
+OWED = [("K1", "kerbs on the section's kerbed ways", "the first map item that needs it"),
         ("S2", "station entrances: stairs down from both pavements, joined", "item 352"),
         ("D2", "doorways of the section's other blocks", "each section's own item"),
         ("A1", "the ads' frames", "item 349")]
@@ -213,13 +215,14 @@ def part_junctions(name, secs, m, brk, say):
     outline, arc, slot) and its N11 pairs (two junctions' grounds within 4 m) placed in this section."""
     if "--quick" in sys.argv:
         say("R3", True, "junctions' record not read (--quick)")
+        say("R2", True, "junctions' asphalt and the roundabout rule not read (--quick)")
         return
     port = int(arg("port", "24601"))
     if port == GAME_PORT:
         say("R3", False, "refused: --port=%d is the game's own port" % port)
         return
     cmd = [godot(), "--headless", "--path", ROOT, "--", "--host", "--jshape", "--jshape-alone", "--map=base:region",
-           "--port=%d" % port]
+           "--port=%d" % port] + (["--jshape-break-r2"] if brk == "r2" else [])
     try:
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=300)
         lines = (r.stdout + r.stderr).splitlines()
@@ -245,6 +248,14 @@ def part_junctions(name, secs, m, brk, say):
         len(mine), "".join("\n        " + l[:300] for l in mine)))
     for l in unplaced:
         print("      not placed (judge by hand): %s" % l[:300])
+    # R2 (item 347): the same run's measure of each junction's asphalt and the roundabout rule
+    r2 = [l for l in lines if l.startswith("JSHAPE R2 fault")]
+    r2_mine = [l for l in r2 if name in place_line(l, secs, m)]
+    r2_sum = next((l for l in lines if l.startswith("JSHAPE R2:")), "")
+    say("R2", ok_run and bool(r2_sum) and not r2_mine, "%s; %d of them here%s" % (
+        r2_sum[len("JSHAPE R2: "):] if r2_sum else "no R2 line read (tools/junction_shape.gd older than item 347?)",
+        len(r2_mine), "".join("\n        " + l[len("JSHAPE R2 fault: "):][:300] for l in r2_mine[:12])
+        + ("\n        (and %d more)" % (len(r2_mine) - 12) if len(r2_mine) > 12 else "")))
 
 
 def part_buildings(name, secs, m, look, cfg, brk, say):
