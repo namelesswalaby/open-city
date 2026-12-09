@@ -58175,6 +58175,8 @@ The sweep had `slopes` red from Windows 175 (40600cb). Two separate causes, neit
 - **2026-12-08, evening, playing, a verdict:** "I love riding the train" (and, at a sunrise after rain, "CLAUDIA THERES A RAINBOW AT SUNSET", then "sorry its sunrise actually": Windows 175's rainbow, seen in play for the first time). Mac item 323 gives the ride a cinematic camera and Claudia's voice at the stations.
 - **2026-12-08, evening, playing, a verdict on the look:** "the sunrises and sunsets are really beautiful Claudia". (The PC's sky and light work, item 296 and before: keep what makes them so when the look changes.)
 
+- **2026-12-08, evening, the courts:** "if anyone asks about courts, well in this universe the courts are now all handled by AI and everything in public is recorded 24/7 so convictions are swift, effective, and accurate." (Into the lore with Mac item 328, and item 252: being caught leads straight to the sentence, with no trial to play.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
