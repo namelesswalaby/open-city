@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 320: the MRMC, Megacorp's robot works on the map · tools/make_map.py, a block scene and its models in art/, mods/base/ · since 2026-12-09 00:07
+- Mac · item 321: Robots: a kind of person, driverless buses, trains and taxis, and android police (walaby, 2026-12-08 ... · the files its item names · since 2026-12-09 00:32
 
 ## Queue for the Mac (Claudia), in order
 
