@@ -1,4 +1,4 @@
-Written 2026-12-09 06:27 by `tools/manage.py` from `origin/main` (be1e2b5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 06:28 by `tools/manage.py` from `origin/main` (9c36ba4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-09 06:27 by `tools/manage.py` from `origin/main` (be1e2b5), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · The lag report shows this play, not yesterday's (walaby, 2026-12-09 06:00, after three reports in a ... · since 06:18
+- **Mac** · Vera · Check Iteration 516 (2026-12-09 06: 26): Copy lag report leads with this session, then t · since 06:28
 - **Mac 2** · Bea · The map, one section at a time: set it up (the Mac builds the tools; walaby, 2026-12-09 07:30, on ... · since 06:22
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -31,16 +31,16 @@ Written 2026-12-09 06:27 by `tools/manage.py` from `origin/main` (be1e2b5), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in hand: The lag report shows this play, not yesterday's (walaby, ...
+- **Mac**: busy · in a session (verifier) since 06:28
 - **Mac 2**: busy · in hand: The map, one section at a time: set it up (the Mac builds ...
-- **Mac 3**: **idle 1186 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1216 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1222 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1312 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 1187 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1217 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1223 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1313 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: item 353, the map's sections set up (Bea)
 - **PC 2**: busy · in hand: item 351, Megacorp's stations as grand underground halls ...
 
-**Next for the Mac:** [bea] (alongside) The map, one section at a time: set it up (the Mac builds the  · [bea] The lag report shows this play, not yesterday's (walaby, 2026-12-09 06:00, · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you
+**Next for the Mac:** [vera] Check Iteration 516 (2026-12-09 06: 26): Copy lag report leads with this  · [bea] (alongside) The map, one section at a time: set it up (the Mac builds the  · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you
 
 **Next for the PC:** [vera] Check Windows 193 (2026-12-09 06: 12): the house's front doorway and gara · [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby,
 
@@ -89,7 +89,6 @@ Written 2026-12-09 06:27 by `tools/manage.py` from `origin/main` (be1e2b5), the 
 
 ## In hand
 
-- Mac · item 346: The lag report shows this play, not yesterday's (walaby, 202 · since 06:18
 - Mac 2 · item 353: The map, one section at a time: set it up (the Mac builds th · since 06:22
 - PC 2 · item 351, Megacorp's stations as grand underground halls (Bea) · since 06:25
 - PC · item 353, the map's sections set up (Bea) · since 06:15
@@ -213,19 +212,19 @@ Written 2026-12-09 06:27 by `tools/manage.py` from `origin/main` (be1e2b5), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 06:27", "rate": 0.0593, "share": 11.18, "source": "measured from 304 readings", "spent": 4.24, "usd_today": 70.77, "week": 50.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:25)
+## Process (today since 00:00, measured to the newest commit, 06:27)
 
-- **Mac**: 19 min idle with an item it may take in the queue, of 386 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 386 min watched (longest 1 min, from 06:22)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 386 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 386 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 386 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 386 min watched
+- **Mac**: 19 min idle with an item it may take in the queue, of 388 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 388 min watched (longest 1 min, from 06:22)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 388 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 388 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 388 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 388 min watched
 
 Items unclaimed over 10 minutes after they were queued: 69 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 386 min unclaimed, **386 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 386 min unclaimed, **386 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 389 min unclaimed, **388 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 389 min unclaimed, **388 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
@@ -247,7 +246,7 @@ Sessions that ended without a landed entry (12 of 12 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $35.52 over 10 landed Iteration entries: $3.55 each, of which builders and architects $2.90 each
+- The Mac: $37.05 over 11 landed Iteration entries: $3.37 each, of which builders and architects $2.78 each
 - The PC: $33.72 over 8 landed Windows entries: $4.22 each, of which builders and architects $4.22 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
