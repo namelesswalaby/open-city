@@ -19,6 +19,13 @@ extends Node
 ##   turned: as before item 235, when the left platform had no stair, so "the left way down" FAILS).
 ##   Made fault: --station-break=fit (the scene is told its drop is 1 m more, so the land does not fit
 ##   it and the stand-in is built: stood FAILS).
+##   signs     (item 352) at each stair's top a lit sign (core/blocks/station_sign.gd) reading the station's
+##             own title from the map. Made fault: --station-break=sign (the left one taken out: FAILS).
+##   clear     (item 352) no entity within 60 m stands in a well's hole (a works yard's parked car stood on
+##             the east stair and fell in, and held the walker 2.2 m down); core/city.gd leaves a block's
+##             things out within 3 m of a hole.
+##   Made fault: --station-break=things (city.gd puts them out anyway: the car falls in, clear and the
+##   way down FAIL).
 ## With a window (not --headless) it also saves pictures to .test/station/.
 ## Ends with STATION: PASS or STATION: FAIL.
 
@@ -93,6 +100,29 @@ func run(m: Node) -> void:
 		"%s; the node %s, %d solid shapes, %s; at (%.1f, %.1f, %.1f), drop %.2f m, the land at the mouth %.2f m over the rails" % [
 		s.get("source", "?"), "there" if node != null else "NOT THERE", shapes, "turned to the line" if turned else "NOT turned to the line",
 		xf.origin.x, xf.origin.y, xf.origin.z, drop, float(lines.land.call((xf * Vector3(8.7, 0, 14.4 + zs)).x, (xf * Vector3(8.7, 0, 14.4 + zs)).z)) - xf.origin.y])
+
+	# signs (item 352): at each stair's top, within 2 m, a lit sign that reads the station's own title
+	var want_title := ""
+	for rec: Dictionary in (lines.list as Dictionary).values():
+		for st2: Dictionary in rec.get("stations", []):
+			if str(st2.get("name", "")) == NAME:
+				want_title = str(st2.get("title", ""))
+	if node != null and OS.get_cmdline_user_args().has("--station-break=sign"):
+		for n: Node in node.find_children("SignLeft", "", true, false):
+			n.free()
+		print("STATION made fault: the left stair's sign taken out")
+	var sign_said: Array = []
+	var signs_ok := node != null and want_title != ""
+	for side: float in [1.0, -1.0]:
+		var top: Vector3 = xf * Vector3(8.7 * side, drop, float(sr.get("z1", 24.8)) * side)
+		var found := ""
+		if node != null:
+			for n: Node in node.find_children("*", "Node3D", true, false):
+				if n.get("title") != null and n.get("line_color") != null and (n as Node3D).global_position.distance_to(top) < 2.0:
+					found = str(n.get("title"))
+		signs_ok = signs_ok and found == want_title
+		sign_said.append("%s stair's top: %s" % ["the right" if side > 0.0 else "the left", "\"%s\"" % found if found != "" else "NO SIGN"])
+	_verdict("signs", signs_ok, "want \"%s\"; %s" % [want_title, "; ".join(sign_said)])
 	if failed.has("stood"):
 		_end()
 		return
@@ -201,6 +231,24 @@ func run(m: Node) -> void:
 			await get_tree().physics_frame
 	await _way_down(city, xf, drop, -1.0, "the left way down")
 
+	# clear (item 352): nothing the map puts out (a block's parked car, a bin) stands in or has fallen into a well
+	var ents: Node = main.get_node_or_null("Entities")
+	var in_well: Array = []
+	var near := 0
+	if ents != null:
+		for e: Node in ents.get_children():
+			var sc: Script = e.get_script()
+			var person: bool = e is CharacterBody3D or (sc != null and sc.resource_path == "res://core/npc.gd")
+			if not (e is Node3D) or person or (e as Node3D).global_position.distance_to(xf.origin) > 60.0:
+				# (people walk the stairs and stand at the rails on purpose; things are what must keep out)
+				continue
+			near += 1
+			var p: Vector3 = (e as Node3D).global_position
+			if not lines.hole_at(p.x, p.z).is_empty():
+				in_well.append("%s at (%.1f, %.1f) %.2f m over the rails" % [e.name, p.x, p.z, p.y - xf.origin.y])
+	_verdict("clear", ents != null and in_well.is_empty(), "%d things within 60 m; in a well: %s; left off the holes by the map: %d" % [
+		near, ", ".join(in_well) if not in_well.is_empty() else "none", int(city.stats.get("things_left_off_holes", 0))])
+
 	if DisplayServer.get_name() != "headless":
 		await _pictures(xf, drop)
 	_end()
@@ -258,6 +306,14 @@ func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: Str
 			if me.lifted != lifted0 or me.global_position.y < xf.origin.y - 3.0:
 				break
 		Input.action_release("move_fwd")
+		if not reached and me is CharacterBody3D:
+			# what holds the walker, said with the verdict (item 352: the right stair's walk stopped and nothing said why)
+			var hit: Array = []
+			for k in (me as CharacterBody3D).get_slide_collision_count():
+				var c: KinematicCollision3D = (me as CharacterBody3D).get_slide_collision(k)
+				var o: Object = c.get_collider()
+				hit.append("%s at (%.1f, %.2f, %.1f) normal (%.2f, %.2f, %.2f)" % [str(o.get_path()) if o is Node else str(o), c.get_position().x, c.get_position().y - xf.origin.y, c.get_position().z, c.get_normal().x, c.get_normal().y, c.get_normal().z])
+			print("STATION held by: ", "; ".join(hit) if not hit.is_empty() else "nothing it touches")
 		for i in 3:
 			me.velocity = Vector3.ZERO
 			await get_tree().physics_frame

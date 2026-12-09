@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/platform.gd" id="platform"]
 [ext_resource type="Script" path="res://core/blocks/board.gd" id="board"]
 [ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="Script" path="res://core/blocks/station_sign.gd" id="sign"]
 [ext_resource type="PackedScene" path="res://mods/base/models/station_hall.glb" id="hall_model"]
 [ext_resource type="PackedScene" path="res://mods/base/models/station_stair.glb" id="stair_model"]
 
@@ -27,6 +28,17 @@ metadata/_about = "P72 (Windows, the night pass): the hall's light panels glow, 
 [node name="StairLeft" parent="." instance=ExtResource("stair_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 metadata/_about = "Item 235: the stair turned half round, from the left platform up to the street (the metadata twin)."
+
+[node name="Street" type="Node3D" parent="."]
+metadata/_about = "Item 352: what stands at each street entrance's top: the lit sign with the line's mark and the station's name, a lamp on each of its posts (core/blocks/station_sign.gd). Over the railings' ends at the stair's top (z1 24.8), the right one turned to look out along +z, the left one (the twin) along -z."
+
+[node name="SignRight" type="Node3D" parent="Street"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.7, 7.4, 24.9)
+script = ExtResource("sign")
+
+[node name="SignLeft" type="Node3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 7.4, -24.9)
+script = ExtResource("sign")
 
 [node name="Markers" type="Node3D" parent="."]
 

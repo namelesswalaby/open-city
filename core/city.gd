@@ -466,6 +466,19 @@ func under_at(p: Vector3) -> Dictionary:
 	return ways.lines.under_at(p)
 
 
+## Is (x, z) in or within HOLE_MARGIN of a line's opening in the ground (a station's stair well, a tunnel's
+## mouth)? A block's things are not put down there (item 352).
+const HOLE_MARGIN := 3.0
+var _holes_break := OS.get_cmdline_user_args().has("--station-break=things")   # made fault: tools/station.gd's "clear"
+func _over_a_hole(x: float, z: float) -> bool:
+	if _holes_break or ways == null or ways.lines == null:
+		return false
+	for d: Vector2 in [Vector2.ZERO, Vector2(HOLE_MARGIN, 0), Vector2(-HOLE_MARGIN, 0), Vector2(0, HOLE_MARGIN), Vector2(0, -HOLE_MARGIN)]:
+		if not ways.lines.hole_at(x + d.x, z + d.y).is_empty():
+			return true
+	return false
+
+
 ## The floor someone at this point stands over: a line's box's floor if the point is inside
 ## one, else the built surface (M1).
 func stand_on(p: Vector3) -> float:
@@ -2530,6 +2543,9 @@ func _list_things(k: Vector2i, w: Dictionary) -> void:
 		for data in MapBuilder.entities(_on_land(k)):
 			var xform: Transform3D = data["xform"]
 			xform.origin += o
+			if _over_a_hole(xform.origin.x, xform.origin.z):
+				stats["things_left_off_holes"] = int(stats.get("things_left_off_holes", 0)) + 1
+				continue      # (item 352: a works yard's parked car stood on South Ditch's east stair and fell into its well)
 			if not cell["level"]:
 				# Stand it on the built ground and square to the slope, so a parked car is not half in the hill.
 				# (Never on a bank: a block drawn for flat ground can find one of its things on the

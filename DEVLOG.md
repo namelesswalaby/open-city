@@ -60372,6 +60372,60 @@ running all night); instead the session that finishes a section now changes the 
 - Item 352's next section: its session runs `tools/sections_done.py 352 <section> "Windows N"` when it
   finishes.
 
+## Windows 199 (2026-12-09 07:42): South Ditch's east stair walks again (a parked car had fallen in), and a lit sign at each stair's top (item 352, second part)
+
+*Written by Claude, on the PC (Bea).*
+
+walaby, 2026-12-09 07:05 and 07:10: in the city, the stairs going down from the pavement, on whichever side of the road
+you are on, with "a pair of lamps or a lit sign with the line's mark and the station's name at the top".
+
+**Which section next.** None: the city's public metro (the Ditch Line) has one station under the land, South Ditch; Yards
+and College Hill are open stations, which keep their own way up as the item says. So this part finishes South Ditch
+instead of moving on.
+
+**What changed**
+
+- **Why the east walk stopped (Windows 196's open failure).** `tools/station.gd` now says what holds its walker when a leg
+  is not reached: `/root/Main/Entities/sedan2`, 5.4 m over the rails in the east well. The works yard's block puts a parked
+  car where the east stair now opens, and it fell in. `core/city.gd` (`_over_a_hole`, a small edit in the Mac's lane):
+  a block's things are not put out within 3 m of a line's opening in the ground (a station's well, a tunnel's mouth),
+  counted in `city.stats.things_left_off_holes`.
+- **The lit sign** (`core/blocks/station_sign.gd`, new; two in `mods/base/blocks/station_under.tscn`, node `Street`): over
+  the railings' ends at each stair's top, a lit panel on two posts with the line's mark (a roundel in the line's colour)
+  and the station's name, read from the map's `lines` when the game stands the scene, so one scene serves every station
+  of its kind. It has a lamp with a light on each post top. Nothing of it is solid. The editor shows "Station".
+- **`station` gets two verdicts.** `signs`: at each stair's top, within 2 m, a sign that reads the station's own title.
+  `clear`: no thing within 60 m (a car, a prop; people are left out) stands in a well's hole. Made faults
+  `--station-break=sign` (the left sign taken out) and `--station-break=things` (city.gd puts things out anyway), both
+  added to the sweep's breaks.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, no `ERROR`, exit 0.
+- `station` PASS: stood, mouth, under, **the way down ok** (the east stair, red since Windows 196: street, stair,
+  platform, track and back up), the left way down ok, signs ok ("South Ditch" at both tops), clear ok (25 things within
+  60 m, none in a well, 2 left off the holes by the map).
+- Shown failing: before the city.gd guard, `clear` FAILED "pedestrian7 in a well" (it then counted people, so they were
+  left out); with `--station-break=things` "the way down" and `clear` FAIL ("sedan2 at (-35.0, 21.6) 2.36 m over the
+  rails"); with the first sign script, `signs` FAILED reading "Station" (it typed the map's ways as a Node); with
+  `--station-break=sign` "the left stair's top: NO SIGN".
+- `station_lanes`: South Ditch ok; red for `megacorp_tower_north` alone, as before (item 351's).
+- **Pictures, judged here** (`pictures/windows199/`): `south_ditch_sign.png` from the west pavement: the sign reads
+  "SOUTH DITCH", its mark on the left, a lamp lit. The first take showed the words missing and the mark on the reader's
+  right (the Label3D faced into the panel); turned, retaken. Also `south_ditch_stair.png`, down the stair, and
+  `south_ditch_hall.png`, the hall.
+
+**What was not verified, or not made**
+
+- Not made yet: **the ticket hall under the road** (fare gates, a ticket machine wall, a map of the lines, a kiosk). The
+  underpass is still the platform hall. A glass canopy and a lift in a glass box are not made either.
+- The sign at night is not pictured, and the look is from Direct3D 12 only.
+- The new guard leaves out any block thing within 3 m of a tunnel's mouth too. That was not looked at elsewhere on the map
+  (the count was 2 at South Ditch's squares).
+
+**Backlog**: item 352 stays in the PC's queue for South Ditch's ticket hall, canopy and lift. Its line now says that no
+other section has an underground station of the public metro.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
