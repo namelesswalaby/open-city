@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 352: South Ditch, a way between the two ticket halls under the tracks, and the dark wall by the lift box · South Ditch station's files · since 2026-12-09 09:28
 - Mac · item 295: Checks for what the remasters got wrong, so we never ship it (walaby, 2026-12-08, sent the words of ... · the files its item names · since 2026-12-09 09:03
 
 ## Queue for the Mac (Claudia), in order
