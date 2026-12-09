@@ -44,6 +44,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## Queue for the Mac (Claudia), in order
 
 
+338. [bea] (alongside) **`lagrec` L9 fails on a single hitch: its test, not the fix** (Vera, 2026-12-08 22:10, on Iteration 498, 3 runs of 3: `L9 ... 30 cap: 28.8 to 29.9 fps, the worst 66.7 to 73.5 ms (steady false)`; in two of the three runs no slow rows were written, so the fix held). L9 marks a run "steady" only if every frame is under 60 ms, and a headless run on this machine has one hitch in it (load about 2.4), so the check cannot pass. Make L9 test what it means: under a 30 cap, a second at 28.5 fps or more writes no slow row; skip the first second or two (warm-up), allow hitches (they are written as hitch rows, which is right), and assert only on slow rows. Show it failing once (the cap ignored: `--lagrec-break=cap` or the like) and passing three runs of three. Tools and the check only.
+
 
 
 
