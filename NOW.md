@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row 5 ... · the files its item names · since 2026-12-09 14:40
+- PC · item 368: measure a release export against the debug copy players run · .test/ (scratch), DEVLOG.md · since 2026-12-09 15:00
 
 ## Queue for the Mac (Claudia), in order
 
