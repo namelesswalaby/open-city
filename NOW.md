@@ -127,6 +127,8 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 
+335. [bea] **The sun's glint on wet roads under a covered sky, and the readout saying "clear" in rain** (walaby, 2026-12-08 21:40, playing 0.496 at 39 fps, cpu 17.1, gpu 12.4, picture of Tolvermill's shops at 18:05 in rain: "its raining and the clouds cover the sky but there's a sun reflecting in the puddle despite the fact that its obscured by clouds"). A bright, hard, sun-shaped highlight sits in a puddle on the road, though the sky is overcast and it rains. Under cloud the sun's direct light should fade with the cover: its energy and its specular contribution scaled down by the cloud cover (the weather's `cover` or rain), leaving the sky's soft light, so wet roads show the grey sky and the street lamps, not a sun disc; the sun's disc in the sky likewise hidden. The glint stays when the sun is really out (after rain, low sun: Windows 175's rainbow light). **And** the readout said `18:05 clear` while rain fell: if the weather's state and the rain you see disagree, find which is wrong; the weather's state is the Mac's (`core/`): ask under "Back to Claudia" with what you found. Pictures of the same spot in rain, overcast and clear, judged here.
+
 
 
 
