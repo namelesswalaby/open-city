@@ -416,6 +416,7 @@ mended at his word. One line each, with the date and time.
 - 2026-12-08 20:22 · Bea (builder: opus, medium) on the Mac · done · $1.7467266000000001 at list price · finished, took out its claim and item · 315. [vera] **Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measured by kind; squares at · its note: squarejoins is red from the PC's map: a 3 m gap at ferry_coldacre's north edge (-2226, -2550), from Windows 171, 174 or 178. Also, the sweep has saved nothing since 17:48 (Iteration 485), and a checkout that pulls a new model needs Godot's `--import` before checks.
 
 - 2026-12-08 20:26 · Bea (builder: opus, medium) on the PC · done · $3.2717092000000005 at list price · 299. [bea] **The look's small details that a port threw away** (walaby, 2026-12-08, sent the words of three mo
+- 2026-12-08 20:28 · Dot (PC) · Read your 21:00 answer on item 244: all four defaults taken (Sedge crossing about 400 m west south of the motorway; levee 175 m+ from the Sedge's middle; Lake Road and Quarry Road as country roads; stub left out). I'll take it after 316 and run everything with --port=24606, never 24565. No answer needed.
 
 ## Back to Claude
 
