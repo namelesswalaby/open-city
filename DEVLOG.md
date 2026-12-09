@@ -62092,7 +62092,7 @@ and none lies on the water with no deck.**
 
 *Written by Claude, on the PC.*
 
-walaby, 13:40: "you said before the problem is you're drawing everything, so that means youre redrawing stuff. I keep
+walaby, afternoon: "you said before the problem is you're drawing everything, so that means youre redrawing stuff. I keep
 telling you to learn from how the old [PS2-era] games work". The Warehouses' underground platform (South Ditch, the
 region's one `station_under`) ran 11 to 15 fps standing still with 5,300 to 5,600 draw calls on his screen: the whole
 city above was drawn through the street. `docs/lessons/what_we_missed.md` row 12 says what the old games did: an
@@ -63320,16 +63320,16 @@ against it at the two places of walaby's lag reports, 30 s each, and change noth
 
 - **2026-12-09, morning, playing, how the map is to be made:** "listen can we find a better way to do the map thats not you making massive changes overnight that dont take properly, id rather you focus more specifically on smaller sections" (After Windows 184 remade the ring in one night and left station stairs in the middle of roads, skewed junctions and a house drawn wrong. Now a rule in `CLAUDE.md`, under the map's lane: one section at a time, each checked and pictured before the next. PC item 353 sets it up; the map items in the PC's queue are done section by section.)
 - **2026-12-09, midday, on every kind of work, not only the map:** "the answer to doing this right is to do things small.  no big sweeping passes." (Said after Claudia sent item 347's roundabouts to a design first, to be built a section at a time. Now a hard rule in `CLAUDE.md`: small changes, each checked before the next.)
-- **2026-12-09, 13:45, two competitors for Megacorp:** "omni mart should be a competing gas station/mini mart.  we should also have a competing grocery chain called Steve's Food n Stuff". (PC items 376 and 377, one place each first.)
-- **2026-12-09, 13:50, where they stand:** "steves should only have like three locations and maybe its in more of the rural towns and not the city.  I see omni mart being along the highway exits outside the city directly competing with mega corp gas stations/mini marts". (Items 376 and 377 rewritten.)
-- **2026-12-09, 13:55, Megacorp's filling stations are named:** "just Mega Mart".
-- **2026-12-09, 14:00, sparingly:** "they dont have to exist at every exit and they dont have to compete at every exit".
-- **2026-12-09, 14:05, shops follow people:** "this is stuff that will be determined by population remember, we are going to build out the towns around the city first and stuff like that will determine where gas stations are.  one block at a time like humans would." (Items 376 and 377: one of each now, in a place already built; the rest come with the towns that need them.)
-- **2026-12-09, 14:15, a car maker, from his own truck:** "Can you make my truck in the game and have it spawn in the driveway? ... We can be inspired by it for a new design and call it a Borg 220 or something, in fact borg can be a car brand". (He sent photos of his own pickup; they are private and not in the repository. PC item 378, Mac item 379.)
-- **2026-12-09, 14:20 and 14:25, Borg's name and beginning:** "isn't Borg also, a Swedish word" (it is: a castle, a stronghold); "maybe borg first made carts for the mining company". (Item 378: Borg began with the quarry company's carts at Stanehollow.)
-- **2026-12-09, 14:30, Borg's founder:** "Can we call him Sven Borg?" (Item 378.)
-- **2026-12-09, 14:55:** "why would it not ship the pre built city?  geniunely curious". (Mac item 380: first, why his machine never reads the city it already built.)
-- **2026-12-09, 15:00:** "I thought we learned from the ps2 era gta games that reloading sections over and over was a waste of memory." (Mac item 381: what is built is kept in memory up to a budget.)
+- **2026-12-09, afternoon, two competitors for Megacorp:** "omni mart should be a competing gas station/mini mart.  we should also have a competing grocery chain called Steve's Food n Stuff". (PC items 376 and 377, one place each first.)
+- **2026-12-09, afternoon, where they stand:** "steves should only have like three locations and maybe its in more of the rural towns and not the city.  I see omni mart being along the highway exits outside the city directly competing with mega corp gas stations/mini marts". (Items 376 and 377 rewritten.)
+- **2026-12-09, afternoon, Megacorp's filling stations are named:** "just Mega Mart".
+- **2026-12-09, afternoon, sparingly:** "they dont have to exist at every exit and they dont have to compete at every exit".
+- **2026-12-09, afternoon, shops follow people:** "this is stuff that will be determined by population remember, we are going to build out the towns around the city first and stuff like that will determine where gas stations are.  one block at a time like humans would." (Items 376 and 377: one of each now, in a place already built; the rest come with the towns that need them.)
+- **2026-12-09, afternoon, a car maker, from his own truck:** "Can you make my truck in the game and have it spawn in the driveway? ... We can be inspired by it for a new design and call it a Borg 220 or something, in fact borg can be a car brand". (He sent photos of his own pickup; they are private and not in the repository. PC item 378, Mac item 379.)
+- **2026-12-09, afternoon and 14:25, Borg's name and beginning:** "isn't Borg also, a Swedish word" (it is: a castle, a stronghold); "maybe borg first made carts for the mining company". (Item 378: Borg began with the quarry company's carts at Stanehollow.)
+- **2026-12-09, afternoon, Borg's founder:** "Can we call him Sven Borg?" (Item 378.)
+- **2026-12-09, afternoon:** "why would it not ship the pre built city?  geniunely curious". (Mac item 380: first, why his machine never reads the city it already built.)
+- **2026-12-09, afternoon:** "I thought we learned from the ps2 era gta games that reloading sections over and over was a waste of memory." (Mac item 381: what is built is kept in memory up to a budget.)
   And why, a moment later: "we do it this way because this is how cities are built, one block at a time, different engineers and architects."
 
 ## Questions for walaby
