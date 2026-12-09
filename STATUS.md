@@ -1,4 +1,4 @@
-Written 2026-12-09 14:40 by `tools/manage.py` from `origin/main` (b9accce), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 14:41 by `tools/manage.py` from `origin/main` (4734bca), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-09 14:40 by `tools/manage.py` from `origin/main` (b9accce), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row ... · since 14:40
 - **Mac 2** · Bea · The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: ... · since 13:04
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -31,14 +31,14 @@ Written 2026-12-09 14:40 by `tools/manage.py` from `origin/main` (b9accce), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 14:39 (its last session ended)
+- **Mac**: busy · in hand: Fewer cars, nearer, and cheap when far, as the old games ...
 - **Mac 2**: busy · in hand: The train's announcements spoken aloud: make the 32 missing ...
-- **Mac 3**: **idle 1679 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1709 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1715 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1805 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 14:29)
-- **PC 2**: **idle 385 min** · idle since 08:15 (heartbeat 14:36)
+- **Mac 3**: **idle 1680 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1710 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1716 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1806 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 14:40)
+- **PC 2**: **idle 386 min** · idle since 08:15 (heartbeat 14:36)
 
 **Next for the Mac:** [sam] (alongside) The train's announcements spoken aloud: make the 32 missing vo · [bea] Fewer cars, nearer, and cheap when far, as the old games did (`docs/lesson · [bea high] Use the other cores (walaby, 2026-12-09: "they also were limited by a · [bea] A ceiling on draw calls in the speed tour (`docs/lessons/what_we_missed.md
 
@@ -84,6 +84,7 @@ Written 2026-12-09 14:40 by `tools/manage.py` from `origin/main` (b9accce), the 
 ## In hand
 
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing  · since 13:04 (1 h)
+- Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did · since 14:40
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -198,19 +199,19 @@ Written 2026-12-09 14:40 by `tools/manage.py` from `origin/main` (b9accce), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 14:39", "rate": 0.0601, "share": 11.18, "source": "measured from 342 readings", "spent": 13.23, "usd_today": 199.32, "week": 59.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.96, "usd_today": 5.23, "week": 4.96}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:39)
+## Process (today since 00:00, measured to the newest commit, 14:40)
 
-- **Mac**: 47 min idle with an item it may take in the queue, of 880 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 107 min idle with an item it may take in the queue, of 880 min watched (longest 95 min, from 13:05)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 880 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 880 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 880 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 880 min watched
+- **Mac**: 48 min idle with an item it may take in the queue, of 881 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 108 min idle with an item it may take in the queue, of 881 min watched (longest 96 min, from 13:05)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 881 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 881 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 881 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 881 min watched
 
-Items unclaimed over 10 minutes after they were queued: 115 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 115 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 881 min unclaimed, **880 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 881 min unclaimed, **880 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 881 min unclaimed, **881 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 881 min unclaimed, **881 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
 - PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 523 min unclaimed, **38 min of them next for a free slot**
