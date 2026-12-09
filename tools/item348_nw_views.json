@@ -1,0 +1,8 @@
+[
+  {"name": "a_sw_heli_43_country", "from": [-3300, 43, 900], "at": [-4300, 0, 1600], "hour": 13.0, "settle": 8.0},
+  {"name": "b_sw_heli_300_down", "from": [-3600, 300, 1400], "at": [-3600, 0, 700], "abs_from": true, "hour": 13.0, "settle": 8.0},
+  {"name": "c_nw_heli_43_country", "from": [-3300, 43, -900], "at": [-4300, 0, -1600], "hour": 13.0, "settle": 8.0},
+  {"name": "d_nw_heli_43_motorway", "from": [-3300, 43, -900], "at": [-2400, 0, -250], "hour": 13.0, "settle": 8.0},
+  {"name": "e_nw_heli_300_down", "from": [-3600, 300, -1400], "at": [-3600, 0, -700], "abs_from": true, "hour": 13.0, "settle": 8.0},
+  {"name": "f_nw_heli_300_west", "from": [-3600, 300, -1400], "at": [-5600, 0, -3000], "abs_from": true, "hour": 13.0, "settle": 8.0}
+]

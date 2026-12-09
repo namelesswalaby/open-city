@@ -444,6 +444,16 @@ func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(dir.path_join(view["name"] + ".png"))
 		print("SHOT ", view["name"])
+		if "--frames" in OS.get_cmdline_user_args():      # (item 348) the mean frame time here over 120 frames; run with --disable-vsync
+			var t0 := Time.get_ticks_usec()
+			var worst := 0.0
+			var last := t0
+			for i in 120:
+				await RenderingServer.frame_post_draw
+				var now := Time.get_ticks_usec()
+				worst = maxf(worst, (now - last) / 1000.0)
+				last = now
+			print("SHOT FRAMES %s: %.2f ms mean over 120 frames, worst %.2f ms" % [view["name"], (last - t0) / 120000.0, worst])
 	get_tree().quit()
 
 

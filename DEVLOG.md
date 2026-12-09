@@ -61405,6 +61405,71 @@ checks that were failing on and off before this build.
 **Backlog**: for Claudia to queue: metropolice and South Ditch's new stairs; slopes, weathers_people and policeguns,
 the ones that fail on and off.
 
+## Windows 206 (2026-12-09 12:20): The north-west country gets its fields, hedges and woods (item 348, second section)
+
+*Written by Claude, on the PC (Bea).*
+
+The second section of item 348's open country: `country_north_west`, outside the ring, north of the east-west
+motorway and west of the north-south one. This is the land walaby flew over at 43 m south-west of the ring, mirrored
+across the motorway. Pictures are in `docs/pictures/windows206/`, before and after, from 43 m at (-3300, -900) and from
+300 m at (-3600, -1400) (`tools/item348_nw_views.json`).
+
+**What changed**
+
+- `LAND_SECTIONS` in `tools/make_region.py` is now `["country_south_west", "country_north_west"]`. Running the
+  generator changed one line of `mods/base/maps/region.json`, `country` (its `lands_within`). No road, block or
+  height changed.
+- `tools/shots.gd` takes `--frames`: after each picture it prints `SHOT FRAMES <view>: <mean> ms mean over 120
+  frames, worst <ms>`. Run it with `--disable-vsync`. This is a small edit to a tool in the Mac's lane, made so that
+  the frame time Windows 205 left owed could be measured.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, exit 0 (`LOAD: PASS`).
+- `land`: `LAND: PASS (10 verdicts)`.
+  - **within**: 20,012 open squares inside the two sections keep their land, and 20,688 outside are rough. In
+    sampled wood squares, 1,146 wood trees stand inside and 0 outside; 0 hedge pieces stand outside.
+  - Under `--break=land`: `LAND: FAIL`, at (5, -104), a field where rough is wanted (that is the north-east section,
+    still unlit).
+- `python tools/check_scatter.py`: `SCATTER: PASS` (40,700 open squares, 24 checks).
+- `python tools/check_section.py country_north_west`: **FAIL on R2 only**. 3 junctions in the section are past the
+  roundabout rule: (-3250, -5080), (-6330, -7391) and (-9376, -9650), all country 4-ways with a corner of 37 to 43
+  degrees. This is road shape, item 347's and Ada's item 360's; this change moves no road. R1, R3, B1, S1, D1 and P1
+  pass; K1, S2, D2 and A1 are owed, as for every section.
+- **Frame time** (windowed, `--disable-vsync`, Direct3D 12, the mean over 120 frames after an 8 s settle; this was
+  owed by Windows 205):
+
+  | view | before | after |
+  |---|---|---|
+  | south-west, 43 m (its land already on) | 5.11 ms | 5.94 ms |
+  | south-west, 300 m looking down | 12.40 | 11.94 |
+  | north-west, 43 m, the country | 4.96 | 4.75 |
+  | north-west, 43 m, towards the motorway | 3.65 | 4.75 |
+  | north-west, 300 m looking down | 16.65 | 16.64 |
+  | north-west, 300 m looking west | 16.67 | 16.80 |
+
+  The run-to-run spread is about 1 ms, the size of every difference here. The worst single frame was 30 to 55 ms
+  in both runs, while squares were still being put back. All of it is far under walaby's 16.4 ms (61 fps) except
+  the 300 m views, which were at 16.6 ms before this change too.
+  - "Before" for the south-west is not the land switched off (that was Windows 205's change); it is a second run
+    of the same land.
+- **Pictures, judged here.** Before, the north-west at 43 m was one flat green to the horizon. After: fields in
+  straw and greens, hedge lines with gaps for gates, oaks, poplars and pines in hedgerows and woods. At 300 m, a
+  patchwork of strips and plots, two woods and scattered trees, running into the south-west's fields over the
+  motorway.
+
+**What was not verified**
+
+- Under an overcast sky: every run was at 13:00, in the default weather.
+- Dry walls: none stood in these views either (the walls stand on field lines above 24 m).
+- Still owed from the item, in no section yet: farm tracks and farmhouses, pylons (there is no model yet: `art/`
+  work), gentle rises (item 299).
+- The two-copy test: not run. No network code changed, and the land is worked out from the map on every machine.
+
+**Backlog**: item 348 stays in the PC's queue for `country_north_east`, `country_south_east` and `inside_ring`'s open
+land. Each is one name in `LAND_SECTIONS`, `python tools/make_region.py`, its section check, and pictures
+(`tools/item348_nw_views.json` with new spots).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

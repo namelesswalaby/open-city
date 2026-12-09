@@ -754,7 +754,7 @@ COUNTRY_RULES = {
 
 # Item 348: the map sections (tools/map_sections.json) whose open country has its land by rule so far. One is
 # added when its section is done (CLAUDE.md, the map's lane: one section at a time); the rest stay plain green.
-LAND_SECTIONS = ["country_south_west"]
+LAND_SECTIONS = ["country_south_west", "country_north_west"]
 
 
 def lands_within():
