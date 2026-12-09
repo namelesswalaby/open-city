@@ -1,4 +1,4 @@
-Written 2026-12-09 04:56 by `tools/manage.py` from `origin/main` (8b4bc5a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 05:07 by `tools/manage.py` from `origin/main` (7827395), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,19 +26,19 @@ Written 2026-12-09 04:56 by `tools/manage.py` from `origin/main` (8b4bc5a), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 191 (2026-12-09 03: 21): Open City Bank, the bu · since 03:22 **(no heartbeat for 94 minutes: its watcher may be down)**
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 614 minutes: its watcher may be down)**
+- **PC** · Vera · Check Windows 191 (2026-12-09 03: 21): Open City Bank, the bu · since 03:22 **(no heartbeat for 105 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 625 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: (high: it fails only sometimes) A far stand-in car still ...
-- **Mac 2**: **idle 383 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 1095 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1125 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1131 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1221 min** · idle since 08:34 (its last session ended)
-- **PC**: can't tell · its heartbeat is 94 min old
-- **PC 2**: can't tell · its heartbeat is 614 min old
+- **Mac 2**: **idle 394 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 1106 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1136 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1142 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1232 min** · idle since 08:34 (its last session ended)
+- **PC**: can't tell · its heartbeat is 105 min old
+- **PC 2**: can't tell · its heartbeat is 625 min old
 
 **Next for the Mac:** [bea high] (high: it fails only sometimes) A far stand-in car still vanishes who · [bea] A testers' debug menu, part two: helpers for playing a test (walaby, 2026- · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you
 
@@ -207,20 +207,20 @@ Written 2026-12-09 04:56 by `tools/manage.py` from `origin/main` (8b4bc5a), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 04:55", "rate": 0.0592, "share": 11.18, "source": "measured from 298 readings", "spent": 3.24, "usd_today": 57.57, "week": 49.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:55)
+## Process (today since 00:00, measured to the newest commit, 04:57)
 
-- **Mac**: 16 min idle with an item it may take in the queue, of 296 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 296 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 296 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 296 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 296 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 296 min watched
+- **Mac**: 17 min idle with an item it may take in the queue, of 298 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 298 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 298 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 298 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 298 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 298 min watched
 
 Items unclaimed over 10 minutes after they were queued: 58 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 297 min unclaimed, **296 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 297 min unclaimed, **296 min of them next for a free slot**
-- PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, still waiting, 93 min unclaimed, **93 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 298 min unclaimed, **298 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 298 min unclaimed, **298 min of them next for a free slot**
+- PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, still waiting, 94 min unclaimed, **95 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
 
 Sessions that ended without a landed entry (8 of 8 builder and architect sessions on the Mac):
