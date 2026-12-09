@@ -223,6 +223,7 @@ var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made faul
 var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadPool id, "job": its copies and, once done, its "out"}: a square's heights being worked out on another thread (item 23; _heights_start)
 var ground_refused := {}             # L4 (M5): squares whose kept file's ground piece was refused for a line's hole, this run (tools/lines.gd)
 var lines_box_off := OS.get_cmdline_user_args().has("--lines-break=box")   # made fault: no square builds the metro's box (tools/lines.gd's "walk it", "kept" and "cost" must FAIL)
+var fault_keptback := OS.get_cmdline_user_args().has("--keptback-break")   # made fault: a square's file never asked for in play (tools/kept_back.gd must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var bake_stats := {"read": 0, "kept": 0, "stale": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
@@ -2090,7 +2091,16 @@ func _build_step(k: Vector2i) -> bool:
 	if not _fade_square(k, root):
 		_far_show(k, false)
 	stats["loads"] += 1
-	_note_job("built %s %s in %.0f ms" % [cell["block_id"], k, float(b["ms"])])
+	# Item 380: each square finished counted as read from its kept file or built live, and why, so that
+	# a lag report can tell them apart (its block work is the same in both; only the street's read is one frame).
+	var how := "from its kept file" if b.get("file") != null else "live (%s)" % b.get("live_why", "the kept city off" if not bake else "no file asked for")
+	if b.get("file") != null:
+		bake_stats["squares_read"] = int(bake_stats.get("squares_read", 0)) + 1
+	else:
+		var live: Dictionary = bake_stats.get("live", {})
+		live[b.get("live_why", "off")] = int(live.get(b.get("live_why", "off"), 0)) + 1
+		bake_stats["live"] = live
+	_note_job("built %s %s in %.0f ms, %s" % [cell["block_id"], k, float(b["ms"]), how])
 	Hooks.emit("cell_loaded", {"cell": k})
 	return true
 
@@ -2244,16 +2254,24 @@ func _street_from_file(k: Vector2i, root: Node3D, b: Dictionary) -> bool:
 
 
 ## Square k's file read once, at its first piece (b["file"]: the file, or null when there is none,
-## it is of another form, or its stamp is not the one this machine works out now). A file read
+## it is of another form, or its stamp is not the one this machine works out now; b["live_why"] says
+## which, for the tally of squares built live, bake_stats["live"]: item 380). A file read
 ## gives the square its heights at once (F5): no heights job, and no copies made for one.
 func _square_file(k: Vector2i, b: Dictionary) -> void:
 	var a := Time.get_ticks_usec()
 	b["file"] = null
-	var data = Baked.load_file(Baked.path_of(self, k))
+	b["live_why"] = "no file"                # (why it is built live, if it is: bake_stats["live"], item 380)
+	if fault_keptback:
+		return
+	var path := Baked.path_of(self, k)
+	var data = Baked.load_file(path)
 	if data == null:
+		if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
+			b["live_why"] = "file refused"
 		return
 	if str(data.stamp) != Baked.expected(self, k):
 		bake_stats["stale"] += 1             # (built live, and kept again under the new stamp)
+		b["live_why"] = "stale"
 		return
 	b["file"] = data
 	var cell: Dictionary = cell_at(k)

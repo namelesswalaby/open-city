@@ -1315,6 +1315,11 @@ func _ready() -> void:
 			var costtour: Node = load("res://tools/cost_tour.gd").new()
 			add_child(costtour)
 			costtour.run(self)
+		elif arg == "--keptback":       # check: a square built, left and come back to is read from the kept city, not built again (tools/kept_back.gd; item 380), then quit
+			Net.no_capture = true
+			var keptback: Node = load("res://tools/kept_back.gd").new()
+			add_child(keptback)
+			keptback.run(self)
 		elif arg == "--releasebench":   # tool: two of walaby's lag places timed in a window, fps, worst frame, cpu and gpu ms, to set a release build beside the debug copy (tools/release_bench.gd; item 368), then quit
 			Net.no_capture = true
 			var releasebench: Node = load("res://tools/release_bench.gd").new()

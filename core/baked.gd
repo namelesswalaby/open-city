@@ -67,6 +67,7 @@ const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dum
 	"--middle", "--middle-fault=",        # (core/middle.gd: the tiles are made from the squares, never the squares from them)
 	"--draws", "--draws-max=", "--draws-fault=",   # (tools/draws.gd: a batch's draw distance is set on the node, never kept in the file)
 	"--heliframes", "--heliframes-",       # (tools/heli_frames.gd: it flies over the city, it makes none of it)
+	"--keptback-again",                    # (tools/kept_back.gd: the next session of the same check must work out the same stamps)
 	"--longdrive", "--longdrive-from=", "--render-scale=", "--uncapped"]   # (tools/longdrive.gd: where it drives and how it draws; P101: each new switch made every square stale)
 const StreetPiece := preload("res://core/street_piece.gd")
 const Look := preload("res://core/look.gd")

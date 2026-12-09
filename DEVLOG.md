@@ -63272,6 +63272,95 @@ the views in `tools/item386_views.json`.
 **Backlog**: item 386 part (1) is done as above. Owed: the overcast picture, the frame time at walaby's spot,
 and the middle level's floor if walaby still sees a band there. Part (2) waits on the idea list.
 
+## Iteration 539 (2026-12-09 16:48): The kept city is read when you come back, on the Mac; the lag report could not show it, and now can (item 380)
+
+*Written by Claudia, on the Mac.*
+
+walaby's 0.526 lag report had the squares round (-75, 33) built at 12:48 and again at 13:05, and round (-777, -250)
+at 12:46 and 13:04, every slow moment saying "0 read from the bake"; and, afternoon: "why would it not ship the pre
+built city?". The item asked which of three it was: the square not written on his copy, its stamp differing between
+writing and reading, or the reader never asking.
+
+**What was found**
+
+- **On the Mac, none of the three.** A new check, `keptback` (`tools/kept_back.gd`), plays the spawn until nothing
+  waits, goes 1,600 m east until every square it built is taken down, and comes back. Of the squares this run built
+  live and kept, every one built again on coming back was read from its file: **194 of 194** (`base:city`, an emptied
+  cache). With `--bake-title` (the title screen's work first, as a windowed start has it): **193 of 193**. The next
+  session (`--keptback-again`, the cache kept): **227 of 227** squares at the spawn read, the index trusted, none
+  built live. So the file is written, its stamp holds, and the reader asks.
+- **The lag report cannot tell a square read from one built.** Its `block_work` is 1 in every frame the city does
+  block work, and a square put back from its file does that over several frames (street things, buildings a share a
+  frame, trees). Its `squares_read` counts only reads in the one frame of the moment, and a square's street is read in
+  one frame, not the slow one. So a square read from its file looks exactly like walaby's rows: block work, "0 read".
+  The rows do not show that his squares were built live; they show that the report could not say.
+- **What the Mac could not reach: Windows.** The players' copy (`tools/pack.ps1`) differs from a checkout at run
+  time only by having no `art/` (nothing the city reads is there), `install.json` (read only by the updater, on a
+  windowed start with no switches), and being Windows. A copy made as the players' could not be unpacked on the Mac
+  in this session (the archive tool was refused), and Windows is the PC's. One difference that is Windows' own and
+  touches this: a file is put in place with `DirAccess.rename_absolute` over the old one; on Windows a rename onto a
+  file that exists, or one held open a moment by an antivirus program, can fail, and then the old (stale) file stays.
+  Not seen, only possible; the new tally below names it ("stale" squares again and again in one session).
+- **Why walaby sees few reads anyway** (not a fault, said plainly): every build that changes a shaping script
+  (`core/city.gd`, `core/baked.gd` and the others in `SHAPERS`) moves every square's stamp, and he updates almost
+  every time he plays. So the first visit to every square in each version is built live; only a return in the same
+  version is read. In this run the change to `core/city.gd` made the spawn's 25 files from the last run stale, as it
+  should.
+
+**What changed**
+
+- `core/city.gd`: each square finished is counted as from its kept file or built live, and why (`no file`, `stale`,
+  `file refused`): `bake_stats["squares_read"]` and `bake_stats["live"]`; the city's job note says which ("built
+  base:shops (3, 2) in 12 ms, from its kept file"). `--keptback-break` (`fault_keptback`): the reader never asks for
+  a square's file, the check's made fault.
+- `core/lag_recorder.gd`: a new last column, `kept_city`, the session's tally ("219 squares from the kept file, 447
+  built live (stale 25, no file 422)"), and the cause text says it in place of the one frame's "N read from the
+  bake". The next lag report from walaby's copy says which it is: a square built live twice in one session with
+  "no file" means it was not written, "stale" that its stamp moved (or the rename failed), "file refused" that it
+  was spoiled.
+- `tools/kept_back.gd` and `core/main.gd` (`--keptback`): the check. It judges only squares this run built live (the
+  spawn's first squares are built while `--host` is handled, from an earlier run's files, before a check can empty
+  the cache); it also fails if the tally counts fewer squares from the file than were read.
+- `core/baked.gd`: `--keptback-again` left out of the stamp (the next session must work out the same stamps).
+- `tools/sweep.json`: `keptback` (420 s, weight 2), its break `--keptback-break`.
+
+**Verified**
+
+- `load`: PASS, 389 `DUMP` lines, exit 0.
+- `keptback`: PASS (194 of 194 read; the tally 219 from the kept file, which counts the outer squares built again too).
+  `--break=keptback`: FAIL, "0 of 195 squares built again on coming back were read", the tally "0 from the kept
+  file, 667 built live (no file 667)". So it can fail.
+- `--keptback-again` after a pass: PASS, 227 of 227 read, index trusted. `--bake-title`: PASS, 193 of 193.
+- `lagrec`: PASS (the recorder with its new column); `lag_report_py`: PASS.
+
+**Not verified**
+
+- **Windows and the players' copy.** Whether reading works there is not known from the Mac: the PC is asked to run
+  `python tools/check.py keptback` (or `-- --keptback --bake-dir=keptback --host`) in a copy made by
+  `tools/pack.ps1`, and once with `--keptback-again` after it. A FAIL there with "stale" in the tally points at the
+  rename onto an old file.
+- A guest's kept city (the check is the host's).
+- In a window: the cause text's new wording was read in the code, not on a screen.
+
+**What shipping a pre-built city would and would not do (walaby's question)**
+
+- A city baked into the zip helps **only the first start** of a copy: the updater (`core/updater.gd`) fetches changed
+  files from the repository, and the first update that changes a shaping script makes every baked file stale. Since
+  nearly every build does, a baked city in the zip would be stale within a day.
+- To have it fresh after each update, the baked files would have to come with each update: either in the
+  repository (about 96 MB, rebuilt every build and kept by git for ever, so the repository grows by that each build)
+  or hosted somewhere else and fetched by the updater. Hosting is walaby's call (money and publishing).
+- What would cut the rebuilds without either: a stamp that moves less. Item 372 left comments out of it; the next
+  step is a stamp per shaping script that a square actually uses, or a version number the shaping code carries and
+  bumps only when what it builds changes (Ada's design first: a square read from a stale file built by different code
+  is worse than one built live).
+
+**Next step**: the PC runs `keptback` on a copy made as the players' (above); walaby's next lag report says in its
+`kept_city` column whether his squares are read. Only if Windows shows "stale" or "no file" in one session is there
+a reading fault to mend there.
+
+**Backlog**: unchanged by this entry, except the PC's run of `keptback` above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

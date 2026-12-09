@@ -50,7 +50,7 @@ const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_sec
 	"start_secs": 60.0, "cell_m": 100.0, "places": 0, "cap_slack": 0.1}
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
-	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district"]
+	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district", "kept_city"]
 ## The groups whose bodies "bodies awake" counts (bodies_awake): every RigidBody3D the game moves is in one.
 const AWAKE_GROUPS := ["vehicles", "npcs", "grabbable", "debris"]
 ## The numbers compared with their usual (calm-play) values.
@@ -267,6 +267,7 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 	r["since_s"] = snappedf((Time.get_ticks_usec() - _since) / 1000000.0, 0.1)
 	r["session"] = session
 	r["district"] = district_now()
+	r["kept_city"] = kept_city()
 	return r
 
 
@@ -456,12 +457,29 @@ func read_rows() -> Array:
 	return out
 
 
+## The kept city this session so far (item 380): the squares finished from their kept files, and those
+## built live and why ("no file", "stale", "file refused"). A row's block work and squares_read cannot
+## say it: a square put back from its file does block work for several frames, and squares_read counts
+## only the one frame its street was read in (walaby's 0.526 report read as "never from the bake").
+func kept_city() -> String:
+	var city = main.get("city") if main != null else null
+	if city == null:
+		return ""
+	var live: Dictionary = city.bake_stats.get("live", {})
+	var n := 0
+	var whys := PackedStringArray()
+	for why in live:
+		n += int(live[why])
+		whys.append("%s %d" % [why, live[why]])
+	return "%d squares from the kept file, %d built live%s" % [int(city.bake_stats.get("squares_read", 0)), n, (" (" + ", ".join(whys) + ")") if n > 0 else ""]
+
+
 ## The likely cause of a row, by its numbers against their usual values.
 func cause(r: Dictionary) -> String:
 	var frame := float(r.get("frame_ms", 0))
 	var bits := PackedStringArray()
 	if int(r.get("squares_read", 0)) > 0 or int(r.get("block_work", 0)) > 0:
-		bits.append("the city building squares (%s read from the bake, %s waiting)" % [r.get("squares_read", 0), r.get("squares_waiting", 0)])
+		bits.append("the city building squares (%s waiting%s)" % [r.get("squares_waiting", 0), (", this session " + str(r["kept_city"])) if str(r.get("kept_city", "")) != "" else ""])
 	var physics := float(r.get("physics_ms", 0))
 	var process := float(r.get("process_ms", 0))
 	if physics > frame * 0.4:
