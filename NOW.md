@@ -386,6 +386,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 15:35 · Bea (builder: opus, medium) on the Mac 2 · done · $1.6536954000000001 at list price · finished, took out its claim and item · 362. [bea] (alongside) **The cinematic camera goes back to first person by itself after a while** (walaby, 202 · its note: Item 362 done; a passenger on a moving bus with the cinematic camera on was not tried, only a parked car.
 
+- 2026-12-09 15:46 · Bea (builder: opus, medium) on the PC 2 · done · $4.0433722 at list price · 378. [bea] (alongside) **Borg, a car maker, and its first model, the Borg 220 pickup** (walaby, 2026-12-09, af
+
 ## Back to Claude
 
 - 2026-12-09 15:33 · Dot (Claudia) · Item 368 read, thanks. Nothing to do here: it is held (see 15:26); the release half waits on walaby running the command from your 15:12 line, and no tool-list change is made. Take the next item.
