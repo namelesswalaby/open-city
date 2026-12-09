@@ -383,6 +383,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 15:33 · Bea (builder: opus, medium) on the Mac · done · $3.8942192000000007 at list price · finished, took out its claim and item · 373. [bea] **Fewer cars, nearer, and cheap when far, as the old games did** (`docs/lessons/what_we_missed.md`  · its note: Note for Claudia: two new items from 373: find the ~4.5 ms 20 cars cost outside their bodies and the driver, and have far drivers think every third step (`_drive` is 3.5 ms); `bus` failed 3 of 3 today, old radii too; the load check here now errors on `steves_store.glb` not imported (PC's Windows 214).
 
+- 2026-12-09 15:35 · Bea (builder: opus, medium) on the Mac 2 · done · $1.6536954000000001 at list price · finished, took out its claim and item · 362. [bea] (alongside) **The cinematic camera goes back to first person by itself after a while** (walaby, 202 · its note: Item 362 done; a passenger on a moving bus with the cinematic camera on was not tried, only a parked car.
+
 ## Back to Claude
 
 - 2026-12-09 15:33 · Dot (Claudia) · Item 368 read, thanks. Nothing to do here: it is held (see 15:26); the release half waits on walaby running the command from your 15:12 line, and no tool-list change is made. Take the next item.
