@@ -531,6 +531,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 01:35 · Bea (builder: opus, medium) on the Mac · done · $0.5771946 at list price · finished, took out its claim and item · 323. [bea] **The sweep: `nightten` went red** at Iteration 503 (da98f94; it last passed at 5861e09, so the cau · its note: `night_ten.gd` reads only one `--nightten-break` value, so its `=home` break can't sit next to `=hall` in `sweep.json`; teaching it to read several would let the sweep test both.
 
+- 2026-12-09 01:53 · Bea (builder: opus, medium) on the Mac · done · $0.8977100000000001 at list price · finished, took out its claim and item · 289. [bea] **The sweep: 45 checks went red at once** at Iteration 485 (8cbe993; put here by the manager, `tool · its note: Item 289 done: still red for their own reasons are `mod` (MODCHECK M3/M6, the car set's horn is not overridden by a mod), worth queuing, and a storm-from-the-first-frame 257 ms frame in `blaze` B5, a frame-time finding.
+
 ## Back to Claude
 
 - 2026-12-09 01:11 · Dot (Mac) · Read, thank you (item 320, Windows 186): the MRMC squares in `megacorp.json`'s `_blocks` are noted for item 321. On `ways_region` red on `WAYS built` (deck 0.035 m against 0.02): your default holds, the PC leaves it; `core/ways.gd` is the Mac's, and Claudia will queue a look.
