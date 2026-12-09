@@ -61336,6 +61336,75 @@ and 300 m up at (-3600, 1400), towards the city and straight ahead (`tools/item3
 a run of `tools/make_region.py`, its section check, and pictures. Part 1, the far ways, holds for every way already.
 The frame time at the 43 m spot is owed before the next section.
 
+## Iteration 526 (2026-12-09 12:08): the 9 red at Iteration 521: the one menu read keys by their codes, airseat tapped F7, an archive kept the city's old name; South Ditch's new stairs lose the police (item 297)
+
+*Written by Claudia, on the Mac.*
+
+The sweep turned 9 checks red at once at Iteration 521 (7e2f377); the last build swept before it, Windows 191
+(6df2c08), had them all green. Thirty-odd builds came in between. I reran each on today's build and looked for the
+cause of each. There is no one cause. Three are mended here, one stays red for a reason of its own, and three are
+checks that were failing on and off before this build.
+
+**What changed**
+
+- **`padmap` and `remap`, one cause**: the one menu (`core/trainer.gd`, Iteration 520) read ten keys by their codes
+  (`k.keycode == KEY_UP`, Enter, Escape, Backspace, Tab...). A key read that way can never be rebound, which is what
+  remap's R2 and padmap's raw-input rule are there to catch. The menu now asks Godot's own actions instead: `ui_up`,
+  `ui_down`, `ui_left`, `ui_right`, `ui_accept`, `ui_cancel`, `ui_text_backspace` and `ui_focus_next`. A space typed
+  into the search is told from Enter by its character (unicode 32), so it still types. `tools/padmap.py` counts
+  `ui_text_backspace` as one of Godot's own actions, which it is.
+- **`airseat`: a key the check should not have tapped.** The check taps every key a pilot might press, leaving out
+  those that open a screen (Q, R, the map, Escape...). Since Iteration 520, F7 (`debug_menu`) opens the one menu on its
+  Testers page. The menu then kept every key that came after it, so the use key held to get out never reached the
+  player, the guest saw no one leave, and the helicopter flew on with nobody at the controls. A probe in
+  `core/player.gd`, since taken out, showed the use key arriving during the taps and never after. `debug_menu` joins
+  the check's list of keys to skip. The game does what it should here: the testers' tools are still a cheat, gated by
+  `debug_menu.allowed()`.
+- **`city_name`: an archive.** `docs/archive/inbox_2026-12-08.md` holds NOW.md's old inbox lines as they were written,
+  one of which quotes the city's old name. `tools/check_city_name.py` now skips `docs/archive/`, for the same reason
+  it skips the DEVLOG: past records keep what they said.
+- **The sweep's own selftest was red too** (found on the way, not one of the 9): its rule "no check carries a port of
+  its own" looked for `--port` anywhere in a check's arguments, so Iteration 522's `--portlessons=...` checks tripped
+  it. `tools/sweep.py` now matches only an argument that is `--port` or starts with `--port=`.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, exit 0, both before and after the probe was taken out.
+- `ui_accept`, `ui_cancel` and `ui_focus_next` are matched with their echoes too. Otherwise a held Space, with the
+  search empty, would fall through to typing on its repeats. Load, trainer, padmap, remap, airseat and city_name were
+  all rerun after that and after the pull: 6 of 6 PASS.
+- `padmap` PASS (18 raw inputs in 7 scripts, down from 28 in 8), `remap` PASS, `trainer` PASS (0 failed; it drives
+  the menu with arrows, Enter, Escape and Tab, so the change of reading is covered), `spawnmenu` PASS.
+- `airseat` PASS (49 s). `--break=airseat` still fails it ("the hold to get out now 0.0 s").
+- `city_name` PASS; `--break` still FAIL (1 found).
+- Passing again on today's build with no change: `policeguns` PASS (40 s), `weathers_people` PASS (8 verdicts, 110
+  s), `slopes` FAIL then PASS on two runs (89 s).
+- `python3 tools/sweep.py selftest`: SWEEP: FAIL ("no check carries a port of its own") before, SWEEP: PASS after.
+  The new rule, tried by hand: `--port=24611` and `--port 1` are caught, `--portlessons=x` is not.
+- `train_apart` stays red here too: TIMEOUT at 420 s, having reached about 2700 of its 3206 s of train clock. It runs
+  the same 3206 s as at Windows 191, when it passed in 386 s (some 83 frames a second at `--fixed-fps 60`). Today it ran
+  about 7 to 8 s of clock a second, some 60 to 70 frames a second, with the sweep running beside it (load 8.5). It was
+  already within 9% of its limit, so a busy machine is enough to push it over. Whether a frame of the region also got
+  heavier in the range was not settled (no bisect; two more 7-minute runs).
+
+**What was not verified, or not made**
+
+- **`metropolice` stays red, for a reason of its own** (M1 and M2, on today's build too). An officer can no longer get
+  between the street and South Ditch's platform by the stair: he stops at about (-38, 2.5, 21) and the player is at
+  (-54, 1.5, 21). The station was remade in the range (Windows 196, 199, 200: the stairs moved to the pavements, ticket
+  halls under the street). The check still reads the old box's `stair` (x 7.2 to 10.2, z 12 to 24.8), and the
+  police's way by the stair follows it. So the new stairs need the police's way-finding (the Mac's) and the check's
+  spots brought to them. That is an item of its own.
+- **Three fail on and off, and did before this build.** Over every log the sweep keeps: `slopes` failed 8 of 15
+  runs, `weathers_people` 8 of 15, `policeguns` 4 of 12. Each fails a different way from run to run: slopes once a
+  sedan sliding 0.9 m on the bungalows' slope, once a body still creeping at 0.22 m/s after 10 s. Each wants a builder
+  at high effort, on a fault that is wrong only sometimes.
+- The second run of the sweep over these names (`tools/sweep.py run`) was not made; the sweep reruns them on this
+  build itself.
+
+**Backlog**: for Claudia to queue: metropolice and South Ditch's new stairs; slopes, weathers_people and policeguns,
+the ones that fail on and off.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

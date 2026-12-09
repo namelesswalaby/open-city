@@ -528,27 +528,31 @@ func _input(event: InputEvent) -> void:
 		if not k.pressed:
 			vp.set_input_as_handled()
 			return
-		if k.keycode == KEY_UP:
+		# Godot's own ui_ actions, not key codes (tools/remap.gd R2, tools/padmap.py): a space
+		# typed into the search is told from Enter by its character.
+		if search != "" and k.unicode == 32:
+			type_text(" ")
+		elif event.is_action_pressed("ui_up", true):
 			move(-1)
-		elif k.keycode == KEY_DOWN:
+		elif event.is_action_pressed("ui_down", true):
 			move(1)
-		elif k.keycode == KEY_LEFT:
+		elif event.is_action_pressed("ui_left", true):
 			step(-1)
-		elif k.keycode == KEY_RIGHT:
+		elif event.is_action_pressed("ui_right", true):
 			step(1)
-		elif k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER or (k.keycode == KEY_SPACE and search == ""):
+		elif event.is_action_pressed("ui_accept", true):     # (an echo is caught here and does nothing, not typed)
 			if not k.echo:
 				enter()
-		elif k.keycode == KEY_ESCAPE:
+		elif event.is_action_pressed("ui_cancel", true):
 			if not k.echo:
 				back()
-		elif k.keycode == KEY_BACKSPACE:
+		elif event.is_action_pressed("ui_text_backspace", true):
 			if search != "":
 				search = search.left(-1)
 				_refresh(0)
 			elif not k.echo:
 				back()
-		elif k.keycode == KEY_TAB:
+		elif event.is_action_pressed("ui_focus_next", true):
 			if not k.echo:
 				star()
 		elif InputMap.has_action("menu") and event.is_action_pressed("menu") and search == "":

@@ -26,7 +26,7 @@ import argparse, glob, json, os, re, sys
 
 STICK_PARTS = {"move", "steer", "pitch", "trigger"}     # Controls.axis()'s last argument, not an action
 GODOT_UI = {"ui_accept", "ui_cancel", "ui_select", "ui_focus_next", "ui_focus_prev", "ui_left", "ui_right",
-            "ui_up", "ui_down", "ui_page_up", "ui_page_down", "ui_home", "ui_end", "ui_text_submit"}
+            "ui_up", "ui_down", "ui_page_up", "ui_page_down", "ui_home", "ui_end", "ui_text_submit", "ui_text_backspace"}
 CALL = re.compile(r"\b(is_action_just_pressed|is_action_just_released|is_action_pressed|is_action_released|"
                   r"is_action|get_action_strength|get_action_raw_strength|get_axis|get_vector|has_action|"
                   r"action_press|action_release|axis|strength|pressed|held)\(([^()]*)\)")

@@ -545,7 +545,8 @@ def selftest():
     names = [c["name"] for c in checks]
     check("names are one each", len(names) == len(set(names)))
     check("every check says what passes and how long", all(c.get("pass") and c.get("secs") for c in checks))
-    check("no check carries a port of its own", not any("--port" in " ".join(c.get("args", [])) for c in checks))
+    check("no check carries a port of its own", not any(a == "--port" or a.startswith("--port=")
+                                                         for c in checks for a in c.get("args", [])))   # (not --portlessons: item 297)
     check("no check needs a window: every Godot run is headless", all("--headless" in command(c, "/w", 1, "g")[0] for c in checks if "args" in c))
     check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--card", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
     check("each left-out check says why", all(isinstance(c.get("off"), str) and c["off"] for c in checks if "off" in c))

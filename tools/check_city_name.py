@@ -3,7 +3,8 @@
 
 walaby, 2026-12-08, of the city's first name: "I hate that name"; it became Port Accord, "the AC".
 This check reads every text file under mods/, core/ and docs/ and fails on any line that still
-says the old name or its short form. The DEVLOG is not read: past entries keep the old name.
+says the old name or its short form. The DEVLOG is not read: past entries keep the old name; nor is
+docs/archive/, where NOW.md's old inbox lines are kept as written (item 297, Iteration 526).
 It also checks that city.json's city carries the new name and short name, and that its present
 day says the courts are run by AI (walaby, 2026-12-08).
 
@@ -22,6 +23,8 @@ def main():
     bad = []
     for d in DIRS:
         for dirpath, _dirs, files in os.walk(os.path.join(ROOT, d)):
+            if os.path.relpath(dirpath, ROOT).replace(os.sep, "/").startswith("docs/archive"):
+                continue
             for f in files:
                 if not f.endswith(EXTS):
                     continue

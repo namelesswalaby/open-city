@@ -18,7 +18,7 @@ extends Node
 
 const RUNWAY_Z := -400.0
 const RUNWAY_EAST := 2238.0
-const SKIP := ["pause", "map", "menu", "rules", "help", "overlay", "mark", "who", "talk", "photo"]      # (each opens a screen: not keys a pilot presses in flight; menu_* and photo_* too)
+const SKIP := ["pause", "map", "menu", "rules", "help", "overlay", "mark", "who", "talk", "photo", "debug_menu"]      # (each opens a screen: not keys a pilot presses in flight; menu_* and photo_* too. debug_menu, F7, since Iteration 520 opens the one menu, which keeps every key after it: item 297)
 
 const TRACE := false
 var main: Node
