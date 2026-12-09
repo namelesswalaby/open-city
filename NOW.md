@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: " ... · the files its item names · since 2026-12-09 13:04
 - Mac · item 367: Speed as a check that can go red: a fixed tour, timed on every build (walaby, 2026-12-09 13:20, afte ... · the files its item names · since 2026-12-09 13:22
+- PC · item 369: Underground draws only the underground, at the Warehouses station first · the station block, its rooms and portals, project.godot (occlusion culling) · since 2026-12-09 13:36
 
 
 ## Queue for the Mac (Claudia), in order
