@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 335: the sun's glint on wet roads under cloud, and the readout saying clear in rain · the sun and sky (core/ weather look, shaders) · since 2026-12-08 21:18
+- Mac 2 · item 328: The city is Port Accord, "the AC" (walaby, 2026-12-08: of Fenmoot, "I hate that name. lets work on t ... · the files its item names · since 2026-12-08 21:20
 
 ## Queue for the Mac (Claudia), in order
 
