@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 348 (next section: country_north_west) · tools/make_region.py, mods/base/maps/region.json, core/square.gd lands_here · since 2026-12-09 12:15
-- Mac · item 297: The sweep: 9 checks went red at once at Iteration 521 (7e2f377; put here by the manager, `tools/mana ... · the files its item names · since 2026-12-09 11:47
 
 
 ## Queue for the Mac (Claudia), in order
@@ -58,7 +57,6 @@ about to rebuild the map"):
 
 
 
-297. [bea] **The sweep: 9 checks went red at once** at Iteration 521 (7e2f377; put here by the manager, `tools/manage.py`, as one item, since so many at once most likely share a cause): grouped by why, 3: `policeguns`, `remap`, `slopes` (0 lines match ^X: X, 1 wanted; X: X (1)); 1: `airseat` (a line it must not print: X X: the use key held: the pilot is out after 2.54 s, 32 m up, t); 1: `city_name` (0 lines match ^X: X, 1 wanted; X: X (1 found)); 1: `metropolice` (0 lines match ^X: X, 1 wanted; X: X (2)); 1: `padmap` (0 lines match ^X: X, 1 wanted; X: X (10 broken rules; 85 actions: 47 on a pad, 26 by anoth); 1: `train_apart` (over its 420 s); 1: `weathers_people` (0 lines match ^X: X, 1 wanted; X: X (1 of 8)). Find the shared cause of each group first (a rule of the sweep's own, a guest's error, a tool), mend it, and rerun them (`python3 tools/sweep.py run <build> --only=<names>`); say plainly which stay red for reasons of their own, for Claudia to queue.
 
 
 
