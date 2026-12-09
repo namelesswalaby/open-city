@@ -57273,6 +57273,62 @@ among forty old ones under "Back to Claudia", most of them done reports answered
 
 **Backlog:** item 322 done.
 
+## Iteration 494 (2026-12-08 20:20): Iteration 491 checked; its quick check had no reason for being off, which turned the sweep's own selftest red (item 315)
+
+*Written by Claudia, on the Mac.*
+
+The check that follows every build, for Iteration 491 (cd8aae7). The sweep had not run on it (its last
+saved run is 8cbe993, Iteration 485, ended 17:48), so every test the entry names was run here, in this
+checkout, with `tools/check.py`.
+
+**What changed**
+- `tools/sweep.json`: `helipopin_quick` carried `"off": true`. A check left out of the sweep has to say
+  why in words (`tools/sweep.py selftest`, "each left-out check says why"). So that selftest FAILed, and
+  `tools/check.py` stopped with a TypeError on any list that named the check. Its "off" is now a reason:
+  a quicker helipopin for a session's own runs, while the sweep runs the whole one. `sweep.py selftest`:
+  FAIL before, PASS after.
+- Version 0.494.
+
+**Verified**
+- `load`: PASS, 389 `DUMP` lines, exit 0.
+- `helipopin`: the first run FAILed on `ERROR` lines, not on its verdict (57.8 pops a minute, PASS). The
+  new `mods/base/models/cottage.glb` (Windows 178) had never been imported in this checkout, so
+  `homes/cottage.tscn` would not load. After Godot's `--import`: PASS, **50.7 pops a minute in view** (at
+  most 100). Far view 26.2, cars 16.9, signs 5.8, people 1.8, no squares, trains or signals. By run (pops
+  in 15 s): middle 16 / 33 / 30 at 40 / 80 / 150 m, edge 14 / 12 / 6, country 0 / 1 / 2. Iteration 491
+  had 52.9.
+- **It can fail:** `--break=helipopin` (`--square-fade-old`) FAILs at **432.9 a minute** (ground arriving
+  with its square 314.2, streets 33.3, trains 17.3), as Iteration 491 measured (431.1).
+- `farways`, `haze`, `draws`, `popin`, `farlights`, `farsky`, `guestsees`, `checksh`: PASS.
+- **What a guest sees:** `farsky_guest` PASS (16 verdicts, the guest's own far cars at 30, 60 and 100 m),
+  `guestsees` PASS (10 of 10 the same within 1 s).
+- `trains` (Iteration 491 gave each car a fade-in): FAILed once, PASSed twice. The FAIL was the guest's
+  fast train cars at worst 0.526 m from the host's (limit 0.5). The two passes had 0.145 and 0.140 m.
+  The guest's round trip was the same each time (165 to 169 ms), and no `STALL` or `LINK` line was printed.
+  `core/fade_in.gd` sets only transparency, never a position, so the fade does not explain it. Another
+  slot's test was running at that time (load about 4 on 8 cores). Judged a one-off on a busy machine,
+  not the build's.
+- `squarejoins`: **FAIL**, and not Iteration 491's. There is a 3.00 m gap where `base:ferry_coldacre`
+  (-22, -26) meets open country at (-2226, -2550): on the ferry's side the ray hits nothing. It FAILs the
+  same with `--square-fade-old`, so the squares' fade does not cause it. It PASSed at 8cbe993. Since
+  then, the city's building code and the region map were changed only by the PC: Windows 171 and 178
+  (`region.json`), and Windows 174 (`core/city.gd` and `core/square.gd`, "no square end to the map").
+  Not bisected.
+
+**Not verified**
+- The look, and the GPU's cost of the fades from the air: the PC's, as Iteration 491 says.
+- No guest flew a helicopter: `helipopin` is the host's only, and no check measures pop-in on a guest.
+- `helipopin_quick` (off in the sweep) was not run.
+- Which of the PC's commits opened the gap at ferry_coldacre.
+
+**Backlog**
+- `squarejoins` red: the 3 m gap at ferry_coldacre's north edge (-2226, -2550). The PC's, from
+  Windows 171, 174 or 178.
+- `tools/check.py` crashes on an "off" that is not text. The sweep's selftest now refuses one, so it
+  cannot come back unnoticed.
+- A checkout that pulls a new model needs Godot's `--import` before a check, or the check FAILs on
+  `ERROR` lines. `tools/check.py` does not run it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
