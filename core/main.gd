@@ -70,6 +70,7 @@ var haze: Haze                   # the haze thins and opens out with the eye's h
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var trains: Node                 # trains on the map's lines; see core/trains.gd
+var ads: Node                    # billboards and posters, from mods/*/ads/ (core/ads.gd; item 330)
 var metro_sound: Node            # the Tunnel bus and the trains' sounds; see core/metro_sound.gd
 var metro_voice: Node            # the platforms' announcements: words on the boards and stand-in chimes; see core/metro_voice.gd
 var place_sound: Node            # the sound of each place, a bed by the listener's distance; see core/place_sound.gd
@@ -189,6 +190,10 @@ func _ready() -> void:
 	trains = load("res://core/trains.gd").new()      # trains on the map's lines, by the clock (core/trains.gd; the metro's L5)
 	add_child(trains)
 	trains.setup(self)
+	ads = load("res://core/ads.gd").new()      # billboards and posters, picked by the clock and the place (core/ads.gd; item 330)
+	ads.name = "Ads"
+	add_child(ads)
+	ads.setup(self)
 	metro_sound = load("res://core/metro_sound.gd").new()      # sound under the land: the Tunnel bus, the trains' sounds (core/metro_sound.gd; the metro's L9)
 	add_child(metro_sound)
 	metro_sound.setup(self)
@@ -1369,6 +1374,10 @@ func _ready() -> void:
 			var puller: Node = load("res://tools/handbrake.gd").new()
 			add_child(puller)
 			puller.run(self)
+		elif arg == "--ads" or arg == "--ads=guest":        # check, both halves: ad spaces, the same picture on host and guest, a mod's poster, none in a road (tools/ads.gd; item 330)
+			var adder: Node = load("res://tools/ads.gd").new()
+			add_child(adder)
+			adder.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--livery" or arg == "--livery=guest":        # test: a company's livery on a van, the same on a guest (see tools/livery.gd; item 278)
 			var dresser: Node = load("res://tools/livery.gd").new()
 			add_child(dresser)

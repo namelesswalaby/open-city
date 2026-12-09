@@ -1,0 +1,7 @@
+{
+ "picture": "posters/discord_road.png",
+ "fits": "wide",
+ "weight": 2,
+ "what": "The Discord's invite as big as it goes, for reading from a car",
+ "written_by": "tools/make_posters.py"
+}

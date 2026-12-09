@@ -1,0 +1,7 @@
+{
+ "picture": "posters/radio_wide.png",
+ "fits": "wide",
+ "weight": 1,
+ "what": "Claude Radio, the city's station",
+ "written_by": "tools/make_posters.py"
+}

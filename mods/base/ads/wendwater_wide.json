@@ -1,0 +1,7 @@
+{
+ "picture": "posters/wendwater_wide.png",
+ "fits": "wide",
+ "weight": 1,
+ "what": "Wendwater Laboratories, a Megacorp company",
+ "written_by": "tools/make_posters.py"
+}

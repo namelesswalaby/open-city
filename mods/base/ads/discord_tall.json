@@ -1,0 +1,7 @@
+{
+ "picture": "posters/discord_tall.png",
+ "fits": "tall",
+ "weight": 2,
+ "what": "Join the Open City Discord, a shelter poster",
+ "written_by": "tools/make_posters.py"
+}

@@ -1,0 +1,22 @@
+{
+ "about": "Ad spaces (item 330; core/ads.gd, mods/base/ads/README.md). Each frame kind: its picture's size in metres, which posters fit it (a poster's 'fits'), how often its picture changes (game hours) and where frames of it stand.",
+ "frames": {
+  "roadside": {
+   "size": [12.0, 4.0],
+   "fits": "wide",
+   "change_hours": 6,
+   "height": 6.0,
+   "along": ["motorway", "avenue"],
+   "every": 420.0,
+   "back": 9.0,
+   "angle": 18.0,
+   "lit": true,
+   "catwalk": true,
+   "seen_to": 900.0,
+   "clear": 4.0,
+   "home_clear": 30.0,
+   "frame_colour": "#3a3d40",
+   "post_colour": "#55595c"
+  }
+ }
+}

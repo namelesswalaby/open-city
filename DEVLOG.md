@@ -58480,6 +58480,35 @@ fill. Inside the ring, Lake Road and Quarry Road stop short, waiting for the fil
 ramp; the stub when the Mac has a deck-end barrier; and step 7's fill, which waits for item 221's building codes.
 Items 330, 320 and 331 (billboards, the robot works, the prison) were waiting for this map and can start.
 
+## Windows 185 (2026-12-08 23:58): billboards along the motorways, one moddable kind of ad space, and the Discord on some of them (item 330)
+
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-08, of the project's Discord invite: "maybe we can get it on some billboards in the game, oh yeah we dont have any kind of billboards or ad spaces".
+
+**What changed**
+
+- **One kind of ad space, in data** (`core/ads.gd`, `mods/base/ads/`). A frame of a given size shows one poster from a list. A poster is a PNG and a line of JSON (`picture`, `fits`, `weight`, `what`); a frame kind is a few numbers in `mods/base/ads/frames.json` (size, which posters fit, how often the picture changes, where frames stand). Any mod's file may say `"off": [...]` to take posters away. `mods/base/ads/README.md` tells a modder how, with an example.
+- **The same picture everywhere, nothing sent**: which poster a frame shows comes from the frame's name and the shared clock (`Net.shared["day"]` and the hour), in steps of `change_hours` (6 game hours for billboards). Where frames stand comes from the map alone.
+- **Roadside billboards**: 12 x 4 m boards on two posts, 6 m up, with a catwalk and three lamps that light (and the picture glows) when the street lamps come on. One every 420 m along each side of the motorways and avenues of `base:region`, alternate sides, 9 m off the edge, turned 18 degrees to the oncoming traffic: **135 stand**; 21 places were refused (on paving or rail, within 4 m of a road's edge, in a square the map gives a block, where buildings and their doors are, by a home, in water). Built within 900 m of the camera, taken down past it.
+- **Eleven posters, all made up for Open City**, drawn by `tools/make_posters.py` from nothing (letters in strokes: the capitals are read from `core/shopfront.gd`, so the shop signs and the posters share one hand; small letters added for the invite, whose code cares about case; no font file): two Discord billboards, "Join the Open City Discord" and the invite alone as big as it goes (`discord.gg/3XHWamdpqA`, 96 px letters on a 960 px board, about 1.2 m high on a 12 m board), a Discord shelter poster, Mega Mart, Megacorp, Wendwater Laboratories, Open City Bank (wide and tall), Claude Radio 103.5 (wide and tall), Stanehollow's fair. The Discord's two billboards carry 4 of the 12 weight of the wide posters: about a third of the boards at any hour.
+- `core/main.gd`: two small hooks (the `ads` node beside the trains; `--ads` for the check).
+
+**Verified**
+
+- Load check: PASS (389 `DUMP` lines, exit 0).
+- **New check `ads`** (`tools/ads.gd`, in `tools/sweep.json`; host and a guest on `base:region` with the test mod `tools/ads_testmods/ads_test/`, which adds a poster and takes `base:bank_wide` away): PASS, 11 verdicts. A0 135 frames, the Discord among the 8 wide choices; A1 every frame shows a picture whose file loads at eight steps of the clock (0 without), three frames built show their poster's texture on the board; A3 the mod's poster shown (424 frame-steps of 1080), the taken-away one by none, the Discord by 256; A4 no frame on paving, rail, within 2 m of a road's edge, in a listed block, by a home or in water (0); A2 the guest's 135 frames show what the host's do (digest 29c9190d on both).
+- **Shown failing**: `--break=ads` (`--ads-break=road`: places not checked) FAILs A4, "20 do". The first run also failed, for real: the pictures were looked for beside the mod, not in its `ads/` folder; mended.
+
+**Not verified**
+
+- **No pictures by day or night yet** (the item asks for them on the PC): the board's look, the lamps, whether the invite reads from a car at speed. Owed: a windowed run on the ring at noon and at 22:00.
+- `--ads-break=same` (a guest's clock a step ahead: A2 must fail) is written but was not run.
+- **Not made yet, of the item's frames**: billboards on downtown rooftops, posters on bus shelters and metro stations, painted wall ads on old brick gables (faded by the wear setting), bus sides and bench backs. The `tall` posters (Discord, bank, radio) exist for them and nothing shows them yet. Each needs a place to hang from in the street furniture or the buildings (the shelter's model, a gable list), which the baked squares do not hand out today.
+- The MRMC's robots poster ("later", as the item says).
+
+**Backlog**: the rest of item 330's frames (above), then the pictures.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

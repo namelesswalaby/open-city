@@ -1,0 +1,7 @@
+{
+ "picture": "posters/bank_wide.png",
+ "fits": "wide",
+ "weight": 2,
+ "what": "Open City Bank",
+ "written_by": "tools/make_posters.py"
+}

@@ -1,0 +1,7 @@
+{
+ "picture": "posters/discord_wide.png",
+ "fits": "wide",
+ "weight": 2,
+ "what": "Join the Open City Discord, the invite under it",
+ "written_by": "tools/make_posters.py"
+}
