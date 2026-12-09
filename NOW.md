@@ -38,6 +38,14 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- Mac · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
+- Mac 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
+- Mac 3 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
+- Mac 4 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
+- Mac 5 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
+- Mac 6 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
+- PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
+- PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
 
 ## Queue for the Mac (Claudia), in order
 
