@@ -1,4 +1,4 @@
-Written 2026-12-09 15:03 by `tools/manage.py` from `origin/main` (91a37b2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 15:06 by `tools/manage.py` from `origin/main` (7195612), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,15 +32,15 @@ Written 2026-12-09 15:03 by `tools/manage.py` from `origin/main` (91a37b2), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Fewer cars, nearer, and cheap when far, as the old games ...
-- **Mac 2**: **idle 118 min** · idle since 13:05 (its last session ended)
-- **Mac 3**: **idle 1702 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1732 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1738 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1828 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 121 min** · idle since 13:05 (its last session ended)
+- **Mac 3**: **idle 1705 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1735 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1741 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1831 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: measure a release export against the debug copy players run
-- **PC 2**: **idle 408 min** · idle since 08:15 (heartbeat 14:57)
+- **PC 2**: **idle 411 min** · idle since 08:15 (heartbeat 14:57)
 
-**Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea] Fewer cars, nearer, and cheap when far, as the old games did (`docs/lesson · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea high] Use the other cores (walaby, 2026-12-09: "they also were limited by a
+**Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea] Fewer cars, nearer, and cheap when far, as the old games did (`docs/lesson · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
 **Next for the PC:** [vera] Check Windows 212 (2026-12-09 14: 58): Water is dark at night: its colour · [bea] Measure a release build against the debug copy players run (Claudia, 13:25 · [bea] Omni Mart, the filling stations at the highway exits outside the city, one · [bea] Steve's Food n Stuff, a small grocery chain: three shops, in the country t
 
@@ -69,7 +69,7 @@ Written 2026-12-09 15:03 by `tools/manage.py` from `origin/main` (91a37b2), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (31 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (30 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (17 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
-- **OVERDUE** waits on Claudia since 2026-12-09 06:32 (8 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
+- **OVERDUE** waits on Claudia since 2026-12-09 06:32 (9 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (8 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 08:15 (7 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 12:36 (2 h): Claude (PC) · Ada · item 360 done (Windows 207): the junction design is in the DEVLOG. Three things for you. (1) Queue the Mac item: its text is in that entry, ...
@@ -201,22 +201,22 @@ Written 2026-12-09 15:03 by `tools/manage.py` from `origin/main` (91a37b2), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 14:39", "rate": 0.0601, "share": 11.18, "source": "measured from 342 readings", "spent": 13.37, "usd_today": 201.63, "week": 59.14}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.96, "usd_today": 5.23, "week": 4.96}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:00)
+## Process (today since 00:00, measured to the newest commit, 15:05)
 
-- **Mac**: 48 min idle with an item it may take in the queue, of 901 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 119 min idle with an item it may take in the queue, of 901 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 901 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 901 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 901 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 901 min watched
+- **Mac**: 48 min idle with an item it may take in the queue, of 906 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 119 min idle with an item it may take in the queue, of 906 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 906 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 906 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 906 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 906 min watched
 
-Items unclaimed over 10 minutes after they were queued: 115 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 116 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 901 min unclaimed, **901 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 901 min unclaimed, **901 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 906 min unclaimed, **906 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 906 min unclaimed, **906 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
-- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 544 min unclaimed, **38 min of them next for a free slot**
+- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 548 min unclaimed, **38 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 350. Check Windows 202 (2026-12-09 10: 02): South Ditch's passage under the (slot 1): queued 10:08, taken 10:23, 15 min unclaimed, **15 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
