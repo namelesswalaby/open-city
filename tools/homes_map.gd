@@ -172,7 +172,13 @@ func _pictures() -> void:
 	cam.fov = 60.0
 	cam.far = 2000.0
 	main.add_child(cam)
-	Rules.set_value("base:time_of_day", 13.0)
+	var hour := 13.0                  # --homesmap-hour=22 takes them at that hour, named <place>_h22.png (the PC's item 314: the cottage by night)
+	var tag := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--homesmap-hour="):
+			hour = float(arg.get_slice("=", 1))
+			tag = "_h%d" % int(hour)
+	Rules.set_value("base:time_of_day", hour)
 	for s in shots:
 		await _go_near(s[2])
 		me.global_position = s[1] + Vector3(0, 40, 0)     # (the player out of the picture)
@@ -182,7 +188,7 @@ func _pictures() -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		var image := get_viewport().get_texture().get_image()
-		_say(image != null and image.save_png(dir.path_join(str(s[0]) + ".png")) == OK, "picture %s saved in .test/homes_map/" % s[0])
+		_say(image != null and image.save_png(dir.path_join(str(s[0]) + tag + ".png")) == OK, "picture %s saved in .test/homes_map/" % s[0])
 
 
 func _say(ok: bool, what: String) -> void:

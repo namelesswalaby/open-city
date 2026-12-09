@@ -27,6 +27,8 @@
     {"name": "play_pass", "cmd": ["python3", "tools/play_pass.py", "--self-test"], "pass": "^PLAY_PASS: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},
     {"name": "playlog_py", "cmd": ["python3", "tools/playlog.py", "--self-test"], "pass": "^PLAYLOG: PASS", "secs": 30, "break_env": {"OC_PLAYLOG_BREAK": "1"}},
     {"name": "ps_parse", "cmd": ["python3", "tools/ps_parse.py"], "pass": "^PS_PARSE: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},
+    {"name": "homes_py", "cmd": ["python3", "tools/check_homes.py"], "pass": "^HOMES: PASS", "secs": 30, "lane": "PC", "break": ["--break=spawn"]},
+    {"name": "homes_selftest", "cmd": ["python3", "tools/check_homes.py", "--selftest"], "pass": "^HOMES SELFTEST: PASS", "secs": 30, "lane": "PC"},
     {"name": "signs", "cmd": ["python3", "tools/check_signs.py"], "pass": "^SIGNS: PASS", "secs": 30, "lane": "PC", "break": ["--break"]},
     {"name": "streets", "cmd": ["python3", "tools/check_streets.py"], "pass": "^STREETS: PASS", "secs": 30, "lane": "PC", "break": ["--break=streets"]},
     {"name": "circle", "cmd": ["python3", "tools/check_circle.py"], "pass": "^CIRCLE: PASS", "fail": "CIRCLE: FAIL", "secs": 30, "lane": "PC", "break": ["--break=bays", "--break=trees", "--break=fronts", "--break=reach"]},

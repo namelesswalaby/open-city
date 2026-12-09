@@ -15,8 +15,12 @@ tools/make_region.py (HOME_PLOTS, HOUSEBOAT) and stood by core/home.gd.
   H4 none is within 5 m of a way's strip (core/ways.gd: lanes, median, shoulder, kerb and
      pavement; tools/check_town.py half_width).
   H5 none is within 60 m of the metro's line or on a square of one of its stations (its mouths).
+  H6 the map's spawn is in the garden of the home by the start (SPAWN_HOME; the PC's item 314): on
+     its path, in front of its door, far enough out that a player joining (put up to 2 m from the
+     spawn at random, core/main.gd) is clear of its walls and its porch, and "spawn_yaw" faces away
+     from the door, to the street. `--break=spawn` puts the spawn back where it was before (FAIL).
 
-Ends with HOMES: PASS or HOMES: FAIL (n of 5). Exit code 0 on PASS, 1 on FAIL.
+Ends with HOMES: PASS or HOMES: FAIL (n of 6). Exit code 0 on PASS, 1 on FAIL.
 """
 import copy
 import json
@@ -37,6 +41,10 @@ RIVER_IN = 8.0
 # A land home's ground in its own space (x, z; +Z its front): the cottage's walls (7 by 8 m), its
 # drive (mods/base/homes/cottage.tscn "Drive", 7.5 m east, a car's length) and its door's way out.
 GROUND = (-3.8, -4.3, 9.5, 6.5)
+SPAWN_HOME = "cottage_spawn"
+SPAWN_FRONT = (8.0, 16.0)        # how far in front of the home's middle (its +Z), in metres: the porch's posts are at 5.15, a join puts a body up to 2 m off
+SPAWN_PATH = 1.0                 # how far off the path's middle line (x 0 in the home's space)
+JOIN_SCATTER = 2.0
 HULL = [(0, -7), (0, 7), (-1.5, 0), (1.5, 0), (4, 0), (4, -3), (4, 3)]    # the houseboat and its mooring
 
 
@@ -156,6 +164,26 @@ def check(m, looks, defs):
             if gap < METRO_GAP or k in mouths:
                 bad.append("%s: %.0f m from %s%s" % (h.get("id"), gap, line.get("name"), ", on a station's square" if k in mouths else ""))
     v.append(("H5 every home is %.0f m or more from the metro and off its stations' squares%s" % (METRO_GAP, ": %s" % bad if bad else ""), not bad))
+
+    # H6
+    bad = []
+    h = next((h for h in homes if h.get("id") == SPAWN_HOME), None)
+    sp = m.get("spawn")
+    if h is None or not isinstance(sp, list) or len(sp) < 3:
+        bad.append("no %s, or no spawn" % SPAWN_HOME)
+    else:
+        yaw = float(h.get("yaw", 0.0))
+        dx, dz = sp[0] - h["at"][0], sp[2] - h["at"][1]
+        c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        lx, lz = dx * c - dz * s_, dx * s_ + dz * c          # into the home's own space (turn()'s inverse)
+        if abs(lx) > SPAWN_PATH or not SPAWN_FRONT[0] <= lz <= SPAWN_FRONT[1]:
+            bad.append("the spawn is at (%.1f, %.1f) in %s's space, not on its path %.0f to %.0f m in front" % (lx, lz, SPAWN_HOME, SPAWN_FRONT[0], SPAWN_FRONT[1]))
+        elif lz - JOIN_SCATTER < GROUND[3]:
+            bad.append("a player joining may stand %.1f m in front, in the door's way out" % (lz - JOIN_SCATTER))
+        face = (float(m.get("spawn_yaw", 0.0)) - yaw) % 360.0
+        if abs(face - 180.0) > 45.0:
+            bad.append("spawn_yaw %.0f faces the house, not the street" % float(m.get("spawn_yaw", 0.0)))
+    v.append(("H6 the spawn is on the path of %s's garden, in front of its door, facing the street%s" % (SPAWN_HOME, ": %s" % bad if bad else ""), not bad))
     return v
 
 
@@ -220,7 +248,15 @@ def selftest(m, looks, defs):
         """a cottage stands by the metro"""
         mm["homes"][land]["at"] = [l0[0] + 30.0, l0[1]]
 
-    for n, ch in [(0, unknown), (0, twice), (1, no_plot), (1, hedge), (2, ashore), (3, on_way), (4, by_metro)]:
+    def old_spawn(mm):
+        """the spawn is where it was before item 314"""
+        mm["spawn"] = [-200.0, 1.0, -559.0]
+
+    def faces_in(mm):
+        """the spawn faces the house"""
+        mm["spawn_yaw"] = 0.0
+
+    for n, ch in [(0, unknown), (0, twice), (1, no_plot), (1, hedge), (2, ashore), (3, on_way), (4, by_metro), (5, old_spawn), (5, faces_in)]:
         wrong += made(n, ch)
     print("HOMES SELFTEST: %s" % ("PASS" if wrong == 0 else "FAIL (%d)" % wrong))
     return wrong
@@ -234,6 +270,8 @@ def main():
     m = json.load(open(path, encoding="utf-8"))
     looks = json.load(open(check_town.LOOKS, encoding="utf-8"))
     defs = load_defs(ROOT)
+    if "--break=spawn" in sys.argv:
+        m["spawn"] = [-200.0, 1.0, -559.0]
     if "--selftest" in sys.argv:
         sys.exit(1 if selftest(m, looks, defs) else 0)
     sys.exit(1 if report(check(m, looks, defs), os.path.relpath(path, ROOT)) else 0)

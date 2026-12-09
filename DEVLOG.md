@@ -56957,6 +56957,71 @@ each rule's help, of a different length, made it two, three or four lines tall, 
 - A larger text size (the options' text scale) changes the measure; it is re-measured on every opening,
   but no check runs it at another scale.
 
+## Windows 178 (2026-12-08 19:22): the home by the start is a house now, and the game starts you in its garden (item 314)
+*Written by Claude, on the PC.*
+
+walaby, playing, sent a picture of the cottage on the home plot east of the old spawn (`cottage_spawn`): "could we make
+this more like a house, and set this as the spawn in location?" Its scene had no Model, so `core/home.gd` drew its
+bare solid boxes: the tan block in his picture.
+
+**What changed**
+- **The house** (`art/cottage.py`, new; `python art/build.py cottage` writes `mods/base/models/cottage.glb`): one room,
+  7 by 8 m, rendered cream walls on a stone plinth, white corner boards, a slate roof pitched 2.4 m over the eaves with
+  its ridge along x and a 0.5 m overhang all round (fascia and barge boards, a ridge cap), a brick chimney stack on the
+  west gable with two pots, framed windows with sills and glazing bars (one each side of the door, one in each other
+  wall), a dark green door frame, a stone step, and a small gabled hood over the door on two white posts. Inside, a
+  plank floor and a ceiling. 1176 triangles. It is drawn only: what is solid stays the scene's `Solids`, so the room,
+  the door, the bed, chest, wardrobe and drive are where `core/home.gd` and `tools/check_homes.py` expect them,
+  unmoved.
+- **The scene** (`mods/base/homes/cottage.tscn`): the Model; three new solids (the chimney stack and the hood's two
+  posts); the window panes as `WindowLights` under `core/blocks/night_light.gd`, warm while the street lamps are lit,
+  a dim brown-grey by day; the door lamp moved under the hood (the old place is inside it now).
+- **The garden** (`mods/base/blocks/home_plot.json`): a gate in the hedge where the path comes in (two white posts,
+  the leaf standing open), a paved square at the gate, a green post box beside it, two flower beds either side of the
+  door, and four trees (three oaks, a poplar) on the lawn, clear of the house, its drive and the path. The file was
+  rewritten by a script, one value a line, so its diff is longer than the change.
+- **The spawn** (`tools/make_region.py`, `mods/base/maps/region.json`): from (-200, 1, -559) to (300, 1, -590), on
+  `cottage_spawn`'s path 10 m in front of the middle of the house, 6 m from the door, 2.85 m clear of the hood's posts
+  even after a join's 2 m random step. A new `spawn_yaw` (180) turns a new player to face the gate and the street;
+  `core/main.gd` `_spawn_player()` reads it (one line, the Mac's file, said here; left out of a map, 0, as before).
+  The houseboat's berth was chosen as the river's reach nearest the spawn: it is now looked for from the old spawn
+  (`houseboat_from`), so the boat did not move (checked: still at (-1016.5, -238.7)).
+- **Where you come back**: `main.come_back_at()` is unchanged. With no home taken, after dying or being caught you come
+  back at the map's spawn, the cottage's garden now. With a home taken (under base:home_respawn), at its wake point,
+  as before. `core/bake_ahead.gd` and `core/city.gd` read the spawn from the map, so they follow it.
+- **Checks**: `tools/check_homes.py` H6, new: the spawn is on `cottage_spawn`'s path 8 to 16 m in front of it, clear
+  of its door's way out after a join's step, and `spawn_yaw` faces away from the door. `--break=spawn` (the old spawn)
+  turns it red, and the selftest makes it fail two ways (the old spawn; a spawn facing the house). Both are now in
+  `tools/sweep.json` (`homes_py`, `homes_selftest`), which did not run `check_homes.py` before.
+  `tools/homes_map.gd` takes `--homesmap-hour=N` for its pictures (named `<place>_hN.png`).
+- A changed map file and block file change every baked square's fingerprint, as any map change does: the first start
+  after this bakes again.
+
+**Pictures** (windowed, D3D12, the region map, `tools/homes_map.gd`'s camera 9 m east and 15 m south of the house;
+`docs/pictures/windows178/`): `cottage_day.png` at 13:00, `cottage_night.png` at 22:00. By day it reads as a small
+slate-roofed cottage with its chimney, hood and framed windows, the path, the beds and the drive in front. By night
+the four panes and the lamp under the hood are lit warm and the walls round the door take the light.
+
+**Verified** (headless, port 24601)
+- `load`: PASS (389 `DUMP` lines, exit 0). `python tools/check_homes.py`: HOMES: PASS (6 of 6, H6 new);
+  `--break=spawn`: FAIL on H6 only ("the spawn is at (-500.0, 41.0) in cottage_spawn's space"); `--selftest`: PASS,
+  both new H6 cases fail as they should.
+- `--homesmap --map=base:region`: HOMESMAP: PASS (M1 to M3 for the three cottages: level ground, nothing inside, at
+  the door's way out or on the drive; the houseboat W1 to W3, at (-1016, -239) as before).
+- `homelife` (region; 7 verdicts at cottage_spawn: in through its own locked door, the bed): PASS. `deathhang`
+  (region; died and caught, back at the cottage on the guest's machine): PASS. `home`, `homedoor`, `comeback`,
+  `firstminutes`, `firsthints`, `spawnmenu`: PASS (these run on the test map, whose spawn did not move).
+
+**Not verified**
+- That a new player's view faces the gate: the yaw is set where the body is made, on every machine from the same map,
+  but no check reads a player's facing at the start, and I did not start the game as a player to look.
+- `churn` (12 joins over 300 s at cottage_spawn) and the two-copy test were not run: the sweep reruns them.
+- Several players joining at once: each is put up to 2 m from the spawn at random, as before, so two may still stand
+  close; H6 checks only that none of them can land in the house, its porch or its door's way out.
+- Inside the room the walls are the outside's cream; the ceiling and plank floor are new. Not looked at from inside.
+
+**Backlog:** unchanged; item 314 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

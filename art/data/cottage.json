@@ -1,0 +1,55 @@
+{
+  "model": "cottage",
+  "file": "mods/base/models/cottage.glb",
+  "bytes": 71744,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
+  "build_seconds": 0.31,
+  "triangles": 1176,
+  "size_m": [
+    8.21,
+    9.862,
+    6.64
+  ],
+  "roles": [
+    "brick",
+    "ceiling",
+    "door_frame",
+    "floor",
+    "plinth",
+    "pot",
+    "ridge",
+    "roof",
+    "step",
+    "trim",
+    "wall"
+  ],
+  "notes": "The cottage on a home plot: one room, 7 x 8 m, rendered walls on a stone plinth, a pitched slate roof (ridge along x, 2.4 m rise, 0.5 m overhang), a brick chimney on the west gable, framed windows on every side, a door to +Z with a step and a hood on posts. Drawn only (the scene's Solids are what is solid); the panes are the scene's WindowLights. Zero on the ground at the room's middle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "cottage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1176,
+      "roles": [
+        "wall",
+        "plinth",
+        "trim",
+        "door_frame",
+        "step",
+        "roof",
+        "floor",
+        "ceiling",
+        "ridge",
+        "brick",
+        "pot"
+      ]
+    }
+  ]
+}

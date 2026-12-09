@@ -1805,6 +1805,7 @@ func _spawn_player(data: Variant) -> Node:
 		p.setup(int(data))
 		var at: Array = map.get("spawn", [0, 1, 12])
 		p.position = city.ground(Vector3(at[0], at[1], at[2]) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
+	p.rotation.y = deg_to_rad(float(map.get("spawn_yaw", 0.0)))      # the way a new player faces (the PC's item 314: out to the street from the cottage's garden)
 	return p
 
 

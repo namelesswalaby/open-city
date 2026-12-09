@@ -413,7 +413,16 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
         {"run": [[-2, -9], [-2, -5]], "speed": 11}, {"run": [[-2, -3], [-2, 1]], "speed": 11},
         {"run": [[-7, -4], [-3, -4]], "speed": 11}, {"run": [[-1, -4], [3, -4]], "speed": 11},
     ],
-    "spawn": (-200.0, -559.0),
+    # The spawn: in the garden of the home by the start, cottage_spawn (HOME_PLOTS, at [3, -6], its
+    # middle at x 300 z -600, its door to +Z), on the path 10 m in front of the door, 6 m clear of the
+    # porch, facing the street (the PC's item 314; walaby, 2026-12-08: "set this as the spawn in
+    # location"). It was (-200, -559), by the town's middle, until then. spawn_yaw is the way a new
+    # player faces, in degrees (0 faces -Z, as a body stands by default; 180 faces +Z, the gate).
+    "spawn": (300.0, -590.0),
+    "spawn_yaw": 180.0,
+    # Where the houseboat's berth is looked for from: the spawn as it was before item 314, so that
+    # moving the spawn does not move the boat.
+    "houseboat_from": (-200.0, -559.0),
     # where each slip leaves or joins the motorway, and its corner. The on slip joined at z = -450 until
     # Windows 21: that is under the east bridge, so it joins 110 m north of it now.
     "slips": {"off_z": -1200.0, "off_corner": [3, -8], "on_z": -560.0, "on_corner": [3, -7]},
@@ -2292,11 +2301,12 @@ def build():
     out_ways += pit_ways
     q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
-    homes, home_cells = homes_record(out_rivers, out_ways, spawn)
+    homes, home_cells = homes_record(out_rivers, out_ways, [PLAT["houseboat_from"][0], 1.0, PLAT["houseboat_from"][1]])
     circle_bays(out_ways, circle_mid)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
+        "spawn_yaw": PLAT["spawn_yaw"],
         "cell_size": int(CELL), "water_level": int(WATER), "seabed": int(SEABED),
         "verge_color": "#5f6e48",
         "extent": [e_w, e_n, e_e, e_s],
