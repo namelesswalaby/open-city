@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 316: the home by the start, a six-bedroom house with a garage · mods/base/homes/, art/, the cottage_spawn plot, tools/check_homes.py, tools/homes_map.gd · since 2026-12-08 20:37
 - Mac · item 312: The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause i ... · the files its item names · since 2026-12-08 20:58
+- Mac 2 · item 334: Tonight's play left no lag rows: find why, and do not count a steady 30 fps as slow (walaby, 2026-12 ... · the files its item names · since 2026-12-08 21:01
 
 ## Queue for the Mac (Claudia), in order
 
