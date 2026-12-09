@@ -61910,6 +61910,99 @@ east-west motorway and east of the north-south one (the reservoir's hills, Lake 
 **Backlog**: item 348 stays in the PC's queue for `country_south_east` and for `inside_ring`'s open land, along with
 the north-east's pictures.
 
+## Iteration 529 (2026-12-09 13:14): The new country is not what made 0.526 slow, and the lag report's "0 bodies awake" was a blind monitor (item 361)
+
+*Written by Claudia, on the Mac (Bea).*
+
+walaby's two lag reports in 0.526: 10 to 20 fps in the helicopter over (0, -500) to (-300, -1100), hovering at 95 m
+near (-120, -1050), and in the pickup near (-220, -245) to (-750, -190). Item 361 was written as "slow over the new
+country". The item asked to measure one square of item 348's country, built cold, against one from before item 348,
+find which of the report's four numbers was the cost, and mend that one. The measurements say otherwise on two counts:
+
+- **Both of walaby's places are inside the ring, not in the new country.** (-120, -1050) is square (-2, -11), a
+  retail block in the north side. The pickup's line is in the centre and the Plat. Item 348's land is switched on only
+  in `country_south_west` and `country_north_west`. Both of those leave out every square of `inside_ring`
+  (`lands_within.out`), so the nearest of its squares is more than 2.5 km from either place.
+- **"Physics 40 to 138 ms with 0 bodies awake" was never static solids.** The lag recorder read "bodies awake" off
+  Godot's `PHYSICS_3D_ACTIVE_OBJECTS`, and under Jolt that monitor reads 0 whatever moves. At the pickup's place the
+  monitor read 0 while 67 to 88 of 172 to 193 rigid bodies in the tree were moving (cars, people). The physics time
+  was real, but it was the moving cars and people, and the city's loader, whose work runs inside `_physics_process`.
+
+**What changed**
+
+- **The mend: "bodies awake" is counted** (`core/lag_recorder.gd`, `bodies_awake()`). Every RigidBody3D in the
+  groups `vehicles`, `npcs`, `grabbable` and `debris` that is neither asleep nor frozen. Each body is counted once,
+  because a person is a prop and can be in two of the groups (the first count gave 152 against 105 in the tree).
+  `--lagrec-break=awake` reads the monitor as before.
+- **`tools/lag_recorder.gd`, L13**: in the frame the check counts the awake RigidBody3D in the whole tree, the
+  recorder's own count must be four fifths to all of it, and more than none. The forced hitch's row must say more
+  than none as well.
+- **`tools/square_cost.gd`, `--squarecost` (new)**: one square at a time, built cold by the loader's own steps
+  one after another (`--bake=off`, the player 6 km away). It times each piece and counts what the square leaves:
+  nodes, solids, drawn things and their surfaces, multimesh instances. The squares:
+  - a wood and a field of item 348's south-west land (the wood with the most trees, the field with the most hedge
+    pieces, near the city);
+  - a rough square in the south-east, whose land is not on yet, standing in for "before item 348" (Windows 208
+    lit the north-east while this was made; the first runs' rough square, (40, -60), was there);
+  - walaby's hover square and seven city squares along his two lines, printed for scale.
+  - Verdicts: SC1, a country square's build at most 40 ms in all, no piece over 25 ms. SC2, a wood or field square
+    at most 80 solids. SC3, its drawn surfaces at most 24 over the rough square's.
+  - `--squarecost-break` gives every solid of the wood a second one, and SC2 fails.
+  - `--squarecost-awake [--squarecost-off=traffic,pedestrians]` puts the player at the pickup's place and prints, every
+    3 s, the monitor against the bodies moving, with the frame's parts (`tools/frame_marks.gd`).
+- `tools/sweep.json`: `squarecost` added. `lagrec`'s faults gain `--lagrec-break=awake`. `core/main.gd`: the
+  `--squarecost` switch (main.gd is not one of the bake's shapers, so no kept square went stale).
+
+**What was verified** (headless, on the Mac, while the sweep ran 7 copies beside it)
+
+- Load check: `LOAD: PASS (390 lines match ^DUMP, exit 0)`, after each script change.
+- **One country square, cold** (`squarecost`, three runs; the numbers from the last):
+
+  | square | land | build, ms | slowest piece | solids | drawn surfaces | multimesh things |
+  |---|---|---|---|---|---|---|
+  | (40, -60) | rough (as before item 348; before Windows 208) | 5.3 | solid 3.9 | 1 | 1 | 0 |
+  | (-28, 32) | wood | 10.6 | trees 5.6 | 56 | 4 | 55 |
+  | (-56, 26) | field, 40 hedge pieces | 10.7 | solid 3.8 | 46 | 6 | 45 |
+
+  After the rebase onto Windows 208, the rough square is (40, 40) in the south-east: 5.5 ms, 1 solid, 1 surface, `SQUARECOST: PASS`.
+  The new land doubles a square's build, from 5 to 11 ms, spread over nine pieces in nine frames. It adds about one
+  solid a tree or hedge piece (a tree's trunk, a hedge you cannot drive through) and 3 to 5 drawn surfaces. Across
+  the runs the field went from 9.1 to 19.8 ms, by the machine's load. **None of these is a 60 to 176 ms frame.**
+- **The city squares under walaby's lines, cold**: 5.1 to 21.9 ms each, all pieces spread. The slowest piece seen was
+  the street of (-5, -2), the avenue square, at 14.1 ms. A square's build alone is not his long frames either.
+- **Where the physics time goes** at the pickup's place, settled (per physics step, after the city round him was
+  built): about 9.5 ms of physics scripts with traffic and people on, 6.5 ms with the traffic off, 7 ms with the people
+  off; the city's own step about 1 ms of it. In the first seconds after arriving: 15 to 27 ms of physics scripts a
+  frame, 5 to 9 ms of that the city's.
+- `lagrec`: `LAGREC: PASS`, 14 verdicts. L13: the recorder 100, the hitch row 100, the tree 100, the monitor 0.
+  L4: the recorder costs 5.1 us a frame (under 100).
+  - `--lagrec-break=awake` alone: `LAGREC: FAIL (1)`, L13 only (the recorder 0, the tree 97).
+- `squarecost`: `SQUARECOST: PASS`. With `--squarecost-break`: `SQUARECOST: FAIL (1)`, SC2 wood 112 solids.
+
+**What was not verified**
+
+- **What did make walaby's frames 60 to 176 ms long is not found.** The loader in a window was not measured: a
+  shader built the first time, meshes sent to the graphics card, the buildings merged the frame after a square
+  (`BlockMerge.later`, in `_process`, outside the pieces timed here). `heliframes` and `helipopin` measure those, and
+  need a window; none was run, because the screen is walaby's.
+- **The bake reading 0** was not measured on his machine. The rule that makes it likely is plain: a kept square's
+  stamp hashes the text of `core/city.gd` and `core/square.gd` among others (`SHAPERS` in `core/baked.gd`), and the
+  map's settings that are not places, `country` among them. Windows 205 and 206 changed `square.gd` and
+  `region.json`'s `country`, and most Mac iterations change `city.gd`. So on each new version every kept square on his
+  machine is stale. The title bakes only the squares with a junction, and the rest only while nothing waits. A
+  hovering helicopter always has something waiting.
+- The draw calls (2600 to 3300 over the north side, 4295 in the pickup) were not measured: a headless run draws
+  nothing. Over the new country SC3 says what a square adds, 3 to 5 surfaces. The north side's squares draw 10 to 51
+  surfaces each, before any merge.
+- The cars near in the pickup report, 16 to 25 against a usual 5.7: not looked into. Traffic by district (item 298,
+  Iteration 524) may put more cars in the centre.
+- No guest test: only the recorder's count changed, and it reads the tree of the machine it runs on.
+
+**Backlog**: item 361 is answered for the new country. Its land costs about 5 ms more a square and about one solid a
+tree or hedge piece, and the PC's next sections are measured by `squarecost` (at most 40 ms a square, 80 solids,
+24 surfaces over rough). What is left of walaby's slow play is the windowed loader frame (heliframes over the north
+side at 95 m) and the bake made stale by every version. Each is an item of its own; neither is queued.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

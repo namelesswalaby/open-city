@@ -51,6 +51,8 @@ const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_sec
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
 	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district"]
+## The groups whose bodies "bodies awake" counts (bodies_awake): every RigidBody3D the game moves is in one.
+const AWAKE_GROUPS := ["vehicles", "npcs", "grabbable", "debris"]
 ## The numbers compared with their usual (calm-play) values.
 const USUAL := ["process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near", "squares_waiting", "lights", "memory_mb"]
 
@@ -74,6 +76,7 @@ var last_copied := ""            # what copy_text() last gave (a headless clipbo
 var cost_usec := 0               # this node's own time, summed (tests: the cost a frame)
 var cost_frames := 0
 var cost_waste := false
+var break_awake := false        # --lagrec-break=awake: "bodies awake" read off Godot's monitor, as before item 361 (L13 must FAIL)
 var break_cap := false           # --lagrec-break=cap: a slow second is under low_fps, as before item 334 (L9 must FAIL)
 var break_roll := false          # --lagrec-break=roll: a full day's file drops the rest of the day's rows (L10 must FAIL)
 var cap_override := -1.0         # a check's cap (fps; 0 none); below 0 the real one is read
@@ -115,6 +118,7 @@ func setup(m: Node) -> void:
 	cost_waste = args.has("--lagrec-break=cost")   # (a made fault: 0.3 ms wasted a frame, so L4 must FAIL)
 	break_places = args.has("--lagrec-break=places")
 	break_cap = args.has("--lagrec-break=cap")
+	break_awake = args.has("--lagrec-break=awake")
 	break_roll = args.has("--lagrec-break=roll")
 	break_session = args.has("--lagrec-break=session")
 	session = "%x-%04x" % [int(Time.get_unix_time_from_system()), randi() % 65536]
@@ -283,7 +287,7 @@ func _numbers() -> Dictionary:
 	r["draw_calls"] = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	r["objects"] = int(Performance.get_monitor(Performance.OBJECT_COUNT))
 	r["nodes"] = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
-	r["bodies_awake"] = int(Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS))
+	r["bodies_awake"] = int(Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS)) if break_awake else bodies_awake(get_tree())
 	r["memory_mb"] = snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1)
 	var p: Node3D = main.local_player() if main.has_method("local_player") else null
 	var at: Vector3 = p.global_position if p != null else Vector3.INF
@@ -298,6 +302,20 @@ func _numbers() -> Dictionary:
 		r["squares_waiting"] = city._to_build.size() + city._to_wake.size() + city._heights_jobs.size()
 		r["block_work"] = 1 if int(city._worked_frame) >= Engine.get_process_frames() - 1 else 0
 	return r
+
+
+## The bodies the physics engine is moving: cars, people, things that can be picked up and pieces
+## (their groups), each a RigidBody3D neither asleep nor frozen. Counted here, not read off Godot's
+## PHYSICS_3D_ACTIVE_OBJECTS (item 361): under Jolt that monitor reads 0 whatever moves (67 to 88 cars and
+## people moving in the city, the monitor 0: tools/square_cost.gd, --squarecost-awake), and walaby's 0.526
+## reports' "physics 40 to 138 ms with 0 bodies awake" were read as static solids being added.
+static func bodies_awake(tree: SceneTree) -> int:
+	var seen := {}                  # (a body in two groups, a person who can be picked up, counted once)
+	for group in AWAKE_GROUPS:
+		for node in tree.get_nodes_in_group(group):
+			if node is RigidBody3D and not (node as RigidBody3D).sleeping and not (node as RigidBody3D).freeze:
+				seen[node.get_instance_id()] = true
+	return seen.size()
 
 
 func _near(group: String, at: Vector3) -> int:

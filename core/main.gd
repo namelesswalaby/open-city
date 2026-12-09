@@ -1282,6 +1282,11 @@ func _ready() -> void:
 			var flybys_tool: Node = load("res://tools/flybys.gd").new()
 			add_child(flybys_tool)
 			flybys_tool.run(self)
+		elif arg == "--squarecost":     # check: one square of the new country built cold, timed piece by piece, its solids and drawn things counted against a rough square's (tools/square_cost.gd; item 361), then quit
+			Net.no_capture = true
+			var squarecost: Node = load("res://tools/square_cost.gd").new()
+			add_child(squarecost)
+			squarecost.run(self)
 		elif arg == "--helistill":     # check: the helicopter parked, engine on: its instruments' panel keeps still and reads 0 (tools/heli_still.gd; item 356), then quit
 			Net.no_capture = true
 			var helistill: Node = load("res://tools/heli_still.gd").new()

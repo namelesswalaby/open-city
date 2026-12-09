@@ -34,9 +34,11 @@ extends Node
 ## is_server() anyway: L8 prints the ERROR the sweep fails it on), `--lagrec-break=cap` (a slow second
 ## is under low_fps, as before item 334: L9 FAILS), `--lagrec-break=roll` (a full file drops the rest of
 ## the day: L10 FAILS), `--lagrec-break=session` (every session and version ranked together, as before
-## item 346: L12 FAILS).
+## item 346: L12 FAILS), `--lagrec-break=awake` ("bodies awake" off Godot's monitor, as before item 361: L13 FAILS).
+##   L13 (item 361) the hitch row's "bodies awake" is the bodies moving (four fifths to all of the RigidBody3D awake
+##      the check counts in the tree that frame, and more than none, the hitch row too), not Godot's monitor, which reads 0 under Jolt
 
-const CHECKS := 13
+const CHECKS := 14
 
 var main: Node
 var failed := 0
@@ -130,6 +132,14 @@ func run(m: Node) -> void:
 		and int(hitch.get("nodes", 0)) > 100 and int(hitch.get("objects", 0)) > 100 and str(hitch.get("usual")).contains("nodes=") \
 		and str(hitch.get("doing")).contains("lag check") and not str(hitch.get("doing")).contains("/Users/")
 	_check(fields, "L2 the forced hitch is a row with its fields: %s" % str(hitch).substr(0, 700))
+	# L13 (item 361): "bodies awake" is the bodies moving, not Godot's monitor, which reads 0 under Jolt.
+	var moving := 0
+	for b in get_tree().root.find_children("*", "RigidBody3D", true, false):
+		if not (b as RigidBody3D).sleeping and not (b as RigidBody3D).freeze:
+			moving += 1
+	var said: int = int(rec._numbers()["bodies_awake"])      # (the same frame as the check's own count)
+	var in_row := int(hitch.get("bodies_awake", -1))
+	_check(moving > 0 and in_row > 0 and said >= moving * 4 / 5 and said <= moving, "L13 the recorder says %d bodies awake (the hitch row %d); the check counts %d RigidBody3D awake in the tree, the same frame (Godot's monitor reads %d)" % [said, in_row, moving, int(Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS))])
 	main.watchdog.doing = ""
 
 	# L3: a forced slow stretch.
