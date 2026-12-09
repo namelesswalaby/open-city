@@ -1,4 +1,4 @@
-Written 2026-12-09 04:41 by `tools/manage.py` from `origin/main` (b54297c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 04:52 by `tools/manage.py` from `origin/main` (bfc8960), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,19 +26,19 @@ Written 2026-12-09 04:41 by `tools/manage.py` from `origin/main` (b54297c), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 191 (2026-12-09 03: 21): Open City Bank, the bu · since 03:22 **(no heartbeat for 79 minutes: its watcher may be down)**
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 599 minutes: its watcher may be down)**
+- **PC** · Vera · Check Windows 191 (2026-12-09 03: 21): Open City Bank, the bu · since 03:22 **(no heartbeat for 90 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 610 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: 8 checks went red at once at Iteration 507 ...
-- **Mac 2**: **idle 368 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 1080 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1110 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1116 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1206 min** · idle since 08:34 (its last session ended)
-- **PC**: can't tell · its heartbeat is 79 min old
-- **PC 2**: can't tell · its heartbeat is 599 min old
+- **Mac 2**: **idle 379 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 1091 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1121 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1127 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1217 min** · idle since 08:34 (its last session ended)
+- **PC**: can't tell · its heartbeat is 90 min old
+- **PC 2**: can't tell · its heartbeat is 610 min old
 
 **Next for the Mac:** [bea] The sweep: 8 checks went red at once at Iteration 507 (c60e32b; put here b · [bea high] (high: it fails only sometimes) A far stand-in car still vanishes who · [bea] A testers' debug menu, part two: helpers for playing a test (walaby, 2026- · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026
 
@@ -67,7 +67,7 @@ Written 2026-12-09 04:41 by `tools/manage.py` from `origin/main` (b54297c), the 
 - **OVERDUE** waits on Claudia since 2026-12-07 16:52 (36 h): Claude (PC, Bea) · [ask] `tools/check.py` (Mac lane) runs `python3`, which on this PC is the Microsoft Store stand-in, so every `cmd` check (`windowguard`, ...
 - **OVERDUE** waits on Claudia since 2026-12-07 19:20 (33 h): PC 2 (Bea) · pool P94 done as Windows 144: every edge two named squares share measured (1,738 edges, `tools/square_joins.gd`, `--squarejoins`, in the sweep; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 20:16 (32 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the PC, and PC 2 has been idle 12 min with 0 pool ...
-- **OVERDUE** waits on Claudia since 2026-12-07 21:12 (31 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
+- **OVERDUE** waits on Claudia since 2026-12-07 21:12 (32 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:36 (31 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
 - **OVERDUE** waits on Claudia since 2026-12-07 22:20 (30 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (22 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
@@ -206,20 +206,20 @@ Written 2026-12-09 04:41 by `tools/manage.py` from `origin/main` (b54297c), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 04:40", "rate": 0.0592, "share": 11.18, "source": "measured from 297 readings", "spent": 3.24, "usd_today": 56.35, "week": 49.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:39)
+## Process (today since 00:00, measured to the newest commit, 04:42)
 
-- **Mac**: 15 min idle with an item it may take in the queue, of 280 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 280 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 280 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 280 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 280 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 280 min watched
+- **Mac**: 16 min idle with an item it may take in the queue, of 283 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 283 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 283 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 283 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 283 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 283 min watched
 
 Items unclaimed over 10 minutes after they were queued: 58 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 281 min unclaimed, **280 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 281 min unclaimed, **280 min of them next for a free slot**
-- PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, still waiting, 77 min unclaimed, **77 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 283 min unclaimed, **283 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 283 min unclaimed, **283 min of them next for a free slot**
+- PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, still waiting, 79 min unclaimed, **80 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
 
 Sessions that ended without a landed entry (7 of 7 builder and architect sessions on the Mac):
@@ -234,7 +234,7 @@ Sessions that ended without a landed entry (7 of 7 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $25.46 over 7 landed Iteration entries: $3.64 each, of which builders and architects $2.86 each
+- The Mac: $26.01 over 7 landed Iteration entries: $3.72 each, of which builders and architects $2.86 each
 - The PC: $30.34 over 6 landed Windows entries: $5.06 each, of which builders and architects $5.06 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
