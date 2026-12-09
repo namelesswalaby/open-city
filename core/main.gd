@@ -1307,6 +1307,11 @@ func _ready() -> void:
 			var costtour: Node = load("res://tools/cost_tour.gd").new()
 			add_child(costtour)
 			costtour.run(self)
+		elif arg == "--releasebench":   # tool: two of walaby's lag places timed in a window, fps, worst frame, cpu and gpu ms, to set a release build beside the debug copy (tools/release_bench.gd; item 368), then quit
+			Net.no_capture = true
+			var releasebench: Node = load("res://tools/release_bench.gd").new()
+			add_child(releasebench)
+			releasebench.run(self)
 		elif arg == "--squarecost":     # check: one square of the new country built cold, timed piece by piece, its solids and drawn things counted against a rough square's (tools/square_cost.gd; item 361), then quit
 			Net.no_capture = true
 			var squarecost: Node = load("res://tools/square_cost.gd").new()

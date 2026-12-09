@@ -62506,6 +62506,54 @@ land's greens stay near black under it. The sky it reflects and the moon were no
 **Backlog.** Item 365 is taken out. The map's water is one sheet under every section, not something done one section at
 a time, so the item is finished in one go.
 
+## Windows 213 (2026-12-09 15:09): The debug copy players run, timed in a window at walaby's two lag places; the release half is owed (item 368)
+*Written by Claude, on the PC.*
+
+Claudia's item: walaby's window title reads "Open City (DEBUG)". `tools/pack.ps1` ships Godot's editor program with the
+project folder, not a release export, so every GDScript call pays the debug build's checks. Measure a release build
+against it at the two places of walaby's lag reports, 30 s each, and change nothing in how players get the game.
+
+**What changed**
+- `tools/release_bench.gd` (new; a tool, not a check). It extends `tools/cost_tour.gd` and uses the tour's two places:
+  on foot on the Ditch Line's Yards platform (Warehouses' underground station) with a train in, and a helicopter held at
+  95 m near (-120, -1050). Each is held 30 s once nothing waits to be built. It runs in a window with the frame rate
+  uncapped (`--disable-vsync`, `Engine.max_fps` 0), so the frame rate is what the machine can do. One `BENCH:` line per
+  place gives fps, mean, 99th-percentile and worst frame, Godot's process + physics monitors, and the main viewport's
+  measured render CPU and GPU ms. Started with
+  `<godot> --path . --disable-vsync -- --host --releasebench --map=base:region --port=24601`.
+- `core/main.gd`: the `--releasebench` hook beside `--costtour`. This is the Mac's file, and the change is one hook.
+- Nothing in `tools/pack.ps1`, `export_presets.cfg` or the zip changed.
+
+**Verified** (this PC: RTX 3060, Forward+, version 0.533, Godot 4.7.2's editor program as players have it)
+
+| place | build | fps | mean ms | p99 ms | worst ms | process+physics ms | render CPU ms | GPU ms |
+|---|---|---|---|---|---|---|---|---|
+| station, train in | debug, run 1 | 28.9 | 34.6 | 52.4 | 89.8 | 36.5 | 4.9 | 6.9 |
+| station, train in | debug, run 2 | 33.8 | 29.6 | 44.5 | 75.8 | 34.3 | 5.0 | 6.3 |
+| hover 95 m | debug, run 1 | 121.1 | 8.3 | 18.1 | 60.3 | 24.9 | 1.8 | 2.5 |
+| hover 95 m | debug, run 2 | 111.4 | 9.0 | 17.1 | 27.9 | 22.6 | 1.8 | 2.6 |
+| both | release | owed | | | | | | |
+
+- What the numbers say: at the station the frame is the CPU's, not the GPU's. About 30 ms a frame against 5 ms of
+  render CPU and 6 to 7 ms of GPU. This is where a release build's cheaper GDScript could show. The hover is fast on
+  this machine; its worst frames are building, not drawing.
+- The "process+physics" column is Godot's own two monitors added together. It comes out larger than the frame (the
+  physics monitor is a step's time, held between steps, and the two overlap), so read it as a rough measure, not as a part of the frame.
+- The release export works: `--export-release Windows` with the installed 4.7.2 templates wrote `OpenCity.exe` (the
+  release template) and its pack into `.test/bench/rel/` (scratch, not committed).
+- `check.py load`: PASS (390 `DUMP` lines, exit 0).
+
+**Not verified**
+- **The release run itself.** This session's tool list refused to start the exported program. Under "A refused tool is a
+  question", it is asked under "Back to Claudia" and was not started another way. So far there are no release numbers.
+  The plan was to run the release template on the same project folder (`--path .`, its own pack set aside, because the
+  exported pack leaves `mods/` out as `export_presets.cfg` says). The same files then run under both programs.
+- Two runs per place: the station's spread between them (29 to 34 fps) is about as large as the gain a release build
+  might show. The release run wants two runs too, or more.
+- walaby's machine is not this one. His GPU and CPU differ, so his numbers will differ.
+
+**Backlog.** Item 368 stays in the queue, with a note of what is done. The release run is the last of it, waiting on the [ask].
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
