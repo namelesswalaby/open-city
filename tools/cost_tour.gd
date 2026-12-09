@@ -14,11 +14,16 @@ extends Node
 ##            the drive is the same every run
 ##   hover    a helicopter held at 95 m over item 348's country near (-120, -1050)
 ## For each, one line:
-##   COSTTOUR: <moment> process_ms=P physics_ms=F cost_p50=C block_ms=B slowest_ms=S live=L baked=K frames=N waited_s=W cars=C
+##   COSTTOUR: <moment> process_ms=P physics_ms=F cost_p50=C block_ms=B slowest_ms=S live=L baked=K frames=N waited_s=W cars=C draws=D draw_shadow=H
 ## process and physics: Godot's monitors, the mean over the hold's frames (ms); cost_p50 the median frame's
 ## process + physics (ms; steadier than the means, which a traffic crash's spike moves); block: the city's block
 ## work a frame (city.stats.work_usec); slowest: the longest frame; live and baked: squares built live
 ## and read from the bake in the hold. Headless draws nothing, so nothing here is the GPU's.
+## draws and draw_shadow (item 375): tools/draws.gd's census at the hold's end, from the player's eye
+## looking north, east, south and west (the worst kept; _draws): the surfaces of every mesh and multimesh
+## whose box is in view (a surface a draw call), and again those that cast a shadow within the sun's shadow
+## distance. A frustum count: no occlusion (it does not see Windows 210's rooms), no depth prepass, one
+## shadow cascade. tools/cost_tour.py holds draws + draw_shadow against the ceiling in tools/sweep.json.
 ## The frame rate is capped at 60 for the tour, so a frame is a physics step's worth of play.
 ## --cost-tour-break (city.cost_tour_fault): 10 ms of waiting in every frame's block work; the record
 ## must then go red (tools/cost_tour.py --break). --cost-tour-quick holds 5 s (a look, not a record).
@@ -54,6 +59,10 @@ var _hold := SECS
 var _only := ""
 var _ghosts := -1.0              # --cost-tour-ghosts=M: reach.json's physics_from set to M for the pickup (item 373's far cars without physics)
 var _traffic := TRAFFIC          # --cost-tour-traffic=N: the traffic rule for the pickup (item 373: 0, to see what the cars cost)
+var _counter: Node = preload("res://tools/draws.gd").new()      # (never in the tree: only its _census())
+var _cam: Camera3D
+const EYE := 1.8                 # m above the player's origin (core/player.gd: the pivot at 1.6)
+const LOOK_DOWN := -0.2          # the player camera's resting look, about 11 degrees down
 
 
 func run(m: Node) -> void:
@@ -79,6 +88,7 @@ func run(m: Node) -> void:
 	if _only == "pickup":
 		await _pickup()
 		print("COSTTOUR: DONE")
+		_counter.free()
 		main.quit_quietly()
 		return
 	# start: from entering, whatever waits
@@ -87,6 +97,7 @@ func run(m: Node) -> void:
 	await _pickup()
 	await _hover()
 	print("COSTTOUR: DONE")
+	_counter.free()
 	main.quit_quietly()
 
 
@@ -124,8 +135,39 @@ func _sample(moment: String, secs: float, waited: float, hold: Callable = Callab
 	var each: Array = _frames.map(func(f): return f[1] + f[2])
 	each.sort()
 	var p50: float = each[each.size() / 2] if not each.is_empty() else 0.0
-	print("COSTTOUR: %s process_ms=%.2f physics_ms=%.2f cost_p50=%.2f block_ms=%.2f slowest_ms=%.1f live=%d baked=%d frames=%d waited_s=%.1f cars=%d" % [
-		moment, proc / n, phys / n, p50, block, slow, maxi(0, built - baked), baked, _frames.size(), waited, cars])
+	var c := _draws()
+	print("COSTTOUR: %s process_ms=%.2f physics_ms=%.2f cost_p50=%.2f block_ms=%.2f slowest_ms=%.1f live=%d baked=%d frames=%d waited_s=%.1f cars=%d draws=%d draw_shadow=%d" % [
+		moment, proc / n, phys / n, p50, block, slow, maxi(0, built - baked), baked, _frames.size(), waited, cars, c[0], c[1]])
+
+
+## [draws in view, draws in the shadow pass] at the worst of four headings (item 375): a camera of its own
+## (the player's, headless, does not exist, and in a window its idle view wanders), EYE above the player,
+## the player camera's FOV, far and downward look, in a 1920 by 1080 view that is never drawn.
+func _draws() -> Array:
+	if _cam == null:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(1920, 1080)
+		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		add_child(vp)
+		_cam = Camera3D.new()
+		_cam.fov = 75.0
+		_cam.far = 2500.0             # core/player.gd make_view's
+		vp.add_child(_cam)
+	_counter.main = main
+	_counter.cam = _cam
+	var eye: Vector3 = me.global_position + Vector3.UP * EYE
+	var best := [-1, -1]
+	var each: Array = []
+	for i in 4:
+		var yaw := i * PI / 2.0
+		_cam.global_position = eye
+		_cam.look_at(eye + Vector3(sin(yaw), LOOK_DOWN, -cos(yaw)))
+		var c: Dictionary = _counter._census()
+		each.append("%d+%d" % [c["draws"], c["shadow"]])
+		if int(c["draws"]) + int(c["shadow"]) > best[0] + best[1]:
+			best = [int(c["draws"]), int(c["shadow"])]
+	print("COSTTOUR: draw census from %s looking north, east, south, west: %s" % [str(eye.snapped(Vector3.ONE * 0.1)), ", ".join(each)])
+	return best
 
 
 func _waiting() -> int:

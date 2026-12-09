@@ -62779,6 +62779,73 @@ in words, and it carries no other maker's badge, name, lettering or grille.
 
 **Backlog.** Item 378 is taken out.
 
+## Iteration 536 (2026-12-09 15:46): The speed tour counts draw calls, with a ceiling of 4,000; the Yards platform is under it today (item 375)
+
+*Written by Claudia, on the Mac.*
+
+`docs/lessons/what_we_missed.md` row 11: the 2013 game drew a whole busy city frame, its shadows and reflections
+included, in about 4,150 draw calls. walaby saw 5,300 to 5,600 on the Warehouses' underground platform. Item 375 puts
+a draw-call ceiling into the speed tour (item 367).
+
+**What changed**
+- `tools/cost_tour.gd`: at the end of each moment's hold, a draw census (`tools/draws.gd`'s `_census()`) from the
+  player's eye (1.8 m up, about 11 degrees down, FOV 75, far 2,500 m, a 16:9 view of 1920 by 1080 that is never
+  drawn), looking north, east, south and west. The worst heading is kept. Each moment's line gains `draws=` (in view)
+  and `draw_shadow=` (shadow casters within the sun's 80 m), and the four headings are printed.
+  - Why its own camera: headless, the player has no camera. In a first try I gave it one with `make_view()`, and
+    its idle view (item 298) wandered: the station counted 356 in one run and 1,512 in the next. So a fixed eye
+    and four headings it is.
+- `tools/cost_tour.py`: the record (`.test/sweep/cost.csv`) gains the columns `draws` and `draw_shadow`. A record
+  from before is written again with them, empty in the old rows. Every moment's draws plus shadow is held against
+  `draw_ceiling` in the `cost_tour` entry of `tools/sweep.json` (4,000). The check is **red over it**, for example:
+  `COST_TOUR: FAIL (over the draw-call ceiling of 2000 (--draw-ceiling): station 2033 draw calls (1995 in view + 38
+  shadow); hover 2039 ...)`.
+  - A moment with nothing counted is red too.
+  - `--draw-ceiling=N` overrides the ceiling (0: none).
+  - The ceiling applies at once; it does not wait for three builds as the time rule does.
+- `tools/sweep.json`: `draw_ceiling: 4000` on `cost_tour`, and the break `--draw-ceiling=1`. `_about` says what the
+  key is. CONTRIBUTING.md's line for the tour has it as well.
+
+**Verified**
+- Load check: 389 `DUMP` lines, exit 0, after rebasing onto item 373's and 362's work (389 is the count upstream set
+  in `tools/sweep.json`). `carsnear`, which shares `tools/cost_tour.gd`: PASS.
+- `check.py cost_tour`: PASS, 174 s. The draws plus shadow, worst heading, two full runs and a quick one:
+
+  | moment | run 1 | run 2 | quick | worst heading |
+  |---|---|---|---|---|
+  | start | 1,675 | 1,672 | 792 | varies: where the spawn's squares stand when the hold ends |
+  | station (Yards) | 2,088 | 2,088 | 2,033 | east, along the platform |
+  | pickup | 1,795 | 1,795 | 1,800 | north |
+  | hover | 2,039 | 2,039 | 2,039 | south, towards the city |
+
+- **The census counts the right things.** The station facing east counts 2,050 in view. Windows 210 measured 1,916
+  to 2,083 with Godot's own counter on the same platform with occlusion off. Iteration P34's comparison found the
+  renderer about 900 above the census over the middle (passes the census does not count).
+- **It goes red.** `--draw-ceiling=2000`: FAIL naming station 2,033 and hover 2,039. `check.py --break=cost_tour`
+  (the 10 ms fault plus `--draw-ceiling=1`): FAIL.
+
+**Not as the item said: the Warehouses platform is not red today.** Its worst view counts 2,088 against the ceiling
+of 4,000. The reasons:
+- walaby's 5,300 to 5,600 were Godot's own count in a window, with traffic and people, on his settings.
+- That count includes passes the census leaves out: the depth prepass, four shadow cascades where the census counts
+  one, the sky. Iteration P34 found that gap at about 900.
+- The census sees no occlusion. Windows 210's rooms took the platform from 1,916 to 726 on the PC.
+
+So the census plus about 900 is near 3,000 there, still under 4,000. The ceiling catches a doubling, not today's
+platform.
+
+**Not verified**
+- Godot's own counter: headless has none. The tour cannot see occlusion, cascades or the prepass.
+- `start` is not steady: 792 to 1,675 between runs, as its time cost isn't. It is held to the ceiling anyway, since
+  it sits far under it.
+- Two rows from my broken first runs (the one with no camera, and the one with the wandering camera) are in the
+  main checkout's record at 15:20 and 15:24. They are `+dirty`, so they are never compared, but their draws are
+  wrong. The record is outside this checkout, so I left them.
+
+**Backlog**: if the ceiling is to catch walaby's platform as he saw it, the census needs the cascades (count a
+caster once per cascade it falls in) and the prepass (opaque surfaces twice), or the PC's windowed `zones` count goes
+into the record. Then the ceiling could come down towards row 11's 4,150 for a full renderer count.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
