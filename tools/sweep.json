@@ -88,6 +88,7 @@
     {"name": "crowd_cap", "args": ["--host", "--walkabout=crowd", "--crowd-steps=top"], "guest": ["--walkabout=guest"], "pass": "^CROWD_CAP: PASS", "fail": "ERROR|Parse Error", "secs": 240, "weight": 2, "alone": true, "break": ["--crowd-top=450"]},
     {"name": "hurtcost", "args": ["--host", "--hurtcost"], "pass": "^HURTCOST: PASS", "alone": true},
     {"name": "options", "args": ["--host", "--options"], "pass": "^OPTIONS: PASS"},
+    {"name": "ruleshelp", "args": ["--host", "--ruleshelp"], "pass": "^RULES_HELP: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--ruleshelp-break"]},
     {"name": "textsize", "args": ["--host", "--textsize"], "pass": "^TEXTSIZE: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--textsize-break=scale", "--textsize-break=small"]},
     {"name": "words", "args": ["--words"], "pass": "^WORDS: PASS"},
     {"name": "remap", "args": ["--host", "--remap"], "pass": "^REMAP: PASS", "break_env": {"OC_REMAP_FAULT": "clash"}},

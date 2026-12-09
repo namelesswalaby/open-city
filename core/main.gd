@@ -389,7 +389,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--remap" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -622,6 +622,10 @@ func _ready() -> void:
 			var text_tool: Node = load("res://tools/text_size.gd").new()
 			add_child(text_tool)
 			text_tool.run.call_deferred(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--ruleshelp":       # development tool: the rules menu's help box keeps its size (tools/rules_help.gd), then quit
+			var rules_help_tool: Node = load("res://tools/rules_help.gd").new()
+			add_child(rules_help_tool)
+			rules_help_tool.run(self)
 		elif arg == "--options":         # development tool: the options menu and its levels (tools/options.gd), then quit
 			var options_tool: Node = load("res://tools/options.gd").new()
 			add_child(options_tool)
@@ -5505,7 +5509,8 @@ func _build_rules_panel() -> void:
 	rules_help = Label.new()
 	rules_help.name = "RulesHelp"
 	rules_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rules_help.custom_minimum_size = Vector2(380, 48)
+	rules_help.custom_minimum_size = Vector2(380, 48)   # its height is set on opening, for the longest help text (_fix_rules_help)
+	rules_help.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	rules_help.add_theme_font_size_override("font_size", 12)
 	rules_help.text = RULES_HELP_IDLE
 	var ids: Array = Mods.rules.keys()
@@ -5514,7 +5519,7 @@ func _build_rules_panel() -> void:
 		var def: Dictionary = Mods.rules[id]
 		var row := HBoxContainer.new()
 		list.add_child(row)
-		var say_help := func(): rules_help.text = "%s: %s" % [str(def.get("name", id)), str(def.get("help", ""))] if str(def.get("help", "")) != "" else str(def.get("name", id))
+		var say_help := func(): rules_help.text = _rule_help_text(id)
 		row.mouse_entered.connect(say_help)
 		var label := Label.new()
 		label.text = str(def.get("name", id))
@@ -5566,12 +5571,45 @@ func _build_rules_panel() -> void:
 	# As tall as the rules, up to what the screen leaves (worked out each time it opens: the window may have changed).
 	rules_panel.visibility_changed.connect(func():
 		if rules_panel.visible:
+			_fix_rules_help(list.get_combined_minimum_size().x + 16.0)   # first: its height is part of what the list leaves room for
 			var others: float = outer.get_combined_minimum_size().y - scroll.get_combined_minimum_size().y
 			var room: float = get_viewport().get_visible_rect().size.y - 80.0 - others
 			scroll.custom_minimum_size = Vector2(list.get_combined_minimum_size().x + 16.0, clampf(list.get_combined_minimum_size().y, 80.0, maxf(80.0, room)))
 			rules_panel.reset_size()
 			rules_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 20)
 			rules_help.text = RULES_HELP_IDLE)
+
+
+func _rule_help_text(id: String) -> String:
+	var def: Dictionary = Mods.rules.get(id, {})
+	var title := str(def.get("name", id))
+	return "%s: %s" % [title, str(def.get("help", ""))] if str(def.get("help", "")) != "" else title
+
+
+## The help box under the rules never changes size as the pointer moves over them (item 312,
+## walaby, 2026-12-08: "changes the whole shape of the box as you scroll over options and its
+## jarring on the eyes"): as tall as the longest help text at the box's width, up to
+## RULES_HELP_MOST_LINES lines, and a longer one ends in "..." instead of growing it.
+const RULES_HELP_MOST_LINES := 8
+
+func _fix_rules_help(width: float) -> void:
+	rules_help.max_lines_visible = -1
+	rules_help.custom_minimum_size = Vector2(380, 0)
+	rules_help.size = Vector2(maxf(380.0, width), 0)
+	var lines := 1
+	var texts: Array = [RULES_HELP_IDLE]
+	for id in Mods.rules:
+		texts.append(_rule_help_text(id))
+	for t in texts:
+		rules_help.text = t
+		lines = maxi(lines, rules_help.get_line_count())
+	lines = mini(lines, RULES_HELP_MOST_LINES)
+	rules_help.max_lines_visible = lines
+	var tallest := 0.0
+	for t in texts:
+		rules_help.text = t
+		tallest = maxf(tallest, rules_help.get_minimum_size().y)
+	rules_help.custom_minimum_size = Vector2(380, ceilf(tallest))
 
 
 func _unhandled_input(event: InputEvent) -> void:

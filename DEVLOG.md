@@ -56924,6 +56924,39 @@ or more. Both checks can be met at once, so the question was which picture is ri
 
 **Backlog:** unchanged; item 307 is done.
 
+## Iteration 490 (2026-12-08 19:17): the rules menu's help box keeps one size (item 312)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08, playing: "the rules menu has a text box at the bottom which changes the whole shape of
+the box as you scroll over options and its jarring on the eyes". The cause: `rules_help` in
+`_build_rules_panel()` (`core/main.gd`) was a word-wrapped Label with only a minimum size (380 x 48), so
+each rule's help, of a different length, made it two, three or four lines tall, and the panel with it.
+
+**What changed**
+- `core/main.gd`: `_fix_rules_help()` runs each time the menu opens, before the list's height is worked
+  out. At the box's width it measures every rule's help (and the idle line). It sets the box to the
+  tallest of them, up to `RULES_HELP_MOST_LINES` (8). Text longer than that ends in "..." and does not
+  grow the box. Today the longest (Pedestrians) needs 7 lines, so the box is 137 px tall and every help
+  text is shown whole. The list above leaves room for it, so the panel is no taller than the screen allows.
+  `_rule_help_text()` builds the line once, for the rows and the measure.
+- New check `ruleshelp` (`tools/rules_help.gd`, `-- --host --ruleshelp`, in `tools/sweep.json`). It
+  opens the menu and points at each of the 59 rows in turn. After each, it reads the sizes of the panel, the
+  help box and the list, and it fails if any changes by a pixel. It also checks that each row puts its own
+  help in the box.
+
+**Verified**
+- `load`: PASS, 389 `DUMP` lines, exit 0. `ruleshelp`: PASS. The panel stayed at 429 x 1092, the help box
+  at 405 x 137 and the list at 405 x 805 over all 59 rows. `options`: PASS.
+- **The check can fail:** `--ruleshelp-break` puts back the old box (minimum 48 px, no line cap). With it,
+  `ruleshelp` FAILs: the box moved at 27 of the 59 rows (48 px to 77 px and more).
+
+**Not verified**
+- Seen only headless, on the host. The menu is the same for a guest. It was not looked at in a window, and
+  with the old box the headless panel did not visibly grow, only the box itself (the check reads both).
+- A larger text size (the options' text scale) changes the measure; it is re-measured on every opening,
+  but no check runs it at another scale.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
