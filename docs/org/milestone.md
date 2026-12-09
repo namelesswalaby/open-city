@@ -52,7 +52,7 @@ Queued now: plan steps 1 and 2 (Mac 2), 380 and 381 (Mac), 347 steps 1 and 2 (PC
 
 - **Now, no build:** every fault item has Vera write the failing check before Bea codes (idea 6). Every item Claudia
   writes carries a price guess, compared later with `.test/usage.csv` (idea 5; the script is one small item).
-- **At M1's end:** a taking-away week: nothing added, dead scripts, retired checks and stale documents removed, the
+- **At M1's end:** a taking-away stretch, five days at most (walaby: a full week would leave usage unspent): nothing added, dead scripts, retired checks and stale documents removed, the
   sweep green after each removal (idea 7).
 - **In M2:** one Circle feature built as a mod, outside `mods/base/`, from the public docs, `core/` untouched; every
   place it needs `core/` is a line on a gap list (idea 3).
