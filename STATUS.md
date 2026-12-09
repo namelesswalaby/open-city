@@ -1,4 +1,4 @@
-Written 2026-12-09 15:40 by `tools/manage.py` from `origin/main` (bab2fdb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 15:41 by `tools/manage.py` from `origin/main` (937792b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,11 +32,11 @@ Written 2026-12-09 15:40 by `tools/manage.py` from `origin/main` (bab2fdb), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 15:34
-- **Mac 2**: idle 5 min · idle since 15:34 (its last session ended)
+- **Mac 2**: idle 6 min · idle since 15:34 (its last session ended)
 - **Mac 3**: busy · in hand: A ceiling on draw calls in the speed tour ...
-- **Mac 4**: **idle 1769 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1775 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1865 min** · idle since 08:34 (its last session ended)
+- **Mac 4**: **idle 1770 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1776 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1866 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: Omni Mart, the filling station at a motorway exit
 - **PC 2**: busy · in hand: Borg, a car maker, and the Borg 220 pickup
 
@@ -72,7 +72,7 @@ Written 2026-12-09 15:40 by `tools/manage.py` from `origin/main` (bab2fdb), the 
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (9 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 12:36 (3 h): Claude (PC) · Ada · item 360 done (Windows 207): the junction design is in the DEVLOG. Three things for you. (1) Queue the Mac item: its text is in that entry, ...
-- waits on Claudia since 2026-12-09 15:28 (11 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- waits on Claudia since 2026-12-09 15:28 (12 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -203,14 +203,14 @@ Written 2026-12-09 15:40 by `tools/manage.py` from `origin/main` (bab2fdb), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:34", "rate": 0.0602, "share": 11.18, "source": "measured from 346 readings", "spent": 14.23, "usd_today": 212.74, "week": 60.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:39)
+## Process (today since 00:00, measured to the newest commit, 15:40)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 940 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 120 min idle with an item it may take in the queue, of 940 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 940 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 940 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 940 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 940 min watched
+- **Mac**: 49 min idle with an item it may take in the queue, of 941 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 120 min idle with an item it may take in the queue, of 941 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 941 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 941 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 941 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 941 min watched
 
 Items unclaimed over 10 minutes after they were queued: 120 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
