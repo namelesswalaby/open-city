@@ -1,8 +1,8 @@
-Written 2026-12-09 16:35 by `tools/manage.py` from `origin/main` (0a13771), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 16:38 by `tools/manage.py` from `origin/main` (f7f046b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-09 16:35
+ROUNDS: 1 at 2026-12-09 16:38
 - **13 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -37,17 +37,17 @@ ROUNDS: 1 at 2026-12-09 16:35
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The kept city is never read on walaby's machine, even in ...
-- **Mac 2**: **idle 24 min** · idle since 16:10 (its last session ended)
-- **Mac 3**: **idle 48 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1824 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1830 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1920 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 27 min** · idle since 16:10 (its last session ended)
+- **Mac 3**: **idle 51 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1827 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1833 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1923 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 16:34)
 - **PC 2**: busy · running (heartbeat 16:32)
 
 **Next for the Mac:** [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
-**Next for the PC:** [vera] Check Windows 219 (2026-12-09 16: 32): The start's corners rounded, in ha · [vera] Check Windows 218 (2026-12-09 16: 25): The corner radii's gate, by sectio · [vera] Check Windows 217 (2026-12-09 16: 22): billboards stand level and turn to · [bea] (serves M1.7) Steps 1 and 2 of Windows 207, Part 4, only: the gate, then c
+**Next for the PC:** [vera] Check Windows 220 (2026-12-09 16: 35): The far motorway keeps its lane an · [vera] Check Windows 219 (2026-12-09 16: 32): The start's corners rounded, in ha · [vera] Check Windows 218 (2026-12-09 16: 25): The corner radii's gate, by sectio · [vera] Check Windows 217 (2026-12-09 16: 22): billboards stand level and turn to
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -77,7 +77,7 @@ ROUNDS: 1 at 2026-12-09 16:35
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (10 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (10 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - waits on Claudia since 2026-12-09 15:28 (1 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
-- waits on Claudia since 2026-12-09 16:32 (2 min): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
+- waits on Claudia since 2026-12-09 16:32 (5 min): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -212,14 +212,14 @@ ROUNDS: 1 at 2026-12-09 16:35
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 16:10", "rate": 0.0604, "share": 11.17, "source": "measured from 352 readings", "spent": 16.73, "usd_today": 238.48, "week": 62.51}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:34)
+## Process (today since 00:00, measured to the newest commit, 16:37)
 
-- **Mac**: 51 min idle with an item it may take in the queue, of 995 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 123 min idle with an item it may take in the queue, of 995 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 995 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 995 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 995 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 995 min watched
+- **Mac**: 51 min idle with an item it may take in the queue, of 998 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 123 min idle with an item it may take in the queue, of 998 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 998 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 998 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 998 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 998 min watched
 
 Items unclaimed over 10 minutes after they were queued: 126 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -276,7 +276,7 @@ Sessions that ended without a landed entry (36 of 36 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $112.35 over 31 landed Iteration entries: $3.62 each, of which builders and architects $3.12 each
-- The PC: $123.58 over 34 landed Windows entries: $3.63 each, of which builders and architects $3.63 each
+- The PC: $126.13 over 35 landed Windows entries: $3.60 each, of which builders and architects $3.60 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
