@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 298: Small things that made the old games feel alive, where ours lack them (walaby, 2026-12-08, sent the ... · the files its item names · since 2026-12-09 10:00
+- PC · item 352: South Ditch's right entrance cleared of the works yard's fence, and a check that no block's building stands in a station's hole or lift box · tools/make_districts.py, core/city.gd, core/main.gd · since 2026-12-09 10:25
 
 ## Queue for the Mac (Claudia), in order
 
