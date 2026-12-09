@@ -513,6 +513,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 00:35 · Bea (builder: opus, medium) on the PC · done · $6.3808436 at list price · 320. [bea] **The Megacorp Robot Manufacturing Center (MRMC): the site on the map** (walaby, 2026-12-08, with a
 
+- 2026-12-09 00:44 · Bea (builder: opus, medium) on the PC · done · $1.1096824 at list price · 340. [bea] **The posters never change with the clock, and the check that should catch it cannot fail** (Vera,
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
