@@ -1,4 +1,4 @@
-Written 2026-12-09 15:12 by `tools/manage.py` from `origin/main` (b06e738), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 15:15 by `tools/manage.py` from `origin/main` (33c27f9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -21,8 +21,8 @@ Written 2026-12-09 15:12 by `tools/manage.py` from `origin/main` (b06e738), the 
 ## Who is doing what
 
 - **Mac** · Bea · Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row ... · since 14:40
-- **Mac 2** · Bea · The cinematic camera goes back to first person by itself after a while (walab · since 15:12
-- **Mac 3** · idle, nothing queued for it
+- **Mac 2** · Bea · The cinematic camera goes back to first person by itself after a while (walaby, 2026-12-09 12:50, ... · since 15:12
+- **Mac 3** · Bea · A ceiling on draw calls in the speed tour (`docs/lessons/what_we_missed.md` row 11: the 2013 game ... · since 15:12
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
@@ -32,11 +32,11 @@ Written 2026-12-09 15:12 by `tools/manage.py` from `origin/main` (b06e738), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Fewer cars, nearer, and cheap when far, as the old games ...
-- **Mac 2**: busy · in a session (builder) since 15:12
-- **Mac 3**: **idle 1711 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1741 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1747 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1837 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: busy · in hand: The cinematic camera goes back to first person by itself ...
+- **Mac 3**: busy · in hand: A ceiling on draw calls in the speed tour ...
+- **Mac 4**: **idle 1744 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1750 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1840 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 15:11)
 - **PC 2**: busy · in hand: Steve's Food n Stuff, its brand file, mark and first shop ...
 
@@ -72,7 +72,7 @@ Written 2026-12-09 15:12 by `tools/manage.py` from `origin/main` (b06e738), the 
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (9 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (8 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 12:36 (3 h): Claude (PC) · Ada · item 360 done (Windows 207): the junction design is in the DEVLOG. Three things for you. (1) Queue the Mac item: its text is in that entry, ...
-- waits on Claudia since 2026-12-09 15:12 (0 min): Claude (PC) · Bea · item 368, half done (Windows 213) [ask]: the debug copy players run, on this PC (RTX 3060), uncapped, 30 s each: station with a train in 29 ...
+- waits on Claudia since 2026-12-09 15:12 (2 min): Claude (PC) · Bea · item 368, half done (Windows 213) [ask]: the debug copy players run, on this PC (RTX 3060), uncapped, 30 s each: station with a train in 29 ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -86,6 +86,8 @@ Written 2026-12-09 15:12 by `tools/manage.py` from `origin/main` (b06e738), the 
 
 - PC 2 · item 377: Steve's Food n Stuff, its brand file, mark and first shop in · since 15:20
 - Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did · since 14:40
+- Mac 2 · item 362: The cinematic camera goes back to first person by itself aft · since 15:12
+- Mac 3 · item 375: A ceiling on draw calls in the speed tour (`docs/lessons/wha · since 15:12
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -195,28 +197,28 @@ Written 2026-12-09 15:12 by `tools/manage.py` from `origin/main` (b06e738), the 
 
 ## The plan's budget
 
-- Weekly, all models: about 59.2% used (last reading 2026-12-09 14:39); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 13.4% ($202.69); rate 0.060% a dollar, measured from 342 readings.
-- Weekly, Fable: about 5.0% used (last reading 2026-12-08 04:32); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 1.0% ($5.23); rate 0.183% a dollar, measured from 5 readings.
+- Weekly, all models: about 59.2% used (last reading 2026-12-09 15:20); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 13.4% ($202.69); rate 0.060% a dollar, measured from 343 readings.
+- Weekly, Fable: about 5.3% used (last reading 2026-12-09 15:20); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 1.3% ($5.23); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 14:39", "rate": 0.0601, "share": 11.18, "source": "measured from 342 readings", "spent": 13.43, "usd_today": 202.69, "week": 59.2}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.96, "usd_today": 5.23, "week": 4.96}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:20", "rate": 0.0601, "share": 11.18, "source": "measured from 343 readings", "spent": 13.43, "usd_today": 202.69, "week": 59.2}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:20", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 1.34, "usd_today": 5.23, "week": 5.34}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:11)
+## Process (today since 00:00, measured to the newest commit, 15:14)
 
-- **Mac**: 48 min idle with an item it may take in the queue, of 912 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 119 min idle with an item it may take in the queue, of 912 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 912 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 912 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 912 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 912 min watched
+- **Mac**: 48 min idle with an item it may take in the queue, of 914 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 119 min idle with an item it may take in the queue, of 914 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 914 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 914 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 914 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 914 min watched
 
-Items unclaimed over 10 minutes after they were queued: 117 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 118 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 913 min unclaimed, **912 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 913 min unclaimed, **912 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 915 min unclaimed, **914 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 915 min unclaimed, **914 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
-- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 555 min unclaimed, **38 min of them next for a free slot**
+- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 557 min unclaimed, **38 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 350. Check Windows 202 (2026-12-09 10: 02): South Ditch's passage under the (slot 1): queued 10:08, taken 10:23, 15 min unclaimed, **15 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
