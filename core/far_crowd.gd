@@ -78,14 +78,16 @@ const MERGE := 7.0               # metres: a far car the ring takes with a real 
 const HAND_LOOK := 0.8          # seconds ahead the host looks for far cars about to cross into a ring (its looks are 0.5 s apart)
 var _going: Array = []           # each anchor's metres a second, for the hand-over's look ahead
 var view_old := OS.get_cmdline_user_args().has("--view-old")
+var hand_once := OS.get_cmdline_user_args().has("--hand-once")
 var view: Array = []             # this machine's camera: [where, which way, vertical fov, aspect]; empty: nothing is in sight
 var _twins: Dictionary = {}      # Vector2i far car id -> true, for each real vehicle that carries one
 var _shown: Dictionary = {}      # far car ids drawn on the last placing
 var _shown_ready := false
 var _shown_eye := Vector3.ZERO
 var hand_wanted := false         # the host asks for hand-overs on the next placing
-var handovers: Array = []        # ...and gets [id string, place, heading, speed, colour] for each
+var handovers: Array = []        # ...and gets [id string, place, heading, speed, colour, kept (item 342)] for each
 var stats_view := {"twins": 0, "held_out": 0, "kept_in": 0}
+var drops: Dictionary = {}       # far car id -> why a car drawn on the last placing was not drawn on this one (tools/popin.gd)
 var _real: PackedVector3Array = PackedVector3Array()     # the real vehicles' places, gathered when a player is up high
 var stats_sky := {"kept": 0, "faded": 0, "hidden": 0}    # the last placing: far cars kept inside a high player's ring, of them partly faded, and those a real car left out
 var sky_lines: Array = []        # tools/far_sky.gd: with `into`, each far car's [id, fifteenths faded, place]
@@ -467,6 +469,8 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 	var sky := _gather_real(anchors)
 	stats_sky = {"kept": 0, "faded": 0, "hidden": 0}
 	stats_view = {"twins": 0, "held_out": 0, "kept_in": 0}
+	if drops.size() > 256:
+		drops.clear()
 	if not draw:
 		sky_lines.clear()
 	_gather_twins()
@@ -501,12 +505,13 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var dir := (pts[i + 1] - pts[i]).normalized() * float(way)
 			if not view_old:
 				var key := Vector2i(mine, number - 1)
+				var ringed := gone >= 15
 				gone = _view_gone(key, p, eye, anchors, gone)
 				if gone >= 15:
 					continue
 				shown_now[key] = true
 				if hand:
-					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18)))
+					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18)), ringed)
 			if gone >= 15:
 				continue
 			if cars >= most:
@@ -556,12 +561,13 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var dir := run_dir * float(way)
 			if not view_old:
 				var key := Vector2i(mine, who)
+				var ringed := gone >= 15
 				gone = _view_gone(key, p, eye, anchors, gone)
 				if gone >= 15:
 					continue
 				shown_now[key] = true
 				if hand:
-					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)))
+					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)), ringed)
 			if gone >= 15:
 				continue
 			if cars >= most:
@@ -604,11 +610,15 @@ func _view_gone(key: Vector2i, p: Vector3, eye: Vector3, anchors: Array, gone: i
 		stats_view["twins"] += 1
 		return 15
 	if not _shown_ready or view.is_empty():
+		if gone >= 15 and _shown.has(key):
+			drops[key] = "no view" if _shown_ready else "not ready"
 		return gone
 	if gone >= 15:
 		if _shown.has(key) and not _too_near(p, anchors, KEEP_FROM * KEEP_FROM) and _seen(p) and not _beside_real(p):
 			stats_view["kept_in"] += 1
 			return 0
+		if _shown.has(key):
+			drops[key] = "near %.0f" % sqrt(_flat2(p, anchors[0])) if _too_near(p, anchors, KEEP_FROM * KEEP_FROM) else ("unseen" if not _seen(p) else "beside real")
 		return 15
 	if not _shown.has(key) and _flat2(p, eye) < APPEAR_FROM * APPEAR_FROM and _seen(p):
 		stats_view["held_out"] += 1
@@ -629,8 +639,16 @@ func _seen(p: Vector3) -> bool:
 	return ViewCone.sees(view[0], view[1], float(view[2]), float(view[3]), p + Vector3.UP * 0.8, ViewCone.CAR_MARGIN)
 
 
-## Item 291, on the host: a far car outside every ring that will be inside one within HAND_LOOK.
-func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors: Array, within2: float, paint: Color) -> void:
+## Item 291, on the host: a far car outside every ring that will be inside one within HAND_LOOK. Item 342
+## (Vera, 2026-12-09: a far car went whole in sight at the ring's inner edge): one the host could not
+## hand over as it crossed (no room, the traffic full, hidden from the host's ray just then) was kept
+## inside the ring while seen, and dropped in plain view at KEEP_FROM; now one kept (`kept`) is asked
+## for again on every look until it is handed over, let go into a real car beside it, or out of sight.
+## --hand-once: asked for only as it crosses, as before (tools/popin.gd must FAIL).
+func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors: Array, within2: float, paint: Color, kept := false) -> void:
+	if kept and not hand_once:
+		handovers.append(["%d %d" % [key.x, key.y], p, dir, speed, paint, true])      # (item 342: inside a ring and kept in sight: asked for again)
+		return
 	if _too_near(p, anchors, within2):
 		return
 	var next := p + dir * speed * HAND_LOOK

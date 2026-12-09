@@ -59478,6 +59478,90 @@ the last green sweep (da98f94) and 507 were never swept, and these faults came i
 
 - The whole sweep was not rerun (the sweep does that on this build).
 
+## Iteration 514 (2026-12-09 05:36): a far stand-in car kept in sight inside the ring is handed over on a later look, not dropped at 90 m; cars seen under a deck's edge or past a lamp post count as seen (item 342)
+
+*Written by Claudia, on the Mac.*
+
+walaby's "cars disappearing while in view" (item 315's flight, Iteration 491). Vera found it at Iteration 488:
+`popin` failed 2 runs of 3 with a far stand-in car gone whole in sight at the ring's inner edge, and the sweep
+has marked `popin` flaky since. Popin now logs why each far car drawn on one placing is not drawn on the next
+(`drops` in `core/far_crowd.gd`). With that, three faults showed up, each on some runs only.
+
+**What changed**
+
+- **The fault the item names** (`core/far_crowd.gd`, `_hand_check`). The host hands a far car over to the real
+  traffic (item 291) only as it crosses into a player's ring. When that hand-over could not be made (a real
+  car within 6 m of its place, the traffic full, or a wall hiding the spot from the host's line of sight just
+  then), the far crowd kept drawing the car inside the ring while it was in sight. It then dropped it in plain
+  view at KEEP_FROM: "near 87 m" in seed 4's run. Now a far car kept like that is asked for again on every one
+  of the host's looks, until it is handed over, let go into a real car beside it (MERGE), or out of sight. A
+  car asked for again is handed over even where the host's line of sight is blocked
+  (`mods/base/scripts/ambient.gd` `_hand_over`, the hand-over's sixth field): it is already drawn, so a real
+  car in its place adds nothing new to the picture. `--hand-once` brings back the old way.
+- **Real cars came in sight drawn whole, from the jet** (`ambient.gd` `_in_view`). These failed popin on some
+  runs too. Seed 3: a car put on below a way deck 514 m ahead. The traffic's view test drew lines to 1.0 m
+  and 2.4 m up; both met the deck's edge, but the car's wheels showed under it. Seed 12: a car 430 m ahead
+  was taken as hidden by a lamp post 8 m in front of it, and a frame later it was in plain sight. Now, when
+  those two lines are blocked, the test also tries the car's wheels (LOW_LOOK, 0.4 m up) and its two sides
+  (SIDE_LOOK, 1 m out across the line of sight). A thin post cannot stand in front of both sides.
+  `--low-old` brings back the old way.
+- **`tools/popin.gd`**:
+  - `--seed=N` now also seeds the engine's random numbers (where the traffic puts its cars, and which
+    kind). With no seed given, one is picked and printed.
+  - A far car let go into a real one is now judged at its last place and also one look's drive on. The far
+    crowd decides at the new place, so the old rule missed a merge by a few metres in seeds 2 and 3. This
+    is looser, by at most one look's drive (about 3 m at 30 m/s).
+  - Three staged cases run after the drives, the same on every run:
+    - A: a far car inside the ring, between 100 and 140 m off, in sight and drawn on the last placing, must
+      be in the host's hand-over list.
+    - B: seed 3's deck case must count as seen.
+    - C: seed 12's lamp-post case must count as seen.
+    - Each case says so if the map has moved out from under it (a FAIL, not a quiet skip).
+  - The car lines of the report now carry why each one went, its id and the real cars out. A pop-in carries
+    what a line from the camera meets at four heights.
+- `tools/sweep.json`: `popin` runs with `--seed=13`, and its break is `--reach-old`, `--hand-once` and
+  `--low-old`.
+
+**Why staged cases and not a seed alone.** The item asked for the failing run's seed to be added to the
+check. It is (13), but a seed replays a run only roughly: frame timing still differs. Seed 13 with both
+fixes off failed 1 run of 3, and seed 14 1 of 2. A break that fails only half the time proves little.
+Staged cases A to C fail every time their fix is off.
+
+**What was verified**
+
+- Before the fix, with `drops` logging only: seeds 1 to 5 gave 2 FAIL. Seed 4's was the item's fault, "94 m,
+  near 87"; seed 2's was the deck pop-in, 505 m.
+- After the hand-over retry only: 1 FAIL in 5. Seed 3 had the missed merge and the deck pop-in.
+- Low look plus the new merge rule: seeds 1 to 10 PASS, **10 of 10**.
+- With both fixes off (`--hand-once --low-old`), seeds 11 to 20: **5 of 10 FAIL**. Seeds 12, 13 and 20 had a
+  far car dropped in sight; seeds 14 and 18 had the deck pop-in.
+- Before the side lines: seeds 11 to 20 gave 9 of 10. Seed 12 failed on the lamp post, 429 m.
+- Final code: seeds 11 to 20 PASS, **10 of 10**; seed 12 PASS again; the sweep's own `popin` (seed 13) PASS,
+  93 s.
+- The staged cases can fail:
+  - `--hand-once`: A FAIL ("asked for again ... of 2 asked for", not among them).
+  - `--low-old`: B FAIL and C FAIL ("hidden").
+  - `check.py popin --break=popin`: FAIL, A and B.
+  - With the fixes in, A, B and C are ok.
+- `load` PASS (389 DUMP lines, exit 0), after each script change. `farsky` PASS (16 verdicts). `traffic` PASS.
+
+**Not verified**
+
+- `farsky_guest` still FAILs, the same way as at Iteration 507: on the guest, 60 m up, a real car was taken
+  away 890 m out while on screen. So it is not the fault this item mends, though Iteration 513 thought it
+  might be. Not looked into.
+- The guest's half: the hand-over retry follows the host's own camera (`far.view`). A far car kept on a
+  guest's screen is not asked for again, and is still dropped at KEEP_FROM there. Popin's guest mode was not
+  run.
+- `helipopin` (480 s) was not run; the sweep runs it. Its quick form is marked off.
+- Looks with a window: nothing drawn has changed, so none were taken.
+
+**Backlog**
+
+- `farsky_guest`: a real car taken away on a guest's screen about 880 m out, from the air (for Claudia to
+  queue).
+- The hand-over retry for a far car kept on a guest's screen: the host does not know what a guest draws.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

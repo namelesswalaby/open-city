@@ -4,6 +4,7 @@ extends Node
 ##     host:   -- --host --popin [--port=N]                 (needs no window; about a minute and a half)
 ##     guest:  -- --host --popin --popin-guest  and  -- --join=127.0.0.1 --popin   (the guest drives; the host waits)
 ##     add --reach-old to the host: the traffic as before item 64 (fixed radii, no fading): must FAIL
+##     --seed=N: the weather's seed and the engine's random numbers (item 342; else one is picked and printed)
 ## A player is carried along the east-west motorway of region.json: at 30 m/s on the road (a
 ## car), then at 70 m/s 40 m over it (the jet, low). Every car that comes into being near
 ## them or goes out of it is noted: how far it was, whether the player could see it (facing
@@ -49,6 +50,15 @@ func run(m: Node) -> void:
 	main = m
 	guest = not multiplayer.is_server()
 	tag = "POPIN_GUEST" if guest else "POPIN"
+	# Item 342: the engine's random numbers (where the traffic puts its cars, which kind) from --seed=N,
+	# the world's weather seed too, or from one picked now and printed, so a failing run can be run again
+	# (frame timing still differs from run to run, so it is replayed closely, not exactly).
+	var n := randi() % 100000
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--seed="):
+			n = int(a.get_slice("=", 1))
+	seed(n)
+	print("%s seed %d (run again with --seed=%d)" % [tag, n, n])
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
@@ -71,6 +81,8 @@ func run(m: Node) -> void:
 	me.set_physics_process(false)
 	for r: Array in RUNS:
 		await _run(str(r[0]), float(r[1]), float(r[2]), float(r[3]))
+	if not guest and main.get("far_crowd") != null and ambient != null:
+		await _staged()
 	print("%s: %s" % [tag, "PASS" if failed == 0 else "FAIL (%d)" % failed])
 	await get_tree().create_timer(0.5).timeout
 	get_tree().quit()
@@ -132,7 +144,8 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 				var facing: Vector3 = -me.global_basis.z
 				var lens: Vector2 = me.get("view_lens") if me.get("view_lens") != null else Vector2.ZERO
 				var in_sight := ViewCone.sees(me.view_at, me.view_dir, lens.x, lens.y, p + Vector3.UP * 0.8, 0.0) if lens.x > 0.0 else absf(rad_to_deg(Vector2(facing.x, facing.z).angle_to(Vector2(to.x, to.z)))) <= VIEW_HALF
-				now_far["%s %s" % [parts[1], parts[2]]] = [Vector2(to.x, to.z).length(), in_sight, p]
+				var fid := "%s %s" % [parts[1], parts[2]]
+				now_far[fid] = [Vector2(to.x, to.z).length(), in_sight, p, p - far_prev[fid][2] if far_prev.has(fid) else Vector3.ZERO]
 			# Item 291: a far car whose id a real vehicle now carries was handed over, not lost; that
 			# vehicle should stand where the far car was (a swap at the same place, in one step).
 			var twins: Dictionary = {}
@@ -146,10 +159,11 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 					if twins.has(id):
 						var off := Vector2((twins[id] as Node3D).global_position.x - far_prev[id][2].x, (twins[id] as Node3D).global_position.z - far_prev[id][2].z).length()
 						far_swaps.append(off)
-					elif get_tree().get_nodes_in_group("vehicles").any(func(v): return v.global_position.distance_to(far_prev[id][2] + Vector3.UP * v.global_position.y) < far.MERGE + 1.0):
+					elif get_tree().get_nodes_in_group("vehicles").any(func(v): return _flat_near(v.global_position, far_prev[id][2], far.MERGE + 1.0) or _flat_near(v.global_position, far_prev[id][2] + far_prev[id][3], far.MERGE + 1.0)):
 						far_merged += 1             # (item 291: let go into a real car standing in its place)
 					elif far_prev[id][1] and float(far_prev[id][0]) < far.CAR_FROM + 40.0:
-						far_gone.append([float(far_prev[id][0]), far.car_drawn(float(far_prev[id][0]))])
+						var key := Vector2i(int(str(id).get_slice(" ", 0)), int(str(id).get_slice(" ", 1)))
+						far_gone.append([float(far_prev[id][0]), far.car_drawn(float(far_prev[id][0])), str(far.drops.get(key, "?")), id, ambient.cars.size() if ambient else -1])
 			far_prev = now_far
 		if ambient and radii == "" and _clock > SETTLE:
 			radii = "at %.0f m/s the traffic is put on %.0f to %.0f m out (%.0f where seen), taken off past %.0f (past %.0f if seen)" % [ambient.anchor_speed,
@@ -172,14 +186,14 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 	_verdict(nearest >= APPEAR_NEAR, "%s: the nearest car to come into being in sight was %.0f m away (at least %.0f)" % [name, nearest, APPEAR_NEAR])
 	if far != null:
 		var whole := far_gone.filter(func(g): return g[1] >= 0.5)
-		print("%s %s far crowd, every stand-in car that went through its inner edge (%.0f m) in sight (metres at its last look / share drawn): %s" % [tag, name, far.CAR_FROM, " ".join(far_gone.map(func(g): return "%.0f/%.1f" % [g[0], g[1]]))])
+		print("%s %s far crowd, every stand-in car that went through its inner edge (%.0f m) in sight (metres at its last look / share drawn): %s" % [tag, name, far.CAR_FROM, " ".join(far_gone.map(func(g): return "%.0f/%.1f(%s, id %s, %d real)" % [g[0], g[1], g[2], g[3], g[4]]))])
 		_verdict(whole.is_empty() and far_looks > 10, "%s: of %d far stand-in cars that went in sight at the inner edge, %d were drawn half or more at their last look (popped out), in %d looks" % [name, far_gone.size(), whole.size(), far_looks])
 		if not far.view_old:
 			var worst: float = far_swaps.max() if not far_swaps.is_empty() else 0.0
 			_verdict(worst <= SWAP_OFF, "%s: %d far cars handed over to real ones; the real car at most %.1f m from the far car's last place (at most %.1f)" % [name, far_swaps.size(), worst, SWAP_OFF])
 			if ambient:
 				print("%s %s hand-overs by the traffic so far: %d made, %d skipped (%d no road, %d no room), %d far cars let go into a real one beside them, %d over its most; popped in: %s" % [tag, name, int(ambient.stats.get("handed_over", 0)),
-					int(ambient.stats.get("hand_skipped", 0)), int(ambient.stats.get("hand_no_road", 0)), int(ambient.stats.get("hand_no_room", 0)), far_merged, int(ambient.stats.get("hand_full", 0)), " ".join(pop_in.map(func(n): return "%.0f %s (the game's view test: %.0f now, %s when put on)" % [n["d"], n.get("kind", "?"), n.get("game", -1.0), n.get("put", "?")]))])
+					int(ambient.stats.get("hand_skipped", 0)), int(ambient.stats.get("hand_no_road", 0)), int(ambient.stats.get("hand_no_room", 0)), far_merged, int(ambient.stats.get("hand_full", 0)), " ".join(pop_in.map(func(n): return "%.0f %s (the game's view test: %.0f now, %s when put on; %s)" % [n["d"], n.get("kind", "?"), n.get("game", -1.0), n.get("put", "?"), n.get("ray", "")]))])
 	_verdict(ins.size() + outs.size() >= MEET_LEAST, "%s: %d cars came and went near the player (at least %d to judge by)" % [name, ins.size() + outs.size(), MEET_LEAST])
 
 
@@ -233,8 +247,95 @@ func _watch() -> void:
 			"traffic": v.get("autopilot") == true or (_tracked.has(id) and _tracked[id]["traffic"])}
 		if not _tracked.has(id):
 			_notes.append({"what": "in", "d": d, "seen": info["seen"], "fade": info["fade"], "traffic": info["traffic"], "t": _clock, "twin": str(v.get("far_id")) != "", "kind": str(v.get("def_id")),
-				"game": (ambient._in_view(main, v.global_position) if ambient and info["seen"] else -1.0), "put": _put_said(v.global_position)})
+				"game": (ambient._in_view(main, v.global_position) if ambient and info["seen"] else -1.0), "put": _put_said(v.global_position), "ray": _ray_said(v) if info["seen"] else ""})
 		_tracked[id] = info
+
+
+## Item 342: two cases set up by hand, the same on every run, for what the runs above catch only now
+## and then (a far car kept in sight inside the ring was dropped at KEEP_FROM; a car seen under a deck's
+## edge, or behind a lamp post, counted as hidden). --hand-once and --low-old each make one FAIL every time.
+# [name, camera, which way it looked, the car, what is in the way]: seed 3's and seed 12's jet runs
+const STAGED_SEEN := [
+	["B", Vector3(-5289.9, 56.1, 423.8), Vector3(1.0, -0.08, -0.04), Vector3(-4777.6, 13.4, 414.8), "a car whose wheels show under a deck's edge"],
+	["C", Vector3(-5328.4, 55.6, 425.2), Vector3(1.0, -0.08, -0.04), Vector3(-4907.6, 12.8, 537.7), "a car behind a lamp post 8 m in front of it"],
+]
+
+func _staged() -> void:
+	var far: Node = main.get("far_crowd")
+	# A: a far car inside the ring, between KEEP_FROM and CAR_FROM, in sight and drawn on the last
+	# placing (as when its hand-over could not be made as it crossed): the host asks for it again.
+	_along = 0.0
+	_seg = 0
+	_up = 1.0                  # (on the road: from the air the ring's far cars are kept by item 266's rule)
+	_place(0.0)
+	await get_tree().create_timer(5.0).timeout
+	far.view = [me.view_at, me.view_dir, me.view_lens.x, me.view_lens.y]
+	var t: float = main.radio.now()
+	var eye: Vector3 = me.global_position + Vector3.UP * 1.6
+	var pick := ""
+	for k in 240:              # (the far cars' places follow the clock: on half a second at a time until one is in the band)
+		for l: String in far.census(eye, t, [])["lines"]:      # (no anchors: every far car, the ring's too)
+			if not l.begins_with("c "):
+				continue
+			var parts := l.split(" ")
+			var p := Vector3(float(parts[3]), me.global_position.y, float(parts[4]))
+			var d := Vector2(p.x - me.global_position.x, p.z - me.global_position.z).length()
+			if d > far.KEEP_FROM + 10.0 and d < far.CAR_FROM - 10.0 and ViewCone.sees(me.view_at, me.view_dir, me.view_lens.x, me.view_lens.y, p + Vector3.UP * 0.8, 0.0) \
+					and not get_tree().get_nodes_in_group("vehicles").any(func(v): return _flat_near(v.global_position, p, far.MERGE + 3.0)):
+				pick = "%s %s" % [parts[1], parts[2]]
+				break
+		if pick != "":
+			break
+		t += 0.5
+	if pick == "":
+		_verdict(false, "staged A: no far car in sight inside the ring here in two minutes of the clock (the case could not be set up)")
+	else:
+		far._shown = {Vector2i(int(pick.get_slice(" ", 0)), int(pick.get_slice(" ", 1))): true}
+		far._shown_ready = true
+		var asked: Array = far.hand_overs([me.global_position], t, [Vector3.ZERO])
+		var again := asked.any(func(h): return str(h[0]) == pick)
+		_verdict(again, "staged A: a far car (%s) kept in sight inside the ring is asked for again by the host's hand-over (of %d asked for)" % [pick, asked.size()])
+	# B and C: the car seen under a way deck's edge from the jet (lines to 1.0 and 2.4 m up meet the deck,
+	# to its wheels not), and the one behind a lamp post 8 m in front of it (a line to its middle meets
+	# the post, to its side not): the traffic's view test counts each as seen.
+	for c: Array in STAGED_SEEN:
+		var ahead: Vector3 = (c[2] as Vector3).normalized()
+		var cam: Vector3 = c[1]
+		var car: Vector3 = c[3]
+		me.global_position = cam - Vector3.UP * 2.5 + Vector3(ahead.x, 0.0, ahead.z).normalized() * 6.0
+		await get_tree().create_timer(5.0).timeout          # (the squares round it built)
+		me.view_at = cam
+		me.view_dir = ahead
+		me.view_lens = Vector2(CAM_FOV, CAM_ASPECT)
+		var space := me.get_world_3d().direct_space_state
+		var side := ((car - cam) * Vector3(1, 0, 1)).cross(Vector3.UP).normalized()
+		var blocked := func(up: float, out: float) -> bool:
+			var q := PhysicsRayQueryParameters3D.create(cam, car + Vector3.UP * up + side * out)
+			q.exclude = [me.get_rid()]
+			return not space.intersect_ray(q).is_empty()
+		var stands: bool = blocked.call(1.0, 0.0) and blocked.call(2.4, 0.0) and (not blocked.call(0.3, 0.0) or not blocked.call(1.0, 1.0) or not blocked.call(1.0, -1.0))
+		if not stands:
+			_verdict(false, "staged %s: the case no longer stands (the map moved: find it again and change STAGED_SEEN)" % c[0])
+			continue
+		var said: float = ambient._in_view(main, car)
+		_verdict(said < INF, "staged %s: %s %.0f m off counts as seen by the traffic's view test (%s)" % [c[0], c[4], cam.distance_to(car), "seen" if said < INF else "hidden"])
+
+
+## Item 342: whether `v` is within `metres` of `at` on the ground; a far car let go into a real one is
+## judged where it was at its last look and where it had got to at this one (it drove on a look's way).
+func _flat_near(v: Vector3, at: Vector3, metres: float) -> bool:
+	return Vector2(v.x - at.x, v.z - at.z).length() < metres
+
+
+## Item 342: where a car that came in sight stands, and what a line from the camera to it meets.
+func _ray_said(v: Node3D) -> String:
+	var out := "car at %s, camera at %s" % [v.global_position.snapped(Vector3.ONE * 0.1), me.view_at.snapped(Vector3.ONE * 0.1)]
+	for up in [0.3, 0.8, 1.0, 1.6]:
+		var q := PhysicsRayQueryParameters3D.create(me.view_at, v.global_position + Vector3.UP * up)
+		q.exclude = [me.get_rid(), (v as CollisionObject3D).get_rid()]
+		var hit: Dictionary = me.get_world_3d().direct_space_state.intersect_ray(q)
+		out += "; %.1f up: %s" % [up, "clear" if hit.is_empty() else "%s %s at %s" % [hit.collider.name, hit.collider.get_class(), (hit.position as Vector3).snapped(Vector3.ONE * 0.1)]]
+	return out
 
 
 ## Item 291: what the traffic's view test said when a car near `at` was put on (ambient.gd put_log).

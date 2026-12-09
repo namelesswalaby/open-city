@@ -283,7 +283,7 @@
     {"name": "land", "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2},
     {"name": "farways", "args": ["--host", "--farways", "--map=base:region"], "pass": "^FARWAYS: PASS", "weight": 2, "break": ["--farways-break=mesh"]},
     {"name": "tighten", "args": ["--host", "--tighten", "--map=base:region"], "pass": "^TIGHTEN: PASS", "weight": 2, "lane": "PC"},
-    {"name": "popin", "args": ["--host", "--popin", "--map=base:region"], "pass": "^POPIN: PASS", "weight": 2, "break": ["--reach-old"]},
+    {"name": "popin", "args": ["--host", "--popin", "--map=base:region", "--seed=13"], "pass": "^POPIN: PASS", "weight": 2, "break": ["--reach-old", "--hand-once", "--low-old"]},
     {"name": "helipopin", "args": ["--host", "--helipopin", "--map=base:region"], "pass": "^HELIPOPIN: PASS", "fail": "SCRIPT ERROR|Parse Error", "weight": 2, "secs": 480, "break": ["--square-fade-old"]},
     {"name": "helipopin_quick", "args": ["--host", "--helipopin", "--map=base:region", "--helipopin-only=middle,edge", "--helipopin-heights=40,150", "--helipopin-secs=10"], "pass": "^HELIPOPIN: PASS", "fail": "SCRIPT ERROR|Parse Error", "weight": 1, "secs": 240, "off": "a quicker helipopin for a session's own runs; the sweep runs the whole helipopin", "break": ["--square-fade-old"]},
     {"name": "farsky", "args": ["--host", "--map=base:region", "--farsky"], "pass": "^FARSKY: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 260, "break": ["--view-old", "--farsky-break=aspect"]},

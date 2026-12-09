@@ -105,6 +105,14 @@ const ViewCone := preload("res://core/view_cone.gd")
 var view_old := OS.get_cmdline_user_args().has("--view-old")
 const EYE_CLEAR := 2.0          # metres out from a camera that its line of sight starts (popin: a motorway lamp beside the camera hid every car ahead)
 const HIDE_SHORT := 4.0         # metres: something solid this near the car (the road under it, a kerb beside it) does not hide it
+# Item 342: from the jet over the motorway, a car put on below a way deck 500 m ahead showed under the
+# deck's edge (lines to 1.0 and 2.4 m up met the deck, one to its wheels did not), and another 430 m
+# ahead was "hidden" by a lamp post 8 m in front of it: each came in sight drawn whole. So lines to its
+# wheels (LOW_LOOK up) and to its two sides (SIDE_LOOK out, across the line of sight) are tried too: a
+# thin post cannot stand in front of both sides. --low-old: not (tools/popin.gd's staged cases FAIL).
+const LOW_LOOK := 0.4
+const SIDE_LOOK := 1.0
+var low_old := OS.get_cmdline_user_args().has("--low-old")
 const TAKE_EACH := 3            # at most this many taken off each look (every half second) when the hour wants fewer
 const TAKE_LOOKS := 12          # ...out of this many, the farthest first, looked at to see whether a player can see them
 var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
@@ -2180,7 +2188,8 @@ func _hand_over(main: Node, city: Node, anchors: Array, most: int, car_kinds: Ar
 			break
 		var p: Vector3 = h[1]
 		var dir: Vector3 = (h[2] as Vector3) * Vector3(1, 0, 1)
-		if dir.length() < 0.01 or _in_view(main, p, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) == INF:
+		var kept: bool = h.size() > 5 and h[5]      # (item 342: a far car already drawn inside the ring: handed over even where a wall hides it from here)
+		if dir.length() < 0.01 or (not kept and _in_view(main, p, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) == INF):
 			continue
 		var road := _road_at(city, p, dir.normalized())
 		if road.is_empty() or not city.ground_ready(p) or not _space_is_clear(p, 6.0):
@@ -2275,8 +2284,8 @@ func _in_view(main: Node, at: Vector3, margin: float = ViewCone.CAR_MARGIN, spar
 		var hit: Dictionary = space.intersect_ray(q)
 		if hit.is_empty() or not (hit.collider is StaticBody3D):      # (a car in the way hides little)
 			best = flat.length()
-		elif not view_old and (_not_hiding(hit, eye + to) or _clear_to(space, p, eye, at + Vector3.UP * 2.4)):
-			best = flat.length()       # (item 291: the road or a kerb beside it, or its roof shows over a wall)
+		elif not view_old and (_not_hiding(hit, eye + to) or _clear_to(space, p, eye, at + Vector3.UP * 2.4) or (not low_old and _shows_round(space, p, eye, at))):
+			best = flat.length()       # (item 291: the road or a kerb beside it, or its roof shows over a wall; item 342: or its wheels show under a deck)
 	return best
 
 
@@ -2297,6 +2306,14 @@ func _view_why(main: Node, at: Vector3) -> String:
 ## Item 291: a hit that does not hide what is behind it: something right beside the car.
 func _not_hiding(hit: Dictionary, target: Vector3) -> bool:
 	return (hit.position as Vector3).distance_to(target) < HIDE_SHORT
+
+
+## Item 342: whether a line from `from` reaches the wheels of a car at `at`, or either of its sides.
+func _shows_round(space: PhysicsDirectSpaceState3D, p: Node, from: Vector3, at: Vector3) -> bool:
+	if _clear_to(space, p, from, at + Vector3.UP * LOW_LOOK):
+		return true
+	var side := ((at - from) * Vector3(1, 0, 1)).cross(Vector3.UP).normalized() * SIDE_LOOK
+	return _clear_to(space, p, from, at + Vector3.UP + side) or _clear_to(space, p, from, at + Vector3.UP - side)
 
 
 func _clear_to(space: PhysicsDirectSpaceState3D, p: Node, from: Vector3, to: Vector3) -> bool:
