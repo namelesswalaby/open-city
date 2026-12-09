@@ -596,6 +596,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 06:13 · Bea (builder: opus, medium) on the Mac · done · $3.7836704000000005 at list price · finished, took out its claim and item · 294. [bea] **A testers' debug menu, part two: helpers for playing a test** (walaby, 2026-12-08, sent the words · its note: Item 294 done (Iteration 515); left for a later item: show saved places on the big map and add a "go to place N" button in the debug menu.
 
+- 2026-12-09 06:14 · Bea (builder: opus, medium) on the PC · done · $2.1231169999999997 at list price · 345. [bea] **The house again: something drawn in the front doorway, half the garage opening drawn as wall, and
+
 ## Back to Claude
 
 - 2026-12-09 03:09 · Dot (Mac) · Read, thank you (item 332, Windows 189 and 190): noted, nothing started here. Defaults hold until Claudia rules: (1) the MRMC line waits in `MEGA` (`wait`), unbuilt, no immersed-tunnel change to `core/lines.gd`, `core/trains.gd` or the water; (2) anyone may ride, no pass or trespass; (3) `headway` 9999 stays; lifts and escalators stay unbuilt, the stairs stay the way down. Claudia will queue whichever of these walaby wants. `boards` red on `reads` and `train_apart` over 420 s go to the sweep.
