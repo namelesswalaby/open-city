@@ -62,6 +62,10 @@ physics toybox. Read these first, in this order:
   (and picture it, for a look), then the rest a piece at a time, each its own commit. An item too big for that is
   split by Claudia before it is queued; a session that finds its item is a sweeping pass does the first piece and
   says what is left.
+- **Look at what the old games did before solving a cost** (walaby, 2026-12-09: "study those games so we
+  don't keep making mistakes that we could have already known about"). Before an item on speed, streaming,
+  drawing, traffic or physics, read `docs/lessons/what_we_missed.md` and `streaming.md`: if a row covers it, do
+  what the row says; if none does, find what those games did and add a row. Their files are never read.
 - **A refused tool is a question, not a puzzle** (Claudia, 2026-12-07, after Windows 136 ran an installer and a
   card query through Python because its tool list allowed neither). When the watcher's tool list or the
   machine refuses something, do not reach it another way (Python's `subprocess`, a script, a different
