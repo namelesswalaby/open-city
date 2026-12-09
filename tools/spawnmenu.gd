@@ -25,6 +25,7 @@ var spawned: Array = []          # ids, as the host makes them
 
 func run(m: Node) -> void:
 	main = m
+	main.trainer.classic = true       # (this checks the classic menus, kept behind Settings > Classic menus; the one menu is tools/trainer.gd, item 357)
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Hooks.on("entity_spawned", func(info: Dictionary): spawned.append(str(info["def"].get("id", ""))))

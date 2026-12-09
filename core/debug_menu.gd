@@ -309,7 +309,10 @@ func has_god(peer: int) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not InputMap.has_action("debug_menu"):
 		return
-	if event.is_action_pressed("debug_menu"):
+	if event.is_action_pressed("debug_menu") and main.trainer and not main.trainer.classic:
+		main.trainer.toggle("testers")          # the one menu, on its Testers (core/trainer.gd; item 357)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("debug_menu"):
 		if is_open():
 			close()
 		elif allowed():

@@ -131,7 +131,7 @@
       ["heli_nose_up", "Nose up, fly back"], ["heli_left", "Turn left"], ["heli_right", "Turn right"]
     ] },
     "build": { "order": 40, "title": "Building", "with": ["foot", "hands"], "actions": [
-      ["menu", "Spawn menu"], ["weld", "Weld"], ["unweld", "Unweld"], ["undo", "Undo"], ["remove", "Remove"], ["rules", "Rules"],
+      ["menu", "The menu: spawning, rules, testers"], ["weld", "Weld"], ["unweld", "Unweld"], ["undo", "Undo"], ["remove", "Remove"], ["rules", "Rules"],
       ["menu_1", "Menu: 1"], ["menu_2", "Menu: 2"], ["menu_3", "Menu: 3"], ["menu_4", "Menu: 4"], ["menu_5", "Menu: 5"],
       ["menu_6", "Menu: 6"], ["menu_7", "Menu: 7"], ["menu_8", "Menu: 8"], ["menu_9", "Menu: 9"], ["menu_back", "Menu: back a screen"]
     ] },
@@ -205,8 +205,8 @@
       { "what": "weapons", "keys": "[2] to [9]", "pad": "{lb} {rb}", "actions": ["weapon_prev", "weapon_next", "slot_2", "slot_3", "slot_4", "slot_5", "slot_6", "slot_7", "slot_8", "slot_9"] }
     ] },
     "build": { "order": 30, "title": "Building", "rows": [
-      { "what": "spawn menu", "keys": "[Q]", "pad": "{up}", "actions": ["menu"] },
-      { "what": "in the spawn menu: choose, back a screen (top row, number pad, or click)", "keys": "[1] to [9], [0]", "actions": ["menu_1", "menu_2", "menu_3", "menu_4", "menu_5", "menu_6", "menu_7", "menu_8", "menu_9", "menu_back"] },
+      { "what": "the menu: spawning, the rules, the testers tools (arrows, Enter, Esc; type to search, Tab stars)", "keys": "[Q]", "pad": "{up}", "actions": ["menu"] },
+      { "what": "in the classic spawn menu (Settings, Classic menus): choose, back a screen (top row, number pad, or click)", "keys": "[1] to [9], [0]", "actions": ["menu_1", "menu_2", "menu_3", "menu_4", "menu_5", "menu_6", "menu_7", "menu_8", "menu_9", "menu_back"] },
       { "what": "weld two things", "keys": "[F]", "pad": "{right}", "actions": ["weld"] },
       { "what": "unweld", "keys": "[G]", "actions": ["unweld"] },
       { "what": "undo the last spawn", "keys": "[Z]", "pad": "{left}", "actions": ["undo"] },

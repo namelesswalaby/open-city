@@ -89,6 +89,7 @@ var hands_view: HandsView        # the combat or free hands mark; see core/hands
 var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
 var play_info: Node              # the F3 line (frames a second, where you are) and the play log; see core/play_info.gd
 var debug_menu: Node             # the testers' debug menu (F7, a cheat) and its overlays; see core/debug_menu.gd
+var trainer: Node                # the one menu (Q): spawning, the rules and the testers' tools; see core/trainer.gd (item 357)
 var drive_hud: DriveHud          # speed, gear, the vehicle's health, handbrake, radio, while driving; see core/drive_hud.gd
 var hud_focus: HudFocus          # each part of the bottom row shown only while it is relevant; see core/hud_focus.gd
 var photo: PhotoMode             # photo mode: the HUD hidden, a camera on a leash, a picture saved; see core/photo_mode.gd
@@ -252,6 +253,10 @@ func _ready() -> void:
 	play_info.setup(self)
 	debug_menu = load("res://core/debug_menu.gd").new()   # F7, behind the cheat base:debug_menu: the testers' overlays (core/debug_menu.gd, core/debug/; item 293)
 	debug_menu.setup(self)
+	trainer = load("res://core/trainer.gd").new()          # Q, R, F7: the one menu (core/trainer.gd; item 357), unless Classic menus is on
+	trainer.name = "OneMenu"
+	add_child(trainer)
+	trainer.setup(self)
 	hud_focus = HudFocus.new()
 	hud_focus.setup(self)
 	photo = PhotoMode.new()
@@ -486,6 +491,10 @@ func _ready() -> void:
 			var town_day: Node = load("res://tools/town_day.gd").new()
 			add_child(town_day)
 			town_day.run(self)
+		elif arg == "--trainer":         # check: the one menu, worked by keys alone (tools/trainer.gd; item 357), then quit
+			var trainer_tool: Node = load("res://tools/trainer.gd").new()
+			add_child(trainer_tool)
+			trainer_tool.run(self)
 		elif arg == "--debugmenu" or arg.begins_with("--debugmenu="):   # check: the testers' debug menu and each of its overlays turned on (tools/debug_menu.gd; item 293), then quit
 			var debug_tool: Node = load("res://tools/debug_menu.gd").new()
 			add_child(debug_tool)
@@ -5718,6 +5727,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventJoypadButton and event.is_action_pressed("menu"):
 			get_viewport().set_input_as_handled()
 			return
+	if not trainer.classic and (event.is_action_pressed("menu") or event.is_action_pressed("rules")):
+		map_view.close()                  # the one menu (core/trainer.gd): R opens it on the rules
+		options_panel.hide()
+		help.hide()
+		trainer.toggle("" if event.is_action_pressed("menu") else "rules")
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("menu"):
 		if not spawn_menu.visible:
 			spawn_screen("")              # it opens on the kinds
@@ -5738,6 +5754,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		spawn_menu.hide()
 		rules_panel.hide()
 		options_panel.hide()
+		trainer.close()
 		map_view.toggle()
 		_set_ui_open(map_view.is_open())
 	# Esc or Start closes whatever is open; with nothing open it brings up the options (and

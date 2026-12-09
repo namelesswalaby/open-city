@@ -1,0 +1,10 @@
+{
+  "about": "The example mod's part of the one menu (core/trainer.gd; mods/base/menu/base.json says how): a category of its own, its rule and its beach ball in it.",
+  "categories": [
+    {"id": "example", "name": "Example mod", "order": 85, "help": "What the example mod adds."}
+  ],
+  "rows": [
+    {"cat": "example", "rule": "example:greeting"},
+    {"cat": "example", "spawn_group": "prop", "only_mod": "example", "help": "The example mod's beach ball, in front of you."}
+  ]
+}

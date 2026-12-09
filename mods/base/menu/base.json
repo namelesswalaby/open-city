@@ -1,0 +1,74 @@
+{
+  "about": "The one menu (Q; core/trainer.gd, item 357): its categories and what is in each. A mod adds a file to its own menu/ folder: a category of the same id adds to it (a name or order given replaces this one's), a new id adds a category. A row is one of: {rule: id} (a switch or a number, the rule's own name and help), {all_rules: true} (every rule, a mod's too), {spawn_group: group} (one row a thing of that group of the spawn menu, a mod's too), {helper: name} (the testers' helpers, core/debug_menu.gd: god, freeze, step, slow, traffic, hour, clock, weather, save_place), {overlays: true} (the testers' overlays, core/debug/ and each mod's debug/), {do: name} (undo, waypoint, options, classic_menus, keys), {mode: true} (the game mode). Any row may give its own name and help. A spawn group no row names gets a category of its own.",
+  "categories": [
+    {"id": "player",   "name": "Player",   "order": 10, "help": "You: god mode, health, getting about."},
+    {"id": "vehicles", "name": "Vehicles", "order": 20, "help": "Cars, aircraft, boats and rides, spawned in front of you."},
+    {"id": "weapons",  "name": "Weapons",  "order": 30, "help": "How fighting works in this game."},
+    {"id": "people",   "name": "People",   "order": 40, "help": "People spawned in front of you, and how the crowd behaves."},
+    {"id": "props",    "name": "Props",    "order": 45, "help": "Things to place and play with."},
+    {"id": "world",    "name": "World",    "order": 50, "help": "The time, the weather, the traffic and the crowd."},
+    {"id": "police",   "name": "Police",   "order": 60, "help": "The police."},
+    {"id": "rules",    "name": "Rules",    "order": 70, "help": "Every rule of the game, a mod's too. Only the host changes them."},
+    {"id": "testers",  "name": "Testers",  "order": 80, "help": "The testers' overlays and helpers. They work only with the cheat at the top of this list on."},
+    {"id": "settings", "name": "Settings", "order": 90, "help": "The options, and this menu's own."}
+  ],
+  "rows": [
+    {"cat": "player", "helper": "god"},
+    {"cat": "player", "rule": "base:player_health"},
+    {"cat": "player", "rule": "base:health_regen"},
+    {"cat": "player", "rule": "base:player_speed"},
+    {"cat": "player", "do": "waypoint"},
+    {"cat": "player", "rule": "base:teleport"},
+    {"cat": "player", "helper": "save_place"},
+
+    {"cat": "vehicles", "spawn_group": "vehicle"},
+    {"cat": "vehicles", "spawn_group": "ride"},
+    {"cat": "vehicles", "do": "undo"},
+    {"cat": "vehicles", "rule": "base:vehicle_damage"},
+    {"cat": "vehicles", "rule": "base:vehicle_power"},
+
+    {"cat": "weapons", "rule": "base:weapons"},
+    {"cat": "weapons", "rule": "base:damage"},
+    {"cat": "weapons", "rule": "base:lock_on"},
+    {"cat": "weapons", "rule": "base:hands_mode"},
+    {"cat": "weapons", "rule": "base:gore"},
+
+    {"cat": "people", "spawn_group": "npc"},
+    {"cat": "people", "rule": "base:pedestrians"},
+    {"cat": "people", "rule": "base:fight_back"},
+    {"cat": "people", "rule": "base:dodging"},
+
+    {"cat": "props", "spawn_group": "prop"},
+    {"cat": "props", "do": "undo"},
+    {"cat": "props", "rule": "base:prop_limit"},
+
+    {"cat": "world", "rule": "base:time_of_day"},
+    {"cat": "world", "rule": "base:day_length"},
+    {"cat": "world", "rule": "base:weather_hold"},
+    {"cat": "world", "rule": "base:traffic"},
+    {"cat": "world", "rule": "base:pedestrians"},
+    {"cat": "world", "rule": "base:gravity"},
+    {"cat": "world", "helper": "freeze"},
+
+    {"cat": "police", "rule": "base:police"},
+
+    {"cat": "rules", "mode": true},
+    {"cat": "rules", "all_rules": true},
+
+    {"cat": "testers", "rule": "base:debug_menu"},
+    {"cat": "testers", "overlays": true},
+    {"cat": "testers", "helper": "freeze"},
+    {"cat": "testers", "helper": "step"},
+    {"cat": "testers", "helper": "slow"},
+    {"cat": "testers", "helper": "god"},
+    {"cat": "testers", "helper": "traffic"},
+    {"cat": "testers", "helper": "hour"},
+    {"cat": "testers", "helper": "clock"},
+    {"cat": "testers", "helper": "weather"},
+    {"cat": "testers", "helper": "save_place"},
+
+    {"cat": "settings", "do": "options"},
+    {"cat": "settings", "do": "classic_menus"},
+    {"cat": "settings", "do": "keys"}
+  ]
+}

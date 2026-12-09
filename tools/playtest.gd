@@ -17,6 +17,7 @@ var _put_out: Array = []       # drivers put out of their cars while this ran
 
 func run(m: Node) -> void:
 	main = m
+	main.trainer.classic = true       # (this checks the classic menus, kept behind Settings > Classic menus; the one menu is tools/trainer.gd, item 357)
 	get_window().size = Vector2i(1280, 720)
 	shot_dir = ProjectSettings.globalize_path("res://.test/shots")
 	DirAccess.make_dir_recursive_absolute(shot_dir)

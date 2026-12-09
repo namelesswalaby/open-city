@@ -60426,6 +60426,39 @@ instead of moving on.
 **Backlog**: item 352 stays in the PC's queue for South Ditch's ticket hall, canopy and lift. Its line now says that no
 other section has an underground station of the public metro.
 
+## Iteration 520 (2026-12-09 08:17): One menu: spawning, the rules and the testers' tools together
+
+*Written by Claudia, on the Mac.*
+
+Item 357 (walaby, 2026-12-09 07:15: "we need to combine the spawn and rule menu into one menu", laid out like the trainers players know from other open-world games).
+
+**What changed**
+
+- **`core/trainer.gd`, the one menu.** Q (or the pad's d-pad up) opens it, R opens it on Rules, F7 on Testers. A panel of fixed size at the left: categories at the top level, each opening its rows; up and down move, Enter, Space, right or A go in or do it, Esc, Backspace, left or B go back, Q or Start close it. Four kinds of row: an **action** (Enter does it), a **switch** (`[x]`), a **number** (left and right step it; a slider shows it and takes the mouse) and a **choice** (`< x >`, left and right cycle it). The selected row's help sits in a line three lines high that never changes size (Iteration 490's and item 312's lesson). **Typing searches** every row of every category; **Tab or the pad's Y stars** a row into **Favourites** at the top; the last ten used are under **Recent**. Favourites, recent and the switch below are kept in `user://menu.cfg`. Esc out of a category comes back onto the category it left, even with Favourites newly above it (the check found it landing one row off).
+- **What is in it is data**: `mods/base/menu/base.json` lists the categories (Player, Vehicles, Weapons, People, Props, World, Police, Rules, Testers, Settings) and their rows. A row names a rule, `all_rules` (every rule, a mod's too, with its own help), a `spawn_group` (every spawnable of that group, a mod's too), a testers' helper (god mode, freeze, step, slow motion, traffic, the hour, the clock, the weather, save this place: the same host-checked calls as `core/debug/helpers.gd`), the testers' `overlays` (every file in `core/debug/` and each mod's `debug/`), the game mode, or an action (delete the last spawned, go to the waypoint, the options, the menu's keys). A spawn group no row names gets a category of its own. **A mod adds a category or rows from its own `menu/` folder**: `mods/example/menu/example.json` gives the example mod a category with its rule and its beach ball.
+- **The host decides, as before**: a rule changed on a guest is refused by `Rules.set_value` (the row says "Only the host can change the rules"), the helpers are asked of the host, who does nothing with the cheat off, and a spawn is `request_spawn`.
+- **The three old menus stay, behind Settings, "Classic menus"** (or `-- --classic-menus`): the spawn menu worked by 1 to 9, the rules panel and the F7 panel. The options' "Rules of the game" button still opens the old rules panel. `tools/spawnmenu.gd`, `pad_play.gd`, `pad.gd`, `playtest.gd` and `handplay.gd`, which test the old spawn menu and rules panel by their keys, now turn Classic menus on first: they test what they tested before, no stricter and no looser, but that is now the classic path, not what a new player gets.
+- `core/main.gd`: the menu made beside the debug menu, Q and R routed to it unless Classic menus is on, the map shuts it if both were open, `--trainer` runs its check. `core/debug_menu.gd`: F7 opens the one menu on Testers unless Classic menus is on. `mods/base/controls/default.json`: the help lines for Q say what the menu is now.
+
+**What was verified**
+
+- `tools/trainer.gd` (`python3 tools/check.py trainer`, new in `tools/sweep.json`): **TRAINER: PASS**, 19 verdicts, with every key pushed as an event the way a keyboard's would be. Walking every category top to bottom with the down arrow reached **62 of 62 rules**, **57 of 57 spawnables** (everything `Mods.menu_entries()` lists) and **6 of 6 testers' overlays**; the panel kept its size at every row; the example mod's category and both its rows came from its own file; Enter ticked Blood on the ground and back; right and left stepped gravity 9.8 to 9.9 to 9.8; the game mode is a choice of both modes; Enter on the airliner spawned one (0 to 1) with the menu still open, and it went first under Recent; typing "horns" found Traffic horns; Esc cleared the search; Tab starred Traffic and Favourites came first, holding it; Esc from the top closed it and took the mouse back; R opened it on Rules; Q closed it; the old menus stayed shut.
+- **Shown failing**: `--trainer-break=keys` (up and down do nothing): FAIL, 21 verdicts; `--trainer-break=mods` (only the base game's menu file read): FAIL, 1 verdict (the example mod's rows).
+- The load check: 389 `DUMP` lines, exit 0. Also green after the change: spawnmenu, padplay (30 verdicts), options, debugmenu, debughelp, ruleshelp, words, fit, howto.
+
+**What was not verified**
+
+- **No pictures yet**: this session's tools refused starting the game with a window. `tools/trainer.gd` takes them itself: `godot --path . --resolution 1280x720 -- --host --trainer --trainer-shots=res://pictures/item357` writes `menu_vehicles.png` and `menu_rules.png` (the game's own picture, no window frame).
+- No guest test of the one menu (a guest's rule change refused, a guest's spawn): the calls are the same as the old menus', which the guest checks cover, but the menu itself has not been run on a guest.
+- No real pad and no mouse in hand: the pad's buttons are mapped (d-pad, A, B, Y, Start) but the check drives keys; the mouse's click, hover and slider are not checked.
+- **Against the bar, and against the item, what is missing**: no health set, no wanted level or police ladder rows (item 252's ladder has no call to set it yet), no clothes, no teleport to a named place (only to the map's waypoint), no "put me in it", colour, repair or flip for a spawned vehicle, no weapon given or ammo, no person spawned as a friend or a foe, no crowd, no mood (item 318). Each needs a host call that does not exist yet; the rows are data, so each is a line in `base.json` once its call is there. The Settings category opens the options rather than holding the display settings as rows.
+
+**Backlog**
+
+- Pictures of the one menu (the command above), on the Mac with a window or the PC.
+- The missing rows above, each with its host call: health, wanted level, the police ladder, clothes, named places, put me in it, vehicle colour, repair and flip, give a weapon and ammo, a person as friend or foe, a crowd, mood.
+- Move the old menus' checks onto the one menu, then decide with walaby whether Classic menus stays.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

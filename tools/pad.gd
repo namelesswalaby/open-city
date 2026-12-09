@@ -23,6 +23,7 @@ var home := Vector3.ZERO         # where every walk starts
 
 func run(m: Node) -> void:
 	main = m
+	main.trainer.classic = true       # (this checks the classic menus, kept behind Settings > Classic menus; the one menu is tools/trainer.gd, item 357)
 	if DisplayServer.get_name() == "headless":
 		print("PAD: FAIL (started headless: run it with a window, a headless player has no camera and takes no input)")
 		get_tree().quit(1)

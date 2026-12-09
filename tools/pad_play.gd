@@ -41,6 +41,7 @@ var findings: Array = []
 
 func run(m: Node) -> void:
 	main = m
+	main.trainer.classic = true       # (this checks the classic menus, kept behind Settings > Classic menus; the one menu is tools/trainer.gd, item 357)
 	name = "PadPlay"
 	breaking = "--padplay-break=nopad" in OS.get_cmdline_user_args()
 	while not main.in_game or main.local_player() == null:

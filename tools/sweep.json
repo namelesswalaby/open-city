@@ -121,6 +121,7 @@
     {"name": "uplands", "args": ["--host", "--uplands"], "pass": "^UPLANDS: PASS", "break": ["--rule=base:vehicle_power=0.2"]},
     {"name": "blockscene", "args": ["--host", "--blockscene"], "pass": "^BLOCKSCENE: PASS"},
     {"name": "country", "args": ["--host", "--country"], "pass": "^COUNTRY: PASS", "alone": true},
+    {"name": "trainer", "args": ["--host", "--trainer"], "pass": "^TRAINER: PASS", "fail": "TRAINER: FAIL|SCRIPT ERROR|Parse Error", "exit0": true, "break": ["--trainer-break=keys", "--trainer-break=mods"]},
     {"name": "spawnmenu", "args": ["--host", "--spawnmenu"], "pass": "^SPAWNMENU: PASS", "break": ["--spawnmenu-break=pad-only"]},
     {"name": "skate", "args": ["--host", "--skate"], "pass": "^SKATE: PASS", "break": ["--skate-flat", "--skate-nogrind"]},
     {"name": "wounds", "args": ["--host", "--wounds"], "pass": "^WOUNDS: PASS", "break": ["--rule=base:gore=0"]},
