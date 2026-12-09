@@ -179,6 +179,19 @@ that had lost its own grocer, and then stopped: three was as many as he could dr
 day. He never opened one in the city, and he turned Megacorp down twice. His daughter Jen runs the
 three now, from the office over the Oxgate shop. (mods/base/brands/steves.json)
 
+## Borg: carts, lorries, pickups
+
+**Sven Borg** was a smith's son from the north of Sweden who came over in 1907 with his tools in a sea
+chest and found work at Stanehollow, where Wyn Merrock had the whole quarry to himself and nothing to
+move its stone in. In 1908 he set up a forge by the Old Hole and made the quarry's tubs, carts and
+wagons, iron-banded and over-built: the men said you could hold the pit against an army behind them,
+and Sven said that was the idea, a borg being a stronghold where he came from. He cut a little
+gatehouse on the plate of every one. When the stone went by road he built lorries for it, the first in
+1934, and the quarry's stone went to the city on Borgs for forty years. The first Borg pickup came in
+1961, for the farmers who had watched the lorries go by and wanted one their own size. Sven died in
+1966; his granddaughter runs the works now. The newest truck is the **Borg 220**, a full-size pickup
+with the gatehouse in the middle of a grille barred like a portcullis. (mods/base/brands/borg.json)
+
 ## Street by street
 
 *The story in `streets.json`, as a page: 47 neighbourhoods, in each place in the order they were

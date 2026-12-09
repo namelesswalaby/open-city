@@ -1,0 +1,38 @@
+{
+  "name": "Borg 220",
+  "model": "models/borg_220.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav", "glass_gain_db": -3, "dent_depth": 0.06, "dents_at": [60, 160],
+  "debris_time": 40,
+  "debris_mass": 16,
+  "crash": {
+    "front": ["bumper_f", "grille", "headlight_l", "headlight_r", "bonnet", "windscreen"],
+    "back":  ["bumper_r", "taillight_l", "taillight_r", "tailgate", "rear_window"],
+    "left":  ["door_fl", "door_rl", "wheel_fl", "wheel_rl"],
+    "right": ["door_fr", "door_rr", "wheel_fr", "wheel_rr"]
+  },
+  "near": { "cab": 30, "steering_wheel": 30 },
+  "wheels": { "wheel_fl": [1, 1], "wheel_fr": [-1, 1], "wheel_rl": [1, -1], "wheel_rr": [-1, -1] },
+  "parts": {
+    "chassis":     { "scale": 1.0 },
+    "bonnet":      { "scale": 0.8, "health": 90 },
+    "grille":      { "scale": 0.3, "health": 50 },
+    "tailgate":    { "scale": 0.5, "health": 70 },
+    "door_fl":     { "scale": 0.6, "health": 100 },
+    "door_fr":     { "scale": 0.6, "health": 100 },
+    "door_rl":     { "scale": 0.4, "health": 70 },
+    "door_rr":     { "scale": 0.4, "health": 70 },
+    "bumper_f":    { "scale": 0.3, "health": 70 },
+    "bumper_r":    { "scale": 0.3, "health": 65 },
+    "windscreen":  { "scale": 0.4, "health": 40, "glass": true },
+    "rear_window": { "scale": 0.4, "health": 40, "glass": true },
+    "headlight_l": { "scale": 0.2, "health": 10 },
+    "headlight_r": { "scale": 0.2, "health": 10 },
+    "taillight_l": { "scale": 0.2, "health": 10 },
+    "taillight_r": { "scale": 0.2, "health": 10 },
+    "wheel_fl":    { "scale": 0.3, "health": 100 },
+    "wheel_fr":    { "scale": 0.3, "health": 100 },
+    "wheel_rl":    { "scale": 0.3, "health": 100 },
+    "wheel_rr":    { "scale": 0.3, "health": 100 }
+  }
+}

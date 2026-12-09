@@ -1,0 +1,7 @@
+[
+ {"name": "01_front", "from": [53.6, 1.5, 15.6], "at": [50, 1.0, 10], "hour": 12.0, "settle": 5.0, "things": [{"id": "base:borg_220", "at": [50, 1.0, 10], "yaw": 0, "on_ground": true}]},
+ {"name": "02_side", "from": [57.6, 1.3, 10.0], "at": [50, 1.0, 10], "hour": 12.0, "settle": 2.5},
+ {"name": "03_back", "from": [47.2, 1.9, 3.6], "at": [50, 1.0, 10], "hour": 12.0, "settle": 2.5},
+ {"name": "04_grille", "from": [50.6, 1.2, 14.6], "at": [50, 0.95, 12.9], "hour": 12.0, "settle": 1.5},
+ {"name": "05_beside_the_pickup", "from": [41, 2.2, 18], "at": [48, 1.0, 9], "hour": 12.0, "settle": 4.0, "things": [{"id": "base:pickup", "at": [45.5, 1.0, 10], "yaw": 0, "on_ground": true}]}
+]

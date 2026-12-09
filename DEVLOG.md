@@ -62711,6 +62711,74 @@ walaby, flying the helicopter himself on 0.526: "the cinematic camera seems to o
 
 **Backlog**: unchanged, apart from item 362 being done.
 
+## Windows 215 (2026-12-09 15:46): Borg, a car maker, and its first model, the Borg 220 pickup (item 378)
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-09, afternoon, of his own pickup: "We can be inspired by it for a new design and call it a Borg 220 or
+something, in fact borg can be a car brand"; "isn't Borg also, a Swedish word"; "maybe borg first made carts for the
+mining company"; "Can we call him Sven Borg?". His photos stay out of the repository. The truck is drawn from the brief
+in words, and it carries no other maker's badge, name, lettering or grille.
+
+**What changed**
+- `mods/base/brands/borg.json`, the third brand. It is laid out like `megacorp.json` and is not Megacorp's. A borg is a
+  castle or stronghold, so the mark is a gatehouse: two towers and a wall with battlements and a dark gate, in steel, on
+  a red field, inside a heavy steel plate. Its story: Sven Borg, a smith's son from Sweden, set up a forge by the Old
+  Hole at Stanehollow in 1908. He made the tubs, carts and wagons for Wyn Merrock's quarry. Borg lorries for the stone
+  followed in 1934 and the first pickup in 1961. Sven died in 1966. The dates fit the lore: Wyn had the whole quarry
+  from 1904. A `models` list names the 220. The lore's page has a short section, "Borg: carts, lorries, pickups".
+- `art/lib/borg_badge.py` draws the badge, along with the lettering as strokes ("2", "0", "4", "x", a fuel pump), in
+  the brand's colours. Two scripts use it. `art/borg.py` builds the mark alone, 1 m tall (`mods/base/models/borg_mark.glb`).
+  `art/borg220.py` builds the truck (`borg_220.glb`, 7,272 triangles, 22 parts).
+- **The Borg 220**: 6.0 m over the bumpers (6.2 m with the hitch ball), 2.0 m wide without mirrors, 1.9 m tall, 3.7 m
+  between the axles, and a 1.98 m bed with its floor at 0.88 m.
+  - **Cab**: an extended cab with full front doors hinged at the front and small rear doors (`door_rl`, `door_rr`)
+    hinged at the back. The rear doors open against the front ones with no pillar between.
+  - **Front**: a big upright grille in a chrome surround, barred like a portcullis (pointed uprights and two cross
+    bars, Borg's own pattern), with the badge on a black seat in its middle. Tall headlamps with amber corner lamps,
+    round fog lamps in a black bumper, and a raised bulge down the bonnet. Black towing mirrors, and a whip aerial on
+    the right front wing.
+  - **Sides**: black flares round the arches, black lower trim, and a chrome tube running board on two brackets.
+    Six-spoke wheels with silver faces and dark pockets on road tyres. "220" on the front wings, and a two-stripe
+    "4x4" decal on the bed sides behind the rear wheels.
+  - **Back**: tall red tail lamps with a clear band, and a third brake lamp over the rear window. The tailgate has a
+    chrome handle, the badge in the middle, "220" on the left and the fuel badge on the right. A hitch with a ball.
+  - **Inside**: the Pickup's cab (item 281). `art/borg220.py` reads `build_cab` out of `art/pickup.py` and runs it in
+    a part that moves its geometry 0.10 m back and 0.08 m up, onto this taller cab. A folding bench sits behind the
+    front seats. The Pickup is unchanged.
+- `mods/base/vehicles/borg_220.json` and `mods/base/figures/borg_220.json`: 2,150 kg, health 440, a lower engine
+  note, painted deep gloss black (`#0b0c0f`). It is in the spawn menu and not in traffic (no `traffic_share`). The
+  figure crumples the grille and both rear doors too.
+- `tools/check_borg.py`, the sweep's new `borg` check (`lane: PC`):
+  - B1: the brand, its founder, its colours, and a vehicle file and figure for each model.
+  - B2: the sizes from the brief, read from the script's measures; rear doors hinged at the back; the parts the brief
+    asks for.
+  - B3: the vehicle file's `wheel_base`, `track` and `wheel_radius` match the model, and every part the figure names
+    is in the model.
+- `tools/shots.gd` (the Mac's tool, a small change): a view's `"things"` entry may say `"on_ground": true`, so that
+  its height is measured above the ground there. Without it, the truck spawned at an absolute height under the tests'
+  town and never showed. `tools/borg_views.json` holds the pictures.
+
+**Verified**
+- `check.py load spawnmenu megacorp megacorp_jobs cartable`: all PASS. The load check gave 390 `DUMP` lines and exit 0.
+  The car table now drives the 220: top speed 50.1 m/s, 0 to 20 m/s in 5.1 s, stops from 20 m/s in 29.4 m, grip
+  1.68 g, leans 9.8 degrees, lap 68.1 s. The Pickup's figures are 51.9 m/s, 4.9 s, 23.8 m, 2.25 g, 2.1 degrees and
+  64.2 s. C2 (no two cars within 6%) still holds.
+- `check_borg.py`: `BORG: PASS (3 checks)`. With `--break` (the rear doors hinged at the front) it gives
+  `BORG: FAIL (B2)`.
+- `check_streets.py`: PASS with 3 brands that have a founding. `check_places.py`: PASS.
+- Pictures from a window, by day, in `docs/pictures/windows215/`: front three-quarter, side, back three-quarter, the
+  grille close up, beside the Pickup for scale, and the mark alone.
+
+**Not verified**
+- The truck has not been driven by hand, and nobody has looked at it from the seat (V) or at night. The cab and its
+  lamps are the Pickup's own roles, so they should glow the same, but that is not seen.
+- In daylight the gloss black reads as charcoal. Whether the paint wants a darker colour or a lower roughness in the
+  game's shader is not judged.
+- It is not parked in a driveway: walaby's "have it spawn in the driveway" was not part of this item.
+- A Borg maker's plate on the quarry's old tubs is a later item, as the brief says.
+
+**Backlog.** Item 378 is taken out.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

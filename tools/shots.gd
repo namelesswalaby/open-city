@@ -416,7 +416,10 @@ func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 	for view in views:
 		Rules.set_value("base:time_of_day", float(view.get("hour", 13.0)))
 		for t in view.get("things", []):      # (item 336) things stood for the view: {"id", "at" (absolute), "yaw" in degrees}
-			main.spawn_entity({"id": str(t["id"]), "xform": Transform3D(Basis(Vector3.UP, deg_to_rad(float(t.get("yaw", 0.0)))), _v3(t["at"])), "transient": true})
+			var put: Vector3 = _v3(t["at"])
+			if t.get("on_ground", false):      # (item 378) "at"'s height is above the ground there, not absolute
+				put = main.ground(put)
+			main.spawn_entity({"id": str(t["id"]), "xform": Transform3D(Basis(Vector3.UP, deg_to_rad(float(t.get("yaw", 0.0)))), put), "transient": true})
 		main.spawn_menu.visible = view.get("ui", "") == "spawn"
 		main.rules_panel.visible = view.get("ui", "") == "rules"
 		if view.get("player", false):

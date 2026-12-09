@@ -1,0 +1,39 @@
+{
+  "model": "borg_mark",
+  "file": "mods/base/models/borg_mark.glb",
+  "bytes": 16764,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.12,
+  "triangles": 288,
+  "size_m": [
+    1.08,
+    0.117,
+    1.08
+  ],
+  "roles": [
+    "badge",
+    "badge_field",
+    "badge_gate"
+  ],
+  "notes": "Borg's mark: a gatehouse on a red field in a steel plate, 1 m tall, its back at y 0, facing -Y (the game's +Z).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "borg_mark",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 288,
+      "roles": [
+        "badge",
+        "badge_field",
+        "badge_gate"
+      ]
+    }
+  ]
+}

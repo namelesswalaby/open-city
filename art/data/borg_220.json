@@ -1,0 +1,448 @@
+{
+  "model": "borg_220",
+  "file": "mods/base/models/borg_220.glb",
+  "bytes": 422724,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.2,
+  "triangles": 7272,
+  "size_m": [
+    2.7,
+    6.177,
+    2.05
+  ],
+  "roles": [
+    "amber",
+    "badge",
+    "badge_field",
+    "badge_gate",
+    "black",
+    "button",
+    "chrome",
+    "clear_lens",
+    "dash",
+    "dash_pad",
+    "decal",
+    "dome",
+    "door_panel",
+    "door_top",
+    "gauge",
+    "glass",
+    "grab",
+    "grille",
+    "hazard",
+    "headlight",
+    "headliner",
+    "hub",
+    "interior",
+    "lettering",
+    "marking",
+    "mirror",
+    "needle",
+    "paint",
+    "pillar",
+    "plate",
+    "pocket",
+    "roof",
+    "screen",
+    "seat",
+    "silver",
+    "stack",
+    "taillight",
+    "trim",
+    "tyre",
+    "visor",
+    "wheel"
+  ],
+  "notes": "The Borg 220 (item 378): a full-size pickup, extended cab with rear doors hinged at the back, a 2 m bed with its floor at 0.88. Wheels 0.40: the body rides 6 cm above the model's zero. The cab inside is art/pickup.py's.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.32
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1540,
+      "roles": [
+        "trim",
+        "grille",
+        "paint",
+        "interior",
+        "seat",
+        "roof",
+        "taillight",
+        "chrome",
+        "lettering",
+        "decal",
+        "black"
+      ]
+    },
+    {
+      "name": "cab",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.3,
+        1.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2092,
+      "roles": [
+        "dash",
+        "dash_pad",
+        "black",
+        "silver",
+        "gauge",
+        "marking",
+        "needle",
+        "stack",
+        "hazard",
+        "amber",
+        "screen",
+        "button",
+        "pillar",
+        "grab",
+        "grille",
+        "headliner",
+        "dome",
+        "visor",
+        "mirror"
+      ]
+    },
+    {
+      "name": "steering_wheel",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.4,
+        -0.54,
+        1.24
+      ],
+      "lean_deg": -70.0,
+      "triangles": 340,
+      "roles": [
+        "wheel",
+        "badge"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.97,
+        1.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.95,
+        1.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.0,
+        1.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "grille",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.74,
+        0.88
+      ],
+      "lean_deg": 0.0,
+      "triangles": 552,
+      "roles": [
+        "grille",
+        "chrome",
+        "trim",
+        "badge",
+        "badge_field",
+        "badge_gate"
+      ]
+    },
+    {
+      "name": "tailgate",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.98,
+        0.88
+      ],
+      "lean_deg": 0.0,
+      "triangles": 600,
+      "roles": [
+        "paint",
+        "trim",
+        "chrome",
+        "badge",
+        "badge_field",
+        "badge_gate",
+        "lettering"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        1.0,
+        -0.93,
+        0.74
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "paint",
+        "trim",
+        "glass",
+        "door_panel",
+        "door_top",
+        "mirror"
+      ]
+    },
+    {
+      "name": "door_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        1.0,
+        0.92,
+        0.74
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "trim",
+        "door_panel",
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.78,
+        -2.74,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "headlight",
+        "trim",
+        "amber"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.935,
+        2.98,
+        1.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "taillight",
+        "clear_lens"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.86,
+        -1.85,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 320,
+      "roles": [
+        "tyre",
+        "pocket",
+        "hub",
+        "badge_field"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.86,
+        1.85,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 320,
+      "roles": [
+        "tyre",
+        "pocket",
+        "hub",
+        "badge_field"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -1.0,
+        -0.93,
+        0.74
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "paint",
+        "trim",
+        "glass",
+        "door_panel",
+        "door_top",
+        "mirror"
+      ]
+    },
+    {
+      "name": "door_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -1.0,
+        0.92,
+        0.74
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "trim",
+        "door_panel",
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.78,
+        -2.74,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "headlight",
+        "trim",
+        "amber"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.935,
+        2.98,
+        1.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "taillight",
+        "clear_lens"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.86,
+        -1.85,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 320,
+      "roles": [
+        "tyre",
+        "pocket",
+        "hub",
+        "badge_field"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.86,
+        1.85,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 320,
+      "roles": [
+        "tyre",
+        "pocket",
+        "hub",
+        "badge_field"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.82,
+        0.52
+      ],
+      "lean_deg": 0.0,
+      "triangles": 244,
+      "roles": [
+        "trim",
+        "plate",
+        "chrome",
+        "headlight"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        3.05,
+        0.52
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "trim",
+        "plate",
+        "chrome"
+      ]
+    }
+  ]
+}

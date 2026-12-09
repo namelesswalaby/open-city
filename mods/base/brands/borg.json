@@ -1,0 +1,27 @@
+{
+  "_about": "A brand of the region's: Borg, the maker of carts, lorries and pickups (walaby, 2026-12-09, afternoon: 'in fact borg can be a car brand'; 'isn't Borg also, a Swedish word'; 'maybe borg first made carts for the mining company'; 'Can we call him Sven Borg?'). Not Megacorp's. A borg is a castle or stronghold, so the mark is a gatehouse: two towers and a wall with battlements and a dark gate, in steel on a red field in a heavy steel plate. The colours are read by art/lib/borg_badge.py, which draws the mark for art/borg.py (the mark alone, mods/base/models/borg_mark.glb) and for art/borg220.py (the Borg 220 pickup, mods/base/vehicles/borg_220.json, the PC's item 378, Windows 215). A mod renames the brand here ('name'), or recolours it and runs those two scripts.",
+  "name": "Borg",
+  "mark": "a steel gatehouse with two towers on a red field, in a heavy steel plate",
+  "colors": {
+    "steel": "#c9cdd2",
+    "field": "#8e1f1c",
+    "gate": "#15161a",
+    "letter": "#d8dce0"
+  },
+  "founded": 1908,
+  "founder": "Sven Borg",
+  "story": "Sven Borg was a smith's son from the north of Sweden who came over in 1907 with his tools in a sea chest and found work at Stanehollow, where Wyn Merrock had the whole quarry to himself and nothing to move its stone in. In 1908 Sven set up a forge by the Old Hole and made the quarry's tubs, carts and wagons: iron-banded, over-built, so heavy the men said you could hold the pit against an army behind them, and Sven said that was the idea, a borg being a stronghold where he came from. He cut a little gatehouse on the plate of every one. When the stone went by road he built lorries for it, the first in 1934 on a frame he forged himself, and Stanehollow's stone went to the city on Borgs for forty years. The first Borg pickup came in 1961, for the farmers who had watched the lorries go past and wanted one their own size. The 220 is the newest of them: a full-size truck with an extended cab, a short bed and the gatehouse in the middle of a grille like a portcullis. Sven died in 1966; his granddaughter runs the works now. The whole story is in mods/base/lore/city.md, 'Borg'.",
+  "companies": [
+    {
+      "id": "borg",
+      "name": "Borg",
+      "what": "the maker: quarry tubs and carts first, then lorries for the stone, then pickups",
+      "since": 1908,
+      "blocks": []
+    }
+  ],
+  "_models": "What Borg makes that is in the game. A Borg maker's plate on the quarry's old tubs is a later item (NOW.md, item 378).",
+  "models": [
+    {"name": "Borg 220", "vehicle": "base:borg_220", "since": 2019, "what": "the full-size pickup: extended cab, short bed, four-wheel drive"}
+  ]
+}
