@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 293: Check Iteration 514 (2026-12-09 05: 36): a far stand-in car kept in sight inside the ring is handed ... · the files its item names · since 2026-12-09 05:37
 
 - PC · item 344: the watcher starts again by itself after a restart · tools/, CONTRIBUTING.md, the PC's settings · since 2026-12-09 05:46
 
@@ -91,7 +90,6 @@ about to rebuild the map"):
 
 
 
-293. [vera] **Check Iteration 514 (2026-12-09 05: 36): a far stand-in car kept in sight inside the ring is handed over ...** (pushed 05:36, 33182f5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 33182f5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 294. [bea] **A testers' debug menu, part two: helpers for playing a test** (walaby, 2026-12-08, sent the words of a video on the testing tools a PS2-era crime game's makers left in it; we take the ideas, nothing of theirs, and name no game in any file.) In the same menu: **freeze and step** one frame at a time, and slow motion (check the physics stays sane: the video shows bodies flung when slow motion starts mid-move); **god mode**; **traffic off and on**; **spawn a vehicle** of any kind in data, in front of you; **weather and the hour**, set or sped up; **save this place with a note** to a file in the play log (beside "Mark this moment"), so a tester's list of places goes to the play intake and a builder can go straight to each. A check per helper that it does what it says and is off with the cheats switch off; what a guest sees (the host decides: a guest's debug asks the host).
 
