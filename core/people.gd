@@ -60,6 +60,7 @@ static var jobs: Array = []
 static var evenings: Array = []
 static var manners: Dictionary = {}        # name -> the manner's data (manners.json)
 static var bumps: Dictionary = {}          # walking into people: bumps.json "bumps" (core/npc.gd; a later mod's keys replace base's)
+static var moods: Dictionary = {}          # mood and bad days: moods.json "moods" (core/mood.gd; see its "about" for how a mod's file folds in)
 static var manners_ignored := false        # tests only (tools/hours.gd --hours=drunk --hours-nomanner): nobody in a manner, the break
 static var near_ignored := false           # tests only (tools/town_day.gd --townday-break=far): "only_near" ignored, the break
 static var placeless_ignored := false     # tests only (tools/megacorp.gd --megacorp-break=placeless): a job with no block on the map is given anyway, the break
@@ -91,6 +92,7 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	evenings = []
 	manners = {}
 	bumps = {}
+	moods = {}
 	reach = 6
 	var by_name: Dictionary = {}
 	var evening_by_name: Dictionary = {}
@@ -111,6 +113,8 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 					jobs.append(job)
 		if file.get("bumps") is Dictionary:
 			bumps.merge(file["bumps"], true)
+		if file.get("moods") is Dictionary:
+			_fold_moods(file["moods"])
 		var m: Variant = file.get("manners", {})
 		if m is Dictionary:
 			for mname in m:
@@ -189,6 +193,22 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 
 
 ## A block's own number: every block of a map of up to 200 by 200 has a different one.
+## A mods' "moods" folded into what is there: a key holding an object ("thoughts", "start", ...)
+## has its keys replaced one by one; "breaks" are added to, tier by tier; anything else replaces.
+static func _fold_moods(m: Dictionary) -> void:
+	for key in m:
+		if key == "breaks" and m[key] is Dictionary:
+			var have: Dictionary = moods.get("breaks", {})
+			for tier in m[key]:
+				if m[key][tier] is Array:
+					have[tier] = (have.get(tier, []) as Array) + (m[key][tier] as Array)
+			moods["breaks"] = have
+		elif m[key] is Dictionary and moods.get(key) is Dictionary:
+			(moods[key] as Dictionary).merge(m[key], true)
+		else:
+			moods[key] = m[key].duplicate(true) if (m[key] is Dictionary or m[key] is Array) else m[key]
+
+
 static func cell_number(cell: Vector2i) -> int:
 	return (cell.x + 100) * 1000 + (cell.y + 100)
 

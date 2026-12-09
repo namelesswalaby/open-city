@@ -58185,6 +58185,128 @@ ray ran out of tries inside the shelter and reported nothing drawn.
 
 **Backlog**: unchanged.
 
+## Iteration 505 (2026-12-08 23:22): bad days: people carry a mood, and past their line they sulk, wander off, fight each other, smash a car or set one alight; a hot-tempered officer can go rogue (item 318, its first part)
+
+*Written by Claudia, on the Mac (Bea).*
+
+walaby, 2026-12-08: "npcs can basically have bad days where a combination of several stats being low or
+negative implications of certain events can trigger a manic break where they will run around killing
+people or setting things on fire for example ... we could potentially having NPCs starting fights with
+each other or even stealing cars and creating police chases"; and of item 317's officer: "oh, so some
+officers can go rogue? thats an interesting mechanic". This is the first part of item 318: mood, the
+break line and its tiers, six breaks, a person going after a person, regard per player, and the rogue
+officer. Car theft and its chase are **not** in it (below).
+
+### What changed
+
+- **`core/mood.gd`** (new) and **`mods/base/people/moods.json`** (new; its `about` says every key).
+  The colony sim's shape, studied and rebuilt in our own data:
+  - **Mood is a base plus dated thoughts.** Each event a person meets is a thought with a value, how
+    long it lasts and how many may stack: `heard_shot` -6 for 2 min (3), `saw_fight`, `saw_harm` -16
+    (a killing or a running-down in sight), `knocked_down`, `shoved` (walked into), `hurt`,
+    `friend_hurt` (their household or party, within 12 m), `rain` (out in it, no umbrella, no
+    doorway), `small_hours`, and `after` (+45 for 5 min, the steam let off, so one bad day does not
+    chain). A bad thought is weighed as it is felt: temper makes it worse, nerve shrugs it off (with
+    the base figures, the same events weigh 2.4 times as much on nerve 0.1 / temper 0.9 as on 0.5 /
+    0.5, and a tenth as much on nerve 1.0 / temper 0.1). The mood shown moves toward the sum 4 points a
+    second rather than jumping.
+  - **Only near a player.** A person keeps a mood only while a player is within 60 m; out of sight
+    nothing is worked out, and a thought that ran out meanwhile is simply gone at the next look.
+  - **The break line and its tiers**: the line runs from 22 (nerve 0) to 70 (nerve 1), less 14 for a
+    hot temper; minor at the line, major at 1.6 times it, extreme at 2.4; each tier has a mean time
+    between breaks (180, 90, 45 s), rolled at each look (every 2 s, staggered), never while frightened,
+    angry or down.
+  - **Breaks by tier, by weight, by traits and kind**: minor: `sulk`, `cry`, `wander` (off their way),
+    `run_off`; major: `fight` (the nearest person), `smash` (a car, five blows), `run_off`, `cry`;
+    extreme: `berserk` (fight whoever is nearest, one after another), `set_alight` (a car),
+    `smash`. A row's weight grows with temper or with timidity as it says; `kinds`/`not_kinds` keep
+    officers out of fist fights. **A mod adds a break, a thought or a tier with a file of the same
+    form**: thoughts fold in key by key, breaks are added tier by tier (`core/people.gd`
+    `_fold_moods`).
+  - **A person comes into the street with a mood already made**: a spread drawn from their number
+    (-22 to +12), their kind's and manner's `mood`, the small hours, the rain, and -5 for each shot
+    fired within 150 m of where they appear in the last 15 minutes (at most four).
+- **`core/npc.gd`**: the events above call `Mood.feel` where they already happen (`hear_shot`,
+  `see_fight`, `see_harm`, `hurt`, being run down, `_bump_down`, `_nudge`); a look every 2 s; and
+  `start_break` / `_break_step` / `end_break` run the break. **A person can go after a person**: a
+  fight break walks up (the last steps at a walk: at a run the first try knocked the other flat, and
+  the whole street took it for harm and fled) and throws bare-handed blows at them, and the one hit
+  (`struck_by_person`) hits back with temper 0.55 or more, or runs; people near see it as any fight
+  (they watch; nobody calls the police about a fight with no player in it). `breaking` and the one
+  shared **`pose`** (`sulk`, `cry`) are sent to guests; how a pose looks is the PC's (no figure takes
+  one yet).
+- **Regard**, one number per player a person carries while they live (`regard`): -15 for each blow
+  or running-down by that player, -5 for being knocked down by them on foot. **The rogue officer is the
+  same rule, not police code**: when the force stands down (`calm()`, as `mods/base/scripts/police.gd`
+  calls it), an officer of temper 0.7 or more whose regard for that player is at -30 or lower keeps
+  after them for 60 s, with their fists only (never a gun), and is not called off a second time; the
+  police script leaves a rogue on the street instead of putting them back in the car (two lines, the
+  only edit outside the people's files).
+- **`tools/mood.gd`**, two checks in `tools/sweep.json`: `mood` (made faults `deaf`, `nerve`, `loyal`)
+  and `mood_guest` (made fault `unshared`).
+
+### Verified
+
+- **The load check**: 389 `DUMP` lines, exit 0 (`LOAD: PASS`), after the last script change.
+- **`mood`: PASS** (17 lines): at mood 0 nobody breaks; the same events (three shots heard and three
+  killings seen through the real `hear_shot` and `see_harm`, then knocked down twice and hurt three
+  times) took nerve 0.1 / temper 0.9 to mood -48 against a line of 16, and it broke within 11.5 s
+  (`smash` on one run, `set_alight` on another), while nerve 1.0 / temper 0.1 sat at -12 against a
+  line of 81 and did not; a person 200 m from any player felt nothing; a sulk stood still with its pose
+  and on ending moved its mood's sum from -6 to +39; a fight break went for the nearest person and hit
+  them, who hit back, while a bystander stood and watched; a smash hit a car four times (300 to 276); a
+  set_alight set a car burning in 6 to 7 s and the arsonist ran; a mod's break and thought folded in
+  and were drawn; the officers below. **The cost**: a look is 15 to 16 microseconds, so 300 people's
+  looks are **0.04 ms a frame**, inside the design's 0.3 ms.
+- **It can fail**: `--break=mood` (`deaf` and `nerve` and `loyal` at once) FAILED (the timid one never
+  broke); `--mood-break=nerve` alone FAILED on the steady one breaking (-64 against a line of 60);
+  `--mood-break=loyal` alone FAILED on both rogue lines.
+- **The rogue**: two officers each hurt three times by the host's player (regard -45 for both), sent
+  after the player and then stood down: temper 0.9 stayed after them (rogue, 60 s, hands only), temper
+  0.2 stood down.
+- **`mood_guest`: PASS**: the guest saw the sulk's break and pose, both fighters in their fight with 14
+  blows thrown, the car burning, and every break over afterwards. `--break=mood_guest` FAILED: the guest
+  saw no sulk and no fighters.
+- **What the change could have touched**: `bumps`, `crowd_fight`, `temper`, `police` and
+  `metropolice` PASS. **`crowd_cap` FAILS, and did before this change**: the sweep of Iteration 492
+  had it red at 16.7 ms of processor a frame against its 10 ms budget. Run alone here it gave 18.4 ms
+  with this change and **18.7 ms with `core/npc.gd` put back as it was**, so the mood adds nothing
+  measurable; the red is the crowd's own and older. (A sweep was running on this machine at the
+  time, so both figures are high.)
+
+### Not verified, and what is short against the bar
+
+- **Car theft and its chase are not built.** A break that steals a car needs a person able to drive a
+  car off (traffic's autopilot is not given to one who has just got in) and the police able to chase
+  somebody who is not a player (`mods/base/scripts/police.gd` keys everything by a player's peer id:
+  item 303's job). Until then no break steals a car, so the item's check "a break's car theft brings a
+  chase" is owed.
+- **A shop window is not smashed**: there are no breakable windows on a building to smash, so `smash`
+  takes it out on a parked car. A bin is not set alight either (bins do not burn); `set_alight` is a car.
+- **Regard is the person's own, not the cast's.** It lives on the body and is gone when they are
+  cleared away; the cast's `grudge` (`mods/base/scripts/people.gd`) is still separate, and the two are
+  not yet one number. Two people's regard for each other (a fight between two people who know each
+  other) is not built: a fight break picks the nearest.
+- **A trait's own break** (the firebug who sets a fire on a good day), kinds with their own breaks and
+  the "crash seen" thought (no event tells people a crash happened) are not built.
+- **No pose is shown**: a sulk and a cry stand still; how they look is the PC's (one shared `pose`).
+- **A rogue officer is checked through `calm()` only**, not through a whole police chase that ends;
+  after their 60 s they walk about where they are, and are not cleared away by the police script.
+- No play by hand: nobody has watched a bad day happen in the street, and the tiers' times (minor
+  every 3 min for somebody below the line) are a first guess for a session of play.
+- **Against the bar**: the PS2-era crime sandbox's people never had a mood and never broke; they fought
+  each other in scripted gang fights. Here a person on the street can lose it in front of a player
+  and pick a fight, smash a car or burn one, and a hot officer can hold a grudge past the end of a
+  chase: past the bar there. Short of it: nobody steals a car on a bad day yet, so the police chase of a
+  stranger the bar's streets had is still missing.
+
+### Backlog
+
+- Line 26 (the people, deeper): mood, breaks, a person after a person, regard and the rogue officer are
+  in (item 318, part 1). Next for item 318: a break that steals a car, once item 303 lets the police
+  chase somebody who is not a player; regard folded into the cast's grudge, and two people's regard
+  for each other; a trait's own break; the pose drawn (the PC).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -59435,7 +59557,9 @@ its items are done when a block reaches them, or when a test fails.
     one offer at a time, walking into things, verbs from the record, anchored things come loose, what a
     shot does by material, the hydrant's jet, the budget's check, seats in scenes and trains, things to
     pick up, lamp posts; fire on things needs a design first.
-26. **The people, deeper** (Iteration 455, `docs/people.md`): a gun pointed is answered (the reactions
+26. **The people, deeper** (Iteration 455, `docs/people.md`; mood, bad days, a person after a person,
+    regard and the rogue officer in since Iteration 505; next a break that steals a car, with item
+    303): a gun pointed is answered (the reactions
     table and the shared pose), a person can go after a person, people walk out together; then the
     design's jobs 4 to 15 in its order: a friend hurt, a body in the street, errands (shops, standing
     about, carrying), barks, crossing, the old answers onto the table, a driver at gunpoint, regard

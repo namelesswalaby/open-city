@@ -1,0 +1,64 @@
+{
+  "about": "Mood and bad days (item 318; core/mood.gd, core/npc.gd _break_step; tools/mood.gd). A person's mood is 'base' plus the sum of the thoughts they are having; it moves toward that sum 'follow' points a second, and is kept only while a player is within 'near' metres (out of sight nothing is worked out). A thought: 'value' (a bad one is below 0), 'secs' it lasts, 'stack' how many of the same may run at once (the newest replaces the oldest); a bad one is weighed by traits as it is felt: times 1 + 'weigh'.temper x (temper - 0.5) x 2, and times 1 - 'weigh'.nerve x (nerve - 0.5) x 2 (a thought may carry its own 'temper' and 'nerve'). The events that give thoughts: heard_shot, saw_fight, saw_harm (somebody killed or run down in sight), knocked_down, shoved (walked into and stepped aside), hurt, friend_hurt (their household or party, within 'friends_within' m), rain (out in it with no umbrella or doorway, 'rain_from' and up), small_hours (between 'small_hours'), and after (a break done: the steam let off). A person's break 'line' runs from line[0] (nerve 0) to line[1] (nerve 1), plus 'line_temper' x (temper - 0.5) x 2. A mood at or below minus the line times a tier's 'at' is in that tier; every 'look_every' seconds somebody in a tier breaks with the chance look_every / the tier's 'every' (its mean seconds between breaks). The break is drawn from the tier's list in 'breaks': its 'weight', plus 'temper' x their temper, plus 'nerve' x (1 - their nerve); 'kinds' keeps a row to those kinds, 'not_kinds' leaves them out, 'fighter': true asks for one who hits back. What each 'do' is: sulk (stands where they are, pose 'sulk'), cry (stands, pose 'cry'), wander (walks off their way, one way, at a walk), run_off (runs off as from a fright), fight (goes for the nearest person on their feet within 'reach' m with bare hands; the one hit hits back with temper of 'struck'.hits_back_from or more, or runs), berserk (fights whoever is nearest, one after another), smash (walks to the nearest car within 'reach' and hits it 'strikes' times, 'damage' a blow), set_alight (walks to the nearest car within 'reach' that can burn and sets it alight). Each lasts 'secs' ([low, high] for a range) at most. 'regard': how much each deed a player does to a person moves what that person thinks of that player (kept while they live). 'rogue': an officer of one of 'kinds', with temper of 'temper_from' or more, whose regard for a player is at 'regard_below' or lower, keeps after that player with their fists for 'secs' when the force stands down (a rogue officer, on purpose). A person's mood when they come into the street ('start'): 'spread' drawn from their number, plus their kind's 'mood' and their manner's 'mood' (manners.json), plus 'small_hours_mood' in the small hours, 'rain_mood' in rain, and 'street_shot' for every shot fired within 'street_within' m of where they appear in the last 'street_secs' s (at most 'street_most'). A mod adds a thought, a tier or a break with a file of the same form: a later file's 'thoughts', 'start', 'weigh', 'struck' keys replace base's one by one, its 'tiers' replace base's, and its 'breaks' are added to base's tier by tier.",
+  "moods": {
+    "base": 0,
+    "near": 60,
+    "follow": 4,
+    "look_every": 2.0,
+    "line": [22, 70],
+    "line_temper": -14,
+    "weigh": { "temper": 0.6, "nerve": 0.8 },
+    "friends_within": 12,
+    "reach": 25,
+    "start": {
+      "spread": [-22, 12],
+      "small_hours": [0, 5],
+      "small_hours_mood": -6,
+      "rain_from": 0.3,
+      "rain_mood": -4,
+      "street_within": 150,
+      "street_secs": 900,
+      "street_shot": -5,
+      "street_most": 4
+    },
+    "thoughts": {
+      "heard_shot": { "value": -6, "secs": 120, "stack": 3 },
+      "saw_fight": { "value": -4, "secs": 90, "stack": 2 },
+      "saw_harm": { "value": -16, "secs": 300, "stack": 3 },
+      "knocked_down": { "value": -12, "secs": 180, "stack": 2 },
+      "shoved": { "value": -3, "secs": 60, "stack": 3 },
+      "hurt": { "value": -10, "secs": 180, "stack": 3 },
+      "friend_hurt": { "value": -12, "secs": 240, "stack": 2 },
+      "rain": { "value": -4, "secs": 20, "stack": 1 },
+      "small_hours": { "value": -5, "secs": 20, "stack": 1 },
+      "after": { "value": 45, "secs": 300, "stack": 1 }
+    },
+    "tiers": [
+      { "name": "minor", "at": 1.0, "every": 180 },
+      { "name": "major", "at": 1.6, "every": 90 },
+      { "name": "extreme", "at": 2.4, "every": 45 }
+    ],
+    "struck": { "hits_back_from": 0.55 },
+    "regard": { "hurt": -15, "knocked_down": -15, "bumped": -5 },
+    "rogue": { "kinds": ["base:officer", "base:armed_officer"], "temper_from": 0.7, "regard_below": -30, "secs": 60 },
+    "breaks": {
+      "minor": [
+        { "do": "sulk", "weight": 3, "secs": [15, 30] },
+        { "do": "cry", "weight": 1, "nerve": 2, "secs": [15, 30] },
+        { "do": "wander", "weight": 2, "secs": [20, 40] },
+        { "do": "run_off", "weight": 0.5, "nerve": 1.5, "secs": [8, 12] }
+      ],
+      "major": [
+        { "do": "fight", "weight": 1, "temper": 4, "secs": 20, "not_kinds": ["base:officer", "base:armed_officer"] },
+        { "do": "smash", "weight": 1, "temper": 2, "secs": 20, "strikes": 5, "damage": 12 },
+        { "do": "run_off", "weight": 0.5, "nerve": 2, "secs": [10, 15] },
+        { "do": "cry", "weight": 0.5, "nerve": 2, "secs": [20, 40] }
+      ],
+      "extreme": [
+        { "do": "berserk", "weight": 1, "temper": 3, "secs": 30, "not_kinds": ["base:officer", "base:armed_officer"] },
+        { "do": "set_alight", "weight": 1.5, "secs": 25 },
+        { "do": "smash", "weight": 1, "temper": 1, "secs": 25, "strikes": 8, "damage": 12 }
+      ]
+    }
+  }
+}

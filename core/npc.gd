@@ -160,6 +160,29 @@ const Aboard := preload("res://core/aboard.gd")
 const People := preload("res://core/people.gd")
 const Weather := preload("res://core/weather.gd")
 const Umbrella := preload("res://core/umbrella.gd")
+const Mood := preload("res://core/mood.gd")
+
+# Mood and bad days (item 318; core/mood.gd; mods/base/people/moods.json). Host only, but for
+# `breaking` and `pose`, which are shared so that a guest sees the same break.
+var mood := 0.0                  # host: the mood shown (below 0 is bad); moves toward mood_base + the thoughts
+var mood_base := 0.0             # host: the mood they came into the street with (Mood.start)
+var mood_on := false             # host: a player is near, so their mood is kept
+var _thoughts: Array = []        # host: [name, value, until (s)]
+var felt := 0                    # host: thoughts felt (for the checks)
+var breaking := ""               # the break they are in ("" for none: a "do" of moods.json). Set by the host, shared with everyone.
+var pose := ""                   # one shared pose for a look the figure is asked to take ("sulk", "cry"; "" for none). Set by the host, shared with everyone.
+var breaks := 0                  # host: breaks begun (for the checks)
+var break_log: Array = []        # host: the "do" of each break begun (for the checks)
+var _brk: Dictionary = {}
+var _brk_left := 0.0
+var _brk_target: Node3D = null
+var _brk_hits := 0
+var _brk_dir := Vector3.ZERO
+var _brk_near := 0.0
+var _mood_look := 0.0
+var regard: Dictionary = {}      # host: player's peer id -> what this person thinks of them (below 0 against; moods.json "regard")
+var rogue := false               # host: an officer after a player the force has stood down from (Mood.goes_rogue)
+static var breaks_unshared := OS.get_cmdline_user_args().has("--mood-break=unshared")      # tools/mood.gd =guest must FAIL with it: a guest never sees a break
 
 ## The weather on foot (Ada's design, Iteration 287, Part 8; WS5). A kind whose data file has
 ## "in_rain" minds it, if they walk a pavement (a path of two points or more) and have no manner
@@ -316,6 +339,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	_sit_look = float(Figure.number_for(pick, "sit look") % 100) / 50.0      # (not all on the same step)
 	draws_at = float(def.get("draws_at", 2.0))
 	_crowd = def.get("crowd", {}) if def.get("crowd") is Dictionary else {}
+	mood_base = Mood.start(self, def, at)
+	mood = mood_base
+	_mood_look = float(Figure.number_for(pick, "mood look") % 100) / 50.0      # (not all on the same step)
 	anger_time *= 0.5 + temper
 	strike_every *= 1.25 - 0.5 * temper
 	var gun_kind := str(Mods.data("weapons").get(fights_with, {}).get("kind", "melee")) if fights_with != "" else "melee"
@@ -397,7 +423,7 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"]
+	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"] + ([] if breaks_unshared else [".:breaking", ".:pose"])
 
 
 func can_pick_up() -> bool:
@@ -745,6 +771,20 @@ func calm() -> void:
 	# (item 317: also one whose anger has run out while still marked as after someone, so nothing set on
 	# a player is left steering them)
 	if angry > 0.0 or foe != 0 or relentless or _came_over:
+		if foe != 0 and not rogue and Mood.goes_rogue(self, foe):
+			# (item 318: a hot-tempered officer whose regard for this player has hit bottom keeps after
+			# them when the force stands down: on purpose, with their fists, never a gun)
+			rogue = true
+			angry = float(Mood.conf().get("rogue", {}).get("secs", 60.0))
+			relentless = true
+			hold_fire = false
+			_came_over = false
+			_bump_mode = "fists"
+			Hooks.emit("npc_rogue", {"entity": self, "at": foe})
+			return
+		if rogue and angry > 0.0:
+			return                           # (a rogue is not called off: their anger runs out by itself)
+		rogue = false
 		_calm()
 
 
@@ -844,6 +884,9 @@ func _physics_process(delta: float) -> void:
 				if v.driver_id != 0 and v.global_position.distance_to(global_position) < 5.0:
 					by = v.driver_id
 		Hooks.emit("npc_knocked", {"entity": self, "by": by})
+		Mood.feel(self, "knocked_down")
+		if by != 0:
+			Mood.regard_by(self, by, "knocked_down")
 		_run_down(by)
 		_alarm()
 		return
@@ -857,6 +900,16 @@ func _physics_process(delta: float) -> void:
 		var aside := float(_bumps().get("aside_speed", 2.2))
 		linear_velocity = Vector3(_aside_dir.x * aside, linear_velocity.y, _aside_dir.z * aside)
 		walked += flat.length() * delta
+		return
+
+	_mood_look -= delta              # their mood, now and then, and perhaps a bad day (item 318)
+	if _mood_look <= 0.0:
+		var every := float(Mood.conf().get("look_every", 2.0))
+		_mood_look = every
+		var row := Mood.look(self, every)
+		if not row.is_empty():
+			start_break(row)
+	if breaking != "" and _break_step(delta, flat):
 		return
 
 	if scared > 0.0:               # run straight away from the danger
@@ -1305,6 +1358,10 @@ func hear_shot(from: Vector3, radius: float, by: int = 0, missed_by: float = 0.0
 		return
 	_why = "shot"
 	var away := global_position.distance_to(from)
+	if by != 0:
+		Mood.note_shot(from)
+	if away <= radius:
+		Mood.feel(self, "heard_shot")
 	if carries != "" and by != 0 and temper >= draws_at and angry <= 0.0 and knocked <= 0.0 and not legless and away <= radius * 0.6 and bool(Rules.get_value("base:fight_back", true)):
 		Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "shots"})
 		angry = anger_time
@@ -1359,6 +1416,8 @@ func see_fight(at: Vector3, by: int, loud: bool, tells: bool = true) -> void:
 		return
 	if _why != "shot" or not loud:
 		_why = "fight"
+	if not loud:
+		Mood.feel(self, "saw_fight")
 	if not loud:
 		if fighter and by != 0 and temper >= float(_crowd.get("joins_temper", 2.0)) and bool(Rules.get_value("base:fight_back", true)):
 			Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "joined"})
@@ -1418,6 +1477,7 @@ func see_harm(at: Vector3) -> void:
 	_why = "harm"
 	if global_position.distance_to(at) > sees_harm * (1.5 - nerve):
 		return
+	Mood.feel(self, "saw_harm")
 	if scared <= 0.0:
 		Hooks.emit("npc_scared", {"entity": self, "from": at})
 	scared = maxf(scared, randf_range(5.0, 8.0) * (1.5 - nerve))
@@ -1543,6 +1603,11 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		if by_hand and multiplayer.is_server():
 			_alarm()                 # (floored by a blow: a gun is heard instead, hear_shot)
 	Hooks.emit("npc_hurt", {"entity": self, "by": by, "amount": amount})
+	if multiplayer.is_server():
+		Mood.feel(self, "hurt")
+		_friends_feel()
+		if by != 0:
+			Mood.regard_by(self, by, "hurt")
 	if by_hand and by != 0 and multiplayer.is_server() and not crowd_blind:
 		_crowd_alarm(by)
 	if health <= 0.0 or fatal:
@@ -1653,6 +1718,7 @@ func _provoked(by: int, info: Dictionary) -> void:
 
 func _calm() -> void:
 	angry = 0.0
+	rogue = false
 	foe = 0
 	_bump_mode = ""
 	if _came_over:
@@ -1722,7 +1788,9 @@ func _bump_down(p: Node3D) -> void:
 	_upright(false)
 	knocked = float(_bumps().get("down_secs", 2.5))
 	_bump_by = p.peer_id
+	Mood.regard_by(self, p.peer_id, "bumped")
 	bumped_down += 1
+	Mood.feel(self, "knocked_down")
 	_aside_left = 0.0
 	sleeping = false
 	# Thrown off the runner's line, to their own side of it, so the runner is not stopped dead by the
@@ -1746,6 +1814,7 @@ func _nudge(by: Node3D, flat: Vector3, pace: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _nudge_said > 1.0:
 		Hooks.emit("npc_nudged", {"entity": self, "by": by.peer_id})
+		Mood.feel(self, "shoved")
 	_nudge_said = now
 	if angry > 0.0 or scared > 0.0:
 		var keep := flat.normalized() * pace
@@ -2154,3 +2223,244 @@ func _upright(on: bool) -> void:
 	if physics_material_override:
 		physics_material_override.friction = 0.0 if on else lying_friction
 	angular_damp = 0.0 if on else 2.5
+
+
+# --- Mood and bad days (item 318; core/mood.gd; mods/base/people/moods.json) --------------------
+
+## A bad day begins: `row` is a break of moods.json ("do", "secs", ...). `at` gives the one a
+## fight is with (somebody who hit them: struck_by_person). Host only.
+func start_break(row: Dictionary, at: Node3D = null) -> void:
+	if dead or legless or aboard != "" or holder != 0 or knocked > 0.0:
+		return
+	if seat != "":
+		stand_up("break")
+	_brk = row
+	breaking = str(row.get("do", ""))
+	_brk_left = _span(row.get("secs", 20.0), randf())
+	_brk_target = at
+	_brk_hits = 0
+	_brk_near = 0.0
+	var a := randf() * TAU
+	_brk_dir = Vector3(cos(a), 0.0, sin(a))
+	pose = breaking if breaking == "sulk" or breaking == "cry" else ""
+	watching = 0.0
+	sleeping = false
+	breaks += 1
+	break_log.append(breaking)
+	if breaking == "fight" or breaking == "berserk":
+		guard = true
+	Hooks.emit("npc_break", {"entity": self, "do": breaking, "tier": str(row.get("tier", "")), "at": at})
+
+
+## The break is over: the steam let off (the "after" thought), and back to their way.
+func end_break() -> void:
+	if breaking == "":
+		return
+	Hooks.emit("npc_break_done", {"entity": self, "do": breaking})
+	breaking = ""
+	pose = ""
+	guard = false
+	_brk = {}
+	_brk_target = null
+	Mood.feel(self, "after")
+	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+	_rejoin()
+
+
+## One step of the break (host). False once it is over, so the rest of the step goes on.
+func _break_step(delta: float, flat: Vector3) -> bool:
+	_brk_left -= delta
+	if _brk_left <= 0.0 or scared > 0.0 or angry > 0.0 or legless:
+		end_break()
+		return false
+	match breaking:
+		"sulk", "cry":
+			linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+			_stuck = 0.0
+		"wander", "run_off":
+			var pace := run_speed if breaking == "run_off" else walk_pace()
+			_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
+			if _stuck > 0.6:
+				_brk_dir = _brk_dir.rotated(Vector3.UP, PI * 0.5)
+				_stuck = 0.0
+			var way := _keep_off(_round_heavy(_brk_dir), pace, false)
+			linear_velocity = Vector3(way.x * pace, linear_velocity.y, way.z * pace)
+			angular_velocity.y = wrapf(atan2(way.x, way.z) - rotation.y, -PI, PI) * 6.0
+			walked += flat.length() * delta
+		"fight", "berserk":
+			return _brawl_step(delta, flat)
+		"smash", "set_alight":
+			return _car_step(delta, flat)
+		_:
+			end_break()                    # (a "do" this game does not know: a mod's, with no script for it)
+			return false
+	return true
+
+
+## Walking or running to `to` (flat); true when within `near` metres of it.
+func _go_to(to: Vector3, near: float, pace: float, flat: Vector3, delta: float) -> bool:
+	var d := to - global_position
+	d.y = 0.0
+	if d.length() <= near:
+		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+		if d.length() > 0.05:
+			angular_velocity.y = wrapf(atan2(d.x, d.z) - rotation.y, -PI, PI) * 8.0
+		_stuck = 0.0
+		return true
+	var way := d.normalized()
+	if d.length() < near + 2.5:
+		pace = minf(pace, walk_speed)      # (the last steps at a walk: a run into somebody knocks them flat, and the street takes it for harm)
+	_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
+	if _stuck > 0.4:
+		way = (way + way.cross(Vector3.UP) * 1.5).normalized()
+	way = _round_heavy(way)
+	linear_velocity = Vector3(way.x * pace, linear_velocity.y, way.z * pace)
+	angular_velocity.y = wrapf(atan2(way.x, way.z) - rotation.y, -PI, PI) * 8.0
+	walked += flat.length() * delta
+	return false
+
+
+## The nearest other person on their feet within the data's "reach", or null.
+func _nearest_person() -> Node3D:
+	var reach := float(Mood.conf().get("reach", 25.0))
+	var best: Node3D = null
+	var best_d := reach * reach
+	for other in get_tree().get_nodes_in_group("npcs"):
+		if other == self or other.dead or other.legless or other.knocked > 0.0 or other.aboard != "" or other.holder != 0:
+			continue
+		var d: float = other.global_position.distance_squared_to(global_position)
+		if d < best_d:
+			best_d = d
+			best = other
+	return best
+
+
+## A fist fight with another person (no player in it): the person's own "who", not a peer id.
+func _brawl_step(delta: float, flat: Vector3) -> bool:
+	var t := _brk_target
+	if t == null or not is_instance_valid(t) or t.dead or t.legless or (breaking == "berserk" and t.knocked > 0.0):
+		t = _nearest_person() if (breaking == "berserk" or _brk_hits == 0) else null
+		_brk_target = t
+		if t == null:
+			end_break()
+			return false
+	if t.knocked > 0.0:                    # down: stood over, not kicked
+		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+		return true
+	if _stun > 0.0:
+		_stun -= delta
+		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+		return true
+	if not _go_to(t.global_position, 1.3, run_speed, flat, delta):
+		return true
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _next_strike or absf(t.global_position.y - global_position.y) > 2.0:
+		return true
+	_next_strike = now + strike_every
+	_last_strike = now
+	strikes += 1
+	var combat = get_tree().current_scene.combat
+	var hits: int = combat.shoot(combat.bare, global_position + Vector3.UP * 0.4, t.global_position + Vector3.UP * 0.3, 0, [get_rid()])
+	Hooks.emit("npc_struck", {"entity": self, "at": 0, "who": t, "hits": hits})
+	if hits > 0:
+		_brk_hits += 1
+		if is_instance_valid(t) and not t.dead:
+			t.struck_by_person(self)
+	return true
+
+
+## Hit by another person in their bad day (host): with temper enough they hit back (a fight of
+## their own, with that one), else they run from them. The crowd sees it as any fight.
+func struck_by_person(by_who: Node3D) -> void:
+	if dead or not multiplayer.is_server():
+		return
+	if breaking == "" and knocked <= 0.0 and not legless:
+		if temper >= float(Mood.conf().get("struck", {}).get("hits_back_from", 0.55)) and bool(Rules.get_value("base:fight_back", true)):
+			start_break({"do": "fight", "secs": 15.0, "tier": "answer"}, by_who)
+		elif flees:
+			scared = randf_range(5.0, 8.0) * (1.5 - nerve)
+			_danger = by_who.global_position
+			_haven = null
+			reaction = "fled"
+	if not crowd_blind:
+		for other in get_tree().get_nodes_in_group("npcs"):
+			if other != self and other != by_who and not other.dead and other.global_position.distance_to(global_position) <= float(other._crowd.get("sees_blow", 0.0)):
+				other.see_fight(global_position, 0, false)
+
+
+## The nearest car nobody is in, not wrecked, within the data's "reach" (and able to burn, for a fire).
+func _nearest_car(burning: bool) -> Node3D:
+	var reach := float(Mood.conf().get("reach", 25.0))
+	var best: Node3D = null
+	var best_d := reach * reach
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v.driver_id != 0 or v.wrecked or v.fire != 0 or v.get("autopilot") or (burning and not v.burns):
+			continue
+		var d: float = v.global_position.distance_squared_to(global_position)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
+
+
+## Smashing a car, or setting one alight (host).
+func _car_step(delta: float, flat: Vector3) -> bool:
+	var fire := breaking == "set_alight"
+	var v := _brk_target
+	if v == null or not is_instance_valid(v) or v.wrecked or v.driver_id != 0:
+		if _brk_hits > 0:
+			end_break()
+			return false
+		v = _nearest_car(fire)
+		_brk_target = v
+		if v == null:
+			end_break()
+			return false
+	if not _go_to(v.global_position, 2.6, walk_pace() * 1.5, flat, delta):
+		return true
+	var now := Time.get_ticks_msec() / 1000.0
+	if fire:
+		_brk_near += delta
+		if _brk_near < 1.5:                # (a moment crouched at it)
+			return true
+		v.health = minf(v.health, 0.5)
+		v.hurt(1.0, 0, {"arson": true})
+		_brk_hits = 1
+		Hooks.emit("npc_arson", {"entity": self, "vehicle": v})
+		end_break()
+		scared = 6.0                       # (and away from it)
+		_danger = v.global_position
+		_haven = null
+		return false
+	if now < _next_strike:
+		return true
+	_next_strike = now + strike_every
+	strikes += 1
+	_brk_hits += 1
+	v.hurt(float(_brk.get("damage", 12.0)), 0, {"at": global_position.lerp(v.global_position, 0.6) + Vector3.UP * 0.3})
+	Hooks.emit("npc_smash", {"entity": self, "vehicle": v})
+	if _brk_hits >= int(_brk.get("strikes", 5)):
+		end_break()
+		return false
+	return true
+
+
+## Hurt: their friends within the data's "friends_within" who see it feel it (the same party, or
+## the same household).
+func _friends_feel() -> void:
+	var within := float(Mood.conf().get("friends_within", 0.0))
+	if within <= 0.0:
+		return
+	var mine: Dictionary = {}
+	for other in get_tree().get_nodes_in_group("npcs"):
+		if other == self or other.dead or not other.mood_on or other.global_position.distance_to(global_position) > within:
+			continue
+		var friends: bool = party != "" and other.party == party
+		if not friends and person != 0 and other.person != 0:
+			if mine.is_empty():
+				mine = People.describe(person)
+			if int(mine.get("household", -1)) >= 0:
+				var theirs: Dictionary = People.describe(other.person)
+				friends = int(theirs.get("household", -2)) == int(mine["household"]) and theirs.get("home") == mine.get("home")
+		if friends:
+			Mood.feel(other, "friend_hurt")

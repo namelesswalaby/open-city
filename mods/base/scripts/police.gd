@@ -631,6 +631,8 @@ func _manage_units(main: Node, strength: float) -> void:
 				o.calm()
 			if u["idle"] >= 2.0:
 				for o in u["crew"]:
+					if o.get("rogue"):
+						continue                 # (item 318: a rogue officer stays on the street, after their player)
 					if car_ok and o.global_position.distance_to(car.global_position) < 12.0:
 						o.queue_free()
 					else:
