@@ -59345,6 +59345,91 @@ Judged here:
 
 **Backlog:** item 324 done. Next for the bank, in my lane: dress the hall (panelled back wall, lit glass, a lowerable shutter leaf, varied lit windows). In the Mac's: item 325 drives the nodes (the time lock on `VaultDoor`, the tills, the cash, the van into `VanBay`, the cash machines as offers), and items 318 and 319 people the hall.
 
+## Iteration 512 (2026-12-09 04:28): people at the kerb cross when the cars have stopped for them, and people who ran come back the way they ran (item 343)
+
+*Written by Claudia, on the Mac.*
+
+Vera, 2026-12-09 03:31: `walkabout` failed on Iteration 511, one run of two, "people keep walking" with 7 stuck of 60 (the
+limit is 6). Item 343 asked for the kerb wait to have a limit and a way out, so that nobody waits more than some 20 to 30 s.
+
+**What was wrong** (`walkabout` now names each walker it counts as stuck, with where they are and what they are doing)
+
+- **The kerb.** In the first three runs, 4 of the stuck walkers were standing at a crossing for 5.5 to 16.6 s, held by a
+  driven car 15 to 21 m off at 8 to 12.7 m/s. Iteration 511's wait already ended at 20 s. But it was held by anything
+  moving within 22 m of the crossing's middle, whichever way it was going (driving away, or along the other road of
+  the junction), and by any driven car standing within 14 m (a queue at the lights). And `walkabout` counts anyone who
+  walks under a metre in 6 s as stuck, so every wait over 6 s counted.
+- **After a fright.** People who ran from the shot and ran 25 to 42 m into a block went back to their route in a
+  straight line (`_rejoin`). A wall was in the way, and they pressed against it at full pace, going nowhere.
+- **Watching.** People who stood to watch the shot (`see_fight`, 6 to 10 s by design) were counted as stuck.
+
+**What changed**
+
+- **The kerb wait** (`core/npc.gd`, `_traffic_at`). Only a vehicle coming *towards* the crossing's middle that would get
+  there before the walker is across (the crossing's length at their pace, plus 1.5 s) holds them. So does a driven one
+  standing within 14 m, and anything within 7 m. A car driving away or past, or a parked one, holds nobody. After
+  `KERB_PATIENT` (5 s) they go when the traffic has stopped for them: a standing car no longer holds them, and a moving
+  one only if it could not stop short of them braking at 5 m/s² (the cars do slow for somebody in front of them:
+  `ambient.gd`, `_walker_ahead`). The 20 s limit stays. A wait now starts afresh at each kerb (before, one broken off by
+  a fright carried on at the next kerb). `--kerb-break` brings back the rule as it was.
+- **Back the way they ran** (`core/npc.gd`, `_retrace_goal`). While frightened, a walker leaves a point every 1.5 m (at
+  most 48). Once calm, if their route is not in plain sight (a line at the hip, nothing of the town's in between), they
+  walk back along their trail. They head for the earliest point of it in plain sight, and straight for the route once
+  that is in sight. If the trail is blocked too (6 s with no headway), they drop it. `--walkabout-break=retrace` leaves
+  the trail out.
+- **`walkabout`** (`tools/walkabout.gd`):
+  - Someone at a kerb, held by the traffic, is not counted as stuck while the wait is within its limit (as `arrived`
+    is, Iteration 511). Each wait is timed, and a new verdict says "people wait at a kerb only a while": no wait over
+    21 s, and at most a quarter of them 8 s or more.
+  - Someone watching a fight or a shot is not counted as stuck either. **Looser**: watching ends by itself (6 to 10 s).
+  - "Fell through the ground" now counts only someone with no floor under them. Two or three people on a floor 22 m
+    under the street at −377,−157 failed it at every look in some runs (79 and 44 looks). So did an older sweep, before
+    Iteration 511. **Looser**, and righter: they were standing on something.
+  - The fright's-end test pushed its walker 9 m "out" from the middle of their path. That meant something for a
+    block's loop (out into the street) and nothing for an errand's route, where it could be into a building. For an
+    errand it now takes a stretch of the route and goes 9 m square off it, the road's side first, so that the whole
+    route is 9 m off.
+  - Each stuck walker, each fallen one and the fright's-end walk (once a second) are printed, so a failure says why.
+- `tools/check.py`: a name given twice runs twice, with a log each (`walkabout.2.log`); before, the runs shared one log.
+
+**Verified**
+
+- The load check: 389 `DUMP` lines, exit 0, after each script change. (The first run went red only because the PC's
+  bank models were not imported in this checkout yet. Godot's import mended it.)
+- **The kerb waits**, from the 48 runs with the change: the longest was 10.0 s, and no run had more than two waits of 8 s
+  or more. A run times 5 to 18 waits. The new verdict passed in all of them. **`--kerb-break` fails the new verdict, two runs of two**: 4 of 15 waits were 8 s or
+  more (the longest 11.8 s), and 14 of 29 (five of them hit the 20 s limit, at 19.9 s).
+- **"people keep walking"**, the verdict that failed: it passed in every run after the change, on the walk and after
+  the shot, **40 runs of 40** from the batch where watching was counted out (batches of three and five at once). At most 4 were
+  stuck of 60, the limit unchanged at 6. Before the change, in this checkout, all three runs failed (they shared one log
+  then; it shows 5 and 9 stuck on the walk, the 9 a failure). The first run after the kerb change still had 13 of
+  60 after the shot (people watching it, and people pinned after running); that was before the trail and watching.
+- **The trail back**: walkers who fled and were then pinned, 6 in 5 runs without it (the break and the runs before it),
+  against 1 in 9 runs with it. That is a count, not a verdict that fails with it taken out: "people who ran from a shot
+  walk again after" allows one.
+
+**Not verified, or still wrong**
+
+- **`walkabout` as a whole is not five of five.** Its stuck verdicts pass, but other verdicts still go red now and then
+  with five copies running at once:
+  - "nobody walks through a wall" (1 to 5, mostly one person on the two-point loop at −58,−210). The sweeps before
+    Iteration 511 had it too.
+  - "people who see somebody killed react" and "they get up and walk on". The sweeps before had the first.
+  - "and get away from it" (4 of 7, 5 of 9), twice in one batch of five.
+  - The fright's-end walker: three times it stood at its start for 6 to 13 s before walking, and ran out of time.
+    The trace now also says whether they are in a mood break, watching or sitting. In the last ten runs with it, none
+    stood still, so why it happens is not known.
+  - The last batch of five, with everything in: four passed. The fifth failed only "somebody nearby reacts to a person
+    being run down (0 of 3)", in the run-down part of the check, which this item does not touch.
+- Two people pressed for good against something at 80,−58 and 13,−42, 3.1 m short of a point of a two-point loop.
+  They count as stuck (one or two a run), and were there before Iteration 511.
+- `bus`, `errands`, `walkabout_rain` and the rest that the kerb wait touches were not run: the sweep runs them.
+- Not looked at on the screen.
+
+**Backlog.** Item 343: the stuck verdicts are mended. What still makes `walkabout` red now and then is listed above, each
+with its log line, for an item of its own: the two-point loops at −58,−210 and 80,−58, and the fright's-end walker who
+stands still at the start.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

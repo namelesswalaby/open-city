@@ -37,6 +37,9 @@ var marks := {}                      # body -> {"last": position, "walked_at": [
 var t := 0.0
 var counts := {"looks": 0, "through_wall": 0, "in_road": 0, "fell": 0, "stuck": 0, "overlap": 0, "popped": 0, "appeared": 0, "people_looks": 0}
 var stuck_ones := {}
+var kerb_waits: Array = []            # seconds of each wait at a kerb seen through (item 343)
+const KERB_LONG := 8.0                # a wait at a kerb this long is a long one
+const KERB_LONG_SHARE := 0.25         # ...and at most this share of the waits may be long ones
 var road_ones := {}
 var wall_ones := {}
 var people_asked := 0
@@ -177,17 +180,45 @@ func _fright_end_now() -> void:
 	var b: Vector3 = who.path[(who.path_i + 1) % who.path.size()]
 	var on: Vector3 = a.lerp(b, 0.5)
 	var out: Vector3 = ((on - middle) * Vector3(1, 0, 1)).normalized()
+	var turn_to: int = (who.path_i + 2) % who.path.size()      # (making for a point round the far side, as somebody often is)
+	if who.one_way:
+		# (an errand's route, item 292, is no loop round a block: its middle says nothing of which side
+		# the street is, and "out" from it could be into a building. Item 343: square off a stretch of
+		# it, to the side nearer the road's middle, as out from a block's loop is, and one where the
+		# whole route is 9 m off, not a bend of it nearer)
+		var best_off := -1.0
+		for j in who.path.size() - 1:
+			var k: int = (who.path_i + j) % (who.path.size() - 1)
+			var a1: Vector3 = who.path[k]
+			var b1: Vector3 = who.path[k + 1]
+			if a1.distance_to(b1) < 0.5:
+				continue
+			var side: Vector3 = ((b1 - a1) * Vector3(1, 0, 1)).normalized().cross(Vector3.UP)
+			var on1: Vector3 = a1.lerp(b1, 0.5)
+			var r1: Dictionary = city.on_road(on1 + side * 9.0)
+			var r2: Dictionary = city.on_road(on1 - side * 9.0)
+			var out1: Vector3 = side if float(r1.get("off", INF)) <= float(r2.get("off", INF)) else -side
+			for o in [out1, -out1]:          # (the road's side first; the other if a bend of the route is near it)
+				var off1 := _off_route(on1 + o * 9.0, who.path) + (0.0 if o == out1 else -0.5)
+				if off1 > best_off:
+					best_off = off1
+					on = on1
+					out = o
+					turn_to = mini(k + 2, who.path.size() - 1)
+			if best_off > 8.5:
+				break
 	var start: Vector3 = on + out * 9.0
 	start.y = city.surface(start.x, start.z) + 0.95
 	who.global_position = start
 	who.linear_velocity = Vector3.ZERO
-	who.path_i = (who.path_i + 2) % who.path.size()      # (making for a point round the far side, as somebody often is)
+	who.path_i = turn_to
 	who.scared = 0.05
 	who.set("_danger", start - out)
 	var w0: float = who.walked
 	var back_after := -1.0
 	var in_road := 0
 	var waited := 0.0
+	var trace: Array = ["%s, %d points, %.1f off at %.0f,%.0f" % ["on an errand" if who.one_way else "round their block", who.path.size(), _off_loop(who), start.x, start.z]]
 	while waited < 14.0 and is_instance_valid(who):
 		await _wait(0.25)
 		waited += 0.25
@@ -196,6 +227,8 @@ func _fright_end_now() -> void:
 			break
 		if _in_road(who.global_position):
 			in_road += 1
+		if int(waited * 4.0) % 4 == 0:
+			trace.append("%.0f,%.0f %.1f off%s%s" % [who.global_position.x, who.global_position.z, _off_loop(who), " for %.0f,%.0f" % [who._back_to.x, who._back_to.z] if who._back_to != null else "", " turned %.2f" % who._lane_turn if who._lane_turn != 0.0 else ""] + (" breaking '%s'" % who.breaking if str(who.breaking) != "" else "") + (" watching" if who.watching > 0.0 else "") + (" sitting" if who.sitting else ""))
 		if _off_loop(who) < 1.2:
 			back_after = who.walked - w0
 			break
@@ -210,8 +243,21 @@ func _fright_end_now() -> void:
 	if is_instance_valid(who) and back_after < 0.0:
 		print("WALK a fright's end: never back; at the end %.1f m off it, knocked %.1f, scared %.1f, angry %.1f, walked %.1f m; speed %.2f m/s, path %d points, making for %d, %.1f m from the player" % [_off_loop(who), who.knocked, who.scared, who.angry, who.walked - w0,
 			Vector2(who.linear_velocity.x, who.linear_velocity.z).length(), who.path.size(), who.path_i, who.global_position.distance_to(main.local_player().global_position)])
+	print("WALK a fright's end, each second: %s" % "; ".join(trace))
 	print("WALK a fright's end: 9 m off their pavement, back on it after walking %s (%d looks in the road on the way), then at most %.1f m off it in the next 6 s" % [("%.1f m" % back_after) if back_after >= 0.0 else "never, in 14 s", in_road, strayed])
 	_say(back_after >= 0.0 and back_after < 13.0 and strayed < 2.0, "somebody calming down goes back to their own pavement the short way and walks on along it (%.1f m for 9 m off, then %.1f m off it)" % [back_after, strayed])
+
+
+## How far `p` is from an errand's route (open: no stretch from its end back to its start).
+func _off_route(p: Vector3, path: Array) -> float:
+	var here := Vector2(p.x, p.z)
+	var best := INF
+	for i in path.size() - 1:
+		var a2 := Vector2(path[i].x, path[i].z)
+		var along := Vector2(path[i + 1].x, path[i + 1].z) - a2
+		var k := clampf((here - a2).dot(along) / maxf(along.length_squared(), 0.001), 0.0, 1.0)
+		best = minf(best, here.distance_to(a2 + along * k))
+	return best
 
 
 func _off_loop(n: Node3D) -> float:
@@ -312,6 +358,16 @@ func _report_walk(when: String) -> void:
 	_say(counts["stuck"] <= maxi(1, int(marks.size() * 0.1)), "%s: people keep walking (%d stuck of %d)" % [when, counts["stuck"], marks.size()])
 	_say(counts["through_wall"] == 0, "%s: nobody walks through a wall (%d)" % [when, counts["through_wall"]])
 	if when == "on a walk":
+		var waits := kerb_waits.duplicate()
+		for n in marks:                       # (waits still going count as long as they have been)
+			if is_instance_valid(n) and float(marks[n].get("kerb", 0.0)) > 0.0:
+				waits.append(float(marks[n]["kerb"]))
+		waits.sort()
+		var long := waits.filter(func(w): return w >= KERB_LONG).size()
+		var most: float = waits.back() if not waits.is_empty() else 0.0
+		print("WALK kerb waits %s: %d (the longest %.1f s, %d of them %.0f s or more): %s" % [when, waits.size(), most, long, KERB_LONG, ", ".join(waits.map(func(w): return "%.1f" % w))])
+		_say(most <= 21.0 and long <= maxi(1, int(waits.size() * KERB_LONG_SHARE)), "%s: people wait at a kerb only a while (%d of %d waits %.0f s or more, the longest %.1f s)" % [when, long, waits.size(), KERB_LONG, most])
+	if when == "on a walk":
 		_say(counts["in_road"] * 100 <= people * 2, "%s: people keep out of the road (%d of %d looks)" % [when, counts["in_road"], people])
 	_say(counts["fell"] == 0, "%s: nobody falls through the ground (%d)" % [when, counts["fell"]])
 	_say(counts["popped"] <= maxi(1, int(counts["appeared"] * 0.1)), "%s: nobody appears in plain view near the player (%d of %d)" % [when, counts["popped"], counts["appeared"]])
@@ -321,11 +377,13 @@ func _reset_marks() -> void:
 	for k in counts:
 		counts[k] = 0
 	stuck_ones.clear()
+	kerb_waits.clear()
 	road_ones.clear()
 	wall_ones.clear()
 	for n in marks:
 		if is_instance_valid(n):
 			marks[n]["walked_at"] = [[t, n.walked]]
+			marks[n]["kerb"] = 0.0
 
 
 ## One look at everybody on foot.
@@ -346,7 +404,16 @@ func _look() -> void:
 					counts["popped"] += 1
 			continue
 		var mk: Dictionary = marks[n]
-		var busy: bool = n.dead or n.knocked > 0.0 or n.scared > 0.0 or n.angry > 0.0 or n.holder != 0 or n.freeze or n.arrived      # (arrived: stood at the end of an errand a while, item 292, not stuck)
+		var busy: bool = n.dead or n.knocked > 0.0 or n.scared > 0.0 or n.angry > 0.0 or n.holder != 0 or n.freeze or n.arrived or n.watching > 0.0      # (arrived: stood at the end of an errand a while, item 292, not stuck; watching: stood watching a fight or a shot, 6 to 10 s, see_fight, item 343)
+		# At a kerb, held by the traffic (item 343): waiting, not stuck, for as long as the wait's limit
+		# allows; the wait is timed and judged on its own (_report_walk).
+		var kerb: bool = n.has_method("at_kerb") and n.at_kerb()
+		if kerb:
+			mk["kerb"] = maxf(float(mk.get("kerb", 0.0)), float(n.kerb_waited))
+			busy = busy or float(n.kerb_waited) <= float(n.KERB_MOST) + 1.0
+		elif float(mk.get("kerb", 0.0)) > 0.0:
+			kerb_waits.append(float(mk["kerb"]))
+			mk["kerb"] = 0.0
 		# Through a wall: something static between where they were and where they are.
 		if not busy:
 			var q := PhysicsRayQueryParameters3D.create(mk["last"] + Vector3.UP * 0.2, p + Vector3.UP * 0.2, WALL_MASK, [n.get_rid()])
@@ -357,8 +424,11 @@ func _look() -> void:
 				wall_ones[n] = true
 		mk["last"] = p
 		# Fell through: well under the ground.
-		if p.y < city.surface(p.x, p.z) - 0.6:          # (their middle stands 0.95 m over the ground)
+		if p.y < city.surface(p.x, p.z) - 0.6 and not _floor_under(space, n):          # (their middle stands 0.95 m over the ground; under it on a floor, a station's or an underpass's, is not fallen: item 343)
 			counts["fell"] += 1
+			if not mk.has("fell"):
+				mk["fell"] = true
+				print("WALK fell: %s at %.1f,%.1f,%.1f, the ground %.1f there; %s" % [n.name, p.x, p.y, p.z, city.surface(p.x, p.z), _why_stuck(n)])
 		if not busy and _in_road(p):
 			counts["in_road"] += 1
 			road_ones[n] = true
@@ -372,6 +442,7 @@ func _look() -> void:
 		elif t - float(hist[0][0]) >= STUCK_FOR and n.walked - float(hist[0][1]) < 1.0 and not stuck_ones.has(n):
 			counts["stuck"] += 1
 			stuck_ones[n] = true
+			print("WALK stuck: %s" % _why_stuck(n))
 	for i in all.size():
 		for j in range(i + 1, all.size()):
 			if all[i].global_position.distance_to(all[j].global_position) < 0.35 and not all[i].dead and not all[j].dead:
@@ -380,6 +451,13 @@ func _look() -> void:
 		if not is_instance_valid(n):
 			marks.erase(n)
 	primed = true
+
+
+## Something of the town's (layer 1) under their feet: a floor below the street (a station, an
+## underpass) that city.surface does not know of.
+func _floor_under(space: PhysicsDirectSpaceState3D, n: Node3D) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(n.global_position, n.global_position + Vector3.DOWN * 2.0, WALL_MASK, [n.get_rid()])
+	return not space.intersect_ray(q).is_empty()
 
 
 func _in_road(p: Vector3) -> bool:
@@ -401,6 +479,23 @@ func _clear(a: Vector3, b: Vector3) -> bool:
 
 func _on_foot() -> Array:
 	return get_tree().get_nodes_in_group("npcs").filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion())
+
+
+## Where a walker counted stuck stands and what they were doing (item 343: the kerb wait).
+func _why_stuck(n: Node) -> String:
+	var p: Vector3 = n.global_position
+	var r: Dictionary = city.on_road(p)
+	var s := "%s at %.0f,%.0f (%.1f m from the road's middle)" % [n.name, p.x, p.z, float(r.get("off", -1.0))]
+	var path: Array = Array(n.get("path")) if n.get("path") != null else []
+	var i: int = int(n.get("path_i")) if n.get("path_i") != null else 0
+	s += ", %s, point %d of %d" % ["on an errand" if n.get("one_way") else "round their block", i, path.size()]
+	if i < path.size():
+		s += ", %.1f m from it" % Vector2(p.x - path[i].x, p.z - path[i].z).length()
+	if n.get("crossings") != null and (n.crossings as PackedInt32Array).has(i):
+		s += ", at a crossing: waited %.1f s, %s" % [float(n.get("kerb_waited")), str(n.get("kerb_for"))]
+	s += ", speed %.1f m/s, sitting %s, watching %.1f s, breaking '%s', back to %s, stopped %.1f s, reaction '%s'" % [Vector2(n.linear_velocity.x, n.linear_velocity.z).length(), str(n.get("sitting")),
+		float(n.get("watching")), str(n.get("breaking")), str(n.get("_back_to")), float(n.get("_stop_left")), str(n.get("reaction"))]
+	return s
 
 
 func _names(d: Dictionary) -> String:

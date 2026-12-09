@@ -975,6 +975,10 @@ func _physics_process(delta: float) -> void:
 
 	if scared > 0.0:               # run straight away from the danger
 		scared -= delta
+		if _fled_by.is_empty() or global_position.distance_to(_fled_by.back()) > 1.5:
+			_fled_by.append(global_position)          # (where they ran: the way back, item 343)
+			if _fled_by.size() > 48:
+				_fled_by.pop_front()
 		var away := global_position - _danger
 		if _haven != null:         # ...but first to somewhere safer, if they were given one (make_for)
 			var to_haven: Vector3 = (_haven as Vector3) - global_position
@@ -1034,9 +1038,17 @@ func _physics_process(delta: float) -> void:
 		if _next_stop <= 0.0:
 			_stop_left = _span(_manner.get("stops", [3, 3]), randf())
 			_next_stop = _span(_manner.get("stop_every", [10, 10]), randf())
-	var to: Vector3 = (_back_to if _back_to != null else path[path_i]) - global_position
+	var goal: Vector3 = _back_to if _back_to != null else path[path_i]
+	var retracing := _back_to != null and not _retrace.is_empty()
+	if retracing:
+		goal = _retrace_goal(delta)
+		retracing = not _retrace.is_empty()
+	var to: Vector3 = goal - global_position
 	to.y = 0.0
 	_stuck = _stuck + delta if flat.length() < walk_speed * 0.3 else 0.0
+	if retracing and _stuck > 6.0:
+		_retrace = []                # (the trail blocked too: a car parked on it) straight for their way
+		_stuck = 0.0
 	walked += flat.length() * delta
 	if to.length() < 0.7 or _stuck > 6.0:
 		if _back_to != null:
@@ -1062,22 +1074,45 @@ func _physics_process(delta: float) -> void:
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
 
 
-## Whether a vehicle is near the crossing from `a` to `b` (item 292: an errand's route steps off
-## one block's pavement onto the next one's, across a road): a moving one within KERB_LOOK metres
-## of its middle, or any within KERB_NEAR. Looked at four times a second while they wait; a wait
-## of KERB_MOST seconds ends it (gridlock, a parked car), and they go.
+## Whether a vehicle holds them at the kerb of the crossing from `a` to `b` (item 292: an errand's
+## route steps off one block's pavement onto the next one's, across a road). Item 343: only one
+## coming towards the crossing's middle that would be there before they are across counts, or a
+## driven one standing within KERB_NEAR * 2 (a bus stood at the junction pulls away into whoever
+## stepped off in front of it); one driving away or past, or parked, holds nobody. After
+## KERB_PATIENT seconds they go when the traffic has stopped for them: a standing car no longer holds
+## them, and a moving one only if it could not stop short of them braking at KERB_BRAKE m/s each
+## second (the cars slow for somebody in front of them: ambient.gd, _walker_ahead). A wait of
+## KERB_MOST seconds ends it whatever comes (gridlock), and they go. Looked at four times a second.
+## `--kerb-break` is the rule before item 343 (anything moving within KERB_LOOK, or driven within
+## KERB_NEAR * 2, for up to KERB_MOST): tools/walkabout.gd's kerb verdict must FAIL with it.
 const KERB_LOOK := 22.0
 const KERB_NEAR := 7.0
+const KERB_PATIENT := 5.0
+const KERB_BRAKE := 5.0
 const KERB_MOST := 20.0
+static var kerb_break := OS.get_cmdline_user_args().has("--kerb-break")
 var _kerb_t := 0.0
-var _kerb_wait := 0.0
+var _kerb_seen := 0             # msec of the last look at a kerb: a gap means a new wait
+var kerb_waited := 0.0           # seconds waited at this kerb (tools/walkabout.gd times the waits)
+var kerb_for := ""               # what they wait for: the vehicle, how far, how fast (tools/walkabout.gd)
 var _kerb_busy := false
 var kerb_waits := 0               # crossings waited at (tools/errands.gd)
+## Standing at a kerb now, held by the traffic (tools/walkabout.gd: not stuck, and the wait timed).
+func at_kerb() -> bool:
+	return _kerb_busy and Time.get_ticks_msec() - _kerb_seen < 500
+
+
 func _traffic_at(a: Vector3, b: Vector3, delta: float) -> bool:
+	var now := Time.get_ticks_msec()
+	if now - _kerb_seen > 500:       # (a new kerb, or the last wait broken off: frightened, sat down)
+		kerb_waited = 0.0
+		_kerb_t = 0.0
+		_kerb_busy = false
+	_kerb_seen = now
 	_kerb_t -= delta
-	_kerb_wait += delta
-	if _kerb_wait > KERB_MOST:
-		_kerb_wait = 0.0
+	kerb_waited += delta
+	if kerb_waited > KERB_MOST:
+		kerb_waited = 0.0
 		_kerb_busy = false
 		return false
 	if _kerb_t > 0.0:
@@ -1086,21 +1121,35 @@ func _traffic_at(a: Vector3, b: Vector3, delta: float) -> bool:
 	var was := _kerb_busy
 	_kerb_busy = false
 	var mid := (a + b) * 0.5
+	var across := Vector2(b.x - a.x, b.z - a.z).length() / maxf(0.5, walk_speed) + 1.5     # seconds they are on the road
+	var patient := kerb_waited > KERB_PATIENT
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		var d: float = (v.global_position - mid).length()
+		var rel := Vector2(mid.x - v.global_position.x, mid.z - v.global_position.z)
+		var d: float = rel.length()
 		if d > KERB_LOOK or not (v.get("linear_velocity") is Vector3):
 			continue
-		var speed: float = v.linear_velocity.length()
+		var vel := Vector2(v.linear_velocity.x, v.linear_velocity.z)
+		var speed: float = vel.length()
 		var driven: bool = (v.get("autopilot") == true or int(v.get("driver_id") if v.get("driver_id") != null else 0) != 0) and v.get("wrecked") != true
-		# (moving, or driven and close: a bus stood at the junction pulls away into whoever stepped off
-		# in front of it. A parked car stops nobody.)
-		if speed > 1.0 or (driven and d < KERB_NEAR * 2.0) or (d < KERB_NEAR and speed > 0.3):
+		var holds := false
+		if kerb_break:
+			holds = speed > 1.0 or (driven and d < KERB_NEAR * 2.0) or (d < KERB_NEAR and speed > 0.3)
+		elif speed <= 1.0:
+			holds = (driven and d < KERB_NEAR * 2.0 and not patient) or (d < KERB_NEAR and speed > 0.3)
+		else:
+			var coming: float = vel.dot(rel / maxf(d, 0.01))      # m/s towards the crossing's middle
+			if d < KERB_NEAR:
+				holds = true                 # (on the crossing, or all but)
+			elif coming > 0.5 and d / coming < across:
+				holds = not patient or speed * speed / (2.0 * KERB_BRAKE) + speed * 0.4 > d - KERB_NEAR
+		if holds:
 			_kerb_busy = true
+			kerb_for = "%s %.0f m off at %.1f m/s%s" % [v.name, d, speed, ", driven" if driven else ""]
 			break
 	if _kerb_busy and not was:
 		kerb_waits += 1
 	if not _kerb_busy:
-		_kerb_wait = 0.0
+		kerb_waited = 0.0
 	return _kerb_busy
 
 
@@ -1344,6 +1393,9 @@ func _sway(dir: Vector3, delta: float) -> Vector3:
 var _back_to = null              # a place to make for before the next point of the path, or null
 func _rejoin() -> void:
 	_back_to = null
+	_retrace = _fled_by if not retrace_break else []
+	_fled_by = []
+	_retrace_look = 0.0
 	if path.size() < 2:
 		return
 	var here := Vector2(global_position.x, global_position.z)
@@ -1361,6 +1413,40 @@ func _rejoin() -> void:
 			_back_to = a.lerp(b, k)
 	if best < 1.0:
 		_back_to = null              # (still on it)
+		_retrace = []
+
+
+## Back to their way after a fright (item 343): a straight line to it can meet a wall (one who ran
+## into a courtyard or round a building pressed against it for good, sliding along it to a corner),
+## so they go back the way they ran (`_retrace`, a point every 1.5 m of it, the newest last), to the
+## earliest point of it in plain sight, and straight to their way once it is in plain sight itself.
+## `--walkabout-break=retrace` leaves the trail out (the straight line, as before).
+static var retrace_break := OS.get_cmdline_user_args().has("--walkabout-break=retrace")
+var _fled_by: Array = []
+var _retrace: Array = []
+var _retrace_look := 0.0
+func _retrace_goal(delta: float) -> Vector3:
+	_retrace_look -= delta
+	if _retrace_look <= 0.0:
+		_retrace_look = 0.5
+		if _in_sight(_back_to):
+			_retrace = []
+			return _back_to
+		for i in _retrace.size():
+			if _in_sight(_retrace[i]):
+				_retrace.resize(i + 1)
+				break
+	while not _retrace.is_empty() and Vector2(_retrace.back().x - global_position.x, _retrace.back().z - global_position.z).length() < 0.8:
+		_retrace.pop_back()
+	return _retrace.back() if not _retrace.is_empty() else _back_to
+
+
+## Nothing of the town's (layer 1, static) between their middle and `p`'s, at a walker's hip.
+func _in_sight(p: Vector3) -> bool:
+	var from := global_position + Vector3.DOWN * 0.3
+	var q := PhysicsRayQueryParameters3D.create(from, Vector3(p.x, from.y, p.z), 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or not (hit.collider is StaticBody3D)
 
 
 ## Nobody walks onto a motorway or a ramp (city.no_foot): a step that would is turned

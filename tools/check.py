@@ -79,6 +79,10 @@ class Job:
     def __init__(self, c, port, gd, logdir, broken):
         self.c, self.port, self.t0 = c, port, time.time()
         self.path = os.path.join(logdir, c["name"] + ".log")
+        k = 2
+        while os.path.exists(self.path):      # (a name given twice, to run it twice: a log each, item 343)
+            self.path = os.path.join(logdir, "%s.%d.log" % (c["name"], k))
+            k += 1
         self.f = open(self.path, "w", encoding="utf-8", errors="replace")
         host, guest = sweep.command(c, CHECKOUT, port, gd, broken)
         self.f.write("$ " + scrub(" ".join(host), gd) + "\n")
