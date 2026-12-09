@@ -1,4 +1,4 @@
-Written 2026-12-08 21:17 by `tools/manage.py` from `origin/main` (eccdb7c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 21:18 by `tools/manage.py` from `origin/main` (85eacde), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 21:17 by `tools/manage.py` from `origin/main` (eccdb7c), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Bea on item 335, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -20,29 +20,29 @@ Written 2026-12-08 21:17 by `tools/manage.py` from `origin/main` (eccdb7c), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause ... · since 20:58
+- **Mac** · Vera · Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the train car once · since 21:18
 - **Mac 2** · Bea · Tonight's play left no lag rows: find why, and do not count a steady 30 fps as slow (walaby, ... · since 21:01
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The sun's glint on wet roads under a covered sky, and the read · since 21:17
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 155 minutes: its watcher may be down)**
+- **PC** · Bea · the sun's glint on wet roads under cloud, and the readout saying clear in rain · since 21:17
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 156 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in hand: The sweep: `crowd_fight` went red at Windows 175 (40600cb; ...
+- **Mac**: busy · in a session (verifier) since 21:18
 - **Mac 2**: busy · in hand: Tonight's play left no lag rows: find why, and do not count ...
-- **Mac 3**: **idle 636 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 666 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 672 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 762 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 21:17)
-- **PC 2**: can't tell · its heartbeat is 155 min old
+- **Mac 3**: **idle 637 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 667 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 673 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 763 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · in hand: the sun's glint on wet roads under cloud, and the readout ...
+- **PC 2**: can't tell · its heartbeat is 156 min old
 
-**Next for the Mac:** [bea] (alongside) Tonight's play left no lag rows: find why, and do not count a  · [bea] The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed  · [vera] Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the  · [bea] On the train: a cinematic camera, and the station announcements spoken in 
+**Next for the Mac:** [bea] (alongside) Tonight's play left no lag rows: find why, and do not count a  · [vera] Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the  · [bea] On the train: a cinematic camera, and the station announcements spoken in  · [bea] (alongside) The city is Port Accord, "the AC" (walaby, 2026-12-08: of Fenm
 
-**Next for the PC:** [bea] The sun's glint on wet roads under a covered sky, and the readout saying " · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] Billboards and ad spaces, one moddable system, and the Discord on some of  · [bea] The Megacorp Robot Manufacturing Center (MRMC): the site on the map (walab
+**Next for the PC:** [vera] Check Windows 181 (2026-12-08 21: 14): the home by the start is a six-bed · [bea] The sun's glint on wet roads under a covered sky, and the readout saying " · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] Billboards and ad spaces, one moddable system, and the Discord on some of 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 1 pool session took up 38 min a slot would have sat idle (the Mac 38, the PC 0).
 
@@ -84,7 +84,7 @@ Written 2026-12-08 21:17 by `tools/manage.py` from `origin/main` (eccdb7c), the 
 
 ## In hand
 
-- Mac · item 312: The sweep: `crowd_fight` went red at Windows 175 (40600cb; i · since 20:58
+- PC · item 335: the sun's glint on wet roads under cloud, and the readout sa · since 21:18
 - Mac 2 · item 334: Tonight's play left no lag rows: find why, and do not count  · since 21:01
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -213,20 +213,20 @@ Written 2026-12-08 21:17 by `tools/manage.py` from `origin/main` (eccdb7c), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 21:17", "rate": 0.0583, "share": 13.11, "source": "measured from 263 readings", "spent": 18.0, "usd_today": 284.39, "week": 43.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:16)
+## Process (today since 00:00, measured to the newest commit, 21:17)
 
-- **Mac**: 428 min idle with an item it may take in the queue, of 1277 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 101 min idle with an item it may take in the queue, of 1277 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1277 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1277 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1277 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1277 min watched (longest 119 min, from 05:52)
+- **Mac**: 428 min idle with an item it may take in the queue, of 1278 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 101 min idle with an item it may take in the queue, of 1278 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1278 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1278 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1278 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1278 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 203 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (24; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1280 min unclaimed, **1277 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1280 min unclaimed, **1277 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 1006 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1282 min unclaimed, **1278 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1282 min unclaimed, **1278 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 1008 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -293,7 +293,7 @@ Sessions that ended without a landed entry (53 of 53 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $146.50 over 52 landed Iteration entries: $2.82 each, of which builders and architects $2.37 each
+- The Mac: $147.70 over 53 landed Iteration entries: $2.79 each, of which builders and architects $2.35 each
 - The PC: $136.68 over 31 landed Windows entries: $4.41 each, of which builders and architects $4.41 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
