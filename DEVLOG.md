@@ -59790,6 +59790,56 @@ door is still narrow and now won't open for player on foot while inside."
   out. The roller was tested in the scene alone, with the home free.
 - Other models were not rebuilt with the new `wall()`.
 
+## Iteration 516 (2026-12-09 06:26): Copy lag report leads with this session, then this version's earlier play; older versions get one line (item 346)
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-09 06:00, after three reports in a row all led by the same rows from 2026-12-08 03:00 to 07:30
+(a bus ride and a city start, both long since mended): "we need to fix that lag report"; and on its length: "if not
+short enough just allow it to go long, more data is better right?".
+
+**What changed** (`core/lag_recorder.gd`, `mods/base/ui/lag.json`, `tools/lag_recorder.gd`, `tools/sweep.json`)
+- Each row now carries two new columns: `session` (an id made when the game starts) and `district` (where the
+  player was). Rows already written have no session, so they count as older. A file whose header comes from
+  before since_s or before session is still read: a row longer than its header is read against the first
+  columns of the current list.
+- The report's first line now says how long this session has been played, its version and its districts, the
+  longest first, with their minutes. The districts are counted once a second whether anything lagged or not, so
+  a smooth session still says where he played. Then it gives the moments kept, split into this session, earlier
+  this version and older, and then the frame-rate cap, as before.
+- Then **this session**: its slow places, its start of a game, and its worst moments (all of them). When the
+  session had no slow play it is one line, "This session: no slow places, the worst frame N ms after the start".
+  The worst frame after the first start_secs is now timed every frame, so that number exists even when no row was
+  written.
+- Then **this version's earlier play**: its places, its start line ("Start of a game (this version's earlier
+  play; ...") and its worst 20 moments (`worst`, 8 before).
+- Then **older versions** (and every row with no session) as one line only: the versions, how many moments,
+  and the worst place. They never appear in a ranked list.
+- No length limit: `places` is now 0, which lists every place. A worst moment also names its district.
+
+**Verified**
+- `load`: PASS (389 DUMP lines, exit 0), run after the last edit.
+- `lagrec`: PASS, 13 verdicts (12 before). New **L12** uses a made file: 30 slow seconds of an older version (no
+  session) in one square, and 3 from this version's earlier session in another. With this session smooth, line 2
+  is "This session: no slow places, the worst frame 42 ms", the older square appears only on the "Older versions"
+  line, and this version's earlier square is listed. Then 5 slow seconds are added to this session in a third
+  square. Line 2 becomes "This session, where play was slow longest", line 3 is that square with "5 slow seconds",
+  no second place follows it, and the older square is still in no ranked list.
+- **L12 can fail.** `--lagrec-break=session` ranks every session and version together, as the report did before
+  this change. Run alone (from a one-entry copy of the sweep list), it gives LAGREC: FAIL (3): L12 fails both
+  halves, and L5b and L6 fail as well because they now expect the new layout.
+- Changed old checks, stricter: L5b now wants line 2 to be "This session, where play was slow longest". L6's
+  made rows now belong to an earlier session of this version, and its header stops before since_s and session,
+  so the older-header read is tested for both columns.
+
+**Not verified**
+- That a player's real report reads well. The checks are headless and run on the region map at (0, 0), where
+  no district is set, so the districts part of the header was only seen saying "no district seen". The count
+  behind it is the same `districts.at()` that the map's own checks use.
+- Not run: the other eight break switches, and `tools/lag_report.py`. That reader takes columns by name, so the
+  two new columns should not affect it. The sweep runs the rest.
+
+**Backlog**: unchanged; item 346 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

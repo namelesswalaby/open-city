@@ -1,5 +1,5 @@
 {
-  "_about": "The lag recorder (core/lag_recorder.gd, item 245): a frame over frame_ms is a hitch, a second under low_fps (over at least min_frames frames) is slow; each is a row in user://logs/lag_<date>.csv. Nothing for grace_secs after a game is entered. People and cars within near_m of the player are counted. The newest keep_files files are kept, each at most file_bytes. At most hitch_rows_a_second hitch rows a second. Copy lag report (item 262) leads with the places play was slow longest (slow time summed by square of cell_m metres, the top places of them), then the start of a game on its own line (the first start_secs after entering), then the worst single moments after it; a number counts as risen when it is rose times its usual. Only a player's game writes files: a headless run or one with a test switch keeps its rows in memory. A full day's file goes on in the day's next part (lag_<date>_02.csv; item 334). A second is slow under min(low_fps, the frame-rate cap) times (1 - cap_slack): a steady 30 under a 30 cap is not slow play.",
+  "_about": "The lag recorder (core/lag_recorder.gd, item 245): a frame over frame_ms is a hitch, a second under low_fps (over at least min_frames frames) is slow; each is a row in user://logs/lag_<date>.csv. Nothing for grace_secs after a game is entered. People and cars within near_m of the player are counted. The newest keep_files files are kept, each at most file_bytes. At most hitch_rows_a_second hitch rows a second. Copy lag report (item 262) leads with the places play was slow longest (slow time summed by square of cell_m metres, the top places of them), then the start of a game on its own line (the first start_secs after entering), then the worst single moments after it; a number counts as risen when it is rose times its usual. Only a player's game writes files: a headless run or one with a test switch keeps its rows in memory. A full day's file goes on in the day's next part (lag_<date>_02.csv; item 334). A second is slow under min(low_fps, the frame-rate cap) times (1 - cap_slack): a steady 30 under a 30 cap is not slow play. Item 346: the report leads with this session (rows carry its id), then this version's earlier sessions, then older versions as one line; places 0 lists every place, worst caps only the earlier sessions' moments (this session's are all listed).",
   "frame_ms": 60,
   "low_fps": 30,
   "min_frames": 5,
@@ -8,10 +8,10 @@
   "keep_files": 5,
   "file_bytes": 1000000,
   "hitch_rows_a_second": 4,
-  "worst": 8,
+  "worst": 20,
   "rose": 1.5,
   "start_secs": 60,
   "cell_m": 100,
-  "places": 5,
+  "places": 0,
   "cap_slack": 0.1
 }

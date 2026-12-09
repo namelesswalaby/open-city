@@ -272,7 +272,7 @@
     {"name": "homelife", "args": ["--host", "--homelife", "--map=base:region"], "pass": "^HOMELIFE: PASS", "weight": 3, "secs": 420, "break": ["--homelife-break=night"]},
     {"name": "deathhang", "args": ["--host", "--deathhang", "--map=base:region"], "pass": "^DEATHHANG: PASS", "weight": 3, "secs": 600, "break": ["--deathhang-break"]},
     {"name": "watchdog", "args": ["--host", "--watchdog"], "pass": "^WATCHDOG: PASS", "secs": 150, "break": ["--watchdog-break"]},
-    {"name": "lagrec", "args": ["--host", "--lagrec"], "pass": "^LAGREC: PASS", "fail": "ERROR|Parse Error", "secs": 180, "break": ["--lagrec-break", "--lagrec-break=tight", "--lagrec-break=cost", "--lagrec-break=places", "--lagrec-break=file", "--lagrec-break=role", "--lagrec-break=cap", "--lagrec-break=roll"]},
+    {"name": "lagrec", "args": ["--host", "--lagrec"], "pass": "^LAGREC: PASS", "fail": "ERROR|Parse Error", "secs": 180, "break": ["--lagrec-break", "--lagrec-break=tight", "--lagrec-break=cost", "--lagrec-break=places", "--lagrec-break=file", "--lagrec-break=role", "--lagrec-break=cap", "--lagrec-break=roll", "--lagrec-break=session"]},
     {"name": "sluice", "args": ["--host", "--sluice"], "pass": "^SLUICE: PASS", "weight": 3, "secs": 300, "break": ["--sluice-break=reach"]},
     {"name": "milldrive", "args": ["--host", "--milldrive"], "pass": "^MILLDRIVE: PASS", "weight": 2, "secs": 240, "break": ["--milldrive-break=link", "--milldrive-break=clock"]},
     {"name": "quarrydrive", "args": ["--host", "--quarrydrive"], "pass": "^QUARRYDRIVE: PASS", "weight": 2, "secs": 300, "break": ["--quarrydrive-break=link", "--quarrydrive-break=clock", "--quarrydrive-break=part", "--quarrydrive-break=pivot"]},

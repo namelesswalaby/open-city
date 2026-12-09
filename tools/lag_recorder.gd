@@ -23,15 +23,20 @@ extends Node
 ##   L10 a full day's file goes on in the day's next part, and the oldest file goes instead (item 334:
 ##      the morning's rows filled the day's file and the evening's play was dropped)
 ##   L11 a player's switches (none, --host, --solo, --join=, --name=) count as playing, a test's do not
+##   L12 (item 346) a made file of an older version's slow square and this version's earlier session: with
+##      this session smooth the report's second line is "This session: no slow places", and with this
+##      session slow it lists only this session's square first; the older square is in no ranked list,
+##      only the "Older versions" line
 ## Ends LAGREC: PASS or FAIL (n). Made faults: `--lagrec-break` (nothing recorded: L2, L3, L5 FAIL),
 ## `--lagrec-break=tight` (every frame a hitch: L1 FAILS), `--lagrec-break=cost` (L4 FAILS),
 ## `--lagrec-break=places` (places ranked by their worst moment: L6 FAILS), `--lagrec-break=file`
 ## (a test run writes to the player's folder: L7 FAILS), `--lagrec-break=role` (the row asks
 ## is_server() anyway: L8 prints the ERROR the sweep fails it on), `--lagrec-break=cap` (a slow second
 ## is under low_fps, as before item 334: L9 FAILS), `--lagrec-break=roll` (a full file drops the rest of
-## the day: L10 FAILS).
+## the day: L10 FAILS), `--lagrec-break=session` (every session and version ranked together, as before
+## item 346: L12 FAILS).
 
-const CHECKS := 12
+const CHECKS := 13
 
 var main: Node
 var failed := 0
@@ -157,7 +162,7 @@ func run(m: Node) -> void:
 		if lines[i].begins_with("The worst single moments") and worst_at < 0:
 			worst_at = i
 	var square: String = rec.square_of(slow) if not slow.is_empty() else "?"
-	var led: bool = lines.size() > 2 and lines[1].begins_with("Where play was slow longest") and lines[2].contains(square)
+	var led: bool = lines.size() > 2 and lines[1].begins_with("This session, where play was slow longest") and lines[2].contains(square)
 	var start_ok: bool = not start_hitch.is_empty() and float(start_hitch.get("since_s", 99)) < float(rec.conf["start_secs"]) and float(hitch.get("since_s", 0)) >= float(rec.conf["start_secs"]) \
 		and start_at > 1 and worst_at > start_at and copied.contains("freezes")
 	_check(led and start_ok, "L5b the copy leads with the player's square %s (%s), the start line holds the hitch forced at %s s (%s; the later one at %s s)" % [square, led, start_hitch.get("since_s", "-"), start_ok, hitch.get("since_s", "-")])
@@ -186,6 +191,7 @@ func run(m: Node) -> void:
 	var play_ok: bool = players.all(func(a): return main.plays_only(a)) and not tests.any(func(a): return main.plays_only(a))
 	_check(play_ok, "L11 a player's switches %s count as playing, a test's %s do not (%s); the launcher's and the updater's --path are Godot's own, before --" % [players, tests, play_ok])
 	_made_file(rec)
+	_sessions(rec)
 	_end()
 
 
@@ -280,7 +286,7 @@ func _roll(rec: Node) -> void:
 ## single hitches are worse and the start's freezes worse still.
 func _made_file(rec: Node) -> void:
 	var cols: Array = rec.get_script().COLUMNS
-	var old_head: Array = cols.slice(0, cols.size() - 1)       # (an older header, before since_s: the rows must still read)
+	var old_head: Array = cols.slice(0, cols.size() - 3)       # (an older header, before since_s and session: the rows must still read)
 	var folder := "user://lag_check_%d_made/" % int(main._port_arg)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var f := FileAccess.open(folder + "lag_2026-12-08.csv", FileAccess.WRITE)
@@ -296,7 +302,7 @@ func _made_file(rec: Node) -> void:
 	for m in made:
 		var line := PackedStringArray()
 		for key in cols:
-			var v = m.get(key, {"version": "0.0", "role": "host", "map": "base:region", "usual": usual, "doing": ""}.get(key, 0))
+			var v = m.get(key, {"version": rec._version, "session": "made-earlier", "district": "", "role": "host", "map": "base:region", "usual": usual, "doing": ""}.get(key, 0))
 			line.append(str(v))
 		f.store_line(",".join(line))
 	f.close()
@@ -312,9 +318,13 @@ func _made_file(rec: Node) -> void:
 			start_at = i
 		if lines[i].begins_with("The worst single moments") and worst_at < 0:
 			worst_at = i
-	var places_ok: bool = lines.size() > 3 and lines[1].begins_with("Where play was slow longest") and lines[2].contains("base:region (1200, -500)") \
-		and lines[2].contains("20 slow seconds") and lines[2].contains("15 fps") and lines[2].contains("lights 95") and lines[3].contains("(300, 200)")
-	var start_ok: bool = start_at > 3 and lines[start_at].contains("5 freezes, the worst 604 ms") and lines[start_at].contains("185 squares waiting") and lines[start_at].contains("(0, 0)")
+	var p := -1
+	for i in lines.size():
+		if lines[i].begins_with("This version's earlier play") and p < 0:
+			p = i
+	var places_ok: bool = p > 0 and lines.size() > p + 2 and lines[p + 1].contains("base:region (1200, -500)") \
+		and lines[p + 1].contains("20 slow seconds") and lines[p + 1].contains("15 fps") and lines[p + 1].contains("lights 95") and lines[p + 2].contains("(300, 200)")
+	var start_ok: bool = start_at > p + 2 and lines[start_at].contains("5 freezes, the worst 604 ms") and lines[start_at].contains("185 squares waiting") and lines[start_at].contains("(0, 0)")
 	var kept_apart := true
 	for i in lines.size():
 		if i != start_at and lines[i].contains("(0, 0)") or (i > worst_at and lines[i].contains("604")):
@@ -325,6 +335,58 @@ func _made_file(rec: Node) -> void:
 	if dir != null:
 		for name in dir.get_files():
 			dir.remove(name)
+
+
+## L12 (item 346): the report leads with this session, never with an older version's mended lag.
+func _sessions(rec: Node) -> void:
+	var cols: Array = rec.get_script().COLUMNS
+	var folder := "user://lag_check_%d_sess/" % int(main._port_arg)
+	DirAccess.make_dir_recursive_absolute(folder)
+	var dir := DirAccess.open(folder)
+	for name in dir.get_files():
+		dir.remove(name)
+	var old_rows: Array = []
+	for i in 30:      # yesterday's bus ride, an older version (no session: written before item 346)
+		old_rows.append({"time": "2026-12-08 03:%02d:00" % i, "kind": "slow", "frame_ms": 80, "fps": 12, "x": 1210, "z": -410, "since_s": 400 + i, "version": "0.300", "session": ""})
+	for i in 3:       # this version's earlier session
+		old_rows.append({"time": "2026-12-09 05:%02d:00" % i, "kind": "slow", "frame_ms": 70, "fps": 14, "x": 2250, "z": 2250, "since_s": 400 + i, "version": rec._version, "session": "earlier-one"})
+	_lines_to(folder + "lag_2026-12-08.csv", cols, old_rows)
+	var was := [rec.folder, rec.session, rec._worst_play_ms]
+	rec.folder = folder
+	rec.session = "fixture-now"
+	rec._worst_play_ms = 41.6
+	var smooth: PackedStringArray = rec.copy_text().split("\n")
+	var now_rows: Array = []
+	for i in 5:       # this session: slow in another square
+		now_rows.append({"time": "2026-12-09 06:%02d:00" % i, "kind": "slow", "frame_ms": 60, "fps": 16, "x": 550, "z": 750, "since_s": 300 + i, "version": rec._version, "session": "fixture-now"})
+	_lines_to(folder + "lag_2026-12-09.csv", cols, now_rows)
+	var slow: PackedStringArray = rec.copy_text().split("\n")
+	rec.folder = was[0]
+	rec.session = was[1]
+	rec._worst_play_ms = was[2]
+	for name in DirAccess.open(folder).get_files():
+		DirAccess.open(folder).remove(name)
+	var ranked_old := func(lines: PackedStringArray) -> bool:      # the old square in a ranked line, or in any but the Older line
+		for l in lines:
+			if l.contains("(1200, -500)") and not l.begins_with("Older versions"):
+				return true
+		return false
+	var smooth_ok: bool = smooth.size() > 2 and smooth[0].contains("this session") and smooth[1].begins_with("This session: no slow places, the worst frame 42 ms") \
+		and not ranked_old.call(smooth) and "\n".join(smooth).contains("Older versions") and "\n".join(smooth).contains("(2200, 2200)")
+	var slow_ok: bool = slow.size() > 3 and slow[1].begins_with("This session, where play was slow longest") and slow[2].contains("(500, 700)") \
+		and slow[2].contains("5 slow seconds") and not slow[3].begins_with("  2.") and not ranked_old.call(slow)
+	_check(smooth_ok and slow_ok, "L12 an older version's slow square and a smooth session: %s; then a slow session leads with its square only: %s:\n%s\n--\n%s" % [smooth_ok, slow_ok, "\n".join(smooth).substr(0, 900), "\n".join(slow).substr(0, 900)])
+
+
+static func _lines_to(path: String, cols: Array, made: Array) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_line(",".join(cols))
+	for m in made:
+		var line := PackedStringArray()
+		for key in cols:
+			line.append(str(m.get(key, {"role": "host", "map": "base:region", "y": 5, "in": "on foot", "usual": "nodes=40000", "doing": "", "district": ""}.get(key, 0))))
+		f.store_line(",".join(line))
+	f.close()
 
 
 func _process(_delta: float) -> void:

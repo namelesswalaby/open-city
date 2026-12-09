@@ -31,6 +31,15 @@ extends Node
 ## the city being built, and must not drown the rest), then the worst single moments after the start.
 ## tools/lag_report.py reads the files.
 ##
+## The report leads with this session (item 346; walaby, 2026-12-09: "we need to fix that lag report",
+## after three reports led by the same mended morning of 2026-12-08). Each row carries `session`, an id
+## made when this game started, and `district`, where the player was. The header says how long this
+## session has played, its version and its districts (counted once a second whether or not it lagged);
+## then this session's slow places, its start and its worst moments, or one line "this session: no slow
+## places, the worst frame N ms" when it was smooth; then this version's earlier sessions; then older
+## versions (and rows from before item 346, which carry no session) as one summary line only, never in a
+## ranked list, since what they show may be mended. No length limit: every place is listed.
+##
 ## Only a player's game writes to user://logs/ (item 262: the night's test runs most likely filled
 ## walaby's file): a run started headless, or with any switch besides those a player's game has
 ## (main.plays_only()), keeps its rows in memory, unless a check gives it a folder of its own.
@@ -38,10 +47,10 @@ extends Node
 const BugReport := preload("res://core/bug_report.gd")
 const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_secs": 5.0, "near_m": 80.0,
 	"keep_files": 5, "file_bytes": 1000000, "hitch_rows_a_second": 4, "worst": 8, "rose": 1.5,
-	"start_secs": 60.0, "cell_m": 100.0, "places": 5, "cap_slack": 0.1}
+	"start_secs": 60.0, "cell_m": 100.0, "places": 0, "cap_slack": 0.1}
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
-	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s"]
+	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district"]
 ## The numbers compared with their usual (calm-play) values.
 const USUAL := ["process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near", "squares_waiting", "lights", "memory_mb"]
 
@@ -68,6 +77,11 @@ var cost_waste := false
 var break_cap := false           # --lagrec-break=cap: a slow second is under low_fps, as before item 334 (L9 must FAIL)
 var break_roll := false          # --lagrec-break=roll: a full day's file drops the rest of the day's rows (L10 must FAIL)
 var cap_override := -1.0         # a check's cap (fps; 0 none); below 0 the real one is read
+var break_session := false       # --lagrec-break=session: the report mixes every session and version, as before item 346 (L12 must FAIL)
+var session := ""                # this game's id, on every row it writes (item 346)
+var _played_usec := 0            # this session's time in a game
+var _worst_play_ms := 0.0        # its worst frame after the start (start_secs)
+var _districts: Dictionary = {}  # district -> seconds this session was in it
 var _part := 1                   # the part of today's file being written (item 334)
 var role_raw := false
 var _last := 0                   # usec at the last frame's _process
@@ -102,6 +116,8 @@ func setup(m: Node) -> void:
 	break_places = args.has("--lagrec-break=places")
 	break_cap = args.has("--lagrec-break=cap")
 	break_roll = args.has("--lagrec-break=roll")
+	break_session = args.has("--lagrec-break=session")
+	session = "%x-%04x" % [int(Time.get_unix_time_from_system()), randi() % 65536]
 	player_run = DisplayServer.get_name() != "headless" and main.plays_only()
 	if not player_run and not args.has("--lagrec-break=file"):    # (a made fault: a test run writes to the player's folder, so L7 must FAIL)
 		folder = ""
@@ -136,6 +152,9 @@ func _process(_delta: float) -> void:
 		return
 	var ms := gap / 1000.0
 	var rows_before := rows
+	_played_usec += gap
+	if t0 - _since >= int(float(conf["start_secs"]) * 1000000.0):
+		_worst_play_ms = maxf(_worst_play_ms, ms)
 	_sec_usec += gap
 	_sec_frames += 1
 	if ms > float(conf["frame_ms"]) and _sec_hitches < int(conf["hitch_rows_a_second"]):
@@ -145,6 +164,9 @@ func _process(_delta: float) -> void:
 		var fps := _sec_frames * 1000000.0 / _sec_usec
 		var slow := fps < slow_below() and _sec_frames >= int(conf["min_frames"])
 		_net_second()
+		var where := district_now()
+		if where != "":
+			_districts[where] = int(_districts.get(where, 0)) + 1
 		if slow:
 			_write(_row("slow", _sec_usec / 1000.0 / _sec_frames, fps))
 		elif _sec_hitches == 0:
@@ -239,7 +261,18 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 			usual.append("%s=%s" % [key, snappedf(float(_usual[key]), 0.01)])
 	r["usual"] = ";".join(usual)
 	r["since_s"] = snappedf((Time.get_ticks_usec() - _since) / 1000000.0, 0.1)
+	r["session"] = session
+	r["district"] = district_now()
 	return r
+
+
+## The district the player is in now, or "" (open country, or no city).
+func district_now() -> String:
+	var city = main.get("city") if main != null else null
+	var p: Node3D = main.local_player() if main != null and main.has_method("local_player") else null
+	if city == null or p == null or city.get("districts") == null:
+		return ""
+	return str(city.districts.at(p.global_position))
 
 
 ## Godot's monitors and the game's counts, now (or as they stood for the frame just ended).
@@ -395,9 +428,9 @@ func read_rows() -> Array:
 			var cells := f.get_csv_line()
 			var keys: Array = Array(head)
 			if cells.size() != head.size():
-				if cells.size() != COLUMNS.size():
+				if cells.size() <= head.size() or cells.size() > COLUMNS.size():
 					continue
-				keys = COLUMNS      # (a row appended under an older header, before since_s)
+				keys = COLUMNS.slice(0, cells.size())      # (a row appended under an older header: before since_s, or before session)
 			var r := {}
 			for i in keys.size():
 				r[keys[i]] = cells[i]
@@ -567,12 +600,10 @@ func start_line(rows: Array) -> String:
 		int(conf["start_secs"]), int(conf["grace_secs"]), freezes, int(worst), slows, waiting, building, rows.size(), ", ".join(where.slice(0, 3))]
 
 
-## Copy lag report: where play was slow longest, the start of a game, then the worst single moments;
-## cleaned, for the clipboard.
+## Copy lag report (item 346): the header (this session's length, version, districts), then this
+## session, then this version's earlier sessions, then older versions as one line; cleaned, for the clipboard.
 func copy_text() -> String:
 	var all := read_rows()
-	var start: Array = []
-	var play: Array = []
 	var at_cap := 0
 	var floor_fps := float(conf["low_fps"]) * (1.0 - float(conf["cap_slack"]))
 	if not break_cap:
@@ -583,18 +614,62 @@ func copy_text() -> String:
 			else:
 				kept.append(r)
 		all = kept
+	var mine: Array = []
+	var earlier: Array = []
+	var older: Array = []
 	for r in all:
+		var id := str(r.get("session", ""))
+		if break_session:
+			mine.append(r)      # (the made fault: every row ranked together, as before item 346)
+		elif id != "" and id == session:
+			mine.append(r)
+		elif id != "" and str(r.get("version", "")) == _version:
+			earlier.append(r)
+		else:
+			older.append(r)      # (another version, or written before item 346 with no session: may be mended)
+	var out := PackedStringArray()
+	out.append(BugReport.clean_text("Open City %s lag report, %s UTC: this session %s of play, version %s, in %s; %d moments kept (hitches over %d ms and slow seconds): %d this session, %d earlier in %s, %d older; frame-rate %s%s" % [
+		_version, Time.get_datetime_string_from_system(true, true), _length_words(_played_usec / 1000000.0), _version, _district_words(),
+		all.size(), int(conf["frame_ms"]), mine.size(), earlier.size(), _version, older.size(), cap_words(),
+		(""  if at_cap == 0 else "; %d seconds at %.0f fps or more left out (written by an older version: a capped frame rate is not slow)" % [at_cap, floor_fps])], 1200, _words, false)[0])
+	if break_session:
+		_section(out, mine, "", "", 0)
+	else:
+		_section(out, mine, "This session", "of this session", 0)
+		if not earlier.is_empty():
+			_section(out, earlier, "This version's earlier play (%s, before this session)" % _version, "of this version's earlier play", int(conf["worst"]))
+		if not older.is_empty():
+			var ranked := places(older.filter(func(r): return not is_start(r)))
+			var top := ("the worst place %s %s (%.1f s slow, %s to %s)" % [ranked[0]["map"], ranked[0]["square"], ranked[0]["secs"], ranked[0]["first"], ranked[0]["last"]]) if not ranked.is_empty() else "all at the start of a game"
+			var versions := {}
+			for r in older:
+				versions[str(r.get("version", "")) if str(r.get("session", "")) != "" else "before 0.516, no session"] = true
+			out.append(BugReport.clean_text("Older versions (%s; left out above, as they may be mended): %d moments, %s." % [", ".join(versions.keys()), older.size(), top], 400, _words, false)[0])
+	if all.is_empty():
+		out.append("No lag written down: no frame over %d ms and no second under %.1f fps." % [int(conf["frame_ms"]), slow_below()])
+	last_copied = "\n".join(out) + "\n"
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.clipboard_set(last_copied)
+	return last_copied
+
+
+## One part of the report: its slow places (every one when `places` is 0), its start, its worst
+## moments (every one when `most` is 0). `title` "" is the report before item 346 (the made fault).
+func _section(out: PackedStringArray, rows: Array, title: String, of: String, most: int) -> void:
+	var start: Array = []
+	var play: Array = []
+	for r in rows:
 		if is_start(r):
 			start.append(r)
 		else:
 			play.append(r)
-	var out := PackedStringArray()
-	out.append("Open City %s lag report, %s UTC: %d moments kept (hitches over %d ms, slow seconds); frame-rate %s%s" % [_version, Time.get_datetime_string_from_system(true, true), all.size(), int(conf["frame_ms"]), cap_words(),
-		(""  if at_cap == 0 else "; %d seconds at %.0f fps or more left out (written by an older version: a capped frame rate is not slow)" % [at_cap, floor_fps])])
+	if play.is_empty() and title == "This session":
+		out.append("This session: no slow places, the worst frame %d ms after the start." % int(roundf(_worst_play_ms)))
 	var ranked := places(play)
 	if not ranked.is_empty():
-		out.append("Where play was slow longest (squares of %d m, after the start):" % int(conf["cell_m"]))
-	for i in mini(int(conf["places"]), ranked.size()):
+		out.append(("%s, where play was slow longest (squares of %d m, after the start):" % [title, int(conf["cell_m"])]) if title != "" else "Where play was slow longest (squares of %d m, after the start):" % int(conf["cell_m"]))
+	var n_places := ranked.size() if int(conf["places"]) <= 0 else mini(int(conf["places"]), ranked.size())
+	for i in n_places:
 		var g: Dictionary = ranked[i]
 		var span: String = g["first"] if g["minutes"] <= 1 else "%s to %s" % [g["first"], str(g["last"]).substr(11)]
 		var fps: String = ("%.0f fps in its slow seconds" % g["fps"]) if g["slows"] > 0 else "no slow second"
@@ -603,24 +678,40 @@ func copy_text() -> String:
 		out.append(BugReport.clean_text(line, 400, _words, false)[0])
 	var head := start_line(start)
 	if head != "":
+		if title != "" and title != "This session":
+			head = head.replace("Start of a game (", "Start of a game (%s; " % of.trim_prefix("of "))
 		out.append(BugReport.clean_text(head, 400, _words, false)[0])
 	play.sort_custom(func(a, b): return _badness(a) > _badness(b))
 	if not play.is_empty():
-		out.append("The worst single moments (after the start):")
-	for i in mini(int(conf["worst"]), play.size()):
+		out.append("The worst single moments %s (after the start):" % of if of != "" else "The worst single moments (after the start):")
+	var n_worst := play.size() if most <= 0 else mini(most, play.size())
+	for i in n_worst:
 		var r: Dictionary = play[i]
 		var what := ("a %s ms frame" % r.get("frame_ms")) if r.get("kind") == "hitch" else ("a second at %s fps" % r.get("fps"))
 		var place := "at %s, %s (height %s), %s, %s km/h" % [r.get("x"), r.get("z"), r.get("y"), r.get("in"), r.get("speed_kmh")] if str(r.get("x")) != "" else "not in the world"
+		if str(r.get("district", "")) != "":
+			place += ", in %s" % r.get("district")
 		var line := "%s %s: %s %s, map %s. Likely: %s." % [r.get("time"), r.get("role"), what, place, r.get("map"), cause(r)]
 		if str(r.get("doing", "")) != "":
 			line += " Doing: %s." % r.get("doing")
 		out.append(BugReport.clean_text(line, 400, _words, false)[0])
-	if all.is_empty():
-		out.append("No lag written down: no frame over %d ms and no second under %.1f fps." % [int(conf["frame_ms"]), slow_below()])
-	last_copied = "\n".join(out) + "\n"
-	if DisplayServer.get_name() != "headless":
-		DisplayServer.clipboard_set(last_copied)
-	return last_copied
+
+
+static func _length_words(secs: float) -> String:
+	if secs < 60.0:
+		return "%d s" % int(secs)
+	if secs < 3600.0:
+		return "%d min" % int(secs / 60.0)
+	return "%d h %02d min" % [int(secs / 3600.0), int(fmod(secs, 3600.0) / 60.0)]
+
+
+## The districts this session played in, the longest first, with their minutes.
+func _district_words() -> String:
+	if _districts.is_empty():
+		return "no district seen (open country, or not yet a second in the world)"
+	var ids: Array = _districts.keys()
+	ids.sort_custom(func(a, b): return _districts[a] > _districts[b])
+	return ", ".join(ids.map(func(d): return "%s %s" % [str(d).trim_prefix("base:"), _length_words(float(_districts[d]))]))
 
 
 static func _badness(r: Dictionary) -> float:
