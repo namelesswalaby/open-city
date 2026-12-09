@@ -1067,6 +1067,10 @@ func _ready() -> void:
 			var draws_tool: Node = load("res://tools/draws.gd").new()
 			add_child(draws_tool)
 			draws_tool.run(self)
+		elif arg == "--zones":           # check: an underground station draws only itself and what its portals look onto (tools/zones.gd; item 369), then quit
+			var zones_tool: Node = load("res://tools/zones.gd").new()
+			add_child(zones_tool)
+			zones_tool.run(self)
 		elif arg == "--roadlife":        # development tool and check: drivers seen a km on the motorway, a country road, in town and from a helicopter at 13, 18 and 02 (tools/road_life.gd; item 246), then quit
 			Net.no_capture = true
 			var road_life_tool: Node = load("res://tools/road_life.gd").new()

@@ -62088,6 +62088,103 @@ and none lies on the water with no deck.**
   looked at.
 - `lines` is still red, on `walls` and `mouth`, as before.
 
+## Windows 210 (2026-12-09 14:00): Under the street, South Ditch draws only itself and what its stairs look onto (item 369, the first station)
+
+*Written by Claude, on the PC.*
+
+walaby, 13:40: "you said before the problem is you're drawing everything, so that means youre redrawing stuff. I keep
+telling you to learn from how the old [PS2-era] games work". The Warehouses' underground platform (South Ditch, the
+region's one `station_under`) ran 11 to 15 fps standing still with 5,300 to 5,600 draw calls on his screen: the whole
+city above was drawn through the street. `docs/lessons/what_we_missed.md` row 12 says what the old games did: an
+interior is rooms joined by portals, the street outside is one more room, and from inside a room you draw that room and
+only what each portal looks onto.
+
+**What changed**
+- **Occlusion culling is on**: one line in `project.godot`, `rendering/occlusion_culling/use_occlusion_culling=true`
+  (it was off). On its own it hides nothing. Only an occluder hides anything, and South Ditch's is the only one in the
+  game so far.
+- `core/blocks/rooms.gd` (new): a node, an `OccluderInstance3D`, that goes in a station's scene. Its data names:
+  - the place's **rooms**, each a name and a box;
+  - the **portals** between them and to the street or a tunnel, each with the two rooms it joins, the face it lies on
+    and its rectangle;
+  - the **shell**, the box round every room.
+  It builds the occluder from the shell's six faces, 0.2 m outside it, with every portal on the shell cut out of them.
+  Godot then draws nothing whose whole box is behind those faces. From a platform, the city over the slab and past
+  the walls goes, and what is seen up a stair's well stays. From the street, the same shell hides the station under it.
+  `room_at()` says which room a point is in, or "street".
+- `mods/base/blocks/station_under.tscn` gets a `Rooms` node. Its rooms: the two stairs, the lift, the two ticket halls,
+  the passage and the platforms hall. Its portals:
+  - to the street: the two stairs' mouths and the lift's top, the same rectangles as the scene's Mouth markers;
+  - into the tunnels: the two ends of the hall, 8.8 m by 4.9 m;
+  - inside, named but not cut: the fare gates, the stairs' feet, the lift's door and the passage stairs.
+  The numbers repeat `art/metro_station.py`'s. Only South Ditch uses this scene, so only it changes.
+- **Not done as the item drew it: rooms are not walled from one another.** Inside the shell everything is drawn, as
+  before. What the station holds costs a few hundred draw calls at most; the city above cost over a thousand. So the
+  first saving is all in the shell. Walling the platform off from the ticket hall is a later step if a station's own
+  inside ever proves dear.
+- `tools/zones.gd` (new; `-- --host --zones --map=base:region`, in `tools/sweep.json` as `zones`, lane PC) checks it,
+  headless, by its verdicts:
+  - **setting**: the setting is on;
+  - **stood**: the station stands with an occluder of 126 faces;
+  - **open**: from 1 m inside each of the 5 portals on the shell out through it, no face is met;
+  - **shut**: 20 sight lines from the platforms, the ticket hall and the passage, up through the slab and out through
+    the walls, each meet a face;
+  - **mouths**: every Mouth marker's hole lies under a top portal;
+  - **rooms**: `room_at` reads right.
+  In a window it also counts the renderer's draw calls and times the frame at four views, with the viewport's occlusion
+  culling off and on in turn, twice each, 90 frames a spell. `--zones-shots` saves each view in `.test/`.
+- `core/main.gd`: the `--zones` switch, one hook (the Mac's file; a hook is allowed).
+
+**What was verified**
+- The load check headless, before the windowed runs: no ERROR or Parse Error, run to its end. walaby's game was open
+  then, so `check.py` held. I ran Godot headless myself on port 24601, and did not count the DUMP lines; the sweep
+  will.
+- `zones` headless: PASS.
+- `--zones-break=shut` leaves the right stair's mouth uncut: **open: FAIL (shut: mouth_right)**, 84 faces in place of
+  126. The check can fail.
+- In a window, Direct3D 12, 13:00 on the clock, no traffic, people or police, vsync off. Draw calls and frame time with
+  occlusion off, then on, the last of three runs:
+
+  | View | Draw calls, off | Draw calls, on | Frame, off | Frame, on |
+  |---|---|---|---|---|
+  | Platform | 1,916 | 726 | 7.8 ms (129 fps) | 6.4 ms (156 fps) |
+  | Ticket hall | 2,083 | 445 | 7.5 ms (134 fps) | 4.9 ms (206 fps) |
+  | On the stair, looking up to the street | 1,759 | 629 | 7.3 ms (137 fps) | 6.2 ms (160 fps) |
+  | The street over the station | 1,626 | 1,622 | 7.1 ms (141 fps) | 8.0 ms (125 fps) |
+
+  Down the station, 62 to 79% of the draw calls go. The other runs gave the same counts within 10.
+- The pictures, taken with occlusion on, show the street still there through the opening. Looking up the stair: the
+  sign, the canopy, the building across the street and the sky. The platform and the ticket hall are whole: lamps,
+  benches, gates, ticket machines and the map on the wall.
+- **On the street, occlusion culling costs a little.** The draw calls are the same, but in each of four windowed runs
+  the frame with it on was 0.1, 2.2, 0.7 and 0.9 ms longer. That is within the noise of one run, but always the same
+  way, so it may be the occlusion pass's own price on the processor. The Mac's speed tour (items 367 and 375) should
+  watch it. If it holds, the setting could be turned on only near an occluder.
+
+**What was not verified**
+- walaby's own view: 5,300 draw calls and 11 to 15 fps, with the city full of traffic and people, on his settings. My
+  views draw 1,900 to 2,100 with those off. The share saved should carry over, but his fps was not measured here.
+- A guest. Occlusion is the renderer's alone and changes nothing in the game's state, so a guest should see the same.
+- Shadows. I did not look at whether Godot's occluders cull the sun's shadow pass. If they do not, the sun's casters
+  within 80 m are still drawn into the shadow map underground. The renderer's count above includes that pass either
+  way.
+
+**Which others want the same, one item each, in this order**
+1. **Megacorp Tower station** (`megacorp_tower_station.tscn`): under the tower, downtown, with the most city above.
+   A drop of 6.1 m, stairs from 8 m, no ticket halls.
+2. **Wendwater Labs station** (`wendwater_station.tscn`): underground under the labs, the same hall as Megacorp's, so
+   the same `Rooms` node once item 1 has proved it.
+3. **The tunnels between stations**: a train in a tunnel still draws the city above. The same shell, a box along each
+   tunnel stretch with its two ends as portals, made by `core/lines.gd` from the line's data (the Mac's file).
+4. **The police station's cells and yard, and other walled interiors** (`police_station.tscn`, the big shops, the
+   mill): a shell with its doors as portals hides the inside from the street. That saves the street's draws, not the
+   inside's.
+5. **The big buildings as occluders from the street** (row 12's "box and low-poly occluders"): one box in each tower
+   block of the middle of the city hides the streets behind it. This is the street-level saving, and it wants Ada's
+   design first, because it touches every block.
+
+**Backlog**: unchanged but for the list above, which Claudia may queue item by item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

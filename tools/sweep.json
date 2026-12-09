@@ -322,6 +322,7 @@
     {"name": "farsky", "args": ["--host", "--map=base:region", "--farsky"], "pass": "^FARSKY: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 260, "break": ["--view-old", "--farsky-break=aspect"]},
     {"name": "farsky_guest", "args": ["--host", "--map=base:region", "--farsky=host"], "guest": ["--map=base:region", "--farsky"], "pass": "^FARSKY host: done", "guest_pass": "^FARSKY_GUEST: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 260, "weight": 2},
     {"name": "roadlife", "args": ["--host", "--roadlife", "--map=base:region"], "pass": "^ROADLIFE: PASS", "fail": "ERROR|Parse Error", "weight": 2, "secs": 720, "alone": true, "break": ["--roadlife-old"]},
+    {"name": "zones", "args": ["--host", "--zones", "--map=base:region"], "pass": "^ZONES: PASS", "weight": 2, "secs": 400, "lane": "pc", "break": ["--zones-break=shut"]},
     {"name": "draws", "args": ["--host", "--draws", "--map=base:region"], "pass": "^DRAWS: PASS", "weight": 2, "break": ["--draws-fault=seen"]},
     {"name": "haze", "args": ["--host", "--haze", "--map=base:region"], "pass": "^HAZE: PASS", "weight": 2, "break": ["--haze-break=flat", "--haze-break=sea", "--far-skirt-fault=earth"]},
     {"name": "kerbs", "args": ["--host", "--kerbs", "--map=base:region"], "pass": "^KERBS: PASS", "weight": 2, "break": ["--kerbs-none", "--kerbs-nogrind"]},
