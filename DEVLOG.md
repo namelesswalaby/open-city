@@ -58173,6 +58173,7 @@ The sweep had `slopes` red from Windows 175 (40600cb). Two separate causes, neit
 - **2026-12-08, evening, the city's name:** of Fenmoot, "I hate that name. lets work on that"; offered five, he chose: "port accord and people call it the AC. but if we do that we need to build an actual port in the area of yards station like I said before." (Mac item 328 renames it in the lore; PC item 329 builds the port at the Yards, where the ferry's landings already are, Windows 155. Entries written before this keep the old name: the log is not rewritten.) And of Damhead: "Damhead isnt just a resort, its also where the wealthy elite live" (PC item 327).
 
 - **2026-12-08, evening, playing, a verdict:** "I love riding the train" (and, at a sunrise after rain, "CLAUDIA THERES A RAINBOW AT SUNSET", then "sorry its sunrise actually": Windows 175's rainbow, seen in play for the first time). Mac item 323 gives the ride a cinematic camera and Claudia's voice at the stations.
+- **2026-12-08, evening, playing, a verdict on the look:** "the sunrises and sunsets are really beautiful Claudia". (The PC's sky and light work, item 296 and before: keep what makes them so when the look changes.)
 
 ## Questions for walaby
 
