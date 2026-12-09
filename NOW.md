@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 364: a railway over open water at night with no bridge to be seen · tools/make_map.py or the bridge code, DEVLOG · since 2026-12-09 13:13
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: " ... · the files its item names · since 2026-12-09 13:04
+- Mac · item 367: Speed as a check that can go red: a fixed tour, timed on every build (walaby, 2026-12-09 13:20, afte ... · the files its item names · since 2026-12-09 13:22
 
 
 ## Queue for the Mac (Claudia), in order
