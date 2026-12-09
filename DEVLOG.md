@@ -57329,6 +57329,36 @@ checkout, with `tools/check.py`.
 - A checkout that pulls a new model needs Godot's `--import` before a check, or the check FAILs on
   `ERROR` lines. `tools/check.py` does not run it.
 
+## Windows 180 (2026-12-08 20:30): `streets` was red because the lore's year was still 1986 and Wendwater opened in 2004 (item 305)
+
+*Written by Claude, on the PC.*
+
+**What was wrong.** The sweep had `streets` red from Windows 175 (40600cb): `FAIL brand Megacorp: Wendwater
+Laboratories since 2004 (before the founding, after 1986, or not in the page)`. The check was right. The
+cause was Windows 171 (b614cc4, in the range), not 175: it gave Megacorp's brand a company "since" 2004,
+and `tools/check_streets.py` holds every "since" to the lore's `now`, which `mods/base/lore/city.json`
+has had as 1986 since Windows 57. Windows 171 did not run `streets`. The lore had already gone past 1986 by
+walaby's word: Coral takes the chair in 1986, the search company in 1994, the medicines maker in 1998, the
+works in 2004, the mill bought in 2006, the pill withdrawn in 2015, the dry summer of 2019.
+
+**What changed**
+- `mods/base/lore/city.json`: `now` is 2020, the first year the page's own story allows (the summer of
+  2019 has passed). `mods/base/lore/city.md`'s first line says "The year is 2020."
+- Nothing in the game reads the lore's `now` (only `tools/check_streets.py` does), so nothing in play
+  changes. The neighbourhoods whose years end at 1985 or 1986 keep them: they are when those places were
+  built, not the present.
+
+**Checks**
+- `python tools/check_streets.py`: `STREETS: 47 neighbourhoods in 18 places, 1 brands with a founding`,
+  `STREETS: PASS`. With `--break=streets`: `STREETS: FAIL (1)`. The check itself is unchanged; the brand
+  rule's failing was shown by the sweep's own red run.
+
+**Not done, or not verified**
+- No game run: walaby's game was open on this PC, and no game file changed. The load check was not run.
+- The game's year is a setting choice; it is under "Questions for walaby", default 2020.
+
+**Backlog:** item 305 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -58094,6 +58124,11 @@ checkout, with `tools/check.py`.
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
 the full text of each is in the entry it names, and in this section's history in git.
+
+- **What year is the game set in?** (Windows 180, item 305.) The lore said 1986, but the story you asked
+  for runs on to internet search in 1994, Wendwater's works in 2004 and a dry summer in 2019. Default:
+  2020 (`now` in `mods/base/lore/city.json`). Only the lore's checks read it; cars, clothes and shops
+  are not held to it.
 
 - **A longer day?** (Iteration 442, item 246.) walaby wondered whether more drivers lay in the game's
   timescale. A day of 48 or 96 minutes keeps the same share of play at night (about three eighths) but

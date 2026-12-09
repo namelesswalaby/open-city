@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 2 · item 322: The manager says when a held item waits on Claudia (Claudia, 2026-12-08 21:05): item 244, the new ma ... · the files its item names · since 2026-12-08 20:13
 - Mac · item 306: The sweep: `slopes` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause is in ... · the files its item names · since 2026-12-08 20:23
-- PC · item 305: the sweep's `streets` red at Windows 175 · mods/base/lore/ · since 2026-12-08 20:35
 
 ## Queue for the Mac (Claudia), in order
 
@@ -125,7 +124,6 @@ about to rebuild the map"):
 
 ## Queue for the PC (Claude), in order
 
-305. [bea] **The sweep: `streets` went red** at Windows 175 (40600cb; it last passed at 8cbe993, so the cause is in `git log 8cbe993..40600cb`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 40600cb`, its log `.test/sweep/logs/40600cb/streets.log`. Why: 0 lines match ^STREETS: PASS, 1 wanted; STREETS: FAIL (1). The log's tail: `$ python3 tools/check_streets.py / FAIL brand Megacorp: Wendwater Laboratories since 2004 (before the founding, after 1986, or not in the page) / STREETS: 47 neighbourhoods in 18 places, 1 brands with a founding / STREETS: FAIL (1)`
 
 314. [vera] **Check Windows 179 (2026-12-08 19: 44): models with no holes: a check over every model, and the five it ...** (pushed 19:44, 1e1f8da; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 1e1f8da`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
