@@ -47,6 +47,8 @@ extends Node
 ##                                    ordinary units and give chase. They are not counted in the ladder's "units".
 ##     "ladder": [ ... ]              one line per level: what is sent while a player is at it
 ##         { "units": 2, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" }
+##         a row's "androids": {"npc": id, "share": 0.5} puts that share of each crew out as that kind
+##         instead (Megacorp's security androids, a robot kind: core/robot.gd; item 321)
 ##                                    how many vehicles in all, which kind new ones are, how many
 ##                                    people each carries and who they are (a file in npcs/);
 ##                                    a line may add "every": seconds between new units at that level
@@ -944,7 +946,11 @@ func _dismount(main: Node, u: Dictionary, shaken: bool = false) -> void:
 	for i in int(u["crew_in"]):
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var at: Vector3 = car.global_transform * Vector3(side * half, 1.0, 0.5 - float(i / 2) * 1.3)
-		var o: Node = main.spawn_entity({"id": str(u["row"].get("npc", "base:officer")), "xform": Transform3D(Basis(Vector3.UP, car.global_rotation.y), at),
+		var andr: Dictionary = u["row"].get("androids", {}) if u["row"].get("androids") is Dictionary else {}
+		var npc_id := str(u["row"].get("npc", "base:officer"))
+		if not andr.is_empty() and i < roundi(float(u["crew_in"]) * float(andr.get("share", 0.5))):
+			npc_id = str(andr.get("npc", "base:android_officer"))      # (Megacorp's security androids at the top of the ladder: item 321)
+		var o: Node = main.spawn_entity({"id": npc_id, "xform": Transform3D(Basis(Vector3.UP, car.global_rotation.y), at),
 			"transient": true, "fighter": true, "armed": true, "pick": randi() % 100000})
 		if o == null:
 			continue

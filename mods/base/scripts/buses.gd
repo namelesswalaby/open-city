@@ -11,6 +11,7 @@ extends Node
 ##       "waiting": [1, 3],     how many people wait at a stop a bus is coming to (when none are)
 ##       "riding": [1, 3],      how many are aboard a bus when it is sent out
 ##       "off_after": [1, 3],   how many stops a person rides
+##       "driverless": true,    nobody at the wheel: Megacorp runs it, an empty cab (item 321; the vehicle's "driverless" says the same for any car the game drives)
 ##       "color": "#2f6d9e" }
 ## The stops are found from the map (city.street_things, the same on every machine): a shelter
 ## stands on the kerb of a street, and the bus stops in the lane beside it, the street driven the
@@ -361,7 +362,7 @@ func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: in
 				continue
 			if ambient._in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) < (ambient._r("seen_near") if ambient.view_old else INF):      # (item 291: only where nobody sees it)
 				continue
-		var node: Node = main.spawn_entity({"id": r["vehicle"], "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "transient": true, "color": str(r["def"].get("color", "#2f6d9e")), "sign": str(r["def"].get("sign", r["def"].get("name", "")))})
+		var node: Node = main.spawn_entity({"id": r["vehicle"], "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "transient": true, "color": str(r["def"].get("color", "#2f6d9e")), "sign": str(r["def"].get("sign", r["def"].get("name", ""))), "driverless": bool(r["def"].get("driverless", false))})
 		if node == null:
 			return {}
 		node.autopilot = true

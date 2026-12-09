@@ -8,7 +8,7 @@
     { "units": 2, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" },
     { "units": 3, "vehicle": "base:police_van", "crew": 4, "npc": "base:officer" },
     { "units": 4, "vehicle": "base:police_van", "crew": 4, "npc": "base:armed_officer", "every": 3.5 },
-    { "units": 5, "vehicle": "base:army_truck", "crew": 4, "npc": "base:soldier", "every": 2.5 }
+    { "units": 5, "vehicle": "base:army_truck", "crew": 4, "npc": "base:soldier", "every": 2.5, "androids": { "npc": "base:android_officer", "share": 0.5 } }
   ],
   "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
   "arrest_from_vehicle": { "stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 3 },

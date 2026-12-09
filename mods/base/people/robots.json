@@ -1,0 +1,18 @@
+{
+  "about": "Robots, a kind of person (item 321; core/robot.gd, tools/robots.gd). A kind of person on foot (npcs/) is a robot when its file carries 'robot': {...}; these are the settings it starts from, and the kind's own keys replace them one by one ('malfunctions' are added to, row by row). A robot never bleeds, feels no pain, keeps no mood, is never downed and is not knocked off its feet by a blow: it reels for 'reel' seconds. A hit throws sparks ('spark_color'); a part that comes off twitches for twitch[0] seconds, kicking twitch[1] hard. 'core' is the part it stops with: a hit there does 'core_scale' times the harm, and one of 'core_stop' or more stops it outright. Its bad day is a malfunction: at or below 'below' of its health each hit starts one with the chance 'chance' (a script or a hacker starts one with core/robot.gd hack()). A malfunction is a break of moods.json ('do': sulk, wander, run_off, fight, berserk, smash, set_alight; 'secs', a number or [low, high]) with the 'pose' its figure is asked to take, drawn by 'weight'. A mod adds a robot kind with an npcs/ file, and a malfunction with a people/ file holding 'robots': {'malfunctions': {'name': {...}}}.",
+  "robots": {
+    "reel": 0.25,
+    "spark_color": "#ffc04a",
+    "twitch": [6.0, 0.6],
+    "core": "torso",
+    "core_scale": 2.0,
+    "core_stop": 45,
+    "below": 0.5,
+    "chance": 0.35,
+    "malfunctions": {
+      "glitch": { "do": "sulk", "pose": "glitch", "secs": [4, 8], "weight": 2 },
+      "haywire": { "do": "wander", "pose": "glitch", "secs": [8, 14], "weight": 1.5 },
+      "attack": { "do": "berserk", "secs": [15, 25], "weight": 1 }
+    }
+  }
+}

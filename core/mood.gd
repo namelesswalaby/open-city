@@ -142,6 +142,9 @@ static func tier_of(n: Node) -> Dictionary:
 ## rain, the small hours); the mood moved toward its sum; and perhaps a break. Returns the break
 ## row to start, or {}.
 static func look(n: Node, every: float) -> Dictionary:
+	if n.get("robot") is Dictionary and not (n.robot as Dictionary).is_empty():
+		n.mood_on = false
+		return {}                    # (a robot keeps no mood: its bad day is a malfunction, core/robot.gd)
 	var c := conf()
 	var near := float(c.get("near", 60.0))
 	var on := false

@@ -933,6 +933,8 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 	piece.add_to_group("debris")
 	if str(def.get("blood", "#8a0a0a")) != "":
 		piece.set_meta("blood", true)            # (core/blood.gd splashes where it lands)
+	if def.get("twitch") is Array and (def["twitch"] as Array).size() >= 2:
+		_twitch(piece, float(def["twitch"][0]), float(def["twitch"][1]))     # (a robot's part keeps moving: core/robot.gd)
 	get_tree().create_timer(float(def.get("debris_time", 25.0))).timeout.connect(piece.queue_free)
 
 	if DisplayServer.get_name() != "headless" and str(def.get("blood", "#8a0a0a")) != "":      # "blood": "" for things that do not bleed
@@ -1303,3 +1305,21 @@ func _burst(xform: Transform3D, box: AABB) -> void:
 	bits.global_transform = Transform3D(xform.basis.orthonormalized(), at)
 	bits.emitting = true
 	get_tree().create_timer(2.0).timeout.connect(bits.queue_free)
+
+
+## A part that came off keeps twitching for `secs`, a kick of `kick` every few tenths of a second
+## (a robot's: "twitch" in the figure's file, set by core/robot.gd). Every machine, as the part is.
+func _twitch(piece: RigidBody3D, secs: float, kick: float) -> void:
+	var t := Timer.new()
+	t.wait_time = 0.25
+	t.autostart = true
+	piece.add_child(t)
+	var left := [secs]
+	t.timeout.connect(func():
+		left[0] -= t.wait_time
+		if left[0] <= 0.0:
+			t.queue_free()
+			return
+		piece.set_meta("twitches", int(piece.get_meta("twitches", 0)) + 1)
+		piece.apply_torque_impulse(Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * kick * piece.mass * 0.05)
+		piece.apply_central_impulse(Vector3.UP * kick * piece.mass * 0.4))

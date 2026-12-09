@@ -145,6 +145,7 @@ var seats: Array = []              # where each passenger seat is, in the vehicl
 var _rider_def: Dictionary = {}
 var _rider_shown: Array = []       # the figures seen in the seats, one per seat (null: nobody)
 var _rider_for := PackedInt32Array()   # who each was made for
+var driverless := false            # nobody at the wheel when the game drives: a Megacorp robot vehicle (item 321; the spawn's or the vehicle's "driverless"). Every machine, from the spawn.
 var autopilot := false             # the game is driving (traffic, police, tests), not a player. Set by the host, shared with everyone.
 var lights_on := false            # headlights and tail lights. Set by the host, shared with everyone.
 ## A vehicle that runs a service (a bus: mods/base/scripts/buses.gd). Its file's "service" says
@@ -648,6 +649,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 			_cabin_light.distance_fade_length = 20.0
 			_cabin_light.visible = lights_on
 			add_child(_cabin_light)
+	driverless = bool(data.get("driverless", def.get("driverless", false)))
 	var sign_text := str(data.get("sign", def.get("sign_text", "")))
 	for sb in def.get("signs", []):
 		if not sb is Dictionary or sign_text == "":
@@ -1058,8 +1060,8 @@ func _show_driver(who: int) -> void:
 	var parked: Node3D = figure.parts.get("steering_wheel") if figure else null     # the body's own wheel, seen while nobody drives (item 281)
 	if parked:
 		parked.visible = true
-	if who < 0 or not _driver_def.has("model"):
-		return
+	if who < 0 or not _driver_def.has("model") or (who == 0 and driverless):
+		return                    # (driverless: the game drives an empty cab, item 321)
 	_driver = Mods.model(Mods.model_path(_mod_dir, str(_driver_def["model"])))
 	if _driver == null:
 		return

@@ -224,7 +224,7 @@ func run(m: Node) -> void:
 		main.map_view.close()
 	var truck: String = str(out_events[0]["vehicle"].def_id) if not out_events.is_empty() else "?"
 	var troops: Array = out_events[0]["crew"].map(func(o): return str(o.def_id)) if not out_events.is_empty() else []
-	_say(level_then == 5 and truck == "base:army_truck" and troops.size() == 4 and troops.all(func(t): return t == "base:soldier"), "at five it is the army: a %s, and out of it %s" % [truck, troops])
+	_say(level_then == 5 and truck == "base:army_truck" and troops.size() == 4 and troops.count("base:soldier") == 2 and troops.count("base:android_officer") == 2, "at five it is the army and Megacorp's androids (item 321): a %s, and out of it %s" % [truck, troops])
 	_say(run_down == 0, "and in all of this no unit ran the player down on its way in (player_run_over: %d) %s" % [run_down, ran_down])
 	cops.heat.clear()
 	Rules.set_value("base:police", 0)

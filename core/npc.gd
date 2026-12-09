@@ -162,6 +162,7 @@ const Weather := preload("res://core/weather.gd")
 const Umbrella := preload("res://core/umbrella.gd")
 const Mood := preload("res://core/mood.gd")
 const BodyHealth := preload("res://core/body_health.gd")
+const Robot := preload("res://core/robot.gd")
 
 # --- Health by body part, pain and being downed (item 319; core/body_health.gd; people/body.json) ---
 var body: Dictionary = BodyHealth.fresh()   # host: pain, wound bleeding, blood lost, downed
@@ -191,6 +192,12 @@ var _brk_dir := Vector3.ZERO
 var _brk_near := 0.0
 var _mood_look := 0.0
 var regard: Dictionary = {}      # host: player's peer id -> what this person thinks of them (below 0 against; moods.json "regard")
+var robot: Dictionary = {}       # a robot's settings (core/robot.gd; {} for a person). Every machine, from the kind's file.
+var sparks := 0                  # hits that threw sparks off a robot. Set by the host, shared: each machine shows the burst.
+var _sparks_shown := 0
+var malfunction := ""            # host: the malfunction a robot is in ("" for none; a row of robots.json "malfunctions")
+var malfunctions := 0            # host: malfunctions begun (for the checks)
+var full_health := 100.0         # the health they came into the street with
 var rogue := false               # host: an officer after a player the force has stood down from (Mood.goes_rogue)
 static var breaks_unshared := OS.get_cmdline_user_args().has("--mood-break=unshared")      # tools/mood.gd =guest must FAIL with it: a guest never sees a break
 
@@ -322,6 +329,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	add_to_group("npcs")
 	walk_speed = float(def.get("speed", 1.6))
 	health = float(def.get("health", 100.0))
+	full_health = health
+	robot = Robot.of(def)
 	corpse_time = float(def.get("corpse_time", 20.0))
 	run_speed = float(def.get("run_speed", 4.5))
 	flees = bool(def.get("flees", true))
@@ -372,6 +381,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	draws_at = float(def.get("draws_at", 2.0))
 	_crowd = def.get("crowd", {}) if def.get("crowd") is Dictionary else {}
 	mood_base = Mood.start(self, def, at)
+	if not robot.is_empty():
+		mood_base = 0.0                # (a robot keeps no mood)
 	mood = mood_base
 	_mood_look = float(Figure.number_for(pick, "mood look") % 100) / 50.0      # (not all on the same step)
 	anger_time *= 0.5 + temper
@@ -424,6 +435,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		_limp = Limp.new()
 		add_child(_limp)
 		_limp.setup(figure, self)
+		if not robot.is_empty():
+			Robot.dress(figure, robot)     # (no blood, nothing laid open, its severed parts twitch: core/robot.gd)
 	else:
 		figure.free()
 		figure = null
@@ -455,7 +468,7 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:manner", ".:lost", ".:limp"] + ([] if BodyHealth.unshared else [".:downed"]) + [ ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"] + ([] if breaks_unshared else [".:breaking", ".:pose"])
+	return ([] if Robot.unshared else [".:sparks"]) + [".:manner", ".:lost", ".:limp"] + ([] if BodyHealth.unshared else [".:downed"]) + [ ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"] + ([] if breaks_unshared else [".:breaking", ".:pose"])
 
 
 func can_pick_up() -> bool:
@@ -661,6 +674,9 @@ func _process(delta: float) -> void:
 			_pose_aboard(car)
 	if lost != _lost_shown:
 		_show_lost(false)
+	if sparks != _sparks_shown:
+		_sparks_shown = sparks
+		Robot.spark_fx(self)
 	if minds_rain:
 		_umbrella_look -= delta
 		if _umbrella_look <= 0.0:
@@ -1609,8 +1625,19 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			parries += 1
 			Hooks.emit("npc_blocked", {"entity": self, "by": by, "amount": amount, "took": took})
 			amount = took
+	var core_stop := false
+	if not robot.is_empty():
+		info = info.duplicate()
+		info.erase("bleeds")             # (a robot has nothing in it to bleed: core/robot.gd)
+		info.erase("opens_trunk")
+		info["opens"] = false
 	if figure and info.has("at") and combat_here != null:
-		var r: Dictionary = combat_here.hit_body(self, figure, _wear, amount, info)      # (a part off or laid open, the holes, blown apart: core/combat.gd)
+		var r: Dictionary = combat_here.hit_body(self, figure, _wear, amount, info)
+		if not robot.is_empty() and multiplayer.is_server() and not dead:
+			var rh := Robot.on_hit(self, str(r.get("part", "")), float(r["amount"]))
+			r["amount"] = rh["amount"]
+			r["bleed"] = 0.0
+			core_stop = bool(rh["stop"])      # (a part off or laid open, the holes, blown apart: core/combat.gd)
 		amount = r["amount"]
 		if not r["cut"].is_empty():
 			var names: Array = Array(lost.split(",", false)) + r["cut"]
@@ -1627,6 +1654,9 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		fatal = bool(r["fatal"])
 	if dead:
 		return
+	if not robot.is_empty() and multiplayer.is_server() and not (figure and info.has("at") and combat_here != null):
+		Robot.on_hit(self, "", amount)       # (a hit with no place on the body: sparks all the same)
+	fatal = fatal or core_stop
 	health -= amount
 	sleeping = false
 	if info.get("bleeds") is Dictionary:           # a cut: it goes on bleeding for a while
@@ -1637,6 +1667,8 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 	var by_hand: bool = combat_now != null and str(combat_now.weapons.get(str(info.get("weapon", "")), {}).get("kind", "")) == "melee"
 	if info.has("blocked"):
 		pass                         # taken on the guard: it does not stop them
+	elif not robot.is_empty() and not legless and health > 0.0 and not fatal:
+		_stun = float(robot.get("reel", 0.25))     # a robot is never knocked off its feet by a blow: it reels
 	elif (angry > 0.0 or by_hand) and amount < stands_blows and not legless and health > 0.0 and not fatal and not bool(info.get("floors", false)):
 		_stun = 0.35                 # a light blow from a hand, or any light blow in a fight, is taken standing; it stops them for a moment
 	else:
@@ -1645,7 +1677,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		if by_hand and multiplayer.is_server():
 			_alarm()                 # (floored by a blow: a gun is heard instead, hear_shot)
 	Hooks.emit("npc_hurt", {"entity": self, "by": by, "amount": amount})
-	if multiplayer.is_server():
+	if multiplayer.is_server() and robot.is_empty():
 		Mood.feel(self, "hurt")
 		_friends_feel()
 		if by != 0:
@@ -1653,12 +1685,16 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 	if by_hand and by != 0 and multiplayer.is_server() and not crowd_blind:
 		_crowd_alarm(by)
 	var shocked := false
-	if multiplayer.is_server() and health > 0.0 and not fatal and combat_now != null:
+	if multiplayer.is_server() and health > 0.0 and not fatal and combat_now != null and robot.is_empty():
 		shocked = BodyHealth.on_hurt(body, amount, BodyHealth.kind_of(info, combat_now.weapons), shock_line())
 	if health <= 0.0 or fatal:
 		_die(by)
 	elif shocked:
 		_go_down(by)
+	elif not robot.is_empty() and multiplayer.is_server():
+		Robot.after_hit(self)
+		if by != 0 and breaking == "":
+			_provoked(by, info)
 	elif by != 0 and not downed:
 		_provoked(by, info)
 
@@ -2379,7 +2415,7 @@ func start_break(row: Dictionary, at: Node3D = null) -> void:
 	_brk_near = 0.0
 	var a := randf() * TAU
 	_brk_dir = Vector3(cos(a), 0.0, sin(a))
-	pose = breaking if breaking == "sulk" or breaking == "cry" else ""
+	pose = str(row["pose"]) if row.has("pose") else (breaking if breaking == "sulk" or breaking == "cry" else "")
 	watching = 0.0
 	sleeping = false
 	breaks += 1
@@ -2395,6 +2431,7 @@ func end_break() -> void:
 		return
 	Hooks.emit("npc_break_done", {"entity": self, "do": breaking})
 	breaking = ""
+	malfunction = ""
 	pose = ""
 	guard = false
 	_brk = {}

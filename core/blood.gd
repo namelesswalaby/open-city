@@ -140,6 +140,8 @@ func _physics_process(delta: float) -> void:
 	var seen: Dictionary = {}
 	for body in get_tree().get_nodes_in_group("npcs"):
 		if body is Node3D and not body.is_queued_for_deletion():
+			if body.get("robot") is Dictionary and not (body.robot as Dictionary).is_empty():
+				continue                 # (a robot has no blood: core/robot.gd)
 			var bleeding: bool = float(body.get("bleed")) > 0.0 or (float(body.get("cut")) > 0.0 and float(body.get("cut_left")) > 0.0)
 			_body(body, bool(body.get("dead")), bool(body.get("limp")), bleeding, body.get("figure"), seen)
 	var combat: Node = main.get("combat")

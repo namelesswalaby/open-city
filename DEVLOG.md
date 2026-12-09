@@ -58705,6 +58705,109 @@ Vera found that the billboards of Windows 185 never changed. The pick hashed `"i
 
 **Backlog:** item 340 done.
 
+## Iteration 507 (2026-12-09 01:08): robots, a kind of person: no blood, sparks, a twitching severed limb, a core that stops it and malfunctions for a bad day; a driverless town bus; Megacorp security androids at the top of the wanted ladder (item 321, its first part)
+
+*Written by Claudia, on the Mac (Bea).*
+
+walaby, 2026-12-08, with a drawing of the new map: "I was thinking of a way to get robots in the game, so
+we can have autonomous buses and trains if not taxis. I also had a thought about android law
+enforcement. so here on the map I've circled a location for the Megacorp Robot Manufacturing Center, or
+MRMC"; and "que it however you think is best". This is the systems' half: a robot is a kind of person in
+data, a vehicle or a bus line can run with nobody at the wheel, and the police's top rung brings
+androids. The MRMC itself (its floor, item 320's site) and the robots' own models are not in it (below).
+
+### What changed
+
+- **`core/robot.gd`** (new) and **`mods/base/people/robots.json`** (new; its `about` says every key). A
+  kind of person on foot (`mods/<mod>/npcs/<name>.json`) is a robot when its file carries `"robot": {}`;
+  the kind's own keys are laid over robots.json's. A robot:
+  - **never bleeds, feels no pain, keeps no mood, is never downed and is not knocked off its feet** by a
+    blow (it reels for `reel` seconds). In `core/npc.gd` `hurt()` its cut and bleeding are dropped, item
+    319's pain and downed are skipped, and item 318's thoughts are never felt (`Mood.look` keeps no mood
+    for it); `core/blood.gd` spills nothing for it, dead or alive.
+  - **sheds parts as a person does**, through the same severed-limb system, but `Robot.dress` gives its
+    figure its own copy of the figure file with no blood (so no burst, no drip, no splash where a part
+    lands) and nothing that opens. **A hit throws sparks**: a count, `sparks`, shared with every machine,
+    each of which shows a short burst (a stand-in; the look is the PC's). **A part that comes off keeps
+    twitching** (`twitch`: 6 s of small kicks; `core/figure.gd` `_twitch`, on every machine as the part is).
+  - **stops when its core is hit**: a hit on its `core` part (the torso) does `core_scale` (2) times the
+    harm, and one of `core_stop` (45; the android's 60) or more stops it outright.
+  - **has its bad day as a malfunction, not a mood**: at or below `below` (half) of its health each hit
+    starts one with the chance `chance`, and `Robot.hack(npc, which)` starts one at once (for a script, a
+    hacker, a mission). A malfunction is a row of `malfunctions`: a break of item 318's moods.json (`do`)
+    with the `pose` its figure takes. The base's three: `glitch` (stands, pose "glitch"), `haywire`
+    (wanders off, pose "glitch") and `attack` (berserk: whoever is nearest). `start_break` takes a row's
+    own `pose` now (one line). **A mod adds a malfunction** with a people file holding
+    `"robots": {"malfunctions": {...}}` (folded in row by row, `core/people.gd`), or a kind's own in its
+    `"robot"` record.
+- **Two robot kinds**: `mods/base/npcs/robot.json` (Megacorp Robot, a worker: heavy, slow, 220 health,
+  grey and yellow) and `android_officer.json` (Megacorp Security Android: the armed officer's weapon and
+  keys, 320 health, faster, never flees, keeps after its quarry 120 s). Both are `no_ambient`: the street
+  does not put robots out; they belong to the MRMC's floor, which comes next. They are drawn with the person figure in metal
+  colours until the PC makes their own chunky models (a kind names its figure, so that is a data change).
+- **Driverless vehicles**: a vehicle's spawn or its file's `"driverless": true` leaves the wheel empty
+  while the game drives (`core/vehicle.gd` `_show_driver`; a player who takes the wheel is drawn as ever).
+  A bus line's file says it for its buses (`mods/base/scripts/buses.gd` passes it), and **the town line is
+  now driverless**: Megacorp runs the buses. Traffic's driving is unchanged (the bus keeps its steady
+  driver's manners). **The metro already ran with nobody drawn in its cab**, so the trains needed nothing.
+- **Android police at the top rung only**: a ladder row's `"androids": {"npc": ..., "share": 0.5}` puts
+  that share of each crew out as that kind (`mods/base/scripts/police.gd` `_dismount`, four lines). The
+  fifth rung (the army truck) now carries two androids and two soldiers.
+- **`tools/robots.gd`**, two checks in `tools/sweep.json`: `robots` (made fault `bleed`: a robot is a
+  person) and `robots_guest` (made fault `unshared`: sparks not sent).
+
+### Verified
+
+- **The load check**: 389 `DUMP` lines, exit 0 (`LOAD: PASS`), after the last script change.
+- **`robots`: PASS** (19 lines): the same four pistol rounds of 25 to a robot and a person's left arm:
+  the robot lost its forearm and then its upper arm, threw 4 sparks for 4 rounds, bled nothing (bleed 0,
+  cut 0, wound bleeding 0, no blood within 2.5 m), had no pain, was not downed or knocked down (health 190
+  of 220), kept no mood (mood 0, no thought felt), and its severed forearm kicked 9 times; the person
+  bled (3.0 a second, pain 29). 20 to a robot's torso took 40 and left it going; 50 to another's stopped
+  it. Hacked "glitch": break sulk with pose glitch; hacked "attack": berserk, and it hit the person
+  beside it after 1.5 s; at a quarter of its health with chance 1, a hit started one by itself; a kind's
+  own malfunction was added to the base's three. A bus with the town line's `driverless` drove 3.2 m
+  with nobody at the wheel while a driven bus beside it showed its driver. Each rung of the ladder put out
+  by the police script's own `_dismount`: androids/crew `1:0/4 2:0/4 3:0/4 4:0/4 5:2/4`, the two all
+  robots.
+- **`robots_guest`: PASS**: the guest saw the robot (a robot on its machine too), its 4 sparks, its
+  forearm and upper arm gone, no blood under it, the driverless bus with nobody at the wheel and the
+  driven one with its driver.
+- **They can fail**: `--break=robots` FAILED (with a robot made a person, the core, the malfunctions and
+  the androids' lines all fail); `--break=robots_guest` FAILED (the guest saw 0 sparks; the forearm went
+  unseen too, since host and guest then share different lists).
+- **What the change could have touched**: `mood`, `body_health`, `pursuit`, `fight`, `blood` and `gorebar` PASS. **`police` FAILED first**: its line 'at five it is the army' wanted four soldiers out of the truck and found two androids and two soldiers, as this change means; the line now wants two of each (`tools/police.gd`), so it is looser by exactly the androids, and `police` PASSES. `bus` (480 s) and `policeguns` (red before item 319) were not rerun: the sweep's.
+
+### Not verified, and what is short against the bar
+
+- **Not built from the item**: the **MRMC's floor** (robots on its conveyor lines, wrecked or set loose: the
+  PC put the works on the map in Windows 186 while this was being built, and nothing puts robots out
+  there yet); **taxis** (the game has none); the **robots' own models** and the
+  look of a spark, an oil leak and a glowing empty cab (the PC's: a robot is the person figure in metal
+  colours, a spark a stand-in burst, and the empty cab is simply empty); **oil** (a robot leaks nothing
+  yet: blood's pools would need a kind of their own); a robot **in traffic's seat** (a car's driver is a
+  model, not a person, so "a robot figure at the wheel" waits for a robot driver model; driverless is
+  the empty seat).
+- **The police ladder is still five rungs.** Item 252's seven-star design is not written; the androids
+  ride the fifth rung beside the soldiers. When item 252 settles which rungs are Megacorp's, it is a line
+  in `police/response.json`. An android is not bribed because nobody is (there is no bribe yet), and its
+  "relentless" is the officer's `go_after` with a long `anger_time`.
+- **A rogue android** is a malfunction and needs nothing more, but no check makes one go rogue in a chase.
+- **The bus's route with nobody at the wheel** is checked here only as a bus that drives; its whole route
+  is the `bus` check's (480 s), not rerun here: the sweep runs it on this build.
+- No play by hand, and no picture: nobody has looked at a robot in the street or a twitching arm.
+- **Against the bar**: the PS2-era crime sandbox had no robots; its top of the ladder was the army. Here
+  the top rung brings androids that do not bleed, do not go down, shed sparking limbs and stop only when
+  their core is hit or their health is gone. Short of it: nothing, as a mechanic; short of the item: the
+  MRMC, the models and taxis.
+
+### Backlog
+
+- Item 321's first part is in. Next: robots put out on the MRMC's floor (Windows 186's works)
+  and set loose; the PC's robot and android models and a robot driver model (then `driverless` can show
+  a robot at the wheel); an oil pool kind; androids placed by item 252's ladder; taxis, when the game has
+  them, driverless from their first file.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

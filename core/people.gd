@@ -61,6 +61,7 @@ static var evenings: Array = []
 static var manners: Dictionary = {}        # name -> the manner's data (manners.json)
 static var bumps: Dictionary = {}          # walking into people: bumps.json "bumps" (core/npc.gd; a later mod's keys replace base's)
 static var moods: Dictionary = {}          # mood and bad days: moods.json "moods" (core/mood.gd; see its "about" for how a mod's file folds in)
+static var robots: Dictionary = {}         # robots, a kind of person: robots.json "robots" (core/robot.gd; a later mod's keys replace base's, "malfunctions" one by one)
 static var body: Dictionary = {}           # health by body part, pain and being downed: body.json "body" (core/body_health.gd; a later mod's keys replace base's)
 static var manners_ignored := false       # tests only (tools/hours.gd --hours=drunk --hours-nomanner): nobody in a manner, the break
 static var near_ignored := false           # tests only (tools/town_day.gd --townday-break=far): "only_near" ignored, the break
@@ -95,6 +96,7 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	bumps = {}
 	moods = {}
 	body = {}
+	robots = {}
 	reach = 6
 	var by_name: Dictionary = {}
 	var evening_by_name: Dictionary = {}
@@ -119,6 +121,12 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 			_fold_moods(file["moods"])
 		if file.get("body") is Dictionary:
 			body.merge(file["body"], true)
+		if file.get("robots") is Dictionary:
+			var had: Dictionary = robots.get("malfunctions", {}).duplicate()
+			robots.merge(file["robots"], true)
+			if file["robots"].get("malfunctions") is Dictionary:
+				had.merge(file["robots"]["malfunctions"], true)
+				robots["malfunctions"] = had
 		var m: Variant = file.get("manners", {})
 		if m is Dictionary:
 			for mname in m:
