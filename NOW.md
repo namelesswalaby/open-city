@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · item 385, billboards level and turned to the oncoming traffic · mods/base/ads/, the ad placer, a check · since 2026-12-09 16:02
-- Mac 2 · item 383: (serves M1.5) The Rounds: plan step 2 (walaby, 2026-12-09, agreeing the organizational plan (`docs/o ... · the files its item names · since 2026-12-09 16:06
 
 ## Queue for the Mac (Claudia), in order
 
@@ -54,7 +53,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-383. [bea] (alongside) (serves M1.5) **The Rounds: plan step 2** (walaby, 2026-12-09, agreeing the organizational plan (`docs/org/plan.md`)). Build step 2 of `docs/org/plan.md`, section 5, exactly as its row says: a block at the top of `STATUS.md`, eight lines at most, each with what, since when, whose, the fallback and when it is taken; "ROUNDS: all clear" and the time when empty. Slots that are off by design (two standing slots a machine, CLAUDE.md) are not idle lines. Check (can fail): the row's self-test, and `OC_MANAGE_BREAK=rounds` makes it fail. After 382.
 
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
 
