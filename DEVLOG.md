@@ -63280,6 +63280,7 @@ a time, so the item is finished in one go.
 - **2026-12-09, 14:15, a car maker, from his own truck:** "Can you make my truck in the game and have it spawn in the driveway? ... We can be inspired by it for a new design and call it a Borg 220 or something, in fact borg can be a car brand". (He sent photos of his own pickup; they are private and not in the repository. PC item 378, Mac item 379.)
 - **2026-12-09, 14:20 and 14:25, Borg's name and beginning:** "isn't Borg also, a Swedish word" (it is: a castle, a stronghold); "maybe borg first made carts for the mining company". (Item 378: Borg began with the quarry company's carts at Stanehollow.)
 - **2026-12-09, 14:30, Borg's founder:** "Can we call him Sven Borg?" (Item 378.)
+- **2026-12-09, 14:55:** "why would it not ship the pre built city?  geniunely curious". (Mac item 380: first, why his machine never reads the city it already built.)
   And why, a moment later: "we do it this way because this is how cities are built, one block at a time, different engineers and architects."
 
 ## Questions for walaby
