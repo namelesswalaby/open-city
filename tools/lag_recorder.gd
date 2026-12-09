@@ -18,13 +18,20 @@ extends Node
 ##      the worst moments
 ##   L7 this run (headless, test switches) writes nothing to the player's user://logs/
 ##   L8 a row written on a guest whose link has closed asks nothing of the closed peer (item 275)
+##   L9 a steady 30 fps under a 30 cap (each frame paced to 33.3 ms, the recorder told the cap is 30)
+##      writes no slow row, and the copy's first line names the cap (item 334: walaby's capped evening)
+##   L10 a full day's file goes on in the day's next part, and the oldest file goes instead (item 334:
+##      the morning's rows filled the day's file and the evening's play was dropped)
+##   L11 a player's switches (none, --host, --solo, --join=, --name=) count as playing, a test's do not
 ## Ends LAGREC: PASS or FAIL (n). Made faults: `--lagrec-break` (nothing recorded: L2, L3, L5 FAIL),
 ## `--lagrec-break=tight` (every frame a hitch: L1 FAILS), `--lagrec-break=cost` (L4 FAILS),
 ## `--lagrec-break=places` (places ranked by their worst moment: L6 FAILS), `--lagrec-break=file`
 ## (a test run writes to the player's folder: L7 FAILS), `--lagrec-break=role` (the row asks
-## is_server() anyway: L8 prints the ERROR the sweep fails it on).
+## is_server() anyway: L8 prints the ERROR the sweep fails it on), `--lagrec-break=cap` (a slow second
+## is under low_fps, as before item 334: L9 FAILS), `--lagrec-break=roll` (a full file drops the rest of
+## the day: L10 FAILS).
 
-const CHECKS := 9
+const CHECKS := 12
 
 var main: Node
 var failed := 0
@@ -43,6 +50,11 @@ var _sec_usec := 0
 var _sec_frames := 0
 var _sure_slow := 0              # seconds under 0.8 times low_fps
 var _maybe_slow := 0             # seconds under 1.2 times it
+var _pace_usec := 0              # each frame is paced to this long while above 0 (a frame-rate cap, L9)
+var _pace_next := 0
+var _paced_frames := 0           # the frames paced, and the frame times between them (L9)
+var _paced_usec := 0
+var _paced_worst := 0
 
 
 func run(m: Node) -> void:
@@ -164,8 +176,82 @@ func run(m: Node) -> void:
 	get_tree().set_multiplayer(null, rec.get_path())
 	_check(made == OK and closed and row.get("role") == "guest" and rec.multiplayer == multiplayer,
 		"L8 a row on a guest whose link has closed (made %s, closed %s): role %s, and is_server() not asked of it (the sweep fails the run on the engine's error line)" % [error_string(made), closed, row.get("role")])
+	await _capped(rec)
+	_roll(rec)
+	var players := [[], ["--host"], ["--solo"], ["--join=10.0.0.2"], ["--host", "--name=walaby"]]
+	var tests := [["--host", "--lagrec"], ["--host", "--map=base:town"], ["--solo", "--autotest"]]
+	var play_ok: bool = players.all(func(a): return main.plays_only(a)) and not tests.any(func(a): return main.plays_only(a))
+	_check(play_ok, "L11 a player's switches %s count as playing, a test's %s do not (%s); the launcher's and the updater's --path are Godot's own, before --" % [players, tests, play_ok])
 	_made_file(rec)
 	_end()
+
+
+## L9 (item 334): a steady 30 under a 30 cap is not slow play.
+func _capped(rec: Node) -> void:
+	rec.cap_override = 30.0
+	await _wait(0.3)
+	var slow0: int = _kinds(rec, "slow")
+	var hitch0: int = _kinds(rec, "hitch")
+	_paced_frames = 0
+	_paced_usec = 0
+	_paced_worst = 0
+	_pace_next = 0
+	_pace_usec = 33333
+	await _wait(4.0)
+	_pace_usec = 0
+	var fps := _paced_frames * 1000000.0 / maxf(1.0, _paced_usec)
+	var slows: int = _kinds(rec, "slow") - slow0
+	var copied: String = rec.copy_text()
+	var first := copied.split("\n")[0]
+	rec.cap_override = -1.0
+	var steady := fps > 28.5 and _paced_worst < 60000      # (no frame a hitch: a stutter of the machine is allowed)
+	_check(steady and slows == 0 and first.contains("cap 30 fps"),
+		"L9 %d frames paced to a 30 cap: %.2f fps, the worst %.1f ms (steady %s); %d slow rows written (0 wanted; %d hitch rows); the copy's first line: %s" % [_paced_frames, fps, _paced_worst / 1000.0, steady, slows, _kinds(rec, "hitch") - hitch0, first])
+
+
+## L10 (item 334): a full day's file goes on in the next part; the oldest files go.
+func _roll(rec: Node) -> void:
+	var folder := "user://lag_check_%d_roll/" % int(main._port_arg)
+	var dir := DirAccess.open("user://")
+	DirAccess.make_dir_recursive_absolute(folder)
+	dir = DirAccess.open(folder)
+	for name in dir.get_files():
+		dir.remove(name)
+	for d in ["2026-11-01", "2026-11-02", "2026-11-03"]:      # three older days, the oldest to go
+		var f := FileAccess.open(folder + "lag_%s.csv" % d, FileAccess.WRITE)
+		f.store_line("time,kind")
+		f.close()
+	var was := [rec.folder, rec.conf["file_bytes"], rec.conf["keep_files"], rec._today]
+	rec.folder = folder
+	rec.conf["file_bytes"] = 6000      # (a row is some 400 bytes: 30 rows make 2 or 3 parts, all kept)
+	rec.conf["keep_files"] = 4
+	rec._today = ""
+	var rows0: int = rec.rows
+	for i in 30:
+		rec._write(rec._row("hitch", 70.0 + i, 14.0))
+	var day := Time.get_date_string_from_system()
+	var names: Array = Array(DirAccess.open(folder).get_files())
+	names.sort()
+	var lines := 0
+	for name in names:
+		if str(name).begins_with("lag_" + day):
+			var f := FileAccess.open(folder + str(name), FileAccess.READ)
+			lines += f.get_as_text().strip_edges().split("\n").size() - 1
+	var newest_kept := false
+	for r in rec.read_rows():
+		if str(r.get("frame_ms")) == "99" or str(r.get("frame_ms")) == "99.0":
+			newest_kept = true
+	rec.folder = was[0]
+	rec.conf["file_bytes"] = was[1]
+	rec.conf["keep_files"] = was[2]
+	rec._today = was[3]
+	rec._part = 1
+	var parts := names.filter(func(n): return str(n).begins_with("lag_" + day))
+	var ok: bool = lines == 30 and parts.size() >= 2 and names.size() == 4 and not names.has("lag_2026-11-01.csv") and newest_kept and rec.rows - rows0 == 30
+	_check(ok, "L10 30 rows into files of at most 6000 bytes: %d of them in today's %d parts, the kept files %s (4 kept, the oldest gone), the newest row read back %s" % [lines, parts.size(), names, newest_kept])
+	dir = DirAccess.open(folder)
+	for name in dir.get_files():
+		dir.remove(name)
 
 
 ## L6: walaby's case, made: a slow stretch in one square must lead the copy, though another square's
@@ -239,7 +325,17 @@ func _process(_delta: float) -> void:
 				_maybe_slow += 1
 			_sec_usec = 0
 			_sec_frames = 0
-	if _hold_once > 0:
+	if _pace_usec > 0:
+		if _pace_next > 0:
+			_paced_frames += 1
+			_paced_usec += gap
+			_paced_worst = maxi(_paced_worst, gap)
+		var t := Time.get_ticks_usec()
+		_pace_next = (_pace_next if _pace_next > 0 else t) + _pace_usec
+		if _pace_next < t:
+			_pace_next = t + _pace_usec
+		OS.delay_usec(_pace_next - t)
+	elif _hold_once > 0:
 		OS.delay_msec(_hold_once)
 		_hold_once = 0
 	elif _hold_ms > 0:

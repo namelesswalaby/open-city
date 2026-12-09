@@ -15,6 +15,15 @@ extends Node
 ## lags), so a row says what rose. The newest `keep_files` files are kept, each at most `file_bytes`.
 ## The numbers are in mods/base/ui/lag.json.
 ##
+## A full day's file is not the end of the day's rows (item 334: walaby's morning of capped-30 "slow"
+## seconds filled 2026-12-08's file by 07:27, and his whole evening's play was dropped): the rows go on
+## in the day's next part, lag_<date>_02.csv and on, and the oldest files go instead.
+## A slow second is judged against the frame-rate cap when there is one (item 334): under
+## min(low_fps, cap) times (1 - cap_slack), the cap being Engine.max_fps or the display's rate with
+## vsync on, the lower. A cap Godot cannot see (vsync at half rate, a driver's limit) is why the slack
+## is there too: a steady 29.5 to 30 fps under a 30 cap is not slow play. Copy lag report names the
+## cap in its first line, and leaves out slow rows an older version wrote at the cap.
+##
 ## "Copy lag report" on the pause card: copy_text(), cleaned as a bug report is (core/bug_report.gd).
 ## It leads with the places play was slow longest (item 262: the slow time summed by square of
 ## `cell_m`, as tools/lag_report.py does, with each place's minutes, frames a second and what rose),
@@ -29,7 +38,7 @@ extends Node
 const BugReport := preload("res://core/bug_report.gd")
 const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_secs": 5.0, "near_m": 80.0,
 	"keep_files": 5, "file_bytes": 1000000, "hitch_rows_a_second": 4, "worst": 8, "rose": 1.5,
-	"start_secs": 60.0, "cell_m": 100.0, "places": 5}
+	"start_secs": 60.0, "cell_m": 100.0, "places": 5, "cap_slack": 0.1}
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
 	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s"]
@@ -56,6 +65,10 @@ var last_copied := ""            # what copy_text() last gave (a headless clipbo
 var cost_usec := 0               # this node's own time, summed (tests: the cost a frame)
 var cost_frames := 0
 var cost_waste := false
+var break_cap := false           # --lagrec-break=cap: a slow second is under low_fps, as before item 334 (L9 must FAIL)
+var break_roll := false          # --lagrec-break=roll: a full day's file drops the rest of the day's rows (L10 must FAIL)
+var cap_override := -1.0         # a check's cap (fps; 0 none); below 0 the real one is read
+var _part := 1                   # the part of today's file being written (item 334)
 var role_raw := false
 var _last := 0                   # usec at the last frame's _process
 var _since := 0                  # usec the game was entered (grace)
@@ -87,6 +100,8 @@ func setup(m: Node) -> void:
 		conf["frame_ms"] = 0.5
 	cost_waste = args.has("--lagrec-break=cost")   # (a made fault: 0.3 ms wasted a frame, so L4 must FAIL)
 	break_places = args.has("--lagrec-break=places")
+	break_cap = args.has("--lagrec-break=cap")
+	break_roll = args.has("--lagrec-break=roll")
 	player_run = DisplayServer.get_name() != "headless" and main.plays_only()
 	if not player_run and not args.has("--lagrec-break=file"):    # (a made fault: a test run writes to the player's folder, so L7 must FAIL)
 		folder = ""
@@ -128,7 +143,7 @@ func _process(_delta: float) -> void:
 		_write(_row("hitch", ms, 1000.0 / ms))
 	if _sec_usec >= 1000000:
 		var fps := _sec_frames * 1000000.0 / _sec_usec
-		var slow := fps < float(conf["low_fps"]) and _sec_frames >= int(conf["min_frames"])
+		var slow := fps < slow_below() and _sec_frames >= int(conf["min_frames"])
 		_net_second()
 		if slow:
 			_write(_row("slow", _sec_usec / 1000.0 / _sec_frames, fps))
@@ -143,6 +158,40 @@ func _process(_delta: float) -> void:
 	else:
 		row_usec += Time.get_ticks_usec() - t0
 	_after(t0)
+
+
+## The frame-rate cap Godot knows of: Engine.max_fps, and the display's rate when vsync is on; the
+## lower, or 0 when there is none.
+func cap_fps() -> float:
+	if cap_override >= 0.0:
+		return cap_override
+	var cap := float(Engine.max_fps) if Engine.max_fps > 0 else 0.0
+	if DisplayServer.get_name() != "headless" and DisplayServer.window_get_vsync_mode() in [DisplayServer.VSYNC_ENABLED, DisplayServer.VSYNC_ADAPTIVE]:
+		var hz := DisplayServer.screen_get_refresh_rate()
+		if hz > 0.0:
+			cap = hz if cap <= 0.0 else minf(cap, hz)
+	return cap
+
+
+## A second under this many frames a second is slow: low_fps, or the cap when it is lower, less the slack.
+func slow_below() -> float:
+	if break_cap:
+		return float(conf["low_fps"])
+	var cap := cap_fps()
+	var top := float(conf["low_fps"]) if cap <= 0.0 else minf(float(conf["low_fps"]), cap)
+	return top * (1.0 - float(conf["cap_slack"]))
+
+
+func cap_words() -> String:
+	var cap := cap_fps()
+	var hz := DisplayServer.screen_get_refresh_rate() if DisplayServer.get_name() != "headless" else -1.0
+	var vsync := DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED if DisplayServer.get_name() != "headless" else false
+	return "cap %s (display %s, vsync %s, max_fps %d); a slow second is under %.1f fps" % [
+		("%.0f fps" % cap) if cap > 0.0 else "none seen", ("%.0f Hz" % hz) if hz > 0.0 else "rate unknown", "on" if vsync else "off", Engine.max_fps, slow_below()]
+
+
+func _part_path(day: String, part: int) -> String:
+	return folder + ("lag_%s.csv" % day if part <= 1 else "lag_%s_%02d.csv" % [day, part])
 
 
 func _after(t0: int) -> void:
@@ -275,14 +324,22 @@ func _write(r: Dictionary) -> void:
 		_today = day
 		_prune()
 		_wrote_today = 0
-	var path := folder + "lag_%s.csv" % day
+		_part = 1
+		while FileAccess.file_exists(_part_path(day, _part + 1)):      # (a later run the same day goes on in its newest part)
+			_part += 1
+	var path := _part_path(day, _part)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var fresh := not FileAccess.file_exists(path)
 	if not fresh and _wrote_today == 0:
 		var r0 := FileAccess.open(path, FileAccess.READ)
 		_wrote_today = int(r0.get_length()) if r0 != null else 0
 	if _wrote_today >= int(conf["file_bytes"]):
-		return
+		if break_roll:
+			return
+		_part += 1
+		_wrote_today = 0
+		path = _part_path(day, _part)
+		fresh = not FileAccess.file_exists(path)
 	var f := FileAccess.open(path, FileAccess.WRITE if fresh else FileAccess.READ_WRITE)
 	if f == null:
 		return
@@ -297,6 +354,8 @@ func _write(r: Dictionary) -> void:
 	_wrote_today = int(f.get_length())
 	f.close()
 	last_file = path
+	if fresh and _part > 1:
+		_prune()
 
 
 ## The newest keep_files lag files are kept.
@@ -514,13 +573,24 @@ func copy_text() -> String:
 	var all := read_rows()
 	var start: Array = []
 	var play: Array = []
+	var at_cap := 0
+	var floor_fps := float(conf["low_fps"]) * (1.0 - float(conf["cap_slack"]))
+	if not break_cap:
+		var kept: Array = []
+		for r in all:
+			if str(r.get("kind")) == "slow" and float(r.get("fps", 0)) >= floor_fps:
+				at_cap += 1     # (written by a version before item 334: a second at the cap, not slow play)
+			else:
+				kept.append(r)
+		all = kept
 	for r in all:
 		if is_start(r):
 			start.append(r)
 		else:
 			play.append(r)
 	var out := PackedStringArray()
-	out.append("Open City %s lag report, %s UTC: %d moments kept (hitches over %d ms, seconds under %d fps)" % [_version, Time.get_datetime_string_from_system(true, true), all.size(), int(conf["frame_ms"]), int(conf["low_fps"])])
+	out.append("Open City %s lag report, %s UTC: %d moments kept (hitches over %d ms, slow seconds); frame-rate %s%s" % [_version, Time.get_datetime_string_from_system(true, true), all.size(), int(conf["frame_ms"]), cap_words(),
+		(""  if at_cap == 0 else "; %d seconds at %.0f fps or more left out (written by an older version: a capped frame rate is not slow)" % [at_cap, floor_fps])])
 	var ranked := places(play)
 	if not ranked.is_empty():
 		out.append("Where play was slow longest (squares of %d m, after the start):" % int(conf["cell_m"]))
@@ -546,7 +616,7 @@ func copy_text() -> String:
 			line += " Doing: %s." % r.get("doing")
 		out.append(BugReport.clean_text(line, 400, _words, false)[0])
 	if all.is_empty():
-		out.append("No lag written down: no frame over %d ms and no second under %d fps." % [int(conf["frame_ms"]), int(conf["low_fps"])])
+		out.append("No lag written down: no frame over %d ms and no second under %.1f fps." % [int(conf["frame_ms"]), slow_below()])
 	last_copied = "\n".join(out) + "\n"
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.clipboard_set(last_copied)

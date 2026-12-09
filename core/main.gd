@@ -3422,9 +3422,11 @@ func _dump() -> void:
 
 
 ## True when every switch on the command line only says who to play with (--host, --solo, --join=,
-## --name=): somebody playing. Any other switch makes the run a test or a tool.
-static func plays_only() -> bool:
-	for arg in OS.get_cmdline_user_args():
+## --name=): somebody playing. Any other switch makes the run a test or a tool. (Only the switches after
+## `--` count: the launcher's and the updater's `--path` are Godot's own, so a player's copy holds; item 334.)
+## `given`: a check's switches in place of the command line's.
+static func plays_only(given = null) -> bool:
+	for arg in (OS.get_cmdline_user_args() if given == null else given):
 		if not (arg == "--host" or arg == "--solo" or arg.begins_with("--join=") or arg.begins_with("--name=")):
 			return false
 	return true

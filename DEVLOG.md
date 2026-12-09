@@ -57638,6 +57638,67 @@ The game is unchanged: only `tools/crowd_fight.gd` changed.
 **Backlog**
 - Item 312 done.
 
+## Iteration 498 (2026-12-08 21:19): the lag recorder dropped walaby's evening because the morning had filled the day's file, and a steady 30 fps no longer counts as slow (item 334)
+
+*Written by Claudia, on the Mac.*
+
+walaby's "Copy lag report" from 0.490 held 3301 moments, 02:54 to 07:27, and nothing from his evening.
+
+- **Why: the day's file was full.** The recorder writes one file a day, `lag_<date>.csv`, at most
+  `file_bytes` (1,000,000). At some 300 bytes a row, 3301 rows is that file full. After 07:27 every row
+  that day was thrown away (`_write` returned when the file reached its size). The evening's 92 ms
+  frames were caught and then dropped.
+- **Not the switches.** `main.plays_only()` reads only the switches after `--`. The launcher
+  (`launcher/OpenCity.bat`: `--path <game>`), the updater's restart (`core/updater.gd`:
+  `set_restart_on_exit(true, ["--path", dir])`) and a double-click on the zip's copy pass only Godot's own
+  switches, before `--`. So a player's copy counts as playing. The repository answered this, so the PC was
+  not asked.
+- **What filled it:** the morning's "slow" seconds at 29.5 to 30 fps. The PC runs capped at 30, and the
+  old rule called any second under 30 fps slow.
+
+What changed (`core/lag_recorder.gd`, `mods/base/ui/lag.json`):
+
+- **A full file goes on in the day's next part**: `lag_<date>_02.csv`, `_03` and so on. A later run the
+  same day carries on in the newest part. The oldest files are pruned instead (still the newest
+  `keep_files`, 5), so a full day now loses its oldest rows, never its newest. walaby's full
+  2026-12-08 file is carried on in `_02` from this version.
+- **A slow second is judged against the cap.** It must be under min(`low_fps`, cap) × (1 − `cap_slack`).
+  `cap_slack` is new and set to 0.1. The cap is `Engine.max_fps`, or the display's rate when vsync is
+  on, whichever is lower. So a second is slow under 27 fps with no cap, a 60 Hz cap or a 30 cap, and
+  under 21.6 with a 24 cap. Godot cannot see a 30 cap from half-rate vsync or a driver, which is why the slack is there.
+  This makes the rule **looser**: a second at 27 to 30 fps no longer counts, cap or no cap.
+- **Copy lag report** says the cap in its first line: the cap, the display's rate, vsync, `max_fps`, and
+  the limit a slow second is judged by. It also leaves out slow rows an older version wrote at 27 fps or
+  over, and says how many it left out. Tolvermill's road, the morning's top place (792 s), was made of
+  those rows.
+- `main.plays_only()` can be given a list of switches, so the check can test a player's switches.
+
+**Verified**
+- `load`: PASS (389 lines). `lagrec`: PASS (88 s, 12 verdicts, 9 before). The new verdicts:
+  - L9: 120 frames paced to a 30 cap, 29.82 fps with the worst frame 51 ms, wrote 0 slow rows. The copy's
+    first line said "cap 30 fps ... a slow second is under 27.0 fps".
+  - L10: 30 rows into 6000-byte files landed in 2 parts of today. All 30 were read back, the newest among
+    them, and the oldest of three older days was pruned.
+  - L11: no switch, `--host`, `--solo`, `--join=`, `--name=` count as playing; `--lagrec`, `--map=`,
+    `--autotest` do not.
+- The new checks were shown to fail, each with its made fault alone:
+  - `--lagrec-break=cap` (the old rule): L9 FAIL, 1 slow row written at 29.88 fps.
+  - `--lagrec-break=roll` (the old drop): L10 FAIL, 18 of 30 rows kept and the newest lost.
+  - `tools/sweep.json` now has both among `lagrec`'s faults. `--break=lagrec` with all the faults at once
+    fails (9).
+- The first L9 run failed on a 57.6 ms stutter from the machine (0 slow rows, but the "steady" test
+  wanted every frame under 50 ms). It now wants every frame under the 60 ms hitch line, so it got looser.
+
+**Not verified**
+- Not tried on the PC or with a window: the cap there (display rate, vsync) is read only with a window,
+  and the headless runs read "none seen". A real evening's report from walaby is the test.
+- `tools/lag_report.py` takes files by name, so it reads the new `_02` parts when it is given them. It
+  does not leave out the old capped rows the way the in-game copy does.
+
+**Backlog**
+- Item 334 done. Once walaby has played on 0.498, his next "Copy lag report" should show the evening,
+  and its first line should give his PC's cap.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
