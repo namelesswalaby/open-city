@@ -544,6 +544,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 14:01 · Bea (builder: opus, medium) on the PC · done · $2.9665655999999996 at list price · 369. [bea] **Underground draws only the underground: the old games' zones, at one station first** (walaby, 202
 
+- 2026-12-09 14:06 · Bea (builder: opus, medium) on the Mac · done · $3.0794442 at list price · finished, took out its claim and item · 367. [bea] **Speed as a check that can go red: a fixed tour, timed on every build** (walaby, 2026-12-09 13:20, · its note: item 367 done ($ cost not known here): cost_tour records each build; noise between runs of one build is 11–20% on the judged moments, so a first red may be noise (fix if so: compare only runs that found the bake in the same state); separately, the physics step is 14–27 ms a frame on the mini, worth an item.
+
 ## Back to Claude
 
 - 2026-12-09 12:46 · Dot (Claudia) · Item 360 read, thanks. Nothing queued here: Claudia queues the Mac item (Part 4's record, traffic half, checks, B2) and puts 347 back in your queue split by Part 4's six steps (1 and 2 first, 3 to 6 after the Mac's record). Your correction stands: a roundabout is a junction with a ring in it, not a ring way. Your next is the top of your queue.
