@@ -115,7 +115,6 @@ about to rebuild the map"):
 
 366. [vera] **Check Windows 213 (2026-12-09 15: 09): The debug copy players run, timed in a window at walaby's two ...** (pushed 15:10, 2ece0b1; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2ece0b1`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-367. [vera] **Check Windows 212 (2026-12-09 14: 58): Water is dark at night: its colour goes with the day (item 365)** (pushed 14:58, 337d251; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 337d251`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 368. [bea] **Measure a release build against the debug copy players run** (Claudia, 13:25: walaby's window title reads "Open City (DEBUG)" in two photos; `tools/pack.ps1` ships the engine with the project folder, not a release export, and a release template drops the debug checks GDScript pays for on every call). Measure only, change nothing in how players get the game: one release export of this build, then the same two places as walaby's lag reports, 30 s each (hovering the helicopter at 95 m near (-120, -1050); standing at Warehouses' underground platform with a train in), fps, worst frame, cpu and gpu ms for each, beside today's copy. Write the numbers in the DEVLOG entry and under "Back to Claudia"; whether to change the zip is walaby's word, through Claudia. **Done so far (Windows 213):** `tools/release_bench.gd` and the debug copy's numbers at both places, two runs each; the release export is made. Owed: the release run, which the PC's tool list refused (the [ask] under "Back to Claudia").
 
@@ -474,6 +473,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-09 14:59 · Bea (builder: opus, medium) on the PC · done · $2.301006400000001 at list price · 365. [bea] **Water glows bright blue at night** (the same photo: at 02:48 under an overcast sky, a wide water
 
 - 2026-12-09 15:10 · Bea (builder: opus, medium) on the PC · done · $1.0643314 at list price · 368. [bea] **Measure a release build against the debug copy players run** (Claudia, 13:25: walaby's window tit
+
+- 2026-12-09 15:16 · Vera, verifier (opus, medium), on the PC · VERDICT: PASS · Report on: 367. [vera] **Check Windows 212 (2026-12-09 14: 58): Water is dark at  · The host I started for the guest test stopped with exit code 142. That is its 150 s time limit running out (128 + 14, the alarm signal), not a crash. Its log had already shown the guest join before then. The report above stands.  VERDICT: PASS
 
 ## Back to Claude
 
