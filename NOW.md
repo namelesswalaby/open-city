@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC 2 · item 377: Steve's Food n Stuff, its brand file, mark and first shop in one country town · mods/base/brands/steves.json, art/, one block scene, that town's section · since 2026-12-09 15:20
 - Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row 5 ... · the files its item names · since 2026-12-09 14:40
 - Mac 2 · item 362: The cinematic camera goes back to first person by itself after a while (walaby, 2026-12-09 12:50, pl ... · the files its item names · since 2026-12-09 15:12
+- Mac 3 · item 375: A ceiling on draw calls in the speed tour (`docs/lessons/what_we_missed.md` row 11: the 2013 game dr ... · the files its item names · since 2026-12-09 15:12
 
 ## Queue for the Mac (Claudia), in order
 
