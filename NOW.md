@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 348, section country_north_east: its fields, hedges and woods · tools/make_region.py, mods/base/maps/region.json, docs/pictures/ · since 2026-12-09 12:40
+- Mac 2 · item 364: Radio: a story from the day, if there is one (put here by the manager, `tools/manage.py`, once every ... · the files its item names · since 2026-12-09 12:53
 
 
 ## Queue for the Mac (Claudia), in order
