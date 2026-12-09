@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 
+- PC · item 353, the map's sections set up (Bea) · tools/map_sections.json, tools/check_section.py, tools/sweep.json · since 2026-12-09 06:15
 
 ## Queue for the Mac (Claudia), in order
 
