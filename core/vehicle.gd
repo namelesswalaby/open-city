@@ -2478,6 +2478,8 @@ func _hover(pitch: float, roll: float) -> void:
 	var ahead := Vector3(b.z.x, 0.0, b.z.z).normalized()
 	flight = {"airspeed": v.dot(ahead), "aoa": 0.0, "slip": 0.0, "lift": 0.0, "stalled": false}
 	if rotor_spin <= 0.0 or (grounded and (in_throttle <= 0.0 or rotor_spin < 0.999)):     # (on its skids it lifts only at full revs)
+		if grounded:
+			_settle_parked()
 		return
 	var share := 1.0 + in_throttle * float(r.get("climb", 0.6) if in_throttle > 0.0 else r.get("sink", 0.35))
 	var lift := mass * 9.8 * share / clampf(b.y.y, 0.5, 1.0) * rotor_spin
@@ -2508,6 +2510,30 @@ func _hover(pitch: float, roll: float) -> void:
 	if has_lost("tail_rotor"):
 		acc.y += 4.0
 	apply_torque(b * (acc * inertia * rotor_spin))
+
+
+## A helicopter sat on its skids, not lifting (item 356; walaby, 2026-12-09: "when the
+## helicopter is grounded, the ui containing the stats vibrates"). Its braked skid wheels and
+## its skid solids both bear on the ground and fight: the body was told 0.13 m/s and 0.14 rad/s
+## every step and crept some 2 cm/s, never asleep. Nearly still, on ground that is itself
+## still (not a bus's roof, a boat), it is held still. A knock over SETTLE_BELOW gets through.
+const SETTLE_BELOW := 0.4         # m/s, and rad/s
+var settle_parked := true         # (off: as before item 356, for tools/heli_still.gd --helistill-break)
+
+func _settle_parked() -> void:
+	var live := PhysicsServer3D.body_get_direct_state(get_rid())
+	if live == null or not settle_parked or live.linear_velocity.length() > SETTLE_BELOW or live.angular_velocity.length() > SETTLE_BELOW:
+		return
+	for i in live.get_contact_count():
+		if live.get_contact_collider_velocity_at_position(i).length() > 0.02:
+			return
+	for w in get_children():
+		if w is VehicleWheel3D and w.is_in_contact():
+			var under = w.get_contact_body()
+			if under is RigidBody3D or under is CharacterBody3D or under is AnimatableBody3D:
+				return
+	live.linear_velocity = Vector3.ZERO
+	live.angular_velocity = Vector3.ZERO
 
 
 ## Has this part come off? (See `lost`.)

@@ -1230,6 +1230,11 @@ func _ready() -> void:
 			var helikeys: Node = load("res://tools/heli_keys.gd").new()
 			add_child(helikeys)
 			helikeys.run(self)
+		elif arg == "--helistill":     # check: the helicopter parked, engine on: its instruments' panel keeps still and reads 0 (tools/heli_still.gd; item 356), then quit
+			Net.no_capture = true
+			var helistill: Node = load("res://tools/heli_still.gd").new()
+			add_child(helistill)
+			helistill.run(self)
 		elif arg == "--helland" or arg.begins_with("--helland="):     # check: the helicopter set down on ground, roofs of each kind, bridges, a boat and a bus stands on them (tools/heli_land.gd; item 192), then quit
 			Net.no_capture = true
 			var helland: Node = load("res://tools/heli_land.gd").new()

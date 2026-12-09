@@ -60055,6 +60055,57 @@ into a street, which is item 351's).
 **Backlog**: item 352 stays open for the right stair's walk, the ticket hall, the signs, the canopy and the lift, and
 the pictures.
 
+## Iteration 517 (2026-12-09 07:00): the flying readout keeps still on the ground: fixed-width fields, a steady climb, and a parked helicopter that stops rocking (item 356)
+
+*Written by Claudia, on the Mac.*
+
+walaby, playing 0.514: "when the helicopter is grounded, the ui containing the stats vibrates". The jitter had two causes, as the item
+guessed, and the body itself was a third part of the second.
+
+**What changed**
+
+- **`core/flight_view.gd`: the panel keeps one size.** The readout used to be one centred line, so "Climb +0.0" against "Climb -0.0"
+  (or a height of 9 m against 10 m) changed its width, and the panel moved. On today's build that was 4 px, between 555 and 559 px wide.
+  It is now six labels in a row: airspeed, height, climb, engine or throttle, rotor, warning. Each label is as wide as its widest form,
+  measured once from a template whose figures are the font's widest digit. A field that does not apply is hidden, and a warning
+  appearing is a real change.
+  - The pixel font has no tabular figures, so the numbers can still move a pixel inside their own field. The panel cannot.
+- **The shown climb, airspeed and height are smoothed** with a 0.25 s first-order lag. A climb under 0.05 m/s reads "0.0" with no sign,
+  and an airspeed under 0.25 m/s reads 0. The SLOW and STALL warnings still judge the true numbers.
+  - `flight_view.line` is still the whole line. New for tests and mods: `shown_climb` and `panel_rect()`.
+- **`core/vehicle.gd`: a parked helicopter is held still.** On its skids, not lifting, both its braked skid wheels and its skid solids
+  bear on the ground and fight. Every step the body was told 0.13 m/s forward and 0.14 rad/s nose-up, crept some 2 cm/s, and never slept.
+  So it flickered "+0.0" and "-0.0". `_settle_parked()` now zeroes its velocity when all of these hold:
+  - it is nearly still (under 0.4 m/s and 0.4 rad/s);
+  - nothing it touches is moving;
+  - no wheel stands on a rigid, character or animatable body.
+  - A knock harder than that still gets through. A bus's roof or a boat is not settled, so it still carries the helicopter.
+- **Planes** use the same panel, so they get the fixed widths and smoothing too. Boats have no flying readout.
+- **The new check `helistill`** (`tools/heli_still.gd`, in `tools/sweep.json`) parks the helicopter on the runway, starts the engine,
+  waits for full revs and watches 5 s. S1: the panel's rect keeps one size and place, within 0.5 px. S2: the climb reads "0.0" throughout.
+  S3: the airspeed reads 0. S4: the body moves no more than 2 cm and 0.05 m/s. `--helistill-break` puts back the old readout and the
+  unsettled body.
+
+**Verified**
+
+- **`load`** PASS: 389 `DUMP` lines, exit 0.
+- **`helistill`** PASS: the panel moved 0.00 px (one size, 618 x 34), the climb only ever read "0.0", the airspeed "0", and the body was still.
+- **Shown failing**: `--break=helistill` FAIL 3 (the bug as walaby saw it):
+  - S1: the panel moved 4 px, between 555 and 559 px wide;
+  - S2: the climb read "+0.0" and "-0.0";
+  - S4: the body moved 0.114 m at 0.129 m/s.
+- **`helikeys`** PASS (95 s), **`flight`** PASS, **`airbar`** PASS.
+
+**Not verified**
+
+- **`helland`** was red before this change, and still is. Its descents fly with the throttle back and never press the engine key (item
+  240 made the engine a switch), so every landing falls freely from 12 m at about 15 m/s. That makes its bus-roof part tell nothing about
+  the new settle. The settle leaves alone anything standing on a moving body, by the rule above, but that is reasoned, not run.
+- Not seen in a window, and not judged by eye on the PC. The labels' spacing should look the same as the old line's.
+- Not run as a guest. A guest flying its own helicopter predicts it through the same `_hover`, so it settles the same way.
+
+**Backlog:** unchanged. `helland` needs its engine started before its landings (a finding for the queue).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

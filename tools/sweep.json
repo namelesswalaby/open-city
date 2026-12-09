@@ -52,6 +52,7 @@
     {"name": "drivehud", "args": ["--host", "--drivehud"], "pass": "^DRIVEHUD: PASS", "break": ["--drivehud-break"]},
     {"name": "helimix", "args": ["--host", "--helimix"], "pass": "^HELIMIX: PASS", "fail": "HELIMIX FAIL|ERROR|Parse Error", "secs": 200, "break": ["--helimix-break"]},
     {"name": "helipops", "args": ["--host", "--helipops"], "pass": "^HELIPOPS: PASS", "fail": "HELIPOPS FAIL|ERROR|Parse Error", "secs": 150, "break": ["--helipops-break=seam"]},
+    {"name": "helistill", "args": ["--host", "--helistill"], "pass": "^HELISTILL: PASS", "fail": "HELISTILL FAIL|ERROR|Parse Error", "secs": 120, "break": ["--helistill-break"]},
     {"name": "helikeys", "args": ["--host", "--helikeys"], "pass": "^HELIKEYS: PASS", "fail": "HELIKEYS FAIL|ERROR|Parse Error", "secs": 180, "break": ["--helikeys-break"]},
     {"name": "hudfocus", "args": ["--host", "--hudfocus"], "pass": "^HUDFOCUS: PASS", "break": ["--hudfocus-break", "--hudfocus-break=fight"]},
     {"name": "hudfocus_guest", "args": ["--host", "--hudfocus-host"], "guest": ["--hudfocus"], "pass": "^HUDFOCUS: PASS", "fail": "ERROR|Parse Error", "secs": 180, "weight": 2, "break": ["--hudfocus-break=fight"]},
