@@ -1,4 +1,4 @@
-Written 2026-12-09 06:33 by `tools/manage.py` from `origin/main` (56422f8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 06:34 by `tools/manage.py` from `origin/main` (524d6ec), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-09 06:33 by `tools/manage.py` from `origin/main` (56422f8), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 353, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 351, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 353, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -21,26 +21,26 @@ Written 2026-12-09 06:33 by `tools/manage.py` from `origin/main` (56422f8), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 516 (2026-12-09 06: 26): Copy lag report leads with this session, then t · since 06:28
-- **Mac 2** · Bea · The map, one section at a time: set it up (the Mac builds the tools; walaby, 2026-12-09 07:30, on ... · since 06:22
+- **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · item 353, the map's sections set up (Bea) · since 06:14
-- **PC 2** · Bea · Megacorp's stations as grand underground halls, no · since 06:24
+- **PC 2** · idle: top item already started once and is still on the queue (look at watch_pc.log):351. Megacorp's stations as grand ...
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 06:28
-- **Mac 2**: busy · in hand: The map, one section at a time: set it up (the Mac builds ...
-- **Mac 3**: **idle 1192 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1222 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1228 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1318 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: busy · idle since 06:33 (its last session ended)
+- **Mac 3**: **idle 1193 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1223 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1229 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1319 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: item 353, the map's sections set up (Bea)
-- **PC 2**: busy · running (heartbeat 06:24)
+- **PC 2**: idle 2 min · idle since 06:32 (heartbeat 06:34)
 
-**Next for the Mac:** [vera] Check Iteration 516 (2026-12-09 06: 26): Copy lag report leads with this  · [bea] (alongside) The map, one section at a time: set it up (the Mac builds the  · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you
+**Next for the Mac:** [bea high] (high: water touches swimming, buoyancy, cars and bodies, and a mista · [bea] (alongside) Megacorp's line, employees only (walaby, 2026-12-08: "an emplo · [vera] Check Iteration 516 (2026-12-09 06: 26): Copy lag report leads with this  · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026
 
 **Next for the PC:** [vera] Check Windows 194 (2026-12-09 06: 30): Megacorp's great hall, its first p · [vera] Check Windows 193 (2026-12-09 06: 12): the house's front doorway and gara · [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0
 
@@ -48,7 +48,7 @@ Written 2026-12-09 06:33 by `tools/manage.py` from `origin/main` (56422f8), the 
 
 **NOW.md's size:** 240 KB at the last look (2026-12-09 02:04); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Iteration 507 (c60e32b), 296 of 337 passing, 153 min; **went red: `farsky_guest`, `jshape`, `modweapon`, `popin`, `sit`, `walkabout`, `ways_region`, `wounds`**; also red: `ahead`, `arrive`, `blaze`, `boards`, `bodies`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod`, `mod_docs`, `nightten`, `playinfo_guest`, `quarry_station`, `rain_sound`, `sound_files`, `sounds`, `squarejoins`, `station_lanes`, `town_day`, `troll`, `trylist`, `twocopy`; flaky (failed once, passed again): `farways`, `helipops`, `hours_drunk`, `waytraffic`, `weathers_grip`, `weathers_people`; now sweeping 6df2c08.
+**The sweep:** at Windows 191 (6df2c08), 300 of 346 passing, 166 min; **went red: `bus`, `cinecam`, `homelife`, `hours_drunk`, `junctionsolid`, `metro_voice`, `roadwalk`, `trackclear`, `walkabout_rain`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `jshape`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod`, `mod_docs`, `modweapon`, `playinfo_guest`, `popin`, `quarry_station`, `rain_sound`, `sit`, `sound_files`, `sounds`, `squarejoins`, `station_lanes`, `town_day`, `troll`, `trylist`, `twocopy`, `ways_region`, `wounds`; flaky (failed once, passed again): `weathers_grip`.
 
 **Where it runs:** the Mac mini; the mini has 12 GB free (the sweep stops below 8).
 
@@ -73,25 +73,25 @@ Written 2026-12-09 06:33 by `tools/manage.py` from `origin/main` (56422f8), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (22 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (22 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (9 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
-- waits on Claudia since 2026-12-09 06:30 (2 min): Claude (PC 2) · Bea · item 351, its first part (Windows 194): the great hall's fittings are built and checked (`megakit`, shown to fail): the kiosk under a ...
-- waits on Claudia since 2026-12-09 06:32 (0 min): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
+- waits on Claudia since 2026-12-09 06:32 (1 min): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
-- Queue warning: high effort with no reason given: 0 line(s)
+- Queue warning: Queue for the Mac (Claudia), in order: item 354 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
+- Queue warning: high effort with no reason given: 1 line(s)
 
 ## Needs attention
 
-- The sweep: `farsky_guest` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. the guest printed no line matching ^FARSKY_GUEST: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
-- The sweep: `jshape` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^JSHAPE: PASS, 1 wanted; JSHAPE: FAIL (1 of 8 verdicts)
-- The sweep: `modweapon` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. a line it must not print: MODWEAPON FAIL W4 host: the host fired it 5 times at the guest (5 shots seen as the Rivet Gun, 5 hits); the guest lost 48.2 health ...
-- The sweep: `popin` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^POPIN: PASS, 1 wanted; POPIN: FAIL (2)
-- The sweep: `sit` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^SIT: PASS, 1 wanted; SIT: FAIL (1)
-- The sweep: `walkabout` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
-- The sweep: `ways_region` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^WAYS: PASS, 1 wanted; WAYS: FAIL: built
-- The sweep: `wounds` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^WOUNDS: PASS, 1 wanted; WOUNDS: FAIL (1)
+- The sweep: `bus` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (the bus touched van6 (VehicleBody3D) at 53.7 s, at 2.0 m/s; the bus touched van6 (VehicleBody3D) at 64.4 s, at ...
+- The sweep: `cinecam` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. 0 lines match ^CINECAM: PASS, 1 wanted; CINECAM: FAIL (round, ride)
+- The sweep: `homelife` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. 0 lines match ^HOMELIFE: PASS, 1 wanted; HOMELIFE: FAIL (1)
+- The sweep: `hours_drunk` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. 0 lines match ^HOURS: PASS, 1 wanted; HOURS: FAIL (1 of 5 verdicts)
+- The sweep: `junctionsolid` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. 0 lines match ^JSOLID: PASS, 1 wanted; JSOLID: FAIL (2 of 4): live: every junction's surface and corners solid; file: every junction's surface and corners solid
+- The sweep: `metro_voice` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. 0 lines match ^METRO_VOICE: PASS, 1 wanted; METRO_VOICE: FAIL (spoken inside)
+- The sweep: `roadwalk` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. 0 lines match ^ROADWALK: PASS, 1 wanted; ROADWALK: FAIL: lanes
+- The sweep: `trackclear` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. over its 420 s
+- The sweep: `walkabout_rain` went red at Windows 191 (6df2c08), failing twice; it last passed at c60e32b, so the cause is in c60e32b..6df2c08. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
 
 ## In hand
 
-- Mac 2 · item 353: The map, one section at a time: set it up (the Mac builds th · since 06:22
 - PC · item 353, the map's sections set up (Bea) · since 06:15
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -208,30 +208,30 @@ Written 2026-12-09 06:33 by `tools/manage.py` from `origin/main` (56422f8), the 
 
 ## The plan's budget
 
-- Weekly, all models: about 50.1% used (last reading 2026-12-09 06:27); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 4.4% ($73.21); rate 0.059% a dollar, measured from 304 readings.
+- Weekly, all models: about 50.0% used (last reading 2026-12-09 06:33); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 4.2% ($73.21); rate 0.059% a dollar, measured from 305 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 06:27", "rate": 0.0593, "share": 11.18, "source": "measured from 304 readings", "spent": 4.38, "usd_today": 73.21, "week": 50.14}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 06:33", "rate": 0.0594, "share": 11.18, "source": "measured from 305 readings", "spent": 4.24, "usd_today": 73.21, "week": 50.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:32)
+## Process (today since 00:00, measured to the newest commit, 06:33)
 
-- **Mac**: 20 min idle with an item it may take in the queue, of 393 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 393 min watched (longest 1 min, from 06:22)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 393 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 393 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 393 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 393 min watched
+- **Mac**: 20 min idle with an item it may take in the queue, of 394 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 394 min watched (longest 1 min, from 06:22)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 394 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 394 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 394 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 394 min watched
 
 Items unclaimed over 10 minutes after they were queued: 70 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 393 min unclaimed, **393 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 393 min unclaimed, **393 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 395 min unclaimed, **394 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 395 min unclaimed, **394 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
 
-Sessions that ended without a landed entry (12 of 12 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (13 of 13 builder and architect sessions on the Mac):
 
 - Mac, 23:25-00:08, builder: Health by body part: pain, shock and being downed, not just a number to zero
 - Mac, 00:32-01:09, builder: Robots: a kind of person, driverless buses, trains and taxis, and android police
@@ -245,6 +245,7 @@ Sessions that ended without a landed entry (12 of 12 builder and architect sessi
 - Mac, 05:37-05:47, builder: Check Iteration 514 (2026-12-09 05: 36): a far stand-in car kept in sight ...
 - Mac, 05:48-06:13, builder: A testers' debug menu, part two: helpers for playing a test
 - Mac, 06:18-06:27, builder: The lag report shows this play, not yesterday's
+- Mac 2, 06:22-06:33, builder: The map, one section at a time: set it up (the Mac builds the tools; walaby, ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
