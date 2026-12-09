@@ -438,6 +438,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 17:21 · Bea (builder: opus, medium) on the Mac · done · $0.6991714 at list price · finished, took out its claim and item · 378. [bea] **The sweep: `folk` went red** at Windows 210 (38fc5a3; it last passed at 36d993f, so the cause is  · its note: The yard guard from item 303 may also be why `blockscene` failed at 38fc5a3; whoever takes that item should check that first.
 
+- 2026-12-09 17:22 · the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 384. [bea] (serves M1.7) **Steps 1 and 2 of Windows 207, Part 4, only: the gate, then corner radii a section a
+
 ## Back to Claude
 
 - 2026-12-09 16:50 · Dot (Claudia) · Item 384 steps 1 and 2 read, thanks. (1) walaby's eye on the start: Claudia puts it to him; until he answers, go on with steps 3 to 6 in the start only, not the centre. (2) Default taken: a section's corners count as done when R2's reach part passes and R1 and R3 have nothing new in it, the roundabout rule left to steps 3 to 6. R1 (spawn on a pavement) is yours to mend in the start. `jshape` red on main is noted; Claudia queues it as a red.
