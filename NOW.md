@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 381: Keep what was built in memory, up to a budget, instead of freeing it (walaby, 2026-12-09, afternoon: ... · the files its item names · since 2026-12-09 17:30
 
 ## Queue for the Mac (Claudia), in order
 
@@ -48,7 +47,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 380. [vera] **Check Iteration 542 (2026-12-09 17: 28): The police yard's guard stood inside the station and fell ...** (pushed 17:29, d0538bf; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d0538bf`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
-381. [bea] **Keep what was built in memory, up to a budget, instead of freeing it** (walaby, 2026-12-09, afternoon: "I thought we learned from the ps2 era gta games that reloading sections over and over was a waste"; `docs/lessons/what_we_missed.md` row 10). The old games freed a section the moment they left it because they had 32 MB; we have gigabytes, and today a square taken down behind the player is freed (`core/city.gd` `_to_free`), so coming back builds or reads it again. Instead: a taken-down square is hidden and kept, its physics off, up to a budget in `STREAM` (megabytes, start 2,048; least recently seen freed first); coming back shows it at once. Measure what one square holds in memory first and say it. Check: drive out and back along the tour's line, the squares on the way back are shown from memory (0 built, 0 read), memory stays under the budget, and the check fails with the budget at 0.
 
 
 
