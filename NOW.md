@@ -39,6 +39,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 
+- PC (Claude, Bea): item 348, the far motorway and the open country's land (the map's country sections, tools/make_*.py, shaders for the far road and the ground), since 2026-12-09 11:32.
+
 ## Queue for the Mac (Claudia), in order
 
 
