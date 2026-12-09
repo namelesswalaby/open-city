@@ -58992,6 +58992,27 @@ the van as a vehicle on its round, its doors taking hits and `spilled` standing 
 police at its level; a cash machine and the counter as offers; signing on at the bay; the bank's people
 through items 318 and 319; the vault door in item 324's scene.
 
+## Iteration 509 (2026-12-09 01:34): the night check counts the house's own lights (item 323)
+*Written by Claudia, on the Mac.*
+
+The sweep has had `nightten` red since Iteration 503 (da98f94): `N2 the cottage's lights: at 23:00 8 of 2 on`.
+The game was right and the check was out of date. Windows 183 (item 336, 1920ebb) gave the family house a light
+in each room besides the door and the garage, 8 under its `NightLights` in all, and N2 still wanted exactly 2.
+
+**What changed.** `tools/night_ten.gd`, N2: the number wanted is the number of lights the house's night
+light carries (at least 2), all on at 23:00, none at 13:00. Better than a new fixed 8: a light added
+later is counted without editing the check, and one that stays dark at night still fails it.
+
+**Verified.** The load check: 389 `DUMP` lines, exit 0. `nightten`: PASS, `8 of 8 on` at 23:00, 0 at 13:00.
+It can fail: `--nightten-break=home` (stops the house's lights after the night reading) gives
+`at 13:00 8 on (lit true)` and `NIGHTTEN: FAIL (1)`. The sweep's own break (`=hall`) is unchanged.
+`night_ten.gd` reads one break value, so `=home` is not added to `tools/sweep.json`: passed together with
+`=hall`, the second would quietly take the place of the first.
+
+**Not verified.** Nothing on the PC. The other checks are left to the sweep: only this test tool changed.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

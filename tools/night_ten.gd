@@ -76,8 +76,11 @@ func run(m: Node) -> void:
 	_at(13.0)
 	await _wait(1.0)
 	var day := _home_lights(nl)
-	_check("N2 the cottage's lights: at 23:00 %d of 2 on (lit %s), at 13:00 %d on (lit %s)" % [night[0], night[1], day[0], day[1]],
-		nl != null and night[0] == 2 and night[1] and day[0] == 0 and not day[1])
+	# Every light the house carries, not a fixed 2: Windows 183 (item 336) gave the house a light in each
+	# room besides the door and the garage (8). Item 323: the check failed on that count, not on the lights.
+	var carried := nl.find_children("*", "Light3D", true, false).size() if nl != null else 0
+	_check("N2 the cottage's lights: at 23:00 %d of %d on (lit %s), at 13:00 %d on (lit %s)" % [night[0], carried, night[1], day[0], day[1]],
+		nl != null and carried >= 2 and night[0] == carried and night[1] and day[0] == 0 and not day[1])
 	_at(23.0)
 
 	# N3 the quarry's lorry yard
