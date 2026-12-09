@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 332: Megacorp's own metro (tower station, two lines to the MRMC and Wendwater, cars, employees only) · mods/base/blocks, lines, cars; art/; tools/make_map.py · since 2026-12-09 01:28
-- Mac · item 323: The sweep: `nightten` went red at Iteration 503 (da98f94; it last passed at 5861e09, so the cause is ... · the files its item names · since 2026-12-09 01:32
 
 ## Queue for the Mac (Claudia), in order
 
@@ -75,7 +74,6 @@ about to rebuild the map"):
 
 
 
-323. [bea] **The sweep: `nightten` went red** at Iteration 503 (da98f94; it last passed at 5861e09, so the cause is in `git log 5861e09..da98f94`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show da98f94`, its log `.test/sweep/logs/da98f94/nightten.log`. Why: 0 lines match ^NIGHTTEN: PASS, 1 wanted; NIGHTTEN: FAIL (1). The log's tail: `BAKE STREETS: 10 read from their files in 5.2 ms (slowest 1.85 ms, open country (4, -9)); 168 kept as built, written in 255.7 ms (slowest 4.17 ms); 174 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 23, "buildings: a node with a script (res://core/blocks/glow.gd)": 1, "buildings: a node of a kind not kept (CPUParticles3D)": 1, "buildings: a node of a kind not kept (Label3D)": 1, "buildings: a node with a script (res://core/blocks/cover.gd)": 1, "buildings: a node with a script (res://core/blocks/quarry_drive.gd)": 3 }; stamps worked out 173 (0.93 ms eac`
 
 
 - **People, stage two** (walking to work): waits for item 1.
