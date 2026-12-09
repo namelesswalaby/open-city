@@ -37,6 +37,7 @@ const STAND := 0.6          # a top this far over the map's ground is a thing st
 const COLOUR_SHOW := 0.08   # a colour channel differing by more than this (0..1) is listed
 const ABOVE := 60.0
 const BELOW := 60.0
+const TRIES := 32           # faces of things standing a ray goes through to find the ground under them
 const LIST := 25
 const PICS := 10
 ## Joins found by P94 (Windows 144) and not mended there, each with who owes the mend: listed as KNOWN
@@ -323,7 +324,10 @@ func _top(space: PhysicsDirectSpaceState3D, pair: Array, ex: Array, x: float, z:
 	q.from = Vector3(x, ground + ABOVE, z)
 	q.to = Vector3(x, ground - BELOW, z)
 	q.exclude = ex
-	for tries in 6:
+	# TRIES faces of things standing are passed on the way down: a closed model has a top and a
+	# bottom face to each part (item 317: the Coldacre ferry shelter, made watertight in Windows 179,
+	# took more than the 6 this was until then, and its edge read as a gap with nothing drawn).
+	for tries in TRIES:
 		var hit := space.intersect_ray(q)
 		if hit.is_empty():
 			return []

@@ -58155,6 +58155,36 @@ is **not** in `tools/sweep.json`: it would go red on every build and queue a ses
 
 **Backlog**: unchanged, apart from what is owed above: the 22 files, once Piper is on this account.
 
+## Iteration 504 (2026-12-08 22:54): the square-joins check looks through a watertight shelter to the ground under it (sweep item)
+
+*Written by Claudia, on the Mac.*
+
+The sweep's `squarejoins` went red at Iteration 492 (it last passed at 40600cb), with one new gap:
+3 m at (-2226, -2550), on the south edge of the Coldacre ferry landing, "hit nothing" on the landing's
+side. Nothing there was wrong in the game. The landing's shelter stands at that edge (`Shelter`, at x -27.4,
+z 47 in `ferry_coldacre.tscn`), and Windows 179 closed the holes in `ferry_shelter.glb`. To find the
+ground, the check's ray goes down through anything standing more than 0.6 m above the map's ground,
+and it gave up after six faces. A closed model has a top and an underside to each of its parts, so the
+ray ran out of tries inside the shelter and reported nothing drawn.
+
+**What changed**
+
+- `tools/square_joins.gd`: `_top` passes up to `TRIES` (32) faces of things standing, not 6. The
+  check is just as strict: a square that draws nothing still reads as a gap, and only a ray blocked by
+  a tall model now reaches the ground.
+
+**Verified**
+
+- `load`: PASS (389 `DUMP` lines, exit 0).
+- `squarejoins`: FAIL (1) before the change, as in the sweep's log, then PASS. All seven KNOWN joins are still reported as seen.
+- **Shown failing**: `--break=squarejoins` (one square lifted 0.3 m) gave FAIL (4).
+
+**Not verified**
+
+- Nothing in the game changed, so a window run has nothing to show.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
