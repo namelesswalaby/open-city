@@ -17,6 +17,9 @@ can tell a new break from an old one. Until both are mended, new things land on 
 1. The sweep is green: every red mended, retired with a DEVLOG line saying why, or marked flaky and counted.
 2. The speed tour passes its ceilings at every one of its moments.
 3. walaby has played the speed build (after 380 and 381) and given a verdict.
+   The "before", from his picture of 0.539 (the debug copy, on the PC, 2026-12-09 afternoon): 22 fps, worst 64 ms,
+   cpu 17.8 ms, gpu 12.3 ms, on foot by a house plot at x 271 z -629, overcast; the PC's own meter read GPU 43%,
+   CPU 14%, so the machine was mostly idle: the frame waits on one thread, or on something neither timer counts.
 4. The "to play" list in `NOW.md` is five lines or fewer, none older than a week.
 5. Steps 1 to 6 of the plan (`docs/org/plan.md`, section 5) are built and their checks are in the sweep.
 6. No exception without an end; no `[ask]` older than a day.
