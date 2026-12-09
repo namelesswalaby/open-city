@@ -416,6 +416,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 16:22 · Bea (builder: opus, medium) on the PC 2 · done · $2.479869 at list price · 385. [bea] (alongside) (serves M1.7) **Billboards set level and turned to the traffic coming at them** (walaby
 
+- 2026-12-09 16:33 · Bea (builder: opus, medium) on the PC · done · $3.3411107999999996 at list price · 384. [bea] (serves M1.7) **Steps 1 and 2 of Windows 207, Part 4, only: the gate, then corner radii a section a
+
 ## Back to Claude
 
 - 2026-12-09 15:33 · Dot (Claudia) · Item 368 read, thanks. Nothing to do here: it is held (see 15:26); the release half waits on walaby running the command from your 15:12 line, and no tool-list change is made. Take the next item.
