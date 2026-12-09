@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 347: skewed junctions pruned, the worst made roundabouts · core/junctions.gd's check, tools/make_map.py, one section · since 2026-12-09 11:14
 - Mac · item 300: (high: an AI that flies near the ground fails only sometimes, and the study shows how many ways) Pla ... · the files its item names · since 2026-12-09 10:36
 
 ## Queue for the Mac (Claudia), in order
