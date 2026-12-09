@@ -403,7 +403,7 @@ func _map_checks(js: RefCounted) -> void:
 	var lit := 0
 	for j: Vector2i in js.records:
 		var rec: Dictionary = js.records[j]
-		_record_faults(rec, "%s" % j, bad)
+		_record_faults(rec, "%s at (%.1f, %.1f)" % [j, rec["at"].x, rec["at"].y], bad)     # the place, so tools/check_section.py can put it in its section (item 353)
 		through += int(rec["through"])
 		lit += int(rec["lights"])
 	# 7. through or meeting: the stubs, and the circle's arms on the map
@@ -448,11 +448,12 @@ func _map_checks(js: RefCounted) -> void:
 	var pairs: Array = js.overlaps(4.0)
 	var touching: Array = js.overlaps(0.0)
 	var examples := PackedStringArray()
-	for p: Array in pairs.slice(0, 4):
-		examples.append("%s-%s %.1f m apart, grounds %.1f" % [p[0], p[1], p[2], p[3]])
+	for p: Array in pairs.slice(0, 40):
+		var pa: Vector2 = js.records[p[0]]["at"] if js.records.has(p[0]) else Vector2.ZERO
+		examples.append("%s-%s at (%.1f, %.1f) %.1f m apart, grounds %.1f" % [p[0], p[1], pa.x, pa.y, p[2], p[3]])
 	print("JSHAPE N11: %d pairs of junctions whose grounds come within 4 m along their road (%d overlap outright)%s" % [pairs.size(), touching.size(), ": " + "; ".join(examples) if not examples.is_empty() else ""])
 	for kind in bad:
-		for f: String in bad[kind].slice(0, 3):
+		for f: String in bad[kind].slice(0, 40):
 			print("JSHAPE fault (%s): %s" % [kind, f])
 	_say(main.map_id == "base:region" and js.records.size() == want and faults == 0,
 		"8. on the real map (%s): %d junctions of three arms or more, %d records (%d through, %d with lights), %d faults (mouth %d, outline %d, arc %d, slot %d); N11: %d pairs within 4 m" % [main.map_id, want, js.records.size(), through, lit, faults, bad["mouth"].size(), bad["outline"].size(), bad["arc"].size(), bad["slot"].size(), pairs.size()])

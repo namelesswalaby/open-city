@@ -354,6 +354,8 @@
     {"name": "bankwalk", "args": ["--host", "--bankwalk"], "pass": "^BANKWALK: PASS", "secs": 120, "weight": 1, "lane": "PC", "break": ["--bankwalk-break=shut", "--bankwalk-break=fat"]},
     {"name": "bank_scene", "cmd": ["python3", "tools/make_bank.py", "--check"], "pass": "^BANKSCENE: PASS", "secs": 60, "lane": "PC", "break": ["--break=vault", "--break=till", "--break=cash", "--break=bay", "--break=map", "--break=door"]},
     {"name": "contributing", "cmd": ["python3", "tools/check_contributing.py"], "pass": "^CONTRIBUTING: PASS", "secs": 60, "break": ["--break=R1", "--break=R2", "--break=R3", "--break=R4", "--break=R5", "--break=R6", "--break=R7", "--break=R8", "--break=R9"]},
+    {"name": "sections", "cmd": ["python3", "tools/check_section.py", "--selftest"], "pass": "^SECTIONS SELFTEST: PASS", "fail": "SECTIONS SELFTEST: FAIL", "secs": 30, "lane": "PC", "break": ["--break=loose", "--break=order"]},
+    {"name": "section_centre", "cmd": ["python3", "tools/check_section.py", "centre", "--quick"], "pass": "^SECTION centre: PASS", "fail": "SECTION centre: FAIL", "secs": 90, "lane": "PC", "break": ["--break=buildings", "--break=stations", "--break=ways"]},
     {"name": "growth", "cmd": ["python3", "tools/check_ways.py", "--growth"], "pass": "^GROWTH: PASS", "secs": 60, "lane": "PC", "break": ["--break=G1", "--break=G2", "--break=G3", "--break=G5", "--break=G6"]},
     {"name": "metro_car", "cmd": ["python3", "tools/check_metro_car.py"], "pass": "^METROCAR: PASS", "secs": 60, "lane": "PC", "break": ["--break=leaf", "--break=floor"]},
 

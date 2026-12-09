@@ -59908,6 +59908,97 @@ bus); I will ask for it when the hall is placed.
 **Backlog:** item 351 stays in the PC's queue, its fittings built. Next, once the depth is answered: the
 tower's hall (its shell, the balcony and the way down from the lobby, the east stair taken out), then the works' smaller halls.
 
+## Windows 195 (2026-12-09 06:33): The map, one section at a time: the sections and their check (item 353)
+
+*Written by Claude, on the PC.*
+
+Item 353. walaby, 2026-12-09 07:15: "listen can we find a better way to do the map thats not you making massive changes
+overnight that dont take properly, id rather you focus more specifically on smaller sections". The rule is in `CLAUDE.md`,
+under the map's lane. This entry builds the tools for it. No section has been worked yet.
+
+Who owns what: Claudia moved the item to the Mac six minutes after the PC took it, because the map's checking tools are now the Mac's lane
+(`CLAUDE.md`). She then stopped Mac 2's session, so the PC finishes it. From here the Mac keeps `map_sections.json`'s format and
+`check_section.py`. Working the sections themselves stays with the PC.
+
+**What changed**
+
+- **`tools/map_sections.json`**: the map cut into 22 sections, in the order they are to be worked:
+  - **the start** (the family house's plot at [3, -6] and the squares round it);
+  - **the centre** (the Circle and the Towers);
+  - the Plat's rest, Northcar, Lakegate, Eastfield, Lowside and the Yards;
+  - the land inside the ring that no district holds;
+  - the towns: Stanehollow with the Old Hole, Oxgate, and the mill falls;
+  - the works: the MRMC with the prison, Wendwater, the old pit;
+  - the four quarters of the country, split by the two motorways;
+  - **the ring, the north-south motorway and the east-west motorway**, each a section of its own.
+  - **How a section is drawn**: a district or a place is a set of boxes of 100 m squares. A square that two sections both list
+    belongs to the first one in the file. That is how the start and the centre come out of the Plat, and the towns out of the country.
+    A road section owns its way and the ramps named after it, and the ring comes first.
+  - **What each section holds**: a state (`open`, `in hand`, `done`, and for each map item the build it was finished at), and fixed spots for its pictures:
+    from the air, and at street height with an eye 1.7 m above the land.
+  - Damhead, the lake town, has a district file but nothing on this map, so it has no section yet.
+- **`tools/check_section.py <section>`** ends `SECTION <name>: PASS` or `FAIL`. It runs these parts:
+  - **R1**: `tools/check_ways.py`'s FAIL lines that name a place in the section. A place is metres, or a square or corner. If the place is
+    within 30 m of a road section's way, the line belongs to that road section.
+  - **R3**: the game's junction record (`tools/junction_shape.gd`, headless, on `--port`, 24601 by default; it refuses 24565).
+    It counts the faults and the N11 pairs that lie in the section. `--quick` leaves this part out.
+  - **B1**: no building of the section's listed squares (inside the 11 m its street and pavement take) lies under a way's paving.
+    Blocks that a way runs through by design (the Circle's greens, the avenues' squares, the old pit's track, the ferry landings) are listed as `carry_ways`.
+  - **S1**: the metro's stations stand off the roads.
+  - **D1**: the section's homes (`check_homes.py`), and the family house's scene (`house_scene.gd`, S7: the doorways clear in the model).
+  - **P1**: pictures, with `--pictures`. It asks `tools/godot_running.py gate` first and opens no window while one that is not its own is open (item 200).
+  - **Owed, and listed in every verdict** until their items add them: R2 asphalt within its lanes (item 347), K1 kerbs, S2 the stations' stairs
+    from both pavements (item 352), D2 the other blocks' doorways, A1 the ads' frames (item 349).
+  - **Its other commands**: `list`, `--mark <section> <item> <open|in hand|done>` (writes the build number from `project.godot`) and `--selftest`.
+- **`tools/junction_shape.gd`** (a test tool, a small edit outside my usual files): a fault line now gives the junction's place, `(77, 1048576) at (2278.6, -2505.7)`, and so does each N11 pair.
+  It lists up to 40 of each, not 3. Without the place, `check_section.py` could not put a junction in a section.
+- **`tools/sweep.json`**: `sections` (the selftest) and `section_centre` (`check_section.py centre --quick`, which passes today).
+  When a section is done for every map item, its own `section_<name>` line goes in, so that it stays done.
+- **`CONTRIBUTING.md`**: a row under "Checking a change" saying how a session works one section.
+
+**How a map item is done from now on (part 3 of the item)**
+
+- A watcher session takes one queued map item (352, 347, 348, 349, 350, 351 and those after) **for one section**, the first that is
+  still open for that item, in the file's order. Then it:
+  - marks the section `in hand`;
+  - changes nothing outside it;
+  - runs `check_section.py` on it until it passes;
+  - posts the pictures with its entry;
+  - marks the section `done`;
+  - leaves the item in the queue for the next section.
+- An item that adds an owed part adds it in `check_section.py` in its first section.
+
+**Checks**
+
+- **`sections`** (the selftest) PASS: every listed square of the grid and the cells, and every way, is in a section. The start and the centre come first.
+  - Shown to fail: `--break=loose` leaves three sections out, and gets "102 listed squares in no section" and seven ways (FAIL 8).
+  - `--break=order` puts the centre after the Plat, and gets FAIL 1.
+- **`section_centre`** PASS: R1 0 placed, B1 24 squares (12 carry ways by design), 0 under a way, S1 1 station off the roads.
+  - Shown to fail: `--break=buildings` (B1, a terrace under the circle's and an avenue's paving), `--break=stations` (S1, on the circle's
+    paving and on the z = -450 street), `--break=ways` (R1), and `--break=junctions` on the full run (R3).
+- **The full centre run with R3** PASS. The **ring** FAILs on R3: the three junction outlines (77, 121, 144) that the sweep's `jshape` has
+  reported since Windows 184 are all on the ring's ramps, and all three are now placed there.
+- **The start FAILs on R1**, and that is a real finding for its first item. `check_ways.py` still asks for the spawn to be on a pavement in a listed square, 7.7 to
+  10.4 m from its street, as before item 314. The spawn has been in the house's garden since items 314 and 336, which is what H6 in `check_homes.py`
+  checks. The start passes B1, S1 and both D1 parts: `HOMES: PASS`, `HOUSESCENE: PASS`.
+- **`--mark`**: start marked in hand, then done ("item 999 at 0.515"), then open again. The file came back the same byte for byte.
+- **`load`** PASS: 389 `DUMP` lines, exit 0, through `tools/check.py`.
+- **`jshape`** FAIL as before the change: 1 of 8 verdicts, the same 3 ring faults. Its guest's digest is the same as the host's.
+- **Pictures**: P1 wrote 5 of 5 of the start's pictures in `.test/sections/start/`. Each shows the game alone. From the air you see the house
+  plot beside the Plat's east edge and the motorway; at the gate, the house, its path and its drive.
+
+**Not done, or not verified**
+
+- **The start's pictures were taken before the street spots measured from the land**, so the gate's eye was some 4 m up. A second run was
+  refused by the window guard, because walaby's game window had opened. They are owed, with the start's first item.
+- **R2, K1, S2, D2 and A1 are owed** (above). Until then a section's PASS covers R1, R3, B1, S1, D1 and P1 only, and the verdict says so.
+- **R1 can only place a line that names a place.** A line that names none is shown as "not placed" and fails no section. Today there is none.
+- `check.py` cannot run the two new sweep lines on this PC (`python3` is the Windows Store's alias here). I ran them as `python tools/check_section.py`.
+- No section's squares are judged by eye yet. The first sessions should say where a box takes in too much or too little, and change the file.
+
+**Backlog:** the map's queued items, done a section at a time, the start first: its R1 line (the spawn rule in `check_ways.py`, to
+agree with H6) and its pictures from the ground, then items 352, 347 and the rest in the start, then the centre.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
