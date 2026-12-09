@@ -1,4 +1,4 @@
-Written 2026-12-09 14:07 by `tools/manage.py` from `origin/main` (2c8ec9c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 14:11 by `tools/manage.py` from `origin/main` (835ae3e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-09 14:07 by `tools/manage.py` from `origin/main` (2c8ec9c), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 369, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 371, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -20,29 +20,29 @@ Written 2026-12-09 14:07 by `tools/manage.py` from `origin/main` (2c8ec9c), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · Speed as a check that can go red: a fixed tour, timed on every build (walaby, 2026-12-09 13:20, ... · since 13:22
+- **Mac** · Bea · Every update throws away each player's whole stored city (`docs/lessons/what_we_missed.md` row 4; ... · since 14:07
 - **Mac 2** · Bea · The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: ... · since 13:04
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 210 (2026-12-09 14: 00): Under the street, Sout · since 14:02
+- **PC** · Bea · Every prop's draw distance in its data, one block first · since 14:10
 - **PC 2** · idle: nothing queued since 08:15
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in hand: Speed as a check that can go red: a fixed tour, timed on ...
+- **Mac**: busy · in hand: Every update throws away each player's whole stored city ...
 - **Mac 2**: busy · in hand: The train's announcements spoken aloud: make the 32 missing ...
-- **Mac 3**: **idle 1646 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1676 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1682 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1772 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 14:02)
-- **PC 2**: **idle 352 min** · idle since 08:15 (heartbeat 14:05)
+- **Mac 3**: **idle 1650 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1680 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1686 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1776 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 14:10)
+- **PC 2**: **idle 356 min** · idle since 08:15 (heartbeat 14:05)
 
-**Next for the Mac:** [sam] (alongside) The train's announcements spoken aloud: make the 32 missing vo · [bea] Speed as a check that can go red: a fixed tour, timed on every build (wala · [bea high] Every update throws away each player's whole stored city (`docs/lesso · [bea] Fewer cars, nearer, and cheap when far, as the old games did (`docs/lesson
+**Next for the Mac:** [bea] The sweep: `sweep_selftest` went red at Windows 204 (36d993f; it last pass · [bea] The sweep: `options` went red at Windows 204 (36d993f; it last passed at 7 · [vera] Check Iteration 530 (2026-12-09 14: 05): Speed is a check that can go red · [sam] (alongside) The train's announcements spoken aloud: make the 32 missing vo
 
-**Next for the PC:** [vera] Check Windows 210 (2026-12-09 14: 00): Under the street, South Ditch draw · [bea] Every prop's draw distance in its data, one block first (`docs/lessons/wha · [bea] Water glows bright blue at night (the same photo: at 02:48 under an overca · [bea] Measure a release build against the debug copy players run (Claudia, 13:25
+**Next for the PC:** [bea] Every prop's draw distance in its data, one block first (`docs/lessons/wha · [bea] Water glows bright blue at night (the same photo: at 02:48 under an overca · [bea] Measure a release build against the debug copy players run (Claudia, 13:25 · [bea] Omni Mart, the filling stations at the highway exits outside the city, one
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -87,12 +87,12 @@ Written 2026-12-09 14:07 by `tools/manage.py` from `origin/main` (2c8ec9c), the 
 ## In hand
 
 - Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing  · since 13:04 (1 h)
-- Mac · item 367: Speed as a check that can go red: a fixed tour, timed on eve · since 13:22
+- Mac · item 372: Every update throws away each player's whole stored city (`d · since 14:07
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 14:06 · Iteration 530 (2026-12-09 14:05): Speed is a check that can go red: four fixed moments tim · the Mac (builder)
-- 14:01 · Windows 210 (2026-12-09 14:00): Under the street, South Ditch draws only itself and what i · the PC (builder)
+- 14:01 · Windows 210 (2026-12-09 14:00): Under the street, South Ditch draws only itself and what i · the PC (builder) · Vera: PASS
 - 13:29 · Windows 209 (2026-12-09 13:28): The Quarry Branch crosses the east river on a bridge, not  · the PC (builder) · Vera: PASS
 - 13:16 · Iteration 529 (2026-12-09 13:14): The new country is not what made 0.526 slow, and the lag · the Mac (builder) · Vera: PASS
 - 12:56 · Windows 208 (2026-12-09 12:56): The north-east country gets its fields, hedges and woods ( · the PC (builder) · Vera: PASS
@@ -201,22 +201,22 @@ Written 2026-12-09 14:07 by `tools/manage.py` from `origin/main` (2c8ec9c), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 14:06", "rate": 0.0599, "share": 11.18, "source": "measured from 336 readings", "spent": 12.23, "usd_today": 190.55, "week": 58.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.96, "usd_today": 5.23, "week": 4.96}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:06)
+## Process (today since 00:00, measured to the newest commit, 14:10)
 
-- **Mac**: 43 min idle with an item it may take in the queue, of 847 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 74 min idle with an item it may take in the queue, of 847 min watched (longest 62 min, from 13:05)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 847 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 847 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 847 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 847 min watched
+- **Mac**: 44 min idle with an item it may take in the queue, of 850 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 77 min idle with an item it may take in the queue, of 850 min watched (longest 65 min, from 13:05)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 850 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 850 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 850 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 850 min watched
 
-Items unclaimed over 10 minutes after they were queued: 108 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 110 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 847 min unclaimed, **847 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 847 min unclaimed, **847 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 851 min unclaimed, **850 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 851 min unclaimed, **850 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
-- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 489 min unclaimed, **38 min of them next for a free slot**
+- PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 493 min unclaimed, **38 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 350. Check Windows 202 (2026-12-09 10: 02): South Ditch's passage under the (slot 1): queued 10:08, taken 10:23, 15 min unclaimed, **15 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
@@ -262,6 +262,7 @@ Cost per landed item (list price, sessions only; chats are not counted):
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
 - Windows 183 (2026-12-08 22: `homelife`: run twice. - **First run, FAIL (1).** The house passed L1 to L7: w ... It is intermittent and is left for the Mac.
+- Windows 184 (2026-12-08 23: **What it costs in frames waits for the Mac's numbers** (`--bodies` and the loader on its machine).
 - Iteration 506 (2026-12-08 23: **`policeguns` FAILS, and does without this change**: run with `core/` put back as it was, it failed on the same line (G: "the guest's shot with an officer 20 m off: one star", level 0, "no police within 40 m of the shot"), so it is older t
 - Iteration 507 (2026-12-09 01: a robot **in traffic's seat** (a car's driver is a model, not a person, so "a robot figure at the wheel" waits for a robot driver model;
 - Windows 201 (2026-12-09 09: its time limit 240 s to 330 s, since the walk waits for the car): with the car below, a walker pushes at the top door and must stay on the street;
