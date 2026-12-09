@@ -332,6 +332,7 @@
     {"name": "landsolid", "args": ["--host", "--landsolid", "--map=base:region"], "pass": "^LAND_SOLID: PASS", "weight": 2, "secs": 600, "break": ["--landsolid-fault"]},
     {"name": "lanes", "args": ["--host", "--lanes", "--map=base:region"], "pass": "^LANES: PASS", "weight": 2, "secs": 900, "break": ["--lanes-fault"]},
     {"name": "bakefiles", "args": ["--solo", "--bakefiles"], "pass": "^BAKEFILES: PASS", "weight": 1, "break": ["--bakefiles-fault=part"]},
+    {"name": "bakestamp", "args": ["--solo", "--bakestamp"], "pass": "^BAKESTAMP: PASS", "fail": "BAKESTAMP: FAIL|SCRIPT ERROR|Parse Error", "weight": 1, "secs": 240, "break": ["--bakestamp-break"]},
     {"name": "baketitle", "args": ["--host", "--bake", "--bake-only=title", "--map=base:region"], "pass": "^BAKE: PASS", "weight": 2, "secs": 300, "break": ["--bake-fault=title"]},
     {"name": "bakek7", "args": ["--host", "--bake", "--bake-only=k7"], "pass": "^BAKE: PASS", "weight": 1, "secs": 180, "break": ["--bake-fault=k7"]},
     {"name": "heights", "args": ["--host", "--heights", "--map=base:region"], "pass": "^HEIGHTS: PASS", "weight": 2, "break": ["--heights-fault"]},

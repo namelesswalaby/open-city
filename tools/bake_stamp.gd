@@ -1,0 +1,214 @@
+extends Node
+## Check: an update that changes only comments keeps the player's kept city; one that changes
+## code throws it away (item 372; docs/lessons/what_we_missed.md row 4).
+##   godot --headless --path . -- --solo --bakestamp [--bakestamp-break]
+## A square's stamp holds the code of the 14 scripts that shape a square (core/baked.gd,
+## SHAPERS). Until item 372 it held their bytes, so a changed comment made every kept square on
+## every player's machine stale, and each update rebuilt the whole city live. Here squares near
+## the start are built live and kept, in a cache of this check's own; then each is built again
+## as a later build would, with core/city.gd read as if it had been edited (Baked.edits):
+##   before     the old stamp (the file's md5) with a comment added: moved (what the item proves)
+##   again      no edit (the squares settled): every square read
+##   comment, comment after code, spaces, line endings: comments added (a line of its own, one
+##              indented, one after code; blank lines), spaces at a line's end, Windows line
+##              endings: every square read, none rebuilt
+##   code       a line of code added: every square stale, rebuilt live, none read
+##   string     one character added inside a string that holds a `#`: every square stale
+##   triple     "  # x" put after a line inside a three-quoted string (core/building_detail.gd's
+##              shader: there it is the string's, not a comment): every square stale
+## and code_part's cases one by one. --bakestamp-break leaves the code out of the stamp: the
+## code, string and triple verdicts must FAIL. Ends BAKESTAMP: PASS or BAKESTAMP: FAIL (...).
+
+const Baked := preload("res://core/baked.gd")
+const CITY := "res://core/city.gd"
+const SQUARES := 4
+
+var main: Node
+var city: Node
+var said := 0
+var failed: Array = []
+
+
+func _verdict(name: String, ok: bool, detail: String) -> void:
+	said += 1
+	print("BAKESTAMP %s: %s (%s)" % [name, "PASS" if ok else "FAILED", detail])
+	if not ok:
+		failed.append(name)
+
+
+func run(m: Node) -> void:
+	main = m
+	if OS.get_cmdline_user_args().has("--bakestamp-break"):
+		Baked.fault_code = true
+	_cases()
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	city = main.city
+	for r in ["base:police", "base:traffic", "base:pedestrians"]:
+		Rules.set_value(r, 0)
+	for i in 20:
+		await get_tree().physics_frame
+	city.set_physics_process(false)      # the loader held: nothing builds or takes down a square but this check
+	var old_tag := Baked.tag
+	var old_bake: bool = city.bake
+	Baked.tag = "stamp_%d" % OS.get_process_id()
+	Baked.edits = {}
+	Baked.forget()
+	city.bake = true
+	var ks := _squares()
+	if ks.size() < SQUARES:
+		_verdict("squares to keep", false, "%d free squares with a way near the start, %d wanted" % [ks.size(), SQUARES])
+	else:
+		_run(ks)
+	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
+	Baked.edits = {}
+	Baked.fault_code = false
+	Baked.tag = old_tag
+	Baked.forget()
+	city.bake = old_bake
+	city.set_physics_process(true)
+	print("BAKESTAMP: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL (%d of %d): %s" % [failed.size(), said, "; ".join(failed)]))
+	get_tree().quit()
+
+
+func _run(ks: Array) -> void:
+	var text := FileAccess.get_file_as_string(CITY)
+	var line := _a_code_line(text)
+	var said_text := _a_string_with_hash(text)
+	var shader_line := _a_line_in_triple(FileAccess.get_file_as_string("res://core/building_detail.gd"))
+	# The old stamp: the file's md5, before and after a comment.
+	var before := FileAccess.get_md5(CITY)
+	var after := (text + "\n# a comment, item 372\n").md5_text()
+	_verdict("before", before != after, "the old stamp of core/city.gd %s by one added comment: every kept square was stale after every update" % ("moved" if before != after else "did not move"))
+	# Built and kept under this build's stamp.
+	for k: Vector2i in ks:
+		_build(k)
+	var kept := 0
+	for k: Vector2i in ks:
+		kept += int(FileAccess.file_exists(Baked.path_of(city, k)))
+	_verdict("kept", kept == ks.size(), "%d of %d squares near the start built live and kept" % [kept, ks.size()])
+	_later("again", {}, ks, true)
+	_later("comment", {CITY: [["", "\n# a comment of its own, item 372\n\t## and an indented one\n\n\n"]]}, ks, true)
+	_later("comment after code", {CITY: [[line, line + "   # a comment after code"]]}, ks, true)
+	_later("spaces", {CITY: [[line, line + "  \t"]]}, ks, true)
+	_later("line endings", {CITY: [["\n", "\r\n"]]}, ks, true)
+	_later("code", {CITY: [["", "\nvar _item_372 := 1\n"]]}, ks, false)
+	if said_text == "":
+		_verdict("string", false, "no string holding a # in core/city.gd to change")
+	else:
+		_later("string", {CITY: [[said_text, said_text.insert(said_text.length() - 1, "x")]]}, ks, false)
+	if shader_line == "":
+		_verdict("triple", false, "no line inside a three-quoted string in core/building_detail.gd")
+	else:
+		_later("triple", {"res://core/building_detail.gd": [[shader_line, shader_line + "  # x"]]}, ks, false)
+
+
+## Build every square again as a build with these edits would: all read (keep) or all rebuilt.
+func _later(name: String, e: Dictionary, ks: Array, keep: bool) -> void:
+	Baked.edits = e
+	Baked.forget()
+	var read := 0
+	var stale := 0
+	for k: Vector2i in ks:
+		city._unload(k)
+		var s0: Dictionary = city.bake_stats.duplicate(true)
+		_build(k)
+		read += int(city.bake_stats["read"]) - int(s0["read"])
+		stale += int(city.bake_stats["stale"]) - int(s0["stale"])
+	var ok := read == ks.size() and stale == 0 if keep else read == 0 and stale == ks.size()
+	_verdict(name, ok, "%d of %d squares read, %d stale and rebuilt live (%s wanted)" % [read, ks.size(), stale, "all read" if keep else "all rebuilt"])
+	# Back to this build: the squares kept again under its stamp.
+	Baked.edits = {}
+	Baked.forget()
+	for k: Vector2i in ks:
+		city._unload(k)
+		_build(k)
+
+
+## code_part's cases: what it leaves out, and what it must keep.
+func _cases() -> void:
+	var same := [
+		["a = 1", "a = 1  # note"], ["a = 1", "a = 1\t"], ["a = 1\nb = 2", "a = 1\n\n# x\nb = 2"],
+		["a = 1\nb = 2", "a = 1\r\nb = 2"], ["s = \"x\"", "s = \"x\" # it's"], ["s = 'a#b'", "s = 'a#b' # c"],
+		["s = \"q\\\"#\"", "s = \"q\\\"#\" # c"],
+	]
+	var differ := [
+		["s = \"a#b\"", "s = \"a#c\""], ["s = 'a#b'", "s = 'a#'"], ["s = \"\"\"\n# one\n\"\"\"", "s = \"\"\"\n# two\n\"\"\""],
+		["s = \"\"\"\nx  \n\"\"\"", "s = \"\"\"\nx\n\"\"\""], ["s = \"q\\\"#a\"", "s = \"q\\\"#b\""], ["a = 1", "a = 2"],
+		["\ta = 1", "a = 1"], ["s = &\"#a\"", "s = &\"#b\""], ["s = r\"#a\"", "s = r\"#b\""],
+	]
+	var wrong: Array = []
+	for c: Array in same:
+		if Baked.code_part(c[0]) != Baked.code_part(c[1]):
+			wrong.append("%s and %s should be one code" % [c[0].c_escape(), c[1].c_escape()])
+	for c: Array in differ:
+		if Baked.code_part(c[0]) == Baked.code_part(c[1]):
+			wrong.append("%s and %s should differ" % [c[0].c_escape(), c[1].c_escape()])
+	_verdict("cases", wrong.is_empty(), "%d pairs the same code, %d different%s" % [same.size(), differ.size(), (": " + "; ".join(wrong)) if not wrong.is_empty() else ""])
+
+
+## A line of code with no comment, no string and nothing after it (one to put a comment after),
+## not inside a three-quoted string (core/city.gd's far country shader: there a `#` is the string's).
+func _a_code_line(text: String) -> String:
+	var inside := false
+	for l: String in text.split("\n"):
+		if l.count("\"\"\"") % 2 == 1:
+			inside = not inside
+			continue
+		if not inside and l.begins_with("\t") and l.length() > 12 and l.find("#") < 0 and l.find("\"") < 0 and l.find("'") < 0 and l == l.strip_edges(false, true) and text.count(l) == 1:
+			return l
+	return ""
+
+
+## A one-quoted string literal in the code (not in a comment) that holds a `#`.
+func _a_string_with_hash(text: String) -> String:
+	var re := RegEx.create_from_string("\"[^\"\\\\\\n]*#[^\"\\\\\\n]*\"")
+	var code := Baked.code_part(text)
+	for mt in re.search_all(text):
+		var s := mt.get_string()
+		if text.count(s) == 1 and code.count(s) == 1 and not s.contains("\"\"\""):
+			return s
+	return ""
+
+
+## A line with code on it inside a three-quoted string (a `#` put after it is the string's, not a comment).
+func _a_line_in_triple(text: String) -> String:
+	var inside := false
+	for l: String in text.split("\n"):
+		if l.count("\"\"\"") % 2 == 1:
+			inside = not inside
+			continue
+		if inside and l.strip_edges().length() > 8 and l.find("\"") < 0 and text.count(l) == 1:
+			return l
+	return ""
+
+
+## Free squares near the start with a way in each (taken down if the loader built them).
+func _squares() -> Array:
+	var pool: Array = city.cells.keys()
+	var start: Vector3 = main.local_player().global_position
+	pool.sort_custom(func(a, b): return Vector2(a).distance_squared_to(Vector2(start.x, start.z) / 100.0) < Vector2(b).distance_squared_to(Vector2(start.x, start.z) / 100.0))
+	var out: Array = []
+	for k: Vector2i in pool:
+		var cell = city.cell_at(k)
+		if cell == null or cell.has("building") or cell.has("waking"):
+			continue
+		if city.ways != null and not city.ways.in_cell.is_empty() and city.ways.strips(k).is_empty():
+			continue
+		if cell["root"] != null:
+			city._unload(k)
+		out.append(k)
+		if out.size() == SQUARES:
+			break
+	return out
+
+
+func _build(k: Vector2i) -> void:
+	if city.cell_at(k)["root"] != null:
+		city._unload(k)
+	var guard := 0
+	while not city._build_step(k) and guard < 500:
+		guard += 1

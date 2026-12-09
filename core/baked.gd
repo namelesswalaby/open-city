@@ -35,8 +35,8 @@ extends Resource
 ## Nodes of a kind this file does not know are never dropped: the piece is refused.
 ##
 ## The stamp (section 4; the kept city, step 2). A square's stamp is a hash of two parts:
-##   the world's part (world_part): this file's form, Godot's version, the text of the scripts
-##     that shape a square (SHAPERS), the map's settings that are not places (MAP_PLACES are
+##   the world's part (world_part): this file's form, Godot's version, the code of the scripts
+##     that shape a square (SHAPERS; code_hash: their comments left out, item 372), the map's settings that are not places (MAP_PLACES are
 ##     left out: the squares' own parts read them), the ways' looks, the street things and the
 ##     mods that are on, and every switch on the command line that is not known to leave a
 ##     square as it is (ARGS_KEPT_OUT): a check's made fault builds squares of its own stamp;
@@ -107,6 +107,8 @@ static var fault_k3 := false          # --bake-fault=k3: inputs_of leaves out th
 static var fault_names := false       # --bake-fault=names: "buildings" gives back a copy of the material (K1 names must FAIL)
 static var fault_k7 := false          # --bake-fault=k7: a kept square's street things put back without the broken list (K7 must FAIL)
 static var fault_pieces := false     # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
+static var fault_code := false       # --bakestamp-break: a shaping script's code left out of the stamp (tools/bake_stamp.gd must FAIL)
+static var edits: Dictionary = {}     # tools/bake_stamp.gd: a script path -> [[text, its replacement ("" before it: added at the end)], ...] read as if the file said so
 static var _owners: Dictionary = {}   # a model or block scene file -> itself, held so that the parts named in it ("res:") stay loaded
 static var _world := ""               # this run's world part (worked out once)
 static var _world_of := ""            # (the map it was worked out for)
@@ -135,7 +137,7 @@ static func world_part(city: Node) -> String:
 		return _world
 	var parts: Array = [FORM, Engine.get_version_info().get("string", "")]
 	for p: String in SHAPERS:
-		parts.append([p, FileAccess.get_md5(p)])
+		parts.append([p, code_hash(p)])
 	var settings := {}
 	for key in city.map:
 		if not MAP_PLACES.has(key):
@@ -154,6 +156,67 @@ static func world_part(city: Node) -> String:
 	_world = _sha(parts)
 	_world_of = map_name
 	return _world
+
+
+## A shaping script's part of the stamp (item 372): the hash of its code, not of its bytes. Its
+## comments, the spaces at the ends of its lines, its blank lines and its line endings are left
+## out (code_part), so an update that changes only those keeps every kept square; any other
+## change, a character inside a string included, moves the stamp. Before item 372 it was the
+## file's md5, and a comment made every square on every player's machine stale.
+static func code_hash(path: String) -> String:
+	var text := FileAccess.get_file_as_string(path)
+	for e: Array in edits.get(path, []):          # (tools/bake_stamp.gd: a build that differs from this one by an edit)
+		text = text.replace(e[0], e[1]) if e[0] != "" else text + e[1]
+	if fault_code:
+		return "-"                                # (--bakestamp-break: the stamp ignores the code; its check must FAIL)
+	return _sha(code_part(text))
+
+
+## GDScript's code with what cannot change what it does taken out: each `#` comment (a `#`
+## inside a string, one-quoted or three-quoted, is kept), then the spaces at a line's end, and
+## blank lines. A line that begins or ends inside a three-quoted string (a shader's text) is
+## kept exactly as it is. Line endings are read as "\n" (a checkout with Windows ones is the
+## same code).
+static func code_part(text: String) -> String:
+	var out := PackedStringArray()
+	var open := ""                                # the three-quote string still open at a line's end
+	for line: String in text.replace("\r\n", "\n").split("\n"):
+		if open == "" and line.find("#") < 0 and line.find("\"") < 0 and line.find("'") < 0:
+			line = line.strip_edges(false, true)
+			if line != "":
+				out.append(line)
+			continue
+		var began_in := open != ""
+		var s := open                             # the string the scan is in ("" none)
+		var cut := line.length()
+		var i := 0
+		while i < line.length():
+			var c := line[i]
+			if s != "":
+				if c == "\\":
+					i += 2                        # (an escaped character, a quote included, never ends the string)
+				elif line.substr(i, s.length()) == s:
+					i += s.length()
+					s = ""
+				else:
+					i += 1
+			elif c == "#":
+				cut = i
+				break
+			elif c == "\"" or c == "'":
+				s = c.repeat(3) if line.substr(i, 3) == c.repeat(3) else c
+				i += s.length()
+			else:
+				i += 1
+		open = s if s.length() == 3 else ""       # (a one-quote string does not run past its line)
+		line = line.substr(0, cut)
+		if began_in or open != "":
+			out.append(line)
+		else:
+			line = line.strip_edges(false, true)
+			if line != "":
+				out.append(line)
+	return "\n".join(out)
 
 
 ## The switches on the command line that are part of the stamp.

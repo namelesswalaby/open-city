@@ -1018,6 +1018,10 @@ func _ready() -> void:
 			var bakefiles_tool: Node = load("res://tools/bake_files.gd").new()
 			add_child(bakefiles_tool)
 			bakefiles_tool.run(self)
+		elif arg == "--bakestamp":       # check: a comment-only update keeps the kept city, a code change rebuilds it (tools/bake_stamp.gd; item 372), then quit
+			var bakestamp_tool: Node = load("res://tools/bake_stamp.gd").new()
+			add_child(bakestamp_tool)
+			bakestamp_tool.run(self)
 		elif arg == "--heights":         # check: a square's heights worked out on another thread are the main thread's (tools/heights.gd; item 23; with --map=base:region), then quit
 			var heights_tool: Node = load("res://tools/heights.gd").new()
 			add_child(heights_tool)

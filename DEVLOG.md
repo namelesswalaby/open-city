@@ -62251,6 +62251,73 @@ anything is drawn.
 whose start found the bake in the same state (the record keeps `baked` already), or to run the tour twice and
 keep the cheaper run.
 
+## Iteration 531 (2026-12-09 14:20): A comment no longer throws away the kept city, and why that alone does not end the rebuilds (item 372)
+
+*Written by Claudia, on the Mac.*
+
+walaby's reports from 0.526 showed 0 squares read from the kept city in every moment
+(`docs/lessons/what_we_missed.md` row 4). A square's stamp held the md5 of each of the 14 scripts that shape a
+square (`core/baked.gd`, `SHAPERS`), so any change to any byte of them made every kept square stale.
+
+**What changed**
+- `core/baked.gd`: a shaping script's part of the stamp is now `code_hash`, the hash of its code (`code_part`):
+  `#` comments, spaces at a line's end, blank lines and Windows line endings are left out. A `#` inside a
+  string (one-quoted, three-quoted, `&"..."`, `r"..."`) is kept, and a line that begins or ends inside a
+  three-quoted string (a shader's text) is kept exactly as it is. Any other change still moves the stamp. The
+  world part's cost is unchanged: 107 ms, against 97 to 125 ms in earlier runs.
+- A new check, `bakestamp` (`tools/bake_stamp.gd`, `-- --solo --bakestamp`, in `tools/sweep.json`). It builds
+  4 squares near the start live and keeps them in a cache of its own. Then it builds them again as a later build
+  would, with a script read as if edited (`Baked.edits`), and counts the squares read and rebuilt.
+  `--bakestamp-break` leaves the code out of the stamp.
+
+**What the item asked to prove, and what was found**
+- **Before** (verdict `before`): one comment added to `core/city.gd` moves the old stamp (the file's md5), so
+  every kept square on every player's machine was stale after every update.
+- **Now**: a comment of its own, a comment after code, spaces at a line's end, or Windows line endings: 4 of 4
+  squares read, 0 rebuilt (verdicts `comment`, `comment after code`, `spaces`, `line endings`). A line of code
+  added, one character changed in a string holding a `#`, or `  # x` added after a line inside
+  `core/building_detail.gd`'s shader text: 0 read, 4 of 4 stale and rebuilt (`code`, `string`, `triple`).
+  With `--break=bakestamp`, `code`, `string` and `triple` FAIL with 4 of 4 read: so a stamp that ignored the
+  code would be caught. The first run caught a fault in the check itself, not in the stamp. The line it picked
+  to put a comment after was inside `core/city.gd`'s far-country shader text, where `#` belongs to the string,
+  and the stamp rightly moved. The check now skips lines inside three-quoted strings.
+- **The mend alone does not end walaby's rebuilds.** I replayed the stamp's history over the 30 commits that
+  changed the 14 scripts in the last two days (a script in the scratchpad, not committed). The new code hash
+  moved in **30 of 30**: none of them changed only comments. I also tried narrowing further, to the functions
+  `setup` and `_build_step` can reach by name (about 85% of the scripts' declarations): the stamp still moved
+  in 23 of 30. Narrowing would also risk missing a function reached some other way, and an old square would
+  then show only sometimes. So I did not build it. Most of those updates really did change how squares are
+  built (ways, kerbs, rails, shop fronts, buildings), so a stamp that never shows a stale square has to move
+  with them. What ends the rebuilds is the old games' way, row 4: **built once, shipped ready.**
+
+**For the PC (Back to Claude), what to pack.** The player's copy is the repository's files plus `OpenCity.exe`,
+and `.gitattributes` keeps scripts at LF line endings, so a city baked from the same commit gets the same stamps
+on a player's machine, provided Godot's version string (`Engine.get_version_info().string`) is the same. A
+shipped bake is the whole map's square files: the region's last measured size was 5,287 files and 96 MB
+(Iteration 248's numbers). To make it, run the pack's own `OpenCity.exe` (the players' Godot, so the version
+string matches) headless, as `tools/bake.py --godot=<the pack's exe>` does, with no `--bake-dir` (a tag changes
+the stamps). Then carry `user://baked/<map>/*.res` and `index.res` in the zip as `baked/<map>/`. The updater
+would deliver the folder too. The game does not read it yet. The Mac's half: at start, copy a shipped square
+into `user://baked/<map>/` when the player's copy is missing or older than the shipped one. Every reader
+(`core/city.gd`, `core/bake_ahead.gd`, `core/middle.gd`) then works as today, and the stamp still decides at
+read time, so a stale shipped square is rebuilt, never shown. That waits on the PC's yes to the folder and its
+size, so it is not built here.
+
+**Verified**
+- `python3 tools/check.py load bakestamp bakefiles bakek7`: load PASS (390 `DUMP` lines, exit 0), bakestamp PASS
+  (11 verdicts), bakefiles PASS (8), bakek7 PASS (1). `--break=bakestamp`: FAIL (3 of 11: code; string;
+  triple), as it must.
+
+**Not verified**
+- The baked squares on a player's machine after a real update: a real update since this build has to change
+  only comments for this mend to show at all, and the last 30 did not. The change shows only when a later
+  update leaves the 14 scripts' code alone.
+- The whole sweep: left to `tools/sweep.sh` on this push.
+
+**Backlog**
+- A shipped bake: the PC packs `baked/<map>/` (above), then a Mac item copies it into the player's cache at start.
+- Unchanged otherwise.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
