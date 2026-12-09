@@ -63885,6 +63885,8 @@ straighten this out please."
 
 - 2026-12-09 (16:13 by the clock), **Steam, later**: asked whether his $100 is better spent putting the game on Steam, free, for the Workshop ("the workshop could be handy for players"); told the fee, what Valve needs, and that milestone 1 should close first: "yeah I would like to have an economic and npc system before we do that, I was just asking". So Steam is an idea, not a plan: it waits for an economy and an NPC system, and the zip on Discord stays how players get the game.
 
+- 2026-12-09 (16:23 by the clock), **Ada's seven ideas**: asked for her other creative opinions on improving development, Ada (Fable) gave seven not in the plan: a robot player, nightly postcards, one feature a milestone built as a mod, the most-heard sounds list, a price guess on every item, the failing check written first for faults, and a taking-away week at each milestone's end. walaby: "I love all of that." Placed in `docs/org/milestone.md`.
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;

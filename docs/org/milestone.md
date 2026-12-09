@@ -43,6 +43,21 @@ Queued now: plan steps 1 and 2 (Mac 2), 380 and 381 (Mac), 347 steps 1 and 2 (PC
    command on the PC, put to him in the daily note. (M1.2)
 6. The PC verifier's failing `trench` check. (M1.1)
 7. Bet: 304 (mod data read strictly, loading measured). (A tenth of the week is kept for bets.)
+8. Postcards (Ada's idea 2): each night the PC takes pictures from the same dozen camera spots, yesterday beside
+   today, so walaby sees the game change in a minute. PC lane, one item; first after the pause. (M1.3, his play hour)
+9. Robot player (Ada's idea 1), at its smallest: extend the walkabout and the speed tour to roam at random and log
+   one fault kind (stuck ten seconds). After the reds are down. (M1.1)
+
+## Ways of working walaby agreed (Ada's ideas, 2026-12-09 16:23: "I love all of that")
+
+- **Now, no build:** every fault item has Vera write the failing check before Bea codes (idea 6). Every item Claudia
+  writes carries a price guess, compared later with `.test/usage.csv` (idea 5; the script is one small item).
+- **At M1's end:** a taking-away week: nothing added, dead scripts, retired checks and stale documents removed, the
+  sweep green after each removal (idea 7).
+- **In M2:** one Circle feature built as a mod, outside `mods/base/`, from the public docs, `core/` untouched; every
+  place it needs `core/` is a line on a gap list (idea 3).
+- **After the robot player:** the most-heard list, ranking stand-in sounds by how often they play, for walaby's
+  recording time (idea 4).
 
 ## The next milestone (agreed: the Circle)
 
