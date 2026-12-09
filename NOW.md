@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 352, the city's metro stations entered from the pavement on both sides (Bea) · tools/make_map.py (station entrances), station blocks, a new check in tools/ · since 2026-12-09 06:46
 - Mac 2 · item 356: The helicopter's readout shakes while it sits on the ground (walaby, 2026-12-09 07:00, playing 0.514 ... · the files its item names · since 2026-12-09 06:44
 
 - PC 2 · item 350, the prison's road and its anti-ram entrance (Bea) · tools/make_map.py (the prison's road), mods/base prison blocks, a new check in tools/ · since 2026-12-09 06:36
