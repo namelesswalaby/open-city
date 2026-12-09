@@ -448,7 +448,9 @@ func _physics_process(delta: float) -> void:
 	elif not middle.is_empty():
 		Middle.update(self, middle, [], false)      # (each frame: tiles read are put in, more asked for)
 	_track_movers(delta)
+	var work_began := Time.get_ticks_usec()
 	_work()
+	stats["work_usec"] = int(stats.get("work_usec", 0)) + Time.get_ticks_usec() - work_began      # block work, added up (tools/cost_tour.gd)
 	if _mask_stale:
 		_mask_stale = false
 		_built_tex.update(_built_mask)
@@ -967,6 +969,7 @@ var _road_grid := {}                  # Vector2i bucket -> PackedInt32Array of s
 var _road_grid_of := -1               # how many stretches the grid was made for
 var _road_grid_lo := Vector2i.ZERO
 var _road_grid_hi := Vector2i.ZERO
+var cost_tour_fault := "--cost-tour-break" in OS.get_cmdline_user_args()      # (tools/cost_tour.gd's fault: a 10 ms wait in every frame's block work; item 367)
 var green_cost_fault := "--green-cost-break" in OS.get_cmdline_user_args()      # (any run: tools/green_cost.gd's fault, or a check run with it to compare)
 
 func _road_grid_make() -> void:
@@ -1720,6 +1723,10 @@ func _work() -> void:
 	if frame == _worked_frame or frame < _rest_until:
 		return                       # a slow frame runs several physics steps: no piling work into it
 	_worked_frame = frame
+	if cost_tour_fault:
+		var stall := Time.get_ticks_usec()
+		while Time.get_ticks_usec() - stall < 10000:
+			pass                     # (tools/cost_tour.gd's fault: 10 ms of every frame's block work spent waiting)
 	_measure_supply()
 	if _to_free.size() > FREE_PILE:
 		_free_one()                  # (driving on, blocks always waking: the pile is kept short)

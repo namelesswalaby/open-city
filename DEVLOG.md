@@ -62185,6 +62185,72 @@ only what each portal looks onto.
 
 **Backlog**: unchanged but for the list above, which Claudia may queue item by item.
 
+## Iteration 530 (2026-12-09 14:05): Speed is a check that can go red: four fixed moments timed on every build (item 367)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-09 13:20, after three slow reports in an hour: "So it's the development process". He's right:
+items were checked for working, never for what they cost a frame. Now there's a sweep check, `cost_tour`.
+
+**What changed**
+- `tools/cost_tour.gd` (`--costtour`): headless on base:region, four moments, the same every build, each held
+  20 s once nothing waits to be built: **start** (the first 60 s after entering, at the spawn, whatever waits),
+  **station** (on foot on the Ditch Line's Yards platform, the warehouses' station under the west side, 2 m
+  below ground; timed from when a train stands in it, though its dwell is shorter than the hold), **pickup** (a
+  pickup at 6 km/h near (-220, -245) with the traffic rule at 20; 17 to 21 cars counted within 250 m), **hover**
+  (a helicopter at 95 m over item 348's country near (-120, -1050)). The vehicles are held in their own physics
+  and moved by script, as tools/heli_frames.gd does, so every run drives the same line. Frame rate capped at 60.
+  For each moment: process ms and physics ms (means a frame), block work ms a frame, the median frame's
+  process + physics, the slowest frame, squares built live and squares read from the bake. Headless draws
+  nothing, so **no GPU number is in it**: the PC's pictures and walaby's lag files still own that.
+- `core/city.gd`: `stats.work_usec` adds up the time spent in block work (`_work()`); `cost_tour_fault`
+  (`--cost-tour-break`) spends 10 ms of every frame's block work waiting. `core/main.gd`: the `--costtour` hook.
+- `tools/cost_tour.py` runs the tour and keeps each build's rows in `.test/sweep/cost.csv` in the main checkout
+  (the sweep runs in .test/wt_sweep; git's common folder says where the main one is). A row from a tree with
+  tracked changes is marked `+dirty` and kept, but never used as the baseline. **Red** when a moment's median
+  frame is 15% slower than the build before's (the newest clean build that is not this one, the median of its
+  runs) and at least 1 ms more. The verdict names the moment, both costs and the build. The rule **waits until
+  three clean builds are in the record**: until then it records and passes.
+- `tools/sweep.json`: `cost_tour`, run `alone` (it judges time), 480 s, `break: --break`. CONTRIBUTING.md has it.
+
+**The noise between runs of one build** (the Mac mini, beside the sweep's other headless checks):
+| moment | median frame, ms (5 clean runs) | spread | means, process + physics |
+|---|---|---|---|
+| start | 21.57, 17.53, 17.84, 25.00, 18.46 | 43% | 23.0 to 36.6, 59% |
+| station | 17.33, 15.39, 16.21, 18.50, 17.19 | 20% | 15.7 to 18.6, 19% |
+| pickup | 23.61, 23.07, 23.85, 23.79, 25.70 | 11% | 24.2 to 35.1, 45% |
+| hover | 15.00, 16.86, 15.93, 15.15, 17.31 | 15% | 17.2 to 20.6, 19% |
+
+The means wander too much to judge (a crash in the traffic gives a 140 ms frame), so the median frame is what
+gets judged. **Start is recorded but not judged**: its cost follows how much of the city comes from the bake,
+and that changes between runs of one build (0 read and 345 built live in one run, 183 read and 44 live in the
+next). The two runs that started with a cold bake gave the two dearest station figures, but the two cheapest
+hovers, so the bake explains only part of the noise. Even so, **station and hover spread 15 to 20%, at or over the red line**: one run per build can go red
+on noise alone. This is said, not hidden. The rule waits three builds anyway, and the first red it gives should
+be checked against the record's other runs before anyone is sent to mend it.
+
+Also seen, not this item's to mend: on the mini a physics step costs 14 to 27 ms a frame everywhere on the
+tour, even hovering over empty country with nothing waiting. That is near a whole 16.7 ms frame before
+anything is drawn.
+
+**Verified**
+- Load check: 390 `DUMP` lines, exit 0 (before and after).
+- `python3 tools/check.py cost_tour`: PASS, 171 s, "recorded; the red rule waits for 3 clean builds".
+- **It goes red with the fault**. Against a record of three runs of this build: station 16.21 -> 26.19 ms
+  (+62%), pickup 23.85 -> 32.48 (+36%), hover 15.93 -> 24.78 (+56%), `COST_TOUR: FAIL`. Through
+  `check.py --break=cost_tour`: station +55%, pickup +22%, FAIL. The same build without the fault, with the rule
+  on: PASS (station +14%, the closest).
+- check_contributing was red before this item (243 findings: tools never named in CONTRIBUTING.md). With it,
+  241, none about the cost tour.
+
+**Not verified**
+- No run in the sweep yet, and no comparison between two real builds: the record starts with this one.
+- Whether the sweep's checkout tends to start each new build with a cold bake or a warm one.
+
+**Backlog**: if the first reds turn out to be noise, the next step is to compare a run only with baseline runs
+whose start found the bake in the same state (the record keeps `baked` already), or to run the tour twice and
+keep the cheaper run.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

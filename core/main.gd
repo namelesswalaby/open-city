@@ -1290,6 +1290,11 @@ func _ready() -> void:
 			var flybys_tool: Node = load("res://tools/flybys.gd").new()
 			add_child(flybys_tool)
 			flybys_tool.run(self)
+		elif arg == "--costtour":       # check: four fixed moments timed a frame, for tools/cost_tour.py's record of every build (tools/cost_tour.gd; item 367), then quit
+			Net.no_capture = true
+			var costtour: Node = load("res://tools/cost_tour.gd").new()
+			add_child(costtour)
+			costtour.run(self)
 		elif arg == "--squarecost":     # check: one square of the new country built cold, timed piece by piece, its solids and drawn things counted against a rough square's (tools/square_cost.gd; item 361), then quit
 			Net.no_capture = true
 			var squarecost: Node = load("res://tools/square_cost.gd").new()

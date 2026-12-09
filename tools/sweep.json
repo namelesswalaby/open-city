@@ -302,6 +302,7 @@
     {"name": "homelife", "args": ["--host", "--homelife", "--map=base:region"], "pass": "^HOMELIFE: PASS", "weight": 3, "secs": 420, "break": ["--homelife-break=night"]},
     {"name": "deathhang", "args": ["--host", "--deathhang", "--map=base:region"], "pass": "^DEATHHANG: PASS", "weight": 3, "secs": 600, "break": ["--deathhang-break"]},
     {"name": "watchdog", "args": ["--host", "--watchdog"], "pass": "^WATCHDOG: PASS", "secs": 150, "break": ["--watchdog-break"]},
+    {"name": "cost_tour", "cmd": ["python3", "tools/cost_tour.py", "--godot={godot}", "--port={port}"], "pass": "^COST_TOUR: PASS", "fail": "COST_TOUR: FAIL", "secs": 480, "alone": true, "break": ["--break"]},
     {"name": "squarecost", "args": ["--host", "--squarecost", "--map=base:region", "--bake=off"], "pass": "^SQUARECOST: PASS", "fail": "SQUARECOST FAIL|SCRIPT ERROR|Parse Error", "secs": 240, "break": ["--squarecost-break"]},
     {"name": "lagrec", "args": ["--host", "--lagrec"], "pass": "^LAGREC: PASS", "fail": "ERROR|Parse Error", "secs": 180, "break": ["--lagrec-break", "--lagrec-break=tight", "--lagrec-break=cost", "--lagrec-break=places", "--lagrec-break=file", "--lagrec-break=role", "--lagrec-break=cap", "--lagrec-break=roll", "--lagrec-break=session", "--lagrec-break=awake"]},
     {"name": "sluice", "args": ["--host", "--sluice"], "pass": "^SLUICE: PASS", "weight": 3, "secs": 300, "break": ["--sluice-break=reach"]},
