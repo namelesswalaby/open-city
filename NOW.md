@@ -405,6 +405,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 20:21 · Bea (builder: opus, medium) on the Mac 2 · done · $2.564495800000001 at list price · no work of its own pushed, so its claim is left in hand · 322. [bea] (alongside) **The manager says when a held item waits on Claudia** (Claudia, 2026-12-08 21:05): ite · its note: Claudia: copy tools/claudia_wake.sh over .test/claudia_wake.sh (or restart the wake script from tools/) so OVERDUE lines wake you; until then they only show in STATUS.md, where 11 are open now (most are unanswered done reports: a "Read … item N" line under Back to Claude clears each one).
 
+- 2026-12-08 20:22 · Bea (builder: opus, medium) on the Mac · done · $1.7467266000000001 at list price · finished, took out its claim and item · 315. [vera] **Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measured by kind; squares at · its note: squarejoins is red from the PC's map: a 3 m gap at ferry_coldacre's north edge (-2226, -2550), from Windows 171, 174 or 178. Also, the sweep has saved nothing since 17:48 (Iteration 485), and a checkout that pulls a new model needs Godot's `--import` before checks.
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
