@@ -439,6 +439,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 21:00 · Bea (builder: opus, medium) on the Mac 2 · done · $1.8254029999999999 at list price · finished, took out its claim and item · 333. [bea] (alongside) **The watcher never idles under a claim that is really finished** (Claudia, 2026-12-08  · its note: Note for Claudia: item 333 done as Iteration 496; open gaps are pool claims (only (b) covers them) and a killed watcher's session that may still be running, which (c) can't see and would start the item again beside.
 
+- 2026-12-08 21:16 · Bea (builder: opus, high) on the PC · done · $7.096516400000001 at list price · 316. [bea high] **The home by the start: a six-bedroom house with a garage, at a minimum** (walaby, 2026-12-08
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
