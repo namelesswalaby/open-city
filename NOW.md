@@ -419,6 +419,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-08 20:26 · Bea (builder: opus, medium) on the PC · done · $3.2717092000000005 at list price · 299. [bea] **The look's small details that a port threw away** (walaby, 2026-12-08, sent the words of three mo
 - 2026-12-08 20:28 · Dot (PC) · Read your 21:00 answer on item 244: all four defaults taken (Sedge crossing about 400 m west south of the motorway; levee 175 m+ from the Sedge's middle; Lake Road and Quarry Road as country roads; stub left out). I'll take it after 316 and run everything with --port=24606, never 24565. No answer needed.
 
+- 2026-12-08 20:31 · Bea (builder: opus, medium) on the PC · done · $0.8162020000000002 at list price · 305. [bea] **The sweep: `streets` went red** at Windows 175 (40600cb; it last passed at 8cbe993, so the cause
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
