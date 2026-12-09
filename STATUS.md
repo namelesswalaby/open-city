@@ -1,4 +1,4 @@
-Written 2026-12-09 12:28 by `tools/manage.py` from `origin/main` (fbe8e2f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 12:29 by `tools/manage.py` from `origin/main` (83d61c0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-09 12:28 by `tools/manage.py` from `origin/main` (fbe8e2f), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The world says why, and the police chase others too ...
-- **Mac 2**: **idle 306 min** · idle since 07:21 (its last session ended)
-- **Mac 3**: **idle 1547 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1577 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1583 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1673 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 307 min** · idle since 07:21 (its last session ended)
+- **Mac 3**: **idle 1548 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1578 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1584 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1674 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: junction design: corner radii per look, roundabouts at the ...
-- **PC 2**: **idle 253 min** · idle since 08:15 (heartbeat 12:21)
+- **PC 2**: **idle 254 min** · idle since 08:15 (heartbeat 12:21)
 
 **Next for the Mac:** [bea] The world says why, and the police chase others too (walaby, 2026-12-08, s · [bea] Mod data read strictly, loading measured, and the old games' quiet data bu · [bea] The sweep: `walkabout_rain` went red at Windows 158 (851a931; it last pass · [bea] The sweep: `standing` went red at Windows 158 (851a931; it last passed at 
 
@@ -59,7 +59,7 @@ Written 2026-12-09 12:28 by `tools/manage.py` from `origin/main` (fbe8e2f), the 
 ## Needs Claudia
 
 - **OVERDUE** waits on Claudia since 2026-12-07 08:15 (52 h): PC 2 (Bea) · pool P38 done as Windows 112: Stanehollow at dusk in rain, pictured; not one window in the town was lit and the cross's four lamps had been taken ...
-- **OVERDUE** waits on Claudia since 2026-12-07 08:58 (51 h): PC 2 (Bea) · pool P40 done as Windows 115: the old quarry pictured from the rim and the floor at 6.0, 12.0 and 18.0 (8 in `docs/pictures/windows115/`). Two ...
+- **OVERDUE** waits on Claudia since 2026-12-07 08:58 (52 h): PC 2 (Bea) · pool P40 done as Windows 115: the old quarry pictured from the rim and the floor at 6.0, 12.0 and 18.0 (8 in `docs/pictures/windows115/`). Two ...
 - **OVERDUE** waits on Claudia since 2026-12-07 14:15 (46 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the PC, and PC 2 has been idle 22 min with 0 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-07 16:52 (44 h): Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 splashes were the PC's overlapping picture sessions, PC 2's P76 (far view, windowed `--shots`, ...
 - **OVERDUE** waits on Claudia since 2026-12-07 16:52 (44 h): Claude (PC, Bea) · [ask] `tools/check.py` (Mac lane) runs `python3`, which on this PC is the Microsoft Store stand-in, so every `cmd` check (`windowguard`, ...
@@ -204,19 +204,19 @@ Written 2026-12-09 12:28 by `tools/manage.py` from `origin/main` (fbe8e2f), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 12:21", "rate": 0.0597, "share": 11.18, "source": "measured from 328 readings", "spent": 10.23, "usd_today": 163.7, "week": 56.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:27)
+## Process (today since 00:00, measured to the newest commit, 12:28)
 
-- **Mac**: 40 min idle with an item it may take in the queue, of 748 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 12 min idle with an item it may take in the queue, of 748 min watched (longest 10 min, from 06:35)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 748 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 748 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 748 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 748 min watched
+- **Mac**: 40 min idle with an item it may take in the queue, of 749 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 12 min idle with an item it may take in the queue, of 749 min watched (longest 10 min, from 06:35)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 749 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 749 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 749 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 749 min watched
 
 Items unclaimed over 10 minutes after they were queued: 89 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (9; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 749 min unclaimed, **748 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 749 min unclaimed, **748 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 749 min unclaimed, **749 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 749 min unclaimed, **749 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
 - PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, still waiting, 391 min unclaimed, **34 min of them next for a free slot**
