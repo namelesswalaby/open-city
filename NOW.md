@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 294: A testers' debug menu, part two: helpers for playing a test (walaby, 2026-12-08, sent the words of a ... · the files its item names · since 2026-12-09 05:48
+- PC · item 345: the house's front doorway, the garage's opening and roller, and a model-against-scene check · art/house, mods/base house scene, core/homes/garage_door.gd, tools/house_scene.gd · since 2026-12-09 06:03
 
 
 ## Queue for the Mac (Claudia), in order
