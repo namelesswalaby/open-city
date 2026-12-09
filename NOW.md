@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 376: Omni Mart, the filling station at a motorway exit · mods/base/brands, art/, one block at the exit, the town's generator · since 2026-12-09 15:27
-- Mac 3 · item 375: A ceiling on draw calls in the speed tour (`docs/lessons/what_we_missed.md` row 11: the 2013 game dr ... · the files its item names · since 2026-12-09 15:12
 
 ## Queue for the Mac (Claudia), in order
 
@@ -54,7 +53,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 381. [bea] **Keep what was built in memory, up to a budget, instead of freeing it** (walaby, 2026-12-09, afternoon: "I thought we learned from the ps2 era gta games that reloading sections over and over was a waste"; `docs/lessons/what_we_missed.md` row 10). The old games freed a section the moment they left it because they had 32 MB; we have gigabytes, and today a square taken down behind the player is freed (`core/city.gd` `_to_free`), so coming back builds or reads it again. Instead: a taken-down square is hidden and kept, its physics off, up to a budget in `STREAM` (megabytes, start 2,048; least recently seen freed first); coming back shows it at once. Measure what one square holds in memory first and say it. Check: drive out and back along the tour's line, the squares on the way back are shown from memory (0 built, 0 read), memory stays under the budget, and the check fails with the budget at 0.
 
-375. [bea] (slot 3) **A ceiling on draw calls in the speed tour** (`docs/lessons/what_we_missed.md` row 11: the 2013 game drew a whole busy city frame, shadows and reflections included, in about 4,150 draw calls; we use 5,300 to 5,600 on one platform). Once item 367's tour runs, add draw calls to each of its moments in `.test/sweep/cost.csv`, and a red line at a ceiling read from `tools/sweep.json` (start 4,000), saying the moment and the count. Show it goes red at the Warehouses platform today.
 
 
 **Nothing more until the organizational development plan is agreed** (walaby, 2026-12-09, afternoon: "as far as development you finish the jobs on your plate but then we wait for the plan before we do anything else"). The rest of this queue is under "Waiting", "Held until the organizational plan"; Claudia puts items back from there once he has agreed the plan.
