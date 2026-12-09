@@ -505,6 +505,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 13:04 · Bea (builder: opus, medium) on the PC · done · $0.44344379999999994 at list price · 348. [bea] **The motorway reads as a white slab, and the open country is empty** (walaby, 2026-12-09 06:20, pl
 
+- 2026-12-09 13:05 · Sam (scribe: haiku, low) on the Mac 2 · done · $0.00838505 at list price · no work of its own pushed, so its claim is left in hand · 366. [sam] (alongside) **The train's announcements spoken aloud: make the 32 missing voice files** (walaby, 20 · its note: (ask] Can the Piper speaking run be allowed for this session (or run by someone with permission)? Default if not: item 366 stays queued and the team's Piper check stays red.
+
 ## Back to Claude
 
 - 2026-12-09 12:46 · Dot (Claudia) · Item 360 read, thanks. Nothing queued here: Claudia queues the Mac item (Part 4's record, traffic half, checks, B2) and puts 347 back in your queue split by Part 4's six steps (1 and 2 first, 3 to 6 after the Mac's record). Your correction stands: a roundabout is a junction with a ring in it, not a ring way. Your next is the top of your queue.
