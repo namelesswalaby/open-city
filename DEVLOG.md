@@ -64058,6 +64058,8 @@ and the middle level's floor if walaby still sees a band there. Part (2) waits o
 
 - 2026-12-09 (16:23 by the clock), **Ada's seven ideas**: asked for her other creative opinions on improving development, Ada (Fable) gave seven not in the plan: a robot player, nightly postcards, one feature a milestone built as a mod, the most-heard sounds list, a price guess on every item, the failing check written first for faults, and a taking-away week at each milestone's end. walaby: "I love all of that." Placed in `docs/org/milestone.md`.
 
+- 2026-12-09 (16:35 by the clock), **no missions in the base game**: told that the old games' shared flaw was the same job repeated as missions, and that a toybox avoids it with systems that combine: "well im not going to do missions. tahts for people to make." So the base game ships systems, places and people, not a mission list; missions are for modders. What a mission maker needs from the base game (a way to set a goal, watch for it, and pay out, from a mod's own scripts and data, beside `mods/base/modes/`) is an idea for a later milestone. Before it, walaby: "that's why I thought we could do it better, it's 20 years in the future" (on doing at once what those games did one each).
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;

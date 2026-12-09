@@ -22,6 +22,8 @@ physics toybox. Read these first, in this order:
   files. Studying other games to learn from them is fine (walaby, 2026-12-06: "if I learn
   someone elses song I havnet stolen their song"), but nothing of theirs goes into Open City.
 - Interiors are seamless: you walk in through the door, no loading screen, no teleport.
+- No missions in the base game (walaby, 2026-12-09: "im not going to do missions. tahts for people to make"):
+  it ships systems, places and people that combine; missions are for modders, and the base game gives them the means.
 - Easy to mod: the base game is itself a mod (`mods/base/`), content is data files. walaby,
   2026-12-06: "whatever we can do to make it easier for modders we should do".
 - **The bar on mechanics:** no lower than the best PS2-era crime sandbox, plus gore, severed
