@@ -1,4 +1,4 @@
-Written 2026-12-09 01:15 by `tools/manage.py` from `origin/main` (31de0c9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 01:20 by `tools/manage.py` from `origin/main` (7bf330d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,21 +26,21 @@ Written 2026-12-09 01:15 by `tools/manage.py` from `origin/main` (31de0c9), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · the prison, out west by the robot works · since 01:02
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 393 minutes: its watcher may be down)**
+- **PC** · Bea · The prison, out west by the robot works · since 01:02
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 398 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The economy built, with Open City Bank at its heart ...
-- **Mac 2**: **idle 162 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 874 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 904 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 910 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1000 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: the prison, out west by the robot works
-- **PC 2**: can't tell · its heartbeat is 393 min old
+- **Mac 2**: **idle 167 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 879 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 909 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 915 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1005 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 01:17)
+- **PC 2**: can't tell · its heartbeat is 398 min old
 
-**Next for the Mac:** [bea] The economy built, with Open City Bank at its heart (walaby, 2026-12-08: " · [bea] The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here  · [vera] Check Iteration 488 (2026-12-08 16: 29): traffic comes and goes only out  · [bea] People walk in circles round one block: give them somewhere to go (walaby,
+**Next for the Mac:** [bea] The sweep: `nightten` went red at Iteration 503 (da98f94; it last passed a · [bea] The economy built, with Open City Bank at its heart (walaby, 2026-12-08: " · [bea] The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here  · [vera] Check Iteration 488 (2026-12-08 16: 29): traffic comes and goes only out 
 
 **Next for the PC:** [bea] Megacorp's own metro: employees only, under the tower, to the robot works  · [bea] Open City Bank: the building (walaby, 2026-12-08: "how about a bank, Open  · [bea] Stanehollow's station: a place round it, and the quarry company's own unde · [bea] Every town is a municipality of its own: its civic life, built (walaby, 20
 
@@ -82,11 +82,11 @@ Written 2026-12-09 01:15 by `tools/manage.py` from `origin/main` (31de0c9), the 
 
 ## In hand
 
-- PC · item 331: the prison, out west by the robot works · since 01:04
 - Mac · item 325: The economy built, with Open City Bank at its heart (walaby, · since 01:15
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 01:19 · Windows 188 (2026-12-09 01:18): Wyrlstone State Prison, out west by the robot works (item  · the PC (builder)
 - 01:09 · Iteration 507 (2026-12-09 01:08): robots, a kind of person: no blood, sparks, a twitching  · the Mac (builder) · Vera: PASS
 - 00:44 · Windows 187 (2026-12-09 00:42): the posters change with the clock, and the check can now f · the PC (builder) · Vera: PASS
 - 00:35 · Windows 186 (2026-12-09 00:35): the MRMC, Megacorp's robot works west of the ring, with it · the PC (builder) · Vera: PASS
@@ -179,7 +179,6 @@ Written 2026-12-09 01:15 by `tools/manage.py` from `origin/main` (31de0c9), the 
 - 02:19 · Windows 154 (2026-12-08 02:18): the far city lights up at night, seen from the air (item 2 · the PC (builder) · Vera: PASS
 - 02:01 · Windows 153 (2026-12-08 02:00): the kerb sign reads as no parking, not no entry (item 237) · the PC (builder) · Vera: PASS
 - 01:47 · Iteration 451 (2026-12-08 01:47): `tools/folk.gd` parses again, and what it finds is queue · the Mac (builder, the sweep covers it)
-- 01:18 · Windows 152 (2026-12-08 01:17): the motorway's guard rails are one run along the road (ite · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -204,19 +203,19 @@ Written 2026-12-09 01:15 by `tools/manage.py` from `origin/main` (31de0c9), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 01:14", "rate": 0.059, "share": 11.18, "source": "measured from 286 readings", "spent": 1.24, "usd_today": 19.2, "week": 47.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:14)
+## Process (today since 00:00, measured to the newest commit, 01:19)
 
-- **Mac**: 6 min idle with an item it may take in the queue, of 75 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 75 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 75 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 75 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 75 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 75 min watched
+- **Mac**: 7 min idle with an item it may take in the queue, of 80 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 80 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 80 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 80 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 80 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 80 min watched
 
 Items unclaimed over 10 minutes after they were queued: 48 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 76 min unclaimed, **75 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 76 min unclaimed, **75 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 80 min unclaimed, **80 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 80 min unclaimed, **80 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
 
 Sessions that ended without a landed entry (2 of 2 builder and architect sessions on the Mac):
@@ -227,7 +226,7 @@ Sessions that ended without a landed entry (2 of 2 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $11.71 over 2 landed Iteration entries: $5.85 each, of which builders and architects $4.25 each
-- The PC: $7.49 over 2 landed Windows entries: $3.75 each, of which builders and architects $3.75 each
+- The PC: $7.49 over 3 landed Windows entries: $2.50 each, of which builders and architects $2.50 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
