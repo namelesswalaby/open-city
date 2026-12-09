@@ -62235,6 +62235,7 @@ land. Each is one name in `LAND_SECTIONS`, `python tools/make_region.py`, its se
 - **2026-12-08, evening, the courts:** "if anyone asks about courts, well in this universe the courts are now all handled by AI and everything in public is recorded 24/7 so convictions are swift, effective, and accurate." (Into the lore with Mac item 328, and item 252: being caught leads straight to the sentence, with no trial to play.)
 
 - **2026-12-09, morning, playing, how the map is to be made:** "listen can we find a better way to do the map thats not you making massive changes overnight that dont take properly, id rather you focus more specifically on smaller sections" (After Windows 184 remade the ring in one night and left station stairs in the middle of roads, skewed junctions and a house drawn wrong. Now a rule in `CLAUDE.md`, under the map's lane: one section at a time, each checked and pictured before the next. PC item 353 sets it up; the map items in the PC's queue are done section by section.)
+- **2026-12-09, midday, on every kind of work, not only the map:** "the answer to doing this right is to do things small.  no big sweeping passes." (Said after Claudia sent item 347's roundabouts to a design first, to be built a section at a time. Now a hard rule in `CLAUDE.md`: small changes, each checked before the next.)
 
 ## Questions for walaby
 

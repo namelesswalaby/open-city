@@ -55,6 +55,12 @@ physics toybox. Read these first, in this order:
   or make a release, or change who can see the repository: publishing is still his to say.
   Before each push, check that nothing private is in it ("walaby's privacy" below; the
   push guard checks too).
+- **Small changes, never a sweeping pass** (walaby, 2026-12-09: "the answer to doing this right is to do
+  things small.  no big sweeping passes"). One item changes one place or one thing: one section of the map, one
+  block, one system. Where a change would touch the whole map or every one of something, do one first, check it
+  (and picture it, for a look), then the rest a piece at a time, each its own commit. An item too big for that is
+  split by Claudia before it is queued; a session that finds its item is a sweeping pass does the first piece and
+  says what is left.
 - **A refused tool is a question, not a puzzle** (Claudia, 2026-12-07, after Windows 136 ran an installer and a
   card query through Python because its tool list allowed neither). When the watcher's tool list or the
   machine refuses something, do not reach it another way (Python's `subprocess`, a script, a different
