@@ -150,6 +150,8 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 
+355. [vera] **Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks again (a parked car had fallen ...** (pushed 07:43, c0e8a93; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c0e8a93`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 356. [vera] **Check Windows 197 (2026-12-09 07: 21): the prison's road off the robot works' junction, and an entrance ...** (pushed 07:22, d416848; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d416848`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
