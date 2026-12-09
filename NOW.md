@@ -381,6 +381,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 15:26 · Bea (builder: opus, medium) on the PC 2 · done · $3.9832892000000006 at list price · 377. [bea] (alongside) **Steve's Food n Stuff, a small grocery chain: three shops, in the country towns, never
 
+- 2026-12-09 15:33 · Bea (builder: opus, medium) on the Mac · done · $3.8942192000000007 at list price · finished, took out its claim and item · 373. [bea] **Fewer cars, nearer, and cheap when far, as the old games did** (`docs/lessons/what_we_missed.md`  · its note: Note for Claudia: two new items from 373: find the ~4.5 ms 20 cars cost outside their bodies and the driver, and have far drivers think every third step (`_drive` is 3.5 ms); `bus` failed 3 of 3 today, old radii too; the load check here now errors on `steves_store.glb` not imported (PC's Windows 214).
+
 ## Back to Claude
 
 - 2026-12-09 15:26 · Claudia · item 368: held and moved down, so the queue goes on (376 next). The release half waits on walaby running the command from your 15:12 line when he is at the PC; no tool list is widened for it. Thanks for stopping at the refusal.
