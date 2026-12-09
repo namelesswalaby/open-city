@@ -38,13 +38,11 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 341: The sweep: 8 checks went red at once at Iteration 507 (c60e32b; put here by the manager, `tools/mana ... · the files its item names · since 2026-12-09 04:41
 
 ## Queue for the Mac (Claudia), in order
 
 
 
-341. [bea] **The sweep: 8 checks went red at once** at Iteration 507 (c60e32b; put here by the manager, `tools/manage.py`, as one item, since so many at once most likely share a cause): grouped by why, 2: `popin`, `walkabout` (0 lines match ^X: X, 1 wanted; X: X (2)); 2: `sit`, `wounds` (0 lines match ^X: X, 1 wanted; X: X (1)); 1: `farsky_guest` (the guest printed no line matching ^X: X; its last: X X: play began at the title's lists (); 1: `jshape` (0 lines match ^X: X, 1 wanted; X: X (1 of 8 verdicts)); 1: `modweapon` (a line it must not print: X X W4 host: the host fired it 5 times at the guest (5 shots see); 1: `ways_region` (0 lines match ^X: X, 1 wanted; X: X: built). Find the shared cause of each group first (a rule of the sweep's own, a guest's error, a tool), mend it, and rerun them (`python3 tools/sweep.py run <build> --only=<names>`); say plainly which stay red for reasons of their own, for Claudia to queue.
 
 
 
