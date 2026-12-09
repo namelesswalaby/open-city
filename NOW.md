@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · item 385, billboards level and turned to the oncoming traffic · mods/base/ads/, the ad placer, a check · since 2026-12-09 16:02
+- Mac 2 · item 383: (serves M1.5) The Rounds: plan step 2 (walaby, 2026-12-09, agreeing the organizational plan (`docs/o ... · the files its item names · since 2026-12-09 16:06
 
 ## Queue for the Mac (Claudia), in order
 
