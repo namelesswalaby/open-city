@@ -1,4 +1,4 @@
-Written 2026-12-09 15:33 by `tools/manage.py` from `origin/main` (ba536da), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 15:34 by `tools/manage.py` from `origin/main` (9f27ec1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-09 15:33 by `tools/manage.py` from `origin/main` (ba536da), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row ... · since 14:40
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · The cinematic camera goes back to first person by itself after a while (walaby, 2026-12-09 12:50, ... · since 15:12
 - **Mac 3** · Bea · A ceiling on draw calls in the speed tour (`docs/lessons/what_we_missed.md` row 11: the 2013 game ... · since 15:12
 - **Mac 4** · idle, nothing queued for it
@@ -31,16 +31,16 @@ Written 2026-12-09 15:33 by `tools/manage.py` from `origin/main` (ba536da), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in hand: Fewer cars, nearer, and cheap when far, as the old games ...
+- **Mac**: busy · idle since 15:34 (its last session ended)
 - **Mac 2**: busy · in hand: The cinematic camera goes back to first person by itself ...
 - **Mac 3**: busy · in hand: A ceiling on draw calls in the speed tour ...
-- **Mac 4**: **idle 1762 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1768 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1858 min** · idle since 08:34 (its last session ended)
+- **Mac 4**: **idle 1763 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1769 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1859 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: Omni Mart, the filling station at a motorway exit
 - **PC 2**: busy · in hand: Borg, a car maker, and the Borg 220 pickup
 
-**Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea] Fewer cars, nearer, and cheap when far, as the old games did (`docs/lesson · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
+**Next for the Mac:** [vera] Check Iteration 534 (2026-12-09 15: 30): Traffic nearer, as the old games · [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
 **Next for the PC:** [vera] Check Windows 214 (2026-12-09 15: 25): Steve's Food n Stuff, the country  · [bea] Omni Mart, the filling stations at the highway exits outside the city, one · [bea] (alongside) Borg, a car maker, and its first model, the Borg 220 pickup (w
 
@@ -72,7 +72,7 @@ Written 2026-12-09 15:33 by `tools/manage.py` from `origin/main` (ba536da), the 
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (9 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 12:36 (3 h): Claude (PC) · Ada · item 360 done (Windows 207): the junction design is in the DEVLOG. Three things for you. (1) Queue the Mac item: its text is in that entry, ...
-- waits on Claudia since 2026-12-09 15:28 (4 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- waits on Claudia since 2026-12-09 15:28 (5 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -86,7 +86,6 @@ Written 2026-12-09 15:33 by `tools/manage.py` from `origin/main` (ba536da), the 
 
 - PC 2 · item 378: Borg, a car maker, and the Borg 220 pickup · since 15:28
 - PC · item 376: Omni Mart, the filling station at a motorway exit · since 15:27
-- Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did · since 14:40
 - Mac 2 · item 362: The cinematic camera goes back to first person by itself aft · since 15:12
 - Mac 3 · item 375: A ceiling on draw calls in the speed tour (`docs/lessons/wha · since 15:12
 
@@ -192,27 +191,27 @@ Written 2026-12-09 15:33 by `tools/manage.py` from `origin/main` (ba536da), the 
 - Ada (fable, pc): $5.23
 - Bea (opus, mac): $89.71
 - Bea (opus, pc): $102.13
-- Dot (sonnet, mac): $0.91
+- Dot (sonnet, mac): $1.01
 - Sam (haiku, mac): $0.01
 - Vera (opus, mac): $13.00
-- In all: $210.98, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $211.08, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 59.0% used (last reading 2026-12-09 15:32); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 13.2% ($210.98); rate 0.060% a dollar, measured from 344 readings.
+- Weekly, all models: about 60.0% used (last reading 2026-12-09 15:34); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 14.2% ($211.08); rate 0.060% a dollar, measured from 345 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 3.0% ($5.23); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:32", "rate": 0.0601, "share": 11.18, "source": "measured from 344 readings", "spent": 13.23, "usd_today": 210.98, "week": 59.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:34", "rate": 0.0602, "share": 11.18, "source": "measured from 345 readings", "spent": 14.23, "usd_today": 211.08, "week": 60.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:32)
+## Process (today since 00:00, measured to the newest commit, 15:33)
 
-- **Mac**: 48 min idle with an item it may take in the queue, of 933 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 119 min idle with an item it may take in the queue, of 933 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 933 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 933 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 933 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 933 min watched
+- **Mac**: 49 min idle with an item it may take in the queue, of 934 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 119 min idle with an item it may take in the queue, of 934 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 934 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 934 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 934 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 934 min watched
 
 Items unclaimed over 10 minutes after they were queued: 119 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
