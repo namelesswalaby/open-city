@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC 2 · item 386 part (1): the far motorway (its distant look, slip roads too) · the motorway's far mesh/material, not tools/make_map.py · since 2026-12-09 16:23
 - PC · item 384, steps 1 and 2 of Windows 207 Part 4: the junction gate, then corner radii a section at a time · tools/make_map.py, a junction check · since 2026-12-09 16:20
 - Mac · item 380: The kept city is never read on walaby's machine, even in one session (walaby's lag report, 0.526, 20 ... · the files its item names · since 2026-12-09 16:11
 
