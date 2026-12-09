@@ -49,6 +49,8 @@ SUBJECTS = [
 	{"name": "hours", "readme": f"{BASE}/hours/README.md", "files": [f"{BASE}/hours/*.json"],
 	 "readers": ["core/hours.gd", "core/hours_keeper.gd", "core/people.gd", "core/far_crowd.gd",
 				 "mods/base/scripts/ambient.gd", "core/police*.gd", "mods/base/scripts/*.gd"]},
+	{"name": "economy", "readme": f"{BASE}/economy/README.md", "files": [f"{BASE}/economy/*.json"],
+	 "readers": ["core/economy.gd", "core/bank.gd", "tools/bank.gd"], "names": ["baker", "shop", "pub", "filling", "van_driver", "van_guard"]},
 	{"name": "homes", "readme": f"{BASE}/homes/README.md", "files": [f"{BASE}/homes/*.json"],
 	 "readers": ["core/home.gd", "core/home_*.gd", "core/homes/*.gd"]},
 	{"name": "lines", "readme": f"{BASE}/lines/README.md", "files": [f"{BASE}/lines/*.json"],

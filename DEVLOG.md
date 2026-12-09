@@ -58900,6 +58900,98 @@ Judged here:
 
 **Backlog:** item 331 done. Next for the prison, in my lane: its own floodlight masts, walls between the compounds, the MRMC's fence holes, and the gates that open. Next in the Mac's: the drains as a real way out, guards and inmates, the bus, and breakouts (item 252's design).
 
+## Iteration 508 (2026-12-09 01:25): Open City Bank's books: one mover, tills by the hour, the vans' rounds into the vault, accounts kept through death, the vault's door, a teller's drawer and the van crew's wage (item 325, its first part)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08: "how about a bank, Open City bank?", and "armored cars carrying the money sounds like
+our first specific mention of a job". This is the bank's arithmetic and its rules, built on Iteration 458's
+design (`docs/economy.md`), with checks that fail, and wired into the host's clock and world file. What a
+player sees and touches (a cash machine to stand at, an armoured van driven on the roads, cash things on the
+road, the police called) is not built yet: the list is at the end. The rule `base:money` ships off, as the
+design says, so nothing in play changes.
+
+**What changed**
+
+- `core/economy.gd` (new): the design's rules E1 to E4. One mover, `move(from, to, amount, why)`, takes up to
+  an amount from one named store and puts exactly that in another, writes a ledger line (a ring, 500 by data)
+  and the signal `money_moved`. Stores are `kind:id` (purse, till, account, van, vault, drawer, cash); `town`
+  is the one not counted. `sum_kept()` is every counted store plus the net sent to the town: nought for a
+  world's whole life, so "no money from nothing" is a sum a check does. `on()` is the one place the rule is
+  read; off, `charge()` answers yes and moves nothing. A till by the hour: `holds(trade, place, hour)` is its
+  float plus the takings for the hours it has been open (from `hours/shops.json`) less what the van banked,
+  plus its note; `bankable()` is today's takings less the night share; `bank_till()` makes the town's side
+  concrete in the till and carries it off into a van. `new_day()` drops the notes to the town. `kept()` and
+  `keep_from()` write and read it in the world file, a part that is not right left out whole.
+- `core/bank.gd` (new): (a) the vans: `due(hour)`, `van_round(id, hour)` collects each stop's till into
+  `van:<id>`, banks it in `vault:bank`, and pays the crew signed on to it out of the bank's own till;
+  `van_collect` (out on its round), `van_hit(id, harm)` (a hit under `doors.least` does nothing; the doors'
+  health gone, the van spills what it carries as `spill` bundles of cash, the signal `spilled` for main to
+  stand them), `pick_up`. (b) the vault holds what the vans brought in. (c) `deposit`, `withdraw`,
+  `account`; `died(key)` drops `death.drops` of the purse as cash and leaves the account alone. (d)
+  `hold_up(key, secs)`: a gun on a teller brings the drawer out at `drawer.rate` a second, never more than it
+  holds, and raises the alarm; `vault_try("time" | "drill" | "blow", hour, amount)`: the time lock opens only
+  inside `vault.time_lock` (by `Hours.inside`, so the rule "the town keeps hours" does not open it), a drill
+  opens it after `vault.drill` seconds, a blast of `vault.blow` harm opens it for good; a drill or a blast
+  raises the silent alarm at `alarm.level` (the signal `alarm(level, why, silent)`); `lock_check` shuts a
+  time-opened door after hours. Work: `sign_on(key, job, place, van)` only at the job's own place (the bank's
+  `bank_bay`), one job a player; the crew is paid per round banked and is off the job after. `tick(hour,
+  day)` runs the bank's day.
+- `mods/base/economy/` (new): `money.json`, `trades.json` (baker, shop, pub, filling), `bank.json` (hours,
+  the bank's till, drawer, vault, alarm, two vans: north round baker and shop at 19:00, south round pub and
+  filling at 23:30), `work.json` (`van_driver` 120 a round, `van_guard` 90), and a README with every key and a
+  worked example. `mods/base/rules/money.json`: the rule "Money", default off.
+- `core/main.gd` (small): the host makes the economy and the bank in `keep_back()` and reads the world file's
+  `money` part back; `_keep_world` writes it; once a second, the rule on, `bank.tick` and a `BANK:` line for
+  each van's round banked. `core/world_save.gd`: `money` added to the top's FIELDS (version rule 1: an older
+  file lacks it and begins as a new world).
+- `tools/bank.gd` (new, `bank` in the sweep) and `bank_live` (the host with the rule on at 23:54 for 900
+  frames: both vans' rounds banked, exit 0). `tools/mod_docs.py`: the economy is a subject.
+
+**What was verified**
+
+- `bank`: BANK: PASS, 40 verdicts. A day's tills reach the vault by the form (3468 for two bakers, three
+  shops, a pub and a filling station, vault 20000 to 23468); what the vans collected is what the vault gained;
+  the sum stays 0 to 0; a second round the same day banks nothing; a shut baker keeps its float and the night
+  share (80). A van out on its round carries 1760; a 10 harm blow does nothing; forced, it spills all 1760 in 6
+  bundles, brings nothing to the vault, and the cash is picked up into a purse; the sum holds. A deposit of 40
+  out of 50, a deposit over the purse moves only what is there, dying drops 5 of 20 and leaves the account at
+  30; the account is read back whole from the world file's JSON, and a bad part is left out. The vault: shut
+  at 19:00 and nothing taken, open at 10:00, shut again at 17:00, drilled 54 s holds and raises the level 4
+  alarm, drilled 99 s opens at 02:00 and empties; a blast of 200 holds, 400 opens and stays open. A hold-up
+  brings 15 a second and raises the alarm once; the drawer gives its 600 and no more. Signing on at a shop
+  refused; at the bay the driver and the guard sign on, are paid 120 and 90 after the round, the bank's till
+  falls 2000 to 1790, they are off the job, the sum holds.
+- **Each fault shown failing on its own** (`tools/sweep_audit.py breaks --only=bank`, 4 of 4 bite):
+  `--bank-break=mint` (a move puts money in without taking it out: the sum fails), `lockless` (the time lock
+  opens at any hour), `keep` (dying takes the account), `nospill` (forced doors spill nothing).
+- `bank_live`: PASS, 14 s (both rounds banked, the vault at $22364); with `--rule=base:money=0` it fails, as
+  it must.
+- `load`, `savecompat`, `world`, `worldkeeps`: PASS. `mod_docs`: the economy subject passes D1, D2, D4; the
+  check as a whole stays red for three other subjects' keys (homes, trains, lines), red before this.
+- `hours_keeper`: FAIL, two verdicts about a break-in heard by a cruiser; it was red in the sweep at Iteration
+  492 already, and the bank's tick does not run with the rule off; not this change's.
+
+**What was not done, and where it falls short of the bar**
+
+- Nothing a player sees: no cash machine or counter offer (deposit and withdraw exist only as calls), no purse
+  on the screen, no armoured van as a vehicle on the roads with an armed crew, no cash things stood when it
+  spills or when a player dies (the `spilled` signal has no listener; `died()` is not called by the game yet),
+  no police at the alarm (the `alarm` signal has no listener), no guard, tellers or customers reacting
+  (items 318, 319), no "sign on" offer at a loading bay. A player's purse and account are kept in the world
+  file's top part `money`, keyed by their record, not in the record itself as the design's section 9 says:
+  simpler to keep the sum whole; say if it should move.
+- The bank's building (item 324) is the PC's and is not on the map, so a van's round uses one stand-in till
+  for each trade it stops at, not each shop on its way; a van's robbed state and its day's round are not kept
+  in the world file (a reload the same evening banks nothing twice, as the till remembers what it gave).
+- The design's jobs 1 to 6 (the purse on the screen, shops that sell, the price table, weapons owned, rounds,
+  a delivery) are still to come; until then the rule stays off, and the bank is books with no doors.
+
+**Backlog** (the Mac's, for this item): the bank in play, in order: the purse drawn and cash things (job 1);
+the van as a vehicle on its round, its doors taking hits and `spilled` standing cash; the alarm calling the
+police at its level; a cash machine and the counter as offers; signing on at the bay; the bank's people
+through items 318 and 319; the vault door in item 324's scene.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

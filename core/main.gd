@@ -46,6 +46,8 @@ const HomeBerth := preload("res://core/home_berth.gd")
 const HomeHull := preload("res://core/home_hull.gd")
 const Home := preload("res://core/home.gd")
 const HoursKeeper := preload("res://core/hours_keeper.gd")
+const Economy := preload("res://core/economy.gd")
+const Bank := preload("res://core/bank.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
@@ -2075,6 +2077,9 @@ func _process(delta: float) -> void:
 		if float(Rules.get_value("base:day_length", 0.0)) > 0.0:
 			clock_on(_clock_owed * 24.0 / (float(Rules.get_value("base:day_length", 0.0)) * 60.0))
 	_clock_owed = 0.0
+	if bank != null and economy.on():      # the bank's day: doors, the vans' rounds, the time lock (item 325)
+		for id: String in bank.tick(float(Rules.get_value("base:time_of_day", 13.0)), int(Net.shared.get("day", 0))):
+			print("BANK: the %s van's round banked; the vault holds %s" % [id, economy.shown(economy.balance("vault:bank"))])
 
 
 ## The day's number (weather, rule W2: Ada's design, Iteration 287): Net.shared["day"], 0 when a
@@ -2155,6 +2160,8 @@ func _keep_world(d: Dictionary) -> void:
 		d.erase("hours_broken")
 	else:
 		d["hours_broken"] = (Net.shared.get(HoursKeeper.BROKEN, {}) as Dictionary).duplicate()
+	if economy != null:
+		d["money"] = economy.kept()        # purses, accounts, the vault: item 325
 
 
 var kept_read: Dictionary = {}            # what keep_back() found in the file, as it found it (tools/world_keeps.gd reads it)
@@ -2167,6 +2174,10 @@ func keep_back() -> void:
 	if not multiplayer.is_server():
 		return
 	var d: Dictionary = world_save.data
+	economy = Economy.new()                # the money and the bank, begun or read back (item 325)
+	bank = Bank.new(economy)
+	if not economy.keep_from(d.get("money")):
+		economy.day = int(Net.shared.get("day", 0))
 	kept_read = {"trains": d.get("trains"), "hours_broken": d.get("hours_broken"), "clock": d.get("clock")}.duplicate(true)
 	var c = d.get("clock")
 	if c is Dictionary and _num(c.get("hour")) and float(c["hour"]) >= 0.0 and float(c["hour"]) < 24.0:
@@ -5364,6 +5375,8 @@ var env: Environment
 var rules_panel: PanelContainer
 var options_panel: PanelContainer      # core/options.gd: Esc
 var hours_keeper: Node                  # core/hours_keeper.gd: shops and the pub, open and shut (the people's day T5)
+var economy                             # core/economy.gd, the host's: money in places, one mover (item 325; null on a guest)
+var bank                                # core/bank.gd, the host's: Open City Bank, its vans and vault (item 325)
 var homes: Node                         # core/home.gd: player homes, the map's homes stood, taken and kept (H3)
 var world_save: Node                    # core/world_save.gd: the world file and the player's mark (player homes H1)
 var home_bed: Node                      # core/home_bed.gd: the bed (player homes H6)

@@ -1,0 +1,9 @@
+{
+  "about": "Each trade's till by the hour (docs/economy.md, section 4). The trade names are those of hours/shops.json, and their opening hours are read from there. 'float': in the drawer when it opens; 'takings': taken in each open hour; 'night': the share of the day's takings left in the drawer once it is shut (the rest goes to the bank in the armoured van, bank.json). Read by core/economy.gd.",
+  "trades": {
+    "baker": { "float": 40, "takings": 25, "night": 0.2 },
+    "shop": { "float": 100, "takings": 60, "night": 0.2 },
+    "pub": { "float": 80, "takings": 80, "night": 0.2 },
+    "filling": { "float": 120, "takings": 50, "night": 0.2 }
+  }
+}

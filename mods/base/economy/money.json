@@ -1,0 +1,9 @@
+{
+  "about": "The money itself (docs/economy.md, section 8): the sign, what a new player has, the steps cash is dropped in, what dying takes. Read by core/economy.gd. A mod's money.json replaces only the keys it names.",
+  "sign": "$",
+  "start": 50,
+  "most": 9999999,
+  "drop": [5, 20, 100],
+  "death": { "drops": 0.25 },
+  "ledger": 500
+}

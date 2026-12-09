@@ -49,7 +49,7 @@ extends Node
 ## 5. FORM goes up only when a part keeps its name but changes its meaning, so that an older build
 ##    would misread the file: an older build puts a later form aside, never reads it.
 const FIELDS := {
-	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken"],
+	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken", "money"],
 	"record": ["seen", "home", "more", "door", "chest", "berths"],
 }
 const RENAMED := {"top": {}, "record": {}}

@@ -1,0 +1,7 @@
+{
+  "about": "Work done by hand, never handed out as missions (docs/economy.md, section 5; item 325): each piece is signed on for at its 'place' and paid 'pay' out of the till named in 'from' (never minted: a till short pays what it has). 'kind' 'round' is an armoured van's round, paid when its last stop is banked. A mod adds a job under a new name, or replaces one of the same name. Read by core/bank.gd.",
+  "work": {
+    "van_driver": { "name": "Van driver", "kind": "round", "place": "bank_bay", "pay": 120, "from": "bank" },
+    "van_guard": { "name": "Van guard", "kind": "round", "place": "bank_bay", "pay": 90, "from": "bank" }
+  }
+}

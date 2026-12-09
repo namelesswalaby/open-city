@@ -1,0 +1,90 @@
+# economy: money, tills, Open City Bank and work
+
+Money is in places, never in the air (`docs/economy.md`): a player's purse, a shop's till, the bank's
+vault, drawer and till, an armoured van, an account at the bank, cash on the ground. One mover in
+`core/economy.gd` moves it between two of those and writes a line in a ledger; nothing else changes an
+amount, so nothing is minted. `core/bank.gd` is the bank (item 325). The rule `base:money`
+(`rules/money.json`) is read in one place, `Economy.on()`; it ships off.
+
+| file | what | read by |
+|---|---|---|
+| `money.json` | the money itself | `core/economy.gd`, `core/bank.gd` |
+| `trades.json` | each trade's till by the hour | `core/economy.gd` |
+| `bank.json` | the bank's hours, drawer, vault, alarm and vans | `core/bank.gd` |
+| `work.json` | work picked up at its place | `core/bank.gd` |
+
+A mod's file of the same name replaces only the keys it names, whole; a mod's `work` adds jobs, or
+replaces one of the same name.
+
+## Every key: money.json
+
+| key | unit | default | what it does |
+|---|---|---|---|
+| `sign` | text | "$" | the money's sign on the screen |
+| `start` | money | 50 | what a new player's purse holds |
+| `most` | money | 9999999 | the most one store holds |
+| `drop` | list of money | [5, 20, 100] | the steps a player drops cash in |
+| `death` | record | {} | what dying costs |
+| `death.drops` | share | 0.25 | the share of the purse dropped as cash on dying (the bank account is kept) |
+| `ledger` | lines | 500 | how many moves the ledger keeps, for checks and the bug report |
+
+## Every key: trades.json
+
+The trade names are those of `hours/shops.json`, which says when each opens and shuts.
+
+| key | unit | default | what it does |
+|---|---|---|---|
+| `trades` | record | {} | trade name -> its till |
+| `float` | money | 0 | in the drawer when it opens |
+| `takings` | money an hour | 0 | taken in each open hour (by the town, out of sight) |
+| `night` | share | 0.2 | of the day's takings, left in the drawer when the van has been; the rest goes to the bank |
+
+## Every key: bank.json
+
+| key | unit | default | what it does |
+|---|---|---|---|
+| `title` | text | "Open City Bank" | what signs and prompts call it |
+| `hours` | span | [9, 16] | when its doors and counter are open |
+| `till` | money | 0 | the bank's own till at opening; the van crews' wages come out of it |
+| `drawer` | record | {} | a teller's drawer at the counter |
+| `drawer.holds` | money | 0 | a teller's drawer at opening |
+| `drawer.rate` | money a second | 15 | what comes out of the drawer while a gun is held on the teller |
+| `vault` | record | {} | the vault and its door |
+| `vault.starts` | money | 0 | what the vault holds when a world begins |
+| `vault.time_lock` | span | [9, 16] | the only hours its door opens by its lock |
+| `vault.drill` | seconds | 90 | drilling that opens it out of hours |
+| `vault.blow` | harm | 400 | one blast of this much opens it for good |
+| `alarm` | record | {} | the silent alarm |
+| `alarm.level` | stars | 4 | the wanted level the silent alarm calls the police at (a hold-up, a drill, a blast) |
+| `alarm.silent` | yes/no | true | the alarm rings at the police, not in the hall |
+| `vans` | list | [] | the armoured vans, one record each |
+| `id` | text | "" | a van's name |
+| `stops` | list of trades | [] | the trades whose tills it collects on its round |
+| `at` | hour | 20 | when its round is due (after its stops have shut) |
+| `doors` | record | {} | a van's back doors |
+| `doors.health` | harm | 300 | what forcing the back doors takes, in hits |
+| `doors.least` | harm | 20 | a hit smaller than this does nothing to them |
+| `crew` | people | 2 | armed crew aboard when no player has signed on |
+| `spill` | bundles | 6 | how many bundles of cash it spills when forced |
+
+## Every key: work.json
+
+| key | unit | default | what it does |
+|---|---|---|---|
+| `work` | record | {} | job name -> the job |
+| `name` | text | none | what the prompt calls it |
+| `kind` | text | none | `round`: a van's round, paid when it is banked |
+| `place` | text | none | where it is signed on for (the bank's `bank_bay`); nowhere else |
+| `pay` | money | 0 | for each round, out of `from`'s till; a till short pays what it has |
+| `from` | text | "bank" | whose till pays: `bank`, or a trade |
+
+## In a mod
+
+A town where the vans go late and the vault is harder:
+
+    mods/mytown/economy/bank.json
+    { "vault": { "starts": 50000, "time_lock": [10, 15], "drill": 240, "blow": 900 },
+      "vans": [ { "id": "night", "stops": ["pub"], "at": 23.5, "doors": { "health": 600, "least": 40 }, "crew": 3, "spill": 10 } ] }
+
+    mods/mytown/economy/work.json
+    { "work": { "van_guard": { "name": "Night guard", "kind": "round", "place": "bank_bay", "pay": 150, "from": "bank" } } }

@@ -40,6 +40,8 @@
     {"name": "oldcity", "cmd": ["python3", "tools/check_old_city.py"], "pass": "^OLDCITY: PASS", "fail": "OLDCITY: FAIL", "secs": 30, "lane": "PC", "break": ["--break=towers", "--break=model", "--break=avenue"]},
     {"name": "oldsolid", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/old_city_solid.gd"], "pass": "^OLDSOLID: PASS", "fail": "OLDSOLID: FAIL|Parse Error", "secs": 90, "lane": "PC", "break": [["--", "--break=fill"], ["--", "--break=hollow"]]},
     {"name": "checksh","cmd": ["python3", "tools/check.py", "selftest"], "pass": "^CHECKSH: PASS", "secs": 60, "break_env": {"OC_CHECK_BREAK": "1"}},
+    {"name": "bank", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/bank.gd"], "pass": "^BANK: PASS", "fail": "BANK: FAIL|Parse Error|SCRIPT ERROR", "secs": 60, "break": [["--", "--bank-break=mint"], ["--", "--bank-break=lockless"], ["--", "--bank-break=keep"], ["--", "--bank-break=nospill"]]},
+    {"name": "bank_live", "args": ["--host", "--rule=base:money=1", "--rule=base:time_of_day=23.9"], "godot": ["--quit-after", "900"], "pass": "^BANK: the (north|south) van's round banked", "count": 2, "fail": "SCRIPT ERROR|Parse Error", "exit0": true, "secs": 150, "break": ["--rule=base:money=0"]},
     {"name": "updaterbox", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/updater_box.gd"], "pass": "^UPDATERBOX: PASS", "secs": 60, "break": [["--", "--box-break"]]},
     {"name": "clearincoming", "cmd": ["python3", "tools/check_clear_incoming.py"], "pass": "^CLEARINCOMING: PASS", "secs": 180, "lane": "PC", "break": ["--break=noclear"]},
     {"name": "watchclaim", "cmd": ["python3", "tools/check_watch_claim.py"], "pass": "^WATCHCLAIM: PASS", "secs": 300, "break": ["--break=stale"]},

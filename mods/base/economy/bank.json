@@ -1,0 +1,13 @@
+{
+  "about": "Open City Bank (item 325): its hours, the armoured vans' rounds, the vault's door, the counter's drawer and the silent alarm. Read by core/bank.gd. A mod's bank.json replaces only the keys it names, whole.",
+  "title": "Open City Bank",
+  "hours": [9, 16],
+  "till": 2000,
+  "drawer": { "holds": 600, "rate": 15 },
+  "vault": { "starts": 20000, "time_lock": [9, 16], "drill": 90, "blow": 400 },
+  "alarm": { "level": 4, "silent": true },
+  "vans": [
+    { "id": "north", "stops": ["baker", "shop"], "at": 19, "doors": { "health": 300, "least": 20 }, "crew": 2, "spill": 6 },
+    { "id": "south", "stops": ["pub", "filling"], "at": 23.5, "doors": { "health": 300, "least": 20 }, "crew": 2, "spill": 6 }
+  ]
+}

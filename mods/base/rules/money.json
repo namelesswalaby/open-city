@@ -1,0 +1,1 @@
+{ "name": "Money", "type": "bool", "default": 0, "help": "Money in places: purses, tills, cash on the ground, and Open City Bank (docs/economy.md). Off is the game as it was: nothing is charged and no purse is drawn. It ships off until the economy's first six jobs are in." }
