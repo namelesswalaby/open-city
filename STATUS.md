@@ -1,4 +1,4 @@
-Written 2026-12-08 19:52 by `tools/manage.py` from `origin/main` (cd8aae7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 19:54 by `tools/manage.py` from `origin/main` (26e369a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,27 +20,27 @@ Written 2026-12-08 19:52 by `tools/manage.py` from `origin/main` (cd8aae7), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measured by kind; squares at ... · since 19:53
 - **Mac 2** · Bea · An officer keeps following on foot inside a train car after the wanted level is gone (walaby, ... · since 19:48
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · The look's small details that a port threw away · since 19:35
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 70 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 72 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 19:52 (its last session ended)
+- **Mac**: busy · in hand: Check Iteration 491 (2026-12-08 19: 51): pop-in from the ...
 - **Mac 2**: busy · in hand: An officer keeps following on foot inside a train car after ...
-- **Mac 3**: **idle 551 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 581 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 587 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 677 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 553 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 583 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 589 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 679 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 19:47)
-- **PC 2**: can't tell · its heartbeat is 70 min old
+- **PC 2**: can't tell · its heartbeat is 72 min old
 
-**Next for the Mac:** [bea high] (alongside) An officer keeps following on foot inside a train car aft · [bea] The people, deeper, built: Iteration 455's design, with mood and bad days  · [bea] The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here  · [vera] Check Iteration 488 (2026-12-08 16: 29): traffic comes and goes only out 
+**Next for the Mac:** [vera] Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measu · [bea high] (alongside) An officer keeps following on foot inside a train car aft · [bea] The people, deeper, built: Iteration 455's design, with mood and bad days  · [bea] The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here 
 
 **Next for the PC:** [vera] Check Windows 179 (2026-12-08 19: 44): models with no holes: a check over · [bea high] The home by the start: a six-bedroom house with a garage, at a minimu · [bea] The look's small details that a port threw away (walaby, 2026-12-08, sent  · [bea] Buildings from walaby's photos, one block at a time, each in its era's cod
 
@@ -118,6 +118,7 @@ Written 2026-12-08 19:52 by `tools/manage.py` from `origin/main` (cd8aae7), the 
 ## In hand
 
 - Mac 2 · item 317: An officer keeps following on foot inside a train car after  · since 19:48
+- Mac · item 315: Check Iteration 491 (2026-12-08 19: 51): pop-in from the hel · since 19:53
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -258,20 +259,20 @@ Written 2026-12-08 19:52 by `tools/manage.py` from `origin/main` (cd8aae7), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 19:52", "rate": 0.058, "share": 13.11, "source": "measured from 255 readings", "spent": 16.0, "usd_today": 260.7, "week": 41.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:51)
+## Process (today since 00:00, measured to the newest commit, 19:53)
 
-- **Mac**: 412 min idle with an item it may take in the queue, of 1192 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 67 min idle with an item it may take in the queue, of 1192 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1192 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1192 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1192 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1192 min watched (longest 119 min, from 05:52)
+- **Mac**: 413 min idle with an item it may take in the queue, of 1194 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 67 min idle with an item it may take in the queue, of 1194 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1194 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1194 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1194 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1194 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 177 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (22; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1196 min unclaimed, **1192 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1196 min unclaimed, **1192 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 922 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1197 min unclaimed, **1194 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1197 min unclaimed, **1194 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 923 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -331,7 +332,7 @@ Sessions that ended without a landed entry (46 of 46 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $130.71 over 47 landed Iteration entries: $2.78 each, of which builders and architects $2.30 each
+- The Mac: $135.20 over 47 landed Iteration entries: $2.88 each, of which builders and architects $2.40 each
 - The PC: $125.50 over 29 landed Windows entries: $4.33 each, of which builders and architects $4.33 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
