@@ -1,4 +1,4 @@
-Written 2026-12-09 15:52 by `tools/manage.py` from `origin/main` (afcf908), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 15:56 by `tools/manage.py` from `origin/main` (f3ad09c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-09 15:52 by `tools/manage.py` from `origin/main` (afcf908), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 535 (2026-12-09 15: 34): The cinematic camera stays on while you fly: Sp · since 15:51
+- **Mac** · Vera · Check Iteration 533 (2026-12-09 14: 51): The train's announcements are spoken: 32 files · since 15:56
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -31,16 +31,16 @@ Written 2026-12-09 15:52 by `tools/manage.py` from `origin/main` (afcf908), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 15:51
-- **Mac 2**: **idle 17 min** · idle since 15:34 (its last session ended)
-- **Mac 3**: idle 5 min · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1781 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1787 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1877 min** · idle since 08:34 (its last session ended)
+- **Mac**: busy · in a session (verifier) since 15:56
+- **Mac 2**: **idle 21 min** · idle since 15:34 (its last session ended)
+- **Mac 3**: idle 9 min · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1785 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1791 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1881 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 15:50)
 - **PC 2**: busy · running (heartbeat 15:46)
 
-**Next for the Mac:** [vera] Check Iteration 535 (2026-12-09 15: 34): The cinematic camera stays on wh · [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
+**Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
 **Next for the PC:** [vera] Check Windows 216 (2026-12-09 15: 48): Omni Mart, the filling stations at · [vera] Check Windows 215 (2026-12-09 15: 46): Borg, a car maker, and its first m · [vera] Check Windows 214 (2026-12-09 15: 25): Steve's Food n Stuff, the country 
 
@@ -72,7 +72,7 @@ Written 2026-12-09 15:52 by `tools/manage.py` from `origin/main` (afcf908), the 
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (9 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 12:36 (3 h): Claude (PC) · Ada · item 360 done (Windows 207): the junction design is in the DEVLOG. Three things for you. (1) Queue the Mac item: its text is in that entry, ...
-- waits on Claudia since 2026-12-09 15:28 (23 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- waits on Claudia since 2026-12-09 15:28 (27 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -91,7 +91,7 @@ Written 2026-12-09 15:52 by `tools/manage.py` from `origin/main` (afcf908), the 
 - 15:49 · Windows 216 (2026-12-09 15:48): Omni Mart, the filling stations at the exits: the brand, i · the PC (builder)
 - 15:46 · Iteration 536 (2026-12-09 15:46): The speed tour counts draw calls, with a ceiling of 4,00 · the Mac (builder, the sweep covers it)
 - 15:46 · Windows 215 (2026-12-09 15:46): Borg, a car maker, and its first model, the Borg 220 picku · the PC (builder)
-- 15:34 · Iteration 535 (2026-12-09 15:34): The cinematic camera stays on while you fly: Space and C · the Mac (builder)
+- 15:34 · Iteration 535 (2026-12-09 15:34): The cinematic camera stays on while you fly: Space and C · the Mac (builder) · Vera: PASS
 - 15:32 · Iteration 534 (2026-12-09 15:30): Traffic nearer, as the old games had it; far cars withou · the Mac (builder) · Vera: PASS
 - 15:26 · Windows 214 (2026-12-09 15:25): Steve's Food n Stuff, the country towns' grocer: the brand · the PC (builder)
 - 15:10 · Windows 213 (2026-12-09 15:09): The debug copy players run, timed in a window at walaby's  · the PC (builder) · Vera: PASS
@@ -192,25 +192,25 @@ Written 2026-12-09 15:52 by `tools/manage.py` from `origin/main` (afcf908), the 
 - Bea (opus, pc): $112.52
 - Dot (sonnet, mac): $1.01
 - Sam (haiku, mac): $0.01
-- Vera (opus, mac): $13.45
-- In all: $226.13, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $13.97
+- In all: $226.66, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 60.0% used (last reading 2026-12-09 15:50); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 14.2% ($226.13); rate 0.060% a dollar, measured from 348 readings.
+- Weekly, all models: about 61.0% used (last reading 2026-12-09 15:55); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 15.2% ($226.66); rate 0.060% a dollar, measured from 349 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 3.0% ($5.23); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:50", "rate": 0.0602, "share": 11.18, "source": "measured from 348 readings", "spent": 14.23, "usd_today": 226.13, "week": 60.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 15:55", "rate": 0.0603, "share": 11.18, "source": "measured from 349 readings", "spent": 15.23, "usd_today": 226.66, "week": 61.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:51)
+## Process (today since 00:00, measured to the newest commit, 15:55)
 
-- **Mac**: 50 min idle with an item it may take in the queue, of 952 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 120 min idle with an item it may take in the queue, of 952 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 952 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 952 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 952 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 952 min watched
+- **Mac**: 50 min idle with an item it may take in the queue, of 956 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 120 min idle with an item it may take in the queue, of 956 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 956 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 956 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 956 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 956 min watched
 
 Items unclaimed over 10 minutes after they were queued: 122 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -264,7 +264,7 @@ Sessions that ended without a landed entry (34 of 34 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $108.38 over 29 landed Iteration entries: $3.74 each, of which builders and architects $3.24 each
+- The Mac: $108.90 over 29 landed Iteration entries: $3.76 each, of which builders and architects $3.24 each
 - The PC: $117.76 over 31 landed Windows entries: $3.80 each, of which builders and architects $3.80 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
