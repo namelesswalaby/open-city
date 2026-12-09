@@ -11,8 +11,12 @@ extends Node
 ##                  is shown by none; the Discord is shown by some
 ##   A4 clear       no frame's foot or corner is on paving or rail, within 2 m of a road's edge, in a
 ##                  listed block (where doors are), by a home, or in water
+##   A5 change      over eight steps of the clock most frames (over 60%) show another poster than at the
+##                  step before; and frames next to each other change at different times (over 60% of
+##                  neighbours a tenth of change_hours or more apart) (item 340)
 ## Ends ADS: PASS or ADS: FAIL (the guest: ADS guest: PASS). --ads-break=road stands frames anywhere
-## (A4 must FAIL); --ads-break=same puts a guest's clock a step ahead (A2 must FAIL).
+## (A4 must FAIL); --ads-break=same puts a guest's clock a step ahead (A2 must FAIL); --ads-break=still
+## picks with the old hash and no phase, so posters never change (A5 must FAIL).
 
 var main: Node
 var fails := 0
@@ -83,6 +87,28 @@ func run(m: Node, mode: String = "") -> void:
 	_verdict(not ids.has("base:bank_wide") and int(seen.get("base:bank_wide", 0)) == 0, "A3 the poster the mod took away (base:bank_wide) is shown by none")
 	var discord := int(seen.get("base:discord_wide", 0)) + int(seen.get("base:discord_road", 0))
 	_verdict(discord > 0, "A3 the Discord is shown (%d frame-steps of %d)" % [discord, frames.size() * 8])
+	# A5
+	var changed := 0
+	var pairs := 0
+	var base_step: int = ads.slot("roadside")
+	for f in frames:
+		var before: String = ads.poster_for(f, base_step)
+		for s in range(1, 9):
+			var now: String = ads.poster_for(f, base_step + s)
+			pairs += 1
+			if now != before:
+				changed += 1
+			before = now
+	var share := float(changed) / maxf(1.0, float(pairs))
+	_verdict(share > 0.6, "A5 %d of %d frame-steps show another poster than the step before (%.0f%%, over 60%% wanted)" % [changed, pairs, share * 100.0])
+	var every := maxf(0.25, float(ads.kinds.get("roadside", {}).get("change_hours", 6.0)))
+	var apart := 0
+	for i in range(1, frames.size()):
+		var d := absf(float(ads.phase(frames[i])) - float(ads.phase(frames[i - 1])))
+		if minf(d, every - d) >= every * 0.1:
+			apart += 1
+	var nshare := float(apart) / maxf(1.0, float(frames.size() - 1))
+	_verdict(nshare > 0.6, "A5 %d of %d neighbouring frames change at times %.1f h or more apart (%.0f%%)" % [apart, frames.size() - 1, every * 0.1, nshare * 100.0])
 	# A4
 	var homes: Array = []
 	for h in main.city.map.get("homes", []):

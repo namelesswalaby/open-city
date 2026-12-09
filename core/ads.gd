@@ -9,7 +9,8 @@ extends Node3D
 ##
 ## Which poster a frame shows is worked out on every machine from the frame's name and the game's
 ## clock (the shared day and hour: Net.shared["day"], the rule base:time_of_day), so the host and
-## every guest show the same picture with nothing sent; it changes every "change_hours" hours.
+## every guest show the same picture with nothing sent; it changes every "change_hours" hours,
+## each frame at its own time within them (phase()), so frames side by side do not change together.
 ## Where frames stand is worked out from the map alone, the same way everywhere:
 ##   "roadside": billboards on two posts beside the map's ways of the kinds in "along", one every
 ##   "every" metres, "back" metres off the road's edge, turned "angle" degrees to face oncoming
@@ -34,7 +35,7 @@ var off: Dictionary = {}          # poster id -> true: taken away by a mod
 var frames: Array = []
 var built: Dictionary = {}        # frame index -> its node
 var refused: Array = []           # [frame name, why] for each place refused (the check reads them)
-var break_mode := ""              # --ads-break=road: places are not checked (tools/ads.gd's A4 must FAIL); =same: a guest picks with another clock (A2 must FAIL)
+var break_mode := ""              # --ads-break=road: places are not checked (tools/ads.gd's A4 must FAIL); =same: a guest picks with another clock (A2 must FAIL); =still: the old pick, frames never change (A5 must FAIL)
 var _tick := 0.0
 var _lit := false
 var _mats: Dictionary = {}
@@ -44,9 +45,14 @@ func setup(m: Node) -> void:
 	main = m
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ads-break="):
-			break_mode = a.get_slice("=", 1)
+			break_mode += "," + a.get_slice("=", 1)   # several switches add up
 	read()
 	place()
+
+
+## Tests only: whether --ads-break named this made fault.
+func broke(what: String) -> bool:
+	return what in break_mode.split(",")
 
 
 ## Reads every mod's ads/ files.
@@ -86,12 +92,39 @@ func choices(kind: String) -> Array:
 	return out
 
 
+## A 32-bit mix (murmur3's finaliser): a step of one in x turns into a wholly different number,
+## the same on every machine. (item 340: String.hash of "id|step" moved by about one a step, so a
+## frame kept its poster for good.)
+static func mix32(x: int) -> int:
+	x &= 0xFFFFFFFF
+	x ^= x >> 16
+	x = _mul32(x, 0x85EBCA6B)
+	x ^= x >> 13
+	x = _mul32(x, 0xC2B2AE35)
+	x ^= x >> 16
+	return x
+
+
+## a * b mod 2^32 for 32-bit a and b, in halves so no product passes 2^48 (no wrap in a 64-bit int).
+static func _mul32(a: int, b: int) -> int:
+	return (a * (b & 0xFFFF) + (((a * (b >> 16)) & 0xFFFF) << 16)) & 0xFFFFFFFF
+
+
+## How many hours frame f's steps are put back from its kind's, so that frames side by side do not
+## all change at once: a part of change_hours worked out from the frame's name alone.
+func phase(f: Dictionary) -> float:
+	if broke("still"):
+		return 0.0      # (made fault: every frame changes together)
+	var every := maxf(0.25, float(kinds.get(str(f["kind"]), {}).get("change_hours", 6.0)))
+	return float(mix32(str(f["id"]).hash() ^ 0x5BD1E995) % 1000) / 1000.0 * every
+
+
 ## The clock's step a frame kind is on: the shared day and the hour, in steps of change_hours.
 func slot(kind: String, hour_shift: float = 0.0) -> int:
 	var every := maxf(0.25, float(kinds.get(kind, {}).get("change_hours", 6.0)))
 	var day := int(Net.shared.get("day", 0))
 	var hour := float(Rules.get_value("base:time_of_day", 13.0)) + hour_shift
-	if break_mode == "same" and not multiplayer.is_server():
+	if broke("same") and not multiplayer.is_server():
 		hour += every       # (made fault: a guest a step ahead)
 	return day * int(ceil(24.0 / every)) + int(floor(hour / every))
 
@@ -102,12 +135,16 @@ func poster_for(f: Dictionary, s: int = -1) -> String:
 	if list.is_empty():
 		return ""
 	if s < 0:
-		s = slot(str(f["kind"]))
+		s = slot(str(f["kind"]), phase(f))
 	var total := 0.0
 	for c in list:
 		total += float(c[1])
-	var h := ("%s|%d" % [f["id"], s]).hash()
-	var roll := float(posmod(h, 100000)) / 100000.0 * total
+	var roll: float
+	if broke("still"):
+		roll = float(posmod(("%s|%d" % [f["id"], s]).hash(), 100000)) / 100000.0 * total   # (made fault: the old pick)
+	else:
+		var h := mix32(str(f["id"]).hash() ^ mix32(s * 0x9E3779B1))
+		roll = float(h) / 4294967296.0 * total
 	for c in list:
 		roll -= float(c[1])
 		if roll < 0.0:
@@ -207,7 +244,7 @@ func _frame(city, kind: String, k: Dictionary, id: String, p: Vector2, dir: Vect
 	var f := {"id": id, "kind": kind, "size": Vector2(w, float(size[1])),
 		"facing": Vector3(look.x, 0.0, look.y), "corners": corners, "feet": feet,
 		"lit": bool(k.get("lit", false)), "catwalk": bool(k.get("catwalk", false)), "height": float(k.get("height", 6.0))}
-	if break_mode != "road":
+	if not broke("road"):
 		var why := clear_of(city, corners + feet, float(k.get("clear", 4.0)), float(k.get("home_clear", 30.0)), homes)
 		if why != "":
 			refused.append([id, why])

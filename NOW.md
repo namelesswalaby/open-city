@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 321: Robots: a kind of person, driverless buses, trains and taxis, and android police (walaby, 2026-12-08 ... · the files its item names · since 2026-12-09 00:32
-- PC · item 340: the posters never change with the clock (the pick hash and its check) · core/ billboard pick, its check · since 2026-12-09 00:36
 
 ## Queue for the Mac (Claudia), in order
 

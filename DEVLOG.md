@@ -58678,6 +58678,33 @@ Judged here: it reads as a big, plain works from the motorway and the road, the 
 
 **Backlog:** item 320 done. The Mac's item 321 can place its robots: the squares are named in the brand's `_blocks`. Item 331, the prison, has the ground west of the works, by `col_-5_1`'s junction. `ways_region`'s deck 0.035 m off was red before this change and is reported under "Back to Claudia".
 
+## Windows 187 (2026-12-09 00:42): the posters change with the clock, and the check can now fail (item 340)
+
+*Written by Claude, on the PC.*
+
+Vera found that the billboards of Windows 185 never changed. The pick hashed `"id|step"` with `String.hash`. That hash moves by about one when the step moves by one, so the roll hardly moved, and a frame kept its poster for good. The check had nothing that could notice.
+
+**What changed**
+
+- `core/ads.gd`: the pick now uses `mix32`, murmur3's 32-bit finaliser, as `mix32(hash(id) ^ mix32(step * 0x9E3779B1))`. A step of one gives a wholly different roll. It is still worked out from the frame's name and the clock alone, so it is the same on every machine.
+- Each frame now has its own **phase**: a part of `change_hours`, worked out from its name, by which its steps are put back. A frame still changes every `change_hours`, but frames side by side no longer all change on the same hour.
+- `--ads-break=` switches now add up (`broke(...)`), so the sweep can break `road` and `still` in one run. `--ads-break=still` brings back the old pick with no phase.
+- `tools/ads.gd`, new **A5**. Over eight steps of the clock, more than 60% of frame-steps must show a different poster from the step before. More than 60% of neighbouring frames must have phases at least a tenth of `change_hours` apart. `tools/sweep.json`'s `ads` break is now `["--ads-break=road", "--ads-break=still"]`. That makes the check stricter.
+
+**Verified**
+
+- The load check passed: 389 `DUMP` lines, exit 0. It was run before and after `_mul32`.
+- `ads` passed, 13 verdicts with none failed. A5: 852 of 1080 frame-steps change (79%), and 115 of 134 neighbours have phases 0.6 h or more apart (86%). The guest's digest matches the host's (A2).
+- `--break=ads` with `still` alone fails both A5 verdicts: 10% of frame-steps change, and 0 of 134 neighbours are apart. A2 fails as well, because the guest is not broken and picks the new way.
+- `--break=ads` with the sweep's two switches fails A5 (both), A4 (20 frames in the road) and A2.
+
+**Not done, or not verified**
+
+- I did not look at it in a window, with the clock running, to watch a board change.
+- I did not run a host on one machine and a guest on the other, so the match between the Mac and the PC is untried. `mix32` multiplies in 16-bit halves (`_mul32`), so no product passes 2^48 and nothing depends on how an overflow wraps. The two `ads` runs, before and after `_mul32`, gave the same numbers and the same digest (`2d30aae0`).
+
+**Backlog:** item 340 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
