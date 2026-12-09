@@ -49,6 +49,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
+312. [vera] **Check Iteration 498 (2026-12-08 21: 19): the lag recorder dropped walaby's evening because the morning ...** (pushed 21:19, d35986b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d35986b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 313. [vera] **Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the train car once you are not ...** (pushed 20:12, 5861e09; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5861e09`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
