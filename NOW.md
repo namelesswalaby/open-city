@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 316: the home by the start, a six-bedroom house with a garage · mods/base/homes/, art/, the cottage_spawn plot, tools/check_homes.py, tools/homes_map.gd · since 2026-12-08 20:37
+- Mac 2 · item 333: The watcher never idles under a claim that is really finished (Claudia, 2026-12-08 20:55): twice tod ... · the files its item names · since 2026-12-08 20:53
 
 ## Queue for the Mac (Claudia), in order
 
