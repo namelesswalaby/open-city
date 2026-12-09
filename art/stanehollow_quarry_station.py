@@ -74,7 +74,8 @@ for s in (-1, 1):
     h.wall("x", s * (L2 - 0.2), 0.6, SHELTER_D, SHELTER_H - 0.3, m["stone"], thick=0.4)                # the ends, open at the front corner
 h.slab([(-0.5, -L2 - 0.3), (SHELTER_D + 0.3, -L2 - 0.3), (SHELTER_D + 0.3, L2 + 0.3), (-0.5, L2 + 0.3)],
        SHELTER_H - 0.3, SHELTER_H - 0.15, m["slate"], solid=True,
-       top_y=[SHELTER_H, SHELTER_H - 0.45, SHELTER_H - 0.45, SHELTER_H])                              # the slate roof, falling to the back
+       top_y=[SHELTER_H, SHELTER_H - 0.45, SHELTER_H - 0.45, SHELTER_H],
+       bottom_y=[SHELTER_H - 0.15, SHELTER_H - 0.6, SHELTER_H - 0.6, SHELTER_H - 0.15])                              # the slate roof, falling to the back
 h.box((SHELTER_D - 0.2, SHELTER_H - 0.3, 0), (0.5, 0.12, SHELTER_L + 0.2), m["stone_dark"])          # the wall's top course
 h.box((SHELTER_D - 0.65, 0.45, 0), (0.45, 0.06, SHELTER_L - 1.4), m["timber"], solid=True)           # the bench
 for z in (-L2 + 1.2, 0.0, L2 - 1.2):

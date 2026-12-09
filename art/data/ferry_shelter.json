@@ -1,8 +1,8 @@
 {
   "model": "ferry_shelter",
   "file": "mods/base/models/ferry_shelter.glb",
-  "bytes": 12204,
-  "blender": "5.3.0",
+  "bytes": 12012,
+  "blender": "5.3.1",
   "built": "2026-12-08",
   "build_seconds": 0.02,
   "triangles": 156,

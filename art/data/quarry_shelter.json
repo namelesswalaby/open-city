@@ -1,9 +1,9 @@
 {
   "model": "quarry_shelter",
   "file": "mods/base/models/quarry_shelter.glb",
-  "bytes": 13464,
-  "blender": "5.3.0",
-  "built": "2026-12-07",
+  "bytes": 13272,
+  "blender": "5.3.1",
+  "built": "2026-12-08",
   "build_seconds": 0.02,
   "triangles": 168,
   "size_m": [

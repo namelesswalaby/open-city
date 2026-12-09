@@ -70,14 +70,21 @@ class Build:
             else:
                 self.box((at, (y0 + y1) / 2, mid), (thick, y1 - y0, long), material, solid=solid)
 
-    def slab(self, outline, y0, y1, material, solid=False, seen=True, top_y=None):
+    def slab(self, outline, y0, y1, material, solid=False, seen=True, top_y=None, bottom_y=None):
         """A flat-topped shape of any outline [(x, z), ...] from y0 to y1 (a ledge of rock).
-        top_y: a list of heights, one per corner, for a top that tilts."""
+        top_y: a list of heights, one per corner, for a top that tilts; bottom_y the same for
+        its underside (a roof that falls keeps its thickness)."""
+        tops_ = top_y or [y1] * len(outline)
+        bots_ = bottom_y or [y0] * len(outline)
+        if any(t < b - 1e-9 for t, b in zip(tops_, bots_)):
+            # A top below its underside turns that end inside-out (item 299: two shelters'
+            # roofs did, and tools/model_holes.py found them).
+            raise ValueError("slab: a corner's top is below its underside")
         self.first = self.first or material
         for part in self._parts(solid, seen):
             mat = material if part is self.seen else self.first
             tops = top_y or [y1] * len(outline)
-            lo = [part._v(*bl((x, y0, z))) for x, z in outline]
+            lo = [part._v(*bl((x, bots_[i], z))) for i, (x, z) in enumerate(outline)]
             hi = [part._v(*bl((x, tops[i], z))) for i, (x, z) in enumerate(outline)]
             slot = part._slot(mat)
             for ring in (lo[::-1], hi):

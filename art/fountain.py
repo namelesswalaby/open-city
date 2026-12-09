@@ -47,7 +47,7 @@ s.lathe((0, 0), [(0.0, inner + 0.01), (FLOOR - 0.01, inner + 0.01)], 48, m["dark
 # The pedestal and its two bowls, each bowl a turned dish whose cap is its water line's floor.
 s.lathe((0, 0), [(FLOOR, 1.1), (0.5, 1.1), (0.6, 0.8), (1.0, 0.55), (1.7, 0.45), (2.0, 0.6)], 16, m["stone"])
 for k, (h, r) in enumerate(BOWLS):
-    s.lathe((0, 0), [(h - 0.55, 0.35), (h - 0.35, r * 0.6), (h - 0.1, r), (h, r), (h, r - 0.12), (h - 0.18, r - 0.14)], 32,
+    s.lathe((0, 0), [(h - 0.55, 0.35), (h - 0.35, r * 0.6), (h - 0.1, r), (h, r), (h, r - 0.12), (h - 0.12, r - 0.14)], 32,      # the floor not lower: it poked out through the dish (item 299)
             [m["stone"], m["light"], m["light"], m["light"], m["stone"]])
     if k == 0:
         s.lathe((0, 0), [(h - 0.2, 0.32), (BOWLS[1][0] - 0.5, 0.28)], 12, m["stone"])    # the stem up to the top bowl

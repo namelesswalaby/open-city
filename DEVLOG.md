@@ -57022,6 +57022,60 @@ the four panes and the lamp under the hood are lit warm and the walls round the 
 
 **Backlog:** unchanged; item 314 is done.
 
+## Windows 179 (2026-12-08 19:44): models with no holes: a check over every model, and the five it found mended (item 299, part one)
+*Written by Claude, on the PC.*
+
+Item 299, from walaby's notes on what a port of an older crime sandbox lost: among them, cars shipped with faces turned
+inside out, so you saw the road through them. This is its part (5), the check; parts (1) to (4) (plants, heat and
+speed, water, shadows) are judged in pictures and are still to do (below).
+
+**What changed**
+- **`tools/model_holes.py`** (new; plain Python, reads the GLB files, needs neither Blender nor the engine): over every
+  `mods/*/models/*.glb` (209 models, 515 parts) it fails on a closed shell whose volume is negative (*inside-out*),
+  two faces that share an edge the same way round (*flipped*), a face of a clean closed shell that a ray cast out from
+  it shows to be facing into the shell (*turned in*), and a face whose stored normals point against its winding
+  (*normals*). Positions are welded to 0.1 mm first. In `tools/sweep.json` as `model_holes` (lane PC, `--break` turns
+  one face of the first model over).
+- **What it found, and what was mended.** Every material the exporter writes is double-sided today (all 1310 of them),
+  so none of these was a see-through hole in the game yet; they were wrong shapes, and they would open as holes if a
+  material were made single-sided (half the faces drawn). Blender's `recalc_face_normals` (`art/lib/oc_build.py`)
+  already turns every clean shell the right way, so what is left is shapes that cross themselves:
+  - `ferry_shelter`, `quarry_shelter`: the roof slab's top fell to the back below its own underside, so its back
+    half was inside-out (shown and solid alike). `slab()` (`art/lib/oc_game.py`) takes a new `bottom_y` (one height
+    a corner, as `top_y`), the two roofs keep their thickness as they fall, and `slab()` now refuses a corner whose
+    top is below its underside, so the next one stops at the build.
+  - `station_ramp`: the flags' slab, the same fault (its top ran down to 0.04 m, its underside stayed at 0.9 m).
+  - `fountain`: the lower bowl's floor (its last ring) was wider than the dish's outside at that height, so its edge
+    stuck out through the dish's underside. The floor rises 6 cm (2.22 to 2.28 m, top bowl 3.52 to 3.58 m), still under
+    the water `tools/make_green_blocks.py` draws at 2.3 and 3.6 m.
+  - `bin`: a lathe `turn` of 30 degrees on six sides twisted each ring half a side, and the flat rings under the rim
+    folded over themselves. No turn now: a plain six-sided bin, as its notes say.
+- Only those five `.glb` files and their records changed; the other models the same scripts write came out byte for
+  byte the same.
+
+**Verified**
+- `python tools/model_holes.py`: before the mends, FAIL on the five above (and nothing else); after, MODEL_HOLES: PASS
+  (209 models, 515 parts). `--break`: FAIL ("airliner.glb: chassis (flipped 29, normals 10)").
+- The ray test's first cut also flagged the sedan's and bus's chassis, boxes sharing an edge (a face of one inside the
+  other, hidden, not a hole): the ray test now runs only on shells whose every edge has one face each way, and those
+  went quiet. 10 s for all 209 models.
+- Preview pictures of the five rebuilt (`art/data/*_front.png`): the shelter and the bin look as they should.
+
+**Not verified**
+- Nothing was started in the engine: walaby's packed game was open on this PC the whole session
+  (`tools/godot_running.py`: one copy with a window), so `tools/check.py` held every check. The load check is owed;
+  nothing in `core/` or `mods/base/` but the five models changed, so it should not move.
+- The models were not looked at in the game.
+
+**Left of item 299** (still in the PC's queue, judged in pictures, which wait for a free window): (1) plants dense
+in the fields and towns' edges, swaying with the weather's wind, small trees and rocks that break (their pieces and
+physics the Mac's, asked in `NOW.md` when built); (2) shimmer over a fire and a jet's or a helicopter's exhaust, a
+hot road (Windows 176 has the clear afternoon's shimmer), a little blur at speed and more with a boost; (3) a
+wavering view under water; (4) shadows from lamp posts, wires, trees, poles, aircraft and what a person holds, no
+doubled ones, rooms with shade baked into their corners.
+
+**Backlog:** unchanged; item 299 is part done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

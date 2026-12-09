@@ -39,7 +39,7 @@ hw = RAMP_W / 2
 r.slab([(0.0, -hw), (RAMP_L, -hw), (RAMP_L, hw), (0.0, hw)], 0.0, PLAT_TOP, m["stone_dark"], solid=True,
        top_y=[PLAT_TOP, 0.02, 0.02, PLAT_TOP])                                                      # the ramp's body
 r.slab([(0.0, -hw + 0.25), (RAMP_L, -hw + 0.25), (RAMP_L, hw - 0.25), (0.0, hw - 0.25)], PLAT_TOP - 0.1, PLAT_TOP + 0.02, m["flag"],
-       top_y=[PLAT_TOP + 0.02, 0.04, 0.04, PLAT_TOP + 0.02])                                         # its flags
+       top_y=[PLAT_TOP + 0.02, 0.04, 0.04, PLAT_TOP + 0.02], bottom_y=[PLAT_TOP - 0.1, -0.08, -0.08, PLAT_TOP - 0.1])                                         # its flags
 r.box((0.2, PLAT_TOP + 0.03, 0), (0.4, 0.06, RAMP_W), m["coping"])                                  # the coping at its top
 for s in (-1, 1):
     z = s * (hw - 0.12)

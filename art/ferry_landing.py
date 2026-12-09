@@ -123,7 +123,8 @@ for sgn in (-1, 1):
     h.wall("x", sgn * (S2 - 0.08), 0.5, SHELTER_D, SHELTER_H - 0.25, m["deck_dark"], thick=0.15)     # the ends, open at the front corner
 h.slab([(-0.4, -S2 - 0.3), (SHELTER_D + 0.25, -S2 - 0.3), (SHELTER_D + 0.25, S2 + 0.3), (-0.4, S2 + 0.3)],
        SHELTER_H - 0.25, SHELTER_H - 0.12, m["felt"], solid=True,
-       top_y=[SHELTER_H, SHELTER_H - 0.4, SHELTER_H - 0.4, SHELTER_H])                               # the roof, falling to the back
+       top_y=[SHELTER_H, SHELTER_H - 0.4, SHELTER_H - 0.4, SHELTER_H],
+       bottom_y=[SHELTER_H - 0.13, SHELTER_H - 0.53, SHELTER_H - 0.53, SHELTER_H - 0.13])                               # the roof, falling to the back
 h.box((SHELTER_D - 0.55, 0.45, 0), (0.45, 0.06, SHELTER_L - 0.8), m["deck"], solid=True)             # the bench
 for z in (-S2 + 0.8, 0.0, S2 - 0.8):
     h.box((SHELTER_D - 0.55, 0.21, z), (0.3, 0.42, 0.1), m["iron"])

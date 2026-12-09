@@ -1,10 +1,10 @@
 {
   "model": "fountain",
   "file": "mods/base/models/fountain.glb",
-  "bytes": 113060,
+  "bytes": 112580,
   "blender": "5.3.1",
   "built": "2026-12-08",
-  "build_seconds": 0.18,
+  "build_seconds": 0.22,
   "triangles": 2218,
   "size_m": [
     14.3,

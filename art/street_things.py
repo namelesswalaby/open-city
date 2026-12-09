@@ -59,7 +59,7 @@ done("bench", p, "Street bench, 1.7 m wide. You sit facing the front. One part."
 m = start()
 p = oc.Part("bin")
 p.lathe((0, 0), [(-0.15, 0.21), (0.06, 0.21), (0.70, 0.26), (0.82, 0.26), (0.82, 0.29), (0.88, 0.29), (0.88, 0.20), (0.80, 0.0)], 6,
-        [m["bin"], m["bin"], m["band"], m["metal"], m["metal"], m["metal"], m["dark"]], turn=30)
+        [m["bin"], m["bin"], m["band"], m["metal"], m["metal"], m["metal"], m["dark"]])   # no turn: a turn folded the flat rings (item 299)
 done("bin", p, "Litter bin, 0.9 m. Six sides, a pale band under a dark rim, open top. The 'bin' role can be tinted.")
 
 # --- A hydrant: a short fat post with a domed cap and three outlets. ---
