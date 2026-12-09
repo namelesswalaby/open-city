@@ -1,4 +1,4 @@
-Written 2026-12-09 04:29 by `tools/manage.py` from `origin/main` (16853e3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 04:39 by `tools/manage.py` from `origin/main` (bd7ce71), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,27 +20,27 @@ Written 2026-12-09 04:29 by `tools/manage.py` from `origin/main` (16853e3), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 512 (2026-12-09 04: 28): people at the kerb cross when the cars have sto · since 04:29
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 191 (2026-12-09 03: 21): Open City Bank, the bu · since 03:22 **(no heartbeat for 67 minutes: its watcher may be down)**
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 587 minutes: its watcher may be down)**
+- **PC** · Vera · Check Windows 191 (2026-12-09 03: 21): Open City Bank, the bu · since 03:22 **(no heartbeat for 77 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 597 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 04:28 (its last session ended)
-- **Mac 2**: **idle 356 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 1068 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1098 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1104 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1194 min** · idle since 08:34 (its last session ended)
-- **PC**: can't tell · its heartbeat is 67 min old
-- **PC 2**: can't tell · its heartbeat is 587 min old
+- **Mac**: busy · in a session (verifier) since 04:29
+- **Mac 2**: **idle 366 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 1078 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1108 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1114 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1204 min** · idle since 08:34 (its last session ended)
+- **PC**: can't tell · its heartbeat is 77 min old
+- **PC 2**: can't tell · its heartbeat is 597 min old
 
-**Next for the Mac:** [bea] The sweep: 8 checks went red at once at Iteration 507 (c60e32b; put here b · [bea high] (high: it fails only sometimes) A far stand-in car still vanishes who · [bea] A testers' debug menu, part two: helpers for playing a test (walaby, 2026- · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026
+**Next for the Mac:** [vera] Check Iteration 512 (2026-12-09 04: 28): people at the kerb cross when th · [bea] The sweep: 8 checks went red at once at Iteration 507 (c60e32b; put here b · [bea high] (high: it fails only sometimes) A far stand-in car still vanishes who · [bea] A testers' debug menu, part two: helpers for playing a test (walaby, 2026-
 
 **Next for the PC:** [vera] Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a 19 · [bea] Stanehollow's station: a place round it, and the quarry company's own unde · [bea] Every town is a municipality of its own: its civic life, built (walaby, 20 · [bea] A working port at the Yards, so Port Accord is a port (walaby, 2026-12-08:
 
@@ -182,7 +182,6 @@ Written 2026-12-09 04:29 by `tools/manage.py` from `origin/main` (16853e3), the 
 - 07:56 · Iteration 459 (2026-12-08 07:54): a note beside each photo: where, when, and how the game  · the Mac (builder) · Vera: PASS
 - 07:55 · Windows 159 (2026-12-08 07:54): the watcher brings in walaby's photos and lag files by its · the PC (builder, the sweep covers it)
 - 05:12 · Windows 158 (2026-12-08 05:10): the city's story, step 5, first half: the ring of 1968 bui · the PC (builder) · Vera: PASS
-- 04:32 · Iteration 458 (2026-12-08 04:31): an economy: where money comes from and where it goes (a  · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -207,20 +206,20 @@ Written 2026-12-09 04:29 by `tools/manage.py` from `origin/main` (16853e3), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 04:28", "rate": 0.0592, "share": 11.18, "source": "measured from 296 readings", "spent": 3.24, "usd_today": 55.79, "week": 49.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:28)
+## Process (today since 00:00, measured to the newest commit, 04:29)
 
-- **Mac**: 14 min idle with an item it may take in the queue, of 269 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 269 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 269 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 269 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 269 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 269 min watched
+- **Mac**: 15 min idle with an item it may take in the queue, of 270 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 270 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 270 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 270 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 270 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 270 min watched
 
 Items unclaimed over 10 minutes after they were queued: 57 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 269 min unclaimed, **269 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 269 min unclaimed, **269 min of them next for a free slot**
-- PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, still waiting, 66 min unclaimed, **66 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 270 min unclaimed, **270 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 270 min unclaimed, **270 min of them next for a free slot**
+- PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, still waiting, 67 min unclaimed, **67 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
 
 Sessions that ended without a landed entry (7 of 7 builder and architect sessions on the Mac):
@@ -240,7 +239,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 458 (2026-12-08 04: the form holds fares, a bus's route and piecework at the quarry for later.
 - Windows 183 (2026-12-08 22: `homelife`: run twice. - **First run, FAIL (1).** The house passed L1 to L7: w ... It is intermittent and is left for the Mac.
 - Windows 184 (2026-12-08 23: **What it costs in frames waits for the Mac's numbers** (`--bodies` and the loader on its machine).
 - Iteration 506 (2026-12-08 23: **`policeguns` FAILS, and does without this change**: run with `core/` put back as it was, it failed on the same line (G: "the guest's shot with an officer 20 m off: one star", level 0, "no police within 40 m of the shot"), so it is older t
