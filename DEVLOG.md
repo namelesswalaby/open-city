@@ -63390,6 +63390,47 @@ ceilings hold (none of the 17 earlier runs would have failed under them).
 
 **Backlog**: unchanged by this entry.
 
+## Windows 221 (2026-12-09 17:18): The start's corners done; the spawn's check learns the garden (item 384, step 2, first section)
+
+*Written by Claude, on the PC.*
+
+Windows 219 rounded the start's corners and left the section in hand, red on R1 and R2. Claudia's answer (16:50): a
+section's corners count as done when R2's reach part passes and R1 and R3 have nothing new in it, with the roundabout
+rule left to steps 3 to 6, and "R1 (spawn on a pavement) is yours to mend in the start".
+
+**What changed**
+
+- `tools/check_ways.py`: R1's fault was the check, not the map. "The spawn is on a pavement" dates from Windows 16;
+  since item 314 (walaby, 2026-12-08: "set this as the spawn in location") the spawn stands on the family house's lawn
+  at (293.95, -587.5), 37.5 m in from the square's edge, on purpose. Now a spawn in the square of one of the map's
+  `homes` must be 5 m or more in from that square's edges (inside the plot, off the pavement) and more than 15 m from
+  every way. A map whose spawn is in no home's square keeps the old pavement rule.
+- `tools/map_sections.json`: the start is marked done for item 384 (`check_section.py --mark`, at 0.540).
+- `tools/make_region.py`: `CORNERS_IN_HAND` is empty again. The start's box stays on because the section is done, so
+  `region.json` comes out byte for byte the same (rebuilt and compared).
+
+**What was verified**
+
+- `check_ways.py` on `region.json`: the new line passes ("square [3, -6], 37.5 m in from its edge, 111 m from a way").
+  It **can fail**: on a copy with the spawn at (300, -552) it prints FAIL, "2.0 m in from its edge". The map's one
+  other FAIL line (prison_road's places 14.9 m apart) is placed in no section and was there before.
+- `check_section.py start --port=24601`: R1 ok, R3 ok (3 outline faults map-wide, none here), B1, S1, D1 ok. R2's
+  reach part passes (no junction more than 4 m past its lanes, the most 1.3 m). Its roundabout part is still red on the
+  two six-arm avenue crossings at (50, -750) and (150, -850), which is steps 3 to 6's job. Overall: `SECTION start: FAIL
+  (1: R2)`, which counts as done under the default above.
+- `ways_look`: PASS, "on in start; done for item 384: start". `sections` selftest: PASS.
+
+**Not verified / short of the bar**
+
+- The load check is owed. walaby's packed game had a window open, so `check.py` held every run of the game. No game
+  script or map file changed, only Python tools and the section list.
+- `check_ways.py mods/base/maps/city.json` crashes (`IndexError` at line 983, no ways on the test map), with or without
+  this change. It is not mended here.
+- **Against the bar**: the start's skewed crossings keep their wedges until they become roundabouts (steps 3 and 4,
+  after the Mac's junction record). walaby has not yet looked at the start's corners. The centre waits for his word.
+
+**Backlog.** Item 384 stays queued with the start done. The centre is next, once walaby has judged the start.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

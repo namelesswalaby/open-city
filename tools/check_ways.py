@@ -1094,8 +1094,18 @@ if listed:
     sq = (int(round(sp[0] / CELL)), int(round(sp[2] / CELL)))
     sides = [abs(sp[0] - (sq[0] - 0.5) * CELL), abs(sp[0] - (sq[0] + 0.5) * CELL), abs(sp[2] - (sq[1] - 0.5) * CELL), abs(sp[2] - (sq[1] + 0.5) * CELL)]
     off_way = min(seg_dist((sp[0], sp[2]), a, b)[0] for wn, pn, a, b in segs)
-    check("the spawn is on a pavement: in a listed square, 7.7 to 10.4 m from one of its streets, and more than 15 m from every way",
-          sq in listed and 7.7 <= min(sides) <= 10.4 and off_way > 15.0, "square %s%s, %.1f m from its street, %.0f m from a way" % (list(sq), "" if sq in listed else " (not listed)", min(sides), off_way))
+    # Since the PC's item 314 (walaby, 2026-12-08: "set this as the spawn in location") a map may put
+    # the spawn in the garden of one of its homes: then it must be in that home's square, 5 m or more
+    # in from the square's edges (inside the plot, off the pavement), and more than 15 m from every
+    # way. A map whose spawn is in no home's square keeps the pavement rule (item 384, Windows 221).
+    home = [h for h in m.get("homes", []) if "home" in h and
+            (int(round(h["at"][0] / CELL)), int(round(h["at"][1] / CELL))) == sq]
+    if home:
+        check("the spawn is in a home's garden: in the square of %s, 5 m or more in from its edges, and more than 15 m from every way" % home[0]["id"],
+              min(sides) >= 5.0 and off_way > 15.0, "square %s, %.1f m in from its edge, %.0f m from a way" % (list(sq), min(sides), off_way))
+    else:
+        check("the spawn is on a pavement: in a listed square, 7.7 to 10.4 m from one of its streets, and more than 15 m from every way",
+              sq in listed and 7.7 <= min(sides) <= 10.4 and off_way > 15.0, "square %s%s, %.1f m from its street, %.0f m from a way" % (list(sq), "" if sq in listed else " (not listed)", min(sides), off_way))
 
 # The four axes come into the circle (Windows 37): every main road that ends on a corner 100 m
 # from the circle's middle, square to it, is carried on by a way from that corner (within 1 m)

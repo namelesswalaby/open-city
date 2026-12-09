@@ -14,7 +14,7 @@
   "sections": [
     {"name": "start", "title": "The start: the family house and its neighbourhood", "kind": "city",
      "about": "The house plot at [3, -6] (cottage_spawn, where every game begins), the Plat's east edge road and the two columns inside it, the east bridge's west end; the north-south motorway beside it is its own section.",
-     "squares": [[1, -8, 5, -4]], "districts": ["base:downtown"], "state": "open", "done": {},
+     "squares": [[1, -8, 5, -4]], "districts": ["base:downtown"], "state": "done", "done": {"384": "0.540"},
      "views": [
        {"name": "air", "from": [300, 130, -380], "at": [300, 8, -600]},
        {"name": "air_wide", "from": [120, 260, -250], "at": [300, 8, -650]},
