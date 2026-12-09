@@ -1,0 +1,8 @@
+[
+ {"name": "ads_01_north_south_200m", "from": [704, 1.4, -9570], "at": [729, 8, -9770], "settle": 6.0},
+ {"name": "ads_02_north_south_50m", "from": [708, 1.4, -9720], "at": [729, 8, -9770], "settle": 4.0},
+ {"name": "ads_03_north_south_side", "from": [765, 3, -9790], "at": [729, 6, -9770], "settle": 3.0},
+ {"name": "ads_04_east_west_200m", "from": [-9170, 1.4, 537], "at": [-9371, 8, 522], "settle": 6.0},
+ {"name": "ads_05_east_west_50m", "from": [-9320, 1.4, 540], "at": [-9371, 8, 522], "settle": 4.0},
+ {"name": "ads_06_ring_50m", "from": [-1814, 1.4, -2921], "at": [-1867, 8, -2912], "settle": 5.0}
+]

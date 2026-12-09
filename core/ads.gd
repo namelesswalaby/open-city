@@ -35,7 +35,7 @@ var off: Dictionary = {}          # poster id -> true: taken away by a mod
 var frames: Array = []
 var built: Dictionary = {}        # frame index -> its node
 var refused: Array = []           # [frame name, why] for each place refused (the check reads them)
-var break_mode := ""              # --ads-break=road: places are not checked (tools/ads.gd's A4 must FAIL); =same: a guest picks with another clock (A2 must FAIL); =still: the old pick, frames never change (A5 must FAIL)
+var break_mode := ""              # --ads-break=turn: the old turn, 18 degrees off square to the road (A6 must FAIL); =lean: boards tilted with the ground under their posts (A6 must FAIL); =road: places are not checked (tools/ads.gd's A4 must FAIL); =same: a guest picks with another clock (A2 must FAIL); =still: the old pick, frames never change (A5 must FAIL)
 var _tick := 0.0
 var _lit := false
 var _mats: Dictionary = {}
@@ -198,6 +198,7 @@ func place() -> void:
 			if run.is_empty():
 				run = _run_of(city, w)
 			var half := float(w.get("width", 10.0)) * 0.5
+			var keys: Array = w.get("keys", [])
 			var gone := every * 0.5          # (the first one half a step in)
 			var n := 0
 			for i in run.size() - 1:
@@ -210,12 +211,45 @@ func place() -> void:
 				while t < seg:
 					var p := a.lerp(b, t / seg)
 					var dir := (b - a) / seg
-					var f := _frame(city, str(kind), k, "%s:%s:%d" % [kind, w.get("name", "way"), n], p, dir, half, n % 2 == 0, size, homes)
+					var right := n % 2 == 0
+					# Which way this side's traffic drives along the run: with it on the right (traffic
+					# keeps right), against it on the left, unless the way is one way.
+					var traffic := 1 if right or bool(w.get("one_way", false)) else -1
+					var road_y := INF
+					if keys.size() == run.size():
+						road_y = city.road_height(keys[i], keys[i + 1], p.x, p.y)
+					var f := _frame(city, str(kind), k, "%s:%s:%d" % [kind, w.get("name", "way"), n], p, dir, half, right, size, homes,
+						run, i, t, traffic, road_y)
 					if not f.is_empty():
+						f["way"] = int(w.get("index", -1))
+						f["traffic"] = traffic
 						frames.append(f)
 					n += 1
 					t += every
 				gone = t - seg
+
+
+## The place `dist` metres from (segment i, t metres along it) along the run, backwards (sense -1,
+## towards its first place) or forwards (+1), and the way the run goes there: [place, direction].
+## Stops at the run's end.
+static func along_run(run: Array, i: int, t: float, dist: float, sense: int) -> Array:
+	var left := dist
+	var j := i
+	var at := t
+	while true:
+		var a := Vector2(float(run[j][0]), float(run[j][1]))
+		var b := Vector2(float(run[j + 1][0]), float(run[j + 1][1]))
+		var seg := maxf(0.001, a.distance_to(b))
+		var room := at if sense < 0 else seg - at
+		if left <= room or (sense < 0 and j == 0) or (sense > 0 and j == run.size() - 2):
+			var d := clampf(at - left if sense < 0 else at + left, 0.0, seg)
+			return [a.lerp(b, d / seg), (b - a) / seg]
+		left -= room
+		j += sense
+		var na := Vector2(float(run[j][0]), float(run[j][1]))
+		var nb := Vector2(float(run[j + 1][0]), float(run[j + 1][1]))
+		at = na.distance_to(nb) if sense < 0 else 0.0
+	return []
 
 
 ## The run of a way as places, from its keys (when the way's record keeps no "run").
@@ -227,15 +261,33 @@ func _run_of(city, w: Dictionary) -> Array:
 	return out
 
 
-func _frame(city, kind: String, k: Dictionary, id: String, p: Vector2, dir: Vector2, half: float, right: bool, size: Array, homes: Array) -> Dictionary:
+func _frame(city, kind: String, k: Dictionary, id: String, p: Vector2, dir: Vector2, half: float, right: bool, size: Array, homes: Array,
+		run: Array, seg_i: int, seg_t: float, traffic: int, road_y: float) -> Dictionary:
 	var side := Vector2(-dir.y, dir.x) * (1.0 if right else -1.0)
 	var back := float(k.get("back", 9.0))
 	var centre := p + side * (half + back + 1.0)
-	# The picture looks back at the road, turned towards the traffic coming on this side.
 	var look := -side
-	var turn := deg_to_rad(float(k.get("angle", 0.0)))
-	var to_traffic := dir if right else -dir      # (right-hand traffic: this side's comes from behind `dir`... it drives towards +dir on the right)
-	look = (look.rotated(turn if look.cross(-to_traffic) > 0.0 else -turn)).normalized()
+	if broke("turn"):
+		# (made fault: the old turn, 18 degrees off square to the road; tools/ads.gd's A6 must FAIL)
+		var turn := deg_to_rad(18.0)
+		var to_traffic := dir if right else -dir
+		look = (look.rotated(turn if look.cross(-to_traffic) > 0.0 else -turn)).normalized()
+	else:
+		# Turned to the traffic coming at it (item 385): square to a driver "aim" metres back along this
+		# side's carriageway, following the road round a bend, then "toe" degrees more towards the road
+		# so that it reads as well from nearer. On a straight road that comes out some 12 degrees off
+		# facing straight down the road.
+		var from: Array = along_run(run, seg_i, seg_t, float(k.get("aim", 200.0)), -traffic)
+		var there: Vector2 = from[0]
+		var there_dir: Vector2 = from[1]
+		var there_side := Vector2(-there_dir.y, there_dir.x) * (1.0 if right else -1.0)
+		var driver := there + there_side * half * 0.5
+		if driver.distance_to(centre) > 1.0:
+			look = (driver - centre).normalized()
+		var toe := deg_to_rad(float(k.get("toe", 8.0)))
+		var ta := look.rotated(toe)
+		var tb := look.rotated(-toe)
+		look = ta if ta.dot(-side) > tb.dot(-side) else tb
 	var across := Vector2(-look.y, look.x)
 	var w := float(size[0])
 	var corners := [centre + across * w * 0.5 + look * 0.3, centre - across * w * 0.5 + look * 0.3,
@@ -253,6 +305,11 @@ func _frame(city, kind: String, k: Dictionary, id: String, p: Vector2, dir: Vect
 	for q in feet:
 		ground = minf(ground, city.height(q.x, q.y))
 	f["at"] = Vector3(centre.x, ground, centre.y)
+	# Raised so the picture's foot clears the road's barrier and the verge (item 385): at least
+	# "over_road" metres over the road beside it, which on an embankment or a deck is more than
+	# "height" over the ground at the posts.
+	if road_y < INF and not broke("turn"):
+		f["height"] = maxf(float(f["height"]), road_y + float(k.get("over_road", 4.5)) - ground)
 	return f
 
 
@@ -317,7 +374,13 @@ func build(i: int) -> Node3D:
 	add_child(root)
 	root.position = f["at"]
 	var look: Vector3 = f["facing"]
-	root.basis = Basis.looking_at(-look, Vector3.UP)      # (local +z is the way the picture looks)
+	root.basis = Basis.looking_at(-look, Vector3.UP)      # (local +z is the way the picture looks; upright and level whatever the ground does, item 385)
+	if broke("lean") and main.city != null:
+		# (made fault: the board leans with the ground between its posts; tools/ads.gd's A6 must FAIL)
+		var fa: Vector2 = f["feet"][0]
+		var fb: Vector2 = f["feet"][1]
+		var rise: float = main.city.height(fa.x, fa.y) - main.city.height(fb.x, fb.y)
+		root.basis = root.basis.rotated(look.normalized(), atan2(rise, fa.distance_to(fb)) + deg_to_rad(3.0))
 	var size: Vector2 = f["size"]
 	var h := float(f["height"])
 	var frame_c := Color.from_string(str(k.get("frame_colour", "#3a3d40")), Color.DIM_GRAY)

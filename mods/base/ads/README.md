@@ -41,7 +41,10 @@ key adds kinds, or changes a base kind's numbers one by one (its later keys win)
 A kind's keys: `size` ([width, height] of the picture, metres), `fits`, `change_hours` (game hours
 between changes of picture), and where they stand: `along` (the map's way kinds a billboard lines:
 `"motorway"`, `"avenue"`, ...), `every` (metres between them), `back` (metres off the road's edge),
-`angle` (degrees turned to face the oncoming traffic), `height` (the board's foot above the ground),
+`aim` (metres back along its side's carriageway to the driver the picture is turned square to, following
+the road round a bend), `toe` (degrees more towards the road, so it reads from nearer too), `height` (the
+board's foot above the ground), `over_road` (the least the board's foot stands over the road beside it, to
+clear the barrier and verge),
 `lit` (lamps on at night), `catwalk`, `seen_to` (metres it is built out to), `clear` (metres kept
 from any road's edge) and `home_clear` (from a home in open country), `frame_colour`,
 `post_colour`.

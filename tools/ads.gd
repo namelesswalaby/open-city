@@ -14,9 +14,13 @@ extends Node
 ##   A5 change      over eight steps of the clock most frames (over 60%) show another poster than at the
 ##                  step before; and frames next to each other change at different times (over 60% of
 ##                  neighbours a tenth of change_hours or more apart) (item 340)
+##   A6 turned      every frame's picture is level within a degree, and seen from 200 m and 50 m back
+##                  along its side's carriageway shows 80% or more of its area (item 385)
 ## Ends ADS: PASS or ADS: FAIL (the guest: ADS guest: PASS). --ads-break=road stands frames anywhere
 ## (A4 must FAIL); --ads-break=same puts a guest's clock a step ahead (A2 must FAIL); --ads-break=still
-## picks with the old hash and no phase, so posters never change (A5 must FAIL).
+## picks with the old hash and no phase, so posters never change (A5 must FAIL); --ads-break=turn
+## turns boards the old way, 18 degrees off square to the road (A6 must FAIL); --ads-break=lean tilts
+## them with the ground (A6 must FAIL).
 
 var main: Node
 var fails := 0
@@ -121,6 +125,7 @@ func run(m: Node, mode: String = "") -> void:
 			if bad <= 5:
 				print("ADS  %s: %s" % [f["id"], why])
 	_verdict(bad == 0, "A4 no frame stands in a road, a block's doors, by a home or in water (%d do)" % bad)
+	_level_and_seen(ads, frames)
 	# A2
 	Net.share("ads_test_digest", _digest())
 	var waited := 0.0
@@ -132,6 +137,79 @@ func run(m: Node, mode: String = "") -> void:
 		_verdict(bool(said[0]), "A2 guest: " + str(said[1]))
 	print("ADS: %s (%d verdicts, %d failed)" % ["PASS" if fails == 0 else "FAIL", verdicts, fails])
 	main.quit_quietly()
+
+
+## A6 (item 385): every frame built stands level (its picture's edges within a degree of the
+## horizontal and the vertical), and seen by a driver 200 m and 50 m back along its side's
+## carriageway (worked out here, not by the placer) its picture shows at least 80% of its area
+## (the cosine between the face's normal and the way to the driver's eye).
+func _level_and_seen(ads, frames: Array) -> void:
+	var city = main.city
+	var leaning := 0
+	var worst_lean := 0.0
+	for i in frames.size():
+		var root: Node3D = ads.build(i)
+		var b: Basis = (root.get_node("Poster") as Node3D).global_transform.basis.orthonormalized()
+		var lean := maxf(rad_to_deg(asin(clampf(absf(b.x.y), 0.0, 1.0))), rad_to_deg(b.y.angle_to(Vector3.UP)))
+		worst_lean = maxf(worst_lean, lean)
+		if lean > 1.0:
+			leaning += 1
+			if leaning <= 3:
+				print("ADS  %s leans %.1f degrees" % [frames[i]["id"], lean])
+	_verdict(leaning == 0 and frames.size() > 0, "A6 every frame's picture is level within a degree (%d lean; the most %.2f degrees)" % [leaning, worst_lean])
+	for back in [200.0, 50.0]:
+		var poor := 0
+		var worst := 1.0
+		var looked := 0
+		for f in frames:
+			var w: Dictionary = city.ways.list[int(f["way"])]
+			var run: Array = []
+			for key in w["keys"]:
+				run.append(city.ways.flat(key))
+			# The run's length up to each place, and the nearest place on it to the frame.
+			var acc: Array = [0.0]
+			for j in range(1, run.size()):
+				acc.append(float(acc[-1]) + (run[j] as Vector2).distance_to(run[j - 1]))
+			var foot := Vector2(f["at"].x, f["at"].z)
+			var best := INF
+			var s_at := 0.0
+			var side := Vector2.ZERO
+			for j in run.size() - 1:
+				var q: Vector2 = Geometry2D.get_closest_point_to_segment(foot, run[j], run[j + 1])
+				if q.distance_to(foot) < best:
+					best = q.distance_to(foot)
+					s_at = float(acc[j]) + q.distance_to(run[j])
+					side = (foot - q).normalized()
+			var total: float = float(acc[-1])
+			var s: float = s_at - float(f["traffic"]) * float(back)
+			if bool(w.get("closed", false)):
+				s = fposmod(s, total)
+			elif s < 0.0 or s > total:
+				continue                 # (the road does not go that far back)
+			var p := Vector2.ZERO
+			var dir := Vector2.ZERO
+			for j in run.size() - 1:
+				if s <= float(acc[j + 1]) or j == run.size() - 2:
+					var seg := maxf(0.001, float(acc[j + 1]) - float(acc[j]))
+					p = (run[j] as Vector2).lerp(run[j + 1], clampf((s - float(acc[j])) / seg, 0.0, 1.0))
+					dir = ((run[j + 1] as Vector2) - (run[j] as Vector2)).normalized()
+					break
+			var n := Vector2(-dir.y, dir.x)
+			if n.dot(side) < 0.0:
+				n = -n
+			var eye2 := p + n * float(w["width"]) * 0.25
+			var eye := Vector3(eye2.x, city.height(eye2.x, eye2.y) + 1.2, eye2.y)
+			var face: Vector3 = f["at"] + Vector3(0.0, float(f["height"]) + f["size"].y * 0.5, 0.0)
+			var seen: float = (f["facing"] as Vector3).normalized().dot((eye - face).normalized())
+			looked += 1
+			worst = minf(worst, seen)
+			if str(f["id"]).ends_with(":1"):         # (one a way, for pictures: tools/mapshots.gd's ads_ views)
+				print("ADS  view %s from %.0f m: eye (%.0f, %.1f, %.0f), face (%.0f, %.1f, %.0f), %.0f%%" % [f["id"], back, eye.x, eye.y, eye.z, face.x, face.y, face.z, seen * 100.0])
+			if seen < 0.8:
+				poor += 1
+				if poor <= 3:
+					print("ADS  %s shows %.0f%% of its picture from %.0f m back" % [f["id"], seen * 100.0, back])
+		_verdict(poor == 0 and looked > 0, "A6 from %.0f m back along its road every frame shows 80%% or more of its picture (%d of %d do not; the least %.0f%%)" % [back, poor, looked, worst * 100.0])
 
 
 @rpc("any_peer", "call_remote", "reliable")

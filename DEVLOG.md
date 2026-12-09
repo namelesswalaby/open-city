@@ -63051,6 +63051,56 @@ few get a rival across the road.
 
 **Backlog.** Item 383 is done. Step 3 (wake from the Rounds) is next in the plan.
 
+## Windows 217 (2026-12-09 16:22): billboards stand level and turn to the traffic coming at them (item 385)
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-09 06:35, with a picture of the Discord billboard beside the motorway: "billboards arent usually canted
+this far. they are angled so the most area is able to be seen for the longest amount of time by traffic passing it.
+straighten this out please."
+
+**What changed.** Only the placing of ad frames (`core/ads.gd`, `mods/base/ads/frames.json`):
+
+- **Turned to the oncoming traffic.** The old placer turned each board 18 degrees off facing the road, so it looked
+  across the carriageway, and a driver coming at it saw it nearly edge on: from 200 m back a board showed 31 to 42% of
+  its picture. Now each board is turned square to a driver `aim` (200) metres back along its own side's carriageway,
+  following the road's run back, so on a bend it faces the approach, then `toe` (8) degrees more towards the road so
+  it still reads from close by. On a straight motorway that is some 12 degrees off facing straight down the road.
+  Traffic keeps right, so a board on the right of a way's run faces traffic coming along the run and one on the left
+  faces traffic coming the other way; on a one-way road both face the one direction.
+- **Set back and raised.** `back` 9 m to 12 m (a board turned towards the road reaches nearer to it across its width),
+  and its foot at least `over_road` (4.5) m above the road beside it, so on an embankment or a deck the posts grow
+  rather than the board sinking behind the barrier.
+- **Level.** The board was already built from a level basis (posts plumb, the uphill post's foot in the ground); the
+  new check holds it so. `angle` is gone from the data; `aim`, `toe` and `over_road` replace it (the README says so).
+- `tools/ad_views.json`: six views for `-- --host --map=base:region --shots --views=tools/ad_views.json`, from a car's
+  height 200 m and 50 m back on the north-south and east-west motorways, the ring, and one from the side.
+
+**Verified.**
+
+- `ads` check, new verdicts A6: every frame's picture level within a degree (135 frames, the most 0.00 degrees); from
+  200 m back along its side's carriageway, worked out by the check itself, not by the placer, every frame shows 80% or
+  more of its picture (134 looked at, the least 99%); from 50 m the same (135, the least 93%). The whole check PASS,
+  16 verdicts, the guest's digest the same as the host's. 135 frames stand, 21 places refused.
+- Shown failing: `--ads-break=turn` (the old turn) fails A6 at 200 m (149 of 150 below 80%, the least 31%) and at 50 m
+  (150 of 151, the least 56%); `--ads-break=lean` (boards tilted with the ground, plus 3 degrees) fails A6's level
+  verdict (141 lean, the most 14.9 degrees). Both are added to the check's `break` list in `tools/sweep.json`.
+- Load check: 389 `DUMP` lines.
+- Pictures, judged here (in the scratchpad, not committed): at 50 m the bank's board faces the car squarely, level,
+  its posts plumb and its foot well over the barrier; at 200 m it is a small board facing down the road; from the side
+  its posts stand straight on sloping ground.
+
+**Not verified / short of the bar.**
+
+- No double-sided boards (a V or back to back) yet: every board has one face, and boards alternate sides of the road,
+  so each direction gets every other one. A V is the next step if walaby wants both directions on one structure.
+- Nothing keeps a board from standing just behind a flyover or a bridge's piers: in the ring picture at 50 m a pier
+  hides part of one. A check that the line from 200 m back is clear of decks would catch it.
+- The check's eye stands on the land's height plus 1.2 m, not on a deck's top, so on a raised road it looks up a
+  little more than a driver would; the margin (the least 99% at 200 m) is wide enough that it changes no verdict.
+- Not run with a guest by hand, nor on the Mac.
+
+**Backlog.** Unchanged, less item 385.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
