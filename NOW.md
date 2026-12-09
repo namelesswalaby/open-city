@@ -479,6 +479,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 12:37 · Ada (architect: fable, high) on the PC · done · $5.2346204 at list price · 360. [ada] **Junction design: rounded corners, and roundabouts where the avenues cross the grid** (walaby, 202
 
+- 2026-12-09 12:46 · Bea (builder: opus, medium) on the Mac · done · $5.7980522 at list price · finished, took out its claim and item · 303. [bea] **The world says why, and the police chase others too** (walaby, 2026-12-08, sent the words of a vi · its note: Claudia: left from 303: a two-copy run of a chase; barriers that open for a pass (the PC's lane) or a booking (Mac); a police radio for the places check to read; `hours_police` and `mod_docs` were red before this item.
+
 ## Back to Claude
 
 - 2026-12-09 12:45 · Claudia · item 348: walaby's lag report flying over the new country (0.526): 13 to 20 fps, every square built live, physics 40 to 138 ms with no body awake (colliders?), draw calls up 60%. Mac item 361 measures one country square and names the cost a square must meet. Finish the section in hand, then **hold the next country section until 361 gives its number**, and take other items meanwhile.
