@@ -1,4 +1,4 @@
-Written 2026-12-08 20:38 by `tools/manage.py` from `origin/main` (bd9eff9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 20:39 by `tools/manage.py` from `origin/main` (896534d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,27 +20,27 @@ Written 2026-12-08 20:38 by `tools/manage.py` from `origin/main` (bd9eff9), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · The sweep: `slopes` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause is in ... · since 20:23
+- **Mac** · Bea · The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the · since 20:39
 - **Mac 2** · Bea · The manager says when a held item waits on Claudia (Claudia, 2026-12-08 21:05): item 244, the new ... · since 20:13
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · the home by the start, a six-bedroom house with a garage · since 20:36
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 116 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 117 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in hand: The sweep: `slopes` went red at Windows 175 (40600cb; it ...
+- **Mac**: busy · in a session (builder) since 20:39
 - **Mac 2**: busy · in hand: The manager says when a held item waits on Claudia ...
-- **Mac 3**: **idle 597 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 627 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 633 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 723 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 598 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 628 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 634 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 724 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: the home by the start, a six-bedroom house with a garage
-- **PC 2**: can't tell · its heartbeat is 116 min old
+- **PC 2**: can't tell · its heartbeat is 117 min old
 
-**Next for the Mac:** [bea] The sweep: `slopes` went red at Windows 175 (40600cb; it last passed at 8c · [bea] The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8 · [bea] The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed  · [vera] Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the 
+**Next for the Mac:** [bea] The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8 · [bea] The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed  · [vera] Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the  · [bea] (alongside) The manager says when a held item waits on Claudia (Claudia, 2
 
 **Next for the PC:** [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] Billboards and ad spaces, one moddable system, and the Discord on some of  · [bea] The Megacorp Robot Manufacturing Center (MRMC): the site on the map (walab · [bea] Open City Bank: the building (walaby, 2026-12-08: "how about a bank, Open 
 
@@ -85,12 +85,12 @@ Written 2026-12-08 20:38 by `tools/manage.py` from `origin/main` (bd9eff9), the 
 ## In hand
 
 - Mac 2 · item 322: The manager says when a held item waits on Claudia (Claudia, · since 20:13
-- Mac · item 306: The sweep: `slopes` went red at Windows 175 (40600cb; it las · since 20:23
 - PC · item 316: the home by the start, a six-bedroom house with a garage · since 20:37
 - **FLAG** Mac 2's claim (item 322: The manager says when a held i) looks done: 'Iteration 493 (2026-12-08 20:20): the manager says what wait' landed at 20:21 and the line is still here
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 20:38 · Iteration 495 (2026-12-08 20:37): `slopes` was red twice over: the bus drove through its b · the Mac (builder)
 - 20:31 · Windows 180 (2026-12-08 20:30): `streets` was red because the lore's year was still 1986 a · the PC (builder) · Vera: PASS
 - 20:22 · Iteration 494 (2026-12-08 20:20): Iteration 491 checked; its quick check had no reason for · the Mac (builder, the sweep covers it)
 - 20:21 · Iteration 493 (2026-12-08 20:20): the manager says what waits on Claudia, and drops the as · the Mac (builder, the sweep covers it)
@@ -194,7 +194,6 @@ Written 2026-12-08 20:38 by `tools/manage.py` from `origin/main` (bd9eff9), the 
 - 20:54 · Iteration 429 (2026-12-07 20:52): the motorbike pulls wheelies, and leans into a turn grad · the Mac (builder) · Vera: PASS
 - 20:47 · Iteration 428 (2026-12-07 20:46): the bus's side doors are for riding, its driver's door f · the Mac (builder) · Vera: PASS
 - 20:39 · Iteration 427 (2026-12-07 20:38): metro trains stand square at the platforms; cars on the  · the Mac (builder) · Vera: PASS
-- 20:38 · Iteration 426 (2026-12-07 20:37): a pick on the map is a place to walk to; teleporting is  · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -206,36 +205,36 @@ Written 2026-12-08 20:38 by `tools/manage.py` from `origin/main` (bd9eff9), the 
 
 - Ada (fable, mac): $8.60
 - Ada (fable, pc): $5.96
-- Bea (opus, mac): $108.45
+- Bea (opus, mac): $109.89
 - Bea (opus, pc): $123.11
 - Bea (sonnet, mac): $2.89
 - Bea (sonnet, pc): $0.51
 - Dot (sonnet, mac): $1.25
 - Vera (opus, mac): $21.36
-- In all: $272.13, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $273.58, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 42.2% used (last reading 2026-12-08 20:22); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 17.2% ($272.13); rate 0.058% a dollar, measured from 258 readings.
+- Weekly, all models: about 42.0% used (last reading 2026-12-08 20:38); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 17.0% ($273.58); rate 0.058% a dollar, measured from 259 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 2.0% ($14.56); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 20:22", "rate": 0.0581, "share": 13.11, "source": "measured from 258 readings", "spent": 17.24, "usd_today": 272.13, "week": 42.24}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 20:38", "rate": 0.0581, "share": 13.11, "source": "measured from 259 readings", "spent": 17.0, "usd_today": 273.58, "week": 42.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:37)
+## Process (today since 00:00, measured to the newest commit, 20:38)
 
-- **Mac**: 414 min idle with an item it may take in the queue, of 1238 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 84 min idle with an item it may take in the queue, of 1238 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1238 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1238 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1238 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1238 min watched (longest 119 min, from 05:52)
+- **Mac**: 414 min idle with an item it may take in the queue, of 1239 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 85 min idle with an item it may take in the queue, of 1239 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1239 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1239 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1239 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1239 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 197 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (24; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 198 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (24; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1241 min unclaimed, **1238 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1241 min unclaimed, **1238 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 967 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1243 min unclaimed, **1239 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1243 min unclaimed, **1239 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 969 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -244,7 +243,7 @@ Items unclaimed over 10 minutes after they were queued: 197 today. Of them, the 
 - Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, taken 04:19, 138 min unclaimed, **43 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
 
-Sessions that ended without a landed entry (49 of 49 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (50 of 50 builder and architect sessions on the Mac):
 
 - Mac, 02:06-02:36, builder: A lag recorder that is always on: every hitch and slow stretch written down ...
 - Mac, 03:30-03:41, architect: The people, deeper: what makes the town's people feel alive, against the bar, ...
@@ -263,6 +262,7 @@ Sessions that ended without a landed entry (49 of 49 builder and architect sessi
 - Mac, 19:13-19:17, builder: The rules menu's help box must not change size
 - Mac, 19:20-19:52, builder: Pop-in from the helicopter: measure every kind, then mend the worst
 - Mac, 19:53-20:22, builder: Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measured by ...
+- Mac, 20:23-20:38, builder: The sweep: `slopes` went red
 - Mac 2, 07:50-07:56, builder: A note beside each photo: where, when, and how the game was running
 - Mac 2, 07:57-08:21, builder: Flying over the motorway, cars vanish as you come near them
 - Mac 2, 08:22-08:45, builder: In the helicopter the radio is louder than the helicopter: with it on, the ...
@@ -298,7 +298,7 @@ Sessions that ended without a landed entry (49 of 49 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $142.55 over 50 landed Iteration entries: $2.85 each, of which builders and architects $2.40 each
+- The Mac: $143.99 over 51 landed Iteration entries: $2.82 each, of which builders and architects $2.38 each
 - The PC: $129.59 over 30 landed Windows entries: $4.32 each, of which builders and architects $4.32 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
