@@ -491,6 +491,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 23:24 · Bea (builder: opus, medium) on the Mac · done · $4.791829199999999 at list price · finished, took out its claim and item · 318. [bea] **The people, deeper, built: Iteration 455's design, with mood and bad days** (walaby, 2026-12-08:  · its note: Item 318 part 1 pushed (Iteration 505); left: a car-stealing break with its chase (needs item 303), regard joined to the cast's grudge plus person-to-person regard, a trait's own break, a crash-seen thought, the poses drawn (PC); crowd_cap was already red before this (16.7 ms vs 10).
 
+- 2026-12-08 23:34 · Bea (builder: opus, high) on the PC · done · $10.10021399999999 at list price · 244. [bea high] **The city's story, step 5: the ring remade in `region.json`** (Ada's design, Windows 57 (`##
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
