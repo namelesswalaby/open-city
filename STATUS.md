@@ -1,4 +1,4 @@
-Written 2026-12-09 08:33 by `tools/manage.py` from `origin/main` (8fadf6e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 08:43 by `tools/manage.py` from `origin/main` (b9a7610), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-09 08:33 by `tools/manage.py` from `origin/main` (8fadf6e), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: (high: water touches swimming, buoyancy, cars and bodies, ...
-- **Mac 2**: **idle 71 min** · idle since 07:21 (its last session ended)
-- **Mac 3**: **idle 1312 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1342 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1348 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1438 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 81 min** · idle since 07:21 (its last session ended)
+- **Mac 3**: **idle 1322 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1352 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1358 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1448 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: South Ditch's ticket hall under the road, a glass canopy ...
-- **PC 2**: **idle 18 min** · idle since 08:15 (heartbeat 08:26)
+- **PC 2**: **idle 28 min** · idle since 08:15 (heartbeat 08:36)
 
 **Next for the Mac:** [bea high] (high: water touches swimming, buoyancy, cars and bodies, and a mista · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you · [bea] Small things that made the old games feel alive, where ours lack them (wal
 
@@ -55,7 +55,6 @@ Written 2026-12-09 08:33 by `tools/manage.py` from `origin/main` (8fadf6e), the 
 ## Needs walaby
 
 - A verifier's report: 2026-12-08 08:36 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: trench check fails on its own verdict count (Windows 161 added a fifth verdict, `parapet`, but left `VE
-- The watcher mac stopped (08:34): cannot fast-forward; a human decides (CLAUDE.md, Two machines)
 
 ## Needs Claudia
 
@@ -75,7 +74,7 @@ Written 2026-12-09 08:33 by `tools/manage.py` from `origin/main` (8fadf6e), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (11 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (2 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - waits on Claudia since 2026-12-09 07:01 (2 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- waits on Claudia since 2026-12-09 08:15 (17 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- waits on Claudia since 2026-12-09 08:15 (18 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 354 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -191,15 +190,9 @@ Written 2026-12-09 08:33 by `tools/manage.py` from `origin/main` (8fadf6e), the 
 - 09:24 · Iteration 468 (2026-12-08 09:24): traffic no longer drives the town street that has the me · the Mac (builder) · Vera: PASS
 - 09:15 · Iteration 467 (2026-12-08 09:15): the tracker says where the sweep runs, and how full the  · the Mac (builder, the sweep covers it)
 - 09:05 · Windows 162 (2026-12-08 09:04): the PC's watcher clears Godot's own incoming files before  · the PC (builder, the sweep covers it)
-- 08:42 · Iteration 466 (2026-12-08 08:41): In the helicopter the rotor and turbine sit over the rad · the Mac (builder) · Vera: PASS
-- 08:39 · Iteration 465 (2026-12-08 08:38): the half-second frames on the bus were the walkers and t · the Mac (builder) · Vera: PASS
-- 08:37 · Iteration 464 (2026-12-08 08:37): a watcher is no longer stopped by Godot's own files that · the Mac (builder, the sweep covers it)
-- 08:34 · Iteration 463 (2026-12-08 08:34): people by the bus's door were flung by someone getting o · the Mac (builder) · Vera: PASS
-- 08:33 · Iteration 462: guests that printed no verdict now have one the sweep can hold them to (ite · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
-- Stopped: mac, 08:34: cannot fast-forward; a human decides (CLAUDE.md, Two machines)
 - Stopped: mac, 08:53: the watcher has stopped and w)
 - Stopped: mac2, 22:11: the checkout (a drive's folder)acDrive/open-city-studio/.test/wt_mac2 cannot go to origin/main (work left in it?); a h
 - Watchers on this Mac: mac running (pid 2182), mac2 running (pid 64777), mac3 running (pid 2184), mac4 running (pid 2185), mac5 running (pid 2186), mac6 running (pid 2187). The PC's cannot be seen from here.
@@ -220,19 +213,19 @@ Written 2026-12-09 08:33 by `tools/manage.py` from `origin/main` (8fadf6e), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 08:24", "rate": 0.0596, "share": 11.18, "source": "measured from 317 readings", "spent": 7.24, "usd_today": 108.54, "week": 53.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:32)
+## Process (today since 00:00, measured to the newest commit, 08:33)
 
-- **Mac**: 28 min idle with an item it may take in the queue, of 513 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 12 min idle with an item it may take in the queue, of 513 min watched (longest 10 min, from 06:35)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 513 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 513 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 513 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 513 min watched
+- **Mac**: 28 min idle with an item it may take in the queue, of 514 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 12 min idle with an item it may take in the queue, of 514 min watched (longest 10 min, from 06:35)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 514 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 514 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 514 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 514 min watched
 
 Items unclaimed over 10 minutes after they were queued: 82 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 513 min unclaimed, **513 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 513 min unclaimed, **513 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 515 min unclaimed, **514 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 515 min unclaimed, **514 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
