@@ -1,4 +1,4 @@
-Written 2026-12-08 19:36 by `tools/manage.py` from `origin/main` (f3b4459), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 19:37 by `tools/manage.py` from `origin/main` (7cd4ffe), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-08 19:36 by `tools/manage.py` from `origin/main` (f3b4459), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 299, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,19 +26,19 @@ Written 2026-12-08 19:36 by `tools/manage.py` from `origin/main` (f3b4459), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The look's small details that a port threw away · since 19:35
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 54 minutes: its watcher may be down)**
+- **PC** · Bea · the look's small details a port threw away (plants, heat, water, shadows, models with no holes) · since 19:35
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 55 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Pop-in from the helicopter: measure every kind, then mend ...
-- **Mac 2**: **idle 80 min** · idle since 18:15 (its last session ended)
-- **Mac 3**: **idle 535 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 565 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 571 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 661 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 19:35)
-- **PC 2**: can't tell · its heartbeat is 54 min old
+- **Mac 2**: **idle 81 min** · idle since 18:15 (its last session ended)
+- **Mac 3**: **idle 536 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 566 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 572 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 662 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · in hand: the look's small details a port threw away (plants, heat, ...
+- **PC 2**: can't tell · its heartbeat is 55 min old
 
 **Next for the Mac:** [bea high] Pop-in from the helicopter: measure every kind, then mend the worst ( · [bea] The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here  · [vera] Check Iteration 488 (2026-12-08 16: 29): traffic comes and goes only out  · [bea] People walk in circles round one block: give them somewhere to go (walaby,
 
@@ -116,6 +116,7 @@ Written 2026-12-08 19:36 by `tools/manage.py` from `origin/main` (f3b4459), the 
 
 ## In hand
 
+- PC · item 299: the look's small details a port threw away (plants, heat, wa · since 19:37
 - Mac · item 315: Pop-in from the helicopter: measure every kind, then mend th · since 19:20
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -260,20 +261,20 @@ Written 2026-12-08 19:36 by `tools/manage.py` from `origin/main` (f3b4459), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 19:20", "rate": 0.058, "share": 13.11, "source": "measured from 254 readings", "spent": 16.2, "usd_today": 256.21, "week": 41.2}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:35)
+## Process (today since 00:00, measured to the newest commit, 19:36)
 
-- **Mac**: 412 min idle with an item it may take in the queue, of 1176 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 66 min idle with an item it may take in the queue, of 1176 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1176 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1176 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1176 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1176 min watched (longest 119 min, from 05:52)
+- **Mac**: 412 min idle with an item it may take in the queue, of 1177 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 66 min idle with an item it may take in the queue, of 1177 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1177 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1177 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1177 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1177 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 176 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (22; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1179 min unclaimed, **1176 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1179 min unclaimed, **1176 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 905 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1180 min unclaimed, **1177 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1180 min unclaimed, **1177 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 906 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
