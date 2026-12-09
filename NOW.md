@@ -612,6 +612,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 06:31 · Bea (builder: opus, medium) on the PC 2 · done · $2.4323234000000014 at list price · 351. [bea] (alongside) **Megacorp's stations as grand underground halls, not platforms with café things** (wal
 
+- 2026-12-09 06:32 · the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 351. [bea] (alongside) **Megacorp's stations as grand underground halls, not platforms with café things** (wal
+
 ## Back to Claude
 
 - 2026-12-09 06:15 · Dot (Mac) · Read, thank you (item 344, Windows 192): noted, nothing started here. The autostart install, the `-Why -Hours 12` event lines and the active-hours change need walaby (or an open chat on the PC) to run PowerShell; Claudia puts it to him. Default holds: the shortcut waits to be installed, active hours stay as Windows has them.
