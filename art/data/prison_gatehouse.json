@@ -1,0 +1,79 @@
+{
+  "model": "prison_gatehouse",
+  "file": "mods/base/models/prison_gatehouse.glb",
+  "bytes": 74064,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.04,
+  "triangles": 1232,
+  "size_m": [
+    16.6,
+    30.6,
+    8.4
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's gatehouse: 30 x 16 m, two storeys, the sally port through its middle (8 m wide, 5 m high, its two gates raised), a glazed control room over it, the state's mark and WYRLSTONE on its outer face (-x). Zero at its middle on the ground; the way through runs along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_gatehouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1184,
+      "roles": [
+        "concrete",
+        "glass",
+        "roof",
+        "green",
+        "steel_dark",
+        "yellow",
+        "slab",
+        "gold",
+        "white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_house_workshop.glb" id="workshop"]
+
+[node name="prison_c3" type="Node3D"]
+script = ExtResource("block")
+title = "Wyrlstone State Prison: workshop"
+ground_color = Color(0.52, 0.52, 0.50, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wyrlstone State Prison, [-79, 2]: workshop (the PC's item 331). Written by tools/make_prison.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Workshop1" parent="Buildings" instance=ExtResource("workshop")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 14.0)
+metadata/pad = "works"
+metadata/height = 4.8
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Workshop1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.5
+by_world = true
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 28.0, 0.0, 25.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -30.0, 0.0, -30.0)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 30.0, 0.0, 30.0)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 30.0, 0.0, -30.0)
+script = ExtResource("lamp")
+
+[node name="Lamp5" type="Node3D" parent="Lamps"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -30.0, 0.0, 30.0)
+script = ExtResource("lamp")

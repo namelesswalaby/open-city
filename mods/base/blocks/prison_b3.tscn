@@ -1,0 +1,253 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/night_light.gd" id="night_light"]
+[ext_resource type="Script" path="res://core/blocks/turn.gd" id="turn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_house_canteen.glb" id="canteen"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_fence.glb" id="fence"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_tower.glb" id="tower"]
+
+[sub_resource type="CylinderMesh" id="lens"]
+top_radius = 0.45
+bottom_radius = 0.45
+height = 0.3
+
+[node name="prison_b3" type="Node3D"]
+script = ExtResource("block")
+title = "Wyrlstone State Prison: canteen"
+ground_color = Color(0.52, 0.52, 0.50, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wyrlstone State Prison, [-80, 2]: canteen (the PC's item 331). Written by tools/make_prison.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Canteen1" parent="Buildings" instance=ExtResource("canteen")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 12.0)
+metadata/pad = "works"
+metadata/height = 4.8
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Canteen1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.6
+by_world = true
+
+[node name="Tower1" parent="Buildings" instance=ExtResource("tower")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -40.0, 0.0, 40.0)
+metadata/pad = false
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Tower1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 1.0
+by_world = true
+
+[node name="Searchlight1" type="Node3D" parent="."]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -40.0, 12.0, 40.0)
+script = ExtResource("night_light")
+glow = Color(1, 0.96, 0.85, 1)
+power = 6.0
+metadata/pad = false
+
+[node name="Turn" type="Node3D" parent="Searchlight1"]
+script = ExtResource("turn")
+axis = Vector3(0, 1, 0)
+rpm = 2.0
+
+[node name="Head" type="Node3D" parent="Searchlight1/Turn"]
+
+[node name="Aim" type="Node3D" parent="Searchlight1/Turn/Head"]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 0, 0)
+
+[node name="Beam" type="SpotLight3D" parent="Searchlight1/Turn/Head/Aim"]
+light_color = Color(1, 0.96, 0.85, 1)
+light_energy = 24.0
+spot_range = 110.0
+spot_angle = 11.0
+
+[node name="Lens" type="MeshInstance3D" parent="Searchlight1/Turn/Head/Aim"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("lens")
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 25.0, 0.0, 25.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -30.0, 0.0, -30.0)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 30.0, 0.0, 30.0)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 30.0, 0.0, -30.0)
+script = ExtResource("lamp")
+
+[node name="Lamp5" type="Node3D" parent="Lamps"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -30.0, 0.0, 30.0)
+script = ExtResource("lamp")
+
+[node name="Fence" type="Node3D" parent="."]
+
+[node name="Fence1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -40.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -30.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -20.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence7" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 20.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence8" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 30.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence9" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 40.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence10" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 50.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence11" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, -45.25)
+metadata/pad = false
+
+[node name="Fence12" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, -35.75)
+metadata/pad = false
+
+[node name="Fence13" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, -26.25)
+metadata/pad = false
+
+[node name="Fence14" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, -16.75)
+metadata/pad = false
+
+[node name="Fence15" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, -7.25)
+metadata/pad = false
+
+[node name="Fence16" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, 2.25)
+metadata/pad = false
+
+[node name="Fence17" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, 11.75)
+metadata/pad = false
+
+[node name="Fence18" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, 21.25)
+metadata/pad = false
+
+[node name="Fence19" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, 30.75)
+metadata/pad = false
+
+[node name="Fence20" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.95, 0, 0.0, -45.0, 0.0, 40.25)
+metadata/pad = false
+
+[node name="Fence21" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -30.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence22" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -20.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence23" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence24" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence25" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence26" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 20.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence27" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 30.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence28" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 40.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence29" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 50.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence30" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 60.0, 0.0, 35.0)
+metadata/pad = false
+
+[node name="Fence31" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, -45.27777777777778)
+metadata/pad = false
+
+[node name="Fence32" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, -35.83333333333333)
+metadata/pad = false
+
+[node name="Fence33" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, -26.38888888888889)
+metadata/pad = false
+
+[node name="Fence34" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, -16.944444444444443)
+metadata/pad = false
+
+[node name="Fence35" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, -7.5)
+metadata/pad = false
+
+[node name="Fence36" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, 1.9444444444444429)
+metadata/pad = false
+
+[node name="Fence37" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, 11.388888888888893)
+metadata/pad = false
+
+[node name="Fence38" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, 20.83333333333333)
+metadata/pad = false
+
+[node name="Fence39" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -0.944444, 0, 0.0, -35.0, 0.0, 30.277777777777786)
+metadata/pad = false

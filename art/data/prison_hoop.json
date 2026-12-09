@@ -1,0 +1,73 @@
+{
+  "model": "prison_hoop",
+  "file": "mods/base/models/prison_hoop.glb",
+  "bytes": 7660,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.02,
+  "triangles": 92,
+  "size_m": [
+    1.8,
+    1.72,
+    4.025
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's basketball hoop: a post, a board and a ring at 3.05 m, facing +z. Zero on the ground at the post. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_hoop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 80,
+      "roles": [
+        "steel_dark",
+        "white",
+        "red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel_dark"
+      ]
+    }
+  ]
+}

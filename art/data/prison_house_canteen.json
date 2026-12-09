@@ -1,0 +1,77 @@
+{
+  "model": "prison_house_canteen",
+  "file": "mods/base/models/prison_house_canteen.glb",
+  "bytes": 52064,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 864,
+  "size_m": [
+    40.4,
+    25.8,
+    5.0
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's canteen: 40 x 24 m, 1 storey(s), slit windows, a flat roof, the green band, its name over the door. Zero at the middle of its front (south) face; the block north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_house_canteen",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 852,
+      "roles": [
+        "concrete",
+        "roof",
+        "green",
+        "glass",
+        "door",
+        "concrete_dark",
+        "white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

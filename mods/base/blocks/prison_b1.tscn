@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_car_park.glb" id="car_park"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_sign.glb" id="sign"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_stop.glb" id="stop"]
+
+[node name="prison_b1" type="Node3D"]
+script = ExtResource("block")
+title = "Wyrlstone State Prison: visitors' car park"
+ground_color = Color(0.52, 0.52, 0.50, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wyrlstone State Prison, [-80, 0]: visitors' car park (the PC's item 331). Written by tools/make_prison.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="CarPark1" parent="Buildings" instance=ExtResource("car_park")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 8.0, 0.0, -14.0)
+metadata/pad = false
+
+[node name="CarPark2" parent="Buildings" instance=ExtResource("car_park")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 8.0, 0.0, 22.0)
+metadata/pad = false
+
+[node name="Stop1" parent="Buildings" instance=ExtResource("stop")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -44.0, 0.0, 18.0)
+metadata/pad = false
+
+[node name="Sign1" parent="Buildings" instance=ExtResource("sign")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -42.0, 0.0, -28.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -30.0, 0.0, 0.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 30.0, 0.0, 0.0)
+script = ExtResource("lamp")

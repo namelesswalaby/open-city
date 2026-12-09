@@ -1,0 +1,75 @@
+{
+  "model": "prison_sign",
+  "file": "mods/base/models/prison_sign.glb",
+  "bytes": 144096,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 2596,
+  "size_m": [
+    9.2,
+    0.756,
+    2.5
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's sign: a low concrete wall 9 m long, the state's mark, WYRLSTONE and STATE PRISON on both faces. Zero on the ground at its middle; its faces look north and south. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2584,
+      "roles": [
+        "concrete",
+        "concrete_dark",
+        "green",
+        "gold",
+        "white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

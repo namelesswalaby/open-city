@@ -1,0 +1,82 @@
+{
+  "model": "prison_cellblock",
+  "file": "mods/base/models/prison_cellblock.glb",
+  "bytes": 1117340,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.39,
+  "triangles": 20504,
+  "size_m": [
+    64.6,
+    31.95,
+    11.85
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's cell block, walked into: 64 x 30 m, three tiers of cells along both long walls round a hall open to the roof, galleries with rails, stairs at the west end, a door in each end and in front. Zero at the middle of its south face; the block north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_cellblock",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 17024,
+      "roles": [
+        "slab",
+        "concrete",
+        "roof",
+        "glass",
+        "green",
+        "door",
+        "concrete_dark",
+        "gold",
+        "white",
+        "mattress",
+        "bars",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3480,
+      "roles": [
+        "slab"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "model": "prison_fence",
+  "file": "mods/base/models/prison_fence.glb",
+  "bytes": 67136,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.02,
+  "triangles": 1128,
+  "size_m": [
+    10.57,
+    0.633,
+    4.462
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's fence: 10 m of chain-link 3.8 m high on steel posts, razor wire coiled along its top. Zero at its middle on the ground, along x. Solid as one panel. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_fence",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1116,
+      "roles": [
+        "steel_dark",
+        "wire"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel_dark"
+      ]
+    }
+  ]
+}

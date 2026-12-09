@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_court.glb" id="court"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_grate.glb" id="grate"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_hoop.glb" id="hoop"]
+
+[node name="prison_d3" type="Node3D"]
+script = ExtResource("block")
+title = "Wyrlstone State Prison: exercise yard"
+ground_color = Color(0.36, 0.37, 0.38, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wyrlstone State Prison, [-78, 2]: exercise yard (the PC's item 331). Written by tools/make_prison.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Court1" parent="Buildings" instance=ExtResource("court")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 0.0)
+metadata/pad = false
+
+[node name="Hoop1" parent="Buildings" instance=ExtResource("hoop")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, -13.9)
+metadata/pad = false
+
+[node name="Hoop2" parent="Buildings" instance=ExtResource("hoop")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0.0, 0.0, 13.9)
+metadata/pad = false
+
+[node name="Grate1" parent="Buildings" instance=ExtResource("grate")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 20.0, 0.0, 20.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -25.0, 0.0, -25.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 25.0, 0.0, 25.0)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -25.0, 0.0, 25.0)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 25.0, 0.0, -25.0)
+script = ExtResource("lamp")

@@ -1,0 +1,80 @@
+{
+  "model": "prison_house_workshop",
+  "file": "mods/base/models/prison_house_workshop.glb",
+  "bytes": 94956,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.04,
+  "triangles": 1620,
+  "size_m": [
+    48.4,
+    34.2,
+    6.13
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's workshop: 48 x 28 m, 1 storey(s), slit windows, a flat roof, the green band, its name over the door. Zero at the middle of its front (south) face; the block north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_house_workshop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1596,
+      "roles": [
+        "concrete",
+        "roof",
+        "green",
+        "glass",
+        "door",
+        "concrete_dark",
+        "white",
+        "steel_dark",
+        "gold",
+        "slab"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

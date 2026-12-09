@@ -1,0 +1,11 @@
+[
+  {"name": "p01_prison_from_above", "from": [-7300, 170, 620], "at": [-7820, 8, 140], "hour": 11.0, "settle": 10.0},
+  {"name": "p02_gatehouse_from_the_road", "from": [-8068, 2.5, 30], "at": [-8036, 5, 100], "hour": 11.0, "settle": 6.0},
+  {"name": "p03_the_yard", "from": [-7772, 1.7, 232], "at": [-7805, 2.2, 196], "hour": 11.0, "settle": 6.0},
+  {"name": "p04_cell_block_hall", "from": [-7772, 1.7, 0], "at": [-7815, 4.5, 0], "hour": 11.0, "settle": 6.0},
+  {"name": "p05_the_wire_and_a_tower", "from": [-7585, 3, 405], "at": [-7660, 6, 300], "hour": 11.0, "settle": 6.0},
+  {"name": "p06_visitors_and_bus_stop", "from": [-8062, 3, -62], "at": [-8000, 3, 10], "hour": 11.0, "settle": 6.0},
+  {"name": "p07_prison_at_night", "from": [-7300, 170, 620], "at": [-7820, 8, 140], "hour": 22.0, "settle": 8.0},
+  {"name": "p08_the_wire_at_night", "from": [-7585, 3, 405], "at": [-7660, 6, 300], "hour": 22.0, "settle": 6.0},
+  {"name": "p09_the_yard_at_night", "from": [-7772, 1.7, 232], "at": [-7805, 2.2, 196], "hour": 22.0, "settle": 6.0}
+]

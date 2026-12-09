@@ -87,6 +87,7 @@ import sys
 sys.path.insert(0, HERE)
 import make_pharma_works  # noqa: E402  (Wendwater's works north of the city, the PC's item 287: its squares and scenes)
 import make_mrmc  # noqa: E402  (Megacorp's robot works west of the ring, the PC's item 320: its squares and scenes)
+import make_prison  # noqa: E402  (Wyrlstone State Prison west of the robot works, the PC's item 331: its squares and scenes)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -2348,6 +2349,7 @@ def build():
     squares += [tuple(c["at"]) for c in HAND_CELLS]
     squares += [tuple(c["at"]) for c in make_pharma_works.cells()]
     squares += [tuple(c["at"]) for c in make_mrmc.cells()]
+    squares += [tuple(c["at"]) for c in make_prison.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
@@ -2380,7 +2382,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "lines": [line, q_line],
-        "cells": HAND_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole), "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
@@ -2399,7 +2401,8 @@ def map_places(pit, hole):
     return [{"name": "The mill", "at": [mill[0] * CELL, mill[1] * CELL], "kind": "mill"},
             {"name": "The old pit", "at": middle(pit), "kind": "pit"},
             {"name": "The Old Hole", "at": middle(hole), "kind": "pit"}] + ([{"name": "Wendwater works", "at": make_pharma_works.middle(), "kind": "works"}]
-                                                                       if make_pharma_works.cells() else [])         + ([{"name": "Megacorp robot works (MRMC)", "at": make_mrmc.middle(), "kind": "works"}] if make_mrmc.cells() else [])
+                                                                       if make_pharma_works.cells() else [])         + ([{"name": "Megacorp robot works (MRMC)", "at": make_mrmc.middle(), "kind": "works"}] if make_mrmc.cells() else []) \
+            + ([{"name": "Wyrlstone State Prison", "at": make_prison.middle(), "kind": "works"}] if make_prison.cells() else [])
 
 
 def old_pit(land, out_ways):

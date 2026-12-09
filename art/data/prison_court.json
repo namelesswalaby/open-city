@@ -1,0 +1,59 @@
+{
+  "model": "prison_court",
+  "file": "mods/base/models/prison_court.glb",
+  "bytes": 7756,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.01,
+  "triangles": 96,
+  "size_m": [
+    30.1,
+    17.0,
+    0.055
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's basketball court: 28 x 15 m, painted on the yard. Drawn only. Zero at its middle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_court",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "paint_court",
+        "line",
+        "slab"
+      ]
+    }
+  ]
+}

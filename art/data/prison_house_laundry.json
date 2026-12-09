@@ -1,0 +1,78 @@
+{
+  "model": "prison_house_laundry",
+  "file": "mods/base/models/prison_house_laundry.glb",
+  "bytes": 52088,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 852,
+  "size_m": [
+    36.4,
+    19.8,
+    10.6
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's laundry: 30 x 18 m, 1 storey(s), slit windows, a flat roof, the green band, its name over the door. Zero at the middle of its front (south) face; the block north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_house_laundry",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 804,
+      "roles": [
+        "concrete",
+        "roof",
+        "green",
+        "glass",
+        "door",
+        "concrete_dark",
+        "white",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

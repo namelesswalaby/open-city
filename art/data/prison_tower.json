@@ -1,0 +1,78 @@
+{
+  "model": "prison_tower",
+  "file": "mods/base/models/prison_tower.glb",
+  "bytes": 17836,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 228,
+  "size_m": [
+    5.6,
+    5.6,
+    11.8
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's watchtower: a concrete shaft, a glazed cab 4 m square at 9 m with a gallery and a rail, a flat roof (the searchlight is the block scene's). Zero on the ground at its middle. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_tower",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "concrete",
+        "slab",
+        "steel",
+        "glass",
+        "steel_dark",
+        "concrete_dark",
+        "roof",
+        "green"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "model": "prison_chapel",
+  "file": "mods/base/models/prison_chapel.glb",
+  "bytes": 25728,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.02,
+  "triangles": 384,
+  "size_m": [
+    18.6,
+    13.7,
+    12.3
+  ],
+  "roles": [
+    "bars",
+    "black",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "glass",
+    "gold",
+    "grass",
+    "green",
+    "line",
+    "mattress",
+    "paint_court",
+    "red",
+    "roof",
+    "rubber",
+    "slab",
+    "steel",
+    "steel_dark",
+    "tile",
+    "white",
+    "wire",
+    "yellow"
+  ],
+  "notes": "Wyrlstone's chapel: 18 x 12 m, a pitched roof, a square tower 12 m. Zero at the middle of its front face. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "prison_chapel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 348,
+      "roles": [
+        "concrete",
+        "roof",
+        "glass",
+        "door",
+        "concrete_dark",
+        "white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

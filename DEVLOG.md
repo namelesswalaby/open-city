@@ -58808,6 +58808,98 @@ androids. The MRMC itself (its floor, item 320's site) and the robots' own model
   a robot at the wheel); an oil pool kind; androids placed by item 252's ladder; taxis, when the game has
   them, driverless from their first file.
 
+## Windows 188 (2026-12-09 01:18): Wyrlstone State Prison, out west by the robot works (item 331)
+
+*Written by Claude, on the PC.*
+
+Item 331 (walaby, 2026-12-08: "if we want consequences, we will need a prison. why dont we pit it here near the robot factory?"; "no we would have a county jail for minor stuff. the prison is for capital crimes.")
+
+**What changed**
+
+- **Where it is** (`tools/make_prison.py`, new). It covers 19 squares, from x -8150 to -7550 and z -50 to 350. The middle of the wire is at (-7800, 162). That puts it north of the east-west motorway (its middle line at z 501), near the map's west edge, and one square of field west of the MRMC's fence (x -7450).
+  - **The road in** is the country road `col_-5_1` (x -8050). It already has its own junction with the motorway, 200 m south of the gate, and it runs between the staff houses (west of the road) and the gatehouse (east of it). `row_0_1` passes the visitors' car park on the north edge.
+  - The square `[-80, 3]` is left out, because the junction's north-east ramp runs through it.
+  - No way was moved. `region.json` only gains the 19 cells and "Wyrlstone State Prison" on the big map.
+- **The name and the mark** are made up. It is called Wyrlstone State Prison. The state's mark is a dark green disc with a gold ring and a five-pointed gold star. Both are on the gatehouse, the governor's block, the visitors' block, the cell blocks and the sign at the road.
+- **The wire**: a double perimeter fence. The outer fence stands 5 m in from the wire's edge and the inner fence 15 m in, with a 10 m sterile strip between them. The fence is chain-link 3.8 m high on steel posts, with razor wire coiled along the top. Each run is laid in whole pieces, all stretched by the same amount, so that it ends exactly at the corners (see "Checks" below for why).
+- **Seven watchtowers**, one in the strip at every outer corner of the wire. Each has a concrete shaft, a glazed cab at 9 m with a gallery, and a **searchlight**.
+  - The searchlight is a `SpotLight3D` and a lens. It is lit while the street lamps are (`night_light.gd`) and sweeps round (`turn.gd`, about 2 turns a minute, each tower a little different).
+  - The sweep is read from the clock, so every machine sees the beam in the same place without anything sent over the network.
+- **The gatehouse with the sally port** is on `col_-5_1`. It is 30 x 16 m and two storeys. An 8 m bay runs through its middle, with two steel gates drawn raised and yellow stop lines across it. The control room is glazed over the bay, and WYRLSTONE and the mark are on its road face. It stands in a 30 m gap in both fences.
+- **Outside the wire**:
+  - the **visitors' car park** (Wendwater's unbranded car parks);
+  - the **prison bus's stop**, a shelter and a pole with BUS on `col_-5_1`;
+  - the **sign** at the road, a concrete wall with the mark, WYRLSTONE and STATE PRISON;
+  - eight **staff houses** across the road, brick with tiled roofs.
+  - The **visitors' block** stands in the west wire, with its door facing the car park.
+- **Inside the wire** (`art/prison.py`, new: 19 Blender models, 35,108 triangles):
+  - **Four cell blocks, walked into seamlessly.** Each is 64 x 30 m. Inside are three tiers of cells along both long walls (about 21 a side on each tier, each 2.6 m wide with a bunk and bars), all round a hall that is open to the roof. The upper tiers have galleries with rails, joined by stairs at the west end. There are doors in front and at both ends, a steel table bolted down in the hall, lamps under the roof, a rooflight, and three lights in the hall that are always on. The cell doors in every fourth cell stand open; the rest are barred shut.
+  - **The exercise yard** covers four squares. It has a basketball court with two hoops, the weights (four benches with bars, and a rack of plates), drain grates and lamp posts.
+  - **The workshop.** MEGACORP is over its loading door: the inmates make parts for the works next door.
+  - **The canteen, the infirmary** (with a red cross), **the governor's office** (three storeys, with the mark), **the laundry** (with a flue and a lean-to), and **the chapel** (a pitched roof and a short tower).
+- **Lit at night like a works.** Lamp posts stand at all four corners of every square inside the wire except the yard, and the yard has its own. Lit windows (`night_glass`) are on every building and in the towers' cabs. Then there are the searchlights.
+- **Climbable where an escape would climb.** The game's climb reaches 2.4 m (`mods/base/movement`).
+  - Two steel bins, 1.5 m high, stand against the yard's inner fence. From the top of a bin, the fence's top is 2.3 m up, and a top that thin is gone over.
+  - A bin by the laundry's lean-to (roof at 2.3 m) is the way onto a roof.
+  - The outer fence has nothing beside it, on purpose: getting across the strip is a crew's job (cutting, ramming, a ladder, a helicopter), and how that works is the police design's (the Mac's item 252).
+- It is all in data: the plan is six letters by four rows (`PLAN`, with `OUTSIDE` for the squares outside the wire), what stands where is in `STANDS` and the `YARD_*` lists, and the lights are in `LAMPS`, `WIRE_LAMPS` and `LIGHTS`. Change them and run the script; the 19 scenes `mods/base/blocks/prison_a1` to `prison_f4` are its output.
+
+**Checks**
+
+- **`prison`, new** (`python tools/make_prison.py --check`, in `tools/sweep.json`, PC lane). It fails if:
+  - the plan lacks a gatehouse on the wire's west edge, or has too few cell blocks, yard squares or staff houses, or lacks the car park, visitors' block, governor's office, canteen, workshop, infirmary, laundry or chapel;
+  - the wire's middle is more than 500 m from (-7800, 150);
+  - a model is not built;
+  - either ring of the wire does not run without a break from corner to corner on every outer side, except at its gate;
+  - an outer corner of the wire has no tower;
+  - no bin stands against the yard's inner fence;
+  - a square on the map does not hold its scene;
+  - any way crosses a square of the prison (sampled every 10 m);
+  - `col_-5_1` no longer passes the gatehouse, or has fewer than 2 slip roads;
+  - `row_0_1` no longer passes the car park;
+  - the south fence is less than 60 m from the motorway's middle;
+  - the prison meets the MRMC.
+  - Result: `PRISON: PASS (19 squares, middle -7800, 162, 7 towers, motorway at z 501)`.
+  - **Shown to fail, each break once:**
+    - `--break=gate`: "no gatehouse on the west edge of the wire", "col_-5_1 no longer runs past the gatehouse".
+    - `--break=road`: "the way broken crosses the prison at (-7770, -40)".
+    - `--break=cell`: "[-79, 0] holds None on the map".
+    - `--break=fence`: "prison_d1: the inner fence on its n side has a hole" (and e1, e2).
+    - `--break=tower`: "prison_c1: no watchtower at its outer corner (-1, -1)".
+    - `--break=climb`: "no bin stands against the yard's inner fence to climb it from".
+  - **The first fence check, copied from the MRMC's, passed with a piece missing.** It only asked whether a side had enough pieces in all. Made exact, it found a real fault: wherever an outer corner meets a straight run, the side is 95 m (or 85 m for the inner ring), not a whole number of 10 m pieces, and a **5 m hole** was left at the joint. The prison now stretches its pieces to fit. **The MRMC's palisade (Windows 186) has the same holes** at the same kind of joint, and its check cannot see them. That is for a later item, in my own lane.
+  - Like every `python3` check, it runs through `tools/check.py` on this PC only as `python`, so I ran it directly.
+- **Load check:** `load` PASS (389 `DUMP` lines, exit 0). `blockscene` PASS. `check_block_dress` PASS. `layout` PASS (141 checks). `mrmc` PASS.
+
+**Pictures** (windowed, Direct3D 12, the game alone, on the region map, `tools/prison_views.json`), in `docs/pictures/windows188/`:
+
+- `p01_prison_from_above` and `p07_prison_at_night`: the whole site from the south-east, with the motorway, `col_-5_1`'s junction and the MRMC beside it.
+- `p02_gatehouse_from_the_road`: from `col_-5_1`, with the double wire, a tower, the gatehouse and the staff houses across the road.
+- `p03_the_yard` and `p09_the_yard_at_night`: from the yard, with the court and hoops, a drain grate, the cell block, the governor's block and a tower.
+- `p04_cell_block_hall`: inside a cell block, with three tiers of barred cells, the galleries, the table and the stairs at the far end.
+- `p05_the_wire_and_a_tower` and `p08_the_wire_at_night`: the south-east corner from outside. At night a searchlight's pool lies on the strip.
+- `p06_visitors_and_bus_stop`: the car park, the stop and the sign.
+
+Judged here:
+
+- The cell block's hall is the best of it: it reads as a real block of cells.
+- The wire with its coil, and the towers, read at once from the road.
+- **Short of the brief:**
+  - From the air the site is sparse. The blocks are small in 100 m squares, and between them is plain concrete. It wants walls between the compounds, paths, and grass in the strip.
+  - The lamp posts are the game's lot lamps, which are lanterns: wrong for a prison. It wants tall floodlight masts of its own.
+  - At night the searchlight beams show only as pools on the ground, with no shaft in the air (Godot draws no volumetric beam without fog).
+  - The sally port's gates are drawn raised, so anyone can drive in. Shutting and opening them is a door that moves, for the systems that read the gates.
+
+**Not done, or not verified**
+
+- **The drains under the yard** are grates only. There is no tunnel under the land yet: the land is one surface, and a way under it wants a hole cut in the ground, like the metro's.
+- **The county jail is not here**, by walaby's word. It is the sheriff's, at the county seat (the Mac's item 252).
+- **Guards, inmates, the prison bus running, android guards in a newest wing** (item 321): not placed. The bus stop and the cell blocks are where they go.
+- **Searchlight squares are built live.** The seven squares with a tower are not kept in the baked files, because a scripted node (`night_light.gd`) is a piece the bake refuses (`BAKE STREETS ... refused: night_light.gd: 7`). I did not measure the cost in frames.
+- I did not walk the stairs or the galleries by hand, climb from the bins, or drive through the sally port. A guest's view was not run. `ways_region`, `kerbs` and the traffic checks were not rerun: no way changed. The sweep runs the rest.
+
+**Backlog:** item 331 done. Next for the prison, in my lane: its own floodlight masts, walls between the compounds, the MRMC's fence holes, and the gates that open. Next in the Mac's: the drains as a real way out, guards and inmates, the bus, and breakouts (item 252's design).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

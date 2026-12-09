@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_staff.glb" id="staff"]
+
+[node name="prison_a2" type="Node3D"]
+script = ExtResource("block")
+title = "Wyrlstone State Prison: staff houses"
+ground_color = Color(0.37, 0.47, 0.27, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wyrlstone State Prison, [-81, 1]: staff houses (the PC's item 331). Written by tools/make_prison.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Staff1" parent="Buildings" instance=ExtResource("staff")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 28.0, 0.0, -33.0)
+metadata/pad = "works"
+metadata/height = 5.2
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Staff1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.6
+by_world = true
+
+[node name="Staff2" parent="Buildings" instance=ExtResource("staff")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 28.0, 0.0, -11.0)
+metadata/pad = "works"
+metadata/height = 5.2
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Staff2"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.6
+by_world = true
+
+[node name="Staff3" parent="Buildings" instance=ExtResource("staff")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 28.0, 0.0, 11.0)
+metadata/pad = "works"
+metadata/height = 5.2
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Staff3"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.6
+by_world = true
+
+[node name="Staff4" parent="Buildings" instance=ExtResource("staff")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 28.0, 0.0, 33.0)
+metadata/pad = "works"
+metadata/height = 5.2
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Staff4"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.6
+by_world = true
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 44.0, 0.0, -22.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 44.0, 0.0, 22.0)
+script = ExtResource("lamp")
