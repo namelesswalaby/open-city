@@ -1,5 +1,5 @@
-"""Steve's Food n Stuff, the country towns' grocer (the PC's item 377; walaby, 2026-12-09 13:45:
-"a competing grocery chain called Steve's Food n Stuff"; 13:50: "steves should only have like
+"""Steve's Food n Stuff, the country towns' grocer (the PC's item 377; walaby, 2026-12-09, afternoon:
+"a competing grocery chain called Steve's Food n Stuff"; and "steves should only have like
 three locations and maybe its in more of the rural towns and not the city").
 
 Run with:  python art/build.py steves
