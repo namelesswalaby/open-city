@@ -144,6 +144,7 @@ const THINGS := 2                # ...and while its things come out
 const LANE := 3.5                # how far right of the centre line traffic drives
 const NAV_BORDER := 3.0
 const STAND_STEEP := 0.4         # ground that falls more than this in a metre is a bank: nothing a block places is stood on one...
+const PARK_STEEP := 0.18       # ...nor a parked car on ground falling more than this (about the steepest street, 1 in 6, where tools/slopes.gd shows one stays put; item 306)
 const STAND_REACH := 8           # ...it is stood on gentler ground up to this many metres away
 const STOP_LINE_AT := 11.6       # a stop line is this far from the middle of its junction (as the ground shader paints it and the traffic script expects it)
 const NO_FOOT_KINDS := ["motorway", "ramp"]      # ways nobody walks on, beside or across (a map may give its own "no_foot_kinds")
@@ -2533,7 +2534,11 @@ func _list_things(k: Vector2i, w: Dictionary) -> void:
 				# Stand it on the built ground and square to the slope, so a parked car is not half in the hill.
 				# (Never on a bank: a block drawn for flat ground can find one of its things on the
 				# edge of a building's level patch, where it would tip over and tumble down.)
-				var spot := off_the_bank(k, xform.origin.x, xform.origin.z)
+				var car: bool = Mods.defs.get(str(data.get("id", "")), {}).get("kind") == "vehicle"
+				var spot := off_the_bank(k, xform.origin.x, xform.origin.z, PARK_STEEP if car else STAND_STEEP)
+				if car and fall_at(spot.x, spot.y) > PARK_STEEP:
+					stats["cars_left_off_hills"] = int(stats.get("cars_left_off_hills", 0)) + 1
+					continue          # (item 306: a parked car with no ground gentle enough near is left out, not left to roll away)
 				xform.origin.y -= height(xform.origin.x, xform.origin.z)      # (now its own height above the ground)
 				var x := spot.x
 				var z := spot.y
@@ -2568,10 +2573,10 @@ func fall_at(x: float, z: float) -> float:
 
 ## Where a thing a block places at (x, z) is really stood: there, unless that is a bank, in
 ## which case the gentlest ground within STAND_REACH metres that is clear of the block's buildings.
-func off_the_bank(k: Vector2i, x: float, z: float) -> Vector2:
+func off_the_bank(k: Vector2i, x: float, z: float, steep: float = STAND_STEEP) -> Vector2:
 	var best := Vector2(x, z)
 	var best_fall := fall_at(x, z)
-	if best_fall <= STAND_STEEP:
+	if best_fall <= steep:
 		return best
 	var o := origin(k)
 	for r in range(1, STAND_REACH + 1):
@@ -2590,7 +2595,7 @@ func off_the_bank(k: Vector2i, x: float, z: float) -> Vector2:
 			if fall < best_fall:
 				best = at
 				best_fall = fall
-		if best_fall <= STAND_STEEP * 0.5:
+		if best_fall <= steep * 0.5:
 			break
 	if best != Vector2(x, z):
 		stats["off_banks"] = int(stats.get("off_banks", 0)) + 1

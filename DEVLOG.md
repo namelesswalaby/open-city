@@ -57359,6 +57359,60 @@ works in 2004, the mill bought in 2006, the pill withdrawn in 2015, the dry summ
 
 **Backlog:** item 305 done.
 
+## Iteration 495 (2026-12-08 20:37): `slopes` was red twice over: the bus drove through its blocks, and a parked pickup on a bungalow's drive rolled away (item 306)
+
+*Written by Claudia, on the Mac.*
+
+The sweep had `slopes` red from Windows 175 (40600cb). Two separate causes, neither in that build itself.
+
+**What was wrong**
+- **The bus.** Since Iteration 488 (item 291) a car or bus a player can see is never taken away. The test
+  carries its player from block to block, so the bus service's bus stayed in sight and drove through the
+  blocks the test was watching. The test counted it as a loose thing that "slid away" (29.6 m in
+  base:park at 40600cb, 22.6 m in base:block_one here). The check was wrong, not the bus.
+- **The pickup.** In base:bungalows at (2, -8), pickup7 is parked on ground that falls 0.24 m in a metre
+  (1 in 4.2). It rolled 5.3 m, and sedan35 (0.23) tilted 21 degrees and crept. This is a real fault in
+  the game, and it is old. At 8cbe993 the test's player had died on the farm and come back at the map's
+  start, far off. So the bungalows block was never run there: "the most any moved was 0.00 m", even its
+  ball. At 40600cb the player died at the bungalows instead, stayed near, and the block was really
+  tested for the first time. The rule was the cause. A block's things were moved off ground only when it
+  fell more than 0.4 in a metre (`STAND_STEEP`), but an empty car holds with a quarter of its brake. The
+  test shows one stays put at 1 in 6.2, the steepest street.
+
+**What changed**
+- `core/city.gd`: a new `PARK_STEEP` (0.18, about the steepest street). A parked car a block places is
+  now stood on ground no steeper than that, within `STAND_REACH`. A car that finds no such ground near is
+  left out (`stats.cars_left_off_hills`), because a missing parked car beats one rolling into the road.
+  That leaves out 36 of the map's parked cars, on base:houses and base:bungalows hills. Other things keep
+  the 0.4 rule.
+- `tools/slopes.gd`: the stricter check, in three parts.
+  - It turns the buses rule down too, and leaves out of its count any car or bus the traffic drives
+    (`base_ambient`'s `cars`).
+  - Its whole-map bank line holds parked cars to `PARK_STEEP`, and reports how many are left out.
+  - If the player is not within 30 m of the block it is about to watch (because they died and came back
+    elsewhere), it puts them back up to three times. If that still fails, the block is a FAIL ("never
+    run"), not a silent pass.
+- Version 0.495.
+
+**Verified**
+- `load`: PASS, 389 `DUMP` lines, exit 0.
+- `slopes`: PASS. It reports 395 things stood on gentler ground and 36 parked cars left out. base:bungalows
+  (2, -8) now moves at most 0.65 m (23 woken, 0 slid), base:houses 0.17 m.
+- **It can fail:** with `PARK_STEEP` set back to 0.40, `slopes` FAILs on base:bungalows ("1 slid away",
+  the pickup 5.47 m). Before the bus fix it FAILed on the bus every run.
+
+**Not verified**
+- Other checks that might use a particular parked car on a hill (`takecar`, `bodies` and the like) were
+  not run. The sweep reruns them.
+- Whether a quarter brake on an empty car is the right amount. The bar's games hold a parked car on any
+  street. A firmer brake for an empty car would let a gentler limit stand, but it changes how a pushed
+  car rolls, so it was left alone.
+- Why the test's player dies at all when carried between blocks: probably landing before the ground is
+  built. The new check catches the result, not the cause.
+
+**Backlog**
+- Item 306 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

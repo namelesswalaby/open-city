@@ -23,6 +23,7 @@ func run(m: Node) -> void:
 	Rules.set_value("base:traffic", 0)
 	Rules.set_value("base:pedestrians", 0)
 	Rules.set_value("base:police", 0)
+	Rules.set_value("base:buses", 0)
 	await get_tree().create_timer(1.0).timeout
 	me = main.local_player()
 	_shape()
@@ -216,6 +217,7 @@ func _banks() -> void:
 	var moved := 0
 	var left: Array = []
 	var furthest := 0.0
+	var cars_out := 0
 	for k: Vector2i in city.cells:
 		var cell: Dictionary = city.cells[k]
 		if cell["level"]:
@@ -224,15 +226,18 @@ func _banks() -> void:
 		for data in city.MapBuilder.entities(city._on_land(k)):
 			placed += 1
 			var at: Vector3 = data["xform"].origin + o
-			if city.fall_at(at.x, at.z) <= city.STAND_STEEP:
+			var steep: float = city.PARK_STEEP if Mods.defs.get(str(data.get("id", "")), {}).get("kind") == "vehicle" else city.STAND_STEEP     # (a parked car: no steeper than the steepest street; item 306)
+			if city.fall_at(at.x, at.z) <= steep:
 				continue
-			var spot: Vector2 = city.off_the_bank(k, at.x, at.z)
+			var spot: Vector2 = city.off_the_bank(k, at.x, at.z, steep)
 			moved += 1
 			furthest = maxf(furthest, spot.distance_to(Vector2(at.x, at.z)))
-			if city.fall_at(spot.x, spot.y) > city.STAND_STEEP:
+			if city.fall_at(spot.x, spot.y) > steep and steep == city.PARK_STEEP:
+				cars_out += 1         # (core/city.gd _list_things leaves such a car out)
+			elif city.fall_at(spot.x, spot.y) > steep:
 				left.append("%s in %s %s (falls %.2f in 1 m)" % [data.get("id", "?"), cell["block_id"], k, city.fall_at(spot.x, spot.y)])
-	_say(left.is_empty(), "nothing a block places is stood on a bank: of %d things on sloping blocks, %d were drawn on one and are stood on gentler ground nearby (the furthest moved %.1f m); %d could not be%s" % [
-		placed, moved, furthest, left.size(), "" if left.is_empty() else ": " + "; ".join(left.slice(0, 14))])
+	_say(left.is_empty(), "nothing a block places is stood on a bank: of %d things on sloping blocks, %d were drawn on one and are stood on gentler ground nearby (the furthest moved %.1f m); %d parked cars with no gentle ground near are left out; %d could not be%s" % [
+		placed, moved, furthest, cars_out, left.size(), "" if left.is_empty() else ": " + "; ".join(left.slice(0, 14))])
 
 
 ## For each kind of block, the one standing on the steepest ground: wake everything in it
@@ -256,9 +261,30 @@ func _blocks_on_slopes() -> void:
 		me.velocity = Vector3.ZERO
 		city.refresh()
 		await get_tree().create_timer(1.0).timeout
+		# Item 306: the player can die here and come back far off, and then the block is never run at all (at
+		# 8cbe993 base:bungalows "passed" so, its ball and cars unmoved); put them back and say if it fails.
+		for again in 3:
+			if me.global_position.distance_to(Vector3(o.x, me.global_position.y, o.z)) < 30.0:
+				break
+			me.position = city.ground(Vector3(o.x, 30.0, o.z))
+			me.velocity = Vector3.ZERO
+			city.refresh()
+			await get_tree().create_timer(1.0).timeout
+		var away: float = me.global_position.distance_to(Vector3(o.x, me.global_position.y, o.z))
+		if away > 30.0:
+			_say(false, "%s (cell %s): the player could not be kept there (%.0f m off), so it was never run" % [id, k, away])
+			continue
 		var things: Array = []
+		# A car or bus the traffic drives is not a loose thing: since item 291 one a player can see is never
+		# taken away, so the bus service's bus drives on through these blocks (item 306).
+		var driven: Array = []
+		var ambient: Node = Hooks.get_node_or_null("base_ambient")
+		if ambient != null:
+			for c in ambient.cars:
+				if is_instance_valid(c["node"]):
+					driven.append(c["node"])
 		for e in main.entities.get_children():
-			if e is RigidBody3D and city.cell_of(e.position) == k and not e.freeze:
+			if e is RigidBody3D and city.cell_of(e.position) == k and not e.freeze and not driven.has(e):
 				things.append([e, e.position])
 				e.sleeping = false
 		await get_tree().create_timer(4.0).timeout
