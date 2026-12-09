@@ -324,15 +324,24 @@ func _the_streets() -> void:
 	_put_me(middle)
 	await _wait(2.0)
 	Rules.set_value("base:pedestrians", 14)
-	var filled: float = await _until(func(): return get_tree().get_nodes_in_group("npcs").size() >= 12, 25.0)
+	# Only the pavement's own walkers are counted, not everybody in the group "npcs": a block's
+	# standing people are in it too (the police station's yard guard at (0, 1), item 303, made
+	# 13 of 12 here and turned this red; item 378).
+	var amb: Node = Hooks.get_node("base_ambient")
+	var on_pavement := func() -> Array:
+		var out: Array = []
+		for w in amb.walkers:
+			if is_instance_valid(w["node"]) and not out.has(w["node"]):
+				out.append(w["node"])
+		return out
+	var filled: float = await _until(func(): return on_pavement.call().size() >= 12, 25.0)
 	await _wait(1.0)
-	var walkers: Array = get_tree().get_nodes_in_group("npcs")
+	var walkers: Array = on_pavement.call()
 	var residents := 0
 	var numbers := {}
 	var belong := 0
 	var strays: Array = []
 	var at_home := 0
-	var amb: Node = Hooks.get_node("base_ambient")
 	for w in amb.walkers:
 		var body: Node3D = w["node"]
 		if not is_instance_valid(body):

@@ -63431,6 +63431,32 @@ rule left to steps 3 to 6, and "R1 (spawn on a pavement) is yours to mend in the
 
 **Backlog.** Item 384 stays queued with the start done. The centre is next, once walaby has judged the start.
 
+## Iteration 541 (2026-12-09 17:20): `folk` was red because it counted the police station's yard guard as a walker (item 378)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep had `folk` red from Windows 210 (38fc5a3). Windows 210 did not cause it. Iteration 527
+(item 303, c636550, which falls in the same range `36d993f..38fc5a3`) put a guard in the police station's yard at
+(0, 1). The guard is an `officer` in the group `npcs`. `folk`'s pavement part (`tools/folk.gd`, `_the_streets`)
+counted everybody in that group, so it found 13 people where the pavement had drawn 12, and its check "nobody is
+there twice" (people counted against bodies) came out 12 against 13. I found the guard by printing the group's members
+that were not the pavement's walkers: `officer npc.gd at (0, 1)`. Now the part counts only the ambient walkers
+(`base_ambient.walkers`), both while it waits for the pavement to fill and when it counts. The game is unchanged. A
+tool changed, so the version stays at 0.540.
+
+**Check changed.** The check is **looser by one body only**: block-placed people are no longer counted. Its
+conditions (filled in under 25 s, at least 90% residents, nobody drawn twice, every resident from their block or the
+next one) are the same as before.
+
+**Verified.** `folk` red twice at HEAD before the change (13 people, 12 residents), the same as the sweep. `folk`
+PASS after it. Load check PASS (389 `DUMP`, exit 0). The two red runs before the change are the proof that this line
+can still fail: it fails as soon as anyone other than a pavement walker is counted.
+
+**Not verified.** I did not rerun the rest of the sweep's reds at 38fc5a3 (`blockscene`, `ahead`, `arrive` among
+them). They are other items. The yard guard may also be what turned `blockscene` red, but I did not look.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
