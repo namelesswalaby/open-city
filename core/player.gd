@@ -616,7 +616,7 @@ func _physics_process(delta: float) -> void:
 		body_mesh.position.y = lerpf(0.9, 0.15 if figure else 0.35, tip)
 	# In water the body lies forward, on every machine, from the stance.
 	var swim_look: Dictionary = Movement.conf()["swim"]
-	var lying: float = float(swim_look["tilt"]) if (stance == "swim" or stance == "dive") and not dead else 0.0
+	var lying: float = float(swim_look["tilt"]) if (stance == "swim" or stance == "dive" or downed_now()) and not dead else 0.0
 	# Crouched (or bent double by a landing) the body is lower, on every machine, from the stance.
 	var low_look: Dictionary = Movement.conf()["crouch"]
 	var down: float = 1.0 if (stance == "crouch" or stance == "land") and not dead else 0.0
@@ -890,6 +890,7 @@ func _physics_process(delta: float) -> void:
 	_working = running and dir != Vector3.ZERO and is_on_floor()
 	if figure:
 		speed *= figure.speed_factor()      # a lost leg slows you down
+	speed *= _body_pace(speed)
 	if depth > 0.3:                         # wading: slower the deeper it gets
 		speed *= lerpf(1.0, float(swim["wade"]), clampf((depth - 0.3) / maxf(0.1, float(swim["deep"]) - 0.3), 0.0, 1.0))
 	velocity.x = dir.x * speed + _knock.x + _ride_v.x
@@ -1185,6 +1186,7 @@ func _swim_step(delta: float, swim: Dictionary, depth: float) -> void:
 	var speed := float(swim["fast"] if fast else swim["speed"]) * float(Rules.get_value("base:player_speed", 1.0))
 	if figure:
 		speed *= figure.speed_factor()
+	speed *= _body_pace(speed)
 	_swim_v = _swim_v.move_toward(Vector2(dir.x, dir.z) * speed, delta * 9.0)
 	velocity.x = _swim_v.x + _knock.x
 	velocity.z = _swim_v.y + _knock.z
@@ -2021,6 +2023,23 @@ func _bed_draw(delta: float) -> void:
 	var xf: Transform3D = stand.interpolate_with(_bed_xf, e)
 	xf.origin += Vector3.UP * 0.35 * sin(e * PI)        # (up over the bed's edge, not through it)
 	body_mesh.global_transform = xf
+
+
+## Health by body part and being downed (item 319; core/body_health.gd): the share of their pace a
+## hurt leg, pain and blood loss leave them, and downed a crawl at most. Every machine, from what the
+## host shares, so a guest's own body is predicted the same.
+func _body_pace(speed: float) -> float:
+	if _main == null or _main.get("combat") == null:
+		return 1.0
+	var f: float = _main.combat.move_cap_of(peer_id)
+	if downed_now() and speed > 0.0:
+		f = minf(f, float(_main.combat.BodyHealth.part("downed").get("crawl", 0.35)) / speed)
+	return f
+
+
+## Is this player down from pain just now (item 319)? Every machine.
+func downed_now() -> bool:
+	return _main != null and _main.get("combat") != null and _main.combat.is_downed(peer_id)
 
 
 ## Is this body drawn lying (on this machine)? For the checks: its up within 30 degrees of level.

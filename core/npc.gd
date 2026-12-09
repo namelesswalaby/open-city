@@ -161,6 +161,16 @@ const People := preload("res://core/people.gd")
 const Weather := preload("res://core/weather.gd")
 const Umbrella := preload("res://core/umbrella.gd")
 const Mood := preload("res://core/mood.gd")
+const BodyHealth := preload("res://core/body_health.gd")
+
+# --- Health by body part, pain and being downed (item 319; core/body_health.gd; people/body.json) ---
+var body: Dictionary = BodyHealth.fresh()   # host: pain, wound bleeding, blood lost, downed
+var downed := false              # on the ground from pain, alive, unable to fight. Set by the host, shared with everyone.
+var downs := 0                   # host: times gone down (for the checks)
+var helped := 0                  # host: times helped up (for the checks)
+var _helping: Node3D = null      # host: the downed friend they are going to help up
+var _help_t := 0.0
+var _crawl_from := Vector3.ZERO
 
 # Mood and bad days (item 318; core/mood.gd; mods/base/people/moods.json). Host only, but for
 # `breaking` and `pose`, which are shared so that a guest sees the same break.
@@ -228,8 +238,30 @@ func wants_umbrella(r: Dictionary) -> bool:
 ## Their walking pace now: times the weather's hurry in hard rain.
 func walk_pace() -> float:
 	if minds_rain and float(weather().get("rain", 0.0)) >= float(_in_rain.get("hurry_from", 0.5)):
-		return walk_speed * float(Weather.files().get("states", {}).get("hurry", 1.0))
-	return walk_speed
+		return walk_speed * float(Weather.files().get("states", {}).get("hurry", 1.0)) * move_cap()
+	return walk_speed * move_cap()
+
+
+func run_pace() -> float:
+	return run_speed * move_cap()
+
+
+## The share of their pace their legs, pain and blood leave them (core/body_health.gd). Host.
+func move_cap() -> float:
+	if _wear.is_empty() and float(body["pain"]) <= 0.0 and float(body["lost"]) <= 0.0:
+		return 1.0
+	return BodyHealth.move_cap(figure.def if figure else {}, _wear, body, shock_line())
+
+
+## The share of their hands their arms, pain and blood leave them: their aim spreads by one over it.
+func hand_cap() -> float:
+	if _wear.is_empty() and float(body["pain"]) <= 0.0 and float(body["lost"]) <= 0.0:
+		return 1.0
+	return BodyHealth.hand_cap(figure.def if figure else {}, _wear, body, shock_line())
+
+
+func shock_line() -> float:
+	return BodyHealth.shock_line(nerve, temper)
 
 ## The metro's L8: someone standing in a train's car (core/trains.gd makes them) is kept in the
 ## car's own space, as a player is (core/aboard.gd): `aboard` names the car, `aboard_at` is their
@@ -423,7 +455,7 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"] + ([] if breaks_unshared else [".:breaking", ".:pose"])
+	return [".:manner", ".:lost", ".:limp"] + ([] if BodyHealth.unshared else [".:downed"]) + [ ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"] + ([] if breaks_unshared else [".:breaking", ".:pose"])
 
 
 func can_pick_up() -> bool:
@@ -471,7 +503,7 @@ func _ride(delta: float) -> bool:
 			var box := Aboard.inside_of(car)
 			var away: Vector3 = car.global_transform.affine_inverse() * _danger
 			var dir := 1.0 if aboard_at.z >= away.z else -1.0
-			var z := clampf(aboard_at.z + dir * run_speed * delta, box.position.z + 0.5, box.end.z - 0.5)
+			var z := clampf(aboard_at.z + dir * run_pace() * delta, box.position.z + 0.5, box.end.z - 0.5)
 			for o in get_parent().get_children():       # (item 204: they stop short of anyone in their way, a body's width off)
 				if o != self and o.get("aboard") == aboard and absf(float(o.aboard_at.x) - aboard_at.x) < 0.7:
 					var oz := float(o.aboard_at.z)
@@ -537,7 +569,7 @@ func _chase_aboard(car: Node3D, delta: float) -> bool:
 		step_off()
 		return true
 	var basis := car.global_basis
-	_fight(delta, basis * _chase_v, run_speed)
+	_fight(delta, basis * _chase_v, run_pace())
 	var lv := basis.inverse() * Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 	linear_velocity = Vector3.ZERO           # (a frozen body: what the fight asked for is taken here, never pushed into a player)
 	angular_velocity = Vector3.ZERO
@@ -813,6 +845,10 @@ func _physics_process(delta: float) -> void:
 		health -= losing * float(Rules.get_value("base:bleeding", 1.0)) * delta
 		if health <= 0.0:
 			_die(_bled_by)
+	if not dead and multiplayer.is_server() and (downed or float(body["pain"]) > 0.0 or float(body["bleed"]) > 0.0):
+		health -= BodyHealth.step(body, delta)      # pain fades, wounds bleed and clot (item 319)
+		if health <= 0.0:
+			_die(_bled_by)
 	if _ride(delta):
 		return
 	if multiplayer.is_server():
@@ -829,6 +865,12 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server() or holder != 0 or freeze or dead:
 		return
 	var flat := Vector3(linear_velocity.x, 0, linear_velocity.z)
+
+	if downed:
+		_downed_step(delta)
+		return
+	if _helping != null and _help_step(delta, flat):
+		return
 
 	if knocked > 0.0:
 		knocked -= delta
@@ -855,7 +897,7 @@ func _physics_process(delta: float) -> void:
 			Hooks.emit("crowd_called", {"entity": self, "by": _call_about, "at": _watch_at})
 
 	# Moving much faster than our own pace means something hit or threw us.
-	var pace := run_speed if scared > 0.0 or angry > 0.0 else walk_pace()
+	var pace := run_pace() if scared > 0.0 or angry > 0.0 else walk_pace()
 	if _up_grace > 0.0:
 		# Just up off a seat: a body pressed against them for a moment (a player taking the seat they
 		# left) is pushed off, not taken for a blow (item 188: it knocked them flying).
@@ -1610,9 +1652,14 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			Mood.regard_by(self, by, "hurt")
 	if by_hand and by != 0 and multiplayer.is_server() and not crowd_blind:
 		_crowd_alarm(by)
+	var shocked := false
+	if multiplayer.is_server() and health > 0.0 and not fatal and combat_now != null:
+		shocked = BodyHealth.on_hurt(body, amount, BodyHealth.kind_of(info, combat_now.weapons), shock_line())
 	if health <= 0.0 or fatal:
 		_die(by)
-	elif by != 0:
+	elif shocked:
+		_go_down(by)
+	elif by != 0 and not downed:
 		_provoked(by, info)
 
 
@@ -2169,7 +2216,7 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 		return
 	_next_strike = now + strike_every * randf_range(0.8, 1.3)
 	shots += 1
-	var hits: int = get_tree().current_scene.combat.shoot(with, from + way * 0.4, aim, 0, [get_rid()], aim_spread, aim_damage)
+	var hits: int = get_tree().current_scene.combat.shoot(with, from + way * 0.4, aim, 0, [get_rid()], aim_spread / hand_cap(), aim_damage)
 	Hooks.emit("npc_fired", {"entity": self, "at": foe, "hits": hits})
 
 
@@ -2201,9 +2248,99 @@ func _topple() -> void:
 		angular_velocity += Vector3(cos(way), 0, sin(way)) * 3.5
 
 
+## Past their shock line (item 319): down on the ground, alive, out of the fight. Someone who was
+## fighting a player may die outright ("dies_outright"); anyone else calls a friend over. Host.
+func _go_down(by: int) -> void:
+	var fighting := angry > 0.0 or rogue
+	BodyHealth.go_down(body)
+	downed = true
+	downs += 1
+	_calm()
+	scared = 0.0
+	if breaking != "":
+		end_break()
+	_upright(false)
+	knocked = maxf(knocked, 1.0)
+	_crawl_from = global_position - global_basis.z      # (crawls on the way they faced, away from what floored them)
+	Hooks.emit("npc_downed", {"entity": self, "by": by})
+	if fighting and by != 0 and randf() < float(BodyHealth.part("downed").get("dies_outright", 0.0)):
+		_die(by)
+		return
+	_call_helper()
+
+
+## Lying downed: crawling for a while, bleeding, coming round once the pain is low enough. Host.
+func _downed_step(delta: float) -> void:
+	knocked = maxf(knocked, 0.5)
+	var d := BodyHealth.part("downed")
+	if float(body["down_for"]) < float(d.get("crawl_secs", 5.0)) and holder == 0 and not legless:
+		var way := global_position - _crawl_from
+		way.y = 0.0
+		if way.length() > 0.01:
+			way = way.normalized() * float(d.get("crawl", 0.35))
+			linear_velocity = Vector3(way.x, linear_velocity.y, way.z)
+	if BodyHealth.comes_round(body):
+		BodyHealth.wake(body)
+		downed = false
+		knocked = 0.5                   # (up through the ordinary way of getting up)
+
+
+## Helped up by a friend, a medic or a player (item 319): wounds bound, pain eased. Host.
+func help_up(_by: Node = null) -> bool:
+	if not downed or dead:
+		return false
+	health = maxf(health, BodyHealth.help_up(body))
+	cut_left = 0.0
+	downed = false
+	helped += 1
+	knocked = 0.3
+	Hooks.emit("npc_helped_up", {"entity": self, "by": _by})
+	return true
+
+
+## Send the nearest friend on their feet to help: one of their party, or for an officer the nearest
+## other officer (their partner kneels by them). Host.
+func _call_helper() -> void:
+	var within := float(BodyHealth.part("downed").get("friend_within", 25.0))
+	var officer := has_meta("police_unit") or str(def_id).contains("officer")
+	var best: Node3D = null
+	var best_d := within * within
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if o == self or o.dead or o.downed or o.knocked > 0.0 or o.angry > 0.0 or o.holder != 0 or o.aboard != "" or o._helping != null:
+			continue
+		var friend: bool = (party != "" and o.party == party) or (officer and (o.has_meta("police_unit") or str(o.def_id).contains("officer")))
+		var dd: float = o.global_position.distance_squared_to(global_position)
+		if friend and dd < best_d:
+			best_d = dd
+			best = o
+	if best != null:
+		best._helping = self
+		best._help_t = 0.0
+
+
+## Going to a downed friend, kneeling by them, and helping them up. False when not helping. Host.
+func _help_step(delta: float, flat: Vector3) -> bool:
+	var t := _helping
+	if t == null or not is_instance_valid(t) or t.dead or not t.downed or scared > 0.0 or angry > 0.0:
+		_helping = null
+		if pose == "kneel":
+			pose = ""
+		return false
+	if not _go_to(t.global_position, float(BodyHealth.part("downed").get("help_reach", 1.7)) * 0.8, run_pace(), flat, delta):
+		return true
+	pose = "kneel"
+	_help_t += delta
+	if _help_t >= float(BodyHealth.part("downed").get("help_secs", 2.0)):
+		t.help_up(self)
+		_helping = null
+		pose = ""
+	return true
+
+
 func _die(by: int) -> void:
 	if dead:
 		return
+	downed = false
 	dead = true
 	health = 0.0
 	_topple()
@@ -2278,7 +2415,7 @@ func _break_step(delta: float, flat: Vector3) -> bool:
 			linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
 			_stuck = 0.0
 		"wander", "run_off":
-			var pace := run_speed if breaking == "run_off" else walk_pace()
+			var pace := run_pace() if breaking == "run_off" else walk_pace()
 			_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
 			if _stuck > 0.6:
 				_brk_dir = _brk_dir.rotated(Vector3.UP, PI * 0.5)
@@ -2351,7 +2488,7 @@ func _brawl_step(delta: float, flat: Vector3) -> bool:
 		_stun -= delta
 		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
 		return true
-	if not _go_to(t.global_position, 1.3, run_speed, flat, delta):
+	if not _go_to(t.global_position, 1.3, run_pace(), flat, delta):
 		return true
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < _next_strike or absf(t.global_position.y - global_position.y) > 2.0:

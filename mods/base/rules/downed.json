@@ -1,0 +1,1 @@
+{ "name": "Downed", "type": "bool", "default": true, "help": "Too much pain puts a player on the ground before it kills them: they crawl, cannot fight, bleed, and another player standing by them helps them up. Off: a player stays on their feet until their health runs out. (People in the street are downed either way.) The host's choice holds for everyone." }

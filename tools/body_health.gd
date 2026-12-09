@@ -1,0 +1,263 @@
+extends Node
+## Development tool: health by body part, pain, shock and being downed (item 319; core/body_health.gd,
+## core/npc.gd _go_down and help_up, core/combat.gd _body_step; mods/base/people/body.json).
+##     -- --host --bodyhealth [--port=N]
+## On a floor of its own high over the map:
+##   1. two people take the same pistol harm, one in the thigh, one in the chest: the leg-shot one's
+##      pace must be well under the other's, and over a second of running they must cover less ground.
+##   2. two take the same harm, one in the forearm, one in the chest: the arm-shot one's hands are
+##      worse, so their aim spreads wider.
+##   3. three pistol rounds to the chest put a person down (pain past their shock line) who does not
+##      die of them: downed, alive, lying, out of any fight; left alone they bleed out.
+##   4. the same to one with a friend of their party near: the friend comes over, kneels, and helps
+##      them up before they bleed out; they are up and alive after.
+## Breaks: --bodyhealth-break=whole (a hurt part works as a whole one) and --bodyhealth-break=numb
+## (no pain: nobody goes down) must FAIL. Ends with BODYHEALTH: PASS or FAIL.
+##     -- --host --bodyhealth=guest   with   -- --join=127.0.0.1 --bodyhealth=guest   beside it
+## The host lowers the shock line and shoots the guest's player down; the guest must see itself
+## downed (its trigger refused, its pace a crawl), and a downed person in the street. The host
+## stands off for three seconds (still down), then by the guest: the guest is helped up. The host
+## ends BODYHEALTH: PASS or FAIL, the guest BODYHEALTH guest: PASS or FAIL.
+## --bodyhealth-break=unshared (downed not sent to guests) must FAIL.
+
+const FLOOR := 340.0
+const KIND := "base:pedestrian"
+const BodyHealth := preload("res://core/body_health.gd")
+const People := preload("res://core/people.gd")
+
+var main: Node
+var me: Node3D
+var failed := 0
+
+
+func run(m: Node, mode: String = "") -> void:
+	main = m
+	for rule in ["base:traffic", "base:pedestrians", "base:police"]:
+		Rules.set_value(rule, 0)
+	Rules.set_value("base:bleeding", 1.0)
+	Rules.set_value("base:damage", 1.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	if mode == "guest":
+		Net.no_capture = true
+		if multiplayer.is_server():
+			await _host_of_guest()
+		else:
+			await _guest()
+		return
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	_stage()
+	me.global_position = Vector3(0, FLOOR + 1.0, 40)
+	me.velocity = Vector3.ZERO
+	await _wait(0.5)
+
+	# 1. a leg shot slows
+	var leg: Node3D = await _someone(Vector3(-6, 0, 0), {})
+	var chest: Node3D = await _someone(Vector3(6, 0, 0), {})
+	_shoot(leg, "thigh_l", 30.0)
+	_shoot(chest, "torso", 30.0)
+	await _wait(0.2)
+	var lp: float = leg.run_pace()
+	var cp: float = chest.run_pace()
+	_say(lp < cp * 0.8, "a leg shot slows: run pace %.2f m/s against %.2f for the same harm to the chest" % [lp, cp])
+	var waited := 0.0
+	while waited < 10.0 and (leg.knocked > 0.0 or chest.knocked > 0.0):      # (a round floors them: up first)
+		await _wait(0.25)
+		waited += 0.25
+	await _wait(0.5)
+	var from_l: Vector3 = leg.global_position
+	var from_c: Vector3 = chest.global_position
+	for p in [leg, chest]:
+		p.scared = 2.0
+		p._danger = p.global_position + Vector3(0, 0, 10)
+		p._haven = null
+	await _wait(1.2)
+	var dl := Vector2(leg.global_position.x - from_l.x, leg.global_position.z - from_l.z).length()
+	var dc := Vector2(chest.global_position.x - from_c.x, chest.global_position.z - from_c.z).length()
+	_say(dl < dc * 0.85 and dc > 1.0, "...and they cover less ground running: %.2f m against %.2f in 1.2 s" % [dl, dc])
+	await _clear([leg, chest])
+
+	# 2. an arm shot widens the spread
+	var arm: Node3D = await _someone(Vector3(-6, 0, 0), {})
+	var body2: Node3D = await _someone(Vector3(6, 0, 0), {})
+	_shoot(arm, "forearm_r", 20.0)
+	_shoot(body2, "torso", 20.0)
+	await _wait(0.2)
+	var sa: float = arm.aim_spread / arm.hand_cap()
+	var sb: float = body2.aim_spread / body2.hand_cap()
+	_say(sa > sb * 1.4, "an arm shot widens their spread: %.1f degrees against %.1f for the same harm to the chest" % [sa, sb])
+	await _clear([arm, body2])
+
+	# 3. enough pain downs a person who does not die; alone, they bleed out
+	var alone: Node3D = await _someone(Vector3(-6, 0, 0), {"nerve": 0.5, "temper": 0.5})
+	for i in 3:
+		_shoot(alone, "torso", 25.0)
+		await _wait(0.1)
+	await _wait(0.5)
+	_say(alone.downed and not alone.dead and alone.health > 0.0 and alone.limp and alone.angry <= 0.0,
+		"three rounds to the chest: downed %s, dead %s, health %.0f, lying %s (pain %.0f, line %.0f)" % [alone.downed, alone.dead, alone.health, alone.limp, float(alone.body["pain"]), alone.shock_line()])
+	var t := 0.0
+	while t < 30.0 and is_instance_valid(alone) and not alone.dead and alone.downed:
+		await _wait(0.5)
+		t += 0.5
+	_say(is_instance_valid(alone) and alone.dead, "left alone, the downed person bleeds out (%.1f s; dead %s)" % [t, is_instance_valid(alone) and alone.dead])
+
+	# 4. a friend helps a downed person up before they bleed out
+	var hurt: Node3D = await _someone(Vector3(6, 0, 0), {"nerve": 0.5, "temper": 0.5, "party": "bh_pair"})
+	var friend: Node3D = await _someone(Vector3(14, 0, 6), {"party": "bh_pair"})
+	for i in 3:
+		_shoot(hurt, "torso", 25.0)
+		await _wait(0.1)
+	await _wait(0.3)
+	_say(hurt.downed and friend._helping == hurt, "a downed person with a friend near: downed %s, the friend coming %s" % [hurt.downed, friend._helping == hurt])
+	var knelt := false
+	t = 0.0
+	while t < 20.0 and is_instance_valid(hurt) and not hurt.dead and hurt.downed:
+		knelt = knelt or friend.pose == "kneel"
+		await _wait(0.1)
+		t += 0.1
+	await _wait(1.5)
+	_say(is_instance_valid(hurt) and not hurt.dead and not hurt.downed and hurt.helped == 1 and knelt,
+		"the friend knelt (%s) and helped them up after %.1f s: alive %s, health %.0f, helped %d" % [knelt, t, is_instance_valid(hurt) and not hurt.dead, hurt.health if is_instance_valid(hurt) else 0.0, hurt.helped if is_instance_valid(hurt) else 0])
+	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	await _wait(0.5)
+	main.quit_quietly()
+
+
+func _shoot(who: Node3D, part: String, amount: float) -> void:
+	var at: Vector3 = who.figure.parts[part].global_position
+	main.combat.damage(who, amount, 0, {"weapon": "base:pistol", "at": at, "dir": Vector3.FORWARD})
+
+
+func _someone(at: Vector3, more: Dictionary) -> Node3D:
+	var where := Vector3(at.x, FLOOR + 0.95, at.z)
+	var data := {"id": KIND, "xform": Transform3D(Basis(), where), "path": [where], "transient": true, "armed": false, "fighter": false}
+	data.merge(more, true)
+	var who: Node3D = main.spawn_entity(data)
+	await _wait(0.3)
+	who.health = 100.0
+	return who
+
+
+func _clear(list: Array) -> void:
+	for p in list:
+		if is_instance_valid(p):
+			p.queue_free()
+	await _wait(0.2)
+
+
+func _stage() -> void:
+	var stage := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(300, 1, 300)
+	shape.shape = box
+	stage.add_child(shape)
+	main.add_child(stage)
+	stage.global_position = Vector3(0, FLOOR - 0.5, 0)
+
+
+func _say(ok: bool, what: String) -> void:
+	print("BODYHEALTH %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+# --- =guest -------------------------------------------------------------------------------------
+
+func _host_of_guest() -> void:
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	var waited := 0.0
+	var guest: Node3D = null
+	while guest == null and waited < 60.0:
+		await _wait(0.5)
+		waited += 0.5
+		for p in main.players.get_children():
+			if p != me and p.get("peer_id") != null and int(p.peer_id) != 1:
+				guest = p
+	_say(guest != null, "a guest joined (%.0f s)" % waited)
+	if guest == null:
+		print("BODYHEALTH: FAIL")
+		main.quit_quietly()
+		return
+	await _wait(3.0)
+	_stage()
+	var gid := int(guest.peer_id)
+	me.global_position = Vector3(10, FLOOR + 1.0, 20)
+	guest.teleport.rpc_id(gid, Vector3(0, FLOOR + 1.0, 20))
+	await _wait(3.0)
+	# A person downed in the street, for the guest to see.
+	var lying: Node3D = await _someone(Vector3(-5, 0, 14), {})
+	lying.health = 1000.0
+	for i in 3:
+		_shoot(lying, "torso", 25.0)
+		await _wait(0.1)
+	BodyHealth.conf()
+	People.body["pain"] = (People.body["pain"] as Dictionary).duplicate()
+	People.body["pain"]["shock"] = 50.0             # (a player's line, lowered: two rounds put them down)
+	main.combat.heal(gid)
+	await _wait(0.5)
+	for i in 2:
+		main.combat.damage(guest, 25.0, 0, {"weapon": "base:pistol", "at": guest.figure.parts["torso"].global_position if guest.figure else guest.global_position + Vector3.UP * 0.5,"dir": Vector3.FORWARD})
+		await _wait(0.1)
+	_say(bool(main.combat.bodies.get(gid, {}).get("downed", false)) and not main.combat.is_dead(gid), "the guest's player is down and alive on the host (health %.0f)" % main.combat.health_of(gid))
+	await _wait(3.0)
+	_say(main.combat.is_downed(gid) and main.combat.helps == 0, "stood off 10 m for three seconds: still down, nobody helped")
+	me.global_position = guest.global_position + Vector3(1.0, 0.3, 0.0)
+	waited = 0.0
+	while waited < 6.0 and main.combat.is_downed(gid):
+		await _wait(0.25)
+		waited += 0.25
+		me.global_position = guest.global_position + Vector3(1.0, 0.3, 0.0)
+	_say(not main.combat.is_downed(gid) and main.combat.helps == 1 and not main.combat.is_dead(gid), "by the guest, the host helped them up in %.2f s (health %.0f)" % [waited, main.combat.health_of(gid)])
+	await _wait(4.0)
+	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	await _wait(1.0)
+	main.quit_quietly()
+
+
+## The guest's half: see itself downed and helped up, and a downed person in the street.
+func _guest() -> void:
+	var waited := 0.0
+	while (main.local_player() == null or not main.in_game) and waited < 60.0:
+		await _wait(0.5)
+		waited += 0.5
+	me = main.local_player()
+	if me == null:
+		get_tree().quit()
+		return
+	_stage()
+	var own := multiplayer.get_unique_id()
+	var saw_down := false
+	var refused := false
+	var crawl := 1.0
+	var saw_npc := false
+	var up_after := false
+	var t := 0.0
+	while t < 90.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		for n in get_tree().get_nodes_in_group("npcs"):
+			if n.get("downed") == true:
+				saw_npc = true
+		if main.combat.is_downed(own):
+			if not saw_down:
+				saw_down = true
+				refused = main.combat.pull_trigger("base:pistol", me.global_position + Vector3(0, 1, -10)) == ""
+				crawl = me._body_pace(4.0) * 4.0
+		elif saw_down:
+			up_after = true
+			break
+		await _wait(0.1)
+		t += 0.1
+	await _wait(0.5)
+	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and up_after
+	print("BODYHEALTH guest: saw itself down %s, its trigger refused %s, its pace %.2f m/s, a downed person seen %s, helped up %s" % [saw_down, refused, crawl, saw_npc, up_after])
+	print("BODYHEALTH guest: %s" % ("PASS" if ok else "FAIL"))
+	await _wait(3.0)
+	get_tree().quit()

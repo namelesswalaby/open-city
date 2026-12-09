@@ -162,6 +162,10 @@ var lost: Dictionary = {}          # peer id -> [part names cut off]. Shared wit
 var _dead: Dictionary = {}         # peer id -> the soonest time they may come back
 var _asked: Dictionary = {}        # peer id -> true: dead, and has clicked to come back (base:respawn_on_click)
 var _wear: Dictionary = {}         # peer id -> {part: damage taken}
+const BodyHealth := preload("res://core/body_health.gd")
+var bodies: Dictionary = {}        # host: peer id -> pain, wound bleeding, blood lost, downed (core/body_health.gd, item 319)
+var _caps_sent: Dictionary = {}    # host: the last "body" shared (peer -> [pace share, hands share, downed])
+var helps := 0                     # host: players helped up by another (for the checks)
 var _bleed: Dictionary = {}        # peer id -> health lost per second
 var _bled_by: Dictionary = {}      # peer id -> who to blame if they bleed out
 var _bleed_wait := 0.0
@@ -375,6 +379,7 @@ func lost_of(peer: int) -> Array:
 
 func _whole_again(peer: int) -> void:
 	_wear.erase(peer)
+	bodies.erase(peer)
 	_bleed.erase(peer)
 	_cuts.erase(peer)
 	if lost.has(peer):
@@ -440,6 +445,9 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 			_bled_by[peer] = by
 		if r["fatal"]:
 			amount = float(health[peer])
+	# Pain by the wound's kind; past their shock line, and with the rule on, a player goes down.
+	var shocked := BodyHealth.on_hurt(bodies.get_or_add(peer, BodyHealth.fresh()), amount, BodyHealth.kind_of(info, weapons), BodyHealth.shock_line(0.5, 0.5)) \
+			and float(health[peer]) - amount > 0.0 and bool(Rules.get_value("base:downed", true))
 	# What the hurt player is told. Everything in one tick goes as one message (a shotgun
 	# blast is a dozen hurts at once), from the middle of where it all came from.
 	var took := minf(amount, float(health[peer]))
@@ -460,7 +468,11 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 		force_combat(peer, float(Movement.conf()["hands"].get("hit", 20.0)), "hit")      # a blow or a shot from anybody: combat
 	# Bleeding is not a fresh attack: nobody is blamed for each drop, only for the death.
 	Hooks.emit("player_hurt", {"id": peer, "by": 0 if info.has("bleeding") else by, "amount": amount, "health": health[peer]})
+	if shocked and float(health[peer]) > 0.0:
+		BodyHealth.go_down(bodies[peer])
+		Hooks.emit("player_downed", {"id": peer, "by": by})
 	if float(health[peer]) <= 0.0:
+		bodies.erase(peer)
 		_dead[peer] = _now() + float(Rules.get_value("base:respawn_time", 3.0))
 		_asked.erase(peer)
 		_bleed.erase(peer)
@@ -768,6 +780,7 @@ func _physics_process(delta: float) -> void:
 			elif rate > 0.0 and not _dead.has(peer):
 				_hurt_player(peer, float(_cuts[peer][0]) * rate * 0.5, int(_cuts[peer][2]), {"bleeding": true})
 		_regenerate(0.5)
+		_body_step(0.5)
 	for peer in _dead.keys():
 		if _now() < float(_dead[peer]) or (waits_for_click() and not _asked.has(peer)):
 			continue
@@ -868,9 +881,82 @@ func _regenerate(step: float) -> void:
 		_share()
 
 
+## Host, every half second (item 319): each player's pain fades and wounds bleed; a downed one
+## bleeds more, comes round once the pain is low, or is helped up by another player who stands by
+## them ("help_reach", "help_secs"). What a guest needs (their pace and hands, downed) is shared.
+func _body_step(step: float) -> void:
+	var d := BodyHealth.part("downed")
+	for peer in bodies.keys():
+		var s: Dictionary = bodies[peer]
+		if _dead.has(peer) or not health.has(peer):
+			continue
+		if not bool(Rules.get_value("base:downed", true)) and bool(s["downed"]):
+			BodyHealth.wake(s)
+		var loss := BodyHealth.step(s, step)
+		if loss > 0.0:
+			_hurt_player(peer, loss, int(_bled_by.get(peer, 0)), {"bleeding": true})
+		if _dead.has(peer) or not bodies.has(peer) or not bool(s["downed"]):
+			continue
+		var me: Node3D = main.players.get_node_or_null(str(peer))
+		var by_them := 0
+		for other in main.players.get_children():
+			var o := int(str(other.name)) if str(other.name).is_valid_int() else 0
+			if o == peer or o == 0 or _dead.has(o) or bool((bodies.get(o, {}) as Dictionary).get("downed", false)) or other.get("in_car") == true or me == null:
+				continue
+			if (other as Node3D).global_position.distance_to(me.global_position) <= float(d.get("help_reach", 1.7)):
+				by_them = o
+				break
+		s["help"] = float(s["help"]) + step if by_them != 0 else 0.0
+		if by_them != 0 and float(s["help"]) >= float(d.get("help_secs", 2.0)):
+			health[peer] = maxf(float(health[peer]), BodyHealth.help_up(s))
+			helps += 1
+			Hooks.emit("player_helped_up", {"id": peer, "by": by_them})
+		elif BodyHealth.comes_round(s):
+			BodyHealth.wake(s)
+	_share()
+
+
+## A hurt arm, pain or blood loss widens a player's spread (item 319): the weapon's own spread, plus
+## one degree, over the share of their hands left. The same on host and guest (shared caps).
+func _hand_spread(def: Dictionary, peer: int) -> float:
+	var cap := hand_cap_of(peer)
+	return 0.0 if cap >= 0.999 else (float(def.get("spread", 0.0)) + 1.0) * (1.0 / maxf(cap, 0.1) - 1.0)
+
+
+## Is this player down (item 319)? Every machine, from what the host shares.
+func is_downed(peer: int) -> bool:
+	var b = Net.shared.get("body", {})
+	return b is Dictionary and b.get(peer) is Array and bool(b[peer][2])
+
+
+## The share of their pace (0 to 1) this player's legs, pain and blood leave them. Every machine.
+func move_cap_of(peer: int) -> float:
+	var b = Net.shared.get("body", {})
+	return float(b[peer][0]) if b is Dictionary and b.get(peer) is Array else 1.0
+
+
+## The share of their hands left: a player's shot spreads by one over it. Every machine.
+func hand_cap_of(peer: int) -> float:
+	var b = Net.shared.get("body", {})
+	return float(b[peer][1]) if b is Dictionary and b.get(peer) is Array else 1.0
+
+
 func _share() -> void:
 	if not multiplayer.is_server():
 		return
+	var caps: Dictionary = {}
+	for peer in bodies:
+		var bp: Node = main.players.get_node_or_null(str(peer)) if main != null else null
+		var fig_def: Dictionary = bp.figure.def if bp != null and bp.figure else {}
+		var s: Dictionary = bodies[peer]
+		var line := BodyHealth.shock_line(0.5, 0.5)
+		var row := [snappedf(BodyHealth.move_cap(fig_def, _wear.get(peer, {}), s, line), 0.05), snappedf(BodyHealth.hand_cap(fig_def, _wear.get(peer, {}), s, line), 0.05), bool(s["downed"])]
+		if row != [1.0, 1.0, false]:
+			caps[peer] = row
+	BodyHealth.conf()
+	if caps != _caps_sent and not BodyHealth.unshared:
+		_caps_sent = caps.duplicate(true)
+		Net.share("body", caps)
 	var out: Dictionary = {}
 	for peer in health:
 		out[peer] = int(ceil(float(health[peer])))
@@ -888,6 +974,8 @@ func _share() -> void:
 ## the name of the move made, as this machine worked it out ("" for a gun).
 func pull_trigger(weapon_id: String, aim: Vector3, lying: bool = false) -> String:
 	var own := multiplayer.get_unique_id()
+	if is_downed(own):
+		return ""                            # down: no fighting (item 319)
 	var own_player: Node = main.local_player()
 	if own_player != null and not own_player.armed():
 		own_player.set_hands(true)           # a trigger pulled with free hands draws first (the host is told before the shot)
@@ -1006,7 +1094,7 @@ func _fire_here(weapon_id: String, aim: Vector3, number: int, move: String = "")
 	if str(def.get("kind", "hitscan")) == "launcher":
 		ends.append(from + _launch_way(def, from, aim))       # (the shell is made where the shot is shown)
 	else:
-		for d: Vector3 in _spray(def, from, aim, -float(def.get("spread", 0.0)) * (1.0 - p.steadiness()), number):
+		for d: Vector3 in _spray(def, from, aim, (-float(def.get("spread", 0.0)) * (1.0 - p.steadiness()) + _hand_spread(def, multiplayer.get_unique_id())), number):
 			var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
 			q.exclude = [p.get_rid()]
 			var hit: Dictionary = space.intersect_ray(q)
@@ -1067,7 +1155,7 @@ func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
 	if def.is_empty() or not bool(Rules.get_value("base:weapons", true)):
 		return false
 	var p: Node3D = main.players.get_node_or_null(str(peer))
-	if p == null or p.in_car or _dead.has(peer):
+	if p == null or p.in_car or _dead.has(peer) or is_downed(peer):
 		return false
 	if p.figure and not p.figure.can_hold():       # nothing to hold it with
 		return false
@@ -1082,7 +1170,7 @@ func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
 	var wait: float = float(move_of(def, move).get("wait", 0.0))
 	_next_shot[peer] = now + 0.85 * (wait if wait > 0.0 else 1.0 / maxf(0.1, float(def.get("rate", 2.0))))
 	# Crouched, the shot leaves lower and the spread is tighter (the guest's own picture of it does the same).
-	shoot(weapon_id, p.global_position + Vector3.UP * p.shot_height(), aim, peer, [p.get_rid()], -float(def.get("spread", 0.0)) * (1.0 - p.steadiness()), 1.0, number, move)
+	shoot(weapon_id, p.global_position + Vector3.UP * p.shot_height(), aim, peer, [p.get_rid()], (-float(def.get("spread", 0.0)) * (1.0 - p.steadiness()) + _hand_spread(def, peer)), 1.0, number, move)
 	return true
 
 

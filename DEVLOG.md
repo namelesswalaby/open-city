@@ -58509,6 +58509,96 @@ walaby, 2026-12-08, of the project's Discord invite: "maybe we can get it on som
 
 **Backlog**: the rest of item 330's frames (above), then the pictures.
 
+## Iteration 506 (2026-12-08 23:59): health by body part: a hurt leg slows and a hurt arm spoils aim, wounds by kind, pain, and being downed (on the ground, alive, crawling, bleeding, helped up by a friend or another player) (item 319)
+
+*Written by Claudia, on the Mac (Bea).*
+
+walaby, 2026-12-08: "how about the health system, we can learn from it", of the colony sim whose moods
+item 318 studied. What we took from it is ideas only: each part of the body has its own health and a
+hurt part works less well, wounds come in kinds, pain dulls a person and past a line knocks them down,
+and downed is a state of its own. Nothing of theirs is in it; the numbers are ours, in data.
+
+### What changed
+
+- **`core/body_health.gd`** (new) and **`mods/base/people/body.json`** (new; its `about` says how a mod
+  folds in, and the module's header says what every number does). Health is still one pool, and the
+  figure already counted the harm each part took (`wear`); on top of that:
+  - **A hurt part works less well, in proportion.** A part's worn share is its harm over its `health`
+    in the figure file (or `part_health` here for the torso and hips, which never come off). The
+    worst-worn leg takes up to 0.65 off the pace, the worst-worn arm up to 0.75 off the hands. A part
+    at zero is cut off, as before (our severed limbs).
+  - **Wounds by kind**: bullet, cut, blunt, burn, blast, plain, worked out from the hurt's details
+    and the weapon's `kind` (a weapon's file may name its own with `wound_kind`). Each gives pain and
+    bleeding per point of harm and a chance to scar (counted, not yet drawn). A cut's bleeding is
+    0 here because a cutting weapon already says how its cut bleeds (`bleeds`). Wound bleeding clots
+    while the person is up; blood lost adds up and, past a quarter of it, weakens them.
+  - **Pain** fades 3 a second. Past 20 it dulls pace and hands, up to 0.45 at the shock line. **The
+    shock line** is 75, plus 30 for full nerve (minus for none), plus 10 for a hot temper likewise.
+- **Downed** (`core/npc.gd` `_go_down`, `_downed_step`, `help_up`, `_call_helper`, `_help_step`): past
+  the line and still alive, a person goes down: lying, out of any fight or break, crawling 0.35 m/s for
+  5 s away from what floored them, bleeding 1.2 a second on top of their wounds, which do not clot
+  while they lie. **A friend comes**: the nearest of their party within 25 m, or for an officer the
+  nearest other officer (the partner), walks over, kneels (`pose` "kneel", shared), and in 2 s helps
+  them up: wounds bound, pain eased to 35, health raised to 25 at least. Left alone they come round
+  once their pain (fading 0.8 a second while down) is under 30, if they have not bled out first.
+  Someone who was fighting a player dies outright with a chance of 0.15 as they go down. A downed
+  person can be picked up and carried as anyone lying could. `downed` is shared with guests.
+- **People's pace and aim follow** (`move_cap`, `hand_cap`): their walk and run (every `run_speed`
+  that moved them is now `run_pace()`), and their gun's spread is divided by their hands' share.
+- **Players, under a rule** (`mods/base/rules/downed.json`, on): `core/combat.gd` keeps each player's
+  pain, wounds and blood (`bodies`); past the line (nerve and temper 0.5) and alive they go down,
+  cannot fire (refused on the host, and on a guest before it shows a shot), are drawn lying forward
+  and crawl; another player standing within 1.7 m of them for 2 s helps them up (in multiplayer, a
+  use for the second player); otherwise they come round or bleed out. A hurt leg, pain and blood loss
+  slow a player and a hurt arm widens their spread; their share of pace and hands and their downed
+  state are shared (`Net.shared["body"]`), so a guest predicts its own body the same. A full heal or a
+  death clears it all.
+- **`tools/body_health.gd`**, two checks in `tools/sweep.json`: `body_health` (made faults `whole`, a
+  hurt part works as a whole one; `numb`, no pain) and `body_health_guest` (made fault `unshared`).
+
+### Verified
+
+- **The load check**: 389 `DUMP` lines, exit 0 (`LOAD: PASS`).
+- **`body_health`: PASS**: the same 30 of pistol harm to a thigh and to a chest left run paces of 2.65
+  and 4.04 m/s, and once up again from the round that floored them the leg-shot one ran 3.24 m in
+  1.2 s against 5.26; 20 to a forearm against 20 to the chest gave a spread of 14.0 degrees against
+  7.2; three rounds of 25 to the chest put a person down (pain 93 against a line of 75) alive at
+  health 22, lying, and left alone they bled out in 5.5 s; the same with a friend of their party
+  14 m off: the friend came, knelt, and helped them up after 4.2 s, alive at health 25.
+- **`body_health_guest`: PASS**: the host lowered the shock line to 50 and put two rounds into the
+  guest's chest: down and alive on the host; with the host 10 m off for 3 s, still down and nobody
+  helped; with the host beside them, helped up. The guest saw itself down, its own trigger refused, its
+  pace 0.35 m/s, a downed person in the street, and itself up again.
+- **It can fail**: `--break=body_health` (`whole` and `numb` at once) FAILED all seven lines (paces
+  4.50 against 4.50, spreads 7.0 against 7.0, nobody down); `--break=body_health_guest` FAILED (down on
+  the host, but never seen down there or helped: what is shared is what the help reads).
+- **What the change could have touched**: `fight`, `harm`, `limp`, `temper`, `crowd_fight`, `hurtcost`, `gorebar`, `goreswitch`, `blood` and `arrest` PASS. `fight` FAILED once first: a knife's cut bled twice (its own `bleeds` and the cut wound's bleeding, 19.6 lost where 19.5 was wanted), so a cut's bleed in `body.json` is 0 and it PASSES. **`policeguns` FAILS, and does without this change**: run with `core/` put back as it was, it failed on the same line (G: "the guest's shot with an officer 20 m off: one star", level 0, "no police within 40 m of the shot"), so it is older than item 319 and is left for the sweep to queue.
+
+### Not verified, and what is short against the bar
+
+- **Not built from the item**: carrying a downed person **into a car or to the hospital** (they can be
+  picked up and carried as before, but nothing puts them in a seat or makes a hospital mend them); an
+  **arrest where they lie** (the police script does not know downed; an officer may go on shooting a
+  downed player); a **medic** (no ambulance or medic exists to send); **groaning** (no voice is made for
+  it); the **kneel and the crawl drawn** on a person (the PC's: `pose` "kneel" is shared, and a downed
+  person lies limp and slides, with no crawling animation). A downed player in a car's seat can still
+  drive.
+- Scars are counted but not drawn; a burn kind exists but nothing in the game burns a person yet
+  except lightning.
+- **The cost** was not measured with a crowd: the step runs only for a person with pain, bleeding or
+  downed, a few dictionary reads a frame each; `crowd_cap` was not rerun.
+- No play by hand: the shock line (two pistol rounds to the chest do not down; three do) and the
+  bleed-out times are a first guess for a session of play.
+- **Against the bar**: the PS2-era crime sandbox had one health bar and no downed state; a shot leg
+  never slowed anyone. Past it there. Short of it: its police arrested you on the ground after a beating
+  (a "busted"), and here the police do not yet use a downed player.
+
+### Backlog
+
+- Item 319 is in, its first part. Next: the police arrest a downed player (or person) where they lie;
+  a downed person carried into a car and mended at a hospital; a medic; the kneel, the crawl and a
+  groan (the PC and the sounds); a downed player kept from driving.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

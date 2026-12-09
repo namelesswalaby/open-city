@@ -1,0 +1,34 @@
+{
+  "about": "Health by body part, pain, shock and being downed (item 319; core/body_health.gd says how each number is used). A later mod's \"body\" keys replace these one by one (a whole \"kinds\" entry, a whole \"downed\"). Parts are the figure's own (mods/base/figures/person.json): a part's worn share is the harm it has taken over its \"health\" there, or over \"part_health\" here for a part that never comes off.",
+  "body": {
+    "legs": ["thigh_l", "thigh_r", "shin_l", "shin_r"],
+    "arms": ["upper_arm_l", "upper_arm_r", "forearm_l", "forearm_r"],
+    "part_health": { "torso": 90, "hips": 70 },
+    "leg_loss": 0.65,
+    "arm_loss": 0.75,
+    "kinds": {
+      "bullet": { "pain": 1.25, "bleed": 0.04, "scar": 0.4 },
+      "cut":    { "pain": 1.0,  "bleed": 0.0,  "scar": 0.6 },
+      "blunt":  { "pain": 0.7,  "bleed": 0.0,  "scar": 0.05 },
+      "burn":   { "pain": 1.6,  "bleed": 0.0,  "scar": 0.8 },
+      "blast":  { "pain": 1.3,  "bleed": 0.03, "scar": 0.5 },
+      "plain":  { "pain": 0.6,  "bleed": 0.0,  "scar": 0.0 }
+    },
+    "pain": { "fades": 3.0, "shock": 75, "nerve": 30, "temper": 10, "dull_from": 20, "dulls": 0.45 },
+    "blood": { "clots": 0.2, "whole": 100, "weak_from": 0.25, "weakens": 0.5 },
+    "downed": {
+      "bleed": 1.2,
+      "fades": 0.8,
+      "wake_pain": 30,
+      "least_secs": 6,
+      "crawl": 0.35,
+      "crawl_secs": 5,
+      "help_reach": 1.7,
+      "help_secs": 2.0,
+      "helped_pain": 35,
+      "helped_health": 25,
+      "friend_within": 25,
+      "dies_outright": 0.15
+    }
+  }
+}

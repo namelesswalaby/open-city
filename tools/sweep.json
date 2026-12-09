@@ -86,6 +86,8 @@
     {"name": "crowd_fight", "args": ["--host", "--crowdfight", "--map=base:region"], "pass": "^CROWD: PASS", "secs": 240, "weight": 1, "break": ["--crowd-break=blind", "--crowd-break=nocall"]},
     {"name": "folk", "args": ["--host", "--folk"], "pass": "^FOLK: PASS", "fail": "FOLK FAIL|SCRIPT ERROR|Parse Error", "secs": 360, "weight": 1, "break": ["--rule=base:gore=0"]},
     {"name": "mood", "args": ["--host", "--mood"], "pass": "^MOOD: PASS", "fail": "ERROR|Parse Error", "secs": 180, "weight": 1, "break": ["--mood-break=deaf", "--mood-break=nerve", "--mood-break=loyal"]},
+    {"name": "body_health", "args": ["--host", "--bodyhealth"], "pass": "^BODYHEALTH: PASS", "fail": "ERROR|Parse Error", "secs": 150, "weight": 1, "break": ["--bodyhealth-break=whole", "--bodyhealth-break=numb"]},
+    {"name": "body_health_guest", "args": ["--host", "--bodyhealth=guest"], "guest": ["--bodyhealth=guest"], "guest_pass": "^BODYHEALTH guest: PASS", "pass": "^BODYHEALTH: PASS", "fail": "ERROR|Parse Error", "secs": 150, "weight": 1, "break": ["--bodyhealth-break=unshared"]},
     {"name": "mood_guest", "args": ["--host", "--mood=guest"], "guest": ["--mood=guest"], "guest_pass": "^MOOD guest: PASS", "pass": "^MOOD: PASS", "fail": "ERROR|Parse Error", "secs": 200, "weight": 1, "break": ["--mood-break=unshared"]},
     {"name": "bumps", "args": ["--host", "--bumps"], "pass": "^BUMPS: PASS", "secs": 180, "weight": 1, "break": ["--bumps-break=fall", "--bumps-break=deaf"]},
     {"name": "bumps_guest", "args": ["--host", "--bumps=guest"], "guest": ["--bumps=guest"], "pass": "^BUMPS_GUEST: PASS", "fail": "ERROR|Parse Error", "secs": 180, "weight": 1, "break": ["--bumps-break=fall"]},
