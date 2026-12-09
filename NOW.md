@@ -55,6 +55,8 @@ about to rebuild the map"):
 
 
 
+297. [vera] **Check Iteration 525 (2026-12-09 11: 10): Planes overhead, flown by a pilot that sees what is ahead (item ...** (pushed 11:12, fd1f2fd; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show fd1f2fd`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 298. [vera] **Check Iteration 524 (2026-12-09 10: 32): Small things that make the city feel alive: the siren's second ...** (pushed 10:35, c280ede; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c280ede`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
