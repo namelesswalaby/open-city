@@ -117,6 +117,7 @@ var _land_for := 0.0           # seconds left bent double after a hard landing
 var _duck := 0.0               # how far down the body is now, 0 standing .. 1 crouched (it eases)
 var _eye := 1.6                # how high the camera's pivot sits above the feet now
 var climbs := 0                # how many climbs and vaults this player has finished on this machine (its own)
+var bails_out := 0             # times this player bailed out of a fast vehicle, the use key held (item 297)
 var _stance_shown := ""
 var _climb: Dictionary = {}    # the climb under way: {from, top, target, height, vault, into, t, time}
 var _probe: CapsuleShape3D     # a body a little smaller than our own, for asking whether there is room
@@ -212,6 +213,9 @@ var _next_fire := 0.0
 var _knock := Vector3.ZERO      # being thrown by something (a car); fades out
 var _leave_held := 0.0          # seconds the use key has been held to get out in the air (item 212; 0: not holding)
 var _leave_mark: Control        # the mark that fills meanwhile (_leave_mark_show)
+var _leave_fast := false        # the use key pressed in a ground vehicle going fast (item 297): a tap stops first, held it bails out
+var stop_to_leave := false      # tapped at speed: the brakes are on and we get out once it has slowed (throttle cancels it)
+var _look_v := Vector2.ZERO     # the right stick's turn, a second, after its weight (controls "look" "weight", item 297)
 var _held_for_ground := 0       # steps spent waiting for the ground here to be built (see _physics_process)
 var _restand := -1              # steps since a teleport while ground a block scene builds may still come in over us (_restand_on_ground); -1: none
 var restand_off := false        # the made fault (tools/village_ground.gd, --villageground-norestand): left under such ground, as before item 72
@@ -424,6 +428,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("use"):
 		if vehicle != null and vehicle.leave_hold() > 0.0:
 			_leave_held = maxf(_leave_held, 0.001)      # in the air: held, not tapped, gets out (_leave_step); a press again while held does not start it over
+		elif vehicle != null and _too_fast_to_step_out():
+			_leave_fast = true                          # (item 297) a tap brakes and then gets out; held, a bail at speed (_leave_step)
+			_leave_held = maxf(_leave_held, 0.001)
+		elif stop_to_leave:
+			stop_to_leave = false                       # a second tap while it brakes: changed our mind
 		else:
 			_use()
 	elif InputMap.has_action("ride") and event.is_action_pressed("ride"):
@@ -776,6 +785,11 @@ func _physics_process(delta: float) -> void:
 					pitch = pad_in["pitch"]
 				elif not vehicle.bike.is_empty():      # the wheelie key, or the stick pulled back (core/vehicle.gd _wheelie)
 					pitch = maxf(Input.get_action_strength("wheelie"), pad_in["pitch"])
+			if stop_to_leave:            # tapped use at speed (item 297): the brakes, and out once it has slowed
+				throttle = minf(throttle, 0.0)
+				braking = 1.0
+				if vehicle.has_handbrake():
+					hand = 0.0
 			if auto_drive is Vector3:
 				throttle = auto_drive.x
 				steer = auto_drive.y
@@ -1177,6 +1191,7 @@ func _swim_step(delta: float, swim: Dictionary, depth: float) -> void:
 		if Input.is_action_just_pressed("jump") and not under and try_climb():
 			return
 	var drag := 30.0 if velocity.y < -3.0 else 12.0          # falling in, the water stops you quickly
+	var vy_was := velocity.y
 	if up_down < 0.0:
 		velocity.y = move_toward(velocity.y, -float(swim["dive"]), delta * drag)
 	elif under:
@@ -1189,6 +1204,15 @@ func _swim_step(delta: float, swim: Dictionary, depth: float) -> void:
 	if figure:
 		speed *= figure.speed_factor()
 	speed *= _body_pace(speed)
+	# Forward on the stick goes where the camera looks (item 297): under water up or down with it, and
+	# from the surface, looking down past swim "dive_look", forward dives. The up and down keys still win.
+	var fwd := maxf(0.0, -input.y)
+	if fwd > 0.0 and up_down == 0.0 and (under or -pitch > float(swim["dive_look"])):
+		var want_y := sin(pitch) * speed * fwd
+		if under or want_y < 0.0:
+			velocity.y = move_toward(vy_was, want_y, delta * drag)      # (instead of the float or the drift, not against it)
+			var flat := lerpf(1.0, cos(pitch), fwd / maxf(input.length(), 0.001))
+			dir = Vector3(dir.x * flat, 0.0, dir.z * flat)
 	_swim_v = _swim_v.move_toward(Vector2(dir.x, dir.z) * speed, delta * 9.0)
 	velocity.x = _swim_v.x + _knock.x
 	velocity.z = _swim_v.y + _knock.z
@@ -1713,6 +1737,14 @@ func _pad_step(delta: float) -> void:
 	if open:
 		return
 	var turn := Controls.look_step(delta, Options.pad_look, Options.pad_dead)
+	# A little weight (controls "look" "weight", seconds): the swing builds and settles rather than starting
+	# and stopping dead. The same in every camera mode, since this is the one place the stick turns any view.
+	var weight := float(Controls.look.get("weight", 0.0))
+	if weight > 0.0 and delta > 0.0:
+		_look_v = _look_v.lerp(turn / delta, 1.0 - exp(-delta / weight))
+		if turn == Vector2.ZERO and _look_v.length() < 0.01:
+			_look_v = Vector2.ZERO
+		turn = _look_v * delta
 	if turn == Vector2.ZERO:
 		return
 	if Options.pad_invert:
@@ -1815,8 +1847,37 @@ func _build_in_seat() -> bool:
 ## down, show the mark filling, and get out when it is full. Let go early, or come down to the
 ## ground, and it starts again. True when it has put us out.
 func _leave_step(delta: float) -> bool:
+	if stop_to_leave and _leave_held <= 0.0:
+		var ex: Dictionary = Movement.conf()["exit"]
+		if Controls.driving()["push"] > 0.0 or (auto_drive is Vector3 and auto_drive.x > 0.0):
+			stop_to_leave = false                       # the throttle cancels it: nothing locks you in
+		elif vehicle.linear_velocity.length() <= float(ex["out_below"]):
+			stop_to_leave = false
+			_use()
+			return true
 	if _leave_held <= 0.0:
 		return false
+	if _leave_fast:
+		var ex2: Dictionary = Movement.conf()["exit"]
+		if not (InputMap.has_action("use") and Input.is_action_pressed("use")) or Net.ui_open:
+			_leave_fast = false                         # let go early: a tap, so the car stops first
+			_leave_held = 0.0
+			_leave_mark_show(-1.0)
+			stop_to_leave = true
+			return false
+		_leave_held += delta
+		if _leave_held < float(ex2["bail_hold"]):
+			_leave_mark_show(_leave_held / float(ex2["bail_hold"]))
+			return false
+		_leave_fast = false
+		_leave_held = 0.0
+		_leave_mark_show(-1.0)
+		var carried: Vector3 = vehicle.linear_velocity * float(ex2["bail_keep"])
+		print("PLAYER bails out at %.1f m/s, the use key held %.2f s" % [vehicle.linear_velocity.length(), float(ex2["bail_hold"])])
+		_use()
+		_ride_v = Vector3(carried.x, 0.0, carried.z)    # thrown on with some of the car's speed, lost on the ground
+		bails_out += 1
+		return true
 	var hold: float = vehicle.leave_hold()
 	if Net.ui_open or not (InputMap.has_action("use") and Input.is_action_pressed("use")) or hold <= 0.0:
 		_leave_held = 0.0
@@ -1831,6 +1892,13 @@ func _leave_step(delta: float) -> bool:
 	print("PLAYER gets out in the air, the use key held %.1f s" % hold)
 	_use()
 	return true
+
+
+## A ground vehicle going faster than movement "exit" "stop_above": a tap of use stops it first (item 297).
+func _too_fast_to_step_out() -> bool:
+	if vehicle == null or not vehicle.fly.is_empty() or not is_instance_valid(vehicle):
+		return false
+	return vehicle.linear_velocity.length() > float(Movement.conf()["exit"]["stop_above"])
 
 
 ## The mark that fills while the use key is held in the air; hidden for a share under 0.
@@ -1855,6 +1923,8 @@ func _leave_mark_show(share: float) -> void:
 
 func _use() -> void:
 	_leave_held = 0.0
+	_leave_fast = false
+	stop_to_leave = false
 	if _leave_mark != null:
 		_leave_mark.visible = false
 	if vehicle != null:

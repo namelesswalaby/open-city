@@ -33,7 +33,13 @@ extends RefCounted
 ##         "climb_out": 1.1,                how far above the surface a bank or jetty can be and still be climbed onto
 ##         "tilt": 1.25, "body_at": 1.3,    how far the body lies forward (radians), and how high its chest rides above the feet point
 ##         "splash": "sounds/splash.wav", "splash_gain_db": -6,     heard where someone goes in (a file in the same mod)
+##         "dive_look": 0.35,               forward on the stick goes where the camera looks under water; from the surface, looking down more than this (radians) dives
 ##         "poses": { "swim": "swim", "dive": "dive" } },
+##       "exit": {                          getting out of a ground vehicle that is moving (item 297)
+##         "stop_above": 8.0,               faster than this (m/s), a tap of use brakes first and gets out once it has slowed (the throttle cancels)
+##         "bail_hold": 0.4,                held this long (s) instead, you bail out at speed
+##         "out_below": 1.5,                the speed (m/s) the brakes bring it down to before the tapped exit
+##         "bail_keep": 0.5 },              the share of the vehicle's speed a bailing body is thrown on with
 ##       "crouch": {                        the crouch key (C) on land: down, and up again. Running or the jump key stands you up.
 ##         "speed": 2.0,                    metres a second, crouched
 ##         "height": 1.15,                  how tall the body is to bump into and to hit (standing it is 1.8)
@@ -94,13 +100,14 @@ const DEFAULTS := {
 		"poses": {"climb": "climb", "vault": "vault"}},
 	"swim": {"deep": 1.2, "float": 1.3, "under": 0.3, "speed": 2.4, "fast": 3.8, "rise": 2.2, "dive": 2.0, "drift_up": 0.6,
 		"breath": 30.0, "breath_back": 3.0, "drown": 10.0, "wade": 0.55, "climb_out": 1.1, "tilt": 1.25, "body_at": 1.3,
-		"splash": "sounds/splash.wav", "splash_gain_db": -6.0, "poses": {"swim": "swim", "dive": "dive"}},
+		"splash": "sounds/splash.wav", "splash_gain_db": -6.0, "poses": {"swim": "swim", "dive": "dive"}, "dive_look": 0.35},
 	"crouch": {"speed": 2.0, "height": 1.15, "eye": 1.05, "muzzle": 0.95, "body_at": 0.52, "spread": 0.6, "pose": "crouch"},
 	"fall": {"flail": 6.0, "stagger": 7.5, "stagger_time": 0.45, "safe": 9.5, "dead": 23.0, "harm": 100.0,
 		"thud": "sounds/land.wav", "thud_gain_db": -5.0, "poses": {"fall": "fall"}, "land_pose": "crouch"},
 	"stamina": {"sprint": 14.0, "back": 7.0, "rest": 0.8, "again": 0.25},
 	"guard": {"range": 9.0, "keep": 13.0, "arc": 75.0, "turn": 12.0, "speed": 0.6, "marker": "#ffd866"},
 	"sights": {"zoom": 1.2, "speed": 0.7, "spread": 0.75, "time": 0.2, "shoulder": [0.6, 2.2], "cross": 0.8},
+	"exit": {"stop_above": 8.0, "bail_hold": 0.4, "out_below": 1.5, "bail_keep": 0.5},
 	"aboard": {"carry": "delta", "moment": 0.1, "claim_reach": 3.0, "margin": 1.0, "leave": 0.6, "ground_drag": 20.0},
 	"hands": {"start": "free", "hit": 20.0, "chase": 30.0, "own_wait": 1.5, "fists_up": 0.5}}
 

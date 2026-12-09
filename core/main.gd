@@ -889,6 +889,11 @@ func _ready() -> void:
 			var lessons_tool: Node = load("res://tools/port_lessons.gd").new()
 			add_child(lessons_tool)
 			lessons_tool.run(self)
+		elif arg.begins_with("--controlfeel=") and not arg.begins_with("--controlfeel-break"):      # check: controls that keep their feel, one part a run: hands, camera, exit, water (tools/control_feel.gd; item 297), then quit
+			Net.no_capture = true
+			var feel_tool: Node = load("res://tools/control_feel.gd").new()
+			add_child(feel_tool)
+			feel_tool.run(self)
 		elif arg == "--cinecam":         # check: the cinematic camera while riding never stands in the land or a wall over a whole round of each line, waits for loading, cuts and leaves (tools/cine_cam.gd; core/cine_cam.gd; item 323), then quit
 			var cine_tool: Node = load("res://tools/cine_cam.gd").new()
 			add_child(cine_tool)

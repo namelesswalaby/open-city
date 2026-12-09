@@ -72,13 +72,13 @@ static func allowed() -> bool:
 	return bool(Rules.get_value(RULE, true))
 
 
-## Can this player have the cinematic camera now: aboard something, or a passenger.
+## Can this player have the cinematic camera now: aboard something, or in a vehicle (driver or passenger).
 static func can(p: Node) -> bool:
 	if p == null or not is_instance_valid(p) or bool(p.get("dead")):
 		return false
 	if str(p.get("aboard")) != "":
 		return true
-	return p.get("vehicle") != null and int(p.get("riding")) >= 0
+	return p.get("vehicle") != null      # a passenger, and since item 297 a driver too: one of the vehicle views
 
 
 func start() -> void:

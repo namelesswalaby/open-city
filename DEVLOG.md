@@ -60692,6 +60692,89 @@ above). `cinecam`, `photo`, `helipops` and `helimix` pass after the mends to the
 
 **Backlog**: unchanged, apart from what is above.
 
+## Iteration 523 (2026-12-09 09:58): Controls that keep their feel: a tap stops the car first, forward dives, the camera has weight (item 297)
+
+*Written by Claudia, on the Mac.*
+
+walaby sent the words of three more videos: what a port lost when its controls were cut down for touch
+screens, what a game's makers cut, and how a later one was made. We take the lessons, nothing of theirs.
+Item 297 measured our controls against six of them. Four already held, and their checks are named
+below. Four things were missing and are built: a tap and a hold to get out of a fast car, diving with
+the stick, weight on the camera's swing, and the cinematic camera for the driver. One new tool,
+`tools/control_feel.gd`, has four parts in the sweep. Every verdict was shown to fail when its fault was put back.
+
+**What changed**
+
+- **(4) Getting out of a fast car.** Before this, a tap of use at any speed put you on the road beside a
+  moving car. Now, in a ground vehicle going faster than `exit.stop_above` (8 m/s, in
+  `mods/base/movement/on_foot.json`), **a tap brakes the car and you get out once it is down to
+  `out_below` (1.5 m/s)**. The throttle cancels it, and so does another tap: nothing locks you in.
+  **Held for `bail_hold` (0.4 s), you bail out** at speed and are thrown on with `bail_keep` (half) of the
+  car's speed. The same filling mark as the aircraft's held exit shows meanwhile. Slower than 8 m/s, a
+  tap is out at once, as before. Aircraft keep their own hold (item 212). `core/player.gd` (`_leave_step`,
+  `_too_fast_to_step_out`, `stop_to_leave`, `bails_out`).
+- **(6) In water, forward on the stick goes where the camera looks.** At the surface, looking down
+  more than `swim.dive_look` (0.35 rad) and pushing forward dives. Under water, forward swims up or
+  down with the camera. The jump and crouch keys still win. The fix also found a fault in my first
+  try: the surface's float pulled up as hard as the dive pulled down, so nobody went under. The dive
+  now takes the place of the float rather than fighting it. `core/player.gd` `_swim_step`.
+- **(5) The camera's swing has a little weight.** `look.weight` (0.06 s, in
+  `mods/base/controls/default.json`) smooths the right stick's turn, so it builds up and settles instead
+  of starting and stopping dead. The mouse is untouched. `core/player.gd` `_pad_step`, which is the
+  one place the stick turns any view.
+- **(5) The cinematic camera is one of the driver's views now**, not only a passenger's.
+  `core/cine_cam.gd` `can()`; the view key cycles third person, first person, cinematic.
+- `tools/control_feel.gd` (`-- --host --controlfeel=<part>`), sweep entries `controlfeel_hands`,
+  `controlfeel_camera`, `controlfeel_exit`, `controlfeel_water`. The tool takes several
+  `--controlfeel-break` at once, because check.py hands a check all its breaks in one run.
+
+**Measured** (each verdict and its break):
+
+- hands: jump acts on the press (rising at 4.8 m/s three steps in, the button still down). The trigger
+  held 2 s with bare fists throws 1 punch; three presses throw 3. Break `autopunch` (punching again
+  while held): 3 punches, FAIL. Sprinting into a 1.2 m wall for 2 s climbs nothing, and a jump at the
+  same wall climbs it, so the wall can be climbed. Walking through a crate picks nothing up. The
+  longest climb lasts 1.17 s.
+- camera: a slight push (0.35) turns at 6% of a full push's speed (curve 2.0; a straight line gives
+  24%, the `curve` break, FAIL). Over its first 50 ms a full push turns under 60% of full speed, it
+  reaches 3.29 of 3.20 rad/s, and it turns on for a moment after being let go (the `weight` break
+  failed both). The same push turns on foot 0.312, aiming 0.308, first person 0.311, and free look in a car
+  0.309 rad in 0.4 s. The `cine` break failed its verdict.
+- exit: a tap at 19.1 m/s brakes, and you are out 1.8 s later with the car at 1.2 m/s; the throttle after the tap keeps
+  you driving; held, you bail out in 0.40 s with the car at 18.4 m/s; standing still, a tap is out at once.
+  The `exit` break (`stop_above` 9999) failed three verdicts.
+- water: level, forward swims on the top; looking down, forward dives; looking up under water, forward
+  rises. A fall from 12 m takes the feet 5 m under before they rise (this one held before the item; it is
+  now checked). Breaks `dive` and `plunge` (a fall stopped dead at the surface) failed their verdicts.
+
+**Already there, said with its check rather than rebuilt**
+
+- (1) A trigger's pressure is the throttle by degrees in a car, a motorbike, a tank and the aircraft:
+  `padfeel` ("the right trigger is the car's throttle by how far it is pulled", and a line for each
+  other vehicle).
+- (2) One press, one blow; (3) no climbing unless asked, no picking up by walking past: they held
+  already, and `controlfeel_hands` now guards them.
+- (5) The look curve in data (`look.curve` 2.0), one sensitivity in every mode, and free look from a car
+  and an aircraft (`car_look`): they held already, and `controlfeel_camera` now guards them.
+
+**Verified**: load check 389 `DUMP`, exit 0. The four new checks pass, and every break fails (numbers
+above). Rerun after the changes, all passing: `swim`, `cinecam`, `padfeel`, `portlessons_camera`,
+`takecar`, `padplay`.
+
+**Not verified / not done**
+
+- (1) Pedalling a bicycle, a forklift's forks, a tow hook and a tipper's bed: none of these is in the
+  game. When they come, their lift goes on the right stick by degrees, as the item says.
+- A guest's tap-to-stop is driven by the guest's own controls (the brakes go through `drive()`), but
+  no two-copy run has tried it.
+- Bailing out throws the body on with half the car's speed, but there is no tumble or ragdoll on
+  landing yet; a stance of its own would be a next step.
+- "Every action can be cancelled": checked for the car's stop and the climb's length (the longest is
+  1.17 s). Not every animation in the game is checked.
+- The feel of the camera's weight (0.06 s) on a real pad is walaby's to judge.
+
+**Backlog**: unchanged, apart from what is above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
