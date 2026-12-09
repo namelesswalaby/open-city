@@ -129,6 +129,12 @@ func make(j: Vector2i) -> Dictionary:
 		a["crossings"] = look.get("crossings") is Dictionary
 		arms.append(a)
 	arms.sort_custom(func(p, q): return p["bearing"] < q["bearing"] or (p["bearing"] == q["bearing"] and p["to"] < q["to"]))
+	# CR7 under the gate: a junction the cut does not draw (no way among its arms, a deck, the Circle) is painted by
+	# the squares' shader with square corners, so its record keeps them and the lines a car waits at stay where
+	# they are painted. (A map with no gate wears its looks everywhere, as the design says.)
+	if rounded and _gated() and ways != null and not ways._drawable({"key": j, "arms": arms}):
+		for a: Dictionary in arms:
+			a["radius"] = 0.0
 	var lights: bool = city.signals.has(j) if "signals" in city else false
 	var rec := shape(at, arms)
 	rec["key"] = j
@@ -146,9 +152,9 @@ func make(j: Vector2i) -> Dictionary:
 # middle is in; in one that is off, or in none, its corners are square. A map with no "corners" wears its
 # looks' radii everywhere (a modder's map, and ours when the roll-out is over).
 func _corners_on(at: Vector2) -> bool:
-	var jm = city.map.get("junctions") if "map" in city and city.map is Dictionary else null
-	if not (jm is Dictionary) or not (jm.get("corners") is Array):
+	if not _gated():
 		return true
+	var jm: Dictionary = city.map["junctions"]
 	var cs := float(city.cell_size)
 	var i := int(floor(at.x / cs + 0.5))
 	var k := int(floor(at.y / cs + 0.5))
@@ -156,6 +162,12 @@ func _corners_on(at: Vector2) -> bool:
 		if b is Array and b.size() >= 5 and i >= int(b[0]) and i <= int(b[2]) and k >= int(b[1]) and k <= int(b[3]):
 			return int(b[4]) == 1
 	return false
+
+
+## Whether the map carries the corners gate at all.
+func _gated() -> bool:
+	var jm = city.map.get("junctions") if "map" in city and city.map is Dictionary else null
+	return jm is Dictionary and jm.get("corners") is Array
 
 
 # N3: two arms of one way that carry on (150 degrees or more apart) and have the right of

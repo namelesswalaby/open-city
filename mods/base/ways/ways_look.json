@@ -62,7 +62,7 @@
                    "stop_line": { "width": 0.45, "back": 4.3, "color": "#e8e6df" },
                    "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e8e6df" },
                    "_note": "the junction rule, J5 (DEVLOG, iteration 135): metres outward from the arm's mouth; the streets' own numbers (a crossing 0.7 to 3.3 m out, stripes 0.7 on 0.7 off; the line a lane waits at 4.3 to 4.75 m out, a stop line or a broken give-way line by rank), so both kinds of junction read alike" },
-    "corner_radius": 0,
+    "corner_radius": 6.0,
     "piers": { "every": 30.0, "size": [1.4, 1.4], "across": [-0.6, 0.6], "cap": 0.8, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
@@ -118,7 +118,7 @@
                    "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
                    "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" },
                    "_note": "the shader's: stripes 0.7 on 0.7 off from 0.7 to 3.3 m out of the junction, the waiting line 4.3 to 4.75 m out, broken 0.715 on 0.585 off to give way" },
-    "corner_radius": 0,
+    "corner_radius": 4.5,
     "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [],
     "lamps": []
@@ -137,7 +137,7 @@
                    "color": "#e7e7e7",
                    "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
                    "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
-    "corner_radius": 0,
+    "corner_radius": 4.5,
     "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [],
     "lamps": []
@@ -152,7 +152,7 @@
       { "at": "centre", "width": 0.1, "color": "#d6d2c2", "dash": [3.0, 9.0], "wear": 0.15, "_note": "0.45 was judged in a window (Windows 37): the line read as missing" }
     ],
     "crossings": null,
-    "corner_radius": 0,
+    "corner_radius": 6.0,
     "piers": { "every": 22.0, "size": [1.0, 1.0], "across": [-0.6, 0.6], "cap": 0.6, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [
       { "id": "base:marker_post", "every": 50.0, "joined": false, "where": "edge", "on": "land", "back": 0.6, "sides": "both", "turn": 90 },
@@ -172,7 +172,7 @@
                    "color": "#e7e7e7",
                    "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
                    "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
-    "corner_radius": 0,
+    "corner_radius": 3.0,
     "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [],
     "lamps": []
@@ -189,7 +189,7 @@
                    "color": "#e7e7e7",
                    "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
                    "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
-    "corner_radius": 0,
+    "corner_radius": 3.0,
     "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [],
     "lamps": []

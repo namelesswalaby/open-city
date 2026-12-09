@@ -63147,6 +63147,62 @@ entry is that step and nothing else: **no look wears a radius yet, so nothing on
 
 **Backlog.** Item 384 stays queued: step 2, the corners of the start, comes next.
 
+## Windows 219 (2026-12-09 16:32): The start's corners rounded, in hand, waiting on walaby's eye (item 384, step 2, first section)
+
+*Written by Claude, on the PC.*
+
+Windows 207, Part 4, step 2: corners one section at a time, the start first, "judged before the second is begun". The
+start's box is on and its looks carry CR2's radii. **The start is not marked done**: its section check is red for
+two things this step cannot mend (below), and walaby has not judged the pictures yet.
+
+**What changed**
+
+- `mods/base/ways/ways_look.json`: `corner_radius` of the looks worn in the start: `street_plat` and
+  `main_street_plat` 3.0 (downtown, 1843), `street` and `main_street` 4.5, `avenue` and `country` 6.0. Every other
+  look stays 0. A look's radius counts only in a box that is on, so this changes the start and nothing else.
+- `tools/make_region.py`: `CORNERS_IN_HAND = "start"`; `region.json`'s first box is on (that line only).
+- `core/junctions.gd` (the Mac's file, small): under the gate, a junction the cut does not draw (no way among its arms,
+  a deck, the Circle: `ways._drawable`) keeps square corners in its record. Those are painted by the squares' ground
+  shader with square corners and fixed waiting lines (CR7), so a record with a radius there would move the line a car
+  waits at away from the line painted on the road. A map with no gate is as the design says (its looks everywhere).
+- `tools/make_map.py`: the test map (`city.json`) carries the gate with no box (`"junctions": {"corners": []}`), so
+  `street`'s new 4.5 m reshapes none of its junctions. `city.json` gains that one line. J7 (c) asks for both maps'
+  keys to go when every section is done.
+
+**Where it shows.** In the start, five junctions are drawn by the cut and wear a radius: the avenue's two skewed
+six-arm crossings at (50, -750) and (150, -850) (street to street 4.5 m; street to avenue at 45 degrees held to 2.5 m
+by the 6 tan(a / 2) limit), the two ramp ends at (250, -750) and (250, -850) (street to street 4.5 m, the ramp's
+corners 0), and the east bridge's end at (250, -450). The rest of the start's corners are the shader's, square, as
+CR7 says, until the squares' streets are drawn by the cut (the Mac's to choose how).
+
+**What was verified**
+
+- `ways_look`: PASS, "corners: 19 boxes, on in start". Load check: PASS, 389 `DUMP` lines.
+- `jshape`: the digest changed, as it should (`a7ca31bf2ebb…`, the same on host and guest); 1078 records; R2's reach
+  rule passes with the most 1.3 m past the lanes (it was 0.0 with square corners; the rule allows 4 m). Verdict 8 is red
+  exactly as before the change (3 outline faults, none in the start; R2's 30 not-roundabouts), and so are the stub's 16
+  `SCRIPT ERROR`s.
+- `check_section.py start`: R3 ok (no fault here), B1, S1, D1 (the cottage and the family house) ok. **R1 and R2 FAIL**:
+  R1 is `check_ways.py`'s "the spawn is on a pavement" (square [3, -6]), which no radius can touch; R2 is the
+  roundabout rule at the two six-arm avenue crossings, which steps 3 to 6 answer (Part 2) after the Mac's record.
+- Pictures from the air, 42 m up, before and after, of (150, -850), (50, -750) and (250, -750), judged here (in the
+  scratchpad, not committed): the street-to-street corners now curve and the pavement follows them; the ramp's
+  corners stay square, as the design wants for a slip; the wedges between the avenue and the streets are as big as
+  before, as CR1 said they would be (a radius does not prune a wedge; the roundabout does).
+
+**Not verified / short of the bar**
+
+- **Against the bar**, the start's crossings are still not what the item asks for: the avenue's two six-arm crossings
+  keep their wedges and crossings 17.6 m out until they are roundabouts (steps 3 and 4).
+- The traffic was not watched turning a rounded corner, nor the people walking round one: only the records and the
+  pictures.
+- CR6 says a section's corners are done when `check_section.py` passes with its box on; in the start that cannot
+  happen before its roundabouts. Asked under "Back to Claudia" with a default.
+- Not seen from street height, nor by walaby.
+
+**Backlog.** Item 384 stays queued with the start in hand. The next section (the centre) waits for walaby's word on
+the start, as step 2 says.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

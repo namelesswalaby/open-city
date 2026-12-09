@@ -777,7 +777,7 @@ def lands_within():
 # _corners_on). A section is on when its "done" holds CORNERS_ITEM, and one more may be: CORNERS_IN_HAND, the
 # section a session is rounding now. When every section is done the key goes (tools/check_ways_look.py, J7 (c)).
 CORNERS_ITEM = "384"
-CORNERS_IN_HAND = ""
+CORNERS_IN_HAND = "start"
 
 
 def corners_gate():

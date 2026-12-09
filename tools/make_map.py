@@ -471,6 +471,10 @@ lines = ["{",
          '  "street_mix": { "fill": 0.5 },',
          '  "roadside": [ { "id": "base:telegraph_pole", "every": 33.3333, "reach": 50, "back": 0.7, "turn": 90, "sides": ["west", "north"], "wired": true } ],',
          '  "traffic_lights": { "green": 12, "amber": 3, "gap": 1.5 },',
+         # item 384: the corner radii's gate with no box, so every corner of the test map stays square while the
+         # looks' radii are rolled out on the new map a section at a time (core/junctions.gd, _corners_on; J7 (c)
+         # in tools/check_ways_look.py asks for the key to go when the roll-out is over)
+         '  "junctions": { "corners": [] },',
          '  "legend": {']
 lines += ['    %s: %s%s' % (json.dumps(k), json.dumps(v), "," if n < len(LEGEND) - 1 else "") for n, (k, v) in enumerate(LEGEND.items())]
 lines += ['  },', '  "grid": {', '    "origin": [%d, %d],' % (FIRST_X, FIRST_Z), '    "rows": [']

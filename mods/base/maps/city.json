@@ -9,6 +9,7 @@
   "street_mix": { "fill": 0.5 },
   "roadside": [ { "id": "base:telegraph_pole", "every": 33.3333, "reach": 50, "back": 0.7, "turn": 90, "sides": ["west", "north"], "wired": true } ],
   "traffic_lights": { "green": 12, "amber": 3, "gap": 1.5 },
+  "junctions": { "corners": [] },
   "legend": {
     "~": "base:shore",
     "T": "base:terrace",
