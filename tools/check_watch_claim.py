@@ -36,6 +36,7 @@ NOW = ("# Who\n\n## In hand\n- Mac · item 5, something else · core/ · since 2
 FAKE = r"""#!/bin/sh
 P="$2"
 printf '%s\n' "$P" > "$OC_TEST_OUT/prompt.$$"
+[ -n "$OC_TEST_NOTHING" ] && { printf '%s\n' '{"type":"result","is_error":false,"result":"the PC mended it already\nNOTHING TO DO: item 7","num_turns":2,"total_cost_usd":0.01,"usage":{}}'; exit 0; }
 case "$P" in *"A job that fails"*) echo '{"type":"result","is_error":true,"result":"broke"}'; exit 1 ;; esac
 git fetch -q origin && git show origin/main:NOW.md | grep -q '^- Mac 2 · item 7:' && echo yes > "$OC_TEST_OUT/claimed_before"
 git checkout -q --detach origin/main
@@ -73,11 +74,109 @@ def run(root, args, env, timeout=150):
         return "(timed out)"
 
 
+def seed_claim(tmp, name, watch, item, work=None):
+    """A private origin whose NOW.md already holds a watcher-made claim of item `item` for Mac 2 (as a
+    restarted watcher finds it), and, with `work`, a commit naming the item pushed after the claim from
+    another clone (so the watcher's fetch has something to bring)."""
+    os.makedirs(os.path.join(tmp, name))
+    root = repo(os.path.join(tmp, name), watch)
+    p = os.path.join(root, "NOW.md")
+    t = open(p, encoding="utf-8").read().replace(
+        "## In hand\n", "## In hand\n- Mac 2 · item %d: a job · the files its item names · since 2026-12-08 20:00\n" % item)
+    open(p, "w", encoding="utf-8").write(t)
+    git(root, "commit", "-qam", "NOW: Mac 2 takes item %d" % item), git(root, "push", "-q", "origin", "HEAD:main")
+    if work:
+        other = os.path.join(tmp, name, "other")
+        git(tmp, "clone", "-q", os.path.join(tmp, name, "origin.git"), other)
+        git(other, "config", "user.email", "o@test"), git(other, "config", "user.name", "o")
+        open(os.path.join(other, "work.txt"), "w").write("w\n")
+        git(other, "add", "work.txt"), git(other, "commit", "-qm", work), git(other, "push", "-q", "origin", "HEAD:main")
+    return root
+
+
+def stale_cases(tmp, watch, env, out, check):
+    """Item 333: the watcher never idles under a claim that is really finished."""
+    import threading
+    said = ""
+    env = dict(env, OC_FETCH_RETRY_WAIT="1")
+    q7 = '7. [bea] (alongside) **A job for the second slot** (walaby: "two")'
+
+    # (a) the work is on origin but the claim was left (322's way); the first fetch meets a held ref lock
+    root = seed_claim(tmp, "a", watch, 7, "Iteration 9 (test): the work (item 7)")
+    lock = os.path.join(root, ".git", "refs", "remotes", "origin", "main.lock")
+    open(lock, "w").close()
+    threading.Timer(2.5, lambda: os.path.exists(lock) and os.remove(lock)).start()
+    n0 = len(os.listdir(out))
+    s = run(root, ["--once"], env)
+    said += s
+    git(root, "fetch", "-q", "origin")
+    log = git(root, "log", "--format=%s", "origin/main").stdout
+    final = git(root, "show", "origin/main:NOW.md").stdout
+    check("(d) a fetch that meets a held ref lock is tried again, not left for the next cycle",
+          "fetch failed, will try again" not in s and "NOW: Mac 2 finished item 7" in log)
+    check("(a) a claim whose work is on origin is finished: item and claim out",
+          "NOW: Mac 2 finished item 7 (the watcher takes out its claim and item)" in log
+          and "- Mac 2 · item 7" not in final and q7 not in final.split("## Back to Claudia")[0])
+    check("(a) ... with a line under Back to Claudia, and no session started",
+          "item 7 was finished but its claim was still in hand" in final and len(os.listdir(out)) == n0)
+
+    # (b) the session finds nothing to do and says the fixed phrase on its last line; it commits nothing
+    os.makedirs(os.path.join(tmp, "b"))
+    root = repo(os.path.join(tmp, "b"), watch)
+    s = run(root, ["--once"], dict(env, OC_TEST_NOTHING="1"))
+    said += s
+    prompt = "".join(open(os.path.join(out, f)).read() for f in os.listdir(out) if f.startswith("prompt."))
+    git(root, "fetch", "-q", "origin")
+    log = git(root, "log", "--format=%s", "origin/main").stdout
+    final = git(root, "show", "origin/main:NOW.md").stdout
+    check("(b) the prompt gives the fixed phrase 'NOTHING TO DO: item 7'", "'NOTHING TO DO: item 7'" in prompt)
+    check("(b) a session that says 'NOTHING TO DO: item 7' has its item and claim taken out",
+          "NOW: Mac 2 finished item 7" in log and "- Mac 2 · item 7" not in final
+          and q7 not in final.split("## Back to Claudia")[0] and "nothing to do, said the session" in final)
+
+    # (c) a watcher-made claim with no session of this watcher on it (292's way, after a restart): released
+    root = seed_claim(tmp, "c", watch, 8)
+    os.makedirs(os.path.join(root, ".test"), exist_ok=True)
+    open(os.path.join(root, ".test", "watch_mac2.mine"), "w").write("1 8\n")   # an earlier watcher's claim
+    s = run(root, ["--once"], dict(env, OC_TEST_NOSTART="1"))
+    said += s
+    git(root, "fetch", "-q", "origin")
+    log = git(root, "log", "--format=%s", "origin/main").stdout
+    final = git(root, "show", "origin/main:NOW.md").stdout
+    check("(c) a claim no session of this watcher is on is released, its line left on the queue",
+          "item 8 failed; its claim out" in log and "- Mac 2 · item 8" not in final
+          and "8. [bea] (alongside) **A job that fails**" in final)
+    check("(c) ... with a line under Back to Claudia", "item 8 was claimed in hand with no session of this watcher on it" in final)
+
+    # a claim written by hand (no 'NOW: Mac 2 takes item N' commit) is left alone
+    os.makedirs(os.path.join(tmp, "h"))
+    root = repo(os.path.join(tmp, "h"), watch)
+    p = os.path.join(root, "NOW.md")
+    t = open(p, encoding="utf-8").read()
+    open(p, "w", encoding="utf-8").write(t.replace("## In hand\n", "## In hand\n- Mac 2 · item 8: by hand · since 2026-12-08 20:00\n"))
+    git(root, "commit", "-qam", "NOW: Claudia takes 8 by hand"), git(root, "push", "-q", "origin", "HEAD:main")
+    s = run(root, ["--once"], env)
+    said += s
+    git(root, "fetch", "-q", "origin")
+    check("a claim written by hand is left in hand", "- Mac 2 · item 8: by hand" in git(root, "show", "origin/main:NOW.md").stdout)
+    return said
+
+
 def main(argv):
     watch = os.path.join(HERE, "watch.sh")
     if "--watch" in argv:
         watch = os.path.abspath(argv[argv.index("--watch") + 1])
     bad = []
+    if "--break=stale" in argv:   # item 333 undone in a copy: no stale_claim, no fetch retry, no NOTHING TO DO
+        text = open(watch, encoding="utf-8").read()
+        for a, b in (("stale_claim && return 0; ", ""), ("&& return 0\n    printf '%s\\n' \"$err\"", "&& return 0; return 1\n    printf '%s\\n' \"$err\""),
+                     ('NOTHING=1 ;; esac', 'NOTHING=0 ;; esac')):
+            if a not in text:
+                print("WATCHCLAIM: FAIL (--break=stale: the watcher no longer has %r)" % a[:40])
+                return 1
+            text = text.replace(a, b)
+        watch = os.path.join(tempfile.mkdtemp(), "watch.sh")
+        open(watch, "w", encoding="utf-8").write(text)
 
     def check(name, ok):
         print("  %s %s" % ("ok  " if ok else "FAIL", name))
@@ -146,9 +245,10 @@ def main(argv):
         check("... and took the claim out for the retry, leaving its line on the queue",
               "item 8 failed; its claim out for the retry" in log2 and "- Mac 2 · item 8" not in final2
               and "8. [bea] (alongside) **A job that fails**" in final2)
-        if bad:
-            print("  the watcher said:\n    " + "\n    ".join((said + said2).splitlines()[-25:]))
         subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
+        said3 = stale_cases(tmp, watch, env, out, check)
+        if bad:
+            print("  the watcher said:\n    " + "\n    ".join((said + said2 + said3).splitlines()[-40:]))
     print("WATCHCLAIM: " + ("FAIL (%d): %s" % (len(bad), "; ".join(bad)) if bad else "PASS"))
     return 1 if bad else 0
 

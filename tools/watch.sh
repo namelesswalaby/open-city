@@ -72,6 +72,7 @@ mkdir -p .test
 # quotes the watchers' logs into STATUS.md, which is published: no machine's folder in it).
 LOGSHOW=".test/watch_$MACHINE$SFX.log"
 STATE="$ROOTDIR/.test/watch_$MACHINE$SFX.state"; LOG="$ROOTDIR/$LOGSHOW"; LOCK="$ROOTDIR/.test/watch_$MACHINE$SFX.lock"
+MINE="$ROOTDIR/.test/watch_$MACHINE$SFX.mine"   # item 333: "pid item" for each claim this watcher process made
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
 LAST=""
 idle() { [ "$1" = "$LAST" ] || { LAST="$1"; log "$1"; }; }   # the same idle line is said once, not every tick
@@ -80,6 +81,22 @@ find_claude() {
   if [ -n "$OC_CLAUDE" ]; then echo "$OC_CLAUDE"; return; fi
   command -v claude && return
   find "$HOME/Library/Application Support/Claude/claude-code" -type f -name claude -perm -u+x 2>/dev/null | sort | tail -1
+}
+
+# Item 333 (d): the slots' checkouts share one repository, so two fetches at once collide on
+# refs/remotes/origin/main.lock ("cannot lock ref"); such a fetch is tried again after a few seconds
+# (2026-12-08: slot 2's finished item 322 kept its claim because the fetch after its session failed so).
+fetch_main() {
+  local t err
+  for t in 1 2 3 4 5; do
+    err=$(git fetch -q origin main 2>&1) && return 0
+    printf '%s\n' "$err" >> "$LOG"
+    case "$err" in
+      *"cannot lock ref"*|*"unable to update local ref"*|*".lock'"*) sleep "${OC_FETCH_RETRY_WAIT:-4}" ;;
+      *) return 1 ;;
+    esac
+  done
+  return 1
 }
 
 nowtext() { if [ -n "$FIXTURE" ]; then cat "$FIXTURE"; else git show origin/main:NOW.md 2>/dev/null; fi; }
@@ -203,11 +220,12 @@ run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2
 # its note for Claudia goes on the last line of its final message, which the watcher posts.
 compose() {
   local beside="" intro tail="" notenow=""
+  LBL=${TEXT%%.*}; case "$LBL" in ''|*[!0-9]*) LBL="pool $LBL" ;; *) LBL="item $LBL" ;; esac   # item 333: 'item 7', 'pool P83'
   PORT=$((24601 + 10 * (SLOT - 1)))   # slot 2: 24611, slot 3: 24621, slot 4: 24631 ...
   [ "$SLOT" != 1 ] && beside=" You are the second slot: another of the team is working at the same time in the main folder. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=$PORT (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
   # the watcher flags her report by this line alone (2026-12-06: a brief-only instruction was not kept)
   [ "$ROLE" = verifier ] && tail=" The FIRST line of your final message, alone on its line and unformatted, must be exactly 'VERDICT: PASS' when the change holds, or 'VERDICT: FAIL: <what>' when a test it should pass fails (a failure already known and owned by another item is said in the report, not a FAIL of this change). Keep the report under 500 words: a long one is cut off at the end (2026-12-06: two were, mid-word)."
-  notenow=" Do not open, read or edit NOW.md (it is about 55k tokens, and what you need from it is here): the watcher takes the item and its claim out of NOW.md once your work is pushed. A note for Claudia (a question, what is left, a finding for another item) goes alone on the last line of your final message: the watcher posts it under 'Back to Claudia'."
+  notenow=" Do not open, read or edit NOW.md (it is about 55k tokens, and what you need from it is here): the watcher takes the item and its claim out of NOW.md once your work is pushed. A note for Claudia (a question, what is left, a finding for another item) goes alone on the last line of your final message: the watcher posts it under 'Back to Claudia'. If you find the item needs nothing done (already done, or mended by the other machine), commit nothing, say why in a line, and end your final message with exactly 'NOTHING TO DO: $LBL' alone on its last line: the watcher then takes the item and its claim out."
   if [ "$KIND" = pool ]; then
     intro="You are $WHO, started by tools/watch.sh because your own queue had nothing for you and the pool had a line. The watcher has already claimed it for you (its In hand line: '$POOLCLAIM'); take no other pool or queue item.$notenow $BRIEF Pull first, then do that item only (CLAUDE.md, 'One dispatcher'), commit it and push."
   elif [ "$WCLAIM" = 1 ]; then
@@ -237,9 +255,49 @@ clear_incoming() {
   return 0
 }
 
+# Item 333: a claim of this slot in hand while the watcher has no session running is finished or released,
+# never idled under (2026-12-08: slot 1 sat two hours on item 292 after a restart; slot 2 on item 322, whose
+# work was pushed but whose finish met a failed fetch). Only an item claim the watcher made ("NOW: <slot>
+# takes item N", by pool.py qclaim) is touched; a claim written by hand is left. Then:
+#   (a) a commit on origin since the claim, not a NOW:/STATUS: one, names "item N": finished (qfinish);
+#   (c) else, when this watcher process did not make the claim (none of its own sessions is on it; the
+#       watcher's pid survives its restarts, so .test/watch_<m><slot>.mine says which are its own):
+#       released (qunclaim), its line left on the queue for a fresh start, unless it failed twice.
+# A claim this watcher made and left (no work pushed, the turn cap, two failures) stays, for a human.
+# Both post one line under "Back to Claudia". Returns 1 when it did nothing.
+stale_claim() {
+  local n csha done ql act out qid
+  n=$(printf '%s\n' "$TEXT" | sed -nE "s/^- $CLAIM · item ([0-9]+):.*/\1/p")
+  [ -n "$n" ] || return 1
+  csha=$(git log -1 --format=%H -E --grep="^NOW: $CLAIM takes item $n\$" origin/main 2>/dev/null)
+  [ -n "$csha" ] || return 1
+  done=$(git log --format=%s "$csha..origin/main" 2>/dev/null | grep -vE '^(NOW|STATUS):' | grep -m1 -E "[Ii]tem $n([^0-9]|$)")
+  if [ -n "$done" ]; then act=qfinish
+  elif ! grep -qx "$$ $n" "$MINE" 2>/dev/null; then act=qunclaim
+  else return 1; fi
+  ql=$(nowtext | python3 "$ROOTDIR/tools/pool.py" qline --machine "$MACHINE" --slot "$SLOT" --item "$n" -)
+  [ -n "$ql" ] || ql="$n. (no longer queued)"
+  if [ "$DRY" = 1 ]; then
+    log "WATCH: DRY: would $act item $n, a claim in hand with no session of this watcher on it"; return 0
+  fi
+  mkwt || { idle "WATCH: could not make a checkout to settle the claim on item $n; will try again"; return 0; }
+  out=$( { cd "$WORKDIR" && printf '%s\n' "$ql" | python3 "$ROOTDIR/tools/pool.py" "$act" --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
+  rmwt; printf '%s\n' "$out" >> "$LOG"; out=$(printf '%s\n' "$out" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
+  if [ "$act" = qfinish ]; then
+    log "WATCH: queue: item $n's work is on origin ($done): $out"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $n was finished but its claim was still in hand (its work is on origin: $(printf %s "${done:0:90}" | sed 's/\[ask/(ask/g')); $out"
+  else
+    qid=$(printf %s "$ql" | shasum | cut -c1-12)
+    [ "$(awk -v id="$qid" '$1==id{print $2}' ".test/watch_$MACHINE.tries" 2>/dev/null | tail -1)" -ge 2 ] 2>/dev/null || rm -f "$STATE"
+    log "WATCH: queue: item $n was claimed with no session of this watcher on it: $out"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $n was claimed in hand with no session of this watcher on it (the watcher restarted, or its session was lost) and no work naming it on origin since the claim; $out, so the slot takes it afresh"
+  fi
+  return 0
+}
+
 step() {
   C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
-  [ -n "$FIXTURE" ] || git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
+  [ -n "$FIXTURE" ] || fetch_main || { log "WATCH: fetch failed, will try again"; return 0; }
   NEWEST=$(git rev-parse -q origin/main:tools/watch.sh 2>/dev/null)
   if [ -n "$NEWEST" ] && [ "$NEWEST" != "$SELF_HASH" ] && [ "$DRY" = 0 ]; then
     [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { clear_incoming; git merge --ff-only -q origin/main >>"$LOG" 2>&1; }
@@ -279,7 +337,7 @@ step() {
   fi
 
   case "$KIND" in
-    busy)  idle "WATCH: idle: $CLAIM has a claim in hand: ${TEXT}"; return 0 ;;
+    busy)  stale_claim && return 0; idle "WATCH: idle: $CLAIM has a claim in hand: ${TEXT}"; return 0 ;;
     empty|none) idle "WATCH: idle: $TEXT"; return 0 ;;
   esac
   ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
@@ -323,7 +381,7 @@ step() {
     TEXT=$(printf '%s\n' "$PO" | sed -n 's/^POOL: took //p'); POOLCLAIM=$(printf '%s\n' "$PO" | sed -n 's/^POOL: claim //p')
     ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
     log "WATCH: pool: $CLAIM took ${TEXT:0:110}"
-    git fetch -q origin main 2>>"$LOG"
+    fetch_main
   fi
   QCLAIM=""
   if [ "$KIND" = work ] && [ "$WCLAIM" = 1 ]; then   # item 194: the claim is the watcher's commit, not the session's
@@ -336,14 +394,15 @@ step() {
     fi
     TEXT=$(printf '%s\n' "$QO" | sed -n 's/^QUEUE: took //p'); QCLAIM=$(printf '%s\n' "$QO" | sed -n 's/^QUEUE: claim //p')
     ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
+    echo "$$ ${TEXT%%.*}" >> "$MINE"   # item 333: this watcher's own claim, so stale_claim leaves it
     log "WATCH: queue: $CLAIM took ${TEXT:0:110}"
-    git fetch -q origin main 2>>"$LOG"
+    fetch_main
   fi
   CLAIMSHA=$(git rev-parse origin/main)
 
   if [ "$SLOT" != 1 ]; then
     WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
-    if [ -d "$WT" ]; then ( cd "$WT" && git fetch -q origin main && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1 \
+    if [ -d "$WT" ]; then ( cd "$WT" && fetch_main && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1 \
          || { log "WATCH: STOP: the checkout $WT cannot go to origin/main (work left in it?); a human looks"; return 1; }
     else git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 || { log "WATCH: could not make $WT; will try again"; return 0; }; fi
     WORKDIR="$WT"
@@ -363,15 +422,23 @@ step() {
   # since the claim that is not a NOW or STATUS one): the watcher takes the item and the claim out
   FINNOTE=""
   if [ "$WCLAIM" = 1 ]; then
-    git fetch -q origin main 2>>"$LOG"
+    fetch_main
     SH=$(git -C "$SESSDIR" rev-parse HEAD 2>/dev/null)
     PUSHED=0
     if [ -n "$SH" ] && git merge-base --is-ancestor "$SH" origin/main 2>/dev/null \
        && [ "$(git log --format=%s "$CLAIMSHA..$SH" 2>/dev/null | grep -cvE '^(NOW|STATUS):')" -gt 0 ]; then PUSHED=1; fi
-    if { [ "$RS" = 0 ] || [ "$RS" = 3 ]; } && [ "$PUSHED" = 1 ] && mkwt; then
+    # item 333 (b): the session found its item needs nothing and said so in the fixed phrase on its last line
+    NOTHING=0
+    LL=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | grep -v '^[[:space:]]*$' | tail -1 | tr -d '*`' | sed 's/^[[:space:]]*//')
+    case "$LL" in "NOTHING TO DO: $LBL"|"NOTHING TO DO: $LBL "*|"NOTHING TO DO: $LBL."*|"NOTHING TO DO: $LBL:"*) NOTHING=1 ;; esac
+    if { [ "$RS" = 0 ] || [ "$RS" = 3 ]; } && [ "$PUSHED" = 0 ] && [ "$NOTHING" = 1 ]; then
+      log "WATCH: queue: the session says $LBL needs nothing done; its item and claim come out"
+      FINNOTE="nothing to do, said the session · "
+    fi
+    if { [ "$RS" = 0 ] || [ "$RS" = 3 ]; } && { [ "$PUSHED" = 1 ] || [ "$NOTHING" = 1 ]; } && mkwt; then
       FO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qfinish --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
       rmwt; printf '%s\n' "$FO" >> "$LOG"; FO=$(printf '%s\n' "$FO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
-      log "WATCH: queue: $FO"; FINNOTE="$FO · "
+      log "WATCH: queue: $FO"; FINNOTE="$FINNOTE$FO · "
     elif [ "$RS" = 0 ]; then
       log "WATCH: queue: the session ended without pushing work of its own; its claim is left in hand"
       FINNOTE="no work of its own pushed, so its claim is left in hand · "
@@ -436,6 +503,8 @@ if [ "$DRY" = 0 ]; then
     echo "WATCH: FAIL: a watcher for $MACHINE is already running (pid $(cat "$LOCK/pid"))"; exit 1
   fi
   rm -rf "$LOCK"; mkdir "$LOCK" && echo $$ > "$LOCK/pid"
+  # item 333: only this process's own claims are kept (an exec restart keeps the pid, a fresh start does not)
+  { grep "^$$ " "$MINE" 2>/dev/null || true; } > "$MINE.t"; mv "$MINE.t" "$MINE"
   trap 'rm -rf "$LOCK"' EXIT
 fi
 

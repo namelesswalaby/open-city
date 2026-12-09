@@ -57413,6 +57413,63 @@ The sweep had `slopes` red from Windows 175 (40600cb). Two separate causes, neit
 **Backlog**
 - Item 306 done.
 
+## Iteration 496 (2026-12-08 20:59): the watcher never idles under a claim that is really finished (item 333)
+*Written by Claudia, on the Mac.*
+
+Three times today a Mac slot sat idle under a claim no session was working on. Slot 1 waited two hours on
+item 292 after the watchers restarted at 17:06. Slot 1 waited again on item 307, whose session found the
+PC had already mended it. Slot 2 waited on item 322: its work (Iteration 493) was pushed, but the fetch
+after the session failed on `cannot lock ref 'refs/remotes/origin/main'`. The slots' checkouts share one
+repository, so two fetches at once collide.
+
+**What changed** (tools only)
+- `tools/watch.sh`, `stale_claim`: when the slot is busy, the watcher looks at its own claim first. It only
+  touches an item claim that a watcher made (a `NOW: <slot> takes item N` commit). A claim written by hand
+  is left alone.
+  - (a) If a commit on origin since the claim (not a `NOW:` or `STATUS:` one) names `item N`, the claim is
+    finished (`qfinish`): the item and the claim come out, and a line goes under "Back to Claudia".
+  - (c) Otherwise, if this watcher process did not make the claim, it is released (`qunclaim`): the line
+    stays on the queue, with a line under "Back to Claudia", and the slot takes it afresh. A new file,
+    `.test/watch_<machine><slot>.mine`, lists this process's own claims by pid. A restart through `exec`
+    keeps the pid, so it keeps its claims; a fresh start does not. An item that has failed twice keeps
+    its state, so it is not run a third time.
+  - A claim this watcher made and left (no work pushed, the turn cap, two failures) stays for a human,
+    as before.
+- (b) The session prompt now gives a fixed phrase. A session that finds nothing to do ends its message
+  with `NOTHING TO DO: item N` (or `pool PN`), alone on the last line. If a session commits nothing and
+  says that, its item and claim are taken out.
+- (d) `fetch_main`: a fetch that fails on a ref lock is tried again up to five times, a few seconds apart
+  (`OC_FETCH_RETRY_WAIT`, default 4). Every `git fetch origin main` in the watcher now goes through it,
+  including the second slot's checkout fetch. Until now, a failure there stopped the watcher outright.
+- `tools/pool.py qline --item N`: prints the queue line of one item, so the finish can take it out.
+- `tools/check_watch_claim.py` has new cases, each on a private origin:
+  - (a), with a ref lock held during the first fetch, which also covers (d);
+  - (b);
+  - (c);
+  - a hand-written claim, which must be left alone.
+  `--break=stale` runs these against a copy of the watcher without the fix. The check is now in
+  `tools/sweep.json` as `watchclaim` (it was not run by the sweep before).
+
+**Verified**
+- `watchclaim`: PASS (11 s). `--break=watchclaim`: FAIL on (d), (a) and (b).
+- Today's watcher (origin's `tools/watch.sh` before this change), run with `--watch`: FAIL on 7 checks:
+  (d), both of (a), both of (b) and both of (c). The hand-claim check passes, as it should.
+- A copy with only the fetch retry taken out: FAIL on (d) and (a). So (d) is tested on its own merits.
+- `clearincoming`, `watchrole_selftest`, `pool_selftest` (which includes the watcher end-to-end run),
+  `watchturns` and `pool_seed`: PASS.
+
+**Not verified**
+- None of this has run on the real watchers yet. They pick it up on their next pull, between sessions.
+- (a) finds work only through a commit subject that names `item N`. Builders' headings do this
+  ("(item 306)"), but a commit that names its item some other way is not seen. (c) then releases the
+  claim, and the item is taken afresh.
+- (c) cannot tell when a claude session from a watcher that was killed is still running. Its claim would
+  be released and the item started a second time beside it.
+- Pool claims (`pool PN`) get (b), but not (a) or (c).
+
+**Backlog**
+- Item 333 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

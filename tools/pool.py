@@ -320,6 +320,18 @@ def unclaim(text, machine, slot, line):
     return new, "claim"
 
 
+def queue_line(text, machine, item):
+    """Item 333: the line of this machine's queue numbered `item` ('' when it is gone), for a claim the
+    watcher finds in hand with no session of its own on it."""
+    queue, sec = QUEUES[machine][1], ""
+    for l in text.split("\n"):
+        if l.startswith("## "):
+            sec = l
+        elif sec.startswith(queue) and l.startswith("%s. " % item):
+            return l
+    return ""
+
+
 def item_label(line):
     m = ITEM.match(line)
     return "item %s" % m.group(1) if m else "pool %s" % line.split(".")[0]
@@ -535,6 +547,10 @@ def main(argv):
         kind, text = look(read_now(argv, flags), machine, slot)
         print("%s|%s" % (kind, text))
         return 0
+    if cmd == "qline":   # item 333: the queue line of one item, NOW.md from a file or stdin
+        line = queue_line(read_now(argv, flags + ("--item",)), machine, opt(argv, "--item", ""))
+        print(line)
+        return 0 if line else 3
     if cmd == "count":
         print("%d %d %d" % count(read_now(argv, flags)))
         return 0
