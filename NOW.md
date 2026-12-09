@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 348, section country_north_east: its fields, hedges and woods · tools/make_region.py, mods/base/maps/region.json, docs/pictures/ · since 2026-12-09 12:40
+- Mac · item 361: Slow play in 0.526: 10 to 20 fps flying over the new country and driving in the city, every square b ... · the files its item names · since 2026-12-09 12:55
 
 
 ## Queue for the Mac (Claudia), in order
