@@ -18,9 +18,12 @@ extends Node
 ##   planted: a wood's trees stand in wood and not in a field, none nearer a way's edge than
 ##            its "ways" band lets, rocks only on the moor, hedges on the squares' lines and
 ##            clear of the ways;
-##   colour:  a square's ground takes its land's colour, and so do the far sheet and the map.
+##   colour:  a square's ground takes its land's colour, and so do the far sheet and the map;
+##   within:  (item 348) with the map's "lands_within", open squares in its sections have their land
+##            and trees by rule, and open squares outside them are rough and bare.
 ## Ends LAND: PASS or LAND: FAIL.
 
+static var WITHIN: Dictionary = {}     # the map's own "lands_within", taken off by made_map (item 348)
 var main: Node
 var city: Node
 var failed: Array = []
@@ -31,7 +34,16 @@ var said := 0
 static func made_map(base: Dictionary) -> Dictionary:
 	var country = base.get("country", {})
 	if country is Dictionary and country.has("patches"):
-		return base
+		if not country.has("lands_within"):
+			return base
+		# Item 348: the map lays its land by rule one section at a time ("lands_within"); this tool checks
+		# the rules' arithmetic over every open square, as Ada's table and check_scatter.py count them, so it
+		# runs on a copy with the whole country laid, and checks lands_within itself in the verdict "within".
+		var whole: Dictionary = base.duplicate(true)
+		WITHIN = (whole["country"] as Dictionary)["lands_within"]
+		(whole["country"] as Dictionary).erase("lands_within")
+		print("LAND: the map's land by rule is laid in %s only; checked over the whole country, and the sections apart" % str(WITHIN.get("sections", [])))
+		return whole
 	var rules = (base.get("region_rules", {}) as Dictionary).get("scatter")
 	if not rules is Dictionary or not country is Dictionary:
 		return base
@@ -127,8 +139,8 @@ func run(m: Node) -> void:
 	# hedge
 	var hedge: Dictionary = {}
 	for e in city.country.get("scatter", []):
-		if str(e.get("kind", "")) == "hedge":
-			hedge = e
+		if str(e.get("kind", "")) == "hedge" and hedge.is_empty():
+			hedge = e                            # the first (item 348 put the dry walls after it; check_scatter.py takes the first too)
 	var hc := (int(city.country.get("seed", 0)) * 1000 + int(hedge.get("seed", -1))) * 16
 	var west: float = Land.unit(-30, 5, hc)
 	var north: float = Land.unit(-30, 5, hc + 1)
@@ -214,6 +226,9 @@ func run(m: Node) -> void:
 
 	# colour
 	_colours(fc)
+
+	# within
+	_within()
 	_end()
 
 
@@ -351,6 +366,65 @@ func _colours(fc: Array) -> void:
 		and far_lands == expected_far and far_lands > 0 and map_ok,
 		"field square %s: ground %s (its land %s); rough square %s: ground %s (the block's %s); far sheet: %d squares in their land's colour (want %d); map at %s: %s (want %s)" % [
 			field, got.to_html(false), want.to_html(false), rough, plain.to_html(false), plain_want.to_html(false), far_lands, expected_far, px, on_map.to_html(false), map_want.to_html(false)])
+
+
+## Item 348: the map's "lands_within" put back on the city for a moment. Every open square inside its
+## "in" boxes and outside its "out" ones keeps its land (the same as the whole country's) and its wood
+## trees; every open square outside is "rough", plants no wood tree and stands no hedge. Then it is taken
+## off again and the squares' lands forgotten, so nothing after this sees it.
+func _within() -> void:
+	if WITHIN.is_empty():
+		_verdict("within", false, "the map has no \"lands_within\" (item 348 lays the land by rule section by section)")
+		return
+	var whole: Dictionary = {}
+	for k: Vector2i in city._lands:
+		whole[k] = city._lands[k]["name"]
+	var wood_tree: Dictionary = {}
+	var hedge: Dictionary = {}
+	for e in city.country.get("scatter", []):
+		if str(e.get("kind", "")) == "tree" and str((e.get("where", {}) as Dictionary).get("patch", "")) == "wood" and wood_tree.is_empty():
+			wood_tree = e
+		if str(e.get("kind", "")) == "hedge" and hedge.is_empty():
+			hedge = e
+	city.country["lands_within"] = WITHIN
+	if "--land-break=within" in OS.get_cmdline_user_args():
+		city.country["lands_within"] = {"in": [[-100000, -100000, 100000, 100000]], "out": []}      # as if the game ignored it
+	city._lands.clear()
+	var kinds: Dictionary = Mods.data("street")
+	var inside := 0
+	var outside := 0
+	var wrong: Array = []
+	var trees_in := 0
+	var trees_out := 0
+	var hedges_out := 0
+	var n := 0
+	for j in range(city._ext_lo.y, city._ext_hi.y + 1):
+		for i in range(city._ext_lo.x, city._ext_hi.x + 1):
+			var k := Vector2i(i, j)
+			if not city.is_open_country(k) or not whole.has(k):
+				continue
+			var want_in: bool = city._in_boxes(WITHIN.get("in", []), k) and not city._in_boxes(WITHIN.get("out", []), k)
+			var got: String = city.land_at(k)["name"]
+			var ok: bool = (got == whole[k]) if want_in else (got == "rough" or got == "water" or got == "earthwork")
+			if want_in:
+				inside += 1
+			else:
+				outside += 1
+			if not ok and wrong.size() < 4:
+				wrong.append("%s %s (want %s)" % [k, got, whole[k] if want_in else "rough"])
+			n += 1
+			if n % 97 == 0 and whole[k] == "wood":      # a sample of wooded squares, both sides, for the trees and hedges
+				var spots: int = city.scatter_spots(k, wood_tree).size()
+				if want_in:
+					trees_in += spots
+				else:
+					trees_out += spots
+					hedges_out += city._hedge_pieces(k, hedge, kinds).size()
+	city.country.erase("lands_within")
+	city._lands.clear()
+	_verdict("within", wrong.is_empty() and inside > 1000 and outside > 1000 and trees_in > 0 and trees_out == 0 and hedges_out == 0,
+		"sections %s: %d open squares inside keep their land, %d outside are rough%s; wood trees in sampled wood squares: %d inside, %d outside; hedge pieces outside %d" % [
+			str(WITHIN.get("sections", [])), inside, outside, "" if wrong.is_empty() else " (wrong: " + ", ".join(wrong) + ")", trees_in, trees_out, hedges_out])
 
 
 func _end() -> void:

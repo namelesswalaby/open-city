@@ -348,9 +348,33 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D built : filter_nearest, repeat_disable;
 uniform vec4 box;
+uniform float min_px = 1.0;
+uniform float screen_h = 1080.0;
 varying vec2 place;
+varying vec3 surf;
+varying float paint_k;
 void vertex() {
-	place = ((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz - box.xy) * box.zw;
+	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	place = (wp.xz - box.xy) * box.zw;
+	surf = CUSTOM0.rgb;
+	paint_k = 1.0;
+	// Item 348: a strip of paint (UV2.y its width in metres, UV2.x its side, -1 or 1; UV the ribbon's
+	// across, flat) thinner than min_px on the screen lit a pixel here and there and none between: far
+	// off the lines sparkled white and the road read pale. Such a strip is widened to min_px and its
+	// paint thinned by as much, so a pixel shows the share of it that is paint, as the eye would.
+	if (UV2.y > 0.0) {
+		vec3 to_cam = CAMERA_POSITION_WORLD - wp;
+		float dist = max(length(to_cam), 0.01);
+		vec3 across = vec3(UV.x, 0.0, UV.y);
+		float c = dot(across, to_cam / dist);
+		float seen = UV2.y * sqrt(max(0.02, 1.0 - c * c));
+		// (VIEWPORT_SIZE is not to be trusted in vertex() on every renderer: screen_h stands in where it reads none)
+		float high = VIEWPORT_SIZE.y > 1.0 ? VIEWPORT_SIZE.y : screen_h;
+		float pixel = 2.0 * dist / (abs(PROJECTION_MATRIX[1][1]) * high);
+		float f = clamp(min_px * pixel / seen, 1.0, 400.0);
+		VERTEX += across * (UV2.x * UV2.y * 0.5 * (f - 1.0));
+		paint_k = 1.0 / f;
+	}
 }
 void fragment() {
 	if (texture(built, place).r > 0.5) {
@@ -360,7 +384,7 @@ void fragment() {
 	// back face's normal over: the sun never lit it, and it read darker and greyer than the
 	// near road it stands for. A far way lies flat, so its normal is the world's up.
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-	ALBEDO = COLOR.rgb;
+	ALBEDO = mix(surf, COLOR.rgb, paint_k);
 	ROUGHNESS = 0.95;
 }
 """
@@ -438,6 +462,9 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 	var verts := PackedVector3Array()
 	var colours := PackedColorArray()
 	var indices := PackedInt32Array()
+	# (item 348) per vertex: the surface under it, the strip's across, and its side and width. Plain arrays,
+	# packed at the end: a packed array held in a dictionary is copied by append(), and the copy thrown away.
+	var extra := {"surf": [], "uv": [], "uv2": []}
 	var cache: Dictionary = {}
 	for id in ways.seg.size():
 		var s: PackedFloat32Array = ways._ready_seg(id)
@@ -468,6 +495,9 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 					at.y = maxf(road, far_land(city, at.x, at.z, cache)) + WAYS_LIFT
 				verts.append(at)
 				colours.append(col)
+				extra["surf"].append_array([col.r, col.g, col.b, 1.0])
+				extra["uv"].append(Vector2.ZERO)
+				extra["uv2"].append(Vector2.ZERO)
 				row.append(at)
 			rows.append(row)
 		for n in steps:
@@ -481,8 +511,8 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 		# in its colour mixed with the road's by the share of it that is paint: from as far as
 		# the far ways are seen, a pixel holds several dashes, and that is what the near view's
 		# dashes come to there.
-		for strip: Array in _ways_strips(w, look, col):
-			_ways_strip(rows, half, strip, verts, colours, indices)
+		for strip: Array in _ways_strips(w, look, col, half):
+			_ways_strip(rows, half, strip, verts, colours, indices, extra, col)
 	var normals := PackedVector3Array()
 	normals.resize(verts.size())
 	normals.fill(Vector3.UP)
@@ -491,9 +521,12 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array(extra["uv"])
+	arrays[Mesh.ARRAY_TEX_UV2] = PackedVector2Array(extra["uv2"])
+	arrays[Mesh.ARRAY_CUSTOM0] = PackedFloat32Array(extra["surf"])
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	var mi := MeshInstance3D.new()
 	mi.name = "FarWays"
 	mi.mesh = mesh
@@ -505,11 +538,28 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 
 ## The strips a way's far ribbon carries over its plain surface: [from, to (metres right of
 ## its middle), colour, lift]. The median in its colour, then every paint line of the look.
-static func _ways_strips(w: Dictionary, look: Dictionary, surface: Color) -> Array:
+static func _ways_strips(w: Dictionary, look: Dictionary, surface: Color, half: float = 0.0) -> Array:
 	var out: Array = []
 	var m := float(w["median"])
 	if m > 0.0 and look.has("median_color"):
 		out.append([-m * 0.5, m * 0.5, Color.from_string(str(look["median_color"]), Color.GRAY).srgb_to_linear(), PAINT_LIFT * 0.5])
+	# Item 348 (walaby, from the helicopter: the far motorway "a slab, not a road"): the look's "far_wear",
+	# the tyres' darker tracks down each lane, two to a lane "apart" metres between them; and its
+	# "far_edge", the crash barrier's line along each side of the ribbon. Laid before the paint, under it.
+	var wear: Dictionary = look["far_wear"] if look.get("far_wear") is Dictionary else {}
+	if not wear.is_empty():
+		var wc := Color.from_string(str(wear.get("color", "#2b2c2e")), surface).srgb_to_linear()
+		var ww := float(wear.get("width", 0.7))
+		var apart := float(wear.get("apart", 1.8))
+		for mid: float in lane_middles(w):
+			for o: float in [-apart * 0.5, apart * 0.5]:
+				out.append([mid + o - ww * 0.5, mid + o + ww * 0.5, wc, PAINT_LIFT * 0.5])
+	var edge: Dictionary = look["far_edge"] if look.get("far_edge") is Dictionary else {}
+	if not edge.is_empty() and half > 0.0:
+		var ec := Color.from_string(str(edge.get("color", "#8d8e8a")), surface).srgb_to_linear()
+		var ew := float(edge.get("width", 0.4))
+		out.append([half - ew, half, ec, PAINT_LIFT])
+		out.append([-half, -half + ew, ec, PAINT_LIFT])
 	for paint in look.get("paint", []):
 		if not paint is Dictionary:
 			continue
@@ -527,17 +577,40 @@ static func _ways_strips(w: Dictionary, look: Dictionary, surface: Color) -> Arr
 
 ## One strip along a ribbon's stations, its height read off the ribbon's own three points
 ## across (so it lies on the ribbon, however the far land tilts it), lifted by strip[3].
-static func _ways_strip(rows: Array, half: float, strip: Array, verts: PackedVector3Array, colours: PackedColorArray, indices: PackedInt32Array) -> void:
+static func _ways_strip(rows: Array, half: float, strip: Array, verts: PackedVector3Array, colours: PackedColorArray, indices: PackedInt32Array, extra: Dictionary = {}, surface: Color = Color.BLACK) -> void:
 	var first := verts.size()
+	var wide := absf(float(strip[1]) - float(strip[0]))
 	for row: Array in rows:
-		for o: float in [strip[0], strip[1]]:
+		var a: Vector3 = row[2] - row[0]
+		var across := Vector2(a.x, a.z).normalized()
+		for n in 2:
+			var o: float = strip[n]
 			var f := clampf(o / half, -1.0, 1.0)
 			var at: Vector3 = row[1].lerp(row[2], f) if f >= 0.0 else row[1].lerp(row[0], -f)
 			verts.append(at + Vector3.UP * float(strip[3]))
 			colours.append(strip[2])
+			if not extra.is_empty():
+				extra["surf"].append_array([surface.r, surface.g, surface.b, 1.0])
+				extra["uv"].append(across)
+				extra["uv2"].append(Vector2(-1.0 if n == 0 else 1.0, wide))
 	for n in rows.size() - 1:
 		var q := first + n * 2
 		indices.append_array([q, q + 1, q + 3, q, q + 3, q + 2])
+
+
+## (Item 348) the middles of a way's lanes, in metres right of its middle, as Ways.paint_lines lays the lanes.
+static func lane_middles(w: Dictionary) -> Array:
+	var out: Array = []
+	var m := float(w["median"])
+	var lanes := int(w.get("lanes", 2))
+	if w.get("one_way", false):
+		for i in lanes:
+			out.append(-lanes * Ways.LANE * 0.5 + (i + 0.5) * Ways.LANE)
+	else:
+		for i in Ways.lanes_each_way(w):
+			out.append(m * 0.5 + (i + 0.5) * Ways.LANE)
+			out.append(-(m * 0.5 + (i + 0.5) * Ways.LANE))
+	return out
 
 
 ## Leave a square's part of the far ways out while its real square is built, or show it again.

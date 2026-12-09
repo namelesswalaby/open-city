@@ -306,8 +306,8 @@
     {"name": "houseboat", "args": ["--host", "--houseboat", "--lag=150"], "guest": ["--houseboat", "--lag=150", "--player-secret=houseboat-guest"], "pass": "^HOUSEBOAT: PASS", "weight": 2, "secs": 240, "break": ["--houseboat-break=aboard"]},
 
     {"name": "ways_region", "args": ["--host", "--ways", "--map=base:region"], "pass": "^WAYS: PASS", "weight": 2, "secs": 420},
-    {"name": "land", "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2},
-    {"name": "farways", "args": ["--host", "--farways", "--map=base:region"], "pass": "^FARWAYS: PASS", "weight": 2, "break": ["--farways-break=mesh"]},
+    {"name": "land", "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2, "break": ["--land-break=within"]},
+    {"name": "farways", "args": ["--host", "--farways", "--map=base:region"], "pass": "^FARWAYS: PASS", "weight": 2, "break": ["--farways-break=mesh", "--farways-break=strips"]},
     {"name": "tighten", "args": ["--host", "--tighten", "--map=base:region"], "pass": "^TIGHTEN: PASS", "weight": 2, "lane": "PC"},
     {"name": "popin", "args": ["--host", "--popin", "--map=base:region", "--seed=13"], "pass": "^POPIN: PASS", "weight": 2, "break": ["--reach-old", "--hand-once", "--low-old"]},
     {"name": "helipopin", "args": ["--host", "--helipopin", "--map=base:region"], "pass": "^HELIPOPIN: PASS", "fail": "SCRIPT ERROR|Parse Error", "weight": 2, "secs": 480, "break": ["--square-fade-old"]},

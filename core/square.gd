@@ -168,6 +168,26 @@ func has_lands() -> bool:
 	return country.has("patches")
 
 
+## Item 348 (the PC, Windows 205): the land by rule is laid one map section at a time (CLAUDE.md, the
+## map's lane). "lands_within": {"in": [[i0, j0, i1, j1], ...], "out": [...]}, boxes of squares (both
+## ends counted, as tools/map_sections.json has them): a square of open country has its land, hedges,
+## trees and things by rule only inside an "in" box and outside every "out" one (the sections listed
+## before it, which claim their squares first). Without the key the rules hold everywhere. Anything
+## that is not open country (a block's own scatter) is not asked.
+func lands_here(k: Vector2i) -> bool:
+	var within = country.get("lands_within")
+	if not within is Dictionary or not is_open_country(k):
+		return true
+	return _in_boxes(within.get("in", []), k) and not _in_boxes(within.get("out", []), k)
+
+
+static func _in_boxes(boxes: Array, k: Vector2i) -> bool:
+	for b in boxes:
+		if b is Array and b.size() >= 4 and k.x >= int(b[0]) and k.y >= int(b[1]) and k.x <= int(b[2]) and k.y <= int(b[3]):
+			return true
+	return false
+
+
 ## The value of one of the country's "patches" at a place in the world, 0 outside to 1 well inside.
 func patch_at(patch_name: String, x: float, z: float) -> float:
 	var p = (country.get("patches", {}) as Dictionary).get(patch_name)
@@ -194,7 +214,7 @@ func land_at(k: Vector2i) -> Dictionary:
 	var dug: Dictionary = earth.bare_square(k) if earth != null else {}
 	if not dug.is_empty():
 		out = {"name": "earthwork", "plot": [], "color": str(dug["color"])}      # rule 6: a bare earthwork takes the field
-	elif has_lands():
+	elif has_lands() and lands_here(k):
 		var h := land_height(k)
 		if h < water_of(k) + 0.3:
 			out = {"name": "water", "plot": [], "color": ""}
@@ -942,7 +962,7 @@ func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
 	if str(s.get("kind", "tree")) != "tree":
 		return []
 	var by_rule: bool = s.has("where") or s.has("lands")      # (Windows 28: "count" tries, five draws each)
-	if by_rule and not _in_lands(s, k):
+	if by_rule and (not _in_lands(s, k) or not lands_here(k)):
 		return []
 	var o := origin(k)
 	var taken: Array = [] if s.get("anywhere", false) else _taken(k)
@@ -2080,7 +2100,7 @@ func _scattered_things(k: Vector2i) -> Array:
 		if str(s.get("kind", "tree")) != "thing":
 			continue
 		var by_rule: bool = s.has("where") or s.has("lands")      # (Windows 28: "count" tries, six draws each)
-		if by_rule and not _in_lands(s, k):
+		if not lands_here(k) or (by_rule and not _in_lands(s, k)):
 			continue
 		var ids: Array = (s.get("things", []) as Array).filter(func(id): return kinds.has(str(id)))
 		var rng := RandomNumberGenerator.new()
@@ -2174,7 +2194,7 @@ func _scattered_things(k: Vector2i) -> Array:
 func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 	var out: Array = []
 	var id := str(s.get("thing", "base:hedge"))
-	if not kinds.has(id) or not is_open_country(k):
+	if not kinds.has(id) or not is_open_country(k) or not lands_here(k):
 		return out
 	var here := land_at(k)
 	var lands: Array = s.get("lands", [])

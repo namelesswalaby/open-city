@@ -61232,6 +61232,110 @@ the air over (-450, -650)). This entry adds the check that finds them. The round
 **Backlog**: item 347 stays in the PC's queue. Next: the centre section's nine avenue crossings, as roundabouts or
 pruned crossings, once the questions in NOW.md are answered. No section is marked done for 347 yet.
 
+## Windows 205 (2026-12-09 12:02): The far motorway stops sparkling, and the south-west country gets its fields, hedges and woods (item 348, first section)
+
+*Written by Claude, on the PC (Bea).*
+
+walaby, 06:20, from the helicopter 43 m over the open country south-west of the ring: "yeah do I even got a to go on".
+The far motorway read as a pale slab and the land was one flat green. Two causes, two fixes. The pictures are in
+`docs/pictures/windows205/`, all from one spot: 43 m up at (-3300, 900), looking north-east over the east-west motorway,
+and 300 m up at (-3600, 1400), towards the city and straight ahead (`tools/item348_views.json`, run with
+`-- --host --map=base:region --shots --views=tools/item348_views.json`).
+
+**What changed**
+
+- **The far ways' paint was sparkling** (`core/far_view.gd`). Item 28 laid each paint line on the far ribbon as a
+  strip 0.15 to 0.2 m wide. From 1 to 2 km away a pixel covers about 3 m, so a strip lit only the odd pixel, at
+  full white. The motorway turned into a grey line flecked with white, and in the haze that reads as pale concrete
+  (`far_motorway_before_above_after_below.png`, before on top). Each strip now carries its width, its side and the
+  ribbon's across direction (UV2, UV), plus the surface under it (CUSTOM0). In the vertex shader a strip narrower
+  than `min_px` (1 pixel) is widened to 1 pixel, and its paint is thinned by the same factor. So a far pixel shows
+  the share of paint the eye would see, and the road reads as dark asphalt. Two things went wrong on the way, and
+  both are now guarded:
+  - The extra arrays first lived as packed arrays in a dictionary. `append()` on those works on a copy, so the
+    arrays came out empty and nothing was widened. They are now plain arrays, packed at the end.
+  - `VIEWPORT_SIZE` reads **0 in `vertex()`** with this PC's renderer, so every strip was widened to infinity and
+    dropped. A run with the strips tinted red and the ribbon blue showed 0 red pixels. The shader now falls back to
+    a `screen_h` uniform (1080) when the size reads under 1 pixel; after that, 2,915 red pixels.
+- **Tyre wear and the barrier line, far off, from data** (`mods/base/ways/ways_look.json`, motorway and ramp):
+  - `far_wear`: two darker tracks a lane, 1.8 m apart, each 0.8 m wide, in `#2a2b2d`.
+  - `far_edge`: the crash barrier's grey line along each edge, 0.45 m wide, in `#8f908b`.
+  - Both go through the same widening. The near view does not read them; it already has the real barrier.
+  - New: `lane_middles()` in `core/far_view.gd`.
+- **The middle level's paint** (`core/middle.gd`): its tiles reuse the near ways' mesh, lines included. In its paving
+  shader, a pixel of paint (colour value over 0.75, the same test as `--middle-fault=paint`) is now thinned towards
+  `paint_under` (the map's `way_color`) by how much of the pixel a 0.18 m line can cover. This reaches no baked
+  file; only the shader changed.
+- **The open country's land by rule is switched on** (`tools/make_region.py`). This is Windows 28's "step 3", left
+  undone since iteration 132: `COUNTRY_RULES` (fields in plots and joined strips, meadow, woods, forest, moor, hedges,
+  trees, rocks, reeds) now goes into `country`. It goes in **one map section at a time** (CLAUDE.md, the map's lane):
+  - `LAND_SECTIONS = ["country_south_west"]` builds `country.lands_within`.
+    - `in`: that section's boxes from `tools/map_sections.json`.
+    - `out`: the boxes of every section listed before it, which claim their squares first.
+  - `lands_here(k)` in `core/square.gd` is a small edit in the Mac's file. Outside those boxes a square of open
+    country stays "rough", plants no tree by rule, and stands no hedge or thing. `land_at`, `scatter_spots`,
+    `_scattered_things` and `_hedge_pieces` all ask it.
+  - The next section is one name added to `LAND_SECTIONS`, then `python tools/make_region.py`.
+- **Dry-stone walls up the slopes**: a second hedge entry stands Windows 86's `base:dry_wall`, with
+  `dry_wall_gateposts` for gates, on field lines above 24 m. The hedges keep the lines below; the two height bands
+  meet at 24 m. The walls have their own seed (9), because `check_scatter.py` wants one per entry. Same share and lands.
+- **The checks**:
+  - `tools/land.gd` checks the rules' arithmetic over the whole country, on a copy without `lands_within`, as Ada's
+    table and `check_scatter.py` count it. A new verdict, **within**, puts `lands_within` back for a moment and
+    checks both sides. `--land-break=within` makes it fail. The tool also takes the *first* hedge entry now, as
+    `check_scatter.py` does; it used to take the last, which would have been the walls.
+  - `tools/far_ways.gd` has a third verdict, **strips**: the strips carry their widths and surface, and the shader has
+    its `VIEWPORT_SIZE` fallback. `--farways-break=strips` makes it fail. Both breaks are in `tools/sweep.json`.
+  - The **mask** verdict now says which part failed. It went red on 2 of 4 runs with "the mask waiting to be sent".
+    That happens when a square ends its fade-in in `_process` (it marks the mask stale) and the check runs before
+    city.gd's next physics frame sends it. That is not a fault, so the check now waits up to 10 frames for the
+    send. Nothing in this item marks the mask, but whether the race grew likelier with it was not measured.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, exit 0 (`LOAD: PASS`), after each script change.
+- `land`: `LAND: PASS (10 verdicts)`.
+  - Whole-country table, the same as `check_scatter.py` square for square: 40,700 open squares (22,410 field,
+    7,701 rough, 3,567 wood, 2,179 meadow, 2,005 moor, 1,947 forest, 872 water).
+  - **within**: 10,262 open squares inside the section keep their land, and 30,438 outside are rough. In sampled
+    wood squares, 767 wood trees stand inside and 0 outside, and 0 hedge pieces stand outside.
+  - Under `--land-break=within`: `LAND: FAIL` (e.g. square (-100, -104) a field, wanted rough; 1,335 trees outside).
+- `farways`: `FARWAYS: PASS (3 verdicts)`. **strips**: 325,834 points, 237,736 of them on strips (137,832 of those
+  thinner than 0.5 m) and the surface under all 325,834. Under `--farways-break=strips`: strips FAIL, with 0 on strips.
+- `python tools/check_scatter.py`: `SCATTER: PASS`. Its first run failed on the walls sharing the hedges' seed, so
+  they got their own.
+- `python tools/check_section.py country_south_west`: **FAIL on R2 only**: 1 junction past the roundabout rule.
+  The same result comes without this change: it is item 347's (Waiting). K1, S2, D2 and A1 are owed, as for every section.
+- The generator reproduced `region.json` byte for byte before the change. After it, `region.json` differs in two lines: `country`, and `region_rules` (the same rules, with the walls).
+- **Pictures, judged here** (Direct3D 12):
+  - At 300 m: fields in patches and strips, in four greens and straws; hedge lines; a wood; trees in the hedgerows.
+    The far motorway is a clean dark band, with no white flecks.
+  - At 43 m: rolling fields edged by hedges, with oaks and poplars in them.
+  - At 7 m: the near motorway as before, with a field and a hedge beside it.
+- `check_ways.py` fails the same two checks as before the change: prison road places 14.9 m apart, and the spawn
+  square. `check_ways_look.py` fails the same three avenue paint faults as before. Neither is this item's.
+
+**What was not verified**
+
+- **Frame time.** walaby is at 61 fps there. The woods bring up to 60 trees a square, through the existing tree
+  path, and the far ribbon has more strips for the wear and edges (288,606 triangles in all now; the count before
+  was not taken). This was not measured: it is
+  owed, with `--disable-vsync`, two runs each before and after, at the 43 m spot.
+- **Dry walls were not seen.** None stood in the pictures; the land at the spot may be under 24 m. Not checked.
+- **The middle level's paint fade was not seen.** These runs had no baked middle tiles nearby: with `--middle=off`
+  the far motorway looked the same. Only the shader's change is in.
+- Under an overcast sky (walaby's picture): all runs were at 13:00 in the default weather.
+- Not done from the item, and owed: farm tracks and farmhouses, pylons (there is no pylon model yet; that is
+  `art/` work), gentle rises (item 299). The near motorway's hard shoulder and barrier were already right in
+  walaby's 7 m picture.
+- The two-copy test: not run. No network code changed, and the land is worked out from the map alone on every
+  machine.
+
+**Backlog**: item 348 stays in the PC's queue for the other country sections: `country_north_west`,
+`country_north_east`, `country_south_east`, and `inside_ring`'s open land. Each one is a name added to `LAND_SECTIONS`,
+a run of `tools/make_region.py`, its section check, and pictures. Part 1, the far ways, holds for every way already.
+The frame time at the 43 m spot is owed before the next section.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

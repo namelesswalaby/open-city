@@ -46,16 +46,28 @@ uniform sampler2D built : filter_nearest, repeat_disable;
 uniform vec4 box;
 uniform bool from_srgb = false;
 uniform float rough = 1.0;
+uniform vec3 paint_under = vec3(0.227, 0.227, 0.239);
+uniform float paint_wide = 0.18;
 varying vec2 place;
+varying vec3 world;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	place = (w.xz - box.xy) * box.zw;
+	world = w;
 }
 void fragment() {
 	if (texture(built, place).r > 0.5) {
 		discard;
 	}
 	vec3 c = COLOR.rgb;
+	// Item 348 (walaby, from the helicopter: the far motorway "a slab, not a road", pale and speckled): the
+	// paving's lane lines are 0.15 to 0.2 m wide, and out here a pixel is metres across, so a line lit a
+	// pixel here and there at full white. A pixel of paint (the paving's light colours, as fault "paint"
+	// takes them) shows only the share of the pixel a line can cover, over the asphalt (paint_under).
+	if (from_srgb && max(c.r, max(c.g, c.b)) > 0.75) {
+		float px = max(length(dFdx(world)), length(dFdy(world)));
+		c = mix(paint_under, c, clamp(paint_wide / max(px, 1e-4), 0.0, 1.0));
+	}
 	if (from_srgb) {
 		c = mix(pow((c + vec3(0.055)) / vec3(1.055), vec3(2.4)), c / vec3(12.92), lessThan(c, vec3(0.04045)));
 	}
@@ -412,6 +424,8 @@ static func begin(city: Node) -> Dictionary:
 		mat.set_shader_parameter("box", city._mask_box)
 		mat.set_shader_parameter("from_srgb", srgb)
 		mat.set_shader_parameter("rough", 0.95 if srgb else 1.0)
+		var under := Color.from_string(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d"))), Color.DIM_GRAY)
+		mat.set_shader_parameter("paint_under", Vector3(under.r, under.g, under.b))      # (item 348: sRGB, as the paving's colours are before the shader turns them)
 		st["mats"].append(mat)
 	var holder := Node3D.new()
 	holder.name = "Middle"

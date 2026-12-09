@@ -4,6 +4,7 @@ extends Node
 ##     ... --farways-break=mesh     the far ways' mesh taken away: must FAIL (1)
 ##     ... --farways-break=lift     the mesh moved 3 m up: must FAIL (1)
 ##     ... --farways-break=mask     the built squares not left out: must FAIL (2)
+##     ... --farways-break=strips   the mesh made again without its strips' widths: must FAIL (3)
 ## Once the squares round the player are built:
 ##   1. heights: for PLACES places along the map's ways, every one further than the view
 ##      distance (and its margin) from the player, the far ways' mesh has a triangle over
@@ -13,6 +14,10 @@ extends Node
 ##   2. the mask: every square with a way in it whose real square is built has its part
 ##      left out, and every one beyond the view distance and its margin is shown; and at
 ##      least MIN_BUILT such built squares were looked at (or the verdict says nothing).
+##   3. strips (item 348): the paint, wear and barrier strips carry what the shader widens them by
+##      (UV2: side and width; CUSTOM0: the surface under them, four numbers a point), so far off
+##      they thin into the asphalt and do not sparkle; and the shader does not lean on
+##      VIEWPORT_SIZE alone in vertex() (it read 0 there on this PC, and every strip went to infinity).
 ## Ends with FARWAYS: PASS or FARWAYS: FAIL.
 
 const FarView := preload("res://core/far_view.gd")
@@ -61,10 +66,43 @@ func run(m: Node) -> void:
 		fw["node"].position.y += 3.0
 	elif broken == "mask" and not fw.is_empty():
 		fw["mask"].fill(Color.BLACK)
+	elif broken == "strips" and not fw.is_empty():
+		var a: Array = (fw["node"].mesh as ArrayMesh).surface_get_arrays(0)
+		a[Mesh.ARRAY_TEX_UV2] = null
+		a[Mesh.ARRAY_CUSTOM0] = null
+		var bare := ArrayMesh.new()
+		bare.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		fw["node"].mesh = bare
 	_heights(fw, ways)
-	_mask(fw, ways)
+	await _mask(fw, ways)
+	_strips(fw)
 	print("FARWAYS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit()
+
+
+## 3. (item 348) the strips carry their widths and the surface under them.
+func _strips(fw: Dictionary) -> void:
+	if fw.is_empty() or fw["node"].mesh == null:
+		_verdict("strips", false, "no far ways' mesh")
+		return
+	var a: Array = (fw["node"].mesh as ArrayMesh).surface_get_arrays(0)
+	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var uv2 = a[Mesh.ARRAY_TEX_UV2]
+	var surf = a[Mesh.ARRAY_CUSTOM0]
+	var wide := 0
+	var thin := 0
+	if uv2 is PackedVector2Array:
+		for q: Vector2 in uv2:
+			if q.y > 0.0:
+				wide += 1
+				if q.y < 0.5:
+					thin += 1
+	var surf_n: int = (surf as PackedFloat32Array).size() if surf is PackedFloat32Array else 0
+	var code: String = (fw["node"].material_override as ShaderMaterial).shader.code
+	var guarded := code.contains("screen_h")
+	_verdict("strips", wide > 1000 and thin > 0 and surf_n == verts.size() * 4 and guarded,
+		"%d points, %d of them on strips with a width (%d thinner than 0.5 m: paint), the surface under them for %d points; the shader's stand-in for VIEWPORT_SIZE: %s" % [
+			verts.size(), wide, thin, surf_n / 4, guarded])
 
 
 func _verdict(name: String, ok: bool, detail: String) -> void:
@@ -181,7 +219,16 @@ func _mask(fw: Dictionary, ways) -> void:
 			if hidden:
 				wrong.append("%s far off but its far ways left out" % k)
 	var material: ShaderMaterial = fw["node"].material_override
-	var tied: bool = material != null and material.get_shader_parameter("built") == fw["tex"] and not fw["stale"]
+	# (item 348) a square that ends its fade-in (core/square_fade.gd, in _process) marks the mask to be sent
+	# between two physics frames, and city.gd sends it in the next one: 2 of 4 runs caught it waiting.
+	# Waiting is not a fault; give it a few frames to go.
+	var waits := 0
+	while fw["stale"] and waits < 10:
+		await get_tree().physics_frame
+		waits += 1
+	var param_ok: bool = material != null and material.get_shader_parameter("built") == fw["tex"]
+	var tied: bool = param_ok and not fw["stale"]
+	var why := "" if tied else " (material %s, its \"built\" the mask's texture %s, the mask waiting to be sent %s)" % [material != null, param_ok, fw["stale"]]      # (item 348: say which)
 	_verdict("mask", wrong.is_empty() and built >= MIN_BUILT and tied,
-		"%d built squares with ways (their far ways should be left out)%s; %d far squares with ways (should be shown); the shader reads the mask: %s%s" % [
-			built, "" if built >= MIN_BUILT else " (fewer than %d: nothing proven)" % MIN_BUILT, shown, tied, "" if wrong.is_empty() else "; %d wrong, e.g. %s" % [wrong.size(), ", ".join(wrong.slice(0, 5))]])
+		"%d built squares with ways (their far ways should be left out)%s; %d far squares with ways (should be shown); the shader reads the mask: %s%s%s" % [
+			built, "" if built >= MIN_BUILT else " (fewer than %d: nothing proven)" % MIN_BUILT, shown, tied, why, "" if wrong.is_empty() else "; %d wrong, e.g. %s" % [wrong.size(), ", ".join(wrong.slice(0, 5))]])

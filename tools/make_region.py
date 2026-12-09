@@ -727,7 +727,12 @@ COUNTRY_RULES = {
 
         {"kind": "hedge", "seed": 4, "thing": "base:hedge", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],
          "gate": {"thing": "base:field_gate", "chance": 0.5}, "holes": 0.06,
-         "where": {"ways": [2, 2], "water": [0.5, 0.5]}},
+         "where": {"ways": [2, 2], "water": [0.5, 0.5], "height": [-1000, -1000, 22, 26]}},
+        # Item 348: up the slopes the field lines are dry-stone walls (Windows 86's), not hedges: the same share
+        # and lands (its own seed, so its own lines); the height bands meet at 24 m, so a piece is one or the other.
+        {"kind": "hedge", "seed": 9, "thing": "base:dry_wall", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],
+         "gate": {"thing": "base:dry_wall_gateposts", "chance": 0.4}, "holes": 0.04,
+         "where": {"ways": [2, 2], "water": [0.5, 0.5], "height": [22, 26, 1000, 1000]}},
 
         {"kind": "tree", "seed": 11, "count": 60, "area": [-50, -50, 50, 50], "gap": 4.5, "height": [7, 13], "models": TREES,
          "where": {"patch": "wood", "height": [3, 5, 45, 55], "ways": [6, 15], "water": [0.5, 1.5]}},
@@ -745,6 +750,22 @@ COUNTRY_RULES = {
          "area": [-50, -50, 50, 50], "gap": 2, "water": [-0.3, 0.6]},
     ],
 }
+
+
+# Item 348: the map sections (tools/map_sections.json) whose open country has its land by rule so far. One is
+# added when its section is done (CLAUDE.md, the map's lane: one section at a time); the rest stay plain green.
+LAND_SECTIONS = ["country_south_west"]
+
+
+def lands_within():
+    """{"in": the boxes of LAND_SECTIONS, "out": the boxes of every section listed before the first of them
+    (they claim their squares first, as map_sections.json says)}."""
+    secs = json.load(open(os.path.join(HERE, "map_sections.json"), encoding="utf-8"))["sections"]
+    names = [s["name"] for s in secs]
+    first = min(names.index(n) for n in LAND_SECTIONS)
+    return {"sections": list(LAND_SECTIONS),
+            "in": [b for s in secs if s["name"] in LAND_SECTIONS for b in s["squares"]],
+            "out": [b for s in secs[:first] for b in s["squares"]]}
 
 
 # --- geometry ----------------------------------------------------------------------------
@@ -2477,8 +2498,10 @@ def build():
         "cell_size": int(CELL), "water_level": int(WATER), "seabed": int(SEABED),
         "verge_color": "#5f6e48",
         "extent": [e_w, e_n, e_e, e_s],
-        "country": {"name": "Open country", "rough": 2.5, "ground_color": "#5f6e48", "verge_color": "#5f6e48",
-                    "scatter": []},         # the trees come back when the city keeps them off ways (asked of the Mac)
+        # Item 348: the fields, hedges and woods by rule (Windows 28's step 3, at last), laid one map section at a
+        # time: "lands_within" (core/square.gd, lands_here) names the sections done so far (LAND_SECTIONS).
+        "country": dict({"name": "Open country", "rough": 2.5, "ground_color": "#5f6e48", "verge_color": "#5f6e48"},
+                        **json.loads(json.dumps(COUNTRY_RULES)), lands_within=lands_within()),
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
         "street_mix": {"fill": 0.5},
         "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5,
