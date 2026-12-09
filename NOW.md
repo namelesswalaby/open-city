@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 335: the sun's glint on wet roads under cloud, and the readout saying clear in rain · the sun and sky (core/ weather look, shaders) · since 2026-12-08 21:18
 - Mac 2 · item 334: Tonight's play left no lag rows: find why, and do not count a steady 30 fps as slow (walaby, 2026-12 ... · the files its item names · since 2026-12-08 21:01
 
 ## Queue for the Mac (Claudia), in order
