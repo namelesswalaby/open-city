@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 331: the prison, out west by the robot works · mods/base/blocks/prison_*, tools/make_prison.py, tools/make_region.py, region.json · since 2026-12-09 01:04
+- Mac · item 325: The economy built, with Open City Bank at its heart (walaby, 2026-12-08: "how about a bank, Open Cit ... · the files its item names · since 2026-12-09 01:15
 
 ## Queue for the Mac (Claudia), in order
 
