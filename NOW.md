@@ -428,6 +428,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 20:38 · Bea (builder: opus, medium) on the Mac · done · $1.4442202000000002 at list price · finished, took out its claim and item · 306. [bea] **The sweep: `slopes` went red** at Windows 175 (40600cb; it last passed at 8cbe993, so the cause i · its note: item 306 done: open questions are whether an empty parked car should brake harder than a quarter (which would let fewer hill cars be left out), and why the slopes test's player dies when moved between blocks.
 
+- 2026-12-08 20:41 · Bea (builder: opus, medium) on the Mac · done · $0.2657182 at list price · no work of its own pushed, so its claim is left in hand · 307. [bea] **The sweep: `skylook` went red** at Windows 175 (40600cb; it last passed at 8cbe993, so the cause  · its note: Item 307: nothing to do, the PC's Windows 177 already fixed `skylook` S5 (`fog_night` lowered to `#38393d`); `load`, `skylook` and `looklessons` all pass at the head; no commit made; the item can come out.
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
