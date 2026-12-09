@@ -62459,6 +62459,53 @@ walaby, riding the train: "I don't hear a voiceover on the train". The words and
 
 **Backlog.** Item 366 is taken out.
 
+## Windows 212 (2026-12-09 14:58): Water is dark at night: its colour goes with the day (item 365)
+*Written by Claude, on the PC.*
+
+walaby's photo at 02:48 under an overcast sky showed a wide water in saturated royal blue, brighter than the land and
+the sky. **What ignored the time of day was the water's own colour.** The sea and every "waters" sheet are one
+`Look.mat` in `#2a5f7a` (alpha 0.8), a plain lit colour. By day it stands in for daylight scattered in the water.
+At night the scene's flat fill light (`NIGHT_AMBIENT` in `core/main.gd`, a blue `(0.10, 0.13, 0.22)`, there so that
+night is never pure black) lit it like blue paint: a blue fill on a blue colour reads as a saturated blue, while the
+land's greens stay near black under it. The sky it reflects and the moon were not the cause: both are dark.
+
+**What changed**
+- `core/look.gd`: `Look.mat` takes a new option, `"night"`: the share of the colour left at full night. It is read
+  from the global `oc_night`, which the clock already sets for lit windows and the falls' spray. A material given it
+  gets its own variant of the surface shader (key letter `d`); no other material changes.
+- `core/city.gd`: the sea's sheet and each "waters" sheet use it, at the map's `"water_night"` (default 0.12). So at
+  full night only the reflections show: the sky's own dark, the city's lights and the moon's glint.
+- `tools/make_map.py` writes `"water_night": 0.12` into `mods/base/maps/city.json`. Regenerated: that one line is
+  the only change to the map (a map file, but no section's content changed, so no section was checked).
+- `tools/water_night.gd` (`--waternight`), a new check in `tools/sweep.json` as `waternight`, lane PC; one line in
+  `core/main.gd` for its switch. For every water sheet it checks that the shader reads `oc_night`, that at most 0.3 of
+  the colour is left at full night, and that the night colour is no brighter than the land's verge colour by day.
+  `--waternight-break` makes `Look.mat` ignore `"night"`, as before.
+
+**Verified** (pictures from the sea south of the city, looking north at the lit shore, 60 m up, `--shots` with
+`--port=24601`; the average colour of the water and of the sky in sRGB)
+- 02:48 clear: the water was (6, 30, 69) under a sky of (7, 11, 29), and is now (4, 12, 29), as dark as the sky it reflects.
+- 02:48 overcast: the water was (14, 22, 39) under a sky of (26, 31, 45), and is now (12, 14, 19), darker than the sky
+  and grey, not blue.
+- Noon clear: the water was (71, 109, 135) and is now (71, 109, 134), so the day is unchanged. Noon overcast: (63, 80,
+  93) is now (61, 75, 86). A grey day leaves `oc_night` at about 0.28 (weather light 0.72), so the water dims a little
+  with the light, as the land does.
+- Pictures: `pictures/windows212/` has before and after for 02:48 clear, 02:48 overcast and noon clear.
+- `check.py waternight`: `WATERNIGHT: PASS (2 sheets)`. With `--break=waternight`: `WATERNIGHT: FAIL (6)` (follows,
+  dims and land, on each sheet), so the check can fail.
+- `check.py load nightlook skylook dusk`: all PASS (load 390 `DUMP` lines, exit 0).
+
+**Not verified**
+- The exact view in walaby's photo: the river views of item 364 (`tools/item364_views.json`) no longer look onto water
+  on today's map, so the sea was pictured in their place.
+- Water drawn by other code (the mill's held sheets in `core/held_water.gd`, the falls, block scenes' own water) was not
+  changed or pictured. Only the map's sea and "waters" sheets use this material.
+- Seen in passing: the overcast pictures at 02:48 still show stars through the cloud. That belongs to the sky, not this
+  item, and is left for Claudia to queue if wanted.
+
+**Backlog.** Item 365 is taken out. The map's water is one sheet under every section, not something done one section at
+a time, so the item is finished in one go.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

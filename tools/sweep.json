@@ -357,6 +357,7 @@
     {"name": "standing", "args": ["--host", "--standing", "--map=base:region"], "pass": "^STANDING: PASS", "weight": 2, "secs": 360, "alone": true},
     {"name": "bridges", "godot": ["--fixed-fps", "60"], "args": ["--host", "--bridges", "--map=base:region"], "pass": "^BRIDGES: PASS", "weight": 2, "secs": 900, "break": ["--bridges-no-deck", "--bridges-break=parapet"]},
     {"name": "railbridge", "args": ["--host", "--railbridge", "--map=base:region"], "pass": "^RAILBRIDGE: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 300, "lane": "PC", "break": ["--railbridge-break=bare"]},
+    {"name": "waternight", "args": ["--host", "--waternight"], "pass": "^WATERNIGHT: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 240, "lane": "PC", "break": ["--waternight-break"]},
     {"name": "models", "args": ["--host", "--models", "--models=thread", "--map=base:region"], "pass": "^MODELS: PASS", "weight": 2, "break": ["--models-fault"]},
     {"name": "jshape", "args": ["--host", "--jshape", "--map=base:region"], "guest": ["--jshape", "--map=base:region"], "pass": "^JSHAPE: PASS", "weight": 2, "break": ["--jshape-break-radius", "--jshape-break-mouth", "--jshape-break-arc", "--jshape-break-slot", "--jshape-break-through", "--jshape-break-outline"]},
     {"name": "padfeel", "args": ["--host", "--padfeel"], "pass": "^PADFEEL: PASS"},

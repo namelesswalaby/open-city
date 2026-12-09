@@ -53,6 +53,7 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = albedo.rgb;
+	//@night
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	EMISSION = glow * glow_power;
@@ -97,15 +98,23 @@ static var _shaders: Dictionary = {}
 static var _screen: ColorRect
 static var _registered := false
 static var _snap := 0.0
+static var _night_break := "--waternight-break" in OS.get_cmdline_user_args()     # (tools/water_night.gd's break: "night" ignored, as before item 365)
 static var _shared: Dictionary = {}      # "<source material>|<role>|<colour>" -> the one material every sharing model uses
 
 
 ## A material in the given colour (a Color or a "#rrggbb" string).
+## o: "rough", "metal", "unshaded", "snap", "glow" (+ "glow_power", "glow_on"), and "night": the share
+## of the colour left at full night (the global oc_night), for a colour that stands in for daylight
+## scattered in it (water: item 365), where a painted colour lit by the night's blue fill glows. Left out, 1.
 static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 	var c: Color = color if color is Color else Color.from_string(str(color), Color.GRAY)
 	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 else "o") + ("s" if o.get("snap", true) else "n")
+	if o.has("night") and float(o["night"]) < 1.0 and not _night_break:
+		key += "d"
 	var m := ShaderMaterial.new()
 	m.shader = _shader(key)
+	if key.length() > 3:
+		m.set_shader_parameter("night_keep", clampf(float(o["night"]), 0.0, 1.0))
 	m.set_shader_parameter("albedo", c)
 	m.set_shader_parameter("rough", float(o.get("rough", 1.0)))
 	m.set_shader_parameter("metal", float(o.get("metal", 0.0)))
@@ -240,6 +249,9 @@ static func _shader(key: String) -> Shader:
 			code = code.replace("//@mode", "render_mode unshaded;")
 		if key[1] == "a":
 			code = code.replace("//@alpha", "ALPHA = albedo.a;")
+		if key.length() > 3 and key[3] == "d":
+			code = code.replace("uniform float rough", "global uniform float oc_night;\nuniform float night_keep = 1.0;\nuniform float rough")
+			code = code.replace("//@night", "ALBEDO *= mix(1.0, night_keep, clamp(oc_night, 0.0, 1.0));")
 		var s := Shader.new()
 		s.code = with_snap(code) if key[2] == "s" else code
 		_shaders[key] = s

@@ -3193,7 +3193,11 @@ func _build_sea() -> void:
 	water.mesh = plane
 	water.position = Vector3(sea_mid.x, water_level, sea_mid.y)
 	var water_color := Color.from_string(str(map.get("water_color", "#2a5f7acc")), Color(0.16, 0.37, 0.48, 0.8))
-	water.material_override = Look.mat(water_color, {"rough": 0.08, "metal": 0.2, "snap": false})
+	# The water's colour stands in for daylight scattered in it, so it goes with the day: at full night
+	# only "water_night" of it is left, and what shows is what the water reflects (item 365: at 02:48
+	# the night's blue fill lit it as a royal-blue paint, brighter than the land and the sky).
+	var water_look := {"rough": 0.08, "metal": 0.2, "snap": false, "night": float(map.get("water_night", 0.12))}
+	water.material_override = Look.mat(water_color, water_look)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 	var underside := MeshInstance3D.new()       # the same surface seen from below, for a swimmer who has dived
@@ -3230,7 +3234,7 @@ func _build_sea() -> void:
 		var still := MeshInstance3D.new()
 		still.name = "Water%d" % (n + 2)
 		still.mesh = sheet
-		still.material_override = Look.mat(Color.from_string(str(waters[n].get("color", "")), water_color), {"rough": 0.08, "metal": 0.2, "snap": false})
+		still.material_override = Look.mat(Color.from_string(str(waters[n].get("color", "")), water_color), water_look)
 		still.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		still.set_meta("water", str(waters[n].get("name", "")))
 		add_child(still)

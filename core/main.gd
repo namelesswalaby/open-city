@@ -990,6 +990,10 @@ func _ready() -> void:
 			var rb_tool: Node = load("res://tools/rail_bridge.gd").new()
 			add_child(rb_tool)
 			rb_tool.run(self)
+		elif arg == "--waternight":      # check: water is dark at night, its colour going with the day (tools/water_night.gd; item 365), then quit
+			var wn_tool: Node = load("res://tools/water_night.gd").new()
+			add_child(wn_tool)
+			wn_tool.run(self)
 		elif arg == "--tighten":         # development tool: the map's ways tightened: pavement in lanes, roads near water, deck rails (tools/tighten.gd), then quit
 			var tighten_tool: Node = load("res://tools/tighten.gd").new()
 			add_child(tighten_tool)

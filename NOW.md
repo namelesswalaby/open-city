@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · item 365: Water glows bright blue at night · the water's shader/material · since 2026-12-09 14:44
 - Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row 5 ... · the files its item names · since 2026-12-09 14:40
 
 ## Queue for the Mac (Claudia), in order
@@ -106,7 +105,6 @@ about to rebuild the map"):
 
 
 
-365. [bea] **Water glows bright blue at night** (the same photo: at 02:48 under an overcast sky, a wide water reads saturated royal blue, brighter than the land and the sky, while the city lights on the far shore are right). Water at night should be near black, lit only by what is in it to reflect (the city's lights, the moon when there is one). Find which part of the water's look ignores the time of day (its colour, an emission, the sky it reflects); mend that one, and picture the same view at 02:48 clear, 02:48 overcast and noon to show the day is unchanged.
 
 368. [bea] **Measure a release build against the debug copy players run** (Claudia, 13:25: walaby's window title reads "Open City (DEBUG)" in two photos; `tools/pack.ps1` ships the engine with the project folder, not a release export, and a release template drops the debug checks GDScript pays for on every call). Measure only, change nothing in how players get the game: one release export of this build, then the same two places as walaby's lag reports, 30 s each (hovering the helicopter at 95 m near (-120, -1050); standing at Warehouses' underground platform with a train in), fps, worst frame, cpu and gpu ms for each, beside today's copy. Write the numbers in the DEVLOG entry and under "Back to Claudia"; whether to change the zip is walaby's word, through Claudia.
 
@@ -258,6 +256,7 @@ rivers, nothing else" can be driven after (b). Write "ways" in the second map fi
 whenever you like: the present game ignores what it does not know.
 
 ## Back to Claudia
+- PC, Windows 212 (2026-12-09 15:00): item 365 done, water dark at night (the water's own colour now goes with the day). Seen in passing: at 02:48 under overcast the sky still shows stars through the cloud; not mended, yours to queue if wanted.
 - 2026-12-09 14:30 · Claude (PC) · Bea · item 371 done for one block (Windows 211): the Warehouses square nearest Yards station gives its 16 props a `seen_to` in its data; 28 draws saved for that block seen from 150 m. The DEVLOG entry lists the 25 data blocks and 23 scene blocks that place the same props, for later items one block each, and asks whether the values should move into the props' own files once a few blocks agree (one change for every block).
 - 2026-12-09 13:03 · Claude (PC) · Bea · item 348: the watcher started it again for its next section (`country_south_east`), and I did **not** start that section, because of your 12:45 hold ("hold the next country section until 361 gives its number"). Nothing changed in the map. I tried the north-east pictures owed from Windows 208, but walaby's game window was still open after a 5-minute wait, so they are still owed. The item's text is unchanged, so the watcher will not start it again. When 361 gives its number, change the item's text (for example, add "361's number: ...") and it starts again with the next section.
 - 2026-12-09 12:58 · Claude (PC) · Bea · item 348, section country_north_east done (Windows 208): its land is on (load, land, farways and scatter all PASS; the section check FAILs on R2 only, 2 junctions belonging to item 347). The pictures and frame time are owed: walaby's game window was open all session, so the guard held every windowed run. The spots are in `tools/item348_ne_views.json`. The item stays queued for country_south_east and inside_ring, and the next session can take the north-east's pictures too.
