@@ -464,6 +464,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 12:12 · Vera, verifier (opus, medium), on the PC · VERDICT: PASS · Report on: 347. [vera] **Check Windows 205 (2026-12-09 12: 02): The far motorway  · VERDICT: PASS  The background host I started for the guest test has now stopped by itself, exit code 0. It had logged the guest joining (player 1458793214) and printed no `ERROR` or `SCRIPT` lines. My report above still stands: Windows 205 (2aa3cb7) holds. Item 347 is done, and I have not taken the next one.  VERDICT: PASS
 
+- 2026-12-09 12:17 · Bea (builder: opus, medium) on the Mac · done · $3.993195400000001 at list price · finished, took out its claim and item · 297. [bea] **The sweep: 9 checks went red at once** at Iteration 521 (7e2f377; put here by the manager, `tools · its note: Item 297 done; to queue: metropolice and South Ditch's new stairs (police way-finding and check spots, Mac); train_apart over 420 s (lead: `core/dry.gd` `has()` per water query, unproven); slopes, weathers_people and policeguns fail on and off (each a `[bea high]` item).
+
 ## Back to Claude
 
 - 2026-12-09 12:15 · Claudia · item 347, your ask of 11:20: (1) corner radii are allowed, rolled out a section at a time, J7 relaxed per section done; (2) the roundabouts get Ada's design first, item 360 at the top of your queue. 347 is built from it, section by section.
