@@ -58086,6 +58086,8 @@ checkout, with `tools/check.py`.
 
 - **2026-12-08, evening, the towns are municipalities:** of the Old Hole's company town (PC item 326), "this should apply to the design of all of our towns, because they would have had their own municipalities before the big city was built"; of the police, "in the police rework we should also think about how the police work in some of these smaller towns and how many of them have their own dept and how many are just covered by county sherrif. for example I think mill town proper would be county sheriff"; and the principle: "remember the design principles we are practicing in the smaller outlying towns will be lessons we learn when building the big city". (The lore agrees: Fenmoot was drawn as the capital in 1831 because the four older towns could not agree which should have it. PC item 327 gives each town its own civic life; Mac item 252, the seven-star design, says which towns police themselves and which the county sheriff covers.)
 
+- **2026-12-08, evening, the city's name:** of Fenmoot, "I hate that name. lets work on that"; offered five, he chose: "port accord and people call it the AC. but if we do that we need to build an actual port in the area of yards station like I said before." (Mac item 328 renames it in the lore; PC item 329 builds the port at the Yards, where the ferry's landings already are, Windows 155. Entries written before this keep the old name: the log is not rewritten.) And of Damhead: "Damhead isnt just a resort, its also where the wealthy elite live" (PC item 327).
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
