@@ -62858,6 +62858,7 @@ and none lies on the water with no deck.**
 - **2026-12-09, 13:50, where they stand:** "steves should only have like three locations and maybe its in more of the rural towns and not the city.  I see omni mart being along the highway exits outside the city directly competing with mega corp gas stations/mini marts". (Items 376 and 377 rewritten.)
 - **2026-12-09, 13:55, Megacorp's filling stations are named:** "just Mega Mart".
 - **2026-12-09, 14:00, sparingly:** "they dont have to exist at every exit and they dont have to compete at every exit".
+- **2026-12-09, 14:05, shops follow people:** "this is stuff that will be determined by population remember, we are going to build out the towns around the city first and stuff like that will determine where gas stations are.  one block at a time like humans would." (Items 376 and 377: one of each now, in a place already built; the rest come with the towns that need them.)
   And why, a moment later: "we do it this way because this is how cities are built, one block at a time, different engineers and architects."
 
 ## Questions for walaby
