@@ -26,6 +26,11 @@ extends Node
 ##             things out within 3 m of a hole.
 ##   Made fault: --station-break=things (city.gd puts them out anyway: the car falls in, clear and the
 ##   way down FAIL).
+##   built     (item 352) no block's building stands in any line's opening on the map (core/square.gd's
+##             building_in_hole with no margin, over every square an opening reaches), and nothing solid but
+##             the station's own stands in South Ditch's stair wells or its lift's box from the pavement up
+##             (the works yard's west fence crossed the right stair and ran through the lift's box, Windows 202).
+##   Made fault: --station-break=built (core/square.gd puts them up anyway: built FAILS).
 ## With a window (not --headless) it also saves pictures to .test/station/.
 ## Ends with STATION: PASS or STATION: FAIL.
 
@@ -274,31 +279,51 @@ func run(m: Node) -> void:
 	_verdict("clear", ents != null and in_well.is_empty(), "%d things within 60 m; in a well: %s; left off the holes by the map: %d" % [
 		near, ", ".join(in_well) if not in_well.is_empty() else "none", int(city.stats.get("things_left_off_holes", 0))])
 
-	if not lift_at.is_empty():
-		# what stands beside the lift's box on the pavement (Windows 201's lift_street.png showed a long dark wall there)
-		var space2: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
-		for ray: Array in [[Vector3(10.8, drop + 1.5, 19.0), Vector3(13.5, drop + 1.5, 9.0)], [Vector3(12.0, drop + 1.5, 16.0), Vector3(12.0, drop + 1.5, 4.0)],
-				[Vector3(16.0, drop + 1.0, 16.0), Vector3(16.0, drop + 1.0, 4.0)], [Vector3(13.0, drop + 2.5, 18.0), Vector3(13.0, drop + 2.5, 6.0)]]:
-			var hit := space2.intersect_ray(PhysicsRayQueryParameters3D.create(xf * (ray[0] as Vector3), xf * (ray[1] as Vector3)))
-			var said := "nothing"
-			if not hit.is_empty():
-				var q: Vector3 = xf.affine_inverse() * (hit["position"] as Vector3)
-				said = "%s at (%.1f, %.1f, %.1f) in the station's space, (%.1f, %.1f, %.1f) in the world" % [str((hit["collider"] as Node).get_path()), q.x, q.y, q.z, hit["position"].x, hit["position"].y, hit["position"].z]
-				var body := hit["collider"] as CollisionObject3D
-				if body != null:
-					var owner_id := body.shape_find_owner(int(hit["shape"]))
-					var cs := body.shape_owner_get_owner(owner_id) as CollisionShape3D
-					if cs != null and cs.shape is BoxShape3D:
-						var c: Vector3 = cs.global_position
-						said += "; its box %s, its middle (%.1f, %.1f, %.1f) in the world, %.1f m over the street" % [(cs.shape as BoxShape3D).size, c.x, c.y, c.z, c.y - xf.origin.y - drop]
-						if (cs.shape as BoxShape3D).size.y < 3.0:
-							# every low box of that body within 14 m of the lift, in the station's space (a fence's pieces)
-							var lift_w: Vector3 = xf * Vector3(float(lift_at["x"]), drop, float(lift_at["z"]))
-							for o: Node in body.get_children():
-								if o is CollisionShape3D and (o as CollisionShape3D).shape is BoxShape3D and ((o as CollisionShape3D).shape as BoxShape3D).size.y < 3.0 and (o as Node3D).global_position.distance_to(lift_w) < 14.0:
-									var qq: Vector3 = xf.affine_inverse() * (o as Node3D).global_position
-									print("STATION a low box by the lift: %s, its middle (%.2f, %.2f, %.2f) in the station's space" % [((o as CollisionShape3D).shape as BoxShape3D).size, qq.x, qq.y, qq.z])
-			print("STATION beside the lift: from %s to %s: %s" % [ray[0], ray[1], said])
+	# built (item 352): no block's building stands in a line's opening anywhere on the map (the exact opening, no
+	# margin: core/square.gd keeps them HOLE_KEEP further off), and at this station nothing solid but its own stands
+	# in its openings (its stair wells, its lift's glass box) from the pavement to 2.4 m over it
+	var b_in_hole: Array = []
+	var b_looked := {}
+	var b_cs: float = city.cell_size
+	for b_h: Dictionary in lines.holes:
+		var b_r: Rect2 = b_h["aabb"]
+		for kx in range(floori((b_r.position.x + b_cs * 0.5) / b_cs), floori((b_r.end.x + b_cs * 0.5) / b_cs) + 1):
+			for kz in range(floori((b_r.position.y + b_cs * 0.5) / b_cs), floori((b_r.end.y + b_cs * 0.5) / b_cs) + 1):
+				var b_k := Vector2i(kx, kz)
+				var b_cell = city.cell_at(b_k)
+				if b_looked.has(b_k) or b_cell == null or not (b_cell as Dictionary).has("block"):
+					continue
+				b_looked[b_k] = true
+				var b_o: Vector3 = city.origin(b_k)
+				for b_bl: Dictionary in city._on_land(b_k).get("buildings", []):
+					var b_bp: Array = b_bl.get("pos", [0, 0, 0])
+					var b_bs: Array = b_bl.get("size", [10, 4, 10])
+					var b_hit: Dictionary = city.building_in_hole(b_o.x + float(b_bp[0]), b_o.z + float(b_bp[2]), float(b_bs[0]) * 0.5, float(b_bs[2]) * 0.5, 0.0)
+					if not b_hit.is_empty():
+						b_in_hole.append("%s of square %s in %s's %s at (%.1f, %.1f)" % [b_bl.get("id", "?"), b_k, b_hit["of"], b_hit["kind"], b_o.x + float(b_bp[0]), b_o.z + float(b_bp[2])])
+	var b_space2: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+	var b_mine := 0
+	var b_street_y: float = xf.origin.y + drop
+	for b_h: Dictionary in lines.holes:
+		if str(b_h["of"]) != NAME:
+			continue
+		b_mine += 1
+		var b_half: Vector2 = b_h["half"]
+		var b_box := BoxShape3D.new()
+		b_box.size = Vector3(maxf(b_half.x * 2.0 - 0.6, 0.2), 2.0, maxf(b_half.y * 2.0 - 0.6, 0.2))
+		var b_ax: Vector2 = b_h["ax"]
+		var b_az: Vector2 = b_h["az"]
+		var b_q := PhysicsShapeQueryParameters3D.new()
+		b_q.shape = b_box
+		b_q.transform = Transform3D(Basis(Vector3(b_ax.x, 0, b_ax.y), Vector3.UP, Vector3(b_az.x, 0, b_az.y)), Vector3(b_h["c"].x, b_street_y + 1.4, b_h["c"].y))
+		b_q.collide_with_areas = false
+		for b_got: Dictionary in b_space2.intersect_shape(b_q, 64):
+			var b_body := b_got["collider"] as Node
+			if b_body == null or not (b_body is StaticBody3D) or node.is_ancestor_of(b_body):
+				continue      # (the station's own railings, surround, glass b_box and signs stand there on purpose; people and cars move)
+			b_in_hole.append("%s stands in %s's %s by (%.1f, %.1f), from the pavement up" % [str(b_body.get_path()), NAME, b_h["kind"], b_h["c"].x, b_h["c"].y])
+	_verdict("built", b_mine > 0 and b_in_hole.is_empty(), "%d squares the map's %d openings reach, %d of them %s's; standing in one: %s; left off them by the map: %d, drawn back off them: %d" % [
+		b_looked.size(), lines.holes.size(), b_mine, NAME, "; ".join(b_in_hole) if not b_in_hole.is_empty() else "none", int(city.stats.get("buildings_left_off_holes", 0)), int(city.stats.get("buildings_drawn_off_holes", 0))])
 	if DisplayServer.get_name() != "headless":
 		await _pictures(xf, drop)
 	_end()

@@ -785,7 +785,14 @@ func _side_has_road(k: Vector2i, side: int) -> bool:
 func _on_land(k: Vector2i) -> Dictionary:
 	var cell: Dictionary = cell_at(k)
 	if cell["level"]:
-		return cell["block"]
+		if not _square_has_hole(k):
+			return cell["block"]
+		if not cell.has("on_land"):          # (a level square a line's opening reaches: its buildings kept out of it, item 352)
+			var o0 := origin(k)
+			var lb: Dictionary = cell["block"].duplicate(true)
+			lb["buildings"] = (lb.get("buildings", []) as Array).filter(func(b): return not _building_off_hole(o0, b))
+			cell["on_land"] = lb
+		return cell["on_land"]
 	if not cell.has("on_land"):
 		var o := origin(k)
 		var block: Dictionary = cell["block"].duplicate(true)
@@ -809,6 +816,8 @@ func _on_land(k: Vector2i) -> Dictionary:
 				at[1] = p[1] + height(o.x + at[0], o.z + at[2]) - o.y
 				piece["pos"] = at
 				piece["on_pad"] = _wants_pad(b)
+				if _building_off_hole(o, piece):
+					continue
 				buildings.append(piece)
 		block["buildings"] = buildings
 		for item in block.get("entities", []):
@@ -816,6 +825,90 @@ func _on_land(k: Vector2i) -> Dictionary:
 			item["pos"] = [p[0], p[1] + height(o.x + p[0], o.z + p[2]) - o.y, p[2]]
 		cell["on_land"] = block
 	return cell["on_land"]
+
+
+## Item 352: a block's buildings are not put up in a line's opening in the ground (a station's stair well, its
+## lift's shaft and glass box, a tunnel's mouth), nor within HOLE_KEEP of one: a long wall or fence is cut there
+## (its FENCE_PIECE pieces that meet the opening are left out), a building's side is drawn back clear of it (a
+## works yard's shed reached 0.5 m into a well), and one that would lose more than half is left out.
+## (A works yard's west fence crossed South Ditch's right stair and ran through its lift's box, Windows 202.)
+## Made fault --station-break=built: they are put up anyway (tools/station.gd's "built" FAILS).
+const HOLE_KEEP := 0.2
+const HOLE_THIN := 1.0          # a building no thicker than this is a wall or a fence: its pieces in an opening are left out
+var _built_break := OS.get_cmdline_user_args().has("--station-break=built")
+func _building_off_hole(o: Vector3, b: Dictionary) -> bool:
+	var p: Array = b.get("pos", [0, 0, 0])
+	var size: Array = b.get("size", [10, 4, 10])
+	var h := building_in_hole(o.x + float(p[0]), o.z + float(p[2]), float(size[0]) * 0.5, float(size[2]) * 0.5)
+	if h.is_empty() or _built_break:
+		return false
+	if minf(float(size[0]), float(size[2])) > HOLE_THIN:
+		# a building, not a fence: its side towards the opening drawn back clear of it (square to the world, so
+		# by the opening's bounding box), the least of the four ways; left out only if half of it would go
+		var r: Rect2 = (h["aabb"] as Rect2).grow(HOLE_KEEP + 0.05)
+		var x := o.x + float(p[0])
+		var z := o.z + float(p[2])
+		var hx := float(size[0]) * 0.5
+		var hz := float(size[2]) * 0.5
+		var best := [INF, 0, 0.0]          # [cut, axis (0 x, 2 z), which way the middle moves]
+		for c: Array in [[x + hx - r.position.x, 0, -1.0], [r.end.x - (x - hx), 0, 1.0], [z + hz - r.position.y, 2, -1.0], [r.end.y - (z - hz), 2, 1.0]]:
+			if float(c[0]) > 0.0 and float(c[0]) < float(best[0]):
+				best = c
+		var axis: int = best[1]
+		if float(best[0]) < float(size[axis]) * 0.5:
+			var ns: Array = size.duplicate()
+			var np: Array = p.duplicate()
+			ns[axis] = float(size[axis]) - float(best[0])
+			np[axis] = float(p[axis]) + float(best[2]) * float(best[0]) * 0.5
+			b["size"] = ns
+			b["pos"] = np
+			stats["buildings_drawn_off_holes"] = int(stats.get("buildings_drawn_off_holes", 0)) + 1
+			return false
+	stats["buildings_left_off_holes"] = int(stats.get("buildings_left_off_holes", 0)) + 1
+	return true
+
+
+## The line's opening an upright box (middle x, z in the world, half sizes hx, hz, square to the world) stands in,
+## or within HOLE_KEEP of; {} if none. (tools/station.gd's "built" asks it of every block's buildings.)
+func building_in_hole(x: float, z: float, hx: float, hz: float, keep := HOLE_KEEP) -> Dictionary:
+	if ways == null or ways.lines == null:
+		return {}
+	if not ways.lines.land.is_valid():
+		ways.lines.land = height          # (as ground_holes: the lines learn the land the first time they are asked)
+	ways.lines._make(cell_size)
+	var me := Rect2(x - hx, z - hz, hx * 2.0, hz * 2.0)
+	for h: Dictionary in ways.lines.holes:
+		if not (h["aabb"] as Rect2).grow(keep).intersects(me):
+			continue
+		var d: Vector2 = Vector2(x, z) - (h["c"] as Vector2)
+		var ax: Vector2 = h["ax"]
+		var az: Vector2 = h["az"]
+		var hh: Vector2 = (h["half"] as Vector2) + Vector2(keep, keep)
+		# two rectangles meet unless one of their four sides' directions parts them
+		if absf(d.x) > hx + absf(ax.x) * hh.x + absf(az.x) * hh.y:
+			continue
+		if absf(d.y) > hz + absf(ax.y) * hh.x + absf(az.y) * hh.y:
+			continue
+		if absf(d.dot(ax)) > hh.x + hx * absf(ax.x) + hz * absf(ax.y):
+			continue
+		if absf(d.dot(az)) > hh.y + hx * absf(az.x) + hz * absf(az.y):
+			continue
+		return h
+	return {}
+
+
+## Does any line's opening reach square k? (A level square's block is shared, so it is copied only then.)
+func _square_has_hole(k: Vector2i) -> bool:
+	if ways == null or ways.lines == null:
+		return false
+	if not ways.lines.land.is_valid():
+		ways.lines.land = height
+	ways.lines._make(cell_size)
+	var sq := Rect2(k.x * cell_size - cell_size * 0.5, k.y * cell_size - cell_size * 0.5, cell_size, cell_size).grow(HOLE_KEEP)
+	for h: Dictionary in ways.lines.holes:
+		if (h["aabb"] as Rect2).intersects(sq):
+			return true
+	return false
 
 
 ## "scatter" in a block file plants many of one thing at random. The same seed gives the

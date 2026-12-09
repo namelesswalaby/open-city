@@ -60975,6 +60975,72 @@ have not proved that.
 
 **Backlog**: unchanged, apart from what is above.
 
+## Windows 203 (2026-12-09 10:58): No block's building stands in a station's opening: the works yard's fence off South Ditch's right entrance (item 352, last part)
+
+*Written by Claude, on the PC (Bea).*
+
+Windows 202 found the dark wall beside South Ditch's lift: the works yard's west fence (`fence_w` in `base:works`;
+turned in square (0, 0), it is `fence_se` there) crossed the right stair's well and ran through the lift's glass box
+and shaft. The fence is not wrong in the block's file. It is wrong only where an opening of the line comes up in that
+yard, so the mend is a rule in the game and not a change to `tools/make_districts.py`. The same block stands in other
+squares where there is no opening, and its fence stays whole there.
+
+**What changed**
+
+- **`core/square.gd`** (the Mac's lane; a small edit, as Windows 199's was in `core/city.gd`): when a square's block is
+  put on the land (`_on_land`), a building that meets one of the line's openings (a station's stair well, its lift's
+  shaft and box, a tunnel's mouth, all from `core/lines.gd`'s `holes`) or comes within 0.2 m of one (`HOLE_KEEP`) is
+  dealt with in one of two ways:
+  - **a wall or fence** (no thicker than 1 m, `HOLE_THIN`), already cut into 5 m pieces to step down a slope: the
+    pieces that meet the opening are left out. Four pieces of the yard's fence go, so the yard is open on that side of
+    the entrance.
+  - **a building**: its side towards the opening is drawn back clear of it, by whichever of the four sides needs the
+    least taken off. It is left out only if more than half would go. A shed slice in square (-1, 0) reached 0.5 m
+    into the other stair's well. It is now 0.5 m shorter, where leaving it out would have left a 12.5 m gap in the
+    shed.
+  - A level square's block is shared by all its squares, so it is copied only for a square that an opening reaches.
+  - New made fault `--station-break=built`: the buildings are put up as before.
+- **The check** (`tools/station.gd`, a new `built` verdict in the sweep's `station`; the break is added to its list in
+  `tools/sweep.json`). It has two halves:
+  - **map-wide, without a margin**: every block's building in every square that any of the map's openings reaches is
+    tested against the exact opening, using the same rectangle test (`building_in_hole`, keep 0).
+  - **at South Ditch, by physics**: a box the size of each of its openings, shrunk 0.3 m a side, from 0.4 to 2.4 m over
+    the pavement, must meet no solid body except the station's own (its railings, surround, glass box, signs).
+  - The physics half replaces the readout rays that Windows 202 left beside the lift.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, exit 0 (run after each change to `core/square.gd`).
+- **Failing on today's map**: before the rule worked (my first try asked for the holes before the lines knew the land,
+  so nothing was left off) and again with `--station-break=built`: `STATION built: FAILED ... fence_se_0, fence_se_1,
+  fence_se_2 of square (0, 0) in south_ditch's mouth at (-37.0, 12.3 / 17.0 / 21.7); shed_2 of square (-1, 0) in
+  south_ditch's mouth at (-82.0, 25.0); /root/Main/World/Cell_-1_0/BuildingSolid stands in south_ditch's mouth by
+  (-68.4, 38.7), from the pavement up`, then `STATION: FAIL: built`.
+- `station` PASS (214 s headless, then once more with a window after the drawing-back was added): `built: ok. 9
+  squares the map's 9 openings reach, 3 of them south_ditch's; standing in one: none; left off them by the map: 4,
+  drawn back off them: 1`. Every verdict before it is still ok: stood, signs, mouth, under, both ways down, the lift,
+  across, clear.
+- **Pictures, judged here** (`pictures/windows203/`): `lift_street.png` and `lift_door.png` show the glass box on the
+  pavement with nothing between it and the stair's railing. The dark wall is gone, and the box's door faces the
+  stair. **Good.** `street.png` shows the right entrance from across the road: the canopy, the sign, the railings and
+  the lift box, with no fence through them. **Good.**
+
+**What was not verified, or not made**
+
+- The yard now has a gap of about 19 m in its west fence where the entrance comes up, with nothing to close it on
+  either side of the entrance. A short return of fence to the railings would read better. Not made.
+- A building that would lose more than half is left out whole. None does on today's map. A station put down later in
+  the middle of a building would lose that building without a word, apart from the `built` count.
+- The drawing back goes by the opening's square bounding box. That is exact for South Ditch, which is square to the
+  world, but it takes off more than it needs for an opening at a slant.
+- A block scene's own pieces (`core/block_scene.gd`) are not cut. The physics half catches them only at South Ditch.
+- The sweep's other checks were not rerun here (the sweep reruns them). `station_lanes` stays red for item 351's
+  Megacorp station, as before. No guest run.
+
+**Backlog**: item 352 is done. South Ditch was the only underground station of the public metro, and its stairs on
+both pavements, signs, ticket halls, canopy, lift, passage and now a clear entrance have all come in (Windows 196 to
+203). It leaves the PC's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
