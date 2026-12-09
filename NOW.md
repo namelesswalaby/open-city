@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 352: South Ditch, a way between the two ticket halls under the tracks, and the dark wall by the lift box · South Ditch station's files · since 2026-12-09 09:28
+- Mac · item 298: Small things that made the old games feel alive, where ours lack them (walaby, 2026-12-08, sent the ... · the files its item names · since 2026-12-09 10:00
 
 ## Queue for the Mac (Claudia), in order
 
