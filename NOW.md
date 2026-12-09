@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 361: Slow play in 0.526: 10 to 20 fps flying over the new country and driving in the city, every square b ... · the files its item names · since 2026-12-09 12:55
+- Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: " ... · the files its item names · since 2026-12-09 13:04
 
 
 ## Queue for the Mac (Claudia), in order
