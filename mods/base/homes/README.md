@@ -33,6 +33,7 @@ game reads is missing here, or a row names a key nothing reads.
 | `bed` | record | the two below | sleeping |
 | `bed.wake` | hour of day | 7.0 | the hour everyone wakes to once all players are in bed |
 | `bed.settle` | seconds | 1.5 | how long everyone must have lain first |
+| `bed.lie` | record | on the marker, 0.55 m up | where a body lies, in the scene's own space: `"at": [x, y, z]`, the hips (the top of the mattress plus 0.1), `"head": [x, y, z]`, the way the head points |
 | `berth` | record | the two below | the berth for a kept vehicle (if the scene has a berth marker) |
 | `berth.reach` | metres | 4.0 | how near its marker counts as in it |
 | `berth.every` | seconds | 60 | the host brings a kept vehicle back at most once in this |

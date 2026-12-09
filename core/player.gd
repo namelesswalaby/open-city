@@ -613,6 +613,7 @@ func _physics_process(delta: float) -> void:
 		var tip := _bail_tip * _bail_tip
 		body_mesh.rotation.x = -PI * 0.5 * tip
 		body_mesh.position.y = lerpf(0.9, 0.15 if figure else 0.35, tip)
+	_bed_draw(delta)
 	_seat_draw()
 	if not is_local:
 		if Aboard.drawing(self):
@@ -638,6 +639,8 @@ func _physics_process(delta: float) -> void:
 	_tire(delta)
 	if pivot != null and vehicle == null:        # the camera comes down with the head
 		var eye_to: float = float(low_look["eye"]) if stance == "crouch" and not dead else 1.6
+		if _bed_t > 0.5:
+			eye_to = 1.15                            # (lying on a bed: the camera eases down with the body, item 337)
 		if not is_equal_approx(_eye, eye_to):
 			_eye = move_toward(_eye, eye_to, delta * 4.0)
 			pivot.position.y = _eye
@@ -1964,6 +1967,39 @@ func _seat_step(delta: float) -> void:
 		_seat_hold = _seat_hold + delta if push.length() > 0.3 else 0.0
 		if _seat_hold >= float(c["hold"]):
 			unseat(true)
+
+
+## Every machine: a player in bed (core/home_bed.gd bed_pose) is drawn lying on it: the body eases
+## from standing to flat on the bed over LIE_TIME, and back up beside it when the host lets it go
+## (item 337; walaby, 2026-12-08: "when prompted to lie down character just stands there"). Only what
+## is seen moves: the body itself stays standing at the bed, so getting up is where it lay down.
+var _bed_t := 0.0                  # 0 standing, 1 lying on the bed (eased)
+var _bed_xf := Transform3D()       # the last lying place it was given (kept while it gets up)
+
+func _bed_draw(delta: float) -> void:
+	if body_mesh == null or _main == null or _main.get("home_bed") == null:
+		return
+	var pose = null if dead or vehicle != null else _main.home_bed.bed_pose(peer_id)
+	if pose != null:
+		_bed_xf = pose
+	var lie_time: float = _main.home_bed.LIE_TIME
+	var to := 1.0 if pose != null else 0.0
+	if is_equal_approx(_bed_t, to):
+		return
+	_bed_t = move_toward(_bed_t, to, delta / maxf(0.05, lie_time))
+	var e := smoothstep(0.0, 1.0, _bed_t)
+	var stand: Transform3D = (body_mesh.get_parent() as Node3D).global_transform * Transform3D(Basis(), Vector3(0, 0.9, 0))
+	if _bed_t <= 0.0:
+		body_mesh.transform = Transform3D(Basis(), Vector3(0, 0.9, 0))
+		return
+	var xf: Transform3D = stand.interpolate_with(_bed_xf, e)
+	xf.origin += Vector3.UP * 0.35 * sin(e * PI)        # (up over the bed's edge, not through it)
+	body_mesh.global_transform = xf
+
+
+## Is this body drawn lying (on this machine)? For the checks: its up within 30 degrees of level.
+func lying_shown() -> bool:
+	return body_mesh != null and _bed_t >= 0.99 and absf(body_mesh.global_basis.y.normalized().y) < 0.5
 
 
 ## Every machine: a sitter's body faces the way its seat looks (the view turns freely over it), its

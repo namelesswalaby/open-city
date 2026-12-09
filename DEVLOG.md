@@ -57793,6 +57793,88 @@ there's a sun reflecting in the puddle despite the fact that its obscured by clo
 **Backlog**
 - Item 335 done for the look. The readout's word is with the Mac (under "Back to Claudia").
 
+## Iteration 500 (2026-12-08 21:54): feet on the stairs, and lying down in the bed before the night passes (item 337, the Mac's half)
+*Written by Claudia, on the Mac.*
+
+walaby walked through Windows 181's house on 2026-12-08 at 22:00. He said "characters legs clip thru the
+staricase while walking up it" and "when prompted to lie down character just stands there and the day is
+reset". Item 337 splits his list. The house itself (the doors, the hall, the furniture, where the stairs
+land) is the PC's, item 336. The body is the Mac's, and this is that half.
+
+**What changed**
+- **Feet are put on what is under them** (`core/figure.gd` `plant()`, run after the walk each frame).
+  - A ray goes straight down at each foot and finds how high the ground is there, measured from the
+    body's own floor.
+  - The hips (the whole model) go down to the lower foot's ground. If both feet are on higher ground,
+    the hips go up, by 12 cm at most.
+  - The other leg bends at the hip and knee until its foot comes up by what is left. This is a two-bone
+    solve in the plane the leg swings in.
+  - On flat ground both heights are 0, so nothing changes.
+  - It does nothing in the air, in a pose that holds the legs (crouch, sit, climb, fall), lying loose,
+    tipped over, or further than 30 m from the camera.
+  - People in the street wear the same figure, so they get it too.
+  - Its numbers are in `mods/base/figures/person.json`, under `"feet"`. The walk's code moved into
+    `animate()` so that a check can run it on a headless machine.
+- **Lying down is seen** (`core/home_bed.gd` `bed_pose()`, drawn by `core/player.gd` `_bed_draw()`).
+  - On every machine, a player in bed eases from standing to flat on the bed over 0.8 s, face up, head
+    to the headboard, and the camera comes down with it.
+  - The night waits until the body has lain down: at least 1.0 s, and the bed's own `settle` if that is
+    longer.
+  - When the night passes, the host sends who was in bed with the fade. Every machine keeps them lying
+    until the screen is dark (1.0 s), then they get up where they lay down, beside the bed. Only what is
+    seen moves: the body itself stays standing at the bed.
+  - Where a body lies is the home's data: `"bed": {"lie": {"at", "head"}}` (written up in
+    `mods/base/homes/README.md`). The house has it (`mods/base/homes/house.json`, the PC's file: one
+    line of data, said here). The cottage and the houseboat do not have it yet, so a body there lies on
+    the bed's marker, 0.55 m up, head along the marker's x. The PC should add `lie` to theirs (below).
+- **For the PC (item 336), what the stairs should be made of:** real steps, one box a step, in the
+  collision as well as the model. The capsule already steps up anything up to 0.5 m
+  (`movement/on_foot.json` `step`, item 171), and the feet then land on the real treads. The house's stairs
+  today collide as a single slope, so the feet stand on the slope. That is never below a tread, but it
+  can sit a little above one: up to half a riser over the back of each tread. The 10-step stair in the new
+  check is the model to copy. It climbs cleanly, with the soles at 0.000 m.
+- New check **`stairbed`** (`tools/stair_bed.gd`, in `tools/sweep.json`), host and guest:
+  - F1 up the house's own stairs, F2 up 10 real steps (0.18 by 0.28 m), F3 up a 25-degree slope. The
+    body walks with the move key. A sole may never be more than 4 cm below what the check's own ray
+    meets under it.
+  - B1 the host alone lies down (the rule set to "host"): it is lying when the night passes, on the host
+    and on the guest's machine. B2 two seconds later it is upright, beside the bed, on both. B3 the guest
+    and the host both lie down: when the night passes both are lying, on both machines.
+
+**Verified**
+- `load`: PASS, 389 `DUMP` lines, exit 0, run three times. One run between them printed 388 with no
+  error: one person or car fewer had come into the world in time (the diff is in the counts of joggers,
+  vans and sedans). The next run was 389. That count depends on random spawns, not on this change.
+- `stairbed`: PASS, run twice, the second after pulling Windows 182.
+  - F1: climbed 3.20 m in 98 steps, lowest sole 0.000 m.
+  - F2: climbed 1.80 m in 40 steps, 0.000 m.
+  - F3: climbed 1.58 m in 66 steps, -0.002 m.
+  - B1, B2, B3 all ok, on the host and on the guest's machine.
+- **Shown to fail:** `--break=stairbed` runs both breaks and gives FAIL (5).
+  - The feet left as the walk has them: F1 -0.096 m, F2 -0.114 m, F3 -0.057 m, all FAIL.
+  - Nobody drawn lying: B1 and B3 FAIL on the host.
+- `bedchest`: PASS, since the night's wait changed.
+- `homelife`: **FAIL**, but not because of this change. It fails the same way with this item's files
+  set aside: L6 at the houseboat, where the walk to the bed ends 0.92 to 1.18 m from it (0.32 m in the
+  sweep's passing runs of today), and the host lets go of a player in bed at 1.3 m. The sweep passed it
+  at 20:59. It is noted for Claudia.
+
+**Not verified**
+- **Nothing was looked at with a window.** The feet and the lying are seen only by their numbers.
+  Whether the bent leg looks right, and whether 0.8 s to lie down feels right, is for walaby to judge.
+  How it looks is judged on the PC.
+- `house.glb` is not imported in this checkout. Every run here printed "Cannot open file ...
+  house.glb...". The house's collision comes from its scene, so the checks walked the right stairs, but
+  without its model. A Godot import run was refused here, and it was not run another way.
+- Not checked: a guest's own feet on the stairs, as its own machine draws them (the code is the same on
+  every machine); people in the street on stairs; how much the rays cost with a full street (each figure
+  within 30 m sends two rays a frame).
+- The cottage and the houseboat have no `lie` place yet, so a body there lies on the marker. Not looked at.
+
+**Backlog**
+- Item 337, the Mac's half, done. The PC: real steps for the house's stairs, and `"lie"` for the cottage
+  and the houseboat (item 336).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

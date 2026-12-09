@@ -4,7 +4,7 @@
   "scene": "homes/house.tscn",
   "door": { "reach": 3.0, "hold": 0.8 },
   "chest": { "slots": 24, "stack": 20 },
-  "bed": { "wake": 7.0 },
+  "bed": { "wake": 7.0, "lie": { "at": [6.75, 4.05, 3.0], "head": [1, 0, 0] } },
   "berth": { "reach": 4.0, "every": 60.0 },
   "truce": true
 }

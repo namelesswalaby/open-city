@@ -32,6 +32,8 @@ extends Node3D
 ##                              swappable pieces in the model: each figure keeps one name from
 ##                              each list ("" = none; a name listed twice is twice as likely)
 ##       "limp": { "head": { "swing": 35 }, ... },           which parts go limp, and their joints (see core/limp.gd)
+##       "feet": { "legs": { "shin_l": "thigh_l" }, "sole": [0, -0.48, 0.04] },   each foot put on what is under it,
+##                              the hips lowered to the lower one and the other leg bent (stairs, slopes; see plant())
 ##       "near": { "cab": 30 } }                             parts drawn only within so many metres of the camera,
 ##                              and casting no shadow: detail seen only up close (a cab's inside, item 281)
 ## The model's parts are separate objects with their origins at the joints
@@ -108,6 +110,7 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	pick = int(o.get("pick", 0))
 	mod_dir = Mods.dir_of(figure_id.get_slice(":", 0))
 	add_child(model)
+	_model = model
 	size = o.get("size", Vector3.ONE)
 	model.scale = size
 	# Swappable pieces: keep one of each group, by the caller's number, and drop the rest.
@@ -194,7 +197,15 @@ func carrier() -> Node3D:
 func _process(delta: float) -> void:
 	if parts.is_empty() or DisplayServer.get_name() == "headless" or not is_visible_in_tree():
 		return
-	if limp:                      # lying loose: physics has the limbs
+	animate(delta)
+
+
+## One frame of the limbs: the walk, the pose, a flinch, the aim, then the feet put on what is under
+## them. Called from _process; a check calls it itself, since a headless machine draws no limbs.
+func animate(delta: float) -> void:
+	if limp:
+		if _model != null:
+			_model.position.y = 0.0                      # lying loose: physics has the limbs
 		_last = Vector3.INF
 		speed = 0.0
 		_flinch_t = -1.0
@@ -278,6 +289,146 @@ func _process(delta: float) -> void:
 	# What is in the hand points the way the figure faces, tipped to the aim, whatever the arm does.
 	if is_instance_valid(held) and held.is_inside_tree() and not held_follows:
 		held.global_basis = global_basis.orthonormalized() * tipped
+	plant(delta)
+
+
+## The feet on what is under them (item 337; walaby, 2026-12-08: "characters legs clip thru the
+## staricase while walking up it"). The figure's file says which legs: "feet": {"legs": {"shin_l":
+## "thigh_l", ...}, "sole": [x, y, z] (the bottom of the foot in the shin's space), "near": metres from
+## the camera it is done within, "up": highest a foot reaches up, "down": lowest the hips go}. Each
+## frame, after the walk: a ray straight down at each foot finds the ground under it, as a height over
+## the body's own floor (its origin); the hips (the whole model) go down to the lower foot's ground (or
+## up, a little, to a higher one), and the other leg bends at hip and knee so that its foot comes up by
+## what is left. Flat ground: both heights 0, nothing changes. In the air (no ground near either
+## foot), in a pose that holds the legs, or lying loose: the model eases back to its place. For looks
+## only: every machine does its own. Returns the lowest any sole ended below its ground (metres, for
+## the checks), or -1 when it did nothing.
+var feet_off := false               # tests: leave the feet as the walk has them (tools/stair_bed.gd --stairbed-break=feet)
+var _hip := 0.0                     # metres the model is moved up (+) or down (-) for the feet, eased
+var _model: Node3D                  # the model under the figure (what the hips' move moves)
+var foot_gap: Dictionary = {}       # part -> after the last plant, how far its sole is above (+) its ground (metres; for the checks)
+
+func plant(delta: float) -> float:
+	var conf: Dictionary = def.get("feet", {})
+	if conf.is_empty() or _model == null or not is_inside_tree():
+		return -1.0
+	var legs: Dictionary = conf.get("legs", {})
+	var want := 0.0
+	var gaps := {}                  # shin -> ground height over the origin
+	var ok := not feet_off and not limp
+	if ok:
+		for shin in legs:
+			if _pose_now.has(shin) or _pose_now.has(str(legs[shin])):
+				ok = false
+	if ok:
+		var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+		if cam != null and DisplayServer.get_name() != "headless" and cam.global_position.distance_to(global_position) > float(conf.get("near", 30.0)):
+			ok = false
+	var origin_y := global_position.y
+	var up_v := global_basis.y.normalized()
+	if ok and absf(up_v.y) < 0.95:
+		ok = false                  # (tipped over: a fall, a bed)
+	_model.position.y = 0.0
+	var sole_at: Vector3 = _v3(conf.get("sole", [0, -0.48, 0]))
+	var space := get_world_3d().direct_space_state if ok else null
+	var reach_up := float(conf.get("up", 0.5))
+	var reach_down := float(conf.get("down", 0.35))
+	if ok:
+		var own := _owner_body()
+		for shin in legs:
+			var s: Node3D = parts.get(shin)
+			if s == null or not is_instance_valid(s):
+				continue
+			var sole: Vector3 = s.global_transform * sole_at
+			var q := PhysicsRayQueryParameters3D.create(Vector3(sole.x, origin_y + reach_up + 0.05, sole.z), Vector3(sole.x, origin_y - reach_down - 0.1, sole.z))
+			q.collision_mask = own.collision_mask if own != null and own.collision_mask != 0 else 1
+			if own != null:
+				q.exclude = [own.get_rid()]
+			var hit := space.intersect_ray(q)
+			if hit.is_empty() or hit.collider is CharacterBody3D or hit.collider is RigidBody3D:
+				gaps[shin] = INF
+			else:
+				gaps[shin] = clampf(hit.position.y - origin_y, -reach_down, reach_up)
+		var grounded := false
+		for shin in gaps:
+			if gaps[shin] != INF:
+				grounded = true
+		if not grounded:
+			ok = false
+		else:
+			want = INF
+			for shin in gaps:
+				if gaps[shin] == INF:
+					gaps[shin] = 0.0
+				want = minf(want, gaps[shin])
+			want = clampf(want, -reach_down, float(conf.get("lift", 0.12)))
+	var ease_by := 1.0 if delta <= 0.0 else 1.0 - exp(-delta * float(conf.get("ease", 18.0)))
+	_hip = lerpf(_hip, want if ok else 0.0, ease_by)
+	if absf(_hip) < 0.0005 and not ok:
+		_hip = 0.0
+	_model.position.y = _hip / maxf(0.01, scale.y)
+	foot_gap.clear()
+	if not ok:
+		return -1.0
+	var worst := INF
+	for shin in legs:
+		var s: Node3D = parts.get(shin)
+		var t: Node3D = parts.get(str(legs[shin]))
+		if s == null or t == null or not is_instance_valid(s) or not is_instance_valid(t):
+			continue
+		var sole: Vector3 = s.global_transform * sole_at
+		var ground: float = origin_y + float(gaps.get(shin, 0.0))
+		var raise := ground - sole.y
+		if raise > 0.003:
+			_reach(t, s, sole_at, sole + Vector3.UP * minf(raise, reach_up))
+			sole = s.global_transform * sole_at
+		foot_gap[shin] = sole.y - ground
+		worst = minf(worst, sole.y - ground)
+	return worst if worst != INF else -1.0
+
+
+## Bend a leg (its thigh and shin, turned about their own x as the walk turns them) so that the point
+## `sole_at` of the shin comes to `target` (in the world), as near as the leg's length lets it: two
+## bones, worked in the plane the leg swings in.
+func _reach(thigh: Node3D, shin: Node3D, sole_at: Vector3, target: Vector3) -> void:
+	var parent: Node3D = thigh.get_parent()
+	var t: Vector3 = parent.global_transform.affine_inverse() * target - thigh.position
+	var u: Vector3 = shin.position          # (a leg turns only about x: its other turns are left at 0)
+	var v: Vector3 = sole_at
+	var l1 := Vector2(u.y, u.z).length()
+	var l2 := Vector2(v.y, v.z).length()
+	var d := clampf(Vector2(t.y, t.z).length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
+	# |u + R(b) v| = d: A cos b + B sin b = c
+	var a_ := u.y * v.y + u.z * v.z
+	var b_ := u.z * v.y - u.y * v.z
+	var c := (d * d - l1 * l1 - l2 * l2) * 0.5
+	var r := sqrt(a_ * a_ + b_ * b_)
+	if r < 0.0001:
+		return
+	var phi := atan2(b_, a_)
+	var b := phi + acos(clampf(c / r, -1.0, 1.0))          # (the knee folds back, as a knee does)
+	var w := Vector2(u.y + v.y * cos(b) - v.z * sin(b), u.z + v.y * sin(b) + v.z * cos(b))
+	var a := atan2(t.z, t.y) - atan2(w.y, w.x)
+	thigh.rotation.x = wrapf(a, -PI, PI)
+	shin.rotation.x = wrapf(b, -PI, PI)
+
+
+## The physics body this figure belongs to (a player's, a person's), or null.
+func _owner_body() -> CollisionObject3D:
+	var n := get_parent()
+	for i in 4:
+		if n == null:
+			return null
+		if n is CollisionObject3D:
+			return n
+		n = n.get_parent()
+	return null
+
+
+static func _v3(a) -> Vector3:
+	if a is Array and a.size() == 3:
+		return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return Vector3.ZERO
 
 
 ## Hit: jerk away from a blow that was going `way` (a direction in the world; nothing

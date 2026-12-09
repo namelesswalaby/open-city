@@ -383,7 +383,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1552,6 +1552,11 @@ func _ready() -> void:
 			bedchest_tool.name = "BedChestCheck"     # (the same path on both machines: the guest reports to it)
 			add_child(bedchest_tool)
 			bedchest_tool.run(self)
+		elif arg == "--stairbed":        # check, both halves (host and guest): item 337, feet on stairs and lying in bed (tools/stair_bed.gd; core/figure.gd plant, core/home_bed.gd bed_pose)
+			var stairbed_tool: Node = load("res://tools/stair_bed.gd").new()
+			stairbed_tool.name = "StairBedCheck"     # (the same path on both machines: the guest reports to it)
+			add_child(stairbed_tool)
+			stairbed_tool.run(self)
 		elif arg == "--houseboat":       # check, both halves (host and guest): player homes H10, the houseboat that moves (tools/houseboat.gd; core/home_hull.gd)
 			var houseboat_tool: Node = load("res://tools/houseboat.gd").new()
 			houseboat_tool.name = "HouseboatCheck"   # (the same path on both machines: the guest reports to it)

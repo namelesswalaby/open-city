@@ -17,6 +17,18 @@ extends Node
 ## every machine fades out and in, and everyone in bed is up again. Getting up: the use key again, or
 ## walking away from the bed (the host lets go anybody who is no longer at it, or is dead, or gone).
 ## Every machine is told who is in bed in Net.shared["beds"] (peer -> place id).
+##
+## Lying down is seen (item 337; walaby, 2026-12-08: "when prompted to lie down character just stands
+## there and the day is reset"): on every machine, a player in bed lies flat on the bed (bed_pose(),
+## drawn by core/player.gd), from the home's file "bed": {"lie": {"at": [x, y, z], "head": [x, y, z]}}
+## (where the hips go and which way the head points, in the home scene's own space; without it, on the
+## marker, 0.55 m up). The night passes only once the body has lain down (LIE_TIME); when it passes,
+## everyone who was in bed stays lying until the screen is dark (RISE_AFTER), then gets up beside it.
+
+const LIE_TIME := 0.8                # seconds to lie down (core/player.gd eases over it); the night waits for it
+const RISE_AFTER := 1.0              # seconds after the night passes before the sleepers get up (the screen is dark by then)
+static var no_lie := false           # tools/stair_bed.gd --stairbed-break=bed: nobody is drawn lying (the check must fail)
+var _rising: Dictionary = {}         # every machine: peer -> {"pid", "until": msec}: still drawn lying (the night just passed)
 
 const Controls := preload("res://core/controls.gd")
 const BedMark := preload("res://core/homes/bed.gd")
@@ -143,16 +155,18 @@ func _look() -> void:
 	if _since == 0:
 		_since = Time.get_ticks_msec()
 		return
-	if Time.get_ticks_msec() - _since < int(float(bed.get("settle", 1.5)) * 1000.0):
+	if Time.get_ticks_msec() - _since < int(maxf(float(bed.get("settle", 1.5)), LIE_TIME + 0.2) * 1000.0):
 		return
 	_since = 0
 	var hour := wake(bed)
 	var text := "You slept until %02d:%02d." % [int(hour), int(round(fmod(hour, 1.0) * 60.0)) % 60]
+	var sleepers: Dictionary = {}
 	for peer in in_bed:
 		_tell(int(peer), text)
+		sleepers[int(peer)] = str(in_bed[peer])
+	fade.rpc(sleepers)                # (first: every machine keeps them lying through the dark)
 	in_bed.clear()
 	_publish()
-	fade.rpc()
 
 
 ## The beds' jump of the hour (host): on to the bed's `wake` hour, always forward, so sleeping from
@@ -185,6 +199,45 @@ func is_in_bed(peer: int) -> bool:
 	if multiplayer.is_server():
 		return in_bed.has(peer)
 	return (Net.shared.get("beds", {}) as Dictionary).has(peer)
+
+
+## Every machine: where this peer's body lies (its hips; its up along the bed towards the head, its
+## front to the ceiling), or null when it is not drawn lying.
+func bed_pose(peer: int) -> Variant:
+	if no_lie or main == null or main.homes == null:
+		return null
+	var pid := ""
+	if multiplayer.multiplayer_peer == null or multiplayer.is_server():
+		pid = str(in_bed.get(peer, ""))
+	else:
+		pid = str((Net.shared.get("beds", {}) as Dictionary).get(peer, ""))
+	if pid == "" and _rising.has(peer):
+		if Time.get_ticks_msec() < int(_rising[peer]["until"]):
+			pid = str(_rising[peer]["pid"])
+		else:
+			_rising.erase(peer)
+	if pid == "" or not main.homes.places.has(pid):
+		return null
+	var mark: Node3D = main.homes.mark_of(pid, BedMark)
+	var node = main.homes.places[pid].get("node")
+	if mark == null or node == null or not is_instance_valid(node):
+		return null
+	var lie: Dictionary = ((main.homes.places[pid]["def"] as Dictionary).get("bed", {}) as Dictionary).get("lie", {})
+	var home_xf: Transform3D = (node as Node3D).global_transform
+	var at: Vector3 = mark.global_position + Vector3.UP * 0.55
+	var head: Vector3 = mark.global_basis.x
+	var a = lie.get("at")
+	if a is Array and a.size() == 3:
+		at = home_xf * Vector3(float(a[0]), float(a[1]), float(a[2]))
+	var h = lie.get("head")
+	if h is Array and h.size() == 3:
+		head = home_xf.basis * Vector3(float(h[0]), float(h[1]), float(h[2]))
+	head.y = 0.0
+	if head.length() < 0.01:
+		head = Vector3.RIGHT
+	head = head.normalized()
+	var back := Vector3.DOWN                     # (a player's front is its -Z: so +Z down puts the face up)
+	return Transform3D(Basis(head.cross(back), head, back), at)
 
 
 func _tell(who: int, text: String) -> void:
@@ -226,9 +279,19 @@ func request_get_up() -> void:
 	_publish()
 
 
-## Every machine: the screen goes dark and comes back (the night passing).
+## Every machine: the screen goes dark and comes back (the night passing). `sleepers` (peer -> place
+## id) stay drawn lying until the screen is dark, then get up.
+var fades := 0                       # every machine: nights seen passing (for the checks)
+var lying_at_fade: Dictionary = {}   # every machine: peer -> was its body drawn lying when the night passed (for the checks)
+
 @rpc("authority", "call_local", "reliable")
-func fade() -> void:
+func fade(sleepers: Dictionary = {}) -> void:
+	fades += 1
+	lying_at_fade.clear()
+	for peer in sleepers:
+		_rising[int(peer)] = {"pid": str(sleepers[peer]), "until": Time.get_ticks_msec() + int(RISE_AFTER * 1000.0)}
+		var body: Node = main.players.get_node_or_null(str(peer)) if main != null else null
+		lying_at_fade[int(peer)] = body != null and body.has_method("lying_shown") and body.lying_shown()
 	if _fade == null:
 		return
 	var tw := create_tween()

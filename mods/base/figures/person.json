@@ -4,6 +4,7 @@
   "stride": 0.75,
   "swing": { "thigh_l": 0.55, "thigh_r": -0.55, "upper_arm_l": -0.45, "upper_arm_r": 0.45 },
   "knees": { "shin_l": -0.9, "shin_r": 0.9 },
+  "feet": { "legs": { "shin_l": "thigh_l", "shin_r": "thigh_r" }, "sole": [0, -0.48, 0.04], "near": 30, "up": 0.5, "down": 0.35, "lift": 0.12, "ease": 18 },
   "elbows": { "forearm_l": { "follows": "upper_arm_l", "bend": 0.15, "more": 0.4 }, "forearm_r": { "follows": "upper_arm_r", "bend": 0.15, "more": 0.4 } },
   "poses": {
     "aim": { "upper_arm_r": [-1.389, 0.04, 0], "forearm_r": -0.227 },

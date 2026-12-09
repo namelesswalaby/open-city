@@ -254,6 +254,7 @@
     {"name": "busdoor", "args": ["--host", "--busdoor", "--busdoor-guest"], "guest": ["--busdoor"], "weight": 2, "guest_pass": "^BUSDOORGUEST: done", "pass": "^BUSDOOR: PASS", "secs": 120, "break": ["--offers-break=doors", "--busdoor-break=map"]},
     {"name": "offers", "args": ["--host", "--offers"], "pass": "^OFFERS: PASS", "secs": 120, "break": ["--offers-break=all"]},
     {"name": "talk", "args": ["--host", "--talk", "--talk-alone"], "pass": "^TALK: PASS", "secs": 180, "break": ["--talk-break=off"]},
+    {"name": "stairbed", "args": ["--host", "--stairbed"], "guest": ["--stairbed", "--player-secret=stairbed-guest"], "pass": "^STAIRBED: PASS", "weight": 2, "secs": 200, "break": ["--stairbed-break=feet", "--stairbed-break=bed"]},
     {"name": "bedchest","args": ["--host", "--bedchest"], "guest": ["--bedchest", "--player-secret=bedchest-guest"], "pass": "^BEDCHEST: PASS", "weight": 2, "secs": 180, "break": ["--bedchest-break=one", "--bedchest-break=hands"]},
     {"name": "homelife", "args": ["--host", "--homelife", "--map=base:region"], "pass": "^HOMELIFE: PASS", "weight": 3, "secs": 420, "break": ["--homelife-break=night"]},
     {"name": "deathhang", "args": ["--host", "--deathhang", "--map=base:region"], "pass": "^DEATHHANG: PASS", "weight": 3, "secs": 600, "break": ["--deathhang-break"]},
