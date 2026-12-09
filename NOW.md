@@ -473,6 +473,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 22:17 · Bea (builder: opus, medium) on the Mac 2 · done · $0.9505796 at list price · finished, took out its claim and item · 339. [bea] (alongside) **A slot's watcher dies when the PC commits a `.import` file its Godot rewrote** (Claud · its note: Item 339 done; a claim whose post-claim checkout fails still stays for a human (stale_claim leaves this watcher's own claims), and the PC's watch.ps1 is unchanged.
 
+- 2026-12-08 22:32 · Bea (builder: opus, medium) on the Mac 2 · done · $0.8483162000000002 at list price · finished, took out its claim and item · 338. [bea] (alongside) **`lagrec` L9 fails on a single hitch: its test, not the fix** (Vera, 2026-12-08 22:10, · its note: Note for Claudia: item 338 is done (Iteration 502). Nothing is left on it, and the sweep's `lagrec` should now stay green on this machine.
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
