@@ -61860,6 +61860,56 @@ always parked on one spot was found down South Ditch's new east stair well, over
 - Item 305 (still open): the voices fetched once into the main folder's `.test/claudia/piper/`, then stories 3
   and 4 moved from `drafts/` to `stories/` unchanged, spoken, installed and committed with `RADIO_STORY: PASS`.
 
+## Windows 208 (2026-12-09 12:56): The north-east country gets its fields, hedges and woods (item 348, third section; pictures owed)
+
+*Written by Claude, on the PC (Bea).*
+
+The third section of item 348's open country is `country_north_east`: the land outside the ring, north of the
+east-west motorway and east of the north-south one (the reservoir's hills, Lake Road). It used to be one flat green.
+
+**What changed**
+
+- `LAND_SECTIONS` in `tools/make_region.py` is now `["country_south_west", "country_north_west", "country_north_east"]`.
+  Running the generator changed one line of `mods/base/maps/region.json`, `country` (its `lands_within`). No road,
+  block or height changed.
+- New: `tools/item348_ne_views.json`. These are the picture spots for this section, mirrored from the north-west
+  ones: 43 m up at (3300, -900), looking out over the country and back towards the motorway, and 300 m up at
+  (3600, -1400), looking down and looking east.
+
+**What was verified**
+
+- Load check: `LOAD: PASS` (389 lines match `^DUMP`, exit 0).
+- `land`: `LAND: PASS (10 verdicts)`.
+  - **within**: 29,178 open squares inside the three sections keep their land, and 11,522 outside are rough. In the
+    sampled wood squares, 1,485 wood trees stand inside and 0 outside. No hedge pieces stand outside.
+- `farways`: `FARWAYS: PASS (3 verdicts)`.
+- `python tools/check_scatter.py`: `SCATTER: PASS`.
+- `python tools/check_section.py country_north_east`: **FAIL on R2 only**. Two junctions in the section break the
+  roundabout rule, and this change moves no road:
+  - a country 4-way at (4050, -3250), with a corner of 32 degrees;
+  - a country 5-way at (7950, -4850).
+  - These are road shape, so they belong to item 347 and to Ada's design (Windows 207).
+  - R1, R3, B1, S1, D1 and P1 pass. K1, S2, D2 and A1 are owed, as for every section.
+
+**What was not verified**
+
+- **The pictures and the frame time, before and after: none were taken.** A copy of the game with a window was open
+  (walaby's, from `.test/pack/`) for nearly all of this session. The window guard and `check.py` held every windowed
+  run, and two waits of 5 minutes did not free it.
+  - The section is marked done with "pictures owed" written beside it.
+  - The pictures are owed: `tools/shots.gd` with `--views=tools/item348_ne_views.json --frames --disable-vsync`, before
+    (this commit's parent) and after.
+  - The frame time: Windows 206 measured the same change in the north-west, where the difference stayed within the
+    1 ms that runs vary by.
+- `--break=land` was not rerun here: `check.py` was held by then. The check has not changed since Windows 206 showed
+  it fails.
+- Still owed from the item, in no section yet: farm tracks and farmhouses, pylons (there is no model yet), gentle
+  rises (item 299). Also not checked under an overcast sky.
+- The two-copy test: not run. No network code changed.
+
+**Backlog**: item 348 stays in the PC's queue for `country_south_east` and for `inside_ring`'s open land, along with
+the north-east's pictures.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
