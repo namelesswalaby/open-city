@@ -28,7 +28,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib
 import oc_build as oc
 from oc_game import Build, bl
 
-DROP = 7.4              # the street over the rails at South Ditch (Iteration 237's region: rail floor 0.5, land 7.9)
+# art/megacorp_station.py (item 332) runs this file with its own name, drop and colours set first
+NAME = STATION_NAME if "STATION_NAME" in globals() else "station"
+TITLE = STATION_TITLE if "STATION_TITLE" in globals() else "South Ditch"
+DROP = STATION_DROP if "STATION_DROP" in globals() else 7.4    # the street over the rails at South Ditch (Iteration 237's region: rail floor 0.5, land 7.9)
 HALL_W, HALL_C, HALL_L = 20.4, 5.0, 80.0
 WALL, ROOF = 0.3, 0.5
 PLAT_H = 1.0
@@ -50,6 +53,8 @@ COLOURS = {
     "light": "#f3efe0", "step": "#9c988f", "nosing": "#c9a634", "paving": "#9b968c", "rail_hand": "#2c3a36",
     "roundel": "#2f6f6a", "ceiling": "#a8a49a",
 }
+if "STATION_COLOURS" in globals():
+    COLOURS.update(STATION_COLOURS)
 
 
 def start():
@@ -60,7 +65,7 @@ def start():
 
 # ---------------------------------------------------------------------------------------
 m = start()
-h = Build("station_hall")
+h = Build(NAME + "_hall")
 W = HALL_W / 2
 L = HALL_L / 2
 FLAT = L - END_RAMP - END_CLEAR          # 34: the platforms' flat top runs to here
@@ -131,14 +136,14 @@ for s in (-1, 1):
         h.box((s * (W - 0.35), PLAT_H + 0.45, z), (0.45, 0.06, 2.0), m["bench"], solid=True)
         for dz in (-0.8, 0.8):
             h.box((s * (W - 0.35), PLAT_H + 0.21, z + dz), (0.06, 0.42, 0.06), m["steel"])
-h.done("South Ditch's hall: 80 m long, 20.4 m wide, 5 m clear, two side platforms 6.88 m wide at 1 m, the edges 3.32 m "
+h.done(TITLE + "'s hall: 80 m long, 20.4 m wide, 5 m clear, two side platforms 6.88 m wide at 1 m, the edges 3.32 m "
        "from the middle, the roof open over a stair on each. Zero on the rail's floor in the middle; +z along the line. Solid shape: 'solid-colonly'.",
        shots=(("front", 30, 25), ("back", 210, 25)), middle=bl((0, 2.0, 0)))
 
 
 # ---------------------------------------------------------------------------------------
 m = start()
-st = Build("station_stair")
+st = Build(NAME + "_stair")
 SX = (STAIR_X0 + STAIR_X1) / 2
 SW = STAIR_X1 - STAIR_X0
 RUN = STAIR_Z1 - STAIR_Z0
@@ -190,7 +195,7 @@ px, pz = WX1 + 0.8, STAIR_Z1 + 1.2
 st.box((px, DROP + 1.6, pz), (0.12, 3.2, 0.12), m["steel"], solid=True)
 st.box((px, DROP + 3.0, pz), (0.08, 0.9, 0.9), m["roundel"])
 st.box((px, DROP + 3.0, pz), (0.1, 0.18, 1.0), m["tile"])
-st.done("South Ditch's way down: a stair at 1 in 2 from the right-hand platform (1 m) to the street (%.1f m), its well, "
+st.done(TITLE + "'s way down: a stair at 1 in 2 from the right-hand platform (1 m) to the street (%.1f m), its well, "
         "and the surround at the street. Zero on the rail's floor in the hall's middle; +z along the line. "
         "Solid shape: 'solid-colonly'." % DROP,
         shots=(("front", 60, 25), ("back", 240, 25)), middle=bl((SX, DROP - 2.0, (STAIR_Z0 + STAIR_Z1) / 2)))

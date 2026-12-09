@@ -1,0 +1,75 @@
+{
+  "model": "megacorp_station_stair",
+  "file": "mods/base/models/megacorp_station_stair.glb",
+  "bytes": 84248,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 1476,
+  "size_m": [
+    8.4,
+    15.6,
+    9.55
+  ],
+  "roles": [
+    "bed",
+    "bench",
+    "board",
+    "board_frame",
+    "ceiling",
+    "concrete",
+    "concrete_dark",
+    "edge",
+    "floor",
+    "light",
+    "nosing",
+    "paving",
+    "rail",
+    "rail_hand",
+    "roundel",
+    "sleeper",
+    "steel",
+    "step",
+    "tile",
+    "tile_band"
+  ],
+  "notes": "Megacorp's station's way down: a stair at 1 in 2 from the right-hand platform (1 m) to the street (6.1 m), its well, and the surround at the street. Zero on the rail's floor in the hall's middle; +z along the line. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_station_stair",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1260,
+      "roles": [
+        "step",
+        "nosing",
+        "tile",
+        "rail_hand",
+        "paving",
+        "concrete_dark",
+        "steel",
+        "roundel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 216,
+      "roles": [
+        "step"
+      ]
+    }
+  ]
+}

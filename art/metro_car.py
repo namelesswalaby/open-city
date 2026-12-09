@@ -44,8 +44,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib
 import oc_build as oc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-with open(os.path.join(ROOT, "mods", "base", "trains", "metro_car.json"), encoding="utf-8") as f:
+NAME = globals().get("CAR_NAME", "metro_car")     # art/megacorp_car.py sets it (item 332): the same car from another file
+with open(os.path.join(ROOT, "mods", "base", "trains", NAME + ".json"), encoding="utf-8") as f:
     CAR = json.load(f)
+PALETTE = CAR.get("palette", {})                   # a car file's own colours for the materials named here
+
+
+def col(name, default):
+    """A material's colour: the car file's "palette" (item 332), else the metro car's own."""
+    return PALETTE[name] if name in PALETTE else default
 
 L = float(CAR["length"])
 W = float(CAR["width"])
@@ -80,24 +87,24 @@ def y_of(z):
 
 def build():
     oc.reset()
-    paint = oc.mat("paint", "#dcd6c8", rough=0.55)
-    stripe = oc.mat("stripe", "#b8a24a", rough=0.5)
-    door = oc.mat("door", "#b8a24a", rough=0.5)
-    roof = oc.mat("roof", "#5d6268", rough=0.8)
-    under = oc.mat("under", "#2c2f33", rough=0.9)
-    floor = oc.mat("floor", "#4a4f4c", rough=0.95)
-    lining = oc.mat("lining", "#c4bfb2", rough=0.85)      # (item 269: #e8e4da, lit from a metre off, was a flat cream slab over a low view)
-    ceiling = oc.mat("ceiling", "#9da1a3", rough=0.7)     # the ribs and the lamps' trough down the ceiling
-    seat = oc.mat("seat", "#2f5f6e", rough=0.85)
-    seat_frame = oc.mat("seat_frame", "#8d9296", rough=0.4)
-    pole = oc.mat("pole", "#c9a227", rough=0.3)
-    lamp = oc.mat("lamp", "#f4f1e6", rough=0.2)
-    tail = oc.mat("tail", "#a1231f", rough=0.3)
-    rubber = oc.mat("rubber", "#1b1c1e", rough=0.95)
-    metal = oc.mat("metal", "#5a5e63", rough=0.5)
-    wheel = oc.mat("wheel", "#3b3d40", rough=0.6)
-    sign = oc.mat("sign", "#24476b", rough=0.6)
-    glass = oc.mat("glass", "#86a9bb", rough=0.08)
+    paint = oc.mat("paint", col("paint", "#dcd6c8"), rough=0.55)
+    stripe = oc.mat("stripe", col("stripe", "#b8a24a"), rough=0.5)
+    door = oc.mat("door", col("door", "#b8a24a"), rough=0.5)
+    roof = oc.mat("roof", col("roof", "#5d6268"), rough=0.8)
+    under = oc.mat("under", col("under", "#2c2f33"), rough=0.9)
+    floor = oc.mat("floor", col("floor", "#4a4f4c"), rough=0.95)
+    lining = oc.mat("lining", col("lining", "#c4bfb2"), rough=0.85)      # (item 269: #e8e4da, lit from a metre off, was a flat cream slab over a low view)
+    ceiling = oc.mat("ceiling", col("ceiling", "#9da1a3"), rough=0.7)     # the ribs and the lamps' trough down the ceiling
+    seat = oc.mat("seat", col("seat", "#2f5f6e"), rough=0.85)
+    seat_frame = oc.mat("seat_frame", col("seat_frame", "#8d9296"), rough=0.4)
+    pole = oc.mat("pole", col("pole", "#c9a227"), rough=0.3)
+    lamp = oc.mat("lamp", col("lamp", "#f4f1e6"), rough=0.2)
+    tail = oc.mat("tail", col("tail", "#a1231f"), rough=0.3)
+    rubber = oc.mat("rubber", col("rubber", "#1b1c1e"), rough=0.95)
+    metal = oc.mat("metal", col("metal", "#5a5e63"), rough=0.5)
+    wheel = oc.mat("wheel", col("wheel", "#3b3d40"), rough=0.6)
+    sign = oc.mat("sign", col("sign", "#24476b"), rough=0.6)
+    glass = oc.mat("glass", col("glass", "#86a9bb"), rough=0.08)
 
     body = oc.Part("body", (0, 0, 0))
     parts = [body]
@@ -275,12 +282,12 @@ def build():
             bg.box((0, py + dy, 0.42), (1.3, 0.12, 0.12), metal)                                # the axle
         parts.append(bg)
 
-    record = oc.export("metro_car", parts, notes=(
+    record = oc.export(NAME, parts, notes=(
         "Metro car: %.1f x %.1f x %.1f m (mods/base/trains/metro_car.json), floor %.1f m over the rail, "
         "%d doorways a side, two leaves each. Zero on the rail in the middle of the car; both ends alike. "
         "Parts: body, bogie_a/b (origin at the pivot), leaf_<i>_<l|r>_<a|b> (origin at the shut leaf's middle) "
         "with its _glass, glass_side_*, glass_end_*, glass_gangway_*." % (L, W, H, FL, DOORS)))
-    oc.preview("metro_car", record["size_m"], shots=(("front", 35, 14), ("back", 215, 14)), middle=(0, 0, 1.7))
+    oc.preview(NAME, record["size_m"], shots=(("front", 35, 14), ("back", 215, 14)), middle=(0, 0, 1.7))
 
 
 build()

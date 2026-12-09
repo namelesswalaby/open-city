@@ -39,6 +39,18 @@ a row names a key nothing reads.
 | `gangway_width` | metres | 1.1 | 1.1 | the opening at each end: between two cars of a train an open gangway (half the gap's floor, bellows and roof on each car) walked through to the next car; at the train's two ends a shut door |
 | `glass_color` | colour | "#86a9bb40" | "#86a9bb40" | the model's glass; alpha under 1 is see-through |
 | `model` | file | "models/metro_car.glb" | "" (the boxes) | the car's model, built by `art/metro_car.py` from these numbers |
+| `palette` | material -> colour | (none) | {} | the model's colours by material name, read by `art/metro_car.py` when it builds the model (`megacorp_car.json`, item 332) |
+| `palette.paint` | colour | (none) | the metro car's | the body's sides and ends |
+| `palette.stripe` | colour | (none) | the metro car's | the stripe under the windows |
+| `palette.door` | colour | (none) | the metro car's | the door leaves |
+| `palette.roof` | colour | (none) | the metro car's | the roof |
+| `palette.floor` | colour | (none) | the metro car's | the floor |
+| `palette.lining` | colour | (none) | the metro car's | the inside walls |
+| `palette.ceiling` | colour | (none) | the metro car's | the ceiling's ribs and lamp trough |
+| `palette.seat` | colour | (none) | the metro car's | the seats' cushions |
+| `palette.seat_frame` | colour | (none) | the metro car's | the seats' frames |
+| `palette.pole` | colour | (none) | the metro car's | the grab poles and rails |
+| `palette.sign` | colour | (none) | the metro car's | the destination signs' panels |
 | `model_body` | part name | "body" | - | the model's body |
 | `model_bogies` | part names | bogie_a, bogie_b | - | the two trucks, origin at their pivot |
 | `model_leaves` | list of records | twelve leaves | - | each door leaf |

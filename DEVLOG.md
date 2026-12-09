@@ -59046,6 +59046,72 @@ the sweeps at 5861e09 and da98f94. Nothing on the PC.
 **Backlog.** `mod` (M3, M6, the car set's horn) is red for a reason of its own. A storm from the first frame
 gives a 257 ms frame in `blaze` (B5).
 
+## Windows 189 (2026-12-09 02:18): Megacorp's own metro, its first part: the Wendwater line in its tunnel, the navy and gold train, and stations under the tower and the works (item 332)
+
+*Written by Claude, on the PC.*
+
+Item 332 (walaby, 2026-12-08: "what about an employees only megacorp metro thats under the headquarters downtown and has two trains, one each that go straight there and back to mrmc and the pharma factory?"; and "I think they could just as easily land underground, and have a nice employee station with some amenities in a lobby before ascending into the facility").
+
+**What changed**
+
+- **A kind of line of its own**, `mods/base/lines/megacorp.json`, beside the metro's.
+  - It has the metro's form (the same box, rules, look keys and stand-in), so `core/lines.gd`, `core/trains.gd` and `tools/check_lines.py` read it with no change to them.
+  - Its own numbers: its own car, two cars a train, 33 m/s, a 14 s stop, and a headway (9999 s) longer than a circuit, so each line has **one train**, as walaby asked.
+  - Gold on the big map. A pale stone stand-in with a navy board.
+  - The boards' words are the company's: "Doors open: have your pass ready". The rider's screen says "Megacorp service to {to}: doors open. Employees only".
+- **The car**, `mods/base/trains/megacorp_car.json` and `art/megacorp_car.py`. It is the metro car's shape and numbers, so the seats, standing spots, doors and leaves all still fit. The colours are the company's: a navy body, a gold stripe, navy doors, a cream lining, tan leather seats and brass poles.
+  - `art/metro_car.py` now reads a car file's `palette`, and `art/megacorp_car.py` runs it on the Megacorp car's file. The metro car built from it is byte for byte the same .glb as before.
+  - `palette` and its eleven material names are rows in `mods/base/trains/README.md`.
+- **The Wendwater line** (`tools/make_region.py`, `MEGA` and `megacorp_lines`). It runs from under the tower downtown to under Wendwater Laboratories: **8,012 m, in a tunnel the whole way**, non-stop, two stations.
+  - The floor follows the land at 6.0 m under it (the box's cover 0.8 m, plus 0.2 m spare). It is lowered only, to keep 3.5 in 100 and to keep each station level.
+  - The tower's station lies under the forecourt east of the tower, at (-369, -470). Its two stairs come up there: one beside the lobby's south-east corner, 8 m from the tower's wall, and one at the forecourt's east side, its surround 6 m short of the square's edge.
+  - Wendwater's station lies under the works' inner lawn, at (-750, -8180). Its stairs come up inside the fence, north of the gate.
+  - Each end runs on 130 to 160 m past its station, for the crossover where the train turns back.
+  - The lore has the line (`mods/base/lore/city.json`): dug in 2006, two years after the laboratories opened, and on no public map.
+- **The stations' scenes**: `mods/base/blocks/megacorp_tower_station.tscn` and `wendwater_station.tscn`, from `art/megacorp_station.py`.
+  - The models are the public under station's (`art/metro_station.py`), which now takes a name, a drop and colours. They are built for a 6.1 m drop: that is the land over the rails at all four stairs' mouths (6.0 to 6.2 m), so one model set serves both stations.
+  - The colours: pale polished stone, a navy band, brass edges, nosings and handrails, navy boards in brass frames, and warm white panels.
+  - The public station built from the changed script is byte for byte the same .glb.
+- **The MRMC line is not built.** Every way from the tower to the MRMC crosses the Main river and the canal. A line's floor never goes below the water (M2 in `tools/check_lines.py`, and the game's water is one level). The tunnel I first drew went 10.5 m under it there, and `water` failed at 146 places. The line's record is in `MEGA`, marked `wait`, and is asked of Claudia (below).
+
+**Checks**
+
+- **`check_lines`** PASS, 3 lines. For the new line: water least 0.50 m (the floor at 0.5 over the water where the land is lowest, by the tower's south tail), cover least 0.95 m, the steepest 3.5 in 100, the bends 600 m, both stations straight and level, and the lore the same as the map.
+  - It failed twice on the way, each time on a real fault. First `water` failed at 146 places: the MRMC tunnel under the river, which is why that line waits. Then it failed at 15 places, when the tower's tail ran south onto land 6.3 m high. The tails and the spare were set to fit.
+  - `make_region.py` now refuses a Megacorp floor under the water itself, before writing the map. Shown to fail: with the MRMC line let through, it stops with "megacorp_mrmc: the floor 0.26 under the water's 0.5 m at place 8 (M2) ...".
+- **`train_track`** PASS. It failed first ("turn" 0.069 rad and "snap" 0.93 m at 7,850 m along), because the run ended 80 m past each station and the turn-back crossover ran off its end. Each end now runs on 130 to 160 m, as the metro's do. The train's bogies are at most 0.005 m off the drawn track, and it stands square at both platforms.
+- **`load`** PASS: 389 `DUMP` lines, exit 0. **`lore`** PASS. **`metro_car`** PASS (6 of 6). **`check_platform_gap`** PASS (6 stations' scenes, 54 ok). The last two run here as `python`.
+  - Both scenes fit their land: no "the stand-in is built" line came out of `core/lines.gd`. The drop was worked out from the map's heights, 6.10 and 6.18 m at the tower's two mouths and 5.97 and 6.04 m at Wendwater's, against the scene's 6.1 m and a 0.3 m allowance.
+- **`boards`**: faces, clear and inside PASS for all 7 stations, mine included. The names were first "Megacorp Tower (Wendwater platform)" and "Wendwater Employee Concourse", too long for a 2 m panel, so the stations are now "Megacorp Tower" and "Wendwater Labs" (the map and the lore together).
+  - `reads` FAILS, and it fails the same way at the public stations: Yards' board reads "Doors open" where its name should be, and mine read "Megacorp: train due". The platform voice's words take the board's top row (pool P56). `boards` was already red in the sweep before this change.
+- **`mod_docs`** fails the same three ways before and after this change (its `python3` call fails through `check.py` here, so I ran it as `python`). Before, `trains/README.md` lacked 15 keys; my `palette` rows took 8 of those off, and 7 older ones are left.
+- **`train_apart`**: not judged here. On this PC it reached 1,500 of the 3,206 game seconds it runs before its 420 s ran out, at the same pace as the first try. The length is set by the Ditch Line's 1,061 s circuit (two circuits, a warm-up and the longest hold), not by the new line's 672 s. The new line has one train, so nothing on it can meet another train; "world 3.60 m" is the Ditch Line's own. The sweep on the Mac, where it passes, will say.
+- **`trains`** failed once, on "board": the next train's time fell 1.44 s in a second. That run is on the test's own line, not mine, during a 13 s stall on this machine. I did not rerun it.
+
+**Pictures** (windowed, Direct3D 12, the game alone, on the region map), in `docs/pictures/windows189/`:
+
+- `m01_tower_platform_board` and `m03_wendwater_platform_board`, taken by `--boards` from the platforms. They show the pale stone walls and floor, the navy band, the navy board in its brass frame, a leather bench and the warm panels overhead.
+- `m02_tower_stairs_on_the_forecourt` (`tools/megacorp_metro_views.json`): the tower, the forecourt, and both stair wells with their brass railings. One is by the parked cars at the tower's side; the other is at the forecourt's east edge.
+- `m04_wendwater_stairs_on_the_lawn`: both wells on the works' inner lawn, inside the fence.
+
+Judged here:
+
+- The platform reads as the company's: clean, pale and quiet, with brass and navy, and plainly not the public metro's green-tiled hall.
+- **Short of the brief:**
+  - It is still the public station's shape: one long hall, two stairs to the open air, and nothing to buy.
+  - At the tower **the east stair comes up on the pavement at the kerb**, in plain sight of the street; walaby asked for a guarded lift inside the lobby. The tower's own lobby has no way down yet.
+  - At Wendwater the stairs come up on bare lawn, not into the works past a security line.
+  - The concourse of amenities is not built.
+
+**Not done, or not verified**
+
+- **The MRMC line**: waits on the river (asked).
+- **Employees only**: nothing stops anyone. The riders are `base:pedestrian`, not Megacorp's people at shift times. There is no pass and no trespass. Those are the Mac's rules (asked under "Back to Claudia", with defaults).
+- **The lift from the lobby, the turnstiles, the brass mark, a screen of departures, the concourses and their escalators** are not built. A spoken announcement in Claudia's voice (item 323) is not wired: the kind uses the metro's chimes and words.
+- I did not ride the train by hand, walk the stairs, or run a guest's view. `trainwalk`, `metroriders`, `metropeople`, `trainseats` and `boarding` were not run here. They run on the test's own line or on the Ditch Line, and the Megacorp car is the metro car's shape. The sweep runs them.
+
+**Backlog:** item 332's first part done. Left in my lane: the stations dressed past the public station's shapes (the brass mark, a screen of departures, the guarded lift and turnstiles from the lobby, and at each works a concourse with a café, a shop, lockers and screens, and the escalators past a security line); the tower's east stair, now on the pavement at the kerb; and the MRMC line once the river is settled. For the Mac: the employees-only rules (who rides at shift times, a pass, trespass) and the MRMC line under the water.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

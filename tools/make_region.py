@@ -1279,6 +1279,94 @@ def quarry_line(land, out_ways, ditch, waters):
     return record, notes
 
 
+# Megacorp's own metro (the PC's item 332; walaby, 2026-12-08: "what about an employees only megacorp metro thats
+# under the headquarters downtown and has two trains, one each that go straight there and back to mrmc and the pharma
+# factory?"). Two lines of their own kind (mods/base/lines/megacorp.json), each a tunnel the whole way ("under", so
+# the public never sees them) with two stations, non-stop: under the tower (its square [-4, -5], middle (-400, -500))
+# and under each works. "corners" are [x, z]: the first and last are the run's ends, each "tail" past its end station
+# (the turn-back crossover's room); "stations" are where on the straights they stand. The floor is 5.8 + "spare" under the
+# land at every place and between (cover over the box, mods/base/lines/megacorp.json: 0.8 + roof 0.5 + clear 4.5 = 5.8),
+# lowered only to keep "climb" a metre and each station level 40 m each side (tools/check_lines.py).
+# The tower's Wendwater platform lies under the forecourt east of the tower (its middle at x 31 in the square: the
+# station's hall is 20.4 m wide, art/metro_station.py), one stair rising beside the lobby's south-east corner and
+# the other at the forecourt's east side, short of the street on the square's edge; Wendwater's under the works'
+# inner lawn (squares [-8, -82] and [-7, -82]), its stairs rising inside the fence north of the gate. Both are
+# built for a drop of 6.1 m (art/megacorp_station.py), the land over the rails at their stairs' mouths.
+MEGA = {
+    "kind": "megacorp", "step": 20.0, "spare": 0.2, "climb": 0.035, "radius": 600.0, "headway": 9999, "speed": 33,
+    "lines": [
+        # Held back ("wait"): the Main river and the canal lie between the tower and the MRMC, and a line's floor
+        # never goes below the water (M2, tools/check_lines.py "water"; the game's water is a level): asked of the Mac.
+        {"name": "megacorp_mrmc", "title": "Megacorp: Tower to the MRMC", "wait": "the Main river and the canal (M2)",
+         "corners": [(-370.0, -460.0), (-1500.0, -460.0), (-6500.0, 150.0), (-7020.0, 150.0)],
+         "stations": [{"name": "megacorp_tower_west", "title": "Megacorp Tower", "at": (-450.0, -460.0), "block": "base:megacorp_tower_station"},
+                      {"name": "megacorp_mrmc", "title": "MRMC", "at": (-6920.0, 150.0), "block": "base:mrmc_station"}]},
+        {"name": "megacorp_wendwater", "title": "Megacorp: Tower to Wendwater Laboratories",
+         "corners": [(-369.0, -340.0), (-369.0, -1600.0), (-750.0, -7800.0), (-750.0, -8340.0)],
+         "stations": [{"name": "megacorp_tower_north", "title": "Megacorp Tower", "at": (-369.0, -470.0), "block": "base:megacorp_tower_station"},
+                      {"name": "megacorp_wendwater", "title": "Wendwater Labs", "at": (-750.0, -8180.0), "block": "base:wendwater_station"}]},
+    ],
+}
+
+
+def megacorp_lines(land):
+    """Megacorp's two lines (MEGA): the records and their notes."""
+    M = MEGA
+    g = M["climb"]
+    records, notes = [], {}
+    for L in M["lines"]:
+        if L.get("wait"):
+            notes[L["name"]] = {"waits": L["wait"]}
+            continue
+        keep = [s["at"] for s in L["stations"]]
+        pts, arcs = filleted(L["corners"], [M["radius"]] * (len(L["corners"]) - 2), M["step"], keep=keep)
+        s_of = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            s_of.append(s_of[-1] + dist(a, b))
+        st_n = [min(range(len(pts)), key=lambda n: dist(pts[n], k)) for k in keep]
+        assert all(dist(pts[n], k) < 0.01 for n, k in zip(st_n, keep)), (L["name"], "a station not on a straight")
+        # deep under the land at each place and at the quarter points of the stretches on either side
+        ys = []
+        for n, p in enumerate(pts):
+            lo = land(p)
+            for m in (n - 1, n + 1):
+                if 0 <= m < len(pts):
+                    for f in (0.25, 0.5):
+                        lo = min(lo, land(add(p, mul(sub(pts[m], p), f))))
+            ys.append(lo - 5.8 - M["spare"])
+        # each station level 40 m each side (and a little more), at the lowest there
+        for n in st_n:
+            near = [m for m in range(len(pts)) if abs(s_of[m] - s_of[n]) <= 50.0 + 1e-6]
+            y = min(ys[m] for m in near)
+            for m in near:
+                ys[m] = y
+        # no steeper than climb: lowered only
+        for n in range(1, len(ys)):
+            ys[n] = min(ys[n], ys[n - 1] + g * (s_of[n] - s_of[n - 1]))
+        for n in range(len(ys) - 2, -1, -1):
+            ys[n] = min(ys[n], ys[n + 1] + g * (s_of[n + 1] - s_of[n]))
+        run = [[round(p[0], 2), round(p[1], 2), round(y, 2)] for p, y in zip(pts, ys)]
+        bad = []
+        for n in range(len(run) - 1):
+            if abs(run[n + 1][2] - run[n][2]) / dist(run[n], run[n + 1]) > 0.04:
+                bad.append("slope over 4 in 100 at place %d" % n)
+        for n in st_n:
+            for m in range(len(run)):
+                if abs(s_of[m] - s_of[n]) <= 40.0 + 1e-6 and abs(run[m][2] - run[n][2]) > 0.005:
+                    bad.append("a station not level at place %d" % m)
+        for n in range(len(run)):
+            if run[n][2] < WATER + 0.5 - 0.005:
+                bad.append("the floor %.2f under the water's 0.5 m at place %d (M2)" % (run[n][2], n))
+        assert not bad, L["name"] + ": " + "; ".join(bad[:12])
+        records.append({"name": L["name"], "title": L["title"], "kind": M["kind"], "run": run, "lie": [["under", 0, len(run) - 1]],
+                        "stations": [{"name": s["name"], "title": s["title"], "at": n, "block": s["block"]} for s, n in zip(L["stations"], st_n)],
+                        "headway": M["headway"], "speed": M["speed"]})
+        notes[L["name"]] = {"length": round(s_of[-1]), "places": len(run),
+                            "stations": [(s["name"], n, run[n], round(land(pts[n]) - run[n][2], 1)) for s, n in zip(L["stations"], st_n)],
+                            "deepest": round(max(land(p) - y for p, y in zip(pts, ys)), 1)}
+    return records, notes
+
+
 def build():
     lay = json.load(open(LAYOUT, encoding="utf-8"))
     west, north, east, south = lay["edge"]
@@ -2354,6 +2442,7 @@ def build():
     line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
     out_ways += pit_ways
+    mega_lines, mega_notes = megacorp_lines(land)
     q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
     homes, home_cells = homes_record(out_rivers, out_ways, [PLAT["houseboat_from"][0], 1.0, PLAT["houseboat_from"][1]])
@@ -2381,13 +2470,13 @@ def build():
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
-        "lines": [line, q_line],
+        "lines": [line, q_line] + mega_lines,
         "cells": HAND_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole), "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
-    }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes, "quarry_line": q_notes, "old_hole": hole_notes}
+    }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes, "quarry_line": q_notes, "megacorp_lines": mega_notes, "old_hole": hole_notes}
 
 
 def map_places(pit, hole):

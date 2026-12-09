@@ -1,0 +1,277 @@
+{
+  "_about": "One car of Megacorp's own trains (the PC's item 332): the metro car's shape and numbers (so its seats, standing spots, doors and leaves are the same), in the company's navy and gold, driverless. Built by art/megacorp_car.py (art/metro_car.py with this file's palette). Read by core/trains.gd.",
+  "title": "Megacorp car",
+  "length": 19.5,
+  "width": 2.9,
+  "height": 3.4,
+  "floor": 1.0,
+  "gap": 1.0,
+  "wall": 0.12,
+  "doors": 3,
+  "stands": [
+    [
+      0.45,
+      -7.0
+    ],
+    [
+      -0.45,
+      -0.5
+    ],
+    [
+      0.45,
+      6.0
+    ],
+    [
+      -0.45,
+      -6.0
+    ],
+    [
+      0.45,
+      0.5
+    ],
+    [
+      -0.45,
+      7.0
+    ],
+    [
+      0.45,
+      -6.0
+    ],
+    [
+      -0.45,
+      0.5
+    ],
+    [
+      0.45,
+      7.0
+    ],
+    [
+      -0.45,
+      -7.0
+    ],
+    [
+      0.45,
+      -0.5
+    ],
+    [
+      -0.45,
+      6.0
+    ]
+  ],
+  "stands_about": "Items 204 and 210. Where the line's people aboard stand in this car, [x, z] metres in its space (x across, 0 the aisle; z along, 0 its middle). Item 210 (walaby and a playtester: riders floated with the grab rail through their heads): they stand in the door bays (the doorways are at z 0 and +-length/doors), 0.45 m off the middle (clear of the pole there and 0.9 m in from the doors) and 0.5 m along from the doorway's middle (clear of the benches' ends, where a seated rider's knees go); never in front of a bench, where the grab rail over it is at a tall person's head. Each its own spot, at least 0.7 m (a body) from every other, listed a bay in turn (so three in a car stand in three bays). Car k of a train takes them from the (3k)th on; a car takes no more people than it has spots. Checked against the car's model by tools/metro_riders.gd (no part of it within a tall person's body, no bench within a seated rider's knees of them). With no stands, these four in each door bay (core/trains.gd, stand_spots).",
+  "seats": {
+    "x": 1.1,
+    "height": 0.48,
+    "width": 0.575,
+    "benches": [
+      [
+        -9.08,
+        -7.45
+      ],
+      [
+        -5.55,
+        -0.95
+      ],
+      [
+        0.95,
+        5.55
+      ],
+      [
+        7.45,
+        9.08
+      ]
+    ]
+  },
+  "seats_about": "Item 205. The benches' seats (art/metro_car.py draws the benches: long ones between the doorways, short ones at the ends), as core/seats.gd's seats: benches are [from, to] along the car's z (metres, 0 its middle), one each side of the aisle at x and -x (the seat's middle), its top height over the floor; each bench holds as many seats of width as fit, centred. A seat on +x looks across to -x and back. core/trains.gd (car_seats) makes the list; a seat is named t:<car>:<i>. People made with a car sit first and stand only when its seats are full. No seats: nobody sits in that car.",
+  "door_width": 1.3,
+  "door_height": 2.0,
+  "door_move": 1.0,
+  "accel": 1.0,
+  "brake": 1.1,
+  "reach": 450.0,
+  "tunnel_reach": 150.0,
+  "reach_about": "reach: a train is made (its cars, riders and sounds) when this machine's player comes this close (m), and freed past it. tunnel_reach: the same for a train in its tunnel while the player is above the land, who cannot see it (item 160: from the air the trains under the city came and went all the while).",
+  "color": "#14213d",
+  "door_color": "#c9a24a",
+  "window_color": "#30353b",
+  "window_sill": 0.85,
+  "window_head": 1.75,
+  "gangway_width": 1.1,
+  "glass_color": "#34444e48",
+  "see_out_about": "Item 174. window_sill, window_head: the side windows' bottom and top over the floor; core/trains.gd leaves the car's solids open there (a look, a ray, a shot go through; a body does not fit) and art/metro_car.py puts its panes there. gangway_width: the opening at each end of a car; between two cars of a train it is an open gangway with half the gap's floor, bellows and roof on each car (the halves overlap), and a body walks through to the next car, carried by whichever car it stands on; the train's two outer ends are shut doors. glass_color: the model's glass, see-through (alpha under 1). Pool P84 (Windows 135): it was a pale #86a9bb40, which the car's own lamps lit like paint, so in the tunnel and at night every window was a flat grey sheet over the dark outside; dark glass shows the dark outside and the lamps' glints on it, and by day a light tint.",
+  "model_about": "The car's model, built by art/metro_car.py from this file's numbers (rebuild it after changing them): zero on the rail in the middle of the car, +z one end (both ends alike), the floor's top at floor. model_leaves: each door leaf's part, its doorway (counted along +z as core/trains.gd counts them), side (+1 is +x) and sign (-1 the leaf on its doorway's -z side). A leaf's origin is its middle when shut, where core/trains.gd puts its stand-in leaf, so the game slides it along z as now. model_glass: every pane, each a part of its own (a leaf's hangs from its leaf), all of role \"glass\". model_bogies: the two trucks, origin at their pivot, length x 0.35 from the middle (as core/trains.gd's bogie). Checked by python tools/check_metro_car.py.",
+  "inside_lights": {
+    "roles": {
+      "lamp": "#fff8ec"
+    },
+    "glow_power": 1.0,
+    "light": {
+      "color": "#fff1d8",
+      "energy": 0.7,
+      "range": 6.0,
+      "count": 3,
+      "height": 1.7
+    },
+    "night": {
+      "energy": 0.1,
+      "glow_power": 0.14,
+      "color": "#ffc68a",
+      "glow_color": "#ffcf98",
+      "station": {
+        "energy": 0.5,
+        "glow_power": 0.7
+      }
+    }
+  },
+  "inside_lights_night_about": "Item 217 (walaby, playing, 2026-12-07: \"it should turn off the interior light or turn the interior lights dim at nighttime\"). At night, out in the open, the car dims to night (a warm low light: energy and glow_power, light and lamp-strip colours), and while it stands at a station comes up to night.station; under the land and by day it is lit in full. core/ride_lights.gd eases between them.",
+  "inside_lights_about": "Pool P84 (DEVLOG, Windows 135). The light inside, by core/ride_lights.gd: the model's roles in roles glow in that colour (glow_power), always (a train's lamps are never off), and light.count lights stand down the car's middle, light.height over its floor (colour, energy, range in metres). A car with no inside_lights is lit only by the sky. While the car is under the land it is drawn on the under-land layer, which the sun and moon leave out.",
+  "model": "models/megacorp_car.glb",
+  "model_body": "body",
+  "model_bogies": [
+    "bogie_a",
+    "bogie_b"
+  ],
+  "model_leaves": [
+    {
+      "part": "leaf_0_l_a",
+      "door": 0,
+      "side": 1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_0_l_b",
+      "door": 0,
+      "side": 1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_0_r_a",
+      "door": 0,
+      "side": -1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_0_r_b",
+      "door": 0,
+      "side": -1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_1_l_a",
+      "door": 1,
+      "side": 1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_1_l_b",
+      "door": 1,
+      "side": 1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_1_r_a",
+      "door": 1,
+      "side": -1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_1_r_b",
+      "door": 1,
+      "side": -1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_2_l_a",
+      "door": 2,
+      "side": 1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_2_l_b",
+      "door": 2,
+      "side": 1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_2_r_a",
+      "door": 2,
+      "side": -1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_2_r_b",
+      "door": 2,
+      "side": -1,
+      "sign": 1
+    }
+  ],
+  "model_gangways": [
+    "gangway_door_a",
+    "gangway_door_b",
+    "gangway_a",
+    "gangway_b"
+  ],
+  "model_glass": [
+    "glass_side_l_0",
+    "glass_side_l_1",
+    "glass_side_l_2",
+    "glass_side_l_3",
+    "glass_side_l_4",
+    "glass_side_l_5",
+    "glass_side_r_0",
+    "glass_side_r_1",
+    "glass_side_r_2",
+    "glass_side_r_3",
+    "glass_side_r_4",
+    "glass_side_r_5",
+    "glass_end_a_l",
+    "glass_end_a_r",
+    "glass_gangway_a",
+    "glass_end_b_l",
+    "glass_end_b_r",
+    "glass_gangway_b",
+    "leaf_0_l_a_glass",
+    "leaf_0_l_b_glass",
+    "leaf_0_r_a_glass",
+    "leaf_0_r_b_glass",
+    "leaf_1_l_a_glass",
+    "leaf_1_l_b_glass",
+    "leaf_1_r_a_glass",
+    "leaf_1_r_b_glass",
+    "leaf_2_l_a_glass",
+    "leaf_2_l_b_glass",
+    "leaf_2_r_a_glass",
+    "leaf_2_r_b_glass"
+  ],
+  "sounds": {
+    "_about": "Played from the middle car by core/metro_sound.gd (step L9). Files in mods/base/sounds/, stand-ins made by tools/make_train_sounds.py, each to be replaced by a recording. roar_speed: the speed (m/s) the roar was recorded at (it plays at its own pitch and level there). squeal_radius: bends tighter than this (m) squeal, above squeal_speed (m/s). unit_size: the distance (m) at which a sound is at its own level; it falls 6 dB each doubling past it. max_distance: heard no further.",
+    "roar": "sounds/train_roar.wav",
+    "squeal": "sounds/train_squeal.wav",
+    "brake": "sounds/train_brake.wav",
+    "chime": "sounds/train_chime.wav",
+    "bus": "Engines",
+    "roar_gain_db": 0.0,
+    "roar_speed": 18.0,
+    "squeal_gain_db": -6.0,
+    "squeal_radius": 300.0,
+    "squeal_speed": 4.0,
+    "brake_gain_db": -2.0,
+    "chime_gain_db": -4.0,
+    "unit_size": 12.0,
+    "max_distance": 500.0
+  },
+  "palette": {
+    "paint": "#14213d",
+    "stripe": "#c9a24a",
+    "door": "#1b2b4f",
+    "roof": "#0e1629",
+    "lining": "#e9e4d8",
+    "ceiling": "#f2efe8",
+    "seat": "#7a5a3a",
+    "seat_frame": "#c9a24a",
+    "pole": "#d4b25a",
+    "floor": "#3a3f46",
+    "sign": "#c9a24a"
+  },
+  "palette_about": "The model's colours (art/metro_car.py's materials by name), read when the model is built: navy body, a gold stripe, navy doors, cream lining, tan leather seats, brass poles. A material not named keeps the metro car's."
+}

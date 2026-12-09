@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/mouth.gd" id="mouth"]
+[ext_resource type="Script" path="res://core/blocks/hall.gd" id="hall"]
+[ext_resource type="Script" path="res://core/blocks/platform.gd" id="platform"]
+[ext_resource type="Script" path="res://core/blocks/board.gd" id="board"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_station_hall.glb" id="hall_model"]
+[ext_resource type="PackedScene" path="res://mods/base/models/megacorp_station_stair.glb" id="stair_model"]
+
+[node name="wendwater_station" type="Node3D"]
+metadata/_about = "Megacorp's own station under Wendwater Laboratories (the PC's item 332, Windows 189): the end of the line from the tower, employees only. art/megacorp_station.py's hall and stair, for a drop of 6.1 m (the land over the rails at both stairs' mouths, tools/make_region.py MEGA); the stairs come up on the works' inner lawn, inside the fence. The concourse of amenities walaby asked for (a cafe, a shop, lockers, screens of shift notices, the security line and the escalators into the works) is not built yet. As megacorp_tower_station.tscn otherwise."
+metadata/drop = 6.1
+metadata/stair = {"x0": 7.2, "x1": 10.2, "z0": 8.0, "z1": 18.2, "y0": 1.0, "slope": 0.5, "top": 6.1}
+metadata/twin = true
+metadata/ramp = 4.0
+metadata/gap = 2.0
+
+[node name="Hall" parent="." instance=ExtResource("hall_model")]
+script = ExtResource("glow")
+roles = {"light": Color(1, 0.96, 0.86, 1)}
+power = 2.0
+metadata/_about = "P72 (Windows, the night pass): the hall's light panels glow, day and night, and the Lights below light the platforms; under the land the hour does not reach."
+
+[node name="Stair" parent="." instance=ExtResource("stair_model")]
+
+[node name="StairLeft" parent="." instance=ExtResource("stair_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+metadata/_about = "Item 235: the stair turned half round, from the left platform up to the street (the metadata twin)."
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="HallSpace" type="Node3D" parent="Markers"]
+script = ExtResource("hall")
+size = Vector3(20.4, 5, 80)
+
+[node name="Mouth" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 6.1, 13.1)
+script = ExtResource("mouth")
+size = Vector2(5.4, 12.6)
+
+[node name="MouthLeft" type="Node3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.7, 6.1, -13.1)
+script = ExtResource("mouth")
+size = Vector2(5.4, 12.6)
+
+[node name="PlatformRight" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.32, 1, 0)
+script = ExtResource("platform")
+size = Vector2(68, 6.88)
+
+[node name="PlatformLeft" type="Node3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.32, 1, 0)
+script = ExtResource("platform")
+size = Vector2(68, 6.88)
+
+[node name="BoardRight" type="Node3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.1, 3.4, -20)
+script = ExtResource("board")
+size = Vector2(2, 0.6)
+
+[node name="BoardLeft" type="Node3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.1, 3.4, 20)
+script = ExtResource("board")
+size = Vector2(2, 0.6)
+
+[node name="Lights" type="Node3D" parent="."]
+metadata/_about = "P72: the hall's own light, one over each platform at three places along it, warm white, on at every hour (the sun and moon do not reach the hall). Range and energy here; no shadows, so six cost little."
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 4.3, -24)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 14.0
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 4.3, -24)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 14.0
+omni_attenuation = 1.2
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 4.3, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 14.0
+omni_attenuation = 1.2
+
+[node name="Lamp4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 4.3, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 14.0
+omni_attenuation = 1.2
+
+[node name="Lamp5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 4.3, 24)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 14.0
+omni_attenuation = 1.2
+
+[node name="Lamp6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 4.3, 24)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 14.0
+omni_attenuation = 1.2

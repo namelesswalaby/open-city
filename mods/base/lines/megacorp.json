@@ -1,0 +1,148 @@
+{
+  "_about": "Megacorp's own metro (the PC's item 332; walaby, 2026-12-08: \"an employees only megacorp metro thats under the headquarters downtown and has two trains, one each that go straight there and back to mrmc and the pharma factory\"). A kind of line beside the metro: the same form (every key as mods/base/lines/README.md), its own cars (base:megacorp_car, navy and gold), two cars a train, one train a line (the lines' own headway, longer than a circuit), faster and non-stop, stations of pale stone with a navy board. Its lines are written by tools/make_region.py (MEGA), tunnels the whole way. Employees only: who may ride, and what a rider without a pass meets, is asked of the Mac (NOW.md, item 332).",
+  "title": "Megacorp Metro",
+  "map_color": "#c9a24a",
+  "map_station": 7.0,
+  "track_gauge": 1.435,
+  "tracks": 2,
+  "track_apart": 3.6,
+  "box": {
+    "inside_width": 8.4,
+    "clear": 4.5,
+    "wall": 0.5,
+    "roof": 0.5
+  },
+  "cover": 0.8,
+  "above_water": 0.5,
+  "steepest": 0.04,
+  "tightest_bend": 150.0,
+  "station_straight": 80.0,
+  "road_clear": 5.0,
+  "deck_depth": 1.0,
+  "car": "base:megacorp_car",
+  "cars": 2,
+  "headway": 9999.0,
+  "speed": 33.0,
+  "dwell": 14.0,
+  "tail": 60.0,
+  "cross_clear": 2.0,
+  "cross_least": 30.0,
+  "keep_apart": 80.0,
+  "let_go_apart": 100.0,
+  "door_hold": 4.0,
+  "plough_over": 8000.0,
+  "patience": 8.0,
+  "crawl": 3.0,
+  "clear_after": 20.0,
+  "meets": "What a train does to what it meets (core/trains.gd, step L7): sweep, metres ahead of its front it looks; strike_lead, seconds of its speed ahead it strikes a light thing (plus 0.8 m), a step before they touch; kills_at, m/s from which a person struck is killed (kills_harm), slower knocked down (knock_harm a m/s); throw_cap, the fastest it throws anything (m/s); crash_harm, a car's harm a m/s; stop_short, metres short of something heavy it stops; cleared_harm, to anyone put out of what it clears; roof_harm, to a rider knocked off its roof at a portal.",
+  "sweep": 10.0,
+  "strike_lead": 0.1,
+  "kills_at": 8.0,
+  "kills_harm": 1000.0,
+  "knock_harm": 5.0,
+  "throw_cap": 30.0,
+  "crash_harm": 6.0,
+  "stop_short": 6.0,
+  "cleared_harm": 30.0,
+  "roof_harm": 60.0,
+  "people": "Who rides and who comes for a wanted rider (core/trains.gd, step L8). aboard: each_car people of kind standing in each car of a train made near the host's player, between its doorways, kept in the car's space (core/npc.gd). police: while a player rides with a wanted level of level or more, officers of kind (one a car, at most officers) stood on the platform of the next station that train stops at, beside its doors; set on the rider for chase seconds once within set_on metres. 0 each_car or no police record: none.",
+  "aboard": {
+    "each_car": 2,
+    "kind": "base:pedestrian"
+  },
+  "voice_about": "The platform's voice (core/metro_voice.gd, pool P56): no spoken voice, words on the station's boards and on a rider's screen, with stand-in chimes. arrive_s: seconds before a train stops that its arrival is chimed and shown; warn_s: seconds before the doors begin to shut that the closing warning sounds (clamped into the stop). The six sounds: the arrival chime, the doors-open chime and the closing warning, one of each for a station under the land and one for a station in the open (mods/base/sounds/, made by tools/make_metro_voice_sounds.py). bus: the bus they play on (\"Effects\" goes through the Tunnel bus under the land). words: the board's top row (keep it to about 24 letters: the face is 2 m wide, and the way's arrow goes before it); screen: the longer lines a rider in that station's hall reads; in both {to} is the way's last station, {at} this station. unit_size and max_distance: how they fall off.",
+  "voice": {
+    "arrive_s": 12.0,
+    "warn_s": 2.5,
+    "arrive_under": "sounds/metro_arrive_under.wav",
+    "arrive_open": "sounds/metro_arrive_open.wav",
+    "doors_under": "sounds/metro_doors_under.wav",
+    "doors_open": "sounds/metro_doors_open.wav",
+    "closing_under": "sounds/metro_closing_under.wav",
+    "closing_open": "sounds/metro_closing_open.wav",
+    "bus": "Effects",
+    "gain_db": -6.0,
+    "unit_size": 10.0,
+    "max_distance": 90.0,
+    "words": {
+      "arrive": "Megacorp: train due",
+      "doors": "Doors open: have your pass ready",
+      "closing": "Doors closing"
+    },
+    "screen": {
+      "arrive": "Your Megacorp service to {to} is arriving",
+      "doors": "Megacorp service to {to}: doors open. Employees only",
+      "closing": "Doors closing. Thank you for working with Megacorp"
+    },
+    "spoken_about": "Item 323: the announcements said aloud, in Claudia's voice (tools/make_announcements.py speaks these words from the lines' data into folder/<line>/<key>.wav; any file may be replaced by a recording, and a missing one leaves the chime and the words). after_s: seconds after the platform's chime the voice starts; next_after_s: seconds after a train leaves a stop that the car says the next station; {to} the way's last station, {name} the station's title.",
+    "spoken": {
+      "folder": "sounds/announce",
+      "after_s": 1.6,
+      "gain_db": -4.0,
+      "next_after_s": 4.0,
+      "arriving": "The train to {to} is now arriving.",
+      "stand_clear": "Please stand clear of the doors.",
+      "next": "The next station is {name}.",
+      "this": "This is {name}.",
+      "terminates": "This train terminates here."
+    }
+  },
+  "police": {
+    "level": 1,
+    "officers": 3,
+    "kind": "base:officer",
+    "chase": 60.0,
+    "set_on": 12.0
+  },
+  "look": {
+    "_about": "How its open and deck stretches are drawn (core/ways.gd, _build_rail): the bed between the walls, the rails, a deck's slab, a cut's walls; and the box under the land (core/lines.gd, build_box): its lining in bed_color and wall_color, and \"bay\", a model laid every `every` metres along it (the PC's P3, art/tunnel.py: sleepers, cess paths, ribs, cables, soot, lamps). A bay's \"glow\" names the model's roles that glow and in what colour (no lamp is a light of its own: the box is lit by its lamps' glow), \"glow_power\" how bright. \"fill\" is how much of the sky's fill light reaches into the box (0 to 1; the rest is taken away as ambient occlusion, so the lamps' glow is untouched; the sun and moon never reach it). Without it, and with light colours, the box reads as a lit room.",
+    "bed_color": "#26282c",
+    "rail_color": "#6f6e6a",
+    "deck_color": "#4a4a4c",
+    "wall_color": "#d9d5cc",
+    "bay": {
+      "model": "base:models/tunnel_bay.glb",
+      "every": 6.0,
+      "glow": {
+        "lamp": "#f6f2e8"
+      },
+      "glow_power": 3.0
+    },
+    "fill": 0.5
+  },
+  "portal": {
+    "_about": "Where an under stretch meets an open one (M5): the hole the line opens over the box, from the portal this far in (metres), the box's outer width and 1.5 m more each side; the headwall's solids (core/lines.gd) reach 1.5 m past the hole. \"model\" is what is drawn over them (the PC's P3, art/tunnel.py, built for reach 12 and past 1.5: change them together), its glowing roles as a bay's; without a model the solids are drawn as plain boxes in \"color\".",
+    "reach": 12.0,
+    "past": 1.5,
+    "color": "#8f8d88",
+    "model": "base:models/tunnel_portal.glb",
+    "glow": {
+      "lamp": "#ffd9a0"
+    },
+    "glow_power": 2.5
+  },
+  "stand_in": {
+    "_about": "A station of plain grey boxes, built by core/lines.gd where a station's block has no scene yet (the PC's scene of the same name wins when it lands: mods/<mod>/blocks/<name>.tscn). In the station's own space: origin on the rail's floor at its place, +z along the line, +x to its right. The hall (width, clear, length), the two platforms (their edge from the middle, width, height, the ramp down at each end, the floor left clear past its foot), the stair on the +x platform (width, rise per metre, where along the hall its foot is), the hole's margin round the stair, and how far the surround reaches past the hole.",
+    "hall": [
+      14.4,
+      5.0,
+      80.0
+    ],
+    "platform": {
+      "edge": 4.2,
+      "width": 3.0,
+      "height": 1.0,
+      "end_ramp": 4.0,
+      "end_clear": 2.0
+    },
+    "stair": {
+      "width": 3.0,
+      "slope": 0.5,
+      "from": 8.0
+    },
+    "margin": 1.2,
+    "surround": 1.5,
+    "color": "#d8d3c8",
+    "board_color": "#14213d"
+  }
+}

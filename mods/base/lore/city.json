@@ -101,6 +101,11 @@
       "stations": [
         { "id": "stanehollow", "name": "Stanehollow", "story": "The village's own station, at the top of its north street: two stone platforms and a shelter of the quarry's block, built when the passengers stopped riding into the pit with the stone. The cross is five minutes down the hill." },
         { "id": "stanehollow_quarry", "name": "Old Hole Halt", "story": "On the worked bench in the pit, beside the old siding, where the stone was loaded. A halt for the men who work the quarry; the village's own station is up the line." }
+      ] },
+    { "id": "megacorp_wendwater", "name": "Megacorp: Tower to Wendwater Laboratories", "built": 2006, "story": "Megacorp's own railway: eight kilometres of tunnel, dug under the fields two years after the laboratories opened so that its people never had to sit on the north road. It is on no public map. One train, navy and gold, with nobody in the cab, runs straight there and back.",
+      "stations": [
+        { "id": "megacorp_tower_north", "name": "Megacorp Tower", "story": "Under the tower downtown, below the lobby's guarded lift: pale stone, the company's mark in brass, a board of departures and nothing to buy." },
+        { "id": "megacorp_wendwater", "name": "Wendwater Labs", "story": "Under the laboratories: the shift comes off the train into a bright hall and goes up past the security line into the works." }
       ] }
   ],
   "ferries": [

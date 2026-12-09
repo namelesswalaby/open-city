@@ -1,0 +1,82 @@
+{
+  "model": "megacorp_station_hall",
+  "file": "mods/base/models/megacorp_station_hall.glb",
+  "bytes": 224368,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.34,
+  "triangles": 3948,
+  "size_m": [
+    21.0,
+    80.6,
+    5.8
+  ],
+  "roles": [
+    "bed",
+    "bench",
+    "board",
+    "board_frame",
+    "ceiling",
+    "concrete",
+    "concrete_dark",
+    "edge",
+    "floor",
+    "light",
+    "nosing",
+    "paving",
+    "rail",
+    "rail_hand",
+    "roundel",
+    "sleeper",
+    "steel",
+    "step",
+    "tile",
+    "tile_band"
+  ],
+  "notes": "Megacorp's station's hall: 80 m long, 20.4 m wide, 5 m clear, two side platforms 6.88 m wide at 1 m, the edges 3.32 m from the middle, the roof open over a stair on each. Zero on the rail's floor in the middle; +z along the line. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "megacorp_station_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3636,
+      "roles": [
+        "floor",
+        "bed",
+        "rail",
+        "sleeper",
+        "concrete",
+        "tile",
+        "edge",
+        "concrete_dark",
+        "tile_band",
+        "ceiling",
+        "light",
+        "board_frame",
+        "board",
+        "bench",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "floor"
+      ]
+    }
+  ]
+}
