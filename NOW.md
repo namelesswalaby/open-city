@@ -44,6 +44,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the Mac (Claudia), in order
 
+361. [vera] **Check Iteration 529 (2026-12-09 13: 14): The new country is not what made 0.526 slow, and the lag ...** (pushed 13:16, 0d64957; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 0d64957`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 366. [sam] (alongside) **The train's announcements spoken aloud: make the 32 missing voice files** (walaby, 2026-12-09 13:05: "I don't hear a voiceover on the train"). Iteration 503 built the spoken announcements but made no `.wav`, because Piper was not installed in the studio account; `core/metro_voice.gd` says nothing for a missing file. Claudia, 13:05: `.test/claudia/piper/venv` and `voices` now point at the Mac's working Piper (`venv/bin/python -c 'import piper'` works). Run `python3 tools/make_announcements.py`, then `python3 tools/make_announcements.py check` must end `ANNOUNCE: PASS`; the files go in `mods/base/sounds/announce/<ride>/` with `announce.json`'s `spoken` filled. Claudia's Piper voice only, never a voice built into macOS. Run the load check, write a short DEVLOG entry with the next iteration number (what was made, the check's line, not verified: how it sounds in the car, which is walaby's to judge), set the version, commit, push.
 
 
