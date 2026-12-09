@@ -63567,6 +63567,36 @@ point or two either side of 90%. No game file changed; no load check is owed.
 
 **Backlog.** Unchanged: `docs/org/milestone.md`, M1.
 
+## Iteration 545 (2026-12-09 18:59): Claudia is woken by the Rounds alone (item 389, plan step 3)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.**
+- `tools/claudia_wake.sh` now reads only the Rounds block at the top of `STATUS.md` (from `origin/main`, every
+  20 s). A new line whose owner is "Claudia's" wakes her; the same line again does not, even with new numbers in
+  it ("idle 37 min" then "idle 41 min", "15 waits" then "16"); Rounds older than 30 minutes, or none at all, wake
+  her once (the manager dead or not pushing), unless they were already that old when the script started. The
+  two-hour look is gone, and so are the separate greps: session ends in the watch logs, the PC's `[ask]` lines,
+  verifier FAILs, OVERDUE lines, the PC's alarms and heartbeat, idle slots and quiet logs. What should wake her
+  from now on is made a Rounds line in `tools/manage.py`.
+- `tools/check_wake.py` (new): the decision (`arm`, `decide`) and its self-test; `OC_WAKE_BREAK=1` or `--break`
+  turns waking off. In `tools/sweep.json` as `check_wake`.
+
+**Verified.** `check.py check_wake`: PASS, 10 cases on made-up status files (a new line of hers wakes; the same
+line again, or with new numbers, does not; a line that is not hers does not; lines below the block are not read;
+fresh all clear does not wake; all clear 31 min old wakes; already stale when armed does not wake again; no block
+wakes). `--break=check_wake`: FAIL on the three cases that should wake. The real `STATUS.md` armed to one line (the
+sweep's reds), and the script ran 45 s against `origin/main` without waking.
+
+**Not verified.** Whether 30 minutes wakes her falsely: the manager pushes the Rounds' time once it is 30 minutes
+old, but only at its next write (after a session, or every 10 minutes), so in a quiet hour the time can be a few
+minutes past 30 before it is pushed. If that wakes her for nothing, `STALE_MIN` wants 45. What woke her before and
+is not yet a Rounds line (a session that fails twice, a verifier's FAIL, the PC's `[ask]`, its heartbeat) no longer
+wakes her until `tools/manage.py` puts it in the Rounds (plan steps 4 to 6 add some). The live copy in the main
+folder's `.test/` is not replaced by this commit. No game file changed; no load check is owed.
+
+**Backlog.** Unchanged: `docs/org/milestone.md`, M1.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
