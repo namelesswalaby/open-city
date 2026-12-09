@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 332: Megacorp's own metro (tower station, two lines to the MRMC and Wendwater, cars, employees only) · mods/base/blocks, lines, cars; art/; tools/make_map.py · since 2026-12-09 01:28
+- Mac · item 323: The sweep: `nightten` went red at Iteration 503 (da98f94; it last passed at 5861e09, so the cause is ... · the files its item names · since 2026-12-09 01:32
 
 ## Queue for the Mac (Claudia), in order
 
