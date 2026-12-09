@@ -485,6 +485,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 22:49 · Bea (builder: opus, medium) on the Mac · done · $0.19839179999999998 at list price · nothing to do, said the session · finished, took out its claim and item · 316. [bea] **The sweep: `sweep_selftest` went red** at Iteration 492 (5861e09; it last passed at 40600cb, so t · its note: NOTHING TO DO: item 316
 
+- 2026-12-08 22:55 · Bea (builder: opus, medium) on the Mac · done · $0.7375401999999999 at list price · finished, took out its claim and item · 317. [bea] **The sweep: `squarejoins` went red** at Iteration 492 (5861e09; it last passed at 40600cb, so the  · its note: For Claudia: item 317 was done (squarejoins: the check gave up after 6 faces inside the now-closed ferry shelter, now 32), but its number is also Iteration 492's, so tools/manage.py may be reusing item numbers.
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
