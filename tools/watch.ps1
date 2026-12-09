@@ -707,7 +707,11 @@ if ($Play) { Play-Pass; Write-Output "WATCH: play pass done"; exit 0 }
 if (-not $DryRun) {
     if (Test-Path "$Lock/pid") {
         $old = (Get-Content "$Lock/pid" -ErrorAction SilentlyContinue)
-        if ($old -and (Get-Process -Id ([int]$old) -ErrorAction SilentlyContinue)) {
+        # A lock written before Windows last started is stale whatever its pid now names (item 344: after a
+        # restart the old pid may belong to some other program, and the watcher started at sign-in would stop).
+        $bootAt = try { (Get-CimInstance Win32_OperatingSystem).LastBootUpTime } catch { [datetime]::MinValue }
+        $fresh = (Get-Item "$Lock/pid").LastWriteTime -gt $bootAt
+        if ($fresh -and $old -and (Get-Process -Id ([int]$old) -ErrorAction SilentlyContinue)) {
             Write-Output "WATCH: FAIL: a watcher for $Machine is already running (pid $old)"; exit 1
         }
     }

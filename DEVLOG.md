@@ -59562,6 +59562,62 @@ Staged cases A to C fail every time their fix is off.
   queue).
 - The hand-over retry for a far car kept on a guest's screen: the host does not know what a guest draws.
 
+## Windows 192 (2026-12-09 05:49): the PC's watcher starts by itself at sign-in (item 344)
+
+*Written by Claude, on the PC.*
+
+Item 344 (walaby, 2026-12-09: "Looks like the pc was restarted but it's up now"). The PC went down in the
+night, during Vera's check of Windows 191, and nothing started `tools/watch.ps1` again: no work for over two
+hours, until walaby started it by hand at 05:45.
+
+**What changed**
+
+- **`tools/watch_autostart.ps1`**, new. `-Install` puts a shortcut, "Open City watcher", in the signed-in
+  user's Startup folder. At sign-in it waits 60 s for the network, then runs `tools\watch_pc.cmd`, the same
+  starter as by hand. `-Slot 2` makes a second slot's shortcut. It also has `-Remove`, `-Status`, `-Why`
+  (what shut or restarted the PC, from the System log, with user and machine names taken out) and
+  `-ActiveHours 18-12` (Windows Update's active hours; needs an administrator). I chose a Startup shortcut
+  over a Task Scheduler task: it needs no administrator and no stored password, and runs as walaby with his
+  git and Claude sign-ins.
+- **`tools/watch.ps1`**: a lock written before Windows last started is now stale, whatever process its pid
+  names. Before, a pid reused after a restart could make the sign-in start refuse to run, saying "a watcher
+  is already running".
+- **`tools/check_watch_autostart.py`**, new, in the sweep as `watch_autostart` (lane PC). It runs
+  `watch_autostart.ps1 -Check`, which describes both slots' shortcuts without writing them and checks seven
+  points on each. It also checks that `watch_pc.cmd` still starts `watch.ps1` minimized. Off Windows it is
+  skipped.
+- `CONTRIBUTING.md`, "The watcher": how to turn it on, and what it cannot do.
+
+**What was verified**
+
+- `python tools/check_watch_autostart.py`: `WATCH_AUTOSTART: PASS (2 slots' shortcuts described, 7 points
+  each)`.
+- With `--break` it FAILs with 5 faults: the starter is missing for both slots, neither runs
+  `watch_pc.cmd`, and slot 2 is not passed on.
+- `python tools/ps_parse.py tools/watch_autostart.ps1 tools/watch.ps1`: `PS_PARSE: PASS (2 files)`.
+- I ran these two scripts directly: `tools/check.py` held every check, because a game window (walaby's)
+  was open. Neither starts Godot.
+- When it went down: the PC's heartbeats (`heartbeat/pc`) stop after 03:22:28. The next was due by 03:32,
+  so the PC went down between 03:22 and 03:32. The watcher's log ends at 03:22:26 with "starting Vera ...
+  325". It has no stop line, so it was not stopped cleanly.
+
+**Not verified**
+
+- **The shortcut is not installed, and the cause of the restart is not known.** This session's tool list
+  refuses PowerShell, so it could not run `-Install`, `-Why` or `-ActiveHours`. Per CLAUDE.md, a refused
+  tool is a question, so these are asked for under "Back to Claudia", to be run once on the PC by walaby or
+  an open chat. A restart at about 03:25 fits Windows Update's habit of restarting outside active hours in
+  the small hours, but that is a guess until `-Why` has been run.
+- Nobody has seen the shortcut start the watcher at a real sign-in.
+- The changed lock rule in `watch.ps1` has only been parse-checked. The watcher picks it up when it restarts
+  on this push.
+- The load check was not run: no game file changed.
+
+**Backlog**
+
+- Run `tools\watch_autostart.ps1 -Install`, then `-Why`. If Windows Update did it, run `-ActiveHours`
+  (default 18-12) as administrator. Then sign out and in once to see the watcher come back.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
