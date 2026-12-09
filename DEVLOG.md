@@ -61470,6 +61470,261 @@ across the motorway. Pictures are in `docs/pictures/windows206/`, before and aft
 land. Each is one name in `LAND_SECTIONS`, `python tools/make_region.py`, its section check, and pictures
 (`tools/item348_nw_views.json` with new spots).
 
+## Windows 207 (2026-12-09 12:36): Junction design: a radius for every look, rolled out by section, and the roundabout as a junction's own shape (item 360)
+
+*Written by Claude, on the PC (Ada).*
+
+walaby, 2026-12-09 06:10, of the skewed crossings: they "need their corners pruned and should really be roundabouts".
+Windows 204 found the 30 junctions and asked two things; Claudia ruled (12:15) that corner radii are allowed a section
+at a time, and that the roundabouts get a design first. This is that design. **Nothing is built by this entry**: no
+code, no data, no map. Item 347 is built from it, section by section, and one Mac item (its text is in Part 4).
+
+One thing here goes against the item's wording, so it is said first: **a roundabout is not a ring way with short ways
+onto it. It is a junction with a ring in it**: one junction record, the same six arms, a round ground with an island in
+the middle. Part 2 says why (in short: the smallest ring the way rules allow is the Circle's size).
+
+**What the design stands on (read from the code and the map today)**
+
+- A corner's rounding is already in the junction record (`core/junctions.gd`, `_corner`, N4): its radius is the
+  smaller of its two arms' looks' `corner_radius`, never more than 6 tan(a / 2) for a corner of a degrees (so the
+  tangent is 6 m at most), and the junction cut in `core/ways.gd` draws the kerb along the record's `arc`. Every look's
+  radius is 0 only because J7 in `tools/check_ways_look.py` says so.
+- The cut draws only a junction that has a way among its arms (`core/ways.gd`, `_drawable`). A crossing of four streets
+  of the squares is painted by the squares' ground shader, with square corners, whatever the looks say.
+- A look is shared: `street_narrow` is worn by Eastfield, Oxgate and the lake town; `avenue_suburb` by seven districts.
+  So a radius cannot be rolled out by look. It has to be rolled out by place.
+- The way rules (`tools/check_ways.py`): places 20 m apart or more, a bend of 20 degrees at most at a place. A closed
+  ring then needs 18 places or more and is 57.6 m or more in radius. The Circle (19 places, 62 m) is that ring. The
+  avenue crossings are 141 m apart.
+- An avenue crossing, measured: four streets (paved 7.0 m from the middle, the lot's edge at 11.0) and the avenue
+  through on the diagonal (paved 7.5, outer 10.8). Of the four squares round it, two carry the avenue (the greens,
+  `avenue_square`) and two are ordinary blocks, whose lot corners are 15.6 m from the crossing's middle. Between a
+  street and the avenue, 45 degrees apart, the two paved edges meet 18.9 m out: that is the wedge in walaby's picture.
+- Who gives way today (`core/square.gd`, `_line_at`): by rank at the place, nothing else.
+
+### Part 1: corner radii
+
+**CR1. A radius does not prune a wedge.** Rounding cuts the tip of the pavement back and adds asphalt; it makes a
+square corner into a curve a car can follow. The wedges at the skewed crossings are taken away by Part 2 and Part 3.
+Both are wanted; they are not the same job.
+
+**CR2. One rule for `corner_radius`, by the age of what wears the look.**
+
+| radius | the rule | the looks today |
+|---|---|---|
+| 0 | a motorway or a ramp: a slip road's gore is the design | `motorway`, `ramp` |
+| 3.0 m | worn by a district founded before 1900 (the oldest district that names the look or its `main_` twin); old stone kerbs, tight | `street_plat`, `street_narrow`, `street_setts`, `street_chips` and their `main_` twins, `market_street`, `main_market_street`, and `dirt_track` |
+| 4.5 m | a kerbed street no district names | `street`, `main_street` |
+| 6.0 m | worn only by districts of 1900 and after; and every avenue; and the country road | `street_verge`, `street_plain`, `street_wide`, `street_estate` and their twins, `avenue`, `avenue_suburb`, `boulevard`, `country` |
+
+A corner takes the smaller of its two arms' radii (as the record does now), so an old street meeting an avenue keeps
+its 3 m. At a right angle the mouth, and with it the crossing and the waiting line, moves out by the radius (3, 4.5 or
+6 m); at 45 degrees the 6 tan(a / 2) limit holds a radius to 2.5 m. A ramp's end keeps a true corner (0 is the smaller).
+
+**CR3. The roll-out's gate is in the map, by square.** `tools/make_region.py` writes into `region.json`:
+
+    "junctions": { "corners": [[i0, j0, i1, j1, on], ...] }
+
+One box for each box of `tools/map_sections.json`'s sections, in the sections' order, `on` 1 or 0. A junction's square
+is the one its middle lies in (`floor(x / 100 + 0.5)`, the same for z); it takes the first box that holds it; in no
+box, 0. Where it is 0 the record reads every arm's radius as 0 (one place: where `make()` sets `a["radius"]`), which is
+exactly today's shape. **A map with no `corners` key wears its looks' radii everywhere**: that is what a modder's map
+gets, and what ours gets when the roll-out is over and the key is deleted. The record is still made from the map
+alone, so a host and a guest agree (jshape's verdict 6).
+
+**CR4. Which boxes are on.** A section is on when its `done` in `map_sections.json` holds item 347, and one more
+section may be on: the one in hand (a name in `make_region.py`, set by the session that works it). Road sections (the
+ring, the motorways) have no box and need none: their looks are 0.
+
+**CR5. J7, rewritten** (`tools/check_ways_look.py`), three parts, each shown failing once:
+(a) a look's `corner_radius` is 0 or the value CR2 gives it (the districts' years are read as `check_districts` reads
+them), and the value itself once a section that is on has a road wearing that look; (b) every installed map's
+`corners` boxes are the sections' boxes in order, on for every section done for 347 and for at most one other;
+(c) when every section with squares is done, every look has its value and a map that still carries `corners` fails.
+So a section's step sets only the radii of the looks that section wears, and the same look in a section not yet
+done changes nothing there: its box is 0.
+
+**CR6. What "done" means for a section's corners**: `check_section.py <section>` passes with its box on (R2's reach
+rule now matters: a 6 m radius at a right angle takes the asphalt 2.5 m past the old corner, under R2's 4 m), no
+station stair, lamp, signal or doorway stands on a moved crossing (S1, D1 and the junction's slots), and pictures of
+two corners, one of each radius, are judged here.
+
+**CR7. What a radius does not reach yet.** The crossings of four streets (most corners in the city) stay square, as the
+shader paints them, until the cut draws them: that waits on the squares' streets becoming ways (Iteration 159, Part 2),
+or on `_drawable` taking every junction in a box that is on. It is the Mac's to say which; it is asked in Part 4.
+Until then a section's entry says how many of its junctions wear a radius and how many are the shader's.
+
+### Part 2: roundabouts
+
+**RB1. Why not a ring way.** By the way rules a ring is 57.6 m or more in radius; two such rings on neighbouring
+avenue crossings would be 26 m apart and every block between them gone. Loosening the rules for small rings is worse:
+a ring 14 m in radius with six arms is six three-arm junctions 15 m apart, each with its own ground reaching 5 m past
+its mouths, so the six grounds overlap; and the cut already refuses a closed way of short stretches (the Circle is
+"left to the old drawing"). The four streets would have to become ways first. All of that for one shape.
+
+**RB2. The form: a junction with a ring.** The map lists where:
+
+    "junctions": { "roundabouts": [ {"at": [-150.0, -550.0], "kind": "city"}, ... ] }
+
+`at` is a junction's place (to 0.1 m, as ways join). The kinds are data, `mods/base/ways/roundabouts.json` (new):
+
+    "city":    {"outer": 18.0, "island": 10.0, "apron": 1.5, "pavement": 3.0, "entry": 2.0, "taper": 12.0,
+                "edge": 0.5, "speed": 6.0, "island_thing": ..., "apron_pattern": {"kind": "setts", ...}}
+    "country": {"outer": 20.0, "island": 12.0, "apron": 0.0, "pavement": 0.0, ...}
+
+An entry in the map may give its own `outer` and `island` (a crossing whose corner block cannot give: RB6). The arms,
+their order, their keys, the pavement corners between them and the crossings over them are what they are at any
+junction: **nothing that walks or routes by the junction graph changes shape**. The Circle stays as it is.
+
+**RB3. The ring's size (the city kind).** From the middle: the island's kerb at 10 m (a raised disc 20 m across, with
+room for a monument, trees or a lamp, from data); a flush apron of setts to 11.5 m; asphalt to the outer kerb at
+18 m; pavement 3 m or more behind it. The road is 8 m wide and carries **one file of traffic**, on a line 14.75 m from
+the middle (halfway from the apron to the outer kerb). No lane line inside.
+Limits a check holds: `outer` 14 to 30 m; the road (outer less island) 7 m or more; island 4 m or more.
+
+**RB4. How an arm comes onto it.** No new ways. Each arm keeps its line to the middle; what changes is its last
+stretch inside the junction's ground:
+- **Its mouth is its lanes.** At the mouth an arm is `min(paved, lanes x 1.75 + edge)` from its middle: a street 4.0 m
+  (its two lanes; its 3.5 m parking shoulders end), the avenue 7.5 (as it is), a country road 3.8 (as it is).
+- **The mouth is `outer + entry` out** (20 m), for every arm. The crossing, the give-way line and the waiting line are
+  measured from the mouth as J5 has them at every junction; nothing new in the looks.
+- **A street narrows over `taper`** (12 m): its kerb runs straight from 4.0 m at the mouth to 7.0 m at 32 m from the
+  middle, a build-out of pavement over each parking shoulder. An arm that does not narrow ends its ground 5 m past its
+  mouth, as now. So a roundabout's ground reaches 32 m along a street and 25 m along the avenue.
+- **Between two arms the kerb is one line**: arm i's edge, a small curve onto the outer circle (radius `entry`, less
+  where the nose is short), the circle, a small curve off it, arm j's edge. It goes in the corner's `arc`, so the
+  cut's kerbs and pavements follow it as they follow a rounded corner. The corner's kind is `"ring"`.
+- **The noses**: at 18 m, between a street and the avenue, 2.4 m of kerb (7.5 degrees); between two streets a
+  quarter-turn apart, 20.2 m. A check refuses a roundabout with a nose under 1.0 m (at `outer` 16 with the same mouths
+  the street-avenue nose is 0.7 m: RB6 says what 16 needs).
+- **The pavement's back** between two arms is today's sharp back corner where that lies further out than
+  `outer + pavement`, else the circle of that radius.
+- It is always a meeting, never a through road; it has no lights; it is not on a deck.
+
+**RB5. The record** (`core/junctions.gd`; the Mac's): `rec["ring"] = {kind, outer, island, apron, line, speed}`, absent
+at every other junction; each arm gets `enter` and `leave` (where its lanes meet the line, and the bearing there);
+`pieces` is one outline (the disc and the arms' stubs); `inside()` is true on the island too. Traffic goes round
+**against the clock seen from above**, as on the Circle (it keeps right), and the record says so once (`sense`).
+
+**RB6. What a block on a corner loses.** Nothing of a block stands within `outer + pavement` (21 m) of the
+roundabout's middle. For an ordinary block that is its lot's corner: a bite with legs of 6.9 m along each edge (the
+asphalt alone takes 3.3 m of each); the ground there becomes the junction's pavement. The two squares that carry the
+avenue lose nothing they had. Read from the map, the blocks on the 20 avenue corners and the crescent's two:
+`circle_fronts` (11 corners), `terrace` (11), `warehouses` (3), `towers` (2), and one each of `megacorp_tower`,
+`police_station`, `bank`, `clerks_rows`, `ditch_walk`, `fire_station`, `works`, `block_one`, `filling_station`,
+`shops`, `estate`. The terrace gives nothing up: its corner house is 24.2 m from the middle. The others are not
+measured (below). The rule for one that stands in the bite: a generated block's generator gets the corner as a list
+of corners to keep clear; a scene's corner piece is moved or cut in the scene; and where neither is right (a tower's
+foot), that roundabout takes a smaller ring in the map before any building is cut. At a six-arm avenue crossing the
+least is `outer` 16 with an island of 8 and the avenue's mouth at 7.0 (`edge` 0): the nose is then 1.3 m, and the
+bite's legs 4.5 m (nothing within 19 m). Under 16 the six mouths do not fit round the ring.
+New check, **B2** in `check_section.py` (the Mac's tool): no solid of a block within `outer + pavement` of a
+roundabout's middle, and no parked car, lamp or station stair within its ground; `--break=b2` stands one there.
+
+**RB7. Paint and things.** The give-way line is the looks' own (J5), on every arm. No centre line inside the ring. A
+lamp slot on each nose 4 m long or more; a sign slot on each arm's right, as now. What stands on the island is the
+kind's `island_thing`, a block-like list of models (the PC's art, after the first ring is drawn plain).
+
+**RB8. The traffic's half (the Mac's).** In the Mac item below. In short: every arm gives way; a car goes round the
+island's right; a car on the ring is never stopped by one coming on.
+
+**RB9. R2 after this** (`tools/junction_shape.gd`, the Mac's): "on a roundabout" means the record has `ring` (or, as
+now, an arm of the Circle), no longer a way's name; and the reach rule counts the ring's road, from the island's kerb
+to the outer kerb, as lanes.
+
+**RB10. Where.** The 18 avenue crossings and the crescent's two get the city kind. A junction belongs to the section
+its middle's square is in (as `check_section.py` already says for R2); the corners it takes from blocks of another
+section are named in its entry, and B2 is run for that section too.
+
+### Part 3: the ten in the country
+
+No kerbs, no blocks, and land to spare, so they are simpler, and six of them need no ring:
+- **Four arms, a corner of 32 to 43 degrees (six of them): square the lesser road up.** Its last 80 m is bent
+  (`make_region.py` has `bend()`) to meet the greater road at 70 degrees or more, inside the way rules (three places,
+  20 degrees or less each). R2 then passes with no roundabout. Which roads these six are I did not look up; if they
+  are the towns' links, the generator's own least angle for a link (`LINK_ARMS`, 35) goes to 50, R2's number, so
+  the tool cannot make another.
+- **Five arms (four of them): the country kind of roundabout** (RB2: 20 m, a grass island of 12, no pavement, no
+  build-outs). The same record and the same traffic.
+
+### Part 4: who builds what, in what order
+
+**For Claudia to queue for the Mac** (its text, ready; `[bea high]`, since traffic that jams does so only sometimes):
+
+> **Roundabouts: the junction record's ring, and the traffic's half** (walaby, 2026-12-09 06:10: the skewed crossings
+> "should really be roundabouts"; Ada's design, DEVLOG, Windows 207, Part 2, RB1 to RB10). (1) **The record**
+> (`core/junctions.gd`): read the map's `junctions.roundabouts` and `mods/base/ways/roundabouts.json` (written here
+> with the design's numbers); for a junction listed there make the ring form: mouths at `outer + entry`, each arm's
+> half-width at the mouth, the taper, the corner `arc` as one kerb line with kind `"ring"`, the back, `rec["ring"]`
+> and each arm's `enter` and `leave`, one outline. Limits refused with a fault in words: `outer` 14 to 30, a road of
+> 7 m or more, a nose under 1.0 m, lights, a deck, under 3 arms. `tools/junction_shape.gd`: a made-up six-arm
+> roundabout among its verdicts (the nose 2.4 m, the mouths 20 m, the ground 32 and 25 m, to the centimetre), the
+> digest on a host and a guest, and R2 as RB9. Also the gate of CR3: `junctions.corners` read where `make()` sets an
+> arm's radius, if the PC has not already put it in. (2) **Traffic**: (a) every lane into a roundabout gives way,
+> whatever the ranks (`line_at` "give_way", `right_of_way` false); (b) a car waits at `wait_at` until no car on the
+> ring is within 3 s of its `enter` coming from its left, and the ring holds fewer than 10; (c) inside it follows the
+> ring's line against the clock from `enter` to its exit's `leave`, at the ring's speed or less, never over the
+> apron's inner edge, and is never stopped by a car coming on; both lanes of an avenue feed the one file; (d) the far
+> stand-in cars and a guest's cars go round the same way; (e) the route line on the map and a police car in pursuit
+> go round the island, not over it; (f) nothing parks within a roundabout's ground. (3) **People** cross each arm at
+> its crossing and never step onto the ring or the island (the pavement network's corners and crossings are the
+> record's, as at any junction; say so with a check). (4) **Checks that can fail**, on a made-up map with one
+> six-arm roundabout, and each shown failing once: 30 cars, every arm to every other arm, each out by its exit in
+> 60 s, none within `island + apron` of the middle, none clockwise (`--break` sense); a car on the ring never slowed
+> by one coming on, and one coming on with a car 8 m to its left waits (`--break` give-way); six arms kept full for
+> 120 s, the ring passes 20 cars a minute or more and no car stands 20 s (the jam); the same seen by a guest.
+> (5) **B2** in `tools/check_section.py` (RB6). Say in the entry which of CR7's two ways the crossings of four
+> streets will take, and queue it. Not in this item: the drawing (the PC's, item 347), the map's list (the PC's).
+
+**Item 347, on the PC, from this.** walaby's rule of today holds for every step ("do things small. no big sweeping
+passes": one first, checked and pictured, then the rest a piece at a time, each its own commit):
+1. The gate alone: J7 by CR5, the `corners` boxes written all 0 by `make_region.py`, and the gate's few lines in
+   `core/junctions.gd` (a small edit in the Mac's file, said in its entry). No look's radius is set. Nothing on the
+   ground changes; the records' digest is the same before and after, and that is the check.
+2. Corners, one section at a time in walaby's order (start, centre, Plat, the districts, the towns, the country): the
+   radii of the looks that section wears, its box on, CR6, pictures, marked done. The start is the first, and is
+   judged before the second is begun.
+3. After the Mac's item: the cut draws a ring junction (the disc, the apron, the island's kerb, the build-outs; one
+   place in `core/ways.gd`), on a made-up map first, pictures judged here.
+4. **One roundabout first: the crossing in walaby's picture**, corner [-4, -6] at (-450, -650) in the centre, where
+   Windows 204's "before" pictures were taken, so the pictures answer each other. Its B2, its two `circle_fronts`
+   corners, R2 naming one junction fewer, pictures from the air and from a car, and walaby's eye on it.
+5. Then the other roundabouts, one crossing a commit, a section at a time: the centre's other eight, the Plat's and
+   the start's (9 between them), then the east and the north-east for the crescent's two. A section is done for its
+   roundabouts when R2 and B2 pass in it.
+6. The country's ten (Part 3), one junction a commit, a country section at a time.
+
+**What was verified**
+
+- The sums, by hand and again by a scratch script over `region.json` (not committed): the smallest legal ring 57.6 m
+  (18 places of 20 m); the wedge's 18.9 m; the lot corner's 15.6 m; the noses 2.4 m and 20.2 m at 18 m, 0.7 m at
+  16 m; the bite's 6.9 m and 3.3 m legs at 21 m and 18 m; the terrace's corner house 24.2 m from the middle (from
+  `mods/base/blocks/terrace.json`, one corner, the block not turned).
+- The blocks on the avenue corners, read from the map's grid, legend and cells: 20 avenue corners (5 on each avenue)
+  and the crescent's 2. Windows 204's count of 18 avenue crossings past the rule is from the engine; the two more
+  here are avenue ends with fewer arms, which R2 will name or not as it finds them.
+- Each district's year and looks, read from `mods/base/districts/*.json`, for CR2's table.
+
+**What was not verified**
+
+- **Nothing was run in the game.** No load check, no junction run: no code or data changed.
+- **Whether the cut's rounded corners look right in the real city.** The arc and its kerbs are checked by jshape on a
+  made-up map; no real junction has worn a radius, since every look's is 0. Step 2's first section finds out.
+- **How near the lot's corner the scenes stand** (`circle_fronts` on 11 corners, the Megacorp tower, the police
+  station, the bank): not measured. If the stone fronts stand at the lot's edge they are 18.4 m from the middle and
+  inside the 21 m; RB6 says what is done then, and step 4's first act in each section is B2's list.
+- **The traffic.** I did not read how a car is steered across a junction today, only who gives way. The 3 s gap, the
+  10 cars and the 6 m/s are starting numbers for the Mac to tune against its jam check.
+- **The squares' shader under a build-out.** A street's parking shoulder is painted by the square's shader out to
+  7.0 m; the build-out's raised pavement has to cover it for 12 m. The cut covers the shader's corner today where a
+  junction is `drawn`; that it can cover a strip 12 m long, I have not shown.
+- **How far Iteration 159's Part 2 (the squares' streets as ways) got**, which decides CR7.
+- R2's and J7's new wording are designs; the checks themselves are as Windows 204 left them.
+
+**Backlog**: item 360 is out of the PC's queue. For Claudia: queue the Mac item above; put item 347 back in the PC's
+queue to be built from Part 4's steps (steps 1 and 2 wait for nothing; steps 3 to 6 wait for the Mac's record). By
+walaby's rule of today each step is an item's worth: 347 is Claudia's to split before it is queued.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
