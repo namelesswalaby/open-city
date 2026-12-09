@@ -1,8 +1,8 @@
-Written 2026-12-09 17:34 by `tools/manage.py` from `origin/main` (7b302e0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 17:45 by `tools/manage.py` from `origin/main` (96addaa), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-09 17:34
+ROUNDS: 2 at 2026-12-09 17:45
 - **14 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **2 checks went red at the sweep** (bus, walkabout_rain) · since Windows 210 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -14,7 +14,7 @@ ROUNDS: 2 at 2026-12-09 17:34
 
 ### Can you play on the PC now?
 
-- **Yes**: PC is idle; PC 2 is idle (nothing in a window; a session that wants the game waits for yours) (since 17:22)
+- **Yes**: PC is idle; PC 2 is idle (nothing in a window; a session that wants the game waits for yours) (since 17:35)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -32,19 +32,19 @@ ROUNDS: 2 at 2026-12-09 17:34
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):384. (serves M1.7) Steps 1 and 2 ...
+- **PC** · idle: nothing queued since 17:35
 - **PC 2** · idle: nothing queued since 16:36
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Keep what was built in memory, up to a budget, instead of ...
-- **Mac 2**: **idle 83 min** · idle since 16:10 (its last session ended)
-- **Mac 3**: **idle 107 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1883 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1889 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1979 min** · idle since 08:34 (its last session ended)
-- **PC**: **idle 12 min** · idle since 17:22 (heartbeat 17:30)
-- **PC 2**: **idle 58 min** · idle since 16:36 (heartbeat 17:24)
+- **Mac 2**: **idle 94 min** · idle since 16:10 (its last session ended)
+- **Mac 3**: **idle 118 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1894 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1900 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1990 min** · idle since 08:34 (its last session ended)
+- **PC**: idle 10 min · idle since 17:35 (heartbeat 17:41)
+- **PC 2**: **idle 69 min** · idle since 16:36 (heartbeat 17:34)
 
 **Next for the Mac:** [vera] Check Iteration 542 (2026-12-09 17: 28): The police yard's guard stood in · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
@@ -76,10 +76,10 @@ ROUNDS: 2 at 2026-12-09 17:34
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (33 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (20 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (11 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
-- **OVERDUE** waits on Claudia since 2026-12-09 07:01 (10 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-09 07:01 (11 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 15:28 (2 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
-- waits on Claudia since 2026-12-09 16:32 (58 min): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
-- waits on Claudia since 2026-12-09 17:22 (8 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- waits on Claudia since 2026-12-09 16:32 (1 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
+- waits on Claudia since 2026-12-09 17:22 (13 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
@@ -219,14 +219,14 @@ ROUNDS: 2 at 2026-12-09 17:34
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 17:29", "rate": 0.0607, "share": 11.17, "source": "measured from 360 readings", "spent": 17.22, "usd_today": 247.55, "week": 63.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:30)
+## Process (today since 00:00, measured to the newest commit, 17:35)
 
-- **Mac**: 59 min idle with an item it may take in the queue, of 1051 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 123 min idle with an item it may take in the queue, of 1051 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1051 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1051 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1051 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1051 min watched
+- **Mac**: 59 min idle with an item it may take in the queue, of 1056 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 123 min idle with an item it may take in the queue, of 1056 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1056 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1056 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1056 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1056 min watched
 
 Items unclaimed over 10 minutes after they were queued: 133 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -237,9 +237,9 @@ Items unclaimed over 10 minutes after they were queued: 133 today. Of them, the 
 - PC 348. The motorway reads as a white slab, and the open country is empty (slot 1): queued 05:56, taken 15:30, 574 min unclaimed, **38 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 350. Check Windows 202 (2026-12-09 10: 02): South Ditch's passage under the (slot 1): queued 10:08, taken 10:23, 15 min unclaimed, **15 min of them next for a free slot**
+- PC 384. Steps 1 and 2 of Windows 207, Part 4, only: the gate, then corner radi (slot 1): queued 16:01, taken 17:34, 92 min unclaimed, **15 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
 - PC 347. Check Windows 208 (2026-12-09 12: 56): The north-east country gets its (slot 1): queued 12:58, taken 13:12, 13 min unclaimed, **14 min of them next for a free slot**
-- PC 360. Check Windows 211 (2026-12-09 14: 27): A block's small things say in i (slot 1): queued 14:29, taken 14:43, 13 min unclaimed, **14 min of them next for a free slot**
 
 Sessions that ended without a landed entry (40 of 40 builder and architect sessions on the Mac):
 
