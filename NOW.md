@@ -39,13 +39,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 316: the home by the start, a six-bedroom house with a garage · mods/base/homes/, art/, the cottage_spawn plot, tools/check_homes.py, tools/homes_map.gd · since 2026-12-08 20:37
-- Mac 2 · item 333: The watcher never idles under a claim that is really finished (Claudia, 2026-12-08 20:55): twice tod ... · the files its item names · since 2026-12-08 20:53
 - Mac · item 312: The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause i ... · the files its item names · since 2026-12-08 20:58
 
 ## Queue for the Mac (Claudia), in order
 
 
-333. [bea] (alongside) **The watcher never idles under a claim that is really finished** (Claudia, 2026-12-08 20:55): twice today a Mac slot sat idle under a dead claim: slot 1 on item 292 after the watchers restarted at 17:06 (two hours), slot 1 again on item 307 at 20:41 when its session found the PC had already mended it and said so ("nothing to do ... the item can come out"), and slot 2 on item 322 at 20:22, whose work (Iteration 493) was pushed but whose finishing hit a `cannot lock ref 'refs/remotes/origin/main'` fetch failure (the slots' checkouts share one repository, so two fetches at once collide). In `tools/watch.sh`: (a) a claim in hand whose item has a non-`NOW:`/`STATUS:` commit on origin naming it since the claim is finished on the next cycle (`qfinish`), not left; (b) a session whose last line says its item needs nothing (a fixed phrase the session prompt gives, e.g. `NOTHING TO DO: item N`) has its item and claim taken out; (c) a claim with no session running in this slot (none started by this watcher since it began) is released (`qunclaim`) with a line under "Back to Claudia"; (d) a fetch that fails on a ref lock is retried after a few seconds, not left for the next cycle. Check (can fail): `tools/check_watch_claim.py` gains the three cases on a private origin, shown failing on today's watcher. Tools only.
 
 
 
