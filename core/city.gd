@@ -92,6 +92,7 @@ const Baked := preload("res://core/baked.gd")
 const BlockMerge := preload("res://core/block_merge.gd")
 const BakeAhead := preload("res://core/bake_ahead.gd")
 const Middle := preload("res://core/middle.gd")
+const SquareFade := preload("res://core/square_fade.gd")
 const Districts := preload("res://core/districts.gd")
 
 const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
@@ -133,6 +134,8 @@ const STREAM := {
 	"idle_speed": 6.0,     # ...and in play bakes a piece a frame when the loader has nothing to do and nobody is faster than this (m/s)
 	"middle_far": 2000.0,  # the middle level (core/middle.gd; the kept city, step 6) is drawn out to this many metres; 0: none
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
+	"square_fade": 0.8,    # seconds a near square shown where it can be seen comes in over, see-through to whole, over the far level, which goes only then (item 315: from the air the built disc's front edge, 900 m ahead, is in plain sight inside the haze, and squares switched in there, 480 a minute in view at 50 m/s; core/square_fade.gd); 0: at once
+	"square_fade_beyond": 160.0, # ...when it is further than this from every player (nearer, a square is wanted whole at once: it is under somebody); and only nearer than the haze's end, where it can be seen
 	"things_fade": 0.6,    # seconds a block's things (parked cars, bins, benches, glass) and the walkers put out near a player come in over, see-through to whole, instead of snapping into sight (item 162: they were the pop-in while driving, 60 to 200 m off, well inside the haze; core/fade_in.gd); 0: at once
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
@@ -209,6 +212,7 @@ var _rest_until := 0             # no block work before this frame
 var stream := STREAM.duplicate() # STREAM with the map's "stream" over it (setup)
 var fault_street_whole := false  # tools/ahead.gd --ahead-fault=street: a square's ways built in one piece, as before item 39 (A7 street must fail)
 var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old with any tool: the lead, the reach and the budget by the second turned off (the loader as before item 8)
+var square_fade_old := false     # tools/heli_popin.gd --square-fade-old: squares switched in at once, the far level hidden the same frame (as before item 315; the check must FAIL)
 var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
 var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadPool id, "job": its copies and, once done, its "out"}: a square's heights being worked out on another thread (item 23; _heights_start)
 var ground_refused := {}             # L4 (M5): squares whose kept file's ground piece was refused for a line's hole, this run (tools/lines.gd)
@@ -273,6 +277,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	cell_size = float(map.get("cell_size", 100.0))
 	water_level = float(map.get("water_level", 0.0))
 	seabed = float(map.get("seabed", water_level - 6.0))
+	square_fade_old = "--square-fade-old" in OS.get_cmdline_user_args()
 	ahead_old = "--stream=old" in OS.get_cmdline_user_args()     # (with any tool: the loader as before item 8, to compare)
 	heights_on_main = "--heights=main" in OS.get_cmdline_user_args()
 	bake = not "--bake=off" in OS.get_cmdline_user_args()
@@ -1996,10 +2001,33 @@ func _build_step(k: Vector2i) -> bool:
 		stats["slowest"] = "%s at %s: %s ms" % [cell["block_id"], k, ", ".join(b["parts"])]
 	if log_appear:
 		appear_log.append(["square", k, mid_on.has(k), far.has(k) and far[k].visible])
-	_far_show(k, false)
+	if not _fade_square(k, root):
+		_far_show(k, false)
 	stats["loads"] += 1
 	_note_job("built %s %s in %.0f ms" % [cell["block_id"], k, float(b["ms"])])
 	Hooks.emit("cell_loaded", {"cell": k})
+	return true
+
+
+## Item 315: a square just shown, where it can be seen (further than STREAM.square_fade_beyond
+## from every player, nearer than the haze's end), comes in see-through over the far level; the
+## far level there is hidden once it is whole (core/square_fade.gd). False: show it at once.
+func _fade_square(k: Vector2i, root: Node3D) -> bool:
+	var secs := float(stream.get("square_fade", 0.0))
+	if secs <= 0.0 or square_fade_old or root == null:
+		return false
+	var d := _distance_to_cell(k, _anchor_list().map(func(a): return a[0]))
+	var haze: float = float(main.haze.env.fog_depth_end) if main != null and main.get("haze") != null and main.haze.env != null else INF
+	if d <= float(stream.get("square_fade_beyond", LIVE_WITHIN)) or d >= haze:
+		return false
+	var f: Node = SquareFade.new()
+	f.name = "SquareFade"
+	f.secs = secs
+	f.done = func() -> void:
+		if is_instance_valid(root) and cell_at(k).get("root") == root:
+			_far_show(k, false)
+	root.add_child(f)
+	stats["squares_faded"] = int(stats.get("squares_faded", 0)) + 1
 	return true
 
 
@@ -3613,7 +3641,13 @@ func _stand_signals() -> void:
 			if model is MeshInstance3D:
 				meshes.append(model)
 			for mi: MeshInstance3D in meshes:
-				mi.visibility_range_end = 380.0
+				# Item 315: drawn to the map's traffic_lights "seen_to" (metres; 380, a post some 8 pixels
+				# high there) and faded out over "seen_margin" past it, not cut: from the air the cut was a
+				# pop every few seconds (tools/heli_popin.gd). square_fade_old: cut at 380, as before.
+				mi.visibility_range_end = float(lights.get("seen_to", 380.0))
+				if not square_fade_old and float(lights.get("seen_margin", 40.0)) > 0.0:
+					mi.visibility_range_end_margin = float(lights.get("seen_margin", 40.0))
+					mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 				for i in mi.mesh.get_surface_count():
 					var src: Material = mi.mesh.surface_get_material(i)
 					var role := str(src.resource_name) if src else ""

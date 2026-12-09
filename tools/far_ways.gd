@@ -169,7 +169,8 @@ func _mask(fw: Dictionary, ways) -> void:
 	var wrong: Array = []
 	for k: Vector2i in ways.in_cell:
 		var cell = city.cells.get(k, city._open.get(k))
-		var up: bool = cell != null and cell.get("root") != null and city._up.has(k) and not cell.has("building")
+		# (item 315: a square still fading in over its far level, core/square_fade.gd, keeps it until whole)
+		var up: bool = cell != null and cell.get("root") != null and city._up.has(k) and not cell.has("building") and (cell["root"] as Node).get_node_or_null("SquareFade") == null
 		var hidden := FarView.ways_hidden(fw, k)
 		if up:
 			built += 1

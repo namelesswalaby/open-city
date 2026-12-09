@@ -1015,6 +1015,11 @@ func _ready() -> void:
 			var drive_popin_tool: Node = load("res://tools/drive_popin.gd").new()
 			add_child(drive_popin_tool)
 			drive_popin_tool.run(self)
+		elif arg == "--helipopin":       # development tool and check: what pops in seen from the helicopter, by kind, at three heights on three routes (tools/heli_popin.gd; item 315), then quit
+			Net.no_capture = true
+			var heli_popin_tool: Node = load("res://tools/heli_popin.gd").new()
+			add_child(heli_popin_tool)
+			heli_popin_tool.run(self)
 		elif arg == "--heliframes":      # development tool and check: the helicopter flown over the city, every frame's time logged and the spikes named (tools/heli_frames.gd; item 160; in a window), then quit
 			var heli_tool: Node = load("res://tools/heli_frames.gd").new()
 			add_child(heli_tool)

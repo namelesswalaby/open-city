@@ -57076,6 +57076,98 @@ doubled ones, rooms with shade baked into their corners.
 
 **Backlog:** unchanged; item 299 is part done.
 
+## Iteration 491 (2026-12-08 19:51): pop-in from the helicopter measured by kind; squares at the edge, trains and signals fade in (item 315)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08, playing on the PC: "still lots of pop in while flying the helicopter". The checks
+had only looked at cars (`popin`, `farsky`). So the first job was to measure every kind of thing.
+
+**What changed**
+- New tool and check `helipopin` (`tools/heli_popin.gd`, `-- --host --helipopin --map=base:region`, in
+  `tools/sweep.json`, about 4 minutes, headless). It puts the player in a real helicopter, so the loader
+  sees an aircraft. It carries the frozen craft along three fixed routes at 50 m/s: across the middle of
+  the city, out along the country road to Stanehollow (the city's edge), and over open country into the
+  mill village. Each route is flown at 40, 80 and 150 m. The tool's own camera rides 14 m behind, 5 m up,
+  looking 20 degrees down (70 degrees, 16:9). It is made current, so the haze and the player's shared
+  view are its own.
+  - It follows every drawn piece (every `GeometryInstance3D`) and works out each tenth of a second
+    whether the renderer draws it: visible, and within its visibility range from the camera. Each
+    change on screen is noted, by kind and distance, with its size in pixels on a 1080-line screen.
+  - A **pop** is a change that is on screen, not faded, at least 4 px and nearer than the haze's end. A
+    square's many pieces of one kind count once. Pieces that arrive with their square are told apart
+    from pieces of a square shown before.
+  - Options: `--helipopin-heights=`, `-speeds=`, `-only=`, `-secs=`, `-most=`.
+  - Verdict: at most 100 pops a minute in view, over all runs. Fails with `--square-fade-old` (below).
+- **What the table said (old code):** with `--square-fade-old` (the old code), **431.1 pops a minute in view** over
+  2.2 minutes flown. By kind: a square's ground arriving with its square 314.2, its streets 33.3,
+  far-view boxes 20.4, cars 19.1, train cars 17.3, buildings arriving with their square 10.7, shop signs
+  5.8, signals 4.0, the rest under 4. By run (pops in 15 s): middle 27 / 172 / 167 at 40 / 80 / 150 m,
+  edge 13 / 174 / 152, country 0 / 132 / 133.
+  From 80 m up the haze ends some 2 km out (three view distances, walaby's default, `core/haze.gd`).
+  So the front edge of the built disc, about 900 m ahead (800 m view distance plus the 2 s lead), is in
+  plain sight. Every square there switched in, in one frame, over the far view's boxes or the far
+  land: about 80 squares in 10 s, nearly all of the pops. At 40 m the ground's haze still hides that
+  edge. What was left there: train cars made whole 450 to 510 m out (their car file's reach; the
+  driving check had listed them as "not judged"), signals cut at 378 m, and cars.
+- **Mend 1, the squares:** `core/square_fade.gd` (new) and `_fade_square()` in `core/city.gd`. Some
+  squares come in see-through and are whole after `STREAM.square_fade` (0.8 s): those shown where they
+  can be seen, which means further than `square_fade_beyond` (160 m) from every player and nearer than
+  the haze's end. The far level there (far view, far ways, far sheet mask, middle tile) is hidden only
+  once the square is whole. The square fades in over it, so the swap is a crossfade, not a switch.
+  On the ground the haze hides that edge, so nothing fades and nothing costs more. Both numbers can be
+  set in a map's `"stream"`.
+- **Mend 2, train cars:** `core/trains.gd` gives each car a `core/fade_in.gd` as it is made
+  (`STREAM.things_fade`, 0.6 s, as a block's things have).
+- **Mend 3, signals:** they used to be cut at 380 m with no fade. Now they are drawn to the map's
+  `traffic_lights` `"seen_to"` (default 380) and fade out over `"seen_margin"` (default 40 m) past it.
+  The map file is written by `tools/make_map.py` (the PC's lane), so the keys are read with those
+  defaults and not yet written there.
+
+**Verified**
+- `load`: PASS, 389 `DUMP` lines, exit 0.
+- `helipopin`: PASS. **52.9 pops a minute in view** (at most 100). Far-view boxes 30.2, cars 15.1, shop
+  signs 5.8, people 1.8; no squares, train cars or signals. By run: middle 27 / 31 / 31 at 40 / 80 /
+  150 m, edge 13 / 9 / 6, country 0 / 1 / 1. About 115 squares came into view on every run, as before.
+- **The check can fail:** `--square-fade-old` puts back the switch, the trains made whole and the
+  signals cut. With it, `helipopin` FAILs: 431.1 a minute, the numbers above.
+- Frame time (headless on the Mac, nothing drawn, the tool's own looks taken out): before, 6.7 to 8.0 ms mean and 11.5 to 59.4
+  ms worst; after, 6.7 to 8.5 ms mean and 12.5 to 59.7 ms worst (the 59 ms both times at the start of the
+  middle run at 40 m). No change the Mac can measure.
+  A frame that shows a square adds one walk over its pieces. Each frame of a fade sets the fading
+  squares' pieces' transparency.
+- `farways`: it FAILed at first ("mask": 2 squares built but their far ways shown). Those were squares
+  still fading, whose far level is now kept until they are whole. `tools/far_ways.gd` now leaves a
+  square that is still fading out of "built", so the check is looser by those squares only (113 judged
+  against 115). PASS after. `haze`, `draws`, `farsky`, `popin`, `squarejoins`: PASS. The rest is the
+  sweep's.
+
+**Not verified**
+- **The look.** Nothing is drawn headless. The cost that matters is the GPU's: while a square fades
+  (0.8 s, about 6 squares at once at 50 m/s in the air), its pieces are drawn in the transparent pass,
+  and the far level under it is drawn too. That must be judged on the PC: frame time in the air before
+  and after, and whether the fade reads as a fade, at 900 m. Also unjudged: whether a far box shows
+  through a fading building, and whether ground drawn see-through over the far land flickers where the
+  two meet. No picture or clip has been taken.
+- The haze's end is the host's own camera's. A guest builds its own squares with its own haze, so it
+  should fade alike, but no guest was run.
+- What the tool still counts (52.9 a minute): far-view boxes going out about 850 m away (30 a minute).
+  Most are the far view re-batching a group (whole to cell by cell, the same boxes) or boxes hidden
+  under a square that is already whole. The tool cannot see what covers a piece, so they are counted.
+  Then cars (15 a minute): these are the far crowd's hand-overs and the traffic, which `popin` and
+  `farsky` judge with their twins. This tool does not know twins. Then a shop's sign and shutter at
+  115 m (6 a minute, `HoursKeeper`). Not mended.
+- The second witness asked for, a frame-to-frame screen difference, needs a window. It was not built.
+- No middle tiles stood in this checkout (no kept files), so "from middle" swaps were not seen. A
+  player's machine that has baked the city crossfades middle tile to square the same way.
+
+**Backlog**
+- PC: add `"seen_to": 380, "seen_margin": 40` to `traffic_lights` in `tools/make_map.py`, so that the
+  signals' distances are in the map file, not only in the script's defaults.
+- PC: judge the squares' fade from the helicopter, at 80 and 150 m: frame time before and after
+  (`--square-fade-old` turns it off), and a picture or a short clip.
+- The far view's group re-batch, and shop signs at 115 m, if the PC's eye says they show.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -35,6 +35,7 @@ extends Node
 const Aboard := preload("res://core/aboard.gd")
 const Look := preload("res://core/look.gd")
 const RideLights := preload("res://core/ride_lights.gd")
+const FadeIn := preload("res://core/fade_in.gd")
 const END_PIER := 0.45              # item 174: the solid wall at each end of a car's side, before its first window (art/metro_car.py)
 const DOORWAY_DEPTH := 0.9          # metres across the car's wall that count as standing in a doorway
 const PERSON_CLEAR := 0.5           # a person's half width (0.35 m) and 0.15 m to spare
@@ -54,6 +55,7 @@ var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
 var break_patience := false         # made fault (--lines-break=patience): a train held by something heavy never ploughs
 var break_aboard := false           # made fault (--trainharm-break=aboard): anyone who names a train car as theirs is passed through, car or no car, as before item 209 (tools/train_harm.gd must FAIL)
+var break_train_fade := OS.get_cmdline_user_args().has("--square-fade-old")     # item 315: (with tools/heli_popin.gd's break) the cars made whole at once, as before
 var break_cars := false             # made fault (--trainwalk-break=old): the cars as they were before item 174, shut ends and solid sides (tools/train_walk.gd must FAIL)
 var break_stands := false           # made fault (--lines-break=stands): riders stood by the formula before item 204 (two in one spot; tools/metro_people.gd must FAIL)
 static var break_spots := OS.get_cmdline_user_args().has("--metroriders-break=spots")      # made fault (--metroriders-break=spots): riders stood on item 204's spots, in front of the benches under the grab rails, as before item 210 (tools/metro_riders.gd must FAIL)
@@ -1104,6 +1106,14 @@ func _make_train(line: String, n: int) -> Array:
 		var body := _make_car(c["car"], k < count - 1 and not break_cars, k > 0 and not break_cars)
 		body.name = "Train_%s_%d_%d" % [line, n, k]       # the same on every machine (aboard finds it by name)
 		add_child(body)
+		# Item 315: a car comes in see-through over the city's STREAM.things_fade seconds, as a block's
+		# things do: made whole within its reach (450 m), it was the second pop-in seen from the air.
+		var fade := float(main.city.stream.get("things_fade", 0.0)) if main != null and main.city != null and not break_train_fade else 0.0
+		if fade > 0.0:
+			var fader: Node = FadeIn.new()
+			fader.name = "FadeIn"
+			fader.secs = fade
+			body.add_child(fader)
 		out.append(body)
 	return out
 
