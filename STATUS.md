@@ -1,4 +1,4 @@
-Written 2026-12-08 20:39 by `tools/manage.py` from `origin/main` (896534d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 20:40 by `tools/manage.py` from `origin/main` (596cf78), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,27 +20,27 @@ Written 2026-12-08 20:39 by `tools/manage.py` from `origin/main` (896534d), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the · since 20:39
+- **Mac** · Bea · The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause is ... · since 20:39
 - **Mac 2** · Bea · The manager says when a held item waits on Claudia (Claudia, 2026-12-08 21:05): item 244, the new ... · since 20:13
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · the home by the start, a six-bedroom house with a garage · since 20:36
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 117 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 118 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (builder) since 20:39
+- **Mac**: busy · in hand: The sweep: `skylook` went red at Windows 175 (40600cb; it ...
 - **Mac 2**: busy · in hand: The manager says when a held item waits on Claudia ...
-- **Mac 3**: **idle 598 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 628 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 634 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 724 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 599 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 629 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 635 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 725 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: the home by the start, a six-bedroom house with a garage
-- **PC 2**: can't tell · its heartbeat is 117 min old
+- **PC 2**: can't tell · its heartbeat is 118 min old
 
-**Next for the Mac:** [bea] The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8 · [bea] The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed  · [vera] Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the  · [bea] (alongside) The manager says when a held item waits on Claudia (Claudia, 2
+**Next for the Mac:** [vera] Check Iteration 495 (2026-12-08 20: 37): `slopes` was red twice over: the · [bea] The sweep: `skylook` went red at Windows 175 (40600cb; it last passed at 8 · [bea] The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed  · [vera] Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the 
 
 **Next for the PC:** [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] Billboards and ad spaces, one moddable system, and the Discord on some of  · [bea] The Megacorp Robot Manufacturing Center (MRMC): the site on the map (walab · [bea] Open City Bank: the building (walaby, 2026-12-08: "how about a bank, Open 
 
@@ -86,6 +86,7 @@ Written 2026-12-08 20:39 by `tools/manage.py` from `origin/main` (896534d), the 
 
 - Mac 2 · item 322: The manager says when a held item waits on Claudia (Claudia, · since 20:13
 - PC · item 316: the home by the start, a six-bedroom house with a garage · since 20:37
+- Mac · item 307: The sweep: `skylook` went red at Windows 175 (40600cb; it la · since 20:39
 - **FLAG** Mac 2's claim (item 322: The manager says when a held i) looks done: 'Iteration 493 (2026-12-08 20:20): the manager says what wait' landed at 20:21 and the line is still here
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -193,7 +194,6 @@ Written 2026-12-08 20:39 by `tools/manage.py` from `origin/main` (896534d), the 
 - 20:56 · Iteration 430 (2026-12-07 20:57): Footsteps and Ambience, two volumes · the Mac (builder) · Vera: PASS
 - 20:54 · Iteration 429 (2026-12-07 20:52): the motorbike pulls wheelies, and leans into a turn grad · the Mac (builder) · Vera: PASS
 - 20:47 · Iteration 428 (2026-12-07 20:46): the bus's side doors are for riding, its driver's door f · the Mac (builder) · Vera: PASS
-- 20:39 · Iteration 427 (2026-12-07 20:38): metro trains stand square at the platforms; cars on the  · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -221,20 +221,20 @@ Written 2026-12-08 20:39 by `tools/manage.py` from `origin/main` (896534d), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 20:38", "rate": 0.0581, "share": 13.11, "source": "measured from 259 readings", "spent": 17.0, "usd_today": 273.58, "week": 42.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:38)
+## Process (today since 00:00, measured to the newest commit, 20:39)
 
-- **Mac**: 414 min idle with an item it may take in the queue, of 1239 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 85 min idle with an item it may take in the queue, of 1239 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1239 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1239 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1239 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1239 min watched (longest 119 min, from 05:52)
+- **Mac**: 415 min idle with an item it may take in the queue, of 1240 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 86 min idle with an item it may take in the queue, of 1240 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1240 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1240 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1240 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1240 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 198 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (24; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 199 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (24; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1243 min unclaimed, **1239 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1243 min unclaimed, **1239 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 969 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1244 min unclaimed, **1240 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1244 min unclaimed, **1240 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 970 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
