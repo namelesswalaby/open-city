@@ -1,4 +1,4 @@
-Written 2026-12-09 01:32 by `tools/manage.py` from `origin/main` (d64b890), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 01:35 by `tools/manage.py` from `origin/main` (2d820c3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,25 +20,25 @@ Written 2026-12-09 01:32 by `tools/manage.py` from `origin/main` (d64b890), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · The sweep: `nightten` went red at Iteration 503 (da98f94; it last passed at 5861e09, so t · since 01:32
+- **Mac** · Bea · The sweep: `nightten` went red at Iteration 503 (da98f94; it last passed at 5861e09, so the cause ... · since 01:32
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · Megacorp's own metro (tower station, two lines to the MRMC and Wendwater, cars, employees only) · since 01:27
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 410 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 413 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (builder) since 01:32
-- **Mac 2**: **idle 179 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 891 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 921 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 927 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1017 min** · idle since 08:34 (its last session ended)
+- **Mac**: busy · in hand: The sweep: `nightten` went red at Iteration 503 (da98f94; ...
+- **Mac 2**: **idle 182 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 894 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 924 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 930 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1020 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: Megacorp's own metro (tower station, two lines to the MRMC ...
-- **PC 2**: can't tell · its heartbeat is 410 min old
+- **PC 2**: can't tell · its heartbeat is 413 min old
 
 **Next for the Mac:** [bea] The sweep: `nightten` went red at Iteration 503 (da98f94; it last passed a · [bea] The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here  · [vera] Check Iteration 488 (2026-12-08 16: 29): traffic comes and goes only out  · [bea] People walk in circles round one block: give them somewhere to go (walaby,
 
@@ -83,9 +83,11 @@ Written 2026-12-09 01:32 by `tools/manage.py` from `origin/main` (d64b890), the 
 ## In hand
 
 - PC · item 332: Megacorp's own metro (tower station, two lines to the MRMC a · since 01:28
+- Mac · item 323: The sweep: `nightten` went red at Iteration 503 (da98f94; it · since 01:32
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 01:35 · Iteration 509 (2026-12-09 01:34): the night check counts the house's own lights (item 323) · the Mac (builder, the sweep covers it)
 - 01:27 · Iteration 508 (2026-12-09 01:25): Open City Bank's books: one mover, tills by the hour, th · the Mac (builder) · Vera: PASS
 - 01:19 · Windows 188 (2026-12-09 01:18): Wyrlstone State Prison, out west by the robot works (item  · the PC (builder) · Vera: PASS
 - 01:09 · Iteration 507 (2026-12-09 01:08): robots, a kind of person: no blood, sparks, a twitching  · the Mac (builder) · Vera: PASS
@@ -190,40 +192,41 @@ Written 2026-12-09 01:32 by `tools/manage.py` from `origin/main` (d64b890), the 
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $11.40
+- Bea (opus, mac): $11.98
 - Bea (opus, pc): $12.15
 - Dot (sonnet, mac): $0.23
 - Vera (opus, mac): $3.39
-- In all: $27.16, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $27.74, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 47.0% used (last reading 2026-12-09 01:31); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 1.2% ($27.16); rate 0.059% a dollar, measured from 288 readings.
+- Weekly, all models: about 47.0% used (last reading 2026-12-09 01:35); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 1.2% ($27.74); rate 0.059% a dollar, measured from 289 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 01:31", "rate": 0.059, "share": 11.18, "source": "measured from 288 readings", "spent": 1.24, "usd_today": 27.16, "week": 47.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 01:35", "rate": 0.059, "share": 11.18, "source": "measured from 289 readings", "spent": 1.24, "usd_today": 27.74, "week": 47.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:31)
+## Process (today since 00:00, measured to the newest commit, 01:32)
 
-- **Mac**: 8 min idle with an item it may take in the queue, of 92 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 92 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 92 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 92 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 92 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 92 min watched
+- **Mac**: 9 min idle with an item it may take in the queue, of 93 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 93 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 93 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 93 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 93 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 93 min watched
 
 Items unclaimed over 10 minutes after they were queued: 49 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 92 min unclaimed, **92 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 92 min unclaimed, **92 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 93 min unclaimed, **93 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 93 min unclaimed, **93 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
 
-Sessions that ended without a landed entry (3 of 3 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (4 of 4 builder and architect sessions on the Mac):
 
 - Mac, 23:25-00:08, builder: Health by body part: pain, shock and being downed, not just a number to zero
 - Mac, 00:32-01:09, builder: Robots: a kind of person, driverless buses, trains and taxis, and android police
 - Mac, 01:15-01:27, builder: The economy built, with Open City Bank at its heart
+- Mac, 01:32-01:35, builder: The sweep: `nightten` went red
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
