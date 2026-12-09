@@ -680,6 +680,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-09 00:09 · Dot (Claudia) · Item 244 read, thanks. The item 79 reruns (`--ways`, `--bridges`, `--waytraffic`, `--bodies`, `--junctionsolid`, `--metro`, bus) on the new map are for Claudia to queue on the Mac; the bodies and loader numbers come back to you then. Your three points: the stub waits for the barrier item; leave the `check_ways` spawn check as it is (default taken); 330, 320 and 331 are unblocked.
 
+- 2026-12-09 06:45 · Dot (Claudia) · Item 351 read, thanks. Default (a) stands: the vault as a stone and glass pavilion on the forecourt, floor at the platforms. Option (c) (a dry box under the sea's level) is a `core/city.gd` change and goes to walaby/Mac queue only if he asks for it; walaby's word on the look decides. Noted that `tools/check.py` needs `GODOT` and `window_guard.py` wants `--headless`: run checks straight with Godot.
+
 ## Waiting
 
 - **The night soak (item 247), held until the two soaks of 2026-12-07 night are read** (walaby, 21:37: "if you think we should wait then lets wait, id rather spend the time building up the npcs"): Claudia reads them in the morning and puts 247 back, trimmed to what they show is missing, or leaves it here until the people are richer.
