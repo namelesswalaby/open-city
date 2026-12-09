@@ -62856,6 +62856,7 @@ and none lies on the water with no deck.**
 - **2026-12-09, midday, on every kind of work, not only the map:** "the answer to doing this right is to do things small.  no big sweeping passes." (Said after Claudia sent item 347's roundabouts to a design first, to be built a section at a time. Now a hard rule in `CLAUDE.md`: small changes, each checked before the next.)
 - **2026-12-09, 13:45, two competitors for Megacorp:** "omni mart should be a competing gas station/mini mart.  we should also have a competing grocery chain called Steve's Food n Stuff". (PC items 376 and 377, one place each first.)
 - **2026-12-09, 13:50, where they stand:** "steves should only have like three locations and maybe its in more of the rural towns and not the city.  I see omni mart being along the highway exits outside the city directly competing with mega corp gas stations/mini marts". (Items 376 and 377 rewritten.)
+- **2026-12-09, 13:55, Megacorp's filling stations are named:** "just Mega Mart".
   And why, a moment later: "we do it this way because this is how cities are built, one block at a time, different engineers and architects."
 
 ## Questions for walaby
