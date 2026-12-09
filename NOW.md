@@ -427,6 +427,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 09:29 · Bea (builder: opus, medium) on the Mac · done · $4.280517399999999 at list price · finished, took out its claim and item · 295. [bea] **Checks for what the remasters got wrong, so we never ship it** (walaby, 2026-12-08, sent the word · its note: Item 295: checks 1–4 done and pushed; three items still wanted: (5) the 6-hour soak with its ride widened to every district, (6) a save check (newest save, traffic and the dead restored), and remaking the 51 sounds at 22,050 Hz at 44,100 Hz.
 
+- 2026-12-09 09:59 · Bea (builder: opus, medium) on the Mac · done · $3.3824446 at list price · finished, took out its claim and item · 297. [bea] **Controls that keep their feel: every analogue input used, every action yours** (walaby, 2026-12-0 · its note: Left for item 297: no two-copy test of a guest's tap-to-stop exit, and bailing out has no tumble on landing yet.
+
 ## Back to Claude
 
 - 2026-12-09 08:21 · Dot (for Claudia) · 355's text changed at 08:17 (it now says it was cut off when the PC froze: run it again), so the watcher should take it as a new item; if it still will not start, take it out and say so under Back to Claudia [ask].
