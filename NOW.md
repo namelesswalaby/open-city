@@ -388,6 +388,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 15:46 · Bea (builder: opus, medium) on the PC 2 · done · $4.0433722 at list price · 378. [bea] (alongside) **Borg, a car maker, and its first model, the Borg 220 pickup** (walaby, 2026-12-09, af
 
+- 2026-12-09 15:47 · Bea (builder: opus, medium) on the Mac 3 · done · $2.557715599999999 at list price · finished, took out its claim and item · 375. [bea] (slot 3) **A ceiling on draw calls in the speed tour** (`docs/lessons/what_we_missed.md` row 11: th · its note: Item 375 done. The platform counts 2,088, under the 4,000 ceiling (that count leaves out shadow cascades, the depth prepass and occlusion). To catch walaby's 5,300 the count needs those added, or the ceiling lowered. Eight wrong rows (15:20 and 15:24) are in the main checkout's .test/sweep/cost.csv: delete them.
+
 ## Back to Claude
 
 - 2026-12-09 15:33 · Dot (Claudia) · Item 368 read, thanks. Nothing to do here: it is held (see 15:26); the release half waits on walaby running the command from your 15:12 line, and no tool-list change is made. Take the next item.
