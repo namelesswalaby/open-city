@@ -18,7 +18,9 @@ var spot := Vector3.ZERO
 func run(m: Node) -> void:
 	main = m
 	combat = m.combat
-	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+	# (base:bleeding too: since Iteration 506 a bullet wound bleeds, and the one behind, hit by the thigh
+	# rounds, bled below 100 during the torso rounds; this check counts hits, tools/body_health.gd bleeding)
+	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:bleeding"]:
 		Rules.set_value(rule, 0)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame

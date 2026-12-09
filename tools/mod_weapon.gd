@@ -36,7 +36,9 @@ func run(m: Node) -> void:
 	if not multiplayer.is_server():
 		await _guest_half()
 		return
-	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:health_regen"]:
+	# (base:bleeding: since Iteration 506 a bullet wound bleeds, so health drifted between the guest's
+	# report and the host's reading; this check counts hits, tools/body_health.gd bleeding)
+	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:health_regen", "base:bleeding"]:
 		Rules.set_value(rule, 0)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame

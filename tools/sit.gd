@@ -81,6 +81,7 @@ func run(m: Node) -> void:
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:traffic", 0)
 	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:bleeding", 0)     # (S8 reads health 0.6 s after a pistol hit: since Iteration 506 the wound bleeds meanwhile)
 	var me: CharacterBody3D = main.local_player()
 
 	# A street bench with two seats near the spawn.

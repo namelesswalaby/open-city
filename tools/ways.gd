@@ -758,6 +758,7 @@ func _any_map(ways: RefCounted) -> void:
 	var deck_seams := 0              # rays that came down on the edge two slabs share, and met the deck 2 cm either side
 	var deck_unbuilt: Array = []     # decks whose squares were not built in time: not looked at, and a failure
 	var deck_off := 0.0
+	var deck_off_where := ""      # (item 341: where the worst deck is, so a red says which)
 	var deck_waits := 0.0
 	var no_slab := OS.get_cmdline_user_args().has("--ways-no-slab")      # (shows the verdict can fail: every deck's solid body taken away once its square is built)
 	for group: Array in groups:
@@ -824,8 +825,9 @@ func _any_map(ways: RefCounted) -> void:
 							var any := _ray_named(p.x, p.z, c.y + 3.0, c.y - 30.0, "")
 							deck_miss_where.append("(%.1f, %.2f, %.1f), %.1f m across, %s" % [p.x, c.y, p.z, off,
 								"nothing within 30 m" if any.is_empty() else "met %s at %.2f" % [any["collider"].name, any["position"].y]])
-					else:
-						deck_off = maxf(deck_off, absf(hit["position"].y - c.y))
+					elif absf(hit["position"].y - c.y) > deck_off:
+						deck_off = absf(hit["position"].y - c.y)
+						deck_off_where = "%s at (%.1f, %.1f), %.1f m across: %.3f against %.3f" % [w["name"], p.x, p.z, off, hit["position"].y, c.y]
 			if missed > 0:
 				deck_missed.append("%s from place %d: %d" % [w["name"], ways.seg_at[id], missed])
 			if unbuilt > 0:
@@ -878,9 +880,9 @@ func _any_map(ways: RefCounted) -> void:
 					ground_where = "%s at %s: %.2f against %.2f" % [w["name"], p.round(), hit["position"].y, c.y]
 	city.extra_anchors.clear()
 	_verdict("built", deck_missed.is_empty() and deck_unbuilt.is_empty() and deck_rays > 0 and deck_off < 0.02 and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
-		"%d decks, %d rays down along and across them, %d decks missed somewhere%s, %d rays came down on the edge two slabs share and met the deck %.0f cm before and after (said, not failed), %d with squares not built in %.0f s%s, at most %.3f m from their height; %d stretches on the land built, %d rays down onto them, %d slipped through an edge of the ground's triangles and met it 2 cm aside, %d missed the ground%s, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
+		"%d decks, %d rays down along and across them, %d decks missed somewhere%s, %d rays came down on the edge two slabs share and met the deck %.0f cm before and after (said, not failed), %d with squares not built in %.0f s%s, at most %.3f m from their height%s; %d stretches on the land built, %d rays down onto them, %d slipped through an edge of the ground's triangles and met it 2 cm aside, %d missed the ground%s, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
 			deck_ids.size(), deck_rays, deck_missed.size(), (" (" + ", ".join(deck_missed.slice(0, 6)) + "; the first rays that missed: " + "; ".join(deck_miss_where) + ")") if not deck_missed.is_empty() else "", deck_seams, SEAM_NUDGE * 100.0,
-			deck_unbuilt.size(), DECK_WAIT, (" (" + ", ".join(deck_unbuilt.slice(0, 6)) + ")") if not deck_unbuilt.is_empty() else "", deck_off,
+			deck_unbuilt.size(), DECK_WAIT, (" (" + ", ".join(deck_unbuilt.slice(0, 6)) + ")") if not deck_unbuilt.is_empty() else "", deck_off, (" (" + deck_off_where + ")") if deck_off_where != "" else "",
 			stretches_looked, ground_rays, edge_slips, ground_missed, (" (first at %s; what they met first: %s)" % [missed_where, missed_by]) if ground_missed > 0 else "", ground_off, ground_where if ground_where != "" else "none", Ways.LIFT])
 
 	# 8. The map draws every stretch.

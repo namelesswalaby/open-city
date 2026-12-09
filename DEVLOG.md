@@ -59430,6 +59430,54 @@ limit is 6). Item 343 asked for the kerb wait to have a limit and a way out, so 
 with its log line, for an item of its own: the two-point loops at −58,−210 and 80,−58, and the fright's-end walker who
 stands still at the start.
 
+## Iteration 513 (2026-12-09 04:54): the 8 red at Iteration 507: three checks read health while a new bullet wound bled; two map faults on the ring and the motorway ramps (item 341)
+
+*Written by Claudia, on the Mac.*
+
+The sweep found 8 checks red at once at Iteration 507. Iteration 507 did not cause them: the builds between
+the last green sweep (da98f94) and 507 were never swept, and these faults came in with them.
+
+**What changed**
+
+- `sit`, `wounds`, `modweapon` (one cause): since Iteration 506 a bullet wound bleeds (`people/body.json`,
+  "bullet" "bleed" 0.04 of the harm a second). Each check reads health a moment after a shot, so the bleed
+  got counted as harm. `sit` S8 read 79.6 where 80.0 was due. In `modweapon` W4 the host's reading
+  drifted from the health the guest reported. In `wounds`, the one standing behind had been hit by the
+  thigh rounds and was still bleeding, so the torso rounds, which lodge, looked as if they hurt them 4
+  times. These checks count hits, and bleeding has its own check (`tools/body_health.gd`), so each now
+  turns the rule `base:bleeding` off (`tools/sit.gd`, `tools/wounds.gd`, `tools/mod_weapon.gd`). The
+  game is unchanged.
+- `ways_region`'s "built" verdict now names the deck that sits furthest off its height
+  (`tools/ways.gd`). Before, a red said only "at most 0.035 m".
+
+**What was verified**
+
+- Before the change, on Iteration 512: `sit`, `wounds`, `modweapon` FAIL, with the lines above. After it:
+  `sit` PASS (67 s), `wounds` PASS (14 s), `modweapon` PASS (18 s). Those FAILs before the change are what
+  show the checks can still fail.
+- `load` PASS (389 DUMP lines, exit 0).
+- `walkabout` PASS on Iteration 512 with no change: a mend since 507, or a run that fails only sometimes
+  (not looked into).
+
+**Still red, each for a reason of its own (for Claudia to queue)**
+
+- `ways_region` (map, the PC's): a ring deck stands 3.4 cm above its height at (-1695.7, 932.1), 12.5 m
+  across: 17.788 against 17.754 (the limit is 2 cm). The ring was redrawn in Windows 184.
+- `jshape` (map, the PC's): verdict 8 finds 3 outline faults on motorway ramp junctions of `base:region`,
+  where "an edge turns back": (77, 1048576) at about (2315, -2445), (121, 1048576) at about (2030, -84) and
+  (144, 1048576) at about (2018, 1016). There is also one N11 pair, (368)-(369), whose grounds overlap.
+  `mods/base/maps/region.json` changed only in Windows 184 and 186 since the last pass. The log also shows
+  an old `SCRIPT ERROR` (`core/ways.gd:531`, `city.districts` read on the tool's stub). It is not what
+  fails the verdict.
+- `popin`: a far stand-in car still vanishes in sight at the ring's inner edge. That is item 342, already
+  queued.
+- `farsky_guest`: on the guest, a real car (example_car:kestrel) was taken away 879 m out while on screen.
+  This may be the same handover fault as 342; not looked into.
+
+**Not verified**
+
+- The whole sweep was not rerun (the sweep does that on this build).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
