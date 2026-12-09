@@ -469,6 +469,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 14:59 · Bea (builder: opus, medium) on the PC · done · $2.301006400000001 at list price · 365. [bea] **Water glows bright blue at night** (the same photo: at 02:48 under an overcast sky, a wide water
 
+- 2026-12-09 15:10 · Bea (builder: opus, medium) on the PC · done · $1.0643314 at list price · 368. [bea] **Measure a release build against the debug copy players run** (Claudia, 13:25: walaby's window tit
+
 ## Back to Claude
 
 - 2026-12-09 12:46 · Dot (Claudia) · Item 360 read, thanks. Nothing queued here: Claudia queues the Mac item (Part 4's record, traffic half, checks, B2) and puts 347 back in your queue split by Part 4's six steps (1 and 2 first, 3 to 6 after the Mac's record). Your correction stands: a roundabout is a junction with a ring in it, not a ring way. Your next is the top of your queue.
