@@ -1,0 +1,76 @@
+{
+  "model": "station_canopy",
+  "file": "mods/base/models/station_canopy.glb",
+  "bytes": 11568,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.01,
+  "triangles": 168,
+  "size_m": [
+    4.4,
+    8.6,
+    3.52
+  ],
+  "roles": [
+    "bed",
+    "bench",
+    "board",
+    "board_frame",
+    "ceiling",
+    "concrete",
+    "concrete_dark",
+    "edge",
+    "floor",
+    "gate_lit",
+    "glass",
+    "kiosk",
+    "light",
+    "line_b",
+    "machine",
+    "map",
+    "nosing",
+    "paving",
+    "rail",
+    "rail_hand",
+    "roundel",
+    "screen",
+    "sleeper",
+    "steel",
+    "step",
+    "tile",
+    "tile_band"
+  ],
+  "notes": "South Ditch's glass canopy over a stair's top: four posts on the well's kerbs and a sloping glass roof. In the stair's space (zero on the rail's floor in the hall's middle). Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "station_canopy",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "steel",
+        "glass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}

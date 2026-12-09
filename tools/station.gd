@@ -37,6 +37,10 @@ var failed: Array = []
 ## Item 352: how much further from the hall's middle the stair starts than the 8 m the places below were written for
 ## (the scene's stair z0 less 8; 4 since South Ditch stood under its street, its stairs on both pavements).
 var zs := 0.0
+## Item 352: the scene's ticket hall ({x0, x1, door: [z0, z1], gates: [z0, z1]} in the right side's space), {} if none.
+## With one, the walk goes from the stair's foot through its door into the ticket hall, through the fare gates onto
+## the platform, and back the same way. Made fault `--station-break=gates`: a wall across the gates.
+var ticket: Dictionary = {}
 
 
 func run(m: Node) -> void:
@@ -89,6 +93,21 @@ func run(m: Node) -> void:
 			node = _find_station(get_tree().root, "Station_" + NAME)
 	for i in 30:
 		await get_tree().physics_frame
+	if node != null:
+		ticket = node.get_meta("ticket", {})
+	if not ticket.is_empty() and OS.get_cmdline_user_args().has("--station-break=gates"):
+		for sd: float in [1.0, -1.0]:
+			var wall := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var bx := BoxShape3D.new()
+			bx.size = Vector3(0.4, 3.0, 8.0)
+			cs.shape = bx
+			wall.add_child(cs)
+			node.add_child(wall)
+			wall.position = Vector3(10.35 * sd, 2.5, 5.5 * sd)
+		print("STATION made fault: a wall across both lines of fare gates")
+		for i in 3:
+			await get_tree().physics_frame
 
 	# stood
 	var shapes := 0
@@ -263,6 +282,36 @@ func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: Str
 	var legs: Array = [
 		["onto the surround", lw.call(8.7, 22.0 + zs), 10.0],
 		["down the stair", lw.call(8.7, 6.0 + zs), 25.0],
+	]
+	var back: Array = [
+		["along it to the stair", lw.call(8.7, 7.0 + zs), 25.0],
+		["up the stair to the street", lw.call(8.7, 25.0 + zs), 25.0],
+	]
+	if not ticket.is_empty():
+		# street, stair, ticket hall, gates, platform (item 352), and back the same way
+		var dz: float = (float(ticket["door"][0]) + float(ticket["door"][1])) * 0.5
+		var gz: float = (float(ticket["gates"][0]) + float(ticket["gates"][1])) * 0.5
+		var tx: float = float(ticket["x0"]) + 2.0
+		# (a leg ends within 0.6 m of its point, and a gate's lane is 1 m: so the walker lines up with the middle
+		# lane a few metres off, as a player would, before it walks through)
+		var hx: float = float(ticket["x0"]) + 5.0
+		legs = [
+			["onto the surround", lw.call(8.7, 22.0 + zs), 10.0],
+			["down the stair to its foot", lw.call(8.7, dz), 25.0],
+			["through the door into the ticket hall", lw.call(tx, dz), 10.0],
+			["across the ticket hall towards the gates", lw.call(hx, gz), 10.0],
+			["lined up with a gate", lw.call(tx + 0.7, gz), 10.0],
+			["through the fare gates onto the platform", lw.call(5.0, gz), 10.0],
+		]
+		back = [
+			["along it towards the gates", lw.call(5.0, gz), 25.0],
+			["lined up with a gate", lw.call(7.8, gz), 10.0],
+			["back through the gates", lw.call(hx, gz), 10.0],
+			["across to the stair's door", lw.call(tx, dz), 10.0],
+			["into the stair", lw.call(8.7, dz), 10.0],
+			["up the stair to the street", lw.call(8.7, 25.0 + zs), 25.0],
+		]
+	legs += [
 		["along the platform", lw.call(8.7, -30.0), 25.0],
 		["down its end", lw.call(8.7, -39.0), 10.0],
 		["onto the track", lw.call(1.8, -39.0), 10.0],
@@ -270,9 +319,8 @@ func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: Str
 		["back to the end", lw.call(1.8, -39.0), 30.0],
 		["off the track", lw.call(8.7, -39.0), 10.0],
 		["up onto the platform", lw.call(8.7, -30.0), 10.0],
-		["along it to the stair", lw.call(8.7, 7.0 + zs), 25.0],
-		["up the stair to the street", lw.call(8.7, 25.0 + zs), 25.0],
 	]
+	legs += back
 	var held := 0
 	while held < 30:
 		me.global_position = start
@@ -360,6 +408,10 @@ func _pictures(xf: Transform3D, drop: float) -> void:
 		"left_street": [Vector3(-15.5, drop + 2.2, -31.0 - zs), Vector3(-8.7, drop - 1.5, -15.0 - zs)],
 		"left_stair": [Vector3(-8.7, 1.0 + 1.7, 2.0 - zs), Vector3(-8.7, 4.0, -16.0 - zs)],
 	}
+	if not ticket.is_empty():          # item 352: the ticket hall from the stair's door, its gates, and its map
+		views["ticket_hall"] = [Vector3(11.2, 2.7, 13.6), Vector3(16.5, 1.6, -5.0)]
+		views["ticket_gates"] = [Vector3(17.0, 2.6, 11.0), Vector3(10.3, 1.4, 4.0)]
+		views["ticket_map"] = [Vector3(14.0, 2.6, 4.0), Vector3(14.0, 2.4, -6.0)]
 	for key: String in views:
 		cam.global_transform = Transform3D(Basis(), xf * views[key][0]).looking_at(xf * views[key][1], Vector3.UP)
 		for i in 40:

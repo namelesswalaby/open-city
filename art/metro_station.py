@@ -50,6 +50,18 @@ STAIR_Z1 = STAIR_Z0 + (DROP - PLAT_H) / SLOPE      # 24.8 (20.8 for Megacorp's)
 MARGIN, PAST = 1.2, 1.5                  # the hole round the stair, and the surround past the hole
 SURROUND = 0.6
 PLAT_W = HALL_W / 2 - EDGE              # 6.88: the platform's back stays at the hall's wall
+# Item 352, the ticket hall (the city's station only; Megacorp's keeps its own security lines): beside each platform,
+# behind the hall's side wall and under the street, a room at the platform's level. The stair's foot opens into it
+# (a door in the stair's outer wall, its old way onto the platform closed), and from it a line of fare gates in the
+# hall's wall lets you onto the platform: street, stair, ticket hall, gates, platform. The left one the same turned
+# half round with the left stair (the scene's twin). Its fittings: the gates, a wall of ticket machines, a map of
+# the lines, a kiosk. The scene's HallSpace is widened to take both rooms in (core/lines.gd under_at).
+TICKET = STATION_TICKET if "STATION_TICKET" in globals() else (NAME == "station")
+TH_X0, TH_X1 = HALL_W / 2 + WALL, HALL_W / 2 + WALL + 8.0   # 10.5 .. 18.5
+TH_Z0, TH_Z1 = -6.0, STAIR_Z0 + 2.4                          # -6 .. 14.4 (under the street, whose kerbs are 7 m out)
+GATE_Z0, GATE_Z1 = 2.0, 9.0                                  # the fare gates' opening in the hall's wall
+DOOR_Z0, DOOR_Z1 = STAIR_Z0, STAIR_Z0 + 1.4                  # the stair's foot into the ticket hall
+DOOR_H = 2.4
 
 COLOURS = {
     "concrete": "#8f8c85", "concrete_dark": "#5e5c58", "tile": "#d8d3c4", "tile_band": "#2f6f6a",
@@ -57,6 +69,8 @@ COLOURS = {
     "board": "#15181a", "board_frame": "#3a3f44", "bench": "#5a4532", "steel": "#4c5156",
     "light": "#f3efe0", "step": "#9c988f", "nosing": "#c9a634", "paving": "#9b968c", "rail_hand": "#2c3a36",
     "roundel": "#2f6f6a", "ceiling": "#a8a49a",
+    "glass": "#6f8f9c", "screen": "#16263a", "gate_lit": "#3fd07a", "map": "#efece2", "line_b": "#c0503a",
+    "kiosk": "#7a3b2a", "machine": "#3b4752",
 }
 if "STATION_COLOURS" in globals():
     COLOURS.update(STATION_COLOURS)
@@ -64,7 +78,7 @@ if "STATION_COLOURS" in globals():
 
 def start():
     oc.reset()
-    return {role: oc.mat(role, colour, rough=0.35 if role in ("rail", "steel", "rail_hand", "tile") else 0.9)
+    return {role: oc.mat(role, colour, rough=0.35 if role in ("rail", "steel", "rail_hand", "tile", "glass", "screen") else 0.9)
             for role, colour in COLOURS.items()}
 
 
@@ -98,8 +112,25 @@ for s in (-1, 1):
         tops = [PLAT_H if abs(zz - hi_z) < 0.01 else 0.0 for (xx, zz) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
         h.slab([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], 0.0, PLAT_H, m["concrete"], solid=True, top_y=tops)
 # the side walls, tiled with a band, and the end walls round the box's opening
+def _wall_run(s, z0, z1, y0=0.0, y1=HALL_C):
+    """A piece of the side wall on side s, z0..z1 in the right side's own z (the left is turned half round)."""
+    a, b = sorted((s * z0, s * z1))
+    h.box((s * (W + WALL / 2), (y0 + y1) / 2, (a + b) / 2), (WALL, y1 - y0, b - a), m["tile"], solid=True)
+
+
 for s in (-1, 1):
-    h.box((s * (W + WALL / 2), HALL_C / 2, 0), (WALL, HALL_C, HALL_L), m["tile"], solid=True)
+    if TICKET:
+        # the wall with two openings into the ticket hall: the gates' and the stair's door (the stair's own outer wall
+        # stands in this one's place from the door on)
+        _wall_run(s, -L, GATE_Z0)
+        _wall_run(s, GATE_Z0, GATE_Z1, PLAT_H + DOOR_H + 0.4, HALL_C)
+        _wall_run(s, GATE_Z0, GATE_Z1, 0.0, PLAT_H)
+        _wall_run(s, GATE_Z1, DOOR_Z0)
+        _wall_run(s, DOOR_Z0, DOOR_Z1, PLAT_H + DOOR_H, HALL_C)
+        _wall_run(s, DOOR_Z0, DOOR_Z1, 0.0, PLAT_H)
+        _wall_run(s, DOOR_Z1, L)
+    else:
+        h.box((s * (W + WALL / 2), HALL_C / 2, 0), (WALL, HALL_C, HALL_L), m["tile"], solid=True)
     h.box((s * (W - 0.02), 2.4, 0), (0.04, 0.35, HALL_L - 0.2), m["tile_band"])
 for e in (-1, 1):
     z = e * (L + WALL / 2)
@@ -141,6 +172,63 @@ for s in (-1, 1):
         h.box((s * (W - 0.35), PLAT_H + 0.45, z), (0.45, 0.06, 2.0), m["bench"], solid=True)
         for dz in (-0.8, 0.8):
             h.box((s * (W - 0.35), PLAT_H + 0.21, z + dz), (0.06, 0.42, 0.06), m["steel"])
+# Item 352: the ticket halls, one beside each platform (the left turned half round)
+if TICKET:
+    def P(s, x, z):
+        return (s * x, s * z)
+
+    for s in (-1, 1):
+        def tbox(c, size, mat, solid=False, faces=None):
+            x, y, z = c
+            h.box((s * x, y, s * z), size, mat, solid=solid, faces=faces)
+        cx, cz = (TH_X0 + TH_X1) / 2, (TH_Z0 + TH_Z1) / 2
+        dx, dz = TH_X1 - TH_X0, TH_Z1 - TH_Z0
+        tbox((cx, PLAT_H / 2, cz), (dx + WALL * 2, PLAT_H, dz + WALL * 2), m["concrete"], solid=True)        # its floor at the platform's level
+        tbox((cx, PLAT_H + 0.01, cz), (dx, 0.02, dz), m["tile"])
+        tbox((TH_X1 + WALL / 2, (PLAT_H + HALL_C) / 2, cz), (WALL, HALL_C - PLAT_H, dz + WALL * 2), m["tile"], solid=True)   # the far wall
+        for zz in (TH_Z0 - WALL / 2, TH_Z1 + WALL / 2):
+            tbox((cx, (PLAT_H + HALL_C) / 2, zz), (dx + WALL * 2, HALL_C - PLAT_H, WALL), m["tile"], solid=True)
+        tbox((TH_X1 - 0.02, 2.9, cz), (0.04, 0.35, dz), m["tile_band"])
+        tbox((cx, HALL_C + ROOF / 2, cz), (dx + WALL * 2, ROOF, dz + WALL * 2), m["concrete_dark"], solid=True, faces={"bottom": m["ceiling"]})
+        z = TH_Z0 + 2.0
+        while z < TH_Z1 - 1.0:
+            tbox((cx, HALL_C - 0.05, z), (2.4, 0.06, 0.5), m["light"])
+            z += 4.0
+        # the fare gates across the opening: six cabinets, five lanes 1.0 m wide, a lit reader on each, glass paddles
+        gx = W + WALL / 2
+        n_lanes = 5
+        cab = (GATE_Z1 - GATE_Z0 - n_lanes * 1.0) / (n_lanes + 1)
+        for i in range(n_lanes + 1):
+            gz = GATE_Z0 + cab / 2 + i * (cab + 1.0)
+            tbox((gx, PLAT_H + 0.5, gz), (1.6, 1.0, cab), m["steel"], solid=True)
+            tbox((gx - 0.5, PLAT_H + 1.01, gz), (0.3, 0.02, cab * 0.8), m["gate_lit"])
+            if i < n_lanes:
+                for side in (-1, 1):
+                    tbox((gx, PLAT_H + 0.65, gz + cab / 2 + 0.5 + side * 0.27), (0.03, 0.6, 0.44), m["glass"])
+        tbox((gx, PLAT_H + DOOR_H + 0.2, (GATE_Z0 + GATE_Z1) / 2), (WALL + 0.04, 0.4, GATE_Z1 - GATE_Z0), m["tile_band"])
+        # the ticket machine wall: six machines on the far wall, a screen and a slot each
+        for i in range(6):
+            mz = 0.0 + i * 1.2
+            tbox((TH_X1 - 0.3, PLAT_H + 0.9, mz), (0.6, 1.8, 1.0), m["machine"], solid=True)
+            tbox((TH_X1 - 0.61, PLAT_H + 1.35, mz), (0.02, 0.45, 0.6), m["screen"])
+            tbox((TH_X1 - 0.61, PLAT_H + 0.85, mz), (0.02, 0.08, 0.3), m["gate_lit"])
+        tbox((TH_X1 - 0.05, PLAT_H + 2.3, 3.0), (0.06, 0.35, 7.2), m["roundel"])
+        # the map of the lines on the end wall by the street's middle: a white board, the Ditch line in its colour
+        # across it and a second line crossing, the stations as dots
+        mx, mzw = (TH_X0 + TH_X1) / 2, TH_Z0 + 0.04
+        tbox((mx, PLAT_H + 1.8, mzw), (4.4, 2.2, 0.06), m["board_frame"])
+        tbox((mx, PLAT_H + 1.8, mzw + 0.04), (4.2, 2.0, 0.02), m["map"])
+        tbox((mx, PLAT_H + 1.8, mzw + 0.06), (3.8, 0.08, 0.02), m["roundel"])
+        tbox((mx + 0.4, PLAT_H + 1.8, mzw + 0.07), (0.08, 1.6, 0.02), m["line_b"])
+        for k in range(6):
+            tbox((mx - 1.75 + k * 0.7, PLAT_H + 1.8, mzw + 0.08), (0.14, 0.14, 0.02), m["board"])
+        # the kiosk in the corner by the end wall: a counter, a booth behind it, a lit band over it
+        kx, kz = TH_X1 - 1.4, TH_Z0 + 1.6
+        tbox((kx, PLAT_H + 0.55, kz), (2.6, 1.1, 0.6), m["kiosk"], solid=True)
+        tbox((kx, PLAT_H + 1.12, kz), (2.7, 0.04, 0.7), m["bench"])
+        tbox((kx, PLAT_H + 2.6, kz - 0.25), (2.7, 0.35, 0.08), m["light"])
+        tbox((kx, PLAT_H + 1.6, kz - 1.2), (2.6, 1.0, 0.3), m["steel"])
+        tbox((kx - 1.3, PLAT_H + 1.4, kz - 0.6), (0.06, 2.8, 1.2), m["kiosk"], solid=True)
 h.done(TITLE + "'s hall: 80 m long, 20.4 m wide, 5 m clear, two side platforms 6.88 m wide at 1 m, the edges 3.32 m "
        "from the middle, the roof open over a stair on each. Zero on the rail's floor in the middle; +z along the line. Solid shape: 'solid-colonly'.",
        shots=(("front", 30, 25), ("back", 210, 25)), middle=bl((0, 2.0, 0)))
@@ -166,10 +254,16 @@ st.slab([(STAIR_X0, STAIR_Z0), (STAIR_X1, STAIR_Z0), (STAIR_X1, STAIR_Z1), (STAI
 # the walls either side, from the platform up to the street, and the end wall over the stair's foot
 for x in (STAIR_X0 - WALL / 2, STAIR_X1 + WALL / 2):
     lo = PLAT_H if x < SX else 0.0
-    # the front wall leaves the foot of the stair open to the platform for its first 1.5 m
-    za = STAIR_Z0 + (1.5 if x < SX else 0.0)
+    # the front wall leaves the foot of the stair open to the platform for its first 1.5 m; with a ticket hall
+    # (item 352) the foot opens instead through the outer wall into it, and the front is closed
+    za = STAIR_Z0 + (1.5 if x < SX and not TICKET else 0.0)
+    if TICKET and x > SX:
+        st.box((x, (lo + DROP - SURROUND) / 2, (DOOR_Z1 + STAIR_Z1) / 2), (WALL, DROP - SURROUND - lo, STAIR_Z1 - DOOR_Z1), m["tile"], solid=True)
+        st.box((x, (PLAT_H + DOOR_H + DROP - SURROUND) / 2, (za + DOOR_Z1) / 2), (WALL, DROP - SURROUND - PLAT_H - DOOR_H, DOOR_Z1 - za), m["tile"], solid=True)
+        continue
     st.box((x, (lo + DROP - SURROUND) / 2, (za + STAIR_Z1) / 2), (WALL, DROP - SURROUND - lo, STAIR_Z1 - za), m["tile"], solid=True)
-st.box((SX, (HALL_C + DROP - SURROUND) / 2, STAIR_Z0 - WALL / 2), (SW + WALL * 2, DROP - SURROUND - HALL_C, WALL), m["tile"], solid=True)
+ew0 = PLAT_H if TICKET else HALL_C      # the end wall over the stair's foot: down to the platform when the foot is closed
+st.box((SX, (ew0 + DROP - SURROUND) / 2, STAIR_Z0 - WALL / 2), (SW + WALL * 2, DROP - SURROUND - ew0, WALL), m["tile"], solid=True)
 # (Item 269: the front wall's first 1.5 m, left open to the platform, was open above the hall's roof too, a
 # slot past the roof's edge to the land and the street over it.) Over the hall's roof it is closed.
 st.box((STAIR_X0 - WALL / 2, (HALL_C + DROP - SURROUND) / 2, STAIR_Z0 + 0.75), (WALL, DROP - SURROUND - HALL_C, 1.5), m["tile"], solid=True)
@@ -204,3 +298,25 @@ st.done(TITLE + "'s way down: a stair at 1 in 2 from the right-hand platform (1 
         "and the surround at the street. Zero on the rail's floor in the hall's middle; +z along the line. "
         "Solid shape: 'solid-colonly'." % DROP,
         shots=(("front", 60, 25), ("back", 240, 25)), middle=bl((SX, DROP - 2.0, (STAIR_Z0 + STAIR_Z1) / 2)))
+
+
+# ---------------------------------------------------------------------------------------
+# Item 352: a glass canopy over one of the city station's stairs (the scene puts it over the right one only), in the
+# stair's own space: four steel posts on the well's kerbs, a frame and a glass roof sloping to the street, over the
+# stair's top half and the way in. Only the posts are solid.
+if NAME == "station":
+    m = start()
+    cn = Build(NAME + "_canopy")
+    cz0, cz1 = STAIR_Z1 - 7.0, STAIR_Z1 + 1.0
+    cy0, cy1 = DROP + 3.4, DROP + 3.0
+    for x in (WX0 - 0.1, WX1 + 0.1):
+        for z in (cz0 + 0.3, cz1 - 0.3):
+            cn.box((x, (DROP + (cy0 if z < cz0 + 1 else cy1)) / 2, z), (0.12, (cy0 if z < cz0 + 1 else cy1) - DROP, 0.12), m["steel"], solid=True)
+        cn.beam((x, cy0, cz0), (x, cy1, cz1), 0.14, 0.18, m["steel"])
+    for z, y in ((cz0, cy0), (cz1, cy1), ((cz0 + cz1) / 2, (cy0 + cy1) / 2)):
+        cn.box((SX, y, z), (WX1 - WX0 + 0.6, 0.14, 0.12), m["steel"])
+    cn.slab([(WX0 - 0.4, cz0 - 0.3), (WX1 + 0.4, cz0 - 0.3), (WX1 + 0.4, cz1 + 0.3), (WX0 - 0.4, cz1 + 0.3)], cy0 + 0.09, cy0 + 0.12,
+            m["glass"], top_y=[cy0 + 0.12, cy0 + 0.12, cy1 + 0.12, cy1 + 0.12], bottom_y=[cy0 + 0.09, cy0 + 0.09, cy1 + 0.09, cy1 + 0.09])
+    cn.done(TITLE + "'s glass canopy over a stair's top: four posts on the well's kerbs and a sloping glass roof. In the stair's "
+            "space (zero on the rail's floor in the hall's middle). Solid shape: 'solid-colonly'.",
+            shots=(("front", 60, 25), ("back", 240, 25)), middle=bl((SX, DROP + 2.0, (cz0 + cz1) / 2)))

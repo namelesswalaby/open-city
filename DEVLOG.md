@@ -60459,6 +60459,73 @@ Item 357 (walaby, 2026-12-09 07:15: "we need to combine the spawn and rule menu 
 - The missing rows above, each with its host call: health, wanted level, the police ladder, clothes, named places, put me in it, vehicle colour, repair and flip, give a weapon and ammo, a person as friend or foe, a crowd, mood.
 - Move the old menus' checks onto the one menu, then decide with walaby whether Classic menus stays.
 
+## Windows 200 (2026-12-09 08:48): South Ditch's ticket halls under the street, with fare gates, ticket machines, a map of the lines and a kiosk, and a glass canopy over one stair (item 352, third part)
+
+*Written by Claude, on the PC (Bea).*
+
+walaby, 2026-12-09 07:05 and 07:10: in the city, the stairs going down from the pavement on whichever side of the road
+you are on; the item asks that they lead to "a ticket hall under the road (fare gates, a ticket machine wall, a map of
+the lines, a kiosk), and from there stairs down to the platforms", with "some with a canopy of glass, and a lift in a
+small glass box for one of them".
+
+**What changed**
+
+- **Two ticket halls** (`art/metro_station.py`, the city station only: Megacorp's station runs the same file and keeps
+  its own security lines, `TICKET` is false for it). Beside each platform, behind the hall's side wall and under the
+  street (8 m by 20.4 m, 4 m clear, at the platform's level, from 6 m on one side of the street's middle to 14.4 m on
+  the other), one for each stair; the left one is the right turned half round, as the left stair is. The stair's foot
+  no longer opens onto the platform: its front wall and the end wall over its foot are closed, and a door in its outer
+  wall (1.4 m wide, 2.4 m high) opens into the ticket hall. From the ticket hall, **five fare gates** in a 7 m opening
+  in the hall's side wall (six steel cabinets with a lit reader on each, glass paddles, lanes 1 m wide) let you onto
+  the platform. So the way is street, stair, ticket hall, gates, platform. In the ticket hall: **a wall of six ticket
+  machines** (a screen and a lit slot on each, the line's colour in a band over them), **a map of the lines** on the
+  end wall (the Ditch line in its colour, a second line crossing it in red, the stations marked as dots), **a kiosk**
+  in the corner (counter, booth, a lit band), light panels in the ceiling, and two lamps in the scene for each hall.
+- **A glass canopy** (`station_canopy`, new model, same file) over the right stair's top only: four steel posts on
+  the well's kerbs and a sloping glass roof. Only the posts are solid.
+- `mods/base/blocks/station_under.tscn`: the canopy under `Street`; `HallSpace` widened from 20.4 m to 37.6 m so that
+  `core/lines.gd` `under_at` counts both ticket halls as inside the station (otherwise the player under the land would
+  be lifted to the street); a `ticket` metadata (the rooms, the door, the gates) that the check reads. The models
+  rebuilt in Blender.
+- **The check** (`tools/station.gd`, in the sweep's `station`): when the scene has a ticket hall, each way down walks
+  from the stair's foot through the door into the ticket hall, across it, through the middle fare gate onto the
+  platform, along to the track and back, back through the gates and the ticket hall, and up the stair. Every leg must
+  be reached. New made fault `--station-break=gates` (a wall across both lines of gates), added to the sweep's breaks.
+  Three new pictures in the run with a window: `ticket_hall`, `ticket_gates`, `ticket_map`.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, exit 0.
+- `station` PASS (118 s): stood, mouth (60 of 60), under, **the way down ok** and **the left way down ok** through
+  both ticket halls and their gates, signs ok, clear ok.
+- Shown failing: with `--station-break=gates`, both ways down FAIL, "through the fare gates onto the platform NOT
+  REACHED (5.9 m short)". And the first run of the new walk FAILED on its own: coming back, the walker stopped 0.6 m
+  off the lane's middle (where a leg counts as reached), went at the gates at an angle and was held by a gate
+  cabinet. The cabinets are solid, so the walk now lines up with the lane a few metres off before it goes through,
+  as a player would. A player's capsule (0.35 m) has 0.15 m to spare on each side in a 1 m lane.
+- `station_lanes`: South Ditch ok (clear, and a way down on each side); red for `megacorp_tower_north` alone, as
+  before (item 351's).
+- **Pictures, judged here** (`pictures/windows200/`): `ticket_hall.png`, from the stair's door: the gates on the left,
+  the machine wall on the right, the map and the kiosk at the end; `ticket_gates.png`, the gates from inside the hall
+  with the platform through them; `ticket_map.png`, the map and the kiosk; `south_ditch_canopy.png`, the canopy over
+  the right stair with the "SOUTH DITCH" sign under it, seen from the street.
+
+**What was not verified, or not made**
+
+- **No lift.** A glass box that only looks like a lift would be a fake, and a working lift (a moving car, its call
+  buttons, a guest seeing it move) is more than this item had time for. Still owed.
+- **Crossing the road underground still means walking over the tracks.** Each side's ticket hall leads only to its
+  own platform: from one side of the street to the other you go down the platform's end ramp and across the track, as
+  before. A passage under the tracks would go below the sea's level, which today counts as water everywhere (the
+  Mac's item 354, in hand); once that lands, a passage or a footbridge between the two ticket halls can be added.
+- Not shown in a run: that the old way from the stair's foot straight onto the platform is closed. The model closes
+  it, and the walk goes through the ticket hall, but no run tried the old way.
+- The gates are only things to walk between: no ticket and no fare. The ticket machines and the kiosk do nothing.
+- Pictures by day and in Direct3D 12 only; the left ticket hall is not pictured (it is the same model turned round).
+
+**Backlog**: item 352 stays in the PC's queue for the lift in a glass box, and for a way between the two ticket halls
+under the tracks once item 354 lets a room go below the sea's level.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

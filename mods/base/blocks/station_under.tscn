@@ -8,12 +8,14 @@
 [ext_resource type="Script" path="res://core/blocks/station_sign.gd" id="sign"]
 [ext_resource type="PackedScene" path="res://mods/base/models/station_hall.glb" id="hall_model"]
 [ext_resource type="PackedScene" path="res://mods/base/models/station_stair.glb" id="stair_model"]
+[ext_resource type="PackedScene" path="res://mods/base/models/station_canopy.glb" id="canopy_model"]
 
 [node name="station_under" type="Node3D"]
-metadata/_about = "The metro's under station (DEVLOG Iteration 228, Part 5 and P2; first stood at South Ditch, Windows 94). Stood by core/lines.gd on the line at the station's place: zero on the rail's floor in the middle of the hall, +z along the line, +x to its right. The models are art/metro_station.py's; the numbers here come from its constants (DROP, the stair, the hole): change both together. drop: the street over the rails at the mouth. stair: where the stair runs (for city.under_at: its foot y0 at z0, rising at slope to top at z1, between x0 and x1); twin: a second stair (StairLeft, and its MouthLeft) the same turned half round about the hall's middle, from the left platform (item 235: before, the left platform had no way up but over the tracks); core/lines.gd reads both. ramp and gap: the platforms' end ramps and the floor past them. Item 352: the stairs start 12 m from the middle (art/metro_station.py STAIR_Z0), so with the middle under a street the two come up on its two pavements, clear of its carriageway, and the hall is a way under the road. The platforms' edges are 3.32 m from the middle, 6 cm from a car's side (item 235)."
+metadata/_about = "The metro's under station (DEVLOG Iteration 228, Part 5 and P2; first stood at South Ditch, Windows 94). Stood by core/lines.gd on the line at the station's place: zero on the rail's floor in the middle of the hall, +z along the line, +x to its right. The models are art/metro_station.py's; the numbers here come from its constants (DROP, the stair, the hole): change both together. drop: the street over the rails at the mouth. stair: where the stair runs (for city.under_at: its foot y0 at z0, rising at slope to top at z1, between x0 and x1); twin: a second stair (StairLeft, and its MouthLeft) the same turned half round about the hall's middle, from the left platform (item 235: before, the left platform had no way up but over the tracks); core/lines.gd reads both. ramp and gap: the platforms' end ramps and the floor past them. Item 352: the stairs start 12 m from the middle (art/metro_station.py STAIR_Z0), so with the middle under a street the two come up on its two pavements, clear of its carriageway, and the hall is a way under the road. The platforms' edges are 3.32 m from the middle, 6 cm from a car's side (item 235). Item 352, the ticket halls: beside each platform, behind the hall's side wall and under the street (x 10.5 to 18.5, z -6 to 14.4 for the right, the left turned half round), the stair's foot opens into one and five fare gates in the hall's wall let you onto the platform; HallSpace is 37.6 m wide to take both in (core/lines.gd under_at)."
 metadata/drop = 7.4
 metadata/stair = {"x0": 7.2, "x1": 10.2, "z0": 12.0, "z1": 24.8, "y0": 1.0, "slope": 0.5, "top": 7.4}
 metadata/twin = true
+metadata/ticket = {"x0": 10.5, "x1": 18.5, "z0": -6.0, "z1": 14.4, "door": [12.0, 13.4], "gates": [2.0, 9.0]}
 metadata/ramp = 4.0
 metadata/gap = 2.0
 
@@ -32,6 +34,9 @@ metadata/_about = "Item 235: the stair turned half round, from the left platform
 [node name="Street" type="Node3D" parent="."]
 metadata/_about = "Item 352: what stands at each street entrance's top: the lit sign with the line's mark and the station's name, a lamp on each of its posts (core/blocks/station_sign.gd). Over the railings' ends at the stair's top (z1 24.8), the right one turned to look out along +z, the left one (the twin) along -z."
 
+[node name="Canopy" parent="Street" instance=ExtResource("canopy_model")]
+metadata/_about = "Item 352: a glass canopy over the right stair's top only (art/metro_station.py station_canopy, in the stair's space)."
+
 [node name="SignRight" type="Node3D" parent="Street"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.7, 7.4, 24.9)
 script = ExtResource("sign")
@@ -44,7 +49,7 @@ script = ExtResource("sign")
 
 [node name="HallSpace" type="Node3D" parent="Markers"]
 script = ExtResource("hall")
-size = Vector3(20.4, 5, 80)
+size = Vector3(37.6, 5, 80)
 
 [node name="Mouth" type="Node3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 7.4, 18.4)
@@ -119,4 +124,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 4.3, 24)
 light_color = Color(1, 0.95, 0.84, 1)
 light_energy = 1.4
 omni_range = 14.0
+omni_attenuation = 1.2
+
+[node name="TicketLamp1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4.3, 0.0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 10.0
+omni_attenuation = 1.2
+
+[node name="TicketLamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4.3, 9.0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 10.0
+omni_attenuation = 1.2
+
+[node name="TicketLamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 4.3, 0.0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 10.0
+omni_attenuation = 1.2
+
+[node name="TicketLamp4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 4.3, -9.0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.4
+omni_range = 10.0
 omni_attenuation = 1.2
