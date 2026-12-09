@@ -346,7 +346,7 @@ func _look() -> void:
 					counts["popped"] += 1
 			continue
 		var mk: Dictionary = marks[n]
-		var busy: bool = n.dead or n.knocked > 0.0 or n.scared > 0.0 or n.angry > 0.0 or n.holder != 0 or n.freeze
+		var busy: bool = n.dead or n.knocked > 0.0 or n.scared > 0.0 or n.angry > 0.0 or n.holder != 0 or n.freeze or n.arrived      # (arrived: stood at the end of an errand a while, item 292, not stuck)
 		# Through a wall: something static between where they were and where they are.
 		if not busy:
 			var q := PhysicsRayQueryParameters3D.create(mk["last"] + Vector3.UP * 0.2, p + Vector3.UP * 0.2, WALL_MASK, [n.get_rid()])

@@ -1328,6 +1328,14 @@ func _ready() -> void:
 			var clothes_tool: Node = load("res://tools/clothes.gd").new()
 			add_child(clothes_tool)
 			clothes_tool.run(self)
+		elif arg == "--walknet":         # check: item 292, do the walkers' pavements join up? the whole map's network counted into groups (tools/walk_net.gd), then quit
+			var walk_net_tool: Node = load("res://tools/walk_net.gd").new()
+			add_child(walk_net_tool)
+			walk_net_tool.run(self)
+		elif arg.begins_with("--errands") and arg != "--errands-break":   # check: item 292, people on foot watched five minutes: do they go somewhere (tools/errands.gd; =guest, the guest's half), then quit
+			var errands_tool: Node = load("res://tools/errands.gd").new()
+			add_child(errands_tool)
+			errands_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--crowd":           # development tool: step pedestrians and traffic up to their maximums and measure, then quit
 			var counter: Node = load("res://tools/crowd.gd").new()
 			add_child(counter)

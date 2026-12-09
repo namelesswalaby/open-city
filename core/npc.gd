@@ -69,6 +69,9 @@ var _next_stop := 0.0         # seconds until they next stand still
 var off_line := 0.0           # metres off their line at the last step (host; for tools/hours.gd)
 var path: Array = []          # points to walk between, in a loop
 var path_i := 0
+var one_way := false          # an errand's route (item 292, mods/base/scripts/ambient.gd): walked to its end once, not round and round
+var arrived := false          # ...and its end reached: they stand there until the keeper sends them on
+var crossings := PackedInt32Array()   # ...and the points of it where the next stretch crosses a road (they wait at the kerb for traffic)
 var knocked := 0.0            # seconds left lying on the ground
 var _stuck := 0.0
 var kept_off := 0               # steps turned aside from a motorway or a ramp (_keep_off), for the tests
@@ -1016,6 +1019,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if path.is_empty():
 		return
+	if arrived:                    # at the end of an errand: a while there (the keeper sends them on)
+		linear_velocity = Vector3(0, linear_velocity.y, 0)
+		_stuck = 0.0
+		return
 	if not _manner.is_empty() and _back_to == null:
 		# Standing still now and then (the drunk), and not taken for stuck while they do.
 		if _stop_left > 0.0:
@@ -1034,6 +1041,12 @@ func _physics_process(delta: float) -> void:
 	if to.length() < 0.7 or _stuck > 6.0:
 		if _back_to != null:
 			_back_to = null          # back on their own pavement: on along it
+		elif one_way and path_i >= path.size() - 1:
+			arrived = true           # where the errand was to
+		elif one_way and crossings.has(path_i) and _traffic_at(path[path_i], path[path_i + 1], delta):
+			linear_velocity = Vector3(0, linear_velocity.y, 0)      # at the kerb: the next stretch crosses a road, and a car is coming
+			_stuck = 0.0
+			return
 		else:
 			path_i = (path_i + 1) % path.size()
 		_stuck = 0.0
@@ -1047,6 +1060,48 @@ func _physics_process(delta: float) -> void:
 	dir = _keep_lanes(_keep_off(_round_heavy(dir), pace, false), pace)
 	linear_velocity = Vector3(dir.x * pace, linear_velocity.y, dir.z * pace)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+
+
+## Whether a vehicle is near the crossing from `a` to `b` (item 292: an errand's route steps off
+## one block's pavement onto the next one's, across a road): a moving one within KERB_LOOK metres
+## of its middle, or any within KERB_NEAR. Looked at four times a second while they wait; a wait
+## of KERB_MOST seconds ends it (gridlock, a parked car), and they go.
+const KERB_LOOK := 22.0
+const KERB_NEAR := 7.0
+const KERB_MOST := 20.0
+var _kerb_t := 0.0
+var _kerb_wait := 0.0
+var _kerb_busy := false
+var kerb_waits := 0               # crossings waited at (tools/errands.gd)
+func _traffic_at(a: Vector3, b: Vector3, delta: float) -> bool:
+	_kerb_t -= delta
+	_kerb_wait += delta
+	if _kerb_wait > KERB_MOST:
+		_kerb_wait = 0.0
+		_kerb_busy = false
+		return false
+	if _kerb_t > 0.0:
+		return _kerb_busy
+	_kerb_t = 0.25
+	var was := _kerb_busy
+	_kerb_busy = false
+	var mid := (a + b) * 0.5
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		var d: float = (v.global_position - mid).length()
+		if d > KERB_LOOK or not (v.get("linear_velocity") is Vector3):
+			continue
+		var speed: float = v.linear_velocity.length()
+		var driven: bool = (v.get("autopilot") == true or int(v.get("driver_id") if v.get("driver_id") != null else 0) != 0) and v.get("wrecked") != true
+		# (moving, or driven and close: a bus stood at the junction pulls away into whoever stepped off
+		# in front of it. A parked car stops nobody.)
+		if speed > 1.0 or (driven and d < KERB_NEAR * 2.0) or (d < KERB_NEAR and speed > 0.3):
+			_kerb_busy = true
+			break
+	if _kerb_busy and not was:
+		kerb_waits += 1
+	if not _kerb_busy:
+		_kerb_wait = 0.0
+	return _kerb_busy
 
 
 ## The seats' keeper (core/seats.gd), or null.
@@ -1293,7 +1348,7 @@ func _rejoin() -> void:
 		return
 	var here := Vector2(global_position.x, global_position.z)
 	var best := INF
-	for i in path.size():
+	for i in (path.size() - 1 if one_way else path.size()):      # (an errand's route does not close on itself)
 		var a: Vector3 = path[i]
 		var b: Vector3 = path[(i + 1) % path.size()]
 		var a2 := Vector2(a.x, a.z)

@@ -1,0 +1,14 @@
+{
+  "about": "Where people on foot go (item 292; core/walk_net.gd, mods/base/scripts/ambient.gd). Their pavements are joined into one network where a person can cross: two points of different loops within 'join' metres, with no motorway between and no more than 'lane_most' metres of road lanes on the way (a junction is free). Each walker picks a destination block by the hour (hours/people.json 'draw': homes in the morning and evening, shops by day, the pub at night), between 'near' and 'far' metres off, walks there by the network, stays 'stay' seconds (a span), then picks the next; a share 'go_in' of those who arrive out of every player's sight go in and are gone. Someone out of every player's sight and more than 'unseen_far' metres from them for 'unseen_secs' is taken off (the keeper puts somebody new in their place), so nobody is watched long enough to loop. 'alone': block kinds that are allowed to have pavements joined to nothing (tools/walk_net.gd).",
+  "errands": {
+    "join": 26.0,
+    "lane_most": 1.0,
+    "near": 120.0,
+    "far": 450.0,
+    "stay": [4, 30],
+    "go_in": 0.5,
+    "unseen_far": 70.0,
+    "unseen_secs": 45.0,
+    "alone": []
+  }
+}

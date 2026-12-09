@@ -380,6 +380,8 @@ func _keep_population(main: Node) -> void:
 		stats["walkers_taken_off"] = int(stats.get("walkers_taken_off", 0)) + taken
 	var loops: Array = city.pavement_loops()
 	var kinds := _ids("npc")
+	if errands_on and not loops.is_empty():
+		_errands(main, city, anchors, loops)
 	parts["walkers gone, loops"] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# Who walks here: the people of these streets (people.gd), each one somebody. First
@@ -720,10 +722,155 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			data.merge(people.clothes_for(absi(int(at.x * 7.0 + at.z * 13.0)), at))      # (a stranger dresses for the place too, by the number core/npc.gd gives them)
 	var node: Node = main.spawn_entity(data)
 	if node:
-		walkers.append({"node": node, "from": at, "age": 0.0})
+		walkers.append({"node": node, "from": at, "age": 0.0, "who": who})
 		if people != null:
 			people.went_out(who, node)
 	return true
+
+
+## --- Errands (item 292) ---
+## walaby, 2026-12-08: "npcs seem to just be wandering without destinations, if you watch them long
+## enough they just walk in circles on the same block". A walker is put on a pavement as before; the
+## keeper then sends them somewhere: their own place at this hour if they are somebody (People.place:
+## work by day, the pub of an evening, home at night), or a block drawn by the hour (hours/people.json
+## "draw"), between errands.json's "near" and "far" off. They walk there by the walkers' network
+## (core/walk_net.gd: the pavements joined where a person can cross), stay a while, and either go in
+## (out of every player's sight: gone, and the keeper puts somebody new elsewhere) or are sent on.
+## Someone out of every player's sight and far from them for a while is taken off too, as the older
+## open-world games did, so nobody is watched long enough to be seen going round.
+const WalkNet := preload("res://core/walk_net.gd")
+var errands_on := not OS.get_cmdline_user_args().has("--errands-break")   # --errands-break: off, everybody round their own block as before
+var _net = null                   # the walkers' network of the loops handed out now
+var _net_sig := ""
+var _net_loops: Array = []
+var _net_at := 0
+const NET_EVERY_MS := 4000        # the network is built again for the blocks loaded at most this often (a stale one serves between)
+const ROUTES_EACH := 4            # routes looked for at most each keeping (0.5 s)
+
+
+func _walk_net(city: Node, loops: Array):
+	var sig := "%d %s %s" % [loops.size(), str(loops[0][0]), str(loops[-1][0])]
+	var now := Time.get_ticks_msec()
+	if _net == null or (sig != _net_sig and now - _net_at > NET_EVERY_MS):
+		_net_at = now
+		var began := Time.get_ticks_usec()
+		_net = WalkNet.new()
+		_net.build(city, loops)
+		_net_sig = sig
+		_net_loops = loops
+		var ms := (Time.get_ticks_usec() - began) / 1000.0
+		stats["walk_net_ms"] = maxf(float(stats.get("walk_net_ms", 0.0)), ms)
+		stats["walk_net_builds"] = int(stats.get("walk_net_builds", 0)) + 1
+	return _net
+
+
+func _errands(main: Node, city: Node, anchors: Array, loops: Array) -> void:
+	var c: Dictionary = WalkNet.conf()
+	var net = null
+	var routes := 0
+	var weights: Array = []
+	var stay: Array = c.get("stay", [4, 30])
+	for w: Dictionary in walkers.duplicate():
+		var node: Node = w["node"]
+		if not is_instance_valid(node) or node.dead:
+			continue
+		var d := _nearest(node.global_position, anchors)
+		# Out of sight and far off for long enough: taken off (the keeper puts somebody new in view's edge).
+		if d > float(c["unseen_far"]) and _in_view(main, node.global_position) == INF:
+			w["unseen"] = float(w.get("unseen", 0.0)) + 0.5
+			if w["unseen"] >= float(c["unseen_secs"]):
+				walkers.erase(w)
+				node.queue_free()
+				stats["walkers_unseen_off"] = int(stats.get("walkers_unseen_off", 0)) + 1
+				continue
+		else:
+			w["unseen"] = 0.0
+		if node.angry > 0.0 or node.scared > 0.0 or node.seat != "":
+			continue
+		if node.arrived:
+			if not w.has("stay"):
+				w["stay"] = randf_range(float(stay[0]), float(stay[1]))
+				stats["errands_done"] = int(stats.get("errands_done", 0)) + 1
+			w["stay"] = float(w["stay"]) - 0.5
+			if w["stay"] > 0.0:
+				continue
+			w.erase("stay")
+			if randf() < float(c["go_in"]) and d > WALKER_NEAR and _in_view(main, node.global_position) == INF:
+				walkers.erase(w)
+				node.queue_free()
+				stats["errands_went_in"] = int(stats.get("errands_went_in", 0)) + 1
+				continue
+		elif node.one_way:
+			continue                 # on their way
+		elif float(w.get("age", 0.0)) < float(w.get("set_off", -1.0)):
+			continue                 # a little while on the pavement they were put on first
+		elif not w.has("set_off"):
+			w["set_off"] = randf_range(0.0, 20.0)
+			continue
+		if routes >= ROUTES_EACH:
+			continue
+		routes += 1
+		if net == null:
+			net = _walk_net(city, loops)
+			weights = draw_weights(city, _net_loops)
+		var began := Time.get_ticks_usec()
+		_send_on(city, net, _net_loops, weights, w, c)
+		var us := Time.get_ticks_usec() - began
+		stats["route_us_most"] = maxi(int(stats.get("route_us_most", 0)), us)
+		stats["route_us_all"] = int(stats.get("route_us_all", 0)) + us
+
+
+## A destination for this walker and the way there; true when they were given one.
+func _send_on(city: Node, net, loops: Array, weights: Array, w: Dictionary, c: Dictionary) -> bool:
+	var node: Node = w["node"]
+	var from: int = net.nearest(node.global_position)
+	if from < 0:
+		return false
+	var near := float(c["near"])
+	var far := float(c["far"])
+	var own = null
+	var who := int(w.get("who", 0))
+	if who > 0 and randf() < 0.6:
+		own = People.place(who, float(Rules.get_value("base:time_of_day", 13.0)))
+	for attempt in 6:
+		var li := -1
+		if own is Vector2i and attempt < 2:
+			for i in loops.size():
+				if city.cell_of(loops[i][0]) == own:
+					li = i
+					break
+		if li < 0:
+			var loop: Array = _drawn(loops, weights)
+			li = loops.find(loop)
+		if li < 0:
+			continue
+		var first: int = net.loop_first[li]
+		var to: int = first + randi() % maxi(1, net.loop_first[li + 1] - first)
+		var dist: float = net.points[to].distance_to(node.global_position)
+		if (dist < near and not (own is Vector2i and attempt < 2)) or dist > far:
+			continue
+		var way: PackedInt32Array = net.route(from, to)
+		if way.size() < 2:
+			continue
+		if not w.has("lane"):
+			w["lane"] = Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
+		var lane: Vector3 = w["lane"]
+		var route: Array = []
+		var crossings := PackedInt32Array()
+		for k in way.size():
+			route.append(net.points[way[k]] + lane)
+			if k + 1 < way.size() and net.loop_of[way[k]] != net.loop_of[way[k + 1]]:
+				crossings.append(k)          # (from one block's pavement to the next: across a road, so they look first)
+		node.crossings = crossings
+		node.path = route
+		node.path_i = 0 if node.global_position.distance_to(route[0]) > 2.0 else 1
+		node.one_way = true
+		node.arrived = false
+		node._back_to = null
+		stats["errands_given"] = int(stats.get("errands_given", 0)) + 1
+		return true
+	stats["errands_none"] = int(stats.get("errands_none", 0)) + 1
+	return false
 
 
 func _drive(main: Node, delta: float) -> void:
@@ -2005,7 +2152,7 @@ func _put_at_door(main: Node, city: Node, loops: Array, anchors: Array, kinds: A
 			return false
 		if node.has_method("_rejoin"):
 			node._rejoin()      # (from the door the nearest way to their round of the pavement, then on along it)
-		walkers.append({"node": node, "from": at, "age": 0.0})
+		walkers.append({"node": node, "from": at, "age": 0.0, "who": who})
 		if people != null:
 			people.went_out(who, node)
 		door_spawns.append({"node": node, "at": at, "cell": pair[1], "entry": str(entry.get("name", ""))})

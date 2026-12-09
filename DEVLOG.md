@@ -59176,6 +59176,81 @@ Judged here:
 
 **Backlog:** item 332's second part done. Left: the MRMC line, once the river is answered; the guarded lift from the tower's lobby, and the east stair now at the kerb; escalators and lifts up into each works past the security line; and, for the Mac, the employees-only rules (a pass at the turnstiles, trespass).
 
+## Iteration 511 (2026-12-09 03:07): people on foot go somewhere: the pavements joined into one network, errands across blocks, and people taken off out of sight (item 292)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08, playing: "npcs seem to just be wandering without destinations, if you watch them long enough
+they just walk in circles on the same block". This carries on from the session cut off at 17:06 on 2026-12-08
+(its stash), with a kerb wait added.
+
+**What changed**
+
+- **The walkers' network** (`core/walk_net.gd`, new). Every block's pavement loop is joined to its neighbours where a
+  person can cross: two points of different loops within `join` (26 m), with no motorway between them and at most
+  `lane_most` (1 m) of road lanes on the way. So people cross at the corners of a junction, not in the middle of a
+  street. A loop still nearly alone is tried again out to `reach_alone`. Routes are found by A*. What can be crossed
+  is remembered between builds: the whole town took 3.5 s the first time and 0.1 s again. In the game, a build for
+  the blocks loaded took 26 ms, once in each five-minute run.
+- **`walknet`, `walknet_region`** (`tools/walk_net.gd`, new checks). These count the network's connected groups over
+  the whole map and list every group of fewer than three blocks, with where it is and why it joins nothing. The town:
+  608 loops, 2 groups, the biggest 387 blocks, **no small group**. The region: 1325 loops, 5 groups (towns parted by
+  motorways and rivers: 321, 281, 110, 46 and 12 blocks), no small group. So nothing needed joining by hand.
+  `--walknet-break` (no crossings) fails: 608 small groups.
+- **Errands** (`mods/base/scripts/ambient.gd`, `_errands`, `_send_on`). After 0 to 20 s on the pavement they were
+  put on, a walker is sent somewhere. Somebody (`people.gd`) goes six times in ten to their own place for the hour
+  (`People.place`: work by day, the pub of an evening, home at night). Anyone else goes to a block drawn by the hour
+  (`hours/people.json`'s "draw"), between `near` (120 m) and `far` (450 m) off. They walk the route once
+  (`core/npc.gd`, `one_way`) and stand there for `stay` (4 to 30 s). Then half of those out of every player's sight go
+  in and are gone, and the keeper puts somebody new in their place. The rest are sent on. At most four routes are
+  looked for each half second.
+- **Taken off out of sight.** Someone more than `unseen_far` (70 m) from every player and out of every player's view
+  for `unseen_secs` (45 s) is taken off and replaced, as the older open-world games did, so nobody is watched long
+  enough to be seen going round. The round of their own block (`core/npc.gd`) is still what a walker does before
+  their first errand and when no route is found.
+- **They wait at the kerb.** The points of a route where the next stretch crosses from one block's pavement to
+  another's are marked. There the walker waits while a vehicle is coming (moving over 1 m/s within 22 m of the
+  crossing's middle, or one with a driver within 14 m), for at most 20 s. Without this, the bus check's bus touched
+  walkers stepping off in front of it twice in one run.
+- The settings are data: `mods/base/people/errands.json`. `--errands-break` turns errands off for the check.
+  `tools/walkabout.gd` does not count someone standing at the end of an errand as stuck.
+
+**Verified**
+
+- The load check: 389 `DUMP` lines, exit 0 (run after each script change).
+- **`errands`** (new, `tools/errands.gd`, with a guest). The host's player stands at a corner of the town for five
+  minutes, and everybody on foot is looked at once a second. Of those watched 90 s or more, at least 60% must cross
+  into another block, and at most 10% may pass one 4 m spot three times. Five runs: the host 77%, 85%, 82%, 85% and
+  75% crossed, with 8%, 1%, 1%, 8% and 4% passing a spot three times. The guest: 74%, 81%, 77% and 71% crossed, with
+  4%, 1%, 7% and 4% passing a spot three times. **`--errands-break` fails**: the host 0% crossed and 59% passed a spot
+  three times; the guest 5% and 52%. That is walaby's fault as it was.
+- **Frames.** The physics step with errands, five runs: 14.3 to 16.7 ms mean, 99th 27 to 56 ms. Without errands
+  (the break run): 15.1 ms mean, 28.1 ms at the 99th. The 99th of 300 samples is the third-worst sample, and two of
+  them are the spikes at about 3 s and 28 s that come in every run, with or without errands. With
+  `--errands-spikes`, the keeper's parts in those two steps were all under 7 ms (cars and walkers put), so they are
+  not this change. Routes: 0.8 ms the slowest, about 27 ms in all in five minutes.
+- `walkabout` (three of four; see below), `walkabout_rain`, `pavewalk`, `footways`, `onfoot`, `hours_where`,
+  `hours_doors`, `metropeople`, `sitpeople`, `modpeople`, `crowd_fight`: PASS.
+- `hours_keeper` and `hours_people` fail, with the same verdicts failing as in the sweeps before this change (red
+  since at least Iteration 503).
+
+**Not verified, or still wrong**
+
+- **`bus` is red in two of four runs.** Twice before the kerb wait, the bus touched walkers at 2 to 3 m/s. After it:
+  one pass, then one failure where the bus, turning at a junction at 2.8 m/s, touched a jogger running along its left
+  side. I did not find out whether that jogger was on an errand (the log does not say). Before this item, the sweep
+  had `bus` pass mostly, with an occasional knock-down near the bus.
+- `walkabout` failed once of four, "nobody falls through the ground", when five checks ran at once. The same
+  failure is in two earlier sweeps, so it was there before this change.
+- The last `errands` run went red only because its guest printed `No loader found for
+  res://mods/base/models/megacorp_station_hall.glb`. That model came from the PC (Windows 190) in a pull made while
+  the run was going, and this checkout had not imported it yet. The verdicts in that run passed.
+- Not looked at on the screen. Not run on the region map. Not run at night (the check is at 13:00).
+
+**Backlog.** Item 292 is done but for `bus`: find out whether the walkers the bus touches are on errands, and if
+so, make the kerb wait cover a crossing begun before the bus came (or have the bus give way to someone already
+crossing).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
