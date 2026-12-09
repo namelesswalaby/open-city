@@ -1,4 +1,4 @@
-Written 2026-12-09 10:34 by `tools/manage.py` from `origin/main` (a4ed72a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 10:36 by `tools/manage.py` from `origin/main` (ad1b67e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -20,7 +20,7 @@ Written 2026-12-09 10:34 by `tools/manage.py` from `origin/main` (a4ed72a), the 
 
 ## Who is doing what
 
-- **Mac** · Bea · Small things that made the old games feel alive, where ours lack them (walaby, 2026-12-08, sent the ... · since 10:00
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -31,16 +31,16 @@ Written 2026-12-09 10:34 by `tools/manage.py` from `origin/main` (a4ed72a), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in hand: Small things that made the old games feel alive, where ours ...
-- **Mac 2**: **idle 192 min** · idle since 07:21 (its last session ended)
-- **Mac 3**: **idle 1433 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1463 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1469 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1559 min** · idle since 08:34 (its last session ended)
+- **Mac**: idle 2 min · idle since 10:33 (its last session ended)
+- **Mac 2**: **idle 194 min** · idle since 07:21 (its last session ended)
+- **Mac 3**: **idle 1435 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1465 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1471 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1561 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: South Ditch's right entrance cleared of the works yard's ...
-- **PC 2**: **idle 139 min** · idle since 08:15 (heartbeat 10:28)
+- **PC 2**: **idle 141 min** · idle since 08:15 (heartbeat 10:28)
 
-**Next for the Mac:** [bea] Small things that made the old games feel alive, where ours lack them (wal · [bea high] (high: an AI that flies near the ground fails only sometimes, and the · [bea] The world says why, and the police chase others too (walaby, 2026-12-08, s · [bea] Mod data read strictly, loading measured, and the old games' quiet data bu
+**Next for the Mac:** [bea high] (high: an AI that flies near the ground fails only sometimes, and the · [bea] The world says why, and the police chase others too (walaby, 2026-12-08, s · [bea] Mod data read strictly, loading measured, and the old games' quiet data bu · [bea] The sweep: `walkabout_rain` went red at Windows 158 (851a931; it last pass
 
 **Next for the PC:** [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby, · [bea] Billboards set level and turned to the traffic coming at them (walaby, 202
 
@@ -92,11 +92,11 @@ Written 2026-12-09 10:34 by `tools/manage.py` from `origin/main` (a4ed72a), the 
 
 ## In hand
 
-- Mac · item 298: Small things that made the old games feel alive, where ours  · since 10:00
 - PC · item 352: South Ditch's right entrance cleared of the works yard's fen · since 10:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:35 · Iteration 524 (2026-12-09 10:32): Small things that make the city feel alive: the siren's  · the Mac (builder)
 - 10:07 · Windows 202 (2026-12-09 10:02): South Ditch's passage under the tracks, between the two ti · the PC (builder) · Vera: PASS
 - 09:09 · Windows 201 (2026-12-09 09:08): South Ditch's lift, a glass box on the pavement down to a  · the PC (builder) · Vera: PASS
 - 08:54 · Iteration 521 (2026-12-09 08:53): Water by place: dry rooms and tunnels below the sea, and · the Mac (builder) · Vera: PASS
@@ -203,19 +203,19 @@ Written 2026-12-09 10:34 by `tools/manage.py` from `origin/main` (a4ed72a), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 10:33", "rate": 0.0596, "share": 11.18, "source": "measured from 322 readings", "spent": 8.23, "usd_today": 138.6, "week": 54.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:33)
+## Process (today since 00:00, measured to the newest commit, 10:35)
 
-- **Mac**: 32 min idle with an item it may take in the queue, of 634 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 12 min idle with an item it may take in the queue, of 634 min watched (longest 10 min, from 06:35)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 634 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 634 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 634 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 634 min watched
+- **Mac**: 34 min idle with an item it may take in the queue, of 636 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 12 min idle with an item it may take in the queue, of 636 min watched (longest 10 min, from 06:35)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 636 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 636 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 636 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 636 min watched
 
 Items unclaimed over 10 minutes after they were queued: 84 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (7; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 635 min unclaimed, **634 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 635 min unclaimed, **634 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 637 min unclaimed, **636 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 637 min unclaimed, **636 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
@@ -248,7 +248,7 @@ Sessions that ended without a landed entry (21 of 21 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $69.60 over 16 landed Iteration entries: $4.35 each, of which builders and architects $3.73 each
+- The Mac: $69.60 over 17 landed Iteration entries: $4.09 each, of which builders and architects $3.51 each
 - The PC: $69.00 over 17 landed Windows entries: $4.06 each, of which builders and architects $4.06 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
@@ -257,5 +257,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Windows 184 (2026-12-08 23: **What it costs in frames waits for the Mac's numbers** (`--bodies` and the loader on its machine).
 - Iteration 506 (2026-12-08 23: **`policeguns` FAILS, and does without this change**: run with `core/` put back as it was, it failed on the same line (G: "the guest's shot with an officer 20 m off: one star", level 0, "no police within 40 m of the shot"), so it is older t
 - Iteration 507 (2026-12-09 01: a robot **in traffic's seat** (a car's driver is a model, not a person, so "a robot figure at the wheel" waits for a robot driver model;
+- Iteration 524 (2026-12-09 10: (7) **A hit body that braces, staggers and grabs before it falls**: not starte ... It is left for an item of its own.
 
 Claudia queues each one or says why not.
