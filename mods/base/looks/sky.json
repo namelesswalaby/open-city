@@ -28,6 +28,8 @@
   "overcast_cloud": "#b4b8bc",
   "storm_under": "#4a4f57",
   "dusk_under_cloud": 0.85,
+  "_sun_glint": "Item 335: the sun's specular (its hard highlight on wet roads, puddles, paint and glass) by the cloud: whole while the weather's cover past clear's own (0 clear, 1 a full lid) is under sun_glint_cloud's first number, gone past its second; its diffuse light is the weather's 'sun' share whatever this says. Overcast's lid is 0.79, rain's and storm's 1. Checked by --sunglint (tools/sun_glint.gd).",
+  "sun_glint_cloud": [0.35, 0.8],
   "cloud_drift": 0.05,
   "fog_day": "#dde0e2",
   "fog_dusk": "#c4aca2",

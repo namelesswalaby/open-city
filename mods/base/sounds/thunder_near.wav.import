@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://2cbf450kpq4"
+path="res://.godot/imported/thunder_near.wav-479a07c5d338e538e8e62ac61d7bb944.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/thunder_near.wav"
+dest_files=["res://.godot/imported/thunder_near.wav-479a07c5d338e538e8e62ac61d7bb944.sample"]
 
 [params]
 

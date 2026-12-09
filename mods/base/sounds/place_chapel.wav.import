@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://bvex8fhk1pp5y"
+path="res://.godot/imported/place_chapel.wav-ee7e2a2ecf8008ec3c55f6b04eb9a59b.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/place_chapel.wav"
+dest_files=["res://.godot/imported/place_chapel.wav-ee7e2a2ecf8008ec3c55f6b04eb9a59b.sample"]
 
 [params]
 

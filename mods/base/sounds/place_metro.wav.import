@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://dmlguvxek4e7x"
+path="res://.godot/imported/place_metro.wav-a04ccf14c61c8a1b9f806977115716e9.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/place_metro.wav"
+dest_files=["res://.godot/imported/place_metro.wav-a04ccf14c61c8a1b9f806977115716e9.sample"]
 
 [params]
 

@@ -41,13 +41,16 @@ extends Node
 ##      at 17:00 there is none; once the weather goes clear the sky's rainbow is over 0.05 within 5 s.
 ##   L10 heat shimmer (core/heat_shimmer.gd; sky.json "shimmer"): held clear at 14:30 the far air's
 ##      shimmer is over 0.3 within 6 s and the pass is shown; overcast, fog, rain, 23:00 and 08:00 want none.
+##   L12 the sun's glint goes with the cloud (core/night_look.gd, `glint`; sky.json "sun_glint_cloud"; item 335):
+##      at 18:00 the sun's specular is whole held clear, under a fifth of it overcast, none in rain and storm; the sky's hard disc likewise.
 ##   L11 poles do not crawl (core/batch.gd, the thin parts; sky.json "thin_parts"): the telegraph pole's
 ##      shaft lies within the rule's radius, is drawn at its own width at 10 m and a pixel or more wide at
 ##      400 m on 1080 lines (it would be under half a pixel, breaking up as the camera moves).
 ## --looklessons-break=sun gives the sun the clock's steps (L1 must FAIL), =grade takes the grade away
 ## (L2), =air gives every place the same air (L4), =rain leaves the beads off cars (L5), =bolt brings back
 ## the old flash (L6), =wires draws the wires whole at every distance (L8), =rainbow leaves it out (L9),
-## =shimmer never shimmers (L10), =thin turns the thin parts off (L11).
+## =shimmer never shimmers (L10), =thin turns the thin parts off (L11), =glint leaves the sun's specular
+## whole under any cloud (L12).
 
 const Weather := preload("res://core/weather.gd")
 const Main := preload("res://core/main.gd")
@@ -60,7 +63,7 @@ const Batch := preload("res://core/batch.gd")
 var main: Node
 var failed := 0
 var said := 0             # verdicts printed: a script error inside a part stops it short and prints none (it once ended PASS so)
-var brk := ""
+var brk := []            # every --looklessons-break= given (the sweep gives them all at once, and each breaks its own part)
 var air_only := false     # --looklessons-air: L4 alone (it wants the region map, the rest are quicker on the default one)
 
 
@@ -68,17 +71,18 @@ func run(m: Node) -> void:
 	main = m
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--looklessons-break="):
-			brk = arg.get_slice("=", 1)
-	Main.sun_break = brk == "sun"
-	NightLook.grade_break = brk == "grade"
-	NightLook.air_break = brk == "air"
-	NightLook.bolt_break = brk == "bolt"
-	Rain.beads_break = brk == "rain"
-	Square.wire_break = brk == "wires"
-	HeatShimmer.shimmer_break = brk == "shimmer"
-	if brk == "thin":
+			brk.append(arg.get_slice("=", 1))
+	Main.sun_break = "sun" in brk
+	NightLook.grade_break = "grade" in brk
+	NightLook.air_break = "air" in brk
+	NightLook.bolt_break = "bolt" in brk
+	NightLook.glint_break = "glint" in brk
+	Rain.beads_break = "rain" in brk
+	Square.wire_break = "wires" in brk
+	HeatShimmer.shimmer_break = "shimmer" in brk
+	if "thin" in brk:
 		Batch.set_thin(0.2, 0.0)
-	if brk == "rainbow":
+	if "rainbow" in brk:
 		main.night_look.data["rainbow_strength"] = 0.0
 	air_only = "--looklessons-air" in OS.get_cmdline_user_args()
 	for rule in ["base:traffic", "base:police"]:
@@ -188,6 +192,7 @@ func run(m: Node) -> void:
 		await _bolt_check()
 		_wire_check()
 		await _rainbow_check()
+		await _glint_check()
 		await _shimmer_check()
 		_thin_check()
 
@@ -250,7 +255,7 @@ func run(m: Node) -> void:
 				tw[0], tw[1], c1.to_html(false), cw[0], cw[1], c2.to_html(false), ow[0], ow[1], (ow[2] as Color).to_html(false), apart],
 				float(tw[1]) > float(cw[1]) + 0.1 and float(ow[1]) > float(cw[1]) + 0.1 and apart >= 0.05)
 
-	var want := 2 if air_only else 13        # L4 and L7; or L1, three L2, two L3, two L5, L6, L8, L9, L10 and L11
+	var want := 2 if air_only else 14        # L4 and L7; or L1, three L2, two L3, two L5, L6, L8, L9, L10, L11 and L12
 	if said != want:
 		print("CHECK FAIL: %d verdicts printed, %d wanted (a part stopped short: look for SCRIPT ERROR above)" % [said, want])
 		failed += 1
@@ -344,6 +349,29 @@ func _rainbow_check() -> void:
 	var up := rad_to_deg(asin(clampf(sun.global_transform.basis.z.normalized().y, -1.0, 1.0))) if sun else 0.0
 	_check("L9 a rainbow when the rain stops: %.2f in the storm (want 0), %.2f once clear, the sky's %.2f (want over 0.05), the sun %.1f deg up" % [
 		during, after, shown, up], during == 0.0 and after > 0.05 and shown > 0.05)
+
+
+## L12: the sun's glint goes with the cloud (item 335): at 18:00 its specular is whole held clear, under a
+## fifth held overcast, and none in rain and in a storm, where the sky's disc is veiled whole too; its diffuse
+## light stays the weather's `sun` share. And it comes back once clear again.
+func _glint_check() -> void:
+	var nl: Node = main.night_look
+	var sun: DirectionalLight3D = main.sun
+	var out := {}
+	_at(18.0)
+	for state in ["clear", "overcast", "rain", "storm", "clear"]:
+		_hold(state)
+		await _wait(6.0)
+		var key: String = state if not out.has(state) else state + " again"
+		out[key] = [sun.light_specular, sun.light_energy, nl.overcast, float(nl.mat.get_shader_parameter("sun_disc"))]
+	var base := float(out["clear"][0])
+	var words := []
+	for k in out:
+		words.append("%s %.3f (energy %.2f, lid %.2f, the sky's disc %.2f)" % [k, out[k][0], out[k][1], out[k][2], out[k][3]])
+	_check("L12 the sun's glint goes with the cloud at 18:00: specular %s (want clear's over 0.3 and back again, overcast's under a fifth of it, rain's and storm's under 0.01, the lid 0.99 or more in rain; the sky's disc whole when clear, under 0.01 overcast and in rain)" % ", ".join(words),
+		base > 0.3 and float(out["clear again"][0]) > base * 0.95 and float(out["overcast"][0]) < base * 0.2
+		and float(out["rain"][0]) < 0.01 and float(out["storm"][0]) < 0.01 and float(out["rain"][2]) >= 0.99
+		and float(out["clear"][3]) > 0.99 and float(out["overcast"][3]) < 0.01 and float(out["rain"][3]) < 0.01)
 
 
 ## L11: a telegraph pole's shaft is within the thin rule, and drawn a steady pixel wide far off.

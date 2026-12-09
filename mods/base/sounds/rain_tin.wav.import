@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://cqdelq3cha5xw"
+path="res://.godot/imported/rain_tin.wav-9e62922bcb56dbea0040179bcbd65740.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/rain_tin.wav"
+dest_files=["res://.godot/imported/rain_tin.wav-9e62922bcb56dbea0040179bcbd65740.sample"]
 
 [params]
 

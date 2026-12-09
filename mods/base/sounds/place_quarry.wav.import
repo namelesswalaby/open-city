@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://bfwgmirb4ev2y"
+path="res://.godot/imported/place_quarry.wav-6588bfd3eb096688a52255326824f9ba.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/place_quarry.wav"
+dest_files=["res://.godot/imported/place_quarry.wav-6588bfd3eb096688a52255326824f9ba.sample"]
 
 [params]
 

@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://jfq2mmd4ww7t"
+path="res://.godot/imported/wind.wav-8ece8433aff76a47ea3ac16a0f450459.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/wind.wav"
+dest_files=["res://.godot/imported/wind.wav-8ece8433aff76a47ea3ac16a0f450459.sample"]
 
 [params]
 

@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://bcqsm8d4a76gn"
+path="res://.godot/imported/rain_roof.wav-c13296a64fe7098e12b876a927e97dc1.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/rain_roof.wav"
+dest_files=["res://.godot/imported/rain_roof.wav-c13296a64fe7098e12b876a927e97dc1.sample"]
 
 [params]
 

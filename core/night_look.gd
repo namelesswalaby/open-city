@@ -26,6 +26,7 @@ uniform float glow = 0.0;
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 sun_color : source_color = vec3(1.0);
 uniform float sun_up = 1.0;
+uniform float sun_disc = 1.0;        // item 335: the hard disc's share under cloud (the script's `glint`); the soft brightness round it stays
 uniform vec3 moon_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 moon_color : source_color = vec3(0.9, 0.93, 1.0);
 uniform float moon_cos = 0.99926;
@@ -91,7 +92,7 @@ void sky() {
 		// The sun's disc, while it is up.
 		float sd = dot(d, sun_dir);
 		float veil = 1.0 - overcast;
-		col += sun_color * smoothstep(0.99965, 0.99975, sd) * 3.0 * sun_up * veil;
+		col += sun_color * smoothstep(0.99965, 0.99975, sd) * 3.0 * sun_up * veil * sun_disc;
 		col += sun_color * pow(max(sd, 0.0), 600.0) * 0.6 * sun_up * (0.2 + 0.8 * veil);
 		// The moon, and a faint halo round it.
 		float md = dot(d, moon_dir);
@@ -178,6 +179,15 @@ const HeatShimmer := preload("res://core/heat_shimmer.gd")
 const Batch := preload("res://core/batch.gd")
 var shimmer: MeshInstance3D       # core/heat_shimmer.gd (item 296): the far air wavering on a hot clear afternoon
 var _hour := 12.0
+## The sun's glint under cloud (item 335, walaby, 2026-12-08: "the clouds cover the sky but there's a sun
+## reflecting in the puddle"). The sun's light keeps the weather's `sun` share of its strength (core/main.gd's
+## apply_light), but a puddle is near a mirror (looks/wet.json's roughness), and a mirror's highlight of even
+## a tenth of the sun clips to a hard white disc. So its specular goes with the cover: whole up to sky.json's
+## "sun_glint_cloud" [from, to] of `overcast`, none past it. The sky's soft light and the lamps are left in the
+## puddle; after the rain, as the lid lifts, the glint comes back with the low sun (the rainbow's light).
+var glint := 1.0                   # the share of the sun's specular left, 0 to 1
+var _sun_specular := -1.0          # the sun's own specular, read once
+static var glint_break := false    # tools/sun_glint.gd's break: the specular whole under any cloud, as before item 335
 
 
 func setup(main_node: Node) -> void:
@@ -262,7 +272,15 @@ func apply(level: float, hour: float) -> void:
 	# The sun's light colour is the clock's (core/daylight.gd, the Mac's curve, warm low down);
 	# its disc in the sky takes that colour, warmed further by the dusk's own.
 	var sun_colour := (sun.light_color if sun else Color.WHITE).lerp(_c("dusk_sun", "#ffa060"), dusk * 0.5)
+	var band = data.get("sun_glint_cloud", [0.35, 0.8])
+	var g_from := float(band[0]) if band is Array and band.size() == 2 else 0.35
+	var g_to := float(band[1]) if band is Array and band.size() == 2 else 0.8
+	glint = 1.0 if glint_break else 1.0 - smoothstep(g_from, maxf(g_to, g_from + 0.001), overcast)
 	if sun:
+		if _sun_specular < 0.0:
+			_sun_specular = sun.light_specular
+		sun.light_specular = _sun_specular * glint
+		mat.set_shader_parameter("sun_disc", glint)
 		mat.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized() if sun.is_inside_tree() else sun.transform.basis.z.normalized())
 		mat.set_shader_parameter("sun_color", sun_colour)
 		mat.set_shader_parameter("sun_up", 1.0 if sun.visible else 0.0)

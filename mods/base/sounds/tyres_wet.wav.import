@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://cfjjvg6wgth8h"
+path="res://.godot/imported/tyres_wet.wav-8088ebd2490037dc3e746b1b22de2835.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/tyres_wet.wav"
+dest_files=["res://.godot/imported/tyres_wet.wav-8088ebd2490037dc3e746b1b22de2835.sample"]
 
 [params]
 

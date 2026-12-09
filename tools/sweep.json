@@ -148,7 +148,7 @@
     {"name": "greencost", "args": ["--host", "--greencost", "--map=base:region", "--time=22"], "pass": "^GREENCOST: PASS", "exit0": true, "secs": 300, "weight": 1, "alone": true, "break": ["--green-cost-break", "--green-cost-break=lights"]},
     {"name": "farlights", "args": ["--host", "--farlights"], "pass": "^FARLIGHTS: PASS", "secs": 120, "weight": 1, "break": ["--far-lights-break"]},
     {"name": "closeten", "args": ["--host", "--closeten"], "pass": "^CLOSETEN: PASS", "secs": 90, "weight": 1, "break": ["--closeten-break=eyes", "--closeten-break=hands", "--closeten-break=seams"]},
-    {"name": "looklessons", "args": ["--host", "--looklessons"], "pass": "^LOOKLESSONS: PASS", "secs": 120, "weight": 1, "break": ["--looklessons-break=sun"]},
+    {"name": "looklessons", "args": ["--host", "--looklessons"], "pass": "^LOOKLESSONS: PASS", "secs": 120, "weight": 1, "break": ["--looklessons-break=sun", "--looklessons-break=glint"]},
     {"name": "looklessons_air", "args": ["--host", "--map=base:region", "--looklessons", "--looklessons-air"], "pass": "^LOOKLESSONS: PASS", "secs": 180, "weight": 1, "break": ["--looklessons-break=air"]},
     {"name": "fogstorm", "args": ["--host", "--fogstorm"], "pass": "^FOGSTORM: PASS", "secs": 90, "weight": 1, "break": ["--fogstorm-break=cone"]},
     {"name": "ridecheck", "args": ["--host", "--map=base:region", "--ridecheck"], "pass": "^RIDECHECK: PASS", "secs": 120, "weight": 1, "break": ["--ridecheck-break=under", "--ridecheck-break=night"]},

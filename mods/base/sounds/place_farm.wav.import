@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://q7ijxy8fh2o0"
+path="res://.godot/imported/place_farm.wav-b3b1a1d11510a7a243a45514def28aa5.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/place_farm.wav"
+dest_files=["res://.godot/imported/place_farm.wav-b3b1a1d11510a7a243a45514def28aa5.sample"]
 
 [params]
 

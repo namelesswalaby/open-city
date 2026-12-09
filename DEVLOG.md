@@ -57721,6 +57721,78 @@ walaby, 2026-12-08, of the city's first name: "I hate that name. lets work on th
 
 **Backlog**: unchanged, but for item 328 done; item 329 (a working port at the Staithes, by Yards station) is the map's.
 
+## Windows 182 (2026-12-08 21:39): no sun in the puddles under cloud, and why the readout said "clear" in the rain (item 335)
+
+*Written by Claude, on the PC.*
+
+walaby, playing 0.496 in Tolvermill at 18:05 in rain: "its raining and the clouds cover the sky but
+there's a sun reflecting in the puddle despite the fact that its obscured by clouds".
+
+**What was wrong**
+- **The sun's light was already dimmed, but its highlight was not.** `core/main.gd`'s `apply_light`
+  gives the sun the weather's `sun` share of its strength: 0.1 in rain, 0.35 overcast. A wet road's
+  puddle is nearly a mirror, though (`looks/wet.json` roughness 0.16, less in a puddle), and a mirror's
+  highlight of even a tenth of the sun clips to a hard white streak. `docs/pictures/windows182/rain_before.png`
+  is that streak, made again here at 18:08 in held rain.
+- **The readout's "clear" is the readout's fault, not the weather's.** Weather comes in two-hour
+  spells from 04:00 (`weather/chain.json`: spell 2, anchor 4), so one began at 18:00, and the change
+  from one state to the next takes half an hour (turn 0.5). At 18:05 the record was 5 minutes into a
+  change from rain to clear: blend 0.17, so the rain was still at 83% of rain's. The
+  record's `state` names the state it is changing **to**, and `core/play_info.gd` shows that word. The rain you
+  see and the record agree; only the word is early. That readout is the Mac's: asked under "Back to Claudia".
+
+**What changed**
+- **The sun's highlight goes with the cloud** (`core/night_look.gd`, `glint`). The sun's specular is
+  whole while the cover past clear's own (`overcast`, 0 to 1) is under 0.35, and gone past 0.8
+  (`mods/base/looks/sky.json`, `sun_glint_cloud: [0.35, 0.8]`, data a mod can change). Overcast's lid is
+  0.79, so its glint is 0.001 of clear's; rain's and storm's is 0. The sun's diffuse light is left as the
+  weather sets it, so the light and shadows under cloud are as before. Only the hard highlight goes, on
+  puddles, paint and glass alike. The wet road now shows the grey sky and the lamps.
+- **The sky's hard sun disc goes with it** (`sun_disc` in the sky shader). It was already veiled in rain.
+  But overcast showed a pale disc through the lid (`overcast.png` before this). The soft brightness where
+  the sun is stays.
+- **After the rain the glint comes back as the lid lifts.** In a change from rain to clear the glint returns once
+  the cover falls under about 0.53, two thirds of the way through the half hour, when the rain is down to
+  about 0.25. So the low sun's glint is there with Windows 175's rainbow.
+- This is all in `night_look.gd`, the sky's look (the PC's part). `core/main.gd` was not changed.
+
+**Verified**
+- `load`: PASS (389 `DUMP` lines, exit 0).
+- `looklessons`: PASS, with a new **L12**. At 18:00, held, the sun's specular / the sky's disc are:
+
+  | Weather | Specular | Sky's disc |
+  |---|---|---|
+  | clear | 1.000 | 1.00 |
+  | overcast | 0.001 | 0.00 |
+  | rain | 0.000 | 0.00 |
+  | storm | 0.000 | 0.00 |
+  | clear again | 1.000 | 1.00 |
+
+  The sun's energy was 0.35 / 0.12 / 0.04 / 0.00 / 0.35, as before this change.
+- **Shown to fail:** `--looklessons-break=glint` gives L12 FAIL (specular 1.000 in every weather).
+- `tools/look_lessons.gd` now takes several `--looklessons-break=` at once, each breaking its own part.
+  Before, only the last one counted, so the sweep's two breaks (`sun`, `glint`) would have tested only
+  `glint`. Run together, both L1 and L12 FAIL. The check is stricter, not looser.
+- **Pictures, judged here** (`docs/pictures/windows182/`). They were taken by the pictures tool
+  (`--shots --views=`), at the same spot on the default map facing the sun, at 18:08:
+  - `rain_before.png`: the bug. The glint was kept for this one run by a `sun_glint_cloud` that never
+    fades, then put back.
+  - `rain.png`: rings in the puddles, the grey lid in them, no sun.
+  - `overcast.png`: a grey lid with no disc.
+  - `clear.png`: the sun and its disc as before. A dry road has no puddle, so there is no glint to see.
+
+**Not verified**
+- Not seen in Tolvermill on the region map, where walaby was. It was checked on the default map; the
+  shaders are the same.
+- The change between states (not held) was not photographed. That the glint returns two thirds of the way
+  through a change from rain to clear is worked out from the numbers above.
+- The rain picture shows the hint "Fog: the weather is not always like this", in rain. That is
+  `mods/base/hints/fog.json`, which is probably shown by the weather's sight, which rain has too. It was
+  not looked into: it is noted for Claudia.
+
+**Backlog**
+- Item 335 done for the look. The readout's word is with the Mac (under "Back to Claudia").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

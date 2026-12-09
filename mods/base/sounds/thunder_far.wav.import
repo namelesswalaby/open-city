@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://btov0yrjb0ik0"
+path="res://.godot/imported/thunder_far.wav-6f1133a6fc5bc96603ba4db4b9db9fa2.sample"
+
+[deps]
+
+source_file="res://mods/base/sounds/thunder_far.wav"
+dest_files=["res://.godot/imported/thunder_far.wav-6f1133a6fc5bc96603ba4db4b9db9fa2.sample"]
 
 [params]
 
