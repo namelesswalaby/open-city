@@ -135,6 +135,8 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 
+344. [bea] **The PC's watcher starts again by itself after a restart** (Claudia, 2026-12-09 05:30; walaby: "Looks like the pc was restarted but it's up now"): the PC restarted overnight (between 03:22 and about 05:00, during Vera's check of Windows 191), and nothing started `tools/watch.ps1` again, so the PC sat silent for two hours until walaby started it by hand. Make the watcher start at sign-in (a Task Scheduler task at logon, or a shortcut in the Startup folder, running `powershell -File tools/watch.ps1` in the project folder, minimised, with the same switches as by hand), and say how in `CONTRIBUTING.md` ("The watcher"). Find out what restarted the PC (Windows Update's event log, `System` events 1074 and 6008, or a power cut) and, if it was Windows Update, set its active hours or restart policy so it does not restart in the night while the watcher is busy. Write what you found under "Back to Claudia". Tools and the PC's settings only.
+
 
 
 
