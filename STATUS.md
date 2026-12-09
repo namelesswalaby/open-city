@@ -1,4 +1,4 @@
-Written 2026-12-09 06:22 by `tools/manage.py` from `origin/main` (e01140a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 06:24 by `tools/manage.py` from `origin/main` (936eb99), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-09 06:22 by `tools/manage.py` from `origin/main` (e01140a), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 353, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 353, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 351, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -27,18 +27,18 @@ Written 2026-12-09 06:22 by `tools/manage.py` from `origin/main` (e01140a), the 
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · item 353, the map's sections set up (Bea) · since 06:14
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 700 minutes: its watcher may be down)**
+- **PC 2** · Bea · item 351, Megacorp's stations as grand underground halls (Bea) · since 06:24
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The lag report shows this play, not yesterday's (walaby, ...
 - **Mac 2**: busy · in hand: The map, one section at a time: set it up (the Mac builds ...
-- **Mac 3**: **idle 1181 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1211 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1217 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1307 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 1183 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1213 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1219 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1309 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: item 353, the map's sections set up (Bea)
-- **PC 2**: can't tell · its heartbeat is 700 min old
+- **PC 2**: busy · in hand: item 351, Megacorp's stations as grand underground halls ...
 
 **Next for the Mac:** [bea] (alongside) The map, one section at a time: set it up (the Mac builds the  · [bea] The lag report shows this play, not yesterday's (walaby, 2026-12-09 06:00, · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you
 
@@ -62,8 +62,8 @@ Written 2026-12-09 06:22 by `tools/manage.py` from `origin/main` (e01140a), the 
 - **OVERDUE** waits on Claudia since 2026-12-07 08:15 (46 h): PC 2 (Bea) · pool P38 done as Windows 112: Stanehollow at dusk in rain, pictured; not one window in the town was lit and the cross's four lamps had been taken ...
 - **OVERDUE** waits on Claudia since 2026-12-07 08:58 (45 h): PC 2 (Bea) · pool P40 done as Windows 115: the old quarry pictured from the rim and the floor at 6.0, 12.0 and 18.0 (8 in `docs/pictures/windows115/`). Two ...
 - **OVERDUE** waits on Claudia since 2026-12-07 14:15 (40 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the PC, and PC 2 has been idle 22 min with 0 pool ...
-- **OVERDUE** waits on Claudia since 2026-12-07 16:52 (37 h): Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 splashes were the PC's overlapping picture sessions, PC 2's P76 (far view, windowed `--shots`, ...
-- **OVERDUE** waits on Claudia since 2026-12-07 16:52 (37 h): Claude (PC, Bea) · [ask] `tools/check.py` (Mac lane) runs `python3`, which on this PC is the Microsoft Store stand-in, so every `cmd` check (`windowguard`, ...
+- **OVERDUE** waits on Claudia since 2026-12-07 16:52 (38 h): Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 splashes were the PC's overlapping picture sessions, PC 2's P76 (far view, windowed `--shots`, ...
+- **OVERDUE** waits on Claudia since 2026-12-07 16:52 (38 h): Claude (PC, Bea) · [ask] `tools/check.py` (Mac lane) runs `python3`, which on this PC is the Microsoft Store stand-in, so every `cmd` check (`windowguard`, ...
 - **OVERDUE** waits on Claudia since 2026-12-07 19:20 (35 h): PC 2 (Bea) · pool P94 done as Windows 144: every edge two named squares share measured (1,738 edges, `tools/square_joins.gd`, `--squarejoins`, in the sweep; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 20:16 (34 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the PC, and PC 2 has been idle 12 min with 0 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:12 (33 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
@@ -91,6 +91,7 @@ Written 2026-12-09 06:22 by `tools/manage.py` from `origin/main` (e01140a), the 
 
 - Mac · item 346: The lag report shows this play, not yesterday's (walaby, 202 · since 06:18
 - Mac 2 · item 353: The map, one section at a time: set it up (the Mac builds th · since 06:22
+- PC 2 · item 351, Megacorp's stations as grand underground halls (Bea) · since 06:25
 - PC · item 353, the map's sections set up (Bea) · since 06:15
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -211,19 +212,19 @@ Written 2026-12-09 06:22 by `tools/manage.py` from `origin/main` (e01140a), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 06:17", "rate": 0.0593, "share": 11.18, "source": "measured from 303 readings", "spent": 4.24, "usd_today": 69.24, "week": 50.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:21)
+## Process (today since 00:00, measured to the newest commit, 06:22)
 
-- **Mac**: 19 min idle with an item it may take in the queue, of 382 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 382 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 382 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 382 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 382 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 382 min watched
+- **Mac**: 19 min idle with an item it may take in the queue, of 383 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 383 min watched (longest 1 min, from 06:22)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 383 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 383 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 383 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 383 min watched
 
 Items unclaimed over 10 minutes after they were queued: 68 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 383 min unclaimed, **382 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 383 min unclaimed, **382 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 384 min unclaimed, **383 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 384 min unclaimed, **383 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
