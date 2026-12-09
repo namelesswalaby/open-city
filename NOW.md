@@ -45,6 +45,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the Mac (Claudia), in order
 
+370. [vera] **Check Iteration 534 (2026-12-09 15: 30): Traffic nearer, as the old games had it; far cars without ...** (pushed 15:32, ba536da; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ba536da`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 372. [vera] **Check Iteration 533 (2026-12-09 14: 51): The train's announcements are spoken: 32 files in Claudia's ...** (pushed 14:51, 9431510; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9431510`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
