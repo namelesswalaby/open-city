@@ -1,4 +1,4 @@
-Written 2026-12-08 20:10 by `tools/manage.py` from `origin/main` (84d09ad), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 20:13 by `tools/manage.py` from `origin/main` (ae5ad39), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -21,26 +21,26 @@ Written 2026-12-08 20:10 by `tools/manage.py` from `origin/main` (84d09ad), the 
 ## Who is doing what
 
 - **Mac** · Bea · Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measured by kind; squares at ... · since 19:53
-- **Mac 2** · Bea · An officer keeps following on foot inside a train car after the wanted level is gone (walaby, ... · since 19:48
+- **Mac 2** · Bea · The manager says when a held item waits on Claudia (Claudia, 2026-12-08 21:05): item 244, the new ... · since 20:13
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · The look's small details that a port threw away · since 19:35
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 88 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 91 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Check Iteration 491 (2026-12-08 19: 51): pop-in from the ...
-- **Mac 2**: busy · in hand: An officer keeps following on foot inside a train car after ...
-- **Mac 3**: **idle 569 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 599 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 605 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 695 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: busy · in hand: The manager says when a held item waits on Claudia ...
+- **Mac 3**: **idle 572 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 602 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 608 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 698 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 20:07)
-- **PC 2**: can't tell · its heartbeat is 88 min old
+- **PC 2**: can't tell · its heartbeat is 91 min old
 
-**Next for the Mac:** [vera] Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measu · [bea high] (alongside) An officer keeps following on foot inside a train car aft · [bea] (alongside) The manager says when a held item waits on Claudia (Claudia, 2 · [bea] On the train: a cinematic camera, and the station announcements spoken in 
+**Next for the Mac:** [vera] Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measu · [bea] (alongside) The manager says when a held item waits on Claudia (Claudia, 2 · [bea] On the train: a cinematic camera, and the station announcements spoken in  · [bea] The people, deeper, built: Iteration 455's design, with mood and bad days 
 
 **Next for the PC:** [vera] Check Windows 179 (2026-12-08 19: 44): models with no holes: a check over · [bea high] The home by the start: a six-bedroom house with a garage, at a minimu · [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] The Megacorp Robot Manufacturing Center (MRMC): the site on the map (walab
 
@@ -48,7 +48,7 @@ Written 2026-12-08 20:10 by `tools/manage.py` from `origin/main` (84d09ad), the 
 
 **NOW.md's size:** 291 KB at the last look (2026-12-08 20:01); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours: that look moved 103 lines, leaving 201 KB.
 
-**The sweep:** at Iteration 485 (8cbe993), 235 of 314 passing, 172 min; **went red: `airseat`, `blaze`, `bumps_guest`, `cardrops`, `cartable`, `clothes`, `crashclasses`, `faroff`, `firsthints`, `footsteps`, `footsteps_region`, `fxlook`, `gorebar`, `goreplaces`, `goreswitch`, `guestsees`, `helikeys`, `helimix`, `hours`, `hours_doors`, `hours_drunk`, `hours_traffic`, `hours_where`, `hudfocus_guest`, `kerbknocks`, `lagrec`, `livery`, `load`, `megacorp_jobs`, `megacorp_jobs_region`, `mod`, `modcar`, `modpeople`, `modweapon`, `oxgate`, `oxgate_folk`, `pavement_bell`, `pickupcab`, `policeguns`, `pursuit`, `rail_look`, `roadlife`, `storm`, `textsize`, `walkabout_rain`, `wheelie`**; also red: `ahead`, `arrive`, `arterial`, `boards`, `bodies`, `bridges`, `clearincoming`, `contributing`, `crowd_cap`, `debugmenu`, `heavy`, `helipops`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod_docs`, `playinfo_guest`, `rain_sound`, `shopfronts`, `shopfronts_region`, `sound_files`, `sounds`, `station_lanes`, `town_day`, `troll`, `trylist`, `twocopy`; flaky (failed once, passed again): `station`, `takecar`, `trains`, `weathers_grip`; now sweeping 40600cb.
+**The sweep:** at Windows 175 (40600cb), 282 of 317 passing, 143 min; **went red: `crowd_fight`, `skylook`, `slopes`, `streets`**; also red: `ahead`, `arrive`, `blaze`, `boards`, `bodies`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_drunk`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod`, `mod_docs`, `playinfo_guest`, `rain_sound`, `roadlife`, `sound_files`, `sounds`, `station_lanes`, `town_day`, `troll`, `trylist`, `twocopy`; flaky (failed once, passed again): `boatdam`, `bus`, `takecar`.
 
 **Where it runs:** the Mac mini (lent for business hours today); the mini has 13 GB free (the sweep stops below 8).
 
@@ -62,66 +62,24 @@ Written 2026-12-08 20:10 by `tools/manage.py` from `origin/main` (84d09ad), the 
 ## Needs Claudia
 
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
-- Queue warning: Queue for the Mac (Claudia), in order: item 317 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: Queue for the PC (Claude), in order: item 316 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
-- Queue warning: high effort with no reason given: 2 line(s)
+- Queue warning: high effort with no reason given: 1 line(s)
 
 ## Needs attention
 
-- The sweep: `airseat` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `blaze` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `bumps_guest` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `cardrops` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `cartable` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `clothes` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `crashclasses` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `faroff` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `firsthints` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `footsteps` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `footsteps_region` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `fxlook` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `gorebar` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `goreplaces` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `goreswitch` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `guestsees` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `helikeys` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `helimix` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `hours` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `hours_doors` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `hours_drunk` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `hours_traffic` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `hours_where` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `hudfocus_guest` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `kerbknocks` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `lagrec` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `livery` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `load` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `megacorp_jobs` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. over its 180 s
-- The sweep: `megacorp_jobs_region` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. over its 240 s
-- The sweep: `mod` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. 0 lines match ^MOD: PASS, 1 wanted; MOD: FAIL
-- The sweep: `modcar` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `modpeople` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `modweapon` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `oxgate` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `oxgate_folk` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `pavement_bell` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `pickupcab` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `policeguns` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `pursuit` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `rail_look` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `roadlife` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `storm` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. 0 lines match ^STORM: PASS, 1 wanted; STORM: FAIL
-- The sweep: `textsize` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
-- The sweep: `walkabout_rain` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- The sweep: `wheelie` went red at Iteration 485 (8cbe993), failing twice; it last passed at e28fce6, so the cause is in e28fce6..8cbe993. a line it must not print: ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+- The sweep: `crowd_fight` went red at Windows 175 (40600cb), failing twice; it last passed at 8cbe993, so the cause is in 8cbe993..40600cb. 0 lines match ^CROWD: PASS, 1 wanted; CROWD: FAIL (1)
+- The sweep: `skylook` went red at Windows 175 (40600cb), failing twice; it last passed at 8cbe993, so the cause is in 8cbe993..40600cb. 0 lines match ^SKYLOOK: PASS, 1 wanted; SKYLOOK: FAIL (1)
+- The sweep: `slopes` went red at Windows 175 (40600cb), failing twice; it last passed at 8cbe993, so the cause is in 8cbe993..40600cb. 0 lines match ^SLOPES: PASS, 1 wanted; SLOPES: FAIL (2)
+- The sweep: `streets` went red at Windows 175 (40600cb), failing twice; it last passed at 8cbe993, so the cause is in 8cbe993..40600cb. 0 lines match ^STREETS: PASS, 1 wanted; STREETS: FAIL (1)
 
 ## In hand
 
-- Mac 2 · item 317: An officer keeps following on foot inside a train car after  · since 19:48
 - Mac · item 315: Check Iteration 491 (2026-12-08 19: 51): pop-in from the hel · since 19:53
+- Mac 2 · item 322: The manager says when a held item waits on Claudia (Claudia, · since 20:13
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 20:12 · Iteration 492 (2026-12-08 20:08): no officer follows you down the train car once you are n · the Mac (builder)
 - 19:51 · Iteration 491 (2026-12-08 19:51): pop-in from the helicopter measured by kind; squares at  · the Mac (builder)
 - 19:44 · Windows 179 (2026-12-08 19:44): models with no holes: a check over every model, and the fi · the PC (builder)
 - 19:22 · Windows 178 (2026-12-08 19:22): the home by the start is a house now, and the game starts  · the PC (builder) · Vera: PASS
@@ -238,36 +196,36 @@ Written 2026-12-08 20:10 by `tools/manage.py` from `origin/main` (84d09ad), the 
 
 - Ada (fable, mac): $8.60
 - Ada (fable, pc): $5.96
-- Bea (opus, mac): $101.11
+- Bea (opus, mac): $104.14
 - Bea (opus, pc): $119.02
 - Bea (sonnet, mac): $2.89
 - Bea (sonnet, pc): $0.51
 - Dot (sonnet, mac): $1.25
 - Vera (opus, mac): $21.36
-- In all: $260.70, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $263.74, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 41.0% used (last reading 2026-12-08 19:52); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 16.0% ($260.70); rate 0.058% a dollar, measured from 255 readings.
+- Weekly, all models: about 42.0% used (last reading 2026-12-08 20:12); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 17.0% ($263.74); rate 0.058% a dollar, measured from 256 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 2.0% ($14.56); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 19:52", "rate": 0.058, "share": 13.11, "source": "measured from 255 readings", "spent": 16.0, "usd_today": 260.7, "week": 41.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 20:12", "rate": 0.0581, "share": 13.11, "source": "measured from 256 readings", "spent": 17.0, "usd_today": 263.74, "week": 42.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:09)
+## Process (today since 00:00, measured to the newest commit, 20:12)
 
-- **Mac**: 413 min idle with an item it may take in the queue, of 1210 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 67 min idle with an item it may take in the queue, of 1210 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1210 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1210 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1210 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1210 min watched (longest 119 min, from 05:52)
+- **Mac**: 413 min idle with an item it may take in the queue, of 1213 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 67 min idle with an item it may take in the queue, of 1213 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1213 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1213 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1213 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1213 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 181 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (23; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 185 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (23; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1213 min unclaimed, **1210 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1213 min unclaimed, **1210 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 939 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1217 min unclaimed, **1213 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1217 min unclaimed, **1213 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 943 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -276,7 +234,7 @@ Items unclaimed over 10 minutes after they were queued: 181 today. Of them, the 
 - Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, taken 04:19, 138 min unclaimed, **43 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
 
-Sessions that ended without a landed entry (46 of 46 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (47 of 47 builder and architect sessions on the Mac):
 
 - Mac, 02:06-02:36, builder: A lag recorder that is always on: every hitch and slow stretch written down ...
 - Mac, 03:30-03:41, architect: The people, deeper: what makes the town's people feel alive, against the bar, ...
@@ -308,6 +266,7 @@ Sessions that ended without a landed entry (46 of 46 builder and architect sessi
 - Mac 2, 15:27-16:11, builder: From the air, cars still vanish in view, and some are drawn as a cloud of dots
 - Mac 2, 16:12-16:31, builder: From the air, cars still vanish in view, and some are drawn as a cloud of dots
 - Mac 2, 18:10-18:15, builder: A stale "An officer has hold of you" stays on screen after dying
+- Mac 2, 19:48-20:12, builder: An officer keeps following on foot inside a train car after the wanted level is
 - Mac 3, 00:00-00:02, builder: The Discord kit: every channel and its text, for walaby to paste in
 - Mac 3, 00:03-00:06, builder: The changelog: each pushed build's headline posted to the Discord
 - Mac 3, 07:51-08:33, builder: Checks whose guest prints no summary are red in the sweep
@@ -327,7 +286,7 @@ Sessions that ended without a landed entry (46 of 46 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $135.20 over 47 landed Iteration entries: $2.88 each, of which builders and architects $2.40 each
+- The Mac: $138.24 over 48 landed Iteration entries: $2.88 each, of which builders and architects $2.41 each
 - The PC: $125.50 over 29 landed Windows entries: $4.33 each, of which builders and architects $4.33 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
