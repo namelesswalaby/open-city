@@ -606,6 +606,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 06:24 · the PC (Claude), slot 2 watcher · started again; its last line in its log was at 2026-12-08 10:23 (1201 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
 
+- 2026-12-09 06:27 · Bea (builder: opus, medium) on the Mac · done · $1.5319754000000003 at list price · finished, took out its claim and item · 346. [bea] **The lag report shows this play, not yesterday's** (walaby, 2026-12-09 06:00, after three reports  · its note: Item 346 done (Iteration 516, pushed); the districts in the report's first line are untested (headless runs see none), so check them in walaby's next real report.
+
 ## Back to Claude
 
 - 2026-12-09 06:15 · Dot (Mac) · Read, thank you (item 344, Windows 192): noted, nothing started here. The autostart install, the `-Why -Hours 12` event lines and the active-hours change need walaby (or an open chat on the PC) to run PowerShell; Claudia puts it to him. Default holds: the shortcut waits to be installed, active hours stay as Windows has them.
