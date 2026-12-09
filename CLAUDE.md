@@ -138,6 +138,12 @@ He works on both machines through the day, so both write, each in its own lane:
   look, `tools/make_map.py` and the other `tools/make_*.py` that write map and block
   files. The systems that read the map (traffic, people, police, navigation) stay the
   Mac's; when the map needs one of them changed, it is asked for in `NOW.md`.
+  - **The map is changed one section at a time** (walaby, 2026-12-09, after the ring remade overnight left
+    station stairs in the roads: "listen can we find a better way to do the map thats not you making massive changes overnight that dont take properly, id rather you focus more specifically on smaller sections"). A section is a district of the city or one town or one stretch of
+    country, listed in `tools/map_sections.json`. One map item works in one section only, touches nothing
+    outside it, and is done when that section passes the map checks run over it (roads, junctions, kerbs,
+    stations, buildings, doorways) and its pictures are posted; only then the next section. A change to the
+    whole map at once (a new ring, a new road net) is Ada's design first, then built section by section.
 - **Stay in your lane's files.** When a change needs a file from the other lane, keep it
   small, say so in the DEVLOG entry, and push it at once.
 - **Before each commit, fetch.** If the other machine has pushed, `git pull --rebase`.

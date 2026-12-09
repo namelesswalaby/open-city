@@ -60382,6 +60382,8 @@ hours, until walaby started it by hand at 05:45.
 
 - **2026-12-08, evening, the courts:** "if anyone asks about courts, well in this universe the courts are now all handled by AI and everything in public is recorded 24/7 so convictions are swift, effective, and accurate." (Into the lore with Mac item 328, and item 252: being caught leads straight to the sentence, with no trial to play.)
 
+- **2026-12-09, morning, playing, how the map is to be made:** "listen can we find a better way to do the map thats not you making massive changes overnight that dont take properly, id rather you focus more specifically on smaller sections" (After Windows 184 remade the ring in one night and left station stairs in the middle of roads, skewed junctions and a house drawn wrong. Now a rule in `CLAUDE.md`, under the map's lane: one section at a time, each checked and pictured before the next. PC item 353 sets it up; the map items in the PC's queue are done section by section.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
