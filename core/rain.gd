@@ -267,8 +267,8 @@ func _place_beads(delta: float, eye: Vector3) -> void:
 				pm.emission_box_extents = Vector3(size.x * 0.42, 0.25, size.z * 0.42)
 				e.set_meta("top", 0.25 + size.y + 0.35)
 	for b: Array in beads:
-		if not is_instance_valid(b[1]):
-			b[1] = null                                # (its car was taken away since it was shared out)
+		if not is_instance_valid(b[1]) or not (b[1] as Node3D).is_inside_tree():
+			b[1] = null                                # (its car was taken away, or out of the tree, since it was shared out)
 		var v: Node3D = b[1]
 		var e: GPUParticles3D = b[0]
 		if v:

@@ -59013,6 +59013,39 @@ It can fail: `--nightten-break=home` (stops the house's lights after the night r
 
 **Backlog.** Unchanged.
 
+## Iteration 510 (2026-12-09 01:52): the 45 red at Iteration 485 were one leaked shader, mended since; a guest's rain beads asked for a car out of the tree (item 289)
+*Written by Claudia, on the Mac.*
+
+**What changed.** The manager put 45 checks that went red together at 8cbe993 (Iteration 485) under one item.
+Their cause, by group:
+
+- **41, "1 RID allocations of type ...DummyShader were leaked at exit"**: one shader left behind at exit in 328 of
+  382 logs of that sweep. It was already gone at the next whole sweeps (5861e09: 0 of 390 logs; da98f94: 1 of 399).
+  Windows 172 (4304db26, "the Circle's fountain jets are CPU particles, so they make no shader of their own", item
+  306) mended it. None of the 41 is red now for that reason. Nothing to change here.
+- **`megacorp_jobs`, `megacorp_jobs_region`** (over their time) and **`storm`**: they pass in both later sweeps. Most
+  likely a machine busy with 41 failing runs. Nothing to change.
+- **`blaze`** stayed red in both later sweeps, for a reason of its own: the guest printed `Condition
+  "!is_inside_tree()"` from `core/rain.gd` `_place_beads`. A car is given rain beads twice a second; when the guest
+  takes that car out of the tree in between, the bead still asked for its `global_transform`. Now a bead whose car
+  is out of the tree gives the car up, as one whose car was freed already did (`core/rain.gd`, one line).
+- **`mod`** stays red, for a reason of its own (`MODCHECK M3`, `M6`: the runabout's car set does not take the
+  mod's horn, and the base car set's horn is not the scratch mod's file). It is not looked at here: it is for
+  Claudia to queue.
+
+**Verified.** The load check: 389 `DUMP` lines, exit 0. `blaze`: PASS (283 s). It rains in that run only by
+chance, so a scratch copy of `blaze` with `--weather=storm` on both halves was run twice (not added to the sweep;
+see below). Without the mend the guest printed the `is_inside_tree` error 30 times. With it, 0 times. Both of
+those storm runs fail `B5` the same way (worst frame 257 and 258 ms, under 250 wanted), with or without the mend,
+because the storm is on from the first frame. That is a frame-time finding, not this bug, so the storm copy is
+not made a sweep check.
+
+**Not verified.** The 41 leak checks, `megacorp_jobs*` and `storm` were not rerun here: their pass comes from
+the sweeps at 5861e09 and da98f94. Nothing on the PC.
+
+**Backlog.** `mod` (M3, M6, the car set's horn) is red for a reason of its own. A storm from the first frame
+gives a 257 ms frame in `blaze` (B5).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
