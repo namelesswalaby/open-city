@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac · item 346: The sweep: 7 checks went red at once at Windows 191 (6df2c08; put here by the manager, `tools/manage ... · the files its item names · since 2026-12-09 06:46
 
 - PC · item 352, the city metro's street entrances, next part: South Ditch's east stair walk, its ticket hall and signs (Bea) · art/metro_station.py, mods/base/blocks/station_under.tscn, tools/station*.gd · since 2026-12-09 07:08
+- PC 2 · item 358: a map item done section by section is taken again after each section (Bea) · tools/watch.ps1, tools/watch.sh, a new tools/check_watch_sections.py, tools/sweep.json · since 2026-12-09 07:25
 
 ## Queue for the Mac (Claudia), in order
 
