@@ -1,8 +1,8 @@
-Written 2026-12-09 18:15 by `tools/manage.py` from `origin/main` (5a5f340), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 18:21 by `tools/manage.py` from `origin/main` (60b36e3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-09 18:15
+ROUNDS: 2 at 2026-12-09 18:21
 - **14 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **2 checks went red at the sweep** (bus, walkabout_rain) · since Windows 210 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -33,7 +33,7 @@ ROUNDS: 2 at 2026-12-09 18:15
 - **Mac 5** · Bea · paused: walaby is moving the machines (Claudia) · since 18:14
 - **Mac 6** · Bea · paused: walaby is moving the machines (Claudia) · since 18:14
 - **PC** · idle: nothing queued since 17:35
-- **PC 2** · idle: nothing queued since 16:36
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ...
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
@@ -56,7 +56,7 @@ ROUNDS: 2 at 2026-12-09 18:15
 
 **The sweep:** at Windows 210 (38fc5a3), 342 of 383 passing, 171 min; **went red: `blockscene`, `bus`, `folk`, `walkabout_rain`, `weathers_grip`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `churn`, `contributing`, `crowd_cap`, `heavy`, `helland`, `homelife`, `hours_keeper`, `hours_people`, `hours_police`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `metropolice`, `mod`, `mod_docs`, `options`, `playinfo_guest`, `portlessons_sound`, `sound_files`, `sounds`, `squarejoins`, `station_lanes`, `town_day`, `train_apart`, `troll`, `trylist`, `twocopy`, `ways_region`; flaky (failed once, passed again): `alive_mask`, `blaze`, `carfire`, `quarry_station`, `roadwalk`, `weathers_bolt`, `weathers_people`; now sweeping 587301a.
 
-**Where it runs:** the Mac mini; the mini has 11 GB free (the sweep stops below 8).
+**Where it runs:** the Mac mini; the mini has 14 GB free (the sweep stops below 8).
 
 ## Needs walaby
 
@@ -80,7 +80,7 @@ ROUNDS: 2 at 2026-12-09 18:15
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (11 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 15:28 (3 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - waits on Claudia since 2026-12-09 16:32 (2 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
-- waits on Claudia since 2026-12-09 17:22 (52 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- waits on Claudia since 2026-12-09 17:22 (53 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 2, 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
@@ -203,7 +203,6 @@ ROUNDS: 2 at 2026-12-09 18:15
 - 19:17 · Iteration 490 (2026-12-08 19:17): the rules menu's help box keeps one size (item 312) · the Mac (builder) · Vera: PASS
 - 18:49 · Windows 177 (2026-12-08 18:48): the night fog settles between its two checks (item 307) · the PC (builder) · Vera: PASS
 - 18:31 · Windows 176 (2026-12-08 18:30): the look against the remasters' mistakes, part four: heat  · the PC (builder) · Vera: PASS
-- 18:15 · Iteration 489 (2026-12-08 18:14): a stale "An officer has hold of you" no longer stays up  · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -228,14 +227,14 @@ ROUNDS: 2 at 2026-12-09 18:15
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 18:12", "rate": 0.0608, "share": 11.17, "source": "measured from 363 readings", "spent": 17.22, "usd_today": 250.93, "week": 63.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:14)
+## Process (today since 00:00, measured to the newest commit, 18:15)
 
-- **Mac**: 61 min idle with an item it may take in the queue, of 1095 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 123 min idle with an item it may take in the queue, of 1095 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1095 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1095 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1095 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1095 min watched
+- **Mac**: 61 min idle with an item it may take in the queue, of 1096 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 123 min idle with an item it may take in the queue, of 1096 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1096 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1096 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1096 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1096 min watched
 
 Items unclaimed over 10 minutes after they were queued: 134 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
