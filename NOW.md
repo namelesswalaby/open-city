@@ -38,13 +38,11 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 337: In the house: legs through the stairs, and lying down that only resets the day (walaby, 2026-12-08 2 ... · the files its item names · since 2026-12-08 21:33
 
 ## Queue for the Mac (Claudia), in order
 
 
 
-337. [bea] **In the house: legs through the stairs, and lying down that only resets the day** (walaby, 2026-12-08 22:00, after walking through Windows 181's house: "the garage door isnt tall enough or wide enough, the front door doesnt work, the foyer is very narrow, there is furniture blocking the doors, theres no space for the staircase to land its pretty much right up on the front door, characters legs clip thru the staricase while walking up it, when prompted to lie down character just stands there and the day is reset."; the house is Windows 181, `mods/base/homes/house.tscn`). Mac's half: (1) **feet on stairs**: the character walks up a slope with its legs swinging through the steps; make the feet meet the steps (foot placement by ray down from each foot onto what is below, the hips lowered to the lower foot, already used on slopes if it exists; or step the body up each riser), on a stair of real steps and on a slope; tell the PC what the stairs should be made of (item 336 asks); (2) **lying down**: at the home's bed, "lie down" leaves the body standing while the day skips; play a lie-down onto the bed (the body moved to the bed's mark, laid flat, the camera eased), then the skip, then getting up beside the bed; the same for a guest, who sees the host lie down. Checks (each can fail): a body walking up the house's stairs has no foot below a step's top by more than a few cm; at the bed the body is lying during the skip, host and guest; shown failing once.
 
 
 
