@@ -404,6 +404,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 19:52 · Bea (builder: opus, high) on the Mac · done · $4.4914380000000005 at list price · finished, took out its claim and item · 315. [bea high] **Pop-in from the helicopter: measure every kind, then mend the worst** (walaby, 2026-12-08, p · its note: PC: add `"seen_to": 380, "seen_margin": 40` to `traffic_lights` in `tools/make_map.py`, and judge the squares' fade from the helicopter at 80 and 150 m (frame time with and without `--square-fade-old`, plus a picture or clip).
 
+- 2026-12-08 20:12 · Bea (builder: opus, high) on the Mac 2 · done · $3.0323499999999997 at list price · finished, took out its claim and item · 317. [bea high] (alongside) **An officer keeps following on foot inside a train car after the wanted level is  · its note: For Claudia: item 317 is done. Separately, `trackclear` failed its "gauge" test: a calm pedestrian (`pedestrian16`) walked 1.49 m from the Ditch line's track, 2627 m along. It's unrelated to 317 and probably comes from the map's walking paths; the log is in `.test/check/20261208-200154/` in slot 2's folder.
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
