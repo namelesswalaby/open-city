@@ -63714,6 +63714,10 @@ few get a rival across the road.
 - **2026-12-09, afternoon:** "I thought we learned from the ps2 era gta games that reloading sections over and over was a waste of memory." (Mac item 381: what is built is kept in memory up to a budget.)
   And why, a moment later: "we do it this way because this is how cities are built, one block at a time, different engineers and architects."
 
+- 2026-12-09, afternoon, **organization before development**: after a day of slips he caught first (a slot idle 7 hours, the budget switch left off 3 days, a known lesson not used, his time spent on decisions that were Claudia's): "time and time again Ive told you to take over management of this project, and you keep proving to me you arent ready"; then "I think we need an organizational development plan. I think we need to spend the rest of the week researching how video games are made and then come up with ideas into how that can translate into tools for you to use. I think Fable should be the one to come up with the plan after the research is complete"; and "as far as development you finish the jobs on your plate but then we wait for the plan before we do anything else". The research is `docs/org/research/` (twelve notes, four of them from documentaries he sent); on "dont wait to write it, do it now", Ada wrote `docs/org/plan.md` the same afternoon.
+
+- 2026-12-09, afternoon (just before 15:58 by the clock), **the plan agreed**: "Agree all four. instead of fixed at once, lets say it goes to a review for urgency." So the decision card (what Claudia decides alone), two standing slots a machine, an idea list answered weekly, and the first milestone "Runs well, nothing red" all stand; and a fault he hits while playing goes to Claudia for a review of urgency (within the hour; queued at once only if it spoils play now) instead of being fixed at once (`docs/org/plan.md`, section 6).
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;

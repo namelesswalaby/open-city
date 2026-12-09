@@ -5,6 +5,8 @@ change or turn down. Nothing in it is built until he has. From `docs/org/researc
 notes in `docs/org/research/` (cited as "note 06"), and the team's own files and scripts as they stood
 today.*
 
+**Agreed by walaby, 2026-12-09, afternoon (just before 15:58 by the clock):** "Agree all four. instead of fixed at once, lets say it goes to a review for urgency." So all four decisions stand as recommended, with one change: a fault he hits while playing is not fixed at once but goes to a review for urgency (sections 1 and 6 say how).
+
 ## 1. One screen first
 
 **What went wrong, in one line.** The team already *sees* almost everything (the status report lists the
@@ -21,7 +23,8 @@ for you.
   means, and what waits. An item that serves no line of the milestone is not queued.
 - **Your ideas go into an idea list, not the queue.** Every one is written down in your words, the moment
   you say it. Once a week Claudia gives each one an answer: now, next, later, or no, with the reason. A
-  fault you hit while playing is still fixed at once.
+  fault you hit while playing goes to a review for urgency: Claudia decides within the hour whether it is
+  fixed at once or joins the milestone.
 - **Red tests come before new work.** Always. A test is mended, retired on purpose, or marked "fails only
   sometimes" and counted. It is never left red in a waiting list.
 - **Fewer hands, better fed.** Two worker slots on each machine, four in all, instead of up to twelve. More
@@ -211,8 +214,11 @@ and tells him "it's on the list". It becomes a queue item only when a weekly pla
 means it serves the current milestone. He sees the proposed "now" list in that day's note and can
 overrule any line.
 
-Two things skip the list. A fault he hits while playing ("fix it") is queued at once as `(play fix)`. A
-correction to a job in hand is just made.
+Two things skip the list. A fault he hits while playing goes to a **review for urgency** (his word, on
+agreeing the plan): it is written down in his words, and Claudia decides within the hour. If it spoils play
+now (a crash, a stuck player, something he cannot get past or stand), it is queued at once as `(play fix)`;
+otherwise it joins the milestone's ranked list, or the idea list if it is new. If she has not decided in two
+hours, it is queued as `(play fix)` (step 5's clock). A correction to a job in hand is just made.
 
 ### The first milestone: "Runs well, nothing red"
 
