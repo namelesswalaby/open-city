@@ -290,6 +290,7 @@ func _dress(f: Dictionary) -> void:
 		snd.max_distance = float(k.get("sound_reach", 300.0))
 		snd.unit_size = float(k.get("sound_reach", 300.0)) * 0.08
 		snd.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
+		snd.bus = "Engines"  # (a plane overhead is an engine: the menu's "Engines"; never Master, tools/options.gd)
 		snd.autoplay = true
 		node.add_child(snd)
 	f["node"] = node
@@ -321,6 +322,7 @@ func _down_sound(at: Vector3) -> void:
 	s.stream = load(path)
 	s.max_distance = 400.0
 	s.unit_size = 20.0
+	s.bus = "Crashes"  # (the plane coming down: the menu's "Crashes")
 	add_child(s)
 	s.global_position = at
 	s.play()

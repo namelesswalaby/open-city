@@ -62318,6 +62318,23 @@ size, so it is not built here.
 - A shipped bake: the PC packs `baked/<map>/` (above), then a Mac item copies it into the player's cache at start.
 - Unchanged otherwise.
 
+## Iteration 532 (2026-12-09 14:26): The planes overhead play on the mixer's buses, so `options` is green again (item 361)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep's `options` check went red at Windows 204, but the cause was Iteration 525 (item 300,
+the planes overhead), which landed in the same range: `core/flybys.gd` made two sound players, the plane's engine
+and the crash when one comes down, and set neither's bus, so both played on Master, which no slider but the first
+reaches. The engine now plays on **Engines** and the crash on **Crashes**, as the cars' do (`car_sound.gd`). Two
+lines; nothing of the PC's was touched.
+
+**Verified.** `python3 tools/check.py load options`: load PASS (390 `DUMP` lines, exit 0), options PASS (it named
+`flybys.gd:278` and `:320` before the change, so the check has shown it fails on exactly this).
+
+**Not verified.** Heard by ear: the levels were not listened to with a plane overhead; the rest is left to the sweep.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
