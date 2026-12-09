@@ -26,6 +26,7 @@ again: each lesson has a status, and a lesson marked **gap** has an item.
 | 7 | **Slow the player where loading is weakest**: a building across a long fast road, 5 to 10% more drag in hard places ([1], `streaming.md` 4). | The loader widens its reach with speed; nothing in the map slows anyone. | Not needed while the reach holds. Revisit if item 372 does not end the pop-in. |
 | 8 | **Fog and far clip set by hour and weather in data** ([`streaming.md`] 9). | Haze by height, in data. | Done. |
 | 9 | **Weather picked from a table each game hour, blended over the hour** ([1]). | Weather keeper, in data. | Done. |
+| 10 | **One slow core, 32 MB: every cost was cut to the bone.** | We have many cores, gigabytes and a graphics card, and use one core for nearly everything: only a square's ground heights and file reads go to other cores (`core/city.gd`, `core/middle.gd`); making a square's meshes and nodes, the traffic and physics all run on the main one (Jolt is not set to its own thread in `project.godot`). | **Gap.** Mac item 374. Their lessons are about not doing wasted work; our hardware is for doing more of the right work (farther draw, more cars near), on all the cores. |
 
 ## What they got wrong, so we need not
 
