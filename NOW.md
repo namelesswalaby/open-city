@@ -147,6 +147,8 @@ about to rebuild the map"):
 
 
 
+330. [vera] **Check Windows 190 (2026-12-09 02: 39): Megacorp's stations dressed: the mark, screens of departures, a ...** (pushed 02:40, 9055f3a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9055f3a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 331. [vera] **Check Windows 189 (2026-12-09 02: 18): Megacorp's own metro, its first part: the Wendwater line in its ...** (pushed 02:19, 4214dac; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 4214dac`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
