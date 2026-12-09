@@ -178,7 +178,7 @@ func _finished(k: Vector2i) -> void:
 		stats["idle_baked"] += 1
 		idle_list.append(k)
 	if not _wanted(k):
-		city._unload(k)
+		city._unload(k, false)                # (freed, not kept in memory: nobody came here; item 381)
 
 
 ## Our half-built square thrown away (city.gd, _drop_build): begun again from the start later.

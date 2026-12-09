@@ -84,7 +84,7 @@ func run(m: Node) -> void:
 	var gone := 0
 	for c in main.world.get_children():
 		gone += 1 if str(c.name).begins_with("Gone_") else 0
-	_say(settled_all and gone == 0 and int(city.stats.get("freed", 0)) > 0, "the blocks taken down were freed a few at a time, and all of them: %d freed, the most waiting at once %d, %d left at the end, the city settled after every place: %s (freed all at the end of one frame, the blocks a teleport leaves behind made a frame of 63 ms)" % [int(city.stats.get("freed", 0)), int(city.stats.get("free_pile", 0)), gone, settled_all])
+	_say(settled_all and gone == 0 and int(city.stats.get("freed", 0)) + int(city.stats.get("kept_away", 0)) > 0, "the blocks taken down were freed or put away in memory (item 381) a few at a time, and all of them: %d freed, %d kept, the most waiting at once %d, %d left at the end, the city settled after every place: %s (freed all at the end of one frame, the blocks a teleport leaves behind made a frame of 63 ms)" % [int(city.stats.get("freed", 0)), int(city.stats.get("kept_away", 0)), int(city.stats.get("free_pile", 0)), gone, settled_all])
 	var pieces: Dictionary = city.stats.get("pieces", {})
 	var slow: Array = pieces.keys()
 	slow.sort_custom(func(a, b): return float(pieces[a][2]) > float(pieces[b][2]))

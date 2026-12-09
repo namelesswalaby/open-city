@@ -1320,6 +1320,11 @@ func _ready() -> void:
 			var keptback: Node = load("res://tools/kept_back.gd").new()
 			add_child(keptback)
 			keptback.run(self)
+		elif arg == "--keepsquares":    # check: squares taken down behind a driver are kept in memory and shown from it on coming back, nothing built or read (tools/keep_squares.gd; item 381), then quit
+			Net.no_capture = true
+			var keepsquares: Node = load("res://tools/keep_squares.gd").new()
+			add_child(keepsquares)
+			keepsquares.run(self)
 		elif arg == "--releasebench":   # tool: two of walaby's lag places timed in a window, fps, worst frame, cpu and gpu ms, to set a release build beside the debug copy (tools/release_bench.gd; item 368), then quit
 			Net.no_capture = true
 			var releasebench: Node = load("res://tools/release_bench.gd").new()

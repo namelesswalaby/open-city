@@ -141,6 +141,7 @@ const STREAM := {
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
 	"square_fade": 0.8,    # seconds a near square shown where it can be seen comes in over, see-through to whole, over the far level, which goes only then (item 315: from the air the built disc's front edge, 900 m ahead, is in plain sight inside the haze, and squares switched in there, 480 a minute in view at 50 m/s; core/square_fade.gd); 0: at once
 	"square_fade_beyond": 160.0, # ...when it is further than this from every player (nearer, a square is wanted whole at once: it is under somebody); and only nearer than the haze's end, where it can be seen
+	"keep_mb": 2048.0,     # item 381: a square taken down is kept in memory, out of the tree (not drawn, no physics), up to this many megabytes of squares, the least lately seen freed first; coming back puts it back at once, nothing built or read (docs/lessons/what_we_missed.md row 10: the old games freed a section on leaving it because they had 32 MB). 0: freed, as before
 	"things_fade": 0.6,    # seconds a block's things (parked cars, bins, benches, glass) and the walkers put out near a player come in over, see-through to whole, instead of snapping into sight (item 162: they were the pop-in while driving, 60 to 200 m off, well inside the haze; core/fade_in.gd); 0: at once
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
@@ -245,7 +246,10 @@ var _waiting_since: Dictionary = {}   # a square inside half its anchor's reach,
 var _behind := false             # a square inside STREAM.behind of a reach is waiting (refresh decides): HURRY_BUDGET_USEC
 var _stream_clock := -1.0
 const FREE_PILE := 8              # more blocks than this waiting to be freed: one goes each step, whatever else is waiting
-var _to_free: Array = []          # blocks taken down, hidden, waiting to be freed a few at a time: [root, cell] (see _put_by)
+var _to_free: Array = []          # blocks taken down, hidden, waiting to be freed (or kept, item 381) a few at a time: [root, cell] (see _put_by)
+var _kept: Dictionary = {}        # item 381: Vector2i -> {"root", "mb", "seen"}: squares taken down and kept out of the tree, to be put back at once (_keep, _take_kept)
+var kept_mb := 0.0                # ...what they hold together, by each one's measure (megabytes)
+var mb_of: Dictionary = {}        # Vector2i -> what square k took in memory as it was built (megabytes: the process's memory and the card's, before its first piece and after its last; tools/keep_squares.gd)
 var frame_log: Array = []         # the pieces of block work done in the newest frame that did any, "name ms" (tools/arrive.gd prints them for a slow frame)
 var frame_logged := -1            # ...and that frame
 var _routes_frame := -1           # the frame a block's routes were last placed in, and how many were placed in it
@@ -303,6 +307,9 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	for key in own_stream:
 		if stream.has(key):
 			stream[key] = float(own_stream[key])
+	for a: String in OS.get_cmdline_user_args():     # --stream-keep_mb=0 (any tool): one of the STREAM numbers, for this run
+		if a.begins_with("--stream-") and a.contains("=") and stream.has(a.trim_prefix("--stream-").get_slice("=", 0)):
+			stream[a.trim_prefix("--stream-").get_slice("=", 0)] = a.get_slice("=", 1).to_float()
 	waters = map.get("waters", [])
 	for fault in Dry.read_map(map.get("dry", [])):
 		push_warning("City: %s" % fault)        # (item 354: the map's sealed volumes, never water: core/dry.gd)
@@ -1751,14 +1758,83 @@ func _work() -> void:
 		_free_one()                  # blocks left behind go once somebody's arrival has had what it needs
 
 
-## Frees the oldest block taken down (see _put_by).
+## The process's memory and the card's, in bytes (item 381's measure of a square; the card's is 0 with no window).
+func _mem_now() -> int:
+	return OS.get_static_memory_usage() + int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))
+
+
+## Frees (or keeps, item 381) the oldest block taken down (see _put_by).
 func _free_one() -> void:
 	var gone: Array = _to_free.pop_front()
 	if is_instance_valid(gone[0]):
 		var began := Time.get_ticks_usec()
+		if float(stream["keep_mb"]) > 0.0 and gone.size() > 2 and gone[2] and not _kept.has(gone[1]) and cell_at(gone[1])["root"] == null and not cell_at(gone[1]).has("building"):
+			_keep(gone[0], gone[1])
+			_piece_took("keeping", gone[1], began)
+			return
 		(gone[0] as Node).free()
 		_piece_took("freeing", gone[1], began)
 		stats["freed"] = int(stats.get("freed", 0)) + 1
+
+
+## Item 381: a square taken down goes out of the tree (no drawing, no physics, in no group) and is
+## kept, up to STREAM.keep_mb of them; the least lately seen are freed first.
+func _keep(root: Node3D, k: Vector2i) -> void:
+	root.get_parent().remove_child(root)
+	var mb := float(mb_of.get(k, 0.0))
+	_kept[k] = {"root": root, "mb": mb, "seen": Time.get_ticks_msec()}
+	kept_mb += mb
+	stats["kept_away"] = int(stats.get("kept_away", 0)) + 1
+	stats["kept_most"] = maxi(int(stats.get("kept_most", 0)), _kept.size())
+	while kept_mb > float(stream["keep_mb"]) and not _kept.is_empty():
+		var oldest: Vector2i = k
+		var when := INF
+		for o: Vector2i in _kept:
+			if float(_kept[o]["seen"]) < when:
+				when = float(_kept[o]["seen"])
+				oldest = o
+		_unkeep(oldest).free()
+		stats["freed"] = int(stats.get("freed", 0)) + 1
+		stats["kept_freed"] = int(stats.get("kept_freed", 0)) + 1
+	stats["kept_mb_most"] = maxf(float(stats.get("kept_mb_most", 0.0)), kept_mb)
+
+
+func _unkeep(k: Vector2i) -> Node3D:
+	var e: Dictionary = _kept[k]
+	_kept.erase(k)
+	kept_mb = maxf(kept_mb - float(e["mb"]), 0.0)
+	return e["root"]
+
+
+## Item 381: square k as it was taken down, if it is kept (or still waiting in the pile to be freed):
+## back in the tree and shown at once, nothing built or read. False when there is none.
+func _take_kept(k: Vector2i) -> bool:
+	var root: Node3D = null
+	var began := Time.get_ticks_usec()
+	if _kept.has(k):
+		root = _unkeep(k)
+		main.world.add_child(root)
+	else:
+		for i in _to_free.size():
+			if _to_free[i][1] == k and is_instance_valid(_to_free[i][0]) and (_to_free[i].size() < 3 or _to_free[i][2]):
+				root = _to_free[i][0]
+				_to_free.remove_at(i)
+				break
+	if root == null:
+		return false
+	var cell: Dictionary = cell_at(k)
+	root.name = "Cell_%d_%d" % [k.x, k.y]
+	root.visible = true
+	cell["root"] = root
+	cell["lit"] = false
+	_light_cell(k)               # (its lamps as they were when it went: off now; refresh() lights them if somebody is near)
+	_up[k] = true
+	_far_show(k, false)
+	_piece_took("putting back", k, began)
+	stats["from_memory"] = int(stats.get("from_memory", 0)) + 1
+	_note_job("put back %s from memory" % k)
+	Hooks.emit("cell_loaded", {"cell": k, "from_memory": true})
+	return true
 
 
 ## A block near somebody is still to be brought to life (see _work_one).
@@ -1938,6 +2014,9 @@ func _load(k: Vector2i) -> void:
 ## half-built block is kept out of sight in cell["building"], and cell["root"] stays null.
 func _build_step(k: Vector2i) -> bool:
 	var cell: Dictionary = cell_at(k)
+	if not cell.has("building") and _take_kept(k):
+		return true                  # (item 381: kept since it was taken down, put back as it was)
+	var mem0 := _mem_now()
 	if not cell.has("building"):
 		var made := Node3D.new()
 		made.name = "Cell_%d_%d" % [k.x, k.y]
@@ -2070,6 +2149,7 @@ func _build_step(k: Vector2i) -> bool:
 				if int(more_made["stations"]) + int(more_made["portals"]) > 0:
 					root.set_meta("lines_stations", more_made)
 	var ms := _piece_took(piece, k, began)
+	b["mem"] = float(b.get("mem", 0.0)) + float(_mem_now() - mem0)     # (item 381: what its pieces took in memory, measured round each on the main thread)
 	b["ms"] += ms
 	b["parts"].append("%s %.1f" % [piece, ms])
 	if more:
@@ -2081,6 +2161,9 @@ func _build_step(k: Vector2i) -> bool:
 	cell.erase("building")
 	cell["root"] = root
 	root.visible = true
+	mb_of[k] = maxf(float(b["mem"]) / 1048576.0, 0.0)
+	stats["built_mb"] = float(stats.get("built_mb", 0.0)) + float(mb_of[k])
+	stats["built_n"] = int(stats.get("built_n", 0)) + 1
 	# How long building blocks takes, and which was slowest (and where its time went): the travel tool reports it.
 	stats["load_ms"] = float(stats.get("load_ms", 0.0)) + float(b["ms"])
 	if float(b["ms"]) > float(stats.get("slowest_ms", 0.0)):
@@ -2435,13 +2518,13 @@ func _drop_build(k: Vector2i) -> void:
 		stats["dropped_builds"] = int(stats.get("dropped_builds", 0)) + 1   # (tools/ahead.gd, A4: a half-built square left behind)
 
 
-func _unload(k: Vector2i) -> void:
+func _unload(k: Vector2i, keep: bool = true) -> void:
 	var cell: Dictionary = cell_at(k)
 	if cell["live"]:
 		_sleep(k)
 	elif cell.has("waking"):
 		_cancel_wake(k)
-	_put_by(cell["root"], k)
+	_put_by(cell["root"], k, keep)
 	cell["root"] = null
 	cell["lit"] = false
 	_up.erase(k)
@@ -2454,10 +2537,10 @@ func _unload(k: Vector2i) -> void:
 ## A block taken down is hidden at once and freed later, a few at a time within _work()'s
 ## budget: freeing all the blocks a teleport leaves behind at the end of one frame made that
 ## frame 45 ms longer (63 ms and more; tools/arrive.gd).
-func _put_by(root: Node3D, k: Vector2i) -> void:
+func _put_by(root: Node3D, k: Vector2i, keep: bool = true) -> void:
 	root.visible = false
 	root.name = "Gone_%d" % root.get_instance_id()     # (a block built again here takes its name back)
-	_to_free.append([root, k])
+	_to_free.append([root, k, keep])                   # (keep false: freed, never kept: the idle bake's far squares, core/bake_ahead.gd)
 	stats["free_pile"] = maxi(int(stats.get("free_pile", 0)), _to_free.size())
 
 
@@ -3617,6 +3700,8 @@ func _exit_tree() -> void:
 	for k: Vector2i in _heights_jobs:
 		WorkerThreadPool.wait_for_task_completion(int(_heights_jobs[k]["task"]))
 	_heights_jobs.clear()
+	for k: Vector2i in _kept.keys():     # (item 381: squares kept out of the tree are freed with the city, or they would leak: nothing else holds them)
+		_unkeep(k).free()
 	for k: Vector2i in _up:              # (a square half built: its ground's points may still be being made)
 		var c = _have(k)
 		if c != null and c.has("building") and c["building"].has("ground_task"):

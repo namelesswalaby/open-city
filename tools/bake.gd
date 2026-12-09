@@ -105,6 +105,7 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
+	city.stream["keep_mb"] = 0.0         # (item 381: these checks take squares down to build them again from their files; kept in memory, they would come back without either)
 	if part != "":
 		await _bake_part()
 		get_tree().quit()

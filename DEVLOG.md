@@ -63489,6 +63489,59 @@ because the six other gates were not checked for it. Their nodes (`Buildings/Bar
 
 **Backlog.** Unchanged.
 
+## Iteration 543 (2026-12-09 17:57): A square taken down behind the player is kept in memory, up to 2,048 MB, and shown again at once on coming back (item 381)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby, 2026-12-09, afternoon: "I thought we learned from the ps2 era gta games that reloading
+sections over and over was a waste" (`docs/lessons/what_we_missed.md` row 10). Until now a square taken down behind the
+player was freed, so coming back built it again or read it from the kept city. Now:
+- `core/city.gd`: a square taken down still goes into the pile `_to_free`, as before. When its turn comes it is kept, not
+  freed: it is taken out of the tree, so it is not drawn, has no physics and is in no group, and goes into `_kept`. This
+  happens while the kept squares come to less than `STREAM.keep_mb` (new, 2,048 MB). Past that, the square that went
+  longest ago is freed first. When a square is wanted again, `_build_step` first looks in `_kept` (and in the pile not yet
+  emptied) and puts the square back as it was: in the tree, shown, its far stand-in hidden, nothing built or read. It
+  still sends `cell_loaded`, now with `from_memory: true`. Squares still kept when the city goes are freed with it
+  (`_exit_tree`).
+- **What one square holds** is measured as it is built: the process's memory and the card's, before and after each of
+  its pieces on the main thread (`mb_of`). Measured headless on the city, over the 227 squares round the spawn: **1.10 MB
+  a square on average, median 0.90, the most 2.88**. With no window the card counts 0, so the meshes on a real card come
+  on top of that; this is the CPU side only. As a cross-check, the process grew from 518 MB to 697 MB on the drive out
+  while 165 squares were kept, measured at 156 MB. At 2,048 MB the budget holds about 1,800 squares, more than seven
+  times the 227 in a standing view.
+- Keeping a square takes 0.05 ms (the most 0.10), and putting one back 0.12 ms (the most 0.23). Building one from
+  nothing took tens of ms.
+- `core/bake_ahead.gd`: the squares the idle bake builds far away, where nobody went, are still freed, not kept
+  (`_unload(k, false)`).
+- `--stream-<key>=<number>` now sets any `STREAM` number for a run with any tool. Before, only `tools/ahead.gd` read it.
+- New check `keepsquares` (`tools/keep_squares.gd`, `--keepsquares`, in `tools/sweep.json`). It drives the player from
+  the spawn along the cost tour's line to its hover place (-120, -1050), 1,063 m at 25 m/s, waits there until the
+  spawn's squares are taken down, then drives back the same way. It passes if none of the spawn's squares is built again,
+  at least 10 come back from memory, and the kept squares never go past the budget. Its break, `--stream-keep_mb=0`, is
+  the old way.
+- **Old checks changed.** `keptback` (item 380) now runs with `--stream-keep_mb=0`. It checks that a square coming back
+  is read from its file, which only happens once the square has been freed. `tools/bake.gd` sets the budget to 0 for the
+  same reason. `tools/arrive.gd`'s "the blocks taken down were freed" now counts squares kept as well as freed. All
+  three are as strict as before about what they check.
+The game changed, so the version is 0.543.
+
+**Verified.** `load` PASS (389 `DUMP`, exit 0). `keepsquares` PASS three times: of the 227 squares up at the spawn,
+161 came back from memory, 0 were built again, and the whole way back built 0 squares and read 0. The kept squares came
+to 202 MB at most, against 2,048. With `--break=keepsquares` (budget 0) it FAILs: "161 of the 227 squares up at the
+spawn were built again on coming back (0 put back from memory)". `keptback` PASS, `baketitle` PASS, `bakek7` PASS (it
+failed before `tools/bake.gd` set the budget to 0: the square came back from memory, not from its file).
+
+**Not verified.** `arrive` is red (5 verdicts: frames over 45 ms as squares are built round a new place). It was red
+just the same with `--stream-keep_mb=0`, the old way (6 verdicts), and it is on the sweep's red list in `STATUS.md`
+already, so this change did not cause it. Its verdict on taking squares down passes: 637 kept, 0 left. Nothing was
+measured with a window, so the card's share of a square is not known; on the PC a square holds more than 1.1 MB. Keeping
+a square out of the tree assumes nothing in a block keeps its own list of nodes that it empties as they leave the tree.
+The squares kept through a whole long drive were not watched on a guest. On the way out, 66 of the spawn's 227 squares
+were still up 1,063 m away when the wait ended. I did not find out why; it is the same with the budget at 0, so it is
+not this change.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
