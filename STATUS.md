@@ -1,4 +1,4 @@
-Written 2026-12-08 20:08 by `tools/manage.py` from `origin/main` (923eb21), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 20:09 by `tools/manage.py` from `origin/main` (888adbe), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -27,18 +27,18 @@ Written 2026-12-08 20:08 by `tools/manage.py` from `origin/main` (923eb21), the 
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · The look's small details that a port threw away · since 19:35
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 86 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 87 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Check Iteration 491 (2026-12-08 19: 51): pop-in from the ...
 - **Mac 2**: busy · in hand: An officer keeps following on foot inside a train car after ...
-- **Mac 3**: **idle 567 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 597 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 603 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 693 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 568 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 598 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 604 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 694 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 20:07)
-- **PC 2**: can't tell · its heartbeat is 86 min old
+- **PC 2**: can't tell · its heartbeat is 87 min old
 
 **Next for the Mac:** [vera] Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measu · [bea high] (alongside) An officer keeps following on foot inside a train car aft · [bea] (alongside) The manager says when a held item waits on Claudia (Claudia, 2 · [bea] On the train: a cinematic camera, and the station announcements spoken in 
 
@@ -254,20 +254,20 @@ Written 2026-12-08 20:08 by `tools/manage.py` from `origin/main` (923eb21), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 19:52", "rate": 0.058, "share": 13.11, "source": "measured from 255 readings", "spent": 16.0, "usd_today": 260.7, "week": 41.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:07)
+## Process (today since 00:00, measured to the newest commit, 20:08)
 
-- **Mac**: 413 min idle with an item it may take in the queue, of 1208 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 67 min idle with an item it may take in the queue, of 1208 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1208 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1208 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1208 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1208 min watched (longest 119 min, from 05:52)
+- **Mac**: 413 min idle with an item it may take in the queue, of 1209 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 67 min idle with an item it may take in the queue, of 1209 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1209 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1209 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1209 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1209 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 181 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (23; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1211 min unclaimed, **1208 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1211 min unclaimed, **1208 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 937 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1213 min unclaimed, **1209 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1213 min unclaimed, **1209 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 939 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
