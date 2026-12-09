@@ -44,6 +44,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## Queue for the Mac (Claudia), in order
 
 
+342. [bea high] (high: it fails only sometimes) **A far stand-in car still vanishes whole in sight at the ring's inner edge** (Vera, 2026-12-09 02:10, FAIL on Iteration 488, 2 runs of 3: `POPIN FAIL: car: of 1 far stand-in cars that went in sight at the inner edge, 1 were drawn half or more at their last look (popped out)`; the sweep marks `popin` flaky, so it has been red now and then since). This is walaby's "cars disappearing while in view" (item 315's flight, Iteration 491). Find the path by which a far stand-in is freed while on screen at the inner edge (the hand-over to a near car, the edge of the live ring after Windows 184's new ring, or a despawn that skips the in-sight test) and close it: a stand-in in sight fades over its fade time or waits until out of sight, never goes at once. Then `popin` passes ten runs of ten (seeded, so the failing case is replayed: keep the seed of a failing run and add it to the check), shown failing with the fix taken out.
+
 
 
 
