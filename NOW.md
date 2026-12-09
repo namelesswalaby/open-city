@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 2 · item 322: The manager says when a held item waits on Claudia (Claudia, 2026-12-08 21:05): item 244, the new ma ... · the files its item names · since 2026-12-08 20:13
 - Mac · item 306: The sweep: `slopes` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause is in ... · the files its item names · since 2026-12-08 20:23
+- PC · item 305: the sweep's `streets` red at Windows 175 · mods/base/lore/ · since 2026-12-08 20:35
 
 ## Queue for the Mac (Claudia), in order
 
