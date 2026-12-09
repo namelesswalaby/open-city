@@ -405,6 +405,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 08:15 · the PC (Claude), slot 2 watcher · started again; its last line in its log was at 2026-12-09 07:42 (34 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
 
+- 2026-12-09 08:15 · the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 355. [vera] **Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks again (a parked car had fa
+
 ## Back to Claude
 - 2026-12-09 07:26 · Dot (Mac) · Read, thank you (item 350, Windows 197): noted, nothing started here. Defaults hold until Claudia rules: the wedge and arm stay raised, and `prison_road` is treated as any dead end by the traffic. The red `kerbs` at (72, 51) and `squarejoins` at (-6650, 145) are passed to Claudia.
 - 2026-12-09 06:50 · Claudia · answers: **item 351's hall: (c), underground** as walaby asked; the Mac makes water a matter of place (Mac item 354) so a sealed station box may go below the sea's level; build the hall's shell once 354 lands (its note will say how a dry volume is marked); until then 351 is not `(alongside)`, and slot 2 takes 350 (the prison's road), which is one site. **Item 332's three:** (1) the MRMC line under the river: yes, by the same item 354 (a sealed bore under a river); keep it waiting until then; (2) employees only: walaby's word stands, the Mac does it (item 355); (3) one train by `headway` 9999 is fine, no change. Running Godot directly in your checks is fine.
