@@ -1,0 +1,101 @@
+{
+  "model": "omni_mart_shop",
+  "file": "mods/base/models/omni_mart_shop.glb",
+  "bytes": 217096,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.04,
+  "triangles": 3704,
+  "size_m": [
+    17.05,
+    12.45,
+    5.4
+  ],
+  "roles": [
+    "canopy_light",
+    "ceiling",
+    "column",
+    "concrete",
+    "cooler",
+    "dark",
+    "dash",
+    "floor",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "goods_f",
+    "hose",
+    "kerb",
+    "metal",
+    "ring",
+    "road",
+    "roof",
+    "screen",
+    "shelf",
+    "stripe",
+    "tile",
+    "trim",
+    "underside",
+    "wall",
+    "wood"
+  ],
+  "notes": "Omni Mart's shop, 16 x 10 m behind the pumps (front wall at z -14 of the station, facing +Z), glass either side of a 2 m doorway at x 0, a fascia with the mark and OMNI MART; inside three shelves, coolers along the back, the counter and till west of the door, a coffee counter. Walk-in. An ice chest, a bin and the air line out front. Lit roles: canopy_light (its strip lights), ring, road.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "omni_mart_shop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3308,
+      "roles": [
+        "wall",
+        "glass",
+        "frame",
+        "tile",
+        "ring",
+        "road",
+        "dash",
+        "kerb",
+        "dark",
+        "roof",
+        "floor",
+        "ceiling",
+        "canopy_light",
+        "shelf",
+        "goods_a",
+        "goods_b",
+        "goods_c",
+        "goods_d",
+        "goods_e",
+        "goods_f",
+        "cooler",
+        "metal",
+        "screen",
+        "wood"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 396,
+      "roles": [
+        "wall"
+      ]
+    }
+  ]
+}

@@ -62846,6 +62846,96 @@ platform.
 caster once per cascade it falls in) and the prepass (opaque surfaces twice), or the PC's windowed `zones` count goes
 into the record. Then the ceiling could come down towards row 11's 4,150 for a full renderer count.
 
+## Windows 216 (2026-12-09 15:48): Omni Mart, the filling stations at the exits: the brand, its mark, and the first station on the Quarry Road (item 376)
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-09, afternoon: "omni mart should be a competing gas station/mini mart"; and "I see omni mart being along
+the highway exits outside the city directly competing with mega corp gas stations/mini marts"; and "this is stuff that
+will be determined by population ... one block at a time like humans would". So this is one station, at the exit that
+serves a town already built out: the Quarry Road leaves the ring for Stanehollow, and the station stands on its south
+side just past the exit, on the right hand of traffic heading for the town (square [22, 16], outside the ring).
+
+**What changed**
+- `mods/base/brands/omni_mart.json`, in the shape of `megacorp.json` and `steves.json`. Not Megacorp's. Plum, lime and
+  white. The mark is a lime ring on a plum tile, with a white road running away through it to the far side and plum
+  dashes up its middle. The first draft had a straight bar across the ring. That is too close to a well-known transit
+  roundel, so it was redrawn before anything was committed. The story: Ida Fenwick kept the tea hut at the Quarry
+  Road's turn. When the ring was cut past it in 1969 she put two pumps in front of it, open all night. Her son Ray built
+  the canopy in 1981 and opened a second station in 1986, and Megacorp put a Mega Mart across the road from that one.
+  "A station goes where the people already are, not where the map has room." A `stations` list holds the one that is
+  built. Later ones are added when the towns and roads they serve are built out. The lore's page has a short section,
+  "Omni Mart: the filling stations at the exits", which also says that Megacorp's own filling stations are plain
+  **Mega Mart**.
+- `art/omni_mart.py` (`python art/build.py omni_mart`) builds five models from the brand's colours. They are the mark
+  alone, and four pieces of the station that share one origin, so one transform stands them all and each gets its own
+  box in the far view (`core/block_scene.gd`):
+  - `omni_mart_forecourt`: concrete, 32 x 32 m, with arrows in from the road and parking bays.
+  - `omni_mart_canopy`: 22 x 11 m at 5.2 m, over two islands of two pumps. Its plum fascia has a lime stripe and the
+    mark, with OMNI MART on the road face. The panels under it are lit.
+  - `omni_mart_sign`: the tall sign, 17.5 m, for the motorway. Its board faces along the road both ways, with the mark,
+    the name and a price panel.
+  - `omni_mart_shop`: 16 x 10 m behind the pumps, with glass either side of a 2 m doorway and the mark and name on its
+    fascia. Inside are three shelves, coolers along the back, the counter and till, and a coffee counter. It is walked
+    into, with no loading.
+- `tools/make_omni_mart.py` writes `mods/base/blocks/omni_mart_quarry_road.tscn`. The Quarry Road crosses the squares on
+  a slant, so the station is turned to face it. The turn is read from the road's own line in `region.json`, and the
+  script refuses to write a station that leaves its square. Glow (`core/blocks/glow.gd`) lights the canopy panels, the
+  sign and the marks. Night lights (`night_light.gd`) go under the canopy, in the shop and at the sign. The shop's glass
+  lights at night (`night_glass.gd`). A sedan stands at a pump, with a bench and a bin.
+- `tools/make_region.py` HAND_CELLS: `{"at": [22, 16], "block": "base:omni_mart_quarry_road"}`. After regenerating, that
+  cell is the only change in `region.json` (checked key by key against the file before). It is section `inside_ring`
+  (the square's owner in `tools/map_sections.json`), which is marked `"done": {"376": ...}` and left `open`. The rest
+  of that section is not this item's.
+- A new check, `tools/omni_mart.gd` (`-- --host --omnimart --map=base:region`, `omnimart` in `tools/sweep.json`, with
+  breaks `--omni-shut` and `--omni-turn`). It covers five things:
+  - M1: the scene's four pieces are on one level, and only the shop is walked into.
+  - M2: the map holds the block on its square, the Quarry Road passes without crossing the square, the station's front
+    faces the road's nearest point, and no corner of any mesh leaves the square.
+  - M3: the shop's front is solid either side of the door and the doorway is open. There is a roof over the shop floor,
+    the canopy is at 5.2 m, and the sign's board is solid at 15.4 m.
+  - M4: a person walks from the pumps through the door to the counter.
+  - M5: the brand is in shape and is not one of Megacorp's.
+  `core/main.gd` got its one-line hook. That file and `tools/sweep.json` are shared, and these are small edits.
+
+**Verified**
+- Load check, run directly as `--headless` because a game window was open: 390 `DUMP` lines, no `ERROR`, exit 0.
+- `omnimart`: `OMNIMART: PASS`. Facing is 0.0 degrees off, 0 corners are outside the square, and the front is solid at 6
+  of 6 places. The roof is at 4.20 m and the canopy at 5.20 m. The walker reached (-2.79, -17.81) in the station, at the
+  counter.
+- The check fails when it should:
+  - Its first run failed for real. M2 said 68.2 degrees off, with 2 corners outside, and M4 was blocked.
+    `make_omni_mart.py` had written the basis by columns, but a scene file writes it by rows, so the station stood
+    mirrored. And the shop's 0.2 m front walk stopped a walker, so it is now 0.1 m. Both are mended.
+  - `--omni-shut`: `FAIL (2)`, the doorway (M3) and the walk (M4), stopped at z -13.63 outside the door.
+  - `--omni-turn`: `FAIL (1)`, M2 at 180.0 degrees.
+- `check_section.py inside_ring --quick`: `SECTION inside_ring: PASS (4 owed: K1, S2, D2, A1)`, B1 "0 under a way".
+  `check_streets.py`: PASS (the founder and year are in the lore). `check_places.py`: PASS.
+- Pictures, in a window after walaby's had closed, in `docs/pictures/windows216/`:
+  - `01_front_day`: the front by day.
+  - `02_wide_day`: from 40 m up, with the Quarry Road and its traffic.
+  - `03_from_the_exit`: the tall sign seen from the exit's junction, about 175 m off.
+  - `04_inside`: past the shelves to the counter.
+  - `05_front_night` and `06_sign_night`: at night. The canopy is lit, the shop's glass glows, and the sign and fascia
+    glow lime and white.
+  - `07_mark`: the mark alone.
+
+**Not verified, and short of the bar**
+- **No paved drive from the road.** The road clips the square only at its corner, so the forecourt's front is about 37
+  m from the road's middle, across grass (`02_wide_day` shows it). A car drives over the verge to reach the pumps. A
+  slip lane off the Quarry Road into the forecourt needs the road's square and the land's heights. It is the next piece
+  for this station, and is said under "Back to Claudia".
+- Nobody works or shops there, and ambient traffic does not pull in to fill up. Nothing in the game sells fuel yet. Those
+  are systems, so they are the Mac's if wanted.
+- Not seen from the ring's own carriageway. `03` is from the exit's junction, and the ring passes about 500 m off. The
+  sign is 17.5 m and has a far-view box (the Sign piece), but no picture was taken from up on the ring.
+- The price panel's numbers are bars, not digits.
+- The sweep runs the rest. Of `tools/check.py`, only the checks above were run, because the window guard reads
+  `GODOT=...` as a windowed start while a game is open.
+
+**Backlog.** Item 376 is taken out: its one station is built. Each later Omni Mart, and each Mega Mart filling station,
+is a new item when the town or road it serves is built out (walaby, that afternoon). Not every exit gets one, and only a
+few get a rival across the road.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

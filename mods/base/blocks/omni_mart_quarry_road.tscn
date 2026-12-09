@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/night_light.gd" id="night_light"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_forecourt.glb" id="forecourt"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_canopy.glb" id="canopy"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_sign.glb" id="sign"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_shop.glb" id="shop"]
+
+[node name="omni_mart_quarry_road" type="Node3D"]
+script = ExtResource("block")
+title = "Omni Mart, the Quarry Road"
+ground_color = Color(0.37, 0.43, 0.28, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "The first Omni Mart filling station (1969), on the Quarry Road's south side just past its exit off the ring, the way to Stanehollow: the forecourt, the canopy over two islands of pumps, the tall sign for the motorway, the shop behind the pumps, walked into (DEVLOG, the PC's item 376; mods/base/brands/omni_mart.json). Turned to face the road, 89 m from the square's middle; its front 52 m of it. Written by tools/make_omni_mart.py: do not edit by hand."
+
+[node name="Station" type="Node3D" parent="."]
+transform = Transform3D(-0.82812, 0, 0.56056, 0, 1, 0, -0.56056, 0, -0.82812, 29.098, 0, -35.851)
+
+[node name="Forecourt" type="Node3D" parent="Station"]
+script = ExtResource("glow")
+roles = {"canopy_light": Color(1, 0.98, 0.92, 1), "ring": Color(0.61, 0.81, 0.24, 1), "road": Color(0.95, 0.94, 0.9, 1)}
+power = 2.0
+metadata/pad = "omni"
+metadata/height = 0.15
+
+[node name="Model" parent="Station/Forecourt" instance=ExtResource("forecourt")]
+
+[node name="Canopy" type="Node3D" parent="Station"]
+script = ExtResource("glow")
+roles = {"canopy_light": Color(1, 0.98, 0.92, 1), "ring": Color(0.61, 0.81, 0.24, 1), "road": Color(0.95, 0.94, 0.9, 1)}
+power = 2.0
+metadata/pad = "omni"
+metadata/height = 6.20
+
+[node name="Model" parent="Station/Canopy" instance=ExtResource("canopy")]
+
+[node name="Sign" type="Node3D" parent="Station"]
+script = ExtResource("glow")
+roles = {"canopy_light": Color(1, 0.98, 0.92, 1), "ring": Color(0.61, 0.81, 0.24, 1), "road": Color(0.95, 0.94, 0.9, 1)}
+power = 2.0
+metadata/pad = "omni"
+metadata/height = 17.50
+
+[node name="Model" parent="Station/Sign" instance=ExtResource("sign")]
+
+[node name="Shop" type="Node3D" parent="Station"]
+script = ExtResource("glow")
+roles = {"canopy_light": Color(1, 0.98, 0.92, 1), "ring": Color(0.61, 0.81, 0.24, 1), "road": Color(0.95, 0.94, 0.9, 1)}
+power = 2.0
+metadata/pad = "omni"
+metadata/walk_in = true
+metadata/height = 4.90
+
+[node name="Model" parent="Station/Shop" instance=ExtResource("shop")]
+
+[node name="NightGlass" type="Node3D" parent="Station/Shop"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 1.0
+by_world = true
+
+[node name="NightLights" type="Node3D" parent="Station"]
+script = ExtResource("night_light")
+
+[node name="Canopy1" type="OmniLight3D" parent="Station/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.50, 4.90, 0.00)
+light_color = Color(0.95, 0.97, 1, 1)
+light_energy = 2.2
+omni_range = 11.0
+distance_fade_enabled = true
+distance_fade_begin = 250.0
+
+[node name="Canopy2" type="OmniLight3D" parent="Station/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.50, 4.90, 0.00)
+light_color = Color(0.95, 0.97, 1, 1)
+light_energy = 2.2
+omni_range = 11.0
+distance_fade_enabled = true
+distance_fade_begin = 250.0
+
+[node name="Canopy3" type="OmniLight3D" parent="Station/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.50, 4.90, 0.00)
+light_color = Color(0.95, 0.97, 1, 1)
+light_energy = 2.2
+omni_range = 11.0
+distance_fade_enabled = true
+distance_fade_begin = 250.0
+
+[node name="Canopy4" type="OmniLight3D" parent="Station/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.50, 4.90, 0.00)
+light_color = Color(0.95, 0.97, 1, 1)
+light_energy = 2.2
+omni_range = 11.0
+distance_fade_enabled = true
+distance_fade_begin = 250.0
+
+[node name="Shop1" type="OmniLight3D" parent="Station/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.50, 3.60, -19.00)
+light_color = Color(0.95, 0.97, 1, 1)
+light_energy = 1.4
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 250.0
+
+[node name="Shop2" type="OmniLight3D" parent="Station/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.50, 3.60, -19.00)
+light_color = Color(0.95, 0.97, 1, 1)
+light_energy = 1.4
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 250.0
+
+[node name="SignEast" type="OmniLight3D" parent="Station/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.00, 15.40, 5.00)
+light_color = Color(0.7, 1, 0.45, 1)
+light_energy = 1.2
+omni_range = 7.0
+distance_fade_enabled = true
+distance_fade_begin = 250.0
+
+[node name="SignWest" type="OmniLight3D" parent="Station/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.00, 15.40, 5.00)
+light_color = Color(0.7, 1, 0.45, 1)
+light_energy = 1.2
+omni_range = 7.0
+distance_fade_enabled = true
+distance_fade_begin = 250.0
+
+[node name="Things" type="Node3D" parent="Station"]
+
+[node name="Car" type="Node3D" parent="Station/Things"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.50, 0.50, 2.60)
+script = ExtResource("spawn")
+thing = "base:sedan"
+
+[node name="Bench" type="Node3D" parent="Station/Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.00, 0.50, -12.40)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Bin" type="Node3D" parent="Station/Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.40, 0.50, 0.00)
+script = ExtResource("spawn")
+thing = "base:trash_can"

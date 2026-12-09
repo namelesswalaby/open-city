@@ -1,0 +1,85 @@
+{
+  "model": "omni_mart_sign",
+  "file": "mods/base/models/omni_mart_sign.glb",
+  "bytes": 189716,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.02,
+  "triangles": 3344,
+  "size_m": [
+    1.4,
+    4.6,
+    17.7
+  ],
+  "roles": [
+    "canopy_light",
+    "ceiling",
+    "column",
+    "concrete",
+    "cooler",
+    "dark",
+    "dash",
+    "floor",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "goods_f",
+    "hose",
+    "kerb",
+    "metal",
+    "ring",
+    "road",
+    "roof",
+    "screen",
+    "shelf",
+    "stripe",
+    "tile",
+    "trim",
+    "underside",
+    "wall",
+    "wood"
+  ],
+  "notes": "Omni Mart's tall sign at x -12, z +5 of the station: two posts to 17.5 m, a plum board facing along x both ways with the mark and OMNI MART, a price panel under it. Lit roles: ring, road.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "omni_mart_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3284,
+      "roles": [
+        "concrete",
+        "trim",
+        "tile",
+        "ring",
+        "road",
+        "dash",
+        "dark",
+        "stripe"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

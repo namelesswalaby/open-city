@@ -1,0 +1,79 @@
+{
+  "model": "omni_mart_forecourt",
+  "file": "mods/base/models/omni_mart_forecourt.glb",
+  "bytes": 11868,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.01,
+  "triangles": 180,
+  "size_m": [
+    32.0,
+    32.0,
+    0.07
+  ],
+  "roles": [
+    "canopy_light",
+    "ceiling",
+    "column",
+    "concrete",
+    "cooler",
+    "dark",
+    "dash",
+    "floor",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "goods_f",
+    "hose",
+    "kerb",
+    "metal",
+    "ring",
+    "road",
+    "roof",
+    "screen",
+    "shelf",
+    "stripe",
+    "tile",
+    "trim",
+    "underside",
+    "wall",
+    "wood"
+  ],
+  "notes": "Omni Mart's forecourt: concrete, 32 x 32 m, z -26 to +6 round the canopy's middle, painted arrows in from the road (+Z) and parking bays before the shop. Solid.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "omni_mart_forecourt",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "concrete",
+        "kerb"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

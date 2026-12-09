@@ -1,0 +1,30 @@
+{
+  "_about": "A brand of the roads': Omni Mart, filling stations with a small shop, at the motorway exits outside the city (walaby, 2026-12-09, afternoon: 'omni mart should be a competing gas station/mini mart'; and 'I see omni mart being along the highway exits outside the city directly competing with mega corp gas stations/mini marts'). Not Megacorp's: it competes with Megacorp's own filling stations, plain 'Mega Mart', which stand in and near the city. The colours are read by art/omni_mart.py, which draws the mark (a lime ring on a plum tile, a white road with plum dashes running away from the reader through it to the far side) and the station. The first station is at the Quarry Road's exit off the ring, the way to Stanehollow (base:omni_mart_quarry_road, the PC's item 376); the others come as the towns and roads they would serve are built out (walaby, that afternoon: 'this is stuff that will be determined by population'; 'they dont have to exist at every exit and they dont have to compete at every exit'), and are added to 'stations' then. A mod renames the brand or the company here, or recolours it and runs art/omni_mart.py.",
+  "name": "Omni Mart",
+  "mark": "a lime ring on a plum tile, a white road running away through it",
+  "colors": {
+    "tile": "#4a2350",
+    "ring": "#9ccf3c",
+    "road": "#f3f1ea",
+    "dash": "#4a2350",
+    "trim": "#2c1530"
+  },
+  "founded": 1969,
+  "founder": "Ida Fenwick",
+  "story": "Ida Fenwick kept the tea hut at the Quarry Road's turn, where the lorries from Stanehollow stopped for the long pull into town. When the ring was cut past it in 1969 and the turn became an exit, the lorries stopped stopping, and she put two pumps in front of the hut and a sign up on a scaffold pole: OMNI MART, because it was going to sell everything a driver forgot. It sold petrol, tea, maps, fan belts and sandwiches, open all night, which nobody else on the ring was. Her son Ray built the canopy in 1981 and opened a second station at another exit in 1986; Megacorp opened a Mega Mart across from that one within the year, and Ray has been undercutting it by a penny a litre ever since. The ring road ones are still the Fenwicks', and there are not many of them: Ray says a station goes where the people already are, not where the map has room. The whole story is in mods/base/lore/city.md, 'Omni Mart'.",
+  "companies": [
+    {
+      "id": "omni_mart",
+      "name": "Omni Mart",
+      "what": "the filling station: pumps under a lit canopy, a tall sign for the motorway, a small shop open all night",
+      "since": 1969,
+      "blocks": [
+        "base:omni_mart_quarry_road"
+      ]
+    }
+  ],
+  "_stations": "Where they stand. Each one waits for a town or a road with the people to keep it, so only the first is on the map (walaby, that afternoon: 'one block at a time like humans would').",
+  "stations": [
+    {"exit": "the Quarry Road off the ring, the way to Stanehollow", "block": "base:omni_mart_quarry_road", "since": 1969, "built": true}
+  ]
+}

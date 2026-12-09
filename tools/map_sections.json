@@ -76,7 +76,7 @@
        {"name": "axis", "from": [-1400, 1.7, -450], "at": [-2000, 2.2, -450], "ground": true}]},
     {"name": "inside_ring", "title": "The land inside the ring between the districts", "kind": "country",
      "about": "What the ring holds that no district does: the motorways' margins, the river's banks and levees, the canal, the south ditch station's surrounds, College Hill's station.",
-     "squares": [[-26, -34, 25, 16]], "state": "open", "done": {},
+     "squares": [[-26, -34, 25, 16]], "state": "open", "done": {"376": "0.535"},
      "views": [
        {"name": "air_river", "from": [-900, 300, 300], "at": [-1000, 5, -300]},
        {"name": "air_east", "from": [1200, 300, 600], "at": [1200, 8, 100]}]},

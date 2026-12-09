@@ -1,0 +1,90 @@
+{
+  "model": "omni_mart_canopy",
+  "file": "mods/base/models/omni_mart_canopy.glb",
+  "bytes": 185924,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 3240,
+  "size_m": [
+    22.35,
+    11.244,
+    6.15
+  ],
+  "roles": [
+    "canopy_light",
+    "ceiling",
+    "column",
+    "concrete",
+    "cooler",
+    "dark",
+    "dash",
+    "floor",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "goods_f",
+    "hose",
+    "kerb",
+    "metal",
+    "ring",
+    "road",
+    "roof",
+    "screen",
+    "shelf",
+    "stripe",
+    "tile",
+    "trim",
+    "underside",
+    "wall",
+    "wood"
+  ],
+  "notes": "Omni Mart's canopy, 22 x 11 m at 5.2 m on two columns, over two islands of two pumps each; its plum fascia with a lime stripe, the mark on its ends, the mark and OMNI MART on its road face (+Z). Lit roles: canopy_light, ring, road (core/blocks/glow.gd).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "omni_mart_canopy",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3036,
+      "roles": [
+        "kerb",
+        "stripe",
+        "column",
+        "tile",
+        "ring",
+        "screen",
+        "road",
+        "dark",
+        "hose",
+        "underside",
+        "roof",
+        "canopy_light",
+        "dash"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "kerb"
+      ]
+    }
+  ]
+}

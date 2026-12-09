@@ -1,0 +1,81 @@
+{
+  "model": "omni_mart_mark",
+  "file": "mods/base/models/omni_mart_mark.glb",
+  "bytes": 28232,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.12,
+  "triangles": 488,
+  "size_m": [
+    1.0,
+    0.147,
+    1.0
+  ],
+  "roles": [
+    "canopy_light",
+    "ceiling",
+    "column",
+    "concrete",
+    "cooler",
+    "dark",
+    "dash",
+    "floor",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "goods_f",
+    "hose",
+    "kerb",
+    "metal",
+    "ring",
+    "road",
+    "roof",
+    "screen",
+    "shelf",
+    "stripe",
+    "tile",
+    "trim",
+    "underside",
+    "wall",
+    "wood"
+  ],
+  "notes": "Omni Mart's mark alone, 1 m tall: a plum tile, a lime ring, a white road running away through it, facing south (+Z), its middle 0.5 m up. Colours from mods/base/brands/omni_mart.json.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "omni_mart_mark",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 412,
+      "roles": [
+        "tile",
+        "ring",
+        "road",
+        "dash"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 76,
+      "roles": [
+        "tile"
+      ]
+    }
+  ]
+}
