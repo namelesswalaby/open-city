@@ -7,7 +7,7 @@ README.md and CONTRIBUTING.md tell a new person to do, timing each step:
 
     C1 clone        git clone, as a tester does (from this repository's folder by default)
     C2 import       godot --headless --path . --import   (what opening the editor once does)
-    C3 load check   godot --headless --path . -- --host --dump=8   (389 DUMP lines, no ERROR, exit 0)
+    C3 load check   godot --headless --path . -- --host --dump=8   (390 DUMP lines, no ERROR, exit 0)
     C4 host+guest   a host and a guest on one machine (the --comeback pair, under a minute)
     C5 first start  the game's own map with the title's bake, user:// empty: seconds to in game
     C6 second start the same again, user:// now warm
@@ -129,8 +129,8 @@ def main() -> int:
     code, secs, text = run([g, "--headless", "--path", clone, "--", "--host", "--dump=8", "--port=" + port], clone, env, os.path.join(logs, "load.log"), 600)
     times["load check"] = secs
     dumps, errs = sum(1 for l in text.splitlines() if l.startswith("DUMP")), errors(text)
-    say("C3 load check", code == 0 and dumps == 389 and not errs,
-        "exit %s, %.0f s, %d DUMP lines (389 wanted), %d ERROR lines%s" % (code, secs, dumps, len(errs), (": " + errs[0][:160]) if errs else ""))
+    say("C3 load check", code == 0 and dumps == 390 and not errs,
+        "exit %s, %.0f s, %d DUMP lines (390 wanted), %d ERROR lines%s" % (code, secs, dumps, len(errs), (": " + errs[0][:160]) if errs else ""))
 
     # C4: a host and a guest (README: "Host a game", a second copy "Join a game").
     hl, gl = os.path.join(logs, "host.log"), os.path.join(logs, "guest.log")

@@ -2,8 +2,8 @@
   "_about": "The sweep's checks (tools/sweep.py; CONTRIBUTING.md, 'Checking a change'). Each is run headless on every new build. A check: 'args' after Godot's `--`, or 'cmd' for a script (run in the build's checkout; {godot} and {port} are filled in); 'pass' a pattern a line must match; 'count' how many lines must match it (default 1); 'fail' a pattern no line may match; 'exit0' the run must end with code 0; 'secs' its time limit; 'weight' the cores it takes; 'lane' whose machine mends it (CLAUDE.md, 'Two machines'); 'guest' the args of a second copy that joins it; 'break' the faults that must each turn it red: each entry a switch, or a list of switches made together, after `--` for a Godot check and after the command for a script (sweep.py --break=<name> puts them all on at once; tools/sweep_audit.py runs each alone and says which no longer bite, Iteration 293); 'break_env' a variable that must turn a script red (a selftest's OC_X_BREAK); 'alone' runs it at the end, one at a time with nothing of the sweep beside it, for a check that judges time (a frame cost, a fire within 6 s; Iteration 176's busy sweeps turned these red on good builds); 'off' leaves it out with why. 'godot' Godot's own switches, before `--`: [\"--fixed-fps\", \"60\"] runs a check that counts physics frames, not the clock, as fast as the machine can (Iteration 232: roll 619 s to 104, the same verdicts); never on an 'alone' check, nor one that waits on the clock (tools/bodies.gd). Ports are given by the sweep: never put --port in 'args'. A check that needs a window is never listed: the sweep must not put one on walaby's screen.",
   "defaults": {"secs": 300, "weight": 1, "lane": "Mac"},
   "checks": [
-    {"name": "load", "args": ["--host", "--dump=8"], "pass": "^DUMP", "count": 389, "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
-    {"name": "load_solo", "args": ["--host", "--dump=8", "--solo"], "pass": "^DUMP", "count": 389, "fail": "Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
+    {"name": "load", "args": ["--host", "--dump=8"], "pass": "^DUMP", "count": 390, "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
+    {"name": "load_solo", "args": ["--host", "--dump=8", "--solo"], "pass": "^DUMP", "count": 390, "fail": "Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
     {"name": "solo", "args": ["--title=solo"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120},
     {"name": "twocopy", "cmd": ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Godot", "{godot}", "-Port", "{port}"], "pass": "^RESULT: PASS", "secs": 420, "weight": 2, "alone": true},
 
@@ -157,6 +157,12 @@
     {"name": "alive_idlecam", "args": ["--host", "--alive=idlecam"], "pass": "^ALIVE IDLECAM: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=idle"]},
     {"name": "alive_mask", "args": ["--host", "--alive=mask"], "pass": "^ALIVE MASK: PASS", "fail": "SCRIPT ERROR", "secs": 120, "break": ["--alive-break=mask"]},
     {"name": "alive_temper", "args": ["--host", "--alive=temper"], "pass": "^ALIVE TEMPER: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=meek"]},
+    {"name": "chases_car", "args": ["--host", "--chases=car"], "pass": "^CHASES CAR: PASS", "fail": "CHASES CAR: FAIL|Parse Error|SCRIPT ERROR", "secs": 120, "break": ["--chases-break=still"]},
+    {"name": "chases_runner", "args": ["--host", "--chases=runner"], "pass": "^CHASES RUNNER: PASS", "fail": "CHASES RUNNER: FAIL|Parse Error|SCRIPT ERROR", "secs": 120, "break": ["--chases-break=still"]},
+    {"name": "gates_words", "args": ["--host", "--gates=words"], "pass": "^GATES WORDS: PASS", "fail": "GATES WORDS: FAIL|Parse Error|SCRIPT ERROR", "secs": 120, "break": ["--gates-break=mute"]},
+    {"name": "gates_map", "args": ["--host", "--gates=map", "--map=base:region"], "pass": "^GATES MAP: PASS", "fail": "GATES MAP: FAIL|Parse Error|SCRIPT ERROR", "secs": 150},
+    {"name": "gates_py", "cmd": ["python3", "tools/check_gates.py"], "pass": "^GATES_PY: PASS", "secs": 30, "break": ["--break"]},
+    {"name": "places","cmd": ["python3", "tools/check_places.py"], "pass": "^PLACES: PASS", "secs": 30, "break": ["--break"]},
     {"name": "alive_traffic", "args": ["--host", "--alive=traffic"], "pass": "^ALIVE TRAFFIC: PASS", "fail": "SCRIPT ERROR", "secs": 120, "break": ["--alive-break=mix"]},
     {"name": "sound_rates", "cmd": ["python3", "tools/sound_rates.py"], "pass": "^SOUND_RATES: PASS", "secs": 120, "break": ["--break=low", "--break=cliff"]},
     {"name": "wreck", "args": ["--host", "--wreck"], "pass": "^WRECK: PASS", "secs": 240, "break": ["--wreck-blind"]},

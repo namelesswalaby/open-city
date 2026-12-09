@@ -253,6 +253,20 @@ func line_for(body: Node, peer: int) -> Dictionary:
 		Hooks.emit("person_talked", {"entity": body, "peer": peer, "line": "", "declined": true})
 		return answer
 	var hour := float(Rules.get_value("base:time_of_day", 13.0))
+	# Item 303: somebody at a gate the map closes says why, and what would change it (mods/base/scripts/gates.gd).
+	if body.has_meta("gate"):
+		var gates: Node = Hooks.get_node_or_null("base_gates")
+		var gate := str(body.get_meta("gate"))
+		var words: String = gates.words_for(gate, hour) if gates != null else ""
+		if words != "":
+			var title: String = gates.title_for(gate, str(d.get("first", "")), str(d.get("last", "")))
+			if title != "":
+				answer["name"] = title
+			answer["text"] = words
+			answer["line"] = "gate:" + gate
+			stats["said"] += 1
+			Hooks.emit("person_talked", {"entity": body, "peer": peer, "line": answer["line"], "declined": false})
+			return answer
 	var weather := str(Weather.now().get("state", "clear"))
 	var lately := _lately(who)
 	var picks: Array = []

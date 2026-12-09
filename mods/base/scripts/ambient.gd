@@ -1025,6 +1025,8 @@ func _drive(main: Node, delta: float) -> void:
 		var kind: String = city.line_at(c["a"], c["b"])
 		if kind != "light" and (c["back"] > 0.0 or c["dodge"] > 0.0):
 			kind = ""                 # going round something, a car forgets its place at a line (but never a red light)
+		if c.get("flee", false):
+			kind = ""                 # fleeing a police car (mods/base/scripts/chases.gd, item 303): it runs every line and light
 		# A traffic light: stop at the line on red. On amber, stop if there is room to;
 		# a car too near to stop carries on. On green it is as if there were no line, and
 		# a car going straight on keeps its speed.

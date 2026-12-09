@@ -7,7 +7,7 @@ times; the logs stay on disk and only the verdicts come back).
   tools/check.sh list                 every name it knows, one line each
   tools/check.sh selftest             ends CHECKSH: PASS or CHECKSH: FAIL; OC_CHECK_BREAK=1 shows it fails
 
-The names are tools/sweep.json's ('load' is the load check: 389 DUMP lines, no ERROR or Parse Error, exit 0).
+The names are tools/sweep.json's ('load' is the load check: 390 DUMP lines, no ERROR or Parse Error, exit 0).
 Each check runs as the sweep runs it (tools/sweep.py's command() and judge(): its args, its Godot switches, its
 guest, its time limit 'secs', its pass/fail patterns), in this checkout, on this slot's port: OC_SLOT, else the
 N of a checkout named .test/wt_<machine>N, else 1, and the port 24601+10*(N-1) (CLAUDE.md, "The team"); with

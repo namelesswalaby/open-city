@@ -1,0 +1,22 @@
+{
+  "_about": "Item 303: now and then the police chase somebody else, a car among the traffic or a person on foot, near a player (mods/base/scripts/chases.gd). Merged into the police's settings like response.json; only the 'chases' record is read by the chases. Keys: on (false: never); every [from, to] seconds between one chase's chance and the next; first_after seconds into a game before the first; most chases at once; near [from, to] metres from the nearest player the quarry must be; runner_share of chases that are of somebody on foot; flee_speed times its own pace a fleeing car drives (and it runs every light); behind metres back the police car comes in; lasts [from, to] seconds before it ends; arrest_share of ends that are an arrest (the rest get away); gives_up metres apart at which the police lose them; stays seconds a finished chase's car stands before it is taken away, once no player is within 60 m; gone metres from every player at which it is taken away at once; vehicle and npc what is sent; car_speed and foot_speed m/s the police car drives after a car and after a runner.",
+  "chases": {
+    "on": true,
+    "every": [120, 300],
+    "first_after": 60,
+    "most": 1,
+    "near": [60, 150],
+    "runner_share": 0.35,
+    "flee_speed": 1.6,
+    "behind": 26,
+    "lasts": [25, 55],
+    "arrest_share": 0.55,
+    "gives_up": 160,
+    "stays": 25,
+    "gone": 180,
+    "vehicle": "base:police_car",
+    "npc": "base:officer",
+    "car_speed": 24,
+    "foot_speed": 9
+  }
+}

@@ -894,6 +894,16 @@ func _ready() -> void:
 			var lessons_tool: Node = load("res://tools/port_lessons.gd").new()
 			add_child(lessons_tool)
 			lessons_tool.run(self)
+		elif arg.begins_with("--gates="):      # check: a gate tells you why: the guards' words, and a guard at the works' gate on the map (tools/gates.gd; item 303), then quit
+			Net.no_capture = true
+			var gates_tool: Node = load("res://tools/gates.gd").new()
+			add_child(gates_tool)
+			gates_tool.run(self)
+		elif arg.begins_with("--chases="):      # check: the police chase other people too, a car or a runner (tools/chases.gd; item 303), then quit
+			Net.no_capture = true
+			var chases_tool: Node = load("res://tools/chases.gd").new()
+			add_child(chases_tool)
+			chases_tool.run(self)
 		elif arg.begins_with("--alive=") and not arg.begins_with("--alive-break"):      # check: small things that make the city feel alive, one part a run: wanted, siren, searchlight, idlecam, mask, traffic (tools/alive.gd; item 298), then quit
 			Net.no_capture = true
 			var alive_tool: Node = load("res://tools/alive.gd").new()

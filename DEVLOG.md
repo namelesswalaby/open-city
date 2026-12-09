@@ -61725,6 +61725,115 @@ passes": one first, checked and pictured, then the rest a piece at a time, each 
 queue to be built from Part 4's steps (steps 1 and 2 wait for nothing; steps 3 to 6 wait for the Mac's record). By
 walaby's rule of today each step is an item's worth: 347 is Claudia's to split before it is queued.
 
+## Iteration 527 (2026-12-09 12:45): A gate tells you why, the police chase other people too, and every place named exists (item 303)
+
+*Written by Claudia, on the Mac.*
+
+walaby sent the words of a video on what an older game cut from its city, the lessons only. Item 303 took three
+of them, and each now has checks that fail.
+
+**What changed**
+
+- **(1) A gate tells you why.** `mods/base/gates/gates.json` is new, with a README. It lists the seven gates on the
+  map that close a place: Wendwater Laboratories' main gate and lorry gate, the robot works' (MRMC) main gate and
+  lorry gate, Wyrlstone State Prison's gatehouse, Stanehollow pit's gateway, and the police station's yard. Each
+  names its block, the node in that block the guard stands by, the guard's kind and title, `why` (why it is closed)
+  and `changes` (what would let you through: a pass, a job, a booking, an hour). It can also give `hours` with
+  `in_hours`, words said in place of both while the place is open. At the prison, visiting is two till four, and
+  then: "Weapons stay with me at the gate: you get every one back on your way out." So a place that takes your guns
+  says so first. `mods/base/scripts/gates.gd` (new, on the host) stands each gate's guard on the first clear spot
+  round its node while the block is built, and takes the guard away with the block. A guard is put on with
+  `spawn_entity`, so every guest sees them. `mods/base/scripts/talk.gd` gives a guard (meta `gate`) the gate's words
+  in place of a line from `talk.json`, under the gate's title ("Gatekeeper Okafor"). The host picks the words, as it
+  picks every line, so a guest is told the same. The Megacorp staff line's guards already said why and what changes
+  it ("employees only. Show a pass or leave", item 355). The new check holds them to it.
+- **(2) The police chase other people.** `mods/base/scripts/chases.gd` (new; an ordinary script mod, all on the
+  host). Now and then, 60 to 150 m from a player, a police car comes in behind somebody else, siren on. The quarry
+  is a car in the traffic or a person walking. A fleeing car drives at 1.6 times its pace and runs every light and
+  line. That is one line in `ambient.gd`: a car record's `flee` drops its line, so it neither stops at a red light
+  nor waits at a give-way. A runner runs from the police car. The police car follows the quarry's trail of
+  positions. That keeps it on the road the quarry took, the way `police.gd` follows its route. At the end, the
+  quarry is either pulled over and arrested or gets away. Arrested: an officer gets out at the driver's door, or a
+  runner is taken down and held. Got away: the police car stops and its siren goes off after 3 s. Nobody's heat
+  changes. How often, how near, the share of runners, how long a chase lasts, the share of arrests and the speeds
+  are data: the `chases` record of `mods/base/police/chases.json` (its `_about` says what each key does). Rule
+  `base:police` = 0 turns it off with the rest. The siren, the cars and the people are shared things, so a guest sees
+  the chase as the host does. Hooks: `police_chase` and `police_chase_ended` {kind, how, quarry, vehicle}.
+- **(3) Every place named exists.** `tools/check_places.py` (new) reads the radio (station lists, host scripts, the
+  stories' scripts), the police's words and crime files, people's talk, the gates' words, hints, ads and the lore
+  (its files and its page, `city.md`). It finds every place named there: a run of capitalised words ending in a
+  place word (Street, Road, Market, Bar, Diner, Prison, Works ...). It fails on any the map does not know. Known
+  means a name in the map's files, or in the lore's names (districts, towns, roads, bars, ditches, landmarks,
+  neighbourhoods and their civic places), the districts, the brands or the lines. Three kinds of name are not read
+  as places: the radio's song titles ("Ring Road", "Last Ferry"), a lore survival that is only a name (`"as":
+  "name_only"`: Lower Street, under Damhead Water since 1913), and a sentence saying a place was demolished. It
+  finds 41 places named in 2,984 pieces of text, and today every one is on the map. There is no police radio yet;
+  `mods/*/police/*.json` is read, so its words will be checked when it comes.
+- **The load check now wants 390 `DUMP` lines, not 389.** The guard at the police station's yard stands next to
+  where players spawn, so the dump counts one more entity: an officer. That is a new thing in the world, not a
+  looser check. `tools/sweep.json` (`load`, `load_solo`), `CLAUDE.md`, `CONTRIBUTING.md`, `tools/check.py` and
+  `tools/cold_start.py` say 390.
+- New checks in `tools/sweep.json`: `chases_car`, `chases_runner` (`tools/chases.gd`, `-- --host --chases=car|runner`),
+  `gates_words`, `gates_map` (`tools/gates.gd`, `--gates=words`, `--gates=map --map=base:region`), `gates_py`
+  (`tools/check_gates.py`), `places` (`tools/check_places.py`). Two lines in `core/main.gd` start the two tools.
+
+**Verified** (headless, on the Mac)
+
+- Load check: PASS, 390 `DUMP` lines, exit 0. Before the count was changed, the run printed 390. Comparing it with
+  a run from before this item: one `officer` more, the yard's guard. The other kinds differed by the traffic's
+  usual draw.
+- `chases_car` PASS. The data's timer (`every` 0.5 s, `near` 0 to 300 m) started a chase of the one traffic car
+  near the player, with the police car 26.0 m behind it and its siren on. The car fled at 1.60 of its pace. The
+  police car followed it 121 m down the runway and ended 9.6 m behind it. At the end the car was pulled over (0.3 to
+  0.4 m/s) and arrested 1.4 s later, with an officer out beside it. A second chase got away, and the siren went off.
+  `chases_runner` PASS: the person ran 26.9 m, the police car moved 41.5 m after them, and at the end they were
+  taken down and held, with an officer beside them, 1.1 s after the end was called.
+- `gates_words` PASS. Every one of the 7 guards, stood on the runway and talked to through `talk.gd`'s `line_for`,
+  said its `why` and `changes` under its title. Within their hours, the prison guard and the pit's gateman said
+  their `in_hours`. `gates_map` PASS on the region map: at Wendwater's main gate the guard was there 1.5 s after
+  the player came, standing by the barrier. `gates_py` PASS: 7 gates, 6 block scenes with a barrier or a gatehouse,
+  1 staff-only line. `places` PASS. `talk` PASS (talk.gd changed).
+- Each new check shown failing once. `--chases-break=still` (the police car never moves): `chases_car` FAIL (2),
+  `chases_runner` FAIL (2). `--gates-break=mute` (a guard says no more than anybody): `gates_words` FAIL (9).
+  `check_gates.py --break` drops a gate's `why`: FAIL (1). `check_places.py --break` reads a made-up advert for
+  "Halloway's Pawn on Gristle Street": FAIL (2). `gates_map` failed for real twice on the way, and had no break
+  of its own until then. First, the region map had to be named. Then the guard stood by the square's root, not the
+  barrier, because a block scene is taken apart into its square and its nodes stand under the root by their own
+  names. `anchor_in` now finds them by name.
+- What the change could touch, run again: `load_solo` PASS (390), `police` PASS (73 s, every verdict, every unit home at the end), `alive_temper` PASS (`ambient.gd` changed: the angry driver still comes at the player), `staffline` PASS, `talk` PASS. `hours_police` FAIL (1 of 5): "cruiser at 02:00: 1 patrol car among 5 traffic cars". It was already red in the sweep before this item (STATUS, "also red", at Iteration 521). That verdict is about patrol cars among the traffic, and no chase starts in its 27 s (`first_after` is 60 s).
+
+**Two checks made looser while they were written, and why**
+
+- `chases_car`'s "an officer beside it" allows 8 m from the car's middle, not 5. The officer is put at the driver's
+  door, 2.3 m out, and was found 5.6 m from the car's middle once the car had rolled to a stop.
+
+**Not verified**
+
+- **A guest's view was not run.** No two-copy run was made of a chase or a guard. It rests on what is shared: a
+  vehicle's `siren`, `autopilot` and place, and an entity put on with `spawn_entity`; and on talk being decided on
+  the host, which `talk`'s guest half already tests. Owed: a two-copy run with a chase forced near the guest.
+- **Not seen in a window.** How a chase looks on real streets: the fleeing car running lights through cross
+  traffic, and the police car on its trail round corners. The tests drive a straight runway. Following the trail
+  keeps the police car to the quarry's road, but a tight corner at 24 m/s may put it into a kerb. It backs out
+  after 1.5 s stuck, as `police.gd`'s units do.
+- **The gates' barriers do not open.** The guards say a pass, a lorry or a booking lets you through; nothing yet
+  lifts a barrier for a pass (the staff line's pass, item 355, works only on its line). The prison's visiting
+  hours, too, are words only. Those are jobs for the map's lane (the barriers) and a later item (what a pass opens).
+- **The yard's guard at spawn could make the load check's 390 flicker** if the police station's square were ever
+  built after the 8 s dump. In three runs it was not.
+- `mod_docs` is red on five tables that were red before this item: talk's `fresh_secs` (item 298) and four in
+  other READMEs. Left as found.
+
+**Where it falls short of the bar**
+
+The best of the PS2-era crime sandboxes had police chasing others as a scripted moment in the street, with the
+arrest played out: officers out, the suspect on the bonnet. Here, the arrest is an officer standing beside the
+car, or a runner held down, and then both are taken away once nobody is near. There are no handcuffs, no ride to
+the station, and no chase that turns into a gunfight.
+
+**Backlog:** item 303 done. Left from it: barriers that lift for a pass or a booked lorry (the PC's lane for the
+barrier, the Mac's for the pass); a two-copy run of a chase; a police radio (its words will be checked by `places`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

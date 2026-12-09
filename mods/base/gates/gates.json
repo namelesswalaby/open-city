@@ -1,0 +1,51 @@
+{
+  "_about": "Item 303, part 1 (walaby, 2026-12-08: a gate tells you why). Every place the map closes has somebody at its gate who says, when talked to (T), why it is closed and what would change that: a pass, a job, an hour. Nobody turns you back or takes your guns without a word. mods/base/scripts/gates.gd stands a guard at each gate while its block is built; mods/base/scripts/talk.gd gives them these words in place of a line from talk.json. tools/check_gates.py fails on a block with a barrier or a gatehouse that no gate here names. A gate's keys: name (shown nowhere yet, for people reading this); block (the block's id, its scene in blocks/); at (the node in the block's scene the guard stands by); guard (who: a kind in npcs/); title (what the talk box calls them; {first} and {last} their names); why (said first: why it is closed); changes (said after: what would let you through); hours [from, to] and in_hours (between those hours of the clock, in_hours is said in place of both: the place is open, and on what terms). A mod adds a gate with a file of its own of the same form; one with the same key replaces this one's.",
+  "gates": {
+    "wendwater_main": {
+      "name": "Wendwater Laboratories, main gate", "block": "base:wendwater_e1", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
+      "title": "Gatekeeper {last}",
+      "why": "Wendwater Laboratories. Megacorp staff and booked visitors only past the barrier: there's things in those labs that aren't for walking round.",
+      "changes": "Show me a Megacorp pass and it lifts. Or get taken on: the works bus brings the shifts in from the green at twenty to six, two and ten."
+    },
+    "wendwater_lorries": {
+      "name": "Wendwater Laboratories, lorry gate", "block": "base:wendwater_i1", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
+      "title": "Gatekeeper {last}",
+      "why": "Lorry gate. Deliveries only through here, and every one of them is booked a day ahead.",
+      "changes": "Bring a lorry with its note and I'll wave it in. On foot, it's the main gate up the road, and a pass."
+    },
+    "mrmc_main": {
+      "name": "Megacorp Robot Manufacturing Center, main gate", "block": "base:mrmc_j2", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
+      "title": "Gatekeeper {last}",
+      "why": "The robot works. Nobody past this barrier without a Megacorp pass: the lines don't stop for visitors, and they don't see you either.",
+      "changes": "A staff pass gets you in, any hour; the shifts change at six, two and ten. Without one, the furthest you get is this hut."
+    },
+    "mrmc_lorries": {
+      "name": "Megacorp Robot Manufacturing Center, lorry gate", "block": "base:mrmc_c1", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
+      "title": "Gatekeeper {last}",
+      "why": "Parts in, robots out. Lorries only at this gate.",
+      "changes": "Have a lorry and a booking and you're through. People go in at the main gate, with a pass."
+    },
+    "prison": {
+      "name": "Wyrlstone State Prison, gatehouse", "block": "base:prison_b3", "at": "Buildings/Gatehouse1", "guard": "base:officer",
+      "title": "Officer {last}",
+      "why": "Wyrlstone State Prison. Nobody past the gatehouse outside visiting hours.",
+      "changes": "Visiting's two till four, every afternoon. Come back then. Or get yourself convicted, and they'll find you a room with no visiting at all.",
+      "hours": [14, 16],
+      "in_hours": "Visiting's on, two till four. Weapons stay with me at the gate: you get every one back on your way out, I'll write you a ticket."
+    },
+    "quarry": {
+      "name": "Stanehollow pit, the gateway", "block": "base:quarry_gate", "at": "Road/Gates", "guard": "base:pedestrian",
+      "title": "{first}, on the gate",
+      "why": "Working pit. Blasting and haul trucks past this gate: no walkers, no sightseers, no hard hat, no way.",
+      "changes": "Drivers booked for a load go through at the weighbridge. They're done blasting by four; after that it's me and the dog till morning.",
+      "hours": [16, 6],
+      "in_hours": "Blasting's done for the day. Still no walkers past the gate, mind: there's a hundred feet of drop in there and no lights."
+    },
+    "police_yard": {
+      "name": "Police station, the yard", "block": "base:police_station", "at": "Outside/Barrier", "guard": "base:officer",
+      "title": "Officer {last}",
+      "why": "The yard's for police vehicles. Nobody else drives past the barrier.",
+      "changes": "Anything you want from us, the front desk is round the front, open all hours. Come in through the yard and it'll be in the back of one of those cars."
+    }
+  }
+}
