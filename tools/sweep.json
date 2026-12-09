@@ -307,7 +307,7 @@
     {"name": "lines", "args": ["--host", "--lines"], "pass": "^LINES: PASS", "weight": 2, "break": ["--lines-break=road", "--lines-break=land", "--lines-break=lift", "--lines-break=box", "--lines-break=hole"], "alone": true},
     {"name": "station", "args": ["--host", "--station", "--map=base:region"], "pass": "^STATION: PASS", "secs": 240, "break": ["--station-break=fit", "--station-break=oneside"]},
     {"name": "station_open", "args": ["--host", "--station-open", "--map=base:region"], "pass": "^STATION_OPEN: PASS", "secs": 300, "break": ["--station-open-break=low"]},
-    {"name": "station_lanes", "args": ["--host", "--station-lanes", "--map=base:region"], "pass": "^STATION_LANES: PASS", "secs": 180, "break": ["--station-lanes-break=road"]},
+    {"name": "station_lanes", "args": ["--host", "--station-lanes", "--map=base:region"], "pass": "^STATION_LANES: PASS", "secs": 180, "break": ["--station-lanes-break=road", "--station-lanes-break=oneside"]},
     {"name": "quarry_station", "args": ["--host", "--quarrystation", "--map=base:region"], "pass": "^QUARRY_STATION: PASS", "secs": 240, "break": ["--quarrystation-break=gone", "--quarrystation-break=fence", "--quarrystation-break=sign", "--quarrystation-break=town", "--quarrystation-break=dark"]},
     {"name": "train_apart", "args": ["--host", "--trainapart", "--map=base:region"], "pass": "^TRAIN_APART: PASS", "secs": 420, "godot": ["--fixed-fps", "60"], "break": ["--trainapart-break=round"]},
     {"name": "train_track", "args": ["--host", "--traintrack", "--map=base:region"], "pass": "^TRAIN_TRACK: PASS", "secs": 240, "break": ["--traintrack-break=cross", "--traintrack-break=track"]},

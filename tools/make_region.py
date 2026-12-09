@@ -123,7 +123,11 @@ DITCH = {
         # 6.8 m into its carriageway, a car stuck on its railings; walaby, 2026-12-07; the PC's item 71, tools/station_lanes.gd).
         # At -31 the stair, whose top is 22 m east of the station's place, lies in the works' yard east of that street,
         # between the chimney (its yard x 24.4 to 27.6, z 3.4 to 6.6) and the two parked cars (z 27.7 on).
-        {"name": "south_ditch", "title": "South Ditch", "at": (-31.0, 30.0), "block": "base:station_under"},
+        # Item 352 (walaby, 2026-12-09 07:10: "many stations in the city have stairs in the middle of the road"; 07:05: in the
+        # city "the stairs going down from the pavement ... on whichever side of the road you are on"): back to x -50, the
+        # station's middle under the north-south street, its two stairs (12 to 24.8 m from the middle, art/metro_station.py)
+        # coming up on the street's two pavements, one each side: the hall is the underpass. tools/station_lanes.gd checks both.
+        {"name": "south_ditch", "title": "South Ditch", "at": (-50.0, 30.0), "block": "base:station_under"},
         {"name": "college_hill", "title": "College Hill", "at": (1200.0, None), "block": "base:station_open"},
     ],
 }

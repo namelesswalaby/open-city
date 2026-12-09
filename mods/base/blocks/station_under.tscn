@@ -9,9 +9,9 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/station_stair.glb" id="stair_model"]
 
 [node name="station_under" type="Node3D"]
-metadata/_about = "The metro's under station (DEVLOG Iteration 228, Part 5 and P2; first stood at South Ditch, Windows 94). Stood by core/lines.gd on the line at the station's place: zero on the rail's floor in the middle of the hall, +z along the line, +x to its right. The models are art/metro_station.py's; the numbers here come from its constants (DROP, the stair, the hole): change both together. drop: the street over the rails at the mouth. stair: where the stair runs (for city.under_at: its foot y0 at z0, rising at slope to top at z1, between x0 and x1); twin: a second stair (StairLeft, and its MouthLeft) the same turned half round about the hall's middle, from the left platform (item 235: before, the left platform had no way up but over the tracks); core/lines.gd reads both. ramp and gap: the platforms' end ramps and the floor past them. The platforms' edges are 3.32 m from the middle, 6 cm from a car's side (item 235)."
+metadata/_about = "The metro's under station (DEVLOG Iteration 228, Part 5 and P2; first stood at South Ditch, Windows 94). Stood by core/lines.gd on the line at the station's place: zero on the rail's floor in the middle of the hall, +z along the line, +x to its right. The models are art/metro_station.py's; the numbers here come from its constants (DROP, the stair, the hole): change both together. drop: the street over the rails at the mouth. stair: where the stair runs (for city.under_at: its foot y0 at z0, rising at slope to top at z1, between x0 and x1); twin: a second stair (StairLeft, and its MouthLeft) the same turned half round about the hall's middle, from the left platform (item 235: before, the left platform had no way up but over the tracks); core/lines.gd reads both. ramp and gap: the platforms' end ramps and the floor past them. Item 352: the stairs start 12 m from the middle (art/metro_station.py STAIR_Z0), so with the middle under a street the two come up on its two pavements, clear of its carriageway, and the hall is a way under the road. The platforms' edges are 3.32 m from the middle, 6 cm from a car's side (item 235)."
 metadata/drop = 7.4
-metadata/stair = {"x0": 7.2, "x1": 10.2, "z0": 8.0, "z1": 20.8, "y0": 1.0, "slope": 0.5, "top": 7.4}
+metadata/stair = {"x0": 7.2, "x1": 10.2, "z0": 12.0, "z1": 24.8, "y0": 1.0, "slope": 0.5, "top": 7.4}
 metadata/twin = true
 metadata/ramp = 4.0
 metadata/gap = 2.0
@@ -35,12 +35,12 @@ script = ExtResource("hall")
 size = Vector3(20.4, 5, 80)
 
 [node name="Mouth" type="Node3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 7.4, 14.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 7.4, 18.4)
 script = ExtResource("mouth")
 size = Vector2(5.4, 15.2)
 
 [node name="MouthLeft" type="Node3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.7, 7.4, -14.4)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.7, 7.4, -18.4)
 script = ExtResource("mouth")
 size = Vector2(5.4, 15.2)
 

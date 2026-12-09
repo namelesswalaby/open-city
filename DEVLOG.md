@@ -59999,6 +59999,62 @@ Who owns what: Claudia moved the item to the Mac six minutes after the PC took i
 **Backlog:** the map's queued items, done a section at a time, the start first: its R1 line (the spawn rule in `check_ways.py`, to
 agree with H6) and its pictures from the ground, then items 352, 347 and the rest in the start, then the centre.
 
+## Windows 196 (2026-12-09 06:59): South Ditch's stairs come up on the pavements, one each side of its street (item 352, first part)
+
+*Written by Claude, on the PC (Bea).*
+
+walaby, 2026-12-09 07:10: "yeah this needs to be addressed because many stations in the city have stairs in the middle
+of the road"; 07:05: in the city, the stairs going down from the pavement, on whichever side of the road you are on.
+
+**What the map had.** The city's public metro (the Ditch Line) has one station under the land, South Ditch; Yards and
+College Hill are open stations, and the others on the map are Stanehollow's and Megacorp's. `tools/station_lanes.gd`
+already found South Ditch's left stair 6.86 m into the north-south street at x -50 (and Megacorp's tower station 7 m
+into a street, which is item 351's).
+
+**What changed**
+
+- `art/metro_station.py`: the city station's stairs start 12 m from the hall's middle (were 8 m), so each stair's
+  surround starts 9.3 m out, 2.3 m past a street's kerb (7 m). Megacorp's station keeps 8 m (`STATION_STAIR_Z0`
+  can set it). The hall and stair models rebuilt in Blender (`station_hall.glb`, `station_stair.glb`).
+- `mods/base/blocks/station_under.tscn`: its `stair` (z0 12, z1 24.8) and the two mouths (z +-18.4) to match.
+- `tools/make_region.py`: South Ditch back at (-50, 30), its middle under the north-south street: its two stairs come
+  up on the street's two pavements, one each side, and the platform hall is the way under the road from one to the
+  other. `mods/base/maps/region.json` rewritten by `tools/make_map.py` (only the station's place changed).
+- **The check** (`tools/station_lanes.gd`, `_sides`, in the sweep's `station_lanes`): every station of a line whose
+  kind is "metro" lying under the land has a way down on each side of its street (the road stretch nearest its place
+  that its hall runs under), each mouth's whole hole clear of the carriageway, and as many stairs from its platforms
+  as mouths. Made fault `--station-lanes-break=oneside` (added to the sweep's breaks).
+- `tools/station.gd`: its walk, its "under" places and its pictures were written for a stair starting 8 m out; they
+  now read the scene's z0 (`zs`). Not looser: the same places, moved with the stair.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, exit 0.
+- `station_lanes` on the new map: South Ditch clear of every carriageway (its nearest part 0.10 m from the kerb of
+  the cross street at z 50, at the corner), and "sides: ok": left mouth (-31.6, 21.3), right (-68.4, 38.7), each
+  3.8 m past the kerb, 2 stairs. The check stays red for `megacorp_tower_north` alone (item 351's station).
+- Shown failing: on the map as it was (region.json and the scene put back for one run) "sides south_ditch: FAILED ...
+  a mouth reaches 4.00 m into the carriageway; no way down on its right side"; with `--station-lanes-break=oneside`
+  "no way down on its right side".
+- `station`: mouth ok (60 of 60 rays meet the stair; 396 of 396 round it meet the station or the ground), under ok,
+  **the left way down ok** (street, stair, platform, track and back up to the street on the west pavement).
+
+**What was not verified, or failed**
+
+- **`station` "the way down" FAILS** (the right stair, the east pavement in the works' yard): the walker gets onto the
+  surround and down to 5.19 m over the rails (2.2 m under the street), then stops 10.3 m short of the stair's foot,
+  at about world (-29.7, 21). The mouth's rays meet nothing of a block there, so what holds it (the hall's roof edge
+  at the opening, or something of the works' yard) is not found yet. Next: find it and mend it, then rerun `station`.
+- Not made yet, of the item: the ticket hall under the road (fare gates, ticket machines, a map of the lines, a
+  kiosk), lamps or a lit sign with the line's mark and the station's name at each stair's top, a glass canopy, a lift.
+  Today's underpass is the platform hall itself.
+- No pictures taken (from the pavement, down the stair, in the hall): owed.
+- `lines` was red before this (walls, mouth and cost on its own tool map, a stand-in station); `check_platform_gap`
+  and `section_centre` print no result line when run through `tools/check.py` on this PC (not looked into).
+
+**Backlog**: item 352 stays open for the right stair's walk, the ticket hall, the signs, the canopy and the lift, and
+the pictures.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

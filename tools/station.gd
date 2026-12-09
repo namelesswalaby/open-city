@@ -27,6 +27,9 @@ const NAME := "south_ditch"
 
 var main: Node
 var failed: Array = []
+## Item 352: how much further from the hall's middle the stair starts than the 8 m the places below were written for
+## (the scene's stair z0 less 8; 4 since South Ditch stood under its street, its stairs on both pavements).
+var zs := 0.0
 
 
 func run(m: Node) -> void:
@@ -64,9 +67,10 @@ func run(m: Node) -> void:
 	var xf: Transform3D = s["xf"]
 	var k: Vector2i = s["k"]
 	var sr: Dictionary = s.get("stair", {})
+	zs = float(sr.get("z0", 8.0)) - 8.0
 	var drop := float(s["drop"])
-	var start: Vector3 = xf * Vector3(8.7, drop + 0.4, 26.0)
-	for c: Vector2i in [k, city.cell_of(xf * Vector3(8.7, 0, 14.4)), city.cell_of(start), city.cell_of(xf * Vector3(-8.7, 0, -14.4)), city.cell_of(xf * Vector3(-8.7, 0, -26.0)), city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40))]:
+	var start: Vector3 = xf * Vector3(8.7, drop + 0.4, 26.0 + zs)
+	for c: Vector2i in [k, city.cell_of(xf * Vector3(8.7, 0, 14.4 + zs)), city.cell_of(start), city.cell_of(xf * Vector3(-8.7, 0, -14.4 - zs)), city.cell_of(xf * Vector3(-8.7, 0, -26.0 - zs)), city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40))]:
 		if not city.is_loaded(c):
 			city._load(c)
 	var node: Node3D = null
@@ -88,7 +92,7 @@ func run(m: Node) -> void:
 	_verdict("stood", str(s.get("source", "")).begins_with("scene") and node != null and shapes >= 2 and turned and not sr.is_empty(),
 		"%s; the node %s, %d solid shapes, %s; at (%.1f, %.1f, %.1f), drop %.2f m, the land at the mouth %.2f m over the rails" % [
 		s.get("source", "?"), "there" if node != null else "NOT THERE", shapes, "turned to the line" if turned else "NOT turned to the line",
-		xf.origin.x, xf.origin.y, xf.origin.z, drop, float(lines.land.call((xf * Vector3(8.7, 0, 14.4)).x, (xf * Vector3(8.7, 0, 14.4)).z)) - xf.origin.y])
+		xf.origin.x, xf.origin.y, xf.origin.z, drop, float(lines.land.call((xf * Vector3(8.7, 0, 14.4 + zs)).x, (xf * Vector3(8.7, 0, 14.4 + zs)).z)) - xf.origin.y])
 	if failed.has("stood"):
 		_end()
 		return
@@ -161,8 +165,8 @@ func run(m: Node) -> void:
 
 	# under
 	var asks := {"the right platform": Vector3(5.5, 1.1, -10.0), "the left platform": Vector3(-6.0, 1.1, 10.0), "the track": Vector3(1.8, 0.1, 0.0),
-		"the stair halfway": Vector3(8.7, 1.0 + (14.4 - 8.0) * 0.5 + 0.1, 14.4), "the stair's top": Vector3(8.7, drop - 0.2, 20.4),
-		"the left stair halfway": Vector3(-8.7, 1.0 + (14.4 - 8.0) * 0.5 + 0.1, -14.4), "the left stair's top": Vector3(-8.7, drop - 0.2, -20.4)}
+		"the stair halfway": Vector3(8.7, 1.0 + (14.4 - 8.0) * 0.5 + 0.1, 14.4 + zs), "the stair's top": Vector3(8.7, drop - 0.2, 20.4 + zs),
+		"the left stair halfway": Vector3(-8.7, 1.0 + (14.4 - 8.0) * 0.5 + 0.1, -14.4 - zs), "the left stair's top": Vector3(-8.7, drop - 0.2, -20.4 - zs)}
 	var u_ok := 0
 	var u_said: Array = []
 	for key: String in asks:
@@ -170,10 +174,10 @@ func run(m: Node) -> void:
 		if str(u.get("station", "")) == NAME:
 			u_ok += 1
 		u_said.append("%s %s" % [key, u.get("station", "NOT under") if not u.is_empty() else "NOT under"])
-	var past: Vector3 = xf * Vector3(8.7, drop + 0.2, 31.0)
+	var past: Vector3 = xf * Vector3(8.7, drop + 0.2, 31.0 + zs)
 	var u_street: Dictionary = city.under_at(past)
 	u_said.append("the street 3 m past the surround %s" % ("not under" if u_street.is_empty() else "UNDER " + str(u_street)))
-	var past_l: Vector3 = xf * Vector3(-8.7, drop + 0.2, -31.0)
+	var past_l: Vector3 = xf * Vector3(-8.7, drop + 0.2, -31.0 - zs)
 	var u_street_l: Dictionary = city.under_at(past_l)
 	u_said.append("the street 3 m past the left surround %s" % ("not under" if u_street_l.is_empty() else "UNDER " + str(u_street_l)))
 	_verdict("under", u_ok == asks.size() and u_street.is_empty() and u_street_l.is_empty(), "; ".join(u_said))
@@ -207,10 +211,10 @@ func run(m: Node) -> void:
 func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: String) -> void:
 	var me: Node = main.local_player()
 	var lw := func(x: float, z: float) -> Vector3: return xf * Vector3(x * side, 0.0, z * side)
-	var start: Vector3 = xf * Vector3(8.7 * side, drop + 0.4, 26.0 * side)
+	var start: Vector3 = xf * Vector3(8.7 * side, drop + 0.4, (26.0 + zs) * side)
 	var legs: Array = [
-		["onto the surround", lw.call(8.7, 22.0), 10.0],
-		["down the stair", lw.call(8.7, 6.0), 25.0],
+		["onto the surround", lw.call(8.7, 22.0 + zs), 10.0],
+		["down the stair", lw.call(8.7, 6.0 + zs), 25.0],
 		["along the platform", lw.call(8.7, -30.0), 25.0],
 		["down its end", lw.call(8.7, -39.0), 10.0],
 		["onto the track", lw.call(1.8, -39.0), 10.0],
@@ -218,8 +222,8 @@ func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: Str
 		["back to the end", lw.call(1.8, -39.0), 30.0],
 		["off the track", lw.call(8.7, -39.0), 10.0],
 		["up onto the platform", lw.call(8.7, -30.0), 10.0],
-		["along it to the stair", lw.call(8.7, 7.0), 25.0],
-		["up the stair to the street", lw.call(8.7, 25.0), 25.0],
+		["along it to the stair", lw.call(8.7, 7.0 + zs), 25.0],
+		["up the stair to the street", lw.call(8.7, 25.0 + zs), 25.0],
 	]
 	var held := 0
 	while held < 30:
@@ -293,12 +297,12 @@ func _pictures(xf: Transform3D, drop: float) -> void:
 			hud.append(c)
 	var views := {
 		"above": [Vector3(0.5, drop + 60.0, 0.0), Vector3(0.0, drop, 0.0)],
-		"street": [Vector3(15.5, drop + 2.2, 31.0), Vector3(8.7, drop - 1.5, 15.0)],
-		"stair": [Vector3(8.7, drop + 1.6, 22.0), Vector3(8.7, 1.5, 6.0)],
+		"street": [Vector3(15.5, drop + 2.2, 31.0 + zs), Vector3(8.7, drop - 1.5, 15.0 + zs)],
+		"stair": [Vector3(8.7, drop + 1.6, 22.0 + zs), Vector3(8.7, 1.5, 6.0 + zs)],
 		"hall": [Vector3(-6.5, 2.7, -36.0), Vector3(2.0, 1.5, 20.0)],
 		"platform": [Vector3(6.0, 2.6, 34.0), Vector3(7.0, 1.4, -20.0)],
-		"left_street": [Vector3(-15.5, drop + 2.2, -31.0), Vector3(-8.7, drop - 1.5, -15.0)],
-		"left_stair": [Vector3(-8.7, 1.0 + 1.7, 2.0), Vector3(-8.7, 4.0, -16.0)],
+		"left_street": [Vector3(-15.5, drop + 2.2, -31.0 - zs), Vector3(-8.7, drop - 1.5, -15.0 - zs)],
+		"left_stair": [Vector3(-8.7, 1.0 + 1.7, 2.0 - zs), Vector3(-8.7, 4.0, -16.0 - zs)],
 	}
 	for key: String in views:
 		cam.global_transform = Transform3D(Basis(), xf * views[key][0]).looking_at(xf * views[key][1], Vector3.UP)

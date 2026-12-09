@@ -1,10 +1,10 @@
 {
   "model": "station_stair",
   "file": "mods/base/models/station_stair.glb",
-  "bytes": 96644,
+  "bytes": 96648,
   "blender": "5.3.1",
-  "built": "2026-12-08",
-  "build_seconds": 0.04,
+  "built": "2026-12-09",
+  "build_seconds": 0.02,
   "triangles": 1716,
   "size_m": [
     8.4,

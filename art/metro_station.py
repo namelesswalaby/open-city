@@ -40,8 +40,13 @@ END_RAMP, END_CLEAR = 4.0, 2.0
 BOX_W, BOX_C = 8.4, 4.5
 TRACK_APART, GAUGE = 3.6, 1.435
 STAIR_X0, STAIR_X1 = 7.2, 10.2          # on the back half of the +x platform
-STAIR_Z0, SLOPE = 8.0, 0.5
-STAIR_Z1 = STAIR_Z0 + (DROP - PLAT_H) / SLOPE      # 20.8
+# Item 352 (walaby, 2026-12-09: "many stations in the city have stairs in the middle of the road"): South Ditch
+# stands with its middle under the street it crosses, a stair up on each side of it; at 8 m from the middle the
+# surround reached 1.2 m into a street's carriageway (7 m half), so the city's stair starts 12 m out (its surround
+# 9.3 m out, 2.3 m clear of the kerb). Megacorp's station (art/megacorp_station.py) keeps 8 m: its own block.
+STAIR_Z0 = STATION_STAIR_Z0 if "STATION_STAIR_Z0" in globals() else (12.0 if NAME == "station" else 8.0)
+SLOPE = 0.5
+STAIR_Z1 = STAIR_Z0 + (DROP - PLAT_H) / SLOPE      # 24.8 (20.8 for Megacorp's)
 MARGIN, PAST = 1.2, 1.5                  # the hole round the stair, and the surround past the hole
 SURROUND = 0.6
 PLAT_W = HALL_W / 2 - EDGE              # 6.88: the platform's back stays at the hall's wall

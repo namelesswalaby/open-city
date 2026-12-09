@@ -12,6 +12,8 @@ extends Node
 ## road, how far into its carriageway, the part's height over the road and where (in the station's space too).
 ## Made fault: --station-lanes-break=road (each station is stood on the middle of the nearest road, turned to
 ## it: every station must FAIL).
+## Item 352: and each station of the public metro under the land has a way down on each side of its street,
+## clear of its carriageway, each a stair from the platforms (_sides; made fault --station-lanes-break=oneside).
 ## Ends with STATION_LANES: PASS or STATION_LANES: FAIL.
 
 const CLEAR_UP := 4.5        # a car's band over the road
@@ -58,6 +60,7 @@ func run(m: Node) -> void:
 		if brk:
 			_onto_road(s)
 		_station(s, lines)
+		_sides(s, lines)
 	if n == 0:
 		failed.append("no stations on the map's lines")
 	print("STATION_LANES: %d stations checked, %d road stretches on the map" % [n, segs.size()])
@@ -200,6 +203,80 @@ func _station(s: Dictionary, lines) -> void:
 		text = "IN THE ROAD: %.2f m into %s's carriageway, %.2f m over its top, at (%.1f, %.1f) (the station's x %.1f, z %.1f); %d faces, %d road stretches near" % [
 			float(worst["into"]), worst["road"], float(worst["y"]), a.x, a.z, lp.x, lp.z, faces.size() / 3, near.size()]
 	print("STATION_LANES %s (%s, at %.1f, %.1f): %s %s" % [nm, str(s.get("source", "?")), xf.origin.x, xf.origin.z, "ok." if ok else "FAILED.", text])
+
+
+## Item 352 (walaby, 2026-12-09 07:05: in the city "the stairs going down from the pavement ... on whichever side
+## of the road you are on"): a station of the public metro (a line whose kind is "metro") lying under the land has
+## a way down on each side of its street. Its street: the road stretch nearest the station's place that its hall
+## runs under (within half the hall's length of the place). Each mouth (the hole a stair comes up through) is laid
+## against that street's middle line: its side (left or right), and its whole hole clear of the carriageway (the
+## hole's corner nearest the street's middle further out than the kerb). Both sides must have one, and the station
+## as many stairs from its platforms as mouths (core/lines.gd's halls, stairs_of: each from the platform's top).
+## Made fault: --station-lanes-break=oneside leaves out the mouths at the hall's -z half (South Ditch keeps one).
+func _sides(s: Dictionary, lines) -> void:
+	var nm := str(s["name"])
+	var line: Dictionary = lines.list.get(str(s["line"]), {})
+	if not str(line.get("kind", "")).ends_with("metro"):
+		return
+	var dist := -1.0
+	for st: Dictionary in line.get("stations", []):
+		if str(st["name"]) == nm:
+			dist = float(st["dist"])
+	if dist < 0.0 or lines.lie_at(str(s["line"]), dist) != "under":
+		return
+	var xf: Transform3D = s["xf"]
+	var p0 := Vector2(xf.origin.x, xf.origin.z)
+	var hall_len := 80.0
+	for h: Dictionary in s["markers"]["hall"]:
+		hall_len = (h["size"] as Vector3).z
+	var street := {}
+	var bd := INF
+	for r: Dictionary in segs:
+		var d := _dist(r, p0)
+		if d.x < bd and d.x < hall_len * 0.5:
+			bd = d.x
+			street = r
+	if street.is_empty():
+		failed.append(nm + " (no street over its hall)")
+		print("STATION_LANES sides %s: FAILED. no road within %.0f m of its place: which street is it under?" % [nm, hall_len * 0.5])
+		return
+	var oneside := OS.get_cmdline_user_args().has("--station-lanes-break=oneside")
+	var a: Vector2 = street["a"]
+	var b: Vector2 = street["b"]
+	var sides := {-1: [], 1: []}
+	var bad: Array = []
+	var mouths := 0
+	for m: Dictionary in s["markers"]["mouth"]:
+		var at: Transform3D = m["at"]
+		if oneside and at.origin.z < 0.0:
+			continue
+		mouths += 1
+		var w: Transform3D = xf * at
+		var half: Vector2 = (m["size"] as Vector2) * 0.5
+		var c := Vector2(w.origin.x, w.origin.z)
+		var side := 1 if (b - a).cross(c - a) > 0.0 else -1
+		var least := INF          # the hole's corner nearest the street's middle line
+		for sg: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
+			var q: Vector3 = w * Vector3(half.x * sg.x, 0.0, half.y * sg.y)
+			least = minf(least, _dist(street, Vector2(q.x, q.z)).x)
+		var gap: float = least - float(street["half"])
+		if gap < 0.0:
+			bad.append("a mouth at (%.1f, %.1f) reaches %.2f m into the carriageway" % [c.x, c.y, -gap])
+		else:
+			sides[side].append("(%.1f, %.1f) %.1f m past the kerb" % [c.x, c.y, gap])
+	var stairs := 0
+	for h: Dictionary in lines.halls:
+		if str(h["station"]) == nm:
+			stairs += (h.get("stairs", []) as Array).size()
+	if sides[-1].is_empty() or sides[1].is_empty():
+		bad.append("no way down on its %s side" % ("left" if sides[-1].is_empty() and not sides[1].is_empty() else "right" if not sides[-1].is_empty() else "left or right"))
+	if stairs < mouths:
+		bad.append("%d mouths but %d stairs from the platforms" % [mouths, stairs])
+	if not bad.is_empty():
+		failed.append(nm + " (sides)")
+	print("STATION_LANES sides %s: %s under %s; left: %s; right: %s; %d stairs from the platforms%s" % [nm, "ok." if bad.is_empty() else "FAILED.",
+		street["name"], ", ".join(sides[-1]) if not sides[-1].is_empty() else "none", ", ".join(sides[1]) if not sides[1].is_empty() else "none", stairs,
+		("; " + "; ".join(bad)) if not bad.is_empty() else ""])
 
 
 static func _faces_of(shape: Shape3D, at: Transform3D) -> PackedVector3Array:
