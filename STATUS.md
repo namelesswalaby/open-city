@@ -1,4 +1,4 @@
-Written 2026-12-09 06:36 by `tools/manage.py` from `origin/main` (45ab860), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 06:37 by `tools/manage.py` from `origin/main` (0279d4f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-09 06:36 by `tools/manage.py` from `origin/main` (45ab860), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 353, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 350, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,18 +26,18 @@ Written 2026-12-09 06:36 by `tools/manage.py` from `origin/main` (45ab860), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · item 353, the map's sections set up (Bea) · since 06:14
+- **PC** · Bea · The map, one section at a time: set it up · since 06:14
 - **PC 2** · Bea · item 350, the prison's road and its anti-ram entrance (Bea) · since 06:35
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 06:28
-- **Mac 2**: idle 2 min · idle since 06:33 (its last session ended)
-- **Mac 3**: **idle 1195 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1225 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1231 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1321 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: item 353, the map's sections set up (Bea)
+- **Mac 2**: idle 3 min · idle since 06:33 (its last session ended)
+- **Mac 3**: **idle 1196 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1226 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1232 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1322 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 06:36)
 - **PC 2**: busy · in hand: item 350, the prison's road and its anti-ram entrance (Bea)
 
 **Next for the Mac:** [bea] The sweep: 7 checks went red at once at Windows 191 (6df2c08; put here by  · [bea high] (high: water touches swimming, buoyancy, cars and bodies, and a mista · [bea] (alongside) Megacorp's line, employees only (walaby, 2026-12-08: "an emplo · [vera] Check Iteration 516 (2026-12-09 06: 26): Copy lag report leads with this 
@@ -73,7 +73,7 @@ Written 2026-12-09 06:36 by `tools/manage.py` from `origin/main` (45ab860), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (22 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (22 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (9 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
-- waits on Claudia since 2026-12-09 06:32 (3 min): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
+- waits on Claudia since 2026-12-09 06:32 (4 min): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 354 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -92,11 +92,11 @@ Written 2026-12-09 06:36 by `tools/manage.py` from `origin/main` (45ab860), the 
 
 ## In hand
 
-- PC · item 353, the map's sections set up (Bea) · since 06:15
 - PC 2 · item 350, the prison's road and its anti-ram entrance (Bea) · since 06:36
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 06:36 · Windows 195 (2026-12-09 06:33): The map, one section at a time: the sections and their che · the PC (builder, the sweep covers it)
 - 06:31 · Windows 194 (2026-12-09 06:30): Megacorp's great hall, its first part: the fittings, and w · the PC (builder)
 - 06:27 · Iteration 516 (2026-12-09 06:26): Copy lag report leads with this session, then this versi · the Mac (builder)
 - 06:13 · Windows 193 (2026-12-09 06:12): the house's front doorway and garage drawn open, and the r · the PC (builder)
@@ -202,32 +202,32 @@ Written 2026-12-09 06:36 by `tools/manage.py` from `origin/main` (45ab860), the 
 ## Cost today (list price)
 
 - Bea (opus, mac): $30.54
-- Bea (opus, pc): $36.15
+- Bea (opus, pc): $41.13
 - Dot (sonnet, mac): $0.42
 - Vera (opus, mac): $6.09
-- In all: $73.21, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $78.18, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 50.0% used (last reading 2026-12-09 06:33); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 4.2% ($73.21); rate 0.059% a dollar, measured from 305 readings.
+- Weekly, all models: about 50.3% used (last reading 2026-12-09 06:33); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 4.5% ($78.18); rate 0.059% a dollar, measured from 305 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 06:33", "rate": 0.0594, "share": 11.18, "source": "measured from 305 readings", "spent": 4.24, "usd_today": 73.21, "week": 50.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 06:33", "rate": 0.0594, "share": 11.18, "source": "measured from 305 readings", "spent": 4.53, "usd_today": 78.18, "week": 50.3}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:35)
+## Process (today since 00:00, measured to the newest commit, 06:36)
 
-- **Mac**: 20 min idle with an item it may take in the queue, of 396 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 2 min idle with an item it may take in the queue, of 396 min watched (longest 1 min, from 06:22)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 396 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 396 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 396 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 396 min watched
+- **Mac**: 20 min idle with an item it may take in the queue, of 397 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 3 min idle with an item it may take in the queue, of 397 min watched (longest 2 min, from 06:35)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 397 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 397 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 397 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 397 min watched
 
 Items unclaimed over 10 minutes after they were queued: 70 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 396 min unclaimed, **396 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 396 min unclaimed, **396 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 397 min unclaimed, **397 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 397 min unclaimed, **397 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
@@ -251,7 +251,7 @@ Sessions that ended without a landed entry (13 of 13 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $37.05 over 11 landed Iteration entries: $3.37 each, of which builders and architects $2.78 each
-- The PC: $36.15 over 9 landed Windows entries: $4.02 each, of which builders and architects $4.02 each
+- The PC: $41.13 over 10 landed Windows entries: $4.11 each, of which builders and architects $4.11 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
