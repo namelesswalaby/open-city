@@ -72,6 +72,7 @@ var haze: Haze                   # the haze thins and opens out with the eye's h
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var trains: Node                 # trains on the map's lines; see core/trains.gd
+var flybys: Node                 # planes overhead, flown by a pilot that sees ahead; see core/flybys.gd (item 300)
 var staff_line: Node             # core/staff_line.gd: a staff-only line's riders, passes and security line (item 355)
 var ads: Node                    # billboards and posters, from mods/*/ads/ (core/ads.gd; item 330)
 var metro_sound: Node            # the Tunnel bus and the trains' sounds; see core/metro_sound.gd
@@ -194,6 +195,10 @@ func _ready() -> void:
 	trains = load("res://core/trains.gd").new()      # trains on the map's lines, by the clock (core/trains.gd; the metro's L5)
 	add_child(trains)
 	trains.setup(self)
+	flybys = load("res://core/flybys.gd").new()      # planes overhead (core/flybys.gd, core/pilot.gd; item 300)
+	flybys.name = "Flybys"
+	add_child(flybys)
+	flybys.setup(self)
 	staff_line = load("res://core/staff_line.gd").new()      # a line for its company's staff only: who rides, the pass, the security line (core/staff_line.gd; item 355)
 	add_child(staff_line)
 	staff_line.setup(self)
@@ -1262,6 +1267,11 @@ func _ready() -> void:
 			var helikeys: Node = load("res://tools/heli_keys.gd").new()
 			add_child(helikeys)
 			helikeys.run(self)
+		elif arg == "--flybys":     # check: 500 flybys over the city, the hills and the quarry with the wind on, judged against the map; the timer held indoors and kept; two cost little (tools/flybys.gd; item 300), then quit
+			Net.no_capture = true
+			var flybys_tool: Node = load("res://tools/flybys.gd").new()
+			add_child(flybys_tool)
+			flybys_tool.run(self)
 		elif arg == "--helistill":     # check: the helicopter parked, engine on: its instruments' panel keeps still and reads 0 (tools/heli_still.gd; item 356), then quit
 			Net.no_capture = true
 			var helistill: Node = load("res://tools/heli_still.gd").new()
@@ -2219,6 +2229,8 @@ func _keep_world(d: Dictionary) -> void:
 		d["hours_broken"] = (Net.shared.get(HoursKeeper.BROKEN, {}) as Dictionary).duplicate()
 	if economy != null:
 		d["money"] = economy.kept()        # purses, accounts, the vault: item 325
+	if flybys != null:
+		d["flybys"] = flybys.kept()        # the timer to the next plane overhead, held indoors (item 300)
 
 
 var kept_read: Dictionary = {}            # what keep_back() found in the file, as it found it (tools/world_keeps.gd reads it)
@@ -2236,6 +2248,8 @@ func keep_back() -> void:
 	if not economy.keep_from(d.get("money")):
 		economy.day = int(Net.shared.get("day", 0))
 	kept_read = {"trains": d.get("trains"), "hours_broken": d.get("hours_broken"), "clock": d.get("clock")}.duplicate(true)
+	if flybys != null:
+		flybys.keep_from(d.get("flybys"))
 	var c = d.get("clock")
 	if c is Dictionary and _num(c.get("hour")) and float(c["hour"]) >= 0.0 and float(c["hour"]) < 24.0:
 		Rules.set_value("base:time_of_day", float(c["hour"]))

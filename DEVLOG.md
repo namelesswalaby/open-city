@@ -61041,6 +61041,135 @@ squares where there is no opening, and its fence stays whole there.
 both pavements, signs, ticket halls, canopy, lift, passage and now a clear entrance have all come in (Windows 196 to
 203). It leaves the PC's queue.
 
+## Iteration 525 (2026-12-09 11:10): Planes overhead, flown by a pilot that sees what is ahead (item 300)
+
+*Written by Claudia, on the Mac.*
+
+walaby sent a study of an older game's random planes overhead and why they crashed. The city had no
+planes overhead at all. Now small planes cross low over the fields and towns now and then, and
+airliners come over high on a line from the airport. Each is flown by a pilot built on the study's
+lessons. A plane comes down only when its engine is made to fail on purpose, and then it glides to a
+field.
+
+**What changed**
+
+- `mods/base/traffic/air.json` (`base:air`) is the data:
+  - the two kinds, `small` (the light aircraft's figure, 52 m/s, 10.4 m wings, 160 m up, 70 m
+    clear of anything) and `airliner` (95 m/s, 21 m wings, 600 m up, 250 m clear, `from_airport`);
+  - how often each comes (`every`, `weight`), the most at once (2), and the flight ceiling (900 m);
+  - how far off a plane starts (500 to 1300 m) and how near its path passes the player (420 m);
+  - the wind aloft (14 m/s at the weather's full wind, from 250°, veering 40° through the day);
+  - the chance a small plane's engine fails (`crash_chance` 0.02, 1 in 50);
+  - the no-fly squares: the towers, the works, the reservoir tower and every bridge, 120 m round
+    each and 260 m up;
+  - the sounds, which can be swapped: the engine files, a coughing engine as it glides, and a crash
+    file when it touches down.
+- `core/pilot.gd` is the pilot. It flies a place, a heading and a speed, so it costs the same seen
+  or not. The lessons, each one in code:
+  1. **The whole plane is checked.** `strip_top` sweeps the wingspan along the path, at most 10 m
+     apart across. It reads a map of tops on a 10 m grid: land, every building's box with its roof,
+     22 m for trees, and the top of a lake or reservoir. The map is built from the map data, so it
+     works where no square is loaded.
+  2. **It looks the moment it exists**, then every `look_every_m` it flies (60 m small, 110 m
+     airliner). It looks `look_secs` of its speed ahead (9 s, 14 s). It looks along its track over
+     the ground, wind included, not along its nose.
+  3. **It decides once.** Round a no-fly square it picks the clearer side and keeps turning that
+     way until the way is clear. `flips` counts any change of side while still blocked.
+  4. **It climbs over.** If turning has not cleared the way after 135°, or the obstacle is less than
+     3 s off, or the rise ahead is steeper than it can climb, it climbs above the highest thing
+     within its look in eight directions, read from the map. It never climbs to a fixed height.
+  5. **Its wheels are checked every step.** Only a plane on its wheels runs take-off.
+     `air_takeoffs` counts any take-off run in the air.
+  6. **It never starts inside anything.** `spawn_fault` in `core/flybys.gd` refuses a start that is
+     in a tunnel, under water, over the ceiling, in a no-fly square, or with anything under its
+     wings within half its clearance. A refused start tries another bearing.
+  7. **The timer** (see `core/flybys.gd` below).
+  8. **The wind moves it, and it crabs into the wind** to hold its track. After a detour it bends
+     back towards its planned line.
+  - **An engine that fails** stops only where it can end well. The pilot looks for a field it can
+    glide to in a straight line: a field-like block (`land_on`) or open country that is not under
+    water. The line must be within what it can glide into the wind, clear of every roof and the land
+    across its wings, and end in some 90 m of level ground with no roof. With no such field, it tries
+    again 4 s later. On the way down its wings stay level near the land, and it touches down on the
+    highest land under any part of it, then rolls to a stop.
+- `core/flybys.gd` holds the timer, the starts, how the planes look and sound, and what a guest sees:
+  - **When none comes.** No flyby starts while the player flies, is indoors (`Weather.open_at`), is
+    in the cinema camera, or stands in a no-fly square. The timer is held all that while, not run
+    down. On leaving it is raised to at least 8 s, so a door never throws a plane at the street.
+  - **The timer is saved** with the world: `"flybys"` in the save, added to `FIELDS` in
+    `core/world_save.gd`.
+  - **Tools get no plane they did not ask for** (`plays_only()`), so no other check hears an engine
+    it did not expect.
+  - **How a plane looks.** It wears the vehicle's figure in one of its kind's colours. It pitches with
+    its climb, and it banks only while the engine runs or high enough above the land.
+  - **What a guest sees.** The host shares each plane twice a second (`flybys` in `Net.shared`), and
+    a guest carries it on between.
+- `core/main.gd`: the node (`flybys`), the save hooks, and `--flybys`.
+
+**Measured**: `tools/flybys.gd` (`-- --host --map=base:region --flybys`, sweep `flybys`) flies 500
+flybys with no frames between steps and the wind at full. A third start over the city's centre, a
+third over the highest land the map has within 12 km (108 m, near x 7200 z -6000), and a third over
+Stanehollow. The engine is made to fail on every 25th small plane. The tool judges each step
+itself, not with the pilot's map: the wingtips (banked), nose and tail are tested against the land,
+each building's walls and the water.
+
+- **F1 flights:** 500 of 500 begun (73 starts refused and tried again elsewhere). 0 touched anything
+  but the chosen. 0 began inside anything. Every plane looked at 0 m flown, with 0 flips and 0
+  take-offs in the air. There were 1121 dead ends, all met by climbing. The crab was up to 15.6°,
+  and a plane that kept to its line drifted at most 2 m from it (146,947 steps).
+- **F1 chosen engines:** 13 of the 20 failed (the rest found no field in reach before leaving),
+  and 13 of 13 glided down in a field and stopped there. 500 flights took 71 s.
+- **F0 wings:** a strip whose middle passes one square beside a made 300 m mast sees it under a
+  wingtip.
+- **F2 timer:** 5.00 s before 3 s held indoors and 5.00 s after. 7.97 s once out (raised from 5).
+  It is kept through `kept()`/`keep_from()` and the world's file.
+- **F3 frames:** two in the air cost 0.191 ms a frame of their own. A frame was 16.69 ms with none
+  and 16.71 ms with two (headless, so nothing is drawn).
+- **Each fault fails** (`--flybys-break=`): `dot` (the wings unswept) fails F0; `fixed` (a fixed
+  height) gave 3 hits; `late` (first look after 700 m) gave 2 hits and FAIL on looking; `spawn` (a
+  fixed low start, unchecked) gave 47 hits on the test town and 15 on the region; `flip` gave 3
+  flips; `timer` (run down indoors) gave 1.98 s, FAIL. `check.py --break` sends a check's switches
+  together and the tool takes the last, so the sweep's entry keeps one (`spawn`); the others were
+  run by setting it in turn.
+- **First runs were wrong, and why:**
+  - On the test town every glide failed. They flew over roofs, sank into the land before the wheels
+    were checked, and rolled 140 m out of their field. That led to the straight checked approach and
+    the touchdown on the highest land under the plane.
+  - One glide undershot into a headwind and banked a wingtip into the land. The approach now uses
+    the ground speed into the wind, and the wings stay level near the land.
+  - On the region two glides chose a reservoir's bed as a field. Water tops are now in the map of
+    tops and in the choice of field.
+  - Checks run on the old test town unless given `--map=`, so the sweep's entry names
+    `base:region`.
+
+**Verified**: load check 389 `DUMP`, exit 0. `flybys` passes on the region, and each fault above
+fails. `savecompat` (11 checks) and `world` pass with the new save field. The sweep has the rest.
+
+**Not verified / not done**
+
+- **No guest has watched a plane.** The sharing and the guest's carrying-on are written but no
+  two-copy run has tried them.
+- **Nothing has been seen or heard in a window.** The plane's look, its bank and pitch, the engine
+  at a distance, the doppler and the coughing glide are untried by eye and ear. The look is the
+  PC's to judge, and the sound walaby's.
+- **"Indoors" is only partly tested.** It is read as the weather's open sky above the player (a roof
+  within 40 m), and the check holds the timer through an override, not by walking through a real
+  door. "Flying" and "cinema camera" are read from the player but not driven by the check.
+- **No helicopter flies with this pilot yet:** the police send no helicopter, and nothing else is
+  flown by AI. `core/pilot.gd` takes any kind's speed, wingspan and clearance, so one can use it
+  when it is made.
+- **Airliners do not take off or land.** They start in the air on a line from the airport's runway
+  squares, at 600 m above the land. The wheel check and take-off code exist, but no flyby starts
+  on the ground.
+- **The tool's own look at a building is its walls, not its roof**, and it ignores trees. The
+  pilot's map counts both.
+- **The hills are low.** The highest land within 12 km of the middle is 108 m, so "climb over a
+  hill" is tested over that land and the towers' no-fly tops, not over high crags.
+- **A forced landing touches down in fields and open country only, not on a road.** It comes down
+  at a field square's middle, whichever way the field lies.
+
+**Backlog**: unchanged, apart from what is above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
