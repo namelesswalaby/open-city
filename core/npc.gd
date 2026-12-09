@@ -742,7 +742,9 @@ func go_after(peer: int, seconds: float = 20.0) -> void:
 
 
 func calm() -> void:
-	if angry > 0.0:
+	# (item 317: also one whose anger has run out while still marked as after someone, so nothing set on
+	# a player is left steering them)
+	if angry > 0.0 or foe != 0 or relentless or _came_over:
 		_calm()
 
 

@@ -57168,6 +57168,58 @@ had only looked at cars (`popin`, `farsky`). So the first job was to measure eve
   (`--square-fade-old` turns it off), and a picture or a short clip.
 - The far view's group re-batch, and shop signs at 115 m, if the PC's eye says they show.
 
+## Iteration 492 (2026-12-08 20:08): no officer follows you down the train car once you are not wanted (item 317)
+
+*Written by Claudia, on the Mac.*
+
+walaby, playing: "so I evaded police on a train, and I am no longer wanted, but there is one single officer
+following me on the train car by foot"; "once I entered another train car he stopped following me".
+
+**What it was.** Not the police script's crews (they are called off when the level falls), but the officers the
+trains stand on the next station's platform for a wanted rider (`core/trains.gd`, item 225). They are set on the
+rider for 60 s (`chase` in the line's file), relentless, and nothing ever called them off: they belong to no police
+unit. Worse, the trains keep one record a rider, and when the train left the station it was put over with the next
+station's officers, so the officer who had got in was on no record at all and chased on until his 60 s ran out.
+The new check found that second half: with only the first mend it still failed, the officer angry 37.9 s, aboard
+the player's car.
+
+**What changed**
+- `core/trains.gd`: once a rider's level is below 1, every officer sent for them, those on the current record and
+  those carried over from earlier stations (`rec["earlier"]`), is called off at once (`calm()`) and the record is
+  dropped. They stand where they are: in a car, carried with it and cleared with it when the car is put away, as its
+  riders are; on a platform, back to their spot. One still waiting frozen for the platform under them is put on
+  their feet as before (`stood_down`). `police_stats["stood_down"]` counts them. They were also set on the rider
+  again whenever the rider came near; with the record gone that cannot happen.
+- `core/npc.gd`: `calm()` acted only on someone still angry; it now also resets one whose anger ran out while still
+  marked as after somebody (`foe`, `relentless`, a bump's `_came_over`).
+- `mods/base/scripts/police.gd`: a stray (an officer left behind by their vehicle) was cleared when their 30 s were
+  up, wherever the players were. Now it is cleared only once no player is within `stray_unseen` (30 m) and none has
+  them in their camera's view within `stray_seen_within` (200 m) (`watched()`, `core/view_cone.gd`; no line of
+  sight asked, so a wall counts as seen through). Both numbers are in `mods/base/police/response.json`.
+- `tools/metro_police.gd` has two new verdicts (8 now): **M7 stand down**, one of the officers who got in, aboard
+  and closing on the player in the same car (more than 1 m in 0.8 s while wanted); the level falls; 3 s later the
+  player is put at the car's other end, and over 1.5 s the officer must not come 0.5 m closer, nor be after them,
+  nor be cleared away. **M8 strays**, a stray whose time is up is kept while 6 m from the player and cleared within
+  2 s once 500 m off. Faults: `--metropolice-break=standdown`, `--metropolice-break=strays` (in `tools/sweep.json`).
+
+**Verified**
+- Load check: PASS (389 `DUMP` lines, exit 0).
+- `metropolice`: PASS, 8 of 8. M7: closed 4.2 m in 0.8 s while wanted; after, 0.0 m closer over 1.5 s, angry 0,
+  foe 0, relentless false, still aboard and in view; 6 called off by the trains. M8: kept near, cleared in 0.1 s far.
+- Shown failing: the two new faults alone, `METROPOLICE: FAIL (2)`, M1 to M6 ok, M7 FAIL (the officer 7.9 m closer
+  over 1.5 s, still after the player), M8 FAIL (the stray cleared 6 m from the player). Before the "earlier" mend,
+  M7 failed by itself as above.
+- `police`, `bumps`, `metropeople`: PASS.
+
+**Not verified**
+- `trackclear` FAILED its gauge verdict: a calm pedestrian (`pedestrian16`, nobody wanted, no officer) walking
+  1.49 m off the Ditch line's track 2627 m along. Nothing in this change moves a pedestrian; left for the sweep and
+  the map's people paths, not mended here.
+- Not played: a guest riding wanted, and an officer who stood down being bumped or hit again (he fights back as
+  anyone would; not looked at). Stood-down officers aboard only stand; they do not sit or get off at the next stop.
+
+**Backlog:** item 317 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -72,6 +72,8 @@ extends Node
 ##     "dismount_at": 14              a vehicle this close to someone on foot stops and its crew get out
 ##     "remount_beyond": 40           the quarry this far from the vehicle: the crew near it get back in
 ##     "bail_at": 0.4                 a vehicle with less than this share of its health left is abandoned
+##     "stray_unseen": 30             an officer left behind is cleared away only once no player is this near
+##     "stray_seen_within": 200       ...nor has them in their camera's view within this (item 317)
 ##     "reinforce_every": 5           seconds between new units for one player
 ##     "adopt_within": 120            a patrol among the traffic (hours/police.json's "cruisers", ambient.gd)
 ##                                    this near the player is the next unit, from where it is (T7)
@@ -111,6 +113,7 @@ const LOSE_RADIUS := 35.0    # no unit or officer within this: heat drains
 const GRACE := 8.0            # seconds after a crime before heat can drain
 const BRAKING := 5.0          # m/s2 a unit counts on when it slows for someone on foot
 const ON_THE_WAY := 25.0      # a unit that has not reached its quarry yet keeps their heat up for this long
+const ViewCone := preload("res://core/view_cone.gd")
 
 var heat: Dictionary = {}          # peer id -> heat (host only)
 var lost: Dictionary = {}          # peer id -> true while out of sight and their heat draining (host only)
@@ -120,13 +123,14 @@ var _own_level := 0                # this machine's player, as last shared
 var _own_lost := false
 var units: Array = []              # [{node, target, row, crew_in, crew, stuck, reverse, idle, path, fire}]
 var strays: Array = []             # officers left behind by their vehicle: [npc, when to clear them away]
+var break_strays := OS.get_cmdline_user_args().has("--metropolice-break=strays")    # made fault (tools/metro_police.gd): a stray is cleared when its time is up, before a player's eyes, as before item 317
 var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": [], "roadblocks": 0, "seen_far": 0}
 var response := {
 	"shoot_level": 3, "shoot_armed_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
 	"level_at": [1, 2, 6, 14, 26], "heat_most": 30.0, "cool": 0.15,
 	"arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
 	"arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40.0, "call_level": 3},
-	"dismount_at": 14.0, "remount_beyond": 40.0, "bail_at": 0.4,
+	"dismount_at": 14.0, "remount_beyond": 40.0, "bail_at": 0.4, "stray_unseen": 30.0, "stray_seen_within": 200.0,
 	"reinforce_every": 5.0, "arrive_from": 45.0, "arrive_within": 170.0, "clear_of": 15.0,
 	"ahead": {"from_speed": 9.0, "seconds": 6.0, "half_width": 30.0, "spread": 0.6, "smooth": 3.0, "in_view": 150.0},
 	"ladder": [{"units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer"}],
@@ -566,6 +570,22 @@ func at_door(o: Node3D, p: Node3D, v: Node3D) -> bool:
 	return Vector2(mine.x, mine.z).distance_to(door) <= float(response["arrest_from_vehicle"].get("door_reach", 1.4))
 
 
+## Item 317: whether a player could be looking at officer `o` now: within stray_unseen metres of
+## them, or within stray_seen_within metres and in their camera's view (core/view_cone.gd). No line
+## of sight is asked for, so a wall counts as seen through: a stray waits rather than vanish in view.
+func watched(main: Node, o: Node3D) -> bool:
+	var near := float(response.get("stray_unseen", 30.0))
+	var far := float(response.get("stray_seen_within", 200.0))
+	for p in main.players.get_children():
+		var d: float = (p as Node3D).global_position.distance_to(o.global_position)
+		if d < near:
+			return true
+		var lens: Variant = p.get("view_lens")
+		if d < far and lens is Vector2 and (lens as Vector2).x > 0.0 and ViewCone.sees(p.view_at, p.view_dir, (lens as Vector2).x + ViewCone.SPARE_FOV, (lens as Vector2).y, o.global_position, 1.0):
+			return true
+	return false
+
+
 ## On their feet and able to act.
 func _able(o) -> bool:
 	# (frozen aboard a train's car is still on their feet: core/npc.gd carries them in its space, item 225)
@@ -587,7 +607,7 @@ func _manage_units(main: Node, strength: float) -> void:
 	for s in strays.duplicate():
 		if not is_instance_valid(s[0]) or s[0].dead:
 			strays.erase(s)
-		elif _now() >= float(s[1]):
+		elif _now() >= float(s[1]) and (break_strays or not watched(main, s[0])):     # (item 317: never before a player's eyes)
 			s[0].queue_free()
 			strays.erase(s)
 	for u in units.duplicate():

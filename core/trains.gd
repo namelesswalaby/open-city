@@ -78,7 +78,12 @@ var break_round := false           # made fault (--trainapart-break=round): trai
 var riders: Dictionary = {}
 ## L8, the host's: officers sent for a wanted rider, peer -> {line, n, station, leg, officers: [npc], at, arrive, placed (the clock)}
 var sent: Dictionary = {}
-var police_stats := {"sent": 0, "officers": 0, "set_on": 0}
+var police_stats := {"sent": 0, "officers": 0, "set_on": 0, "stood_down": 0}
+## Item 317, the host's: officers sent for a rider who is no longer wanted, called off and left to stand
+## (in a car, carried with it and cleared with it; on a platform, back to their spot), still put on
+## their feet when the platform under them is built
+var stood_down: Array = []
+var break_standdown := false       # made fault (--metropolice-break=standdown, tools/metro_police.gd): the officers sent for a rider are never called off when the rider is no longer wanted, and are set on them again later, as before item 317 (its "stand down" must FAIL)
 var _police_in := 0.0
 ## L8, every machine: the station hall this machine's player stands in ("" for none), and the names its card has shown
 var here_station := ""
@@ -1577,10 +1582,27 @@ func _police_step() -> void:
 	if cops == null or main.get("players") == null:
 		return
 	var t := now()
+	for o in stood_down.duplicate():
+		if not is_instance_valid(o) or o.dead:
+			stood_down.erase(o)
+		elif o.freeze and str(o.get("aboard")) == "":
+			_unfreeze_if_floor(o)
 	for p: Node in main.players.get_children():
 		var peer := str(p.name).to_int()
 		var car_name := str(p.get("aboard"))
 		var on: Dictionary = sent.get(peer, {})
+		# Item 317 (walaby, playing: "I am no longer wanted, but there is one single officer following me
+		# on the train car by foot"): the officers sent for a rider are the trains', not a police unit's,
+		# so the police script never called them off; set on the rider for `chase` seconds, relentless,
+		# they kept after them, and were set on them again whenever they came near. Called off at once.
+		if not on.is_empty() and not break_standdown and int(cops.level_of(peer)) < 1:
+			for o in on["officers"] + on.get("earlier", []):
+				if is_instance_valid(o) and not o.dead:
+					o.calm()
+					stood_down.append(o)
+					police_stats["stood_down"] += 1
+			sent.erase(peer)
+			on = {}
 		if not on.is_empty():
 			var pc0 := _police_conf(str(on["line"]))
 			for o in on["officers"]:
@@ -1615,6 +1637,9 @@ func _police_step() -> void:
 		if stop.is_empty() or (str(on.get("station", "")) == stop["station"] and str(on.get("leg", "")) == stop["leg"] and int(on.get("n", -1)) == n):
 			continue
 		var rec := {"line": line, "n": n, "station": stop["station"], "leg": stop["leg"], "x": stop["x"], "officers": [], "at": t, "arrive": t + float(stop["in"]), "placed": -1.0}
+		# (item 317: those sent before, the officer who got in at the last station among them, stay on the
+		# record to be called off: put over with the next station's, he was nobody's and chased on)
+		rec["earlier"] = (on.get("earlier", []) + on.get("officers", [])).filter(func(o): return is_instance_valid(o) and not o.dead)
 		sent[peer] = rec
 		police_stats["sent"] += 1
 		if break_police:

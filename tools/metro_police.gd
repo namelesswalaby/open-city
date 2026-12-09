@@ -20,6 +20,14 @@ extends Node
 ##                   doors open, one within 20 m of the rider, and one set on the player within 4 s
 ##   M6 aboard       once the train pulls away again, the officers who got in are carried in its cars,
 ##                   inside them at every look (at least one got in)
+##   M7 stand down   (item 317; walaby, playing: "I am no longer wanted, but there is one single officer
+##                   following me on the train car by foot") one of those officers, aboard and closing
+##                   on the player in the same car; the player is no longer wanted; 3 s later the player
+##                   is put at the car's other end, and over the next 1.5 s the officer must not close
+##                   on them (0.5 m at most), nor be after them, nor be cleared away before their eyes
+##   M8 strays       an officer left behind by their vehicle (the police script's strays), their time
+##                   up, is not cleared while 6 m from the player; put 500 m off, out of every view, they
+##                   are cleared within 2 s
 ## Made faults: --metropolice-break=board (core/trains.gd break_board: nobody loose is taken into a car's
 ## space, as before item 225): M3, M4 and M6 FAIL. --metropolice-break=stairs (break_stairs: no way by a
 ## stair): M1 and M2 FAIL. --metropolice-break=meet (break_meet: the waiting officers put over with the
@@ -27,7 +35,9 @@ extends Node
 ## officer on the platform, M5 FAILS. --metropolice-break=platform (break_platform: the officers stood
 ## by the stand-in's numbers, not on the scene's platform, as before item 225): M6 FAILS on South Ditch.
 ## --metropolice-break=doorway (break_doorway: no way in by a doorway, and guns out, as before item 225):
-## M6 FAILS.
+## M6 FAILS. --metropolice-break=standdown (core/trains.gd break_standdown: the officers sent for a rider
+## are never called off, as before item 317): M7 FAILS. --metropolice-break=strays (police.gd break_strays:
+## a stray is cleared when its time is up, wherever the players are): M8 FAILS.
 ## Ends with METROPOLICE: PASS or METROPOLICE: FAIL.
 
 const Aboard := preload("res://core/aboard.gd")
@@ -38,7 +48,7 @@ const LEAD := 25.0
 const HORIZON := 240.0
 const SAMPLE := 0.5
 const OUT_BAR := 0.4
-const VERDICTS := 6
+const VERDICTS := 8
 
 var main: Node
 var trains: Node
@@ -65,6 +75,7 @@ func run(m: Node) -> void:
 	trains.break_meet = "--metropolice-break=meet" in args
 	trains.break_platform = "--metropolice-break=platform" in args
 	trains.break_doorway = "--metropolice-break=doorway" in args
+	trains.break_standdown = "--metropolice-break=standdown" in args
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -80,6 +91,7 @@ func run(m: Node) -> void:
 	cops.response["arrest_time"] = 9999.0          # (nobody is taken away mid-check)
 	await _stairs()
 	await _ride()
+	await _strays()
 	_end()
 
 
@@ -345,6 +357,97 @@ func _ride() -> void:
 				not_aboard += 1
 	_check(not inside.is_empty() and worst <= OUT_BAR and not_aboard == 0,
 		"M6 aboard: %d of %d officers in the train as it pulls away; over 3 s at speed at most %.2f m out of it (%.1f), %d looks not carried in a car's space" % [inside.size(), officers.size(), worst, OUT_BAR, not_aboard])
+	await _stand_down(inside, prefix)
+
+
+# --- M7, M8: called off ---
+
+## The player stood at the end of car `car` away from officer `o` (both in the car's space).
+func _put_away_from(car: Node3D, o: Node3D) -> void:
+	var box: AABB = car.get_meta("inside")
+	var z := box.position.z + 1.0 if float(o.aboard_at.z) > box.get_center().z else box.end.z - 1.0
+	_put(car.global_transform * Vector3(0.0, box.position.y + 0.05, z), Aboard.yaw_of(car.global_basis))
+	me._aboard_state["body"] = car
+	me._aboard_state["prev"] = car.global_transform
+	me._aboard_state["v"] = Vector3.ZERO
+
+
+func _flat_d(o: Node3D) -> float:
+	var off: Vector3 = o.global_position - me.global_position
+	return Vector2(off.x, off.z).length()
+
+
+func _stand_down(inside: Array, prefix: String) -> void:
+	var o: Node3D = null
+	for x in inside:
+		if is_instance_valid(x) and not x.dead and not x.limp and str(x.aboard).begins_with(prefix):
+			if o == null or (float(x.angry) > 0.0 and int(x.foe) == peer):
+				o = x
+	if o == null:
+		_check(false, "M7 stand down: no officer aboard to call off")
+		return
+	if float(o.angry) <= 0.0 or int(o.foe) != peer:       # (as core/trains.gd sets them on a rider)
+		o.go_after(peer, 60.0)
+	var car: Node3D = Aboard.find(get_tree(), str(o.aboard))
+	_put_away_from(car, o)
+	await get_tree().physics_frame
+	var d0 := _flat_d(o)
+	await _until(func():
+		cops.heat[peer] = maxf(float(cops.heat.get(peer, 0.0)), float(cops.response["level_at"][0]) + 0.5)
+		return false, 0.8)
+	var d1 := _flat_d(o)
+	var closing_before := d0 - d1
+	cops._forget(peer)                                   # (no longer wanted, as when the heat runs out)
+	await _wait(3.0)
+	if not is_instance_valid(o) or o.is_queued_for_deletion():
+		_check(false, "M7 stand down: the officer was cleared away 3 s after, in the player's car (%.1f m off when the level fell)" % d1)
+		return
+	car = Aboard.find(get_tree(), str(o.aboard))
+	if car == null:
+		_check(false, "M7 stand down: the officer's car '%s' is gone" % str(o.aboard))
+		return
+	_put_away_from(car, o)
+	await get_tree().physics_frame
+	var d2 := _flat_d(o)
+	var after := false
+	var t := 0.0
+	while t < 1.5 and is_instance_valid(o):
+		await get_tree().physics_frame
+		t += 1.0 / float(Engine.physics_ticks_per_second)
+		after = after or (float(o.angry) > 0.0 and int(o.foe) == peer)
+	var kept := is_instance_valid(o) and not o.is_queued_for_deletion()
+	var d3 := _flat_d(o) if kept else INF
+	if kept:
+		print("METROPOLICE: stand down: %d stood down by the trains; the officer angry %.1f, foe %d, relentless %s, aboard '%s'" % [
+			int(trains.police_stats.get("stood_down", 0)), float(o.angry), int(o.foe), str(o.relentless), str(o.aboard)])
+	_check(closing_before > 1.0 and kept and d2 - d3 <= 0.5 and not after,
+		"M7 stand down: an officer aboard closed %.1f m on the player in 0.8 s while wanted (%.1f to %.1f m; more than 1.0 needed); 3 s after the level fell, put %.1f m off at the car's other end, over 1.5 s he came %.1f m closer (0.5 at most), %s after the player, %s" % [
+			closing_before, d0, d1, d2, (d2 - d3) if kept else 0.0, "still" if after else "not", "kept in view" if kept else "CLEARED before their eyes"])
+
+
+func _strays() -> void:
+	var f: Vector3 = -me.global_basis.z
+	f.y = 0.0
+	var at: Vector3 = me.global_position + (f.normalized() if f.length() > 0.01 else Vector3.FORWARD) * 6.0 + Vector3.UP * 3.0
+	var s: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), at), "path": [], "transient": true})
+	if s == null:
+		_check(false, "M8 strays: no officer was made")
+		return
+	s.set("freeze", true)                     # (held where put: in the air beside the player, out of the train's way)
+	s.set_meta("police_unit", true)
+	cops.strays.append([s, cops._now() - 1.0])
+	await _wait(1.5)
+	var kept_near := is_instance_valid(s) and not s.is_queued_for_deletion()
+	var gone_far := false
+	var t := 0.0
+	if kept_near:
+		s.global_position = me.global_position + Vector3(500.0, 60.0, 500.0)
+		while t < 2.0 and not gone_far:
+			await get_tree().physics_frame
+			t += 1.0 / float(Engine.physics_ticks_per_second)
+			gone_far = not is_instance_valid(s) or s.is_queued_for_deletion()
+	_check(kept_near and gone_far, "M8 strays: a stray whose time is up, 6 m from the player, %s after 1.5 s; put 500 m off, %s" % [
+		"still there" if kept_near else "CLEARED before their eyes", ("cleared in %.1f s" % t) if gone_far else "NOT cleared within 2 s"])
 
 
 func _physics_process(_delta: float) -> void:
