@@ -33578,6 +33578,7 @@ refuse or clamp, never crash, never stall, never change another player's state.
   messages could, by a fault in its code, put a stranger on the machine: "the mini also runs my personal
   assistant with lots of my personal info so this is a bad idea". So the mini only sends the changelog
   (item 254), and an answering bot waits for a machine of its own, his to choose (CLAUDE.md, the lanes).
+- 2026-12-09, evening: "lets go flat out but leave the PC open for now as im about to meet up with some friends for gaming"; and of the mini, "act as if its a full worker until I tell you otherwise, as I will need to eventually transfer the data".
 
 ## Questions for walaby
 
@@ -63541,6 +63542,30 @@ were still up 1,063 m away when the wait ended. I did not find out why; it is th
 not this change.
 
 **Backlog.** Unchanged.
+
+## Iteration 544 (2026-12-09 18:49): flat out to 90% of the week, then held to the reset; the mini a full worker
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby, asked whether to spend the week flat out to 90% and hold the rest for his personal
+assistant: "lets go flat out but leave the PC open for now as im about to meet up with some friends for gaming".
+
+- `tools/manage.py`: the budget's off switch takes an end in percent of the week, `off_until.week_pct`. Below it
+  the gate goes on a spent day's share; at it the gate paces again, and paced at 90% with a 10% reserve means hold
+  until the reset (Saturday 22:59). An end in percent counts as an end, so it is not an open exception.
+- `tools/roles.json`: off, until the week reaches 90%. It was at 63% at the last reading.
+- `NOW.md`: the PC's two slots paused until walaby says the PC is free; 390 and 391 wait for it. The Mac runs.
+- Not in the repository: the mini's weekday 09:00 to 17:00 limit is gone (walaby: "act as if its a full worker
+  until I tell you otherwise"). His assistant's data is still on it, to be moved later; nothing of his is touched.
+
+**Verified.** `manage.py selftest`: MANAGE: PASS, with three new checks (goes under 90%, holds at 90%, an end in
+percent is not an open exception). Shown failing: with the end made unreachable the second fails ("a week goal: a
+spent share holds once the week reaches it"). `queue_lint`: PASS.
+
+**Not verified.** The week's figure is an estimate between readings (`.test/plan.csv`), so the hold may come a
+point or two either side of 90%. No game file changed; no load check is owed.
+
+**Backlog.** Unchanged: `docs/org/milestone.md`, M1.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

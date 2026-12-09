@@ -38,6 +38,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
+- PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 
 ## Queue for the Mac (Claudia), in order
 387. [bea] (red) **The police yard's guard is put at the gate but about 10 m under the ground** (Vera FAIL 2026-12-09 18:43 on Iteration 542, item 380's check: at the station by the spawn, cell 0,1, the guard now stands at the yard gate as meant, but some 10 m below the ground). Put him on the ground at the gate (the height from the ground under him, not the block's own origin), and make Iteration 542's check fail when he is more than a little off the ground. Show it fails before the fix. `core/` and the station's block; read `docs/lessons/` first and name the row, or "none found".

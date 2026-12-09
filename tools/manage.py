@@ -767,7 +767,12 @@ def gate(line, status_text, today, now_text=None, now=None):
         goal = BUDGET.get("off_until")   # a development goal (walaby, 2026-12-07): flat out until these items land, paced after
         if not goal:
             return 0, "BUDGET: go, the daily share is off: %s" % BUDGET["off"]
-        left = open_items(now_text, goal["items"]) if now_text else goal["items"]
+        if goal.get("week_pct") is not None:   # walaby, 2026-12-09: flat out until the week reaches this, paced (so held) after
+            if b and b.get("all", {}).get("week") is not None and float(b["all"]["week"]) >= float(goal["week_pct"]):
+                pass   # the end is reached: paced from here
+            else:
+                return 0, "BUDGET: go, the daily share is off until the week reaches %s%% (%s): now %s%%" % (goal["week_pct"], goal["name"], (b or {}).get("all", {}).get("week", "?"))
+        left = open_items(now_text, goal.get("items", [])) if now_text else goal.get("items", [])
         if left:
             return 0, "BUDGET: go, the daily share is off until %s: %d left (%s)" % (goal["name"], len(left), ", ".join(map(str, left)))
     role, model = (line, CFG["roles"][line]["model"]) if line in CFG["roles"] else watch_role.resolve(line)[:2]
@@ -2167,7 +2172,9 @@ def exceptions_open(now_text, bcfg, open_left=None):
     n = 0
     if bcfg.get("off"):
         goal = bcfg.get("off_until")
-        if not goal or not goal.get("items") or (open_left is not None and not open_left(goal["items"])):
+        if goal and goal.get("week_pct") is not None:
+            pass   # an end in percent of the week; once reached the gate paces by itself
+        elif not goal or not goal.get("items") or (open_left is not None and not open_left(goal["items"])):
             n += 1
     for line in section(now_text, "In hand").splitlines():
         if line.startswith("- ") and HOLD_LINE.search(line) and not re.search(r"\bitem \d+", line) and "until:" not in line:
@@ -2442,6 +2449,10 @@ def selftest():
     check("a goal: unread NOW.md counts every item open", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06", None)[0] == 0)
     check("a goal: an item named only in a report below Pool is not open", open_items("## In hand\n## Pool\n- item 210: done\n210. x\n", [210]) == [])
     check("a goal: a [vera] check that reuses an item's number is not the item", open_items("## In hand\n- Mac 1 · item 211: Check Windows 145\n## Queue for the PC\n212. [vera] **Check Windows 144**\n## Pool\n", [211, 212]) == [])
+    BUDGET["off_until"] = {"name": "to 90%", "week_pct": 90}
+    check("a week goal: a spent share goes while the week is under it", gate("1. [bea] x", status(14.0, 13.8, 0, 5, week=63.0), "2026-12-06")[0] == 0)
+    check("a week goal: a spent share holds once the week reaches it", gate("1. [bea] x", status(14.0, 13.8, 0, 5, week=90.0), "2026-12-06")[0] == 1)
+    check("a week goal is an end, not an open exception", exceptions_open("", {"off": "x", "off_until": {"week_pct": 90}}) == 0)
     del BUDGET["off_until"]
     del BUDGET["off"]
     BUDGET["spread"] = True
