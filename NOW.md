@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 352: South Ditch's lift in a glass box · mods/base/blocks (South Ditch station), tools/make_*.py for it · since 2026-12-09 08:51
+- Mac · item 295: Checks for what the remasters got wrong, so we never ship it (walaby, 2026-12-08, sent the words of ... · the files its item names · since 2026-12-09 09:03
 
 ## Queue for the Mac (Claudia), in order
 
