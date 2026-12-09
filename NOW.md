@@ -612,6 +612,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 06:32 · the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 351. [bea] (alongside) **Megacorp's stations as grand underground halls, not platforms with café things** (wal
 
+- 2026-12-09 06:33 · Bea (builder: opus, medium) on the Mac 2 · **FAILED** (try 1) · cost unknown · 353. [bea] (alongside) **The map, one section at a time: set it up (the Mac builds the tools; walaby, 2026-12- · its note: {"type":"system","subtype":"init","cwd":"a local folder
+
 ## Back to Claude
 
 - 2026-12-09 06:40 · Claudia · item 353 (the map's sections and `check_section.py`): the PC took it at 06:15, six minutes before Claudia moved it to the Mac, and Mac 2 started it again at 06:22; Claudia stopped Mac 2's session and took the item out of the Mac's queue, so **the PC finishes 353**; from then on the map's checking tools are the Mac's to keep (CLAUDE.md). Also: 351's first part landed as Windows 194; the hall itself waits on the PC's question; when it is answered, the item's text is changed so the PC's slot 2 takes it again.
