@@ -17,6 +17,8 @@ KNEE, HEAD = 0.4, 1.85
 FLOOR1 = 3.4
 SLOPE_MAX = 40.0
 HEADROOM = 2.1
+LANDING = 1.2         # item 336: clear at the stairs' foot and head
+DOOR_CLEAR = 1.0      # item 336: clear on both sides of every doorway
 
 
 def parse(text):
@@ -49,6 +51,8 @@ def parse(text):
             cur["script"] = m.group(1) if m else None
             m = re.search(r"^size = Vector3\(([^)]*)\)", body, re.M)
             cur["size"] = tuple(float(x) for x in m.group(1).split(",")) if m else None
+            m = re.search(r"^metadata/gap = ([-0-9.]+)", body, re.M)
+            cur["gap"] = float(m.group(1)) if m else None
             for k in ("berth_name",):
                 m = re.search(r'^%s = "([^"]*)"' % k, body, re.M)
                 if m:
@@ -76,7 +80,7 @@ def _aabb(n, size):
 def parts(scene):
     """What the walk and the check need from a scene, everything in the home's space (its top
     nodes are all at the home's zero but for their own transform)."""
-    out = {"solids": [], "rooms": {}, "door": None, "out": None, "wake": None, "bed": None, "berths": [], "garage_door": None, "panes": [], "stairs": None}
+    out = {"solids": [], "rooms": {}, "door": None, "out": None, "wake": None, "bed": None, "berths": [], "garage_door": None, "panes": [], "stairs": None, "doorways": [], "door_size": None}
     for n in scene["nodes"]:
         sc = _script_of(scene, n)
         if n["parent"] == "Solids" and n.get("shape") and scene["subs"].get(n["shape"]):
@@ -93,8 +97,12 @@ def parts(scene):
                                  "slope": math.degrees(math.asin(min(1.0, abs(ends[1][1] - ends[0][1]) / max(size[2], 1e-6))))}
         elif sc.endswith("inside.gd") and n.get("size"):
             out["rooms"][n["name"]] = (n["at"], n["size"])
+        elif n["parent"] == "Doorways" and n.get("gap"):
+            across = abs(n["rows"][0][0]) > 0.5           # (unturned: a doorway in a wall along x, crossed along z)
+            out["doorways"].append((n["name"], n["at"], n["gap"], "z" if across else "x"))
         elif sc.endswith("homes/door.gd"):
             out["door"] = n["at"]
+            out["door_size"] = n.get("size")
             m = None
             out["out"] = None
         elif sc.endswith("wake.gd"):
@@ -108,6 +116,34 @@ def parts(scene):
         elif n["parent"] == "WindowLights" and n.get("mesh"):
             out["panes"].append(n["at"])
     return out
+
+
+def _meets(b, z):
+    return b[0] < z[3] and b[3] > z[0] and b[1] < z[4] and b[4] > z[1] and b[2] < z[5] and b[5] > z[2]
+
+
+def door_blocks(pp):
+    """Item 336 ("there is furniture blocking the doors"): for the front door (door.gd's box) and every
+    marker under Doorways, a box DOOR_CLEAR m deep on each side, the doorway's width (less 2 cm), from
+    knee to head over its floor, must meet no solid. Returns what blocks, as text."""
+    ways = []
+    if pp["door"] is not None and pp["door_size"]:
+        d, sz = pp["door"], pp["door_size"]
+        ways.append(("the front door", (d[0], d[1] - sz[1] / 2, d[2]), sz[0], "z"))
+    ways += pp["doorways"]
+    bad = []
+    for name, at, width, cross in ways:
+        hw = width / 2 - 0.02
+        for sgn in (-1.0, 1.0):
+            near, far = 0.2 * sgn, (0.2 + DOOR_CLEAR) * sgn
+            if cross == "z":
+                zone = (at[0] - hw, at[1] + KNEE, at[2] + min(near, far), at[0] + hw, at[1] + HEAD, at[2] + max(near, far))
+            else:
+                zone = (at[0] + min(near, far), at[1] + KNEE, at[2] - hw, at[0] + max(near, far), at[1] + HEAD, at[2] + hw)
+            hit = [s["name"] for s in pp["solids"] if _meets(s["box"], zone)]
+            if hit:
+                bad.append("%s at (%.1f, %.1f): %s" % (name, at[0], at[2], hit[0]))
+    return bad
 
 
 def door_out(text):
@@ -217,15 +253,38 @@ def verdicts(text, spawn_local=None, beds_needed=6, baths_needed=2):
             t = k / 10
             p = [f[i] + (h[i] - f[i]) * t for i in range(3)]
             for s in pp["solids"]:
-                if s["name"] in ("Stairs",) or s["name"].startswith("Rail"):
+                if s["name"] in ("Stairs",) or s["name"].startswith("Rail") or s["name"].startswith("Step"):
                     continue
                 b = s["box"]
                 if b[0] < p[0] + 0.3 and b[3] > p[0] - 0.3 and b[2] < p[2] + 0.1 and b[5] > p[2] - 0.1 and b[1] < p[1] + HEADROOM and b[4] > p[1] + 0.3:
                     bad.append("%s %.1f m over the stairs" % (s["name"], b[1] - p[1]))
                     break
-        if not bad and (1,) + cell((h[0], 0, h[2] - 0.6)) not in seen:
+        dx, dz = h[0] - f[0], h[2] - f[2]
+        dl = math.hypot(dx, dz) or 1.0
+        ux, uz = dx / dl, dz / dl                      # the way up them, flat
+        if not bad and (1,) + cell((h[0] + ux * 0.6, 0, h[2] + uz * 0.6)) not in seen:
             bad.append("the first floor is not reached by them")
-    v.append(("the stairs: %s" % ("%.0f degrees, %.1f m wide, %.1f m clear over them" % (st["slope"], st["width"], HEADROOM) if st and not bad else bad), not bad))
+        # item 336: a landing LANDING m long and the stairs' width clear at the foot and at the head, with
+        # a floor under the head's ("theres no space for the staircase to land")
+        w = st["width"] / 2
+        for what, (px, pz), base, sgn in (("foot", (f[0], f[2]), f[1], -1.0), ("head", (h[0], h[2]), h[1], 1.0)):
+            ax, az = px + ux * sgn * 0.05, pz + uz * sgn * 0.05
+            bx, bz = px + ux * sgn * LANDING, pz + uz * sgn * LANDING
+            zone = (min(ax, bx) - abs(uz) * w, base + KNEE, min(az, bz) - abs(ux) * w,
+                    max(ax, bx) + abs(uz) * w, base + HEAD, max(az, bz) + abs(ux) * w)
+            hit = [s["name"] for s in pp["solids"] if s["name"] != "Stairs" and _meets(s["box"], zone)]
+            if hit:
+                bad.append("%s in the %.1f m landing at their %s" % (hit[0], LANDING, what))
+            if what == "head":
+                for k in range(1, int(LANDING / 0.2) + 1):
+                    q = (px + ux * 0.2 * k, pz + uz * 0.2 * k)
+                    if not any(abs(s["box"][4] - base) < 0.12 and s["box"][0] <= q[0] <= s["box"][3] and s["box"][2] <= q[1] <= s["box"][5] for s in pp["solids"] if s["name"] != "Stairs"):
+                        bad.append("no floor %.1f m past their head" % (0.2 * k))
+                        break
+    v.append(("the stairs: %s" % ("%.0f degrees, %.1f m wide, %.1f m clear over them, %.1f m landings clear at the foot and the head" % (st["slope"], st["width"], HEADROOM, LANDING) if st and not bad else bad), not bad))
+    # item 336: every doorway (the front door and the scene's Doorways) has DOOR_CLEAR m clear on both sides
+    bad = door_blocks(pp)
+    v.append(("every doorway (%d) has %.1f m clear of solids on both sides%s" % (len(pp["doorways"]) + 1, DOOR_CLEAR, ": %s" % bad if bad else ""), not bad))
     # beds, each in its own bedroom with a window; the home's bed and wake in the main bedroom
     beds = [s for s in pp["solids"] if s["name"].startswith("Bed")]
     bedrooms = {n: r for n, r in pp["rooms"].items() if "Bedroom" in n}

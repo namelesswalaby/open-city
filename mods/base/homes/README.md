@@ -65,6 +65,7 @@ any depth. The door, the wake point and at least one inside box are required.
 | `berth.gd` | no | `berth_name`, `takes` ("boat", "car", "air") | a place outside for one kept vehicle |
 | `wardrobe.gd` | no | - | the wardrobe (nothing reads it yet) |
 | `garage_door.gd` | no | `size` (m, the door's box), `reach` (m, a car opens it from this near), `foot` (m, a body on foot), `stay` (s, up after the last has gone), `roll` (s, to roll up or down), `color` | a garage's roller door: solid and drawn while down, rolled up as a car comes to it; while the home is locked, only for its owner |
+| `front_door.gd` | no | `size` (m, the leaf: width, height, thickness; this node is its hinge, the leaf runs along its +x), `swing` (degrees it turns, in), `reach` (m, a body on foot opens it from this near the doorway's middle), `stay` (s, open after the last has gone), `turn` (s, to swing), `color` | the front door's leaf, drawn only (the lock is `door.gd`'s box, which a home with a leaf no longer draws); swings open for anybody while the home is free or open, only for its owner while it is locked |
 
 ## In a mod
 

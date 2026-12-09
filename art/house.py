@@ -59,18 +59,15 @@ for name in ("Bathroom1", "Bathroom2"):
 # The stairs: steps over the scene's slope, and a rail round the stairwell upstairs.
 SX0, SX1 = P.STAIRS["x"]
 mid, size, ang, run, rise = P.stair_ramp()
-n = 16
-for i in range(n):
-    z_hi = P.STAIRS["foot_z"] - run * i / n
-    y_top = P.FLOOR0 + rise * (i + 1) / n
-    b.box(((SX0 + SX1) / 2, (P.FLOOR0 + y_top) / 2 - 0.0, z_hi - run / n / 2), (SX1 - SX0, y_top - P.FLOOR0, run / n), m["wood"])
+for z_a, z_b, top in P.steps():          # (item 336: the nosings on the solid's slope, so a foot never sinks into a step)
+    b.box(((SX0 + SX1) / 2, (P.FLOOR0 + top) / 2, (z_a + z_b) / 2), (SX1 - SX0, top - P.FLOOR0, abs(z_b - z_a)), m["wood"])
 for x0, z0, x1, z1, y0, y1 in P.RAILS:
     b.box(((x0 + x1) / 2, y1 - 0.03, (z0 + z1) / 2), (max(x1 - x0, 0.08), 0.06, max(z1 - z0, 0.08)), m["wood"])
     for k in range(9):
         t = k / 8
         px, pz = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
         b.box((px, (y0 + y1) / 2, pz), (0.04, y1 - y0, 0.04), m["trim"])
-b.beam((SX0 - 0.02, P.FLOOR0 + 0.95, P.STAIRS["foot_z"]), (SX0 - 0.02, P.FLOOR1 + 0.95, P.STAIRS["top_z"]), 0.06, 0.06, m["wood"])
+b.beam((SX1 + 0.02, P.FLOOR0 + 0.95, P.STAIRS["foot_z"]), (SX1 + 0.02, P.FLOOR1 + 0.95, P.STAIRS["top_z"]), 0.06, 0.06, m["wood"])     # the handrail, on the open side
 
 # The plinth: brick round the foot, proud of the render, broken at the two doors.
 PL = 0.5
@@ -137,7 +134,7 @@ gx, gw, _, gh = P.GARAGE_DOOR
 for s in (-1, 1):
     b.box((gx + s * (gw / 2 + 0.08), gh / 2, FZ), (0.16, gh + 0.1, 0.08), m["trim"])
 b.box((gx, gh + 0.1, FZ), (gw + 0.4, 0.2, 0.08), m["trim"])
-b.box((gx, gh - 0.15, P.Z1 - 0.25), (gw + 0.2, 0.32, 0.32), m["trim"])      # the roller's drum box, inside
+b.box((gx, gh + P.DRUM / 2, P.Z1 - 0.32), (gw + 0.2, P.DRUM, 0.32), m["trim"])      # the roller's drum box, inside, above the opening (item 336)
 
 # Furniture.
 for name, (at, size) in P.BEDS.items():

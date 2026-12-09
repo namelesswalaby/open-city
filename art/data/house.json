@@ -1,11 +1,11 @@
 {
   "model": "house",
   "file": "mods/base/models/house.glb",
-  "bytes": 255860,
+  "bytes": 256508,
   "blender": "5.3.1",
   "built": "2026-12-08",
-  "build_seconds": 0.33,
-  "triangles": 4488,
+  "build_seconds": 0.23,
+  "triangles": 4500,
   "size_m": [
     24.5,
     14.131,
@@ -47,7 +47,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 4488,
+      "triangles": 4500,
       "roles": [
         "wall",
         "inner",

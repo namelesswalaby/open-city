@@ -1,0 +1,90 @@
+[
+ {
+  "name": "h1_front",
+  "from": [
+   305,
+   10.2,
+   -578
+  ],
+  "at": [
+   304,
+   10.5,
+   -600
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "hour": 13.0,
+  "settle": 6.0
+ },
+ {
+  "name": "h2_hall_from_door",
+  "from": [
+   299.6,
+   9.9,
+   -594.7
+  ],
+  "at": [
+   299.2,
+   9.4,
+   -604.5
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "hour": 13.0,
+  "settle": 3.0
+ },
+ {
+  "name": "h4_landing",
+  "from": [
+   300.6,
+   13.1,
+   -594.5
+  ],
+  "at": [
+   298.7,
+   11.6,
+   -601.5
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "hour": 13.0,
+  "settle": 3.0
+ },
+ {
+  "name": "h5_garage_cars",
+  "from": [
+   314.8,
+   10.6,
+   -605.2
+  ],
+  "at": [
+   311.4,
+   8.8,
+   -594.0
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "hour": 13.0,
+  "settle": 4.0,
+  "things": [
+   {
+    "id": "base:van",
+    "at": [
+     310.1,
+     9.2,
+     -599.5
+    ],
+    "yaw": 180
+   },
+   {
+    "id": "base:pickup",
+    "at": [
+     313.4,
+     9.2,
+     -599.5
+    ],
+    "yaw": 180
+   }
+  ]
+ }
+]

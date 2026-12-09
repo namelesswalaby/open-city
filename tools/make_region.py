@@ -421,7 +421,9 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
     # spawn in location"; moved with the family house's front door, item 316, which is 0.55 m west of the
     # middle). It was (-200, -559), by the town's middle, until then. spawn_yaw is the way a new
     # player faces, in degrees (0 faces -Z, as a body stands by default; 180 faces +Z, the gate).
-    "spawn": (299.45, -587.5),
+    # Item 336 (Vera's homelife FAIL on Windows 181): 5.5 m west of the path, on the lawn in front of the
+    # living room, clear of the path and the drive, so a body joining never stands in the way up the path.
+    "spawn": (293.95, -587.5),
     "spawn_yaw": 180.0,
     # Where the houseboat's berth is looked for from: the spawn as it was before item 314, so that
     # moving the spawn does not move the boat.

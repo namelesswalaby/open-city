@@ -114,6 +114,7 @@ def build():
     ward_s = s.script("res://core/homes/wardrobe.gd")
     berth_s = s.script("res://core/homes/berth.gd")
     garage_s = s.script("res://core/homes/garage_door.gd")
+    front_s = s.script("res://core/homes/front_door.gd")
     light_s = s.script("res://core/blocks/night_light.gd")
     model = s.scene_res("res://mods/base/models/house.glb")
 
@@ -132,8 +133,14 @@ def build():
         s.solid("Floor%d" % (i + 1), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0))
     for i, (x0, z0, x1, z1, y0, y1) in enumerate(P.RAILS):
         s.solid("Rail%d" % (i + 1), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0))
+    # The stairs collide as their steps, one box a step, the boxes the model draws (item 336, and the Mac's
+    # Iteration 500: the capsule steps up each riser and the feet land on the treads). "Stairs", the slope
+    # through their nosings, stays in the scene switched off: tools/home_walk.py reads the flight from it.
+    for k, (z_a, z_b, top) in enumerate(P.steps()):
+        s.solid("Step%d" % (k + 1), ((P.SX0 + P.SX1) / 2, (P.FLOOR0 + top) / 2, (z_a + z_b) / 2), (P.SX1 - P.SX0, top - P.FLOOR0, abs(z_b - z_a)))
     mid, size, a, run, rise = P.stair_ramp()
     s.solid("Stairs", mid, size, about_x(a))
+    s.nodes[-1] += "\ndisabled = true"
     # The front step: a slope from the doorway's floor (0.2, at the wall's middle) down to the path.
     b_ = math.atan2(P.FLOOR0, 0.9)
     L = math.hypot(P.FLOOR0, 0.9)
@@ -164,8 +171,16 @@ def build():
     for i, at in enumerate(P.ROUTE):
         s.node("R%d" % (i + 1), "Marker3D", "Route", [xf(at)])
     gd = P.GARAGE_DOOR
-    s.node("GarageDoor", "Node3D", ".", [xf((gd[0], P.GARAGE_FLOOR + (gd[3] - P.GARAGE_FLOOR) / 2, P.Z1 + 0.05)), 'script = ExtResource("%s")' % garage_s,
-           "size = Vector3(%s, %s, 0.12)" % (f(gd[1] + 0.2), f(gd[3] - P.GARAGE_FLOOR))])
+    gh = gd[3] - P.GARAGE_FLOOR + P.DRUM        # (the opening and the drum above it, in the wall's head: rolled up, the leaf is all in the drum)
+    s.node("GarageDoor", "Node3D", ".", [xf((gd[0], P.GARAGE_FLOOR + gh / 2, P.Z1 + 0.05)), 'script = ExtResource("%s")' % garage_s,
+           "size = Vector3(%s, %s, 0.12)" % (f(gd[1] + 0.2), f(gh))])
+    # The front door's leaf (item 336), hung on the hinge, swinging in.
+    s.node("FrontDoor", "Node3D", ".", [xf(P.LEAF_HINGE), 'script = ExtResource("%s")' % front_s, "size = Vector3(%s)" % ", ".join(f(v) for v in P.LEAF)])
+    # The doorways inside (item 336), for tools/home_walk.py's check that each has 1 m clear on both sides.
+    s.node("Doorways", "Node3D", ".", ['metadata/_about = "One marker a doorway inside, at its middle on its floor; metadata/gap is its width. Read by tools/home_walk.py (1 m clear on both sides)."'])
+    for i, (axis, at, mid, width, base) in enumerate(P.doorways()):
+        pos = (mid, base, at) if axis == "x" else (at, base, mid)
+        s.node("D%d" % (i + 1), "Marker3D", "Doorways", [xf(pos, None if axis == "x" else about_y(90)) if axis != "x" else xf(pos), "metadata/gap = %s" % f(width)])
 
     # Lights: on while the street lamps are (core/blocks/night_light.gd).
     s.node("NightLights", "Node3D", ".", [xf((0, 0, 0)), 'script = ExtResource("%s")' % light_s,

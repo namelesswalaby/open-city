@@ -16,8 +16,8 @@ tools/make_region.py (HOME_PLOTS, HOUSEBOAT) and stood by core/home.gd.
   H4 none is within 5 m of a way's strip (core/ways.gd: lanes, median, shoulder, kerb and
      pavement; tools/check_town.py half_width).
   H5 none is within 60 m of the metro's line or on a square of one of its stations (its mouths).
-  H6 the map's spawn is in the garden of the home by the start (SPAWN_HOME; the PC's item 314): on
-     its path, in front of its door, far enough out that a player joining (put up to 2 m from the
+  H6 the map's spawn is in the garden of the home by the start (SPAWN_HOME; the PC's item 314): beside
+     its path (SPAWN_SIDE, item 336: so a body joining is not in the way up it), in front of its door, far enough out that a player joining (put up to 2 m from the
      spawn at random, core/main.gd) is clear of its walls and its porch, and "spawn_yaw" faces away
      from the door, to the street. `--break=spawn` puts the spawn back where it was before (FAIL).
   H7 a home whose scene has rooms (the family house, base:house; the PC's item 316) is walked, from
@@ -57,7 +57,7 @@ import house_plan  # noqa: E402
 GROUNDS = {"base:house": house_plan.GROUND}
 SPAWN_HOME = "cottage_spawn"
 SPAWN_FRONT = (8.0, 16.0)        # how far in front of the home's middle (its +Z), in metres: the porch's posts are at 5.15, a join puts a body up to 2 m off
-SPAWN_PATH = 1.0                 # how far off the path's middle line (x 0 in the home's space)
+SPAWN_SIDE = (3.3, 9.0)          # how far beside the path's middle line (the door's x), in metres: clear of the path (0.8 m) by a join's scatter and a body, so a body joining never stands in the way of one walking up the path to the door (item 336: Vera's homelife FAIL on Windows 181), and still in front of the house
 JOIN_SCATTER = 2.0
 HULL = [(0, -7), (0, 7), (-1.5, 0), (1.5, 0), (4, 0), (4, -3), (4, 3)]    # the houseboat and its mooring
 
@@ -206,20 +206,23 @@ def check(m, looks, defs):
         lx, lz = dx * c - dz * s_, dx * s_ + dz * c          # into the home's own space (turn()'s inverse)
         door = home_walk.parts(home_walk.parse(scenes.get(h.get("home"), ""))).get("door") or (0.0, 0.0, 0.0)
         lx -= door[0]                                         # the path runs from the door (the house's is 0.55 m west of its middle)
-        if abs(lx) > SPAWN_PATH or not SPAWN_FRONT[0] <= lz <= SPAWN_FRONT[1]:
-            bad.append("the spawn is at (%.1f, %.1f) in %s's space, not on its path %.0f to %.0f m in front" % (lx, lz, SPAWN_HOME, SPAWN_FRONT[0], SPAWN_FRONT[1]))
+        if not SPAWN_SIDE[0] <= abs(lx) <= SPAWN_SIDE[1] or not SPAWN_FRONT[0] <= lz <= SPAWN_FRONT[1]:
+            bad.append("the spawn is at (%.1f, %.1f) from %s's door, not %.1f to %.0f m beside its path, %.0f to %.0f m in front" % (lx, lz, SPAWN_HOME, SPAWN_SIDE[0], SPAWN_SIDE[1], SPAWN_FRONT[0], SPAWN_FRONT[1]))
         elif lz - JOIN_SCATTER < GROUNDS.get(h.get("home"), GROUND)[3]:
             bad.append("a player joining may stand %.1f m in front, in the door's way out" % (lz - JOIN_SCATTER))
         face = (float(m.get("spawn_yaw", 0.0)) - yaw) % 360.0
         if abs(face - 180.0) > 45.0:
             bad.append("spawn_yaw %.0f faces the house, not the street" % float(m.get("spawn_yaw", 0.0)))
-    v.append(("H6 the spawn is on the path of %s's garden, in front of its door, facing the street%s" % (SPAWN_HOME, ": %s" % bad if bad else ""), not bad))
+    v.append(("H6 the spawn is in %s's garden, beside its path, in front of its door, facing the street%s" % (SPAWN_HOME, ": %s" % bad if bad else ""), not bad))
 
     # H7
     walked = False
     for hid in sorted(set(h.get("home") for h in homes if "vehicle" not in h)):
         text = scenes.get(hid, "")
         if 'parent="Rooms"' not in text:
+            if text:                     # (item 336: a home of one room, the cottage, has its front door's 1 m clear too)
+                bad = home_walk.door_blocks(home_walk.parts(home_walk.parse(text)))
+                v.append(("H7 %s: its front door has %.1f m clear of solids on both sides%s" % (hid, home_walk.DOOR_CLEAR, ": %s" % bad if bad else ""), not bad))
             continue
         walked = True
         spawn_local = None
@@ -322,6 +325,8 @@ def selftest(m, looks, defs):
     wrong += walked(no_bed, "beds")
     wrong += walked(berth_out, "garage")
     wrong += walked(steep, "stairs")
+    wrong += walked(chair_in_door, "every doorway")
+    wrong += walked(landing_blocked, "landing")
     print("HOMES SELFTEST: %s" % ("PASS" if wrong == 0 else "FAIL (%d)" % wrong))
     return wrong
 
@@ -330,7 +335,21 @@ def shut_doorway(text):
     """a bedroom's doorway is shut (a box in Bedroom1's doorway)"""
     return text + ('\n[sub_resource type="BoxShape3D" id="broke"]\nsize = Vector3(0.3, 2, 1.3)\n\n'
                    '[node name="Broke" type="CollisionShape3D" parent="Solids"]\n'
-                   'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 4.5, 4)\nshape = SubResource("broke")\n')
+                   'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.5, 4.2)\nshape = SubResource("broke")\n')
+
+
+def chair_in_door(text):
+    """a chair stands 0.6 m inside the front door, in its swing (item 336)"""
+    return text + ('\n[sub_resource type="BoxShape3D" id="broke"]\nsize = Vector3(0.6, 0.9, 0.6)\n\n'
+                   '[node name="Chair" type="CollisionShape3D" parent="Solids"]\n'
+                   'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.65, 5.2)\nshape = SubResource("broke")\n')
+
+
+def landing_blocked(text):
+    """a chest stands on the landing at the stairs' foot (item 336)"""
+    return text + ('\n[sub_resource type="BoxShape3D" id="broke"]\nsize = Vector3(0.6, 0.9, 0.5)\n\n'
+                   '[node name="Chest2" type="CollisionShape3D" parent="Solids"]\n'
+                   'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.65, -4.7)\nshape = SubResource("broke")\n')
 
 
 def no_bed(text):

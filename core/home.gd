@@ -39,6 +39,7 @@ const Controls := preload("res://core/controls.gd")
 const Hints := preload("res://core/hints.gd")
 const DoorMark := preload("res://core/homes/door.gd")
 const DoorBox := preload("res://core/door_box.gd")
+const FrontDoor := preload("res://core/homes/front_door.gd")
 const WakeMark := preload("res://core/homes/wake.gd")
 const InsideMark := preload("res://core/homes/inside.gd")
 
@@ -280,6 +281,10 @@ func _make_door(p: Dictionary) -> void:
 	var door: Node3D = p["door"]
 	var d := DoorBox.make(door, door.size, _door_look())      # (the shops' shut doors use the same box: core/door_box.gd)
 	p["door_box"] = d
+	for n in (p["node"] as Node).find_children("*", "Node3D", true, false):
+		if n.get_script() == FrontDoor:        # (item 336: a home with a leaf that swings shows its door shut with it, not the box)
+			(d["mesh"] as MeshInstance3D).mesh = null
+			break
 	p["leaf"] = d["body"]
 	p["excepted"] = null
 	p["locked"] = false

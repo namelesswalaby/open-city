@@ -93,8 +93,12 @@ func run(m: Node) -> void:
 	# F1: the house's stairs.
 	var route := _route()
 	var r: Dictionary = {}
+	var up := 1                  # (item 336: the stairs are the Route's two points with the most rise between them, not R2 to R3)
+	for k in range(1, route.size() - 1):
+		if route[k + 1].y - route[k].y > route[up + 1].y - route[up].y:
+			up = k
 	if route.size() >= 3:
-		r = await _climb(me, route[1] + Vector3(0, 0.2, 0), route[2])
+		r = await _climb(me, route[up] + Vector3(0, 0.2, 0), route[up + 1])
 	_check(r.get("rise", 0.0) >= 2.5 and r.get("worst", -9.0) >= -SINK and r.get("frames", 0) > 30, "F1 up the house's stairs: climbed %.2f m (2.5 wanted) in %d steps planted; the lowest sole %.3f m against what is under it (%.2f allowed)%s" % [r.get("rise", 0.0), r.get("frames", 0), r.get("worst", -9.0), -SINK, r.get("at", "")])
 
 	# F2: real steps.

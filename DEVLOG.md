@@ -57958,6 +57958,127 @@ then. The old L9 failed on the machine, not on the recorder.
 
 **Backlog**: unchanged (this was queue item 338).
 
+## Windows 183 (2026-12-08 22:33): the house mended where walaby walked it: the garage door, the front door, the hall, the stairs (item 336)
+
+*Written by Claude, on the PC.*
+
+walaby, after walking through Windows 181's house: "the garage door isnt tall enough or wide enough, the
+front door doesnt work, the foyer is very narrow, there is furniture blocking the doors, theres no space for
+the staircase to land its pretty much right up on the front door, characters legs clip thru the staricase
+while walking up it". All of it is in `art/lib/house_plan.py`. The scene is written from it by
+`tools/make_house.py`, and the model by `python art/build.py house`. Neither was edited by hand.
+
+**What changed**
+- **The garage door** is 6.4 m wide (it was 6.0) and 2.8 m clear over the garage's floor (it was 2.1).
+  - Why a van would not go in: the opening's head was 2.5 m. The rolled-up roller kept 0.3 m of drum
+    inside the opening, solid. The model drew its drum box lower still, at 2.19 m. A van is about 2.3 m
+    tall, so it struck the roller.
+  - Now the opening's head is 2.9 m. The roller's box runs on up into the wall's head (2.9 to 3.2 m), so
+    rolled up it is all inside the wall. The model's drum box sits there too, under the first floor.
+- **The front door has a leaf that opens**, `core/homes/front_door.gd`, a new optional marker for a home's
+  scene, the house's `FrontDoor`.
+  - It is hinged on the doorway's west side and swings 95 degrees in, in 0.5 s, when a body on foot comes
+    within 1.8 m. It shuts 2 s after the last one has gone.
+  - Like the garage door: while the home is free or open, anybody opens it; while it is locked, only the
+    owner does.
+  - Why it "didn't work": the model drew only a frame. A free house's doorway was an empty hole. A locked
+    one drew the lock's brown box, and the owner walked through it as if it were not there. Nothing ever
+    opened.
+  - The lock is still `door.gd`'s box. `core/home.gd` no longer draws that box for a home whose scene has
+    a leaf: the leaf shows the door shut. That is 5 lines in the Mac's file, said here. Its row is in
+    `mods/base/homes/README.md`.
+- **The hall is 4 m wall to wall** (it was 3 m, with 1.55 m of it beside the stairs at the door).
+  - Inside the door there is now a foyer 3.85 m wide and 4.85 m deep, with nothing in it. Beside the stairs
+    the hall is 2.75 m wide.
+  - The rooms on either side are 6 m wide instead of 6.5 m.
+  - The study now has its own door from the hall (before, it was reached only through the utility room).
+    The kitchen is reached through the living room's wide opening.
+- **The stairs start deep in the hall.** It is one straight flight along the hall's west wall.
+  - Its foot is 10 m from the front door, with 1.85 m clear behind it. It rises towards the front, to a
+    landing 4.85 m deep over the foyer.
+  - Upstairs, the floor covers the stairs' low end (2.1 m clear under it) and the stairwell is open
+    only where it must be. The rail is on its open side and its back end, and the handrail on its open
+    side.
+  - The bedrooms on the west side were resized (3.4, 3.8 and 4.2 m deep), so that each door opens onto
+    landing: one in front of the head, one behind the stairwell. Their windows and beds moved with them.
+- **The stairs collide as their steps**, as the Mac asked in Iteration 500.
+  - There are 18 risers of 0.178 m on treads of 0.278 m, one box for each step. The model draws the same
+    boxes.
+  - Under them there was a 33-degree slope, with the drawn steps up to a riser above it, so feet went
+    into them. That slope is still in the scene, switched off: `tools/home_walk.py` reads the flight from
+    it.
+- **Furniture out of the doorways:**
+  - The sofa moved 1.2 m back from the kitchen opening.
+  - A basin moved out of a bathroom's doorway.
+  - The wardrobe moved with the wall.
+- **The spawn is beside the path, not on it.** This mends Vera's `homelife` FAIL on Windows 181.
+  - It is now 5.5 m west of the path, on the lawn, 12.5 m out from the house's middle: (293.95, -587.5),
+    in `tools/make_region.py`. The only change in `region.json` is that line.
+  - The check walks the host up the path to the door. The guest, joined at the spawn, had been standing on
+    the path.
+- **`tools/stair_bed.gd`** (the Mac's check, small change, said here): F1 climbs the two points of the
+  house's `Route` with the most rise between them, not R2 to R3. The new route goes up the hall and round
+  behind the stairs' foot first.
+- **`tools/shots.gd`**: a view may list `"things"` to stand for it (a vehicle's id, where, which way it
+  faces). `tools/house_views.json` holds the house's pictures.
+
+**The checks** (each shown to fail)
+- `tools/home_walk.py` (H7 in `tools/check_homes.py`, the sweep's `homes_walk`) gained:
+  - **every doorway has 1 m clear of solids on both sides.** It checks the front door, and every doorway
+    inside, which the scene now lists under `Doorways`. Its first run caught Bedroom 2's door within 1 m of
+    the next wall, and the door was moved.
+  - **the stairs have 1.2 m landings clear at the foot and the head**, with floor under the head's.
+  - The cottage's front door is checked the same way (it passes). The cottage is one room, so it has no
+    other doorway to check.
+  - Two new broken scenes in the selftest, each FAIL as it should: a chair 0.6 m inside the front door,
+    and a chest on the stairs' foot landing. `HOMES SELFTEST: PASS` (13 of 13).
+- **H6 got stricter in one way and changed in another.** The spawn must be 3.3 to 9 m beside the path:
+  clear of it by a join's 2 m scatter and a body's width. Before, it had to be on the path. It still must
+  be in front of the house, facing the street.
+- `tools/house_scene.gd` gained two checks:
+  - **S4**: rolled up, the roller leaves 2.80 m clear across 6.6 m (2.6 and 5 wanted). Worked out for the
+    old door, it would have read 2.1 m and failed. That was not run.
+  - **S5**: the front door is shut with nobody near (0.00), open for a body 1 m out (1.00, turned 95
+    degrees), and shut again after (0.00). `--break=frontdoor` (a reach of 0.1 m) gives
+    `HOUSESCENE: FAIL (1)`.
+
+**Verified** (on port 24601, nothing else running)
+- `load`: PASS, 389 `DUMP` lines, exit 0.
+- `house_scene`: PASS, S1 to S5.
+- `homes_walk`: `HOMES: PASS`, every verdict ok. `--break=doorway`: FAIL. Run as `python`, because
+  check.py's `python3` is not found on this PC.
+- `stairbed`: PASS. F1 climbs the new steps 3.20 m in 49 steps, with the lowest sole at 0.000 m.
+- `homelife`: run twice.
+  - **First run, FAIL (1).** The house passed L1 to L7: walked to the door, taken, locked, walked in, up
+    the stairs, slept, walked out. What failed was the houseboat's L6: the player stood 0.66 m from its
+    bed, the bed answered, but the player was not in bed and the day did not pass. Nothing in this item
+    touches the houseboat.
+  - **Second run: PASS.** So houseboat L6 failed in one run of two here. It also failed on the 21:01 run
+    before Windows 181, in a different way. It is intermittent and is left for the Mac.
+- **Pictures, windowed, Direct3D 12, 13:00** (`tools/house_views.json`, in `.test/shots/`, not
+  committed):
+  - from the street: the garage door is plainly wider and taller, and the front door's leaf is shut in
+    its green frame;
+  - the hall from inside the door: a wide, empty foyer, with the stairs rising towards you on the right;
+  - the landing from above the stairs: the steps, the rail with its balusters, and the corridor on;
+  - the garage with a van and the pickup parked side by side, with room to walk round them.
+
+  A third picture, of the stairs from the hall's side, framed only the underside of the flight from too
+  close twice, and was dropped.
+
+**Not done, or not verified**
+- **No car was driven in and out.** The van and the pickup were stood in the garage for the picture.
+  Their fit was worked out from the numbers (about 2.3 m tall against 2.8 m clear, and 2 x 1.9 m wide
+  against 6.4 m). A drive through the door, by the host and by a guest, is owed.
+- The front door's leaf was tested on the scene alone (S5), not in a game with a guest watching.
+- No picture by night, and no frame times.
+- The cottage and the houseboat still have no `"lie"` place (Iteration 500 asked for it). Not done here.
+- Against the bar: the house now works as a house: a door that opens, stairs you walk up, a garage a van
+  fits in. Doors inside are still open gaps, with no leaves.
+
+**Backlog:** item 336 done. Owed from it: a car driven in and out of the garage (host and guest), the
+house by night, and `"lie"` for the cottage and the houseboat.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
