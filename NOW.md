@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row 5 ... · the files its item names · since 2026-12-09 14:40
 - Mac 2 · item 362: The cinematic camera goes back to first person by itself after a while (walaby, 2026-12-09 12:50, pl ... · the files its item names · since 2026-12-09 15:12
 - Mac 3 · item 375: A ceiling on draw calls in the speed tour (`docs/lessons/what_we_missed.md` row 11: the 2013 game dr ... · the files its item names · since 2026-12-09 15:12
+- PC · item 368: the release export's run at the two lag places (the rest of Windows 213) · .test/bench/, DEVLOG.md · since 2026-12-09 15:22
 
 ## Queue for the Mac (Claudia), in order
 
