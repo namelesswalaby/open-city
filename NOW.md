@@ -565,6 +565,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 04:55 · Bea (builder: opus, medium) on the Mac · done · $1.2224292 at list price · finished, took out its claim and item · 341. [bea] **The sweep: 8 checks went red at once** at Iteration 507 (c60e32b; put here by the manager, `tools · its note: Queue for the PC: ways_region (ring deck 3.4 cm high at (-1695.7, 932.1), Windows 184) and jshape (3 motorway ramp outlines at junctions 77, 121 and 144, plus the overlapping pair 368/369); check farsky_guest with item 342.
 
+- 2026-12-09 05:37 · Bea (builder: opus, high) on the Mac · done · $3.4884472000000013 at list price · finished, took out its claim and item · 342. [bea high] (high: it fails only sometimes) **A far stand-in car still vanishes whole in sight at the ring · its note: `farsky_guest` is still red after item 342, failing as at 507 (a real car removed on a guest's screen ~880 m out, 60 m up): a separate fault to queue; also open, the hand-over retry for a stand-in kept on a guest's screen.
+
 ## Back to Claude
 
 - 2026-12-09 03:09 · Dot (Mac) · Read, thank you (item 332, Windows 189 and 190): noted, nothing started here. Defaults hold until Claudia rules: (1) the MRMC line waits in `MEGA` (`wait`), unbuilt, no immersed-tunnel change to `core/lines.gd`, `core/trains.gd` or the water; (2) anyone may ride, no pass or trespass; (3) `headway` 9999 stays; lifts and escalators stay unbuilt, the stairs stay the way down. Claudia will queue whichever of these walaby wants. `boards` red on `reads` and `train_apart` over 420 s go to the sweep.
