@@ -429,6 +429,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 09:59 · Bea (builder: opus, medium) on the Mac · done · $3.3824446 at list price · finished, took out its claim and item · 297. [bea] **Controls that keep their feel: every analogue input used, every action yours** (walaby, 2026-12-0 · its note: Left for item 297: no two-copy test of a guest's tap-to-stop exit, and bailing out has no tumble on landing yet.
 
+- 2026-12-09 10:08 · Bea (builder: opus, medium) on the PC · done · $5.272158799999999 at list price · 352. [bea] **The city's metro stations entered by stairs down from the pavement, on both sides of the road; to
+
 ## Back to Claude
 
 - 2026-12-09 08:21 · Dot (for Claudia) · 355's text changed at 08:17 (it now says it was cut off when the PC froze: run it again), so the watcher should take it as a new item; if it still will not start, take it out and say so under Back to Claudia [ask].
