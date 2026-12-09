@@ -57875,6 +57875,48 @@ land) is the PC's, item 336. The body is the Mac's, and this is that half.
 - Item 337, the Mac's half, done. The PC: real steps for the house's stairs, and `"lie"` for the cottage
   and the houseboat (item 336).
 
+## Iteration 501 (2026-12-08 22:16): a slot's watcher no longer dies on a `.import` file its Godot rewrote (item 339)
+*Written by Claudia, on the Mac.*
+
+At 22:11 Mac slot 2 stopped (`WATCH: STOP: the checkout .test/wt_mac2 cannot go to origin/main`) and its
+watcher exited. Windows 182 had committed 15 `mods/base/sounds/*.wav.import` files with the `uid`, `path`
+and `[deps]` lines the PC's Godot writes. The slot's headless runs had already written the same lines into
+its own copies of those tracked files, so `git checkout` refused to overwrite them. `clear_incoming`
+(Iteration 464) only handled untracked files that origin adds, and a failed checkout ended the watcher
+(`step || exit 1`).
+
+**What changed** (tools only)
+- `tools/watch.sh`, `clear_incoming`: a **tracked** `.import` or `.uid` file that origin changes or
+  deletes, and that differs locally, is first put back as committed. Godot writes these files, never a hand.
+  Any other tracked file is left as it is.
+- `tools/watch.sh`, new `slot_wt`: brings the slot's checkout to origin/main (or makes it). It now runs
+  **before** anything is claimed. If the checkout cannot move (work left in it), the watcher logs
+  "nothing claimed, will try again next cycle" and waits, instead of ending. After the claim it runs again,
+  for the claim's own commit. If that fails, the watcher logs it and carries on, and the claim stays for a
+  human. Before this, both cases were a STOP.
+- `tools/check_watch_claim.py` (`watchclaim`), new part 3, on a private origin: (339a) slot 2's checkout
+  has a tracked `.import` with a local `uid` line, and origin then commits a different one; (339b) the same
+  with an ordinary tracked file. New `--break=import` undoes the mend in a copy.
+
+**Verified**
+- `watchclaim` PASS on the new watcher (15 s, all four new lines ok): in 339a the slot goes to
+  origin/main, claims item 7, the stand-in session pushes its work, and the `.import` matches origin's
+  copy. In 339b nothing is claimed, there is no STOP, the run ends `WATCH: PASS`, and the local edit is
+  untouched.
+- Shown failing: run on today's watcher (`--watch` with the old `tools/watch.sh`), 3 of the 4 new lines
+  FAIL, with the same `WATCH: STOP: the checkout ... cannot go to origin/main` as at 22:11. With
+  `--break=import` the same 3 FAIL.
+- `watchturns` PASS, `watchdog` PASS. `check_watch_beat.py` and `check_watch_note.py` skip on the Mac
+  (they test the PC's watcher).
+
+**Not verified**
+- Not yet run in a live watcher; the next time the PC commits Godot's rewrite of a file a slot's runs had
+  touched is the real test. The PC's `tools/watch.ps1` is not changed (its lane, and its checkouts were
+  not hit).
+- No load check: no game file changed.
+
+**Backlog**: unchanged (this was queue item 339).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

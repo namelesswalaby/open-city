@@ -14,6 +14,10 @@ anywhere real, and no claude is called: a stand-in script takes its place):
      its own and pushes it, and says a note on its last line; then one watcher commit takes the item
      and the claim out of NOW.md together, and the note reaches "Back to Claudia". A second item
      whose stand-in fails loses its claim (for the retry) and keeps its queue line.
+  3. Item 339: slot 2's checkout holds a tracked .import file its Godot rewrote, which origin then changes:
+     the watcher puts it back and the slot goes to origin/main; any other tracked file in the way leaves
+     the checkout alone, claims nothing, and the watcher carries on (it used to STOP and exit).
+     `--break=import` undoes that in a copy, and `--watch` on the old watcher.sh, to show the check fails.
 Ends with WATCHCLAIM: PASS or WATCHCLAIM: FAIL.
 """
 import os
@@ -162,6 +166,43 @@ def stale_cases(tmp, watch, env, out, check):
     return said
 
 
+def import_cases(tmp, watch, env, out, check):
+    """Item 339: the slot's checkout holds a tracked file Godot rewrote locally, and origin then changes it.
+    A .import file is put back and the slot goes on to origin/main; any other file stops only this cycle."""
+    said = ""
+    for name, f in (("imp", "sounds/s.wav.import"), ("stuck", "notes.txt")):
+        os.makedirs(os.path.join(tmp, name))
+        root = repo(os.path.join(tmp, name), watch)
+        os.makedirs(os.path.join(root, os.path.dirname(f)), exist_ok=True)
+        open(os.path.join(root, f), "w").write("[remap]\nimporter=\"wav\"\n")
+        git(root, "add", f), git(root, "commit", "-qm", "the file"), git(root, "push", "-q", "origin", "HEAD:main")
+        wt = os.path.join(root, ".test", "wt_mac2")
+        git(root, "worktree", "add", "-q", "--detach", wt, "origin/main")
+        open(os.path.join(wt, f), "a").write("uid=\"uid://here\"\n")   # this checkout's Godot wrote it
+        other = os.path.join(tmp, name, "other")
+        git(tmp, "clone", "-q", os.path.join(tmp, name, "origin.git"), other)
+        git(other, "config", "user.email", "o@test"), git(other, "config", "user.name", "o")
+        open(os.path.join(other, f), "a").write("uid=\"uid://there\"\n")   # the PC's Godot, committed
+        git(other, "commit", "-qam", "Windows 1 (test): the file"), git(other, "push", "-q", "origin", "HEAD:main")
+        s = run(root, ["--once"], env)
+        said += s
+        git(root, "fetch", "-q", "origin")
+        log = git(root, "log", "--format=%s", "origin/main").stdout
+        if name == "imp":
+            check("(339) a locally rewritten .import that origin changes: the slot goes to origin/main and works the item",
+                  "cannot go to origin/main" not in s and "NOW: Mac 2 takes item 7" in log
+                  and "Iteration 1 (test): the work" in log and "WATCH: PASS" in s)
+            check("(339) ... and the .import is the one origin has",
+                  open(os.path.join(wt, f)).read() == git(root, "show", "origin/main:" + f).stdout)
+        else:
+            check("(339) any other file in the way: the watcher says so, claims nothing and carries on (no STOP)",
+                  "nothing claimed, will try again next cycle" in s and "STOP" not in s and "WATCH: PASS" in s
+                  and "NOW: Mac 2 takes item" not in log)
+            check("(339) ... and the work left in the checkout is untouched",
+                  "uid://here" in open(os.path.join(wt, f)).read())
+    return said
+
+
 def main(argv):
     watch = os.path.join(HERE, "watch.sh")
     if "--watch" in argv:
@@ -173,6 +214,17 @@ def main(argv):
                      ('NOTHING=1 ;; esac', 'NOTHING=0 ;; esac')):
             if a not in text:
                 print("WATCHCLAIM: FAIL (--break=stale: the watcher no longer has %r)" % a[:40])
+                return 1
+            text = text.replace(a, b)
+        watch = os.path.join(tempfile.mkdtemp(), "watch.sh")
+        open(watch, "w", encoding="utf-8").write(text)
+
+    if "--break=import" in argv:   # item 339 undone: tracked .import files not put back, a stuck checkout ends the watcher
+        text = open(watch, encoding="utf-8").read()
+        for a, b in (("git diff --quiet HEAD -- \"$f\" 2>/dev/null || git checkout", "true || git checkout"),
+                     ("nothing claimed, will try again next cycle\"; return 0", "nothing claimed, will try again next cycle\"; return 1")):
+            if a not in text:
+                print("WATCHCLAIM: FAIL (--break=import: the watcher no longer has %r)" % a[:40])
                 return 1
             text = text.replace(a, b)
         watch = os.path.join(tempfile.mkdtemp(), "watch.sh")
@@ -247,6 +299,7 @@ def main(argv):
               and "8. [bea] (alongside) **A job that fails**" in final2)
         subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
         said3 = stale_cases(tmp, watch, env, out, check)
+        said3 += import_cases(tmp, watch, env, out, check)
         if bad:
             print("  the watcher said:\n    " + "\n    ".join((said + said2 + said3).splitlines()[-40:]))
     print("WATCHCLAIM: " + ("FAIL (%d): %s" % (len(bad), "; ".join(bad)) if bad else "PASS"))

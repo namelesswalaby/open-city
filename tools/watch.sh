@@ -252,7 +252,22 @@ clear_incoming() {
       *) [ "$(git hash-object -- "$f")" = "$(git rev-parse "origin/main:$f" 2>/dev/null)" ] && rm -f -- "$f" ;;
     esac
   done
+  # Item 339 (2026-12-08: Windows 182 committed 15 .wav.import files that slot 2's Godot had rewritten
+  # locally, and the checkout refused): a tracked .uid or .import file that origin changes or deletes and
+  # that differs here is put back as committed first. Godot writes them, never a hand, so nothing is lost.
+  git diff --no-renames --name-only --diff-filter=a HEAD origin/main 2>/dev/null | while IFS= read -r f; do
+    case "$f" in *.uid|*.import) ;; *) continue ;; esac
+    git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || continue
+    git diff --quiet HEAD -- "$f" 2>/dev/null || git checkout -q HEAD -- "$f"
+  done
   return 0
+}
+
+# The second slot's own checkout, brought to origin/main (made if missing). Returns 1 when it cannot be.
+slot_wt() {
+  WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
+  if [ -d "$WT" ]; then ( cd "$WT" && fetch_main && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1
+  else git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1; fi
 }
 
 # Item 333: a claim of this slot in hand while the watcher has no session running is finished or released,
@@ -367,6 +382,11 @@ step() {
     log "WATCH: DRY: command: claude -p <the prompt> ${CARGS[*]}"
     return 0
   fi
+  # Item 339: a slot's checkout that cannot go to origin/main is found before anything is claimed, and the
+  # watcher waits for the next cycle rather than ending (Godot rewrote a tracked file; someone left work).
+  if [ "$SLOT" != 1 ] && ! slot_wt; then
+    idle "WATCH: the checkout .test/wt_$MACHINE$SLOT cannot go to origin/main (work left in it?); nothing claimed, will try again next cycle"; return 0
+  fi
   POOLCLAIM=""
   if [ "$KIND" = pool ]; then   # the watcher claims the pool line itself: one push, so two slots never take the same line
     mkwt || { log "WATCH: could not make a checkout to take a pool line; will try again"; return 0; }
@@ -401,10 +421,7 @@ step() {
   CLAIMSHA=$(git rev-parse origin/main)
 
   if [ "$SLOT" != 1 ]; then
-    WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
-    if [ -d "$WT" ]; then ( cd "$WT" && fetch_main && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1 \
-         || { log "WATCH: STOP: the checkout $WT cannot go to origin/main (work left in it?); a human looks"; return 1; }
-    else git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 || { log "WATCH: could not make $WT; will try again"; return 0; }; fi
+    slot_wt || { log "WATCH: the checkout .test/wt_$MACHINE$SLOT cannot go to origin/main after the claim (work left in it?); the claim stays for a human, the watcher carries on"; return 0; }
     WORKDIR="$WT"
   elif [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
     clear_incoming; git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
