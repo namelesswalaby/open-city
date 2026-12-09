@@ -46,6 +46,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
+379. [vera] **Check Iteration 543 (2026-12-09 17: 57): A square taken down behind the player is kept in memory, up to ...** (pushed 17:58, 87244d0; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 87244d0`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 380. [vera] **Check Iteration 542 (2026-12-09 17: 28): The police yard's guard stood inside the station and fell ...** (pushed 17:29, d0538bf; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d0538bf`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
