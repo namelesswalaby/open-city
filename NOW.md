@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 299: the look's small details a port threw away (plants, heat, water, shadows, models with no holes) · art/, core/ look scripts, tools/ model check · since 2026-12-08 19:37
 - Mac · item 315: Pop-in from the helicopter: measure every kind, then mend the worst (walaby, 2026-12-08, playing on ... · the files its item names · since 2026-12-08 19:20
 
 
