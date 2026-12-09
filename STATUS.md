@@ -1,4 +1,4 @@
-Written 2026-12-09 09:31 by `tools/manage.py` from `origin/main` (e7be6d9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 09:42 by `tools/manage.py` from `origin/main` (9f6f27e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,13 +32,13 @@ Written 2026-12-09 09:31 by `tools/manage.py` from `origin/main` (e7be6d9), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Controls that keep their feel: every analogue input used, ...
-- **Mac 2**: **idle 129 min** · idle since 07:21 (its last session ended)
-- **Mac 3**: **idle 1370 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1400 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1406 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1496 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 140 min** · idle since 07:21 (its last session ended)
+- **Mac 3**: **idle 1381 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1411 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1417 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1507 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: South Ditch, a way between the two ticket halls under the ...
-- **PC 2**: **idle 76 min** · idle since 08:15 (heartbeat 09:27)
+- **PC 2**: **idle 87 min** · idle since 08:15 (heartbeat 09:37)
 
 **Next for the Mac:** [bea] Controls that keep their feel: every analogue input used, every action you · [bea] Small things that made the old games feel alive, where ours lack them (wal · [bea high] (high: an AI that flies near the ground fails only sometimes, and the · [bea] The world says why, and the police chase others too (walaby, 2026-12-08, s
 
@@ -73,7 +73,7 @@ Written 2026-12-09 09:31 by `tools/manage.py` from `origin/main` (e7be6d9), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (25 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (12 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (3 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
-- **OVERDUE** waits on Claudia since 2026-12-09 07:01 (2 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-09 07:01 (3 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - waits on Claudia since 2026-12-09 08:15 (1 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
@@ -186,8 +186,6 @@ Written 2026-12-09 09:31 by `tools/manage.py` from `origin/main` (e7be6d9), the 
 - 10:10 · Iteration 473 (2026-12-08 10:10): the steady low frame rate at the Green was three walkers · the Mac (builder) · Vera: PASS
 - 10:03 · Iteration 472 (2026-12-08 10:03): a guest quitting after its host left writes a lag row wi · the Mac (builder) · Vera: PASS
 - 09:44 · Iteration 471 (2026-12-08 09:44): "Copy lag report" leads with where play was slow longest · the Mac (builder) · Vera: PASS
-- 09:39 · Iteration 470 (2026-12-08 09:39): Megacorp in data: the brand's loader, and Mega Mart and  · the Mac (builder) · Vera: PASS
-- 09:32 · Iteration 469 (2026-12-08 09:32): many checks red in one sweep are one item, grouped by wh · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -210,19 +208,19 @@ Written 2026-12-09 09:31 by `tools/manage.py` from `origin/main` (e7be6d9), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 09:29", "rate": 0.0596, "share": 11.18, "source": "measured from 320 readings", "spent": 7.24, "usd_today": 123.71, "week": 53.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:30)
+## Process (today since 00:00, measured to the newest commit, 09:31)
 
-- **Mac**: 31 min idle with an item it may take in the queue, of 571 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 12 min idle with an item it may take in the queue, of 571 min watched (longest 10 min, from 06:35)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 571 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 571 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 571 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 571 min watched
+- **Mac**: 31 min idle with an item it may take in the queue, of 572 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 12 min idle with an item it may take in the queue, of 572 min watched (longest 10 min, from 06:35)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 572 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 572 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 572 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 572 min watched
 
 Items unclaimed over 10 minutes after they were queued: 83 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 572 min unclaimed, **571 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 572 min unclaimed, **571 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 573 min unclaimed, **572 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 573 min unclaimed, **572 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
