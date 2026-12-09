@@ -442,6 +442,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 21:17 · Bea (builder: opus, medium) on the Mac · done · $1.2030466 at list price · finished, took out its claim and item · 312. [bea] **The sweep: `crowd_fight` went red** at Windows 175 (40600cb; it last passed at 8cbe993, so the ca · its note: Item 312 done (Iteration 497, test-only fix); if crowd_fight goes red again, read its new "why" line (who, frozen/aboard/sitting) before queueing it.
 
+- 2026-12-08 21:19 · Bea (builder: opus, medium) on the Mac 2 · done · $1.6258076 at list price · finished, took out its claim and item · 334. [bea] (alongside) **Tonight's play left no lag rows: find why, and do not count a steady 30 fps as slow** · its note: Item 334 is done. Once walaby has played on 0.498, his next Copy lag report should show the evening and give his PC's frame-rate cap in its first line.
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
