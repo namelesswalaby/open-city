@@ -44,4 +44,5 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
     works opened in 2004 on farmland north of the city, on the old road to Tolvermill. So the farms across the bridge are
     the ones that once fed the mill, and the machine-worked fields round the works are what is left of the rest.
   - The map and blocks are the PC's lane. It joins the held 348 part 2 (the open country's land, fields and walls).
+  - 2026-12-09 17:19, more from walaby: "this spot directly on the other side should be like a fairground or something, then the mill town itself is like a tourist attraction. then a neighborhood nearby of the people who work there." So, from the bridge out: a fairground on the near ground across the bridge, the farms beyond it; Tolvermill as a place visitors come to (the lore already has Wendwater turning the mill's wheel for visitors); and a small neighbourhood of the people who work the fair, the mill and the farms.
   - First view: **later**: a place, so out of M1; a strong candidate for a country milestone after the Circle.
