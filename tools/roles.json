@@ -18,7 +18,16 @@
       "verifier",
       "dispatcher"
     ],
-    "on_again": "walaby, 2026-12-09 15:20: \"we're supposed to be stayin in the budget\"; the share was off since 2026-12-06 (city QC) and the week ran at about 22% a day (37% to 60% in 25 h)"
+    "on_again": "walaby, 2026-12-09 15:20: \"we're supposed to be stayin in the budget\"; the share was off since 2026-12-06 (city QC) and the week ran at about 22% a day (37% to 60% in 25 h)",
+    "off_until": {
+      "name": "the speed milestone (walaby, 2026-12-09 15:25: \"let them finish\")",
+      "items": [
+        373,
+        380,
+        381
+      ]
+    },
+    "off": "walaby, 2026-12-09 15:25: \"let them finish\" (the speed milestone); paced again once items 373, 380 and 381 land"
   },
   "models": [
     "fable",
