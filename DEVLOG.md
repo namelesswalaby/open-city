@@ -60775,6 +60775,86 @@ above). Rerun after the changes, all passing: `swim`, `cinecam`, `padfeel`, `por
 
 **Backlog**: unchanged, apart from what is above.
 
+## Windows 202 (2026-12-09 10:02): South Ditch's passage under the tracks, between the two ticket halls (item 352, fifth part)
+
+*Written by Claude, on the PC (Bea).*
+
+The item: "So a player can go down on whichever side he is on and come up on the other: the underpass is a way across
+the road too." Until now each ticket hall led only to its own platform, and you crossed by walking over the track.
+
+**What changed**
+
+- **A passage under the tracks** (`art/metro_station.py`, the city station only; Megacorp's station runs the same file
+  and is untouched, `PASSAGE` follows `TICKET`). In each ticket hall a stair against the far wall (2.3 m wide, 28
+  steps at 1 in 2; its top at the ticket hall's floor, its foot 4.4 m down) goes down to a passage 4 m wide and 2.8 m
+  clear, its floor 3.4 m under the rails, running from one ticket hall's far wall to the other's under both platforms
+  and both tracks. The left ticket hall's stair is the right's turned half round, so both feet open into the same
+  passage. Tiled walls with a band in the line's colour, a line in the floor the way across, light panels, three
+  lamps in the scene. In the ticket hall the hole has railings on its two open sides and a lit band over the stair's
+  top; the ticket machines that stood on that wall are now three by the kiosk and three on the railing side, facing
+  the hall.
+- `mods/base/blocks/station_under.tscn`: a `passage` metadata that the check reads; `PassageDry` and two
+  `PassageStairDry` nodes mark the passage and its stairs as sealed volumes (Iteration 521's dry boxes); the lamps.
+- **`core/lines.gd`, the Mac's file, three lines**: a station scene is stood by `lines.gd`, not by
+  `core/block_scene.gd`, so its `"dry"` nodes were never handed to `Dry.hold()`. Now they are, as the block loader
+  does. (South Ditch lies under dry land, so the passage was never water; the dry boxes are for what is under the
+  land, the under-ground lift and the next station that goes deeper.)
+- **The check** (`tools/station.gd`, a new verdict `across` in the sweep's `station`): from the right pavement down
+  the right stair, through its door into the ticket hall, down the passage's stair, along the passage under the
+  tracks, up into the left ticket hall, through the left stair's door and up onto the left pavement. Every leg
+  reached, never lifted, never wet, ending on the street on the other side. New made fault `--station-break=passage`
+  (a wall across the passage), added to the sweep's breaks; the check's time limit 330 s to 420 s.
+- **Two changes to old parts of the check.** (1) Its wet test asked `city.water_at()`, one level for the whole map;
+  the passage lies below it, and the first run counted 574 frames "wet" on a dry floor. It now asks
+  `city.water_over(p)`, the water over that very point (Iteration 521); above the water the answer is the same as
+  before, so for every walk that stays above it this is neither stricter nor looser. Swimming and diving still count
+  by the stance, as before. (2) The walks through the ticket hall lined up 5 m in from its side wall; the passage's
+  railing now stands 5.4 m in, so they line up 4 m in. Same legs, same rule for "reached".
+- New pictures in the run with a window: `passage_hall`, `passage_stair`, `passage`, and `lift_door` (the lift's box
+  with its door face, from the pavement). The run also prints what stands beside the lift's box (rays from the
+  pavement, the collider and its box), for the item's other loose end.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, exit 0.
+- `station` PASS, headless (about 215 s, three times, the last with the fence readout in it) and with a window (twice): stood, signs, mouth, under, both ways down, lift, **across
+  ok** (down the right stair, the ticket hall, "down it into the passage" at -3.37 m, "along the passage under the
+  tracks reached in 5.7 s" at -3.40 m, up into the left ticket hall, "up it onto the left pavement" at 7.38 m; lifted
+  0, wet 0; ends on the street), clear ok.
+- Shown failing: with `--station-break=passage` alone, "along the passage under the tracks NOT REACHED (14.6 m
+  short)", `STATION: FAIL: across`. And before the wet test was mended, the passing walk FAILED on 574 wet frames.
+- **Pictures, judged here** (`pictures/windows202/`): `passage.png`, the passage from the right stair's foot, lit,
+  its band and floor line leading to the far end: good. `passage_hall.png`, the ticket hall from the stair's door:
+  the gates on the left, the map and kiosk at the end, the machines and the railed stair down on the right: good.
+  `passage_stair.png`, down the stair from its top. `lift_door.png`, see below.
+
+**The dark wall beside the lift's box (Windows 201's question), found**: it is the works yard's west fence,
+`fence_w` in `base:works` (`tools/make_districts.py`: 0.35 m thick, 2.2 m high, 62 m long, at the block's x -38),
+built as pieces 4.67 m long, each a box 2.2 m high over the street and one 2.0 m high under it. The run's readout
+(`STATION a low box by the lift`) puts the pieces near the lift at the station's z 13.0, from x 1.3 to 20.0. So
+South Ditch's right entrance comes up inside square (0, 0), the works block, across the line of that fence, and the
+fence is not cut for it: **it crosses the right stair's well near the well's foot end (the stair runs under it,
+which is why every walk passes) and runs on through the lift's glass box and its shaft**, 0.6 m in from the box's
+back wall. `lift_door.png` shows the door clear and a walker reaches it (the lift verdict), but this is wrong:
+**not judged good**. Two things it shows about the checks: the mouth check's rays down the well are 1 m apart and
+missed a fence 0.35 m thick across it, and no check asks whether a block's buildings stand in a station's hole or a
+lift's box. Not mended here: see "not verified" below.
+
+**What was not verified, or not made**
+
+- **The fence above**: left as it is. Two ways to mend it, and I did not settle which: in `tools/make_districts.py`
+  (the works block's fence, and perhaps its two tanks, which by my sums also stand near the right stair: but the
+  mouth check passes, so my sums from the block's numbers to the world are off somewhere, by about 1 m in x and a
+  half piece in z), or in the city (a block's building pieces left out over a station's hole, as its things already
+  are within 3 m: `core/city.gd` `_over_a_hole`, the Mac's).
+- No guest walked the passage; no people on foot use it (the walking net knows nothing of it). Pictures by day, in
+  Direct3D 12 only.
+- The old way from a stair's foot straight onto the platform is still not tried by a run (as in Windows 200).
+
+**Backlog**: item 352 is done for South Ditch, the only underground station of the public metro, except the works
+yard's fence beside the lift's box; I leave the item in the queue for that. The rest of the item (no other section
+has one) is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -24,6 +24,7 @@ extends RefCounted
 const LIES := ["open", "deck", "under"]
 const Batch := preload("res://core/batch.gd")
 const Look := preload("res://core/look.gd")
+const Dry := preload("res://core/dry.gd")
 
 ## P3, the look's models (the PC's lane: art/tunnel.py): a ref ("base:models/x.glb") with its glowing
 ## roles -> the model flattened once, each glowing role a surface of its own that glows. Kept.
@@ -917,6 +918,9 @@ func build_stations(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> 
 			f.origin -= o
 			made.transform = f
 			holder.add_child(made)
+			for n: Node in made.find_children("*", "Node3D", true, false):
+				if n.has_meta("dry"):
+					Dry.hold(n)          # (item 352: a station scene's own dry boxes, its passage under the tracks: core/dry.gd)
 			said["stations"] += 1
 			continue
 		if s["stand"].is_empty():

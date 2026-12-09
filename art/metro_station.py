@@ -74,6 +74,21 @@ LD0, LD1 = 11.4, 12.6                     # the door's opening, along, on the -x
 LDH = 2.3                                 # its height
 LBOX = 3.0                                # the glass box's height over the street
 CAR_W, CAR_L, CAR_H = 2.4, 2.6, 2.5       # the car, outside
+# Item 352, the passage between the two ticket halls (the city's station only): a stair down in each ticket hall,
+# against its far wall, to a passage under the tracks (4 m wide, 2.8 m clear, its floor 3.4 m under the rails), so a
+# player can go down on one side of the street and come up on the other without crossing the track. The left
+# ticket hall's stair is the right's turned half round, as everything else is, and both feet open into the passage.
+# It lies under dry land (the land at South Ditch is 7.4 m over the rails); the scene marks it dry all the same (item
+# 354, core/dry.gd). mods/base/blocks/station_under.tscn's metadata "passage", its PassageDry nodes and its lamps
+# repeat these numbers: change both together.
+PASSAGE = TICKET
+PF = PLAT_H - 4.4                          # -3.4: the passage's floor, 4.4 m under the ticket hall's (a stair of 8.8 m at 1 in 2)
+PCL = 2.8                                  # its clear height: the ceiling at -0.6, under the hall's floor slab
+PZ = 2.0                                   # its half width, along the line
+PX = TH_X1                                 # it runs from one ticket hall's far wall to the other's
+PS_X0, PS_X1 = 16.2, TH_X1                 # the stair down, against the ticket hall's far wall
+PS_Z0 = -0.4                               # its foot, in the passage
+PS_Z1 = PS_Z0 + (PLAT_H - PF) / SLOPE      # 8.4: its top, in the ticket hall
 
 COLOURS = {
     "concrete": "#8f8c85", "concrete_dark": "#5e5c58", "tile": "#d8d3c4", "tile_band": "#2f6f6a",
@@ -195,8 +210,18 @@ if TICKET:
             h.box((s * x, y, s * z), size, mat, solid=solid, faces=faces)
         cx, cz = (TH_X0 + TH_X1) / 2, (TH_Z0 + TH_Z1) / 2
         dx, dz = TH_X1 - TH_X0, TH_Z1 - TH_Z0
-        tbox((cx, PLAT_H / 2, cz), (dx + WALL * 2, PLAT_H, dz + WALL * 2), m["concrete"], solid=True)        # its floor at the platform's level
-        tbox((cx, PLAT_H + 0.01, cz), (dx, 0.02, dz), m["tile"])
+        # its floor at the platform's level (with a passage, less the hole over the stair down to it)
+        fx0, fx1, fz0, fz1 = TH_X0 - WALL, TH_X1 + WALL, TH_Z0 - WALL, TH_Z1 + WALL
+        if PASSAGE:
+            hx0 = PS_X0 - WALL
+            floors = ((fx0, hx0, fz0, fz1), (hx0, fx1, fz0, 0.0), (hx0, fx1, PS_Z1, fz1), (TH_X1, fx1, 0.0, PS_Z1))
+        else:
+            floors = ((fx0, fx1, fz0, fz1),)
+        for (x0, x1, z0, z1) in floors:
+            tbox(((x0 + x1) / 2, PLAT_H / 2, (z0 + z1) / 2), (x1 - x0, PLAT_H, z1 - z0), m["concrete"], solid=True)
+            tx0, tx1, tz0, tz1 = max(x0, TH_X0), min(x1, TH_X1), max(z0, TH_Z0), min(z1, TH_Z1)
+            if tx1 - tx0 > 0.01 and tz1 - tz0 > 0.01:
+                tbox(((tx0 + tx1) / 2, PLAT_H + 0.01, (tz0 + tz1) / 2), (tx1 - tx0, 0.02, tz1 - tz0), m["tile"])
         tbox((TH_X1 + WALL / 2, (PLAT_H + HALL_C) / 2, cz), (WALL, HALL_C - PLAT_H, dz + WALL * 2), m["tile"], solid=True)   # the far wall
         for zz in (TH_Z0 - WALL / 2, TH_Z1 + WALL / 2):
             tbox((cx, (PLAT_H + HALL_C) / 2, zz), (dx + WALL * 2, HALL_C - PLAT_H, WALL), m["tile"], solid=True)
@@ -229,12 +254,19 @@ if TICKET:
                     tbox((gx, PLAT_H + 0.65, gz + cab / 2 + 0.5 + side * 0.27), (0.03, 0.6, 0.44), m["glass"])
         tbox((gx, PLAT_H + DOOR_H + 0.2, (GATE_Z0 + GATE_Z1) / 2), (WALL + 0.04, 0.4, GATE_Z1 - GATE_Z0), m["tile_band"])
         # the ticket machine wall: six machines on the far wall, a screen and a slot each
-        for i in range(6):
-            mz = 0.0 + i * 1.2
-            tbox((TH_X1 - 0.3, PLAT_H + 0.9, mz), (0.6, 1.8, 1.0), m["machine"], solid=True)
-            tbox((TH_X1 - 0.61, PLAT_H + 1.35, mz), (0.02, 0.45, 0.6), m["screen"])
-            tbox((TH_X1 - 0.61, PLAT_H + 0.85, mz), (0.02, 0.08, 0.3), m["gate_lit"])
-        tbox((TH_X1 - 0.05, PLAT_H + 2.3, 3.0), (0.06, 0.35, 7.2), m["roundel"])
+        # (with a passage the stair down takes the far wall from z 0 on, so the machines stand between it and the
+        # kiosk, three of them, and three more on the stair's railing side facing the hall)
+        spots = [(TH_X1, z, -1) for z in ((-3.4, -2.2, -1.0) if PASSAGE else tuple(i * 1.2 for i in range(6)))]
+        if PASSAGE:
+            spots += [(PS_X0 - WALL, z, -1) for z in (1.6, 2.8, 4.0)]
+        for (wx, mz, f) in spots:
+            tbox((wx - 0.3, PLAT_H + 0.9, mz), (0.6, 1.8, 1.0), m["machine"], solid=True)
+            tbox((wx - 0.61, PLAT_H + 1.35, mz), (0.02, 0.45, 0.6), m["screen"])
+            tbox((wx - 0.61, PLAT_H + 0.85, mz), (0.02, 0.08, 0.3), m["gate_lit"])
+        if PASSAGE:
+            tbox((TH_X1 - 0.05, PLAT_H + 2.3, -2.2), (0.06, 0.35, 3.6), m["roundel"])
+        else:
+            tbox((TH_X1 - 0.05, PLAT_H + 2.3, 3.0), (0.06, 0.35, 7.2), m["roundel"])
         # the map of the lines on the end wall by the street's middle: a white board, the Ditch line in its colour
         # across it and a second line crossing, the stations as dots
         mx, mzw = (TH_X0 + TH_X1) / 2, TH_Z0 + 0.04
@@ -251,6 +283,56 @@ if TICKET:
         tbox((kx, PLAT_H + 2.6, kz - 0.25), (2.7, 0.35, 0.08), m["light"])
         tbox((kx, PLAT_H + 1.6, kz - 1.2), (2.6, 1.0, 0.3), m["steel"])
         tbox((kx - 1.3, PLAT_H + 1.4, kz - 0.6), (0.06, 2.8, 1.2), m["kiosk"], solid=True)
+        if PASSAGE:
+            # the passage under the tracks, this side's half (x 0 .. the far wall; the other half is this one turned)
+            pc = PF + PCL
+            ow = PX + WALL
+            tbox((ow / 2, PF - 0.15, 0.0), (ow, 0.3, PZ * 2 + WALL * 2), m["concrete"], solid=True)
+            tbox((PX / 2, PF + 0.01, 0.0), (PX, 0.02, PZ * 2), m["tile"])
+            tbox(((PX - 1.0) / 2, PF + 0.02, 0.0), (PX - 1.0, 0.02, 0.4), m["tile_band"])        # a line in the floor, the way across
+            wx1 = PS_X0 - WALL                    # the +z wall stops where this side's stair comes in
+            for (z, x1) in ((PZ + WALL / 2, wx1), (-(PZ + WALL / 2), ow)):
+                tbox((x1 / 2, (PF + 0.0) / 2, z), (x1, -PF, WALL), m["tile"], solid=True)
+                tbox((x1 / 2, PF + 1.6, z - 0.17 * (1 if z > 0 else -1)), (x1, 0.3, 0.04), m["tile_band"])
+            tbox((PX + WALL / 2, PF / 2, 0.0), (WALL, -PF, PZ * 2 + WALL * 2), m["tile"], solid=True)        # the end wall
+            for (x0, x1, z0, z1) in ((0.0, wx1, -PZ - WALL, PZ + WALL), (wx1, ow, -PZ - WALL, 0.0)):
+                tbox(((x0 + x1) / 2, pc + 0.15, (z0 + z1) / 2), (x1 - x0, 0.3, z1 - z0), m["concrete_dark"], solid=True, faces={"bottom": m["ceiling"]})
+            tbox(((wx1 + PX) / 2, (pc + 0.0) / 2, 0.0), (PX - wx1, -pc, 0.1), m["concrete_dark"])      # the face under the ticket hall's floor, over the stair's foot
+            x = 2.0
+            while x < wx1 - 1.0:
+                tbox((x, pc - 0.05, 0.0), (2.0, 0.06, 0.5), m["light"])
+                x += 4.0
+            # the stair down from the ticket hall: steps drawn, one ramp solid, between the far wall and a wall on its inside
+            sx, sw = (PS_X0 + PS_X1) / 2, PS_X1 - PS_X0
+            n = int(round((PLAT_H - PF) / 0.16))
+            rise, going = (PLAT_H - PF) / n, (PS_Z1 - PS_Z0) / n
+            for i in range(n):
+                z0 = PS_Z0 + i * going
+                top = PF + (i + 1) * rise
+                tbox((sx, (PF + top) / 2, z0 + going / 2), (sw, top - PF + 0.02, going), m["step"])
+                tbox((sx, top + 0.005, z0 + 0.04), (sw, 0.01, 0.06), m["nosing"])
+            pts = [(PS_X0, PS_Z0), (PS_X1, PS_Z0), (PS_X1, PS_Z1), (PS_X0, PS_Z1)]
+            h.slab([(s * a, s * b) for (a, b) in pts], PF - 0.3, PLAT_H, m["step"], solid=True, seen=False,
+                   top_y=[PF, PF, PLAT_H, PLAT_H])
+            tbox((PS_X0 - WALL / 2, (PF + PLAT_H) / 2, (PS_Z0 + PS_Z1) / 2), (WALL, PLAT_H - PF, PS_Z1 - PS_Z0), m["tile"], solid=True)     # its inside wall
+            tbox((TH_X1 + WALL / 2, PF / 2, (PS_Z1 - PZ - WALL) / 2), (WALL, -PF, PS_Z1 + PZ + WALL), m["tile"], solid=True)              # the far wall under the floor
+            for xh in (PS_X0 + 0.08, PS_X1 - 0.08):
+                a, b = (s * xh, PF + 0.9, s * PS_Z0), (s * xh, PLAT_H + 0.9, s * PS_Z1)
+                h.beam(a, b, 0.05, 0.05, m["rail_hand"])
+            # railings round the hole in the ticket hall's floor (its inside and its passage end; the top end is the way in)
+            for (a, b) in (((PS_X0 - WALL / 2, 0.0), (PS_X0 - WALL / 2, PS_Z1)), ((PS_X0 - WALL, 0.0), (TH_X1, 0.0))):
+                A, B = (s * a[0], s * a[1]), (s * b[0], s * b[1])
+                h.beam((A[0], PLAT_H + 1.05, A[1]), (B[0], PLAT_H + 1.05, B[1]), 0.06, 0.06, m["rail_hand"])
+                h.beam((A[0], PLAT_H + 0.6, A[1]), (B[0], PLAT_H + 0.6, B[1]), 0.03, 0.03, m["rail_hand"])
+                d = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+                k = max(1, int(d / 1.4))
+                for i in range(k + 1):
+                    f = i / k
+                    tbox((a[0] + (b[0] - a[0]) * f, PLAT_H + 0.55, a[1] + (b[1] - a[1]) * f), (0.06, 1.1, 0.06), m["rail_hand"])
+                h.hit(((A[0] + B[0]) / 2, PLAT_H + 0.6, (A[1] + B[1]) / 2), (max(abs(B[0] - A[0]), 0.1), 1.2, max(abs(B[1] - A[1]), 0.1)))
+            # over the stair's top, a lit band in the line's colour on the far wall: the way across
+            tbox((TH_X1 - 0.05, PLAT_H + 2.6, (PS_Z0 + PS_Z1) / 2 + 2.0), (0.06, 0.4, 4.4), m["roundel"])
+            tbox((TH_X1 - 0.09, PLAT_H + 2.6, (PS_Z0 + PS_Z1) / 2 + 2.0), (0.02, 0.12, 4.0), m["light"])
 h.done(TITLE + "'s hall: 80 m long, 20.4 m wide, 5 m clear, two side platforms 6.88 m wide at 1 m, the edges 3.32 m "
        "from the middle, the roof open over a stair on each. Zero on the rail's floor in the middle; +z along the line. Solid shape: 'solid-colonly'.",
        shots=(("front", 30, 25), ("back", 210, 25)), middle=bl((0, 2.0, 0)))

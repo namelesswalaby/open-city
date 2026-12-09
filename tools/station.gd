@@ -252,6 +252,9 @@ func run(m: Node) -> void:
 	var lift_at: Dictionary = node.get_meta("lift", {})
 	if not lift_at.is_empty():
 		await _by_lift(city, xf, drop, node, lift_at)
+	var passage: Dictionary = node.get_meta("passage", {})
+	if not passage.is_empty() and not ticket.is_empty():
+		await _across(city, xf, drop, node, passage)
 
 	# clear (item 352): nothing the map puts out (a block's parked car, a bin) stands in or has fallen into a well
 	var ents: Node = main.get_node_or_null("Entities")
@@ -271,6 +274,31 @@ func run(m: Node) -> void:
 	_verdict("clear", ents != null and in_well.is_empty(), "%d things within 60 m; in a well: %s; left off the holes by the map: %d" % [
 		near, ", ".join(in_well) if not in_well.is_empty() else "none", int(city.stats.get("things_left_off_holes", 0))])
 
+	if not lift_at.is_empty():
+		# what stands beside the lift's box on the pavement (Windows 201's lift_street.png showed a long dark wall there)
+		var space2: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+		for ray: Array in [[Vector3(10.8, drop + 1.5, 19.0), Vector3(13.5, drop + 1.5, 9.0)], [Vector3(12.0, drop + 1.5, 16.0), Vector3(12.0, drop + 1.5, 4.0)],
+				[Vector3(16.0, drop + 1.0, 16.0), Vector3(16.0, drop + 1.0, 4.0)], [Vector3(13.0, drop + 2.5, 18.0), Vector3(13.0, drop + 2.5, 6.0)]]:
+			var hit := space2.intersect_ray(PhysicsRayQueryParameters3D.create(xf * (ray[0] as Vector3), xf * (ray[1] as Vector3)))
+			var said := "nothing"
+			if not hit.is_empty():
+				var q: Vector3 = xf.affine_inverse() * (hit["position"] as Vector3)
+				said = "%s at (%.1f, %.1f, %.1f) in the station's space, (%.1f, %.1f, %.1f) in the world" % [str((hit["collider"] as Node).get_path()), q.x, q.y, q.z, hit["position"].x, hit["position"].y, hit["position"].z]
+				var body := hit["collider"] as CollisionObject3D
+				if body != null:
+					var owner_id := body.shape_find_owner(int(hit["shape"]))
+					var cs := body.shape_owner_get_owner(owner_id) as CollisionShape3D
+					if cs != null and cs.shape is BoxShape3D:
+						var c: Vector3 = cs.global_position
+						said += "; its box %s, its middle (%.1f, %.1f, %.1f) in the world, %.1f m over the street" % [(cs.shape as BoxShape3D).size, c.x, c.y, c.z, c.y - xf.origin.y - drop]
+						if (cs.shape as BoxShape3D).size.y < 3.0:
+							# every low box of that body within 14 m of the lift, in the station's space (a fence's pieces)
+							var lift_w: Vector3 = xf * Vector3(float(lift_at["x"]), drop, float(lift_at["z"]))
+							for o: Node in body.get_children():
+								if o is CollisionShape3D and (o as CollisionShape3D).shape is BoxShape3D and ((o as CollisionShape3D).shape as BoxShape3D).size.y < 3.0 and (o as Node3D).global_position.distance_to(lift_w) < 14.0:
+									var qq: Vector3 = xf.affine_inverse() * (o as Node3D).global_position
+									print("STATION a low box by the lift: %s, its middle (%.2f, %.2f, %.2f) in the station's space" % [((o as CollisionShape3D).shape as BoxShape3D).size, qq.x, qq.y, qq.z])
+			print("STATION beside the lift: from %s to %s: %s" % [ray[0], ray[1], said])
 	if DisplayServer.get_name() != "headless":
 		await _pictures(xf, drop)
 	_end()
@@ -297,7 +325,7 @@ func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: Str
 		var tx: float = float(ticket["x0"]) + 2.0
 		# (a leg ends within 0.6 m of its point, and a gate's lane is 1 m: so the walker lines up with the middle
 		# lane a few metres off, as a player would, before it walks through)
-		var hx: float = float(ticket["x0"]) + 5.0
+		var hx: float = float(ticket["x0"]) + 4.0          # (4, not 5, since the passage's stair took the far side: its railing is 5.4 m in)
 		legs = [
 			["onto the surround", lw.call(8.7, 22.0 + zs), 10.0],
 			["down the stair to its foot", lw.call(8.7, dz), 25.0],
@@ -324,6 +352,13 @@ func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: Str
 		["up onto the platform", lw.call(8.7, -30.0), 10.0],
 	]
 	legs += back
+	await _walk_legs(city, xf, start, legs, title, -3.0)
+
+
+## Walk the host's own player from `start` along `legs` ([what, the point, seconds]); the verdict `title` holds when
+## every leg is reached, never lifted, never wet, never lower than `low` m over the rails, and it ends on the street.
+func _walk_legs(city: Node, xf: Transform3D, start: Vector3, legs: Array, title: String, low: float) -> void:
+	var me: Node = main.local_player()
 	var held := 0
 	while held < 30:
 		me.global_position = start
@@ -352,9 +387,11 @@ func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: Str
 			await get_tree().physics_frame
 			frames += 1
 			lowest = minf(lowest, me.global_position.y)
-			if str(me.stance) in ["swim", "dive"] or me.global_position.y < city.water_at(me.global_position.x, me.global_position.z):
+			# (item 354: the water over this very point, so a dry room below the map's water level is not wet; the
+			# passage under the tracks lies below it)
+			if str(me.stance) in ["swim", "dive"] or me.global_position.y < city.water_over(me.global_position):
 				wet += 1
-			if me.lifted != lifted0 or me.global_position.y < xf.origin.y - 3.0:
+			if me.lifted != lifted0 or me.global_position.y < xf.origin.y + low:
 				break
 		Input.action_release("move_fwd")
 		if not reached and me is CharacterBody3D:
@@ -425,9 +462,9 @@ func _by_lift(city: Node, xf: Transform3D, drop: float, node: Node3D, at: Dictio
 	var plan: Array = [
 		["wait", 1], ["back to the top door", lw.call(front, lz), 10.0], ["into the car at the street", lw.call(lx, lz), 6.0],
 		["ride", 0, float(at["bottom"])], ["out into the ticket hall", lw.call(front, lz), 6.0],
-		["across the ticket hall", lw.call(tx + 3.0, gz), 10.0], ["lined up with a gate", lw.call(tx + 0.7, gz), 10.0],
+		["across the ticket hall", lw.call(tx + 2.0, gz), 10.0], ["lined up with a gate", lw.call(tx + 0.7, gz), 10.0],
 		["through the gates onto the platform", lw.call(5.0, gz), 10.0], ["lined up to go back", lw.call(7.8, gz), 10.0],
-		["back through the gates", lw.call(tx + 3.0, gz), 10.0], ["to the lift's door below", lw.call(front, lz), 10.0],
+		["back through the gates", lw.call(tx + 2.0, gz), 10.0], ["to the lift's door below", lw.call(front, lz), 10.0],
 		["wait", 0], ["into the car below", lw.call(lx, lz), 6.0], ["ride", 1, float(at["top"])],
 		["out onto the pavement", lw.call(front, lz), 6.0],
 	]
@@ -454,6 +491,53 @@ func _by_lift(city: Node, xf: Transform3D, drop: float, node: Node3D, at: Dictio
 	var on_street: bool = absf(end.y - city.height(end.x, end.z)) < 0.7 and city.under_at(end + Vector3.UP * 0.1).is_empty()
 	_verdict("lift", ok and on_street and wet[0] == 0 and me.lifted == lifted0,
 		"%s; lifted %d times, wet %d frames; ends %s" % ["; ".join(said), me.lifted - lifted0, wet[0], "on the street" if on_street else "NOT on the street (%.2f m over the land)" % (end.y - city.height(end.x, end.z))])
+
+
+## Item 352, the passage between the ticket halls under the tracks:
+##   across    from the right pavement down the right stair, through its door into the right ticket hall, down the
+##             passage's stair, along the passage under the tracks, up the other stair into the left ticket hall,
+##             through the left stair's door and up it onto the left pavement: across the road under it (the legs
+##             go nowhere near the track), never lower than 0.5 m under the passage's floor, never lifted, never wet.
+##   Made fault: --station-break=passage (a wall across the passage under the middle of the tracks: FAILS).
+func _across(city: Node, xf: Transform3D, drop: float, node: Node3D, at: Dictionary) -> void:
+	if OS.get_cmdline_user_args().has("--station-break=passage"):
+		var wall := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(0.4, 3.0, float(at["half"]) * 2.0 + 0.4)
+		cs.shape = bx
+		wall.add_child(cs)
+		node.add_child(wall)
+		wall.position = Vector3(0.0, float(at["floor"]) + 1.5, 0.0)
+		print("STATION made fault: a wall across the passage under the tracks")
+		for i in 3:
+			await get_tree().physics_frame
+	var ps: Dictionary = at["stair"]
+	var px: float = (float(ps["x0"]) + float(ps["x1"])) * 0.5
+	var top_z: float = float(ps["z1"]) + 1.2               # on the ticket hall's floor, past the stair's top
+	var foot_z: float = float(ps["z0"]) - 0.6              # in the passage, past the stair's foot
+	var dz: float = (float(ticket["door"][0]) + float(ticket["door"][1])) * 0.5
+	var tx: float = float(ticket["x0"]) + 2.0
+	var mid: float = float(ps["x0"]) - 2.2                 # in the passage, clear of the stair's inside wall
+	var R := func(x: float, z: float) -> Vector3: return xf * Vector3(x, 0.0, z)
+	var L := func(x: float, z: float) -> Vector3: return xf * Vector3(-x, 0.0, -z)
+	var legs: Array = [
+		["onto the right surround", R.call(8.7, 22.0 + zs), 10.0],
+		["down the right stair to its foot", R.call(8.7, dz), 25.0],
+		["through its door into the right ticket hall", R.call(tx, dz), 10.0],
+		["clear of the lift", R.call(tx + 0.5, top_z), 10.0],
+		["to the top of the stair down to the passage", R.call(px, top_z), 10.0],
+		["down it into the passage", R.call(px, foot_z), 15.0],
+		["out of the stair's foot", R.call(mid, foot_z), 10.0],
+		["along the passage under the tracks", L.call(mid, foot_z), 25.0],
+		["to the other stair's foot", L.call(px, foot_z), 10.0],
+		["up it into the left ticket hall", L.call(px, top_z), 15.0],
+		["clear of the stair's top", L.call(tx + 0.5, top_z), 10.0],
+		["to the left stair's door", L.call(tx, dz), 10.0],
+		["into the left stair", L.call(8.7, dz), 10.0],
+		["up it onto the left pavement", L.call(8.7, 25.0 + zs), 25.0],
+	]
+	await _walk_legs(city, xf, xf * Vector3(8.7, drop + 0.4, 26.0 + zs), legs, "across", float(at["floor"]) - 0.5)
 
 
 ## Wait (up to two of its rounds) until the lift's door at a landing is fully open with at least `left` seconds of it to go.
@@ -485,13 +569,18 @@ func _walk(me: Node, city: Node, target: Vector3, secs: float, wet: Array) -> bo
 		me.stamina = 1.0
 		await get_tree().physics_frame
 		frames += 1
-		if str(me.stance) in ["swim", "dive"] or me.global_position.y < city.water_at(me.global_position.x, me.global_position.z):
+		if str(me.stance) in ["swim", "dive"] or me.global_position.y < city.water_over(me.global_position):
 			wet[0] += 1
 	Input.action_release("move_fwd")
 	for i in 3:
 		me.velocity = Vector3.ZERO
 		await get_tree().physics_frame
 	return reached
+
+
+func node_has_passage() -> bool:
+	var n := _find_station(get_tree().root, "Station_" + NAME)
+	return n != null and not (n.get_meta("passage", {}) as Dictionary).is_empty()
 
 
 func _find_station(root: Node, nm: String) -> Node3D:
@@ -531,7 +620,12 @@ func _pictures(xf: Transform3D, drop: float) -> void:
 	var lift_at: Dictionary = _find_station(get_tree().root, "Station_" + NAME).get_meta("lift", {})
 	if not lift_at.is_empty():          # item 352: the lift's glass box from the pavement, and its door in the ticket hall
 		views["lift_street"] = [Vector3(10.8, drop + 1.7, 19.0), Vector3(15.9, drop + 1.4, 12.0)]
+		views["lift_door"] = [Vector3(11.4, drop + 1.7, 7.8), Vector3(14.4, drop + 1.3, 12.0)]
 		views["lift_hall"] = [Vector3(11.0, 2.6, 5.0), Vector3(14.5, 2.0, 12.0)]
+	if node_has_passage():              # item 352: the stair down to the passage from the ticket hall, and the passage under the tracks
+		views["passage_hall"] = [Vector3(12.0, 2.7, 10.5), Vector3(17.2, 0.6, 2.0)]
+		views["passage_stair"] = [Vector3(17.2, 2.8, 9.8), Vector3(17.35, -2.4, -0.5)]
+		views["passage"] = [Vector3(15.0, -1.7, -1.3), Vector3(-14.0, -2.3, 0.8)]
 	for key: String in views:
 		cam.global_transform = Transform3D(Basis(), xf * views[key][0]).looking_at(xf * views[key][1], Vector3.UP)
 		for i in 40:
