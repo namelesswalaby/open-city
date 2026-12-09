@@ -1,4 +1,4 @@
-Written 2026-12-09 09:20 by `tools/manage.py` from `origin/main` (84333fd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 09:27 by `tools/manage.py` from `origin/main` (f89e735), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-09 09:20 by `tools/manage.py` from `origin/main` (84333fd), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 346, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 350, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,23 +26,23 @@ Written 2026-12-09 09:20 by `tools/manage.py` from `origin/main` (84333fd), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 201 (2026-12-09 09: 08): South Ditch's lift, a · since 09:10
+- **PC** · Vera · Check Windows 200 (2026-12-09 08: 48): South Ditch's ticket h · since 09:20
 - **PC 2** · idle: nothing queued since 08:15
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Checks for what the remasters got wrong, so we never ship ...
-- **Mac 2**: **idle 118 min** · idle since 07:21 (its last session ended)
-- **Mac 3**: **idle 1359 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1389 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1395 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1485 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 09:10)
-- **PC 2**: **idle 65 min** · idle since 08:15 (heartbeat 09:17)
+- **Mac 2**: **idle 125 min** · idle since 07:21 (its last session ended)
+- **Mac 3**: **idle 1366 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1396 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1402 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1492 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 09:20)
+- **PC 2**: **idle 72 min** · idle since 08:15 (heartbeat 09:27)
 
 **Next for the Mac:** [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026 · [bea] Controls that keep their feel: every analogue input used, every action you · [bea] Small things that made the old games feel alive, where ours lack them (wal · [bea high] (high: an AI that flies near the ground fails only sometimes, and the
 
-**Next for the PC:** [vera] Check Windows 200 (2026-12-09 08: 48): South Ditch's ticket halls under t · [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby,
+**Next for the PC:** [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby, · [bea] Billboards set level and turned to the traffic coming at them (walaby, 202
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -74,7 +74,7 @@ Written 2026-12-09 09:20 by `tools/manage.py` from `origin/main` (84333fd), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (12 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (3 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (2 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- waits on Claudia since 2026-12-09 08:15 (55 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- waits on Claudia since 2026-12-09 08:15 (1 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
@@ -98,7 +98,7 @@ Written 2026-12-09 09:20 by `tools/manage.py` from `origin/main` (84333fd), the 
 
 - 09:09 · Windows 201 (2026-12-09 09:08): South Ditch's lift, a glass box on the pavement down to a  · the PC (builder) · Vera: PASS
 - 08:54 · Iteration 521 (2026-12-09 08:53): Water by place: dry rooms and tunnels below the sea, and · the Mac (builder) · Vera: PASS
-- 08:49 · Windows 200 (2026-12-09 08:48): South Ditch's ticket halls under the street, with fare gat · the PC (builder)
+- 08:49 · Windows 200 (2026-12-09 08:48): South Ditch's ticket halls under the street, with fare gat · the PC (builder) · Vera: PASS
 - 08:18 · Iteration 520 (2026-12-09 08:17): One menu: spawning, the rules and the testers' tools tog · the Mac (builder) · Vera: PASS
 - 07:43 · Windows 199 (2026-12-09 07:42): South Ditch's east stair walks again (a parked car had fal · the PC (builder) · Vera: PASS
 - 07:28 · Windows 198 (2026-12-09 07:28): a map item done section by section is started again after  · the PC (builder, the sweep covers it)
@@ -188,7 +188,6 @@ Written 2026-12-09 09:20 by `tools/manage.py` from `origin/main` (84333fd), the 
 - 09:39 · Iteration 470 (2026-12-08 09:39): Megacorp in data: the brand's loader, and Mega Mart and  · the Mac (builder) · Vera: PASS
 - 09:32 · Iteration 469 (2026-12-08 09:32): many checks red in one sweep are one item, grouped by wh · the Mac (builder, the sweep covers it)
 - 09:30 · Windows 163 (2026-12-08 09:31): Megacorp: its mark, a Mega Mart by the motorway, and its t · the PC (builder) · Vera: PASS
-- 09:24 · Iteration 468 (2026-12-08 09:24): traffic no longer drives the town street that has the me · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -211,19 +210,19 @@ Written 2026-12-09 09:20 by `tools/manage.py` from `origin/main` (84333fd), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 09:02", "rate": 0.0596, "share": 11.18, "source": "measured from 319 readings", "spent": 7.43, "usd_today": 119.43, "week": 53.19}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:10)
+## Process (today since 00:00, measured to the newest commit, 09:20)
 
-- **Mac**: 30 min idle with an item it may take in the queue, of 551 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 12 min idle with an item it may take in the queue, of 551 min watched (longest 10 min, from 06:35)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 551 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 551 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 551 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 551 min watched
+- **Mac**: 30 min idle with an item it may take in the queue, of 561 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 12 min idle with an item it may take in the queue, of 561 min watched (longest 10 min, from 06:35)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 561 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 561 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 561 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 561 min watched
 
 Items unclaimed over 10 minutes after they were queued: 83 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 551 min unclaimed, **551 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 551 min unclaimed, **551 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 561 min unclaimed, **561 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 561 min unclaimed, **561 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
