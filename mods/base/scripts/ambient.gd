@@ -80,7 +80,7 @@ var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wre
 # above when no mod has one. --reach-old: as before item 64, fixed radii, no fading, a car in
 # plain view taken away at CAR_GONE (tools/popin.gd must FAIL).
 var reach_old := OS.get_cmdline_user_args().has("--reach-old")
-var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0}
+var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0, "physics_from": 0.0, "physics_back": 0.0, "physics_lead": 1.0, "bus_far": CAR_FAR, "bus_gone": CAR_GONE}
 var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
 var _moving: Dictionary = {}    # player -> metres a second, flat, over the last look
 var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
@@ -167,6 +167,10 @@ func _ready() -> void:
 		var file: Dictionary = Mods.data_by_id("traffic").get("base:reach", {})
 		for key in reach:
 			reach[key] = float(file.get(key, reach[key]))
+	if OS.get_cmdline_user_args().has("--reach-wide"):      # (item 373's break: the radii before it, 45 to 140 m made, 175 m removed)
+		reach["near"] = CAR_NEAR
+		reach["far"] = CAR_FAR
+		reach["gone"] = CAR_GONE
 
 
 ## A radius of reach.json at the speed the fastest player is going.
@@ -330,6 +334,7 @@ func _physics_process(delta: float) -> void:
 		stats["keep_ms"] = float(stats.get("keep_ms", 0.0)) + (Time.get_ticks_usec() - kept_began) / 1000.0      # what keeping the street full costs, for the tests (tools/longdrive.gd)
 	var began := Time.get_ticks_usec()
 	_drive(main, delta)
+	_ghosts(main, delta)
 	stats["drive_ms"] = float(stats.get("drive_ms", 0.0)) + (Time.get_ticks_usec() - began) / 1000.0      # what the driving costs, for the tests
 	stats["drive_steps"] = int(stats.get("drive_steps", 0)) + 1
 
@@ -885,6 +890,7 @@ func _send_on(city: Node, net, loops: Array, weights: Array, w: Dictionary, c: D
 
 func _drive(main: Node, delta: float) -> void:
 	var city = main.city
+	_ghosts_wake_odd()
 	var all_cars: Array = get_tree().get_nodes_in_group("vehicles")
 	_walkers_grid = {}            # (item 265: built at the first car that looks, once a step, not once a car)
 	_walkers_built = false
@@ -1402,6 +1408,106 @@ func _rammed(info: Dictionary) -> void:
 		v.honk_for(1.2)
 		Hooks.emit("driver_enraged", {"vehicle": v, "at": by, "temper": temper})
 		return
+
+
+# Far cars without physics (item 373; docs/lessons/what_we_missed.md row 5: beyond about 20 m the old
+# games ran a car on reduced physics with no collisions). A traffic car farther than reach.json's
+# physics_from from every player is frozen (kinematic) and moved along its road by the same driver's
+# controls (in_throttle, in_brake, in_steer) through a plain model of a car: speed, a turn by its
+# steer, its height and pitch from the road under it. It gets its full physics back nearer than
+# physics_back plus physics_lead seconds of the closing speed, so it is a real body before it can
+# touch anything near a player (their mistake: far cars drove through walls). Not a bus, a patrol,
+# a wreck, an angry driver or a stolen car. --physics-all: every car a full body at every distance,
+# as before (the check's break: tools/cost_tour.gd --cost-tour-only=pickup).
+var physics_all := OS.get_cmdline_user_args().has("--physics-all")
+const GHOST_WHEELBASE := 2.7      # metres: the plain model's wheelbase
+const GHOST_BRAKE := 8.0          # metres a second each second at full brake
+const GHOST_DRAG := 0.04          # share of its speed lost each second, rolling and air
+const GHOST_BACK_MOST := 3.0      # metres a second backing up
+
+
+func _ghosts(main: Node, delta: float) -> void:
+	var from := float(reach["physics_from"])
+	if physics_all or from <= 0.0:
+		return
+	var city = main.city
+	var people: Array = []          # [where, metres a second over the ground]
+	for p in main.players.get_children():
+		people.append([p.global_position, (_moving.get(p, Vector3.ZERO) as Vector3).length()])
+	if people.is_empty():
+		return
+	var back := float(reach["physics_back"])
+	var lead := float(reach["physics_lead"])
+	var frozen := 0
+	for c in cars:
+		var v = c["node"]
+		if not is_instance_valid(v) or c.has("bus") or v.has_meta("patrol") or v.wrecked or v.driver_id != 0 or float(c.get("rage", 0.0)) > 0.0:
+			continue
+		var at: Vector3 = v.global_position
+		var ghost: bool = c.has("ghost_s")
+		var pace: float = absf(float(c["ghost_s"])) if ghost else v.linear_velocity.length()
+		var near := INF                 # metres to the nearest player, less what the two close in physics_lead
+		var really := INF               # ...and not less it
+		for pl: Array in people:
+			var d: float = (pl[0] as Vector3).distance_to(at)
+			really = minf(really, d)
+			near = minf(near, d - (float(pl[1]) + pace) * lead)
+		if ghost:
+			stats["ghost_nearest"] = minf(float(stats.get("ghost_nearest", INF)), really)
+			if near < back:
+				_ghost_wake(c, v)
+				stats["ghosts_woken"] = int(stats.get("ghosts_woken", 0)) + 1
+				continue
+			_ghost_step(city, c, v, delta)
+			frozen += 1
+		elif near > from:
+			c["ghost_s"] = v.linear_velocity.dot(v.global_transform.basis.z)
+			c["ghost_off"] = at.y - city.road_height(c["a"], c["b"], at.x, at.z)
+			v.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+			v.freeze = true
+			stats["ghosts_made"] = int(stats.get("ghosts_made", 0)) + 1
+			frozen += 1
+	stats["ghosts"] = frozen
+	stats["ghosts_most"] = maxi(int(stats.get("ghosts_most", 0)), frozen)
+
+
+## A ghost that is to be a body again: its speed given back along its nose.
+func _ghost_wake(c: Dictionary, v: Node) -> void:
+	var s := float(c.get("ghost_s", 0.0))
+	c.erase("ghost_s")
+	c.erase("ghost_off")
+	v.freeze = false
+	v.linear_velocity = v.global_transform.basis.z * s
+	v.angular_velocity = Vector3.ZERO
+
+
+## Before the driving: a ghost wrecked, taken by a player or angered is a body again at once.
+func _ghosts_wake_odd() -> void:
+	for c in cars:
+		var v = c["node"]
+		if c.has("ghost_s") and is_instance_valid(v) and (v.wrecked or v.driver_id != 0 or float(c.get("rage", 0.0)) > 0.0):
+			_ghost_wake(c, v)
+
+
+## One step of a ghost: the driver's controls through a plain car, along the road under it.
+func _ghost_step(city: Node, c: Dictionary, v: Node, delta: float) -> void:
+	var s := float(c["ghost_s"])
+	var power := float(v.engine_power) * float(Rules.get_value("base:vehicle_power", 1.0)) / maxf(float(v.mass), 1.0)
+	s += float(v.in_throttle) * power * delta
+	var stop := float(v.in_brake) * GHOST_BRAKE * delta + absf(s) * GHOST_DRAG * delta
+	s = signf(s) * maxf(0.0, absf(s) - stop)
+	s = maxf(s, -GHOST_BACK_MOST)
+	var fwd: Vector3 = (v.global_transform.basis.z * Vector3(1, 0, 1)).normalized()
+	var turn := s * tan(float(v.in_steer) * float(v.max_steer)) / GHOST_WHEELBASE
+	fwd = fwd.rotated(Vector3.UP, turn * delta)
+	var p: Vector3 = v.global_position + fwd * s * delta
+	var ground: float = city.road_height(c["a"], c["b"], p.x, p.z)
+	var rise: float = city.road_height(c["a"], c["b"], p.x + fwd.x * 1.5, p.z + fwd.z * 1.5) - city.road_height(c["a"], c["b"], p.x - fwd.x * 1.5, p.z - fwd.z * 1.5)
+	p.y = ground + float(c["ghost_off"])
+	var nose := (fwd * 3.0 + Vector3.UP * rise).normalized()
+	v.global_transform = Transform3D(Basis.looking_at(-nose, Vector3.UP), p)
+	v.linear_velocity = nose * s
+	c["ghost_s"] = s
 
 
 func _rage_step(main: Node, c: Dictionary, v: Node, delta: float) -> void:

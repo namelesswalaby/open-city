@@ -22,6 +22,14 @@ extends Node
 ## The frame rate is capped at 60 for the tour, so a frame is a physics step's worth of play.
 ## --cost-tour-break (city.cost_tour_fault): 10 ms of waiting in every frame's block work; the record
 ## must then go red (tools/cost_tour.py --break). --cost-tour-quick holds 5 s (a look, not a record).
+## --cost-tour-only=pickup (item 373): only the pickup, held --cost-tour-hold=S seconds (default SECS), and then
+##   COSTTOUR: traffic live=N awake=A frozen=F far_m=D gone=G
+## (the traffic's own cars at the end: how many, how many with physics awake, how many moved without it,
+## the farthest from the player, reach.json's gone), and the verdict, CARSNEAR: PASS or FAIL: cars nearer, as
+## the old games had them (gone at most GONE_MOST, no car past the far crowd's CAR_FROM, some cars live);
+## with --cost-tour-ghosts=M also far cars run without physics (some frozen, some woken) and none frozen
+## nearer than physics_back. Breaks (tools/sweep.json "carsnear"): --reach-wide (the radii before item 373)
+## and --physics-all (no car ever frozen).
 
 const SECS := 20.0
 const START_SECS := 60.0
@@ -30,6 +38,8 @@ const HOVER_UP := 95.0
 const PICKUP_AT := Vector2(-220.0, -245.0)
 const PICKUP_KMH := 6.0
 const TRAFFIC := 20
+const GONE_MOST := 130.0         # item 373: metres; the old games removed an unseen car at about 25 m and a seen one at 90
+const REAL_MOST := 150.0         # ...and no real traffic car past where the far crowd's stand-ins begin (core/far_crowd.gd CAR_FROM)
 const LINE := "ditch_line"
 const STATION := "yards"
 const WAIT_CAP_MS := 90000
@@ -41,12 +51,24 @@ var _on := false
 var _last := 0
 var _frames: Array = []          # [frame ms, process ms, physics ms]
 var _hold := SECS
+var _only := ""
+var _ghosts := -1.0              # --cost-tour-ghosts=M: reach.json's physics_from set to M for the pickup (item 373's far cars without physics)
+var _traffic := TRAFFIC          # --cost-tour-traffic=N: the traffic rule for the pickup (item 373: 0, to see what the cars cost)
 
 
 func run(m: Node) -> void:
 	main = m
-	if "--cost-tour-quick" in OS.get_cmdline_user_args():
-		_hold = 5.0
+	for a in OS.get_cmdline_user_args():
+		if a == "--cost-tour-quick":
+			_hold = 5.0
+		elif a.begins_with("--cost-tour-only="):
+			_only = a.get_slice("=", 1)
+		elif a.begins_with("--cost-tour-ghosts="):
+			_ghosts = float(a.get_slice("=", 1))
+		elif a.begins_with("--cost-tour-traffic="):
+			_traffic = int(a.get_slice("=", 1))
+		elif a.begins_with("--cost-tour-hold="):
+			_hold = float(a.get_slice("=", 1))
 	while not main.in_game or main.local_player() == null:
 		await get_tree().process_frame
 	Engine.max_fps = 60
@@ -54,6 +76,11 @@ func run(m: Node) -> void:
 	city = main.city
 	me = main.local_player()
 	print("COSTTOUR: map %s, version %s, fault %s, hold %.0f s" % [main.map_id, ProjectSettings.get_setting("application/config/version"), city.cost_tour_fault, _hold])
+	if _only == "pickup":
+		await _pickup()
+		print("COSTTOUR: DONE")
+		main.quit_quietly()
+		return
 	# start: from entering, whatever waits
 	await _sample("start", START_SECS if _hold == SECS else _hold, 0.0)
 	await _station()
@@ -167,6 +194,47 @@ func _cars_near(at: Vector3) -> int:
 	return n
 
 
+## Item 373: the traffic's own cars, as they stand.
+func _traffic_line(at: Vector3) -> void:
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	if amb == null:
+		return
+	var live := 0
+	var awake := 0
+	var frozen := 0
+	var far := 0.0
+	for c in amb.cars:
+		var n = c["node"]
+		if not is_instance_valid(n) or c.has("bus"):
+			continue
+		live += 1
+		far = maxf(far, (n as Node3D).global_position.distance_to(at))
+		if n is RigidBody3D and n.freeze:
+			frozen += 1
+		elif n is RigidBody3D and not n.sleeping:
+			awake += 1
+	var st: Dictionary = amb.stats
+	print("COSTTOUR: traffic live=%d awake=%d frozen=%d far_m=%.0f gone=%.0f ghosts_made=%d woken=%d ghost_nearest=%.1f" % [live, awake, frozen, far, float(amb.reach["gone"]),
+		int(st.get("ghosts_made", 0)), int(st.get("ghosts_woken", 0)), float(st.get("ghost_nearest", INF))])
+	if _only != "pickup":
+		return
+	var bad: Array = []
+	if float(amb.reach["gone"]) > GONE_MOST:
+		bad.append("gone %.0f m, over %.0f" % [float(amb.reach["gone"]), GONE_MOST])
+	if far > REAL_MOST:
+		bad.append("a car %.0f m off, past %.0f" % [far, REAL_MOST])
+	if live < 1:
+		bad.append("no traffic")
+	if _ghosts >= 0.0:
+		if int(st.get("ghosts_made", 0)) < 1:
+			bad.append("no car ran without physics")
+		if int(st.get("ghosts_woken", 0)) < 1:
+			bad.append("no car got its physics back")
+		if float(st.get("ghost_nearest", INF)) < float(amb.reach["physics_back"]) - 0.5:
+			bad.append("a car without physics %.1f m from the player" % float(st.get("ghost_nearest", INF)))
+	print("CARSNEAR: %s%s" % ["PASS" if bad.is_empty() else "FAIL", "" if bad.is_empty() else " (" + ", ".join(bad) + ")"])
+
+
 func _board(kind: String, at: Vector3, face: Vector3) -> Node:
 	var v: Node = main.spawn_entity({"id": kind, "xform": Transform3D(Basis.looking_at(face), at)})
 	if v == null:
@@ -185,7 +253,9 @@ func _board(kind: String, at: Vector3, face: Vector3) -> Node:
 
 func _pickup() -> void:
 	var was: Variant = Rules.get_value("base:traffic", 16)
-	Rules.set_value("base:traffic", TRAFFIC)
+	Rules.set_value("base:traffic", _traffic)
+	if _ghosts >= 0.0 and Hooks.has_node("base_ambient"):
+		Hooks.get_node("base_ambient").reach["physics_from"] = _ghosts
 	var at: Vector3 = main.ground(Vector3(PICKUP_AT.x, 0.0, PICKUP_AT.y)) + Vector3.UP * 0.6
 	_put(at + Vector3(2, 0, 0))
 	var face := Vector3.FORWARD
@@ -201,7 +271,13 @@ func _pickup() -> void:
 		var p: Vector3 = at + face * speed * (Time.get_ticks_msec() - t0) / 1000.0
 		p.y = main.ground(p).y + 0.6
 		car.global_transform = Transform3D(Basis.looking_at(face), p)
+	var amb0: Dictionary = (Hooks.get_node("base_ambient").stats as Dictionary).duplicate() if Hooks.has_node("base_ambient") else {}
 	await _sample("pickup", _hold, waited, drive, _cars_near(car.global_position))
+	if Hooks.has_node("base_ambient"):
+		var st: Dictionary = Hooks.get_node("base_ambient").stats
+		var steps := maxi(1, int(st.get("drive_steps", 0)) - int(amb0.get("drive_steps", 0)))
+		print("COSTTOUR: pickup traffic script drive_ms=%.2f keep_ms=%.2f a step" % [(float(st.get("drive_ms", 0.0)) - float(amb0.get("drive_ms", 0.0))) / steps, (float(st.get("keep_ms", 0.0)) - float(amb0.get("keep_ms", 0.0))) / steps])
+	_traffic_line(car.global_position)
 	Rules.set_value("base:traffic", was)
 	me.call("_use")                  # (out of the pickup as the use key does it, core/player.gd)
 	for i in 20:

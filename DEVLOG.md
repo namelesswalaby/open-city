@@ -62615,6 +62615,78 @@ population ... one block at a time like humans would". So this is one shop, in a
 
 **Backlog.** Item 377 is taken out. Its one shop is done, and the other two wait for towns that are built out
 (walaby, that afternoon), so they are new items when those towns come.
+## Iteration 534 (2026-12-09 15:30): Traffic nearer, as the old games had it; far cars without physics built, but measured as no saving (item 373)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Item 373 (`docs/lessons/what_we_missed.md` row 5) asked for two steps, each measured at the
+pickup crawl (6 km/h near (-220, -245), the traffic rule at 20, 30 s). `tools/cost_tour.gd` gained
+`--cost-tour-only=pickup --cost-tour-hold=30` for that, and prints the traffic's own cars at the end (live, awake,
+frozen, the farthest), the traffic script's own time a step, and `--cost-tour-traffic=N` to set the rule.
+
+1. **The distances**, in `mods/base/traffic/reach.json`: cars are made 30 to 90 m from every player (were 45 to
+   140) and removed past 120 m (was 175) when nobody sees them. A car anyone can see is still never removed (item
+   291), so this thins only the cars nobody sees. The number wanted is still the rule capped by the road room
+   within `far` (one car per 80 m of road), so the same cars sit nearer: the farthest at the crawl went from 178
+   to 182 m down to 115 to 128 m. `--reach-wide` puts the old radii back. **Buses keep the old radii**
+   (`bus_far` 140 and `bus_gone` 175, in the same file, read by `buses.gd`): at 90 m the bus's route was seldom
+   in reach, and the load check lost its bus.
+2. **Far cars without physics** (`ambient.gd`, `_ghosts`): a traffic car farther than `physics_from` from every
+   player is frozen (kinematic) and moved along its road by its driver's own controls through a plain model of a
+   car (speed from throttle and brake, a turn from its steer, height and pitch from `road_height`). It is a full
+   body again nearer than `physics_back` (40 m), plus one second of the speed it and the player close at. A
+   wreck, a stolen car or an angry driver is woken at once. `core/vehicle.gd`'s landing measure skips a frozen car,
+   so one moved downhill is not "landed" when it wakes. **It ships off (`physics_from: 0`)**, because:
+
+| at the crawl, 20 cars | physics ms (mean) | median frame ms | cars awake |
+|---|---|---|---|
+| before (two runs) | 23.2, 22.3 | 26.4, 23.9 | 20 of 20 |
+| step 1 | 22.2 | 23.9 | 20 of 20 |
+| step 1, `--physics-all` | 20.9 | 22.0 | 20 of 20 |
+| step 1 + 2 at 50 m (three runs) | 24.8, 25.7, 22.3 | 24.6, 28.2, 23.7 | 2 to 4 (16 to 18 frozen) |
+| step 1 + 2, cars' own `_physics_process` off when frozen | 26.2 | 24.1 | 2 |
+| **no traffic** (`--cost-tour-traffic=0`) | **14.2** | 15.0 | 0 |
+
+The 20 cars cost about 8 ms, and the bodies are not where it goes: freezing 18 of them, even with their script's
+step turned off, saved nothing. Of the 8 ms, the traffic driver (`_drive`) is **3.5 ms a step** (0.26 with no cars).
+The other ~4.5 ms is in neither the bodies nor `vehicle.gd`'s step, so it is something else that runs per car each
+step, still to be found. The PS2-era games' saving came from bodies that were dear for them. Ours are not, so
+the step stays built and checked, but off. Switching it on is a number in data.
+
+**Row 6** (trimesh colliders built from what is drawn): two places, not three. `core/square.gd`
+`_build_ground_solid` is the big one: every built square's ground is a `ConcavePolygonShape3D` of the drawn 2 m
+grid, about 5,000 triangles a 100 m square. A `HeightMapShape3D` of the same heights is the simpler shape the row
+means. `core/blocks/banks.gd` makes one per riverbank from its drawn grid, a few per map. `core/main.gd` makes
+none: it only checks that one has over 1,000 faces. The lessons table now says so.
+
+**A new check, `carsnear`** (`tools/sweep.json`; the pickup crawl with far cars switched on at 50 m): PASS when
+`gone` is at most 130 m, no traffic car is past 150 m (where the far crowd's stand-ins begin), some cars ran without
+physics and some got it back, and none ran without physics nearer than `physics_back`. **Shown failing**:
+`--break=carsnear` (`--reach-wide` and `--physics-all`) printed `CARSNEAR: FAIL (gone 175 m, over 130, a car 175 m
+off, past 150, no car ran without physics, no car got its physics back)`.
+
+**The load check changed: 389 `DUMP` lines, was 390** (`tools/sweep.json`, `CLAUDE.md`). Within 90 m of the spawn
+the roads have room for 15 cars, not the rule's 16 (`cars_wanted` 15 against 16, in the AMBIENT line). The count
+is just as strict; one traffic car fewer is the change itself. Without the bus fix it was 388, or 389 when a bus
+happened to be near.
+
+**Verified.** `python3 tools/check.py load carsnear`: load PASS (389, exit 0), carsnear PASS (104 s). popin PASS,
+traffic PASS. Five loads at 8 s: 388, 388 and 389 before the bus fix (390, 390, 390 with `--reach-wide`), then
+389, 389 and 389 after it. The nearest a frozen car came to the player in the measuring runs: 42.6 to 43.5 m
+(`physics_back` 40).
+
+**Not verified.** The `bus` check **failed both times** I ran it (the bus touched sedan10 at 3.4 m/s, then
+pedestrian14 and pedestrian39 at 2 to 2.5 m/s). It also **failed with `--reach-wide`** (it touched pedestrian21 at
+3.9 m/s), and it already failed in 5 of the last 14 sweeps (van6 at 2.0 m/s on 2026-12-09 03:47), so it was flaky
+before this change. Three fails in three runs today is worse than that, though, and today's build is the
+common factor, not this item. **The street from the driver's seat was not looked at in a window**: "as busy" rests
+on the cars wanted being unchanged per metre of road and nearer. `roadlife`, `waytraffic` and `alive_traffic` were
+left to the sweep. Far cars with physics off were not driven through a whole run with a guest watching.
+
+**Backlog.** For a new item: find the ~4.5 ms that 20 cars cost outside their bodies and the driver; and make
+`_drive`'s 3.5 ms cheaper for far cars (e.g. a far driver thinks every third step). Each is worth more than the
+frozen bodies. Row 6: the ground's solid as a `HeightMapShape3D`, if a measure ever shows the squares' trimeshes
+cost.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

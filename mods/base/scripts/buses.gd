@@ -322,7 +322,7 @@ func _keep(main: Node, ambient: Node) -> void:
 			continue                       # (taken by a player, or wrecked: no longer the service's to take away)
 		var d: float = ambient._nearest(v.global_position, anchors)
 		var count_here: int = buses.filter(func(o): return is_same(o["route"], c["route"]) and ambient.cars.has(o)).size()
-		var wanted_off: bool = d > ambient._r("gone") and (ambient._in_view(main, v.global_position) == INF or d > float(ambient.reach["gone_seen"])) or (count_here > want and not c.get("kept", false))
+		var wanted_off: bool = d > ambient._r("bus_gone") and (ambient._in_view(main, v.global_position) == INF or d > float(ambient.reach["gone_seen"])) or (count_here > want and not c.get("kept", false))
 		# Item 291: never while a player can see it (it drives on until nobody does); no ground under it, at once.
 		if wanted_off and not ambient.view_old and ambient._in_view(main, v.global_position) < INF:
 			wanted_off = false
@@ -336,6 +336,8 @@ func _keep(main: Node, ambient: Node) -> void:
 			_send_out(main, ambient, r, anchors)
 
 
+## (Item 373: its own far and gone in traffic/reach.json, bus_far and bus_gone, wider than the cars':
+## a bus keeps to its route, and at the cars' 90 m it was seldom near enough to be put on at all.)
 ## A bus put on its route: on a street of it between the traffic's near and far reach of the
 ## players, out of their sight, already under way.
 func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: int = -1, along_share: float = 0.3) -> Dictionary:
@@ -358,7 +360,7 @@ func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: in
 		var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.08, spot.z)
 		if leg < 0:
 			var d: float = ambient._nearest(at, anchors)
-			if d < ambient._r("near") or d > ambient._r("far") or not city.ground_ready(at) or not ambient._space_is_clear(at, 22.0):
+			if d < ambient._r("near") or d > ambient._r("bus_far") or not city.ground_ready(at) or not ambient._space_is_clear(at, 22.0):
 				continue
 			if ambient._in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) < (ambient._r("seen_near") if ambient.view_old else INF):      # (item 291: only where nobody sees it)
 				continue

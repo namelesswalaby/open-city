@@ -80,7 +80,7 @@ physics toybox. Read these first, in this order:
   not his game: run your own beside it.
 - Do not edit `core/` or `mods/` of a folder while a test run is in flight in it.
 - Run the load check on its own after every script change, before anything long:
-  `godot --headless --path . -- --host --dump=8` must print 390 `DUMP` lines (389 until item 303 stood a guard at the police station's yard; 352 until Iteration 242 doubled the people on foot; 382 until the bus came, item 175; 383 until item 246 raised the Traffic rule to 16) and no
+  `godot --headless --path . -- --host --dump=8` must print 389 `DUMP` lines (390 until item 373 brought the traffic nearer: the roads within 90 m of the spawn have room for 15 cars, not the rule's 16; 389 until item 303 stood a guard at the police station's yard; 352 until Iteration 242 doubled the people on foot; 382 until the bus came, item 175; 383 until item 246 raised the Traffic rule to 16) and no
   `ERROR` or `Parse Error`, and exit with code 0 (a crash while quitting prints nothing
   wrong before it, and puts a crash window on the owner's screen).
 - Files changed while the editor is open make it ask to reload. That is expected.

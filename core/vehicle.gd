@@ -1848,7 +1848,7 @@ func _physics_process(delta: float) -> void:
 	# van's tail on the edge it fell from) does not end the fall. Driving down a slope is not falling:
 	# the wheels are on it, so nothing is gathered; and a hop that lands on a slope it then drives down
 	# is let go after LAND_RUN steps on its wheels with the fall not stopped.
-	if not _any_contact_old and boat.is_empty():
+	if not _any_contact_old and boat.is_empty() and not freeze:      # (item 373: a frozen car moved by the traffic down a hill is not falling)
 		var wheels_on := false
 		for w in _rear + _steered:
 			wheels_on = wheels_on or (w is VehicleWheel3D and w.is_in_contact())
