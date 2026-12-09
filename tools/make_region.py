@@ -186,13 +186,13 @@ TOWN_PLANS = {
     },
     # Oxgate, the market town (the PC's item 274): the Street's rows of brick-and-board houses on the twelve squares
     # beside its two streets, Yard End's sale yard south of the cross (Windows 156: "the sale_yard_end ... side s"), and
-    # paddocks on the four corners. Each row faces its street (oxgate_row fronts the street past its north side); the wear
+    # paddocks on the four corners; Steve's Food n Stuff on the Street's north side by the cross (item 377). Each row faces its street (oxgate_row fronts the street past its north side); the wear
     # of every building is the district's own data (mods/base/districts/farm_town.json, "buildings"; tools/make_oxgate.py).
     "farm_town": {
         "name": "Oxgate", "squares": [[-70, 66], [-67, 69]], "district": "base:farm_town", "letter": "f",
         "arms": "main_street", "link_from": "west",
         "blocks": {
-            "-69,67": "base:oxgate_row_a", "-68,67": "base:oxgate_row_b", "-69,68": "base:oxgate_row_c", "-68,68": "base:oxgate_row_a",
+            "-69,67": "base:oxgate_steves", "-68,67": "base:oxgate_row_b", "-69,68": "base:oxgate_row_c", "-68,68": "base:oxgate_row_a",
             "-70,67": "base:oxgate_row_b", "-67,67": "base:oxgate_row_c", "-70,68": "base:oxgate_row_a", "-67,68": "base:oxgate_row_b",
             "-69,66": "base:oxgate_row_c", "-68,66": "base:oxgate_row_a", "-69,69": "base:oxgate_row_b", "-68,69": "base:oxgate_sale_yard",
             "-70,66": "base:oxgate_paddock", "-67,66": "base:oxgate_paddock", "-70,69": "base:oxgate_paddock", "-67,69": "base:oxgate_paddock",

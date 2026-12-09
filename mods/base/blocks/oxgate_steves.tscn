@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gate_new.glb" id="oxgate_gate_new"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gate_old.glb" id="oxgate_gate_old"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_new.glb" id="oxgate_house_new"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_old.glb" id="oxgate_house_old"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_new.glb" id="oxgate_shed_new"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old.glb" id="oxgate_shed_old"]
+[ext_resource type="PackedScene" path="res://mods/base/models/steves_store.glb" id="steves_store"]
+
+[node name="oxgate_steves" type="Node3D"]
+script = ExtResource("block")
+title = "Steve's Food n Stuff, Oxgate"
+ground_color = Color(0.42, 0.44, 0.3, 1)
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Oxgate's Street with Steve's Food n Stuff (1978), the country towns' grocer, in place of two houses: the shop walked into, its yard behind through a gate; two houses of brick and weatherboard east of it with their gates and cart sheds (DEVLOG, the PC's item 377; mods/base/brands/steves.json). Wears old, new. Written by tools/make_oxgate.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Steves" parent="Buildings" instance=ExtResource("steves_store")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -18.0, 0, -29.0)
+metadata/pad = "oxgate"
+metadata/walk_in = true
+metadata/height = 7.4
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Steves"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.9
+by_world = true
+
+[node name="House3" parent="Buildings" instance=ExtResource("oxgate_house_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.0, 0, -36.0)
+metadata/pad = "oxgate"
+metadata/height = 9.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/House3"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.4
+by_world = true
+
+[node name="House4" parent="Buildings" instance=ExtResource("oxgate_house_new")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.0, 0, -36.0)
+metadata/pad = "oxgate"
+metadata/height = 9.5
+
+[node name="NightGlass" type="Node3D" parent="Buildings/House4"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.4
+by_world = true
+
+[node name="Yards" type="Node3D" parent="."]
+
+[node name="Gate2" parent="Yards" instance=ExtResource("oxgate_gate_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -36.0)
+
+[node name="Gate3" parent="Yards" instance=ExtResource("oxgate_gate_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18.0, 0, -36.0)
+
+[node name="Shed3" parent="Yards" instance=ExtResource("oxgate_shed_old")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.0, 0, -18.0)
+
+[node name="Shed4" parent="Yards" instance=ExtResource("oxgate_shed_new")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.0, 0, -18.0)
+
+[node name="Fences" type="Node3D" parent="."]
+
+[node name="Back1" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, -12.0)
+
+[node name="Back2" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, -12.0)
+
+[node name="Back3" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, -12.0)
+
+[node name="Back4" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -12.0)
+
+[node name="Back5" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, -12.0)
+
+[node name="Back6" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, -12.0)
+
+[node name="Back7" parent="Fences" instance=ExtResource("oxgate_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, -12.0)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="LampStreet" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 18.0, 0, -38.6)
+script = ExtResource("lamp")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="FrontBench" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0.45, -37.6)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="YardCrate1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0.4, -19.5)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="YardCrate2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.4, -18.0)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="YardBarrel" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.0, 0.5, -24.0)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Pickup" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.0, 0.4, -17.0)
+script = ExtResource("spawn")
+thing = "base:pickup"

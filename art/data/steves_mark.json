@@ -1,0 +1,82 @@
+{
+  "model": "steves_mark",
+  "file": "mods/base/models/steves_mark.glb",
+  "bytes": 22968,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.15,
+  "triangles": 432,
+  "size_m": [
+    0.84,
+    0.162,
+    1.0
+  ],
+  "roles": [
+    "apple",
+    "board",
+    "brick",
+    "ceiling",
+    "cooler",
+    "cornice",
+    "dark",
+    "floor",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "goods_f",
+    "leaf",
+    "letter",
+    "metal",
+    "mortar",
+    "paper",
+    "roof",
+    "shelf",
+    "stalk",
+    "trim",
+    "veg_brown",
+    "veg_green",
+    "veg_orange",
+    "veg_red",
+    "wood"
+  ],
+  "notes": "Steve's Food n Stuff's mark alone, 1 m tall: a cream oval in a red rim, a red apple with a brown stalk and a green leaf, facing south (+Z), its middle 0.5 m up. Colours from mods/base/brands/steves.json.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "steves_mark",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 356,
+      "roles": [
+        "board",
+        "letter",
+        "apple",
+        "stalk",
+        "leaf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 76,
+      "roles": [
+        "board"
+      ]
+    }
+  ]
+}

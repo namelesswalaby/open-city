@@ -62554,6 +62554,68 @@ against it at the two places of walaby's lag reports, 30 s each, and change noth
 
 **Backlog.** Item 368 stays in the queue, with a note of what is done. The release run is the last of it, waiting on the [ask].
 
+## Windows 214 (2026-12-09 15:25): Steve's Food n Stuff, the country towns' grocer: the brand, its mark, and the first shop on the Street in Oxgate (item 377)
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-09, afternoon: "a competing grocery chain called Steve's Food n Stuff"; and "steves should only have like three
+locations and maybe its in more of the rural towns and not the city"; and "this is stuff that will be determined by
+population ... one block at a time like humans would". So this is one shop, in a town that is already built: Oxgate.
+
+**What changed**
+- `mods/base/brands/steves.json`, the second brand after Megacorp. Not Megacorp's. Its colours are a barn-red board,
+  cream letters, a green trim and a red apple. Its story: Steve Ambler, who grew up over his father's feed counter in
+  Oxgate, opened in 1978, opened a second shop in 1987 and a third in 1994, and stopped there. He never opened one in
+  the city and turned Megacorp down twice. A `shops` list holds the three: the first is built, and the other two have
+  no town yet, to be filled in when the towns that would keep a grocer are built out. A mod renames the brand and its
+  company in this file, as with Megacorp (`core/brands.gd` merges by id). The lore's page has a short section,
+  "Steve's: the country towns' grocer" (`tools/check_streets.py` needs the founder and the years to be in it).
+- `art/steves.py` (`python art/build.py steves`) builds two models from the brand's colours:
+  - `steves_mark`: a cream oval in a red rim, with a red apple, a stalk and a leaf.
+  - `steves_store`: 20 x 14 m, built the Street's way, with brick below and a painted board front up to 7.4 m. The red
+    sign board has the mark and STEVE'S over FOOD N STUFF in painted strokes, under three gooseneck lamps. There are
+    two shop windows, a 2 m doorway, a green awning and crates of produce out front. Inside: three aisles and a short
+    one, a wall shelf, a glass-doored cooler along the back wall with the mark and name over it, produce tables, and
+    the till counter with a register and scale. It is walked into, with no loading.
+- `tools/make_oxgate.py` writes a new block, `mods/base/blocks/oxgate_steves.tscn`. It is a Street row with the shop
+  in place of its first two houses: the shop's front stands where the houses' fronts do, and its yard (Steve's pickup,
+  crates) is behind it, through the second gate. The third and fourth houses keep their gates and sheds, and their
+  wear is set in `mods/base/districts/farm_town.json` (`"oxgate_steves": ["old", "new"]`). The other five Oxgate
+  scenes come out of the generator byte for byte the same.
+- `tools/make_region.py` TOWN_PLANS: square [-69, 67] (the Street's north side, by the cross, facing south) holds
+  `base:oxgate_steves` in place of `oxgate_row_a`. After regenerating, the one change in `region.json` is that cell.
+  This is section `oxgate` only, and it is marked done for item 377 in `tools/map_sections.json`.
+- `tools/oxgate.gd` (the `oxgate` check) reads the new scene and checks its facing in O2. A new part, O5, checks that
+  the shop is walked into, that the two houses wear what the data says, that the front is solid either side of the
+  door and the doorway open, that there is a roof over the shop floor, and that a person walks from the street
+  through the door to the till. `--oxgate-steves-shut` sets a pane across the doorway and is added to the check's
+  breaks in `tools/sweep.json`. (`tools/oxgate.gd` and `tools/sweep.json` are shared files, and these are small edits.)
+
+**Verified**
+- `check.py load oxgate`: load PASS (390 `DUMP` lines, exit 0), `OXGATE: PASS`. O5: front solid at 6 of 6 places,
+  doorway open, roof at 4.60 m, and the walker reached the till at block (-21.75, -30.50).
+- `check.py --break=oxgate oxgate`: `OXGATE: FAIL (6)`. O5's doorway and its walk both fail with the pane in place,
+  stopped at z -38.95 outside the door, so the new part can fail.
+- `check_section.py oxgate`: `SECTION oxgate: PASS (4 owed: K1, S2, D2, A1)`, with no block under a way.
+  `check_streets.py`: PASS (2 brands with a founding). `check_places.py`: PASS. Its first run failed on "Oxgate's
+  Street" in the lore, which is not a place's name, so that sentence now says "the Street in Oxgate".
+- Pictures, in a window, in `docs/pictures/windows214/`: the front by day from across the Street, inside past the
+  aisles to the cooler and the mark, the town from 14 m up, the front at 21:30 (lit windows, painted sign), and the
+  mark alone.
+
+**Not verified**
+- The till, pictured close: that camera stood inside a shelf, so the picture was thrown away. The walk check reaches it.
+- The sign is painted, not lit, so at night it is seen by the street's light only. Lighting the gooseneck lamps
+  (`core/blocks/glow.gd` roles) is left for later.
+- People do not shop or work in it yet. No job in `people/jobs.json` names the `steves` company: that is the Mac's,
+  if wanted.
+- Found in passing: `tools/check_section.py`'s `view_points` adds the land's height to a "ground" view. But
+  `tools/shots.gd` already measures a view's heights from the ground (its "abs_from" is the one above sea level), so
+  `--pictures` from a ground view in hilly country would stand the camera the land's height too high. My first
+  Oxgate pictures came out about 29 m up that way. Said under "Back to Claudia". The tool is the Mac's.
+
+**Backlog.** Item 377 is taken out. Its one shop is done, and the other two wait for towns that are built out
+(walaby, that afternoon), so they are new items when those towns come.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

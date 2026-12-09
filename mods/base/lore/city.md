@@ -168,6 +168,17 @@ which has never moved and does not shop at Mega Mart. Wyn died in 1951. The brot
 chapel yard, at either end of their father's grave, facing away from each other: Wyn would not lie
 beside the brother who sold, and Halden would not be buried anywhere but Stanehollow.
 
+## Steve's: the country towns' grocer
+
+In 1978 **Steve Ambler**, who grew up over his father's feed counter on the Street in Oxgate, bought the
+empty draper's two doors down and filled it with groceries: the farms' eggs and milk on one side,
+tins and soap from the city's wholesalers on the other. His board said STEVE'S FOOD N STUFF,
+because his sister said FOOD AND GENERAL STORES would never fit, and the red apple on it was his
+mother's idea. It paid. He opened a second shop in 1987 and a third in 1994, each in a country town
+that had lost its own grocer, and then stopped: three was as many as he could drive round in a
+day. He never opened one in the city, and he turned Megacorp down twice. His daughter Jen runs the
+three now, from the office over the Oxgate shop. (mods/base/brands/steves.json)
+
 ## Street by street
 
 *The story in `streets.json`, as a page: 47 neighbourhoods, in each place in the order they were

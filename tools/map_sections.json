@@ -89,7 +89,7 @@
        {"name": "station", "from": [7150, 1.7, 5150], "at": [7168, 2.2, 5010], "ground": true}]},
     {"name": "oxgate", "title": "Oxgate, the market town", "kind": "town",
      "about": "TOWN_PLANS farm_town: the Street's rows, the sale yard, the paddocks, and its link road's town end.",
-     "squares": [[-71, 65, -66, 70]], "districts": ["base:farm_town"], "state": "open", "done": {},
+     "squares": [[-71, 65, -66, 70]], "districts": ["base:farm_town"], "state": "done", "done": {"377": "0.533"},
      "views": [
        {"name": "air", "from": [-6850, 160, 7100], "at": [-6850, 20, 6750]},
        {"name": "street", "from": [-6980, 1.7, 6750], "at": [-6850, 2.2, 6750], "ground": true}]},

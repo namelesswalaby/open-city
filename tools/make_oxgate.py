@@ -11,6 +11,10 @@ in the style of the people who settled it; Oxgate's settlers are in mods/base/di
         the pens, two co-op sheds.
   mods/base/blocks/oxgate_paddock.tscn         the plan's four corners: a railed paddock with a
         gateway to the north and a field barn.
+  mods/base/blocks/oxgate_steves.tscn          a row with Steve's Food n Stuff in place of its first two
+        houses (the PC's item 377; mods/base/brands/steves.json): the shop (art/steves.py), walked
+        into, fronting the street where the houses' fronts stand; the third and fourth houses, their
+        gates and sheds as on a row; the shop's yard behind it through the second gate.
 
     python tools/make_oxgate.py
 
@@ -202,11 +206,71 @@ def paddock(ws):
     return s
 
 
+# Steve's (item 377): the shop's middle in the block, its front (the model's +z, 7 m from its middle) turned to the
+# street at FRONT_Z like the houses'. Its 20 m take the first two houses' places and the first gate's.
+SHOP_X = -18.0
+SHOP_Z = FRONT_Z + 7.0
+SHOP_H = 7.4
+
+
+def steves(ws):
+    """The row with Steve's: ws is the wear of the third and fourth houses (the district's "oxgate_steves")."""
+    if len(ws) != 2:
+        raise SystemExit("%s: oxgate_steves wants two wears (the third and fourth houses), has %s" % (DISTRICT, ws))
+    models = sorted({"oxgate_house_" + x for x in ws} | {"oxgate_gate_" + x for x in ws} | {"oxgate_shed_" + x for x in ws} |
+                    {"oxgate_rails", "steves_store"})
+    s = []
+    w = s.append
+    header(w, models)
+    root(w, "oxgate_steves", "Steve's Food n Stuff, Oxgate",
+         "Oxgate's Street with Steve's Food n Stuff (1978), the country towns' grocer, in place of two houses: the shop walked into, "
+         "its yard behind through a gate; two houses of brick and weatherboard east of it with their gates and cart sheds (DEVLOG, the PC's "
+         "item 377; mods/base/brands/steves.json). Wears %s." % ", ".join(ws))
+    w('[node name="Buildings" type="Node3D" parent="."]\n')
+    w('[node name="Steves" parent="Buildings" instance=ExtResource("steves_store")]')
+    w('transform = ' + BACK % (SHOP_X, 0, SHOP_Z))
+    w('metadata/pad = "%s"' % PAD)
+    w('metadata/walk_in = true')
+    w('metadata/height = %s\n' % SHOP_H)
+    night_glass_tscn.child(w, "Buildings/Steves", share=0.9)
+    for i, wear in ((2, ws[0]), (3, ws[1])):
+        node = "House%d" % (i + 1)
+        w('[node name="%s" parent="Buildings" instance=ExtResource("oxgate_house_%s")]' % (node, wear))
+        w('transform = ' + BACK % (HOUSE_X[i], 0, FRONT_Z))
+        w('metadata/pad = "%s"' % PAD)
+        if wear == "derelict":
+            w('metadata/walk_in = true')
+        w('metadata/height = %s\n' % HOUSE_H)
+        if wear != "derelict":
+            night_glass_tscn.child(w, "Buildings/" + node, share=0.4)
+    w('[node name="Yards" type="Node3D" parent="."]\n')
+    for i, wear in ((1, ws[0]), (2, ws[0])):                    # the shop's yard gate, then the third house's
+        w('[node name="Gate%d" parent="Yards" instance=ExtResource("oxgate_gate_%s")]' % (i + 1, wear))
+        w('transform = ' + BACK % (HOUSE_X[i] + GATE_DX, 0, FRONT_Z) + '\n')
+    for i, wear in ((2, ws[0]), (3, ws[1])):
+        w('[node name="Shed%d" parent="Yards" instance=ExtResource("oxgate_shed_%s")]' % (i + 1, wear))
+        w('transform = ' + BACK % (HOUSE_X[i], 0, SHED_Z) + '\n')
+    w('[node name="Fences" type="Node3D" parent="."]\n')
+    fence(w, "Back", -35.0, 35.0, FENCE_Z)
+    w('[node name="Lamps" type="Node3D" parent="."]\n')
+    w('[node name="LampStreet" type="Node3D" parent="Lamps"]')
+    w('transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s, 0, %s)' % yaw(LAMP))
+    w('script = ExtResource("lamp")\n')
+    w('[node name="Things" type="Node3D" parent="."]\n')
+    thing(w, "FrontBench", "base:bench", -5.0, 0.45, -37.6)
+    thing(w, "YardCrate1", "base:crate", -6.0, 0.4, -19.5)
+    thing(w, "YardCrate2", "base:crate", -4.8, 0.4, -18.0)
+    thing(w, "YardBarrel", "base:barrel", 13.0, 0.5, -24.0)
+    thing(w, "Pickup", "base:pickup", -14.0, 0.4, -17.0)       # Steve's own, in the yard behind the shop
+    return s
+
+
 def write():
     ws = wears()
     made = []
     for name, lines in [(n, row(n, ws[n])) for n in ("oxgate_row_a", "oxgate_row_b", "oxgate_row_c")] + \
-                       [("oxgate_sale_yard", sale_yard(ws["oxgate_sale_yard"])), ("oxgate_paddock", paddock(ws["oxgate_paddock"]))]:
+                       [("oxgate_sale_yard", sale_yard(ws["oxgate_sale_yard"])), ("oxgate_paddock", paddock(ws["oxgate_paddock"])),
+                        ("oxgate_steves", steves(ws["oxgate_steves"]))]:
         out = os.path.join(BLOCKS, name + ".tscn")
         with open(out, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines).rstrip() + "\n")

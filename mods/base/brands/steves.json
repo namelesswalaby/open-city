@@ -1,0 +1,32 @@
+{
+  "_about": "A brand of the country towns': Steve's Food n Stuff, a small grocery chain, three shops in the towns outside the city and never in it (walaby, 2026-12-09, afternoon: 'a competing grocery chain called Steve's Food n Stuff'; and 'steves should only have like three locations and maybe its in more of the rural towns and not the city'). Not Megacorp's. The colours are read by art/steves.py, which draws the mark (a red apple with a green leaf on a cream oval in a red rim) and the shop. The first shop is on Oxgate's Street (base:oxgate_steves, the PC's item 377, Windows 214); the other two come when the towns that would have them are built out (walaby, that afternoon: 'this is stuff that will be determined by population'), and are added to 'shops' then. A mod renames the brand or the shop here ('name', and the company's 'name'), or recolours it and runs art/steves.py.",
+  "name": "Steve's Food n Stuff",
+  "mark": "a red apple with a green leaf on a cream oval",
+  "colors": {
+    "board": "#9e2b25",
+    "letter": "#f4ead0",
+    "leaf": "#3d7a3a",
+    "apple": "#c8322a",
+    "trim": "#2f5d36"
+  },
+  "founded": 1978,
+  "founder": "Steve Ambler",
+  "story": "Steve Ambler grew up over his father's feed counter on Oxgate's Street, and in 1978 he bought the empty draper's two doors down and filled it with groceries: the farms' own eggs and milk on one side, tins and soap from the city's wholesalers on the other, and a hand-painted board that said STEVE'S FOOD N STUFF because his sister said FOOD AND GENERAL STORES would never fit. It paid. He opened a second shop in 1987 and a third in 1994, each in a country town that had lost its own grocer, and then stopped: three was as many as he could drive round in a day, and he wanted to be home for tea. He never opened one in the city, and he turned Megacorp down twice. His daughter Jen runs the three now, from the office over the Oxgate shop. The whole story is in mods/base/lore/city.md, 'Steve's'.",
+  "companies": [
+    {
+      "id": "steves",
+      "name": "Steve's Food n Stuff",
+      "what": "the grocer: a shop in each of three country towns, a till, a few aisles, the farms' own produce out front",
+      "since": 1978,
+      "blocks": [
+        "base:oxgate_steves"
+      ]
+    }
+  ],
+  "_shops": "Where the three stand. Each one waits for a town that would keep a grocer, so only the first is on the map (walaby, that afternoon: 'one block at a time like humans would').",
+  "shops": [
+    {"town": "Oxgate", "block": "base:oxgate_steves", "since": 1978, "built": true},
+    {"town": "", "since": 1987, "built": false},
+    {"town": "", "since": 1994, "built": false}
+  ]
+}

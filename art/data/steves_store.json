@@ -1,0 +1,107 @@
+{
+  "model": "steves_store",
+  "file": "mods/base/models/steves_store.glb",
+  "bytes": 379872,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.06,
+  "triangles": 6796,
+  "size_m": [
+    20.6,
+    16.05,
+    7.673
+  ],
+  "roles": [
+    "apple",
+    "board",
+    "brick",
+    "ceiling",
+    "cooler",
+    "cornice",
+    "dark",
+    "floor",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "goods_d",
+    "goods_e",
+    "goods_f",
+    "leaf",
+    "letter",
+    "metal",
+    "mortar",
+    "paper",
+    "roof",
+    "shelf",
+    "stalk",
+    "trim",
+    "veg_brown",
+    "veg_green",
+    "veg_orange",
+    "veg_red",
+    "wood"
+  ],
+  "notes": "Steve's Food n Stuff, the country towns' grocer: 20 x 14 m, brick walls to 4.6 m and a painted board false front to 7.4 m, the red sign board with the apple mark and STEVE'S over FOOD N STUFF, two shop windows and a 2 m doorway at x +0.8, a green awning, produce out front. Inside: three aisles and a short one, a wall shelf, a glass-doored cooler along the back wall, produce tables, the till east of the door. Walk-in. Zero on the ground at its middle; front wall at z +7. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "steves_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6232,
+      "roles": [
+        "brick",
+        "frame",
+        "cornice",
+        "trim",
+        "glass",
+        "board",
+        "letter",
+        "apple",
+        "stalk",
+        "leaf",
+        "dark",
+        "wood",
+        "veg_green",
+        "veg_red",
+        "veg_orange",
+        "veg_brown",
+        "roof",
+        "mortar",
+        "floor",
+        "ceiling",
+        "paper",
+        "shelf",
+        "goods_d",
+        "goods_e",
+        "goods_f",
+        "goods_a",
+        "goods_b",
+        "goods_c",
+        "cooler",
+        "metal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 564,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

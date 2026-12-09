@@ -93,8 +93,12 @@
       "mix": { "oilskin": 5, "townsman": 2, "dealer": 1, "young": 2 }
     }
   },
-  "_buildings": "The wear of each building on the town's blocks, chosen here (art/lib/oc_wear.py: new, old, derelict; walaby, 2026-12-08: 'older looking and maybe even some derelict structures'). Each key is one block scene (mods/base/blocks/<key>.tscn) written by tools/make_oxgate.py: a row's four houses west to east (each house's yard gate, on its east, and its cart shed take its wear); the sale yard's co-op sheds; the paddock's field barn. A town two hundred years old: mostly old, a few new, a few given up.",
+  "_buildings": "The wear of each building on the town's blocks, chosen here (art/lib/oc_wear.py: new, old, derelict; walaby, 2026-12-08: 'older looking and maybe even some derelict structures'). Each key is one block scene (mods/base/blocks/<key>.tscn) written by tools/make_oxgate.py: a row's four houses west to east (each house's yard gate, on its east, and its cart shed take its wear); the sale yard's co-op sheds; the paddock's field barn; oxgate_steves's two houses east of Steve's shop (item 377). A town two hundred years old: mostly old, a few new, a few given up.",
   "buildings": {
+    "oxgate_steves": [
+      "old",
+      "new"
+    ],
     "oxgate_row_a": [
       "old",
       "new",
