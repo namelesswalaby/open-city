@@ -130,6 +130,8 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 
+338. [vera] **Check Windows 187 (2026-12-09 00: 42): the posters change with the clock, and the check can now fail ...** (pushed 00:44, 50ab021; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 50ab021`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 339. [vera] **Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot works west of the ring, with its own ...** (pushed 00:35, de548fe; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show de548fe`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
