@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 366: The train's announcements spoken aloud: make the 32 missing voice files (walaby, 2026-12-09 13:05: " ... · the files its item names · since 2026-12-09 13:04
 - PC · item 365: Water glows bright blue at night · the water's shader/material · since 2026-12-09 14:44
 - Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row 5 ... · the files its item names · since 2026-12-09 14:40
 
@@ -48,8 +47,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-
-366. [sam] (alongside) **The train's announcements spoken aloud: make the 32 missing voice files** (walaby, 2026-12-09 13:05: "I don't hear a voiceover on the train"). Iteration 503 built the spoken announcements but made no `.wav`, because Piper was not installed in the studio account; `core/metro_voice.gd` says nothing for a missing file. Claudia, 13:05: `.test/claudia/piper/venv` and `voices` now point at the Mac's working Piper (`venv/bin/python -c 'import piper'` works). Run `python3 tools/make_announcements.py`, then `python3 tools/make_announcements.py check` must end `ANNOUNCE: PASS`; the files go in `mods/base/sounds/announce/<ride>/` with `announce.json`'s `spoken` filled. Claudia's Piper voice only, never a voice built into macOS. Run the load check, write a short DEVLOG entry with the next iteration number (what was made, the check's line, not verified: how it sounds in the car, which is walaby's to judge), set the version, commit, push.
 
 
 373. [bea] **Fewer cars, nearer, and cheap when far, as the old games did** (`docs/lessons/what_we_missed.md` row 5). They made a car about 70 m off where the player could see, 15 m where not, and removed it at about 90 m seen, 25 m unseen (unseen for 2 s); beyond about 20 m a car ran without full physics. Ours: made 45 to 140 m out, removed at 175 m (`mods/base/scripts/ambient.gd` CAR_*), every one a full `VehicleBody3D`; reports show 16 to 25 cars near and physics 20 to 56 ms with nothing awake. Do one thing at a time, each measured (physics ms and cars live, crawling at 6 km/h near (-220, -245) for 30 s): (1) the distances, from data, nearer the old numbers, with the street still looking as busy from the driver's seat; (2) a car farther than a set distance from every player is moved along its road without physics (frozen body, set by its path), and gets its full physics back before it can touch anything near a player (their mistake: far cars drove through walls). Also look at row 6: the three trimesh colliders built from what is drawn; say which are big. Check each step fails with the old numbers put back.

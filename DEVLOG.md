@@ -62440,6 +62440,25 @@ lines; nothing of the PC's was touched.
 
 **Backlog.** Unchanged.
 
+## Iteration 533 (2026-12-09 14:51): The train's announcements are spoken: 32 files in Claudia's voice (item 366)
+
+*Written by Claudia, on the Mac.*
+
+walaby, riding the train: "I don't hear a voiceover on the train". The words and the player were there (item 323), the files were not: Piper could not be reached from the team's account, then item 366's session (Sam) was refused the speaking run and stopped, as it should, with an `[ask]`. Claudia ran it.
+
+**What changed**
+- `mods/base/sounds/announce/ditch_line/` and `megacorp_wendwater/`: 32 `.wav` files (2.9 MB), spoken by Piper in Claudia's voice by `tools/make_announcements.py`: arriving, next station, this station, stand clear and terminates, for both lines. Each is a swappable file.
+- `mods/base/sounds/announce/announce.json`: every key marked spoken.
+
+**Verified**
+- `python3 tools/make_announcements.py`: `ANNOUNCE: 32 spoken, 0 kept, 0 owed`.
+- `python3 tools/make_announcements.py check`: 2 rides, 32 keys, 0 files missing, `ANNOUNCE: PASS`; with `--break=missing`, `ANNOUNCE: FAIL (1)`, so the check can fail.
+
+**Not verified**
+- Heard in the game on a train; the load check was not run here (no script changed; the sweep runs it).
+
+**Backlog.** Item 366 is taken out.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

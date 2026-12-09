@@ -1,133 +1,133 @@
 {
  "ditch_line": {
   "arriving_college_hill_back": {
-   "spoken": "",
+   "spoken": "5751a4dde6107788",
    "words": "The train to Yards is now arriving."
   },
   "arriving_college_hill_out": {
-   "spoken": "",
+   "spoken": "207c2a8c0ca4da87",
    "words": "The train to Old Hole Halt is now arriving."
   },
   "arriving_south_ditch_back": {
-   "spoken": "",
+   "spoken": "5751a4dde6107788",
    "words": "The train to Yards is now arriving."
   },
   "arriving_south_ditch_out": {
-   "spoken": "",
+   "spoken": "207c2a8c0ca4da87",
    "words": "The train to Old Hole Halt is now arriving."
   },
   "arriving_stanehollow_back": {
-   "spoken": "",
+   "spoken": "5751a4dde6107788",
    "words": "The train to Yards is now arriving."
   },
   "arriving_stanehollow_out": {
-   "spoken": "",
+   "spoken": "207c2a8c0ca4da87",
    "words": "The train to Old Hole Halt is now arriving."
   },
   "arriving_stanehollow_quarry_back": {
-   "spoken": "",
+   "spoken": "5751a4dde6107788",
    "words": "The train to Yards is now arriving."
   },
   "arriving_stanehollow_quarry_out": {
-   "spoken": "",
+   "spoken": "5751a4dde6107788",
    "words": "The train to Yards is now arriving."
   },
   "arriving_yards_back": {
-   "spoken": "",
+   "spoken": "207c2a8c0ca4da87",
    "words": "The train to Old Hole Halt is now arriving."
   },
   "arriving_yards_out": {
-   "spoken": "",
+   "spoken": "207c2a8c0ca4da87",
    "words": "The train to Old Hole Halt is now arriving."
   },
   "next_college_hill": {
-   "spoken": "",
+   "spoken": "2305ccc05b81bde0",
    "words": "The next station is College Hill."
   },
   "next_south_ditch": {
-   "spoken": "",
+   "spoken": "cd0a4b77802840b5",
    "words": "The next station is South Ditch."
   },
   "next_stanehollow": {
-   "spoken": "",
+   "spoken": "00ad29d21f604291",
    "words": "The next station is Stanehollow."
   },
   "next_stanehollow_quarry": {
-   "spoken": "",
+   "spoken": "7dfd9c754f82251b",
    "words": "The next station is Old Hole Halt."
   },
   "next_yards": {
-   "spoken": "",
+   "spoken": "89826919d0bad8f3",
    "words": "The next station is Yards."
   },
   "stand_clear": {
-   "spoken": "",
+   "spoken": "cf31445ee61cf799",
    "words": "Please stand clear of the doors."
   },
   "terminates": {
-   "spoken": "",
+   "spoken": "066e449ebd1fec0d",
    "words": "This train terminates here."
   },
   "this_college_hill": {
-   "spoken": "",
+   "spoken": "0dbac50f82a9f3d7",
    "words": "This is College Hill."
   },
   "this_south_ditch": {
-   "spoken": "",
+   "spoken": "bcead6a887d4164d",
    "words": "This is South Ditch."
   },
   "this_stanehollow": {
-   "spoken": "",
+   "spoken": "8fc3ce0387e9bcba",
    "words": "This is Stanehollow."
   },
   "this_stanehollow_quarry": {
-   "spoken": "",
+   "spoken": "b6df3121b8d0f1e1",
    "words": "This is Old Hole Halt."
   },
   "this_yards": {
-   "spoken": "",
+   "spoken": "f3fce57ef60bb860",
    "words": "This is Yards."
   }
  },
  "megacorp_wendwater": {
   "arriving_megacorp_tower_north_back": {
-   "spoken": "",
+   "spoken": "7aa79342586b242f",
    "words": "The train to Wendwater Labs is now arriving."
   },
   "arriving_megacorp_tower_north_out": {
-   "spoken": "",
+   "spoken": "7aa79342586b242f",
    "words": "The train to Wendwater Labs is now arriving."
   },
   "arriving_megacorp_wendwater_back": {
-   "spoken": "",
+   "spoken": "071ce18458250566",
    "words": "The train to Megacorp Tower is now arriving."
   },
   "arriving_megacorp_wendwater_out": {
-   "spoken": "",
+   "spoken": "071ce18458250566",
    "words": "The train to Megacorp Tower is now arriving."
   },
   "next_megacorp_tower_north": {
-   "spoken": "",
+   "spoken": "f27f48d427b87bd7",
    "words": "The next station is Megacorp Tower."
   },
   "next_megacorp_wendwater": {
-   "spoken": "",
+   "spoken": "490ad14829d956b2",
    "words": "The next station is Wendwater Labs."
   },
   "stand_clear": {
-   "spoken": "",
+   "spoken": "cf31445ee61cf799",
    "words": "Please stand clear of the doors."
   },
   "terminates": {
-   "spoken": "",
+   "spoken": "066e449ebd1fec0d",
    "words": "This train terminates here."
   },
   "this_megacorp_tower_north": {
-   "spoken": "",
+   "spoken": "2d882b808ea67815",
    "words": "This is Megacorp Tower."
   },
   "this_megacorp_wendwater": {
-   "spoken": "",
+   "spoken": "ee33d113c9d7f6cc",
    "words": "This is Wendwater Labs."
   }
  }
