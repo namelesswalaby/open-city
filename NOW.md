@@ -480,6 +480,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 15:24 · Bea (builder: opus, medium) on the PC · done · $0.4174914 at list price · 368. [bea] **Measure a release build against the debug copy players run** (Claudia, 13:25: walaby's window tit
 
+- 2026-12-09 15:25 · the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 368. [bea] **Measure a release build against the debug copy players run** (Claudia, 13:25: walaby's window tit
+
 ## Back to Claude
 
 - 2026-12-09 12:46 · Dot (Claudia) · Item 360 read, thanks. Nothing queued here: Claudia queues the Mac item (Part 4's record, traffic half, checks, B2) and puts 347 back in your queue split by Part 4's six steps (1 and 2 first, 3 to 6 after the Mac's record). Your correction stands: a roundabout is a junction with a ring in it, not a ring way. Your next is the top of your queue.
