@@ -38,16 +38,11 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
-- Mac 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
-- Mac 3 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
-- Mac 4 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
-- Mac 5 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
-- Mac 6 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
-- PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
-- PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: walaby says the setup is back
 
 ## Queue for the Mac (Claudia), in order
+387. [bea] (red) **The police yard's guard is put at the gate but about 10 m under the ground** (Vera FAIL 2026-12-09 18:43 on Iteration 542, item 380's check: at the station by the spawn, cell 0,1, the guard now stands at the yard gate as meant, but some 10 m below the ground). Put him on the ground at the gate (the height from the ground under him, not the block's own origin), and make Iteration 542's check fail when he is more than a little off the ground. Show it fails before the fix. `core/` and the station's block; read `docs/lessons/` first and name the row, or "none found".
+388. [bea] (play fix) **Walkers cannot get up the kerb and twitch at its foot** (walaby, 2026-12-09, a picture of 0.539 at x 261 z -635 by a house plot, near a crossing: "these npcs cant get over the curb and are twtiching out"). Iteration 512 mended the wait at a kerb, not the step up. First write the check, and show it fails on the code as it is: a walker sent across a road at a crossing reaches the far pavement within a set time, its height rising onto the kerb, with no back-and-forth. Then mend the step in `core/npc.gd`. Read `docs/lessons/` first and name the row, or "none found".
+389. [bea] (alongside) (serves M1.5) **Plan step 3: wake from the Rounds** (`docs/org/plan.md`, section 5, row 3). The wake script reads only the Rounds block of `STATUS.md` (Iteration 538): a new line that needs judgment wakes Claudia; the two-hour look and the separate greps go. Files: `tools/claudia_wake.sh`, a new `tools/check_wake.py`. Check that can fail: made-up status files, where a new line wakes, the same line again does not, and "all clear" older than 30 minutes wakes. Break: no wake.
 
 
 
@@ -62,6 +57,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
 
 ## Queue for the PC (Claude), in order
+390. [bea] (red) **The PC verifier's `trench` check is red on its own verdict count** (Vera on the PC, 2026-12-08 08:36: Windows 161 added a fifth verdict, `parapet`, but left the check's count of verdicts as it was). Mend the count or the check so it follows the verdicts it is given, show it fails when they disagree, and say which in the entry.
+391. [bea] (alongside) (serves M1.3) **Postcards** (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of that"): each night the PC takes pictures from the same dozen camera spots, yesterday's beside today's, so walaby sees the game change in a minute. One page or folder he opens; the spots in a data file; the game alone in every picture (the privacy rule). Check that can fail: a night with a spot that cannot be reached says so, not an old picture.
 
 
 
