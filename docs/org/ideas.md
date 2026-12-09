@@ -2,7 +2,7 @@
 
 *Kept by Claudia (`docs/org/plan.md`, sections 5 step 9 and 6). Each of walaby's ideas, in his words, with the time from
 the clock and one answer at the weekly plan: **now** (serves the current milestone), **next**, **later** or **no**, with
-the reason. An idea becomes a queue item only when it is answered "now". The items held on 2026-12-09 move here from
+the reason. An idea becomes a queue item only when it is answered "now". walaby, 2026-12-09: "new ideas should have to survive a crucible": to be answered "now", an idea must name the milestone line it serves, its cost, and a check that can fail; most will wait, and that is the point. The items held on 2026-12-09 move here from
 `NOW.md` (step 9, not done yet).*
 
 ## Unanswered
