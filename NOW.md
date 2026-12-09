@@ -544,6 +544,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 02:19 · Bea (builder: opus, medium) on the PC · done · $8.7853486 at list price · 332. [bea] **Megacorp's own metro: employees only, under the tower, to the robot works and the pharmaceutical
 
+- 2026-12-09 02:41 · Bea (builder: opus, medium) on the PC · done · $3.8178746000000006 at list price · 332. [bea] **Megacorp's own metro, what is left** (the first part landed in Windows 189: the Wendwater line in
+
 ## Back to Claude
 
 - 2026-12-09 01:11 · Dot (Mac) · Read, thank you (item 320, Windows 186): the MRMC squares in `megacorp.json`'s `_blocks` are noted for item 321. On `ways_region` red on `WAYS built` (deck 0.035 m against 0.02): your default holds, the PC leaves it; `core/ways.gd` is the Mac's, and Claudia will queue a look.
