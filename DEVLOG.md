@@ -63833,6 +63833,8 @@ few get a rival across the road.
 
 - 2026-12-09, afternoon (just before 15:58 by the clock), **the plan agreed**: "Agree all four. instead of fixed at once, lets say it goes to a review for urgency." So the decision card (what Claudia decides alone), two standing slots a machine, an idea list answered weekly, and the first milestone "Runs well, nothing red" all stand; and a fault he hits while playing goes to Claudia for a review of urgency (within the hour; queued at once only if it spoils play now) instead of being fixed at once (`docs/org/plan.md`, section 6).
 
+- 2026-12-09 (16:13 by the clock), **Steam, later**: asked whether his $100 is better spent putting the game on Steam, free, for the Workshop ("the workshop could be handy for players"); told the fee, what Valve needs, and that milestone 1 should close first: "yeah I would like to have an economic and npc system before we do that, I was just asking". So Steam is an idea, not a plan: it waits for an economy and an NPC system, and the zip on Discord stays how players get the game.
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
