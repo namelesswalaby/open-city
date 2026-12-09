@@ -1,4 +1,4 @@
-Written 2026-12-08 22:13 by `tools/manage.py` from `origin/main` (76db955), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 22:18 by `tools/manage.py` from `origin/main` (0669570), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -21,27 +21,27 @@ Written 2026-12-08 22:13 by `tools/manage.py` from `origin/main` (76db955), the 
 ## Who is doing what
 
 - **Mac** · Bea · On the train: a cinematic camera, and the station announcements spoken in Claudia's voice (walaby, ... · since 22:11
-- **Mac 2** · Bea · A slot's watcher dies when the PC commits a `.import` file its Godot rewrote (Claudia, 2026-12-08 ... · since 22:13
+- **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - ****PC (Claude, Bea), since 2026-12-08 22:05**: item 336, the house mended (art/lib/house_plan.py, tools/make_house.py, the house block, the spawn). 336. [bea] **The house, mended where walaby walked it** (walaby, 2026-12-08 22:00, after walking through Windows 181's house: "the garage door isnt tall enough or wide enough, the front door doesnt work, the foyer is very narrow, there is furniture blocking the doors, theres no space for the staircase to land its pretty much right up on the front door, characters legs clip thru the staricase while walking up it, when prompted to lie down character just stands there and the day is reset."). In `art/lib/house_plan.py` (then `python art/build.py house` and `tools/make_house.py`, never the scene by hand): (1) **the garage door** taller and wider: an opening for two cars, about 5 m wide and 2.4 m clear (or two 2.6 m doors), and the drum above it; check a van and the pickup go in and out with the door up; (2) **the front door works**: find why it does not open (the door marker, its lock, its swing hitting the hood or the stairs) and make it open for the owner and lock as homes do; (3) **the hall wider**, some 2.4 to 3 m, a real entrance; (4) **no furniture in a doorway's swing or path**: a check over the plan that every doorway has 1 m clear on both sides and every room is reachable from the front door by a walking body (a path search over the plan's floor); (5) **the stairs land with room**: turn them (a quarter-turn or a straight flight starting deep in the hall, away from the door), with a landing of at least 1.2 m clear at the bottom and the top; (6) the stairs **as steps that the walk can climb** (risers of about 18 cm and treads of 28, or a smooth slope under drawn steps if the body needs one: ask the Mac what the character wants under "Back to Claudia"). Then the cottages' plans checked the same way. Pictures of the hall, the stairs, the garage with a car in it, judged here. **And Vera's FAIL on Windows 181** (2026-12-08 22:03, 2 runs of 2): `homelife` fails at the new house because the map's spawn now sits on the host's path to the front door, so the guest's body blocks the walk; put the spawn in the garden clear of the path (and of the drive), and `homelife` must pass again (it passed with the cottage at Windows 178).** · Bea · PC (Claude, Bea), since 2026-12-08 22:05 · since 22:05 (its watcher is not running here)
 - **PC** · Bea · The house, mended where walaby walked it · since 22:04
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 211 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 216 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: On the train: a cinematic camera, and the station ...
-- **Mac 2**: busy · in hand: A slot's watcher dies when the PC commits a `.import` file ...
-- **Mac 3**: **idle 692 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 722 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 728 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 818 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 22:04)
-- **PC 2**: can't tell · its heartbeat is 211 min old
+- **Mac 2**: busy · idle since 22:17 (its last session ended)
+- **Mac 3**: **idle 697 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 727 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 733 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 823 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 22:14)
+- **PC 2**: can't tell · its heartbeat is 216 min old
 
-**Next for the Mac:** [bea] (alongside) A slot's watcher dies when the PC commits a `.import` file its · [bea] (alongside) `lagrec` L9 fails on a single hitch: its test, not the fix (Ve · [bea] On the train: a cinematic camera, and the station announcements spoken in  · [bea] The people, deeper, built: Iteration 455's design, with mood and bad days 
+**Next for the Mac:** [bea] (alongside) `lagrec` L9 fails on a single hitch: its test, not the fix (Ve · [bea] On the train: a cinematic camera, and the station announcements spoken in  · [bea] The people, deeper, built: Iteration 455's design, with mood and bad days  · [bea] Health by body part: pain, shock and being downed, not just a number to ze
 
 **Next for the PC:** [bea high] The city's story, step 5: the ring remade in `region.json` (Ada's des · [bea] Billboards and ad spaces, one moddable system, and the Discord on some of  · [bea] The Megacorp Robot Manufacturing Center (MRMC): the site on the map (walab · [bea] The prison, out west by the robot works (walaby, 2026-12-08, of consequenc
 
@@ -75,7 +75,7 @@ Written 2026-12-08 22:13 by `tools/manage.py` from `origin/main` (76db955), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (15 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (14 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (13 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
-- waits on Claudia since 2026-12-08 21:40 (32 min): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
+- waits on Claudia since 2026-12-08 21:40 (37 min): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
@@ -89,11 +89,11 @@ Written 2026-12-08 22:13 by `tools/manage.py` from `origin/main` (76db955), the 
 ## In hand
 
 - Mac · item 323: On the train: a cinematic camera, and the station announceme · since 22:11
-- Mac 2 · item 339: A slot's watcher dies when the PC commits a `.import` file i · since 22:13
 - **PC (Claude, Bea), since 2026-12-08 22:05**: item 336, the house mended (art/lib/house_plan.py, tools/make_house.py, the house block, the spawn). 336. [bea] **The house, mended where walaby walked it** (walaby, 2026-12-08 22:00, after walking through Windows 181's house: "the garage door isnt tall enough or wide enough, the front door doesnt work, the foyer is very narrow, there is furniture blocking the doors, theres no space for the staircase to land its pretty much right up on the front door, characters legs clip thru the staricase while walking up it, when prompted to lie down character just stands there and the day is reset."). In `art/lib/house_plan.py` (then `python art/build.py house` and `tools/make_house.py`, never the scene by hand): (1) **the garage door** taller and wider: an opening for two cars, about 5 m wide and 2.4 m clear (or two 2.6 m doors), and the drum above it; check a van and the pickup go in and out with the door up; (2) **the front door works**: find why it does not open (the door marker, its lock, its swing hitting the hood or the stairs) and make it open for the owner and lock as homes do; (3) **the hall wider**, some 2.4 to 3 m, a real entrance; (4) **no furniture in a doorway's swing or path**: a check over the plan that every doorway has 1 m clear on both sides and every room is reachable from the front door by a walking body (a path search over the plan's floor); (5) **the stairs land with room**: turn them (a quarter-turn or a straight flight starting deep in the hall, away from the door), with a landing of at least 1.2 m clear at the bottom and the top; (6) the stairs **as steps that the walk can climb** (risers of about 18 cm and treads of 28, or a smooth slope under drawn steps if the body needs one: ask the Mac what the character wants under "Back to Claudia"). Then the cottages' plans checked the same way. Pictures of the hall, the stairs, the garage with a car in it, judged here. **And Vera's FAIL on Windows 181** (2026-12-08 22:03, 2 runs of 2): `homelife` fails at the new house because the map's spawn now sits on the host's path to the front door, so the guest's body blocks the walk; put the spawn in the garden clear of the path (and of the drive), and `homelife` must pass again (it passed with the cottage at Windows 178). · - **PC (Claude, Bea), since 2026-12-08 22:05**: item 336, the house me · since 22:05
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 22:17 · Iteration 501 (2026-12-08 22:16): a slot's watcher no longer dies on a `.import` file its  · the Mac (builder, the sweep covers it)
 - 21:55 · Iteration 500 (2026-12-08 21:54): feet on the stairs, and lying down in the bed before the · the Mac (builder) · Vera: PASS
 - 21:38 · Windows 182 (2026-12-08 21:39): no sun in the puddles under cloud, and why the readout sai · the PC (builder) · Vera: PASS
 - 21:29 · Iteration 499 (2026-12-08 21:29): the city is Port Accord, "the AC", and its courts are ru · the Mac (builder) · Vera: PASS
@@ -197,36 +197,36 @@ Written 2026-12-08 22:13 by `tools/manage.py` from `origin/main` (76db955), the 
 
 - Ada (fable, mac): $8.60
 - Ada (fable, pc): $5.96
-- Bea (opus, mac): $119.63
+- Bea (opus, mac): $120.58
 - Bea (opus, pc): $133.12
 - Bea (sonnet, mac): $2.89
 - Bea (sonnet, pc): $0.51
 - Dot (sonnet, mac): $1.33
 - Vera (opus, mac): $23.69
-- In all: $295.74, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $296.69, of which Fable $14.56. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 44.0% used (last reading 2026-12-08 22:10); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 19.0% ($295.74); rate 0.059% a dollar, measured from 271 readings.
+- Weekly, all models: about 44.0% used (last reading 2026-12-08 22:17); today's share 13.1% (5.0 days to the reset, 10% kept back), spent 19.0% ($296.69); rate 0.059% a dollar, measured from 272 readings.
 - Weekly, Fable: about 4.0% used (last reading 2026-12-08 04:32); today's share 17.8% (5.0 days to the reset, 10% kept back), spent 2.0% ($14.56); rate 0.183% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 22:10", "rate": 0.0586, "share": 13.11, "source": "measured from 271 readings", "spent": 19.0, "usd_today": 295.74, "week": 44.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 22:17", "rate": 0.0587, "share": 13.11, "source": "measured from 272 readings", "spent": 19.0, "usd_today": 296.69, "week": 44.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:12)
+## Process (today since 00:00, measured to the newest commit, 22:17)
 
-- **Mac**: 434 min idle with an item it may take in the queue, of 1333 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 104 min idle with an item it may take in the queue, of 1333 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1333 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1333 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1333 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1333 min watched (longest 119 min, from 05:52)
+- **Mac**: 434 min idle with an item it may take in the queue, of 1338 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 105 min idle with an item it may take in the queue, of 1338 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1338 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1338 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1338 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1338 min watched (longest 119 min, from 05:52)
 
-Items unclaimed over 10 minutes after they were queued: 209 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (26; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 209 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (27; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1337 min unclaimed, **1333 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1337 min unclaimed, **1333 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 1063 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1341 min unclaimed, **1338 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1341 min unclaimed, **1338 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 1067 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
@@ -235,7 +235,7 @@ Items unclaimed over 10 minutes after they were queued: 209 today. Of them, the 
 - Mac 259. `weathers_people`: P1 reads a stale number, and a walker is taken off  (slot 6): queued 02:01, taken 04:19, 138 min unclaimed, **43 min of them next for a free slot**
 - Mac 248. The people, deeper: what makes the town's people feel alive, against t (slot 1): queued 23:55, taken 03:41, 226 min unclaimed, **35 min of them next for a free slot**
 
-Sessions that ended without a landed entry (56 of 56 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (57 of 57 builder and architect sessions on the Mac):
 
 - Mac, 02:06-02:36, builder: A lag recorder that is always on: every hitch and slow stretch written down ...
 - Mac, 03:30-03:41, architect: The people, deeper: what makes the town's people feel alive, against the bar, ...
@@ -277,6 +277,7 @@ Sessions that ended without a landed entry (56 of 56 builder and architect sessi
 - Mac 2, 20:54-21:00, builder: The watcher never idles under a claim that is really finished
 - Mac 2, 21:01-21:19, builder: Tonight's play left no lag rows: find why, and do not count a steady 30 fps as ...
 - Mac 2, 21:20-21:29, builder: The city is Port Accord, "the AC"
+- Mac 2, 22:13-22:17, builder: A slot's watcher dies when the PC commits a `.import` file its Godot rewrote
 - Mac 3, 00:00-00:02, builder: The Discord kit: every channel and its text, for walaby to paste in
 - Mac 3, 00:03-00:06, builder: The changelog: each pushed build's headline posted to the Discord
 - Mac 3, 07:51-08:33, builder: Checks whose guest prints no summary are red in the sweep
@@ -296,7 +297,7 @@ Sessions that ended without a landed entry (56 of 56 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $156.15 over 56 landed Iteration entries: $2.79 each, of which builders and architects $2.34 each
+- The Mac: $157.10 over 57 landed Iteration entries: $2.76 each, of which builders and architects $2.32 each
 - The PC: $139.59 over 32 landed Windows entries: $4.36 each, of which builders and architects $4.36 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
