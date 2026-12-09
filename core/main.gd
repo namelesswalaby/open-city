@@ -860,6 +860,10 @@ func _ready() -> void:
 			var mv_tool: Node = load("res://tools/metro_voice.gd").new()
 			add_child(mv_tool)
 			mv_tool.run(self)
+		elif arg == "--cinecam":         # check: the cinematic camera while riding never stands in the land or a wall over a whole round of each line, waits for loading, cuts and leaves (tools/cine_cam.gd; core/cine_cam.gd; item 323), then quit
+			var cine_tool: Node = load("res://tools/cine_cam.gd").new()
+			add_child(cine_tool)
+			cine_tool.run(self)
 		elif arg == "--lines":           # check: the metro's lines read, under_at, and the map's check (tools/lines.gd; core/lines.gd), then quit
 			var lines_tool: Node = load("res://tools/lines.gd").new()
 			add_child(lines_tool)

@@ -55,7 +55,11 @@
     "closing_under": "sounds/metro_closing_under.wav", "closing_open": "sounds/metro_closing_open.wav",
     "bus": "Effects", "gain_db": -6.0, "unit_size": 10.0, "max_distance": 90.0,
     "words": {"arrive": "Train due: stand back", "doors": "Doors open", "closing": "Doors closing"},
-    "screen": {"arrive": "Stand back: the train to {to} is coming in", "doors": "The train to {to}: doors open", "closing": "Doors closing: stand clear"}
+    "screen": {"arrive": "Stand back: the train to {to} is coming in", "doors": "The train to {to}: doors open", "closing": "Doors closing: stand clear"},
+    "spoken_about": "Item 323: the announcements said aloud, in Claudia's voice (tools/make_announcements.py speaks these words from the lines' data into folder/<line>/<key>.wav; any file may be replaced by a recording, and a missing one leaves the chime and the words). after_s: seconds after the platform's chime the voice starts; next_after_s: seconds after a train leaves a stop that the car says the next station; {to} the way's last station, {name} the station's title.",
+    "spoken": {"folder": "sounds/announce", "after_s": 1.6, "gain_db": -4.0, "next_after_s": 4.0,
+      "arriving": "The train to {to} is now arriving.", "stand_clear": "Please stand clear of the doors.",
+      "next": "The next station is {name}.", "this": "This is {name}.", "terminates": "This train terminates here."}
   },
   "police": {"level": 1, "officers": 3, "kind": "base:officer", "chase": 60.0, "set_on": 12.0},
   "look": {

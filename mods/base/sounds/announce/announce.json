@@ -1,0 +1,92 @@
+{
+ "ditch_line": {
+  "arriving_college_hill_back": {
+   "spoken": "",
+   "words": "The train to Yards is now arriving."
+  },
+  "arriving_college_hill_out": {
+   "spoken": "",
+   "words": "The train to Old Hole Halt is now arriving."
+  },
+  "arriving_south_ditch_back": {
+   "spoken": "",
+   "words": "The train to Yards is now arriving."
+  },
+  "arriving_south_ditch_out": {
+   "spoken": "",
+   "words": "The train to Old Hole Halt is now arriving."
+  },
+  "arriving_stanehollow_back": {
+   "spoken": "",
+   "words": "The train to Yards is now arriving."
+  },
+  "arriving_stanehollow_out": {
+   "spoken": "",
+   "words": "The train to Old Hole Halt is now arriving."
+  },
+  "arriving_stanehollow_quarry_back": {
+   "spoken": "",
+   "words": "The train to Yards is now arriving."
+  },
+  "arriving_stanehollow_quarry_out": {
+   "spoken": "",
+   "words": "The train to Yards is now arriving."
+  },
+  "arriving_yards_back": {
+   "spoken": "",
+   "words": "The train to Old Hole Halt is now arriving."
+  },
+  "arriving_yards_out": {
+   "spoken": "",
+   "words": "The train to Old Hole Halt is now arriving."
+  },
+  "next_college_hill": {
+   "spoken": "",
+   "words": "The next station is College Hill."
+  },
+  "next_south_ditch": {
+   "spoken": "",
+   "words": "The next station is South Ditch."
+  },
+  "next_stanehollow": {
+   "spoken": "",
+   "words": "The next station is Stanehollow."
+  },
+  "next_stanehollow_quarry": {
+   "spoken": "",
+   "words": "The next station is Old Hole Halt."
+  },
+  "next_yards": {
+   "spoken": "",
+   "words": "The next station is Yards."
+  },
+  "stand_clear": {
+   "spoken": "",
+   "words": "Please stand clear of the doors."
+  },
+  "terminates": {
+   "spoken": "",
+   "words": "This train terminates here."
+  },
+  "this_college_hill": {
+   "spoken": "",
+   "words": "This is College Hill."
+  },
+  "this_south_ditch": {
+   "spoken": "",
+   "words": "This is South Ditch."
+  },
+  "this_stanehollow": {
+   "spoken": "",
+   "words": "This is Stanehollow."
+  },
+  "this_stanehollow_quarry": {
+   "spoken": "",
+   "words": "This is Old Hole Halt."
+  },
+  "this_yards": {
+   "spoken": "",
+   "words": "This is Yards."
+  }
+ }
+}

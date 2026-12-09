@@ -18,12 +18,16 @@ extends Node
 ##               within arrive_s of it either way and none stands there, and the announcement's
 ##               words otherwise; the arrival's and the closing words were each seen on a board
 ##               (a board wrong at two looks running, 0.25 s apart: it is written every 0.25 s)
-## Made faults: --metro-voice-break=idle (chimes with no train: "for a train" FAILS),
+##   spoken inside    (item 323; before the watch, so a guest gives it too) every key's words, the same
+##               as tools/make_announcements.py's announce.json; a whole round of every ride through
+##               cues_between: "this" at each stop, "terminates" only at a way's end, "next" before it
+##   spoken platform  every arrival said its own station and way, every closing "stand_clear"
+## Made faults: --metro-voice-break=spoken ("spoken inside" FAILS), --metro-voice-break=idle (chimes with no train: "for a train" FAILS),
 ## --metro-voice-break=missing (a station has no player: "platforms" FAILS). Ends
 ## METRO_VOICE: PASS or FAIL.
 
 const MetroSoundTool := preload("res://tools/metro_sound.gd")
-const VERDICTS := 4
+const VERDICTS := 6
 const WATCH := 70.0
 
 var main: Node
@@ -48,6 +52,7 @@ func run(m: Node) -> void:
 		return
 	_files()
 	_platforms()
+	_spoken()           # (before the watch: a guest joins later than the host, which quits after its own watch)
 	Hooks.on("metro_announce", _heard)
 	var words_seen := {}
 	var words_bad: Array = []
@@ -60,6 +65,7 @@ func run(m: Node) -> void:
 			next_look = t + 0.25
 			_words(words_seen, words_bad)
 	_for_a_train()
+	_spoken_platform()
 	var lack: Array = []
 	for ev: String in ["arrive", "closing"]:
 		if not words_seen.has(ev):
@@ -156,6 +162,106 @@ func _for_a_train() -> void:
 	_verdict("for a train", wrong.is_empty() and none.is_empty(), "%d announcements in %.0f s: %d arrivals, %d doors, %d closing; files of kinds %s%s%s" % [plays.size(), WATCH,
 		by["arrive"], by["doors"], by["closing"], ", ".join(kinds.keys()), "" if none.is_empty() else ". NEVER: " + ", ".join(none),
 		"" if wrong.is_empty() else ". WITH NO TRAIN (%d): %s" % [wrong.size(), "; ".join(wrong.slice(0, 4))]])
+
+
+## Item 323, the spoken announcements. Inside the car: a whole round of every ride, train 0, looked
+## at every 0.1 s through core/metro_voice.gd's cues_between (what every rider's machine runs):
+## at each stop "this_<that station>" once, "terminates" exactly at each leg's last station, and
+## "next_<X>" said before every "this_<X>" but the round's first. On the platform: every arrival
+## said its own station and way, every closing warning "stand_clear". Every key has its words.
+## The files themselves: tools/make_announcements.py check (found and missing are counted here).
+func _spoken() -> void:
+	var trains = main.trains
+	var bad: Array = []
+	var told: Array = []
+	for ride: String in trains.circuits:
+		var line: Dictionary = trains.lines._line(ride)
+		var c: Dictionary = trains.circuits[ride]
+		var conf: Dictionary = mv.conf_of(line)
+		# tools/make_announcements.py's list must be the game's: the same keys, the same words.
+		var listed: Dictionary = {}
+		var lp := "res://mods/base/".path_join(str(conf["spoken"]["folder"])).path_join("announce.json")
+		if FileAccess.file_exists(lp):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(lp))
+			listed = d.get(ride, {}) if d is Dictionary else {}
+		if listed.is_empty():
+			bad.append("%s is not in %s (python3 tools/make_announcements.py words)" % [ride, lp])
+		for key: String in mv.keys_of(line, c):
+			var w: String = mv.key_words(conf, line, key)
+			if w == "" or w.contains("{"):
+				bad.append("%s %s has no words (\"%s\")" % [ride, key, w])
+			elif not listed.is_empty() and str(listed.get(key, {}).get("words", "")) != w:
+				bad.append("%s %s: the game says \"%s\", announce.json \"%s\"" % [ride, key, w, listed.get(key, {}).get("words", "(none)")])
+		if not listed.is_empty() and listed.size() != mv.keys_of(line, c).size():
+			bad.append("%s: announce.json has %d keys, the game %d" % [ride, listed.size(), mv.keys_of(line, c).size()])
+		var ends: Array = mv.ends_of(line)
+		var stops := 0
+		var said: Array = []
+		var prev := {}
+		var t0: float = trains.now()
+		var period := float(c["period"])
+		var step := 0.1
+		var k := 0
+		while k * step <= period + 1.0:
+			var at: Dictionary = mv.timed_at(trains, ride, 0, t0 + k * step)
+			for key: String in mv.cues_between(line, c, prev, at, float(conf["spoken"]["next_after_s"]), mv.break_spoken):
+				said.append([key, at])
+			prev = at
+			k += 1
+		var heard_next := ""
+		var first := true
+		for s: Array in said:
+			var key: String = s[0]
+			var seg: Dictionary = c["segs"][int(s[1]["seg"])]
+			if key.begins_with("this_"):
+				stops += 1
+				if key != "this_" + str(seg["station"]):
+					bad.append("%s said %s at %s" % [ride, key, seg["station"]])
+				if not first and heard_next != key.trim_prefix("this_"):
+					bad.append("%s said %s after next_%s" % [ride, key, heard_next])
+				first = false
+				heard_next = ""
+			elif key == "terminates":
+				if str(seg["station"]) != str(ends[0 if str(seg["leg"]) == "out" else 1]):
+					bad.append("%s said terminates at %s (%s)" % [ride, seg["station"], seg["leg"]])
+			elif key.begins_with("next_"):
+				heard_next = key.trim_prefix("next_")
+		var want_stops := 0
+		var want_ends := 0
+		for seg: Dictionary in c["segs"]:
+			if seg["kind"] == "dwell" and str(seg["station"]) != "":
+				want_stops += 1
+				if str(seg["station"]) == str(ends[0 if str(seg["leg"]) == "out" else 1]):
+					want_ends += 1
+		var ended := said.filter(func(s): return s[0] == "terminates").size()
+		if stops != want_stops or ended != want_ends:
+			bad.append("%s: %d stops said of %d, terminates %d of %d" % [ride, stops, want_stops, ended, want_ends])
+		told.append("%s: %d keys, a round of %.0f s says %d things, %d stops, %d terminates" % [ride, mv.keys_of(line, c).size(), period, said.size(), stops, ended])
+	_verdict("spoken inside", bad.is_empty(), "; ".join(told) + ("" if bad.is_empty() else ". WRONG (%d): %s" % [bad.size(), "; ".join(bad.slice(0, 4))]))
+
+
+## After the watch: every platform's arrival said its own station and way, every closing "stand_clear".
+func _spoken_platform() -> void:
+	var bad: Array = []
+	var arrive := 0
+	var clear := 0
+	var found := 0
+	for e: Dictionary in mv.spoken_log:
+		found += 1 if e["found"] else 0
+		var where: String = e["where"]
+		if not where.begins_with("platform "):
+			continue
+		var bits := where.split(" ")
+		if str(e["key"]).begins_with("arriving_"):
+			arrive += 1
+			if e["key"] != "arriving_%s_%s" % [bits[1], bits[2]]:
+				bad.append("platform %s %s said %s" % [bits[1], bits[2], e["key"]])
+		elif e["key"] == "stand_clear":
+			clear += 1
+	if arrive != int(mv.stats["arrive"]) or clear != int(mv.stats["closing"]):
+		bad.append("%d arrivals said of %d chimed, %d stand clear of %d closing" % [arrive, mv.stats["arrive"], clear, mv.stats["closing"]])
+	_verdict("spoken platform", bad.is_empty() and arrive > 0, "%d arrivals and %d stand clear said; files found for %d of %d said%s" % [
+		arrive, clear, found, mv.spoken_log.size(), "" if bad.is_empty() else ". WRONG (%d): %s" % [bad.size(), "; ".join(bad.slice(0, 4))]])
 
 
 func _words(seen: Dictionary, bad: Array) -> void:

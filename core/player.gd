@@ -71,6 +71,7 @@ const Ui := preload("res://core/ui.gd")
 const Options := preload("res://core/options.gd")
 const Rumble := preload("res://core/rumble.gd")
 const Aboard := preload("res://core/aboard.gd")
+const CineCam := preload("res://core/cine_cam.gd")
 const Seats := preload("res://core/seats.gd")
 
 const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
@@ -129,6 +130,11 @@ var view_at := Vector3.ZERO
 var view_dir := Vector3.ZERO
 var view_lens := Vector2.ZERO
 var first_person := false
+var _cine: Node                   # the cinematic camera while riding (core/cine_cam.gd; item 323), made on the first press
+
+
+func cine_on() -> bool:
+	return _cine != null and _cine.on
 var hold_dist := 3.0
 
 var pivot: Node3D
@@ -361,6 +367,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		Net.note_motion()
+	# Item 323: any key but the view key and walking (getting up from a seat is walking) leaves the cinematic camera, and does what it does.
+	if cine_on() and event is InputEventKey and event.pressed and not event.is_echo() and not event.is_action("view"):
+		var walking := false
+		for a: String in ["move_fwd", "move_back", "move_left", "move_right"]:
+			if InputMap.has_action(a) and event.is_action(a):
+				walking = true
+		if not walking:
+			_cine.stop()
 	# Dead: a click, or jump (a pad's A), asks the host to come back (base:respawn_on_click).
 	if dead and ((event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("jump") or event.is_action_pressed("fire")):
 		ask_back()
@@ -415,7 +429,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif InputMap.has_action("ride") and event.is_action_pressed("ride"):
 		_ride()
 	elif event.is_action_pressed("view"):
-		first_person = not first_person
+		# Item 323: riding (aboard, or a passenger), third person, first person, the cinematic camera (core/cine_cam.gd), and round.
+		if cine_on():
+			_cine.stop()
+			first_person = false
+		elif first_person and CineCam.can(self) and CineCam.allowed():
+			if _cine == null:
+				_cine = CineCam.new()
+				add_child(_cine)
+				_cine.setup(self, _main)
+			_cine.start()
+			return
+		else:
+			first_person = not first_person
 		if vehicle != null:           # the seat view looks out level; the view from behind looks down a little
 			pitch = -0.14 if first_person else -0.25
 			car_look = 0.0

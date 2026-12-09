@@ -58079,6 +58079,82 @@ while walking up it". All of it is in `art/lib/house_plan.py`. The scene is writ
 **Backlog:** item 336 done. Owed from it: a car driven in and out of the garage (host and guest), the
 house by night, and `"lie"` for the cottage and the houseboat.
 
+## Iteration 503 (2026-12-08 22:38): on the train, a cinematic camera, and the announcements spoken (item 323; the voice files still to be made)
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08: "can we get a cinematic camera option in the train? maybe use the Claudia voice for
+station alerts?"
+
+**What changed**
+
+- **The cinematic camera** (`core/cine_cam.gd`, new; every number in `mods/base/rules/cinema_camera.json`,
+  which is also the host's on/off rule). Aboard a train, a ferry or any hull you stand in, or in a vehicle's
+  passenger seat, the view key now goes third person, first person, cinematic, and round again. Off a ride it
+  still only swaps the first two. The camera cuts every 6 to 10 s between six shots. *Trackside*: low by the
+  rails ahead, so the train passes it. *High*: high and wide to one side. *Alongside*: level with the windows,
+  moving with the car. *Front*: from the lead car's front down the line. *Platform*: from the far end of the
+  platform the train is coming into, within 14 s of the stop. *Portal*: outside a tunnel's mouth, within
+  140 m of it. The line's data decides which shots are offered: in a tunnel there is no trackside, high or
+  alongside shot. A shot is refused when it would sit under the land (outside a line's box and not over a
+  portal's hole), out of a box's hollow, inside a solid, with the train hidden from it, or where the city is
+  still loading (item 315). A moving shot is cut early if it would go into a wall. When nothing else may be
+  shown, the front shot is used, because it is inside the car. Looking around and walking (getting up) still
+  work; any other key leaves the camera.
+- **Spoken announcements** (`core/metro_voice.gd`). After the platform's chime there is now a voice:
+  `arriving_<station>_<leg>` ("The train to {to} is now arriving.") with the arrival chime, and
+  `stand_clear` with the closing warning. Inside the car, which is new, the rider hears `next_<station>` 4 s
+  after leaving a stop, `this_<station>` as the doors open, and `terminates` at the end of each way, with the
+  words on the screen. The car's lines come from the clock alone (`cues_between`), so host and guest hear the
+  same thing. The words are data (`voice.spoken` in `mods/base/lines/metro.json`). Each line plays from
+  `mods/base/sounds/announce/<ride>/<key>.wav`; if the file is missing, the chime and the words play alone, as
+  before.
+- **`tools/make_announcements.py`** (new) works out every key from the maps' lines. It joins the line
+  records into rides the way `core/lines.gd` does, so the region's Ditch Line and Quarry Branch are one ride,
+  `ditch_line`, with 5 stations and 22 keys. It writes the words into `announce.json` and speaks each one
+  with Piper in Claudia's voice (`make_story.py`'s `speak`), trimmed and set to a -3 dBFS peak. A file whose
+  words have not changed is not spoken again, so a modder's recording is kept. `mods/base/sounds/announce/README.md`
+  explains how to swap a file.
+
+**Not done: the voice files themselves.** Piper is not installed in the studio account (no
+`.test/claudia/piper/`), and installing it (`pip install piper-tts`) was refused by the tool list. So
+`announce.json` has all 22 entries, each with its words and `"spoken": ""`, and no `.wav` was made. The game
+says nothing yet beyond the chimes and words, as designed for a missing file. Once Piper and the voice are
+fetched (`tools/radio_talk/README.md`, "Getting the voices"), one run of `python3 tools/make_announcements.py`
+makes them all. `python3 tools/make_announcements.py check` stays FAIL (22 files missing) until then, so it
+is **not** in `tools/sweep.json`: it would go red on every build and queue a session that cannot mend it.
+
+**Verified**
+
+- Load check: 389 `DUMP` lines, exit 0.
+- `cinecam` (new, `tools/cine_cam.gd`, in the sweep): PASS. *Round*: the ditch_line's whole 1061 s round,
+  looked at every second (1062 looks). Every shot offered stood clear of the land and the boxes, and every
+  front shot was inside the lead car's hollow. Offered: trackside 916, high 928, alongside 829, front 1062,
+  platform 240, portal 59. *Loading*: a spot 6 km away is refused as "still loading", and the player's own
+  is not. *Ride*: the player put aboard `Train_ditch_line_1_1`; the view key went third, first, cinematic;
+  3 cuts in 25 s, held 9.7, 8.5 and 6.1 s; walking kept the camera and H left it. **Shown failing**:
+  `--cinecam-break=wall` made 40 shots stand inside the land (trackside 4.6 m under it, ahead of a portal).
+- The first run found a fault in the check itself: the front shot read as "under the land" when the train was
+  in an underground station's hall, because a hall is known only once it is built near a player. The front
+  shot is now judged by the car's hollow instead.
+- `metro_voice`, host and now a guest (the sweep's entry gained one): PASS. *Spoken inside*: 22 keys, each
+  with the same words as `announce.json`; a whole round says 22 things: 10 stops, 2 terminates, and a
+  "next" before every "this" but the first. *Spoken platform*: 10 arrivals each named its own station and
+  way, and 10 stand clears were said, in 70 s. **Shown failing**: `--metro-voice-break=spoken` (the car names
+  the station after the one stopped at) gave 15 wrong. The first guest run lost its host before the verdict
+  (the host quits after its own watch), so the round now runs before the watch.
+- `aboard`, `trainseats`: PASS (`core/player.gd`'s view key and input were changed).
+- `make_announcements.py`'s trim and level, tried on a made-up tone: peak 23199 (-3 dBFS is 23197).
+
+**Not verified**
+
+- Nothing spoken has been heard, because no file was made (see above).
+- The cinematic camera has not been seen in a window. Its look is the PC's to judge, and it has no picture.
+- A bus or ferry ride with the camera. Those shots are built from the vehicle itself, and no check rides one.
+- The physics part of the safety test (inside a solid, train hidden) only ran in the live ride, near the
+  player. The round runs far from loaded ground and tests the land and the boxes only.
+
+**Backlog**: unchanged, apart from what is owed above: the 22 files, once Piper is on this account.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
