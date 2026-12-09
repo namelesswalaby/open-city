@@ -1,5 +1,5 @@
 {
-  "_about": "Megacorp's own metro (the PC's item 332; walaby, 2026-12-08: \"an employees only megacorp metro thats under the headquarters downtown and has two trains, one each that go straight there and back to mrmc and the pharma factory\"). A kind of line beside the metro: the same form (every key as mods/base/lines/README.md), its own cars (base:megacorp_car, navy and gold), two cars a train, one train a line (the lines' own headway, longer than a circuit), faster and non-stop, stations of pale stone with a navy board. Its lines are written by tools/make_region.py (MEGA), tunnels the whole way. Employees only: who may ride, and what a rider without a pass meets, is asked of the Mac (NOW.md, item 332).",
+  "_about": "Megacorp's own metro (the PC's item 332; walaby, 2026-12-08: \"an employees only megacorp metro thats under the headquarters downtown and has two trains, one each that go straight there and back to mrmc and the pharma factory\"). A kind of line beside the metro: the same form (every key as mods/base/lines/README.md), its own cars (base:megacorp_car, navy and gold), two cars a train, one train a line (the lines' own headway, longer than a circuit), faster and non-stop, stations of pale stone with a navy board. Its lines are written by tools/make_region.py (MEGA), tunnels the whole way. Employees only (the Mac's item 355): staff_only below says who rides, the pass, and what a rider without one meets.",
   "title": "Megacorp Metro",
   "map_color": "#c9a24a",
   "map_station": 7.0,
@@ -49,6 +49,37 @@
   "aboard": {
     "each_car": 2,
     "kind": "base:pedestrian"
+  },
+  "staff_only": {
+    "_about": "Item 355 (walaby, 2026-12-08: \"an employees only megacorp metro\"), read by core/staff_line.gd. companies: the brands' company ids whose jobs (people/jobs.json \"company\") set the shifts; a shift starts or ends at each job's hours, and from shift_window hours before to as long after either, the people aboard (aboard.each_car of them) are of the uniform kind; at other hours off_shift_each_car (0: empty trains). pass: what a player needs past the security line (the hall and its stairs below the turnstiles, the tunnels, the cars): take_within, metres from one of the uniform kind who is down that takes theirs; price, what a crooked one sells it for (from the purse; core/economy.gd), crooked, the share of them who will. security: who comes for a player past the line without one: count of kind, stood near metres behind them and set on them for chase seconds (fists only); after warn seconds still there, event is raised every `every` seconds (mods/base/crimes/staff_trespass.json: the police). words: what the player reads ({price} the price).",
+    "companies": [
+      "megacorp",
+      "wendwater"
+    ],
+    "uniform": "base:megacorp_staff",
+    "shift_window": 1.0,
+    "off_shift_each_car": 0,
+    "pass": {
+      "take_within": 2.5,
+      "price": 150,
+      "crooked": 0.15
+    },
+    "security": {
+      "kind": "base:android_officer",
+      "count": 2,
+      "near": 3.0,
+      "chase": 45.0,
+      "warn": 8.0
+    },
+    "event": "staff_trespass",
+    "every": 1.0,
+    "words": {
+      "warned": "Megacorp Security: employees only. Show a pass or leave.",
+      "taken": "You take their Megacorp staff pass.",
+      "sold": "\"Keep it quiet.\" A Megacorp pass, for ${price}.",
+      "refused": "\"Not a chance. Employees only.\"",
+      "too_dear": "A pass is ${price}. You haven't got it."
+    }
   },
   "voice_about": "The platform's voice (core/metro_voice.gd, pool P56): no spoken voice, words on the station's boards and on a rider's screen, with stand-in chimes. arrive_s: seconds before a train stops that its arrival is chimed and shown; warn_s: seconds before the doors begin to shut that the closing warning sounds (clamped into the stop). The six sounds: the arrival chime, the doors-open chime and the closing warning, one of each for a station under the land and one for a station in the open (mods/base/sounds/, made by tools/make_metro_voice_sounds.py). bus: the bus they play on (\"Effects\" goes through the Tunnel bus under the land). words: the board's top row (keep it to about 24 letters: the face is 2 m wide, and the way's arrow goes before it); screen: the longer lines a rider in that station's hall reads; in both {to} is the way's last station, {at} this station. unit_size and max_distance: how they fall off.",
   "voice": {

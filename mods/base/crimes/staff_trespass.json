@@ -1,0 +1,8 @@
+{
+  "name": "Trespass on a staff line",
+  "_about": "Item 355: a player past a staff-only line's security line without a pass, after its guards' warning (core/staff_line.gd raises the event every second while they stay; the line's kind file says when). Megacorp's security reported it, so nobody need see: one star at least, held while they stay.",
+  "event": "staff_trespass",
+  "heat": 1.0,
+  "least": true,
+  "cooldown": 0.0
+}

@@ -1377,6 +1377,11 @@ func _make_riders(line: String, n: int, bodies: Array) -> Array:
 	var ab: Dictionary = form.get("aboard", {}) if form.get("aboard") is Dictionary else {}
 	var each := int(ab.get("each_car", 0))
 	var kind := str(ab.get("kind", "base:pedestrian"))
+	var staff: Node = main.get("staff_line")
+	if staff != null:      # (item 355: a staff line's riders are its company's people in uniform, at shift times: core/staff_line.gd)
+		var rk: Array = staff.rider_kind(form, staff.hour())
+		kind = str(rk[0])
+		each = int(rk[1])
 	var out: Array = []
 	if each <= 0 or not Mods.defs.has(kind):
 		return out

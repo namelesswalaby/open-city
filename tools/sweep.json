@@ -224,6 +224,7 @@
     {"name": "meets", "args": ["--host", "--meets"], "guest": ["--meets"], "guest_pass": "^MEETS guest: \\d+ looks", "pass": "^MEETS: PASS", "secs": 420, "weight": 2, "break": ["--lines-break=patience"]},
     {"name": "trainseats", "args": ["--host", "--trainseats"], "guest": ["--trainseats"], "pass": "^TRAINSEATS: PASS", "secs": 300, "weight": 2, "break": ["--trainseats-break=riders", "--trainseats-break=carry"]},
     {"name": "metropeople", "args": ["--host", "--metropeople"], "guest": ["--metropeople"], "guest_pass": "^METROPEOPLE guest: \\{", "pass": "^METROPEOPLE: PASS", "secs": 300, "weight": 2, "break": ["--lines-break=police", "--lines-break=stands"]},
+    {"name": "staffline", "args": ["--host", "--staffline", "--map=base:region"], "pass": "^STAFFLINE: PASS", "fail": "STAFFLINE: FAIL|Parse Error", "exit0": true, "secs": 240, "break": ["--staffline-break=kind", "--staffline-break=pass", "--staffline-break=line"]},
     {"name": "metroriders", "args": ["--host", "--metroriders", "--map=base:region"], "pass": "^METRORIDERS: PASS", "secs": 180, "break": ["--metroriders-break=feet", "--metroriders-break=spots"]},
     {"name": "trackclear", "args": ["--host", "--trackclear", "--map=base:region"], "pass": "^TRACKCLEAR: PASS", "secs": 420, "break": ["--trackclear-break=stash"]},
     {"name": "metro_sound", "args": ["--host", "--metro-sound"], "pass": "^METRO_SOUND: PASS", "secs": 240, "break": ["--metro-sound-break=bus", "--metro-sound-break=far"]},

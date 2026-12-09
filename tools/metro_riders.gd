@@ -65,6 +65,11 @@ func run(m: Node) -> void:
 		var ab: Dictionary = form.get("aboard", {}) if form.get("aboard") is Dictionary else {}
 		var each := int(ab.get("each_car", 0))
 		var kind := str(ab.get("kind", "base:pedestrian"))
+		if main.get("staff_line") != null:      # (item 355: a staff line's riders are its uniform kind, and ride at shift times: made here for one)
+			main.staff_line.hour_override = 8.5
+			var rk: Array = main.staff_line.rider_kind(form, 8.5)
+			kind = str(rk[0])
+			each = int(rk[1])
 		var def: Dictionary = Mods.defs.get(kind, {})
 		var build: Dictionary = def.get("build", {})
 		var tall := float(def.get("height", 1.7)) * _top(build.get("height", [1.0, 1.0]))

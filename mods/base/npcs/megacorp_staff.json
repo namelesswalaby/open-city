@@ -1,0 +1,84 @@
+{
+  "name": "Megacorp Employee",
+  "_about": "Megacorp's people in uniform (item 355): the riders of its own metro at shift times (mods/base/lines/megacorp.json, staff_only.uniform; core/staff_line.gd). Each carries a staff pass: one knocked down or dead gives it up to a player who comes within reach, and a crooked one sells it when talked to. Navy and gold, the brand's colours (mods/base/brands/megacorp.json). Not put out in the street (no_ambient): they are made where they work.",
+  "shape": "capsule",
+  "radius": 0.3,
+  "height": 1.7,
+  "mass": 70,
+  "speed": 1.6,
+  "sees_harm": 14,
+  "blocks": 0.35,
+  "fights_back": 0.3,
+  "nerve": [
+    0.1,
+    0.8
+  ],
+  "temper": [
+    0.0,
+    0.7
+  ],
+  "draws_at": 0.6,
+  "crowd": {
+    "about": "A fight in front of them (core/npc.gd see_fight; P68). A player's blow seen within sees_blow metres with nothing built between: one who hits back with temper of joins_temper or more goes for the player; nerve under flee_below runs; the rest stand and watch for watch_secs, and one of those with temper under calls_below calls the police call_secs later (police/response.json called_heat); one who runs, with temper under calls_below, calls runner_calls seconds later, once clear (0: runners never call). A shot heard from too far off to run from, within looks_within of its noise, makes them stop and watch too. Only a shot that passed within shot_at_within metres of a person (or hit one) is phoned in, by a watcher or a runner: a shot into a hydrant, a bin or the air frightens people but brings no police (item 169; left out: every shot is phoned in).",
+    "sees_blow": 14,
+    "joins_temper": 0.75,
+    "flee_below": 0.3,
+    "watch_secs": [
+      6,
+      12
+    ],
+    "calls_below": 0.3,
+    "call_secs": 4,
+    "runner_calls": 8,
+    "looks_within": 1.0,
+    "shot_at_within": 2.5
+  },
+  "fights_with": "base:pistol",
+  "armed": 0.0,
+  "shoots_from": 12,
+  "aim_spread": 7.0,
+  "aim_damage": 0.5,
+  "strike_every": 1.3,
+  "figure": "base:person",
+  "skin": "#d9a77f",
+  "colors": [
+    "#163f6e"
+  ],
+  "build": {
+    "height": [
+      0.93,
+      1.07
+    ],
+    "width": [
+      0.9,
+      1.16
+    ]
+  },
+  "looks": {
+    "hat": [
+      "#163f6e"
+    ],
+    "skin": [
+      "#e0b08a",
+      "#c68e62",
+      "#8d5a3b",
+      "#5e3b28",
+      "#f0c8a0"
+    ],
+    "hair": [
+      "#2a1d14",
+      "#14110f",
+      "#6b4a2b",
+      "#a8843c",
+      "#8c8c8c",
+      "#7a2f1c"
+    ],
+    "trousers": [
+      "#14213d"
+    ],
+    "shoes": [
+      "#1c1c1f"
+    ]
+  },
+  "no_ambient": true
+}

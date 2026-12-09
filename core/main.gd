@@ -72,6 +72,7 @@ var haze: Haze                   # the haze thins and opens out with the eye's h
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var trains: Node                 # trains on the map's lines; see core/trains.gd
+var staff_line: Node             # core/staff_line.gd: a staff-only line's riders, passes and security line (item 355)
 var ads: Node                    # billboards and posters, from mods/*/ads/ (core/ads.gd; item 330)
 var metro_sound: Node            # the Tunnel bus and the trains' sounds; see core/metro_sound.gd
 var metro_voice: Node            # the platforms' announcements: words on the boards and stand-in chimes; see core/metro_voice.gd
@@ -192,6 +193,9 @@ func _ready() -> void:
 	trains = load("res://core/trains.gd").new()      # trains on the map's lines, by the clock (core/trains.gd; the metro's L5)
 	add_child(trains)
 	trains.setup(self)
+	staff_line = load("res://core/staff_line.gd").new()      # a line for its company's staff only: who rides, the pass, the security line (core/staff_line.gd; item 355)
+	add_child(staff_line)
+	staff_line.setup(self)
 	ads = load("res://core/ads.gd").new()      # billboards and posters, picked by the clock and the place (core/ads.gd; item 330)
 	ads.name = "Ads"
 	add_child(ads)
@@ -402,7 +406,7 @@ func _ready() -> void:
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
 			_radio_volume_db = float(arg.get_slice("=", 1))
-		elif arg == "--aboard" or arg == "--stillguest" or arg == "--trainthrough" or arg == "--metropolice" or arg == "--trainwalk" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople" or arg == "--trainseats" or arg == "--trackclear" or arg == "--metroriders":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
+		elif arg == "--aboard" or arg == "--stillguest" or arg == "--trainthrough" or arg == "--metropolice" or arg == "--trainwalk" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople" or arg == "--trainseats" or arg == "--trackclear" or arg == "--metroriders" or arg == "--staffline":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
 			Net.no_capture = true
 		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
 			Net.predict = false
@@ -847,6 +851,10 @@ func _ready() -> void:
 			var tc_tool: Node = load("res://tools/track_clear.gd").new()
 			add_child(tc_tool)
 			tc_tool.run(self)
+		elif arg == "--staffline":       # check: Megacorp's line, employees only: who rides at shift times, the pass, the security line and the police (tools/staff_line.gd; item 355), then quit
+			var sl_tool: Node = load("res://tools/staff_line.gd").new()
+			add_child(sl_tool)
+			sl_tool.run(self)
 		elif arg == "--metroriders":     # check: every person standing in a train's car on its floor, clear of its grab rails and benches, on every line (tools/metro_riders.gd; item 210), then quit
 			var mr_tool: Node = load("res://tools/metro_riders.gd").new()
 			add_child(mr_tool)

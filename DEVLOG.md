@@ -60106,6 +60106,84 @@ guessed, and the body itself was a third part of the second.
 
 **Backlog:** unchanged. `helland` needs its engine started before its landings (a finding for the queue).
 
+## Iteration 518 (2026-12-09 07:21): Megacorp's line, employees only (item 355)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-08: "an employees only megacorp metro". The PC asked in Windows 189 who may ride, and its default was anyone.
+This item makes it staff only.
+
+**What changed**
+
+- **`core/staff_line.gd`** (new, main's child "StaffLine"; the host decides). A line's kind file turns it on with
+  `staff_only`. `mods/base/lines/megacorp.json` has that record, and its `_about` explains every key.
+  - **Who rides.** On a staff line, the people aboard are the `uniform` kind (`base:megacorp_staff`) in place of
+    `aboard.kind`, `aboard.each_car` of them at shift times. At other hours there are `off_shift_each_car` (0, so the trains
+    run empty). Shift times come from item 288's people's day: every job in `people/jobs.json` with a `company` in
+    `companies` (megacorp, wendwater) starts or ends a shift at its hours. Riders ride from `shift_window` (1 h) before a start
+    or an end to as long after it. With today's jobs that is 06:00 to 10:00 and 16:00 to 20:00. `core/trains.gd` `_make_riders`
+    asks `rider_kind(form, hour)`. A line anyone rides keeps its own kind.
+  - **The pass**, kept by peer on the host for the session. There are two ways to get one:
+    - Take it: walk within `pass.take_within` (2.5 m) of a uniformed person who is knocked down or dead. Each body gives one
+      pass, once.
+    - Buy it: talk to a uniformed person (the `person_talked` event from talk.gd). One who is crooked (`pass.crooked`, 15% by
+      their number) sells it for `pass.price` (150) from the purse `peer N` in `core/economy.gd`. The rest refuse.
+  - **The security line.** "Past it" means one of three places: under a staff station's hall, or on its stairs below the
+    turnstiles at the top (`core/lines.gd under_at`); in the line's tunnels; or in one of its cars. A player there without a
+    pass is told "employees only". `security.count` (2) of `security.kind` (`base:android_officer`, Megacorp's security
+    androids from item 321) are stood behind them and set on them with fists only (`hold_fire`). If the player is still there
+    `security.warn` (8 s) later, the event `staff_trespass` is raised every second while they stay. The new crime file
+    `mods/base/crimes/staff_trespass.json` turns it into a star at least (`least`, no witness needed: security reported it).
+    So the police come, and on a train its platform officers come too (L8). Leaving, or getting a pass, closes the case and
+    calls the guards off. This is "security first, then the police" until item 252's seven-star design places Megacorp's
+    rungs.
+- **`mods/base/npcs/megacorp_staff.json`** (new): Megacorp's people in navy, cut from the pedestrian's file, `no_ambient`
+  (they appear where they work, not in the street), unarmed.
+- **`tools/staff_line.gd`** (new check, `--staffline`, in `tools/sweep.json` as `staffline`, on the region).
+  **`tools/metro_riders.gd`** now makes a staff line's riders for a shift hour (08:30). Without that, its count of people
+  would come up empty at the default 13:00. The check is no looser: it holds the same people, of the uniform kind.
+
+**What was verified**
+
+- `load`: PASS, 389 `DUMP` lines, exit 0.
+- `staffline`: PASS (43 s). Its verdicts:
+  - **uniform**:
+    - megacorp_wendwater at 08:30 has 4 aboard, all `base:megacorp_staff`.
+    - At 13:00 it has 0 aboard.
+    - ditch_line (anyone rides) at 08:30 has 9 aboard, all `base:pedestrian`.
+  - **pass**: a player with a pass on megacorp_tower_north's platform, past the line throughout, for 11 s: warned 0, reported 0.
+  - **no pass**: the same player without one: warned 1, 2 guards sent, reported 3, wanted level 1. Back in the street, the case
+    was closed.
+  - **getting**:
+    - A uniformed person knocked down 1 m away gave up their pass (taken 1).
+    - 292 of 2,000 people are crooked (0.146 against the share's 0.15).
+    - A crooked one talked to sold a pass; one who is not crooked refused.
+- **Shown failing:** `check.py --break=staffline` runs the three made faults together (`=kind`, `=pass`, `=line`), and it
+  gives `STAFFLINE: FAIL (uniform, pass, no pass)`.
+- `metroriders`: PASS.
+
+**Not verified**
+
+- **Each fault alone.** Each made fault was not run on its own: the script that would have run them was refused, so it was
+  not run another way. By the code, each fault touches only its own verdict, but that is reasoned, not shown.
+- **The other lines' checks.** The change to `_make_riders` leaves any line without `staff_only` as it was. `metropeople`,
+  `trainseats` and `metropolice` were not rerun; the sweep has them.
+- **megacorp_mrmc** is not on the region as built (only megacorp_wendwater runs), so only that line was seen.
+- **The pass is the host's alone.** A guest is told by an RPC message on its screen, but nothing on a guest shows that it
+  holds a pass, and that path was not run as a guest. There is no item or icon for the pass, and it is never lost or taken
+  back. Paying is not tested against an empty purse.
+- **The security line is not the turnstiles.** It is the hall and stairs, so a player standing at the turnstiles at the
+  stair's top is not yet past it, and nothing stops them walking through. Nothing barred is built.
+- **The guards** are put 3 m behind the player without checking for a floor or a wall. Whether they arrest or only chase is
+  left to core/npc.gd, and that was not watched.
+- Not seen in a window.
+
+**Backlog:** item 355 done. What follows from it:
+- A pass shown on the player's screen, and kept with the save.
+- Turnstiles that read a pass.
+- Megacorp's rungs, when item 252's design places them.
+- megacorp_mrmc's riders, once the line is on the map.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
