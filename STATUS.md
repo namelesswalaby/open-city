@@ -1,8 +1,8 @@
-Written 2026-12-09 16:48 by `tools/manage.py` from `origin/main` (57a4d77), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 16:49 by `tools/manage.py` from `origin/main` (385ae64), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-09 16:48
+ROUNDS: 1 at 2026-12-09 16:49
 - **13 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -25,7 +25,7 @@ ROUNDS: 1 at 2026-12-09 16:48
 
 ## Who is doing what
 
-- **Mac** · Bea · The kept city is never read on walaby's machine, even in one session (walaby's lag report, 0.526, ... · since 16:11
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -36,16 +36,16 @@ ROUNDS: 1 at 2026-12-09 16:48
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in hand: The kept city is never read on walaby's machine, even in ...
-- **Mac 2**: **idle 37 min** · idle since 16:10 (its last session ended)
-- **Mac 3**: **idle 61 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1837 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1843 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1933 min** · idle since 08:34 (its last session ended)
+- **Mac**: busy · idle since 16:49 (its last session ended)
+- **Mac 2**: **idle 38 min** · idle since 16:10 (its last session ended)
+- **Mac 3**: **idle 62 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1838 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1844 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1934 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · running (heartbeat 16:48)
-- **PC 2**: **idle 12 min** · idle since 16:36 (heartbeat 16:43)
+- **PC 2**: **idle 13 min** · idle since 16:36 (heartbeat 16:43)
 
-**Next for the Mac:** [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
+**Next for the Mac:** [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala
 
 **Next for the PC:** [vera] Check Windows 219 (2026-12-09 16: 32): The start's corners rounded, in ha · [vera] Check Windows 217 (2026-12-09 16: 22): billboards stand level and turn to · [bea] (serves M1.7) Steps 1 and 2 of Windows 207, Part 4, only: the gate, then c
 
@@ -77,10 +77,9 @@ ROUNDS: 1 at 2026-12-09 16:48
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (10 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (10 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - waits on Claudia since 2026-12-09 15:28 (1 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
-- waits on Claudia since 2026-12-09 16:32 (15 min): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
+- waits on Claudia since 2026-12-09 16:32 (16 min): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
-- Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
-- Queue warning: high effort with no reason given: 1 line(s)
+- Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
 
@@ -89,10 +88,11 @@ ROUNDS: 1 at 2026-12-09 16:48
 
 ## In hand
 
-- Mac · item 380: The kept city is never read on walaby's machine, even in one · since 16:11
+- Nothing in hand.
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 16:49 · Iteration 539 (2026-12-09 16:48): The kept city is read when you come back, on the Mac; th · the Mac (builder)
 - 16:35 · Windows 220 (2026-12-09 16:35): The far motorway keeps its lane and edge lines while they  · the PC (builder) · Vera: PASS
 - 16:33 · Windows 219 (2026-12-09 16:32): The start's corners rounded, in hand, waiting on walaby's  · the PC (builder)
 - 16:26 · Windows 218 (2026-12-09 16:25): The corner radii's gate, by section, with nothing on yet ( · the PC (builder) · Vera: PASS
@@ -197,29 +197,29 @@ ROUNDS: 1 at 2026-12-09 16:48
 ## Cost today (list price)
 
 - Ada (fable, pc): $5.23
-- Bea (opus, mac): $96.62
+- Bea (opus, mac): $100.81
 - Bea (opus, pc): $120.90
 - Dot (sonnet, mac): $1.01
 - Sam (haiku, mac): $0.01
 - Vera (opus, mac): $14.71
-- In all: $238.48, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $242.66, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 62.5% used (last reading 2026-12-09 16:10); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 16.7% ($238.48); rate 0.060% a dollar, measured from 352 readings.
+- Weekly, all models: about 62.0% used (last reading 2026-12-09 16:49); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 16.2% ($242.66); rate 0.060% a dollar, measured from 353 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 3.0% ($5.23); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 16:10", "rate": 0.0604, "share": 11.17, "source": "measured from 352 readings", "spent": 16.73, "usd_today": 238.48, "week": 62.51}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 16:49", "rate": 0.0604, "share": 11.17, "source": "measured from 353 readings", "spent": 16.23, "usd_today": 242.66, "week": 62.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:47)
+## Process (today since 00:00, measured to the newest commit, 16:48)
 
-- **Mac**: 51 min idle with an item it may take in the queue, of 1008 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 123 min idle with an item it may take in the queue, of 1008 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1008 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1008 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1008 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1008 min watched
+- **Mac**: 51 min idle with an item it may take in the queue, of 1009 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 123 min idle with an item it may take in the queue, of 1009 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1009 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1009 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1009 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1009 min watched
 
 Items unclaimed over 10 minutes after they were queued: 129 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (14; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -234,7 +234,7 @@ Items unclaimed over 10 minutes after they were queued: 129 today. Of them, the 
 - PC 347. Check Windows 208 (2026-12-09 12: 56): The north-east country gets its (slot 1): queued 12:58, taken 13:12, 13 min unclaimed, **14 min of them next for a free slot**
 - PC 360. Check Windows 211 (2026-12-09 14: 27): A block's small things say in i (slot 1): queued 14:29, taken 14:43, 13 min unclaimed, **14 min of them next for a free slot**
 
-Sessions that ended without a landed entry (36 of 36 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (37 of 37 builder and architect sessions on the Mac):
 
 - Mac, 23:25-00:08, builder: Health by body part: pain, shock and being downed, not just a number to zero
 - Mac, 00:32-01:09, builder: Robots: a kind of person, driverless buses, trains and taxis, and android police
@@ -263,6 +263,7 @@ Sessions that ended without a landed entry (36 of 36 builder and architect sessi
 - Mac, 14:24-14:24, builder: The sweep: `sweep_selftest` went red
 - Mac, 14:25-14:27, builder: The sweep: `options` went red
 - Mac, 14:40-15:32, builder: Fewer cars, nearer, and cheap when far, as the old games did
+- Mac, 16:11-16:49, builder: The kept city is never read on walaby's machine, even in one session
 - Mac 2, 06:22-06:33, builder: The map, one section at a time: set it up (the Mac builds the tools; walaby, ...
 - Mac 2, 06:44-07:10, builder: The helicopter's readout shakes while it sits on the ground
 - Mac 2, 07:11-07:21, builder: Megacorp's line, employees only
