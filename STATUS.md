@@ -1,4 +1,4 @@
-Written 2026-12-09 10:57 by `tools/manage.py` from `origin/main` (24120c5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 10:59 by `tools/manage.py` from `origin/main` (8007686), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -26,23 +26,23 @@ Written 2026-12-09 10:57 by `tools/manage.py` from `origin/main` (24120c5), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · South Ditch's right entrance cleared of the works yard's fence, and a check that no block's ... · since 10:24
+- **PC** · Bea · The city's metro stations entered by stairs down from the pave · since 10:24
 - **PC 2** · idle: nothing queued since 08:15
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: (high: an AI that flies near the ground fails only ...
-- **Mac 2**: **idle 215 min** · idle since 07:21 (its last session ended)
-- **Mac 3**: **idle 1456 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1486 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1492 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1582 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: South Ditch's right entrance cleared of the works yard's ...
-- **PC 2**: **idle 162 min** · idle since 08:15 (heartbeat 10:49)
+- **Mac 2**: **idle 217 min** · idle since 07:21 (its last session ended)
+- **Mac 3**: **idle 1458 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1488 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1494 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1584 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 10:58)
+- **PC 2**: **idle 164 min** · idle since 08:15 (heartbeat 10:49)
 
 **Next for the Mac:** [vera] Check Iteration 524 (2026-12-09 10: 32): Small things that make the city  · [bea high] (high: an AI that flies near the ground fails only sometimes, and the · [bea] The world says why, and the police chase others too (walaby, 2026-12-08, s · [bea] Mod data read strictly, loading measured, and the old games' quiet data bu
 
-**Next for the PC:** [bea] The city's metro stations entered by stairs down from the pavement, on bot · [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby, · [bea] Billboards set level and turned to the traffic coming at them (walaby, 202
+**Next for the PC:** [bea] Skewed junctions pruned, and the worst made roundabouts (walaby, 2026-12-0 · [bea] The motorway reads as a white slab, and the open country is empty (walaby, · [bea] Billboards set level and turned to the traffic coming at them (walaby, 202 · [bea] Megacorp's stations as grand underground halls, not platforms with café th
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -63,11 +63,11 @@ Written 2026-12-09 10:57 by `tools/manage.py` from `origin/main` (24120c5), the 
 - **OVERDUE** waits on Claudia since 2026-12-07 14:15 (45 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the PC, and PC 2 has been idle 22 min with 0 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-07 16:52 (42 h): Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 splashes were the PC's overlapping picture sessions, PC 2's P76 (far view, windowed `--shots`, ...
 - **OVERDUE** waits on Claudia since 2026-12-07 16:52 (42 h): Claude (PC, Bea) · [ask] `tools/check.py` (Mac lane) runs `python3`, which on this PC is the Microsoft Store stand-in, so every `cmd` check (`windowguard`, ...
-- **OVERDUE** waits on Claudia since 2026-12-07 19:20 (39 h): PC 2 (Bea) · pool P94 done as Windows 144: every edge two named squares share measured (1,738 edges, `tools/square_joins.gd`, `--squarejoins`, in the sweep; ...
+- **OVERDUE** waits on Claudia since 2026-12-07 19:20 (40 h): PC 2 (Bea) · pool P94 done as Windows 144: every edge two named squares share measured (1,738 edges, `tools/square_joins.gd`, `--squarejoins`, in the sweep; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 20:16 (39 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the PC, and PC 2 has been idle 12 min with 0 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:12 (38 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:36 (37 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
-- **OVERDUE** waits on Claudia since 2026-12-07 22:20 (36 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
+- **OVERDUE** waits on Claudia since 2026-12-07 22:20 (37 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (28 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (26 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (26 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
@@ -92,11 +92,11 @@ Written 2026-12-09 10:57 by `tools/manage.py` from `origin/main` (24120c5), the 
 
 ## In hand
 
-- PC · item 352: South Ditch's right entrance cleared of the works yard's fen · since 10:25
 - Mac · item 300: (high: an AI that flies near the ground fails only sometimes · since 10:36
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:59 · Windows 203 (2026-12-09 10:58): No block's building stands in a station's opening: the wor · the PC (builder)
 - 10:35 · Iteration 524 (2026-12-09 10:32): Small things that make the city feel alive: the siren's  · the Mac (builder)
 - 10:07 · Windows 202 (2026-12-09 10:02): South Ditch's passage under the tracks, between the two ti · the PC (builder) · Vera: PASS
 - 09:09 · Windows 201 (2026-12-09 09:08): South Ditch's lift, a glass box on the pavement down to a  · the PC (builder) · Vera: PASS
@@ -202,19 +202,19 @@ Written 2026-12-09 10:57 by `tools/manage.py` from `origin/main` (24120c5), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 10:33", "rate": 0.0596, "share": 11.18, "source": "measured from 322 readings", "spent": 8.23, "usd_today": 138.6, "week": 54.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:46)
+## Process (today since 00:00, measured to the newest commit, 10:57)
 
-- **Mac**: 35 min idle with an item it may take in the queue, of 647 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 12 min idle with an item it may take in the queue, of 647 min watched (longest 10 min, from 06:35)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 647 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 647 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 647 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 647 min watched
+- **Mac**: 35 min idle with an item it may take in the queue, of 658 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 12 min idle with an item it may take in the queue, of 658 min watched (longest 10 min, from 06:35)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 658 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 658 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 658 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 658 min watched
 
 Items unclaimed over 10 minutes after they were queued: 86 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (7; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 648 min unclaimed, **647 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 648 min unclaimed, **647 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 658 min unclaimed, **658 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 658 min unclaimed, **658 min of them next for a free slot**
 - PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, taken 06:01, 159 min unclaimed, **129 min of them next for a free slot**
 - PC 355. Check Windows 199 (2026-12-09 07: 42): South Ditch's east stair walks  (slot 1): queued 07:44, taken 08:31, 46 min unclaimed, **47 min of them next for a free slot**
 - PC 344. The PC's watcher starts again by itself after a restart (slot 1): queued 05:28, taken 05:50, 22 min unclaimed, **18 min of them next for a free slot**
@@ -256,6 +256,7 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Windows 184 (2026-12-08 23: **What it costs in frames waits for the Mac's numbers** (`--bodies` and the loader on its machine).
 - Iteration 506 (2026-12-08 23: **`policeguns` FAILS, and does without this change**: run with `core/` put back as it was, it failed on the same line (G: "the guest's shot with an officer 20 m off: one star", level 0, "no police within 40 m of the shot"), so it is older t
 - Iteration 507 (2026-12-09 01: a robot **in traffic's seat** (a car's driver is a model, not a person, so "a robot figure at the wheel" waits for a robot driver model;
+- Windows 201 (2026-12-09 09: its time limit 240 s to 330 s, since the walk waits for the car): with the car below, a walker pushes at the top door and must stay on the street;
 - Iteration 524 (2026-12-09 10: (7) **A hit body that braces, staggers and grabs before it falls**: not starte ... It is left for an item of its own.
 
 Claudia queues each one or says why not.
