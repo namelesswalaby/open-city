@@ -63202,6 +63202,75 @@ CR7 says, until the squares' streets are drawn by the cut (the Mac's to choose h
 
 **Backlog.** Item 384 stays queued with the start in hand. The next section (the centre) waits for walaby's word on
 the start, as step 2 says.
+## Windows 220 (2026-12-09 16:35): The far motorway keeps its lane and edge lines while they can still be told apart, and gets a hard shoulder (item 386, part 1)
+
+*Written by Claude, on the PC (Bea).*
+
+walaby, 06:20, from the helicopter over the open country south-west of the ring: the far motorway "a slab, not
+a road". Windows 205 stopped the sparkle: it widened every far paint strip to a pixel and thinned its colour by
+the same factor. That is right where a pixel holds several lines. But from 400 m to about a kilometre, where the
+lanes are still several pixels wide, a 0.2 m line came out as 7 % paint or less. So the far ribbon was a plain
+grey band. The near road ended in a seam and the lines did not go on past it. This entry is part (1) of the item
+only. Part (2), the open country's land, is on the idea list. Pictures are in `docs/pictures/windows220/`, from
+the views in `tools/item386_views.json`.
+
+**What changed**
+
+- **A floor for far paint** (`core/far_view.gd`, the far ways' shader):
+  - Each strip now carries a floor in CUSTOM0's alpha. The ribbon's own points carry 0, and the shader never read
+    that alpha before.
+  - A strip keeps at least that share of its colour while a lane is 2 pixels wide or more on the screen, measured
+    across the road as the strip's own widening is. The floor fades out by 1 pixel, so lines never run together
+    into a pale band. Past about a kilometre (or nearer, with the road seen end on) it is exactly Windows 205.
+  - The shader gets `lane` (Ways.LANE) as a uniform.
+- **The hard shoulder far off**: a strip from the outer lane's edge to the ribbon's edge, under the barrier's line,
+  in its own unworn tone. Before, it was the lanes' colour, and the far tyre wear was the only thing that set it
+  apart.
+- **From data** (`mods/base/ways/ways_look.json`, motorway and ramp):
+  - `far_paint_floor` 0.45. A paint entry's own `far_floor` wins over it.
+  - `far_edge.far_floor` 0.25.
+  - `far_shoulder` `#444547`.
+  - The `_about` says what each one does. A first try at 0.6 and 0.35 read lighter than the near road
+    (looked at, not measured), so the values came down.
+- **`tools/shots.gd`** (a small edit in the Mac's tool): a view may set rules for its picture, e.g.
+  `"rules": {"base:weather_hold": 2}`.
+- **The check**: `tools/far_ways.gd` has a fourth verdict, **lines**. It checks three things:
+  - the motorway's look has a floor;
+  - over 1000 paint-line points carry one;
+  - the shoulder strips are there, and the shader fades the floor by a lane's pixels.
+
+  `--farways-break=lines` (every floor zeroed) is added to `tools/sweep.json`'s breaks.
+
+**What was verified**
+
+- Load check: `LOAD: PASS` (389 `DUMP` lines, exit 0), on the final values.
+- `farways`: `FARWAYS: PASS (4 verdicts)`.
+  - lines: far_paint_floor 0.45; 85,944 strip points keep a floor, 64,236 of them paint lines; 29,024 points on
+    strips 1.4 m or wider.
+  - Far ways: 305,970 triangles, made in 1,655 ms. At Windows 205 it was 288,606 triangles; the shoulders add 6 %.
+- Under `--farways-break=lines`: `FARWAYS: FAIL: lines`, with 0 strip points keeping a floor.
+- **Pictures, judged here** (Direct3D 12, 13:00):
+  - 120 m up, along the east-west motorway (`far_lines_before_above_after_below.png`, magnified 6 times): before,
+    the far ribbon past the built squares is a plain grey band. After, the lane and edge lines carry on from the
+    near road, on a darker band, with the shoulders' paler edge.
+  - 300 m up, towards the city: the same picture before and after, to the pixel (0 pixels differ). Out there a
+    lane is under a pixel and the floor is off, as it is meant to be, so nothing paler comes back.
+
+**What was not verified**
+
+- **Overcast** (walaby's sky): the views asked for `base:weather_hold` 2, but the pictures still show a blue sky.
+  The hold did not take within the view's settle time, or does not take that way. Not looked into.
+- **Frame time**: one more strip pair per stretch and no new draw call (6 % more triangles in the one far mesh).
+  Not measured with `--disable-vsync`. Windows 205's frame time at the 43 m spot is still owed as well.
+- The middle level (baked tiles) keeps Windows 205's thinning with no floor. None was near in these runs. Where
+  tiles are baked, the band from the reach to 2 km may still show no lines.
+- The verge's grass edge outside the barrier: not done. The ribbon stops at the shoulder's edge and the land is green to it.
+- Slip roads: they take the same data. At 300 m their lanes are under a pixel, so they look as they did. Not
+  pictured close.
+- The two-copy test was not run. Nothing networked changed, and the far ways are built from the map on each machine.
+
+**Backlog**: item 386 part (1) is done as above. Owed: the overcast picture, the frame time at walaby's spot,
+and the middle level's floor if walaby still sees a band there. Part (2) waits on the idea list.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

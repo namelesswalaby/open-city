@@ -415,6 +415,9 @@ func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 
 	for view in views:
 		Rules.set_value("base:time_of_day", float(view.get("hour", 13.0)))
+		var view_rules: Dictionary = view.get("rules", {}) if view.get("rules") is Dictionary else {}
+		for r: String in view_rules:      # (item 386) rules set for the view, e.g. base:weather_hold 2 for overcast
+			Rules.set_value(r, view_rules[r])
 		for t in view.get("things", []):      # (item 336) things stood for the view: {"id", "at" (absolute), "yaw" in degrees}
 			var put: Vector3 = _v3(t["at"])
 			if t.get("on_ground", false):      # (item 378) "at"'s height is above the ground there, not absolute

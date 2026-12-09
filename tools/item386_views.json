@@ -1,0 +1,7 @@
+[
+  {"name": "a_heli_43_motorway", "from": [-3300, 43, 900], "at": [-2400, 0, 250], "hour": 13.0, "settle": 8.0, "rules": {"base:weather_hold": 1}},
+  {"name": "b_heli_43_motorway_overcast", "from": [-3300, 43, 900], "at": [-2400, 0, 250], "hour": 13.0, "settle": 10.0, "rules": {"base:weather_hold": 2}},
+  {"name": "c_heli_300_city_overcast", "from": [-3600, 300, 1400], "at": [-2400, 0, 200], "abs_from": true, "hour": 13.0, "settle": 8.0, "rules": {"base:weather_hold": 2}},
+  {"name": "d_heli_300_city", "from": [-3600, 300, 1400], "at": [-2400, 0, 200], "abs_from": true, "hour": 13.0, "settle": 8.0, "rules": {"base:weather_hold": 1}},
+  {"name": "e_heli_120_along", "from": [-3600, 120, 600], "at": [-2600, 0, 300], "hour": 13.0, "settle": 8.0, "rules": {"base:weather_hold": 1}}
+]

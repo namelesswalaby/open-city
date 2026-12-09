@@ -5,6 +5,7 @@ extends Node
 ##     ... --farways-break=lift     the mesh moved 3 m up: must FAIL (1)
 ##     ... --farways-break=mask     the built squares not left out: must FAIL (2)
 ##     ... --farways-break=strips   the mesh made again without its strips' widths: must FAIL (3)
+##     ... --farways-break=lines    the mesh made again with no strip keeping a floor: must FAIL (4)
 ## Once the squares round the player are built:
 ##   1. heights: for PLACES places along the map's ways, every one further than the view
 ##      distance (and its margin) from the player, the far ways' mesh has a triangle over
@@ -18,6 +19,9 @@ extends Node
 ##      (UV2: side and width; CUSTOM0: the surface under them, four numbers a point), so far off
 ##      they thin into the asphalt and do not sparkle; and the shader does not lean on
 ##      VIEWPORT_SIZE alone in vertex() (it read 0 there on this PC, and every strip went to infinity).
+##   4. lines (item 386): the motorway's paint and barrier strips keep a floor far off (CUSTOM0.a, from
+##      the look's far_paint_floor), its ribbon has a hard shoulder strip, and the shader fades the floor by
+##      a lane's width on the screen, so far lane and edge lines read and never run into a pale band.
 ## Ends with FARWAYS: PASS or FARWAYS: FAIL.
 
 const FarView := preload("res://core/far_view.gd")
@@ -73,9 +77,19 @@ func run(m: Node) -> void:
 		var bare := ArrayMesh.new()
 		bare.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		fw["node"].mesh = bare
+	elif broken == "lines" and not fw.is_empty():
+		var a: Array = (fw["node"].mesh as ArrayMesh).surface_get_arrays(0)
+		var cu: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+		for n in range(3, cu.size(), 4):
+			cu[n] = 0.0
+		a[Mesh.ARRAY_CUSTOM0] = cu
+		var flat := ArrayMesh.new()
+		flat.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		fw["node"].mesh = flat
 	_heights(fw, ways)
 	await _mask(fw, ways)
 	_strips(fw)
+	_lines(fw)
 	print("FARWAYS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit()
 
@@ -103,6 +117,36 @@ func _strips(fw: Dictionary) -> void:
 	_verdict("strips", wide > 1000 and thin > 0 and surf_n == verts.size() * 4 and guarded,
 		"%d points, %d of them on strips with a width (%d thinner than 0.5 m: paint), the surface under them for %d points; the shader's stand-in for VIEWPORT_SIZE: %s" % [
 			verts.size(), wide, thin, surf_n / 4, guarded])
+
+
+## 4. (item 386) far lane and edge lines keep a floor, the shoulder is laid, the shader fades the floor.
+func _lines(fw: Dictionary) -> void:
+	if fw.is_empty() or fw["node"].mesh == null:
+		_verdict("lines", false, "no far ways' mesh")
+		return
+	var a: Array = (fw["node"].mesh as ArrayMesh).surface_get_arrays(0)
+	var surf = a[Mesh.ARRAY_CUSTOM0]
+	var uv2 = a[Mesh.ARRAY_TEX_UV2]
+	var floored := 0
+	var paint_floored := 0
+	var wide_strips := 0
+	if surf is PackedFloat32Array and uv2 is PackedVector2Array:
+		for n in (uv2 as PackedVector2Array).size():
+			var q: Vector2 = uv2[n]
+			var fl: float = surf[n * 4 + 3]
+			if q.y > 0.0 and fl > 0.0:
+				floored += 1
+				if q.y < 0.25:
+					paint_floored += 1          # a paint line (0.15 to 0.2 m), not the barrier's 0.45
+			if q.y > 1.4:
+				wide_strips += 1                # the shoulders (1.5 and 3 m)
+	var look: Dictionary = city.ways.look_of("motorway")
+	var want := float(look.get("far_paint_floor", 0.0))
+	var code: String = (fw["node"].material_override as ShaderMaterial).shader.code
+	var fades := code.contains("lane_px") and code.contains("CUSTOM0.a")
+	_verdict("lines", want > 0.0 and paint_floored > 1000 and wide_strips > 1000 and fades,
+		"the motorway's far_paint_floor %.2f; %d strip points keep a floor (%d of them paint lines); %d points on strips 1.4 m or wider (the shoulders); the shader fades the floor by a lane's pixels: %s" % [
+			want, floored, paint_floored, wide_strips, fades])
 
 
 func _verdict(name: String, ok: bool, detail: String) -> void:

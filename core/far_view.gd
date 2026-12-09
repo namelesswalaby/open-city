@@ -350,6 +350,7 @@ uniform sampler2D built : filter_nearest, repeat_disable;
 uniform vec4 box;
 uniform float min_px = 1.0;
 uniform float screen_h = 1080.0;
+uniform float lane = 3.5;               // a lane's width (Ways.LANE): paint keeps its floor while a lane is 2 pixels or more
 varying vec2 place;
 varying vec3 surf;
 varying float paint_k;
@@ -373,7 +374,12 @@ void vertex() {
 		float pixel = 2.0 * dist / (abs(PROJECTION_MATRIX[1][1]) * high);
 		float f = clamp(min_px * pixel / seen, 1.0, 400.0);
 		VERTEX += across * (UV2.x * UV2.y * 0.5 * (f - 1.0));
-		paint_k = 1.0 / f;
+		// Item 386 (walaby: the far motorway "a slab, not a road", with no lane lines): thinned by f alone, a
+		// 0.2 m line is 7 % paint at a kilometre and the lines are gone. A strip keeps at least its floor
+		// (CUSTOM0.a, from the look's far_floor) while its lanes still stand apart on the screen (a lane 2
+		// pixels wide or more), fading to nothing by 1 pixel, where lines would run together into a pale band.
+		float lane_px = lane * sqrt(max(0.02, 1.0 - c * c)) / pixel;
+		paint_k = max(1.0 / f, CUSTOM0.a * smoothstep(1.0, 2.0, lane_px));
 	}
 }
 void fragment() {
@@ -457,6 +463,7 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("built", tex)
+	mat.set_shader_parameter("lane", Ways.LANE)
 	mat.set_shader_parameter("box", Vector4((lo.x - 0.5) * size, (lo.y - 0.5) * size, 1.0 / (mask.get_width() * size), 1.0 / (mask.get_height() * size)))
 	var plain := Color.from_string(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d"))), Color.DIM_GRAY)
 	var verts := PackedVector3Array()
@@ -495,7 +502,7 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 					at.y = maxf(road, far_land(city, at.x, at.z, cache)) + WAYS_LIFT
 				verts.append(at)
 				colours.append(col)
-				extra["surf"].append_array([col.r, col.g, col.b, 1.0])
+				extra["surf"].append_array([col.r, col.g, col.b, 0.0])
 				extra["uv"].append(Vector2.ZERO)
 				extra["uv2"].append(Vector2.ZERO)
 				row.append(at)
@@ -537,12 +544,21 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 
 
 ## The strips a way's far ribbon carries over its plain surface: [from, to (metres right of
-## its middle), colour, lift]. The median in its colour, then every paint line of the look.
+## its middle), colour, lift, floor (item 386: the least share of its colour it keeps far off)].
+## The median in its colour, the shoulders, the tyres' wear and the barrier, then every paint line.
 static func _ways_strips(w: Dictionary, look: Dictionary, surface: Color, half: float = 0.0) -> Array:
 	var out: Array = []
 	var m := float(w["median"])
 	if m > 0.0 and look.has("median_color"):
-		out.append([-m * 0.5, m * 0.5, Color.from_string(str(look["median_color"]), Color.GRAY).srgb_to_linear(), PAINT_LIFT * 0.5])
+		out.append([-m * 0.5, m * 0.5, Color.from_string(str(look["median_color"]), Color.GRAY).srgb_to_linear(), PAINT_LIFT * 0.5, 0.0])
+	# Item 386: the hard shoulder, from the outer lane's edge to the barrier, in the look's "far_shoulder"
+	# (unworn, so a shade paler than the lanes). Laid first, under the barrier's line and the edge line.
+	var sh: Dictionary = look["far_shoulder"] if look.get("far_shoulder") is Dictionary else {}
+	var lanes_half := float(w["width"]) * 0.5
+	if not sh.is_empty() and half > lanes_half + 0.5:
+		var sc := Color.from_string(str(sh.get("color", "#424345")), surface).srgb_to_linear()
+		out.append([lanes_half, half, sc, PAINT_LIFT * 0.25, 0.0])
+		out.append([-half, -lanes_half, sc, PAINT_LIFT * 0.25, 0.0])
 	# Item 348 (walaby, from the helicopter: the far motorway "a slab, not a road"): the look's "far_wear",
 	# the tyres' darker tracks down each lane, two to a lane "apart" metres between them; and its
 	# "far_edge", the crash barrier's line along each side of the ribbon. Laid before the paint, under it.
@@ -553,13 +569,13 @@ static func _ways_strips(w: Dictionary, look: Dictionary, surface: Color, half: 
 		var apart := float(wear.get("apart", 1.8))
 		for mid: float in lane_middles(w):
 			for o: float in [-apart * 0.5, apart * 0.5]:
-				out.append([mid + o - ww * 0.5, mid + o + ww * 0.5, wc, PAINT_LIFT * 0.5])
+				out.append([mid + o - ww * 0.5, mid + o + ww * 0.5, wc, PAINT_LIFT * 0.5, float(wear.get("far_floor", 0.0))])
 	var edge: Dictionary = look["far_edge"] if look.get("far_edge") is Dictionary else {}
 	if not edge.is_empty() and half > 0.0:
 		var ec := Color.from_string(str(edge.get("color", "#8d8e8a")), surface).srgb_to_linear()
 		var ew := float(edge.get("width", 0.4))
-		out.append([half - ew, half, ec, PAINT_LIFT])
-		out.append([-half, -half + ew, ec, PAINT_LIFT])
+		out.append([half - ew, half, ec, PAINT_LIFT, float(edge.get("far_floor", 0.0))])
+		out.append([-half, -half + ew, ec, PAINT_LIFT, float(edge.get("far_floor", 0.0))])
 	for paint in look.get("paint", []):
 		if not paint is Dictionary:
 			continue
@@ -570,8 +586,9 @@ static func _ways_strips(w: Dictionary, look: Dictionary, surface: Color, half: 
 			share = float(dash[0]) / (float(dash[0]) + float(dash[1]))
 		share *= 1.0 - clampf(float(paint.get("wear", 0.0)), 0.0, 1.0)
 		var c := surface.lerp(Color.from_string(str(paint.get("color", "#e8e6df")), Color.WHITE).srgb_to_linear(), share)
+		var fl := float(paint.get("far_floor", look.get("far_paint_floor", 0.0)))
 		for at: float in Ways.paint_lines(w, paint):
-			out.append([at - wide * 0.5, at + wide * 0.5, c, PAINT_LIFT])
+			out.append([at - wide * 0.5, at + wide * 0.5, c, PAINT_LIFT, fl])
 	return out
 
 
@@ -590,7 +607,7 @@ static func _ways_strip(rows: Array, half: float, strip: Array, verts: PackedVec
 			verts.append(at + Vector3.UP * float(strip[3]))
 			colours.append(strip[2])
 			if not extra.is_empty():
-				extra["surf"].append_array([surface.r, surface.g, surface.b, 1.0])
+				extra["surf"].append_array([surface.r, surface.g, surface.b, float(strip[4]) if strip.size() > 4 else 0.0])
 				extra["uv"].append(across)
 				extra["uv2"].append(Vector2(-1.0 if n == 0 else 1.0, wide))
 	for n in rows.size() - 1:
