@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 332: Megacorp's own metro (tower station, two lines to the MRMC and Wendwater, cars, employees only) · mods/base/blocks, lines, cars; art/; tools/make_map.py · since 2026-12-09 01:28
-- Mac · item 289: The sweep: 45 checks went red at once at Iteration 485 (8cbe993; put here by the manager, `tools/man ... · the files its item names · since 2026-12-09 01:36
 
 ## Queue for the Mac (Claudia), in order
 
@@ -81,7 +80,6 @@ about to rebuild the map"):
 
 - [bea] **Dress the walkers by place, hour, job and weather** (from the PC's pool item P60, Windows 122, 11:27; Claudia to number and order it): `mods/base/people/clothes.json` and `pick()` in `tools/clothes.gd` (check: `--clothes`, `CLOTHES: PASS`) are ready; nothing in the game calls them. Needed: (1) move `pick()` into the game (core/ or the people script) and have `tools/clothes.gd` preload it; (2) `spawn_data(who)` in `mods/base/scripts/people.gd` (and the anonymous walkers in ambient.gd's `_put_walker`, which has the place) puts `pick(who, city.districts.at(pos), block kind under them, Rules base:time_of_day, Weather.now().rain, their job)` in `data["colors"]` (`core/npc.gd` already wears it); (3) `core/npc.gd` passes a spawn data `"pieces"` to `figure.build`'s `look` (the quarry outfit's hat); (4) decide whether a walker already out changes into a coat when rain starts. A guest must dress the same: every input is shared.
 
-289. [bea] **The sweep: 45 checks went red at once** at Iteration 485 (8cbe993; put here by the manager, `tools/manage.py`, as one item, since so many at once most likely share a cause): grouped by why, 41: `airseat`, `blaze`, `bumps_guest`, `cardrops`, `cartable`, `clothes`, `crashclasses`, `faroff`, `firsthints`, `footsteps`, `footsteps_region`, `fxlook` ... (a line it must not print: X: 1 X allocations of type 'N13RendererDummy15MaterialStorage11D); 2: `mod`, `storm` (0 lines match ^X: X, 1 wanted; X: X); 1: `megacorp_jobs` (over its 180 s); 1: `megacorp_jobs_region` (over its 240 s). Find the shared cause of each group first (a rule of the sweep's own, a guest's error, a tool), mend it, and rerun them (`python3 tools/sweep.py run <build> --only=<names>`); say plainly which stay red for reasons of their own, for Claudia to queue.
 
 291. [vera] **Check Iteration 488 (2026-12-08 16: 29): traffic comes and goes only out of sight, the far car swaps for ...** (pushed 16:30, add2b61; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show add2b61`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
