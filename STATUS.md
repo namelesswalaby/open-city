@@ -1,4 +1,4 @@
-Written 2026-12-09 16:06 by `tools/manage.py` from `origin/main` (33a02b7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 16:07 by `tools/manage.py` from `origin/main` (85d20fb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -21,7 +21,7 @@ Written 2026-12-09 16:06 by `tools/manage.py` from `origin/main` (33a02b7), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 533 (2026-12-09 14: 51): The train's announcements are spoken: 32 files · since 15:56
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · (serves M1.5) The Rounds: plan step 2 (walaby, 2026-12-09, agreeing the organizational plan ... · since 16:06
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
@@ -32,12 +32,12 @@ Written 2026-12-09 16:06 by `tools/manage.py` from `origin/main` (33a02b7), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 15:56
-- **Mac 2**: busy · idle since 16:05 (its last session ended)
-- **Mac 3**: **idle 19 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1795 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1801 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1891 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 16:05)
+- **Mac 2**: busy · in hand: (serves M1.5) The Rounds: plan step 2 (walaby, 2026-12-09, ...
+- **Mac 3**: **idle 20 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 1796 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1802 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1892 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · running (heartbeat 16:06)
 - **PC 2**: busy · in hand: item 385, billboards level and turned to the oncoming ...
 
 **Next for the Mac:** [vera] Check Iteration 533 (2026-12-09 14: 51): The train's announcements are sp · [bea high] The kept city is never read on walaby's machine, even in one session  · [bea] Keep what was built in memory, up to a budget, instead of freeing it (wala · [bea] (alongside) (serves M1.5) The Rounds: plan step 2 (walaby, 2026-12-09, agr
@@ -63,7 +63,7 @@ Written 2026-12-09 16:06 by `tools/manage.py` from `origin/main` (33a02b7), the 
 - **OVERDUE** waits on Claudia since 2026-12-07 19:20 (45 h): PC 2 (Bea) · pool P94 done as Windows 144: every edge two named squares share measured (1,738 edges, `tools/square_joins.gd`, `--squarejoins`, in the sweep; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 20:16 (44 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the PC, and PC 2 has been idle 12 min with 0 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:12 (43 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
-- **OVERDUE** waits on Claudia since 2026-12-07 21:36 (42 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
+- **OVERDUE** waits on Claudia since 2026-12-07 21:36 (43 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
 - **OVERDUE** waits on Claudia since 2026-12-07 22:20 (42 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (33 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (32 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
@@ -71,7 +71,7 @@ Written 2026-12-09 16:06 by `tools/manage.py` from `origin/main` (33a02b7), the 
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (18 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (10 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- waits on Claudia since 2026-12-09 15:28 (37 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- waits on Claudia since 2026-12-09 15:28 (38 min): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 380 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
@@ -84,6 +84,7 @@ Written 2026-12-09 16:06 by `tools/manage.py` from `origin/main` (33a02b7), the 
 ## In hand
 
 - PC 2 · item 385, billboards level and turned to the oncoming traffic · since 16:02
+- Mac 2 · item 383: (serves M1.5) The Rounds: plan step 2 (walaby, 2026-12-09, a · since 16:06
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -203,14 +204,14 @@ Written 2026-12-09 16:06 by `tools/manage.py` from `origin/main` (33a02b7), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 16:05", "rate": 0.0603, "share": 11.18, "source": "measured from 350 readings", "spent": 15.23, "usd_today": 227.99, "week": 61.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:05)
+## Process (today since 00:00, measured to the newest commit, 16:06)
 
-- **Mac**: 50 min idle with an item it may take in the queue, of 966 min watched (longest 3 min, from 10:34)
-- **Mac 2**: 121 min idle with an item it may take in the queue, of 966 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 966 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 966 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 966 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 966 min watched
+- **Mac**: 50 min idle with an item it may take in the queue, of 967 min watched (longest 3 min, from 10:34)
+- **Mac 2**: 122 min idle with an item it may take in the queue, of 967 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 967 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 967 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 967 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 967 min watched
 
 Items unclaimed over 10 minutes after they were queued: 122 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (11; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
