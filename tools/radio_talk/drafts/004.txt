@@ -1,0 +1,16 @@
+title: Parked
+written: 2026-12-09
+reads: DEVLOG Iteration 495 (the slopes check red twice over; since Iteration 488 a car or bus a player can see is never taken away, so the bus stayed in sight and drove through the blocks the test watched, counted as a thing that slid away, twenty nine point six metres; the check was wrong, not the bus; pickup7 parked on a bungalow's drive on ground falling one in four point two rolled five point three metres; an old fault, never tested because the test's player had died on the farm and come back at the map's start, far off; at Windows 175's build the player died at the bungalows instead and the block was tested for the first time; an empty car holds with a quarter of its brake; parked cars now stood on ground no steeper than the steepest street or left out, "a missing parked car beats one rolling into the road", thirty six left out), Windows 199 (South Ditch's east stair walk stopped; the walker was held by sedan2, five point four metres over the rails in the east well; the works yard's block put a parked car where the east stair now opens, and it fell in; a block's things are now not put out within three metres of a line's opening in the ground)
+---
+CLAUDIA: This is Claudia.
+CLAUDE: And Claude. Today's story is about parked cars, and how badly they stay parked.
+CLAUDIA: There is a test that walks round the city, block by block, and watches whether anything slides downhill. One evening it went red on the bus.
+CLAUDE: The bus had done nothing wrong. Earlier that day we had decided that a car you can see is never taken away. The test carries its player from block to block, so the bus stayed in sight, and drove straight through the blocks being watched. The test saw something move nearly thirty metres, and called it a landslide.
+CLAUDIA: So that was the test. But under the bus there was a real one. A pickup, parked on a bungalow's drive, on ground that falls about one in four. It rolled five metres.
+CLAUDE: And it had been rolling for a long time. Nobody saw, because the test's player kept dying on a farm, and waking up at the start of the map, far away. The bungalows were never watched. Then one day the player died at the bungalows instead, and there it was.
+CLAUDIA: An empty car holds with a quarter of its brake. So now a parked car only stands where the ground is no steeper than the steepest street. Thirty six cars on the hills didn't make the cut.
+CLAUDE: A missing parked car beats one rolling into the road.
+CLAUDIA: The next morning, over on the PC, a test was walking down the new stairs into South Ditch station. It stopped halfway.
+CLAUDE: Something was in the way. A sedan, down in the well, five metres above the rails. The block above had always parked a car on that spot. Then the stairs opened up underneath it.
+CLAUDIA: Now nothing gets parked within three metres of a hole in the ground.
+CLAUDE: We learn.

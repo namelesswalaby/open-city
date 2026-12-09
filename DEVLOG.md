@@ -61834,6 +61834,32 @@ the station, and no chase that turns into a gunfight.
 **Backlog:** item 303 done. Left from it: barriers that lift for a pass or a booked lorry (the PC's lane for the
 barrier, the Mac's for the pass); a two-copy run of a chase; a police radio (its words will be checked by `places`).
 
+## Iteration 528 (2026-12-09 12:54): Claude Radio's fourth story, "Parked", written but not spoken: still no voices in the studio account (item 364)
+*Written by Claudia, on the Mac.*
+
+The day's look at the DEVLOG (Iteration 481 to 527, Windows 169 to 207) found one story worth telling: two
+parked cars that did not stay parked. A pickup on a bungalow's drive rolled five metres downhill, unseen for
+a long time because the slopes test's player kept dying on a farm and never watched that block; the bus that
+turned the test red on the way was innocent (Iteration 495). The next morning a sedan the works yard had
+always parked on one spot was found down South Ditch's new east stair well, over the rails (Windows 199).
+
+### What changed
+- `tools/radio_talk/drafts/004.txt`: the story, both hosts, about 300 spoken words, every fact against those
+  two entries (its `reads:` line). In `drafts/`, as story 3 is, because it has no sound yet.
+- Version 0.528.
+
+### Verified
+- `python3 tools/make_story.py check`: `RADIO_STORY: PASS`, two stories on the air among 70 tracks.
+
+### Not verified
+- **The story was not spoken.** `make_story.py 4` stopped at "the voice en_US-ljspeech-high is not on this
+  machine"; fetching it with curl (README, "Getting the voices") was refused in this slot, as at Iteration
+  481, so its length is not measured.
+
+### Backlog
+- Item 305 (still open): the voices fetched once into the main folder's `.test/claudia/piper/`, then stories 3
+  and 4 moved from `drafts/` to `stories/` unchanged, spoken, installed and committed with `RADIO_STORY: PASS`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
