@@ -62936,6 +62936,68 @@ side just past the exit, on the right hand of traffic heading for the town (squa
 is a new item when the town or road it serves is built out (walaby, that afternoon). Not every exit gets one, and only a
 few get a rival across the road.
 
+## Iteration 537 (2026-12-09 16:05): the scorecard, one line a day in docs/org/score.csv (item 382, plan step 1)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Step 1 of `docs/org/plan.md`, section 5: the scorecard, so the plan has a "before" (walaby,
+2026-12-09, agreeing the plan).
+
+- `tools/manage.py` works out one line for the day with the measures of section 8, from facts it already had for
+  `STATUS.md`. `manage.py write` puts that line into `docs/org/score.csv` with the report. Today's line is rewritten in
+  place at each write, so a day's line holds its last reading. A past day's line is never touched. `manage.py score`
+  prints the line without writing it.
+- The columns, in order:
+  - `idle_longest_min`: the longest a Mac slot sat idle today with an item it could take (the Process section).
+  - `exceptions_open`: the budget switched off with no end, or past its end, plus In hand pause or hold lines with no
+    `until:`.
+  - `reds` and `checks`: from the newest saved sweep.
+  - `asks_over_day`: what waits on Claudia (the "Needs Claudia" list) for over 24 hours.
+  - `builder_unstarted`: builder items in the Mac's and the PC's queues.
+  - `budget_week_pct`: the week's limit used, all models.
+  - `questions_open`: open "Questions for walaby".
+  - `to_play` and `to_play_oldest_h`: "For walaby to try".
+- Six measures have no counter yet: the Rounds settled by fallback (step 2), Claudia's wakes (step 3), pushes refused
+  for a time ahead of the clock (step 13), things walaby noticed first (Claudia's log), unanswered ideas (step 9) and
+  the milestone's finish list (step 7). Their columns are there but empty. An empty cell means not counted, never zero.
+- `tools/watch.sh` and `tools/mo.sh` add `docs/org/score.csv` to the manager's commit, beside `STATUS.md`.
+- The first line, 2026-12-09, was written from today's facts at 16:05:
+  - idle 107 min
+  - 0 open exceptions (the budget is off, but `off_until` gives it an end)
+  - 42 of 374 checks red
+  - 10 waits on Claudia over a day
+  - 7 builder items queued
+  - 61.0% of the week used
+  - 1 open question
+  - 0 lines to try
+
+  The plan's hand-measured "before" figures (931 min, 14 asks, about 45 items, 15 to try) were taken over a different
+  window, some of them before that morning's clean-up. The script's figures are the ones the later lines will be
+  compared with.
+
+**Verified.**
+
+- `python3 tools/check.py manage_score manage_selftest manage_waits`: 3 of 3 PASS.
+- The new check `manage_score` (added to `tools/sweep.json`) runs a made-up day: two waits over 24 hours, one paused
+  line with no `until:`, the budget off with no end, three builder items among `[vera]`, `[ada]` and `[sam]` ones, a
+  sweep of 332 of 374, and two open questions out of three. It gives exactly those numbers.
+- It checks that the budget off with an end not yet reached is no exception, and that past its end it is.
+- It checks that writing the same day twice rewrites that day's line, and that the next day adds a line.
+- `--break=manage_score` (`OC_MANAGE_BREAK=score`) fails it: `MANAGE: FAIL: score: the made-up day gives the known
+  numbers`.
+
+**Not verified.**
+
+- `manage.py write` itself was not run here: it would have moved the queue in this checkout. Its new step is the
+  tested `write_score`, called the same way as the page beside it. The first real write is the manager's next run in
+  the main folder.
+- `idle_longest_min` counts the Mac's slots only, because the Process section measures only them. The PC's idle
+  minutes are a heartbeat guess and are not in it.
+- The pause and hold lines are recognised by their words (pause, hold or held, in an In hand line that claims no
+  item), because no tool yet fixes their form. Step 4 gives them a form.
+
+**Backlog.** Item 382 is done. Step 2 (the Rounds) is next in the plan.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

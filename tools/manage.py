@@ -14,6 +14,7 @@
                             (OC_MANAGE_STATUS=<file> reads that file instead: for a test)
   manage.py history [hours] replay the last <hours> (24) of NOW.md versions and commits, every 30
                             minutes and at every NOW.md commit, and print each flag once
+  manage.py score           print today's line of docs/org/score.csv (item 382), which `write` keeps up to date
   manage.py selftest        ends MANAGE: PASS or MANAGE: FAIL; OC_MANAGE_BREAK=<rule> turns one rule
                             off, to show the test can fail
 
@@ -1527,11 +1528,15 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
             label, x["week"], x["last_reading"] or "none", x["share"], x["days"], b["reserve"], x["spent"], x["usd_today"], x["rate"], x["source"]))
     L.append("- Resets %s. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go." % b["reset"])
     L += ["", "<!-- budget %s -->" % json.dumps({k: b[k] for k in ("day", "reset", "reserve", "all", "fable")}, sort_keys=True), ""]
+    IDLE_LONGEST.clear()
     if on("process"):
         upto = min(now, commits[-1][0]) if commits else now
         day0 = upto.replace(hour=0, minute=0, second=0, microsecond=0)
         L += ["## Process (today since 00:00, measured to the newest commit, %s)" % upto.strftime("%H:%M"), ""]
         L += process_lines(upto, day0, *process_data(git, upto, day0), usage_rows()) + [""]
+    # item 382: the day's line of the scorecard (main() writes it with STATUS.md)
+    SCORE_OUT[0] = score_row(now.strftime("%Y-%m-%d"), now, now_text, devlog, sw, waits, dict(IDLE_LONGEST),
+                             b["all"]["week"], BUDGET, lambda items: open_items(now_text, items))
     L += ["## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)", ""]
     L += ["- %s: %s" % (h, s) for h, t, s in loose] or ["- None."]
     L += ["", "Claudia queues each one or says why not."]
@@ -1940,6 +1945,7 @@ def process_lines(now, day0, versions, slots, lands, rows):
             else:
                 run, run_from = 0, None
             t += dt.timedelta(minutes=1)
+        IDLE_LONGEST[who] = longest
         L.append("- **%s**: %d min idle with an item it may take in the queue, of %d min watched%s" % (
             who, idle, watched, (" (longest %d min, from %s)" % (longest, longest_at.strftime("%H:%M"))) if longest else ""))
     if not L:
@@ -2039,6 +2045,106 @@ def process_lines(now, day0, versions, slots, lands, rows):
             "Mac" if mach == "mac" else "PC", usd, n, word,
             (": $%.2f each, of which builders and architects $%.2f each" % (usd / n, build / n)) if n else ""))
     return L
+
+
+# ---------------------------------------------------------------- the scorecard (item 382, plan step 1)
+# One line a day in docs/org/score.csv with the measures of section 8 of docs/org/plan.md, from facts this
+# script already has. The line for today is rewritten at each `manage.py write`, so a day's line is its last
+# reading; a past day's line is never touched. 2026-12-09 is the "before". An empty cell is a measure that
+# nothing counts yet (the plan's later steps add them: the Rounds, the wake, the guard's log, the idea list,
+# tools/milestone.py); an empty cell is never a zero. OC_MANAGE_BREAK=score turns it off (its selftest fails).
+
+SCORE_FILE = os.path.join("docs", "org", "score.csv")
+SCORE_COLS = [
+    "date",
+    "idle_longest_min",     # the longest a Mac slot sat idle today with an item it could take (Process, (a))
+    "exceptions_open",      # budget "off" with no end or past its end, and In hand pause/hold lines with no until:
+    "reds", "checks",       # the newest saved sweep: checks not passing, of all
+    "asks_over_day",        # what waits on Claudia (the Needs Claudia list) older than 24 hours
+    "builder_unstarted",    # builder items in the two queues (Mac and PC), not counting In hand
+    "budget_week_pct",      # the week's limit used, all models, as the budget section estimates it
+    "questions_open",       # the DEVLOG's open "Questions for walaby"
+    "to_play", "to_play_oldest_h",   # NOW.md's "For walaby to try": lines, and the oldest dated one's age
+    "rounds_by_fallback",   # step 2 (the Rounds): not counted yet
+    "claudia_woken",        # step 3 (the wake): not counted yet
+    "refused_ahead",        # step 13 (the guard's log): not counted yet
+    "walaby_first",         # Claudia's log in docs/org/decisions.md: not counted yet
+    "ideas_unanswered",     # docs/org/ideas.md, unanswered over eight days: not counted yet
+    "milestone",            # tools/milestone.py's "3 of 7": not counted yet
+]
+IDLE_LONGEST = {}       # {Mac slot: longest idle run today, minutes}, filled by process_lines
+SCORE_OUT = [None]      # the report's row, for main() to write
+HOLD_LINE = re.compile(r"(?i)\b(paus\w*|hold|held)\b")
+
+
+def exceptions_open(now_text, bcfg, open_left=None):
+    """Exceptions with no end, or past their end and still on: the budget switched off with no `off_until`, or
+    with every item of it landed (open_left(items) == []); and each In hand line that is a pause or a hold (not a
+    claim on an item) and says no `until:`."""
+    n = 0
+    if bcfg.get("off"):
+        goal = bcfg.get("off_until")
+        if not goal or not goal.get("items") or (open_left is not None and not open_left(goal["items"])):
+            n += 1
+    for line in section(now_text, "In hand").splitlines():
+        if line.startswith("- ") and HOLD_LINE.search(line) and not re.search(r"\bitem \d+", line) and "until:" not in line:
+            n += 1
+    return n
+
+
+def score_row(day, now, now_text, devlog, sw, waits, idle_longest, week_pct, bcfg, open_left=None):
+    """{column: value} for one day; "" where nothing counts it yet."""
+    if not on("score"):
+        return {}
+    builders = 0
+    for mach in ("Mac", "PC"):
+        builders += sum(1 for line in queue_items(now_text, mach).values() if watch_role.resolve(line)[0] == "builder")
+    tries = try_list(now_text)
+    ages = []
+    for t in tries:
+        m = re.search(r"\b(\d{4}-\d\d-\d\d \d\d:\d\d)\b", t)
+        if m:
+            ages.append((now - dt.datetime.strptime(m.group(1), NOW_FMT)).total_seconds() / 3600)
+    row = {c: "" for c in SCORE_COLS}
+    row.update({
+        "date": day,
+        "idle_longest_min": max(idle_longest.values()) if idle_longest else 0,
+        "exceptions_open": exceptions_open(now_text, bcfg, open_left),
+        "reds": (sw["total"] - sw["passing"]) if sw else "",
+        "checks": sw["total"] if sw else "",
+        "asks_over_day": sum(1 for at, h, t in waits if h > 24),
+        "builder_unstarted": builders,
+        "budget_week_pct": ("%.1f" % week_pct) if week_pct is not None else "",
+        "questions_open": len(questions(devlog)),
+        "to_play": len(tries),
+        "to_play_oldest_h": ("%.0f" % max(ages)) if ages else "",
+    })
+    return row
+
+
+def write_score(path, row):
+    """Put the day's line into the scorecard: replace that day's line, or add it at the end. True if it changed."""
+    if not row or any(c not in row for c in SCORE_COLS):
+        return False
+    head = ",".join(SCORE_COLS)
+    old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    lines = [l for l in old.splitlines() if l.strip()]
+    if lines and lines[0].startswith("date,"):
+        lines[0] = head          # a column added later: the header follows, old lines keep their cells
+    else:
+        lines.insert(0, head)
+    new = ",".join(str(row[c]) for c in SCORE_COLS)
+    at = [i for i, l in enumerate(lines) if i and l.split(",", 1)[0] == row["date"]]
+    if at:
+        lines[at[0]] = new
+    else:
+        lines.append(new)
+    text = "\n".join(lines) + "\n"
+    if text == old:
+        return False
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    open(path, "w", encoding="utf-8").write(text)
+    return True
 
 
 def read_slot_logs(upto):
@@ -2482,6 +2588,37 @@ def selftest():
     check("waits: an answer only in the archive, by Dot, counts; one by a builder does not",
           not any("item 284" in l for l in open_asks(wq2, ["- 2026-12-08 13:50 · Dot (Mac) · Read, thank you (item 284)"]))
           and any("item 284" in l for l in open_asks(wq2, ["- 2026-12-08 13:50 · Bea (Mac 3) · item 284 noted"])))
+    # item 382: the scorecard, on a made-up day whose numbers are known (OC_MANAGE_BREAK=score shows it failing)
+    sn = dt.datetime(2026, 12, 9, 22, 0)
+    sq = ("## In hand\n\n- Mac 2 · item 382: the scorecard · `tools/manage.py` · since 2026-12-09 16:01\n"
+          "- Mac 3 paused for the budget (Claudia, 2026-12-09 12:00)\n"
+          "- PC 2 held for the map review until: 2026-12-10 09:00\n\n"
+          "## Queue for the Mac (Claudia), in order\n\n1. [vera] **Check Iteration 500**\n2. [bea] **one**\n3. **two, untagged**\n"
+          "4. [ada] **a design**\n\n## Queue for the PC (Claude), in order\n\n1. [bea high] **three**\n2. [sam] **a chore**\n\n"
+          "## For walaby to try\n\n- the bus (Iteration 490, 2026-12-08 22:00)\n- the scorecard, undated\n\n## Back to Claudia\n\n")
+    sd = ("## Questions for walaby\n\n- **Open one?** Default: yes.\n- **Open two?** If you say nothing, no.\n"
+          "- **Settled?** answered 2026-12-08.\n\n## Backlog\n")
+    sws = [(sn - dt.timedelta(hours=30), 30.0, "x"), (sn - dt.timedelta(hours=25), 25.0, "y"), (sn - dt.timedelta(hours=3), 3.0, "z")]
+    srow = score_row("2026-12-09", sn, sq, sd, {"total": 374, "passing": 332}, sws, {"Mac 2": 931, "Mac 3": 12}, 60.04,
+                     {"off": "walaby's word"}, lambda items: items)
+    want = {"date": "2026-12-09", "idle_longest_min": 931, "exceptions_open": 2, "reds": 42, "checks": 374, "asks_over_day": 2,
+            "builder_unstarted": 3, "budget_week_pct": "60.0", "questions_open": 2, "to_play": 2, "to_play_oldest_h": "24",
+            "milestone": "", "claudia_woken": ""}
+    check("score: the made-up day gives the known numbers (%s)" % {k: srow.get(k) for k in want if srow.get(k) != want[k]},
+          all(srow.get(k) == v for k, v in want.items()) and set(srow) == set(SCORE_COLS))
+    check("score: the budget off with an end not reached is no exception; past its end it is",
+          exceptions_open("", {"off": "x", "off_until": {"items": [373]}}, lambda i: i) == 0
+          and exceptions_open("", {"off": "x", "off_until": {"items": [373]}}, lambda i: []) == 1)
+    sdir = tempfile.mkdtemp()
+    sp = os.path.join(sdir, "docs", "org", "score.csv")
+    w1 = write_score(sp, srow)
+    w2 = write_score(sp, srow)
+    w3 = write_score(sp, dict(srow, reds=40))
+    write_score(sp, dict(srow, date="2026-12-10", reds=30))
+    sl = open(sp, encoding="utf-8").read().splitlines() if os.path.exists(sp) else []
+    check("score: one line a day: the header, today's line rewritten in place, the next day added (%s)" % sl[1:],
+          w1 and not w2 and w3 and len(sl) == 3 and sl[0] == ",".join(SCORE_COLS)
+          and sl[1].startswith("2026-12-09,931,2,40,374,2,3,60.0,2,2,24,") and sl[2].startswith("2026-12-10,931,2,30,"))
     import shutil
     keep, TEST = TEST, tempfile.mkdtemp()
     try:
@@ -2578,6 +2715,8 @@ def main(argv):
             os.makedirs("docs", exist_ok=True)
             open(hp, "w", encoding="utf-8").write(page)
             changed = True
+        if write_score(SCORE_FILE, SCORE_OUT[0]):   # item 382: committed with STATUS.md by the watcher
+            changed = True
         if moves and new_now != old_now:
             # the move is made on this folder's NOW.md only if it is the origin/main version the report read
             if old_now == Git("HEAD", hours=1).text("HEAD"):
@@ -2592,6 +2731,11 @@ def main(argv):
                 for m in moves:
                     print("MANAGE: " + m)
         print("MANAGE: changed" if changed else "MANAGE: same")
+        return 0
+    if cmd == "score":      # print the day's scorecard line as `write` would put it in docs/org/score.csv
+        report()
+        print(",".join(SCORE_COLS))
+        print(",".join(str((SCORE_OUT[0] or {}).get(c, "")) for c in SCORE_COLS))
         return 0
     if cmd in ("", "report"):
         print(report()[0], end="")

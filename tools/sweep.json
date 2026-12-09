@@ -377,6 +377,7 @@
     {"name": "heading_selftest", "cmd": ["python3", "tools/heading_time.py", "selftest"], "pass": "^HEADING_TIME: PASS", "secs": 120, "break_env": {"OC_HEADING_BREAK": "1"}},
     {"name": "manage_selftest", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120, "break_env": {"OC_MANAGE_BREAK": "cited"}},
     {"name": "manage_waits", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120, "break_env": {"OC_MANAGE_BREAK": "waits"}},
+    {"name": "manage_score", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120, "break_env": {"OC_MANAGE_BREAK": "score"}},
     {"name": "watchrole_selftest", "cmd": ["python3", "tools/watch_role.py", "selftest"], "pass": "^WATCHROLE: PASS", "secs": 120, "break_env": {"OC_WATCHROLE_BREAK": "1"}},
     {"name": "pool_seed", "cmd": ["python3", "tools/check_pool_seed.py"], "pass": "^POOL_SEED: PASS", "secs": 60, "break_env": {"OC_MANAGE_BREAK": "seed"}},
     {"name": "pool_selftest", "cmd": ["python3", "tools/pool.py", "selftest"], "pass": "^POOL: PASS", "secs": 60, "break_env": {"OC_POOL_BREAK": "own-first"}},

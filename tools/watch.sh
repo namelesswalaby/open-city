@@ -157,7 +157,7 @@ manage() {   # Mo: STATUS.md (and a [vera] line for a landed build), written and
   if printf '%s\n' "$MO" | grep -q '^MANAGE: changed'; then
     MSG="STATUS: the manager's report"; printf '%s\n' "$MO" | grep -q 'queued a' && MSG="NOW: the manager queues a check of what landed; STATUS"
     printf '%s\n' "$MO" | grep -q 'fed the pool from the seed' && MSG="NOW: the manager feeds the pool from the seed (item 153); STATUS"
-    ( cd "$WORKDIR" && git add STATUS.md NOW.md docs/status.html tools/pool_seed.md && git commit -q -m "$MSG" \
+    ( cd "$WORKDIR" && git add STATUS.md NOW.md docs/status.html docs/org/score.csv tools/pool_seed.md && git commit -q -m "$MSG" \
       && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1 \
       || log "WATCH: the manager's report did not push"
     printf '%s\n' "$MO" | grep 'queued a' | while IFS= read -r l; do log "WATCH: ${l#MANAGE: }"; done
