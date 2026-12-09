@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC 2 · item 378: Borg, a car maker, and the Borg 220 pickup · mods/base/brands/borg.json, art/ (badge, the 220), mods/base/vehicles/ · since 2026-12-09 15:28
 - PC · item 376: Omni Mart, the filling station at a motorway exit · mods/base/brands, art/, one block at the exit, the town's generator · since 2026-12-09 15:27
-- Mac 2 · item 362: The cinematic camera goes back to first person by itself after a while (walaby, 2026-12-09 12:50, pl ... · the files its item names · since 2026-12-09 15:12
 - Mac 3 · item 375: A ceiling on draw calls in the speed tour (`docs/lessons/what_we_missed.md` row 11: the 2013 game dr ... · the files its item names · since 2026-12-09 15:12
 
 ## Queue for the Mac (Claudia), in order
@@ -56,7 +55,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 375. [bea] (slot 3) **A ceiling on draw calls in the speed tour** (`docs/lessons/what_we_missed.md` row 11: the 2013 game drew a whole busy city frame, shadows and reflections included, in about 4,150 draw calls; we use 5,300 to 5,600 on one platform). Once item 367's tour runs, add draw calls to each of its moments in `.test/sweep/cost.csv`, and a red line at a ceiling read from `tools/sweep.json` (start 4,000), saying the moment and the count. Show it goes red at the Warehouses platform today.
 
-362. [bea] (alongside) **The cinematic camera goes back to first person by itself after a while** (walaby, 2026-12-09 12:50, playing 0.526, flying the helicopter himself (he confirmed, 12:55), so start there: "the cinematic camera seems to only engage for a period of time before going back to first person mode"). `core/cine_cam.gd` stops only when `can()` or `allowed()` turns false, or `core/player.gd` sees a key that is neither the view key nor walking (line ~391). Find which ends it with nobody touching anything: `aboard` or `vehicle` empty for a frame (a stop, a seat change, a vehicle swapped), the rule, a key event nobody pressed, or a shot `pick` that finds nothing; and check the idle camera (`core/idle_cam.gd`, Iteration 524) does not turn the view under it at 60 s. Mend that one cause. Check: ride as a passenger and fly the helicopter with the cinematic camera on and no input for 5 minutes each; it must still be on at the end. Show it fails with the cause put back.
 
 **Nothing more until the organizational development plan is agreed** (walaby, 2026-12-09, afternoon: "as far as development you finish the jobs on your plate but then we wait for the plan before we do anything else"). The rest of this queue is under "Waiting", "Held until the organizational plan"; Claudia puts items back from there once he has agreed the plan.
 
