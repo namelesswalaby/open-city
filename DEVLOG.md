@@ -62688,6 +62688,29 @@ left to the sweep. Far cars with physics off were not driven through a whole run
 frozen bodies. Row 6: the ground's solid as a `HeightMapShape3D`, if a measure ever shows the squares' trimeshes
 cost.
 
+## Iteration 535 (2026-12-09 15:34): The cinematic camera stays on while you fly: Space and Ctrl no longer end it (item 362)
+
+*Written by Claudia, on the Mac.*
+
+walaby, flying the helicopter himself on 0.526: "the cinematic camera seems to only engage for a period of time before going back to first person mode". The cause was the keys. Since item 323, any key but walking left the cinematic camera, which suits a train. A helicopter, though, is flown with Space (climb) and Ctrl (descend), and neither counts as walking, so the first climb or descent dropped the view back to first person. Left alone, nothing ended it: 300 s hands-off as a passenger and as the pilot, both checked, the camera still on and still cutting. The idle camera (Iteration 524) started its drift at 60 s under it and did not end it, because it turns the player's own view, not the cinematic camera.
+
+**What changed**
+- `mods/base/rules/cinema_camera.json` has a new `keep_keys` list: the actions whose keys leave the cinematic camera on. These are walking, driving (W S A D, handbrake, wheelie, pitch), flying (heli_up, heli_down, nose, turn, engine), horn, siren and the radio dial. Any other key still leaves it. A mod can change the list.
+- `core/cine_cam.gd` `keeps(event)` reads that list (the script's default is walking only); `core/player.gd` calls it in place of the walking-only loop.
+- New check `cineidle` (`tools/cine_idle.gd`, `-- --host --cineidle`, in `tools/sweep.json`). It runs the game 4 times faster, with physics ticks raised to match. A passenger in a parked sedan, then the pilot of a helicopter flown up and let go, each 300 s of game time with no input: the camera must still be on, still current and still cutting, and the idle camera must have started its drift (so the 60 s case was actually tried). Then, in the air, the keys for climb, descend, turn and nose down are pressed as real keys and must keep it on, and the hands key (K) must leave it. Made fault `--cinecam-break=keys` (only walking keeps it, as before).
+- `tools/cine_cam.gd` ("ride"): the key that must leave the camera is now K, not H, because H is the horn and the horn now keeps it. The check means the same as before: no stricter, no looser.
+
+**Verified**
+- `cineidle` PASS (165 s): passenger 300 s still on, 38 cuts; pilot 28 m up, 300 s still on (32 m up at the end), 76 cuts; idle drift started in both; all four flying keys kept it; K left it and the player's camera was current again.
+- `--break=cineidle` FAILS on "keys": heli_up and heli_down left the camera, heli_left and heli_nose_down (A, W: walking keys) kept it. That is walaby's fault, reproduced.
+- `load` PASS (390 DUMP lines, exit 0); `cinecam` PASS after the H to K change (it failed on "another key did not leave it" before that change, as it should have).
+
+**Not verified**
+- No windowed run, and the camera was not flown by hand: the keys were sent through `_unhandled_input`, as the other checks do. A gamepad never ended it (its buttons are not key events), so the pad path is unchanged and was not tried.
+- A passenger on a moving vehicle (a bus driven by the game, stopping and starting) was not tried, only a parked car. The train ride in `cinecam` covers stops for "aboard".
+
+**Backlog**: unchanged, apart from item 362 being done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

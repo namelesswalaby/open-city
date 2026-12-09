@@ -388,13 +388,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		Net.note_motion()
 	# Item 323: any key but the view key and walking (getting up from a seat is walking) leaves the cinematic camera, and does what it does.
-	if cine_on() and event is InputEventKey and event.pressed and not event.is_echo() and not event.is_action("view"):
-		var walking := false
-		for a: String in ["move_fwd", "move_back", "move_left", "move_right"]:
-			if InputMap.has_action(a) and event.is_action(a):
-				walking = true
-		if not walking:
-			_cine.stop()
+	# Item 362: nor driving or flying what one rides (Space climbs a helicopter): base:cinema_camera "keep_keys" (core/cine_cam.gd keeps).
+	if cine_on() and event is InputEventKey and event.pressed and not event.is_echo() and not event.is_action("view") and not CineCam.keeps(event):
+		_cine.stop()
 	# Dead: a click, or jump (a pad's A), asks the host to come back (base:respawn_on_click).
 	if dead and ((event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("jump") or event.is_action_pressed("fire")):
 		ask_back()

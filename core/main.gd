@@ -918,6 +918,10 @@ func _ready() -> void:
 			var cine_tool: Node = load("res://tools/cine_cam.gd").new()
 			add_child(cine_tool)
 			cine_tool.run(self)
+		elif arg == "--cineidle":        # check: the cinematic camera stays on for 300 s alone as a passenger and as a helicopter's pilot, and flying keys keep it (tools/cine_idle.gd; item 362), then quit
+			var cine_idle: Node = load("res://tools/cine_idle.gd").new()
+			add_child(cine_idle)
+			cine_idle.run(self)
 		elif arg == "--lines":           # check: the metro's lines read, under_at, and the map's check (tools/lines.gd; core/lines.gd), then quit
 			var lines_tool: Node = load("res://tools/lines.gd").new()
 			add_child(lines_tool)

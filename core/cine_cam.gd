@@ -18,7 +18,8 @@ extends Node3D
 ## wall (safe_at: city.height, city.under_at), inside a solid or with the train hidden from it
 ## (physics, where the ground is built), or (item 315) where the city is still loading.
 ## Off a train the same shots are made from the vehicle or hull itself (no platform or portal).
-## Looking and getting up go on as they do; any key but walking (core/player.gd) leaves it.
+## Looking and getting up go on as they do; any key but walking, driving or flying ("keep_keys";
+## core/player.gd) leaves it.
 ##
 ## Made fault (tools/cine_cam.gd, --cinecam): --cinecam-break=wall (safe_at passes everything:
 ## a trackside shot in a tunnel stands in the land).
@@ -30,7 +31,8 @@ const DEFAULT := {"hold_min": 6.0, "hold_max": 10.0, "fov": 62.0, "trackside_ahe
 	"trackside_up": 0.7, "high_up": 42.0, "high_side": 55.0, "high_back": 25.0, "alongside_side": 6.5, "alongside_up": 2.2,
 	"front_up": 2.1, "platform_ahead": 38.0, "platform_side": 3.9, "platform_up": 1.7, "portal_back": 9.0, "portal_side": 2.5,
 	"portal_up": 3.2, "station_within": 14.0, "portal_within": 140.0,
-	"weights": {"trackside": 3.0, "high": 2.0, "alongside": 2.0, "front": 1.0, "platform": 5.0, "portal": 5.0}}
+	"weights": {"trackside": 3.0, "high": 2.0, "alongside": 2.0, "front": 1.0, "platform": 5.0, "portal": 5.0},
+	"keep_keys": ["move_fwd", "move_back", "move_left", "move_right"]}
 
 var player: Node
 var main: Node
@@ -66,6 +68,19 @@ static func conf() -> Dictionary:
 			if c.has(k):
 				c[k] = r[k]
 	return c
+
+
+## Does this key leave the cinematic camera on (item 362): one bound to an action in "keep_keys" (walking,
+## driving, flying, the horn and the radio in the base game). Any other key leaves it.
+## --cinecam-break=keys (tools/cine_idle.gd): only walking keeps it, as before item 362.
+static func keeps(event: InputEvent) -> bool:
+	var keep: Array = conf()["keep_keys"]
+	if OS.get_cmdline_user_args().has("--cinecam-break=keys"):
+		keep = DEFAULT["keep_keys"]
+	for a in keep:
+		if InputMap.has_action(str(a)) and event.is_action(str(a)):
+			return true
+	return false
 
 
 static func allowed() -> bool:

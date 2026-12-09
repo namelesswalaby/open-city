@@ -2,8 +2,8 @@
   "name": "Cinematic camera on rides",
   "type": "bool",
   "default": 1,
-  "help": "Riding a train, a bus, a ferry or any vehicle someone else drives, the view key (V) goes first person, then a cinematic camera that cuts between shots of the ride (trackside, high and wide, alongside, from the front, from the platform, from a tunnel's portal), then back. Any other key but walking leaves it. Off: the view key only swaps first and third person.",
-  "_about": "Item 323 (walaby, 2026-12-08: \"can we get a cinematic camera option in the train?\"); core/cine_cam.gd reads every number here. hold_min/hold_max: seconds a shot holds before the next cut. Each shot: metres; *_ahead_s: seconds of the train's speed ahead of its front. station_within: seconds before a stop that the platform shot may be picked; portal_within: metres from a tunnel's portal that the portal shot may be. weights: how often each shot is picked when it can be. fov: the lens, in degrees.",
+  "help": "Riding a train, a bus, a ferry or any vehicle someone else drives, the view key (V) goes first person, then a cinematic camera that cuts between shots of the ride (trackside, high and wide, alongside, from the front, from the platform, from a tunnel's portal), then back. Walking, driving and flying keys keep it; any other key leaves it. Off: the view key only swaps first and third person.",
+  "_about": "Item 323 (walaby, 2026-12-08: \"can we get a cinematic camera option in the train?\"); core/cine_cam.gd reads every number here. hold_min/hold_max: seconds a shot holds before the next cut. Each shot: metres; *_ahead_s: seconds of the train's speed ahead of its front. station_within: seconds before a stop that the platform shot may be picked; portal_within: metres from a tunnel's portal that the portal shot may be. weights: how often each shot is picked when it can be. fov: the lens, in degrees. keep_keys (item 362): the actions whose keys leave it on; any other key leaves it (flying a helicopter needs Space and Ctrl).",
   "hold_min": 6.0,
   "hold_max": 10.0,
   "fov": 62.0,
@@ -24,5 +24,6 @@
   "portal_up": 3.2,
   "station_within": 14.0,
   "portal_within": 140.0,
-  "weights": {"trackside": 3.0, "high": 2.0, "alongside": 2.0, "front": 1.0, "platform": 5.0, "portal": 5.0}
+  "weights": {"trackside": 3.0, "high": 2.0, "alongside": 2.0, "front": 1.0, "platform": 5.0, "portal": 5.0},
+  "keep_keys": ["move_fwd", "move_back", "move_left", "move_right", "drive_fwd", "drive_back", "steer_left", "steer_right", "handbrake", "wheelie", "pitch_up", "pitch_down", "heli_up", "heli_down", "heli_nose_down", "heli_nose_up", "heli_left", "heli_right", "engine", "horn", "siren", "radio_next", "radio_prev"]
 }

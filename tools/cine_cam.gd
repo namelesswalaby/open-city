@@ -231,7 +231,7 @@ func _ride(me: Node) -> void:
 		me._unhandled_input(walk)
 		if not me.cine_on():
 			problems.append("walking left it")
-	me._unhandled_input(_key(KEY_H))
+	me._unhandled_input(_key(KEY_K))       # (the hands key: H, the horn, keeps it since item 362, base:cinema_camera keep_keys)
 	if me.cine_on() or not (me.cam as Camera3D).current:
 		problems.append("another key did not leave it")
 	me.set("aboard", "")
