@@ -50,6 +50,33 @@ static func conf() -> Dictionary:
 	return _conf
 
 
+## Item 298: how many dB a step of `body` is softened: steps.json "masked" "sneak_db" while it sneaks
+## with its face covered (core/player.gd masked_sneak), else 0.
+static func masked_db(body: Node) -> float:
+	if body == null or not body.has_method("masked_sneak") or not body.masked_sneak():
+		return 0.0
+	return float(conf().get("masked", {}).get("sneak_db", 0.0))
+
+
+## Item 298: the share of the police's sight a body is seen from (steps.json "masked" "seen" while it
+## sneaks masked, else 1).
+static func masked_seen(body: Node) -> float:
+	if body == null or not body.has_method("masked_sneak") or not body.masked_sneak():
+		return 1.0
+	return clampf(float(conf().get("masked", {}).get("seen", 1.0)), 0.0, 1.0)
+
+
+## Does a look ({"pieces": {group: piece}}) cover the face (a piece named in steps.json "masked" "pieces")?
+static func covers_face(look) -> bool:
+	if not (look is Dictionary) or not (look.get("pieces") is Dictionary):
+		return false
+	var covering: Array = conf().get("masked", {}).get("pieces", [])
+	for g in look["pieces"]:
+		if str(look["pieces"][g]) in covering:
+			return true
+	return false
+
+
 static func reload() -> void:
 	_conf = {}
 
@@ -268,7 +295,7 @@ func _play(body: Node3D, main: Node, surface: String, running: bool, landed: boo
 	var pitch: Array = c.get("pitch", [0.94, 1.06])
 	var voice := AudioStreamPlayer3D.new()
 	voice.stream = takes[_rng.randi() % takes.size()]
-	voice.volume_db = float(c.get("run_gain_db" if running else "gain_db", -9.0)) + float(s.get("gain_db", 0.0))
+	voice.volume_db = float(c.get("run_gain_db" if running else "gain_db", -9.0)) + float(s.get("gain_db", 0.0)) + masked_db(body)
 	voice.pitch_scale = _rng.randf_range(float(pitch[0]), float(pitch[1]))
 	if landed:
 		voice.volume_db += float(c.get("land", {}).get("gain_db", 2.0))

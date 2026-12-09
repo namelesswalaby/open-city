@@ -1,5 +1,5 @@
 {
-  "siren": "sounds/siren_hi_lo.wav", "siren_gain_db": -12, "siren_reach": 18,
+  "siren": "sounds/siren_hi_lo.wav", "siren_second": "sounds/siren_yelp.wav", "siren_gain_db": -12, "siren_reach": 18,
   "name": "Ambulance",
   "sink": {"first": 1.1, "lift": 0.8, "float": 4.0},
   "hud": {"needle_top_kmh": 180},

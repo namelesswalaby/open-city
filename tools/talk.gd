@@ -11,7 +11,7 @@ extends Node
 ##               that has the right fields: a name, a line, a role (police for the officer,
 ##               keeper for the keeper), a mood from the file's moods
 ##   differ      two people say different things (and have different names)
-##   again       the same person asked four times does not say the same line every time
+##   again       the same person asked eight times says no line again while another is left (item 298)
 ##   stops       somebody spoken to stands and faces the speaker (watching > 0)
 ##   declines    somebody frightened declines, with an "afraid" line, and is not stopped
 ##   saw         a crime by the player near somebody is what they saw lately, and their line
@@ -23,6 +23,7 @@ extends Node
 ## --talk-break=off     the host answers nothing: asked, differ, again, ... must fail
 ## --talk-break=same    everyone says the first line: differ and again must fail
 ## --talk-break=brave   nobody declines: declines must fail
+## --talk-break=repeat  nobody remembers what they said (item 298): again may fail (it did when tried)
 ## Ends with TALK: PASS or FAIL.
 
 const People := preload("res://core/people.gd")
@@ -107,12 +108,13 @@ func run(m: Node) -> void:
 	await _face(first, 1.6)
 	var lines := {}
 	var got: Array = []
-	for i in 4:
+	for i in 8:
 		var a: Dictionary = await _ask()
 		lines[str(a.get("line", ""))] = true
 		got.append(str(a.get("line", "")))
 		await _close()
-	_say(lines.size() >= 2 and not lines.has(""), "the same person asked 4 times: %d different lines (%s)" % [lines.size(), ", ".join(got)])
+	var worn: int = int(talk.stats.get("worn_out", 0))
+	_say((lines.size() == 8 or (lines.size() >= 2 and worn > 0)) and not lines.has(""), "the same person asked 8 times: %d different lines, never one again while another was left (item 298; %d times all said) (%s)" % [lines.size(), worn, ", ".join(got)])
 
 	# stops
 	await _face(first, 1.6)

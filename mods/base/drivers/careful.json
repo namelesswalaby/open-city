@@ -1,5 +1,6 @@
 {
   "name": "Careful",
+  "temper": [0.0, 0.3],
   "share": 2,
   "speed": [
     0.74,

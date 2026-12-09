@@ -63,9 +63,10 @@ var open_path := NodePath()
 var seen: Dictionary = {}
 var spoken: Dictionary = {}         # (host) who -> how often they have been spoken to
 var _last: Dictionary = {}          # (host) who -> the id of the line they said last
-var stats := {"asked": 0, "declined": 0, "said": 0}
+var _said: Dictionary = {}          # (host) who -> {line id: when (ms)}: what they said to a player lately (item 298)
+var stats := {"asked": 0, "declined": 0, "said": 0, "worn_out": 0}
 var sent: Dictionary = {}           # (host) peer -> the last answer sent to them (for the checks)
-var fault := ""                     # tools/talk.gd --talk-break: "off" answers nothing, "same" always the first line, "brave" nobody declines
+var fault := ""                     # tools/talk.gd --talk-break: "off" answers nothing, "same" always the first line, "brave" nobody declines, "repeat" no memory of what was said (item 298)
 var _look_left := 0.0
 var _layer: CanvasLayer
 var _prompt: PanelContainer
@@ -110,7 +111,7 @@ func _ready() -> void:
 
 
 func _read() -> void:
-	conf = {"reach": 2.6, "facing": 55.0, "close_at": 4.5, "stops_for": 8.0, "lately": 300.0, "crash_speed": 9.0,
+	conf = {"reach": 2.6, "facing": 55.0, "close_at": 4.5, "stops_for": 8.0, "lately": 300.0, "crash_speed": 9.0, "fresh_secs": 900.0,
 		"hears": {}, "roles": {}, "moods": []}
 	lines = []
 	declines = {}
@@ -264,6 +265,24 @@ func line_for(body: Node, peer: int) -> Dictionary:
 	if picks.is_empty():
 		answer["text"] = "..."
 		return answer
+	# Item 298: a person does not say again what they said lately ("fresh_secs"), while they have
+	# something else to say; when everything has been said, the longest ago comes round first.
+	if fault != "same" and fault != "repeat":
+		var memory: Dictionary = _said.get(who, {})
+		var now_ms := Time.get_ticks_msec()
+		var fresh := picks.filter(func(p): return now_ms - int(memory.get(str(p[0].get("id", "")), -10000000)) > int(float(conf.get("fresh_secs", 900.0)) * 1000.0))
+		if fresh.is_empty():
+			stats["worn_out"] += 1
+			var oldest = picks[0]
+			for p in picks:
+				if int(memory.get(str(p[0].get("id", "")), 0)) < int(memory.get(str(oldest[0].get("id", "")), 0)):
+					oldest = p
+			fresh = [oldest]
+		if fresh.size() < picks.size():
+			picks = fresh
+			total = 0
+			for p in picks:
+				total += int(p[1])
 	var n := int(spoken.get(who, 0))
 	spoken[who] = n + 1
 	var roll := 0 if fault == "same" else absi(hash([who, n])) % total
@@ -278,6 +297,9 @@ func line_for(body: Node, peer: int) -> Dictionary:
 	if fault != "same" and picks.size() > 1 and str(chosen.get("id", "")) != "" and str(chosen.get("id", "")) == str(_last.get(who, "")):
 		chosen = picks[(picks.find_custom(func(p): return p[0] == chosen) + 1 + absi(hash([who, n, 1])) % (picks.size() - 1)) % picks.size()][0]
 	_last[who] = str(chosen.get("id", ""))
+	if not _said.has(who):
+		_said[who] = {}
+	_said[who][str(chosen.get("id", ""))] = Time.get_ticks_msec()
 	var crime := str(lately.get("crime", ["", ""])[1]) if lately.has("crime") else ""
 	answer["text"] = str(chosen["text"]).replace("{first}", str(d.get("first", ""))).replace("{name}", name) \
 		.replace("{job}", str(answer["job"]).to_lower()).replace("{crime}", crime.to_lower() if crime != "" else "thing")

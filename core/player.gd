@@ -141,6 +141,8 @@ var hold_dist := 3.0
 var pivot: Node3D
 var arm: SpringArm3D
 var cam: Camera3D
+var mask_test := false        # a check's own covered face (tools/alive.gd): the look's pieces otherwise (item 298)
+var idle_cam: Node = null      # core/idle_cam.gd: the view wanders when left alone (item 298)
 var body_mesh: Node3D             # everything you see of the player hangs from this, at chest height
 var _limp: Node                   # the ragdoll for when this player is dead (core/limp.gd)
 var _trunk: AnimatableBody3D      # rides on the visible body; a limp body's limbs hang from it
@@ -328,6 +330,17 @@ func _ready() -> void:
 	make_view()
 
 
+## Item 298: crouched, on foot, with the face covered (a piece of their look that steps.json "masked"
+## names): steps softer and the police slower to see them. Upright, or in a vehicle, no difference.
+func masked_sneak() -> bool:
+	if stance != "crouch" or vehicle != null or dead:
+		return false
+	if mask_test:
+		return true
+	var looks = Net.shared.get("looks", {})
+	return looks is Dictionary and Footsteps.covers_face(looks.get(int(str(name)), looks.get(str(name), {})))
+
+
 ## The local player's view: the pivot, the arm and the camera. Not made on a headless copy, where
 ## nothing is drawn; without it the player takes no input events (_unhandled_input: the mouse, its
 ## buttons, E, the number keys). A check that plays with made-up events headless calls it itself
@@ -349,6 +362,9 @@ func make_view() -> void:
 	arm.add_child(cam)
 	cam.make_current()
 	pivot.rotation.x = pitch
+	idle_cam = load("res://core/idle_cam.gd").new()      # the view wanders when left alone (item 298)
+	idle_cam.player = self
+	add_child(idle_cam)
 
 
 ## Which of slot_1 to slot_9 an event presses (0 to 8), or -1.

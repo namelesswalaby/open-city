@@ -5,6 +5,7 @@
   "close_at": 4.5,
   "stops_for": 8.0,
   "lately": 300,
+  "fresh_secs": 900,
   "crash_speed": 9.0,
   "hears": { "crime": 30, "crash": 40, "fire": 60 },
   "roles": {

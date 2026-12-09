@@ -2,6 +2,7 @@
   "name": "Helicopter",
   "color": "#c8392b",
   "no_ambient": true,
+  "searchlight": {"pos": [0, -1.1, 2.2], "range": 110, "angle": 11, "energy": 14, "ahead": 22, "turn": 2.5, "_about": "a beam under the nose, lit at night while flown; it follows what a police unit is after, or the ground ahead; the siren key switches it (item 298)"},
   "mass": 1100,
   "brake": 60,
   "max_steer": 0.01,

@@ -192,6 +192,13 @@ var _smoke_shown := 0
 var _smoke_node: CPUParticles3D
 var siren := false                # the siren is going (a vehicle whose file has a "siren" sound). Set by the host, shared with everyone.
 var siren_file := ""              # "siren": "sounds/siren_wail.wav" in the vehicle's file ("siren_gain_db", "siren_reach" too)
+var siren_second := ""            # "siren_second": "sounds/siren_yelp.wav": the second tone, which the horn switches to (item 298)
+var searchlight: Dictionary = {}  # "searchlight": {"pos", "range", "angle", "energy", "ahead", "turn"} in the file: a beam that lights where it is pointed, at night (item 298)
+var searchlight_on := true        # the driver switches it (the siren's key, in a vehicle with no siren). Shared.
+var searchlight_at := Vector3.ZERO  # where it points, worked out by the host: the followed thing, or the ground ahead. Shared.
+var searchlight_follow: Node3D = null  # host only: what it follows (a police unit's target); null: the ground ahead
+var _spot: SpotLight3D = null
+var siren_tone := 0               # 0 the first tone, 1 the second: a press of the horn while the siren goes swaps them, and it stays. Shared.
 var _lamps: Array = []            # the roof lights ("lights" in the file): they flash in turn while the siren is going, or the beacons are
 var beacons := false              # the roof lights flash with no siren needed: a police unit chasing or at a scene (T8c). Set by the host, shared with everyone.
 var _beacon_light: OmniLight3D = null   # the flashing lights' glow on the street, at night only ("beacon_reach" in the file, metres; 0: none)
@@ -504,6 +511,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	wade = float(def.get("wade", 0.9))
 	sink = def.get("sink", {}) if def.get("sink") is Dictionary else {}
 	siren_file = str(def.get("siren", ""))
+	siren_second = str(def.get("siren_second", ""))
+	searchlight = def["searchlight"] if def.get("searchlight") is Dictionary else {}
 	_beacon_reach = float(def.get("beacon_reach", 9.0))
 	shot_through = float(def.get("shot_through", 0.35))
 	doors = def["doors"] if def.get("doors") is Dictionary else {}
@@ -822,7 +831,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
-	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
+	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:siren_tone", ".:searchlight_on", ".:searchlight_at", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty() or not boat.is_empty():
 		shared.append(".:air_seen")
 	if fly.has("rotor"):
@@ -1009,6 +1018,8 @@ func _process(_delta: float) -> void:
 		for i in _lamps.size():
 			_lamps[i].visible = not flashing or (beat + i) % 2 == 0
 	_show_beacon(flashing)
+	if not searchlight.is_empty():
+		_show_searchlight(_delta)
 	if marks != _marks_shown:
 		_show_marks(_age < 30 and not multiplayer.is_server())
 	if smoke != _smoke_shown:
@@ -1945,6 +1956,10 @@ func _physics_process(delta: float) -> void:
 	lights_on = (driver_id != 0 or autopilot) and Daylight.lamps and not wrecked and not flooded
 	if siren and (wrecked or flooded or (driver_id == 0 and not autopilot)):
 		siren = false
+	if not siren and siren_tone != 0:
+		siren_tone = 0
+	if not searchlight.is_empty():
+		searchlight_at = searchlight_aim_point()
 	if beacons and (wrecked or flooded):
 		beacons = false
 	if horn and ((_horn_off > 0 and Time.get_ticks_msec() >= _horn_off) or wrecked or (driver_id == 0 and not autopilot)):
@@ -2794,6 +2809,68 @@ func beacon_glowing() -> bool:
 func set_siren(on: bool) -> void:
 	if multiplayer.is_server() and Net.sender() == driver_id and driver_id != 0 and siren_file != "":
 		siren = on and not wrecked and not flooded
+
+
+## Where the searchlight is to point (host): the thing it follows, or the ground "ahead" metres in
+## front and below.
+## --alive-break=beam: the beam follows nothing (tools/alive.gd searchlight must FAIL).
+static var BEAM_BROKEN := OS.get_cmdline_user_args().has("--alive-break=beam")
+func searchlight_aim_point() -> Vector3:
+	if is_instance_valid(searchlight_follow) and searchlight_follow.is_inside_tree() and not BEAM_BROKEN:
+		return searchlight_follow.global_position
+	var fwd := Vector3(global_basis.z.x, 0.0, global_basis.z.z)
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	return global_position + fwd * float(searchlight.get("ahead", 20.0)) + Vector3.DOWN * 30.0
+
+
+## Is the searchlight lit: switched on, somebody flying, at night (the lamps lit), not wrecked.
+func searchlight_lit() -> bool:
+	return not searchlight.is_empty() and searchlight_on and (driver_id != 0 or autopilot) and Daylight.lamps and not wrecked and not flooded
+
+
+## The way the beam points, in the world (for the tests); ZERO with no beam.
+func searchlight_dir() -> Vector3:
+	return -_spot.global_basis.z if _spot != null else Vector3.ZERO
+
+
+func _show_searchlight(delta: float) -> void:
+	var want := searchlight_lit()
+	if want and _spot == null:
+		_spot = SpotLight3D.new()
+		var at: Array = searchlight.get("pos", [0, -1, 2])
+		_spot.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
+		_spot.spot_range = float(searchlight.get("range", 90.0))
+		_spot.spot_angle = float(searchlight.get("angle", 12.0))
+		_spot.light_energy = float(searchlight.get("energy", 10.0))
+		_spot.spot_attenuation = 0.4
+		_spot.shadow_enabled = false
+		add_child(_spot)
+		_spot.global_basis = Basis.looking_at(Vector3.DOWN, Vector3.FORWARD)
+	if _spot == null:
+		return
+	_spot.visible = want
+	var to: Vector3 = searchlight_at - _spot.global_position
+	if want and to.length() > 0.5:
+		# It swings round to what it follows at its own pace ("turn", per second), not at once.
+		var n := to.normalized()
+		var goal := Basis.looking_at(n, Vector3.FORWARD if absf(n.y) > 0.98 else Vector3.UP)
+		var now := _spot.global_basis.orthonormalized().get_rotation_quaternion()
+		_spot.global_basis = Basis(now.slerp(goal.get_rotation_quaternion(), clampf(delta * float(searchlight.get("turn", 2.5)), 0.0, 1.0)))
+
+
+## The driver switches the searchlight on or off. Guests ask the host.
+@rpc("any_peer", "call_local", "reliable")
+func set_searchlight(on: bool) -> void:
+	if multiplayer.is_server() and Net.sender() == driver_id and driver_id != 0 and not searchlight.is_empty():
+		searchlight_on = on
+
+
+## The driver swaps the siren's tone (the horn pressed while it goes, core/car_sound.gd). It stays
+## on the tone it was put on until the next press or the siren is switched off (item 298).
+@rpc("any_peer", "call_local", "reliable")
+func set_siren_tone(tone: int) -> void:
+	if multiplayer.is_server() and Net.sender() == driver_id and driver_id != 0 and siren and siren_second != "":
+		siren_tone = clampi(tone, 0, 1)
 
 
 @rpc("any_peer", "call_remote", "reliable")

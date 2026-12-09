@@ -251,6 +251,7 @@ save("glass.wav", glass(0.9, 11))
 # Sirens, as loops (a vehicle's file points at one: "siren": "sounds/siren_wail.wav").
 save("siren_wail.wav", siren(3.0, 650.0, 1350.0, "wail", -6.0))
 save("siren_hi_lo.wav", siren(1.2, 520.0, 700.0, "hi_lo", -6.0))
+save("siren_yelp.wav", siren(0.32, 650.0, 1450.0, "wail", -6.0))      # the second tone, the horn's (item 298)
 # The power fist landing (a deep thump with a long body), the launcher (a hollow thoomp) and a
 # grenade bursting (a crack, a very low thump and a long rumble). Weapon files point at them.
 save("power_fist.wav", render(0.5, 0.5, 45.0, 52.0, 1.0, 11.0, 0.8, 9.0, 0.05, 12))

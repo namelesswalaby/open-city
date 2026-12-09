@@ -51,6 +51,7 @@
   "roof_color": "#e8e8e8",
   "no_ambient": true,
   "siren": "sounds/siren_wail.wav",
+  "siren_second": "sounds/siren_yelp.wav",
   "siren_gain_db": -12,
   "siren_reach": 18,
   "lights": [

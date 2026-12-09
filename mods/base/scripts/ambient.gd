@@ -45,7 +45,7 @@ const AMBER_STOP := 3.0         # on amber a driver stops if slowing this hard (
 const ACROSS_LIMIT := 12.0      # seconds a car turning across oncoming traffic waits for a gap before edging out anyway
 const STRANDED_MOST := 9.0      # seconds from its light leaving green that a car left in the junction is waited for by the next green (amber 3 s and all red 1.5 s, then some 4 s of the green)
 const STAY_ON := 3.0            # on a main road, carrying straight on is this many times likelier than each turning
-const DRIVER := {"speed": [1.0, 1.0], "corner": 1.0, "stop": "full", "pause": [0.5, 1.0], "gap": 1.0, "wet": {"speed": 0.85, "gap": 1.4}}     # when no mod has any drivers
+const DRIVER := {"speed": [1.0, 1.0], "corner": 1.0, "stop": "full", "pause": [0.5, 1.0], "gap": 1.0, "wet": {"speed": 0.85, "gap": 1.4}, "temper": [0.0, 0.0], "rage": {}}     # when no mod has any drivers
 const CAR_NEAR := 45.0          # cars appear at least this far from every player...
 const CAR_SEEN_NEAR := 100.0    # ...and at least this far where a player is looking with nothing in between (nobody watches one appear)
 const VIEW_HALF := 65.0         # degrees either side of where a player faces that count as looking
@@ -161,6 +161,7 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 
 func _ready() -> void:
 	Hooks.on("driver_put_out", _took_to_the_street)
+	Hooks.on("vehicle_crashed", _rammed)
 	PATROL_CAR = str(Hours.file("police").get("cruiser", PATROL_CAR))
 	if not reach_old:
 		var file: Dictionary = Mods.data_by_id("traffic").get("base:reach", {})
@@ -601,9 +602,10 @@ func _keep_population(main: Node) -> void:
 			at.y -= 0.42
 			# A vehicle's front is +Z, so look "backwards" along the road.
 			var xform := Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at)
-			var colour := "#" + Color.from_hsv(randf(), randf_range(0.2, 0.7), randf_range(0.4, 0.9)).to_html(false)
+			var here_district := _district_file(city, at)
+			var colour := "#" + aged_paint(Color.from_hsv(randf(), randf_range(0.2, 0.7), randf_range(0.4, 0.9)), randf(), here_district).to_html(false)
 			var patrol := patrols().size() < cruisers_wanted() and Mods.defs.has(PATROL_CAR)
-			var spec := {"id": PATROL_CAR if patrol else _pick_kind(car_kinds), "xform": xform, "transient": true, "fade_in": float(reach["fade_in"])}
+			var spec := {"id": PATROL_CAR if patrol else _pick_kind(car_kinds, here_district), "xform": xform, "transient": true, "fade_in": float(reach["fade_in"])}
 			if not patrol:
 				spec["color"] = colour
 				var brand := livery_roll(Mods.defs[spec["id"]], randf())      # some vans in a company's livery (item 278)
@@ -898,6 +900,9 @@ func _drive(main: Node, delta: float) -> void:
 				stats["bailed"] = int(stats.get("bailed", 0)) + 1
 			cars.erase(c)
 			wrecks.append({"node": v, "at": Time.get_ticks_msec()})
+			continue
+		if float(c.get("rage", 0.0)) > 0.0 and v.driver_id == 0:      # hit by a player, and of a temper to answer it (item 298)
+			_rage_step(main, c, v, delta)
 			continue
 		if v.driver_id != 0:          # a player took it: it is their car now
 			v.autopilot = false
@@ -1363,6 +1368,67 @@ func _drive(main: Node, delta: float) -> void:
 				v.in_brake = clampf((speed - want) * 1.5, 0.0, 1.0)
 
 
+## Item 298: drivers with a temper. A traffic car a player's vehicle hits ("by" in vehicle_crashed,
+## at "from_speed" m/s or more) answers it by its driver's temper (drivers/: "temper" [least, most],
+## each car a number between): with a chance of temper times "chance" it turns on that player for
+## "secs" times (0.5 + temper) seconds, horn going, and drives at them at up to "speed" m/s to ram
+## them back, giving up past "gives_up" metres. Then it goes back to its road. A wreck, or a player
+## taking the car, ends it. --alive-break=meek: nobody answers (tools/alive.gd temper must FAIL).
+const RAGE := {"chance": 0.9, "secs": 14.0, "speed": 16.0, "from_speed": 2.0, "gives_up": 90.0}
+var meek := OS.get_cmdline_user_args().has("--alive-break=meek")
+func _rammed(info: Dictionary) -> void:
+	if not multiplayer.is_server() or meek:
+		return
+	var v = info.get("vehicle")
+	var by := int(info.get("by", 0))
+	if by == 0 or not is_instance_valid(v):
+		return
+	for c in cars:
+		if c["node"] != v or c.has("bus") or float(c.get("rage", 0.0)) > 0.0:
+			continue
+		var conf: Dictionary = RAGE.duplicate()
+		conf.merge(c.get("rage_conf", {}), true)
+		var temper := float(c.get("temper", 0.0))
+		if float(info.get("speed", 0.0)) < float(conf["from_speed"]) or randf() >= temper * float(conf["chance"]):
+			stats["shrugged"] = int(stats.get("shrugged", 0)) + 1
+			return
+		c["rage"] = float(conf["secs"]) * (0.5 + temper)
+		c["rage_at"] = by
+		c["rage_speed"] = float(conf["speed"])
+		c["rage_gives_up"] = float(conf["gives_up"])
+		stats["rages"] = int(stats.get("rages", 0)) + 1
+		v.honk_for(1.2)
+		Hooks.emit("driver_enraged", {"vehicle": v, "at": by, "temper": temper})
+		return
+
+
+func _rage_step(main: Node, c: Dictionary, v: Node, delta: float) -> void:
+	c["rage"] = float(c["rage"]) - delta
+	var p: Node3D = main.players.get_node_or_null(str(int(c.get("rage_at", 0))))
+	var there: Vector3 = (p.vehicle.global_position if is_instance_valid(p.get("vehicle")) else p.global_position) if p != null else Vector3.INF
+	if p == null or bool(p.get("dead")) or v.global_position.distance_to(there) > float(c.get("rage_gives_up", 90.0)):
+		c["rage"] = 0.0
+	if float(c["rage"]) <= 0.0:
+		c["rage"] = 0.0
+		c["wait"] = 0.0
+		c["still"] = 0.0
+		stats["rage_ended"] = int(stats.get("rage_ended", 0)) + 1
+		return
+	var local: Vector3 = v.global_transform.affine_inverse() * Vector3(there.x, v.global_position.y, there.z)
+	var angle := atan2(local.x, local.z)
+	var speed: float = v.linear_velocity.length()
+	if local.z < -2.0 and absf(angle) > 2.4 and speed < 3.0:      # right behind: back round first
+		v.in_steer = -signf(angle) * 0.8
+		v.in_throttle = -1.0
+		v.in_brake = 0.0
+		return
+	v.in_steer = clampf(angle * 1.8, -1.0, 1.0)
+	v.in_throttle = 1.0 if speed < float(c.get("rage_speed", 16.0)) else 0.0
+	v.in_brake = 0.0
+	if int(v.get("_bumped_by")) == int(c["rage_at"]) and int(v.get("_bumped")) > 0:
+		stats["rage_hits"] = int(stats.get("rage_hits", 0)) + 1
+
+
 ## A driver for a new traffic car: one of the drivers/ files, commoner ones oftener, and
 ## what follows from it for this car. (Merged into the car's entry in `cars`.)
 func _new_driver(v: Node) -> Dictionary:
@@ -1393,6 +1459,8 @@ func _new_driver(v: Node) -> Dictionary:
 		"gap": float(driver["gap"]),
 		"wet_speed": float((driver["wet"] as Dictionary).get("speed", 0.85)),    # shares of speed and following room on a road wet through
 		"wet_gap": float((driver["wet"] as Dictionary).get("gap", 1.4)),
+		"temper": randf_range(float(driver["temper"][0]), float(driver["temper"][1])) if driver["temper"] is Array and driver["temper"].size() == 2 else 0.0,
+		"rage_conf": driver["rage"] if driver["rage"] is Dictionary else {},
 		"half": float(body[2]) * 0.5,      # from the middle of the car to its nose
 		"hw": float(body[0]) * 0.5,        # from the middle of the car to its side
 		"line": "",                        # at a stop line: "" coming up to it, "held" standing at it, "go" let across
@@ -2201,7 +2269,7 @@ func _hand_over(main: Node, city: Node, anchors: Array, most: int, car_kinds: Ar
 		var b: Vector2i = road[1]
 		var at := Vector3(p.x, city.road_height(a, b, p.x, p.z) + 0.08, p.z)
 		var paint: Color = h[4]
-		var spec := {"id": _pick_kind(car_kinds), "xform": Transform3D(Basis.looking_at(-dir.normalized(), Vector3.UP), at), "transient": true,
+		var spec := {"id": _pick_kind(car_kinds, _district_file(city, at)), "xform": Transform3D(Basis.looking_at(-dir.normalized(), Vector3.UP), at), "transient": true,
 				"color": "#" + Color(paint.r, paint.g, paint.b).linear_to_srgb().to_html(false), "far_id": str(h[0])}
 		var node: Node = main.spawn_entity(spec)
 		if node == null:
@@ -2331,17 +2399,61 @@ func _space_is_clear(at: Vector3, radius: float) -> bool:
 
 
 ## One of these kinds at random. A vehicle file's "traffic_share" makes it commoner or
-## rarer than the rest (1 if it does not say; 0.5 is half as common).
-func _pick_kind(kinds: Array) -> String:
+## rarer than the rest (1 if it does not say; 0.5 is half as common). Item 298: the district the car
+## is put on in (its file, or {}) weighs each kind again by its "traffic" "kinds" (a kind it leaves out
+## by "*", else 1): a farm town's pickups, the city's vans.
+func _pick_kind(kinds: Array, district: Dictionary = {}) -> String:
+	return pick_kind_at(kinds, district, randf())
+
+
+static func pick_kind_at(kinds: Array, district: Dictionary, roll01: float) -> String:
 	var total := 0.0
 	for id in kinds:
-		total += maxf(0.0, float(Mods.defs[id].get("traffic_share", 1.0)))
-	var roll := randf() * total
+		total += kind_weight(str(id), district)
+	var roll := roll01 * total
 	for id in kinds:
-		roll -= maxf(0.0, float(Mods.defs[id].get("traffic_share", 1.0)))
+		roll -= kind_weight(str(id), district)
 		if roll <= 0.0:
 			return id
 	return kinds[-1]
+
+
+## How common a kind of traffic is in a district (its file, or {}): the vehicle's "traffic_share"
+## times the district's "traffic" "kinds" weight for it.
+static func kind_weight(id: String, district: Dictionary) -> float:
+	var w := maxf(0.0, float(Mods.defs[id].get("traffic_share", 1.0)))
+	var t = district.get("traffic")
+	if t is Dictionary and t.get("kinds") is Dictionary and not mix_broken:
+		w *= maxf(0.0, float(t["kinds"].get(id, t["kinds"].get("*", 1.0))))
+	return w
+
+
+## Item 298: an old car's paint. Of a district's traffic, "traffic" "old" (0 to 1) is old: its paint
+## faded (less colour, a little lighter, greyer) by "fade" (0.5 if it does not say). `roll` 0 to 1.
+static func aged_paint(c: Color, roll: float, district: Dictionary) -> Color:
+	var t = district.get("traffic")
+	if not (t is Dictionary) or mix_broken or roll >= float(t.get("old", 0.0)):
+		return c
+	var fade := clampf(float(t.get("fade", 0.5)), 0.0, 1.0)
+	return Color.from_hsv(c.h, c.s * (1.0 - 0.7 * fade), lerpf(c.v, 0.62, fade * 0.6))
+
+
+## --alive-break=mix: the districts' mix is not read (tools/alive.gd traffic must FAIL).
+static var mix_broken := OS.get_cmdline_user_args().has("--alive-break=mix")
+var _district_files: Dictionary = {}
+
+
+## The file of the district a place is in, or {}.
+func _district_file(city: Node, at: Vector3) -> Dictionary:
+	if city == null or city.get("districts") == null:
+		return {}
+	var id := str(city.districts.at(at))
+	if id == "":
+		return {}
+	if _district_files.is_empty():
+		_district_files = Mods.data_by_id("districts")
+	var f = _district_files.get(id, {})
+	return f if f is Dictionary else {}
 
 
 ## The brand whose livery a traffic vehicle of this kind wears, for a roll from 0 to 1: its file's

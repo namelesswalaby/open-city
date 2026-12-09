@@ -327,6 +327,15 @@ var sirens: Dictionary = {}          # car -> its AudioStreamPlayer3D (the neare
 var _siren_streams: Dictionary = {}
 var _siren_scan := 0.0
 
+## The siren's file now, by its tone: the second if it is on and the vehicle has one.
+## --alive-break=tone: the horn never swaps the siren's tone (tools/alive.gd siren must FAIL).
+static var tone_broken := OS.get_cmdline_user_args().has("--alive-break=tone")
+
+
+static func siren_now(first: String, second: String, tone: int) -> String:
+	return second if tone == 1 and second != "" else first
+
+
 func _sirens_step(delta: float, on: bool) -> void:
 	_siren_scan -= delta
 	if _siren_scan <= 0.0:
@@ -346,11 +355,16 @@ func _sirens_step(delta: float, on: bool) -> void:
 				sirens[car].queue_free()
 				sirens.erase(car)
 		for car in wanted:
-			if sirens.has(car):
-				continue
-			var path: String = Mods.dir_of(str(car.def_id).get_slice(":", 0)).path_join(str(car.siren_file))
+			var file: String = siren_now(str(car.siren_file), str(car.get("siren_second")) if car.get("siren_second") != null else "", int(car.get("siren_tone")) if car.get("siren_tone") != null else 0)
+			var path: String = Mods.dir_of(str(car.def_id).get_slice(":", 0)).path_join(file)
 			if not _siren_streams.has(path):
 				_siren_streams[path] = _looped(Mods.sound(path))
+			if sirens.has(car):
+				if _siren_streams[path] != null and sirens[car].stream != _siren_streams[path]:      # the tone was swapped (item 298)
+					sirens[car].stream = _siren_streams[path]
+					sirens[car].play()
+					stats["siren_swaps"] = int(stats.get("siren_swaps", 0)) + 1
+				continue
 			if _siren_streams[path] == null:
 				continue
 			var def: Dictionary = Mods.defs.get(str(car.def_id), {})
@@ -384,8 +398,11 @@ func _process(delta: float) -> void:
 	# T: the driver's siren, in a vehicle that has one.
 	var siren_me: Node = main.local_player()
 	var siren_car: Node = siren_me.vehicle if siren_me and is_instance_valid(siren_me.vehicle) else null
-	if siren_car != null and not Net.ui_open and InputMap.has_action("siren") and Input.is_action_just_pressed("siren") and str(siren_car.get("siren_file")) != "":
-		siren_car.rpc_id(1, "set_siren", not siren_car.siren)
+	if siren_car != null and not Net.ui_open and InputMap.has_action("siren") and Input.is_action_just_pressed("siren"):
+		if str(siren_car.get("siren_file")) != "":
+			siren_car.rpc_id(1, "set_siren", not siren_car.siren)
+		elif siren_car.get("searchlight") is Dictionary and not siren_car.searchlight.is_empty():      # a helicopter's searchlight (item 298)
+			siren_car.rpc_id(1, "set_searchlight", not siren_car.searchlight_on)
 	var me: Node = main.local_player()
 	var mine: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
 	# The horn: held for as long as the key is, or the left mouse button (core/player.gd click_horn).
@@ -394,7 +411,11 @@ func _process(delta: float) -> void:
 	if held != _horn_car:
 		if _horn_car != null and is_instance_valid(_horn_car):
 			_horn_car.honk(false)
-		if held != null:
+		if held != null and held.get("siren") == true and str(held.get("siren_second")) != "" and not tone_broken:
+			# With the siren going, the horn swaps it to its second tone (and back), and the tone stays (item 298).
+			held.rpc_id(1, "set_siren_tone", 1 - int(held.siren_tone))
+			stats["tone_presses"] = int(stats.get("tone_presses", 0)) + 1
+		elif held != null:
 			held.honk(true)
 		_horn_car = held
 	# Which cars are heard: the nearest ones with somebody driving.

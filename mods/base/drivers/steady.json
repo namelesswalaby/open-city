@@ -1,5 +1,6 @@
 {
   "name": "Steady",
+  "temper": [0.1, 0.6],
   "share": 5,
   "speed": [
     0.92,

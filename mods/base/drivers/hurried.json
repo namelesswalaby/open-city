@@ -1,5 +1,6 @@
 {
   "name": "In a hurry",
+  "temper": [0.4, 1.0],
   "share": 2,
   "speed": [
     1.15,

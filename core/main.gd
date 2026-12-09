@@ -889,6 +889,11 @@ func _ready() -> void:
 			var lessons_tool: Node = load("res://tools/port_lessons.gd").new()
 			add_child(lessons_tool)
 			lessons_tool.run(self)
+		elif arg.begins_with("--alive=") and not arg.begins_with("--alive-break"):      # check: small things that make the city feel alive, one part a run: wanted, siren, searchlight, idlecam, mask, traffic (tools/alive.gd; item 298), then quit
+			Net.no_capture = true
+			var alive_tool: Node = load("res://tools/alive.gd").new()
+			add_child(alive_tool)
+			alive_tool.run(self)
 		elif arg.begins_with("--controlfeel=") and not arg.begins_with("--controlfeel-break"):      # check: controls that keep their feel, one part a run: hands, camera, exit, water (tools/control_feel.gd; item 297), then quit
 			Net.no_capture = true
 			var feel_tool: Node = load("res://tools/control_feel.gd").new()

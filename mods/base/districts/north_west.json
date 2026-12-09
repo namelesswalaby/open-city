@@ -3,6 +3,7 @@
   "map_color": "#a8a070",
   "era": "motorway",
   "year": 1962,
+  "traffic": {"kinds": {"base:sedan": 1.4, "base:van": 0.6, "base:pickup": 0.8}, "old": 0.3, "fade": 0.5, "_about": "item 298: how common each kind of traffic is here (times its own traffic_share; * for any not named) and the share of old cars, their paint faded by fade (mods/base/scripts/ambient.gd kind_weight, aged_paint)"},
   "wear": 0.5,
   "ways": {
     "street": "street_estate",

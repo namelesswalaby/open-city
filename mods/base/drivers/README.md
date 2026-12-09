@@ -12,6 +12,8 @@ the cars on a road do not all behave alike. Only the host uses these.
 | `stop` | at a stop line: `full` comes to a halt, `roll` arrives at a crawl and goes straight on if the junction is clear and nobody is waiting | `full` |
 | `pause` | `[least, most]` seconds a `full` driver stands at the line before going | `[0.5, 1]` |
 | `gap` | how far ahead they look for the car in front: above 1 hangs back, below 1 tailgates | `1` |
+| `temper` | `[least, most]`: each car takes a number between, 0 to 1. Hit by a player's vehicle, it turns on them with a chance of temper times the rage's `chance`, horn going, and drives at them to ram them back for `secs` times (0.5 + temper) seconds (item 298, mods/base/scripts/ambient.gd `_rammed`) | `[0, 0]` |
+| `rage` | `{"chance", "secs", "speed", "from_speed", "gives_up"}`: what an angered driver does: the chance as above, how long, how fast (m/s), the least crash speed that counts, and the metres past which they give up | `{"chance": 0.9, "secs": 14, "speed": 16, "from_speed": 2, "gives_up": 90}` |
 | `wet` | `{"speed", "gap"}`: shares of their speed (corners too) and of `gap` on a road wet through under the sky; a damp road takes part of each, a road under a deck none (the weather, Iteration 287, Part 7) | `{"speed": 0.85, "gap": 1.4}` |
 
 The road's speed comes from the blocks either side of it (`"road_speed"` in a block

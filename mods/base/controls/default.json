@@ -98,7 +98,7 @@
     "howto_wheel":  { "file": "core/howto.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the how-to-play card: scroll its rows when they do not fit", "pad_route": "up and down on the d-pad (ui_up, ui_down)" },
     "update_cancel": { "file": "core/updater.gd", "inputs": ["MOUSE_BUTTON_LEFT"], "what": "cancel an update while it downloads", "pad_gap": "a click only (the updater is the PC's: asked for, not changed here)" }
   },
-  "look": { "speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false, "weight": 0.06 },
+  "look": { "speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false, "weight": 0.06, "idle_after": 60, "idle_turn": 0.25, "idle_reach": 40 },
   "trigger": 0.35,
   "sticks": {
     "move":    { "dead_zone": 0.08, "curve": 1.0 },
@@ -123,7 +123,7 @@
     ] },
     "drive": { "order": 30, "title": "Driving and flying", "actions": [
       ["drive_fwd", "Accelerate"], ["drive_back", "Brake, reverse"], ["steer_left", "Steer left"], ["steer_right", "Steer right"],
-      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up (an aeroplane)"], ["pitch_down", "Nose down (an aeroplane)"], ["horn", "Horn"], ["siren", "Siren"],
+      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up (an aeroplane)"], ["pitch_down", "Nose down (an aeroplane)"], ["horn", "Horn"], ["siren", "Siren (a helicopter's searchlight)"],
       ["radio_next", "Radio: next station"], ["radio_prev", "Radio: station before"], ["radio_louder", "Radio louder"], ["radio_quieter", "Radio quieter"]
     ] },
     "fly": { "order": 35, "title": "Flying a helicopter", "actions": [

@@ -111,6 +111,7 @@ extends Node
 ## officer_killed {entity, by}, vehicle_stolen.
 
 const Hours := preload("res://core/hours.gd")
+const Footsteps := preload("res://core/footsteps.gd")
 const LOSE_RADIUS := 35.0    # no unit or officer within this: heat drains
 const GRACE := 8.0            # seconds after a crime before heat can drain
 const BRAKING := 5.0          # m/s2 a unit counts on when it slows for someone on foot
@@ -180,6 +181,8 @@ func _ready() -> void:
 
 
 func level_of(peer: int) -> int:
+	if paused:
+		return 0
 	var h := float(heat.get(peer, 0.0))
 	var level := 0
 	for at in response["level_at"]:
@@ -422,7 +425,7 @@ func sees(p: Node3D, peer: int) -> bool:
 		if is_instance_valid(u["node"]) and not u["node"].wrecked:
 			eyes.append(u["node"])
 		for e: Node3D in eyes:
-			if e.global_position.distance_to(at) > reach:
+			if e.global_position.distance_to(at) > reach * Footsteps.masked_seen(p):      # (masked and crouched: seen nearer, item 298)
 				continue
 			var q := PhysicsRayQueryParameters3D.create(e.global_position + Vector3.UP * 1.4, at, 0xFFFFFFFF, skip + [e.get_rid()])
 			var hit := space.intersect_ray(q)
@@ -446,6 +449,20 @@ func _is_police(n) -> bool:
 ## A player the police no longer want: their heat, an officer's hold on them and whether
 ## they were lost go together, so the shared hold clears with the heat (item 313: a hold
 ## left behind by dying stayed on the guest's screen, and the next arrest began 3/4 done).
+## Item 298: is the police switched off by the mode that is running (its "rules"), not by hand?
+## --alive-break=wipe: never (a mode's start wipes the heat; tools/alive.gd wanted must FAIL).
+var paused := false
+var wipe_broken := OS.get_cmdline_user_args().has("--alive-break=wipe")
+func mode_holds_police() -> bool:
+	if wipe_broken:
+		return false
+	var modes = get_node_or_null("/root/Modes")
+	if modes == null or str(modes.current_id) == "":
+		return false
+	var rules = modes.available.get(modes.current_id, {}).get("rules", {})
+	return rules is Dictionary and rules.has("base:police") and float(rules["base:police"]) <= 0.0
+
+
 func _forget(peer) -> void:
 	heat.erase(peer)
 	arrest.erase(peer)
@@ -457,6 +474,20 @@ func _physics_process(delta: float) -> void:
 	if main == null or not multiplayer.is_server() or not main.get("in_game"):
 		return
 	var strength := float(Rules.get_value("base:police", 1.0))
+	# Item 298: a wanted level is never wiped by another event starting, at most paused. A mode that
+	# switches the police off (its "rules") holds everyone's heat as it is, out of sight and with no
+	# unit after them, until the police are back; switched off by hand, the slate is wiped as before.
+	paused = strength <= 0.0 and mode_holds_police()
+	if paused:
+		_tick -= delta
+		if _tick <= 0.0:
+			_tick = 0.5
+			_manage_units(main, strength)
+			_share_levels()
+			for peer in heat:
+				_last_crime[peer] = _now()      # (back from the pause, they are not lost at once)
+		_drive(main, delta)
+		return
 	if strength <= 0.0:
 		for peer in heat.keys():
 			_forget(peer)

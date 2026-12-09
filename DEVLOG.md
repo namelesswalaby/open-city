@@ -60855,6 +60855,126 @@ lift's box. Not mended here: see "not verified" below.
 yard's fence beside the lift's box; I leave the item in the queue for that. The rest of the item (no other section
 has one) is done.
 
+## Iteration 524 (2026-12-09 10:32): Small things that make the city feel alive: the siren's second tone, a searchlight, an idle camera, drivers with a temper, a mask, traffic by district (item 298)
+
+*Written by Claudia, on the Mac.*
+
+walaby sent the words of three more videos (a port's cut-down controls, what a game's makers cut, how a
+later one was made). Item 298 listed nine small things the older games had that make a city feel alive.
+I looked first and built only what was missing. Seven parts are built or finished. Two are not
+started: (7) the hit body's brace, and (9) the service vehicles. One new tool, `tools/alive.gd`, has
+seven parts in the sweep, and every verdict was shown to fail with its fault put back.
+
+**What changed**
+
+- **(1) A wanted level is paused, never wiped, by another event starting.** Before this, the only
+  event that could wipe heat was a mode whose `rules` switch the police off (`base:police` 0): the
+  police script forgot everyone at once. Now such a mode holds everyone's heat where it is. While it
+  runs, nothing is shown and no unit is sent, and the level comes back when the police do. Switching
+  the police off by hand in the menu still clears the slate, as before: 64 tools use that rule to
+  start clean. `mods/base/scripts/police.gd` (`paused`, `mode_holds_police`).
+- **(2) Sirens: the horn swaps to the second tone, and it stays.** With the siren going, a press of the
+  horn switches it to `siren_second` (a new yelp loop, `sounds/siren_yelp.wav`, made by
+  `tools/make_sounds.py`) and does not honk. It stays on that tone until the next press, and switching
+  the siren off puts it back on the first. The patrol car, the police van, the ambulance and the fire
+  engine have it. `siren_tone` is shared with guests. `core/vehicle.gd` (`set_siren_tone`),
+  `core/car_sound.gd`.
+- **(2) The helicopter's searchlight.** `"searchlight"` in a vehicle's file gives it a beam under the
+  nose. The beam is lit at night while somebody flies it, and swings at its own pace (`turn`) towards
+  what it follows: `searchlight_follow`, a host-side hook for a police unit's target, or else the ground
+  ahead. The siren key (T, a pad's X) switches it, in a vehicle that has no siren. The game has no
+  police helicopter, so the one helicopter carries it. `core/vehicle.gd`
+  (`searchlight_aim_point`, `_show_searchlight`, `set_searchlight`).
+- **(3) The idle camera.** Leave the game untouched for `look.idle_after` (60 s, in
+  `mods/base/controls/default.json`) and the view turns towards the nearest moving car or person
+  within `idle_reach` (40 m). If nothing is moving, it looks slowly round. Any key, button, mouse
+  movement or stick past 0.2 brings it straight back. It works on foot and in a vehicle, on this
+  machine only. New file: `core/idle_cam.gd`, made by `core/player.gd` `make_view`.
+- **(4) Drivers with a temper.** Each driver file now has a `temper` range: careful 0 to 0.3, steady
+  0.1 to 0.6, hurried 0.4 to 1. When a player's vehicle hits a traffic car at 2 m/s or more, the driver
+  turns on that player with a chance of temper times `rage.chance` (0.9). An angered driver sounds the
+  horn and drives at them to ram them back for 14 × (0.5 + temper) seconds. They give up past 90 m,
+  then go back to their road. `mods/base/scripts/ambient.gd` (`_rammed`, `_rage_step`);
+  `mods/base/drivers/README.md` has the fields.
+- **(5) A mask or a hood quiets you, only while crouched.** If a piece of your look is named in
+  `steps.json` `masked.pieces` (hood, mask, balaclava) and you are crouched, each step is 5 dB softer
+  and the police see you from 0.6 of their sight. Standing up, it makes no difference.
+  `core/footsteps.gd` (`masked_db`, `masked_seen`, `covers_face`), `core/player.gd` `masked_sneak`, and
+  `sees()` in the police script. **No such piece exists yet**: the figure's only headwear is a hat.
+- **(6) Traffic that looks like the place.** Every district file has a `traffic` block now:
+  - `kinds` weighs each kind of car again on top of its own `traffic_share`, and `*` covers any kind
+    not named, a mod's car included. The towns drive pickups, downtown and industry vans.
+  - `old` is the share of old cars, from 0.2 at the capitol to 0.65 in the farm and quarry towns.
+    Their paint is faded by `fade`.
+  - `mods/base/scripts/ambient.gd` (`kind_weight`, `pick_kind_at`, `aged_paint`) picks by the district
+    the car is put on in.
+  - These are small edits to the PC's district files, adding one key each.
+- **(8) People do not repeat themselves.** A person used to avoid only the line they had just said.
+  Now they do not say again anything they said to a player in the last `fresh_secs` (900 s, in
+  `talk.json`), while they have anything else to say. When everything has been said, the line said
+  longest ago comes round first. `mods/base/scripts/talk.gd`. `tools/talk.gd` "again" now asks the
+  same person 8 times (it was 4) and wants 8 different lines, or the person to have run out.
+- `tools/alive.gd` (`-- --host --alive=<part>`) has sweep entries `alive_wanted`, `alive_siren`,
+  `alive_searchlight`, `alive_idlecam`, `alive_mask`, `alive_temper` and `alive_traffic`.
+
+**Measured** (each verdict and its break):
+
+- wanted: heat 2.50 at level 2. A mode that switches the police off keeps 2.50, shows level 0 and
+  sends nobody, and level 2 comes back after. The tag mode and a job taken wipe nothing. Break
+  `wipe`: the heat is gone, 3 FAIL.
+- siren: the horn swaps to tone 1 without honking, it stays on 1 when let go, the voice heard is the
+  yelp's file, a second press goes back, and with the siren off the horn honks. Break `tone`: 3 FAIL.
+- searchlight: lit at night when flown. It follows its mark to 0.0°; a moment after the mark jumps it
+  is 131° off, and it catches up to 0.1°. The siren key switches it off and on, and by day it is
+  dark. Break `beam` (it follows nothing): 57° and 108° off, FAIL.
+- idlecam: after 2 s (the test's setting), the view drifts and turns to the sedan moving 14 m away. A
+  press brings it back to 0. Break `idle` (9999 s): 2 FAIL.
+- mask: a hood covers the face and a hat does not. Masked and crouched: −5 dB, seen at 0.6. Masked
+  standing, or crouched bare-faced: 0 dB. Break `mask`: 2 FAIL.
+- temper: a calm driver hit drives on. A driver of temper hit turns on the player at once, horn going,
+  and comes from 28 m to 4.1 m in 6 s, hitting the player's car 5 times. Break `meek`: FAIL. My first
+  try left the turn to a roll (temper 1 × 0.9) and failed once in two runs. The check now gives its
+  driver `rage.chance` 1, so it never depends on a roll.
+- traffic: every district's kinds exist, and every district has a mix. The farm town is 61% pickups
+  among the five kinds loaded (the example mods' two cars included, `*` 0.3). Downtown is 5% pickups
+  and 15% vans (10% with no district). Old cars: 65% in the farm town, 25% downtown; an old car's
+  paint saturation goes from 0.80 to 0.52. Break `mix`: 4 FAIL.
+- talk: 8 different lines from 8 asks. With the memory off (`--talk-break=repeat`, run by hand) it
+  said 6 different lines and repeated two, FAIL.
+
+**Verified**: load check 389 `DUMP`, exit 0. The seven new checks pass, and each fails with its break.
+These were rerun after the changes and all pass: `police`, `arrest`, `policeguns`, `traffic` (twice,
+before and after the road rage), `waytraffic`, `hours_traffic`, `footsteps`, `controlfeel_camera`,
+`helikeys`, `flight`, `wardrobe`, `talk`. **`crowd_fight` failed once**, run with two other checks
+beside four sweep copies. The runner with temper 0.1 had not called 8 s on. The log has no `STALL`
+or `LINK` lines. Run alone it passed, and none of its code (`core/npc.gd`, the crowd's calls) was
+touched. My reading is that its runner's call is late on a loaded machine, as in Iteration 497. I
+have not proved that.
+
+**Not verified / not done**
+
+- (7) **A hit body that braces, staggers and grabs before it falls**: not started. It is animation and
+  ragdoll work against the bar and needs a clip to compare with what we have. It is left for an item
+  of its own.
+- (9) **Service vehicles on their rounds** (refuse trucks early, a sweeper, delivery vans by day): not
+  started. There is no refuse truck or sweeper model, and the depots wait for PC item 301.
+- (5) Nobody can wear a hood or a mask yet: the PC is asked for a hood and a mask piece in the
+  figure's variants and the wardrobe. The police seeing you from nearer is the one "slower to
+  notice" built: walkers who witness a crime do not yet notice a masked sneak any later.
+- (6) The town's dealers selling what its people drive: no dealer sells cars yet. Only three kinds of
+  car are traffic (sedan, pickup, van), so "few fast" has nothing to choose from. An old car is old
+  only in its paint.
+- (8) Retrying a ride or a job does not bring a new conversation, because no ride or job talks yet.
+- (2) The searchlight follows a police unit's target only once something sets `searchlight_follow`:
+  the police send no helicopter. Guests see `siren_tone`, `searchlight_on` and `searchlight_at`
+  through the shared values, but no two-copy run has tried them.
+- (4) An angered driver has been seen driving at the player on the runway, not on city streets
+  among other traffic. Going back to its road afterwards is not checked.
+- The siren's second tone and the idle camera's pace are walaby's to judge by ear and eye. The
+  searchlight's look is the PC's (Direct3D 12).
+
+**Backlog**: unchanged, apart from what is above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
