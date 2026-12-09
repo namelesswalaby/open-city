@@ -14,10 +14,10 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 .Yes{color:var(--yes)}.No{color:var(--no)}.Cant{color:var(--tell)}details{margin:.6em 0}summary{cursor:pointer;font-weight:600;font-size:1.05em}a{color:inherit}
 </style></head>
 <body><main>
-<!-- written 2026-12-09 18:21 -->
-<p class="top">Written 2026-12-09 18:21 by <code>tools/manage.py</code> from <code>origin/main</code> (60b36e3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
+<!-- written 2026-12-09 18:43 -->
+<p class="top">Written 2026-12-09 18:43 by <code>tools/manage.py</code> from <code>origin/main</code> (b58c471), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
 <h1>The Rounds</h1>
-<p>ROUNDS: 2 at 2026-12-09 18:21</p>
+<p>ROUNDS: 2 at 2026-12-09 18:43</p>
 <ul>
 <li><b>14 waits on Claudia over 2 h</b> (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (<code>tools/claudia_wake.sh</code>) wakes her · at its next look</li>
 <li><b>2 checks went red at the sweep</b> (bus, walkabout_rain) · since Windows 210 · Claudia's · fallback: the manager queues each one (<code>sweep_moves</code>) · at its next write</li>
@@ -27,7 +27,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <section class="you"><h2>For you</h2>
 <h3>Can you play on the PC now?</h3>
 <ul>
-<li class="Yes"><b>You are playing</b>: 1 game window on the PC is yours (no session starts the game while yours is open)</li>
+<li class="Yes"><b>Yes</b>: PC is idle; PC 2 is idle (nothing in a window; a session that wants the game waits for yours) (since 18:15)</li>
 </ul>
 <h3>Waiting on your eye (<code>NOW.md</code>, "For walaby to try")</h3>
 <ul>
@@ -46,7 +46,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li><b>Mac 4</b> · Bea · paused: walaby is moving the machines (Claudia) · since 18:14</li>
 <li><b>Mac 5</b> · Bea · paused: walaby is moving the machines (Claudia) · since 18:14</li>
 <li><b>Mac 6</b> · Bea · paused: walaby is moving the machines (Claudia) · since 18:14</li>
-<li><b>PC</b> · idle: nothing queued since 17:35</li>
+<li><b>PC</b> · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ...</li>
 <li><b>PC 2</b> · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ...</li>
 </ul>
 </section>
@@ -65,8 +65,8 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <p><b>Next for the PC:</b> its queue is empty</p>
 <p><b>The pool</b> (work any idle slot may take, <code>tools/pool.py</code>): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).</p>
 <p><b>NOW.md's size:</b> 211 KB at the last look (2026-12-09 14:20); over 250 KB the inbox lines older than 8 hours go to <code>docs/archive/</code> (<code>tools/trim_inbox.py</code>), looked at every 6 hours.</p>
-<p><b>The sweep:</b> at Windows 210 (38fc5a3), 342 of 383 passing, 171 min; <b>went red: <code>blockscene</code>, <code>bus</code>, <code>folk</code>, <code>walkabout_rain</code>, <code>weathers_grip</code></b>; also red: <code>ahead</code>, <code>arrive</code>, <code>boards</code>, <code>bodies</code>, <code>churn</code>, <code>contributing</code>, <code>crowd_cap</code>, <code>heavy</code>, <code>helland</code>, <code>homelife</code>, <code>hours_keeper</code>, <code>hours_people</code>, <code>hours_police</code>, <code>jshape</code>, <code>junctionsolid</code>, <code>kerbs</code>, <code>landsolid</code>, <code>lanes</code>, <code>lines</code>, <code>meets</code>, <code>metropolice</code>, <code>mod</code>, <code>mod_docs</code>, <code>options</code>, <code>playinfo_guest</code>, <code>portlessons_sound</code>, <code>sound_files</code>, <code>sounds</code>, <code>squarejoins</code>, <code>station_lanes</code>, <code>town_day</code>, <code>train_apart</code>, <code>troll</code>, <code>trylist</code>, <code>twocopy</code>, <code>ways_region</code>; flaky (failed once, passed again): <code>alive_mask</code>, <code>blaze</code>, <code>carfire</code>, <code>quarry_station</code>, <code>roadwalk</code>, <code>weathers_bolt</code>, <code>weathers_people</code>; now sweeping 587301a.</p>
-<p><b>Where it runs:</b> the Mac mini; the mini has 14 GB free (the sweep stops below 8).</p>
+<p><b>The sweep:</b> at Windows 210 (38fc5a3), 342 of 383 passing, 171 min; <b>went red: <code>blockscene</code>, <code>bus</code>, <code>folk</code>, <code>walkabout_rain</code>, <code>weathers_grip</code></b>; also red: <code>ahead</code>, <code>arrive</code>, <code>boards</code>, <code>bodies</code>, <code>churn</code>, <code>contributing</code>, <code>crowd_cap</code>, <code>heavy</code>, <code>helland</code>, <code>homelife</code>, <code>hours_keeper</code>, <code>hours_people</code>, <code>hours_police</code>, <code>jshape</code>, <code>junctionsolid</code>, <code>kerbs</code>, <code>landsolid</code>, <code>lanes</code>, <code>lines</code>, <code>meets</code>, <code>metropolice</code>, <code>mod</code>, <code>mod_docs</code>, <code>options</code>, <code>playinfo_guest</code>, <code>portlessons_sound</code>, <code>sound_files</code>, <code>sounds</code>, <code>squarejoins</code>, <code>station_lanes</code>, <code>town_day</code>, <code>train_apart</code>, <code>troll</code>, <code>trylist</code>, <code>twocopy</code>, <code>ways_region</code>; flaky (failed once, passed again): <code>alive_mask</code>, <code>blaze</code>, <code>carfire</code>, <code>quarry_station</code>, <code>roadwalk</code>, <code>weathers_bolt</code>, <code>weathers_people</code>; now sweeping 87244d0.</p>
+<p><b>Where it runs:</b> the Mac mini; the mini has 16 GB free (the sweep stops below 8).</p>
 </details>
 <section><h2>Needs walaby</h2>
 <ul>
@@ -85,13 +85,13 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li><b>OVERDUE</b> waits on Claudia since 2026-12-07 22:20 (44 h): Mo, the manager (<code>tools/manage.py</code>) · [ask] the pool's seed (<code>tools/pool_seed.md</code>) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...</li>
 <li><b>OVERDUE</b> waits on Claudia since 2026-12-08 07:00 (35 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...</li>
 <li><b>OVERDUE</b> waits on Claudia since 2026-12-08 08:30 (34 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...</li>
-<li><b>OVERDUE</b> waits on Claudia since 2026-12-08 08:51 (33 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...</li>
+<li><b>OVERDUE</b> waits on Claudia since 2026-12-08 08:51 (34 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...</li>
 <li><b>OVERDUE</b> waits on Claudia since 2026-12-08 21:40 (21 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...</li>
 <li><b>OVERDUE</b> waits on Claudia since 2026-12-09 06:32 (12 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...</li>
 <li><b>OVERDUE</b> waits on Claudia since 2026-12-09 07:01 (11 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...</li>
 <li><b>OVERDUE</b> waits on Claudia since 2026-12-09 15:28 (3 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...</li>
 <li>waits on Claudia since 2026-12-09 16:32 (2 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, <code>ways_look</code> joins the sweep, shown ...</li>
-<li>waits on Claudia since 2026-12-09 17:22 (53 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...</li>
+<li>waits on Claudia since 2026-12-09 17:22 (59 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...</li>
 <li>Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 2, 3, 4, 5, 6</li>
 <li>Queue warning: high effort with no reason given: 0 line(s)</li>
 </ul>
@@ -216,13 +216,12 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li>19:22 · Windows 178 (2026-12-08 19:22): the home by the start is a house now, and the game starts  · the PC (builder) · Vera: PASS</li>
 <li>19:17 · Iteration 490 (2026-12-08 19:17): the rules menu's help box keeps one size (item 312) · the Mac (builder) · Vera: PASS</li>
 <li>18:49 · Windows 177 (2026-12-08 18:48): the night fog settles between its two checks (item 307) · the PC (builder) · Vera: PASS</li>
-<li>18:31 · Windows 176 (2026-12-08 18:30): the look against the remasters' mistakes, part four: heat  · the PC (builder) · Vera: PASS</li>
 </ul>
 </details>
 <details><summary>Failed or stalled</summary>
 <ul>
 <li>Stopped: mac2, 22:11: the checkout (a drive's folder)acDrive/open-city-studio/.test/wt_mac2 cannot go to origin/main (work left in it?); a h</li>
-<li>Watchers on this Mac: mac running (pid 2182), mac2 running (pid 64777), mac3 running (pid 2184), mac4 running (pid 2185), mac5 running (pid 2186), mac6 running (pid 2187). The PC's cannot be seen from here.</li>
+<li>Watchers on this Mac: mac running (pid 1294), mac2 running (pid 1295), mac3 running (pid 1296), mac4 running (pid 1297), mac5 running (pid 1298), mac6 running (pid 1299). The PC's cannot be seen from here.</li>
 </ul>
 </details>
 <details><summary>Cost today (list price)</summary>
@@ -243,14 +242,14 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li>Resets 2026-12-12 22:59. <code>python3 tools/manage.py gate &lt;role&gt;</code> holds a session when its share for today is spent; walaby's <code>!</code> items, mail and the verifier always go.</li>
 </ul>
 </details>
-<details><summary>Process (today since 00:00, measured to the newest commit, 18:15)</summary>
+<details><summary>Process (today since 00:00, measured to the newest commit, 18:21)</summary>
 <ul>
-<li><b>Mac</b>: 61 min idle with an item it may take in the queue, of 1096 min watched (longest 3 min, from 10:34)</li>
-<li><b>Mac 2</b>: 123 min idle with an item it may take in the queue, of 1096 min watched (longest 107 min, from 13:05)</li>
-<li><b>Mac 3</b>: 1 min idle with an item it may take in the queue, of 1096 min watched (longest 1 min, from 15:47)</li>
-<li><b>Mac 4</b>: 0 min idle with an item it may take in the queue, of 1096 min watched</li>
-<li><b>Mac 5</b>: 0 min idle with an item it may take in the queue, of 1096 min watched</li>
-<li><b>Mac 6</b>: 0 min idle with an item it may take in the queue, of 1096 min watched</li>
+<li><b>Mac</b>: 61 min idle with an item it may take in the queue, of 1102 min watched (longest 3 min, from 10:34)</li>
+<li><b>Mac 2</b>: 123 min idle with an item it may take in the queue, of 1102 min watched (longest 107 min, from 13:05)</li>
+<li><b>Mac 3</b>: 1 min idle with an item it may take in the queue, of 1102 min watched (longest 1 min, from 15:47)</li>
+<li><b>Mac 4</b>: 0 min idle with an item it may take in the queue, of 1102 min watched</li>
+<li><b>Mac 5</b>: 0 min idle with an item it may take in the queue, of 1102 min watched</li>
+<li><b>Mac 6</b>: 0 min idle with an item it may take in the queue, of 1102 min watched</li>
 </ul>
 <p>Items unclaimed over 10 minutes after they were queued: 134 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (17; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):</p>
 <ul>
