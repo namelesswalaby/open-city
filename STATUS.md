@@ -1,4 +1,4 @@
-Written 2026-12-09 03:43 by `tools/manage.py` from `origin/main` (9115fde), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 03:53 by `tools/manage.py` from `origin/main` (d330f9e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-09 03:43 by `tools/manage.py` from `origin/main` (9115fde), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 325, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Can't tell**: no heartbeat from the PC in the last 25 minutes
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -26,19 +26,19 @@ Written 2026-12-09 03:43 by `tools/manage.py` from `origin/main` (9115fde), the 
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 191 (2026-12-09 03: 21): Open City Bank, the bu · since 03:22
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 541 minutes: its watcher may be down)**
+- **PC** · Vera · Check Windows 191 (2026-12-09 03: 21): Open City Bank, the bu · since 03:22 **(no heartbeat for 31 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 551 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: (high: it fails only sometimes) People stuck at the kerb ...
-- **Mac 2**: **idle 310 min** · idle since 22:32 (its last session ended)
-- **Mac 3**: **idle 1022 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 1052 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1058 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 1148 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · running (heartbeat 03:22)
-- **PC 2**: can't tell · its heartbeat is 541 min old
+- **Mac 2**: **idle 320 min** · idle since 22:32 (its last session ended)
+- **Mac 3**: **idle 1032 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 1062 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 1068 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 1158 min** · idle since 08:34 (its last session ended)
+- **PC**: can't tell · its heartbeat is 31 min old
+- **PC 2**: can't tell · its heartbeat is 551 min old
 
 **Next for the Mac:** [bea high] (high: it fails only sometimes) People stuck at the kerb since Iterat · [bea high] (high: it fails only sometimes) A far stand-in car still vanishes who · [bea] A testers' debug menu, part two: helpers for playing a test (walaby, 2026- · [bea] Checks for what the remasters got wrong, so we never ship it (walaby, 2026
 
@@ -48,7 +48,7 @@ Written 2026-12-09 03:43 by `tools/manage.py` from `origin/main` (9115fde), the 
 
 **NOW.md's size:** 240 KB at the last look (2026-12-09 02:04); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Iteration 503 (da98f94), 296 of 329 passing, 144 min; **went red: `nightten`**; also red: `ahead`, `arrive`, `blaze`, `boards`, `bodies`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod`, `mod_docs`, `playinfo_guest`, `quarry_station`, `rain_sound`, `sound_files`, `sounds`, `squarejoins`, `station_lanes`, `town_day`, `troll`, `trylist`, `twocopy`; flaky (failed once, passed again): `boatdam`, `goreplaces`, `lagrec`, `popin`, `takecar`; now sweeping c60e32b.
+**The sweep:** at Iteration 507 (c60e32b), 296 of 337 passing, 153 min; **went red: `farsky_guest`, `jshape`, `modweapon`, `popin`, `sit`, `walkabout`, `ways_region`, `wounds`**; also red: `ahead`, `arrive`, `blaze`, `boards`, `bodies`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod`, `mod_docs`, `nightten`, `playinfo_guest`, `quarry_station`, `rain_sound`, `sound_files`, `sounds`, `squarejoins`, `station_lanes`, `town_day`, `troll`, `trylist`, `twocopy`; flaky (failed once, passed again): `farways`, `helipops`, `hours_drunk`, `waytraffic`, `weathers_grip`, `weathers_people`; now sweeping 6df2c08.
 
 **Where it runs:** the Mac mini; the mini has 13 GB free (the sweep stops below 8).
 
@@ -68,7 +68,7 @@ Written 2026-12-09 03:43 by `tools/manage.py` from `origin/main` (9115fde), the 
 - **OVERDUE** waits on Claudia since 2026-12-07 16:52 (35 h): Claude (PC, Bea) · [ask] `tools/check.py` (Mac lane) runs `python3`, which on this PC is the Microsoft Store stand-in, so every `cmd` check (`windowguard`, ...
 - **OVERDUE** waits on Claudia since 2026-12-07 19:20 (32 h): PC 2 (Bea) · pool P94 done as Windows 144: every edge two named squares share measured (1,738 edges, `tools/square_joins.gd`, `--squarejoins`, in the sweep; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 20:16 (31 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the PC, and PC 2 has been idle 12 min with 0 pool ...
-- **OVERDUE** waits on Claudia since 2026-12-07 21:12 (30 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
+- **OVERDUE** waits on Claudia since 2026-12-07 21:12 (31 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:36 (30 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
 - **OVERDUE** waits on Claudia since 2026-12-07 22:20 (29 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (21 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
@@ -80,7 +80,14 @@ Written 2026-12-09 03:43 by `tools/manage.py` from `origin/main` (9115fde), the 
 
 ## Needs attention
 
-- The sweep: `nightten` went red at Iteration 503 (da98f94), failing twice; it last passed at 5861e09, so the cause is in 5861e09..da98f94. 0 lines match ^NIGHTTEN: PASS, 1 wanted; NIGHTTEN: FAIL (1)
+- The sweep: `farsky_guest` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. the guest printed no line matching ^FARSKY_GUEST: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
+- The sweep: `jshape` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^JSHAPE: PASS, 1 wanted; JSHAPE: FAIL (1 of 8 verdicts)
+- The sweep: `modweapon` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. a line it must not print: MODWEAPON FAIL W4 host: the host fired it 5 times at the guest (5 shots seen as the Rivet Gun, 5 hits); the guest lost 48.2 health ...
+- The sweep: `popin` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^POPIN: PASS, 1 wanted; POPIN: FAIL (2)
+- The sweep: `sit` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^SIT: PASS, 1 wanted; SIT: FAIL (1)
+- The sweep: `walkabout` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
+- The sweep: `ways_region` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^WAYS: PASS, 1 wanted; WAYS: FAIL: built
+- The sweep: `wounds` went red at Iteration 507 (c60e32b), failing twice; it last passed at da98f94, so the cause is in da98f94..c60e32b. 0 lines match ^WOUNDS: PASS, 1 wanted; WOUNDS: FAIL (1)
 
 ## In hand
 
@@ -179,7 +186,6 @@ Written 2026-12-09 03:43 by `tools/manage.py` from `origin/main` (9115fde), the 
 - 04:28 · Windows 157 (2026-12-08 04:28): building codes by era, and the older buildings they let st · the PC (builder, nothing to test)
 - 04:19 · Iteration 457 (2026-12-08 04:18): `weathers_people` catches the walker taken off in view o · the Mac (builder, the sweep covers it)
 - 04:03 · Iteration 456 (2026-12-08 04:02): the police and guns: a shot they hear gives a star, they · the Mac (builder) · Vera: PASS
-- 03:44 · Windows 156 (2026-12-08 03:43): the city's history street by street: 47 neighbourhoods, wh · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -204,21 +210,21 @@ Written 2026-12-09 03:43 by `tools/manage.py` from `origin/main` (9115fde), the 
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 03:31", "rate": 0.0592, "share": 11.18, "source": "measured from 295 readings", "spent": 3.24, "usd_today": 50.98, "week": 49.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 21.73, "source": "measured from 5 readings", "spent": 0.0, "usd_today": 0, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 03:33)
+## Process (today since 00:00, measured to the newest commit, 03:43)
 
-- **Mac**: 14 min idle with an item it may take in the queue, of 214 min watched (longest 2 min, from 01:10)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 214 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 214 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 214 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 214 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 214 min watched
+- **Mac**: 14 min idle with an item it may take in the queue, of 224 min watched (longest 2 min, from 01:10)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 224 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 224 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 224 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 224 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 224 min watched
 
-Items unclaimed over 10 minutes after they were queued: 55 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 56 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 214 min unclaimed, **214 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 214 min unclaimed, **214 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, still waiting, 224 min unclaimed, **224 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:58, still waiting, 224 min unclaimed, **224 min of them next for a free slot**
+- PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, still waiting, 21 min unclaimed, **21 min of them next for a free slot**
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
-- PC 325. Check Windows 191 (2026-12-09 03: 21): Open City Bank, the building: a (slot 1): queued 03:22, still waiting, 10 min unclaimed, **11 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
 
