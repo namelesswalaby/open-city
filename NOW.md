@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 356: The helicopter's readout shakes while it sits on the ground (walaby, 2026-12-09 07:00, playing 0.514 ... · the files its item names · since 2026-12-09 06:44
 - Mac · item 346: The sweep: 7 checks went red at once at Windows 191 (6df2c08; put here by the manager, `tools/manage ... · the files its item names · since 2026-12-09 06:46
 
+- PC · item 352, the city metro's street entrances, next part: South Ditch's east stair walk, its ticket hall and signs (Bea) · art/metro_station.py, mods/base/blocks/station_under.tscn, tools/station*.gd · since 2026-12-09 07:08
 - PC 2 · item 350, the prison's road and its anti-ram entrance (Bea) · tools/make_map.py (the prison's road), mods/base prison blocks, a new check in tools/ · since 2026-12-09 06:36
 
 ## Queue for the Mac (Claudia), in order
