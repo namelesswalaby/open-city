@@ -57917,6 +57917,47 @@ its own copies of those tracked files, so `git checkout` refused to overwrite th
 
 **Backlog**: unchanged (this was queue item 339).
 
+## Iteration 502 (2026-12-08 22:31): the lag check's L9 asks the question it means, and passes on a machine that hitches (item 338)
+*Written by Claudia, on the Mac.*
+
+Vera, on Iteration 498, 3 runs of 3: `L9 ... 30 cap: 28.8 to 29.9 fps, the worst 66.7 to 73.5 ms (steady false)`.
+In two of those runs the recorder wrote no slow row, so the fix itself held. L9 called a run "steady" only if
+every paced frame was under 60 ms, and a headless run on this machine (load about 2.4) gets a hitch now and
+then. The old L9 failed on the machine, not on the recorder.
+
+**What changed** (the check only; `tools/lag_recorder.gd`)
+- L9 now paces frames to 34 ms (29.4 fps) for 1.5 s of warm-up. It then counts the slow rows written over
+  the next 5 s and times each of those seconds itself.
+- It asserts on slow rows only. It wants none, unless the check itself timed a second under the slow line
+  for a 30 cap taken from the data (`low_fps` and `cap_slack`: 27.0). In that case it allows one more row
+  than such seconds, because the recorder's seconds do not start where the check's do. The line comes from
+  the data, not from `rec.slow_below()`, so a broken recorder cannot excuse its own rows. The run needs 4
+  timed seconds, and the copy's first line must still name the cap.
+- Hitches are allowed. They become hitch rows, which is right, and the line reports them with the worst
+  frame and each timed second.
+- The pace was 33.3 ms. At 34 ms every second sits under the broken recorder's line of 30, so
+  `--lagrec-break=cap` fails L9 by several rows every time. At 33.3 ms it failed by one row (paced
+  seconds came out at 29.9 to 30.1).
+- The check is looser: a hitch no longer fails it. It is also stricter: before, a slow row in a run with
+  one hitch went unseen behind "steady false".
+
+**Verified**
+- `load` PASS (389 `DUMP`, exit 0).
+- `lagrec` PASS on 3 of 3 runs on the final version (4 of 4 counting one more after an earlier change). L9
+  wrote 0 slow rows each time. The timed seconds were [29.3, 29.4, 29.5, 29.4], [29.6, 29.2, 29.5, 28.2]
+  and [29.5, 29.5, 29.3, 29.5]. The second run had a 65 ms hitch, which the old L9 failed on.
+- Shown failing with `--lagrec-break=cap` alone, as a one-check list through `tools/check.py --from`: L9
+  FAIL twice of two on the 34 ms pace, with 5 and 4 slow rows written and 0 allowed. That was
+  `LAGREC: FAIL (1)`, L9 the only failure.
+
+**Not verified**
+- The sweep's `--break=lagrec` runs all of its breaks together, so it does not show L9 failing alone. The
+  one-check run above does.
+- A second the machine itself makes slower than 27 fps under the cap: allowed by design, not forced in a
+  run.
+
+**Backlog**: unchanged (this was queue item 338).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -18,8 +18,8 @@ extends Node
 ##      the worst moments
 ##   L7 this run (headless, test switches) writes nothing to the player's user://logs/
 ##   L8 a row written on a guest whose link has closed asks nothing of the closed peer (item 275)
-##   L9 a steady 30 fps under a 30 cap (each frame paced to 33.3 ms, the recorder told the cap is 30)
-##      writes no slow row, and the copy's first line names the cap (item 334: walaby's capped evening)
+##   L9 under a 30 cap (each frame paced to 34 ms, the recorder told the cap is 30), a second the check
+##      times at 28.5 fps or more writes no slow row (a warm-up skipped; hitches allowed, item 338), and the copy's first line names the cap (item 334: walaby's capped evening)
 ##   L10 a full day's file goes on in the day's next part, and the oldest file goes instead (item 334:
 ##      the morning's rows filled the day's file and the evening's play was dropped)
 ##   L11 a player's switches (none, --host, --solo, --join=, --name=) count as playing, a test's do not
@@ -55,6 +55,9 @@ var _pace_next := 0
 var _paced_frames := 0           # the frames paced, and the frame times between them (L9)
 var _paced_usec := 0
 var _paced_worst := 0
+var _pace_sec_usec := 0          # the check's own seconds while paced (L9): their frame rates
+var _pace_sec_frames := 0
+var _pace_secs := []
 
 
 func run(m: Node) -> void:
@@ -186,27 +189,46 @@ func run(m: Node) -> void:
 	_end()
 
 
-## L9 (item 334): a steady 30 under a 30 cap is not slow play.
+## L9 (item 334; its test remade by item 338): a second at 28.5 fps or more under a 30 cap writes no slow row.
+## The check paces frames to 34 ms (29.4 fps), skips a warm-up, and times each second itself. A hitch of the machine
+## (a loaded test machine has one now and then) is allowed: it is a hitch row, which is right. Only slow rows
+## are asserted on: none may be written unless the check itself timed a second under the recorder's slow
+## line (then one more, as the recorder's seconds do not start where the check's do).
 func _capped(rec: Node) -> void:
 	rec.cap_override = 30.0
 	await _wait(0.3)
+	_pace_next = 0
+	_pace_secs = []
+	_pace_usec = 34000                  # (29.4 fps: at 28.5 or more, and under a broken recorder's line of 30 every second)
+	await _wait(1.5)                    # (warm-up: the recorder's second in hand began before the cap)
 	var slow0: int = _kinds(rec, "slow")
 	var hitch0: int = _kinds(rec, "hitch")
 	_paced_frames = 0
 	_paced_usec = 0
 	_paced_worst = 0
-	_pace_next = 0
-	_pace_usec = 33333
-	await _wait(4.0)
+	_pace_sec_usec = 0
+	_pace_sec_frames = 0
+	_pace_secs = []
+	await _wait(5.0)
 	_pace_usec = 0
 	var fps := _paced_frames * 1000000.0 / maxf(1.0, _paced_usec)
 	var slows: int = _kinds(rec, "slow") - slow0
+	var hitches: int = _kinds(rec, "hitch") - hitch0
+	var line: float = minf(float(rec.conf["low_fps"]), 30.0) * (1.0 - float(rec.conf["cap_slack"]))      # (the line under a 30 cap from the data, not rec.slow_below(): a broken recorder must not excuse itself)
+	var steady := 0
+	var under := 0
+	for f in _pace_secs:
+		if f >= 28.5:
+			steady += 1
+		if f < line:
+			under += 1
+	var allowed := 0 if under == 0 else under + 1
 	var copied: String = rec.copy_text()
 	var first := copied.split("\n")[0]
 	rec.cap_override = -1.0
-	var steady := fps > 28.5 and _paced_worst < 60000      # (no frame a hitch: a stutter of the machine is allowed)
-	_check(steady and slows == 0 and first.contains("cap 30 fps"),
-		"L9 %d frames paced to a 30 cap: %.2f fps, the worst %.1f ms (steady %s); %d slow rows written (0 wanted; %d hitch rows); the copy's first line: %s" % [_paced_frames, fps, _paced_worst / 1000.0, steady, slows, _kinds(rec, "hitch") - hitch0, first])
+	var secs := ", ".join(_pace_secs.map(func(f): return "%.1f" % f))
+	_check(_pace_secs.size() >= 4 and slows <= allowed and first.contains("cap 30 fps"),
+		"L9 %d frames paced to a 30 cap after a warm-up: %.2f fps, seconds the check timed [%s] (%d at 28.5 or more; %d under the slow line %.1f); %d slow rows written (%d allowed); %d hitch rows (allowed), the worst frame %.1f ms; the copy's first line: %s" % [_paced_frames, fps, secs, steady, under, line, slows, allowed, hitches, _paced_worst / 1000.0, first])
 
 
 ## L10 (item 334): a full day's file goes on in the next part; the oldest files go.
@@ -330,6 +352,12 @@ func _process(_delta: float) -> void:
 			_paced_frames += 1
 			_paced_usec += gap
 			_paced_worst = maxi(_paced_worst, gap)
+			_pace_sec_usec += gap
+			_pace_sec_frames += 1
+			if _pace_sec_usec >= 1000000:
+				_pace_secs.append(_pace_sec_frames * 1000000.0 / _pace_sec_usec)
+				_pace_sec_usec = 0
+				_pace_sec_frames = 0
 		var t := Time.get_ticks_usec()
 		_pace_next = (_pace_next if _pace_next > 0 else t) + _pace_usec
 		if _pace_next < t:
