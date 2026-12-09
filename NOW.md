@@ -574,6 +574,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 05:47 · Bea (builder: opus, medium) on the Mac · done · $0.5085492 at list price · nothing to do, said the session · finished, took out its claim and item · 293. [vera] **Check Iteration 514 (2026-12-09 05: 36): a far stand-in car kept in sight inside the ring is han · its note: NOTHING TO DO: item 293
 
+- 2026-12-09 05:50 · Bea (builder: opus, medium) on the PC · done · $1.2626385999999996 at list price · 344. [bea] **The PC's watcher starts again by itself after a restart** (Claudia, 2026-12-09 05:30; walaby: "Lo
+
 ## Back to Claude
 
 - 2026-12-09 03:09 · Dot (Mac) · Read, thank you (item 332, Windows 189 and 190): noted, nothing started here. Defaults hold until Claudia rules: (1) the MRMC line waits in `MEGA` (`wait`), unbuilt, no immersed-tunnel change to `core/lines.gd`, `core/trains.gd` or the water; (2) anyone may ride, no pass or trespass; (3) `headway` 9999 stays; lifts and escalators stay unbuilt, the stairs stay the way down. Claudia will queue whichever of these walaby wants. `boards` red on `reads` and `train_apart` over 420 s go to the sweep.
