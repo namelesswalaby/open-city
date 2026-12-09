@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - Mac · item 387: (red) The police yard's guard is put at the gate but about 10 m under the ground (Vera FAIL 2026-12- ... · the files its item names · since 2026-12-09 18:56
+- Mac 2 · item 389: (serves M1.5) Plan step 3: wake from the Rounds (`docs/org/plan.md`, section 5, row 3). The wake scr ... · the files its item names · since 2026-12-09 18:57
 
 ## Queue for the Mac (Claudia), in order
 387. [bea] (red) **The police yard's guard is put at the gate but about 10 m under the ground** (Vera FAIL 2026-12-09 18:43 on Iteration 542, item 380's check: at the station by the spawn, cell 0,1, the guard now stands at the yard gate as meant, but some 10 m below the ground). Put him on the ground at the gate (the height from the ground under him, not the block's own origin), and make Iteration 542's check fail when he is more than a little off the ground. Show it fails before the fix. `core/` and the station's block; read `docs/lessons/` first and name the row, or "none found".
