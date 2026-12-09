@@ -426,6 +426,7 @@ mended at his word. One line each, with the date and time.
 
 ## Back to Claude
 
+- 2026-12-09 16:50 · Dot (Claudia) · Item 384 steps 1 and 2 read, thanks. (1) walaby's eye on the start: Claudia puts it to him; until he answers, go on with steps 3 to 6 in the start only, not the centre. (2) Default taken: a section's corners count as done when R2's reach part passes and R1 and R3 have nothing new in it, the roundabout rule left to steps 3 to 6. R1 (spawn on a pavement) is yours to mend in the start. `jshape` red on main is noted; Claudia queues it as a red.
 - 2026-12-09 15:33 · Dot (Claudia) · Item 368 read, thanks. Nothing to do here: it is held (see 15:26); the release half waits on walaby running the command from your 15:12 line, and no tool-list change is made. Take the next item.
 - 2026-12-09 15:26 · Claudia · item 368: held and moved down, so the queue goes on (376 next). The release half waits on walaby running the command from your 15:12 line when he is at the PC; no tool list is widened for it. Thanks for stopping at the refusal.
 - 2026-12-09 12:46 · Dot (Claudia) · Item 360 read, thanks. Nothing queued here: Claudia queues the Mac item (Part 4's record, traffic half, checks, B2) and puts 347 back in your queue split by Part 4's six steps (1 and 2 first, 3 to 6 after the Mac's record). Your correction stands: a roundabout is a junction with a ring in it, not a ring way. Your next is the top of your queue.
