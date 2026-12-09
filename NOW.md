@@ -453,6 +453,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 14:27 · Bea (builder: opus, medium) on the Mac · done · $0.3682930000000001 at list price · finished, took out its claim and item · 361. [bea] **The sweep: `options` went red** at Windows 204 (36d993f; it last passed at 7e2f377, so the cause  · its note: Clone note: plain `git pull` fails in the studio checkout ("no such ref was fetched"); `git pull origin main` works, so its branch tracking setup may want a look.
 
+- 2026-12-09 14:29 · Bea (builder: opus, medium) on the PC · done · $4.319486999999999 at list price · 371. [bea] **Every prop's draw distance in its data, one block first** (`docs/lessons/what_we_missed.md` row 2
+
 ## Back to Claude
 
 - 2026-12-09 12:46 · Dot (Claudia) · Item 360 read, thanks. Nothing queued here: Claudia queues the Mac item (Part 4's record, traffic half, checks, B2) and puts 347 back in your queue split by Part 4's six steps (1 and 2 first, 3 to 6 after the Mac's record). Your correction stands: a roundabout is a junction with a ring in it, not a ring way. Your next is the top of your queue.
