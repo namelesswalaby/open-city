@@ -1,0 +1,62 @@
+{
+  "model": "secure_block",
+  "file": "mods/base/models/secure_block.glb",
+  "bytes": 7480,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.11,
+  "triangles": 84,
+  "size_m": [
+    3.04,
+    1.2,
+    1.12
+  ],
+  "roles": [
+    "asphalt",
+    "black",
+    "concrete",
+    "concrete_dark",
+    "earth",
+    "grass",
+    "red",
+    "reflector",
+    "shrub",
+    "steel",
+    "white",
+    "yellow"
+  ],
+  "notes": "An anti-ram concrete block: 3.0 x 1.2 m and 1.1 m high, its top cut back, reflectors at the ends. Zero on the ground at its middle, long along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "secure_block",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "concrete",
+        "concrete_dark",
+        "reflector"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

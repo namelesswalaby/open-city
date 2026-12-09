@@ -1,0 +1,398 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/secure_apron.glb" id="apron"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_barrier.glb" id="arm"]
+[ext_resource type="PackedScene" path="res://mods/base/models/secure_berm.glb" id="berm"]
+[ext_resource type="PackedScene" path="res://mods/base/models/secure_bollards.glb" id="bollards"]
+[ext_resource type="PackedScene" path="res://mods/base/models/secure_island.glb" id="island"]
+[ext_resource type="PackedScene" path="res://mods/base/models/secure_block.glb" id="ramblock"]
+[ext_resource type="PackedScene" path="res://mods/base/models/prison_sign.glb" id="sign"]
+[ext_resource type="PackedScene" path="res://mods/base/models/secure_wedge.glb" id="wedge"]
+
+[node name="prison_b4" type="Node3D"]
+script = ExtResource("block")
+title = "Wyrlstone State Prison: the forecourt"
+ground_color = Color(0.30, 0.30, 0.31, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "Wyrlstone State Prison, [-80, 3]: the forecourt (the PC's item 331). Written by tools/make_prison.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Wedge1" parent="Buildings" instance=ExtResource("wedge")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, -46.3)
+metadata/pad = false
+metadata/secure = "wedge"
+
+[node name="Arm1" parent="Buildings" instance=ExtResource("arm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4.6, 0.0, -42.5)
+metadata/pad = false
+
+[node name="Bollards1" parent="Buildings" instance=ExtResource("bollards")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -20.0, 0.0, -45.0)
+metadata/pad = false
+metadata/secure = "bollards"
+
+[node name="Bollards2" parent="Buildings" instance=ExtResource("bollards")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.0, 0.0, -45.0)
+metadata/pad = false
+metadata/secure = "bollards"
+
+[node name="Bollards3" parent="Buildings" instance=ExtResource("bollards")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.0, 0.0, -45.0)
+metadata/pad = false
+metadata/secure = "bollards"
+
+[node name="Bollards4" parent="Buildings" instance=ExtResource("bollards")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 20.0, 0.0, -45.0)
+metadata/pad = false
+metadata/secure = "bollards"
+
+[node name="Berm1" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -23.2, 0.0, -45.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm2" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -23.2, 0.0, -35.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm3" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -23.2, 0.0, -25.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm4" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -26.0, 0.0, -15.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm5" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -26.0, 0.0, -5.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm6" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -26.0, 0.0, 5.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm7" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -26.0, 0.0, 15.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm8" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -26.0, 0.0, 25.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm9" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -26.0, 0.0, 35.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm10" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 23.2, 0.0, -45.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm11" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 23.2, 0.0, -35.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm12" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 23.2, 0.0, -25.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm13" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 26.0, 0.0, -15.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm14" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 26.0, 0.0, -5.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm15" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 26.0, 0.0, 5.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm16" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 26.0, 0.0, 15.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm17" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 26.0, 0.0, 25.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm18" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 26.0, 0.0, 35.0)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Ramblock1" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -22.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock2" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -19.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock3" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -16.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock4" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -13.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock5" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock6" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -7.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock7" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock8" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -1.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock9" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock10" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock11" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 7.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock12" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock13" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 13.5, 0.0, -27.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock14" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 5.5, 0.0, -31.5)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock15" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 8.5, 0.0, -31.5)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock16" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 11.5, 0.0, -31.5)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock17" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 14.5, 0.0, -31.5)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock18" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock19" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -7.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock20" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock21" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -1.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock22" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock23" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock24" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 7.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock25" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock26" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 13.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock27" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 16.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock28" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 19.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock29" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 22.5, 0.0, 0.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock30" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -22.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock31" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -19.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock32" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -16.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock33" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -13.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock34" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock35" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -7.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock36" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock37" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -1.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock38" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock39" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock40" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 7.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock41" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Ramblock42" parent="Buildings" instance=ExtResource("ramblock")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 13.5, 0.0, 26.0)
+metadata/pad = false
+metadata/secure = "ramblock"
+
+[node name="Island1" parent="Buildings" instance=ExtResource("island")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -14.0, 0.0, -35.0)
+metadata/pad = false
+metadata/secure = "island"
+
+[node name="Sign1" parent="Buildings" instance=ExtResource("sign")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 34.0, 0.0, 44.0)
+metadata/pad = false
+
+[node name="Apron1" parent="Buildings" instance=ExtResource("apron")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -20.0, 0.0, -45.0)
+metadata/pad = false
+
+[node name="Apron2" parent="Buildings" instance=ExtResource("apron")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.0, 0.0, -45.0)
+metadata/pad = false
+
+[node name="Apron3" parent="Buildings" instance=ExtResource("apron")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, -45.0)
+metadata/pad = false
+
+[node name="Apron4" parent="Buildings" instance=ExtResource("apron")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.0, 0.0, -45.0)
+metadata/pad = false
+
+[node name="Apron5" parent="Buildings" instance=ExtResource("apron")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 20.0, 0.0, -45.0)
+metadata/pad = false
+
+[node name="Apron6" parent="Buildings" instance=ExtResource("apron")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Apron7" parent="Buildings" instance=ExtResource("apron")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Surface1" type="Node3D" parent="Paint"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 0.0)
+script = ExtResource("paint")
+size = Vector2(48.0, 100.0)
+color = Color(0.29, 0.29, 0.30, 1)

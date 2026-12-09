@@ -1,0 +1,61 @@
+{
+  "model": "secure_berm",
+  "file": "mods/base/models/secure_berm.glb",
+  "bytes": 6648,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.01,
+  "triangles": 84,
+  "size_m": [
+    10.0,
+    4.0,
+    2.5
+  ],
+  "roles": [
+    "asphalt",
+    "black",
+    "concrete",
+    "concrete_dark",
+    "earth",
+    "grass",
+    "red",
+    "reflector",
+    "shrub",
+    "steel",
+    "white",
+    "yellow"
+  ],
+  "notes": "10 m of planted earth berm: 4 m wide at its foot, 1.8 m high, shrubs along its crown. Zero on the ground at its middle, along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "secure_berm",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "grass",
+        "shrub"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "grass"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {"name": "g01_forecourt_from_the_air", "from": [-7935, 85, 425], "at": [-8000, 0, 285], "hour": 11.0, "settle": 10.0},
+  {"name": "g02_driver_at_the_gate", "from": [-7997, 1.5, 262], "at": [-8000, 2.5, 240], "hour": 11.0, "settle": 6.0},
+  {"name": "g03_driver_entering_the_forecourt", "from": [-8000, 1.5, 356], "at": [-7995, 1.5, 320], "hour": 11.0, "settle": 6.0},
+  {"name": "g04_the_road_off_the_works_junction", "from": [-6330, 140, 560], "at": [-6700, 0, 330], "hour": 11.0, "settle": 10.0},
+  {"name": "g05_the_berm_beside_the_road", "from": [-7640, 1.6, 412], "at": [-7760, 2.0, 360], "hour": 11.0, "settle": 6.0},
+  {"name": "g06_the_gate_at_night", "from": [-7997, 1.5, 262], "at": [-8000, 2.5, 240], "hour": 22.0, "settle": 6.0}
+]

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/secure_berm.glb" id="berm"]
 [ext_resource type="PackedScene" path="res://mods/base/models/prison_bin.glb" id="bin"]
 [ext_resource type="PackedScene" path="res://mods/base/models/prison_fence.glb" id="fence"]
 [ext_resource type="PackedScene" path="res://mods/base/models/prison_grate.glb" id="grate"]
@@ -28,6 +29,51 @@ metadata/pad = false
 [node name="Bin2" parent="Buildings" instance=ExtResource("bin")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 20.0, 0.0, 34.0)
 metadata/pad = false
+
+[node name="Berm1" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -40.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm2" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -30.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm3" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -20.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm4" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm5" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm6" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm7" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 20.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm8" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 30.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
+
+[node name="Berm9" parent="Buildings" instance=ExtResource("berm")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 40.0, 0.0, 47.6)
+metadata/pad = false
+metadata/secure = "berm"
 
 [node name="Lamps" type="Node3D" parent="."]
 

@@ -60184,6 +60184,80 @@ This item makes it staff only.
 - Megacorp's rungs, when item 252's design places them.
 - megacorp_mrmc's riders, once the line is on the map.
 
+## Windows 197 (2026-12-09 07:21): the prison's road off the robot works' junction, and an entrance a truck cannot ram (item 350)
+
+*Written by Claude, on the PC.*
+
+Item 350. walaby, 2026-12-09 06:45, of Windows 188's Wyrlstone State Prison: "the prison doesn't need its own highway ramp, it can use an access road from the robot factories exit". He also said that prisons, and military bases built since vehicle bombings changed how such places are made, have entrances designed so that you cannot get a truck up to speed and ram into anything.
+
+**What changed**
+
+- **The prison's own motorway junction is gone.** `col_-5_1` now crosses the east-west motorway on its bridge with no slips (`tools/make_region.py`, new `NO_JUNCTIONS`). Without it, the square `[-80, 3]`, which the junction's ramp used to cross, is free.
+- **`prison_road`, new**: a plain two-lane country road (14 m/s), 1.7 km long.
+  - It leaves `col_-4_2` at the robot works' junction, at the place where the north-west ramp leaves (-6450, 225).
+  - It runs west between the works' south fence and the motorway, about 100 m off the motorway, and ends at the prison forecourt's south edge (-8000, 350). The prison's sign stands there.
+  - Its line is data in `tools/make_prison.py` (`ROAD`), and `make_region.py` lays it. Its places are at most 15 m apart (`most`), so it keeps clear of the works' south-east corner and no bend between two places turns more than 16 degrees.
+  - Its first try was simplified to 117 m between places, cut through the works' car park, and the `mrmc` check caught it. With 25 m places, a bend turned 22.7 degrees, which `ways_region`'s "the pieces" refuses (0.0200 off, against under 0.02).
+  - At the junction it meets `col_-4_2` and the ramp at 52 degrees or more from both.
+  - The motorway's places between the map's west edge and the works' junction are spaced afresh, because the old junction was a fixed place on it. Its line is the same.
+- **The gatehouse turned to face south, onto a new forecourt.** The plan's second column is now K M G F. The canteen took the gatehouse's old square `[-80, 1]`, so the wire along `col_-5_1` is closed. The gatehouse is on `[-80, 2]`, its sally port in the south wire. The forecourt `F` is on `[-80, 3]`, outside the wire.
+- **The forecourt is an entrance built against a rammer** (hostile-vehicle design):
+  - **The serpentine.** The road comes in at the south edge. Two lines of concrete blocks cross the forecourt, their gaps on alternate sides, inside planted earth berms. Then comes the apron before the gate, with a short block line (the baffle) in it. The baffle shadows the apron's gap from the gate.
+  - **The gate.** A line of steel bollards on a raised kerb runs across the gate. In the bay are a rising wedge (drawn raised) and a drop-arm.
+  - **The turning loop.** In the apron there is a kerbed island with a NO ENTRY post, for vehicles that are refused.
+  - The dark road surface is painted over the forecourt's lot.
+  - **The berms.** A berm runs between the road and the wire along the prison's south side, where the road passes it.
+  - Where everything stands is data: `WALLS`, `ISLAND`, `BERM_X`, `BERM_X_APRON`, `RAM` and `forecourt()` in `tools/make_prison.py`.
+- **The secure-site kit** (`art/secure.py`, new: `python art/build.py secure`). It has six models, 816 triangles in all: `secure_block` (an anti-ram block 3.0 x 1.2 x 1.1 m), `secure_berm` (10 m of planted berm, 1.8 m high), `secure_bollards` (10 m of bollards on a kerb), `secure_wedge` (8 m, drawn raised), `secure_island`, and `secure_apron` (road surface over the verge between squares). The drop-arm is Wendwater's barrier. The kit is written to be the start of any later secure site (a base, the works' own gate), as the item asks.
+
+**Checks**
+
+- **`prison`** (`python tools/make_prison.py --check`) **got stricter.** New verdicts, each of which can fail:
+  - **No straight run at the gate longer than `RAM["most"]` (30 m).** From five points across the gate's mouth, rays are cast every 0.1 degree over 176 degrees, against every block, berm, the bollard line, the wire and the island. The wedge is the gate itself, so it does not count as a barrier. The longest free line is **29.8 m**.
+  - **The prison bus gets through.**
+    - The model is a 12 m bus, 2.55 m wide, with a 6 m wheelbase and overhangs of 2.6 m and 3.4 m.
+    - Its front axle follows the line through the forecourt, rounded to an 8 m radius at the corners. Its rear axle trails a wheelbase behind, so it cuts in on the bends as a real bus does.
+    - Every point round the body must stay 0.3 m clear of every barrier, up to the wedge.
+    - **The first, rougher model** (a fixed allowance for cutting in) **passed layouts that the trailing rear axle shows hitting a block's end.** Five layouts were tried before one passed both this verdict and the 30 m one, because the two pull against each other: a bus needs room to turn, and room gives straight lines.
+  - The gatehouse's sally port must open onto the forecourt.
+  - The prison has no slips of its own on `col_-5_1` (until now the check asked for two).
+  - `prison_road` is on the map, starts on a ramp end of the works' junction, and ends at the forecourt's south edge. Its own last stretch does not point at the gate for more than 30 m.
+  - No model's name is also a script's id in the scenes. **This is a real fault I made and found:** the block model was first called `block`, the same id as the block script in each scene. The forecourt's scene then broke without a word (it was read with the defaults, streets and all), and `jshape` failed on a lamp at its corner.
+  - Old verdicts that changed: "no gatehouse on the west edge (onto `col_-5_1`)" became the sally-port-on-the-forecourt verdict. "`col_-5_1` no longer runs past the gatehouse" and "`col_-5_1` has fewer than 2 slips" were replaced by the road verdicts.
+  - **Result:** `PRISON: PASS (20 squares, middle -7800, 162, 7 towers, motorway at z 500; longest straight at the gate 29.8 m, the bus through)`.
+  - **Shown failing:**
+    - **On today's map, before the change:** "a straight run of 33.3 m points at the gate" (against that try's forecourt), "the way `east_west_to_col_-5_1_1` crosses the prison", "the prison still has its own motorway slips (4 on `col_-5_1`)", "no `prison_road` on the map".
+    - **`--break=serpentine`** (the apron's wall left out): "a straight run of 75.8 m points at the gate".
+    - **`--break=bus`** (a wall laid across the way in): "the prison bus's line passes 0.0 m from a barrier at (19.4, 25.4)".
+    - Both breaks are added to the check's line in `tools/sweep.json`.
+- **`mrmc`** PASS. **Load check:** 389 `DUMP` lines, no `ERROR` (once the new models were imported). The first run, before the import, printed "No loader found" for the five glb files. **`blockscene`** PASS.
+- **`jshape`**: FAIL, with only what was there before this change: the three motorway-ramp outline faults (junctions 77, 121 and 144) and the overlapping pair 368/369 (item 341's note). The slot fault at `[-80, 3]` was the broken scene above, and it went once that was mended.
+- **`ways_region`**: "the pieces" went red on this change, twice. First it was 0.0504 off at the road's last bend into the forecourt, so I eased that bend. Then it was 0.0200 off at the bend past the works' corner, so I set 15 m places. Rerun: "the pieces" ok (at most 0.0142 off, the worst now the circle's, not this road). "built" is red as before (the ring's deck 0.035 m off at (-1695.7, 932.1), Windows 184's).
+- **`kerbs`** and **`squarejoins`**: red, at places this change does not touch. `kerbs`: square (72, 51), by the quarry. `squarejoins`: a 0.18 m step inside the works, between `mrmc_h2` and `mrmc_i2` at (-6650, 145); no works scene changed in this item. I did not run either at the build before mine, so "not mine" rests on where they are, not on a comparison.
+
+**Pictures** (windowed, Direct3D 12, the game alone, on the region map, `tools/prison_gate_views.json`), in `docs/pictures/windows197/`:
+
+- `g01_forecourt_from_the_air` and `g07_the_forecourt_from_over_the_road`: the serpentine, the berms, the apron with its baffle and island, the bollards, and the gatehouse turned to the forecourt.
+- `g02_driver_at_the_gate` and `g06_the_gate_at_night`: from a driver's height in the apron, with the wedge, the arm and the bollards.
+- `g03_driver_entering_the_forecourt`: at the road's end. `g04_the_road_off_the_works_junction`: the road leaving the junction's north end and running west past the works. `g05_the_berm_beside_the_road`.
+
+Judged here:
+
+- The gate reads as a hardened entrance at once: wedge, arm, bollards, and the wire on both sides.
+- From the air the serpentine reads too. The blocks are pale against the dark surface, and the berms are dark green.
+- **Short of the brief:**
+  - **The verge strip at the gate stays grass.** The 7 m strip between the forecourt's lot and the wire is drawn as grass, so the last metres before the wedge look like a lawn. The asphalt tiles (`secure_apron`) show where the road comes in, but not at the gate, even with their top 12 cm up. I have not found why.
+  - **The berm along the south wire does not show** in `g05`. It may be the same cause, since both stand in the strip between squares.
+  - **The wedge is drawn raised and is solid**, so nothing drives into the prison now. Before, anyone could, through gates drawn open. Lowering it for the bus and the police is a moving barrier for the systems (the Mac). It is under "Back to Claudia".
+
+**Not done, or not verified**
+
+- **The traffic does not use the road yet in any test I ran.** It is a country way, so the traffic may drive it. A country road ending in a dead end is allowed (34 other ways end with no junction), but I did not watch a car turn in the forecourt.
+- **Driving it by hand: not done.** No car was driven through the serpentine. "A car going fast meets the blocks" rests on the ray verdict alone.
+- **A guest's view: not run.**
+- **No test drives the bus:** `RAM["path"]` is a line I drew, and the trailing-axle model is a model, not the game's car physics.
+- `kerbs` and `squarejoins` are red at the places named above. The sweep reruns the rest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

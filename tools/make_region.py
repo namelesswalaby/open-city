@@ -397,6 +397,7 @@ MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
 OWN_JUNCTIONS = {("col_-4_2", "east_west")}   # one more diamond (the way over, the way under): the robot works' own slips (item 320, tools/make_mrmc.py)
+NO_JUNCTIONS = {("col_-5_1", "east_west")}    # a diamond line's crossing left with none: the prison is reached from the robot works' junction instead (item 350, tools/make_prison.py ROAD)
 CIRCLE_PARKING = 2.4        # metres of parking bays each side of the circle's two lanes, park side and shop side (item 285; core/ways.gd "parking")
 PLAT_DIAGONAL = 5           # corners an avenue runs through after leaving the circle
 GREENS = {"V": "base:avenue_square", "W": "base:circle_green", "N": "base:circle_monument"}     # block scenes by tools/make_green_blocks.py
@@ -1915,9 +1916,27 @@ def build():
         elif upper is highway:
             interchange(upper, su, lower, sl, 240.0, 300.0, 16, True)
 
+        elif (upper["name"], lower["name"]) in NO_JUNCTIONS:
+            said.append("%s passes over %s with no junction (NO_JUNCTIONS)" % (upper["name"], lower["name"]))
         elif abs(upper.get("line", 0)) in DIAMONDS or (upper["name"], lower["name"]) in OWN_JUNCTIONS:
             if interchange(upper, su, lower, sl, 240.0, 350.0, 16, False):
                 said.append("%s joins %s" % (upper["name"], lower["name"]))
+
+    # The prison's road (item 350; walaby, 2026-12-09: "the prison doesn't need its own highway ramp, it
+    # can use an access road from the robot factories exit"): from the robot works' junction, where its
+    # north-west ramp leaves col_-4_2, west between the works' south fence and the motorway to the
+    # prison's forecourt, where it ends. tools/make_prison.py holds its line (ROAD) and checks it.
+    if make_prison.ROAD:
+        col = [w for w in ways if w["name"] == make_prison.ROAD["from"]][0]
+        start = min(col["hard"].values(), key=lambda q: dist(q, tuple(make_prison.ROAD["run"][0])))
+        assert dist(start, tuple(make_prison.ROAD["run"][0])) < 1.0, ("the prison's road no longer starts on a place of", make_prison.ROAD["from"], start)
+        pts = through([start] + [tuple(q) for q in make_prison.ROAD["run"][1:]], 10.0)
+        c = Curve(pts)
+        w = way(make_prison.ROAD["name"], c, {"kind": "country", "lanes": 2, "speed": make_prison.ROAD["speed"], "rank": 1}, 4)
+        w["most"] = make_prison.ROAD["most"]     # places close enough that it keeps clear of the works' corner and bends into the forecourt
+        station(w, 0.0, start)
+        station(w, c.length, pts[-1])
+        said.append("%s leaves %s at (%.0f, %.0f) for the prison's forecourt" % (w["name"], col["name"], start[0], start[1]))
 
     # Two slips between the plat's east edge and the north-south motorway's southbound side
     # (Windows 15, part 6): off it into the city from the north, out of the city onto it going
