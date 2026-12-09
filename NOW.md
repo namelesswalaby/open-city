@@ -439,6 +439,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 17:22 · the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 384. [bea] (serves M1.7) **Steps 1 and 2 of Windows 207, Part 4, only: the gate, then corner radii a section a
 
+- 2026-12-09 17:29 · Bea (builder: opus, medium) on the Mac · done · $1.1706214 at list price · finished, took out its claim and item · 379. [bea] **The sweep: `blockscene` went red** at Windows 210 (38fc5a3; it last passed at 36d993f, so the cau · its note: Gate guards that fall back to the block's middle (police_yard did; worth a check on the others), and the guard falling through the station floor, are still open (Iteration 542).
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
