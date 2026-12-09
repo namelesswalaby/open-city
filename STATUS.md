@@ -1,4 +1,4 @@
-Written 2026-12-08 21:02 by `tools/manage.py` from `origin/main` (1287174), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-08 21:03 by `tools/manage.py` from `origin/main` (1fe2e32), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -27,18 +27,18 @@ Written 2026-12-08 21:02 by `tools/manage.py` from `origin/main` (1287174), the 
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · the home by the start, a six-bedroom house with a garage · since 20:36
-- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 140 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 09:03 **(no heartbeat for 141 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `crowd_fight` went red at Windows 175 (40600cb; ...
 - **Mac 2**: busy · in hand: Tonight's play left no lag rows: find why, and do not count ...
-- **Mac 3**: **idle 621 min** · idle since 10:40 (its last session ended)
-- **Mac 4**: **idle 651 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 657 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 747 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 622 min** · idle since 10:40 (its last session ended)
+- **Mac 4**: **idle 652 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 658 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 748 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: the home by the start, a six-bedroom house with a garage
-- **PC 2**: can't tell · its heartbeat is 140 min old
+- **PC 2**: can't tell · its heartbeat is 141 min old
 
 **Next for the Mac:** [bea] (alongside) Tonight's play left no lag rows: find why, and do not count a  · [bea] The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed  · [vera] Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the  · [bea] On the train: a cinematic camera, and the station announcements spoken in 
 
@@ -218,20 +218,20 @@ Written 2026-12-08 21:02 by `tools/manage.py` from `origin/main` (1287174), the 
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-08 21:00", "rate": 0.0583, "share": 13.11, "source": "measured from 262 readings", "spent": 18.0, "usd_today": 276.09, "week": 43.0}, "day": "2026-12-08", "fable": {"days": 4.96, "last_reading": "2026-12-08 04:32", "rate": 0.183, "share": 17.75, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 14.56, "week": 4.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:01)
+## Process (today since 00:00, measured to the newest commit, 21:02)
 
-- **Mac**: 428 min idle with an item it may take in the queue, of 1262 min watched (longest 197 min, from 04:33)
-- **Mac 2**: 101 min idle with an item it may take in the queue, of 1262 min watched (longest 52 min, from 06:59)
-- **Mac 3**: 124 min idle with an item it may take in the queue, of 1262 min watched (longest 120 min, from 05:52)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 1262 min watched (longest 7 min, from 07:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 1262 min watched (longest 1 min, from 00:00)
-- **Mac 6**: 196 min idle with an item it may take in the queue, of 1262 min watched (longest 119 min, from 05:52)
+- **Mac**: 428 min idle with an item it may take in the queue, of 1263 min watched (longest 197 min, from 04:33)
+- **Mac 2**: 101 min idle with an item it may take in the queue, of 1263 min watched (longest 52 min, from 06:59)
+- **Mac 3**: 124 min idle with an item it may take in the queue, of 1263 min watched (longest 120 min, from 05:52)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 1263 min watched (longest 7 min, from 07:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 1263 min watched (longest 1 min, from 00:00)
+- **Mac 6**: 196 min idle with an item it may take in the queue, of 1263 min watched (longest 119 min, from 05:52)
 
 Items unclaimed over 10 minutes after they were queued: 202 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (24; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1265 min unclaimed, **1262 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1265 min unclaimed, **1262 min of them next for a free slot**
-- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 991 min unclaimed, **197 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:55, still waiting, 1266 min unclaimed, **1263 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 23:55, still waiting, 1266 min unclaimed, **1263 min of them next for a free slot**
+- Mac 247. The sweep: `town_day` went red (slot 1): queued 04:29, still waiting, 992 min unclaimed, **197 min of them next for a free slot**
 - Mac 260. People walking to the bus's door are flung, then the held mend for the (slot 6): queued 05:51, taken 08:34, 163 min unclaimed, **119 min of them next for a free slot**
 - Mac 261. Checks whose guest prints no summary are red in the sweep (slot 3): queued 05:51, taken 08:33, 161 min unclaimed, **119 min of them next for a free slot**
 - PC 14. Study: read what the recordings give (slot 1): queued 02:02, taken 07:58, 356 min unclaimed, **104 min of them next for a free slot**
