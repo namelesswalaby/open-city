@@ -39,6 +39,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 317: An officer keeps following on foot inside a train car after the wanted level is gone (walaby, 2026-1 ... · the files its item names · since 2026-12-08 19:48
+- Mac · item 315: Check Iteration 491 (2026-12-08 19: 51): pop-in from the helicopter measured by kind; squares at the ... · the files its item names · since 2026-12-08 19:53
 
 
 ## Queue for the Mac (Claudia), in order
