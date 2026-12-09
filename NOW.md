@@ -480,6 +480,7 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 15:24 · Bea (builder: opus, medium) on the PC · done · $0.4174914 at list price · 368. [bea] **Measure a release build against the debug copy players run** (Claudia, 13:25: walaby's window tit
 
+- 2026-12-09 15:26 · Bea (builder: opus, medium) on the PC 2 · done · $3.9832892000000006 at list price · 377. [bea] (alongside) **Steve's Food n Stuff, a small grocery chain: three shops, in the country towns, never
 
 ## Back to Claude
 
