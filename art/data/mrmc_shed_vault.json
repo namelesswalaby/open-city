@@ -1,0 +1,87 @@
+{
+  "model": "mrmc_shed_vault",
+  "file": "mods/base/models/mrmc_shed_vault.glb",
+  "bytes": 134356,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.05,
+  "triangles": 2364,
+  "size_m": [
+    90.18,
+    71.025,
+    15.3
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's vaulted shed: 90 x 70 m, 9 m to the eaves, three barrel vaults front to back with rooflights, a strip of glass, two roller doors. Zero at the middle of its front face; the shed to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_shed_vault",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2208,
+      "roles": [
+        "panel",
+        "panel_rib",
+        "roof",
+        "glass",
+        "band",
+        "stripe",
+        "door",
+        "frame",
+        "steel_dark",
+        "yellow",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "panel"
+      ]
+    }
+  ]
+}

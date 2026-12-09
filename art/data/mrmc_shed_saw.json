@@ -1,0 +1,92 @@
+{
+  "model": "mrmc_shed_saw",
+  "file": "mods/base/models/mrmc_shed_saw.glb",
+  "bytes": 163008,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.27,
+  "triangles": 2800,
+  "size_m": [
+    90.2,
+    74.325,
+    13.594
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's sawtooth shed: 90 x 70 m, 10 m to the eaves, seven teeth glazed to the north, grey cladding, the amber stripe, two roller doors in front, four loading docks at the back. Zero at the middle of its front face; the shed to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_shed_saw",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2728,
+      "roles": [
+        "panel",
+        "panel_rib",
+        "roof",
+        "glass",
+        "band",
+        "stripe",
+        "door",
+        "frame",
+        "steel_dark",
+        "yellow",
+        "steel",
+        "concrete",
+        "black",
+        "rubber",
+        "red",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "panel"
+      ]
+    }
+  ]
+}

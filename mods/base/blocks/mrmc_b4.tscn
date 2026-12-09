@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mrmc_fence.glb" id="fence"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mrmc_robot.glb" id="robot"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mrmc_track.glb" id="track"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mrmc_van.glb" id="van"]
+
+[node name="mrmc_b4" type="Node3D"]
+script = ExtResource("block")
+title = "MRMC: test track"
+ground_color = Color(0.37, 0.47, 0.27, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "The Megacorp Robot Manufacturing Center (MRMC), [-73, 3]: test track (the PC's item 320). Written by tools/make_mrmc.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Track1" parent="Buildings" instance=ExtResource("track")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, 0.0)
+metadata/pad = false
+
+[node name="Van1" parent="Buildings" instance=ExtResource("van")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.0, 0.0, 26.0)
+metadata/pad = "works"
+metadata/height = 2.8
+
+[node name="Robot1" parent="Buildings" instance=ExtResource("robot")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 6.0, 0.0, 26.0)
+metadata/pad = false
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Robot1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 1.0
+by_world = true
+
+[node name="Van2" parent="Buildings" instance=ExtResource("van")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 14.0, 0.0, -26.0)
+metadata/pad = "works"
+metadata/height = 2.8
+
+[node name="Robot2" parent="Buildings" instance=ExtResource("robot")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -8.0, 0.0, -26.0)
+metadata/pad = false
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Robot2"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 1.0
+by_world = true
+
+[node name="Van3" parent="Buildings" instance=ExtResource("van")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 40.0, 0.0, 0.0)
+metadata/pad = "works"
+metadata/height = 2.8
+
+[node name="Robot3" parent="Buildings" instance=ExtResource("robot")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -40.0, 0.0, 0.0)
+metadata/pad = false
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Robot3"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 1.0
+by_world = true
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0.0, -40.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0.0, 0.0, 40.0)
+script = ExtResource("lamp")
+
+[node name="Fence" type="Node3D" parent="."]
+
+[node name="Fence1" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -45.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence2" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -35.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence3" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -25.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence4" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -15.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence5" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -5.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence6" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 5.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence7" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 15.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence8" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 25.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence9" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 35.0, 0.0, 45.0)
+metadata/pad = false
+
+[node name="Fence10" parent="Fence" instance=ExtResource("fence")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 45.0, 0.0, 45.0)
+metadata/pad = false

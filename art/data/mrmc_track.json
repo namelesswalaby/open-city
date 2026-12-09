@@ -1,0 +1,65 @@
+{
+  "model": "mrmc_track",
+  "file": "mods/base/models/mrmc_track.glb",
+  "bytes": 73464,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 1284,
+  "size_m": [
+    88.559,
+    60.6,
+    0.08
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's test track: a loop of tarmac 8 m wide round an 88 x 60 m oval, white edges, amber and white kerbs on the bends, a start line. Drawn only. Zero at its middle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_track",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1284,
+      "roles": [
+        "tarmac",
+        "kerb_white",
+        "stripe",
+        "line",
+        "black"
+      ]
+    }
+  ]
+}

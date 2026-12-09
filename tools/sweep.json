@@ -338,6 +338,7 @@
     {"name": "launcher_zip", "cmd": ["python3", "tools/launcher_zip.py", "--check"], "pass": "^LAUNCHERZIP: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},
     {"name": "layout", "cmd": ["python3", "tools/make_layout.py", "--check"], "pass": "^LAYOUT: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},
     {"name": "pharmaworks", "cmd": ["python3", "tools/make_pharma_works.py", "--check"], "pass": "^PHARMAWORKS: PASS", "secs": 60, "lane": "PC", "break": ["--break=gate", "--break=road", "--break=cell"]},
+    {"name": "mrmc", "cmd": ["python3", "tools/make_mrmc.py", "--check"], "pass": "^MRMC: PASS", "secs": 60, "lane": "PC", "break": ["--break=gate", "--break=road", "--break=cell", "--break=junction", "--break=fence"]},
     {"name": "contributing", "cmd": ["python3", "tools/check_contributing.py"], "pass": "^CONTRIBUTING: PASS", "secs": 60, "break": ["--break=R1", "--break=R2", "--break=R3", "--break=R4", "--break=R5", "--break=R6", "--break=R7", "--break=R8", "--break=R9"]},
     {"name": "growth", "cmd": ["python3", "tools/check_ways.py", "--growth"], "pass": "^GROWTH: PASS", "secs": 60, "lane": "PC", "break": ["--break=G1", "--break=G2", "--break=G3", "--break=G5", "--break=G6"]},
     {"name": "metro_car", "cmd": ["python3", "tools/check_metro_car.py"], "pass": "^METROCAR: PASS", "secs": 60, "lane": "PC", "break": ["--break=leaf", "--break=floor"]},

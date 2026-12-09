@@ -1,0 +1,89 @@
+{
+  "model": "mrmc_assembly",
+  "file": "mods/base/models/mrmc_assembly.glb",
+  "bytes": 180664,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.06,
+  "triangles": 3108,
+  "size_m": [
+    90.6,
+    71.1,
+    12.65
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's assembly hall, the factory floor: hollow, 90 x 70 m, 12 m high, an open roller door and a staff door in front, a doorway at each end; two conveyor lines with robot arms and half-built robots, walkways, lamps under the roof. Zero at the middle of its front face; the hall to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_assembly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2748,
+      "roles": [
+        "floor",
+        "walkway",
+        "yellow",
+        "panel",
+        "band",
+        "stripe",
+        "glass",
+        "roof",
+        "white",
+        "steel_dark",
+        "rubber",
+        "steel",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 360,
+      "roles": [
+        "floor"
+      ]
+    }
+  ]
+}

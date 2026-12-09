@@ -1,0 +1,83 @@
+{
+  "model": "mrmc_lorry",
+  "file": "mods/base/models/mrmc_lorry.glb",
+  "bytes": 49740,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.04,
+  "triangles": 816,
+  "size_m": [
+    2.745,
+    16.58,
+    4.0
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's lorry: a white cab and a navy box trailer with the amber stripe and the mark, 16.5 m. Zero on the ground at its middle, its front to the south. Solid as one box. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_lorry",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 804,
+      "roles": [
+        "steel_dark",
+        "rubber",
+        "white",
+        "glass",
+        "band",
+        "stripe",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel_dark"
+      ]
+    }
+  ]
+}

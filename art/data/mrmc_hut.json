@@ -1,0 +1,81 @@
+{
+  "model": "mrmc_hut",
+  "file": "mods/base/models/mrmc_hut.glb",
+  "bytes": 12636,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.03,
+  "triangles": 144,
+  "size_m": [
+    5.05,
+    3.8,
+    3.25
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's guard hut: 4.2 x 3 m, glass all round over a grey dado, a flat navy roof with the amber stripe, a camera. Zero at the middle of its front face. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_hut",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "concrete",
+        "panel",
+        "glass",
+        "frame",
+        "band",
+        "stripe",
+        "steel_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

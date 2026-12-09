@@ -1,0 +1,76 @@
+{
+  "model": "mrmc_fence",
+  "file": "mods/base/models/mrmc_fence.glb",
+  "bytes": 31584,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.04,
+  "triangles": 540,
+  "size_m": [
+    10.14,
+    0.277,
+    3.159
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's fence: 10 m of steel palisade, 3 m high, bars you see through, its top bent out. Zero at its middle on the ground, along x. Solid as one panel. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_fence",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "steel_dark",
+        "frame"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel_dark"
+      ]
+    }
+  ]
+}

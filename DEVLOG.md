@@ -58599,6 +58599,85 @@ and downed is a state of its own. Nothing of theirs is in it; the numbers are ou
   a downed person carried into a car and mended at a hospital; a medic; the kneel, the crawl and a
   groan (the PC and the sounds); a downed player kept from driving.
 
+## Windows 186 (2026-12-09 00:35): the MRMC, Megacorp's robot works west of the ring, with its own junction off the motorway (item 320)
+
+*Written by Claude, on the PC.*
+
+Item 320 (walaby, 2026-12-08, with a drawing of the new map: "I was thinking of a way to get robots in the game, so we can have autonomous buses and trains if not taxis. I also had a thought about android law enforcement. so here on the map I've circled a location for the Megacorp Robot Manufacturing Center, or MRMC"; and: "que it however you think is best")
+
+**What changed**
+
+- **Where it is** (`tools/make_mrmc.py`, new). The site is 1 km by 400 m, x -7450 to -6450 and z -50 to 350, its middle at (-6950, 150). That is on the north side of the east-west motorway, 190 m from the midpoint between the ring (x -3520) and the map's west edge (x -10000), 6.7 km south of Tolvermill, and north-west of the airport. The motorway's middle line passes 120 m south of its south fence (at z 467).
+  - The roads were nearly there. The country road `row_0_1` runs along the north edge, where the lorry gate opens. The country road `col_-4_2` runs along the east edge, where the main gate opens. `col_-4_2` already crossed the motorway on a bridge, with no junction.
+  - **Its own slip roads.** `tools/make_region.py` has a new `OWN_JUNCTIONS` beside `DIAMONDS`: `col_-4_2` over `east_west` gets the same diamond as the country lines 3 and 5. That makes four one-way ramps, `col_-4_2_to_east_west_1`/`_2` and `east_west_to_col_-4_2_1`/`_2`. Its north-west ramp runs through the two squares south of the main gate, which the plan leaves out (`.`).
+  - The prison (item 331) has room west of it, by `col_-5_1`'s junction at x -8050.
+- **The works** (`art/mrmc.py`, new: 12 Blender models, 17,952 triangles; 38 block scenes `mods/base/blocks/mrmc_a1` to `mrmc_j4`). It is grounded, not sleek: grey profiled cladding, Megacorp's navy band, the works' own safety-amber stripe, and the mark.
+  - **Six sawtooth sheds**, each 90 x 70 m with 10 m to the eaves. The roofs have seven teeth glazed to the north. Each shed has two roller doors in front and **four loading docks** at the back, with black shelters, raised aprons and bumpers. The docks face the lorry yards on `row_0_1`, where navy box lorries with the mark stand.
+  - **Four vaulted sheds**: three barrel vaults each, running front to back, with rooflights on their crowns.
+  - **The factory floor** (`mrmc_assembly`, two squares). These are hollow halls, 90 x 70 m and 12 m high, that you walk into through an open roller door, a staff door or a doorway at each end. Inside are a painted floor with green walkways, **two conveyor lines** 70 m long with amber robot arms beside them and half-built robots on the belts, lamps under the roof, a glazed foreman's office, and four lamps that light the floor. The Mac's item 321 has room here.
+  - **The office block**: eleven floors and a plant crown, 46 m tall, with ribbons of glass between concrete fins. Its front faces the gate road, with the mark and MEGACORP high on it, and the mark again on the side facing the motorway. You can see it from the motorway (`m03`).
+  - **The showroom**: a glass pavilion 36 x 18 m that you walk into. Three chunky robots stand on its plinths, and a driverless van is parked outside.
+  - **Two test tracks**: loops of tarmac round an 88 x 60 m oval, with amber and white kerbs on the bends and a start line. Each has three robots and three driverless vans on it.
+  - **The robots** (`mrmc_robot`) are 2.3 m tall and boxy, with a tracked base, a grey torso with the amber stripe, a visor and claw arms. **The driverless van** (`mrmc_van`) is a white box with no driver's door, a lidar puck on the roof, the navy band and the mark. All of them stand still: the Mac's item 321 makes robots move.
+  - **The main gate**: a guard hut with a camera, a barrier on the way in, and a navy monolith with the mark, MRMC and MEGACORP ROBOTICS. **The lorry gate** on `row_0_1` has a hut and a barrier. Behind them are staff car parks and lawns.
+  - **A palisade round all of it**: 3 m steel bars that you can see through, the top bent out, solid. It stands 5 m in from the edges and follows the plan's shape round the two left-out squares, with a gap at each gate.
+  - **Lit at night**: lamp posts (`core/blocks/lamp.gd`) in the yards, car parks, gate, tracks and lanes, and `night_glass` on every building. The office windows, the shed's north lights, the factory floor, the showroom, the huts and the robots' visors all light up (`m08`, `m09`).
+  - The plan is ten letters by four rows (`PLAN`), and what stands on each kind of square is `STANDS`, so a modder changes the layout there.
+  - The barrier, car parks and lorry yard reuse Wendwater's models (`pharma_barrier`, `pharma_car_park`, `pharma_yard`), which carry no brand.
+- **On the map** (`tools/make_region.py`): the works' cells, its squares added to the list the Ditch Line keeps clear of, and "Megacorp robot works (MRMC)" as a place on the big map. `region.json` is rewritten: the four ramps, the cells and `map_view` changed.
+- **The company** (`mods/base/brands/megacorp.json`, one new `companies` entry): `mrmc`, the Megacorp Robot Manufacturing Center, since 2019. Its sign is MRMC over MEGACORP ROBOTICS, with the amber stripe `#e8a317`, white letters, grey cladding and a darker roof. Its `story` is that Megacorp bought a failing maker of warehouse robots in 2016 and built the works in 2019. Its `blocks` is empty until it has jobs (item 321), and `_blocks` names the gate, office, showroom, lorry gate and factory-floor squares.
+
+**Checks**
+
+- **`mrmc`, new** (`python tools/make_mrmc.py --check`, in `tools/sweep.json`, PC lane). It fails if:
+  - the plan has no main gate on its east edge, no lorry gate on its north edge, or too few sheds, halls, tracks, yards or car parks, or lacks an office or showroom;
+  - the site's middle is more than 650 m from the circled place (-6760, 150);
+  - a model is not built;
+  - the fence on any outer side of any square has a hole other than its gate;
+  - a square on the map does not hold its scene;
+  - any way crosses a square of the works (sampled every 10 m);
+  - `row_0_1` or `col_-4_2` no longer passes its gates;
+  - the junction does not have exactly 4 slip roads;
+  - the south fence is less than 60 m from the motorway's middle;
+  - the brand has no `mrmc` entry.
+  - Result: `MRMC: PASS (38 squares, middle -6950, 150, motorway at z 467)`.
+  - **Shown to fail, each break once:**
+    - `--break=gate`: "no main gate on the east edge", "col_-4_2 no longer runs past the main gate".
+    - `--break=road`: "the way broken crosses the works at (-6920, -40)".
+    - `--break=cell`: "[-74, 0] holds None on the map".
+    - `--break=junction`: "the works' junction with the motorway has 0 slip roads, not 4".
+    - `--break=fence`: "mrmc_a1: the fence on its n side has a hole".
+    - The first `--break=road` passed, because the made way ran exactly along a square's edge. I moved it 30 m in.
+- **Load check:** `load` PASS (389 `DUMP` lines, no `ERROR`). The first run failed on the new `.glb` files before Godot had imported them, until `--headless --import` ran.
+- `blockscene` PASS. `megacorp_jobs_region` PASS (5 verdicts). `tighten` PASS (191 s). `check_block_dress` PASS, `pharmaworks` PASS and `layout` PASS, all run as `python` (check.py's `python3` is not found on this PC).
+- **`ways_region` is red, and it was red before this change.** `WAYS built: FAILED` comes from `deck_off < 0.02`: a deck is 0.035 m off its height. I ran it again with `region.json` put back to the commit before this one, and it failed the same way: 371 decks, "at most 0.035 m from their height". So it is not from the new junction, which adds no deck. Every other verdict is ok, including the crossings, one way, and the land under the ways. The first run had a 19.4 s stall because the picture run shared the machine. The baseline ran alone.
+
+**Pictures** (windowed, the game alone, on the region map, `tools/mrmc_views.json`), in `docs/pictures/windows186/`:
+
+- `m01_works_from_above`: the works from the south-east, with the motorway, the new diamond and the bridge.
+- `m02_main_gate`: from `col_-4_2`, with the palisade, the hut, the sign and the office.
+- `m03_from_the_motorway`: the office block and the sheds from the eastbound carriageway.
+- `m04_test_track`: the two tracks with their robots and vans, the motorway beyond.
+- `m05_factory_floor`: inside the assembly hall, with the conveyor lines and arms.
+- `m06_loading_bays`: the yard, the docks and the lorries.
+- `m08_gate_at_night` and `m09_works_at_night`: at 22:00.
+
+Judged here: it reads as a big, plain works from the motorway and the road, the office with the mark is the landmark, and the factory floor is a real room. **Short of the brief:**
+
+- The sawtooth roofs read as nearly flat from a low eye. The teeth are 3.5 m on 10 m, and only their north glass shows as dark lines.
+- By day, `night_glass`'s panes glow a little brown, because `oc_night` is `1 - light`, not 0 at 11:00. A full share (the showroom, 1.0) makes the pavilion look tan by day.
+- Nothing moves yet.
+
+**Not done, or not verified**
+
+- **Robots and vans going round, people at work, the gates' barriers lifting**: the Mac's item 321. The factory floor's lines, the tracks and the plinths are where they go.
+- I did not measure frames at the works. The whole site is 60 placed models and 271 fence pieces. The heaviest square to put back from its baked file, `mrmc_a4`, took 0.87 ms in one frame.
+- I did not drive the slips by hand, and did not run `waytraffic` or the traffic checks over the new ramps.
+- A guest's view was not run. These are block scenes, which a guest builds from the same files.
+- `kerbs` was not run against the new cells. The sweep runs the rest.
+
+**Backlog:** item 320 done. The Mac's item 321 can place its robots: the squares are named in the brand's `_blocks`. Item 331, the prison, has the ground west of the works, by `col_-5_1`'s junction. `ways_region`'s deck 0.035 m off was red before this change and is reported under "Back to Claudia".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

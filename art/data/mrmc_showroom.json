@@ -1,0 +1,82 @@
+{
+  "model": "mrmc_showroom",
+  "file": "mods/base/models/mrmc_showroom.glb",
+  "bytes": 70460,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.04,
+  "triangles": 1284,
+  "size_m": [
+    39.0,
+    21.0,
+    7.6
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's showroom: a glass pavilion 36 x 18 m, 7 m high, doors in front, a stone floor and three plinths. Zero at the middle of its front face; the pavilion behind. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_showroom",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1008,
+      "roles": [
+        "stone",
+        "glass",
+        "frame",
+        "white",
+        "stripe",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 276,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

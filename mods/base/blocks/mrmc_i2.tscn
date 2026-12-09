@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_car_park.glb" id="car_park"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mrmc_office.glb" id="office"]
+
+[node name="mrmc_i2" type="Node3D"]
+script = ExtResource("block")
+title = "MRMC: office block"
+ground_color = Color(0.50, 0.51, 0.50, 1)
+level = true
+more = {"pavement_ring": false, "roads": false}
+metadata/_about = "The Megacorp Robot Manufacturing Center (MRMC), [-66, 1]: office block (the PC's item 320). Written by tools/make_mrmc.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Office1" parent="Buildings" instance=ExtResource("office")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 15.0, 0.0, -4.0)
+metadata/pad = "works"
+metadata/height = 47.0
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Office1"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.55
+by_world = true
+
+[node name="CarPark1" parent="Buildings" instance=ExtResource("car_park")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -30.0, 0.0, 0.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 30.0, 0.0, 25.0)
+script = ExtResource("lamp")

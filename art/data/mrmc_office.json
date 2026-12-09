@@ -1,0 +1,84 @@
+{
+  "model": "mrmc_office",
+  "file": "mods/base/models/mrmc_office.glb",
+  "bytes": 111084,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.05,
+  "triangles": 1920,
+  "size_m": [
+    34.6,
+    28.55,
+    47.8
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's office block: 34 x 22 m, eleven floors and a plant crown (46 m), ribbons of glass between concrete fins, the mark and MEGACORP high on its front, the mark on its west side, a glazed entrance under a canopy. Zero at the middle of its front face; the block behind it. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1908,
+      "roles": [
+        "concrete",
+        "glass",
+        "steel_dark",
+        "stripe",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter",
+        "word",
+        "band",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

@@ -86,6 +86,7 @@ OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 import sys
 sys.path.insert(0, HERE)
 import make_pharma_works  # noqa: E402  (Wendwater's works north of the city, the PC's item 287: its squares and scenes)
+import make_mrmc  # noqa: E402  (Megacorp's robot works west of the ring, the PC's item 320: its squares and scenes)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -390,6 +391,7 @@ RING_RAMP_RIVER = 120.0     # a ring junction's ramps may come this near a river
 MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
+OWN_JUNCTIONS = {("col_-4_2", "east_west")}   # one more diamond (the way over, the way under): the robot works' own slips (item 320, tools/make_mrmc.py)
 CIRCLE_PARKING = 2.4        # metres of parking bays each side of the circle's two lanes, park side and shop side (item 285; core/ways.gd "parking")
 PLAT_DIAGONAL = 5           # corners an avenue runs through after leaving the circle
 GREENS = {"V": "base:avenue_square", "W": "base:circle_green", "N": "base:circle_monument"}     # block scenes by tools/make_green_blocks.py
@@ -1820,7 +1822,7 @@ def build():
         elif upper is highway:
             interchange(upper, su, lower, sl, 240.0, 300.0, 16, True)
 
-        elif abs(upper.get("line", 0)) in DIAMONDS:
+        elif abs(upper.get("line", 0)) in DIAMONDS or (upper["name"], lower["name"]) in OWN_JUNCTIONS:
             if interchange(upper, su, lower, sl, 240.0, 350.0, 16, False):
                 said.append("%s joins %s" % (upper["name"], lower["name"]))
 
@@ -2345,6 +2347,7 @@ def build():
     squares =[(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
     squares += [tuple(c["at"]) for c in HAND_CELLS]
     squares += [tuple(c["at"]) for c in make_pharma_works.cells()]
+    squares += [tuple(c["at"]) for c in make_mrmc.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
@@ -2377,7 +2380,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "lines": [line, q_line],
-        "cells": HAND_CELLS + town_cells() + make_pharma_works.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole), "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
@@ -2396,7 +2399,7 @@ def map_places(pit, hole):
     return [{"name": "The mill", "at": [mill[0] * CELL, mill[1] * CELL], "kind": "mill"},
             {"name": "The old pit", "at": middle(pit), "kind": "pit"},
             {"name": "The Old Hole", "at": middle(hole), "kind": "pit"}] + ([{"name": "Wendwater works", "at": make_pharma_works.middle(), "kind": "works"}]
-                                                                       if make_pharma_works.cells() else [])
+                                                                       if make_pharma_works.cells() else [])         + ([{"name": "Megacorp robot works (MRMC)", "at": make_mrmc.middle(), "kind": "works"}] if make_mrmc.cells() else [])
 
 
 def old_pit(land, out_ways):

@@ -52,6 +52,24 @@
       "blocks": [],
       "story": "Megacorp bought a failing medicines maker in 1998 for its patents and, in 2004, opened Wendwater Laboratories' works on farmland north of the city, where the north motorway's junction meets the old country road to Tolvermill. Most of its first staff came from Tolvermill, which had little else by then.",
       "_blocks": "Empty until the works has jobs (the Mac's item 288, which lists its blocks here: tools/megacorp_jobs.gd's M3 wants a company whose block is on the map to employ people there). The works is the forty wendwater_* squares tools/make_pharma_works.py writes, on the region map: the gate is wendwater_e1, the lab block wendwater_d1, the lorry gate wendwater_i1."
+    },
+    {
+      "id": "mrmc",
+      "name": "Megacorp Robot Manufacturing Center",
+      "what": "the robot works (MRMC): robots, driverless vans and androids, built west of the ring on the north side of the east-west motorway, with a junction of its own (the PC's item 320). It is to run the driverless buses and trains (the Mac's item 321)",
+      "since": 2019,
+      "sign": "MRMC",
+      "under_sign": "MEGACORP ROBOTICS",
+      "colors": {
+        "stripe": "#e8a317",
+        "letters": "#ffffff",
+        "cladding": "#9ea4a6",
+        "roof": "#6f7579"
+      },
+      "_colors": "Under the M: the brand's navy disc, gold ring and white M on every sign, with the works' own safety amber stripe and white letters, its sheds in grey profiled cladding. Read by art/mrmc.py (python art/build.py mrmc).",
+      "blocks": [],
+      "story": "Megacorp bought a failing maker of warehouse robots in 2016 and, in 2019, built the MRMC on farmland between the east-west motorway and the old country road west of the ring, with a junction of its own off the motorway. Its sheds make the robots, its test track runs them round day and night, and its office block carries the mark where every driver on the motorway sees it.",
+      "_blocks": "Empty until the works has jobs (the Mac's item 321). The works is the mrmc_* squares tools/make_mrmc.py writes, on the region map: the main gate is mrmc_j2 (on col_-4_2), the office block mrmc_i2, the showroom mrmc_i3, the lorry gate mrmc_c1 (on row_0_1), the factory floor mrmc_e2, mrmc_f2, mrmc_e3 and mrmc_f3."
     }
   ],
   "house_style": {

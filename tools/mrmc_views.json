@@ -1,0 +1,12 @@
+[
+  {"name": "m01_works_from_above", "from": [-6150, 160, 650], "at": [-6950, 18, 150], "hour": 11.0, "settle": 10.0},
+  {"name": "m02_main_gate", "from": [-6444, 2.5, 20], "at": [-6480, 4, 115], "hour": 11.0, "settle": 6.0},
+  {"name": "m03_from_the_motorway", "from": [-6300, 6, 470], "at": [-6700, 14, 150], "hour": 11.0, "settle": 6.0},
+  {"name": "m04_test_track", "from": [-7250, 40, 190], "at": [-7250, 18, 300], "hour": 11.0, "settle": 6.0},
+  {"name": "m05_factory_floor", "from": [-7040, 2.2, 125], "at": [-6960, 2.0, 75], "hour": 11.0, "settle": 6.0},
+  {"name": "m06_loading_bays", "from": [-7340, 6, -35], "at": [-7270, 3, 45], "hour": 11.0, "settle": 6.0},
+  {"name": "m07_showroom", "from": [-6525, 2.0, 225], "at": [-6600, 2.0, 200], "hour": 11.0, "settle": 6.0},
+  {"name": "m08_gate_at_night", "from": [-6444, 2.5, 20], "at": [-6480, 4, 115], "hour": 22.0, "settle": 6.0},
+  {"name": "m09_works_at_night", "from": [-6150, 160, 650], "at": [-6950, 18, 150], "hour": 22.0, "settle": 8.0},
+  {"name": "m10_motorway_at_night", "from": [-6300, 6, 470], "at": [-6700, 14, 150], "hour": 22.0, "settle": 6.0}
+]

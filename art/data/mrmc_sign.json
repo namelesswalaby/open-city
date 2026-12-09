@@ -1,0 +1,81 @@
+{
+  "model": "mrmc_sign",
+  "file": "mods/base/models/mrmc_sign.glb",
+  "bytes": 147060,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.04,
+  "triangles": 2604,
+  "size_m": [
+    6.6,
+    1.2,
+    4.0
+  ],
+  "roles": [
+    "band",
+    "black",
+    "concrete",
+    "door",
+    "floor",
+    "frame",
+    "glass",
+    "kerb_white",
+    "line",
+    "mark_disc",
+    "mark_letter",
+    "mark_ring",
+    "panel",
+    "panel_rib",
+    "red",
+    "roof",
+    "rubber",
+    "steel",
+    "steel_dark",
+    "stone",
+    "stripe",
+    "tarmac",
+    "visor",
+    "walkway",
+    "white",
+    "word",
+    "yellow"
+  ],
+  "notes": "The MRMC's gate sign: a navy monolith 6 m wide, the mark, MRMC and MEGACORP ROBOTICS on both faces. Zero on the ground at its middle; its faces look north and south. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mrmc_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2580,
+      "roles": [
+        "concrete",
+        "band",
+        "stripe",
+        "mark_disc",
+        "mark_ring",
+        "mark_letter",
+        "word"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
