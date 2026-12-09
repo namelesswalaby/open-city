@@ -1489,17 +1489,21 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     except (OSError, ValueError):
         rl = ""
     L += [rl, ""] if rl else []
+    # item 322: what waits on her, aged to the newest commit (so the report does not change with the clock alone)
+    arch = archived_answers(inbox_text, now_text)
+    waits = claudia_waits(now_text, min(now, commits[-1][0]) if commits else now, arch)
+    WAITS_OUT[0] = waits
+    # item 383: the Rounds (put at the top below); an idle line nobody settled in ROUNDS_ESCALATE_H hours is said to walaby
+    rl = rounds_lines(now, now_text, idle, waits, sw, st.get("sweep_queued", {}))
+    walaby += ["- Settled by no one in %d h (the Rounds): %s" % (ROUNDS_ESCALATE_H, l[2:200]) for l, w in rl if w]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
     running_slots = [int(n[3:] or 1) for n, s in watchers() if n.startswith("mac") and s.startswith("running")]
     claudia = lint_lines(now_text, max(running_slots or [6]))
     claudia += ["- %s has sat idle %d min with its pool under %d lines and the seed not empty: the manager did not feed it (item 153)" % (w, m, SEED_LOW)
                 for w, m in unfed(idle, now_text, seed_text)]
     claudia += ["- The pool's seed (`%s`): %s" % (SEED_FILE, f) for f in seed_faults(seed_text or "")]
-    # item 322: what waits on her, aged to the newest commit (so the report does not change with the clock alone)
-    arch = archived_answers(inbox_text, now_text)
-    waits = claudia_waits(now_text, min(now, commits[-1][0]) if commits else now, arch)
-    WAITS_OUT[0] = waits
     claudia = waits_lines(waits) + claudia
+    L[2:2] = rounds_block(now, rl)     # under the "Written" line, which main() and html_page() read first
     L += ["## Needs Claudia", ""] + (claudia or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
     L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
@@ -1745,6 +1749,85 @@ def idle_lines(idle):
     for who, m, why in idle:
         L.append("- **%s**: %s · %s" % (who, "busy" if m == 0 else "can't tell" if m is None else "**idle %d min**" % m if m > SEED_IDLE else "idle %d min" % m, why))
     return L
+
+
+# ---------------------------------------------------------------- the Rounds (item 383, docs/org/plan.md section 5, step 2)
+# A block at the top of STATUS.md: eight lines at most, each what, since when, whose, the fallback and when it is
+# taken; "ROUNDS: all clear" and the time when there is none, so a dead script shows. From facts the report already
+# has: idle slots with an item they may take, what has waited on Claudia over WAIT_HOURS, checks gone red and not yet
+# queued. A slot that is off by design (no watcher running, or past the two standing slots with nothing marked for it,
+# CLAUDE.md) is not an idle line. OC_MANAGE_BREAK=rounds turns it off (its selftest fails).
+STANDING_SLOTS = 2      # a machine's standing slots (walaby, 2026-12-09); step 11 moves the number to tools/roles.json
+ROUNDS_MAX = 8
+ROUNDS_ESCALATE_H = 2   # an idle line nobody settles goes to "Needs walaby" after this many hours
+
+
+def slot_may_take(now_text, who):
+    """The queue (and pool) lines the slot `who` ('Mac', 'Mac 2', 'PC 2') would take, as its watcher reads them."""
+    mach = "PC" if who.startswith("PC") else "Mac"
+    n = int(who[len(mach):] or 1)
+    out = [l for l in section(now_text, "Queue for the " + mach).splitlines() if re.match(r"^\d+\. ", l) and n in queue_lint.takers(l)]
+    if n <= STANDING_SLOTS and on("pool"):     # a pool line is for any standing slot of its machine (item 91)
+        out += pool.pool_lines(now_text, mach.lower())
+    return out
+
+
+def rounds_lines(now, now_text, idle, waits, sw, queued=()):
+    """[(line, needs walaby?)] for the Rounds. idle: idle_now's list; waits: claudia_waits'; sw: the latest sweep."""
+    if not on("rounds"):
+        return []
+    out = []
+    for who, m, why in idle:
+        if m is None or m < SEED_IDLE:
+            continue
+        take = slot_may_take(now_text, who)
+        if not take:
+            continue        # idle with nothing it may take: the queue is empty, which is said elsewhere, not a fault
+        since = now - dt.timedelta(minutes=m)
+        when = since + dt.timedelta(hours=ROUNDS_ESCALATE_H)
+        whose = "Claude (the PC's lead)" if who.startswith("PC") else "Claudia"
+        out.append(("- **%s idle %d min with an item it may take** (%s) · since %s · %s's · fallback: said to walaby under Needs walaby · at %s" % (
+            who, m, plain(take[0], 60), since.strftime("%H:%M"), whose, when.strftime("%H:%M")), now >= when))
+    over = [w for w in waits if w[1] is not None and w[1] >= WAIT_HOURS]
+    if over:
+        at, h, t = over[0]
+        out.append(("- **%d wait%s on Claudia over %d h** (the oldest: %s) · since %s · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look" % (
+            len(over), "" if len(over) == 1 else "s", WAIT_HOURS, short(t, 70), at.strftime(NOW_FMT)), False))
+    if sw:
+        fresh = [n for n in sw.get("regressed", []) if n not in queued]
+        if fresh:
+            out.append(("- **%d check%s went red at the sweep** (%s) · since %s · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write" % (
+                len(fresh), "" if len(fresh) == 1 else "s", ", ".join(fresh[:4]), build_name(sw)), False))
+    return out
+
+
+def rounds_block(now, lines):
+    """STATUS.md's top block, ROUNDS_MAX lines at most."""
+    L = ["# The Rounds", ""]
+    if not lines:
+        return L + ["ROUNDS: all clear at %s" % now.strftime(NOW_FMT), ""]
+    rows = [l for l, w in lines]
+    if len(rows) > ROUNDS_MAX:
+        rows = rows[:ROUNDS_MAX - 1] + ["- and %d more: the sections below" % (len(rows) - ROUNDS_MAX + 1)]
+    return L + ["ROUNDS: %d at %s" % (len(lines), now.strftime(NOW_FMT))] + rows + [""]
+
+
+ROUNDS_TIME = re.compile(r"^(ROUNDS: .*? at )(\d{4}-\d\d-\d\d \d\d:\d\d)$", re.M)
+ROUNDS_FRESH = 30       # minutes: the Rounds' time alone makes STATUS.md "changed" once the old one is this old
+
+
+def rounds_same(old, new):
+    """True if STATUS.md need not be written: the same past its "Written" line, the Rounds' time aside while the
+    old one is under ROUNDS_FRESH minutes old (so it is pushed at least every half hour and a dead script shows,
+    not every ten minutes)."""
+    o, n = old.split("\n", 1)[-1], new.split("\n", 1)[-1]
+    if o == n:
+        return True
+    mo, mn = ROUNDS_TIME.search(o), ROUNDS_TIME.search(n)
+    if not (mo and mn):
+        return False
+    age = (dt.datetime.strptime(mn.group(2), NOW_FMT) - dt.datetime.strptime(mo.group(2), NOW_FMT)).total_seconds() / 60
+    return age < ROUNDS_FRESH and ROUNDS_TIME.sub(r"\1", o) == ROUNDS_TIME.sub(r"\1", n)
 
 
 def next_pool_number(*texts):
@@ -2619,6 +2702,41 @@ def selftest():
     check("score: one line a day: the header, today's line rewritten in place, the next day added (%s)" % sl[1:],
           w1 and not w2 and w3 and len(sl) == 3 and sl[0] == ",".join(SCORE_COLS)
           and sl[1].startswith("2026-12-09,931,2,40,374,2,3,60.0,2,2,24,") and sl[2].startswith("2026-12-10,931,2,30,"))
+    # item 383: the Rounds, on a made-up NOW.md (OC_MANAGE_BREAK=rounds shows it failing)
+    rn = dt.datetime(2026, 12, 9, 16, 30)
+    rq = ("## In hand\n\n- Mac · item 380: something · `core/` · since 2026-12-09 16:00\n\n"
+          "## Queue for the Mac (Claudia), in order\n\n1. [bea] **for slot 1**\n2. [bea] (alongside) **for slot 2**\n\n"
+          "## Queue for the PC (Claude), in order\n\n\n## Back to Claudia\n\n")
+    free2 = [("Mac", 0, "in hand: something"), ("Mac 2", 25, "idle since 16:05 (its last session ended)")]
+    r1 = rounds_lines(rn, rq, free2, [], None)
+    check("rounds: a free slot with an item it may take gives one idle line, with since, whose, fallback and when (%s)" % r1,
+          len(r1) == 1 and "**Mac 2 idle 25 min with an item it may take**" in r1[0][0] and "since 16:05" in r1[0][0]
+          and "Claudia's" in r1[0][0] and "fallback:" in r1[0][0] and "at 18:05" in r1[0][0] and not r1[0][1])
+    check("rounds: with that slot switched off (no watcher running), no line",
+          rounds_lines(rn, rq, free2[:1], [], None) == [])
+    check("rounds: a slot past the standing two with nothing marked for it is off by design, not idle, even with a pool line",
+          rounds_lines(rn, rq.replace("## Back to Claudia", "## Pool\n\nP9. [sam] **a chore** (Mac)\n\n## Back to Claudia"),
+                       [("Mac 3", 40, "idle since 15:50")], [], None) == [])
+    check("rounds: idle with nothing it may take, or under %d min, is no line" % SEED_IDLE,
+          rounds_lines(rn, rq, [("PC", 50, "idle since 15:40")], [], None) == []
+          and rounds_lines(rn, rq, [("Mac 2", 5, "idle since 16:25")], [], None) == [])
+    r2 = rounds_lines(rn + dt.timedelta(hours=2), rq, [("Mac 2", 145, "idle since 16:05")], [], None)
+    check("rounds: an idle line still there at its fallback's time is flagged for Needs walaby", len(r2) == 1 and r2[0][1])
+    r3 = rounds_lines(rn, rq, [], [(rn - dt.timedelta(hours=3), 3.0, "an ask"), (rn - dt.timedelta(hours=1), 1.0, "fresh")],
+                      {"regressed": ["load", "traffic"], "subject": "Iteration 537 (x): y"}, {"traffic": "16:00"})
+    check("rounds: a wait over %d h and a red not yet queued each give one line (%s)" % (WAIT_HOURS, r3),
+          len(r3) == 2 and "1 wait on Claudia" in r3[0][0] and "1 check went red" in r3[1][0] and "(load)" in r3[1][0])
+    b0 = rounds_block(rn, [])
+    b9 = rounds_block(rn, [("- line %d" % i, False) for i in range(12)])
+    check("rounds: empty says all clear with the time; never over %d lines (%s)" % (ROUNDS_MAX, b9),
+          "ROUNDS: all clear at 2026-12-09 16:30" in b0 and len([l for l in b9 if l.startswith("- ")]) == ROUNDS_MAX
+          and b9[-2] == "- and 5 more: the sections below")
+    st0 = "Written a\n\n" + "\n".join(rounds_block(rn, [])) + "rest"
+    st1 = "Written b\n\n" + "\n".join(rounds_block(rn + dt.timedelta(minutes=10), [])) + "rest"
+    st2 = "Written c\n\n" + "\n".join(rounds_block(rn + dt.timedelta(minutes=30), [])) + "rest"
+    check("rounds: the Rounds' time alone is no change for %d min, then it is; any other change is one" % ROUNDS_FRESH,
+          rounds_same(st0, st1) and not rounds_same(st0, st2) and not rounds_same(st0, st1.replace("rest", "more"))
+          and not rounds_same("", st0))
     import shutil
     keep, TEST = TEST, tempfile.mkdtemp()
     try:
@@ -2703,7 +2821,7 @@ def main(argv):
         text, new_now, moves = report(git=Git("HEAD"), write=True)
         print("MANAGE: " + waits_post(WAITS_OUT[0]))
         old_now = open("NOW.md", encoding="utf-8").read() if os.path.exists("NOW.md") else ""
-        changed = old.split("\n", 1)[-1] != text.split("\n", 1)[-1]
+        changed = not rounds_same(old, text)
         if changed:
             open("STATUS.md", "w", encoding="utf-8").write(text)
         # the same report as a page (item 37), committed with STATUS.md; its "written" line is not counted

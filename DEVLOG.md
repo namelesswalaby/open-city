@@ -62998,6 +62998,59 @@ few get a rival across the road.
 
 **Backlog.** Item 382 is done. Step 2 (the Rounds) is next in the plan.
 
+## Iteration 538 (2026-12-09 16:10): the Rounds, a block at the top of STATUS.md (item 383, plan step 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Step 2 of `docs/org/plan.md`, section 5: the Rounds (walaby, 2026-12-09, agreeing the plan).
+
+- `tools/manage.py` puts a block, "# The Rounds", at the top of `STATUS.md`, just under its "Written" line (which the
+  page and the change test read first). Eight lines at most; past eight, seven and "and N more". Each line says what,
+  since when, whose, the fallback, and when the fallback is taken. With no lines it says `ROUNDS: all clear at` and
+  the time, so a dead script shows.
+- Its lines, from facts the report already had:
+  - a slot idle 10 minutes or more with a queue or pool line it may take (read as its watcher reads the tags,
+    `queue_lint.takers`). Whose: Claudia for the Mac's, Claude for the PC's. Fallback: two hours after it began,
+    the line is said under "Needs walaby".
+  - what has waited on Claudia over 2 hours, as one line with the count and the oldest. Fallback: her wake script.
+  - checks the sweep turned red and not yet queued. Fallback: the manager queues each one at its next write.
+- Slots off by design are not idle lines: a slot whose watcher is not running, and a slot past the two standing
+  ones (CLAUDE.md), which takes no pool line and counts only lines marked `(slot N)` for it. The number two is
+  `STANDING_SLOTS` in the script until step 11 moves it to `tools/roles.json`.
+- `manage.py write` used to call `STATUS.md` changed whenever anything past its first line differed. The Rounds' time
+  alone now counts as a change only once the old time is 30 minutes old (`rounds_same`). So an all-clear report is
+  pushed at least every half hour, and the time on GitHub shows the script is alive. It is not pushed every ten
+  minutes.
+
+**Verified.**
+
+- `python3 tools/check.py manage_rounds manage_selftest manage_waits manage_score`: 4 of 4 PASS.
+- The new check `manage_rounds` (in `tools/sweep.json`) uses a made-up `NOW.md`, as the plan's row asks:
+  - a free slot with an item it may take gives one idle line, with its since, whose, fallback and time;
+  - with that slot switched off, there is no line;
+  - slot 3 with only a pool line gives no line;
+  - an idle slot with nothing it may take, or idle under 10 minutes, gives no line;
+  - at the fallback's time, the line is flagged for "Needs walaby";
+  - a wait over 2 hours and an unqueued red each give one line;
+  - an empty Rounds says all clear with the time, and twelve lines are cut to eight;
+  - the time alone counts as a change only after 30 minutes.
+- `--break=manage_rounds` (`OC_MANAGE_BREAK=rounds`) fails it: `MANAGE: FAIL: rounds: a free slot with an item it
+  may take gives one idle line ...`.
+- The report from `origin/main` at 16:09 opens with one Rounds line: 13 waits on Claudia over 2 hours, the oldest
+  from 2026-12-07 16:52.
+
+**Not verified.**
+
+- `manage.py write` was not run here, because it would have moved the queue in this checkout. The first real
+  `STATUS.md` with the Rounds comes from the manager's next run in the main folder.
+- The idle lines read `watchers()` on this Mac and the PC's heartbeats. A dead PC heartbeat is "can't tell", which
+  makes no line: no fallback covers that yet.
+- The scorecard's column for Rounds lines settled by fallback (step 1) is still empty. Counting it needs a record of
+  the lines over time, which step 3's wake script will keep.
+- No budget line yet: step 16 (the pace line) adds it.
+
+**Backlog.** Item 383 is done. Step 3 (wake from the Rounds) is next in the plan.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
