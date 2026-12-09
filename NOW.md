@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 
 - PC · item 353, the map's sections set up (Bea) · tools/map_sections.json, tools/check_section.py, tools/sweep.json · since 2026-12-09 06:15
+- PC 2 · item 350, the prison's road and its anti-ram entrance (Bea) · tools/make_map.py (the prison's road), mods/base prison blocks, a new check in tools/ · since 2026-12-09 06:36
 
 ## Queue for the Mac (Claudia), in order
 
