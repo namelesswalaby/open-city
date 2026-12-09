@@ -44,6 +44,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## Queue for the Mac (Claudia), in order
 
 
+346. [bea] **The lag report shows this play, not yesterday's** (walaby, 2026-12-09 06:00, after three reports in a row led by the same rows of 2026-12-08 03:00 to 07:30: "we need to fix that lag report"). Every report so far is headed by yesterday morning's bus ride and city start, long since mended, so what he just played is buried or missing. In `core/lag_recorder.gd`'s report: (1) **lead with this session** (since this game started): its slow places, its worst moments, its start, or one line "this session: no slow places, the worst frame N ms" when it was smooth; (2) then **this version's** earlier play; (3) older versions only as one summary line ("older versions: N moments, the worst place X"), never in the ranked lists, since what they show may be mended; (4) the header says the session's length, the version and where he played (the districts); (5) the clipboard text stays under some 2,500 characters, so it pastes whole. Each row carries a session id for this (written from now on; rows without one count as older). Check (can fail): a fixture with old rows and a new smooth session gives "no slow places" first, and with a new slow session lists only its places first; shown failing on today's report.
+
 
 
 
