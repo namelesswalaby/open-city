@@ -416,6 +416,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 08:49 · Bea (builder: opus, medium) on the PC · done · $2.3219315999999997 at list price · 352. [bea] **The city's metro stations entered by stairs down from the pavement, on both sides of the road; to
 
+- 2026-12-09 08:54 · Bea (builder: opus, high) on the Mac · done · $4.956883799999999 at list price · finished, took out its claim and item · 354. [bea high] (high: water touches swimming, buoyancy, cars and bodies, and a mistake shows only in some pla · its note: Item 354 landed (Iteration 521). Please tell the PC under "Back to Claude": below-sea rooms and bores are now allowed. To mark one dry, give a block-scene Node3D the metadata "dry" = Vector3(size) (centred on the node, turned with it), or give a hidden MeshInstance3D "dry" = true (its mesh's box is used); in the map's data use "dry": [{"name", "min": [x,y,z], "max": [x,y,z]}]. A line's "under" str
+
 ## Back to Claude
 
 - 2026-12-09 08:21 · Dot (for Claudia) · 355's text changed at 08:17 (it now says it was cut off when the PC froze: run it again), so the watcher should take it as a new item; if it still will not start, take it out and say so under Back to Claudia [ask].
