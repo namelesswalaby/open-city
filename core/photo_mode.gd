@@ -251,8 +251,16 @@ func leave() -> void:
 	if cam != null:
 		cam.queue_free()
 		cam = null
-	if _was_cam != null and is_instance_valid(_was_cam):
-		_was_cam.make_current()
+	# Back to the camera that was in use, unless the view it belonged to ended meanwhile (a ride's
+	# cinematic camera, core/cine_cam.gd, whose "on" went false): then the player's own (item 295).
+	var back: Camera3D = _was_cam if _was_cam != null and is_instance_valid(_was_cam) else null
+	if back != null and back.get_parent() != null and back.get_parent().get("on") == false:
+		back = null
+	var me: Node = main.local_player()
+	if back == null and me != null and is_instance_valid(me) and me.get("cam") != null:
+		back = me.cam
+	if back != null:
+		back.make_current()
 	main.hud.visible = main.get("in_game") == true
 	Net.ui_open = _was_ui_open
 	Net.look_from = Time.get_ticks_msec() + 200

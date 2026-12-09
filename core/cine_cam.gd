@@ -93,7 +93,8 @@ func start() -> void:
 func stop() -> void:
 	on = false
 	shot = {}
-	if player != null and is_instance_valid(player) and player.cam != null:
+	# The view goes back only if this camera had it: photo mode opened over it keeps its own (item 295).
+	if player != null and is_instance_valid(player) and player.cam != null and cam != null and cam.current:
 		player.cam.current = true
 
 

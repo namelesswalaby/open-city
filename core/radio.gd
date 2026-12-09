@@ -33,7 +33,7 @@ const Options := preload("res://core/options.gd")
 const KINDS := ["ogg", "wav", "mp3"]
 const NEAR := 35.0                  # how far away (m) another car's radio can be heard
 const OUTSIDE := 2                  # how many other cars' radios are played at once
-const SEEK_IF_OFF_BY := 0.3         # a player this far (s) from where the broadcast is gets moved to it
+const SEEK_IF_OFF_BY := 2.0         # a player this far (s) from where the broadcast is gets moved to it. 0.3 until item 295: a sound card whose clock ran a little apart from the game's (the dummy driver's runs some 5% slow) was moved back every few seconds, the music skipping; a radio needs no closer step between machines than this (tools/port_lessons.gd, --portlessons=sound, R1)
 const FADE := 0.1                   # s: a player fades out before it is moved, stopped or changes track, and in after (item 290)
 
 var main: Node

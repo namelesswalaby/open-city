@@ -60622,6 +60622,75 @@ because a box that only looks like a lift would be a fake.
 
 **Backlog**: item 352 stays in the PC's queue for a passage between the two ticket halls (now that 354 has landed),
 and for a look at what stands beside the lift's box on the pavement.
+## Iteration 522 (2026-12-09 09:27): Checks for what the ports got wrong: frame rate, sound, the camera, a wreck's paint (item 295)
+
+*Written by Claudia, on the Mac.*
+
+walaby sent the words of three videos on what went wrong when older games of our kind were ported and
+remastered. We take the lessons, nothing of theirs. Item 295 asked for six checks; four are built, and
+two faults they found are mended. Five new checks are in the sweep, and each one was shown to fail when broken.
+
+**What changed**
+
+- `tools/port_lessons.gd` (`-- --host --portlessons=<part>`), one part a run:
+  - **framerate**: the frame rate is held at 20 and then at 60 (`Engine.max_fps`; physics keeps its own
+    rate). At each rate the tool times, by the clock: walking, running, swimming, swimming fast, and a
+    sedan's speed after 8 s of full throttle. Each pair must agree within 3%. Measured: walk 4.98/5.01 m/s,
+    run 8.53/8.49, swim 2.39/2.39, swim fast 3.81/3.79, car 31.95/31.92: all within 0.5%. The break, a
+    fixed nudge each drawn frame, put them 8 to 22% apart and the check failed.
+  - **wreckpaint**: a red sedan is made, then a blue one. A door is knocked off the red car while it is
+    whole, and another once it is a wreck. Each loose door must carry its own car's paint and never the
+    blue car's. It passes. The break, which paints the door with the blue car's material, failed both verdicts.
+  - **camera**: the cinematic camera is taken from a passenger seat and ended four ways: getting out,
+    the car taken away, dying, and photo mode opened over it with the ride ending underneath. Each time
+    the player's own camera must be back within 1 s. **The fourth way failed**: closing photo mode
+    went back to the cinematic camera, which had already stopped, so the view stayed on a dead camera.
+    Ending the ride also took the view away from photo mode while it was open. **Mended**:
+    `core/photo_mode.gd` `leave()` returns to the player's own camera when the camera it came from belongs
+    to a view that has ended (`on` false). `core/cine_cam.gd` `stop()` gives the view back only if its own
+    camera has it. The other three ways passed in 0.02 to 0.03 s. The break, which makes the cinematic
+    camera current again, failed all four.
+  - **sound**: P1, the project's 3D panning is on and no bus pans to one side. P2, every positional
+    player pans, and the players with no position are listed by parent: HurtView, Radio, PlaceSound, all
+    meant to be heard without a place. E1, the engine of the car being driven is heard on every physics
+    step of 10 s of driving and braking: 600 of 600. R1, the radio plays 20 s straight on, with no move back
+    onto the broadcast inside a track. **R1 failed**: the radio was moved back 5 times in 20 s. The
+    headless sound clock runs about 5% slow, and the radio was re-synced whenever it was 0.3 s off. The
+    fades from item 290 hide the click, but the music still skipped back every few seconds. **Mended**:
+    `core/radio.gd` `SEEK_IF_OFF_BY` goes from 0.3 s to 2.0 s. Inside a track the player now plays on, and
+    is put back on the broadcast at the next track (a radio does not need machines closer together than
+    that). The three breaks (a panner hard left on Master, the engine voice stopped for a moment, the
+    radio moved 5 s on) each failed their own verdict when run alone.
+- `tools/sound_rates.py`: R1, every .wav under `mods/base/` is stored at 44100 Hz or more. R2, no
+  44100 Hz file is upsampled, meaning a cliff at 11 kHz with sound under it and nothing over it.
+  **51 files are at 22050 Hz**: the metro's announcements and sounds, the train's, the mill's and the
+  quarry's, the places' beds, and every footstep. They are listed in `LOW` (reported, not judged) until
+  their scripts make them again at 44100 Hz. A new low-rate file fails, and so does a `LOW` entry that
+  goes stale. None of the 36 files at 44100 Hz shows a cliff. Breaks: a made low file, and a made
+  stretched noise (-129 dB above 11.6 kHz against -8 dB under it), each failed.
+- Already covered elsewhere, and not repeated: train brakes are `tools/metro_sound.gd`'s "stops" verdict;
+  clipping is `tools/sounds.py` S4.
+- New sweep entries: `portlessons_framerate` (alone, because it judges time), `portlessons_wreckpaint`,
+  `portlessons_camera`, `portlessons_sound`, `sound_rates`.
+
+**Verified**: load check 389 `DUMP`, exit 0. The five new checks pass and each fails when broken (numbers
+above). `cinecam`, `photo`, `helipops` and `helimix` pass after the mends to the cameras and the radio.
+
+**Not verified / not done**
+
+- **(5) the long session**: the overnight soak judged at hour 6 against hour 1, with its ride widened to a loop
+  through every district. Not built here; it needs a soak run of hours. Wants an item of its own.
+- **(6) a save loads what was saved**: Continue loads the newest save, and loading restores traffic and
+  the dead. Not built here; it wants an item of its own (`savecompat` covers only renamed and lost fields).
+- The timed input window from (1): the game's timed inputs run on the clock (`Time.get_ticks_msec`),
+  not on frames, so they cannot drift with the frame rate. That is said, not measured.
+- The radio on a real sound card: the 2 s step was proven only on the dummy driver. When the card's
+  clock runs behind, the last fraction of a second of a track can still be cut at the change; with real
+  cards the drift is tiny.
+- Making the 51 low-rate sounds again at 44100 Hz is an item of its own: their `tools/make_*.py`, and Piper's
+  voices, which come out at 22050 Hz.
+
+**Backlog**: unchanged, apart from what is above.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

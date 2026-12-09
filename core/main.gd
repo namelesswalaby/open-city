@@ -884,6 +884,11 @@ func _ready() -> void:
 			var mv_tool: Node = load("res://tools/metro_voice.gd").new()
 			add_child(mv_tool)
 			mv_tool.run(self)
+		elif arg.begins_with("--portlessons=") and not arg.begins_with("--portlessons-break"):      # check: what ports of older games got wrong, one part a run: framerate, wreckpaint, camera (tools/port_lessons.gd; item 295), then quit
+			Net.no_capture = true
+			var lessons_tool: Node = load("res://tools/port_lessons.gd").new()
+			add_child(lessons_tool)
+			lessons_tool.run(self)
 		elif arg == "--cinecam":         # check: the cinematic camera while riding never stands in the land or a wall over a whole round of each line, waits for loading, cuts and leaves (tools/cine_cam.gd; core/cine_cam.gd; item 323), then quit
 			var cine_tool: Node = load("res://tools/cine_cam.gd").new()
 			add_child(cine_tool)
