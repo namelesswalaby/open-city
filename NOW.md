@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 312: The sweep: `crowd_fight` went red at Windows 175 (40600cb; it last passed at 8cbe993, so the cause i ... · the files its item names · since 2026-12-08 20:58
 - Mac 2 · item 334: Tonight's play left no lag rows: find why, and do not count a steady 30 fps as slow (walaby, 2026-12 ... · the files its item names · since 2026-12-08 21:01
 
 ## Queue for the Mac (Claudia), in order
@@ -49,7 +48,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-312. [bea] **The sweep: `crowd_fight` went red** at Windows 175 (40600cb; it last passed at 8cbe993, so the cause is in `git log 8cbe993..40600cb`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 40600cb`, its log `.test/sweep/logs/40600cb/crowd_fight.log`. Why: 0 lines match ^CROWD: PASS, 1 wanted; CROWD: FAIL (1). The log's tail: `CROWD platform: who did nothing at the shot: none / CROWD platform gunshot: 22 people within 45 m; 22 fled (mean nerve 0.52), 0 watched (mean nerve -), 0 joined in, 0 running or fighting for another reason, 0 did nothing; 0 have called the police; the player's heat 1.0 / CROWD: FAIL (1) / BAKE GROUNDS: 61 squares' heights read from their files (files opened in 703.9 ms in all); street things put back from 356 (120.5 ms in all); trees put back from 356 (30.1 ms in all); buildings put back from 318 (230.6 ms in all; the most in one frame 4.07, base:houses (-5, -13); at most 2 frames a square) / `
 
 313. [vera] **Check Iteration 492 (2026-12-08 20: 08): no officer follows you down the train car once you are not ...** (pushed 20:12, 5861e09; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5861e09`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
