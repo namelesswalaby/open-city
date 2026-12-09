@@ -270,12 +270,23 @@ func _sides(s: Dictionary, lines) -> void:
 			stairs += (h.get("stairs", []) as Array).size()
 	if sides[-1].is_empty() or sides[1].is_empty():
 		bad.append("no way down on its %s side" % ("left" if sides[-1].is_empty() and not sides[1].is_empty() else "right" if not sides[-1].is_empty() else "left or right"))
+	# (item 352: a lift's shaft opens its own mouth in the land; a scene says so with its root's metadata "lift")
+	var lifts := 0
+	var src := str(s.get("source", ""))
+	if src.begins_with("scene "):
+		var ps: PackedScene = load(src.substr(6)) as PackedScene
+		if ps != null:
+			var state := ps.get_state()
+			for i in state.get_node_property_count(0):
+				if state.get_node_property_name(0, i) == "metadata/lift":
+					lifts += 1
+	stairs += lifts
 	if stairs < mouths:
-		bad.append("%d mouths but %d stairs from the platforms" % [mouths, stairs])
+		bad.append("%d mouths but %d stairs and lifts from the platforms" % [mouths, stairs])
 	if not bad.is_empty():
 		failed.append(nm + " (sides)")
-	print("STATION_LANES sides %s: %s under %s; left: %s; right: %s; %d stairs from the platforms%s" % [nm, "ok." if bad.is_empty() else "FAILED.",
-		street["name"], ", ".join(sides[-1]) if not sides[-1].is_empty() else "none", ", ".join(sides[1]) if not sides[1].is_empty() else "none", stairs,
+	print("STATION_LANES sides %s: %s under %s; left: %s; right: %s; %d stairs and lifts from the platforms (%d lifts)%s" % [nm, "ok." if bad.is_empty() else "FAILED.",
+		street["name"], ", ".join(sides[-1]) if not sides[-1].is_empty() else "none", ", ".join(sides[1]) if not sides[1].is_empty() else "none", stairs, lifts,
 		("; " + "; ".join(bad)) if not bad.is_empty() else ""])
 
 

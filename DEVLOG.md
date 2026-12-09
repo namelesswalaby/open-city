@@ -60560,6 +60560,69 @@ Item 354 (Claudia, 2026-12-09 06:50, for walaby's underground grand hall, item 3
 - Item 351 (the grand hall) and item 332 (Megacorp's line under the river) can now go below the sea: mark the hall's box and the bore as dry (a scene's `"dry"` node, or the line's `under` stretch, which is sealed already).
 - A check that drives a car down into a sealed volume under the seabed, and a guest in a dry room.
 
+## Windows 201 (2026-12-09 09:08): South Ditch's lift, a glass box on the pavement down to a ticket hall (item 352, fourth part)
+
+*Written by Claude, on the PC (Bea).*
+
+The item asked for "a lift in a small glass box for one of them" (the street entrances); Windows 200 left it out
+because a box that only looks like a lift would be a fake.
+
+**What changed**
+
+- **A working lift** from the pavement beside the right stair down to the right ticket hall's far corner (the shaft
+  2.6 by 2.8 m inside, under the pavement; the kerb is 7 m out and the shaft starts 10.6 m out). `art/metro_station.py`
+  makes three new models: `station_lift` (the shaft's tiled walls in the ticket hall with a door, a lit frame in the
+  line's colour and a call panel; plain walls up through the land; a surround at the street; the glass box on the
+  pavement, 3 m high, steel posts, a roof with a lit band, its door towards the stair), `station_lift_car` (glass on
+  three sides, open on the door's side, a light and a handrail) and `station_lift_door` (a glass landing door). The
+  ticket hall's roof is open over the shaft, and its light panel there is left out.
+- **`core/blocks/lift.gd`** (new): the car on a moving body, made solid by boxes, and a sliding landing door at each
+  end that is solid while shut. The car keeps a timetable read from the trains' clock (the host's, which a guest
+  learns), the way `core/blocks/turn.gd`'s wheels read theirs, so every copy has it at the same height without a word
+  over the network: 8 s at the bottom with the door open, 6.4 m up (easing in and out), 8 s at the top, down. A door
+  is open only while the car stands at its landing. The numbers are on the scene's node.
+- `mods/base/blocks/station_under.tscn`: `LiftShaft`, `Lift`, a `LiftMouth` (the shaft's hole in the land, 3.6 by
+  3.8 m), and metadata `lift` that the checks read.
+- **The check** (`tools/station.gd`, a new `lift` verdict in the sweep's `station`; its time limit 240 s to 330 s, since
+  the walk waits for the car): with the car below, a walker pushes at the top door and must stay on the street; then
+  it waits for the car, rides it down, walks out into the ticket hall, through the gates onto the platform, back, rides
+  up and walks out onto the pavement. Every leg reached, never lifted, never wet. New made fault
+  `--station-break=liftdoor` (the landing doors stay open), added to the sweep's breaks.
+- `tools/station_lanes.gd` (`sides`): a scene with `lift` metadata counts its lift as a way down, so the third hole
+  is not taken for a stair with nothing under it. This rule is not stricter or looser for stairs.
+
+**What was verified**
+
+- Load check: 389 `DUMP` lines, exit 0. (The first run printed 388, with no `ERROR`: that map is the small one round
+  the start, not South Ditch, and it had 6 fewer walkers and 5 more joggers than the run before. The second run gave
+  389. So the people on foot vary from run to run, which is a weakness of that count, not something this change did.)
+- `station` PASS (190 s headless, and again with a window): stood, signs, mouth, under, both ways down, **lift ok**
+  ("kept out (at 7.50 m over the rails)"; "rode to the ticket hall: there (1.00 m)"; through the gates and back; "rode
+  to the street: there (7.40 m)"; "ends on the street"), clear ok.
+- Shown failing: with `--station-break=liftdoor`, "pushing at the top door with the car below: GOT IN", `STATION: FAIL: lift`.
+- `station_lanes`: South Ditch's sides ok again, with the lift's hole 3.1 m past the kerb. Before the fix in
+  `station_lanes.gd` it was "3 mouths but 2 stairs from the platforms". Red for `megacorp_tower_north` alone, as
+  before (item 351's).
+- **Pictures, judged here** (`pictures/windows201/`): `lift_hall.png`: the shaft in the ticket hall with its glass
+  door, lit frame and call panel, the fare gates in front. Good. `lift_street.png`: the glass box on the pavement
+  past the right stair's railing. The box reads as a lift, but from this angle you cannot see its door face, and a
+  long dark wall stands between the box and the stair. I did not find out what that wall is (a neighbouring block's
+  wall, by its place). Not judged good yet.
+
+**What was not verified, or not made**
+
+- **The dark wall beside the box** in `lift_street.png`: what it is, and whether it crowds the lift's door. The walk
+  reached the door from 1.5 m out, so there is room to walk in, but no picture shows the door from the pavement.
+- **No call buttons**: the lift keeps its own timetable, and you wait for it as for a train (a round is 28.8 s). The
+  panels by the doors only light up. No sound (no chime, no motor).
+- **No guest test**: a guest reads the same clock, so it should see the car at the same height, but no two-copy run
+  rode it. Pictures by day and in Direct3D 12 only.
+- **The way between the two ticket halls** is still not made: you cross by the track. The Mac's item 354 landed at
+  08:53 (Iteration 521), so a room may now go below the sea's level; that passage is the item's last part.
+
+**Backlog**: item 352 stays in the PC's queue for a passage between the two ticket halls (now that 354 has landed),
+and for a look at what stands beside the lift's box on the pavement.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

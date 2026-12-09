@@ -1,0 +1,78 @@
+{
+  "model": "station_lift_car",
+  "file": "mods/base/models/station_lift_car.glb",
+  "bytes": 13428,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.01,
+  "triangles": 168,
+  "size_m": [
+    2.4,
+    2.6,
+    2.62
+  ],
+  "roles": [
+    "bed",
+    "bench",
+    "board",
+    "board_frame",
+    "ceiling",
+    "concrete",
+    "concrete_dark",
+    "edge",
+    "floor",
+    "gate_lit",
+    "glass",
+    "kiosk",
+    "light",
+    "line_b",
+    "machine",
+    "map",
+    "nosing",
+    "paving",
+    "rail",
+    "rail_hand",
+    "roundel",
+    "screen",
+    "sleeper",
+    "steel",
+    "step",
+    "tile",
+    "tile_band"
+  ],
+  "notes": "South Ditch's lift car: 2.4 by 2.6 m, 2.5 m high, glass on three sides, open on -x. Its zero on its floor's top in its middle. Seen only (core/blocks/lift.gd makes it solid).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "station_lift_car",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "steel",
+        "floor",
+        "glass",
+        "light",
+        "machine",
+        "gate_lit"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 0,
+      "roles": []
+    }
+  ]
+}

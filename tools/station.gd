@@ -249,6 +249,9 @@ func run(m: Node) -> void:
 		for i in 3:
 			await get_tree().physics_frame
 	await _way_down(city, xf, drop, -1.0, "the left way down")
+	var lift_at: Dictionary = node.get_meta("lift", {})
+	if not lift_at.is_empty():
+		await _by_lift(city, xf, drop, node, lift_at)
 
 	# clear (item 352): nothing the map puts out (a block's parked car, a bin) stands in or has fallen into a well
 	var ents: Node = main.get_node_or_null("Entities")
@@ -378,6 +381,119 @@ func _way_down(city: Node, xf: Transform3D, drop: float, side: float, title: Str
 		start.x, start.z, start.y, "; ".join(said_l), me.lifted - lifted0, wet, lowest - xf.origin.y, "on the street" if on_street else "NOT on the street (%.2f m over the land)" % (end.y - city.height(end.x, end.z))])
 
 
+## Item 352, the lift (core/blocks/lift.gd) from the pavement to the right ticket hall:
+##   lift      with the car away, a walker pushing at the top landing's door stays on the street (the shaft is shut);
+##             then waits for the car, rides it down, walks out into the ticket hall, through the gates onto the
+##             platform, back, rides up and walks out onto the street: every leg reached, never lifted, never wet.
+##   Made fault: --station-break=liftdoor (the landing doors stay open: the walker falls down the shaft, FAILS).
+func _by_lift(city: Node, xf: Transform3D, drop: float, node: Node3D, at: Dictionary) -> void:
+	var lift: Node = null
+	for n: Node in node.find_children("*", "Node3D", true, false):
+		if n.has_method("open_at") and n.has_method("height_at"):
+			lift = n
+	if lift == null:
+		_verdict("lift", false, "the scene has lift metadata but no lift node (core/blocks/lift.gd)")
+		return
+	if OS.get_cmdline_user_args().has("--station-break=liftdoor"):
+		lift.doors_stuck_open = true
+		print("STATION made fault: the lift's landing doors stay open")
+	var me: Node = main.local_player()
+	var lw := func(x: float, z: float) -> Vector3: return xf * Vector3(x, 0.0, z)
+	var lx := float(at["x"])
+	var lz := float(at["z"])
+	var front := float(at["door_x"]) - 1.5           # 1.5 m out from the shaft's door, on the pavement or in the ticket hall
+	var lifted0: int = me.lifted
+	var said: Array = []
+	var wet := [0]
+	# 1. the car at the bottom: the top door keeps a walker out of the shaft
+	await _lift_wait(lift, 0, 3.0)
+	me.global_position = xf * Vector3(front, drop + 0.4, lz)
+	me.velocity = Vector3.ZERO
+	for i in 20:
+		await get_tree().physics_frame
+	var pushed: bool = await _walk(me, city, lw.call(lx, lz), 3.0, wet)
+	var y_kept: float = me.global_position.y - xf.origin.y
+	var kept := not pushed and y_kept > drop - 0.5
+	said.append("pushing at the top door with the car below: %s (at %.2f m over the rails)" % ["kept out" if kept else "GOT IN", y_kept])
+	var ok := kept
+	# 2. down by the lift, through the ticket hall and the gates to the platform, back, and up
+	var gz := 5.5
+	var tx := 12.5
+	if not ticket.is_empty():
+		gz = (float(ticket["gates"][0]) + float(ticket["gates"][1])) * 0.5
+		tx = float(ticket["x0"]) + 2.0
+	var plan: Array = [
+		["wait", 1], ["back to the top door", lw.call(front, lz), 10.0], ["into the car at the street", lw.call(lx, lz), 6.0],
+		["ride", 0, float(at["bottom"])], ["out into the ticket hall", lw.call(front, lz), 6.0],
+		["across the ticket hall", lw.call(tx + 3.0, gz), 10.0], ["lined up with a gate", lw.call(tx + 0.7, gz), 10.0],
+		["through the gates onto the platform", lw.call(5.0, gz), 10.0], ["lined up to go back", lw.call(7.8, gz), 10.0],
+		["back through the gates", lw.call(tx + 3.0, gz), 10.0], ["to the lift's door below", lw.call(front, lz), 10.0],
+		["wait", 0], ["into the car below", lw.call(lx, lz), 6.0], ["ride", 1, float(at["top"])],
+		["out onto the pavement", lw.call(front, lz), 6.0],
+	]
+	for step: Array in plan:
+		if not ok:
+			break
+		if step[0] == "wait":
+			await _lift_wait(lift, int(step[1]), 4.0)
+			continue
+		if step[0] == "ride":
+			await _lift_wait(lift, int(step[1]), 0.0)
+			for i in 30:
+				await get_tree().physics_frame
+			var y: float = me.global_position.y - xf.origin.y
+			var there := absf(y - float(step[2])) < 0.3
+			said.append("rode to %s: %s (%.2f m over the rails)" % ["the ticket hall" if int(step[1]) == 0 else "the street", "there" if there else "NOT THERE", y])
+			ok = ok and there
+			continue
+		var t0 := Time.get_ticks_msec()
+		var reached: bool = await _walk(me, city, step[1], float(step[2]), wet)
+		said.append("%s %s in %.1f s" % [step[0], "reached" if reached else "NOT REACHED", (Time.get_ticks_msec() - t0) / 1000.0])
+		ok = ok and reached and me.lifted == lifted0
+	var end: Vector3 = me.global_position
+	var on_street: bool = absf(end.y - city.height(end.x, end.z)) < 0.7 and city.under_at(end + Vector3.UP * 0.1).is_empty()
+	_verdict("lift", ok and on_street and wet[0] == 0 and me.lifted == lifted0,
+		"%s; lifted %d times, wet %d frames; ends %s" % ["; ".join(said), me.lifted - lifted0, wet[0], "on the street" if on_street else "NOT on the street (%.2f m over the land)" % (end.y - city.height(end.x, end.z))])
+
+
+## Wait (up to two of its rounds) until the lift's door at a landing is fully open with at least `left` seconds of it to go.
+func _lift_wait(lift: Node, level: int, left: float) -> void:
+	var frames := 0
+	var limit := int(float(lift.cycle()) * 2.0 * 60.0)
+	while frames < limit:
+		var t: float = lift.now()
+		if float(lift.open_at(t, level)) >= 1.0 and float(lift.open_at(t + left, level)) >= 1.0:
+			return
+		var me: Node = main.local_player()
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		frames += 1
+
+
+## Walk the local player towards a place (flat) for up to `secs`; true when within 0.6 m. Counts frames in water in wet[0].
+func _walk(me: Node, city: Node, target: Vector3, secs: float, wet: Array) -> bool:
+	var frames := 0
+	var reached := false
+	Input.action_press("move_fwd")
+	while frames < int(secs * 60.0):
+		var p: Vector3 = me.global_position
+		var to := Vector2(target.x - p.x, target.z - p.z)
+		if to.length() < 0.6:
+			reached = true
+			break
+		me.rotation.y = atan2(-to.x, -to.y)
+		me.stamina = 1.0
+		await get_tree().physics_frame
+		frames += 1
+		if str(me.stance) in ["swim", "dive"] or me.global_position.y < city.water_at(me.global_position.x, me.global_position.z):
+			wet[0] += 1
+	Input.action_release("move_fwd")
+	for i in 3:
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+	return reached
+
+
 func _find_station(root: Node, nm: String) -> Node3D:
 	if root == null:
 		return null
@@ -412,6 +528,10 @@ func _pictures(xf: Transform3D, drop: float) -> void:
 		views["ticket_hall"] = [Vector3(11.2, 2.7, 13.6), Vector3(16.5, 1.6, -5.0)]
 		views["ticket_gates"] = [Vector3(17.0, 2.6, 11.0), Vector3(10.3, 1.4, 4.0)]
 		views["ticket_map"] = [Vector3(14.0, 2.6, 4.0), Vector3(14.0, 2.4, -6.0)]
+	var lift_at: Dictionary = _find_station(get_tree().root, "Station_" + NAME).get_meta("lift", {})
+	if not lift_at.is_empty():          # item 352: the lift's glass box from the pavement, and its door in the ticket hall
+		views["lift_street"] = [Vector3(10.8, drop + 1.7, 19.0), Vector3(15.9, drop + 1.4, 12.0)]
+		views["lift_hall"] = [Vector3(11.0, 2.6, 5.0), Vector3(14.5, 2.0, 12.0)]
 	for key: String in views:
 		cam.global_transform = Transform3D(Basis(), xf * views[key][0]).looking_at(xf * views[key][1], Vector3.UP)
 		for i in 40:

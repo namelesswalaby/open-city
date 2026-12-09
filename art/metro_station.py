@@ -62,6 +62,18 @@ TH_Z0, TH_Z1 = -6.0, STAIR_Z0 + 2.4                          # -6 .. 14.4 (under
 GATE_Z0, GATE_Z1 = 2.0, 9.0                                  # the fare gates' opening in the hall's wall
 DOOR_Z0, DOOR_Z1 = STAIR_Z0, STAIR_Z0 + 1.4                  # the stair's foot into the ticket hall
 DOOR_H = 2.4
+# Item 352, the lift (the city's station only, the right ticket hall's far corner, under the pavement: the kerb is 7 m
+# out): a shaft from the ticket hall's floor up through the land to a glass box on the pavement, its door on the -x face
+# at both ends (towards the stair). The car is a model of its own, moved by core/blocks/lift.gd on the trains' clock.
+# mods/base/blocks/station_under.tscn's Lift node and its LiftMouth repeat these numbers: change both together.
+LIFT = TICKET
+LX0, LX1 = 14.6, 17.2                     # the shaft inside, across
+LZ0, LZ1 = 10.6, 13.4                     # and along
+LW = 0.2                                  # its walls
+LD0, LD1 = 11.4, 12.6                     # the door's opening, along, on the -x face
+LDH = 2.3                                 # its height
+LBOX = 3.0                                # the glass box's height over the street
+CAR_W, CAR_L, CAR_H = 2.4, 2.6, 2.5       # the car, outside
 
 COLOURS = {
     "concrete": "#8f8c85", "concrete_dark": "#5e5c58", "tile": "#d8d3c4", "tile_band": "#2f6f6a",
@@ -189,10 +201,20 @@ if TICKET:
         for zz in (TH_Z0 - WALL / 2, TH_Z1 + WALL / 2):
             tbox((cx, (PLAT_H + HALL_C) / 2, zz), (dx + WALL * 2, HALL_C - PLAT_H, WALL), m["tile"], solid=True)
         tbox((TH_X1 - 0.02, 2.9, cz), (0.04, 0.35, dz), m["tile_band"])
-        tbox((cx, HALL_C + ROOF / 2, cz), (dx + WALL * 2, ROOF, dz + WALL * 2), m["concrete_dark"], solid=True, faces={"bottom": m["ceiling"]})
+        rx0, rx1, rz0, rz1 = TH_X0 - WALL, TH_X1 + WALL, TH_Z0 - WALL, TH_Z1 + WALL
+        if LIFT and s > 0:
+            # the roof open over the lift's shaft (its walls' outside)
+            ox0, ox1, oz0, oz1 = LX0 - LW, LX1 + LW, LZ0 - LW, LZ1 + LW
+            pieces = ((rx0, ox0, rz0, rz1), (ox1, rx1, rz0, rz1), (ox0, ox1, rz0, oz0), (ox0, ox1, oz1, rz1))
+        else:
+            pieces = ((rx0, rx1, rz0, rz1),)
+        for (x0, x1, z0, z1) in pieces:
+            if x1 - x0 > 0.01 and z1 - z0 > 0.01:
+                tbox(((x0 + x1) / 2, HALL_C + ROOF / 2, (z0 + z1) / 2), (x1 - x0, ROOF, z1 - z0), m["concrete_dark"], solid=True, faces={"bottom": m["ceiling"]})
         z = TH_Z0 + 2.0
         while z < TH_Z1 - 1.0:
-            tbox((cx, HALL_C - 0.05, z), (2.4, 0.06, 0.5), m["light"])
+            if not (LIFT and s > 0 and LZ0 - LW - 0.4 < z < LZ1 + LW + 0.4):
+                tbox((cx, HALL_C - 0.05, z), (2.4, 0.06, 0.5), m["light"])
             z += 4.0
         # the fare gates across the opening: six cabinets, five lanes 1.0 m wide, a lit reader on each, glass paddles
         gx = W + WALL / 2
@@ -320,3 +342,108 @@ if NAME == "station":
     cn.done(TITLE + "'s glass canopy over a stair's top: four posts on the well's kerbs and a sloping glass roof. In the stair's "
             "space (zero on the rail's floor in the hall's middle). Solid shape: 'solid-colonly'.",
             shots=(("front", 60, 25), ("back", 240, 25)), middle=bl((SX, DROP + 2.0, (cz0 + cz1) / 2)))
+
+
+# ---------------------------------------------------------------------------------------
+# Item 352: the lift, from the right ticket hall's floor up to a glass box on the pavement (the city's station only).
+#   station_lift       the shaft and the box, still: the shaft's walls in the ticket hall (tiled, a glass panel either
+#                      side of the door, the door's opening on the -x face) and up through the land, the surround at
+#                      the street (the hole round it plus 1.5 m, level with the land), and the glass box on it: steel
+#                      posts, glass walls, a roof with a lit band and the line's colour, the door's opening on -x.
+#   station_lift_car   the car, its zero on its floor's top in its middle: floor, glass walls on three sides (open on -x),
+#                      roof with a light, a handrail. Seen only; core/blocks/lift.gd gives it its solid boxes.
+#   station_lift_door  a landing door: a glass leaf in a steel frame, its zero at its foot's middle, 1.2 m wide across z.
+#                      Seen only; lift.gd slides it and makes it solid while it is shut.
+if LIFT:
+    m = start()
+    lf = Build(NAME + "_lift")
+    cx, cz = (LX0 + LX1) / 2, (LZ0 + LZ1) / 2
+    top = DROP + LBOX
+    def side_walls(y0, y1, mat, solid=True, door=False):
+        """The shaft's four walls between y0 and y1; with door, the -x one has the door's opening at y0."""
+        for x in (LX1 + LW / 2,):
+            lf.box((x, (y0 + y1) / 2, cz), (LW, y1 - y0, LZ1 - LZ0 + LW * 2), mat, solid=solid)
+        for z in (LZ0 - LW / 2, LZ1 + LW / 2):
+            lf.box((cx, (y0 + y1) / 2, z), (LX1 - LX0, y1 - y0, LW), mat, solid=solid)
+        x = LX0 - LW / 2
+        if door:
+            lf.box((x, (y0 + y1) / 2, (LZ0 - LW + LD0) / 2), (LW, y1 - y0, LD0 - LZ0 + LW), mat, solid=solid)
+            lf.box((x, (y0 + y1) / 2, (LD1 + LZ1 + LW) / 2), (LW, y1 - y0, LZ1 + LW - LD1), mat, solid=solid)
+            if y1 - y0 > LDH + 0.01:
+                lf.box((x, (y0 + LDH + y1) / 2, (LD0 + LD1) / 2), (LW, y1 - y0 - LDH, LD1 - LD0), mat, solid=solid)
+        else:
+            lf.box((x, (y0 + y1) / 2, cz), (LW, y1 - y0, LZ1 - LZ0 + LW * 2), mat, solid=solid)
+    # in the ticket hall: tiled walls with the door, its frame lit in the line's colour, a call panel beside it
+    side_walls(PLAT_H, HALL_C, m["tile"], door=True)
+    lf.box((LX0 - LW - 0.02, PLAT_H + LDH + 0.12, (LD0 + LD1) / 2), (0.04, 0.24, LD1 - LD0 + 0.4), m["roundel"])
+    for z in (LD0 - 0.08, LD1 + 0.08):
+        lf.box((LX0 - LW - 0.02, PLAT_H + LDH / 2, z), (0.04, LDH, 0.1), m["steel"])
+    lf.box((LX0 - LW - 0.03, PLAT_H + 1.1, LD0 - 0.45), (0.04, 0.3, 0.18), m["steel"])
+    lf.box((LX0 - LW - 0.05, PLAT_H + 1.1, LD0 - 0.45), (0.02, 0.08, 0.08), m["gate_lit"])
+    # through the ticket hall's roof and the land: plain concrete
+    side_walls(HALL_C, DROP - SURROUND, m["concrete_dark"])
+    # the surround at the street, the hole (the scene's LiftMouth, 3.6 by 3.8 m) plus 1.5 m round it, less the shaft;
+    # its -x edge stops at the stair's surround (x 12.9)
+    hx0, hx1 = max(cx - 1.8 - PAST, STAIR_X1 + MARGIN + PAST), cx + 1.8 + PAST
+    hz0, hz1 = cz - 1.9 - PAST, cz + 1.9 + PAST
+    sx0, sx1, sz0, sz1 = LX0 - LW, LX1 + LW, LZ0 - LW, LZ1 + LW
+    ys = DROP - SURROUND / 2
+    for (x0, x1, z0, z1) in ((hx0, sx0, hz0, hz1), (sx1, hx1, hz0, hz1), (sx0, sx1, hz0, sz0), (sx0, sx1, sz1, hz1)):
+        lf.box(((x0 + x1) / 2, ys, (z0 + z1) / 2), (x1 - x0, SURROUND, z1 - z0), m["paving"], solid=True)
+    # the shaft's top course, level with the street, and a sill at the door
+    for (x0, x1, z0, z1) in ((sx0, LX0, sz0, LD0), (sx0, LX0, LD1, sz1), (LX1, sx1, sz0, sz1), (LX0, LX1, sz0, LZ0), (LX0, LX1, LZ1, sz1)):
+        lf.box(((x0 + x1) / 2, ys, (z0 + z1) / 2), (x1 - x0, SURROUND, z1 - z0), m["concrete_dark"], solid=True)
+    lf.box(((sx0 + LX0) / 2, ys, (LD0 + LD1) / 2), (LX0 - sx0, SURROUND, LD1 - LD0), m["steel"], solid=True)
+    # the glass box: posts at the corners and either side of the door, glass walls, a roof with a lit band
+    for x in (sx0 + 0.06, sx1 - 0.06):
+        for z in (sz0 + 0.06, sz1 - 0.06):
+            lf.box((x, (DROP + top) / 2, z), (0.12, LBOX, 0.12), m["steel"], solid=True)
+    for z in (LD0 - 0.06, LD1 + 0.06):
+        lf.box((sx0 + 0.06, (DROP + top) / 2, z), (0.12, LBOX, 0.12), m["steel"], solid=True)
+    gy0, gy1 = DROP + 0.05, top - 0.05
+    gm = (gy0 + gy1) / 2
+    lf.box((sx1 - 0.06, gm, cz), (0.04, gy1 - gy0, sz1 - sz0 - 0.24), m["glass"], solid=True)
+    for z in (sz0 + 0.06, sz1 - 0.06):
+        lf.box((cx, gm, z), (sx1 - sx0 - 0.24, gy1 - gy0, 0.04), m["glass"], solid=True)
+    x = sx0 + 0.06
+    lf.box((x, gm, (sz0 + LD0) / 2), (0.04, gy1 - gy0, LD0 - sz0 - 0.24), m["glass"], solid=True)
+    lf.box((x, gm, (LD1 + sz1) / 2), (0.04, gy1 - gy0, sz1 - LD1 - 0.24), m["glass"], solid=True)
+    lf.box((x, (DROP + LDH + gy1) / 2, (LD0 + LD1) / 2), (0.04, gy1 - DROP - LDH, LD1 - LD0), m["glass"], solid=True)
+    lf.box((cx, top + 0.1, cz), (sx1 - sx0 + 0.2, 0.2, sz1 - sz0 + 0.2), m["steel"], solid=True)
+    lf.box((sx0 - 0.08, top - 0.25, cz), (0.04, 0.3, sz1 - sz0), m["light"])
+    lf.box((sx0 - 0.11, top - 0.25, cz), (0.02, 0.18, 0.5), m["roundel"])
+    lf.done(TITLE + "'s lift: the shaft from the right ticket hall's floor (1 m) up through the land to a glass box on the "
+            "pavement (%.1f m), its door on the -x face at both ends. In the station's space. Solid shape: 'solid-colonly'." % DROP,
+            shots=(("front", 250, 20), ("back", 60, 20)), middle=bl((cx, DROP, cz)))
+
+    m = start()
+    car = Build(NAME + "_lift_car")
+    hw, hl = CAR_W / 2, CAR_L / 2
+    car.box((0, -0.06, 0), (CAR_W, 0.12, CAR_L), m["steel"])
+    car.box((0, 0.005, 0), (CAR_W - 0.1, 0.01, CAR_L - 0.1), m["floor"])
+    for (x, z) in ((-hw + 0.04, -hl + 0.04), (-hw + 0.04, hl - 0.04), (hw - 0.04, -hl + 0.04), (hw - 0.04, hl - 0.04)):
+        car.box((x, CAR_H / 2, z), (0.08, CAR_H, 0.08), m["steel"])
+    car.box((hw - 0.03, CAR_H / 2, 0), (0.03, CAR_H - 0.1, CAR_L - 0.1), m["glass"])
+    for z in (-hl + 0.03, hl - 0.03):
+        car.box((0, CAR_H / 2, z), (CAR_W - 0.1, CAR_H - 0.1, 0.03), m["glass"])
+    car.box((0, CAR_H - 0.04, 0), (CAR_W, 0.08, CAR_L), m["steel"])
+    car.box((0, CAR_H - 0.09, 0), (1.2, 0.02, 0.6), m["light"])
+    car.beam((hw - 0.1, 0.9, -hl + 0.3), (hw - 0.1, 0.9, hl - 0.3), 0.04, 0.04, m["steel"])
+    car.box((-hw + 0.1, 1.1, -hl + 0.08), (0.12, 0.3, 0.04), m["machine"])
+    car.box((-hw + 0.1, 1.15, -hl + 0.1), (0.06, 0.06, 0.01), m["gate_lit"])
+    car.done(TITLE + "'s lift car: %.1f by %.1f m, %.1f m high, glass on three sides, open on -x. Its zero on its floor's top "
+             "in its middle. Seen only (core/blocks/lift.gd makes it solid)." % (CAR_W, CAR_L, CAR_H),
+             shots=(("front", 250, 20), ("back", 60, 20)), middle=bl((0, CAR_H / 2, 0)))
+
+    m = start()
+    dr = Build(NAME + "_lift_door")
+    w = LD1 - LD0
+    dr.box((0, LDH / 2, 0), (0.03, LDH - 0.08, w - 0.08), m["glass"])
+    for z in (-w / 2 + 0.03, w / 2 - 0.03):
+        dr.box((0, LDH / 2, z), (0.06, LDH, 0.06), m["steel"])
+    for y in (0.03, LDH - 0.03):
+        dr.box((0, y, 0), (0.06, 0.06, w), m["steel"])
+    dr.box((0, 1.0, 0), (0.05, 0.04, w - 0.1), m["steel"])
+    dr.done(TITLE + "'s lift landing door: a glass leaf %.1f m wide (across z) and %.1f m high, its zero at its foot's middle. "
+            "Seen only (core/blocks/lift.gd slides it and makes it solid while shut)." % (w, LDH),
+            shots=(("front", 90, 10), ("back", 270, 10)), middle=bl((0, LDH / 2, 0)))

@@ -1,0 +1,82 @@
+{
+  "model": "station_lift",
+  "file": "mods/base/models/station_lift.glb",
+  "bytes": 53664,
+  "blender": "5.3.1",
+  "built": "2026-12-09",
+  "build_seconds": 0.02,
+  "triangles": 876,
+  "size_m": [
+    6.3,
+    6.8,
+    9.6
+  ],
+  "roles": [
+    "bed",
+    "bench",
+    "board",
+    "board_frame",
+    "ceiling",
+    "concrete",
+    "concrete_dark",
+    "edge",
+    "floor",
+    "gate_lit",
+    "glass",
+    "kiosk",
+    "light",
+    "line_b",
+    "machine",
+    "map",
+    "nosing",
+    "paving",
+    "rail",
+    "rail_hand",
+    "roundel",
+    "screen",
+    "sleeper",
+    "steel",
+    "step",
+    "tile",
+    "tile_band"
+  ],
+  "notes": "South Ditch's lift: the shaft from the right ticket hall's floor (1 m) up through the land to a glass box on the pavement (7.4 m), its door on the -x face at both ends. In the station's space. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "station_lift",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 480,
+      "roles": [
+        "tile",
+        "roundel",
+        "steel",
+        "gate_lit",
+        "concrete_dark",
+        "paving",
+        "glass",
+        "light"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 396,
+      "roles": [
+        "tile"
+      ]
+    }
+  ]
+}
