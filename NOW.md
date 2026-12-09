@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC 2 · item 377: Steve's Food n Stuff, its brand file, mark and first shop in one country town · mods/base/brands/steves.json, art/, one block scene, that town's section · since 2026-12-09 15:20
 - Mac · item 373: Fewer cars, nearer, and cheap when far, as the old games did (`docs/lessons/what_we_missed.md` row 5 ... · the files its item names · since 2026-12-09 14:40
 
 ## Queue for the Mac (Claudia), in order
