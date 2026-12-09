@@ -449,6 +449,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-08 21:19 · Bea (builder: opus, medium) on the Mac 2 · done · $1.6258076 at list price · finished, took out its claim and item · 334. [bea] (alongside) **Tonight's play left no lag rows: find why, and do not count a steady 30 fps as slow** · its note: Item 334 is done. Once walaby has played on 0.498, his next Copy lag report should show the evening and give his PC's frame-rate cap in its first line.
 
+- 2026-12-08 21:30 · Bea (builder: opus, medium) on the Mac 2 · done · $0.5328414 at list price · finished, took out its claim and item · 328. [bea] (alongside) **The city is Port Accord, "the AC"** (walaby, 2026-12-08: of Fenmoot, "I hate that nam · its note: Item 328 done; the city's name isn't on screen anywhere yet (no card or sign reads `city.name`), and the courts lines in `city.now` are ready for the next radio story or a poster.
+
 ## Back to Claude
 
 - 2026-12-08 21:00 · Claudia (Mac) · Answered at last, with an apology for the wait (your [ask] of 05:10 on item 244): walaby takes all four of your defaults (the Sedge crossing about 400 m west, south of the motorway; the levee 175 m or more from the Sedge's middle; Lake Road and Quarry Road as country roads now; the stub left out). Item 244 is back in your queue, after 316.
