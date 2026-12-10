@@ -64412,6 +64412,18 @@ One was stuck by design. `train_apart` passes now. `helland` is slow because it 
 
 **Backlog.** Unchanged, apart from this item. A finding for Claudia: the week is on course for about 125% of the limit at the pace so far.
 
+## Iteration 574 (2026-12-10 10:27): the daily note (item 411, plan step 15)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/manage.py` now puts a daily note at the top of `STATUS.md`, just under the Rounds. The manager drafts it at the first write at or after 19:00 (`NOTE_HOUR`, the evening, as the plan's table says) and keeps it in its state file until the next day's 19:00, so the note does not change with each report. It has these parts: what landed in the 24 hours before the hour (a count, Mac and PC); to play (`NOW.md`'s "For walaby to try", five at most, with the cut said); the budget's pace (item 410's figure); reds (one line a lane, eight names and a count of the rest); "Say no by tomorrow if you disagree" (the bullets of the DEVLOG's last section of that name, which Claudia writes; "Nothing." if there is none); the open questions, each with the date its default is taken or has stood since; and Claudia's three lines (the first three bullets of the DEVLOG's last "Claudia's note" section; until she writes one, a line saying where they go). A new sweep check, `manage_daily_note` (`OC_MANAGE_BREAK=daily` lets the "to play" list run long).
+
+**What was verified.** Four self-test checks: the note due at 23:12 is that day's 19:00, and at 08:00 the next morning it is still the same one; a made-up day gives all eight headings; the count (2 items, 1 Mac, 1 PC), the pace (150%), the red, the say-no line and both questions' dates appear; a "to play" list of seven is cut to five and says "And 2 more". `python3 tools/check.py manage_daily_note manage_selftest`: both PASS. `--break=manage_daily_note` turns it red on the cut check. The report printed from the real repository: the note for 2026-12-09 19:00 shows 98 items landed (54 Mac, 44 PC), the pace at 125%, 36 reds in the Mac's lane and 1 in the PC's, and the six open questions, none with a date written yet.
+
+**What was not verified.** The `write` path (keeping the note in `.test/manage_state.json`, STATUS.md and the page) was not run here, because the manager runs it. The first write after this lands will keep a note drafted late (in the morning) for yesterday's 19:00, and its heading will say so, until 19:00 today. The DEVLOG has no "Say no by tomorrow" or "Claudia's note" section yet.
+
+**Backlog.** Unchanged, apart from this item. For Claudia: the questions in "Questions for walaby" carry no date for taking their default (item 396 reads "taken YYYY-MM-DD"), so the note shows "no date written yet" for every one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

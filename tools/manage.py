@@ -1523,6 +1523,70 @@ def for_you(now_text, devlog, now, beats, shown=8):
     return L + [""]
 
 
+# Item 411 (plan step 15): the daily note. The manager drafts it once a day, at the first write at or after NOTE_HOUR,
+# and keeps it (in .test/manage_state.json) at the top of STATUS.md, under the Rounds, until the next day's hour: what
+# landed in the 24 hours before the hour (a count), to play (NOTE_PLAY at most, the cut said), the budget's pace, reds,
+# "Say no by tomorrow" (the DEVLOG's last section of that name, which Claudia writes), questions with their dates, and a
+# place for Claudia's three lines. OC_MANAGE_BREAK=daily lets the "to play" list run long (its selftest fails).
+NOTE_HOUR = 19          # the evening, as docs/org/plan.md's table has it
+NOTE_PLAY = 5
+
+
+def note_due(now):
+    """The time of the daily note now due: today's NOTE_HOUR once it has come, else yesterday's."""
+    at = now.replace(hour=NOTE_HOUR, minute=0, second=0, microsecond=0)
+    return at if now >= at else at - dt.timedelta(days=1)
+
+
+def daily_note(at, drafted, lands, tries, pace_all, reds, qd, sayno):
+    """The note's lines. lands: [(time, subject)] landed in the 24 h before <at>; tries: walaby's "to try" lines;
+    pace_all: pace()'s dict or None; reds: {check: lane}; qd: questions_dated(); sayno: bullet lines."""
+    L = ["## The daily note (%s; drafted by `tools/manage.py` at %s, kept until tomorrow's)" % (at.strftime(NOW_FMT), drafted.strftime(NOW_FMT)), ""]
+    mac = sum(1 for t, s in lands if s.startswith("Iteration"))
+    L += ["### What landed", "", "- %d item%s in the 24 hours to %s: %d from the Mac, %d from the PC." % (
+        len(lands), "" if len(lands) == 1 else "s", at.strftime("%H:%M"), mac, len(lands) - mac), ""]
+    L += ["### To play (`NOW.md`, \"For walaby to try\")", ""]
+    cut = NOTE_PLAY if on("daily") else len(tries)
+    L += ["- " + x for x in tries[:cut]] or ["- Nothing waits on you."]
+    if len(tries) > cut:
+        L += ["- And %d more, cut to the first %d: the list is in `NOW.md`." % (len(tries) - cut, cut)]
+    L += ["", "### The budget's pace", ""]
+    L += ["- %.1f%% of the week spent at %.1f%% of it gone; at this pace the week ends at %.0f%%." % (
+        pace_all["spent"], pace_all["gone"], pace_all["forecast"])] if pace_all else ["- No figure yet: the week has no readings."]
+    L += ["", "### Reds", ""]
+    for lane in sorted(set(reds.values())):
+        ns = sorted(n for n, l in reds.items() if l == lane)
+        L.append("- %d in the %s's lane: %s%s" % (len(ns), lane, ", ".join(ns[:8]), " and %d more" % (len(ns) - 8) if len(ns) > 8 else ""))
+    L += [] if reds else ["- None at the last sweep."]
+    L += ["", "### Say no by tomorrow if you disagree", ""]
+    L += sayno or ["- Nothing."]
+    L += ["", "### Questions, with the date each default is taken", ""]
+    today = at.strftime("%Y-%m-%d")
+    L += ["- **%s**%s Default: %s (%s)" % (t, "" if t[-1:] in "?.!" else ".", d,("taken %s if you say nothing" % w) if w and w > today else
+                                          ("the default stands since %s" % w) if w else "no date written yet") for t, d, w in qd] or ["- None open."]
+    L += ["", "### Claudia's three lines", "", "- (Claudia adds them under the DEVLOG's \"Claudia's note\".)", ""]
+    return L
+
+
+def note_lines(devlog, git, now, st, tries, b, reds, write):
+    """The daily note now due: the one kept in <st> if it is for that hour, else a new draft (kept when <write>)."""
+    at = note_due(now)
+    kept = st.get("daily_note") or {}
+    if kept.get("at") == at.strftime(NOW_FMT) and kept.get("lines"):
+        lines = kept["lines"]
+    else:
+        lands = [(t, s) for t, h, s, m, r, j in landed(git, None) if at - dt.timedelta(days=1) < t <= at]
+        sayno = [l for l in last_section(devlog, "Say no by tomorrow").splitlines() if l.startswith("- ")]
+        lines = daily_note(at, now, lands, tries, pace(now, b), reds, questions_dated(devlog), sayno)
+        if write:
+            st["daily_note"] = {"at": at.strftime(NOW_FMT), "lines": lines}
+    mine = [l for l in last_section(devlog, "Claudia's note").splitlines() if l.startswith("- ")][:3]
+    if mine:
+        i = lines.index("### Claudia's three lines") if "### Claudia's three lines" in lines else len(lines)
+        lines = lines[:i] + ["### Claudia's three lines", ""] + mine + [""]
+    return lines
+
+
 def who_doing(now_text, now, beats, running):
     """One line a slot: the machine, the teammate by name, the item in plain words, since when."""
     names = {r: v.get("name", r) for r, v in CFG["roles"].items()}
@@ -1721,7 +1785,8 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     claudia = waits_lines(waits) + claudia
     claudia += ["- %d ask%s past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write "
                 "clears %s (item 396)" % (len(past), "" if len(past) == 1 else "s", "it" if len(past) == 1 else "them")] if past else []
-    L[2:2] = rounds_block(now, rl)     # under the "Written" line, which main() and html_page() read first
+    note = note_lines(devlog, git, now, st, try_list(now_text), b, reds_of(sw), write)   # item 411: the daily note
+    L[2:2] = rounds_block(now, rl) + note    # the Rounds under the "Written" line, which main() and html_page() read first
     L += ["## Needs Claudia", ""] + (claudia or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
     L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + red_age_lines(sw, st, now) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
@@ -2838,6 +2903,24 @@ def selftest():
     pb3["all"].update(start_week=20.0)
     check("pace: a week started over mid-week counts from its level then (20%% to 30%% in 0.8 of 5 days ends at %s%%)" % (pace(pnow, pb3) or {}).get("forecast"),
           pace(pnow, pb3)["forecast"] == 82.5 and pace(dt.datetime(2026, 12, 6, 3, 0), pb) is None)
+
+    # item 411 (plan step 15): the daily note. A made-up day gives every heading; a "to play" list of seven is cut to
+    # five and says so (OC_MANAGE_BREAK=daily fails these)
+    nat = note_due(dt.datetime(2026, 12, 8, 23, 12))
+    check("daily note: due at today's hour once it has come, else yesterday's (%s)" % nat,
+          nat == dt.datetime(2026, 12, 8, 19, 0) and note_due(dt.datetime(2026, 12, 9, 8, 0)) == nat)
+    nl = daily_note(nat, dt.datetime(2026, 12, 8, 19, 4), [(nat, "Iteration 9 (x)"), (nat, "Windows 3 (y)")],
+                    ["try %d" % i for i in range(7)], pace(pnow, pb), {"walk": "Mac"},
+                    [("Open one?", "yes", "2026-12-10"), ("Open two?", "no", "2026-12-07")], ["- drop the old check"])
+    heads = ["## The daily note", "### What landed", "### To play", "### The budget's pace", "### Reds",
+             "### Say no by tomorrow", "### Questions", "### Claudia's three lines"]
+    nt = "\n".join(nl)
+    check("daily note: a made-up day gives every heading (%s)" % [h for h in heads if h not in nt], all(h in nt for h in heads))
+    check("daily note: the count, the pace, the red, the say-no line and both questions' dates are in it",
+          "2 items in the 24 hours to 19:00: 1 from the Mac, 1 from the PC" in nt and "the week ends at 150%" in nt and "- 1 in the Mac's lane: walk" in nt
+          and "- drop the old check" in nt and "taken 2026-12-10 if you say nothing" in nt and "the default stands since 2026-12-07" in nt)
+    check("daily note: a \"to play\" list of seven is cut to five and says so",
+          "- try 4" in nl and "- try 5" not in nl and "- And 2 more, cut to the first 5: the list is in `NOW.md`." in nl)
 
     BUDGET["week_start"] = "2026-12-07 13:00"
     mid = budget(dt.datetime(2026, 12, 7, 21, 0), [], [(dt.datetime(2026, 12, 7, 11, 0), 99.0, 9.0), (dt.datetime(2026, 12, 7, 13, 30), 3.0, 2.0), (dt.datetime(2026, 12, 7, 20, 30), 23.0, 2.0)])
