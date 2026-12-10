@@ -64456,6 +64456,18 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 **Backlog.** Unchanged, apart from this item.
 
+## Iteration 577 (2026-12-10 11:19): `boards` green again: a board showing its platform announcement is right, not a fault (item 414)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/boards.gd`'s "reads" verdict wanted every board's top row to be its station's name. Since Iteration 344 (P56), while a platform's announcement holds, `core/trains.gd` (`_board_text`) puts its words there instead ("> Train due: stand back", "< Doors open"). The check failed whenever a train happened to be due at a station at the moment it looked: on this run, yards, College Hill and Stanehollow. Windows 217 (the billboards) had nothing to do with it; the timing just moved. Now the check writes each board's text again and asks `core/metro_voice.gd` (`board_words`) in the same frame. The top row must be exactly the announcement when one holds, and the station's name when none does. So the two cannot fall either side of the boards' 0.25 s tick. The game is unchanged.
+
+**What was verified.** `python3 tools/check.py boards load`: boards PASS (4 verdicts), load PASS (389 `DUMP` lines, exit 0). To show "reads" can still fail, the board's top row in `core/trains.gd` was spoiled with a leading "x" for one run: boards FAIL (failed: reads). Then it was put back. `--break=boards` (`--boards-break=float`): FAIL on faces, clear and inside, as before.
+
+**What was not verified.** Pictures with a window (none taken; headless only). The check got neither looser nor stricter on the station's name. On an announcement it is now exact: before, any announcement failed it.
+
+**Backlog.** Unchanged, apart from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

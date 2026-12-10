@@ -10,7 +10,8 @@ extends Node
 ##   clear     no label of those stands over a track: each is 3 m or more from the line's middle
 ##   inside    each label's words fit inside its panel (the font's own measure of the text, at the
 ##             label's size, against the marker's width and height)
-##   reads     each label reads the station's name, then the next train each way (">" and "<")
+##   reads     each label reads the station's name (or the platform announcement holding now,
+##             exactly as core/metro_voice.gd gives it), then the next train each way (">" and "<")
 ## With a window, a picture of each board from its platform in .test/boards/ (the game alone).
 ## Made fault: --boards-break=float (core/trains.gd leaves the labels hanging: faces, clear and
 ## inside FAIL). Ends with BOARDS: PASS or BOARDS: FAIL.
@@ -97,8 +98,15 @@ func run(m: Node) -> void:
 			var room: Vector2 = marks[best]["size"]
 			if sz.x > room.x or sz.y > room.y:
 				inside_bad.append("%s %s: words %.2f x %.2f m on a board %.2f x %.2f" % [st["name"], label.name, sz.x, sz.y, room.x, room.y])
+			# The top row is the station's name, or, while a platform's announcement holds (P56,
+			# Iteration 344, core/metro_voice.gd), that announcement's words: written afresh here
+			# and read in the same frame, so the two cannot fall either side of the 0.25 s tick.
+			trains._board_text(b)
+			var voice = main.get("metro_voice")
+			var held: String = voice.board_words(b[1], b[2]) if voice != null else ""
+			var top_ok: String = held if held != "" else str(b[3])
 			var rows: PackedStringArray = label.text.split("\n")
-			if rows.size() != 3 or rows[0] != str(b[3]) or not rows[1].begins_with(">") or not rows[2].begins_with("<"):
+			if rows.size() != 3 or rows[0] != top_ok or not rows[1].begins_with(">") or not rows[2].begins_with("<"):
 				reads_bad.append("%s %s: reads %s" % [st["name"], label.name, label.text.replace("\n", " | ")])
 			shots.append(["%s_%d" % [st["name"], best], label])
 	_verdict("faces", stations_seen > 0 and faces_bad.is_empty(), "%d stations with boards, %d labels; the farthest from its board's face %.3f m (0.06)%s" % [stations_seen, labels_seen, worst_off, _list(faces_bad)])
