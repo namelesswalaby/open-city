@@ -103,14 +103,16 @@ func _square():
 		if city.ways != null and not city.ways.in_cell.is_empty() and city.ways.strips(k).is_empty():
 			continue                          # (on a map with ways, a square with one: its file holds the most)
 		if cell["root"] != null:
-			city._unload(k)
+			city._unload(k, false)
 		return k
 	return null
 
 
 func _build(k: Vector2i) -> void:
 	if city.cell_at(k)["root"] != null:
-		city._unload(k)
+		city._unload(k, false)            # (not kept in memory, item 381: put back from there, nothing is kept or read; item 392)
+	if city._kept.has(k):
+		city._unkeep(k).free()
 	var guard := 0
 	while not city._build_step(k) and guard < 500:
 		guard += 1
@@ -141,7 +143,7 @@ func _spoiled(k: Vector2i, poison: String) -> void:
 			spoils["poison"] = p
 	for name: String in spoils:
 		_build(k)                             # (a good file there first, from the build before)
-		city._unload(k)
+		city._unload(k, false)
 		var f := FileAccess.open(path, FileAccess.WRITE)
 		f.store_buffer(spoils[name])
 		f.close()
@@ -158,13 +160,13 @@ func _spoiled(k: Vector2i, poison: String) -> void:
 			"%d bytes spoiled: %d refused, %d read, %d kept again, the file after %s; %d engine errors while building%s" % [(spoils[name] as PackedByteArray).size(), refused, read, kept, "whole" if after == "" else after, errs, (" (last: %s)" % _logger.last) if errs > 0 else ""])
 	# And a good file is read, not refused.
 	_build(k)
-	city._unload(k)
+	city._unload(k, false)
 	var s1: Dictionary = city.bake_stats.duplicate(true)
 	var r1: int = _refused()
 	_build(k)
 	var read1 := int(city.bake_stats["read"]) - int(s1["read"])
 	_verdict("a good file read", read1 == 1 and _refused() == r1, "%d read, %d refused" % [read1, _refused() - r1])
-	city._unload(k)
+	city._unload(k, false)
 
 
 func _flipped(b: PackedByteArray, at: int) -> PackedByteArray:

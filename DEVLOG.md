@@ -63678,6 +63678,33 @@ walaby, 2026-12-09, a picture of 0.539 at x 261 z -635 on the region, by a house
 
 **Backlog:** unchanged.
 
+## Iteration 549 (2026-12-09 21:09): An update no longer makes every kept city stale: what in core/city.gd shapes a square is in core/city_shape.gd (item 392)
+
+*Written by Claudia, on the Mac.*
+
+walaby's 0.546 lag report (2026-12-09 19:59): 75 freezes at the start, the worst 444 ms, against 2 in 0.542; 780 squares built live, 685 of them "stale", 8 read. A kept square's stamp held the code of all of `core/city.gd` (3,929 lines, 15 changes in two days) "until setup()'s shaping is out of it too" (Iteration 193), so every update threw every player's kept city away and the first drive built it all live again.
+
+- **`core/city_shape.gd`** (new, 479 lines): `city.gd` now `extends` it, and it `extends core/square.gd`, so every function is still the city's own and is called as before. Moved into it **word for word**: setup()'s reading of the map, now `_shape()` (cell size, sea level, seabed, the waters, the corners' heights, the noise, the blocks and cells, the extent and open country, then the compounds' fences and the roads), `_fence_compounds`, `in_compound`, `_wants_roads`, `_add_road`, `_build_roads` (earthworks, ways, the districts' dress, traffic lights and the junctions' records drawn from them), `six_arm_corners` and `_in_other_road` (which `_build_roads` calls), `road_segments` and `road_segments_near` (core/ways.gd cuts a rail wall's parapet where a road crosses), `_stand_pieces` (a block scene's pieces stood on the land) and `_heights_half` (`--heights=main`), with the 14 declarations they need (`waters`, `lo`, `hi`, `districts`, `signal_ways`, the stretches' caches, `STOP_LINE_AT`, `SEG_BUCKET`, the `Districts`, `Dry` and `BuildingDetail` preloads). Found by a script that followed every call and name out of setup()'s shaping and the shapers' `city.x` calls. It was then checked that every non-blank line of the old file is in one of the two new files: none lost. The new lines are the header, `extends`, `_shape()`'s heading and its call. One line moved inside the file: `_road_grid_of = -1` (a route's cache, the traffic's) left `_build_roads` and now follows the call to `_shape()`.
+- **`core/baked.gd` SHAPERS**: `core/city_shape.gd` in, `core/city.gd` out. Every kept square is stale once more with this build. After it, a change to the queue, the reach, traffic, people or the loader keeps them.
+- **What still decides a square in city.gd**: `_build_step`'s order of pieces and what each piece calls. The new file's header says that a change there that changes what a piece makes must raise `Baked.FORM`, and that a new function that changes what a square holds goes in `city_shape.gd` or `square.gd`.
+
+**Checks**
+- **`tools/bake_stamp.gd`** (`bakestamp`): the comment, space and line-ending verdicts now edit `core/city_shape.gd`. New verdicts **city code** (a line of code added to `core/city.gd`) and **city string** (a character added inside one of its strings) must keep every square (all read). **code** and **string** must make them stale (`city_shape.gd`, or `square.gd` for the string, since `city_shape.gd`'s one string with a `#` is there twice). Shown failing on the code as it was: with `core/city.gd` put back in SHAPERS for one run, `BAKESTAMP: FAIL (2 of 13): city code; city string` (0 of 4 read, 4 stale). With `--break` (code out of the stamp): FAIL, code, string and triple. Plain: `BAKESTAMP: PASS (13 verdicts)`.
+- **`bakestamp` was red before this item**, 9 of 11 failing on the pushed code: since item 381 a square taken down is kept in memory and put back whole, so nothing was read or kept. Its squares are now taken down with `keep` false, and any kept one is freed. **`bakefiles`** was red for the same reason (`kept`: 0 bytes) and gets the same mend: PASS (8 verdicts), and its break still FAILs (`two writers`).
+- **K3 (`tools/bake.gd`) is in the sweep now** as `bakek3` (`--map=base:region`, break `--bake-fault=k3`, and a fail pattern for `SCRIPT ERROR`). It was in no sweep and had rotted: on the city map it found no way, and on the region it picked a place on a square's corner (not in `ways.place`), hit a script error, and still printed `BAKE: PASS (0 verdicts)`. It now picks only a made place: PASS (1 verdict). With the fault it FAILs (a neighbour's land: 1 stale). It changes data, not code: a change to the moved shaping code moving the stamp is `bakestamp`'s code and string verdicts.
+
+**Verified**
+- Load check: 389 `DUMP` lines, no `ERROR`, exit 0.
+- PASS: `bakestamp`, `bakefiles`, `bakek3`, `bakek7`, `ways`, `districts`, `keptback`.
+- `traffic` FAILed once with this build ("one car at a time moves through a junction": two cars at (1, 1)) and PASSed on the pushed code. The junctions with lights (17, the same list) and the lanes into junctions (46 stop, 14 give-way, 4 lights, 12 none) are the same in both runs, and the same verdict FAILed in the sweep on builds 587301a and 87244d0. So it fails only sometimes, and not because of this move. Not rerun.
+- `ways_region` (built; trees off the ways), `junctionsolid` (3 of 4) and `lines` (walls, kept, holes, mouth, unchanged above, cost) FAIL with the same verdicts on the pushed code as with this build: reds from before this item.
+
+**Not verified**
+- A player's update: that 0.549's kept city stays read across the next build that changes only `core/city.gd`. `bakestamp` shows it in one process with the edit made in memory, not across two builds.
+- The rest of the sweep's list.
+
+**Backlog:** unchanged. For the queue: `traffic`'s "one car at a time" fails some of the time (now three builds), and `ways_region`, `junctionsolid` and `lines` are red on the pushed code.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

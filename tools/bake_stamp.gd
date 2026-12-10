@@ -4,23 +4,28 @@ extends Node
 ##   godot --headless --path . -- --solo --bakestamp [--bakestamp-break]
 ## A square's stamp holds the code of the 14 scripts that shape a square (core/baked.gd,
 ## SHAPERS). Until item 372 it held their bytes, so a changed comment made every kept square on
-## every player's machine stale, and each update rebuilt the whole city live. Here squares near
-## the start are built live and kept, in a cache of this check's own; then each is built again
-## as a later build would, with core/city.gd read as if it had been edited (Baked.edits):
+## every player's machine stale, and each update rebuilt the whole city live. Until item 392 it
+## held all of core/city.gd, so any change to the queue, traffic or people did the same. Here
+## squares near the start are built live and kept, in a cache of this check's own; then each is
+## built again as a later build would, with a script read as if it had been edited (Baked.edits):
 ##   before     the old stamp (the file's md5) with a comment added: moved (what the item proves)
 ##   again      no edit (the squares settled): every square read
-##   comment, comment after code, spaces, line endings: comments added (a line of its own, one
-##              indented, one after code; blank lines), spaces at a line's end, Windows line
-##              endings: every square read, none rebuilt
-##   code       a line of code added: every square stale, rebuilt live, none read
-##   string     one character added inside a string that holds a `#`: every square stale
+##   comment, comment after code, spaces, line endings: comments added to core/city_shape.gd (a
+##              line of its own, one indented, one after code; blank lines), spaces at a line's
+##              end, Windows line endings: every square read, none rebuilt
+##   city code, city string: a line of code added to core/city.gd, a character added inside one
+##              of its strings (it shapes no square since item 392): every square read
+##   code       a line of code added to core/city_shape.gd: every square stale, rebuilt live
+##   string     one character added inside a string that holds a `#` (core/city_shape.gd's, or
+##              core/square.gd's if it has none found once): every square stale
 ##   triple     "  # x" put after a line inside a three-quoted string (core/building_detail.gd's
 ##              shader: there it is the string's, not a comment): every square stale
 ## and code_part's cases one by one. --bakestamp-break leaves the code out of the stamp: the
 ## code, string and triple verdicts must FAIL. Ends BAKESTAMP: PASS or BAKESTAMP: FAIL (...).
 
 const Baked := preload("res://core/baked.gd")
-const CITY := "res://core/city.gd"
+const CITY := "res://core/city.gd"          # (shapes no square: item 392)
+const SHAPE := "res://core/city_shape.gd"   # (what in the city shapes one)
 const SQUARES := 4
 
 var main: Node
@@ -75,14 +80,20 @@ func run(m: Node) -> void:
 
 
 func _run(ks: Array) -> void:
-	var text := FileAccess.get_file_as_string(CITY)
+	var text := FileAccess.get_file_as_string(SHAPE)
 	var line := _a_code_line(text)
+	var said_in := SHAPE                  # (a string holding a `#` found once: core/city_shape.gd's, or else core/square.gd's)
 	var said_text := _a_string_with_hash(text)
+	if said_text == "":
+		said_in = "res://core/square.gd"
+		said_text = _a_string_with_hash(FileAccess.get_file_as_string(said_in))
+	var city_text := FileAccess.get_file_as_string(CITY)
+	var city_said := _a_string_with_hash(city_text)
 	var shader_line := _a_line_in_triple(FileAccess.get_file_as_string("res://core/building_detail.gd"))
 	# The old stamp: the file's md5, before and after a comment.
-	var before := FileAccess.get_md5(CITY)
+	var before := FileAccess.get_md5(SHAPE)
 	var after := (text + "\n# a comment, item 372\n").md5_text()
-	_verdict("before", before != after, "the old stamp of core/city.gd %s by one added comment: every kept square was stale after every update" % ("moved" if before != after else "did not move"))
+	_verdict("before", before != after, "the old stamp of core/city_shape.gd %s by one added comment: every kept square was stale after every update" % ("moved" if before != after else "did not move"))
 	# Built and kept under this build's stamp.
 	for k: Vector2i in ks:
 		_build(k)
@@ -91,15 +102,20 @@ func _run(ks: Array) -> void:
 		kept += int(FileAccess.file_exists(Baked.path_of(city, k)))
 	_verdict("kept", kept == ks.size(), "%d of %d squares near the start built live and kept" % [kept, ks.size()])
 	_later("again", {}, ks, true)
-	_later("comment", {CITY: [["", "\n# a comment of its own, item 372\n\t## and an indented one\n\n\n"]]}, ks, true)
-	_later("comment after code", {CITY: [[line, line + "   # a comment after code"]]}, ks, true)
-	_later("spaces", {CITY: [[line, line + "  \t"]]}, ks, true)
-	_later("line endings", {CITY: [["\n", "\r\n"]]}, ks, true)
-	_later("code", {CITY: [["", "\nvar _item_372 := 1\n"]]}, ks, false)
-	if said_text == "":
-		_verdict("string", false, "no string holding a # in core/city.gd to change")
+	_later("comment", {SHAPE: [["", "\n# a comment of its own, item 372\n\t## and an indented one\n\n\n"]]}, ks, true)
+	_later("comment after code", {SHAPE: [[line, line + "   # a comment after code"]]}, ks, true)
+	_later("spaces", {SHAPE: [[line, line + "  \t"]]}, ks, true)
+	_later("line endings", {SHAPE: [["\n", "\r\n"]]}, ks, true)
+	_later("city code", {CITY: [["", "\nvar _item_392 := 1\n"]]}, ks, true)
+	if city_said == "":
+		_verdict("city string", false, "no string holding a # in core/city.gd to change")
 	else:
-		_later("string", {CITY: [[said_text, said_text.insert(said_text.length() - 1, "x")]]}, ks, false)
+		_later("city string", {CITY: [[city_said, city_said.insert(city_said.length() - 1, "x")]]}, ks, true)
+	_later("code", {SHAPE: [["", "\nvar _item_372 := 1\n"]]}, ks, false)
+	if said_text == "":
+		_verdict("string", false, "no string holding a # in core/city_shape.gd or core/square.gd to change")
+	else:
+		_later("string", {said_in: [[said_text, said_text.insert(said_text.length() - 1, "x")]]}, ks, false)
 	if shader_line == "":
 		_verdict("triple", false, "no line inside a three-quoted string in core/building_detail.gd")
 	else:
@@ -113,7 +129,7 @@ func _later(name: String, e: Dictionary, ks: Array, keep: bool) -> void:
 	var read := 0
 	var stale := 0
 	for k: Vector2i in ks:
-		city._unload(k)
+		city._unload(k, false)
 		var s0: Dictionary = city.bake_stats.duplicate(true)
 		_build(k)
 		read += int(city.bake_stats["read"]) - int(s0["read"])
@@ -124,7 +140,7 @@ func _later(name: String, e: Dictionary, ks: Array, keep: bool) -> void:
 	Baked.edits = {}
 	Baked.forget()
 	for k: Vector2i in ks:
-		city._unload(k)
+		city._unload(k, false)
 		_build(k)
 
 
@@ -151,7 +167,7 @@ func _cases() -> void:
 
 
 ## A line of code with no comment, no string and nothing after it (one to put a comment after),
-## not inside a three-quoted string (core/city.gd's far country shader: there a `#` is the string's).
+## not inside a three-quoted string (a shader's: there a `#` is the string's).
 func _a_code_line(text: String) -> String:
 	var inside := false
 	for l: String in text.split("\n"):
@@ -199,16 +215,21 @@ func _squares() -> Array:
 		if city.ways != null and not city.ways.in_cell.is_empty() and city.ways.strips(k).is_empty():
 			continue
 		if cell["root"] != null:
-			city._unload(k)
+			city._unload(k, false)
 		out.append(k)
 		if out.size() == SQUARES:
 			break
 	return out
 
 
+## (Every square is taken down here with keep false: one kept in memory, item 381, is put back
+## from there whole, and nothing is read from its file or kept: every verdict but "cases" and
+## "before" failed so from item 381 to item 392.)
 func _build(k: Vector2i) -> void:
 	if city.cell_at(k)["root"] != null:
-		city._unload(k)
+		city._unload(k, false)
+	if city._kept.has(k):                 # (kept in memory before this check took it)
+		city._unkeep(k).free()
 	var guard := 0
 	while not city._build_step(k) and guard < 500:
 		guard += 1

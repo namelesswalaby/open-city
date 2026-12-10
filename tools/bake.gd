@@ -821,7 +821,7 @@ func _k3() -> void:
 	keys.sort()
 	for key: Vector2i in keys:
 		var ids: Array = uses[key]
-		if ids.size() != 2 or w.junctions.records.has(key) or w.seg_way[ids[0]] != w.seg_way[ids[1]]:
+		if not w.place.has(key) or ids.size() != 2 or w.junctions.records.has(key) or w.seg_way[ids[0]] != w.seg_way[ids[1]]:   # (a made place: one on a square's corner is not in w.place, and moving it below hit a script error)
 			continue
 		if w.seg[ids[0]][7] > 0.5 or w.seg[ids[1]][7] > 0.5:
 			continue
