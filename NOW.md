@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 413: (red) The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, ... · the files its item names · since 2026-12-10 11:13
-- Mac 2 · item 414: (red) `boards`: FAIL on "reads" (4 verdicts; the billboards' check, after Windows 217). Its own file ... · the files its item names · since 2026-12-10 11:17
 
 ## Queue for the Mac (Claudia), in order
 
@@ -56,7 +55,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
 
 413. [bea] (red) **The ground and the junctions**: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (the milestone's ranked line 2e, queued by the manager, `tools/manage.py`, at 11:13: Mac idle 20 min with nothing queued for it)
-414. [bea] (alongside) (red) **`boards`: FAIL on "reads" (4 verdicts; the billboards' check, after Windows 217)**. Its own files. (the milestone's ranked line 2k, queued by the manager, `tools/manage.py`, at 11:16: Mac 2 idle 29 min with nothing queued for it)
 
 ## Queue for the PC (Claude), in order
 
