@@ -1,8 +1,8 @@
-Written 2026-12-09 22:42 by `tools/manage.py` from `origin/main` (dc069d6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 22:43 by `tools/manage.py` from `origin/main` (e93b6f0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-09 22:42
+ROUNDS: 1 at 2026-12-09 22:43
 - **12 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -25,23 +25,23 @@ ROUNDS: 1 at 2026-12-09 22:42
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · The sweep: `helipopin` went red at Iteration 543 (87244d0; it last passed at 6df2c08, so the cause ... · since 22:42
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 260 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 256 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 261 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 257 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 22:41 (its last session ended)
-- **Mac 2**: **idle 152 min** · idle since 20:09 (its last session ended)
-- **Mac 3**: **idle 415 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2191 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2197 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2287 min** · idle since 08:34 (its last session ended)
+- **Mac**: busy · in hand: The sweep: `helipopin` went red at Iteration 543 (87244d0; ...
+- **Mac 2**: **idle 153 min** · idle since 20:09 (its last session ended)
+- **Mac 3**: **idle 416 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2192 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2198 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2288 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -63,7 +63,7 @@ ROUNDS: 1 at 2026-12-09 22:42
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-07 21:12 (49 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
+- **OVERDUE** waits on Claudia since 2026-12-07 21:12 (50 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:36 (49 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
 - **OVERDUE** waits on Claudia since 2026-12-07 22:20 (48 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (40 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
@@ -90,6 +90,7 @@ ROUNDS: 1 at 2026-12-09 22:42
 
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (3 h)
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (3 h)
+- Mac · item 0: The sweep: `helipopin` went red at Iteration 543 (87244d0; it  · since 22:42
 - **FLAG** PC's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 - **FLAG** PC 2's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 
@@ -204,14 +205,14 @@ ROUNDS: 1 at 2026-12-09 22:42
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 22:41", "rate": 0.0613, "share": 11.17, "source": "measured from 375 readings", "spent": 19.21, "usd_today": 268.7, "week": 65.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:41)
+## Process (today since 00:00, measured to the newest commit, 22:42)
 
-- **Mac**: 83 min idle with an item it may take in the queue, of 1362 min watched (longest 13 min, from 18:45)
-- **Mac 2**: 136 min idle with an item it may take in the queue, of 1362 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1362 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1362 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1362 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1362 min watched
+- **Mac**: 84 min idle with an item it may take in the queue, of 1363 min watched (longest 13 min, from 18:45)
+- **Mac 2**: 136 min idle with an item it may take in the queue, of 1363 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1363 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1363 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1363 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1363 min watched
 
 Items unclaimed over 10 minutes after they were queued: 147 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
