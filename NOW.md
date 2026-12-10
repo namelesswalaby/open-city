@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - Mac · item 388: (play fix) Walkers cannot get up the kerb and twitch at its foot (walaby, 2026-12-09, a picture of 0 ... · the files its item names · since 2026-12-09 19:14
+- Mac 2 · item 394: (serves M1.5) Plan step 4: every exception has an end (`docs/org/plan.md`, section 5, step 4). Alrea ... · the files its item names · since 2026-12-09 20:06
 
 ## Queue for the Mac (Claudia), in order
 387. [vera] **Check Iteration 546 (2026-12-09 19: 12): The police yard's guard was stood with half his body in the ...** (pushed 19:13, 9750285; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9750285`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
