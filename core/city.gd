@@ -1636,7 +1636,13 @@ func _take_kept(k: Vector2i) -> bool:
 	cell["lit"] = false
 	_light_cell(k)               # (its lamps as they were when it went: off now; refresh() lights them if somebody is near)
 	_up[k] = true
-	_far_show(k, false)
+	var old_fade: Node = root.get_node_or_null("SquareFade")
+	if old_fade != null:         # (taken down while it faded in: made whole, so the new fade reads each piece's own transparency)
+		old_fade.call("_apply", 0.0)
+		root.remove_child(old_fade)
+		old_fade.free()
+	if not _fade_square(k, root):  # (item 0, the sweep's helipopin: put back at once, a kept square popped in 900 m off from the air, 430 a minute; it fades in like one built)
+		_far_show(k, false)
 	_piece_took("putting back", k, began)
 	stats["from_memory"] = int(stats.get("from_memory", 0)) + 1
 	_note_job("put back %s from memory" % k)

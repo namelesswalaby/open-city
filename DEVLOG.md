@@ -63756,6 +63756,27 @@ walaby's 0.546 lag report (2026-12-09 19:59): 75 freezes at the start, the worst
 
 **Backlog.** Unchanged.
 
+## Iteration 553 (2026-12-09 22:51): `helipopin` was red because a square kept in memory was put back at once, with no fade, 900 m off in plain sight from the air (item 0)
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep had `helipopin` red since Iteration 543 (item 381, squares kept in memory): 429.3 pops a
+minute in view, the most allowed 100 (it was 61.8 at 6df2c08). The new kinds in its table said why: "ground, street,
+building, square shown before", about 115 a pass at 850 to 920 m, every one 80 m up and higher. An aircraft flying
+back over squares it had left took them from memory (`_take_kept`, core/city.gd), and that put them in whole in one
+frame and hid the far level, where a square built new comes in see-through over 0.8 s (item 315, `_fade_square`).
+Now a square put back from memory goes through `_fade_square` too, the same rule (further than
+`square_fade_beyond` from every player, nearer than the haze's end); a fade left on it when it was taken down is
+made whole and taken off first, so the new one reads each piece's own transparency.
+
+**Verified.** `python3 tools/check.py load helipopin keepsquares`: load PASS (389 `DUMP`, exit 0); helipopin PASS,
+64.9 pops a minute in view (middle 80 m: 42 pops, was 199); keepsquares PASS (165 squares put back from memory,
+0.13 ms each, the most 0.25 ms). The check's failing was shown by the sweep itself: it failed twice at 87244d0
+without this mend.
+
+**Not verified.** No window run: the fade's look is the PC's to judge, as for item 315. The rest of the list is the sweep's.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
