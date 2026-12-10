@@ -1,8 +1,8 @@
-Written 2026-12-10 07:57 by `tools/manage.py` from `origin/main` (0b2986a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 08:00 by `tools/manage.py` from `origin/main` (a3352e3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 07:57
+ROUNDS: 2 at 2026-12-10 08:00
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -32,27 +32,27 @@ ROUNDS: 2 at 2026-12-10 07:57
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 2026-12-10 07:59: "you seem ... · since 07:59
 - **Mac 2** · Bea · (serves M1.5) Plan steps 10 and 11: slots pull their own work, so no slot waits on Claudia (walaby, ... · since 07:51
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 815 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 811 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 818 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 814 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 07:56 (its last session ended)
+- **Mac**: busy · in hand: (play fix) Metro stations: stairs at the fare gates go ...
 - **Mac 2**: busy · in hand: (serves M1.5) Plan steps 10 and 11: slots pull their own ...
-- **Mac 3**: **idle 970 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2746 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2752 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2842 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 973 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2749 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2755 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2845 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: hold: development moved off the PC (walaby, 2026-12-10 ...
 - **PC 2**: busy · in hand: hold: development moved off the PC (walaby, 2026-12-10 ...
 
-**Next for the Mac:** [bea high] (alongside) (serves M1.5) Plan steps 10 and 11: slots pull their own  · [bea] (alongside) (serves M1.5) Plan step 6: reds first (`docs/org/plan.md`, sec
+**Next for the Mac:** [bea high] (alongside) (serves M1.5) Plan steps 10 and 11: slots pull their own  · [bea] (alongside) (serves M1.5) Plan step 6: reds first (`docs/org/plan.md`, sec · [bea] (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 20
 
 **Next for the PC:** its queue is empty
 
@@ -70,10 +70,10 @@ ROUNDS: 2 at 2026-12-10 07:57
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-09 15:28 (16 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- **OVERDUE** waits on Claudia since 2026-12-09 15:28 (17 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - **OVERDUE** waits on Claudia since 2026-12-09 16:32 (15 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - **OVERDUE** waits on Claudia since 2026-12-09 17:22 (15 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: Queue for the Mac (Claudia), in order: item 402 is tagged [bea high] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [bea])
 - Queue warning: high effort with no reason given: 1 line(s)
 
@@ -87,6 +87,7 @@ ROUNDS: 2 at 2026-12-10 07:57
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move de · since 07:41
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41
 - Mac 2 · item 402: (serves M1.5) Plan steps 10 and 11: slots pull their own wor · since 07:51
+- Mac · item 403: (play fix) Metro stations: stairs at the fare gates go nowhe · since 07:59
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -175,14 +176,14 @@ ROUNDS: 2 at 2026-12-10 07:57
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 07:56", "rate": 0.0619, "share": 8.45, "source": "measured from 394 readings", "spent": 1.0, "usd_today": 18.87, "week": 66.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:56)
+## Process (today since 00:00, measured to the newest commit, 07:59)
 
-- **Mac**: 373 min idle with an item it may take in the queue, of 477 min watched (longest 361 min, from 00:00)
-- **Mac 2**: 6 min idle with an item it may take in the queue, of 477 min watched (longest 1 min, from 06:00)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 477 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 477 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 477 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 477 min watched
+- **Mac**: 373 min idle with an item it may take in the queue, of 480 min watched (longest 361 min, from 00:00)
+- **Mac 2**: 6 min idle with an item it may take in the queue, of 480 min watched (longest 1 min, from 06:00)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 480 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 480 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 480 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 480 min watched
 
 Items unclaimed over 10 minutes after they were queued: 18 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
