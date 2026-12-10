@@ -59,7 +59,7 @@ Queued now: plan steps 1 and 2 (Mac 2), 380 and 381 (Mac), 347 steps 1 and 2 (PC
 [queued as 409] 2d. People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (red)
 [queued as 413] 2e. The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (red)
 2f. Building and cost: `bodies` (252 blocks never built), `ahead` (18 of 114). (red)
-2k. `boards`: FAIL on "reads" (4 verdicts; the billboards' check, after Windows 217). Its own files. (red) (parallel)
+[queued as 414] 2k. `boards`: FAIL on "reads" (4 verdicts; the billboards' check, after Windows 217). Its own files. (red) (parallel)
 2l. `twocopy`: no RESULT line, ends in 2 s, so the two-copy test does not start on the Mac (a script fault, not the game?). `tools/` only. (red) (parallel)
 2m. `ways_region`: FAIL "built; trees off the ways" (the open country's ways). After 2e, which may touch the same shaping. (red)
 [queued as 408] 2g. Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (red) (parallel)
