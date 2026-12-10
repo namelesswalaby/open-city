@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac 2 · item 402: (serves M1.5) Plan steps 10 and 11: slots pull their own work, so no slot waits on Claudia (walaby, ... · the files its item names · since 2026-12-10 07:51
-- Mac · item 390: (red) The PC verifier's `trench` check is red on its own verdict count (Vera on the PC, 2026-12-08 0 ... · the files its item names · since 2026-12-10 07:55
 
 ## Queue for the Mac (Claudia), in order
 
@@ -58,7 +57,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-390. [bea] (red) **The PC verifier's `trench` check is red on its own verdict count** (Vera on the PC, 2026-12-08 08:36: Windows 161 added a fifth verdict, `parapet`, but left the check's count of verdicts as it was). Mend the count or the check so it follows the verdicts it is given, show it fails when they disagree, and say which in the entry. It runs headless (`--host --trench`), so the Mac takes it while the PC is held. Mac, slot 1, next: a red before new work.
 
 
 401. [bea] (alongside) (serves M1.5) **Plan step 6: reds first** (`docs/org/plan.md`, section 5, step 6). A red's item may not sit below a new-work item in its queue, nor in "Waiting": `tools/queue_lint.py` fails. Each red shows its age. Three ways out, no others: mended; retired, with a DEVLOG line saying why; or marked `flaky` in `tools/sweep.json`, run nightly and counted. More than five reds in a lane is a Rounds line. Self-test: a queue with a red under a new item fails; break `reds_first` and it passes. `tools/queue_lint.py`, `tools/manage.py`, `tools/sweep.json` (the `flaky` field only). Mac 2, after 391.
