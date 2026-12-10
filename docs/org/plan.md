@@ -1,5 +1,7 @@
 # The organizational development plan
 
+**Frozen as of 2026-12-10** (walaby, 11:44: one builder, one list). Kept as written; the rule that holds now is `CLAUDE.md`, "One builder, one list", and a part of this plan comes back only on his word.
+
 *Written by Ada, on the Mac, 2026-12-09 15:46 (the clock's time when writing began). For walaby to agree,
 change or turn down. Nothing in it is built until he has. From `docs/org/research_brief.md`, the twelve
 notes in `docs/org/research/` (cited as "note 06"), and the team's own files and scripts as they stood

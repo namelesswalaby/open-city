@@ -1,17 +1,18 @@
 # Who is doing what, now
 
-walaby dictates to Claudia (the Mac); she keeps the two queues below, and each machine
-takes the top of its own without asking anybody what is next. The rules are in
-`CLAUDE.md`, "One dispatcher" and "Claims". In short:
+One list and one builder, kept by Claudia (walaby, 2026-12-10 11:44; `CLAUDE.md`, "One builder, one list").
+walaby talks to Claudia; she writes "Queue for the Mac" below by hand, in order, or does the job herself.
 
-- **Pull and read this before starting anything.** Take the top item of your queue: move
-  it to "In hand" (commit that alone, "NOW: ...", push), do it, take the line out in the
-  commit that finishes it, take the next.
-- **Nothing that is in neither queue.** Something walaby says to the PC that is not a
-  correction to the job in hand, or a "fix it here", goes under "Back to Claudia".
-- **Questions go under "Back to Claudia"**, with the default that will be taken; do not
-  wait for the answer if there is another item.
-- **Idle? Fetch every five minutes.**
+- **The list is "Queue for the Mac".** Short: what is next, not everything that could be done. Nothing that
+  is not on it is started.
+- **The builder is the Mac's first watcher slot.** `tools/watch.sh` claims the top item (an "In hand" line,
+  committed alone as "NOW: ..."), gives the session the item's text, and takes the item and the claim out
+  once its work is pushed. That session does not open this file.
+- **Frozen, each until walaby says otherwise**: slots 2 and up, items for Ada, Vera, Dot and Sam, the
+  manager's queuing, and development on the PC (its queue is not worked). The other headings stay because
+  the tools read them, and the builder's report still lands under "Back to Claudia"; what else is under
+  them, and under "Waiting", is history, not work to take.
+- **A question for walaby** goes to Claudia, with the default that will be taken.
 
 An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will change> · since <date time>`
 

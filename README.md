@@ -33,7 +33,7 @@ radio (one station of the game's own music, with short stories of how the game w
 between the songs), menus for options, spawning things and the rules of the world, and
 host-and-join network play, money that sits in purses, tills and a bank, work to earn it, and
 player homes the world keeps between games. There are no missions: those are for modders to make.
-`DEVLOG.md` ends with a plain list of what is missing.
+What is missing is listed plainly near the end of `DEVLOG.md`, under the heading "The bar, and what is missing against it".
 
 ## Run it
 
@@ -83,6 +83,7 @@ you need to change something.
 The base game is itself a mod: `mods/base/` is loaded the same way yours would be. A new
 prop is one small JSON file. `mods/example/` is a complete mod in three files.
 
+- [mods/README.md](mods/README.md): start here to make a mod. What a mod is, where it goes, and the files it may hold.
 - [CONTRIBUTING.md](CONTRIBUTING.md): where things are, the rules the code keeps, how to test.
 - [art/README.md](art/README.md) and [art/MODELLING.md](art/MODELLING.md): how the models are built.
 - [DEVLOG.md](DEVLOG.md): the build log. Long. Each entry says what was changed, what was
