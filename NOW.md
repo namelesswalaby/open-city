@@ -344,6 +344,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 21:30 · Bea (builder: opus, medium) on the Mac · done · $1.1449179999999999 at list price · finished, took out its claim and item · 393. [bea] (red) **Two reds: `town_day` and `trylist`** (the sweep of 38fc5a3, Windows 210, 2026-12-09 14:04 t · its note: For Claudia: the "For walaby to try" list in NOW.md may still say "Stanehollow Quarry" in line 1; it should say Stanehollow, then Old Hole Halt (Windows 143).
 
+- 2026-12-09 22:19 · Bea (builder: opus, medium) on the Mac · done · $1.9313617999999997 at list price · finished, took out its claim and item · 389. [bea] **The sweep: `traffic` went red** at Iteration 543 (87244d0; it last passed at 6df2c08, so the caus · its note: Load check printed 388 DUMP lines once instead of 389 before any change (every run after: 389); it may wobble, worth watching in the sweep.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
