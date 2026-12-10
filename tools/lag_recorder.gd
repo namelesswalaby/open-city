@@ -34,14 +34,26 @@ extends Node
 ## is_server() anyway: L8 prints the ERROR the sweep fails it on), `--lagrec-break=cap` (a slow second
 ## is under low_fps, as before item 334: L9 FAILS), `--lagrec-break=roll` (a full file drops the rest of
 ## the day: L10 FAILS), `--lagrec-break=session` (every session and version ranked together, as before
-## item 346: L12 FAILS), `--lagrec-break=awake` ("bodies awake" off Godot's monitor, as before item 361: L13 FAILS).
+## item 346: L12 FAILS), `--lagrec-break=steps` (the physics step is not split: L15 FAILS), `--lagrec-break=awake` ("bodies awake" off Godot's monitor, as before item 361: L13 FAILS).
 ##   L14 (item 397; its own run, `-- --host --lagrecaboard`, on the lines tool's map: the test city has no line) a row taken aboard a running train's car names the line ("aboard the <line> train") and a
 ##      speed within 1 km/h of the train's; one standing on a platform beside it says "on foot".
 ##      `--lagrec-break=aboard` (a rider is "on foot, 0 km/h", walaby's 28-minute ride): L14 FAILS.
 ##   L13 (item 361) the hitch row's "bodies awake" is the bodies moving (four fifths to all of the RigidBody3D awake
 ##      the check counts in the tree that frame, and more than none, the hitch row too), not Godot's monitor, which reads 0 under Jolt
+##   L15 (the review of 2026-12-10) what a physics step is made of. Over the calm minute the recorder counts the
+##      physics steps the check counts itself, at under 20 us a step of its own. The forced slow stretch
+##      (L3, about 20 fps) is the game catching up: its row has 30 to 70 steps in the second and 2 or more
+##      in one frame, up to Godot's limit. (One long frame alone is not caught up: the L2 hitch's frame runs
+##      0 or 1 steps, Godot dropping the time, and which of the two is chance at a high frame rate; so its
+##      row is asked only to say its steps, 0 to the limit, the most in a frame the same number.)
+##      One physics step held 80 ms by this check's own _physics_process is a hitch row whose worst single
+##      step is 78 ms or more, 75 or more of it scripts. Copy lag report says that step on the moment's
+##      line. A made file (three hitches in one square with their steps, and one in another under the header
+##      of before, with none) is said exactly: the place's medians, its worst step and its most steps in a
+##      frame; the moment's own; nothing for the older row. `--lagrec-break=steps` (the step is not split,
+##      as before): L15 FAILS.
 
-const CHECKS := 14
+const CHECKS := 15
 
 var main: Node
 var failed := 0
@@ -68,6 +80,8 @@ var _paced_worst := 0
 var _pace_sec_usec := 0          # the check's own seconds while paced (L9): their frame rates
 var _pace_sec_frames := 0
 var _pace_secs := []
+var _own_steps := 0              # physics steps the check counted itself (L15)
+var _step_hold := 0              # the next physics step is held this long, once, by this check's script (L15)
 
 
 func run(m: Node) -> void:
@@ -117,9 +131,15 @@ func run(m: Node) -> void:
 	var cost0: int = rec.quiet_usec
 	var frames0: int = rec.quiet_frames
 	var row_cost0: int = rec.row_usec
+	var steps0: int = rec.steps_seen
+	_own_steps = 0
+	rec.step_usec = 0
+	rec.step_timed = true
 	_counting = true
 	await _wait(60.0)
 	_counting = false
+	rec.step_timed = false
+	var calm := [rec.steps_seen - steps0, _own_steps, rec.step_usec]      # (L15: the recorder's steps, the check's, the recorder's own time in them)
 	rec.conf["hitch_rows_a_second"] = int(shipped.get("hitch_rows_a_second", 4))
 	var hitches: int = rec.counted_hitch - hitch0
 	var slows: int = rec.counted_slow - slow0
@@ -208,6 +228,7 @@ func run(m: Node) -> void:
 	get_tree().set_multiplayer(null, rec.get_path())
 	_check(made == OK and closed and row.get("role") == "guest" and rec.multiplayer == multiplayer,
 		"L8 a row on a guest whose link has closed (made %s, closed %s): role %s, and is_server() not asked of it (the sweep fails the run on the engine's error line)" % [error_string(made), closed, row.get("role")])
+	await _steps(rec, hitch, slow, calm)
 	await _capped(rec)
 	_roll(rec)
 	var players := [[], ["--host"], ["--solo"], ["--join=10.0.0.2"], ["--host", "--name=walaby"]]
@@ -217,6 +238,66 @@ func run(m: Node) -> void:
 	_made_file(rec)
 	_sessions(rec)
 	_end()
+
+
+## L15: what a physics step is made of, in the rows and in the report.
+func _steps(rec: Node, hitch: Dictionary, slow: Dictionary, calm: Array) -> void:
+	var counted: bool = int(calm[0]) > 600 and absi(int(calm[0]) - int(calm[1])) <= 1
+	var own_us := float(calm[2]) / maxf(1.0, float(calm[0]))
+	var most := Engine.max_physics_steps_per_frame
+	var caught: bool = str(hitch.get("steps", "")) != "" and int(hitch.get("steps")) >= 0 and int(hitch.get("steps")) <= most and int(hitch.get("steps_most")) == int(hitch.get("steps")) \
+		and str(slow.get("steps", "")) != "" and int(slow.get("steps")) >= 30 and int(slow.get("steps")) <= 70 and int(slow.get("steps_most")) >= 2 and int(slow.get("steps_most")) <= most
+	var rows0: int = rec.rows
+	_step_hold = 80
+	await _wait(0.5)
+	var held: Dictionary = {}
+	for r in rec.recent.slice(maxi(0, rec.recent.size() - (rec.rows - rows0))):
+		if r.get("kind") == "hitch" and float(r.get("step_worst_ms") if str(r.get("step_worst_ms", "")) != "" else 0.0) >= 78.0:
+			held = r
+	var split: bool = not held.is_empty() and float(held.get("step_worst_scripts_ms")) >= 75.0 and float(held.get("step_worst_scripts_ms")) <= float(held.get("step_worst_ms")) \
+		and int(held.get("steps")) >= 1 and float(held.get("step_scripts_ms")) * int(held.get("steps")) >= 75.0 and float(held.get("step_engine_ms")) >= 0.0
+	var said: String = rec.get_script().steps_words(held) if not held.is_empty() else ""
+	var copied: String = rec.copy_text()
+	var in_copy := false
+	for l in copied.split("\n"):
+		if not held.is_empty() and l.begins_with(str(held.get("time"))) and said.begins_with("Physics steps: %d in the frame" % int(held.get("steps"))) and l.ends_with(said):
+			in_copy = true
+	# The made file: exact words for known numbers, and none for a row of before.
+	var cols: Array = rec.get_script().COLUMNS
+	var folder := "user://lag_check_%d_steps/" % int(main._port_arg)
+	DirAccess.make_dir_recursive_absolute(folder)
+	for name in DirAccess.open(folder).get_files():
+		DirAccess.open(folder).remove(name)
+	var now_rows: Array = []
+	var parts := [[2, 3.0, 1.0, 9.5, 8.0], [8, 9.0, 2.0, 97.5, 90.0], [5, 12.0, 4.0, 30.0, 21.0]]      # steps, scripts, engine, the worst step, its scripts
+	for i in 3:
+		now_rows.append({"time": "2026-12-10 06:0%d:00" % i, "kind": "hitch", "frame_ms": 100 + i * 50, "fps": 8, "x": 550, "z": 750, "since_s": 300 + i, "version": rec._version, "session": "fixture-steps",
+			"steps": parts[i][0], "steps_most": parts[i][0], "step_scripts_ms": parts[i][1], "step_engine_ms": parts[i][2], "step_worst_ms": parts[i][3], "step_worst_scripts_ms": parts[i][4]})
+	_lines_to(folder + "lag_2026-12-10.csv", cols, now_rows)
+	_lines_to(folder + "lag_2026-12-09.csv", cols.slice(0, cols.find("steps")),      # (the header of before: no step columns)
+		[{"time": "2026-12-09 23:00:00", "kind": "hitch", "frame_ms": 90, "fps": 11, "x": 2250, "z": 2250, "since_s": 400, "version": rec._version, "session": "fixture-steps"}])
+	var was := [rec.folder, rec.session]
+	rec.folder = folder
+	rec.session = "fixture-steps"
+	var text: PackedStringArray = rec.copy_text().split("\n")
+	rec.folder = was[0]
+	rec.session = was[1]
+	for name in DirAccess.open(folder).get_files():
+		DirAccess.open(folder).remove(name)
+	var place_ok := false
+	var moment_ok := false
+	var before_ok := true
+	for l in text:
+		if l.contains("(500, 700)") and l.ends_with("Physics steps (3 moments): a step 9.0 ms scripts + 2.0 ms engine (medians), the worst single step 97.5 ms (90.0 scripts + 7.5 engine), the most in one frame 8."):
+			place_ok = true
+		if l.begins_with("2026-12-10 06:01:00") and l.ends_with("Physics steps: 8 in the frame, a step 9.0 ms scripts + 2.0 ms engine on average, the worst single step 97.5 ms (90.0 scripts + 7.5 engine)."):
+			moment_ok = true
+		if (l.contains("(2200, 2200)") or l.begins_with("2026-12-09 23:00:00")) and l.contains("Physics steps"):
+			before_ok = false
+	_check(counted and own_us < 20.0 and caught and split and in_copy and place_ok and moment_ok and before_ok,
+		"L15 physics steps: over the calm minute the recorder counted %d, the check %d (%s; %.1f a second), at %.2f us a step of its own (under 20); the frame after the 150 ms hitch ran %s steps and the slow second %s, the most in one frame %s (30 to 70, and 2 to %d in a frame: %s); a step held 80 ms is a row whose worst step is %s ms, %s of it scripts, a step %s + %s ms on average over %s steps (%s); the copy says it on the moment's line %s ('%s'); the made file: the place's line %s, the moment's %s, nothing for the row of before %s:\n%s" % [
+		calm[0], calm[1], counted, float(calm[0]) / 60.0, own_us, hitch.get("steps", "-"), slow.get("steps", "-"), slow.get("steps_most", "-"), most, caught, held.get("step_worst_ms", "-"), held.get("step_worst_scripts_ms", "-"),
+		held.get("step_scripts_ms", "-"), held.get("step_engine_ms", "-"), held.get("steps", "-"), split, in_copy, said, place_ok, moment_ok, before_ok, "\n".join(text).substr(0, 1500)])
 
 
 ## L9 (item 334; its test remade by item 338): a second at 28.5 fps or more under a 30 cap writes no slow row.
@@ -310,7 +391,7 @@ func _roll(rec: Node) -> void:
 ## single hitches are worse and the start's freezes worse still.
 func _made_file(rec: Node) -> void:
 	var cols: Array = rec.get_script().COLUMNS
-	var old_head: Array = cols.slice(0, cols.size() - 3)       # (an older header, before since_s and session: the rows must still read)
+	var old_head: Array = cols.slice(0, cols.find("session"))       # (an older header, before session: the rows must still read)
 	var folder := "user://lag_check_%d_made/" % int(main._port_arg)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var f := FileAccess.open(folder + "lag_2026-12-08.csv", FileAccess.WRITE)
@@ -326,7 +407,7 @@ func _made_file(rec: Node) -> void:
 	for m in made:
 		var line := PackedStringArray()
 		for key in cols:
-			var v = m.get(key, {"version": rec._version, "session": "made-earlier", "district": "", "role": "host", "map": "base:region", "usual": usual, "doing": ""}.get(key, 0))
+			var v = m.get(key, {"version": rec._version, "session": "made-earlier", "district": "", "role": "host", "map": "base:region", "usual": usual, "doing": ""}.get(key, "" if str(key).begins_with("step") else 0))
 			line.append(str(v))
 		f.store_line(",".join(line))
 	f.close()
@@ -408,9 +489,16 @@ static func _lines_to(path: String, cols: Array, made: Array) -> void:
 	for m in made:
 		var line := PackedStringArray()
 		for key in cols:
-			line.append(str(m.get(key, {"role": "host", "map": "base:region", "y": 5, "in": "on foot", "usual": "nodes=40000", "doing": "", "district": ""}.get(key, 0))))
+			line.append(str(m.get(key, {"role": "host", "map": "base:region", "y": 5, "in": "on foot", "usual": "nodes=40000", "doing": "", "district": ""}.get(key, "" if str(key).begins_with("step") else 0))))
 		f.store_line(",".join(line))
 	f.close()
+
+
+func _physics_process(_delta: float) -> void:
+	_own_steps += 1
+	if _step_hold > 0:
+		OS.delay_msec(_step_hold)
+		_step_hold = 0
 
 
 func _process(_delta: float) -> void:

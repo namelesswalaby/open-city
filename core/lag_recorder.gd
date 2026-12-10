@@ -40,6 +40,19 @@ extends Node
 ## versions (and rows from before item 346, which carry no session) as one summary line only, never in a
 ## ranked list, since what they show may be mended. No length limit: every place is listed.
 ##
+## What a physics step is made of (the review of 2026-12-10: walaby's reports showed single steps of 21
+## to 128 ms standing still, and the engine's monitor could not say of what). This node's
+## _physics_process runs first in each step and its child "StepEnd" last, as tools/frame_marks.gd does,
+## so a step is split into its **scripts** (every _physics_process, between the two) and its **engine**
+## (the rest, up to the next step or to this node's _process: the physics engine moving bodies,
+## navigation, calls put off to the end of the step, and code waiting on a timer or on physics_frame).
+## What the engine hands back before the frame's first step is in neither. Each row carries, at the end:
+## `steps` (physics steps run in the hitch's frame, or in the slow second), `steps_most` (the most in one
+## frame of the moment: 2 and up is the game catching up, 8 is Godot's limit), `step_scripts_ms` and
+## `step_engine_ms` (the mean over the moment's steps), `step_worst_ms` (the longest single step) and
+## `step_worst_scripts_ms` (the scripts' part of that step). The report says them at the end of a
+## place's line and of a moment's line. A row from before this has none, and its lines say nothing.
+##
 ## Only a player's game writes to user://logs/ (item 262: the night's test runs most likely filled
 ## walaby's file): a run started headless, or with any switch besides those a player's game has
 ## (main.plays_only()), keeps its rows in memory, unless a check gives it a folder of its own.
@@ -50,7 +63,10 @@ const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_sec
 	"start_secs": 60.0, "cell_m": 100.0, "places": 0, "cap_slack": 0.1}
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
-	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district", "kept_city"]
+	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district", "kept_city",
+	"steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst_ms", "step_worst_scripts_ms"]
+## The last of them, what a physics step was made of: new columns go after these, never between.
+const STEP_COLUMNS := ["steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst_ms", "step_worst_scripts_ms"]
 ## The groups whose bodies "bodies awake" counts (bodies_awake): every RigidBody3D the game moves is in one.
 const AWAKE_GROUPS := ["vehicles", "npcs", "grabbable", "debris"]
 ## The numbers compared with their usual (calm-play) values.
@@ -82,6 +98,16 @@ var break_roll := false          # --lagrec-break=roll: a full day's file drops 
 var cap_override := -1.0         # a check's cap (fps; 0 none); below 0 the real one is read
 var break_aboard := false        # --lagrec-break=aboard: a rider is "on foot, 0 km/h", as before item 397 (L14 must FAIL)
 var break_session := false       # --lagrec-break=session: the report mixes every session and version, as before item 346 (L12 must FAIL)
+var break_steps := false         # --lagrec-break=steps: the physics step is not split, as before (L15 must FAIL)
+var steps_seen := 0              # physics steps counted this run (tests)
+var step_usec := 0               # the physics half's own time, when a check asks for it (step_timed; tests)
+var step_timed := false
+var _st_open := false            # a physics step is in hand: begun, not yet closed by the next step or by _process
+var _st_t0 := 0                  # usec it began
+var _st_scripts := 0             # usec its scripts took (StepEnd writes it)
+var _f := [0, 0, 0, 0, 0]        # the frame in hand: steps, usec of their scripts, usec of the whole steps, the longest step, that step's scripts
+var _m := [0, 0, 0, 0, 0]        # the same, of the frame just measured (a hitch row's)
+var _s := [0, 0, 0, 0, 0, 0]     # the same over the second being measured (a slow row's), and the most steps in one frame of it
 var session := ""                # this game's id, on every row it writes (item 346)
 var _played_usec := 0            # this session's time in a game
 var _worst_play_ms := 0.0        # its worst frame after the start (start_secs)
@@ -123,6 +149,15 @@ func setup(m: Node) -> void:
 	break_roll = args.has("--lagrec-break=roll")
 	break_session = args.has("--lagrec-break=session")
 	break_aboard = args.has("--lagrec-break=aboard")
+	break_steps = args.has("--lagrec-break=steps")
+	process_physics_priority = -1000000      # (first in the step; StepEnd is last)
+	var tail := StepEnd.new()
+	tail.name = "StepEnd"
+	tail.head = self
+	tail.process_physics_priority = 1000000
+	add_child(tail)
+	set_physics_process(not break_steps)
+	tail.set_physics_process(not break_steps)
 	session = "%x-%04x" % [int(Time.get_unix_time_from_system()), randi() % 65536]
 	player_run = DisplayServer.get_name() != "headless" and main.plays_only()
 	if not player_run and not args.has("--lagrec-break=file"):    # (a made fault: a test run writes to the player's folder, so L7 must FAIL)
@@ -134,10 +169,49 @@ func setup(m: Node) -> void:
 	_prune()
 
 
+## The last node of a physics step: the scripts' part of the step ends here.
+class StepEnd extends Node:
+	var head: Node
+
+	func _physics_process(_delta: float) -> void:
+		head._st_scripts = Time.get_ticks_usec() - head._st_t0
+
+
+## First in a physics step: the step before is closed, this one begun.
+func _physics_process(_delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	_close_step(now)
+	_st_t0 = now
+	_st_scripts = 0
+	_st_open = true
+	if step_timed:
+		step_usec += Time.get_ticks_usec() - now
+
+
+## The step in hand ends (at the next step's start, or at the frame's _process): into the frame's sums.
+func _close_step(now: int) -> void:
+	if not _st_open:
+		return
+	_st_open = false
+	var whole := now - _st_t0
+	steps_seen += 1
+	_f[0] += 1
+	_f[1] += _st_scripts
+	_f[2] += whole
+	if whole > _f[3]:
+		_f[3] = whole
+		_f[4] = _st_scripts
+
+
 func _process(_delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	var gap := t0 - _last
 	_last = t0
+	_close_step(t0)
+	var was := _m          # (the frame's steps are measured in every frame, in a game or not; the lists are swapped, none made)
+	_m = _f
+	_f = was
+	_f[0] = 0; _f[1] = 0; _f[2] = 0; _f[3] = 0; _f[4] = 0
 	if cost_waste:
 		while Time.get_ticks_usec() - t0 < 300:
 			pass
@@ -148,6 +222,7 @@ func _process(_delta: float) -> void:
 		_since = t0
 		_sec_usec = 0
 		_sec_frames = 0
+		_s = [0, 0, 0, 0, 0, 0]
 	var city = main.get("city")
 	if city != null:
 		var read: int = int(city.bake_stats.get("read", 0))
@@ -163,6 +238,11 @@ func _process(_delta: float) -> void:
 		_worst_play_ms = maxf(_worst_play_ms, ms)
 	_sec_usec += gap
 	_sec_frames += 1
+	_s[0] += _m[0]; _s[1] += _m[1]; _s[2] += _m[2]
+	if _m[3] > _s[3]:
+		_s[3] = _m[3]
+		_s[4] = _m[4]
+	_s[5] = maxi(_s[5], _m[0])
 	if ms > float(conf["frame_ms"]) and _sec_hitches < int(conf["hitch_rows_a_second"]):
 		_sec_hitches += 1
 		_write(_row("hitch", ms, 1000.0 / ms))
@@ -180,6 +260,7 @@ func _process(_delta: float) -> void:
 		_sec_usec = 0
 		_sec_frames = 0
 		_sec_hitches = 0
+		_s = [0, 0, 0, 0, 0, 0]
 	if rows == rows_before:
 		quiet_usec += Time.get_ticks_usec() - t0
 		quiet_frames += 1
@@ -277,7 +358,56 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 	r["session"] = session
 	r["district"] = district_now()
 	r["kept_city"] = kept_city()
+	# What the physics steps were made of: the hitch's frame, or the slow second.
+	var st: Array = _s if kind == "slow" else _m
+	for key in STEP_COLUMNS:
+		r[key] = ""
+	if not break_steps:
+		var n := maxi(1, int(st[0]))
+		r["steps"] = int(st[0])
+		r["steps_most"] = int(st[5]) if kind == "slow" else int(st[0])
+		r["step_scripts_ms"] = snappedf(st[1] / 1000.0 / n, 0.01)
+		r["step_engine_ms"] = snappedf((st[2] - st[1]) / 1000.0 / n, 0.01)
+		r["step_worst_ms"] = snappedf(st[3] / 1000.0, 0.01)
+		r["step_worst_scripts_ms"] = snappedf(st[4] / 1000.0, 0.01)
 	return r
+
+
+## What a row says of its physics steps, as a sentence; "" for a row written before they were split.
+static func steps_words(r: Dictionary) -> String:
+	if str(r.get("steps", "")) == "":
+		return ""
+	var hitch := str(r.get("kind")) == "hitch"
+	var n := int(r.get("steps"))
+	if n <= 0:
+		return "Physics steps: none in the %s." % ("frame" if hitch else "second")
+	var worst := float(r.get("step_worst_ms", 0))
+	var worst_scripts := float(r.get("step_worst_scripts_ms", 0))
+	return "Physics steps: %d in the %s, a step %.1f ms scripts + %.1f ms engine on average, the worst single step %.1f ms (%.1f scripts + %.1f engine)." % [
+		n, "frame" if hitch else "second (the most in one frame %d)" % int(r.get("steps_most", 0)),
+		float(r.get("step_scripts_ms", 0)), float(r.get("step_engine_ms", 0)), worst, worst_scripts, worst - worst_scripts]
+
+
+## The same over a place's rows: the medians of a step's two parts, the worst single step, the most steps in one frame.
+static func steps_summary(rs: Array) -> String:
+	var scripts: Array = []
+	var engine: Array = []
+	var worst := {}
+	var most := 0
+	for r in rs:
+		if str(r.get("steps", "")) == "" or int(r.get("steps")) <= 0:
+			continue
+		scripts.append(float(r.get("step_scripts_ms", 0)))
+		engine.append(float(r.get("step_engine_ms", 0)))
+		most = maxi(most, int(r.get("steps_most", 0)))
+		if worst.is_empty() or float(r.get("step_worst_ms", 0)) > float(worst.get("step_worst_ms", 0)):
+			worst = r
+	if scripts.is_empty():
+		return ""
+	var w := float(worst.get("step_worst_ms", 0))
+	var ws := float(worst.get("step_worst_scripts_ms", 0))
+	return "Physics steps (%d moments): a step %.1f ms scripts + %.1f ms engine (medians), the worst single step %.1f ms (%.1f scripts + %.1f engine), the most in one frame %d." % [
+		scripts.size(), _median(scripts), _median(engine), w, ws, w - ws, most]
 
 
 ## Item 397: what a player aboard a walkable thing rides, and its speed in m/s: [words, speed].
@@ -600,6 +730,7 @@ func places(rows: Array) -> Array:
 		g["fps"] = fps_sum / slows if slows > 0 else 0.0
 		g["ins"] = in_list.slice(0, 2)
 		g["rose"] = _rose(rs)
+		g["steps"] = steps_summary(rs)
 		g.erase("rows")
 		out.append(g)
 	if break_places:
@@ -735,7 +866,9 @@ func _section(out: PackedStringArray, rows: Array, title: String, of: String, mo
 		var fps: String = ("%.0f fps in its slow seconds" % g["fps"]) if g["slows"] > 0 else "no slow second"
 		var line := "  %d. %s %s: %.1f s slow (%d slow seconds, %d hitches) over %d minute%s, %s; %s; in: %s. Rose: %s." % [
 			i + 1, g["map"], g["square"], g["secs"], g["slows"], g["hitches"], g["minutes"], "" if g["minutes"] == 1 else "s", span, fps, ", ".join(g["ins"]), g["rose"]]
-		out.append(BugReport.clean_text(line, 400, _words, false)[0])
+		if str(g["steps"]) != "":
+			line += " " + str(g["steps"])
+		out.append(BugReport.clean_text(line, 640, _words, false)[0])
 	var head := start_line(start)
 	if head != "":
 		if title != "" and title != "This session":
@@ -754,7 +887,9 @@ func _section(out: PackedStringArray, rows: Array, title: String, of: String, mo
 		var line := "%s %s: %s %s, map %s. Likely: %s." % [r.get("time"), r.get("role"), what, place, r.get("map"), cause(r)]
 		if str(r.get("doing", "")) != "":
 			line += " Doing: %s." % r.get("doing")
-		out.append(BugReport.clean_text(line, 400, _words, false)[0])
+		if steps_words(r) != "":
+			line += " " + steps_words(r)
+		out.append(BugReport.clean_text(line, 640, _words, false)[0])
 
 
 static func _length_words(secs: float) -> String:

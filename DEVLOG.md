@@ -64572,6 +64572,66 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 - Move core checks to `base:region` where a pair exists or can be made cheaply.
 - The reds outside the core (34 today) wait: reported, not queued.
 
+## Iteration 581 (2026-12-10 12:37): the lag report says what a physics step is made of: scripts and engine, the worst single step, the steps in a frame
+
+## Iteration N (date and time from the clock): the lag report says what a physics step is made of: its scripts and its engine, the worst single step, and the steps run in the frame
+
+*Written by Claudia, on the Mac.*
+
+walaby's reports showed single physics steps of 21 to 128 ms while standing still, and the recorder wrote down only the engine's own monitor, which cannot say of what. The review of 2026-12-10 asked for the split that `tools/frame_marks.gd` already makes.
+
+**What changed.**
+- `core/lag_recorder.gd`: the recorder now runs first in every physics step and a child node, `StepEnd`, runs last, the way `tools/frame_marks.gd` does it.
+  - A step's **scripts** are every `_physics_process`, between the two.
+  - Its **engine** is the rest, up to the next step or the frame's `_process`: the physics engine, navigation, calls put off to the end of the step, and code waiting on a timer or on `physics_frame`.
+  - What the engine hands back before the first step of a frame is in neither.
+- Each row gets six columns, added at the end so older files still read:
+  - `steps`: the steps run in the hitch's frame, or in the slow second.
+  - `steps_most`: the most in one frame of the moment. 2 or more is the game catching up; 8 is Godot's limit.
+  - `step_scripts_ms`, `step_engine_ms`: the mean over the moment's steps.
+  - `step_worst_ms`, `step_worst_scripts_ms`: the longest single step, and the script part of it.
+- Copy lag report: every existing line is unchanged. A sentence is added at the end of a place's line ("Physics steps (3 moments): a step 9.0 ms scripts + 2.0 ms engine (medians), the worst single step 97.5 ms (90.0 scripts + 7.5 engine), the most in one frame 8.") and of a moment's line ("Physics steps: 8 in the frame, ..."). A row written before this says nothing. The length limit of those two lines went from 400 to 640 characters so the new sentence is not cut.
+- `tools/lag_report.py`: a new "physics steps" part (the medians, the most steps in a frame, the five worst single steps with their parts). It now also reads a newer game's longer rows in a day's file begun under an older header; before, those cells were dropped.
+- `tools/lag_recorder.gd`: new check L15 and made fault `--lagrec-break=steps` (the step is not split, as before), added to the `lagrec` entry in `tools/sweep.json`.
+  - L15 asks the forced 150 ms hitch's row only to say its steps, 0 to the limit. It first asked for 1 or more; verification found that failing in 3 of 3 runs, because at a high frame rate that frame runs 0 or 1 steps by chance. The bound was loosened to 0.
+  - Two fixtures changed, neither stricter nor looser: L6's older header is now cut at `session` by name rather than by counting three from the end, and made rows leave the step columns empty.
+- `mods/base/ui/lag.json`: one sentence in `_about`. No physics setting was changed.
+
+**What was verified.** Headless on the Mac.
+- Load check (`godot --headless --path . -- --host --port=24631 --dump=8`): 389 DUMP lines, no ERROR, exit 0.
+- `godot --headless --path . -- --host --port=24631 --lagrec`: LAGREC: PASS, 15 of 15, in 4 runs of 4 on the final code. L15 said:
+  - over the calm minute the recorder counted 3,600 steps and the check 3,600 (60.0 a second), at 1.25 to 1.47 microseconds a step of its own;
+  - the frame of the forced 150 ms hitch ran 1 step in all four runs (0 in the verifier's three);
+  - the slow stretch at about 20 fps ran 62 or 63 steps in the second, the most in one frame 4 or 5;
+  - a step held 80 ms by the check's own script was a row whose worst step is 95.6 to 95.9 ms, 94.9 to 95.3 of it scripts;
+  - the made file's place line and moment line matched word for word, and the older row said nothing.
+- L15 shown failing:
+  - `--lagrec --lagrec-break=steps`, run after the bound was changed: last line `LAGREC: FAIL (1)`, 14 checks ok, exit 1, against `LAGREC: PASS` unbroken. L15 said the recorder counted 0 steps where the check counted 3,600, with the rows empty and the copy line false.
+  - Before the bound was changed, two faults made by hand and put back: `StepEnd` writing nothing (the held step read "0.0 scripts + 86.0 engine") and the place summary returning nothing (the place's line false). Both FAIL.
+- `--lagrecaboard`: PASS. `python3 tools/lag_report.py --self-test`: PASS with three new verdicts; they failed on the first run, when the longer rows under the older header were not yet read, and `OC_LAG_REPORT_BREAK=1` still fails it. `python3 tools/play_pass.py --self-test`: PASS. These three were run before the bound was changed and not again; the change touched only L15's condition.
+- **Where Iteration 561's "22 steps a second" came from:** `tools/frame_marks.gd` counts correctly; `tools/still.gd` reads it at the wrong moment.
+  - It reads the newest frame right after `await process_frame`, which fires before frame_marks has closed the frame before. A frame that ran no step shows the frame before last; a frame that ran one shows the last.
+  - So frames are skipped or read twice, and a frame with a step is only counted when the frame two after it ran none.
+  - Measured with a temporary print in `--still --map=base:region` (not committed): over the same 30 s the recorder counted 1,800 steps, 60.0 a second, 0.42 a frame over 4,258 frames, where `still` printed 0.16 a frame.
+  - The mean is not inflated: `still` said 8.9 ms a step, the recorder 8.46 + 0.53 = 8.99 ms.
+- **What the step is made of at walaby's place:** 8.46 ms scripts and 0.53 ms engine a step, 70 to 74 bodies awake; the worst step in the 30 s was 27.7 ms, 11.1 of it scripts; never more than 1 step in a frame. The step there is the game's own `_physics_process` code, not the physics engine.
+- **One long frame is not caught up:** the frame of a forced 150 ms hitch ran 0 or 1 steps in seven runs, never the limit of 8. Godot drops the time when the frames before were short. A sustained low frame rate is caught up (4 or 5 steps in a frame at 20 fps).
+
+**What was not verified.**
+- Nothing in a window, nothing on the PC, and no report from a real play session yet: the new columns appear in walaby's reports only from his next game on this version.
+- The script and engine figures are from a headless Mac; his machine's 21 to 128 ms steps are still unexplained until such a report comes.
+- The hitch frame running 0 steps was seen by the verifier, not in the builder's own runs (1 step each time); the check now accepts both.
+- The engine part was not forced long by a check; only the script part was. The engine part is the step less its scripts.
+- The other nine `--lagrec-break` faults were not rerun; the sweep reruns them.
+- A guest's rows were not checked.
+- `python3 tools/check_contributing.py` fails with 2 findings; the one read names `playinfo_guest`, not this change. It was not run on the commit before, so this is not confirmed.
+
+**Backlog.**
+- `tools/still.gd` prints a wrong steps-a-frame figure. Read frame_marks from an ordinary `_process`, or use the recorder's count; a small fix of its own.
+- Item 398 goes on with the walkers' scripts (the review's finding 3: players first in `_bumped_by`, stagger `_keep_off`), now that the split says the step is scripts.
+- A cap on steps a frame is a safety net, not the fix: `steps_most` in walaby's next report says whether his frames catch up at all.
+- The 128 ms single steps: read `step_worst_ms` and its script part in his next report before guessing a cause.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
