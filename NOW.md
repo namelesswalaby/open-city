@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac 2 · item 391: (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of that"): each nigh ... · the files its item names · since 2026-12-10 07:42
+- Mac · item 400: Check Iteration 563 (2026-12-10 07: 44): walkers and cars by the district: busy roads downtown and i ... · the files its item names · since 2026-12-10 07:46
 
 ## Queue for the Mac (Claudia), in order
 400. [vera] **Check Iteration 563 (2026-12-10 07: 44): walkers and cars by the district: busy roads downtown and in the ...** (pushed 07:44, b9c8a1c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show b9c8a1c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
