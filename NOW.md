@@ -451,6 +451,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 11:31 · Mo, the manager (`tools/manage.py`) · queued item 415 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2l (item 402) · 415. (alongside) (red) `twocopy`: no RESULT line, ends in 2 s, so the two-copy test does n ...
 
+- 2026-12-10 11:37 · Bea (builder: opus, medium) on the Mac 2 · done · $1.0988016 at list price · finished, took out its claim and item · 415. [bea] (alongside) (red) **`twocopy`: no RESULT line, ends in 2 s, so the two-copy test does not start on  · its note: Claudia: twocopy now starts but fails on game CHECK FAILs (ambient-life officer, patrol cars home, car sound/0 gear changes, driver at wheel, guns, crash nose), and if the mini's next twocopy log says pwsh is not on this machine, pwsh needs installing there or twocopy kept to this Mac.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
