@@ -352,6 +352,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 22:52 · Bea (builder: opus, medium) on the Mac · done · $0.6775406 at list price · finished, took out its claim and item · 0. [bea] **The sweep: `helipopin` went red** at Iteration 543 (87244d0; it last passed at 6df2c08, so the caus · its note: Nothing is left on item 0.
 
+- 2026-12-09 23:23 · Bea (builder: opus, medium) on the Mac · done · $0.7548867999999999 at list price · no work of its own pushed, so its claim is left in hand · 0. [vera] **Check Iteration 553 (2026-12-09 22: 51): `helipopin` was red because a square kept in memory was p · its note: helipops is intermittent: 2 fails in 9 runs today (4 of 6 passed with the mend, 3 of 3 without), and red at c60e32b before Iteration 553; mark it flaky or find the cause, since the next sweep may queue it red.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
