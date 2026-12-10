@@ -68,6 +68,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 408. [vera] **Check Iteration 572 (2026-12-10 09: 58): `playinfo_guest` could only time out: its host never ended; and ...** (pushed 09:59, cc133a9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cc133a9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 409. [bea] (red) **People and traffic**: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (the milestone's ranked line 2d, queued by the manager, `tools/manage.py`, at 09:51: Mac idle 16 min with nothing queued for it)
+411. [bea] (alongside) (serves M1.4) **Plan step 15, the daily note**: the manager drafts it at a fixed hour at the top of `STATUS.md` (what landed, a count; to play, five at most; the budget's pace; reds; questions with their dates). `tools/manage.py`. (the milestone's ranked line 2i, queued by the manager, `tools/manage.py`, at 10:24: Mac 2 idle 10 min with nothing queued for it)
 
 
 
@@ -443,6 +444,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 10:10 · Mo, the manager (`tools/manage.py`) · queued item 410 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2h (item 402) · 410. (alongside) (serves M1.6) Plan step 16, the pace line (`docs/org/plan.md`, section 5) ...
 
 - 2026-12-10 10:13 · Bea (builder: opus, medium) on the Mac 2 · done · $0.7342332000000001 at list price · finished, took out its claim and item · 410. [bea] (alongside) (serves M1.6) **Plan step 16, the pace line (`docs/org/plan.md`, section 5)**: share of · its note: Finding for item 410: at the week's pace so far, the all-models limit ends at about 125% by the reset (67% spent, 53% of the week gone), so a Rounds line is up now.
+
+- 2026-12-10 10:24 · Mo, the manager (`tools/manage.py`) · queued item 411 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2i (item 402) · 411. (alongside) (serves M1.4) Plan step 15, the daily note: the manager drafts it at a fi ...
 
 ## Back to Claude
 
