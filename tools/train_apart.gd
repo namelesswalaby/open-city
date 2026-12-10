@@ -65,7 +65,8 @@ func run(m: Node) -> void:
 	var start: float = trains.now()
 	var most := 0.0
 	for ride: String in trains.circuits:
-		most = maxf(most, _hold_for(trains.circuits[ride]))
+		if int(trains.circuits[ride]["n"]) >= 2:        # (a lone train is never held, _hold_step: Megacorp's one-train line asked 1053 s more of the run for nothing; item 387)
+			most = maxf(most, _hold_for(trains.circuits[ride]))
 	var end := start + WARM + most + CIRCUITS * longest
 	_go = true
 	var last_said := start
