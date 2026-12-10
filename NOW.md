@@ -45,6 +45,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
+396. [vera] **Check Iteration 562 (2026-12-10 07: 17): the robot player at its smallest: it roams at random from a seed ...** (pushed 07:20, 4c9d253; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 4c9d253`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 397. [vera] **Check Iteration 560: the lag recorder says "aboard the <line> train" and the train's speed ...** (pushed 06:56, a593d11; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a593d11`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
