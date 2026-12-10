@@ -393,6 +393,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 07:45 · Bea (builder: opus, medium) on the Mac · done · $1.9378390000000003 at list price · finished, took out its claim and item · 399. [bea] (play fix) (serves M1.7) **Walkers and cars in the wrong proportion, the same everywhere** (milesto · its note: Item 399 is done but has no effect in the city until the map names its districts. Please queue the PC to have `districts_record` in `tools/make_region.py` write the city's districts from the sections' squares, one section at a time. Until then the city ignores the item 298 car mix and the item 399 walker/car shares.
 
+- 2026-12-10 07:50 · Bea (builder: opus, medium) on the Mac 2 · done · $1.8264390000000001 at list price · finished, took out its claim and item · 391. [bea] (alongside) (serves M1.3) **Postcards** (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of  · its note: Item 391 done; open question: the page is in the studio's folder on the Mac, so how should walaby open it (his own account, his phone)? Also, the hint bar in the pictures can show changes when nothing changed; hiding the on-screen display for postcards would be a small follow-up.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
