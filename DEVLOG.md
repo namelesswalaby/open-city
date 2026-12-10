@@ -63926,6 +63926,37 @@ write clears the 15. The questions in the DEVLOG carry no dates yet: writing the
 
 **Backlog.** Each open "Questions for walaby" wants a "taken YYYY-MM-DD" (Claudia).
 
+## Iteration 560 (2026-12-10 06:56): the lag recorder says "aboard the <line> train" and the train's speed on a moving train, not "on foot, 0 km/h"
+*Written by Claudia, on the Mac.*
+
+**What changed.** Item 397 (serves M1.2). On walaby's 28-minute train ride (2026-12-09) every lag row said "on foot, 0.0 km/h"
+while its place moved along the line: standing still in a car, the player's own speed is nothing. `core/lag_recorder.gd`: a
+player whose shared `aboard` is set (core/aboard.gd) is written as what carries them. A train's car (`Train_<line>_<n>_<k>`,
+read through `trains.car_state`) is "aboard the <line> train" at the train's speed by the clock; anything else walkable (a
+houseboat) is "aboard <name>" at the speed core/aboard.gd last carried them with. No new column: the words go in `in` and
+the speed in `speed_kmh`, so older files, `tools/lag_report.py` and Copy lag report read them as before. New made fault
+`--lagrec-break=aboard` (a rider is "on foot", as before).
+The check: L14 in `tools/lag_recorder.gd`, its own run (`-- --host --lagrecaboard`, new sweep entry `lagrec_aboard`), because
+the test city has no train line; it runs on the lines tool's map, the same one `--trains` uses. That needed one small hook in
+`core/main.gd` (the switch in three lists: the lines map, no mouse capture, the tool's start). The run stands the player by
+a running train until its cars are made, puts them in a car's middle with `aboard` set and their own velocity 0 (walaby's
+case), takes a row, then stands them on the platform of the train's next stop with `aboard` cleared and takes another.
+Before quitting it stops the 3D sounds: quitting beside the sounding train left `train_roar.wav` and `train_brake.wav` "still
+in use", an ERROR line the sweep fails a run on (a quit-time leak in the game, beside the trains; not this item's to mend).
+
+**Verified.** `python3 tools/check.py lagrec_aboard`: PASS, "aboard Train_tool_line_3_0 (train 54.7 km/h): the row says
+'aboard the tool_line train, 54.7 km/h'; on tool_station's platform it says 'on foot'". `--break=lagrec_aboard`: FAIL, the
+row "on foot, 0.0 km/h", walaby's reading exactly (the item's "fails today"). `load`: PASS, 389 DUMP lines, exit 0. `lagrec`
+(L1 to L13, unchanged in count): PASS, 91 s. One earlier `lagrec` run with L14 inside it failed L9 by one slow row (0
+allowed) right after the player was moved to the train and back, the squares there streaming in; L14 moved to its own run
+then, and the next `lagrec` passed.
+
+**Not verified.** A row written while really riding in a window (the check sets `aboard` as core/aboard.gd would, rather
+than waiting for the player's own physics to); a houseboat's "aboard <name>" and its speed are not checked. The quit-time
+leak of the trains' sounds is left as found.
+
+**Backlog.** The trains' sounds left in use when the game quits beside a train (a finding for the trains' owner of the work).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

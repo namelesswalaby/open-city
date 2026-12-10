@@ -7,7 +7,7 @@ extends Node
 ##   - a second whose average frame rate is under `low_fps` (30), over at least `min_frames` frames
 ##     (fewer is one long frame, which is a hitch), is a **slow** second: one row.
 ## A row goes to `user://logs/lag_<date>.csv`: the time, the version, host or guest, the map, where
-## the player was and in what (on foot or the vehicle's kind), its speed and height, and what the
+## the player was and in what (on foot, the vehicle's kind, or "aboard the <line> train": item 397), its speed (of what carries them) and height, and what the
 ## game was doing: Godot's monitors (process and physics times, draw calls, objects, nodes, bodies
 ## awake, memory), the game's (people and cars near, squares waiting, block work and squares read
 ## from the bake that frame, lights), the network's bytes a second, and the watchdog's `doing`.
@@ -80,6 +80,7 @@ var break_awake := false        # --lagrec-break=awake: "bodies awake" read off 
 var break_cap := false           # --lagrec-break=cap: a slow second is under low_fps, as before item 334 (L9 must FAIL)
 var break_roll := false          # --lagrec-break=roll: a full day's file drops the rest of the day's rows (L10 must FAIL)
 var cap_override := -1.0         # a check's cap (fps; 0 none); below 0 the real one is read
+var break_aboard := false        # --lagrec-break=aboard: a rider is "on foot, 0 km/h", as before item 397 (L14 must FAIL)
 var break_session := false       # --lagrec-break=session: the report mixes every session and version, as before item 346 (L12 must FAIL)
 var session := ""                # this game's id, on every row it writes (item 346)
 var _played_usec := 0            # this session's time in a game
@@ -121,6 +122,7 @@ func setup(m: Node) -> void:
 	break_awake = args.has("--lagrec-break=awake")
 	break_roll = args.has("--lagrec-break=roll")
 	break_session = args.has("--lagrec-break=session")
+	break_aboard = args.has("--lagrec-break=aboard")
 	session = "%x-%04x" % [int(Time.get_unix_time_from_system()), randi() % 65536]
 	player_run = DisplayServer.get_name() != "headless" and main.plays_only()
 	if not player_run and not args.has("--lagrec-break=file"):    # (a made fault: a test run writes to the player's folder, so L7 must FAIL)
@@ -250,11 +252,18 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 		if v is RigidBody3D and is_instance_valid(v):
 			r["in"] = str(v.get("def_id")) if str(v.get("def_id")) != "" else "a vehicle"
 			vel = (v as RigidBody3D).linear_velocity
+		elif str(p.get("aboard")) != "" and not break_aboard:
+			# Item 397: walaby's 28-minute ride was "on foot, 0.0 km/h" all the way: the player stands
+			# still in the car while the car carries them. Name what carries them, and its speed.
+			var ride := ride_of(str(p.get("aboard")), p)
+			r["in"] = ride[0]
+			r["speed_kmh"] = snappedf(float(ride[1]) * 3.6, 0.1)
 		else:
 			r["in"] = "on foot"
 			if p is CharacterBody3D:
 				vel = (p as CharacterBody3D).velocity
-		r["speed_kmh"] = snappedf(vel.length() * 3.6, 0.1)
+		if str(r["speed_kmh"]) == "":
+			r["speed_kmh"] = snappedf(vel.length() * 3.6, 0.1)
 	r["net_in_bps"] = _net_in
 	r["net_out_bps"] = _net_out
 	var dog = main.get("watchdog")
@@ -269,6 +278,21 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 	r["district"] = district_now()
 	r["kept_city"] = kept_city()
 	return r
+
+
+## Item 397: what a player aboard a walkable thing rides, and its speed in m/s: [words, speed].
+## A train's car (core/trains.gd names it Train_<line>_<n>_<k>) is "aboard the <line> train" at its
+## train's speed by the clock; anything else walkable (a houseboat) is "aboard <name>" at the speed
+## core/aboard.gd last carried the player with.
+func ride_of(body_name: String, p: Node) -> Array:
+	var tr = main.get("trains")
+	if tr != null and tr.has_method("car_state"):
+		var cs: Dictionary = tr.car_state(body_name)
+		if not cs.is_empty():
+			return ["aboard the %s train" % cs["line"], absf(float(cs["v"]))]
+	var st = p.get("_aboard_state")
+	var v: Vector3 = st.get("v", Vector3.ZERO) if st is Dictionary else Vector3.ZERO
+	return ["aboard %s" % body_name, v.length()]
 
 
 ## The district the player is in now, or "" (open country, or no city).

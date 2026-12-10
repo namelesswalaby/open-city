@@ -35,6 +35,9 @@ extends Node
 ## is under low_fps, as before item 334: L9 FAILS), `--lagrec-break=roll` (a full file drops the rest of
 ## the day: L10 FAILS), `--lagrec-break=session` (every session and version ranked together, as before
 ## item 346: L12 FAILS), `--lagrec-break=awake` ("bodies awake" off Godot's monitor, as before item 361: L13 FAILS).
+##   L14 (item 397; its own run, `-- --host --lagrecaboard`, on the lines tool's map: the test city has no line) a row taken aboard a running train's car names the line ("aboard the <line> train") and a
+##      speed within 1 km/h of the train's; one standing on a platform beside it says "on foot".
+##      `--lagrec-break=aboard` (a rider is "on foot, 0 km/h", walaby's 28-minute ride): L14 FAILS.
 ##   L13 (item 361) the hitch row's "bodies awake" is the bodies moving (four fifths to all of the RigidBody3D awake
 ##      the check counts in the tree that frame, and more than none, the hitch row too), not Godot's monitor, which reads 0 under Jolt
 
@@ -73,6 +76,17 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	var rec: Node = main.lag_recorder
+	if OS.get_cmdline_user_args().has("--lagrecaboard"):     # (L14 alone: the test city has no line; this run has the lines tool's)
+		await _wait(float(rec.conf["grace_secs"]) + 1.0)
+		await _aboard(rec)
+		# (quitting with the train beside the player still sounding left its train_roar and train_brake in use:
+		# Godot's "resources still in use" ERROR line; they are stopped first)
+		for a in get_tree().root.find_children("*", "AudioStreamPlayer3D", true, false):
+			a.stop()
+			a.stream = null
+		await get_tree().create_timer(0.5).timeout
+		_end(1)
+		return
 	var player_folder: bool = rec.folder != ""
 	_check(not player_folder and not rec.player_run, "L7 a headless run with a test switch writes no file (folder '%s', a player's run %s)" % [rec.folder, rec.player_run])
 	rec.folder = "user://lag_check_%d/" % int(main._port_arg)      # (its own files, outside the player's user://logs/: a run never fills his, nor reads another run's)
@@ -442,6 +456,64 @@ func _process(_delta: float) -> void:
 		OS.delay_msec(_hold_ms)
 
 
+## L14 (item 397): a moment aboard a running train names its line and the train's speed; one on a platform is on foot.
+## The player is put in the middle of a running car's inside and its shared `aboard` set (core/aboard.gd sets
+## it so after "moment" standing there), still in the car's frame (velocity 0, as walaby's ride was), and a row
+## taken that frame; then stood on the platform of the train's next stop, `aboard` cleared, and another taken.
+func _aboard(rec: Node) -> void:
+	var p: Node3D = main.local_player()
+	var tr: Node = main.trains
+	var car: Node3D = null
+	var cs: Dictionary = {}
+	var keep := p.global_position
+	var t0 := Time.get_ticks_msec()
+	while car == null and Time.get_ticks_msec() - t0 < 30000:
+		# (a train in its tunnel is made only near the player: stand by a running one until its cars are made)
+		for line: String in (tr.circuits if tr != null else {}):
+			var near := false
+			for n in int(tr.circuits[line]["n"]):
+				var at: Dictionary = tr.train_at(line, n)
+				if absf(float(at["v"])) > 8.0:
+					p.global_position = tr.lines.place_at(line, at["x"]) + Vector3.UP
+					near = true
+					break
+			if near:
+				break
+		for b in get_tree().get_nodes_in_group("walkable"):
+			var st: Dictionary = tr.car_state(String(b.name)) if tr != null else {}
+			if not st.is_empty() and absf(float(st["v"])) > 5.0:
+				car = b
+				cs = st
+				break
+		if car == null:
+			await get_tree().physics_frame
+	if car == null:
+		var vs := []
+		for line: String in (tr.circuits if tr != null else {}):
+			for n in int(tr.circuits[line]["n"]):
+				vs.append("%s/%d %.1f" % [line, n, float(tr.train_at(line, n)["v"])])
+		_check(false, "L14 no train's car running over 18 km/h within 30 s (lines %s; trains %s; walkable %d)" % [tr.circuits.keys() if tr != null else [], vs, get_tree().get_nodes_in_group("walkable").size()])
+		p.global_position = keep
+		return
+	var inside: AABB = car.get_meta("inside", AABB())
+	p.global_position = car.global_transform * (inside.get_center() - Vector3(0, inside.size.y / 2.0 - 0.05, 0))
+	p.set("velocity", Vector3.ZERO)
+	p.set("aboard", String(car.name))
+	var riding: Dictionary = rec._row("slow", 40.0, 25.0)
+	var train_kmh := absf(float(tr.car_state(String(car.name))["v"])) * 3.6
+	var stop: Dictionary = tr.next_stop(str(cs["line"]), int(cs["n"]))
+	var plat: Transform3D = tr.platform_spot(str(cs["line"]), stop, 0) if not stop.is_empty() else Transform3D(Basis(), keep)
+	p.set("aboard", "")
+	p.global_position = plat.origin
+	var standing: Dictionary = rec._row("slow", 40.0, 25.0)
+	p.global_position = keep
+	await _wait(5.0)               # (the squares by the train streamed in and out again before L9 times its seconds)
+	var line_ok: bool = str(riding.get("in")) == "aboard the %s train" % cs["line"]
+	var speed_ok: bool = absf(float(riding.get("speed_kmh", -100)) - train_kmh) <= 1.0
+	var foot_ok: bool = standing.get("in") == "on foot" and not stop.is_empty()
+	_check(line_ok and speed_ok and foot_ok, "L14 aboard %s (train %.1f km/h): the row says '%s, %s km/h' (line %s, speed %s); on %s's platform it says '%s' (%s)" % [car.name, train_kmh, riding.get("in"), riding.get("speed_kmh"), line_ok, speed_ok, stop.get("station", "-"), standing.get("in"), foot_ok])
+
+
 static func _kinds(rec: Node, kind: String) -> int:
 	return int(rec.counted_hitch) if kind == "hitch" else int(rec.counted_slow)
 
@@ -457,9 +529,9 @@ func _check(ok: bool, what: String) -> void:
 	print("CHECK ", "ok" if ok else "FAIL", ": lagrec, ", what)
 
 
-func _end() -> void:
-	if checks != CHECKS:
+func _end(expected := CHECKS) -> void:
+	if checks != expected:
 		failed += 1
-		print("CHECK FAIL: lagrec, %d verdicts, %d expected" % [checks, CHECKS])
+		print("CHECK FAIL: lagrec, %d verdicts, %d expected" % [checks, expected])
 	print("LAGREC: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
 	get_tree().quit(1 if failed else 0)

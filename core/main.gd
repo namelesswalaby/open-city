@@ -146,7 +146,7 @@ func _ready() -> void:
 			map = load("res://tools/trench.gd").made_map(map)
 		elif arg == "--earth":                 # the earthworks check: the ways tool's map and a made pit (tools/earth.gd)
 			map = load("res://tools/earth.gd").made_map(map)
-		elif arg == "--trains" or arg == "--metro-sound" or arg == "--meets" or arg == "--metropeople" or arg == "--trainseats" or arg == "--ridestride":     # the trains' check, the sound check, the train meets things (tools/meets.gd, L7): the lines tool's map (tools/trains.gd, tools/metro_sound.gd; Iteration 228, L5, L9)
+		elif arg == "--trains" or arg == "--metro-sound" or arg == "--meets" or arg == "--metropeople" or arg == "--trainseats" or arg == "--ridestride" or arg == "--lagrecaboard":     # the trains' check, the sound check, the train meets things (tools/meets.gd, L7): the lines tool's map (tools/trains.gd, tools/metro_sound.gd; Iteration 228, L5, L9)
 			map = load("res://tools/lines.gd").made_map(map)
 		elif arg == "--lines":                 # the metro's check: the ways tool's map and a line (tools/lines.gd; Iteration 228, Part 7)
 			map = load("res://tools/lines.gd").made_map(map)
@@ -404,7 +404,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1633,7 +1633,7 @@ func _ready() -> void:
 			var watchdog_tool: Node = load("res://tools/watchdog.gd").new()
 			add_child(watchdog_tool)
 			watchdog_tool.run(self)
-		elif arg == "--lagrec":          # check: the lag recorder writes a forced hitch and a forced slow second, nothing in calm play, at a small cost (tools/lag_recorder.gd; item 245), then quit
+		elif arg == "--lagrec" or arg == "--lagrecaboard":          # (--lagrecaboard: L14 alone, on the lines tool's map, item 397) check: the lag recorder writes a forced hitch and a forced slow second, nothing in calm play, at a small cost (tools/lag_recorder.gd; item 245), then quit
 			var lagrec_tool: Node = load("res://tools/lag_recorder.gd").new()
 			add_child(lagrec_tool)
 			lagrec_tool.run(self)
