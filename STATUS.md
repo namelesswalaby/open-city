@@ -1,10 +1,10 @@
-Written 2026-12-09 21:41 by `tools/manage.py` from `origin/main` (8eb9674), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 21:51 by `tools/manage.py` from `origin/main` (b76ef8f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-09 21:41
+ROUNDS: 2 at 2026-12-09 21:51
 - **12 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **2 checks went red at the sweep** (bus, walkabout_rain) · since Windows 210 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
+- **4 checks went red at the sweep** (bakefiles, helipopin, padplay, traffic) · since Iteration 543 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,17 +32,17 @@ ROUNDS: 2 at 2026-12-09 21:41
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 199 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 195 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 209 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 205 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: idle 10 min · idle since 21:30 (its last session ended)
-- **Mac 2**: **idle 91 min** · idle since 20:09 (its last session ended)
-- **Mac 3**: **idle 354 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2130 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2136 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2226 min** · idle since 08:34 (its last session ended)
+- **Mac**: **idle 20 min** · idle since 21:30 (its last session ended)
+- **Mac 2**: **idle 101 min** · idle since 20:09 (its last session ended)
+- **Mac 3**: **idle 364 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2140 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2146 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2236 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -54,9 +54,9 @@ ROUNDS: 2 at 2026-12-09 21:41
 
 **NOW.md's size:** 253 KB at the last look (2026-12-09 20:20); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours: that look moved 69 lines, leaving 201 KB.
 
-**The sweep:** at Windows 210 (38fc5a3), 342 of 383 passing, 171 min; **went red: `blockscene`, `bus`, `folk`, `walkabout_rain`, `weathers_grip`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `churn`, `contributing`, `crowd_cap`, `heavy`, `helland`, `homelife`, `hours_keeper`, `hours_people`, `hours_police`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `metropolice`, `mod`, `mod_docs`, `options`, `playinfo_guest`, `portlessons_sound`, `sound_files`, `sounds`, `squarejoins`, `station_lanes`, `town_day`, `train_apart`, `troll`, `trylist`, `twocopy`, `ways_region`; flaky (failed once, passed again): `alive_mask`, `blaze`, `carfire`, `quarry_station`, `roadwalk`, `weathers_bolt`, `weathers_people`; now sweeping 87244d0.
+**The sweep:** at Iteration 543 (87244d0), 354 of 396 passing, 187 min; **went red: `bakefiles`, `helipopin`, `metropolice`, `padplay`, `traffic`**; also red: `ahead`, `arrive`, `bakestamp`, `boards`, `bodies`, `bus`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `mod`, `mod_docs`, `playinfo_guest`, `portlessons_sound`, `quarry_station`, `rain_sound`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `station_lanes`, `troll`, `trylist`, `twocopy`, `ways_region`; flaky (failed once, passed again): `hours_traffic`, `slopes`, `train_apart`; now sweeping 4bfecc4.
 
-**Where it runs:** the Mac mini; the mini has 17 GB free (the sweep stops below 8).
+**Where it runs:** the Mac mini; the mini has 16 GB free (the sweep stops below 8).
 
 ## Needs walaby
 
@@ -81,16 +81,16 @@ ROUNDS: 2 at 2026-12-09 21:41
 
 ## Needs attention
 
-- The sweep: `blockscene` went red at Windows 210 (38fc5a3), failing twice; it last passed at 36d993f, so the cause is in 36d993f..38fc5a3. 0 lines match ^BLOCKSCENE: PASS, 1 wanted; BLOCKSCENE: FAIL (1)
-- The sweep: `bus` went red at Windows 210 (38fc5a3), failing twice; it last passed at 36d993f, so the cause is in 36d993f..38fc5a3. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (pedestrian17 was knocked down 3.6 m from the bus at 35.3 s)
-- The sweep: `folk` went red at Windows 210 (38fc5a3), failing twice; it last passed at 36d993f, so the cause is in 36d993f..38fc5a3. a line it must not print: FOLK FAIL: the pavements round (0, 0) filled in 4 s with 13 people: 12 are residents, nobody is there twice, 12 of them belong to the ...
-- The sweep: `walkabout_rain` went red at Windows 210 (38fc5a3), failing twice; it last passed at 36d993f, so the cause is in 36d993f..38fc5a3. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- The sweep: `weathers_grip` went red at Windows 210 (38fc5a3), failing twice; it last passed at 36d993f, so the cause is in 36d993f..38fc5a3. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (9 verdicts, 1 failed)
+- The sweep: `bakefiles` went red at Iteration 543 (87244d0), failing twice; it last passed at 6df2c08, so the cause is in 6df2c08..87244d0. 0 lines match ^BAKEFILES: PASS, 1 wanted; BAKEFILES: FAIL (1 of 2): kept
+- The sweep: `helipopin` went red at Iteration 543 (87244d0), failing twice; it last passed at 6df2c08, so the cause is in 6df2c08..87244d0. 0 lines match ^HELIPOPIN: PASS, 1 wanted; HELIPOPIN: FAIL (1)
+- The sweep: `metropolice` went red at Iteration 543 (87244d0), failing twice; it last passed at 6df2c08, so the cause is in 6df2c08..87244d0. 0 lines match ^METROPOLICE: PASS, 1 wanted; METROPOLICE: FAIL (2)
+- The sweep: `padplay` went red at Iteration 543 (87244d0), failing twice; it last passed at 6df2c08, so the cause is in 6df2c08..87244d0. 0 lines match ^PADPLAY: PASS, 1 wanted; PADPLAY: FAIL (9 steps, 27 verdicts, 5 failed, 89 s)
+- The sweep: `traffic` went red at Iteration 543 (87244d0), failing twice; it last passed at 6df2c08, so the cause is in 6df2c08..87244d0. 0 lines match ^TRAFFIC: PASS, 1 wanted; TRAFFIC: FAIL (2)
 
 ## In hand
 
-- PC · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (2 h)
-- PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (2 h)
+- PC · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (3 h)
+- PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (3 h)
 - **FLAG** PC's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 - **FLAG** PC 2's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 
@@ -208,14 +208,14 @@ ROUNDS: 2 at 2026-12-09 21:41
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 21:30", "rate": 0.0612, "share": 11.17, "source": "measured from 372 readings", "spent": 18.21, "usd_today": 265.08, "week": 64.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:31)
+## Process (today since 00:00, measured to the newest commit, 21:41)
 
-- **Mac**: 80 min idle with an item it may take in the queue, of 1292 min watched (longest 13 min, from 18:45)
-- **Mac 2**: 136 min idle with an item it may take in the queue, of 1292 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1292 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1292 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1292 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1292 min watched
+- **Mac**: 80 min idle with an item it may take in the queue, of 1302 min watched (longest 13 min, from 18:45)
+- **Mac 2**: 136 min idle with an item it may take in the queue, of 1302 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1302 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1302 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1302 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1302 min watched
 
 Items unclaimed over 10 minutes after they were queued: 143 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
