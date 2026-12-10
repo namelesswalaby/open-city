@@ -450,6 +450,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 10:38 · Mo, the manager (`tools/manage.py`) · queued item 412 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2j (item 402) · 412. (alongside) (serves M1.6) Plan step 13, no time later than the clock: the push guard ...
 
+- 2026-12-10 10:39 · Bea (builder: opus, medium) on the Mac · done · $6.492022 at list price · finished, took out its claim and item · 409. [bea] (red) **People and traffic**: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap · its note: Left from item 409: `bus` (a passenger who just got off is thrown at 207 m/s at the door, wants a Bea high item), plus `arrive` and `crowd_cap` (frame-cost reds since 2026-12-07, one cost item each).
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
