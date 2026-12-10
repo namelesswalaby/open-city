@@ -59,6 +59,29 @@ a row names a key nothing reads.
 | `model_leaves.side` | +1 or -1 | 1 | - | +1 is the +x side |
 | `model_leaves.sign` | +1 or -1 | -1 | - | -1 the leaf on its doorway's -z side |
 | `model_glass` | part names | thirty panes | - | every pane, role "glass" |
+| `seats` | record | below | none: nobody sits in the car | the benches' seats (item 205; `core/trains.gd`, `car_seats`; each seat named t:<car>:<i> in `core/seats.gd`); people made with a car sit first and stand only when its seats are full |
+| `seats.x` | metres | 1.1 | 1.1 | a seat's middle off the aisle, one bench each side at +x and -x; a seat on +x looks across to -x |
+| `seats.height` | metres | 0.48 | 0.48 | the seat's top over the floor |
+| `seats.width` | metres | 0.575 | 0.575 (at least 0.3) | one seat; a bench holds as many as fit, centred |
+| `seats.benches` | list of [from, to] | four benches | [] | each bench along the car's z, metres, 0 its middle |
+| `stands` | list of [x, z] | twelve spots, in the door bays | four in each door bay | where the line's people aboard stand, in the car's space (x across, 0 the aisle; z along, 0 its middle); each at least 0.7 m from the others, listed a bay in turn; car k takes them from the (3k)th on, and takes no more people than it has spots (items 204 and 210; checked by `tools/metro_riders.gd`) |
+| `inside_lights` | record | below | none: lit only by the sky | the light inside (pool P84; `core/ride_lights.gd`) |
+| `inside_lights.roles` | role -> colour | lamp "#fff4e0" | {} | the model's roles that glow, and in what colour, always (a train's lamps are never off) |
+| `inside_lights.glow_power` | energy | 1.0 | 2.0 | how bright they glow |
+| `inside_lights.light` | record | below | none | lights standing down the car's middle |
+| `inside_lights.light.count` | count | 3 | 2 | how many |
+| `inside_lights.light.height` | metres | 1.7 | 2.0 | over the car's floor |
+| `inside_lights.light.color` | colour | "#fff1d8" | "#fff1d8" | |
+| `inside_lights.light.energy` | energy | 0.7 | 1.0 | |
+| `inside_lights.light.range` | metres | 6.0 | 6.0 | |
+| `inside_lights.light.attenuation` | curve | (none) | 1.0 | how the light falls away over its range |
+| `inside_lights.light.fade_from` | metres | (none) | 80 | the lights fade out past this distance from the camera |
+| `inside_lights.night` | record | below | none: lit in full at night | at night, out in the open, the car dims to this (item 217); under the land and by day it is lit in full, and `core/ride_lights.gd` eases between them |
+| `inside_lights.night.energy` | energy | 0.1 | the light's | |
+| `inside_lights.night.glow_power` | energy | 0.14 | the day's | |
+| `inside_lights.night.color` | colour | "#ffc68a" | the light's | the lights' colour |
+| `inside_lights.night.glow_color` | colour | "#ffcf98" | the roles' | the lamp strips' colour |
+| `inside_lights.night.station` | record | energy 0.5, glow_power 0.7 | the day's | while the car stands at a station at night it comes up to these (`energy`, `glow_power`) |
 | `model_gangways` | part names | gangway_door_a/b, gangway_a/b | - | the shut gangway door and the open gangway at each end (a the -z end); the game shows the door at a train's end and the gangway between cars, by these names |
 | `sounds` | record | below | {} (silent) | played from the middle car |
 | `sounds.roar` | file | sounds/train_roar.wav | - | the running roar |

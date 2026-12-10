@@ -33,6 +33,7 @@ The settings (`talk.json`):
 | `stops_for` | seconds | 8.0 | 8.0 | somebody who talks stands and faces the speaker this long |
 | `lately` | seconds | 300 | 300 | what somebody saw is talked about for this long |
 | `crash_speed` | m/s | 9.0 | 9.0 | a car's crash this hard is something people near it saw |
+| `fresh_secs` | seconds | 900 | 900 | a person does not say a line again for this long while they have another to say; when all have been said, the longest ago comes round first (item 298) |
 | `hears` | record | below | {} (40 m each) | how near somebody must be to a thing to have seen it |
 | `hears.crime` | metres | 30 | 40 | a crime, from the player who did it |
 | `hears.crash` | metres | 40 | 40 | a crash, from the car |

@@ -49,7 +49,7 @@
     {"name": "bank", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/bank.gd"], "pass": "^BANK: PASS", "fail": "BANK: FAIL|Parse Error|SCRIPT ERROR", "secs": 60, "break": [["--", "--bank-break=mint"], ["--", "--bank-break=lockless"], ["--", "--bank-break=keep"], ["--", "--bank-break=nospill"]]},
     {"name": "bank_live", "args": ["--host", "--rule=base:money=1", "--rule=base:time_of_day=23.9"], "godot": ["--quit-after", "900"], "pass": "^BANK: the (north|south) van's round banked", "count": 2, "fail": "SCRIPT ERROR|Parse Error", "exit0": true, "secs": 150, "break": ["--rule=base:money=0"]},
     {"name": "updaterbox", "cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/updater_box.gd"], "pass": "^UPDATERBOX: PASS", "secs": 60, "break": [["--", "--box-break"]]},
-    {"name": "clearincoming", "cmd": ["python3", "tools/check_clear_incoming.py"], "pass": "^CLEARINCOMING: PASS", "secs": 180, "lane": "PC", "break": ["--break=noclear"]},
+    {"name": "clearincoming", "off": "needs PowerShell (pwsh or powershell), which the Mac has not: the PC's check, run there by hand or by its sweep (item 405)", "cmd": ["python3", "tools/check_clear_incoming.py"], "pass": "^CLEARINCOMING: PASS", "secs": 180, "lane": "PC", "break": ["--break=noclear"]},
     {"name": "watchclaim", "cmd": ["python3", "tools/check_watch_claim.py"], "pass": "^WATCHCLAIM: PASS", "secs": 300, "break": ["--break=stale"]},
     {"name": "watchsections", "cmd": ["python3", "tools/check_watch_sections.py"], "pass": "^WATCHSECTIONS: PASS", "secs": 240, "lane": "PC", "break": ["--break"]},
     {"name": "watchturns", "cmd": ["python3", "tools/check_watch_turns.py"], "pass": "^WATCHTURNS: PASS", "secs": 200, "break": ["--break=cap"]},

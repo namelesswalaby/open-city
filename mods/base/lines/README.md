@@ -108,6 +108,20 @@ How it looks (`look`, `core/ways.gd` and `core/lines.gd`):
 | `look.bay.glow` | role -> colour | lamp "#ffd9a0" | {} | the model's roles that glow, and in what colour |
 | `look.bay.glow_power` | energy | 2.5 | 3.0 | how bright |
 | `look.fill` | 0 to 1 | 0.35 | 1.0 | how much of the sky's fill light reaches into the box |
+| `look.piers` | record | below | none: a bare slab | a deck stretch stands on piers (item 364; `core/ways.gd`, `_rail_piers`), the same record a way's look has; leave it out for a bare slab |
+| `look.piers.every` | metres | 24.0 | 24.0 (at least 4) | a bent this often along the line, counted from the line's start |
+| `look.piers.size` | [across, along] metres | [1.5, 1.8] | [1.4, 1.4] | each column |
+| `look.piers.across` | list of fractions | [-0.5, 0.5] | [0.0] | the bent's columns, each at this times the deck's half width |
+| `look.piers.cap` | metres | 0.8 | 0.0 (none) | a cap beam this deep under the slab |
+| `look.piers.color` | colour | "#8f8c84" | "#8f8c84" | |
+| `look.piers.min_height` | metres | 2.5 | 2.5 | no bent where the deck is lower than this over the land |
+| `look.piers.clear` | metres | 1.0 | 1.0 | a bent keeps this clear of a road below ... |
+| `look.piers.shift` | fraction of `every` | 0.4 | 0.4 | ... moved along up to this to do it, and left out where none fits |
+| `look.piers.sink` | metres | 1.5 | 1.5 | each column sunk this far into the land or the river's bed |
+| `look.deck_parapet` | record | below | none | a parapet each side of a deck (item 364; `core/ways.gd`, `_rail_parapets`) |
+| `look.deck_parapet.height` | metres | 1.0 | 1.0 | over the bed |
+| `look.deck_parapet.thick` | metres | 0.35 | 0.35 | its outer face carried down over the slab's side, so the edge reads as a girder |
+| `look.deck_parapet.color` | colour | "#7f7c75" | "#6d6a63" | |
 
 Where an under stretch meets an open one (`portal`, `core/lines.gd`):
 
@@ -149,6 +163,16 @@ made by `tools/make_metro_voice_sounds.py`, and a recording of the same name rep
 | `voice.screen.arrive` | text | "Stand back: the train to {to} is coming in" | the same | |
 | `voice.screen.doors` | text | "The train to {to}: doors open" | the same | |
 | `voice.screen.closing` | text | "Doors closing: stand clear" | the same | |
+| `voice.spoken` | record | below | below | the announcements said aloud (item 323): `tools/make_announcements.py` speaks these words from the lines' data into `folder`/<line>/<key>.wav; any file may be replaced by a recording, and a missing one leaves the chime and the words. `{to}` is the way's last station, `{name}` the station's title |
+| `voice.spoken.folder` | folder | "sounds/announce" | the same | where the spoken files are, under `mods/base/` |
+| `voice.spoken.after_s` | seconds | 1.6 | 1.6 | the voice starts this long after the platform's chime |
+| `voice.spoken.gain_db` | dB | -4.0 | -4.0 | the voice's level |
+| `voice.spoken.next_after_s` | seconds | 4.0 | 4.0 | inside the car, the next station is said this long after the train leaves a stop |
+| `voice.spoken.arriving` | text | "The train to {to} is now arriving." | the same | on the platform |
+| `voice.spoken.stand_clear` | text | "Please stand clear of the doors." | the same | as the doors close |
+| `voice.spoken.next` | text | "The next station is {name}." | the same | inside the car, after a stop |
+| `voice.spoken.this` | text | "This is {name}." | the same | inside the car, at a stop |
+| `voice.spoken.terminates` | text | "This train terminates here." | the same | at the last station |
 
 A station with no scene yet (`stand_in`, plain grey boxes, `core/lines.gd`; in the station's own
 space, +z along the line, +x to its right):

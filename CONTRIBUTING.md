@@ -652,6 +652,164 @@ You need Godot 4.7, Python 3 for the generators (`tools/map_picture.py` also nee
 Pillow), and Blender only if you build models. A fresh clone is imported once before its
 first test run (the top of "Checking a change").
 
+## Every tool and check, in a line
+
+The tools and sweep checks the sections above do not name, one line each, its words taken from the head of
+its own file (or, for a switch, from its line in `core/main.gd`): read the file for the rest.
+`tools/check_contributing.py` fails while a tool in `tools/` or a check in `tools/sweep.json` is named
+nowhere in this document, so a new one gets its line here, or a better place above (item 405).
+
+The game's checks, each started by a switch (`godot --headless --path . -- --host <switch>`; the sweep's name for it after it):
+
+- `--ads` (`ads`; `tools/ads.gd`): Ad spaces, the same picture on host and guest, a mod's poster, none in a road (item 330).
+- `--alive` (`alive_wanted`, `alive_siren`, `alive_searchlight`, `alive_idlecam`, `alive_mask`, `alive_temper`, `alive_traffic`, `alive_crowd`; `tools/alive.gd`): Small things that make the city feel alive, one part a run: wanted, siren, searchlight, idlecam, mask, traffic (item 298).
+- `--arterial` (`arterial`; `tools/arterial.gd`): The arterial road's look, mast-arm signals by the map's rule, the avenues' utility poles (item 282).
+- `--bakestamp` (`bakestamp`; `tools/bake_stamp.gd`): A comment-only update keeps the kept city, a code change rebuilds it (item 372).
+- `--bodyhealth` (`body_health`, `body_health_guest`; `tools/body_health.gd`): Health by body part, pain and being downed (item 319; =guest).
+- `--bumps` (`bumps`, `bumps_guest`; `tools/bumps.gd`): Walking into people, a nudge; running, down; and how they answer (item 214; =guest).
+- `--busdoor` (`busdoor`; `tools/busdoor.gd`): The bus's passenger doors ride, its driver's door drives, its routes on the map (item 230).
+- `--chases` (`chases_car`, `chases_runner`; `tools/chases.gd`): The police chase other people too, a car or a runner (item 303).
+- `--cinecam` (`cinecam`; `tools/cine_cam.gd`): The cinematic camera while riding never stands in the land or a wall over a whole round of each line, waits for loading, cuts and leaves (core/cine_cam.gd; item 323).
+- `--cineidle` (`cineidle`; `tools/cine_idle.gd`): The cinematic camera stays on for 300 s alone as a passenger and as a helicopter's pilot, and flying keys keep it (item 362).
+- `--controlfeel` (`controlfeel_hands`, `controlfeel_camera`, `controlfeel_exit`, `controlfeel_water`; `tools/control_feel.gd`): Controls that keep their feel, one part a run: hands, camera, exit, water (item 297).
+- `--cutlip` (`cutlip`; `tools/cutlip.gd`): Traffic, the bus and a rider by the metro cut (item 268).
+- `--debughelp` (`debughelp`; `tools/debug_helpers.gd`): The debug menu's helpers for playing a test (item 294; tools/debug_helpers.gd).
+- `--errands` (`errands`; `tools/errands.gd`): Item 292, people on foot watched five minutes: do they go somewhere (=guest, the guest's half).
+- `--farlights` (`farlights`; `tools/far_lights.gd`): Item 241, the far city's windows and street lamps lit at night (--far-pictures in a window adds pictures and frame times).
+- `--faroff` (`faroff`; `tools/far_off.gd`): The rule Distant crowd off saves what it says (P101).
+- `--farsky` (`farsky`, `farsky_guest`; `tools/far_sky.gd`): Far cars seen from the air do not blink out (item 266).
+- `--ferry` (`ferry`; `tools/ferry.gd`): The Wend ferry's route and landings (item 242; with --map=base:region).
+- `--firsthints` (`firsthints`; `tools/first_hints.gd`): A first play's hints, health always seen, a carried bed put down in a doorway (item 231).
+- `--flybys` (`flybys`; `tools/flybys.gd`): 500 flybys over the city, the hills and the quarry with the wind on, judged against the map; the timer held indoors and kept; two cost little (item 300).
+- `--footsteps` (`footsteps`, `footsteps_region`; `tools/footsteps.gd`): A step for each surface, walking, running, landing, and on a guest (pool P91).
+- `--fxlook` (`fxlook`; `tools/fx_look.gd`): Fire, smoke, sparks, blood, spray and dust close and far (pool P85).
+- `--gates` (`gates_words`, `gates_map`; `tools/gates.gd`): A gate tells you why: the guards' words, and a guard at the works' gate on the map (item 303).
+- `--guestsees` (`guestsees`; `tools/guest_sees.gd`): Ten things the host does, each seen the same by a guest within a second (pool P99).
+- `--helikeys` (`helikeys`; `tools/heli_keys.gd`): The helicopter's own keys, its engine switch, its radio and HUD; Ctrl crouches on foot and does nothing in a car (item 240).
+- `--helimix` (`helimix`; `tools/heli_mix.gd`): In the helicopter the rotor and turbine sit over the radio, measured at the listener (item 267).
+- `--helipopin` (`helipopin`, `helipopin_quick`; `tools/heli_popin.gd`): What pops in seen from the helicopter, by kind, at three heights on three routes (item 315).
+- `--helipops` (`helipops`; `tools/heli_pops.gd`): No pops in what the listener hears through a helicopter flight (item 290).
+- `--helistill` (`helistill`; `tools/heli_still.gd`): The helicopter parked, engine on: its instruments' panel keeps still and reads 0 (item 356).
+- `--hudfocus-host` (`hudfocus_guest`; `tools/hudfocus.gd`): The bottom row of the HUD only while relevant, alone or a guest's (see tools/hudfocus.gd).
+- `--keepsquares` (`keepsquares`; `tools/keep_squares.gd`): Squares taken down behind a driver are kept in memory and shown from it on coming back, nothing built or read (item 381).
+- `--keptback` (`keptback`; `tools/kept_back.gd`): A square built, left and come back to is read from the kept city, not built again (item 380).
+- `--kerbknocks` (`kerbknocks`; `tools/kerb_knocks.gd`): Every car over 104 kerb edges at 30 km/h and into a post at 50 km/h (item 228).
+- `--kerbstep` (`kerbstep`, `kerbstep_plot`; `tools/kerb_step.gd`): A walker sent across a road at a crossing gets up the far kerb, no twitch at its foot (item 388).
+- `--lagrec` (`lagrec`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
+- `--lagrecaboard` (`lagrec_aboard`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
+- `--livery` (`livery`; `tools/livery.gd`): A company's livery on a van, the same on a guest (see tools/livery.gd; item 278).
+- `--looklessons` (`looklessons`, `looklessons_air`; `tools/look_lessons.gd`): Item 296, the look against the remasters' mistakes: the sun smooth, each weather its own grade, skin matte and steady.
+- `--megacorp` (`megacorp`; `tools/megacorp.gd`): The Megacorp blocks, Mega Mart and the tower: scenes, marks lit, solids, doors walked through, on the map (item 271).
+- `--megacorpjobs` (`megacorp_jobs`, `megacorp_jobs_region`; `tools/megacorp_jobs.gd`): Megacorp's brand as data and the people who work for it, on the map as it is and with more towers and stores (item 272).
+- `--metropolice` (`metropolice`; `tools/metro_police.gd`): Check: police on the metro (item 225).
+- `--metroriders` (`metroriders`; `tools/metro_riders.gd`): Check: the people standing in a train's car stand on its floor, clear of its grab rails, in its door bays (item 210).
+- `--modpeople` (`modpeople`; `tools/mod_people.gd`): The example people mod's walkers in the street and in a fight.
+- `--modweapon` (`modweapon`; `tools/mod_weapon.gd`): The example weapon mod loads and both fire it.
+- `--mood` (`mood`, `mood_guest`; `tools/mood.gd`): Mood and bad days (item 318; =guest).
+- `--offers` (`offers`; `tools/offers.gd`): One offer at a time, objects job 5 (core/offers.gd).
+- `--omnimart` (`omnimart`; `tools/omni_mart.gd`): The first Omni Mart filling station, its pieces, its facing on the Quarry Road, its shop walked into (the PC's item 376).
+- `--oxgatefolk` (`oxgate_folk`; `tools/oxgate_folk.gd`): Oxgate's census, its people dressed, named and minded by its district's settlers (item 279).
+- `--pavementbell` (`pavement_bell`; `tools/pavement_bell.gd`): Item 289, downtown's pavements walked past ten shopfronts: no shop bell, no ringing step.
+- `--pavewalk` (`pavewalk`; `tools/pave_walk.gd`): Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (item 249).
+- `--pickupcab` (`pickupcab`; `tools/pickup_cab.gd`): The pickup's cab inside, drawn up close, and its own steering wheel (item 281).
+- `--portlessons` (`portlessons_framerate`, `portlessons_wreckpaint`, `portlessons_camera`, `portlessons_sound`; `tools/port_lessons.gd`): What ports of older games got wrong, one part a run: framerate, wreckpaint, camera (item 295).
+- `--prop-seen` (`prop_seen`; `tools/prop_seen.gd`): A block's small things drawn only as far as their seen_to, and what that saves (item 371).
+- `--rail-look` (`rail_look`; `tools/rail_look.gd`): The motorway's rails drawn as one run along its curve; pictures with a window (item 236).
+- `--railbridge` (`railbridge`; `tools/rail_bridge.gd`): A railway over water stands on piers with parapets; lists every crossing of water (item 364; with --map=base:region).
+- `--ridecheck` (`ridecheck`; `tools/ride_check.gd`): P84, inside a train's car: its lamps lit, on the under-land layer in the tunnel, dark glass (with --map=base:region).
+- `--roadlife` (`roadlife`; `tools/road_life.gd`): Drivers seen a km on the motorway, a country road, in town and from a helicopter at 13, 18 and 02 (item 246).
+- `--roam` (`roam`; `tools/roam.gd`): Item 400, the robot player roams at random from a seed and logs where it got stuck.
+- `--robots` (`robots`, `robots_guest`; `tools/robots.gd`): Robots, driverless buses and android police (item 321; =guest).
+- `--ruleshelp` (`ruleshelp`; `tools/rules_help.gd`): The rules menu's help box keeps its size.
+- `--runabout-frames` (`runabout_frames`; `tools/runabout_frames.gd`): What the runabout costs a frame against the sedan, and that it stays upright (item 229).
+- `--shopfronts` (`shopfronts`, `shopfronts_region`; `tools/shopfronts.gd`): Item 284, a shop's sign follows who runs it, Megacorp's house style or a family's own.
+- `--sitpeople` (`sitpeople`; `tools/sit_people.gd`): People sit, objects job 4 (core/npc.gd, core/seats.gd).
+- `--squarecost` (`squarecost`; `tools/square_cost.gd`): One square of the new country built cold, timed piece by piece, its solids and drawn things counted against a rough square's (item 361).
+- `--staffline` (`staffline`; `tools/staff_line.gd`): Check: Megacorp's line, employees only (item 355).
+- `--stairbed` (`stairbed`; `tools/stair_bed.gd`): Item 337, feet on stairs and lying in bed (core/figure.gd plant, core/home_bed.gd bed_pose).
+- `--still` (`still`; `tools/still.gd`): Standing still at a busy place, the bodies awake and the physics time (item 398).
+- `--stillguest` (`stillguest`; `tools/still_guest.gd`): Check: a guest standing still is drawn standing still (item 211).
+- `--textsize` (`textsize`; `tools/text_size.gd`): Every text's height on screen at each window size and text size, and the window kept (item 216).
+- `--trackclear` (`trackclear`; `tools/track_clear.gd`): Check: nobody on the rails (item 208).
+- `--trainapart` (`train_apart`; `tools/train_apart.gd`): Trains never run into or through each other, every ride, one train held 60 s at a station, the clock run fast (item 206).
+- `--trainer` (`trainer`; `tools/trainer.gd`): The one menu, worked by keys alone (item 357).
+- `--trainharm` (`trainharm`; `tools/train_harm.gd`): A train hits a person on the region, at speed and at a crawl, and what a guest sees (item 209).
+- `--trainseats` (`trainseats`; `tools/train_seats.gd`): Check: item 205, the metro cars' benches are seats (core/seats.gd's t:<car>:<i>).
+- `--trainthrough` (`trainthrough`; `tools/train_through.gd`): Check: from car to car of a real moving train, on its real track (item 224).
+- `--traintrack` (`train_track`; `tools/train_track.gd`): Every metro car's bogies on its drawn track over a whole circuit, a train at a platform square to it, no swing or snap (item 223).
+- `--walknet` (`walknet`, `walknet_region`; `tools/walk_net.gd`): Item 292, do the walkers' pavements join up? the whole map's network counted into groups.
+- `--walkto` (`walkto`; `tools/walkto.gd`): A pick on the map is a waypoint to walk to, never a teleport (item 232; tools/walkto.gd).
+- `--waternight` (`waternight`; `tools/water_night.gd`): Water is dark at night, its colour going with the day (item 365).
+- `--wheelie` (`wheelie`; `tools/wheelie.gd`): A bike's wheelie key and its eased lean, and a guest's wheelie (see tools/wheelie.gd).
+- `--zones` (`zones`; `tools/zones.gd`): An underground station draws only itself and what its portals look onto (item 369).
+
+The other files in `tools/`:
+
+- `tools/ad_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/ad_views.json`.
+- `tools/ads_testmods`: A folder read by `tools/ads.gd`.
+- `tools/bank.gd`: Open City Bank and the money under it (item 325): core/economy.gd and core/bank.gd, run on the base mod's data with no game around them.
+- `tools/borg_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/borg_views.json`.
+- `tools/check_bore.py`: Item 354: a line may run under a river in a sealed bore, and not out of one.
+- `tools/check_borg.py`: Borg and the Borg 220 hang together (the PC's item 378, Windows 215).
+- `tools/check_circle.py`: Checks the Circle as downtown's park (the PC's item 285).
+- `tools/check_city_name.py`: The city's old name is gone from what the game and its docs say (item 328, Iteration 499).
+- `tools/check_clear_incoming.py`: CLEARINCOMING: tools/watch.ps1 clears Godot's own incoming files before a fast-forward (item 273).
+- `tools/check_gates.py`: A gate tells you why (item 303, part 1): nobody turns you back without a word.
+- `tools/check_old_city.py`: The old city in its quarry stone (the PC's item 277): does the map draw the Plat as its lore says?
+- `tools/check_places.py`: Every place named exists (item 303, part 3).
+- `tools/check_platform_gap.py`: Is every metro platform's edge close to the cars, and has every platform under the land a way up?
+- `tools/check_signs.py`: Does every road sign's face say what the sign means?
+- `tools/check_streets.py`: The neighbourhoods' rules (mods/base/lore/README.md, "The rules a neighbourhood keeps"), and a brand's founding against the lore.
+- `tools/check_wake.py`: Wake from the Rounds (item 389, docs/org/plan.md section 5, row 3).
+- `tools/check_window_guard.py`: Item 200's check: a session cannot open a game window while a window that is not its own is open.
+- `tools/claudia_wake.sh`: Wakes Claudia only when there is something for her (walaby, 2026-12-06 15:08: "make token usage most efficient").
+- `tools/clear_incoming.ps1`: Clear-Incoming: untracked files that origin/main now adds stop a fast-forward or a checkout (2026-12-08 08:51: Iteration 462 committed 196 .uid files that each checkout's Godot had already made untracked, and the PC's watcher ...
+- `tools/discord_changelog.py`: Post each pushed build's DEVLOG headline to the Discord (item 254).
+- `tools/ferry_probe.gd`: Probe (item 242): the ground's height round a place on the Wend, to put the ferry's berths and its way in on water the game really has.
+- `tools/home_walk.py`: Reads a home's scene (mods/base/homes/<name>.tscn) and walks it, for tools/check_homes.py H7 (the PC's item 316: the family house).
+- `tools/house_scene.gd`: Check: the family house's scene on its own (the PC's item 316), no game and no port.
+- `tools/house_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/house_views.json`.
+- `tools/item348_ne_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/item348_ne_views.json`.
+- `tools/item348_nw_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/item348_nw_views.json`.
+- `tools/item348_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/item348_views.json`.
+- `tools/item364_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/item364_views.json`.
+- `tools/item386_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/item386_views.json`.
+- `tools/lag_report.py`: Read the lag recorder's files and say where and when the lag clusters, and what rose with it.
+- `tools/look_lessons_places.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/look_lessons_places.json`.
+- `tools/look_lessons_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/look_lessons_views.json`.
+- `tools/make_announcements.py`: The metro's announcements, spoken in Claudia's voice (item 323).
+- `tools/make_ferry.py`: Writes the Wend ferry (the PC's item 242).
+- `tools/make_house.py`: Writes mods/base/homes/house.tscn, the family house's scene (the PC's item 316), from its plan (art/lib/house_plan.py, which art/house.py draws the model from too): its solids (walls with their doorways, floors, the stairs, ...
+- `tools/make_megacorp.py`: Writes the two Megacorp blocks (item 271).
+- `tools/make_mrmc.py`: Writes the Megacorp Robot Manufacturing Center, the MRMC, west of the ring, one block scene a square (the PC's item 320).
+- `tools/make_old_city.py`: Writes the old city's block scenes, in Stanehollow's stone (the PC's item 277).
+- `tools/make_omni_mart.py`: Writes mods/base/blocks/omni_mart_quarry_road.tscn: the first Omni Mart filling station, on square [22, 16], beside the Quarry Road just past its exit off the ring (the PC's item 376).
+- `tools/make_pharma_works.py`: Writes Wendwater Laboratories' works north of the city, one block scene a square (the PC's item 287).
+- `tools/make_posters.py`: Writes the base game's posters (item 330): mods/base/ads/posters/*.png and one data file each in mods/base/ads/ (the picture, where it fits, its weight).
+- `tools/make_prison.py`: Writes Wyrlstone State Prison, the state's maximum-security prison, west of Megacorp's robot works, one block scene a square (the PC's item 331).
+- `tools/make_stanehollow_station.py`: Writes mods/base/blocks/stanehollow_station.tscn: Stanehollow's own station on the quarry branch (the PC's item 207).
+- `tools/make_step_sounds.py`: Writes the footsteps into mods/base/sounds/steps/ (pool P91, "footsteps on every surface").
+- `tools/megacorp_kit.gd`: Check: Megacorp's great hall's fittings (the PC's item 351, Windows 194), the models on their own, no game and no port.
+- `tools/model_holes.py`: Models with no holes (item 299, part 5): a check over every model `art/` builds.
+- `tools/mrmc_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/mrmc_views.json`.
+- `tools/old_city_solid.gd`: Check (the PC's item 277): the old city's stone kit (art/old_city.py) is solid where a body meets it and open where it walks through.
+- `tools/oxgate_cost.gd`: Measurement (item 280): frame time and draw calls standing at Oxgate's centre (base:region), in a window.
+- `tools/oxgate_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/oxgate_views.json`.
+- `tools/pharma_works_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/pharma_works_views.json`.
+- `tools/play_pass.py`: The watcher's Play pass (item 263): bring in what walaby makes in play, with no model.
+- `tools/play_review.py`: Turn the recording of a play session into a transcript and frames to read together.
+- `tools/prison_gate_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/prison_gate_views.json`.
+- `tools/prison_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/prison_views.json`.
+- `tools/rain_sound.py`: Check: the rain sounds like rain, not "diamonds falling" (item 215).
+- `tools/release_bench.gd`: Development tool (item 368): two of walaby's lag places timed in a window, so a release build can be set beside the debug copy players run (the same project folder, two Godot programs).
+- `tools/ride_look.gd`: Pictures: inside the metro, the train and the bus, by day and at night (pool P84, the PC's look pass).
+- `tools/sound_rates.py`: Check: no sound file is stored at a low sample rate or upsampled from one (item 295).
+- `tools/stanehollow_night_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/stanehollow_night_views.json`.
+- `tools/updater_box.gd`: The updater's box: every line fits it, and the box fits the screen (item 219: a playtester "can't read the bottom window because it's covered up", and its title said no number).
+- `tools/usage_compare.py`: Builder sessions before and after a change, from .test/usage.csv (item 194).
+- `tools/wall_walk.gd`: Helper for the checks (item 218): the host's own player (its capsule, its step-up, its move, the keys held as a player holds them) walked against every wall of one walked-into building, inside and out.
+- `tools/window_guard.py`: Item 200: no session opens a game window while a window that is not its own is open.
+
 ## Bug reports from players: untrusted text
 
 Esc, then **Report a bug**: a box with a category, a text and "Include a screenshot" (off). A
@@ -806,7 +964,7 @@ Every PowerShell script parses (Iteration 397): `python3 tools/ps_parse.py` (or 
 (lane PC), so a broken `tools/watch.ps1` is red on the Mac before the PC's watcher restarts on it. Without `pwsh` it
 passes, skipped. It runs its parse as a file (`pwsh -File`): words after `pwsh -Command` are run, not passed.
 Slots pull their own work (item 402, `docs/org/plan.md` steps 10 and 11; it retired item 153's hand-written seed,
-`tools/pool_seed.md`). `tools/roles.json`'s `"slots"` says how many standing slots each machine runs (the Mac 2, the PC 0
+`pool_seed.md` in `tools/`, since deleted). `tools/roles.json`'s `"slots"` says how many standing slots each machine runs (the Mac 2, the PC 0
 while it is held) and lists any batch with its `until`. Only a standing slot, or one in an open batch, is in "Idle now",
 the Rounds and the day's idle minutes. When a standing Mac slot has sat idle 10 minutes (from its watch log and claim)
 with nothing queued for it, `tools/manage.py write` takes the top line of `docs/org/milestone.md`'s ranked list not yet

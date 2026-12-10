@@ -64326,6 +64326,27 @@ Three smaller faults behind `sounds`' 35:
 
 **Backlog.** Unchanged. For Claudia: give the sweep's Python numpy, or the sweep a Python that has it.
 
+## Iteration 571 (2026-12-10 09:33): documents and mods green again: every tool and check named in CONTRIBUTING.md, 28 mod keys written down, the mod check knows padded loops, and `clearincoming` is the PC's (item 405)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Four reds from the sweep of 953e65c. Three were documents or checks that had fallen behind the code. The fourth was a check the Mac cannot run.
+- `contributing` (279 faults). 143 files in `tools/` and 135 sweep checks were named nowhere in `CONTRIBUTING.md`, and it still named `tools/pool_seed.md`, which item 402 deleted. A new section, "Every tool and check, in a line", sits above "Bug reports from players". It has one line for each of the 81 game switches the sweep runs: the switch, its sweep names, its tool and what it checks. The words come from the switch's own comment in `core/main.gd`, or from the head of its tool where that comment is shared. The other 64 files in `tools/` get one line each from their own headers; the camera-view lists get the `--shots --views=` command that reads them. The section was drafted by a throwaway script from those headers, then read and corrected by hand: six switches that share one line in `main.gd` (the aboard checks) were given their own tools' words instead. The deleted seed is now named in words, not as a path. The check itself is unchanged.
+- `mod_docs` (5). Keys the game reads that no README table had:
+  - `mods/base/lines/README.md`: `look.piers.*` and `look.deck_parapet.*` (item 364's rail bridges), and `voice.spoken.*` (item 323's spoken announcements), 24 rows. Defaults are from `core/ways.gd` and `core/metro_voice.gd`.
+  - `mods/base/trains/README.md`: `seats.*`, `stands`, and `inside_lights.*` (from `core/ride_lights.gd`, now among the subject's readers in `tools/mod_docs.py`), 23 rows.
+  - `mods/base/talk/README.md`: `fresh_secs` (item 298).
+  - `mods/base/homes/README.md`: `bed.lie.at` and `bed.lie.head`.
+  - Two words were keys only by accident and are now listed as names a modder picks: `quarry`, the works span's name in `hours/works.json`, and `lamp`, a role name in a train's `inside_lights.roles`, as the lines' subject already lists it. This is **looser** for those two words only.
+- `mod` (M3, M6). Since item 290 (Iteration 480), `core/car_sound.gd`'s `_looped` pads a loop's two ends with its own samples so the seam does not click. The car sets' horn and engine are no longer byte-equal to their files, so `tools/mod_check.gd`'s `_same` saw a different file. `_same` now also accepts a stream equal to the file looped the same way. No stricter: a wrong file still differs.
+- `clearincoming`. It was already `"lane": "PC"`, but the Mac's sweep still ran it and it failed with "neither pwsh nor powershell found". It is now `"off"` in `tools/sweep.json`, with that reason, so `check.py` and the sweep skip it on the Mac.
+
+**Verified.** Before the change, `python3 tools/check.py contributing mod_docs mod`: FAIL (279), FAIL (5), and FAIL (M3 and M6, 5 of 7). After it, `contributing` PASS (564 tools, 421 checks), `mod_docs` PASS, `mod` PASS (6 s). With each one's `--break=` (`--break=mod --break=mod_docs --break=contributing`), all three FAIL. `clearincoming` reports OFF with its reason. `load` PASS (389 `DUMP`, exit 0).
+
+**Not verified.** Each check was run once with all its `break` switches from `tools/sweep.json` together, not each switch on its own; the sweep runs those. The PC's own sweep (`tools/sweep_pc.json`) does not list `clearincoming`, so for now nothing runs it on a schedule. The new tool lines repeat their files' first sentences; a few are terse.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

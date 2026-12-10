@@ -123,14 +123,19 @@ func _check(id: String, ok: bool, what: String) -> void:
 	print("MODCHECK %s %s: %s" % [id, "ok" if ok else "FAIL", what])
 
 
-## Two sounds are the same file: the same object, or (a looped copy) the same samples.
+## Two sounds are the same file: the same object, or (a looped copy) the same samples. Since item 290
+## core/car_sound.gd's _looped pads a loop's ends with its own samples (no click at the seam), so `a`
+## from a car's set is also the same file as `b` when it is `b` looped that way (item 405).
 func _same(a, b) -> bool:
 	if a == null or b == null:
 		return false
 	if a == b:
 		return true
 	if a is AudioStreamWAV and b is AudioStreamWAV:
-		return a.data == b.data
+		if a.data == b.data:
+			return true
+		var looped = main.car_sound._looped(b) if main != null and main.get("car_sound") != null else null
+		return looped is AudioStreamWAV and a.data == looped.data
 	if a is AudioStreamOggVorbis and b is AudioStreamOggVorbis:
 		return a.packet_sequence == b.packet_sequence
 	return false
