@@ -9,7 +9,7 @@ Godot 4.7.
 
 | | |
 |---|---|
-| <img src="docs/pictures/windows191/b09_bank_from_the_air_at_night.png" alt="The city at night from the air, Open City Bank in the middle" width="400"> | <img src="docs/pictures/windows124/police_car_storm_front.png" alt="A police car with its lights on in a night storm" width="400"> |
+| <img src="docs/pictures/windows191/b09_bank_from_the_air_at_night.png" alt="The city at night from the air, Open City Bank in the middle" width="400"> | <img src="docs/pictures/windows191/b08_bank_from_the_avenue_at_night.png" alt="Open City Bank from the avenue at night" width="400"> |
 | <img src="docs/pictures/windows122/shops_rain.png" alt="People of the town on a crossing in the rain" width="400"> | <img src="docs/pictures/windows191/b10_the_banking_hall_at_night.png" alt="Inside the bank's hall, walked into from the street with no loading screen" width="400"> |
 | <img src="docs/pictures/windows163/07_tower_at_night.png" alt="A tower at night under the moon" width="400"> | <img src="docs/pictures/windows123/big_2_city.png" alt="The map: the city inside its ring road, rivers and the metro" width="400"> |
 
