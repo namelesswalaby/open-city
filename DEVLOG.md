@@ -64516,7 +64516,9 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 **Backlog.** Item 416 done in both halves. If the mini's next `ahead` is still red on "heights" or "trees" spikes, that is a new red of its own: reading a kept square's file on the main thread.
 
-## Iteration 580 (2026-12-10 12:36): the core set is the gate: 38 checks that guard play; a red outside it is reported and waits
+## Iteration 582 (2026-12-10 12:36): the core set is the gate: 38 checks that guard play; a red outside it is reported and waits
+
+*(Its commit is titled Iteration 580: the builder had taken that number minutes before, and the entry was renumbered afterwards.)*
 
 *Written by Claudia, on the Mac.*
 
@@ -64572,7 +64574,9 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 - Move core checks to `base:region` where a pair exists or can be made cheaply.
 - The reds outside the core (34 today) wait: reported, not queued.
 
-## Iteration 581 (2026-12-10 12:37): the lag report says what a physics step is made of: scripts and engine, the worst single step, the steps in a frame
+## Iteration 583 (2026-12-10 12:37): the lag report says what a physics step is made of: scripts and engine, the worst single step, the steps in a frame
+
+*(Its commit is titled Iteration 581: the builder had taken that number minutes before, and the entry was renumbered afterwards.)*
 
 ## Iteration N (date and time from the clock): the lag report says what a physics step is made of: its scripts and its engine, the worst single step, and the steps run in the frame
 
@@ -64632,7 +64636,9 @@ walaby's reports showed single physics steps of 21 to 128 ms while standing stil
 - A cap on steps a frame is a safety net, not the fix: `steps_most` in walaby's next report says whether his frames catch up at all.
 - The 128 ms single steps: read `step_worst_ms` and its script part in his next report before guessing a cause.
 
-## Iteration 582 (2026-12-10 12:42): the budget gate builds its figure in place; a session's report is kept on the Mac, not committed
+## Iteration 584 (2026-12-10 12:42): the budget gate builds its figure in place; a session's report is kept on the Mac, not committed
+
+*(Its commit is titled Iteration 582: the builder had taken that number minutes before, and the entry was renumbered afterwards.)*
 
 *Written by Claudia, on the Mac.*
 
@@ -64692,7 +64698,9 @@ walaby's reports showed single physics steps of 21 to 128 ms while standing stil
 - `tools/watch.ps1` follows when the PC comes back.
 - Decide whether "no work of its own pushed" should count as a failure line and go to git.
 
-## Iteration 583 (2026-12-10 12:43): the frozen organisation's rules move out of CLAUDE.md to an archive; NOW.md's header and the README's way in say what is true now
+## Iteration 585 (2026-12-10 12:43): the frozen organisation's rules move out of CLAUDE.md to an archive; NOW.md's header and the README's way in say what is true now
+
+*(Its commit is titled Iteration 583: the builder had taken that number minutes before, and the entry was renumbered afterwards.)*
 
 **What changed.** Documents only, no code, and nothing a player sees. (1) `CLAUDE.md`, which every session loads, is 24.0 KB, from 32.8 KB. Its sections "One dispatcher: walaby talks to Claudia" (with "The team") and "Claims: one job, one machine" described the organisation that "One builder, one list" froze; their whole text is now in `docs/archive/organisation_2026-12-10.md`, unchanged, under a two-line header saying what it is and that a part comes back on walaby's word. In their place is one 14-line section, "Who a session is, and whose a job is", keeping what still binds: walaby talks to Claudia; a job in the other machine's lane is said, not done; work in no lane is his to hand out; every chat on a machine is that machine; and where the archive is. "Who decides" stays where it was. Five small edits elsewhere in `CLAUDE.md` (6 lines), where a line contradicted "One builder, one list": the reading list's `NOW.md` line no longer points at "Claims"; the "teammate's test" line says "a second slot, frozen for now"; a red check "is put on the list by Claudia" instead of "is queued"; the sentence about the `[vera]` check of each build says it is frozen; the radio's daily look says it is frozen and that Claudia looks herself. Everything else is word for word. (2) `NOW.md`: only the header above "## For walaby to try" is rewritten: one list ("Queue for the Mac"), one builder (the Mac's first watcher slot), kept by Claudia, and what is frozen. Every "## " heading is as it was, and nothing below is touched. (3) `README.md`: under "Change it" the first link is now `mods/README.md`; and the sentence that said the DEVLOG "ends with a plain list of what is missing" now names the heading "The bar, and what is missing against it". (4) `docs/org/plan.md`: one line under its title says it is frozen as of 2026-12-10 and that the rule is `CLAUDE.md`, "One builder, one list".
 
