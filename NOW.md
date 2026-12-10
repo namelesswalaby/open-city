@@ -55,6 +55,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
 
 413. [bea] (red) **The ground and the junctions**: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (the milestone's ranked line 2e, queued by the manager, `tools/manage.py`, at 11:13: Mac idle 20 min with nothing queued for it)
+415. [bea] (alongside) (red) **`twocopy`: no RESULT line, ends in 2 s, so the two-copy test does not start on the Mac (a script fault, not the game?)**. `tools/` only. (the milestone's ranked line 2l, queued by the manager, `tools/manage.py`, at 11:31: Mac 2 idle 10 min with nothing queued for it)
 
 ## Queue for the PC (Claude), in order
 
@@ -448,6 +449,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 11:16 · Mo, the manager (`tools/manage.py`) · queued item 414 for Mac 2 (idle 29 min, nothing queued for it) from the milestone's ranked line 2k (item 402) · 414. (alongside) (red) `boards`: FAIL on "reads" (4 verdicts; the billboards' check, after ...
 
 - 2026-12-10 11:20 · Bea (builder: opus, medium) on the Mac 2 · done · $0.5742344 at list price · finished, took out its claim and item · 414. [bea] (alongside) (red) **`boards`: FAIL on "reads" (4 verdicts; the billboards' check, after Windows 217 · its note: Item 414 done: `boards` red was the check out of date since Iteration 344's announcements, not a fault in the boards; nothing left.
+
+- 2026-12-10 11:31 · Mo, the manager (`tools/manage.py`) · queued item 415 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2l (item 402) · 415. (alongside) (red) `twocopy`: no RESULT line, ends in 2 s, so the two-copy test does n ...
 
 ## Back to Claude
 
