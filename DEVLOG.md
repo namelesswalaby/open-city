@@ -64718,6 +64718,27 @@ walaby's reports showed single physics steps of 21 to 128 ms while standing stil
 
 **Backlog.** (a) `NOW.md` is still about 232 KB, nearly all of it old inbox lines and "Waiting"; cutting it below the header is its own small item. (b) `CONTRIBUTING.md` (231 KB) and its red `contributing` check (the two `playinfo` lines) are untouched. (c) When walaby answers whether the frozen parts come back or go, the tool comments that cite "The team", "Claims" and "One dispatcher" can be pointed at the archive or removed with them. (d) `docs/org/milestone.md` was not cut to one page; only the plan got its frozen line.
 
+## Iteration 586 (2026-12-10 13:37): namelesswalaby Radio, 91.7: three of walaby's own recordings on a station of their own
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-10, handing over three bounces: "make a radio station of namelesswalabys original music."
+
+**What changed.** A new mod, `mods/namelesswalaby/`, with one station, `radio/namelesswalaby_radio/` (namelesswalaby Radio, 91.7, shuffled, kind music): Verisimilitude (5:11), Emergent Properties (3:15) and Dusty Roads (6:29), 14 min 54 s round. It is made as Smoove Off Radio was (Windows 148): a mod of its own, so the base game keeps only the music made for it and "one station" in `mods/base/` still holds; its `README.md` says the songs are walaby's and not under the game's MIT licence. Data and audio only: no script changed.
+- The audio is his, unprocessed. Verisimilitude's 32-bit float bounce is coded to Ogg Vorbis by Blender's `aud` (256 kbit/s asked for, 183 kbit/s made); the other two were MP3 bounces already and their audio is copied without coding it again. Every tag is taken out of all three (the bounces carried the workstation's name, dates, and in one a composer's name).
+- Levels: the bounces peak at -5.4 to -5.9 dBFS and measure -15.8, -20.5 and -24.9 LUFS integrated. Verisimilitude sits where the game's own music does; the other two are trimmed up 4.5 dB in `station.json`, which leaves their peaks at -1.4 dBFS as played. Dusty Roads still plays about 4.5 LU under the others: it is the quietest master and more trim would put its peaks over.
+- `project.godot`: the version, 0.586.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check, `-- --host --dump=8`: 389 `DUMP` lines, no `ERROR`, exit 0, and the same 389 with the mod's folder taken away. Its log: `Mods: 7 loaded ... 0 refused`, and `SYNC radio: 4 stations` with `namelesswalaby:namelesswalaby_radio 3 tracks 894.19 s`.
+- The host's checks, `-- --host --autotest --dump=14`: `CHECK ok: radio stations are folders of audio in a mod: 4 stations, 79 tracks, 8478 s ... (in_order yes wraps yes shuffles yes no_repeat yes)` and `CHECK ok: one station talks between its songs: Claude Radio is the base game's only station (true)`. No `ERROR` line.
+- The three files as committed: lengths 311.01, 194.67 and 388.52 s against the bounces' 311.01, 194.67 and 388.55; no tag but the coder's own; a search of their bytes for his name, a folder or the workstation's name finds nothing.
+- No new check: the station is read by the checks that read every station. They were not shown to fail again here.
+
+**What was not verified.** Nobody has listened to it in a car: the levels are measured, not heard, and whether 91.7 sits well beside the other stations is walaby's ear to judge. The two-copy test was not run, so a guest's dial and the same moment on both machines are not shown for this station (two host-only radio checks fail without a guest, as they do on main). The Vorbis copy was not compared with the bounce by ear. The first load check after pulling failed on a stale import cache (2,229 errors, none about these files) and passed after `--import`.
+
+**Backlog.** (a) walaby to listen, and to say whether the name, the dial and the trims are right, and whether the README's words on the licence are his. (b) More of his songs are one file and one line each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

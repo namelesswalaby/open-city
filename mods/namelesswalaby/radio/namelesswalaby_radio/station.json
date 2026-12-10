@@ -1,0 +1,12 @@
+{
+  "name": "namelesswalaby Radio",
+  "dial": 91.7,
+  "about": "Original music by namelesswalaby, who owns and steers the game: his own recordings, played as he bounced them.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "verisimilitude.ogg", "title": "Verisimilitude", "by": "namelesswalaby" },
+    { "file": "emergent_properties.mp3", "title": "Emergent Properties", "by": "namelesswalaby", "gain_db": 4.5 },
+    { "file": "dusty_roads.mp3", "title": "Dusty Roads", "by": "namelesswalaby", "gain_db": 4.5 }
+  ]
+}
