@@ -1,8 +1,8 @@
-Written 2026-12-10 08:51 by `tools/manage.py` from `origin/main` (de51938), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 08:52 by `tools/manage.py` from `origin/main` (71e9051), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 08:51
+ROUNDS: 3 at 2026-12-10 08:52
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, boards, bodies ...) · since Iteration 553 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -33,21 +33,21 @@ ROUNDS: 3 at 2026-12-10 08:51
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 567 (2026-12-10 08: 48): South Ditch's stairs beside the fare gates take · since 08:52
 - **Mac 2** · Bea · (red) The town's hours: `hours_keeper`, `hours_people`, `hours_police`. (the milestone's ranked ... · since 08:31
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 869 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 865 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 870 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 866 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 4 lines left for slot 1, 1 for slot 2; standing slots: the Mac 2, the PC 0)
 
-- **Mac**: busy · idle since 08:50 (its last session ended)
+- **Mac**: busy · in a session (verifier) since 08:52
 - **Mac 2**: busy · in hand: (red) The town's hours: `hours_keeper`, `hours_people`, ...
 
-**Next for the Mac:** [bea] (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, ` · [bea] (red) Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; · [bea] (alongside) (red) The town's hours: `hours_keeper`, `hours_people`, `hours
+**Next for the Mac:** [vera] Check Iteration 567 (2026-12-10 08: 48): South Ditch's stairs beside the  · [bea] (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, ` · [bea] (red) Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; · [bea] (alongside) (red) The town's hours: `hours_keeper`, `hours_people`, `hours
 
 **Next for the PC:** its queue is empty
 
@@ -171,10 +171,10 @@ ROUNDS: 3 at 2026-12-10 08:51
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 08:50", "rate": 0.062, "share": 8.45, "source": "measured from 398 readings", "spent": 1.0, "usd_today": 31.77, "week": 66.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:50)
+## Process (today since 00:00, measured to the newest commit, 08:51)
 
-- **Mac**: 374 min idle with an item it may take in the queue, of 531 min watched (longest 361 min, from 00:00); 382 min idle in all
-- **Mac 2**: 9 min idle with an item it may take in the queue, of 531 min watched (longest 1 min, from 06:00); 440 min idle in all
+- **Mac**: 375 min idle with an item it may take in the queue, of 532 min watched (longest 361 min, from 00:00); 383 min idle in all
+- **Mac 2**: 9 min idle with an item it may take in the queue, of 532 min watched (longest 1 min, from 06:00); 440 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 22 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
