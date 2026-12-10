@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 403: (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 2026-12-10 07:59: "you seem ... · the files its item names · since 2026-12-10 07:59
 - Mac 2 · item 407: (red) The town's hours: `hours_keeper`, `hours_people`, `hours_police`. (the milestone's ranked line ... · the files its item names · since 2026-12-10 08:31
 
 ## Queue for the Mac (Claudia), in order
@@ -60,7 +59,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-403. [bea] (play fix) **Metro stations: stairs at the fare gates go nowhere** (walaby, 2026-12-10 07:59: "you seem confused on the metro stations. the turnstiles have stairs that go nowhere"; reviewed at once: a play fault, queued as a play fix). Station not named: check every metro station (`station_under.tscn`, `station_open.tscn`, `megacorp_tower_station.tscn`, `wendwater_station.tscn` and any other with fare gates; South Ditch's ticket halls, Windows 200 to 210, are the newest). The check first, shown failing on the stations as they are: from each side of each fare gate a walker's path reaches a platform on one side and the street on the other, and every stair's top and bottom each meet a floor that leads somewhere (no stair ending at a wall, in the air or in a dead end). Then mend each stair: take out one that serves nothing, or join it to where it should lead. The map and blocks are the PC's lane, taken by the Mac while development is off the PC (CLAUDE.md); a picture of each mended station in the entry, judged on the Mac, the PC's look check owed. Mac, slot 1, next.
 
 404. [bea] (red) **Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds`** (the sweep of 953e65c, Iteration 553: "205 files, 207 named, 35 faults"; the other three print no PASS line). One cause likely: find it before changing anything (sounds named in data with no file, files with no import, or a rate). Mend, and show each check fails with the fault put back. Mac, slot 1, after 403.
 
