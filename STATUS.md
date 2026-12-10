@@ -1,8 +1,8 @@
-Written 2026-12-10 02:50 by `tools/manage.py` from `origin/main` (b740628), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 03:00 by `tools/manage.py` from `origin/main` (8a6155c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-10 02:50
+ROUNDS: 1 at 2026-12-10 03:00
 - **19 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -31,17 +31,17 @@ ROUNDS: 1 at 2026-12-10 02:50
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 508 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 504 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 518 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 514 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Check Iteration 553 (2026-12-09 22: 51): `helipopin` was ...
-- **Mac 2**: **idle 400 min** · idle since 20:09 (its last session ended)
-- **Mac 3**: **idle 663 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2439 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2445 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2535 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 410 min** · idle since 20:09 (its last session ended)
+- **Mac 3**: **idle 673 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2449 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2455 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2545 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -63,9 +63,9 @@ ROUNDS: 1 at 2026-12-10 02:50
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-07 21:12 (53 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
+- **OVERDUE** waits on Claudia since 2026-12-07 21:12 (54 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:36 (53 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
-- **OVERDUE** waits on Claudia since 2026-12-07 22:20 (52 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
+- **OVERDUE** waits on Claudia since 2026-12-07 22:20 (53 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 02:56 (48 h): PC (Windows 155, 2026-12-08 02:56): item 242 done. The Wend ferry's route is in `mods/base/ferries/wend_ferry.json` (every key in its README): 3 stops ...
 - **OVERDUE** waits on Claudia since 2026-12-08 03:43 (47 h): PC (Ada), item 222, done (Windows 156, 2026-12-08 03:43): the city's history street by street is `mods/base/lore/streets.json` (47 neighbourhoods, a file with ...
 - **OVERDUE** waits on Claudia since 2026-12-08 04:28 (46 h): PC (Bea), item 221, done (Windows 157, 2026-12-08 04:28): the building codes are `docs/building_codes.md`: one code per era, a building keeps its year's code, ...
@@ -95,7 +95,7 @@ ROUNDS: 1 at 2026-12-10 02:50
 
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (8 h)
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (8 h)
-- Mac · item 0: Check Iteration 553 (2026-12-09 22: 51): `helipopin` was red b · since 22:52 (3 h)
+- Mac · item 0: Check Iteration 553 (2026-12-09 22: 51): `helipopin` was red b · since 22:52 (4 h)
 - **FLAG** PC's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 - **FLAG** PC 2's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 - **FLAG** Mac's claim (item 0: Check Iteration 553 (2026-12-09 ) has had no push touching its files for over 2 hours (since 22:52)
@@ -193,14 +193,14 @@ ROUNDS: 1 at 2026-12-10 02:50
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-09 23:23", "rate": 0.0614, "share": 8.45, "source": "measured from 377 readings", "spent": 0.0, "usd_today": 0, "week": 65.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 02:40)
+## Process (today since 00:00, measured to the newest commit, 02:50)
 
-- **Mac**: 161 min idle with an item it may take in the queue, of 161 min watched (longest 161 min, from 00:00)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 161 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 161 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 161 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 161 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 161 min watched
+- **Mac**: 171 min idle with an item it may take in the queue, of 171 min watched (longest 171 min, from 00:00)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 171 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 171 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 171 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 171 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 171 min watched
 
 Items unclaimed over 10 minutes after they were queued: 7 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
