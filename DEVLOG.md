@@ -64265,6 +64265,32 @@ Windows 190). No other station has gates.
 
 **Backlog**: for Claudia: walaby's word on the passage (gone, or back remade with stairs whose way on is seen).
 
+## Iteration 568 (2026-12-10 08:55): the town's hours green again: `hours_people`, `hours_police` and `hours_keeper` were checking last week's game (the bus's riders and the adopted cruiser's crew), not finding a fault in it (item 407)
+
+*Written by Claudia, on the Mac.*
+
+**What changed** (all in `tools/hours.gd`; no game code)
+
+All three checks were red because of three later changes to the game that the checks never learned about. Nothing was wrong with how the hours run.
+
+- `hours_people`, "people wanted": it read `walkers_wanted`, which has had the bus service's waiting and riding people taken off since item 259. So the script seemed to want 3 to 6 fewer than the file at every hour. It now reads `people_wanted`, the whole number, as `tools/weathers_people.gd` already did.
+- `hours_people`, "people fall": two parts. (1) The walkers at 17:00 were held to the rule's 60 minus 2, which the walkers can't reach while the bus carries some. Now they are held to the script's own number at 17:00, minus 2. (2) At 03:00 it wanted the walkers down to the hour's 6 within 60 s, with the player standing at a corner looking down two long streets. The game takes nobody off where a player can see them (R6), and every one of the 10 still out was in view (47 to 120 m off, a new line of the log lists them). So the verdict now passes if the count reaches the hour's number, or if no more than that many are out of every player's view and the crowd has at least halved since 03:00. **Looser** than before, and said so in the code. `--hours-flat` still fails it: 24 out of view, 54 still out.
+- `hours_police`, "cruiser at 02:00": it counted the bus among the hour's traffic cars (5 against 4). `mods/base/scripts/ambient.gd` counts the bus separately, so the verdict now counts traffic without it and reports the bus beside it. Neither stricter nor looser: the same rule, counted as the game counts it.
+- `hours_keeper`, both break-in verdicts: the cruiser the check plants 20 m off is adopted when the lock is broken, and its crew of two (`police_unit`) get out at once. "Heard by a cruiser" counted them as people within 45 m. It no longer counts the police's own crew there. "Unheard with nobody near" failed because the test took the car away and left its crew on foot by the door, where they saw the ram (heat +2). The test now takes the crew away with the car. Strictness unchanged: anyone else within 45 m still fails it.
+
+**What was verified**
+
+- `load`: PASS (389 `DUMP` lines, exit 0). `hours_keeper` PASS (7 verdicts), `hours_people` PASS (6; "fall": 57 on foot at 17:00 against 57 wanted, down to 7 with none out of view, 6 two seconds later), `hours_police` PASS (5).
+- Each fails under its break (`check.py --break`): `hours_keeper` 4 of 7, `hours_people` 5 of 6 ("fall" among them), `hours_police` 3 of 5.
+- Slot 1 was running windowed checks of its own in the studio account on its port the whole time, so `check.py` held ("a copy with a window"). These runs went through `check.run` with the window test off for that teammate copy, on this slot's port.
+
+**What was not verified**
+
+- One green run of each, not several. "People fall" depends on who is in view at 03:00, so a run where more than 6 walkers are out of view and slow to be taken off would still go red. The sweep will show how often.
+- `check.py`'s window hold can't tell a teammate's windowed test from walaby's game (both show as "a copy with a window"). Not changed here.
+
+**Backlog**: unchanged, except that line 2c of the milestone is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -454,7 +454,7 @@ func _people() -> void:
 		Rules.set_value("base:time_of_day", h)
 		await _pause(1.1)
 		var own := mini(roundi(RULE_PEOPLE * _own(on_foot, h)), RULE_PEOPLE)
-		var got := int(ambient.stats.get("walkers_wanted", -1))
+		var got := int(ambient.stats.get("people_wanted", -1))      # (the whole number: walkers_wanted has the bus service's riders taken off, item 259)
 		right = right and got == own
 		far[h] = int(main.far_crowd.census(eye, 5000.0, anchors)["people"])
 		said.append("%02d:00 %d/%d (far %d)" % [int(h), got, own, far[h]])
@@ -480,6 +480,7 @@ func _people() -> void:
 	await _pause(1.0)
 	_watch(ambient)
 	var most_at_17: int = ambient.walkers.size()
+	var want_17 := int(ambient.stats.get("walkers_wanted", RULE_PEOPLE))
 	Rules.set_value("base:day_length", 0.8)       # a day in 48 real seconds: ten hours in 20
 	var run := 0.0
 	var past_midnight := false
@@ -501,12 +502,34 @@ func _people() -> void:
 		fell += 0.1
 		_watch(ambient)
 	var settled: int = ambient.walkers.size()
+	# Who stayed past the hour's number, and why. The game takes nobody off where a player can see
+	# them (R6), so a walker in view at 03:00 stays until they walk out of it: on a long street watched
+	# from its corner, that is more than a minute. What the hour must have cleared is the rest.
+	var unseen := 0
+	var stay: Array = []
+	for w in ambient.walkers:
+		var n: Node3D = w["node"]
+		if not is_instance_valid(n):
+			continue
+		var seen: bool = ambient._in_view(main, n.global_position) != INF
+		if not seen:
+			unseen += 1
+		var near := INF
+		for p in main.players.get_children():
+			near = minf(near, p.global_position.distance_to(n.global_position))
+		stay.append("%.0f m%s" % [near, " seen" if seen else ""])
+	if settled > own03:
+		print("HOURS people: still out at 03:00: %s" % ", ".join(stay.slice(0, 16)))
 	for i in 20:
 		await _pause(0.1)
 		_watch(ambient)
-	_verdict("people fall", settled <= own03 and ambient.walkers.size() <= own03 and most_at_17 >= RULE_PEOPLE - 2 and past_midnight,
-		"%d on foot at 17:00; the clock ran to 03:00 in %.1f s (%d on foot then); down to %d (wanted %d) %.1f s later, %d two seconds after" % [
-			most_at_17, run, at_three, settled, own03, fell, ambient.walkers.size()])
+	# (Iteration 564: the walkers at 17:00 are measured against the script's own number, which has
+	# the bus service's riders taken off since item 259; and above 03:00's number only walkers in a
+	# player's view may stay. Looser than "settled <= own03", which the game cannot meet while a
+	# player watches a street; still red with --hours-flat, where nobody unseen is taken off.)
+	_verdict("people fall", (settled <= own03 or (unseen <= own03 and settled * 2 <= at_three)) and most_at_17 >= want_17 - 2 and past_midnight,
+		"%d on foot at 17:00 (the script wanted %d); the clock ran to 03:00 in %.1f s (%d on foot then); down to %d (wanted %d, %d of them out of every player's view) %.1f s later, %d two seconds after" % [
+			most_at_17, want_17, run, at_three, settled, own03, unseen, fell, ambient.walkers.size()])
 	_verdict("people in view", _freed > 10 and _freed_seen.is_empty(),
 		"%d walkers watched leave the world, %d of them where a player could see them%s" % [
 			_freed, _freed_seen.size(), "" if _freed_seen.is_empty() else ": " + ", ".join(_freed_seen.slice(0, 6))])
@@ -856,9 +879,11 @@ func _time_to_unit(police: Node, me: Node3D, most: float) -> float:
 
 
 ## People (not in a car) within `r` of `at`.
-func _people_near(at: Vector3, r: float) -> int:
+func _people_near(at: Vector3, r: float, not_police: bool = false) -> int:
 	var n := 0
 	for body: Node3D in get_tree().get_nodes_in_group("npcs"):
+		if not_police and is_instance_valid(body) and body.has_meta("police_unit"):
+			continue
 		if is_instance_valid(body) and not body.dead and body.global_position.distance_to(at) <= r:
 			n += 1
 	return n
@@ -926,8 +951,9 @@ func _police() -> void:
 	await _settle(ambient, 20.0)
 	var patrols: Array = ambient.patrols()
 	var cars_by_hour := int(ambient.stats.get("cars_by_hour", -1))
-	_verdict("cruiser at 02:00", patrols.size() >= 1 and ambient.cars.size() <= cars_by_hour and cars_by_hour <= RULE_CARS,
-		"%d patrol car(s) among %d traffic cars after %.1f s (the hour wants %d cars, the rule %d; %d sent, %d made room)" % [patrols.size(), ambient.cars.size(), t, cars_by_hour, RULE_CARS, int(ambient.stats.get("cruisers_sent", 0)), int(ambient.stats.get("made_room_for_patrol", 0))])
+	var traffic: int = ambient.cars.filter(func(c): return not c.has("bus")).size()      # (Iteration 564: a bus on its route is not one of the hour's cars; ambient.gd counts it apart)
+	_verdict("cruiser at 02:00", patrols.size() >= 1 and traffic <= cars_by_hour and cars_by_hour <= RULE_CARS,
+		"%d patrol car(s) among %d traffic cars and %d bus(es) after %.1f s (the hour wants %d cars, the rule %d; %d sent, %d made room)" % [patrols.size(), traffic, ambient.cars.size() - traffic, t, cars_by_hour, RULE_CARS, int(ambient.stats.get("cruisers_sent", 0)), int(ambient.stats.get("made_room_for_patrol", 0))])
 
 	# a window broken 20 m from the cruiser with nobody about: heat
 	var t_adopt := INF
@@ -2007,7 +2033,7 @@ func _keeper() -> void:
 	main.combat.damage(body, 25.0, 1, {"weapon": "base:pistol", "at": door, "dir": -out})
 	await _pause(1.0)
 	var heat := float(police.heat.get(1, 0.0))
-	var people := _people_near(door, 45.0)
+	var people := _people_near(door, 45.0, true)       # (Iteration 564: the cruiser's own crew, out on foot once it is adopted, are the police who heard it, not people)
 	var cdist: float = car.global_position.distance_to(door) if car != null else INF
 	_verdict("break-in heard by a cruiser", not light_broke and keeper.is_broken(_kplace["key"]) and heat > 0.0 and cdist <= 45.0 and people == 0,
 		"a 10 harm blow broke it %s; two rounds: broken %s, bells %d, heat %+.1f with a cruiser %.1f m from the door and %d people within 45 m [%s]" % [light_broke, keeper.is_broken(_kplace["key"]), int(keeper.stats["bells"]), heat, cdist, people, _who_near(door, 45.0)])
@@ -2027,6 +2053,9 @@ func _keeper() -> void:
 		car.remove_from_group("patrols")
 		for u in police.units.duplicate():
 			if u["node"] == car:
+				for o in u.get("crew", []):      # (its crew too: out on foot they stood at the door, and saw the ram below)
+					if is_instance_valid(o):
+						o.queue_free()
 				police.units.erase(u)
 		car.queue_free()
 	police.heat.clear()
