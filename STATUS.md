@@ -1,8 +1,8 @@
-Written 2026-12-09 23:24 by `tools/manage.py` from `origin/main` (ddd7c02), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 23:34 by `tools/manage.py` from `origin/main` (38a0cea), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-09 23:24
+ROUNDS: 1 at 2026-12-09 23:34
 - **12 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -31,17 +31,17 @@ ROUNDS: 1 at 2026-12-09 23:24
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 302 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 298 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 312 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 308 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Check Iteration 553 (2026-12-09 22: 51): `helipopin` was ...
-- **Mac 2**: **idle 194 min** · idle since 20:09 (its last session ended)
-- **Mac 3**: **idle 457 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2233 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2239 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2329 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 204 min** · idle since 20:09 (its last session ended)
+- **Mac 3**: **idle 467 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2243 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2249 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2339 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -179,7 +179,6 @@ ROUNDS: 1 at 2026-12-09 23:24
 - 00:35 · Windows 186 (2026-12-09 00:35): the MRMC, Megacorp's robot works west of the ring, with it · the PC (builder) · Vera: PASS
 - 00:05 · Iteration 506 (2026-12-08 23:59): health by body part: a hurt leg slows and a hurt arm spo · the Mac (builder) · Vera: PASS
 - 23:57 · Windows 185 (2026-12-08 23:58): billboards along the motorways, one moddable kind of ad sp · the PC (builder) · **Vera: FAIL**
-- 23:32 · Windows 184 (2026-12-08 23:31): the city's story, step 5: the ring of 1968 is the game's r · the PC (architect)
 
 ## Failed or stalled
 
@@ -204,14 +203,14 @@ ROUNDS: 1 at 2026-12-09 23:24
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 23:23", "rate": 0.0614, "share": 11.17, "source": "measured from 377 readings", "spent": 19.21, "usd_today": 270.13, "week": 65.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:23)
+## Process (today since 00:00, measured to the newest commit, 23:24)
 
-- **Mac**: 85 min idle with an item it may take in the queue, of 1404 min watched (longest 13 min, from 18:45)
-- **Mac 2**: 136 min idle with an item it may take in the queue, of 1404 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1404 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1404 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1404 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1404 min watched
+- **Mac**: 86 min idle with an item it may take in the queue, of 1405 min watched (longest 13 min, from 18:45)
+- **Mac 2**: 136 min idle with an item it may take in the queue, of 1405 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1405 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1405 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1405 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1405 min watched
 
 Items unclaimed over 10 minutes after they were queued: 148 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -287,7 +286,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Windows 184 (2026-12-08 23: **What it costs in frames waits for the Mac's numbers** (`--bodies` and the loader on its machine).
 - Iteration 506 (2026-12-08 23: **`policeguns` FAILS, and does without this change**: run with `core/` put back as it was, it failed on the same line (G: "the guest's shot with an officer 20 m off: one star", level 0, "no police within 40 m of the shot"), so it is older t
 - Iteration 507 (2026-12-09 01: a robot **in traffic's seat** (a car's driver is a model, not a person, so "a robot figure at the wheel" waits for a robot driver model;
 - Windows 201 (2026-12-09 09: its time limit 240 s to 330 s, since the walk waits for the car): with the car below, a walker pushes at the top door and must stay on the street;
