@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 399: (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the same everywhere (milestone 0c ... · the files its item names · since 2026-12-10 07:34
+- Mac 2 · item 391: (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of that"): each nigh ... · the files its item names · since 2026-12-10 07:42
 
 ## Queue for the Mac (Claudia), in order
 
