@@ -7,6 +7,39 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
 
 ## Unanswered
 
+- **2026-12-10 16:03 · The perimeter, the ladder of seven, trials by machine and the prison** (it carries on the note below it). walaby, headed "Design Note: 2030 Perimeter, 1-7 Ladder, AI Trials & Prison (LOG ONLY - DO NOT BUILD YET)":
+
+> **Context:** Future design notes for after the stabilization freeze and core RP jobs. Do not build or queue now.
+>
+> 1. **Hard Perimeter & Border Enforcement:**
+>    - No idle border guards; triggers only near the map edge.
+>    - Treeline / land border concept: getting past the treeline means getting devoured (keeps players inside the
+>      world).
+>    - Sea / air border concept: Planetary police intercept boats/aircraft (e.g., tractor beam from an air/space ship
+>      pulling craft back inside the boundary).
+>    - Toggleable via game rule for pure sandbox play.
+> 2. **Wanted Ladder (1-7):**
+>    - **1:** Local PD (nonviolent)
+>    - **2:** Local PD (violent)
+>    - **3:** Local SWAT
+>    - **4:** County
+>    - **5:** Federal / FBI
+>    - **6:** Military
+>    - **7:** Planetary (full containment lockdown)
+> 3. **Level 7 Lockdown & Multi-Player Scoping:**
+>    - Scoped to the wanted player's active area so distant players in other parts of the map keep their normal
+>      scene.
+>    - Civilian clear-out happens first to free physics/ENet budget, followed by Planetary units deploying in (out of
+>      sight / tactical arrival) with near-unbeatable lethality-players can run and delay, not win a head-on fight.
+> 4. **Instant AI Trials & Prison:**
+>    - Hyper-surveilled 2030 setting where AI judges run immediate trials without requiring the defendant present,
+>      routing busted players straight to prison.
+>    - Prison site has a planned spot on the map, but building out the prison itself is deferred/empty for now.
+
+  - What it settles of the points left open below: the thing past the treeline stays, and it devours; a boat or an aircraft is pulled back inside by the planetary police's ship, not turned or stopped; the ladder's seven rungs are named, so six is the military and seven follows it; the lockdown is the wanted player's surroundings only. Still open: what a car does at a shut gate beyond stopping, and what the bust itself looks like before the trial.
+  - Against what is built and written: the ladder today has five rungs (one car; two cars; a van; armed officers in vans; soldiers in army trucks with androids among them, `mods/base/police/response.json`), so rungs 1 to 3 are near what is there and 4 to 7 are new forces. His ladder of 2026-12-07 had "state police" at four; this one says county. "FBI" is a real agency's name: in the game the federal force gets a name of its own, like everything else in the lore. Being caught today is a short arrest at arm's reach (`arrest_reach`, `arrest_time`); bail and breaking out are in the economy's design, which is iceboxed, and a trial with nobody present and no way out changes what that bail is for. A prison is already on the map's plan and in the lore, Wyrlstone State Prison, west of the city beside Megacorp's robot works: that is the planned spot, left empty as he says.
+  - First view: **later**, by his word: after the reds and the people's jobs; not queued.
+
 - **2026-12-10 15:54 · The 2030 perimeter, and Level 7 as android containment.** walaby, headed "Design Note: 2030 Perimeter & Level 7 Lockdown (LOG ONLY - DO NOT BUILD YET)":
 
 > **Goal:** Turn the map boundary and Level 7 into a hard, unsurvivable 2030-era stop to a crime spree with zero idle
