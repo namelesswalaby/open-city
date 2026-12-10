@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - Mac · item 392: The sweep: `metro_sound` went red at Iteration 550 (4bfecc4; it last passed at 87244d0, so the cause ... · the files its item names · since 2026-12-10 06:34
+- Mac 2 · item 396: (serves M1.5) Plan step 5: messages have a clock (`docs/org/plan.md`, section 5, step 5). Only a lin ... · the files its item names · since 2026-12-10 06:35
 
 ## Queue for the Mac (Claudia), in order
 396. [bea] (alongside) (serves M1.5) **Plan step 5: messages have a clock** (`docs/org/plan.md`, section 5, step 5). Only a line with `[ask]` waits on Claudia; a plain "done" report never does (today's Rounds count "19 waits on Claudia over 2 h", most of them reports). After 24 hours (2 for `[ask!]`) the asker's own fallback stands; the manager writes that and clears the line. The same for "Questions for walaby": each carries the date its fallback is taken. Self-test: an `[ask]` 25 hours old turns into "the default stands"; a report 25 hours old is not listed; break `ask_clock` and it fails. `tools/manage.py` only. Mac 2.
