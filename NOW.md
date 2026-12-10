@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
+- Mac · item 393: (red) Two reds: `town_day` and `trylist` (the sweep of 38fc5a3, Windows 210, 2026-12-09 14:04 to 16: ... · the files its item names · since 2026-12-09 21:18
 
 ## Queue for the Mac (Claudia), in order
 393. [bea] (red) **Two reds: `town_day` and `trylist`** (the sweep of 38fc5a3, Windows 210, 2026-12-09 14:04 to 16:56: 342 of 383 passing). `town_day` fails on a line it must not print, "ERROR: 3 resources still in use at exit"; `trylist` ends with exit code 1. Run each alone on origin/main first (`python3 tools/sweep.py run --only=town_day,trylist`): if one passes now, say which commit mended it and stop there for it. For one still red, find why before changing anything, mend it, and show its check fails with the fault put back. The three timeouts of that sweep (`helland`, `playinfo_guest`, `train_apart`) are not this item. Mac, slot 1, after 392.
