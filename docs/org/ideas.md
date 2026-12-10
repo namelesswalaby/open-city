@@ -7,6 +7,11 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
 
 ## Unanswered
 
+- **2026-12-10 15:01 · Spawn in a different town, and work there after the people.** walaby: "also I want to start spawning in a diffetnt town so once youre done with npcs we can start working there.  ill let you pick where."
+  - Claudia's pick: **Oxgate, the market town** (`base:farm_town`, south-west of the city). Why: it is the one town whose section passes every map check today (item 377, at 0.533), so he starts on sound ground; it is the smallest and plainest, one wide market street, a sale yard and paddocks, which suits detailing a block at a time; and a market street is a good place to watch people once their behaviour is worked on. Against the others: Stanehollow has more to play with (the quarry, the Leap, its stations) but carries a red (`quarry_station`); Tolvermill's houses are not on the map yet; Damhead has no section yet.
+  - What it would take: a house or a room in Oxgate to begin in, the spawn moved there in data, and the checks that count from the spawn (the load check's 389 lines, the first-minutes checks) measured again. A kept world keeps where its player was.
+  - First view: **next**, in his order: the list in hand, then the people, then the spawn moves and work starts in Oxgate. He details the blocks himself; the team frees a block from its generator when he picks it.
+
 - **2026-12-10 13:51 · Scars belong on a person's medical history, not on the skin.** walaby: "dont think we need physical scars as much as we need them onmedical history.  lets eat whats on our plate first."
   - What is there: health by body part (Iteration 506) gives each wound a chance to scar; the scars are counted and shown nowhere.
   - What it would add (Claudia's reading): a record kept for each person of what has happened to their body: wounds by kind and part, scars, limbs lost, times downed. In data, so the player, the game's people and a mod can read it.
