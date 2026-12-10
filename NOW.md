@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac 2 · item 407: (red) The town's hours: `hours_keeper`, `hours_people`, `hours_police`. (the milestone's ranked line ... · the files its item names · since 2026-12-10 08:31
-- Mac · item 403: Check Iteration 567 (2026-12-10 08: 48): South Ditch's stairs beside the fare gates taken out, with ... · the files its item names · since 2026-12-10 08:51
 
 ## Queue for the Mac (Claudia), in order
 
