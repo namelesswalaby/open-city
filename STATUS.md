@@ -1,8 +1,8 @@
-Written 2026-12-10 07:18 by `tools/manage.py` from `origin/main` (6ee148b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 07:20 by `tools/manage.py` from `origin/main` (55ee43f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 07:18
+ROUNDS: 2 at 2026-12-10 07:20
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -32,27 +32,27 @@ ROUNDS: 2 at 2026-12-10 07:18
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 561 (2026-12-10 07: 06): standing still, parked cars are put to sleep: 1 · since 07:08
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · (serves M1.1) The robot player, at its smallest (Ada's idea 1, agreed by walaby 2026-12-09: "I love ... · since 06:57
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 776 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 772 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 778 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 774 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 07:08
+- **Mac**: busy · idle since 07:19 (its last session ended)
 - **Mac 2**: busy · in hand: (serves M1.1) The robot player, at its smallest (Ada's idea ...
-- **Mac 3**: **idle 931 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2707 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2713 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2803 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 933 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2709 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2715 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2805 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
-**Next for the Mac:** [vera] Check Iteration 561 (2026-12-10 07: 06): standing still, parked cars are  · [vera] Check Iteration 560: the lag recorder says "aboard the <line> train" and  · [bea] (alongside) (serves M1.1) The robot player, at its smallest (Ada's idea 1, · [bea] (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the sam
+**Next for the Mac:** [vera] Check Iteration 560: the lag recorder says "aboard the <line> train" and  · [bea] (alongside) (serves M1.1) The robot player, at its smallest (Ada's idea 1, · [bea] (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the sam
 
 **Next for the PC:** [bea] (red) The PC verifier's `trench` check is red on its own verdict count (Ve · [bea] (alongside) (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-1
 
@@ -62,7 +62,7 @@ ROUNDS: 2 at 2026-12-10 07:18
 
 **The sweep:** at Iteration 553 (953e65c), 366 of 403 passing, 171 min; **went red: `bus`, `train_apart`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `metropolice`, `mod`, `mod_docs`, `playinfo_guest`, `quarry_station`, `rain_sound`, `slopes`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `station_lanes`, `troll`, `twocopy`, `ways_region`; flaky (failed once, passed again): `boatdam`, `homelife`, `playinfo`, `weathers_bolt`; now sweeping 7035e58.
 
-**Where it runs:** the Mac mini; the mini has 14 GB free (the sweep stops below 8).
+**Where it runs:** the Mac mini; the mini has 13 GB free (the sweep stops below 8).
 
 ## Needs walaby
 
@@ -91,7 +91,7 @@ ROUNDS: 2 at 2026-12-10 07:18
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 07:07 · Iteration 561 (2026-12-10 07:06): standing still, parked cars are put to sleep: 110 bodies · the Mac (builder)
+- 07:07 · Iteration 561 (2026-12-10 07:06): standing still, parked cars are put to sleep: 110 bodies · the Mac (builder) · Vera: PASS
 - 06:56 · Iteration 560: the lag recorder says "aboard the <line> train" and the train's speed on a  · the Mac (builder)
 - 06:39 · Iteration 559 (2026-12-10 06:39): messages have a clock: an `[ask]` unanswered for 24 hour · the Mac (builder, the sweep covers it)
 - 06:38 · Iteration 558 (2026-12-10 06:37): `metro_sound` was red once because a train left the map  · the Mac (builder, the sweep covers it)
@@ -167,26 +167,27 @@ ROUNDS: 2 at 2026-12-10 07:18
 ## Cost today (list price)
 
 - Bea (opus, mac): $10.91
-- In all: $10.91, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $0.93
+- In all: $11.85, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 65.0% used (last reading 2026-12-10 07:07); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 0.0% ($10.91); rate 0.062% a dollar, measured from 386 readings.
+- Weekly, all models: about 66.0% used (last reading 2026-12-10 07:19); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 1.0% ($11.85); rate 0.062% a dollar, measured from 387 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 07:07", "rate": 0.0617, "share": 8.45, "source": "measured from 386 readings", "spent": 0.0, "usd_today": 10.91, "week": 65.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 07:19", "rate": 0.0617, "share": 8.45, "source": "measured from 387 readings", "spent": 1.0, "usd_today": 11.85, "week": 66.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:08)
+## Process (today since 00:00, measured to the newest commit, 07:19)
 
-- **Mac**: 368 min idle with an item it may take in the queue, of 429 min watched (longest 361 min, from 00:00)
-- **Mac 2**: 4 min idle with an item it may take in the queue, of 429 min watched (longest 1 min, from 06:00)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 429 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 429 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 429 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 429 min watched
+- **Mac**: 368 min idle with an item it may take in the queue, of 440 min watched (longest 361 min, from 00:00)
+- **Mac 2**: 4 min idle with an item it may take in the queue, of 440 min watched (longest 1 min, from 06:00)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 440 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 440 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 440 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 440 min watched
 
-Items unclaimed over 10 minutes after they were queued: 13 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 14 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
@@ -204,7 +205,7 @@ Sessions that ended without a landed entry (9 of 9 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $10.91 over 8 landed Iteration entries: $1.36 each, of which builders and architects $1.36 each
+- The Mac: $11.85 over 8 landed Iteration entries: $1.48 each, of which builders and architects $1.36 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
