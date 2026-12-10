@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 404: (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds` (the sweep of 953e ... · the files its item names · since 2026-12-10 09:06
+- Mac 2 · item 408: (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (the milesto ... · the files its item names · since 2026-12-10 09:07
 
 ## Queue for the Mac (Claudia), in order
 
