@@ -27,6 +27,7 @@ var failed := 0
 var guest := false
 var crimes: Array = []
 var guest_shots := 0
+var level_at_crime := {}         # peer: the level the host gave them the moment a crime was put on them (G: the guest leaves once it sees its star, and _forget takes its heat with it)
 
 
 func run(m: Node) -> void:
@@ -48,7 +49,9 @@ func run(m: Node) -> void:
 	if cops == null or not cops.has_method("may_shoot"):
 		_end()
 		return
-	Hooks.on("crime_committed", func(info): crimes.append(str(info.get("crime", {}).get("name", "?"))))
+	Hooks.on("crime_committed", func(info):
+		crimes.append(str(info.get("crime", {}).get("name", "?")))
+		level_at_crime[int(info.get("by", 0))] = cops.level_of(int(info.get("by", 0))))
 	Hooks.on("weapon_fired", func(info): if int(info.get("by", 0)) > 1: guest_shots += 1)
 	await _wait(1.0)
 	if OS.get_cmdline_user_args().has("--policeguns-guest"):
@@ -68,8 +71,24 @@ func _clear() -> void:
 	crimes.clear()
 
 
+## Where an officer stands at `at`: their feet on the ground. A person's origin is their middle
+## (core/npc.gd), so one put at main.ground() stood half in the floor and the physics threw them out
+## of it, faster than a walk, which knocks a person down for 4 s (core/npc.gd), and a knocked officer
+## hears nothing: now and then A's shot at three stars, 2.9 s after the officer was moved, made no
+## crime (item 389; the same fault as the police yard's guard, item 387).
+func _stand(at: Vector3) -> Vector3:
+	return main.ground(at) + Vector3.UP * (float(Mods.defs.get("base:officer", {}).get("height", 1.7)) * 0.5 + 0.1)
+
+
+## Where the officer is, for a check's line, so that a FAIL says whether they had been thrown off.
+func _where(o: Node3D, from: Vector3) -> String:
+	if not is_instance_valid(o):
+		return "the officer gone"
+	return "the officer %.1f m off, %.1f m above, dead %s, knocked %.1f" % [o.global_position.distance_to(from), o.global_position.y - from.y, o.dead, o.knocked]
+
+
 func _officer(at: Vector3, chase := false) -> Node3D:
-	var o: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), main.ground(at)), "transient": true, "path": [main.ground(at)]})
+	var o: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), _stand(at)), "transient": true, "path": [main.ground(at)]})
 	if o != null:
 		o.set_meta("police_unit", true)
 		o.hold_fire = true
@@ -94,13 +113,13 @@ func _part_a() -> void:
 	_clear()
 	await _shot_up()
 	_say(cops.level_of(1) == 1 and crimes.has("Gunfire"), "A the same shot with an officer 25 m off: one star (level %d, heat %s, crimes %s; %s)" % [cops.level_of(1), cops.heat.get(1, 0.0), crimes, cops.stats.get("last_unseen", "")])
-	o.global_position = main.ground(home + Vector3(60, 0, 0))
+	o.global_position = _stand(home + Vector3(60, 0, 0))
 	await _wait(0.5)
 	_clear()
 	await _wait(1.2)                    # (past the crime's cooldown)
 	await _shot_up()
 	_say(not crimes.has("Gunfire"), "A with the officer 60 m off: no star (heat %s, crimes %s)" % [cops.heat.get(1, 0.0), crimes])
-	o.global_position = main.ground(home + Vector3(6, 0, 0))
+	o.global_position = _stand(home + Vector3(6, 0, 0))
 	await _wait(0.5)
 	_clear()
 	await _wait(1.2)
@@ -112,7 +131,7 @@ func _part_a() -> void:
 	await _wait(1.2)
 	var was := float(cops.heat.get(1, 0.0))
 	await _shot_up()
-	_say(cops.level_of(1) == 3 and crimes.has("Gunfire") and float(cops.heat.get(1, 0.0)) <= was + 0.01, "A a shot at three stars: still three, heat %.2f to %.2f (one star at least, not one more; crimes %s)" % [was, float(cops.heat.get(1, 0.0)), crimes])
+	_say(cops.level_of(1) == 3 and crimes.has("Gunfire") and float(cops.heat.get(1, 0.0)) <= was + 0.01, "A a shot at three stars: still three, heat %.2f to %.2f (one star at least, not one more; crimes %s; %s)" % [was, float(cops.heat.get(1, 0.0)), crimes, _where(o, me.global_position)])
 	o.queue_free()
 	_clear()
 	await _wait(0.5)
@@ -241,13 +260,15 @@ func _part_g() -> void:
 		waited += 0.25
 	await _wait(0.5)
 	_say(guest_shots >= 1 and float(cops.heat.get(id, 0.0)) == 0.0, "G the guest's shot with no police near: no heat (%d shots, heat %s)" % [guest_shots, cops.heat.get(id, 0.0)])
-	var o := _officer(them.global_position + Vector3(20, 0, 0))
+	var spot: Vector3 = them.global_position      # (the guest may be gone by the line below: it leaves once it sees its star)
+	var o := _officer(spot + Vector3(20, 0, 0))
 	waited = 0.0
 	while guest_shots < 2 and waited < 30.0:
 		await _wait(0.25)
 		waited += 0.25
 	await _wait(0.5)
-	_say(cops.level_of(id) == 1, "G the guest's shot with an officer 20 m off: one star on the host (level %d, %s)" % [cops.level_of(id), cops.stats.get("last_unseen", "")])
+	var got := maxi(cops.level_of(id), int(level_at_crime.get(id, 0)))
+	_say(got == 1, "G the guest's shot with an officer 20 m off: one star on the host (level %d, %s; %s)" % [got, cops.stats.get("last_unseen", ""), _where(o, spot)])
 	waited = 0.0                        # (the guest checks its own screen, then leaves)
 	while main.players.get_child_count() > 1 and waited < 30.0:
 		await _wait(0.5)

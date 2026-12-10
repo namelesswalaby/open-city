@@ -63850,6 +63850,38 @@ was parked is not known yet; the new line will say next time. Only on this Mac.
 
 **Backlog.** Unchanged. The bungalows' parked sedan (sometimes moving after 4 s) is passed to Claudia.
 
+## Iteration 557 (2026-12-10 06:33): `policeguns` was red now and then, and not because of Iteration 550: the check read the guest's star after the guest had left, and stood its officer half in the floor (item 389)
+*Written by Claudia, on the Mac.*
+
+**What changed.** The red is older than 87244d0..4bfecc4. The sweep's logs show the same two lines failing, each alone or
+both together, at 72016c2, 851a931, 7e2f377, 36d993f and 4b9c4f4 (since 2026-12-08), with passes in between. So it is a
+flaky check, not a fault in the game, and both causes were in `tools/police_guns.gd`:
+- **G** ("the guest's shot with an officer 20 m off: level 0, no police within 40 m"). A temporary print in the police's
+  `_police_unheard` showed the host *did* hear that shot: the officer was 19.9 m off and on their feet, and the guest's own
+  screen showed one star. But the guest leaves 0.2 s after it sees the star, `police.gd` `_forget` takes its heat with it,
+  and the host read `level_of(id)` 0.5 s after the shot. The "no police within 40 m" in the line was left over from the
+  guest's first shot. The tool now records the level on the `crime_committed` hook, at the moment the crime is given, and
+  takes the guest's place before the officer is stood (the first try at the new line read the guest after it had gone and
+  stopped part G with a script error, which then failed A as well; that was mended before the runs below).
+- **A at three stars** ("crimes []"). The tool put the officer's origin, which is a person's middle, on the ground, so half
+  the body was in the floor, and it moved them to 6 m the same way. Thrown out faster than a walk, a person is knocked for
+  4 s (`core/npc.gd`, the `flat.length() > pace + 1.5` branch), and `_police_unheard` skips a knocked officer. The shot comes
+  2.9 s after the move. `_stand()` now puts their feet on the ground (half the officer's height plus 0.1, as item 387 did
+  for the yard's guard).
+- The G and A-at-three-stars lines now also say where the officer is: distance, height, dead, knocked. A future FAIL will
+  say whether the officer had been thrown off.
+Only the check changed, so `config/version` stays at 0.554.
+
+**Verified.** `python3 tools/check.py load policeguns policeguns policeguns`: load PASS (389 `DUMP`, exit 0), and policeguns
+passed 3 of 3. Before the G mend (old reading, old placement) it failed G 2 of 2, then G again with the print in the police
+script. The print showed the shot was heard (19.9 m, knocked 0.00). `--break=policeguns` (deaf, armed,
+pellets) still fails 6 lines, among them both G lines and both A officer lines.
+
+**Not verified.** The A-at-three-stars cause is inferred, not caught: it failed in none of my runs, before or after, and no
+old log says whether the officer was knocked. The new line will say so if it comes back. Only on this Mac.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
