@@ -457,6 +457,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 20:08 · Bea (builder: opus, medium) on the Mac · done · $4.3208438000000005 at list price · finished, took out its claim and item · 388. [bea] (play fix) **Walkers cannot get up the kerb and twitch at its foot** (walaby, 2026-12-09, a picture · its note: Note for Claudia: item 388's cause was steering on crossings, not the kerb step (no kerb at walaby's spot; town kerbs up to 0.38 m are walked fine). Also, the load check printed 387 DUMP lines instead of 389 when run beside two other checks, and 389 alone.
 
+- 2026-12-09 20:09 · Bea (builder: opus, medium) on the Mac 2 · done · $1.103287 at list price · finished, took out its claim and item · 394. [bea] (alongside) (serves M1.5) **Plan step 4: every exception has an end** (`docs/org/plan.md`, section  · its note: Item 394 done (Iteration 548); not yet seen: a written STATUS.md with a past-end line in its Rounds; sweep.json got 3 check entries.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
