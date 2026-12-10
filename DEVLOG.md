@@ -33579,6 +33579,7 @@ refuse or clamp, never crash, never stall, never change another player's state.
   assistant with lots of my personal info so this is a bad idea". So the mini only sends the changelog
   (item 254), and an answering bot waits for a machine of its own, his to choose (CLAUDE.md, the lanes).
 - 2026-12-09, evening: "lets go flat out but leave the PC open for now as im about to meet up with some friends for gaming"; and of the mini, "act as if its a full worker until I tell you otherwise, as I will need to eventually transfer the data".
+- 2026-12-09 19:18: what the game is called. Asked whether it is a city simulation; told that word promises a city builder, he chose "An open-world city sandbox: a living low-poly city to drive, fly, fight and mod." for the README and the GitHub listing (he sets the listing himself).
 
 ## Questions for walaby
 

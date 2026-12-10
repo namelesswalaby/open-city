@@ -143,7 +143,7 @@ script takes the written fallback and logs it. How often that happens is a numbe
 | When a clock runs out | The fallback is taken | Mo | Free | One line in the log |
 | Morning | A fresh Claudia reads the handover and the Rounds | Claudia | One session | Answers; the day's order |
 | Evening | The daily note | Mo drafts the facts; Claudia adds three lines | Free, plus a few lines | What landed, what to play, the budget, decisions he can undo |
-| Weekly, after the limit resets | The weekly plan: answer the idea list, refill the ranked list to about three quarters of the week (note 02), check every exception still has an end, read the scorecard | Claudia | One session | The week's list; answers to ideas |
+| Weekly, after the limit resets | The weekly plan: answer the idea list, refill the ranked list to about three quarters of the week (note 02), check every exception still has an end, read the scorecard, check `README.md` against the DEVLOG (walaby, 2026-12-09 19:18: "make sure the git is getting updated") | Claudia | One session | The week's list; answers to ideas |
 | Per milestone, at the start | A one-page spec: what it is about, what "finished" means, what to rough out first (notes 09, 11, 12) | Ada | One session | The milestone file |
 | Per milestone, at the end | walaby plays it. Then five things that went right and five that went wrong | walaby; Claudia | His time; one session | A verdict; new lines in the lessons |
 | Monthly | An alarm review: a Rounds line that led to no action half the time is tightened or deleted (note 08) | Claudia | Part of a weekly plan | A shorter Rounds |

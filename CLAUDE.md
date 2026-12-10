@@ -1,7 +1,7 @@
 # Open City: notes for Claude
 
-An open-source, open-world crime sandbox in Godot 4.7: a PS2-era crime city crossed with a
-physics toybox. Read these first, in this order:
+An open-source, open-world city sandbox in Godot 4.7: "a living low-poly city to drive, fly,
+fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics toybox. Read these first, in this order:
 
 1. `DEVLOG.md`: the build log. Its **last sections are the source of truth**: "walaby's
    direction", "Questions for walaby", "The bar, and what is missing against it", "Towards

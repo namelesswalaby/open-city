@@ -1,9 +1,9 @@
 # Open City
 
-An open-source, open-world crime sandbox: about 20 km of low-poly country, with a city
-inside a ring road, motorways, rivers and bridges, and four small towns, to drive, fly,
-fight and mess about in, alone or with friends, built so that everything in it can be
-changed. Made with Godot 4.7.
+An open-source, open-world city sandbox: a living low-poly city to drive, fly, fight and mod.
+About 20 km of country, with a city inside a ring road, motorways, rivers and bridges, and four
+small towns, alone or with friends, built so that everything in it can be changed. Made with
+Godot 4.7.
 
 ![A covered bridge over a weir, a red mill beside it, in Open City's low-poly country](docs/pictures/windows90/bridge_and_falls_from_downstream.png)
 
@@ -14,17 +14,19 @@ and keeps it up to date; the read-me inside says what Windows may ask the first 
 
 **What the team is doing now:** https://namelesswalaby.github.io/open-city/status.html
 
-It is a sandbox, not a simulation, and not a remake of any existing game. Every model,
+It is a sandbox you play inside, not a city builder, and not a remake of any existing game. Every model,
 sound and piece of music in it was made for it, most of them by scripts that are in this
 repository; nothing comes from an asset pack or from another game.
 
 **State: early and unfinished.** There is the country and its city, rooms you walk into
 without a loading screen, cars, vans, motorbikes, a police car, an ambulance, a fire engine,
 an army truck, a tank, a light aircraft, a jet, a helicopter and an airliner, a skateboard,
-pedestrians, traffic, police, fighting, weapons, bodies and vehicles that come apart, a car
+buses, trains, a metro and a ferry, weather, people with their own nerve and temper who keep
+the town's hours, traffic, police, fighting, weapons, bodies and vehicles that come apart, a car
 radio (one station of the game's own music, with short stories of how the game was made
 between the songs), menus for options, spawning things and the rules of the world, and
-host-and-join network play. There are no missions, no money and no saved games.
+host-and-join network play, money that sits in purses, tills and a bank, work to earn it, and
+player homes the world keeps between games. There are no missions: those are for modders to make.
 `DEVLOG.md` ends with a plain list of what is missing.
 
 ## Run it
