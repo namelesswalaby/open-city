@@ -64632,6 +64632,66 @@ walaby's reports showed single physics steps of 21 to 128 ms while standing stil
 - A cap on steps a frame is a safety net, not the fix: `steps_most` in walaby's next report says whether his frames catch up at all.
 - The 128 ms single steps: read `step_worst_ms` and its script part in his next report before guessing a cause.
 
+## Iteration 582 (2026-12-10 12:42): the budget gate builds its figure in place; a session's report is kept on the Mac, not committed
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Two small changes in `tools/` to stop bookkeeping commits that nobody needs (83% of all commits are "NOW:" or "STATUS:"). Nothing is deleted.
+
+- **The budget gate builds its own figure.** `tools/manage.py gate` used to parse the `<!-- budget {...} -->` comment out of the STATUS.md published on `origin/main`, so the manager had to keep publishing a report for the gate to work. It now builds the figure in place (`gate_figure`) from the sources the report uses: `.test/usage.csv`, `.test/usage_pc.csv` and `.test/plan.csv`, through the same `budget()`.
+  - `OC_MANAGE_STATUS=<file>` still wins, for the tests.
+  - Where neither log is there, the published STATUS.md is read as before.
+  - Where the build fails (a log that cannot be read), the gate says so on stderr and reads the published STATUS.md, so a bad file cannot hold the builder silently.
+  - The PC also reads the published STATUS.md as before: its logs hold only its own sessions, and the Mac writes the report.
+  - The gate's rules are untouched: `gate()` takes the figure either as STATUS.md text or as the figure itself.
+- **A session's report is no longer a commit.** `tools/roles.json` has `"reports_local": true`, with a `reports_local_why` line (walaby, 2026-12-10: "all these scripts and heads are complicating things"). While it is there, `post_note` in `tools/watch.sh` appends the report, scrubbed of folders as before, to `.test/reports.log` in the main folder, where Claudia reads it. It makes no "NOW: a session's report" commit.
+  - Still committed into NOW.md, so that they are seen from git: a failure (`FAILED`, `hit the turn cap`, `STOP`), a report that closes a queue item (the verifier's), and a report that asks.
+  - A session's own `[ask]` reaches `post_note` already written as `(ask]`, because a report never wakes anybody. `post_note` matches that form (`(ask]`, `(ask!]`, `(ask 1]` to `(ask 3]`), so the question goes into NOW.md, still without a waking tag.
+  - Taking the line out of `roles.json`, or making it false, has every report committed again.
+- **Left alone:** the manager's writing of STATUS.md, the claim and release commits, `tools/mo.sh`, and `tools/watch.ps1` (the PC's, left as it is while the PC is held).
+- **Two old checks changed**, neither stricter nor looser. `tools/check_watch_claim.py` cases (a), (b), (c) and `tools/check_watch_vera.py` case 3 looked for a report in NOW.md; they now look for the same words in `.test/reports.log`. Both set the flag in their own copy of `roles.json`, so they do not depend on today's setting.
+- `CONTRIBUTING.md` ("The watcher") has one sentence on both changes.
+
+**What was verified.**
+
+- `python3 tools/manage.py selftest`: MANAGE: PASS. New cases:
+  - 90 made-up cases (5 lines, 6 figures, 3 times of day), each asked from the STATUS.md text and from the figure itself, give the same answer; both "go" and "hold" occur among them.
+  - With the logs present the figure is built in place and the published one is not read; with none it is read; `OC_MANAGE_STATUS` wins.
+  - A cost log with a byte that cannot be read: the published STATUS.md is read and nothing is raised.
+  - Shown to fail three times: `OC_MANAGE_BREAK=gate_local` gives MANAGE: FAIL on the two in-place cases; a `gate()` made to ignore a figure handed to it gives FAIL on the 90 cases; the catch narrowed so it misses the error gives FAIL "(raised UnicodeDecodeError)". Put back each time: PASS.
+- The gate on today's data: `python3 tools/manage.py gate "<line>"` for six lines (`[bea]`, `[ada]`, `[vera]`, `mail`, `[bea!]`, `builder`), each three ways (built in place, `OC_MANAGE_STATUS` on a file holding that figure, `OC_MANAGE_STATUS` on a copy of the published STATUS.md). Every line and exit code is the same within each group; all go.
+  - The in-place figure equalled the published one at that minute: week 68.0%, share 8.45, spent 3.0, measured from 415 readings.
+  - With today's "off" taken out in memory, so that the paced branch runs, 4 of 4 lines agree ("go, all 3.0% of 8.4% today").
+  - On a copy of today's logs in the scratchpad with an unreadable line added to `usage.csv`: three lines (`[bea]`, `[ada]`, `mail`) give the same answer and exit 0 as without it, with one line on stderr saying the published figure was read.
+- `python3 tools/watch_role.py selftest`: WATCHROLE: PASS. New: a report is appended, scrubbed, one line each, and is not kept without the flag.
+- `python3 tools/check_watch_claim.py`: WATCHCLAIM: PASS, 32 ok lines. New cases:
+  - 2c: a finished session's report is one line in `.test/reports.log`, with no "NOW: a session's report" commit and nothing of it in NOW.md; the failed session's report is in NOW.md by exactly one such commit, and not in the local file.
+  - 2d: a stand-in session whose last line is `[ask] Claudia: which way` has its report in NOW.md by exactly one commit, as `(ask]`, with no `[ask` in the inbox and nothing in the local file.
+  - Shown to fail: `--break=local` (every report committed again) gives FAIL (6); `--break=except` (a failure kept local too) gives FAIL (2); `--break=ask` (a session's ask kept local too) gives FAIL (2), the two lines of 2d.
+- `python3 tools/check_watch_vera.py`: WATCHVERA: PASS. `python3 tools/check_watch_turns.py`: WATCHTURNS: PASS, so a capped session's report still reaches NOW.md. `python3 tools/queue_lint.py`: PASS. `bash -n tools/watch.sh`: clean.
+- `python3 tools/privacy.py check origin/main..HEAD`: clean.
+
+**What was not verified.**
+
+- The real watcher has not run a session on this version. It takes it up when it restarts on the pushed script; the first finished session should leave a line in `.test/reports.log` and no report commit.
+- A hold on today's real data: the daily share is off until the week reaches 90% and stands at 68%, so every real answer today is "go". Holds are covered by the made-up cases only.
+- The PC: nothing was run on Windows. `tools/watch.ps1` still commits each report, and the gate there still reads the published STATUS.md. `tools/check_watch_gate.ps1` uses `OC_MANAGE_STATUS`, which is unchanged, but was not run.
+- The PC's costs reach `.test/usage_pc.csv` only when the manager's `write` runs. While the manager runs, the in-place figure counts them; if it is stopped, it does not. No effect while the PC is held.
+- The manager's pool-minutes sum reads session reports out of NOW.md. Reports kept local are not counted there; the pool is frozen, so it adds nothing today.
+- A session that ends well but pushed nothing is reported locally only (it is not one of the exceptions). Claudia sees it in `.test/reports.log` and in the watcher's log, not from git.
+- An item whose own title quotes `[ask]` has its report committed too, since the title is defused the same way. That errs towards being seen; it was not tried.
+- No GDScript changed, so the load check and the game were not run.
+- `tools/check_contributing.py` was red (FAIL (2)) before this change and is the same after it.
+
+**Backlog.**
+
+- With the gate no longer reading STATUS.md, the manager's loop (`tools/mo.sh`, and the watcher's ten-minute `manage`) can be stopped or slowed on walaby's word. Not done here.
+- Before the manager loop is stopped with the PC working again, the gate must take in the PC's costs itself (today only the manager's `write` refreshes `.test/usage_pc.csv`).
+- `CLAUDE.md`, "One builder, one list", still says the budget gate reads STATUS.md: mend that line.
+- The three new breaks (`--break=local`, `--break=except`, `--break=ask`) are not in `tools/sweep.json`'s `watchclaim` entry; add them if the sweep should prove them on each build.
+- `tools/watch.ps1` follows when the PC comes back.
+- Decide whether "no work of its own pushed" should count as a failure line and go to git.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -12,14 +12,21 @@ anywhere real, and no claude is called: a stand-in script takes its place):
   2. `tools/watch.sh --once` as slot 2 against that origin: the watcher's own commit claims the item
      before the session starts; the stand-in session sees the claim already pushed, commits work of
      its own and pushes it, and says a note on its last line; then one watcher commit takes the item
-     and the claim out of NOW.md together, and the note reaches "Back to Claudia". A second item
-     whose stand-in fails loses its claim (for the retry) and keeps its queue line.
+     and the claim out of NOW.md together. A second item whose stand-in fails loses its claim (for
+     the retry) and keeps its queue line.
+  2c. One builder, one list (2026-12-10; tools/roles.json, "reports_local"): the finished session's
+     report, its note on the end, is kept in .test/reports.log of the main folder and is NOT a commit
+     ("NOW: a session's report"); the failed session's report still goes into NOW.md, by a commit, and
+     is not in the local file. A session whose last line asks ([ask]) is committed too (2d; `--break=ask`).
+     `--break=local` (every report committed, as before) and `--break=except`
+     (a failure kept local too) undo each half in a copy, to show the check fails.
   3. Item 339: slot 2's checkout holds a tracked .import file its Godot rewrote, which origin then changes:
      the watcher puts it back and the slot goes to origin/main; any other tracked file in the way leaves
      the checkout alone, claims nothing, and the watcher carries on (it used to STOP and exit).
      `--break=import` undoes that in a copy, and `--watch` on the old watcher.sh, to show the check fails.
 Ends with WATCHCLAIM: PASS or WATCHCLAIM: FAIL.
 """
+import json
 import os
 import shutil
 import stat
@@ -41,12 +48,19 @@ FAKE = r"""#!/bin/sh
 P="$2"
 printf '%s\n' "$P" > "$OC_TEST_OUT/prompt.$$"
 [ -n "$OC_TEST_NOTHING" ] && { printf '%s\n' '{"type":"result","is_error":false,"result":"the PC mended it already\nNOTHING TO DO: item 7","num_turns":2,"total_cost_usd":0.01,"usage":{}}'; exit 0; }
+[ -n "$OC_TEST_ASK" ] && { printf '%s\n' '{"type":"result","is_error":false,"result":"could not choose\n[ask] Claudia: which way","num_turns":2,"total_cost_usd":0.01,"usage":{}}'; exit 0; }
 case "$P" in *"A job that fails"*) echo '{"type":"result","is_error":true,"result":"broke"}'; exit 1 ;; esac
 git fetch -q origin && git show origin/main:NOW.md | grep -q '^- Mac 2 · item 7:' && echo yes > "$OC_TEST_OUT/claimed_before"
 git checkout -q --detach origin/main
 echo work > work.txt && git add work.txt && git commit -qm "Iteration 1 (test): the work" && git push -q origin HEAD:main
 printf '%s\n' '{"type":"result","is_error":false,"result":"did the job\nnote for Claudia: all good","num_turns":3,"total_cost_usd":0.01,"usage":{}}'
 """
+
+
+def reports(root):
+    """What the watcher kept for Claudia in the main folder's .test/reports.log (reports_local)."""
+    p = os.path.join(root, ".test", "reports.log")
+    return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
 
 
 def git(d, *a):
@@ -64,6 +78,10 @@ def repo(tmp, watch):
             shutil.copy(os.path.join(HERE, f), os.path.join(root, "tools", f))
     shutil.copy(watch, os.path.join(root, "tools", "watch.sh"))
     open(os.path.join(root, "NOW.md"), "w", encoding="utf-8").write(NOW)
+    rj = os.path.join(root, "tools", "roles.json")   # reports kept local, whatever roles.json says today
+    cfg = json.load(open(rj, encoding="utf-8"))
+    cfg["reports_local"] = True
+    json.dump(cfg, open(rj, "w", encoding="utf-8"))
     open(os.path.join(root, ".gitignore"), "w").write(".test/\n")
     git(root, "add", "-A"), git(root, "commit", "-qm", "seed"), git(root, "push", "-q", "origin", "HEAD:main")
     return root
@@ -121,8 +139,8 @@ def stale_cases(tmp, watch, env, out, check):
     check("(a) a claim whose work is on origin is finished: item and claim out",
           "NOW: Mac 2 finished item 7 (the watcher takes out its claim and item)" in log
           and "- Mac 2 · item 7" not in final and q7 not in final.split("## Back to Claudia")[0])
-    check("(a) ... with a line under Back to Claudia, and no session started",
-          "item 7 was finished but its claim was still in hand" in final and len(os.listdir(out)) == n0)
+    check("(a) ... with a line for Claudia in .test/reports.log, and no session started",
+          "item 7 was finished but its claim was still in hand" in reports(root) and len(os.listdir(out)) == n0)
 
     # (b) the session finds nothing to do and says the fixed phrase on its last line; it commits nothing
     os.makedirs(os.path.join(tmp, "b"))
@@ -136,7 +154,7 @@ def stale_cases(tmp, watch, env, out, check):
     check("(b) the prompt gives the fixed phrase 'NOTHING TO DO: item 7'", "'NOTHING TO DO: item 7'" in prompt)
     check("(b) a session that says 'NOTHING TO DO: item 7' has its item and claim taken out",
           "NOW: Mac 2 finished item 7" in log and "- Mac 2 · item 7" not in final
-          and q7 not in final.split("## Back to Claudia")[0] and "nothing to do, said the session" in final)
+          and q7 not in final.split("## Back to Claudia")[0] and "nothing to do, said the session" in reports(root))
 
     # (c) a watcher-made claim with no session of this watcher on it (292's way, after a restart): released
     root = seed_claim(tmp, "c", watch, 8)
@@ -150,7 +168,7 @@ def stale_cases(tmp, watch, env, out, check):
     check("(c) a claim no session of this watcher is on is released, its line left on the queue",
           "item 8 failed; its claim out" in log and "- Mac 2 · item 8" not in final
           and "8. [bea] (alongside) **A job that fails**" in final)
-    check("(c) ... with a line under Back to Claudia", "item 8 was claimed in hand with no session of this watcher on it" in final)
+    check("(c) ... with a line for Claudia in .test/reports.log", "item 8 was claimed in hand with no session of this watcher on it" in reports(root))
 
     # a claim written by hand (no 'NOW: Mac 2 takes item N' commit) is left alone
     os.makedirs(os.path.join(tmp, "h"))
@@ -230,6 +248,17 @@ def main(argv):
         watch = os.path.join(tempfile.mkdtemp(), "watch.sh")
         open(watch, "w", encoding="utf-8").write(text)
 
+    for flag, a, b in (("--break=local", 'watch_role.py" report "$2"', 'watch_role.py" no-report "$2"'),   # every report is a commit again
+                       ("--break=except", '*"[ask"*|*FAILED*|', '*"[ask"*|'),                              # a failure is kept local too
+                       ("--break=ask", '*"(ask]"*|*"(ask!]"*|*"(ask "[123]"]"*|', '')):                    # a session's own ask is kept local too
+        if flag in argv:
+            text = open(watch, encoding="utf-8").read()
+            if a not in text:
+                print("WATCHCLAIM: FAIL (%s: the watcher no longer has %r)" % (flag, a))
+                return 1
+            watch = os.path.join(tempfile.mkdtemp(), "watch.sh")
+            open(watch, "w", encoding="utf-8").write(text.replace(a, b))
+
     def check(name, ok):
         print("  %s %s" % ("ok  " if ok else "FAIL", name))
         if not ok:
@@ -285,7 +314,12 @@ def main(argv):
               and "- Mac 2 · item 7" not in final)
         check("the other lines are untouched", "6. [bea] **The first slot's job**" in final and "- Mac · item 5, something else" in final
               and "8. [bea] (alongside) **A job that fails**" in final)
-        check("the session's last line reaches Back to Claudia", "its note: note for Claudia: all good" in final)
+        # 2c. reports_local: the report is a line in the main folder's .test/reports.log, not a commit
+        kept = reports(root)
+        check("the session's report, its last line on the end, is kept in .test/reports.log",
+              kept.count("\n") == 1 and "on the Mac 2 · done · " in kept and "its note: note for Claudia: all good" in kept)
+        check("... and is not committed: no 'NOW: a session's report', nothing of it in NOW.md",
+              "NOW: a session's report" not in log and "note for Claudia: all good" not in final)
 
         # 2b. the next item fails: its claim goes, for the retry; its line stays on the queue
         open(os.path.join(root, ".test", "watch_mac2.state"), "w").close()
@@ -297,6 +331,20 @@ def main(argv):
         check("... and took the claim out for the retry, leaving its line on the queue",
               "item 8 failed; its claim out for the retry" in log2 and "- Mac 2 · item 8" not in final2
               and "8. [bea] (alongside) **A job that fails**" in final2)
+        inbox2 = final2.split("## Back to Claudia", 1)[-1]
+        check("the failed session's report still goes into NOW.md, by a commit, so that it is seen from git",
+              "**FAILED** (try 1)" in inbox2 and "A job that fails" in inbox2 and log2.count("NOW: a session's report") == 1)
+        check("... and not into .test/reports.log", "FAILED" not in reports(root) and reports(root) == kept)
+        # 2d. a session whose last line asks ([ask], which its report carries as "(ask" so that it wakes nobody)
+        os.makedirs(os.path.join(tmp, "ask"))
+        roota = repo(os.path.join(tmp, "ask"), watch)
+        said2 += run(roota, ["--once"], dict(env, OC_TEST_ASK="1"))
+        git(roota, "fetch", "-q", "origin")
+        inboxa = git(roota, "show", "origin/main:NOW.md").stdout.split("## Back to Claudia", 1)[-1]
+        check("a session's report that asks goes into NOW.md, by a commit, so that the question is seen from git",
+              "its note: (ask] Claudia: which way" in inboxa
+              and git(roota, "log", "--format=%s", "origin/main").stdout.count("NOW: a session's report") == 1)
+        check("... and not into .test/reports.log, and it wakes nobody (no [ask in it)", "which way" not in reports(roota) and "[ask" not in inboxa)
         subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
         said3 = stale_cases(tmp, watch, env, out, check)
         said3 += import_cases(tmp, watch, env, out, check)

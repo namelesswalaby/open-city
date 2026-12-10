@@ -9,9 +9,11 @@
                             It writes the same report as docs/status.html too (walaby's tracker page,
                             https://namelesswalaby.github.io/open-city/status.html, "For you" first).
   manage.py gate <role|queue line|mail>
-                            exit 0 to go, 1 to hold, one line why ("BUDGET: go, ..."); the figures
-                            come from STATUS.md on origin/main, so both machines obey one figure
-                            (OC_MANAGE_STATUS=<file> reads that file instead: for a test)
+                            exit 0 to go, 1 to hold, one line why ("BUDGET: go, ..."); the figure is
+                            built in place from .test/usage.csv, usage_pc.csv and plan.csv, as the
+                            report's is (gate_figure), so no STATUS.md has to be published for it;
+                            where those are missing, and on the PC, it is read from STATUS.md on
+                            origin/main (OC_MANAGE_STATUS=<file> reads that file instead: for a test)
   manage.py history [hours] replay the last <hours> (24) of NOW.md versions and commits, every 30
                             minutes and at every NOW.md commit, and print each flag once
   manage.py score           print today's line of docs/org/score.csv (item 382), which `write` keeps up to date
@@ -873,8 +875,11 @@ def gate(line, status_text, today, now_text=None, now=None):
     """(exit code, one line). line: a role, a queue line, or 'mail'."""
     if on("gate_urgent") and re.search(r"\[[A-Za-z]+!(?: [A-Za-z]+)?\]|\[[A-Za-z]+ [A-Za-z]+!\]", line):
         return 0, "BUDGET: go, walaby's urgent item (its tag ends in !)"
-    m = re.search(r"<!-- budget (\{.*?\}) -->", status_text or "")
-    b = json.loads(m.group(1)) if m else None
+    if isinstance(status_text, dict):   # the figure itself, built in place (gate_figure)
+        b = status_text
+    else:
+        m = re.search(r"<!-- budget (\{.*?\}) -->", status_text or "")
+        b = json.loads(m.group(1)) if m else None
     note = ""
     if BUDGET.get("off"):   # walaby's word turns the daily share off; the weekly limit itself still stops everything at 100%
         goal = BUDGET.get("off_until")   # a development goal (walaby, 2026-12-07): flat out until these items land, paced after
@@ -893,6 +898,25 @@ def gate(line, status_text, today, now_text=None, now=None):
                 return 0, "BUDGET: go, the daily share is off until %s: %d left (%s)" % (goal["name"], len(left), ", ".join(map(str, left)))
     code, msg = gate_paced(line, b, today, now)
     return code, msg + note
+
+
+def gate_figure(now, published=None):
+    """What the gate reads: the figure built here and now from the cost logs and the plan's readings in .test (the
+    sources the report's own figure is built from), so that nobody has to publish STATUS.md for the gate to work
+    (walaby, 2026-12-10: "all these scripts and heads are complicating things"). OC_MANAGE_STATUS=<file> reads that
+    file instead (a test). Where neither log is there, and on the PC (whose logs hold only its own sessions: the Mac
+    writes the report), the published STATUS.md is read as before: `published` is a function that returns its text.
+    OC_MANAGE_BREAK=gate_local goes back to the published one (its selftest fails)."""
+    if os.environ.get("OC_MANAGE_STATUS"):  # a test reads a STATUS.md of its own (tools/check_watch_gate.ps1)
+        return open(os.environ["OC_MANAGE_STATUS"], encoding="utf-8").read()
+    here = any(os.path.exists(os.path.join(TEST, f)) for f in ("usage.csv", "plan.csv"))
+    if on("gate_local") and here and sys.platform != "win32":
+        try:
+            b = budget(now, usage_rows(), plan_readings())
+            return {k: b[k] for k in ("day", "reset", "reserve", "all", "fable")}   # as the report publishes it
+        except Exception as e:   # a log that cannot be read must not hold the builder: the published figure, as before
+            print("BUDGET: the figure could not be built in place (%s); reading the published STATUS.md" % type(e).__name__, file=sys.stderr)
+    return published() if published else ""
 
 
 def gate_paced(line, b, today, now):
@@ -2732,6 +2756,46 @@ def process_data(git, now, day0):
 
 # ---------------------------------------------------------------- selftest
 
+def gate_figure_checks(check, status):
+    """The gate's figure is built in place, and the same figure gives the same answer either way it arrives."""
+    global TEST
+    import tempfile
+    keep, TEST = TEST, tempfile.mkdtemp()
+    keep_env = os.environ.pop("OC_MANAGE_STATUS", None)
+    try:
+        now = dt.datetime(2026, 12, 6, 12, 0)
+        pub = status(99, 1, 99, 1)
+        check("the gate's figure: with no cost log and no reading here, the published STATUS.md is read", gate_figure(now, lambda: pub) == pub)
+        open(os.path.join(TEST, "usage.csv"), "w").write("time,machine,role,model,effort,cost_usd\n2026-12-06 10:00:00,mac,builder,opus,medium,30\n")
+        open(os.path.join(TEST, "plan.csv"), "w").write("time,weekly_all_pct,weekly_fable_pct\n2026-12-06 01:32,5.0,5.0\n")
+        fig = gate_figure(now, lambda: pub)
+        want = budget(now, usage_rows(), plan_readings())
+        check("the gate's figure: with the logs here it is built in place, today's, and the published one is not read (%s)" % (str(fig)[:60],),
+              isinstance(fig, dict) and fig.get("day") == "2026-12-06" and fig["all"] == want["all"] and fig["fable"] == want["fable"] and want["all"]["spent"] > 0)
+        if sys.platform != "win32":
+            text = "<!-- budget %s -->" % json.dumps(fig, sort_keys=True)   # as the report writes it into STATUS.md
+            lines = ("1. [bea] x", "1. [ada] x", "1. [vera] x", "mail", "1. [bea!] x")
+            check("the gate's figure: built in place or read from a STATUS.md that holds it, the gate says the same",
+                  isinstance(fig, dict) and all(gate(l, fig, "2026-12-06", None, now) == gate(l, text, "2026-12-06", None, now) for l in lines))
+        open(os.path.join(TEST, "usage.csv"), "ab").write(b"2026-12-06 11:00:00,mac,builder,opus,medium,\xff\xfe\n")
+        err, sys.stderr = sys.stderr, open(os.devnull, "w")
+        try:
+            got = gate_figure(now, lambda: pub)
+        except Exception as e:
+            got = "raised %s" % type(e).__name__
+        sys.stderr = err
+        check("the gate's figure: a cost log that cannot be read does not stop the gate, the published STATUS.md is read (%s)" % (str(got)[:40],), got == pub)
+        f = os.path.join(TEST, "status.md")
+        open(f, "w").write(pub)
+        os.environ["OC_MANAGE_STATUS"] = f
+        check("the gate's figure: OC_MANAGE_STATUS still wins (a test's own STATUS.md)", gate_figure(now, lambda: "") == pub)
+    finally:
+        os.environ.pop("OC_MANAGE_STATUS", None)
+        if keep_env is not None:
+            os.environ["OC_MANAGE_STATUS"] = keep_env
+        TEST = keep
+
+
 def selftest():
     import tempfile
     bad = []
@@ -2965,6 +3029,15 @@ def selftest():
     check("spread: by 22:00 the whole share is allowed, and no more", gate("1. [bea] x", status(11.9, 12.0, 0, 5), "2026-12-06", None, late)[0] == 0 and gate("1. [bea] x", status(12.0, 12.0, 0, 5), "2026-12-06", None, late)[0] == 1)
     check("spread: the verifier still goes", gate("1. [vera] x", status(11.0, 12.0, 0, 5), "2026-12-06", None, six)[0] == 0)
     del BUDGET["spread"]
+    # the made-up cases above, each asked both ways: its STATUS.md text, and the figure itself as gate_figure hands it on
+    both = [(l, status(*st), t) for l in ("1. [bea] x", "1. [bea!] x", "1. [ada] x", "1. [vera] x", "mail")
+            for st in ((3.1, 13.8, 0, 5), (14.0, 13.8, 0, 5), (3.0, 13.8, 6.0, 5.0), (99, 1, 99, 1), (99, 1, 99, 1, "2026-12-05"), (4.1, 12.0, 0, 5))
+            for t in (None, dt.datetime(2026, 12, 6, 6, 0), dt.datetime(2026, 12, 6, 23, 0))]
+    fig_of = lambda text: json.loads(re.search(r"<!-- budget (\{.*?\}) -->", text).group(1))
+    check("the gate answers the same from a figure as from the STATUS.md that holds it (%d cases)" % len(both),
+          all(gate(l, st, "2026-12-06", None, t) == gate(l, fig_of(st), "2026-12-06", None, t) for l, st, t in both)
+          and len({gate(l, st, "2026-12-06", None, t)[0] for l, st, t in both}) == 2)
+    gate_figure_checks(check, status)
     check("the hold line says why", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[1].startswith("BUDGET: hold, Fable's share for today is spent"))
     check("resolve takes the !", watch_role.resolve("1. [ada!] x")[0] == "architect" and watch_role.resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))
     # landed: a heading commit that took a builder's claim out queues one [vera] line; an architect's does not
@@ -3437,10 +3510,9 @@ def main(argv):
         return selftest()
     if cmd == "gate":
         line = argv[2] if len(argv) > 2 else CFG["default"]
-        st = sh("git", "show", "origin/main:STATUS.md")
-        if os.environ.get("OC_MANAGE_STATUS"):  # a test reads a STATUS.md of its own (tools/check_watch_gate.ps1)
-            st = open(os.environ["OC_MANAGE_STATUS"], encoding="utf-8").read()
-        code, why = gate(line, st, dt.datetime.now().strftime("%Y-%m-%d"), sh("git", "show", "origin/main:NOW.md"))
+        now = dt.datetime.now()
+        st = gate_figure(now, lambda: sh("git", "show", "origin/main:STATUS.md"))
+        code, why = gate(line, st, now.strftime("%Y-%m-%d"), sh("git", "show", "origin/main:NOW.md"), now)
         print(why)
         return code
     if cmd == "history":

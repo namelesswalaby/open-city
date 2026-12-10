@@ -17,9 +17,10 @@ repository there; no claude is called (a stand-in records its prompt) and nothin
      gate (between the look and the claim). The watcher must not start Bea on it, nor leave its claim;
      the next cycle starts Vera on it, with no claim.
   3. A builder that ends with code 0 and pushes nothing: its claim comes out, its line stays on the
-     queue, a note reaches "Back to Claudia", and the item is not started again by itself.
+     queue, a note for Claudia is kept in .test/reports.log, and the item is not started again by itself.
 Ends with WATCHVERA: PASS or WATCHVERA: FAIL.
 """
+import json
 import os
 import shutil
 import subprocess
@@ -73,6 +74,10 @@ def repo(tmp, watch, text):
         if os.path.exists(os.path.join(HERE, f)):
             shutil.copy(os.path.join(HERE, f), os.path.join(root, "tools", f))
     open(os.path.join(root, "tools", "manage.py"), "w").write(MANAGE)
+    rj = os.path.join(root, "tools", "roles.json")   # reports kept local, whatever roles.json says today
+    cfg = json.load(open(rj, encoding="utf-8"))
+    cfg["reports_local"] = True
+    json.dump(cfg, open(rj, "w", encoding="utf-8"))
     shutil.copy(watch, os.path.join(root, "tools", "watch.sh"))
     open(os.path.join(root, "NOW.md"), "w", encoding="utf-8").write(text)
     open(os.path.join(root, ".gitignore"), "w").write(".test/\n")
@@ -178,8 +183,10 @@ def main(argv):
         check("the watcher claimed item 6 and started Bea", "NOW: Mac takes item 6" in log and len(prompts(out)) == 1)
         check("its claim is not left in hand", "- Mac · item 6" not in final.split("## Queue for")[0])
         check("its line stays on the queue", "6. [bea] **A job that changes nothing**" in final)
-        claudia = final.split("## Back to Claudia")[1].split("## Back to Claude")[0] if "## Back to Claudia" in final else ""
-        check("a note says so under Back to Claudia", "no work of its own pushed" in claudia and "claim taken out" in claudia)
+        # one builder, one list (2026-12-10): the note is kept in .test/reports.log (roles.json, reports_local), not committed
+        rl = os.path.join(root, ".test", "reports.log")
+        claudia = open(rl, encoding="utf-8").read() if os.path.exists(rl) else ""
+        check("a note says so, for Claudia, in .test/reports.log", "no work of its own pushed" in claudia and "claim taken out" in claudia)
         s = run(root, ["--once"], env)
         said += s
         check("it is not started again by itself", len(prompts(out)) == 1)

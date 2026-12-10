@@ -3,6 +3,8 @@
   "default": "builder",
   "manager_queues": false,
   "manager_queues_why": "walaby, 2026-12-10: one builder, one plain list kept by Claudia; the manager writes STATUS.md and queues nothing. Take this line out to let it queue again.",
+  "reports_local": true,
+  "reports_local_why": "walaby, 2026-12-10 11:44: \"all these scripts and heads are complicating things\"; one builder, one list, and Claudia reads its reports on the Mac. tools/watch.sh keeps a session's report in .test/reports.log instead of committing 'NOW: a session's report'; a line with [ask] or [ask!], a failure (FAILED, hit the turn cap, STOP) and a report that closes a queue item still go into NOW.md. Take this line out, or make it false, to have every report committed again.",
   "slots": {
     "_": "Standing slots a machine runs (walaby, 2026-12-09, agreeing docs/org/plan.md, section 3: two a machine; item 402, plan step 11). tools/manage.py reads this: only a standing slot, or one in an open batch, is in the idle list, the Rounds and the day's idle minutes, and only a standing Mac slot is fed from the milestone's ranked list. A batch opens slots past the standing ones for a named run of independent items, written down with its end: {\"name\": \"six block scenes\", \"machine\": \"mac\", \"slots\": [3, 4], \"until\": \"2026-12-11 12:00\"}; past its end it is a Rounds line until it is taken out of this list.",
     "mac": 1,

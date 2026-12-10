@@ -941,7 +941,11 @@ starts, the watcher commits the claim itself (`tools/pool.py qclaim`: `NOW: Mac 
 `- Mac 2 · item 194: ... · since ...` added to `In hand`; the queue line stays in its queue while the job is in hand,
 and the slot is busy by its claim). The session's opening message gives the item's whole text, says the claim is
 made, and tells it not to open `NOW.md`; a note for Claudia goes alone on the last line of its final message, and
-the watcher's report under "Back to Claudia" ends `its note: ...`. When the session ends well and its checkout's
+the watcher's report under "Back to Claudia" ends `its note: ...`. (One builder, one list, 2026-12-10: while
+`tools/roles.json` has `"reports_local": true` that report is one line in `.test/reports.log` of the main folder and
+no commit; a report with `[ask]`, a failure (`FAILED`, `hit the turn cap`, `STOP`) or one that closes a queue item is
+still committed into `NOW.md`. The budget gate, `tools/manage.py gate`, builds its figure on the Mac from
+`.test/usage.csv`, `usage_pc.csv` and `plan.csv`, and needs no published `STATUS.md` (it reads the published one only where those logs are missing or cannot be read).) When the session ends well and its checkout's
 `HEAD` is on `origin/main` with a commit since the claim that is not a `NOW:` or `STATUS:` one, one watcher commit
 (`tools/pool.py qfinish`) takes the item's line and the claim out together (a pool session's claim the same way). A
 session that ends well with no work of its own pushed has its claim taken out (`qunclaim`, item 395: one once sat

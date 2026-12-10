@@ -31,7 +31,8 @@
 # minutes (OC_MANAGE_MINUTES), and pushes STATUS.md when it changed. Sessions print stream-json, so
 # each one's first rate_limit_event becomes a reading of the plan in .test/plan.csv.
 # Every session's cost and tokens go to .test/usage.csv (tools/watch_role.py), and every finished
-# queue session posts one line under "Back to Claudia", so Claudia sees each machine's work from git.
+# queue session leaves one line for Claudia: in .test/reports.log while tools/roles.json has
+# "reports_local" (no commit), and under "Back to Claudia" in NOW.md when it asks ([ask]) or failed.
 # It updates itself: when a pull brings a new tools/watch.sh, it restarts on it between sessions.
 # Slots 3 and up (OC_SLOT=N; walaby 2026-12-06: "Make as many slots as you need, you're the manager")
 # take only items marked "(slot N)", on port 24601+10*(N-1), in .test/wt_<machine>N; otherwise as the second.
@@ -132,6 +133,16 @@ post_note() {   # inbox, line[, a queue item to close]: the watcher writes a rep
   # Each try starts again from origin/main and writes the note afresh, so a push that loses a race,
   # or a rebase that meets someone's edit of the same lines, is tried again rather than lost
   # (2026-12-06: the PC lost Vera's report that way and then sat idle an hour on her line).
+  # One builder, one list (walaby, 2026-12-10): with "reports_local" in tools/roles.json a report is not a commit.
+  # It goes, scrubbed as ever, to .test/reports.log in the main folder, where Claudia reads it. Still into NOW.md,
+  # so that they are seen from git: a line with [ask] or [ask!], a failure (FAILED, hit the turn cap, STOP), and
+  # a report that closes a queue item (the verifier's).
+  case "$2" in
+    *"(ask]"*|*"(ask!]"*|*"(ask "[123]"]"*|*"[ask"*|*FAILED*|*"hit the turn cap"*|*STOP*) ;;   # "(ask": a session's own [ask], as its report carries it (it wakes nobody)
+    *) if [ -z "$3" ] && python3 "$ROOTDIR/tools/watch_role.py" report "$2" "$ROOTDIR/.test/reports.log" >>"$LOG" 2>&1; then
+         log "WATCH: the report is kept in .test/reports.log, not committed (tools/roles.json, reports_local)"; return 0
+       fi ;;
+  esac
   mkwt || { log "WATCH: could not make a checkout to post a note"; return 1; }
   local try ok=0
   for try in 1 2 3 4 5; do

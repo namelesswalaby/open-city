@@ -8,6 +8,8 @@
   watch_role.py drop "<queue line>"      take that item (and its carried lines) out of NOW.md
   watch_role.py note "<inbox>" "<line>"  append a line to an inbox section of NOW.md
                                          (for either, `-` in place of the line reads it from stdin)
+  watch_role.py report "<line>" <file>   with "reports_local" in roles.json: append the line, scrubbed, to
+                                         that file and exit 0 (no commit); else exit 1 (it goes into NOW.md)
   watch_role.py digest <machine> <role> <model> <effort> <label>
                                          reads `claude -p --output-format json` on stdin; prints the
                                          session's text, then one line `STATUS: ok|capped|login|error`;
@@ -155,6 +157,18 @@ def note(inbox, line, path="NOW.md"):
     open(path, "w", encoding="utf-8").write(text)
 
 
+def report(line, path, cfg=None):
+    """One builder, one list (walaby, 2026-12-10): a session's report is kept in a local file, its folders
+    scrubbed as a note's are, instead of being committed into NOW.md. True if it was kept there; False when
+    roles.json does not say "reports_local": true, and then the watcher posts it as before."""
+    if (CFG if cfg is None else cfg).get("reports_local") is not True:
+        return False
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(scrub(line).strip() + "\n")
+    return True
+
+
 def drop(item, path="NOW.md"):
     """Take a queue item out of NOW.md: the line that is `item` (its first line, as the watcher read it)
     and the lines that carry on from it, up to a blank line, the next item or the next section.
@@ -195,6 +209,8 @@ def main(argv):
         sys.exit(0 if drop(arg_or_stdin(argv[2])) else 1)
     elif cmd == "note":
         note(argv[2], arg_or_stdin(argv[3]))
+    elif cmd == "report":
+        sys.exit(0 if report(arg_or_stdin(argv[2]), argv[3]) else 1)
     elif cmd == "selftest":
         bad = []
         def check(name, ok):
@@ -244,6 +260,12 @@ def main(argv):
         note("Back to Claudia", "- logs in `C:\\Users\\someone\\AppData\\x\\` and /Users/someone/y, /Volumes/Drive/z and /tmp/oc1/", f)
         got = open(f).read()
         check("a note's folders are scrubbed", "someone" not in got and "Drive" not in got and got.count("a local folder") == 3 and "/tmp/oc1/" in got)
+        rl = os.path.join(d, "sub", "reports.log")
+        check("a report is kept in a local file when roles.json says reports_local, its folders scrubbed, one line each",
+              report("- one, logs in /Users/someone/y", rl, {"reports_local": True}) and report("- two", rl, {"reports_local": True})
+              and open(rl).read() == "- one, logs in a local folder\n- two\n")
+        check("... and is not kept there without it (the watcher then posts it into NOW.md)",
+              not report("- three", rl, {}) and not report("- three", rl, {"reports_local": "no"}) and "three" not in open(rl).read())
         check("the verifier has no Edit", "Edit" not in tools("verifier") and "Write" not in tools("verifier"))
         pc, mac = tools("verifier", windows=True), tools("verifier", windows=False)
         check("Vera on the PC can see whether Godot is running", "Bash(python tools/godot_running.py:*)" in pc and "Bash(tasklist:*)" in pc and "Bash(python:*)" in pc)
