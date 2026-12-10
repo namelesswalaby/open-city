@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 404: (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds` (the sweep of 953e ... · the files its item names · since 2026-12-10 09:06
 - Mac 2 · item 408: (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (the milesto ... · the files its item names · since 2026-12-10 09:07
 
 ## Queue for the Mac (Claudia), in order
@@ -65,7 +64,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 403. [vera] **Check Iteration 569 (2026-12-10 09: 05): `weathers_bolt` green again: its "never aimed at the roofed ...** (pushed 09:05, 0beb672; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 0beb672`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-404. [bea] (red) **Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds`** (the sweep of 953e65c, Iteration 553: "205 files, 207 named, 35 faults"; the other three print no PASS line). One cause likely: find it before changing anything (sounds named in data with no file, files with no import, or a rate). Mend, and show each check fails with the fault put back. Mac, slot 1, after 403.
 
 405. [bea] (red) **Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`** (the sweep of 953e65c). Mend the first three (documents fallen behind the code, or a mod file); `clearincoming` fails only because it needs PowerShell, so mark it the PC's in `tools/sweep.json` (a reason beside it) rather than red on the Mac. Show each mended check fails with its fault put back. Mac, slot 1, after 404.
 
