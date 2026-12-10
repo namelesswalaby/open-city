@@ -1,8 +1,8 @@
-Written 2026-12-09 20:20 by `tools/manage.py` from `origin/main` (d29d3db), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 20:30 by `tools/manage.py` from `origin/main` (dfe4188), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-09 20:20
+ROUNDS: 2 at 2026-12-09 20:30
 - **12 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **2 checks went red at the sweep** (bus, walkabout_rain) · since Windows 210 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -32,17 +32,17 @@ ROUNDS: 2 at 2026-12-09 20:20
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 118 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 114 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 128 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 124 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 20:09
-- **Mac 2**: idle 10 min · idle since 20:09 (its last session ended)
-- **Mac 3**: **idle 273 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2049 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2055 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2145 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 20 min** · idle since 20:09 (its last session ended)
+- **Mac 3**: **idle 283 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2059 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2065 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2155 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -188,8 +188,6 @@ ROUNDS: 2 at 2026-12-09 20:20
 - 21:00 · Iteration 496 (2026-12-08 20:59): the watcher never idles under a claim that is really fin · the Mac (builder, the sweep covers it)
 - 20:38 · Iteration 495 (2026-12-08 20:37): `slopes` was red twice over: the bus drove through its b · the Mac (builder) · Vera: PASS
 - 20:31 · Windows 180 (2026-12-08 20:30): `streets` was red because the lore's year was still 1986 a · the PC (builder) · Vera: PASS
-- 20:22 · Iteration 494 (2026-12-08 20:20): Iteration 491 checked; its quick check had no reason for · the Mac (builder, the sweep covers it)
-- 20:21 · Iteration 493 (2026-12-08 20:20): the manager says what waits on Claudia, and drops the as · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -214,16 +212,16 @@ ROUNDS: 2 at 2026-12-09 20:20
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 20:09", "rate": 0.061, "share": 11.17, "source": "measured from 367 readings", "spent": 18.22, "usd_today": 258.52, "week": 64.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:10)
+## Process (today since 00:00, measured to the newest commit, 20:20)
 
-- **Mac**: 76 min idle with an item it may take in the queue, of 1211 min watched (longest 13 min, from 18:45)
-- **Mac 2**: 136 min idle with an item it may take in the queue, of 1211 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1211 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1211 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1211 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1211 min watched
+- **Mac**: 76 min idle with an item it may take in the queue, of 1221 min watched (longest 13 min, from 18:45)
+- **Mac 2**: 136 min idle with an item it may take in the queue, of 1221 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1221 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1221 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1221 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1221 min watched
 
-Items unclaimed over 10 minutes after they were queued: 141 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 143 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 44. A block for the new city: a cemetery (slot 4): queued 23:58, taken 15:30, 931 min unclaimed, **931 min of them next for a free slot**
 - PC 43. A block for the new city: a college hall (slot 3): queued 23:58, taken 15:30, 931 min unclaimed, **931 min of them next for a free slot**
