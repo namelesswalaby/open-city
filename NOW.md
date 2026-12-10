@@ -40,12 +40,10 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
-- Mac 2 · item 397: (serves M1.2) The lag recorder says "on foot, 0 km/h" on a moving train (walaby's 28-minute train ri ... · the files its item names · since 2026-12-10 06:40
 - Mac · item 398: (serves M1.2) Standing still is slow: about 110 bodies awake and scripts 20 to 41 ms with nothing lo ... · the files its item names · since 2026-12-10 06:45
 
 ## Queue for the Mac (Claudia), in order
 
-397. [bea] (alongside) (serves M1.2) **The lag recorder says "on foot, 0 km/h" on a moving train** (walaby's 28-minute train ride, 2026-12-09: every moment aboard is written "on foot, 0.0 km/h" while the place moves along the line). `core/lag_recorder.gd`: write what the player rides (`aboard` a train, its line) and the speed of what carries them, so a report can tell standing at a stop from riding. Check: a moment taken aboard a running train names the line and a speed within 1 km/h of the train's; one standing on a platform says on foot. Show it fails today. `core/lag_recorder.gd` and its check only. Mac 2, after 396.
 
 400. [bea] (alongside) (serves M1.1) **The robot player, at its smallest** (Ada's idea 1, agreed by walaby 2026-12-09: "I love all of that"; milestone line 9). Extend the walkabout to roam at random (walk, take a car, drive, get out) for a set time from a seed, and log one fault kind: the player stuck, not moving ten seconds while trying to. Each fault a line with the place, what the player was in and the seed, so it can be run again. The check: with the stuck test made to fire every time (a break switch) it reports FAIL; on the game as it is it reports what it found. Its own tool in `tools/` (or the walkabout's), into `tools/sweep.json`. Mac 2, after 397.
 
