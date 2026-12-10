@@ -1,9 +1,10 @@
-Written 2026-12-10 03:31 by `tools/manage.py` from `origin/main` (3375138), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 03:42 by `tools/manage.py` from `origin/main` (5d5a863), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-10 03:31
+ROUNDS: 2 at 2026-12-10 03:42
 - **19 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
+- **2 checks went red at the sweep** (bus, train_apart) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -31,17 +32,17 @@ ROUNDS: 1 at 2026-12-10 03:31
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 549 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 545 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 560 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 556 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Check Iteration 553 (2026-12-09 22: 51): `helipopin` was ...
-- **Mac 2**: **idle 441 min** · idle since 20:09 (its last session ended)
-- **Mac 3**: **idle 704 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2480 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2486 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2576 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 452 min** · idle since 20:09 (its last session ended)
+- **Mac 3**: **idle 715 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2491 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2497 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2587 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -53,7 +54,7 @@ ROUNDS: 1 at 2026-12-10 03:31
 
 **NOW.md's size:** 213 KB at the last look (2026-12-10 02:30); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Iteration 550 (4bfecc4), 363 of 403 passing, 169 min; **went red: `metro_sound`, `policeguns`, `slopes`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helipopin`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `metropolice`, `mod`, `mod_docs`, `padplay`, `playinfo_guest`, `quarry_station`, `rain_sound`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `station_lanes`, `traffic`, `troll`, `twocopy`, `ways_region`; flaky (failed once, passed again): `homelife`, `playinfo`, `talk`, `train_apart`, `walkabout`; now sweeping 953e65c.
+**The sweep:** at Iteration 553 (953e65c), 366 of 403 passing, 171 min; **went red: `bus`, `train_apart`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `metropolice`, `mod`, `mod_docs`, `playinfo_guest`, `quarry_station`, `rain_sound`, `slopes`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `station_lanes`, `troll`, `twocopy`, `ways_region`; flaky (failed once, passed again): `boatdam`, `homelife`, `playinfo`, `weathers_bolt`.
 
 **Where it runs:** the Mac mini; the mini has 14 GB free (the sweep stops below 8).
 
@@ -66,10 +67,10 @@ ROUNDS: 1 at 2026-12-10 03:31
 - **OVERDUE** waits on Claudia since 2026-12-07 21:12 (54 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
 - **OVERDUE** waits on Claudia since 2026-12-07 21:36 (54 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
 - **OVERDUE** waits on Claudia since 2026-12-07 22:20 (53 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
-- **OVERDUE** waits on Claudia since 2026-12-08 02:56 (48 h): PC (Windows 155, 2026-12-08 02:56): item 242 done. The Wend ferry's route is in `mods/base/ferries/wend_ferry.json` (every key in its README): 3 stops ...
+- **OVERDUE** waits on Claudia since 2026-12-08 02:56 (49 h): PC (Windows 155, 2026-12-08 02:56): item 242 done. The Wend ferry's route is in `mods/base/ferries/wend_ferry.json` (every key in its README): 3 stops ...
 - **OVERDUE** waits on Claudia since 2026-12-08 03:43 (48 h): PC (Ada), item 222, done (Windows 156, 2026-12-08 03:43): the city's history street by street is `mods/base/lore/streets.json` (47 neighbourhoods, a file with ...
 - **OVERDUE** waits on Claudia since 2026-12-08 04:28 (47 h): PC (Bea), item 221, done (Windows 157, 2026-12-08 04:28): the building codes are `docs/building_codes.md`: one code per era, a building keeps its year's code, ...
-- **OVERDUE** waits on Claudia since 2026-12-08 07:00 (44 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
+- **OVERDUE** waits on Claudia since 2026-12-08 07:00 (45 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (43 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (43 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 12:47 (39 h): PC (Bea), Windows 168, 2026-12-08 12:47: item 282 done (mast-arm signals by a `masts` rule in the map, utility poles and wires and cobra lamps on the avenues ...
@@ -78,7 +79,7 @@ ROUNDS: 1 at 2026-12-10 03:31
 - **OVERDUE** waits on Claudia since 2026-12-08 15:22 (36 h): Claude (Bea), the PC · item 287 done but for part 4 (Windows 171): Wendwater Laboratories, Megacorp's pharmaceutical works, 40 block scenes on the country road ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (30 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
 - **OVERDUE** waits on Claudia since 2026-12-09 06:32 (21 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
-- **OVERDUE** waits on Claudia since 2026-12-09 07:01 (20 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-09 07:01 (21 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 15:28 (12 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - **OVERDUE** waits on Claudia since 2026-12-09 16:32 (11 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - **OVERDUE** waits on Claudia since 2026-12-09 17:22 (10 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
@@ -87,9 +88,8 @@ ROUNDS: 1 at 2026-12-10 03:31
 
 ## Needs attention
 
-- The sweep: `metro_sound` went red at Iteration 550 (4bfecc4), failing twice; it last passed at 87244d0, so the cause is in 87244d0..4bfecc4. 0 lines match ^METRO_SOUND: PASS, 1 wanted; METRO_SOUND: FAIL (count)
-- The sweep: `policeguns` went red at Iteration 550 (4bfecc4), failing twice; it last passed at 87244d0, so the cause is in 87244d0..4bfecc4. 0 lines match ^POLICEGUNS: PASS, 1 wanted; POLICEGUNS: FAIL (2)
-- The sweep: `slopes` went red at Iteration 550 (4bfecc4), failing twice; it last passed at 87244d0, so the cause is in 87244d0..4bfecc4. 0 lines match ^SLOPES: PASS, 1 wanted; SLOPES: FAIL (1)
+- The sweep: `bus` went red at Iteration 553 (953e65c), failing twice; it last passed at 4bfecc4, so the cause is in 4bfecc4..953e65c. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (the bus touched pedestrian36 (RigidBody3D) at 145.9 s, at 2.8 m/s)
+- The sweep: `train_apart` went red at Iteration 553 (953e65c), failing twice; it last passed at 4bfecc4, so the cause is in 4bfecc4..953e65c. over its 420 s
 
 ## In hand
 
@@ -191,14 +191,14 @@ ROUNDS: 1 at 2026-12-10 03:31
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-09 23:23", "rate": 0.0614, "share": 8.45, "source": "measured from 377 readings", "spent": 0.0, "usd_today": 0, "week": 65.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 03:21)
+## Process (today since 00:00, measured to the newest commit, 03:32)
 
-- **Mac**: 202 min idle with an item it may take in the queue, of 202 min watched (longest 202 min, from 00:00)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 202 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 202 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 202 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 202 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 202 min watched
+- **Mac**: 213 min idle with an item it may take in the queue, of 213 min watched (longest 213 min, from 00:00)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 213 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 213 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 213 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 213 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 213 min watched
 
 Items unclaimed over 10 minutes after they were queued: 7 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
