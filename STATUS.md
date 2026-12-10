@@ -1,8 +1,8 @@
-Written 2026-12-09 20:07 by `tools/manage.py` from `origin/main` (fd89bf9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 20:08 by `tools/manage.py` from `origin/main` (2df1e7c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-09 20:07
+ROUNDS: 2 at 2026-12-09 20:08
 - **16 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **2 checks went red at the sweep** (bus, walkabout_rain) · since Windows 210 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -32,17 +32,17 @@ ROUNDS: 2 at 2026-12-09 20:07
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 105 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 101 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 106 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 102 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: (play fix) Walkers cannot get up the kerb and twitch at its ...
 - **Mac 2**: busy · in hand: (serves M1.5) Plan step 4: every exception has an end ...
-- **Mac 3**: **idle 260 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2036 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2042 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2132 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 261 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2037 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2043 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2133 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -100,6 +100,7 @@ ROUNDS: 2 at 2026-12-09 20:07
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 20:08 · Iteration 547 (2026-12-09 20:07): Walkers on a crossing were turned back by the lane guard · the Mac (builder)
 - 19:13 · Iteration 546 (2026-12-09 19:12): The police yard's guard was stood with half his body in  · the Mac (builder)
 - 18:59 · Iteration 545 (2026-12-09 18:59): Claudia is woken by the Rounds alone (item 389, plan ste · the Mac (builder, the sweep covers it)
 - 18:49 · Iteration 544 (2026-12-09 18:49): flat out to 90% of the week, then held to the reset; the · the Mac (builder, the sweep covers it)
@@ -204,29 +205,29 @@ ROUNDS: 2 at 2026-12-09 20:07
 ## Cost today (list price)
 
 - Ada (fable, pc): $5.23
-- Bea (opus, mac): $107.91
+- Bea (opus, mac): $112.23
 - Bea (opus, pc): $122.36
 - Dot (sonnet, mac): $1.32
 - Sam (haiku, mac): $0.01
 - Vera (opus, mac): $16.27
-- In all: $253.09, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $257.41, of which Fable $5.23. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 64.0% used (last reading 2026-12-09 19:13); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 18.2% ($253.09); rate 0.061% a dollar, measured from 365 readings.
+- Weekly, all models: about 64.0% used (last reading 2026-12-09 20:08); today's share 11.2% (4.0 days to the reset, 10% kept back), spent 18.2% ($257.41); rate 0.061% a dollar, measured from 366 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 21.7% (4.0 days to the reset, 10% kept back), spent 3.0% ($5.23); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 19:13", "rate": 0.0609, "share": 11.17, "source": "measured from 365 readings", "spent": 18.22, "usd_today": 253.09, "week": 64.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 20:08", "rate": 0.061, "share": 11.17, "source": "measured from 366 readings", "spent": 18.22, "usd_today": 257.41, "week": 64.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:06)
+## Process (today since 00:00, measured to the newest commit, 20:07)
 
-- **Mac**: 75 min idle with an item it may take in the queue, of 1207 min watched (longest 13 min, from 18:45)
-- **Mac 2**: 136 min idle with an item it may take in the queue, of 1207 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1207 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1207 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1207 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1207 min watched
+- **Mac**: 75 min idle with an item it may take in the queue, of 1208 min watched (longest 13 min, from 18:45)
+- **Mac 2**: 136 min idle with an item it may take in the queue, of 1208 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1208 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1208 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1208 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1208 min watched
 
 Items unclaimed over 10 minutes after they were queued: 140 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -241,7 +242,7 @@ Items unclaimed over 10 minutes after they were queued: 140 today. Of them, the 
 - PC 339. Check Windows 186 (2026-12-09 00: 35): the MRMC, Megacorp's robot work (slot 1): queued 00:36, taken 01:01, 24 min unclaimed, **14 min of them next for a free slot**
 - PC 347. Check Windows 208 (2026-12-09 12: 56): The north-east country gets its (slot 1): queued 12:58, taken 13:12, 13 min unclaimed, **14 min of them next for a free slot**
 
-Sessions that ended without a landed entry (43 of 43 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (44 of 44 builder and architect sessions on the Mac):
 
 - Mac, 23:25-00:08, builder: Health by body part: pain, shock and being downed, not just a number to zero
 - Mac, 00:32-01:09, builder: Robots: a kind of person, driverless buses, trains and taxis, and android police
@@ -276,6 +277,7 @@ Sessions that ended without a landed entry (43 of 43 builder and architect sessi
 - Mac, 17:24-17:29, builder: The sweep: `blockscene` went red
 - Mac, 17:30-17:58, builder: Keep what was built in memory, up to a budget, instead of freeing it
 - Mac, 18:57-19:13, builder: The police yard's guard is put at the gate but about 10 m under the ground
+- Mac, 19:14-20:08, builder: Walkers cannot get up the kerb and twitch at its foot
 - Mac 2, 06:22-06:33, builder: The map, one section at a time: set it up (the Mac builds the tools; walaby, ...
 - Mac 2, 06:44-07:10, builder: The helicopter's readout shakes while it sits on the ground
 - Mac 2, 07:11-07:21, builder: Megacorp's line, employees only
