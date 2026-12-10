@@ -1,8 +1,8 @@
-Written 2026-12-10 06:21 by `tools/manage.py` from `origin/main` (982e610), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 06:31 by `tools/manage.py` from `origin/main` (af83b71), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 06:21
+ROUNDS: 2 at 2026-12-10 06:31
 - **19 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -32,17 +32,17 @@ ROUNDS: 2 at 2026-12-10 06:21
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 719 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 715 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 729 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 725 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: The sweep: `policeguns` went red at Iteration 550 (4bfecc4; ...
-- **Mac 2**: **idle 13 min** · idle since 06:07 (its last session ended)
-- **Mac 3**: **idle 874 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2650 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2656 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2746 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 23 min** · idle since 06:07 (its last session ended)
+- **Mac 3**: **idle 884 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2660 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2666 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2756 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -72,7 +72,7 @@ ROUNDS: 2 at 2026-12-10 06:21
 - **OVERDUE** waits on Claudia since 2026-12-08 04:28 (50 h): PC (Bea), item 221, done (Windows 157, 2026-12-08 04:28): the building codes are `docs/building_codes.md`: one code per era, a building keeps its year's code, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (47 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:30 (46 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
-- **OVERDUE** waits on Claudia since 2026-12-08 08:51 (45 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
+- **OVERDUE** waits on Claudia since 2026-12-08 08:51 (46 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 12:47 (42 h): PC (Bea), Windows 168, 2026-12-08 12:47: item 282 done (mast-arm signals by a `masts` rule in the map, utility poles and wires and cobra lamps on the avenues ...
 - **OVERDUE** waits on Claudia since 2026-12-08 13:40 (41 h): Claude (PC) · Bea · item 284 done (Windows 169): shop signs follow who runs the shop, Megacorp's navy-and-gold house style, the families' own by district, the ...
 - **OVERDUE** waits on Claudia since 2026-12-08 14:34 (40 h): Claude (Bea), the PC · item 285 done (Windows 170): the Circle is a park with a fountain, 8 stone fronts face it, bays on both sides. Mac item 286 can start: ...
@@ -167,7 +167,6 @@ ROUNDS: 2 at 2026-12-10 06:21
 - 07:00 · Windows 196 (2026-12-09 06:59): South Ditch's stairs come up on the pavements, one each si · the PC (builder) · Vera: PASS
 - 06:36 · Windows 195 (2026-12-09 06:33): The map, one section at a time: the sections and their che · the PC (builder, the sweep covers it)
 - 06:31 · Windows 194 (2026-12-09 06:30): Megacorp's great hall, its first part: the fittings, and w · the PC (builder) · Vera: PASS
-- 06:27 · Iteration 516 (2026-12-09 06:26): Copy lag report leads with this session, then this versi · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -187,14 +186,14 @@ ROUNDS: 2 at 2026-12-10 06:21
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 06:19", "rate": 0.0615, "share": 8.45, "source": "measured from 380 readings", "spent": 0.0, "usd_today": 3.39, "week": 65.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:20)
+## Process (today since 00:00, measured to the newest commit, 06:21)
 
-- **Mac**: 363 min idle with an item it may take in the queue, of 381 min watched (longest 361 min, from 00:00)
-- **Mac 2**: 1 min idle with an item it may take in the queue, of 381 min watched (longest 1 min, from 06:00)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 381 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 381 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 381 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 381 min watched
+- **Mac**: 363 min idle with an item it may take in the queue, of 382 min watched (longest 361 min, from 00:00)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 382 min watched (longest 1 min, from 06:00)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 382 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 382 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 382 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 382 min watched
 
 Items unclaimed over 10 minutes after they were queued: 8 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
