@@ -367,6 +367,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 06:38 · Bea (builder: opus, medium) on the Mac · done · $0.4191436 at list price · finished, took out its claim and item · 392. [bea] **The sweep: `metro_sound` went red** at Iteration 550 (4bfecc4; it last passed at 87244d0, so the  · its note: `metropolice` also failed in the 4bfecc4 sweep (METROPOLICE: FAIL (2)) and has no item yet.
 
+- 2026-12-10 06:39 · Bea (builder: opus, medium) on the Mac 2 · done · $1.2109385999999998 at list price · finished, took out its claim and item · 396. [bea] (alongside) (serves M1.5) **Plan step 5: messages have a clock** (`docs/org/plan.md`, section 5, st · its note: Claudia: give each open "Questions for walaby" a "taken YYYY-MM-DD" so its date shows; until then all seven say no date is written.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
