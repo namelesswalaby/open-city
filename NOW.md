@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
+- Mac · item 422: (play fix) Three lines of the lag report mislead (walaby's 0.564 report of 2026-12-10, four hours on ... · the files its item names · since 2026-12-10 16:54
 
 ## Queue for the Mac (Claudia), in order
 
