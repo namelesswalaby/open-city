@@ -64400,6 +64400,18 @@ One was stuck by design. `train_apart` passes now. `helland` is slow because it 
 - How many checks the sweep marked red at Iteration 554 only because the machine was loaded (37 at once, 5 h old):
   only these three were looked at.
 
+## Iteration 573 (2026-12-10 10:12): the pace line (item 410, plan step 16)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/manage.py` now writes a pace line for each limit (all models, and Fable) under "The plan's budget" in `STATUS.md`. It gives the share of the week spent, the share of the week gone, and the level the week will end at if the rest of it goes at the same pace. The week runs from its start to the reset. If the limit started over during the week (a free reset or a mid-week restart), the week counts from that point and from the level it had then. Two new Rounds lines, Claudia's: one when a limit's week is forecast to end at 100% or more, and one when a day has spent twice its share. `budget()` also returns where the week starts (`week0`) and the level it started at (`start_week`). A new sweep check, `manage_pace` (`OC_MANAGE_BREAK=pace`). The forecast uses the week's pace so far, not today's alone: today's figures from just after midnight would raise false alarms, and the twice-its-share line already covers a day that spends too fast.
+
+**What was verified.** Three self-test checks with made-up readings. 60% spent at 40% of the week forecasts 150% and gives one Rounds line. 30% spent at 40% forecasts 75% and gives no forecast line, while a day at 25% of a 12% share gives the twice-its-share line. A week restarted with 0.8 of its 5 days gone, going from 20% to 30%, ends at 82.5%, and before the week starts there is no figure. `python3 tools/check.py manage_pace manage_selftest`: both PASS. `--break=manage_pace` turns it red: both Rounds checks fail. The report printed from the real readings: all models 67.0% spent at 53.1% of the week gone, forecast 125%, and the Rounds line shows. Fable 7.0%, forecast 13%.
+
+**What was not verified.** The `write` path (STATUS.md, the page) was not run here, because the manager runs it. It uses the same lines as the printed report.
+
+**Backlog.** Unchanged, apart from this item. A finding for Claudia: the week is on course for about 125% of the limit at the pace so far.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

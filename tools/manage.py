@@ -780,7 +780,7 @@ def budget(now, rows, readings):
     reserve = float(BUDGET.get("reserve_pct", 10))
     guess = BUDGET.get("guess_pct_per_usd", {"all": 0.1, "fable": 0.25})
     rows = [r for r in rows if r[0] >= week0]
-    out = {"day": day0.strftime("%Y-%m-%d"), "reset": reset.strftime(NOW_FMT), "reserve": reserve}
+    out = {"day": day0.strftime("%Y-%m-%d"), "reset": reset.strftime(NOW_FMT), "reserve": reserve, "week0": week0.strftime(NOW_FMT)}
     for lim in ("all", "fable"):
         pick = (lambda r: True) if lim == "all" else (lambda r: r[3] == "fable")
 
@@ -813,7 +813,8 @@ def budget(now, rows, readings):
         share = max(0.0, (100 - reserve - start) / days)
         out[lim] = {"week": round(nowp, 2), "share": round(share, 2), "spent": round(max(0.0, nowp - start), 2),
                     "usd_today": round(spent(day0, now), 2), "rate": round(rate, 4), "source": source,
-                    "days": round(days, 2), "last_reading": rd[-1][0].strftime(NOW_FMT) if rd else ""}
+                    "days": round(days, 2), "last_reading": rd[-1][0].strftime(NOW_FMT) if rd else "",
+                    "start_week": round(est(week0), 2)}
     names = {}
     for r in rows:
         if r[0] > day0:
@@ -821,6 +822,42 @@ def budget(now, rows, readings):
             k = "%s (%s, %s)" % (n, r[3], r[1])
             names[k] = names.get(k, 0) + r[4]
     out["by_name"] = {k: round(v, 2) for k, v in sorted(names.items())}
+    return out
+
+
+def pace(now, b, lim="all"):
+    """Item 410 (plan step 16): the share of the week spent against the share of the week gone, and where the week
+    ends at its pace so far: {spent, gone, forecast} in percent, or None before the week has begun. The week runs from
+    budget()'s week0 (a free reset or a mid-week restart starts it over) to the reset; spent counts from its level then."""
+    x = b.get(lim) or {}
+    try:
+        w0, end = dt.datetime.strptime(b["week0"], NOW_FMT), dt.datetime.strptime(b["reset"], NOW_FMT)
+    except (KeyError, ValueError):
+        return None
+    span, gone = (end - w0).total_seconds(), (now - w0).total_seconds()
+    if span <= 0 or gone <= 0 or x.get("week") is None:
+        return None
+    start = float(x.get("start_week", 0.0))
+    used = max(0.0, float(x["week"]) - start)
+    return {"spent": round(float(x["week"]), 1), "gone": round(100.0 * gone / span, 1),
+            "forecast": round(start + used * span / gone, 1)}
+
+
+def pace_lines(now, b):
+    """[(line, False)] for the Rounds (item 410): a limit whose week is forecast to end at 100% or over at its pace so
+    far, and a day that has spent twice its share. OC_MANAGE_BREAK=pace turns them off (its selftest fails)."""
+    if not on("pace"):
+        return []
+    out = []
+    for lim, label in (("all", "all models"), ("fable", "Fable")):
+        p, x = pace(now, b, lim), b.get(lim) or {}
+        if p and p["forecast"] >= 100:
+            out.append(("- **The week is forecast over the budget** (%s: %.1f%% spent at %.1f%% of the week gone; at this pace "
+                        "it ends at %.0f%% by the reset, %s) · Claudia's · fallback: the daily gate holds each day at its share · "
+                        "at her next look" % (label, p["spent"], p["gone"], p["forecast"], b.get("reset", "?")), False))
+        if x.get("share", 0) > 0 and x.get("spent", 0) >= 2 * x["share"]:
+            out.append(("- **Today spent twice its share** (%s: %.1f%% of %.1f%%, %s) · Claudia's · fallback: the gate holds "
+                        "until 00:00 · at her next look" % (label, x["spent"], x["share"], b.get("day", "today")), False))
     return out
 
 
@@ -1672,6 +1709,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     rl = rounds_lines(now, now_text, idle, waits, sw, st.get("sweep_queued", {}), today_idle)
     rl += ended_lines(now, now_text, BUDGET, b["all"]["week"], lambda items: open_items(now_text, items))   # item 394
     rl += batch_lines(now)      # item 402: a batch past its end
+    rl += pace_lines(now, b)    # item 410: a week forecast over the budget, a day at twice its share
     rl += lane_red_lines(sw)    # item 401: more than five reds in a lane
     walaby += ["- Settled by no one in %d h (the Rounds): %s" % (ROUNDS_ESCALATE_H, l[2:200]) for l, w in rl if w]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
@@ -1710,6 +1748,10 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
         x = b[lim]
         L.append("- %s: about %.1f%% used (last reading %s); today's share %.1f%% (%.1f days to the reset, %.0f%% kept back), spent %.1f%% ($%.2f); rate %.3f%% a dollar, %s." % (
             label, x["week"], x["last_reading"] or "none", x["share"], x["days"], b["reserve"], x["spent"], x["usd_today"], x["rate"], x["source"]))
+    for lim, label in (("all", "all models"), ("fable", "Fable")):   # item 410 (plan step 16): the pace line
+        p = pace(now, b, lim)
+        if p:
+            L.append("- Pace, %s: %.1f%% of the week spent at %.1f%% of it gone; at this pace the week ends at %.0f%%." % (label, p["spent"], p["gone"], p["forecast"]))
     L.append("- Resets %s. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go." % b["reset"])
     L += ["", "<!-- budget %s -->" % json.dumps({k: b[k] for k in ("day", "reset", "reserve", "all", "fable")}, sort_keys=True), ""]
     IDLE_LONGEST.clear()
@@ -2776,6 +2818,26 @@ def selftest():
     check("three readings that move give a measured rate", b["all"]["source"].startswith("a guess") and budget(now, rows, rd3)["all"]["source"].startswith("measured"))
     yday = budget(dt.datetime(2026, 12, 7, 0, 30), rows, [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])
     check("an unspent share is carried: tomorrow's share grows when today's is not used", yday["all"]["share"] > 0 and budget(dt.datetime(2026, 12, 7, 0, 30), [], [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])["all"]["share"] > b["all"]["share"])
+
+    # item 410 (plan step 16): the pace line. A made-up week: 60% spent at 40% of it gone forecasts 150%, a line;
+    # 30% at 40% forecasts 75%, none; a day at twice its share gives its own line (OC_MANAGE_BREAK=pace fails these)
+    pb = {"week0": "2026-12-06 04:00", "reset": "2026-12-13 04:00", "day": "2026-12-08",
+          "all": {"week": 60.0, "start_week": 0.0, "spent": 5.0, "share": 12.0}, "fable": {"week": 10.0, "start_week": 0.0, "spent": 1.0, "share": 4.0}}
+    pnow = dt.datetime(2026, 12, 8, 23, 12)   # 2.8 days of 7: 40%
+    pp = pace(pnow, pb)
+    pl = pace_lines(pnow, pb)
+    check("pace: 60%% spent at 40%% of the week forecasts 150%% and gives one Rounds line (%s, %s)" % (pp, [l for l, w in pl]),
+          pp is not None and pp["gone"] == 40.0 and pp["forecast"] == 150.0 and len(pl) == 1 and "forecast over" in pl[0][0])
+    pb2 = json.loads(json.dumps(pb))
+    pb2["all"].update(week=30.0, spent=25.0)
+    pl2 = pace_lines(pnow, pb2)
+    check("pace: 30%% at 40%% forecasts 75%%, no forecast line; a day at twice its share gives its own (%s)" % [l for l, w in pl2],
+          pace(pnow, pb2)["forecast"] == 75.0 and len(pl2) == 1 and "twice its share" in pl2[0][0])
+    pb3 = json.loads(json.dumps(pb2))
+    pb3.update(week0="2026-12-08 04:00")
+    pb3["all"].update(start_week=20.0)
+    check("pace: a week started over mid-week counts from its level then (20%% to 30%% in 0.8 of 5 days ends at %s%%)" % (pace(pnow, pb3) or {}).get("forecast"),
+          pace(pnow, pb3)["forecast"] == 82.5 and pace(dt.datetime(2026, 12, 6, 3, 0), pb) is None)
 
     BUDGET["week_start"] = "2026-12-07 13:00"
     mid = budget(dt.datetime(2026, 12, 7, 21, 0), [], [(dt.datetime(2026, 12, 7, 11, 0), 99.0, 9.0), (dt.datetime(2026, 12, 7, 13, 30), 3.0, 2.0), (dt.datetime(2026, 12, 7, 20, 30), 23.0, 2.0)])

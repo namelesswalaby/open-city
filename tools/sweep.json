@@ -402,6 +402,7 @@
     {"name": "manage_standing", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120, "break_env": {"OC_MANAGE_BREAK": "standing"}},
     {"name": "manage_idle_rounds", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120, "break_env": {"OC_MANAGE_BREAK": "idle_rounds"}},
     {"name": "manage_reds", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120, "break_env": {"OC_MANAGE_BREAK": "reds"}},
+    {"name": "manage_pace", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120, "break_env": {"OC_MANAGE_BREAK": "pace"}},
     {"name": "queue_lint_reds", "cmd": ["python3", "tools/queue_lint.py", "--self-test"], "pass": "^QUEUE_LINT_SELFTEST: PASS", "secs": 30, "break_env": {"OC_QUEUE_LINT_BREAK": "reds_first"}},
     {"name": "pool_selftest", "cmd": ["python3", "tools/pool.py", "selftest"], "pass": "^POOL: PASS", "secs": 60, "break_env": {"OC_POOL_BREAK": "own-first"}},
     {"name": "localmodel_selftest", "cmd": ["python3", "tools/localmodel/score.py", "selftest"], "pass": "^LOCALMODEL: PASS", "secs": 60, "break_env": {"OC_LOCALMODEL_BREAK": "apply"}},
