@@ -56,7 +56,7 @@ Queued now: plan steps 1 and 2 (Mac 2), 380 and 381 (Mac), 347 steps 1 and 2 (PC
 [queued as 404] 2a. Sounds: `rain_sound`, `sound_files`, `sound_rates`, `sounds` (205 files, 207 named, 35 faults). (red)
 [queued as 405] 2b. Documents and mods: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`, which needs PowerShell: retire it on the Mac or mark it the PC's. (red)
 [queued as 407] 2c. The town's hours: `hours_keeper`, `hours_people`, `hours_police`. (red) (parallel)
-2d. People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (red)
+[queued as 409] 2d. People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (red)
 2e. The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (red)
 2f. Building and cost: `bodies` (250 blocks never built), `ahead` (18 of 116), `boards`, `twocopy`. (red)
 [queued as 408] 2g. Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (red) (parallel)

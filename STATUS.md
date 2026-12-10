@@ -1,8 +1,8 @@
-Written 2026-12-10 09:44 by `tools/manage.py` from `origin/main` (2b22c6b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 09:51 by `tools/manage.py` from `origin/main` (0b924ec), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 09:44
+ROUNDS: 2 at 2026-12-10 09:51
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, boards, bodies ...) · since Iteration 554 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -38,12 +38,12 @@ ROUNDS: 2 at 2026-12-10 09:44
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 922 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 918 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 929 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 925 minutes: its watcher may be down)**
 
-## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 3 lines left for slot 1, 0 for slot 2; standing slots: the Mac 2, the PC 0)
+## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 6 lines left for slot 1, 3 for slot 2; standing slots: the Mac 2, the PC 0)
 
-- **Mac**: idle 9 min · idle since 09:34 (its last session ended)
+- **Mac**: **idle 16 min** · idle since 09:34 (its last session ended)
 - **Mac 2**: busy · in hand: (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` ...
 
 **Next for the Mac:** [bea] (alongside) (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` (re
@@ -73,7 +73,7 @@ ROUNDS: 2 at 2026-12-10 09:44
 ## Needs attention
 
 - The sweep: `weathers_bolt` went red at Iteration 554 (7035e58), failing twice; it last passed at 953e65c, so the cause is in 953e65c..7035e58. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed)
-- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 6 h, `arrive` 6 h, `boards` 6 h, `bodies` 6 h, `churn` 6 h, `clearincoming` 6 h, `contributing` 6 h, `crowd_cap` 6 h, `heavy` 6 h, `helland` 6 h, `hours_keeper` 6 h, `hours_people` 6 h, `hours_police` 6 h, `jshape` 6 h, `junctionsolid` 6 h, `kerbs` 6 h, `landsolid` 6 h, `lanes` 6 h, `lines` 6 h, `meets` 6 h, `metropolice` 6 h, `mod` 6 h, `mod_docs` 6 h, `playinfo_guest` 6 h, `quarry_station` 6 h, `rain_sound` 6 h, `slopes` 6 h, `sound_files` 6 h, `sound_rates` 6 h, `sounds` 6 h, `squarejoins` 6 h, `station_lanes` 6 h, `train_apart` 6 h, `troll` 6 h, `twocopy` 6 h, `ways_region` 6 h, `weathers_bolt` 52 min
+- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 6 h, `arrive` 6 h, `boards` 6 h, `bodies` 6 h, `churn` 6 h, `clearincoming` 6 h, `contributing` 6 h, `crowd_cap` 6 h, `heavy` 6 h, `helland` 6 h, `hours_keeper` 6 h, `hours_people` 6 h, `hours_police` 6 h, `jshape` 6 h, `junctionsolid` 6 h, `kerbs` 6 h, `landsolid` 6 h, `lanes` 6 h, `lines` 6 h, `meets` 6 h, `metropolice` 6 h, `mod` 6 h, `mod_docs` 6 h, `playinfo_guest` 6 h, `quarry_station` 6 h, `rain_sound` 6 h, `slopes` 6 h, `sound_files` 6 h, `sound_rates` 6 h, `sounds` 6 h, `squarejoins` 6 h, `station_lanes` 6 h, `train_apart` 6 h, `troll` 6 h, `twocopy` 6 h, `ways_region` 6 h, `weathers_bolt` 59 min
 
 ## In hand
 
@@ -173,10 +173,10 @@ ROUNDS: 2 at 2026-12-10 09:44
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 09:34", "rate": 0.0622, "share": 8.45, "source": "measured from 405 readings", "spent": 2.0, "usd_today": 39.32, "week": 67.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:34)
+## Process (today since 00:00, measured to the newest commit, 09:44)
 
-- **Mac**: 380 min idle with an item it may take in the queue, of 575 min watched (longest 361 min, from 00:00); 388 min idle in all
-- **Mac 2**: 11 min idle with an item it may take in the queue, of 575 min watched (longest 1 min, from 06:00); 452 min idle in all
+- **Mac**: 380 min idle with an item it may take in the queue, of 585 min watched (longest 361 min, from 00:00); 398 min idle in all
+- **Mac 2**: 11 min idle with an item it may take in the queue, of 585 min watched (longest 1 min, from 06:00); 452 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 24 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 

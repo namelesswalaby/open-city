@@ -67,6 +67,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 408. [bea] (alongside) (red) **Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck?** (the milestone's ranked line 2g, queued by the manager, `tools/manage.py`, at 09:06: Mac 2 idle 10 min with nothing queued for it)
+409. [bea] (red) **People and traffic**: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (the milestone's ranked line 2d, queued by the manager, `tools/manage.py`, at 09:51: Mac idle 16 min with nothing queued for it)
 
 
 
@@ -434,6 +435,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 09:25 · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 403. [vera] **Check Iteration 569 (2026-12-10 09: 05): `weathers_bolt` · VERDICT: PASS  Report for item 403, Vera's check of Iteration 569 (0beb672, `weathers_bolt` green again). I ran it in the studio checkout on 2026-12-10 between about 09:16 and 09:25.  - **Sweep:** `python3 tools/sweep.py show 0beb672` printed `SWEEP: no saved result`. The sweep has not run this build yet, so I ran the entry's tests myself. - **load** (`tools/check.py load weathers_bolt`): `LOAD: PASS (389 lines match ^DUMP, exit 0)`, 16 s. No ERROR lines. - **weathers_bolt** (same run): `WEATHERS: PASS (8 verdicts)`, 109 s. In the guest's B4 verdict, "never aimed at (0 near it)", its health stayed 100 of 100. The three strikes aimed at the host fell at (-2.6, 5.5), (0.4, 6.2) and (0.0, 6.1), about 7 to 10 m from the guest at (7.5, 4.3). That is well outside the new 2 m ring, as the entry says. - **Breaking it once** (`tools/check.py weathers_bolt --break=weathers_bolt`, which runs `--weathers-break=clock,roof`): `WEATHERS: FAIL (8 verdicts, 2 failed)` and `CHECKS: FAIL`.   - B1 failed on the clock fault: "0 the same on both … 1.001 s".   - The guest's B4 verdict failed on the roof fault: "(6 near it)". Every strike aimed at the guest fell between (6.7, 3.6) and (7.9, 4.5), so within about 1 m of its feet and inside the 2 m ring. The narrowed ring still catches a strike aimed at the guest.   - The DEVLOG says 3 verdicts failed, not 2. The difference is the host's B4 verdict: this time the first aimed strike went to the host, so that verdict passed. That matches the DEVLOG's ex
 
 - 2026-12-10 09:34 · Bea (builder: opus, medium) on the Mac · done · $2.7000066 at list price · finished, took out its claim and item · 405. [bea] (red) **Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`**  · its note: For Claudia: `clearincoming` is now off on the Mac, but the PC's own sweep doesn't run it either, so nothing runs it on a schedule; add it to `tools/sweep_pc.json` when the PC is back.
+
+- 2026-12-10 09:51 · Mo, the manager (`tools/manage.py`) · queued item 409 for Mac (idle 16 min, nothing queued for it) from the milestone's ranked line 2d (item 402) · 409. (red) People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, ...
 
 ## Back to Claude
 
