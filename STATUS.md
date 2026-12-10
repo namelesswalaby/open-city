@@ -1,8 +1,8 @@
-Written 2026-12-10 08:31 by `tools/manage.py` from `origin/main` (daa01c9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 08:32 by `tools/manage.py` from `origin/main` (a72a1b5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 08:31
+ROUNDS: 3 at 2026-12-10 08:32
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, boards, bodies ...) · since Iteration 553 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -34,20 +34,20 @@ ROUNDS: 3 at 2026-12-10 08:31
 ## Who is doing what
 
 - **Mac** · Bea · (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 2026-12-10 07:59: "you seem ... · since 07:59
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · (red) The town's hours: `hours_keeper`, `hours_people`, `hours_police`. (the milestone's ranked ... · since 08:31
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 849 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 845 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 850 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 846 minutes: its watcher may be down)**
 
-## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 5 lines left for slot 1, 2 for slot 2; standing slots: the Mac 2, the PC 0)
+## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 4 lines left for slot 1, 1 for slot 2; standing slots: the Mac 2, the PC 0)
 
 - **Mac**: busy · in hand: (play fix) Metro stations: stairs at the fare gates go ...
-- **Mac 2**: **idle 11 min** · idle since 08:19 (its last session ended)
+- **Mac 2**: busy · in hand: (red) The town's hours: `hours_keeper`, `hours_people`, ...
 
-**Next for the Mac:** [bea] (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 20 · [bea] (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, ` · [bea] (red) Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`;
+**Next for the Mac:** [bea] (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 20 · [bea] (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, ` · [bea] (red) Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; · [bea] (alongside) (red) The town's hours: `hours_keeper`, `hours_people`, `hours
 
 **Next for the PC:** its queue is empty
 
@@ -68,20 +68,21 @@ ROUNDS: 3 at 2026-12-10 08:31
 - **OVERDUE** waits on Claudia since 2026-12-09 15:28 (17 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - **OVERDUE** waits on Claudia since 2026-12-09 16:32 (16 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - **OVERDUE** waits on Claudia since 2026-12-09 17:22 (15 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
 
 - The sweep: `bus` went red at Iteration 553 (953e65c), failing twice; it last passed at 4bfecc4, so the cause is in 4bfecc4..953e65c. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (the bus touched pedestrian36 (RigidBody3D) at 145.9 s, at 2.8 m/s)
 - The sweep: `train_apart` went red at Iteration 553 (953e65c), failing twice; it last passed at 4bfecc4, so the cause is in 4bfecc4..953e65c. over its 420 s
-- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 4 h, `arrive` 4 h, `boards` 4 h, `bodies` 4 h, `bus` 4 h, `churn` 4 h, `clearincoming` 4 h, `contributing` 4 h, `crowd_cap` 4 h, `heavy` 4 h, `helland` 4 h, `hours_keeper` 4 h, `hours_people` 4 h, `hours_police` 4 h, `jshape` 4 h, `junctionsolid` 4 h, `kerbs` 4 h, `landsolid` 4 h, `lanes` 4 h, `lines` 4 h, `meets` 4 h, `metropolice` 4 h, `mod` 4 h, `mod_docs` 4 h, `playinfo_guest` 4 h, `quarry_station` 4 h, `rain_sound` 4 h, `slopes` 4 h, `sound_files` 4 h, `sound_rates` 4 h, `sounds` 4 h, `squarejoins` 4 h, `station_lanes` 4 h, `train_apart` 4 h, `troll` 4 h, `twocopy` 4 h, `ways_region` 4 h
+- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 5 h, `arrive` 5 h, `boards` 5 h, `bodies` 5 h, `bus` 5 h, `churn` 5 h, `clearincoming` 5 h, `contributing` 5 h, `crowd_cap` 5 h, `heavy` 5 h, `helland` 5 h, `hours_keeper` 5 h, `hours_people` 5 h, `hours_police` 5 h, `jshape` 5 h, `junctionsolid` 5 h, `kerbs` 5 h, `landsolid` 5 h, `lanes` 5 h, `lines` 5 h, `meets` 5 h, `metropolice` 5 h, `mod` 5 h, `mod_docs` 5 h, `playinfo_guest` 5 h, `quarry_station` 5 h, `rain_sound` 5 h, `slopes` 5 h, `sound_files` 5 h, `sound_rates` 5 h, `sounds` 5 h, `squarejoins` 5 h, `station_lanes` 5 h, `train_apart` 5 h, `troll` 5 h, `twocopy` 5 h, `ways_region` 5 h
 
 ## In hand
 
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move de · since 07:41
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41
 - Mac · item 403: (play fix) Metro stations: stairs at the fare gates go nowhe · since 07:59
+- Mac 2 · item 407: (red) The town's hours: `hours_keeper`, `hours_people`, `hou · since 08:31
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -171,10 +172,10 @@ ROUNDS: 3 at 2026-12-10 08:31
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 08:19", "rate": 0.062, "share": 8.45, "source": "measured from 397 readings", "spent": 1.0, "usd_today": 24.33, "week": 66.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:30)
+## Process (today since 00:00, measured to the newest commit, 08:31)
 
-- **Mac**: 374 min idle with an item it may take in the queue, of 511 min watched (longest 361 min, from 00:00); 382 min idle in all
-- **Mac 2**: 9 min idle with an item it may take in the queue, of 511 min watched (longest 1 min, from 06:00); 439 min idle in all
+- **Mac**: 374 min idle with an item it may take in the queue, of 512 min watched (longest 361 min, from 00:00); 382 min idle in all
+- **Mac 2**: 9 min idle with an item it may take in the queue, of 512 min watched (longest 1 min, from 06:00); 440 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 21 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
