@@ -398,7 +398,10 @@ func grab_move(target: Vector3) -> void:
 		var by := _body_of(holder)
 		if not Net.finite(target) or by == null:
 			return                            # (a NaN target is a NaN speed, and a NaN body in the physics)
-		grab_target = by.global_position + (target - by.global_position).limit_length(GRAB_REACH)
+		var off := target - by.global_position
+		if not is_finite(off.length()):
+			return                            # (a huge one, 1e30: its length overflows, and limit_length then put the target on the holder's own body, item 409)
+		grab_target = by.global_position + off.limit_length(GRAB_REACH)
 
 
 @rpc("any_peer", "call_local", "reliable")

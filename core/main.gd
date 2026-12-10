@@ -4375,7 +4375,7 @@ func _checks() -> void:
 	_check("undo removed the barrel the bot spawned", find_entity("base:barrel", ground(Vector3(26, 0.5, 30)), 3.0) == null and int(c.get("entity_removed", 0)) >= 2)
 	_check("weapons loaded from data", combat.order.size() >= 4 and combat.weapons.has("base:pistol"))
 	_check("the heavy weapons are on keys 7 and 8: a power fist that throws, a launcher whose shell bursts",
-		combat.order.find("base:power_fist") == 5 and combat.order.find("base:grenade_launcher") == 6 and combat.weapons["base:power_fist"].has("throw") and combat.weapons["base:grenade_launcher"].get("blast") is Dictionary)
+		combat.order.filter(func(id): return str(id).begins_with("base:")).find("base:power_fist") == 5 and combat.order.filter(func(id): return str(id).begins_with("base:")).find("base:grenade_launcher") == 6 and combat.weapons["base:power_fist"].has("throw") and combat.weapons["base:grenade_launcher"].get("blast") is Dictionary)
 	# (The guest fires the launcher into the sky during its run: core/test_bot.gd. The burst is the host's.)
 	_check("a guest's launcher shell bursts on the host when its fuse runs out, hurting nobody (%d bursts of a shell, %d things hurt, %.0f m up)" % [_shell_bursts.size(), int(_shell_bursts[0]["hurt"]) if not _shell_bursts.is_empty() else -1, _shell_bursts[0]["at"].y if not _shell_bursts.is_empty() else -1.0],
 		_shell_bursts.size() == 1 and int(_shell_bursts[0]["hurt"]) == 0 and _shell_bursts[0]["at"].y > 20.0 and combat.shells.is_empty())

@@ -1960,7 +1960,7 @@ func _provoked(by: int, info: Dictionary) -> void:
 		_haven = null
 
 
-func _calm() -> void:
+func _calm(stop := true) -> void:
 	angry = 0.0
 	rogue = false
 	foe = 0
@@ -1972,7 +1972,8 @@ func _calm() -> void:
 	drawn = ""
 	relentless = false
 	_stuck = 0.0
-	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)      # (to a stop at once, so the slowdown is not taken for a blow)
+	if stop:        # (setting the speed also drops a blow's impulse not yet taken by the physics: _go_down asks not to, item 409)
+		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)      # (to a stop at once, so the slowdown is not taken for a blow)
 
 
 ## Walking into people (item 214; walaby and a playtester, 2026-12-07: "you're knocking everybody
@@ -2452,7 +2453,7 @@ func _go_down(by: int) -> void:
 	BodyHealth.go_down(body)
 	downed = true
 	downs += 1
-	_calm()
+	_calm(false)                         # (not stopped dead: the blow that floors them throws them all the same, item 409)
 	scared = 0.0
 	if breaking != "":
 		end_break()
@@ -2470,7 +2471,10 @@ func _go_down(by: int) -> void:
 func _downed_step(delta: float) -> void:
 	knocked = maxf(knocked, 0.5)
 	var d := BodyHealth.part("downed")
-	if float(body["down_for"]) < float(d.get("crawl_secs", 5.0)) and holder == 0 and not legless:
+	# (not while still flying or sliding from what floored them: the crawl set the speed outright and
+	# stopped a thrown body dead in the air, item 409)
+	var still := Vector2(linear_velocity.x, linear_velocity.z).length() < maxf(1.5, float(d.get("crawl", 0.35)) * 3.0) and absf(linear_velocity.y) < 1.5
+	if float(body["down_for"]) < float(d.get("crawl_secs", 5.0)) and holder == 0 and not legless and still:
 		var way := global_position - _crawl_from
 		way.y = 0.0
 		if way.length() > 0.01:

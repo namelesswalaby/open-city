@@ -736,7 +736,7 @@ func _make(cell_size: float) -> void:
 			for m: Dictionary in made["markers"]["hall"]:
 				var at: Transform3D = xf * m["at"]
 				var hall := {"line": name, "station": made["name"], "xf": at, "inv": at.affine_inverse(), "size": m["size"], "stair": made["stand"].get("stair", made.get("stair", {})),
-					"ramp": float(made["stand"].get("ramp", made.get("ramp", 0.0))), "gap": float(made["stand"].get("gap", made.get("gap", 0.0)))}
+					"ramp": float(made["stand"].get("ramp", made.get("ramp", 0.0))), "gap": float(made["stand"].get("gap", made.get("gap", 0.0))), "ticket": made.get("ticket", {})}
 				hall["stairs"] = stairs_of(hall["stair"], bool(made.get("twin", false)))
 				halls.append(hall)
 				# the line's box is not built where the hall stands: the stretch of it the hall's length covers
@@ -834,6 +834,9 @@ func _read_scene(made: Dictionary, path: String) -> void:
 		made["twin"] = bool(top.get_meta("twin", false))      # item 235: the same stair turned half round, from the other platform
 		made["ramp"] = float(top.get_meta("ramp", 0.0))
 		made["gap"] = float(top.get_meta("gap", 0.0))
+		var tk = top.get_meta("ticket", {})
+		if tk is Dictionary and not tk.is_empty():
+			made["ticket"] = tk                # item 352's ticket hall, in the right stair's space (core/trains.gd stair_way, item 409)
 	top.free()
 
 

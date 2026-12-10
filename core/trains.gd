@@ -1733,8 +1733,12 @@ func stair_way(from: Vector3, to: Vector3) -> Variant:
 			var inv: Transform3D = flip * (h["inv"] as Transform3D)
 			var a := inv * from
 			var b := inv * to
+			var tk: Dictionary = h.get("ticket", {})
 			var la := _level_in(h, sr, a)
 			var lb := _level_in(h, sr, b)
+			if not tk.is_empty():          # item 409: with a ticket hall (item 352) the stair's foot opens into it, not onto the platform
+				la = "ticket" if la == "below" and _in_ticket(tk, a) else la
+				lb = "ticket" if lb == "below" and _in_ticket(tk, b) else lb
 			if la == lb or (la == "out" and lb == "out"):
 				continue
 			var xf: Transform3D = (h["xf"] as Transform3D) * flip
@@ -1746,11 +1750,14 @@ func stair_way(from: Vector3, to: Vector3) -> Variant:
 			var slope := float(sr["slope"])
 			var foot := Vector3(mx, y0, z0)
 			var head := Vector3(mx, top, z1)
-			var cost := 0.0 if la == "stair" else (a.distance_to(foot) + b.distance_to(head) if la == "below" else a.distance_to(head) + b.distance_to(foot))
+			var low := la == "below" or la == "ticket"
+			var cost := 0.0 if la == "stair" else (a.distance_to(foot) + b.distance_to(head) if low else a.distance_to(head) + b.distance_to(foot))
 			if cost >= best_cost:
 				continue
 			best_cost = cost
-			if la == "below":                     # up: onto the stair's foot first
+			if not tk.is_empty() and la != "out" and not (la == "stair" and lb == "out"):
+				best = xf * _ticket_way(tk, sr, a, la, lb)
+			elif la == "below":                     # up: onto the stair's foot first
 				if absf(a.x - mx) > 0.6 or a.z < z0 - 2.5 or a.z > z0:
 					best = xf * Vector3(mx, y0, z0 - 1.5)
 				else:
@@ -1764,6 +1771,34 @@ func stair_way(from: Vector3, to: Vector3) -> Variant:
 		if best != null:
 			return best
 	return null
+
+
+## Item 409: inside the ticket hall's box (item 352's `ticket` metadata, the right stair's space), at its floor.
+func _in_ticket(tk: Dictionary, q: Vector3) -> bool:
+	return q.x >= float(tk["x0"]) - 0.15 and q.x <= float(tk["x1"]) and q.z >= float(tk["z0"]) and q.z <= float(tk["z1"]) and q.y < 4.5
+
+
+## Item 409 (`metropolice` red since Windows 200 put the ticket halls between the stair and the platform): the
+## next point, in the stair's space, by the way tools/station.gd walks: the stair's foot, its door into the
+## ticket hall, across it, the middle fare gate lined up square, the platform. `la` is where `a` is ("stair",
+## "ticket" or "below", the platform side), `lb` where the one sought is.
+func _ticket_way(tk: Dictionary, sr: Dictionary, a: Vector3, la: String, lb: String) -> Vector3:
+	var y0 := float(sr["y0"])
+	var mx := (float(sr["x0"]) + float(sr["x1"])) * 0.5
+	var dz := (float(tk["door"][0]) + float(tk["door"][1])) * 0.5
+	var gz := (float(tk["gates"][0]) + float(tk["gates"][1])) * 0.5
+	var tx := float(tk["x0"]) + 2.0           # just inside the door
+	var hx := float(tk["x0"]) + 4.0           # out in the hall, square on to the gates
+	var stair_at := Vector3(mx, y0 + (dz - float(sr["z0"])) * float(sr["slope"]), dz)
+	match la:
+		"stair":                                 # down: to the foot by the door, then through it
+			return stair_at if a.z > dz + 0.5 else Vector3(tx, y0, dz)
+		"ticket":
+			if lb == "below":                    # to the gates, lined up with the middle one, then through
+				return Vector3(float(tk["x0"]) - 5.5, y0, gz) if absf(a.z - gz) < 0.45 and a.x <= hx + 0.5 else Vector3(hx, y0, gz)
+			return stair_at if a.x < tx + 0.3 and absf(a.z - dz) < 0.5 else Vector3(tx, y0, dz)
+		_:                                       # the platform side: lined up with the middle gate, then through into the hall
+			return Vector3(hx, y0, gz) if absf(a.z - gz) < 0.45 and a.x >= float(tk["x0"]) - 3.0 else Vector3(float(tk["x0"]) - 2.5, y0, gz)
 
 
 ## Item 225: the next point for someone at `from`, outside the train, on the way to `to` in car

@@ -115,6 +115,23 @@ func _runner(c: Dictionary, place: float, lead: float, most: float) -> Array:
 	return []
 
 
+## Item 409: whether, for a train on either leg either way met as _side meets it at `place`, the land
+## where the sedan is put and half way in from there is within 1 m of the rails' height, on the open.
+func _level_beside(c: Dictionary, place: float) -> bool:
+	for leg: String in ["out", "back"]:
+		for dir: float in [1.0, -1.0]:
+			var x := place - dir * (60.0 + float(c["h"])) + dir * 22.0 * (SETTLE + 0.9)
+			if trains.lines.lie_at(NAME, x) == "under":
+				return false
+			var rail: Vector3 = trains.track_point(NAME, leg, x)
+			var out := _right_of(leg, x) * (1.0 if leg == "out" else -1.0)
+			for k: float in [3.5, 7.0]:
+				var q := rail + out * k
+				if absf(main.ground(Vector3(q.x, 0.0, q.z)).y - rail.y) > 1.0:
+					return false
+	return true
+
+
 func _right_of(leg: String, x: float) -> Vector3:
 	var a: Vector3 = trains.track_point(NAME, leg, x)
 	var b: Vector3 = trains.track_point(NAME, leg, x + 1.0)
@@ -203,8 +220,22 @@ func _sedan(c: Dictionary) -> void:
 		car.queue_free()
 
 
+const SETTLE := 1.1                # s the side's sedan stands before it is sent at the train (item 409)
 func _side(c: Dictionary) -> void:
-	var r := await _runner(c, 800.0, 60.0, 150.0)
+	# Item 409: the place, the first of these where the land 3.5 and 7 m out from the rails, on the side the sedan
+	# is put (either leg, the train either way), lies level with them: at 800 the line came to run in a cutting,
+	# 3.4 m under the land, and the sedan stood on its lip and never reached the train (red at every sweep
+	# since 2026-12-08 but three).
+	var place := -1.0
+	for p: float in [800.0, 700.0, 900.0, 600.0, 1000.0, 500.0, 1200.0, 400.0]:
+		if _level_beside(c, p):
+			place = p
+			break
+	if place < 0.0:
+		_verdict("side", false, "no place on the open where the land beside the rails is level with them")
+		return
+	print("MEETS side: at %.0f m along" % place)
+	var r := await _runner(c, place, 60.0, 150.0)
 	if r.is_empty():
 		_verdict("side", false, "no train ran at speed on the open in 120 s")
 		return
@@ -212,8 +243,8 @@ func _side(c: Dictionary) -> void:
 	var at: Dictionary = r[1]
 	var dir: float = r[3]
 	var v := absf(float(at["v"]))
-	# Where the middle car will be in 0.9 s; the sedan 7 m out from the track on the side away from the other track.
-	var meet_x := float(at["x"]) + dir * v * 0.9
+	# Where the middle car will be in 2.0 s (SETTLE + 0.9); the sedan 7 m out from the track on the side away from the other track.
+	var meet_x := float(at["x"]) + dir * v * (SETTLE + 0.9)
 	var out := _right_of(at["leg"], meet_x) * (1.0 if at["leg"] == "out" else -1.0)
 	var spot: Vector3 = trains.track_point(NAME, at["leg"], meet_x) + out * 7.0
 	spot = main.ground(Vector3(spot.x, 0.3, spot.z))          # (y: this far over the ground)
@@ -224,7 +255,10 @@ func _side(c: Dictionary) -> void:
 	if car == null:
 		_verdict("side", false, "no sedan could be made")
 		return
-	await get_tree().physics_frame
+	# (item 409: a car just put down is not hurt for its first 60 steps, core/vehicle.gd SETTLE_STEPS, and the
+	# train came 0.3 to 0.9 s after it was made: the side's few passes were luck. It stands SETTLE s first.)
+	for _i in int(SETTLE * 60.0):
+		await get_tree().physics_frame
 	var health0 := float(car.get("health"))
 	var key := "%s/%d" % [NAME, n]
 	var worst := 0.0
@@ -249,6 +283,8 @@ func _side(c: Dictionary) -> void:
 	var harm := health0 - float(car.get("health")) if is_instance_valid(car) else 0.0
 	var late_after: Array = trains._late_of(NAME, n)
 	var not_late: bool = absf(float(late_after[0]) - float(late_before[0])) < 0.01 and float(late_after[1]) < 0.0
+	var rail: Vector3 = trains.track_point(NAME, at["leg"], meet_x)
+	print("MEETS side: the sedan put at %s, the rail beside it at %s; it ended at %s" % [str(spot.snapped(Vector3.ONE * 0.1)), str(rail.snapped(Vector3.ONE * 0.1)), str(car.global_position.snapped(Vector3.ONE * 0.1)) if is_instance_valid(car) else "gone"])
 	_verdict("side", harm > 0.0 and looks > 60 and worst < 0.001 and not held and not_late, "train %d at %.1f m/s, a sedan sent at 14 m/s into its side: harm %.0f (touched %s); the train's cars, %d looks, at worst %.5f m from where the clock puts them (0.001); held %s, late %.2f s before and %.2f s after" % [
 		n, v, harm, touched, looks, worst, held, late_before[0], late_after[0]])
 	if is_instance_valid(car):

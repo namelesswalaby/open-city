@@ -54,9 +54,10 @@ func run(m: Node) -> void:
 	var home := me.global_position
 	var fist: Dictionary = combat.weapons.get(FIST, {})
 	var gun: Dictionary = combat.weapons.get(LAUNCHER, {})
+	var base: Array = combat.order.filter(func(id): return str(id).begins_with("base:"))   # (a mod's weapon, the example's rivet gun on slot 3, moves the keys after it: item 409)
 	_say(str(fist.get("kind", "")) == "melee" and fist.has("throw") and str(gun.get("kind", "")) == "launcher" and gun.get("blast") is Dictionary
-		and combat.order.find(FIST) == 5 and combat.order.find(LAUNCHER) == 6,
-		"both load from their files: the fist on key %d, the launcher on key %d" % [combat.order.find(FIST) + 2, combat.order.find(LAUNCHER) + 2])
+		and base.find(FIST) == 5 and base.find(LAUNCHER) == 6,
+		"both load from their files: the fist on key %d, the launcher on key %d of the base game's (%d with the mods loaded)" % [base.find(FIST) + 2, base.find(LAUNCHER) + 2, combat.order.find(FIST) + 2])
 	var top := float(fist.get("throw", 0.0))
 
 	# --- the power fist: things of very different weight leave at much the same speed ---

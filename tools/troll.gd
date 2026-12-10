@@ -345,7 +345,7 @@ func _spawned_by(peer: int) -> Array:
 
 
 func _on_ground(at: Vector3) -> Vector3:
-	return main.ground(Vector3(at.x, at.y + 30.0, at.z))
+	return main.ground(Vector3(at.x, 0.0, at.z))      # (city.ground's y is a lift over the land: with at.y + 30 every car fell 31 m, wrecked since Iteration 350's crash measure, and one burned out and blew up the rest in T5: item 409)
 
 
 func _put(id: String, at: Vector3, by: int) -> Node3D:
