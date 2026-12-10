@@ -441,3 +441,75 @@ The rest, in order; Claudia writes each out when the one before lands:
 - **Conversation trees, quests, people who give jobs**: the playhouse direction.
 - **Police who arrest people**: the police's own design; this one only gives them somebody to come to.
 - **How any pose looks**: the PC's.
+
+## 13. Addendum: residents with a flavour of their own (walaby, 2026-12-10 15:49)
+
+*Written in by Claudia, on the Mac. walaby's own text, headed as resident flavour in the manner of the colony sim
+(the one items 318 and 319 learned from: ideas only, nothing of theirs). To be queued after Jobs 1, 2, 3 and 13 of
+section 11. Not built.*
+
+His words:
+
+> **Goal:** Give residents distinct personalities, inspectable mood tags, and persistent NPC-to-NPC grudges without
+> breaking Rule P6 (no off-screen ticking) or Rule P9 (bounded by the 300-person `cast`). Queue after `people.md`
+> Jobs 1, 2, 3, and 13.
+>
+> 1. **Deterministic Traits (`mods/base/people/traits.json`):**
+>    - `People.traits(who) -> Array[String]` returns 1-2 traits hashed from `who`, respecting mutually exclusive
+>      pairs (`brave`/`skittish`, `hothead`/`mild`, `nosy`/`keeps_to_self`, `loyal`, `gossip`).
+>    - Pure function: identical on all machines, zero save/network cost.
+>    - Exposed to `reactions.json`, `barks.json`, `talk.json` via existing `trait` condition, and shown on the
+>      inspect card.
+> 2. **Event-Driven Thoughts (`mods/base/people/thoughts.json`):**
+>    - Stored in the `cast` record as `thoughts` (max 4 per resident: `{id, delta, until_hour}`).
+>    - Written only on events (`shot_heard`, `bumped`, `insulted`, `kind_word`, `friend_hurt`, `body_found`).
+>    - Lazy-pruned on read (never ticked). Summed mood (-50..+50) applies a bounded offset to effective
+>      `nerve`/`temper` during reaction lookup and displays on the inspect card.
+> 3. **NPC-to-NPC `regard` (in the `cast`):**
+>    - `regard` accepts `who:<id>` keys alongside player lasting IDs, capped at 8 entries per cast member.
+>    - Updated by Job 2 (`by_who`) harm/help events.
+>    - Two spawned residents within 8 m with `regard <= -0.5` trigger `knew_again` (bark, back_off, or fight by
+>      temper/nerve).
+
+### What it meets in what is built (Claudia; for whoever writes its jobs)
+
+Nothing here changes his design; these are the joins a builder would otherwise find the hard way.
+
+- **A mood with thoughts is already in the game** (item 318: `core/mood.gd`, `mods/base/people/moods.json`): a
+  person's mood is the sum of the thoughts they are having (`heard_shot`, `saw_fight`, `saw_harm`, `knocked_down`,
+  `shoved`, `hurt`, `friend_hurt`, rain, the small hours), each with a value, the seconds it lasts and a stack, weighed
+  by nerve and temper, and at the low end a bad day (sulk, cry, fight, smash). It is worked out only while a player is
+  within 60 m and is forgotten when the body goes. The addendum's part 2 is the half that is missing: a few thoughts
+  that outlast the body, kept in the cast by the hour and read when the person is put out again. So it should be one
+  system, not two: the kept thoughts are the same thoughts, by the same names, with a mark in `moods.json` for which
+  are kept and for how many hours, rather than a second file with a second scale. (The built mood runs past -50; the
+  -50 to +50 is then the kept part's limit and the size of its offset.) A builder who finds a reason for the second
+  file says so before making it.
+- **Nerve and temper are already each person's own numbers**, from their kind and their number. `brave`/`skittish`
+  and `hothead`/`mild` would say the same thing twice, and could contradict it (a "brave" person with nerve 0.1). So
+  those two pairs are read off the numbers (the top and bottom of nerve and of temper are the words), and the hash
+  picks only among the traits that have no number yet (`nosy`, `keeps_to_self`, `loyal`, `gossip`). The function stays
+  pure either way.
+- **`traits` today belong to a kind** (section 10: words the core gives no meaning). A person's own traits are added
+  to their kind's for the `trait` condition; the kind's stay.
+- **`regard` is kept today on the body, by peer id** (`n.regard[peer]`, on a scale where a hurt is -15 and an
+  officer turns at -30), not yet in the cast by lasting id on -1 to 1: that move is Job 11. Part 3 needs it first, and
+  needs a lasting id for a resident (their number in the cast). So part 3 follows Job 11 as well as Job 2.
+- **Events not yet made**: `insulted` and `kind_word` come with Job 11; `friend_hurt` as a reaction is Job 4,
+  `body_found` Job 5. Parts 1 and 2 can start on the events that exist (`shot_heard`, `bumped`, the mood's
+  `friend_hurt`) and gain the others as those jobs land.
+- **There is no inspect card yet**: nothing in the game shows a person's name, traits or mood to the player. It is a
+  small job of its own (what key, what it shows, host and guest alike: section 7 says nerve, temper and regard are
+  never sent, so the card's words are worked out on the host and sent as words when asked for).
+- **Cost**: part 1 is free as he says. Part 2 adds at most 4 short records to each of up to 300 cast members in the
+  world file; part 3 at most 8 numbers each. Both are inside P9's bound; the soak's "nothing grows" line (section 9)
+  gains `thoughts` and the `who:` entries.
+
+### Its jobs, in order (each one small; queued one at a time after Jobs 1, 2, 3 and 13)
+
+- **A. Traits**: the function, `traits.json`, the `trait` condition reading them, a check that two machines agree
+  and that an exclusive pair never comes out together.
+- **B. The inspect card**: a person's name, traits and mood in words.
+- **C. Kept thoughts**: in the cast, pruned on read, the offset on nerve and temper at the reaction's lookup.
+- **D. Regard between residents and `knew_again`** (after Job 11).
+
