@@ -63724,6 +63724,27 @@ walaby's 0.546 lag report (2026-12-09 19:59): 75 freezes at the start, the worst
 
 **Backlog:** unchanged.
 
+## Iteration 551 (2026-12-09 22:18): `traffic` was red because the nearer traffic queues four deep at a stop, and the back of the queue ran out of patience; and a pickup with weak brakes stood past the line (item 389)
+
+*Written by Claudia, on the Mac.* (Bea, item 389.)
+
+**What changed**
+- **Why it went red.** The sweep's runs say when: `traffic` passed at Windows 210 (14:01) with 0 cars going without their turn, failed with 7 at Iteration 539 (16:49) and with 13 at Iteration 543. Between those came item 373 (Iteration 534), which brought traffic in to 30–90 m and takes it away at 120 m. The check still asks for 14 cars, so they now sit about 2.4 times as close around the watcher's junction, and so do the 15 cars in play. Three runs at once with today's radii and three with `--reach-wide` (the radii from before 373) settled it: 9, 4 and 5 went without their turn with today's radii, against 0, 1 and 0 with the old ones.
+- **The fault was in the drivers, not the check** (`mods/base/scripts/ambient.gd`). `WAIT_LIMIT` (9 s) was counted from when a car reached its line. At a busy four-way stop the third or fourth car in the queue waits out 9 s behind the others, gives up and pulls out without its turn, and then two cars are moving through the junction at once (the check's second FAIL). Patience now runs only on time spent **first** in the queue (`first_for`), so a junction blocked for good still frees itself, because its first car goes.
+- **A second fault turned up once the first was mended**: "they stop at the line" failed 2 runs of 5 at 1.19 and 1.21 m past (the limit is 1.0; before the mend it had already reached 1.01 once). A new line in the check, "the one furthest past a stop or give-way line", named the car: each time a driver who rolls, still doing 3.5 m/s only 0.2–0.65 m short, and four times in five a Borg 220 (Windows 215, item 378). It has the weakest brakes in traffic for its weight (brake 50 on 2150 kg; the pickup has 45 on 1500, the sedan 40 on 1100), and the loose hold on the way in (`(speed - want - 0.4) * 0.6`) let it come in fast. In the last 25 m before a stop or give-way line a driver now keeps to the plan as closely as for a red light (`(speed - want) * 1.5`). The Borg's file is the PC's and was not touched.
+
+**Verified**
+- Load check: 389 `DUMP` lines, exit 0, after each change.
+- `traffic`, five runs at once (three with today's radii, two with `--reach-wide`), after both mends: 5 of 5 PASS, 0 went without their turn in every run, 0.00 m past a line at worst in every run (it was 0.46 to 1.21 m), 0 times two cars in one junction, right of way still at 0.82 to 0.91 of cruising speed. Before the mends the same set gave 2 of 6 FAIL, so the check can still fail: the old code is the break.
+- `temper`, `bus`, `wreck`, `waytraffic`, `hours_traffic`: PASS.
+
+**Not verified**
+- The rest of the sweep (`kerbknocks`, `alive_traffic`, `busroad` and the others that drive traffic): left to it.
+- One load check before the mends printed 388 `DUMP` lines, not 389. Every run after printed 389. It looks like a count that wobbles, unrelated to this item, and was not followed up.
+- How the stops look and feel in play.
+
+**Backlog:** unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

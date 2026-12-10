@@ -123,6 +123,8 @@ func run(m: Node) -> void:
 		print("TRAFFIC   on roads of %.0f m/s the fastest car did %.1f m/s" % [road, tops[road]])
 	print("TRAFFIC stop lines: %d cars stood, %d rolled through, %d went without their turn, %d drivers who should stand did not; furthest past a line: %.2f m" % [
 		st["stops"], st["rolled"], st["went_anyway"], st["ran_line"], maxf(0.0, st["past_line"])])
+	if st.get("past_who", "") != "":
+		print("TRAFFIC   the one furthest past a stop or give-way line: %s" % st["past_who"])
 	var through_share: float = st["through_share"] / maxf(1.0, st["through"])
 	print("TRAFFIC give-way lines: %d cars crossed one, %d of them had to stand first" % [st["gave_way"], st["gave_way_stood"]])
 	print("TRAFFIC right of way: %d times a car went straight through a junction without having to slow, at %.2f of its cruising speed on average; the slowest did %.1f m/s" % [

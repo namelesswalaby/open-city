@@ -1205,15 +1205,22 @@ func _drive(main: Node, delta: float) -> void:
 		# line nobody need stand if the way is clear.
 		var lined: bool = kind != "" and kind != "light"
 		var rolls: bool = c["roll"] or kind == "give_way"
+		# Item 389: coming up to the line, keep to the plan closely, as at a red light. With the loose hold
+		# a car with weak brakes for its weight (the Borg 220, item 378) that rolls came in at 3.5 m/s a
+		# fifth of a metre short and stood 1.0 to 1.2 m past the line (tools/traffic.gd's "past_who").
+		c["lining"] = false
 		if lined and c["line"] != "go":
 			var j: Vector2i = c["b"]
 			var to_line: float = dist - sizes.x - c["half"]        # from the car's nose to the line
+			c["lining"] = c["line"] == "" and to_line < 25.0
 			if c["line"] == "":
 				var creep: float = 2.5 if rolls else 0.0           # a driver who rolls arrives still moving
 				want = minf(want, sqrt(creep * creep + 2.0 * SLOWING * maxf(0.0, to_line - 0.5 - 0.08 * speed)))      # (a fast car plans a little short: brakes take a moment to bite)
 				if to_line < 2.0 and speed < (3.5 if rolls else 0.5):
 					c["line"] = "held"
 					c["held"] = 0.0
+					c["first_for"] = 0.0
+					c["held_from"] = [to_line, speed]      # (where and how fast it was when held began: stats["past_who"])
 					c["stood"] = false
 					c["past"] = -INF
 					c["pause"] = 0.0 if rolls else randf_range(float(c["pause_range"][0]), float(c["pause_range"][1]))
@@ -1226,8 +1233,15 @@ func _drive(main: Node, delta: float) -> void:
 				if speed < 0.3:
 					c["stood"] = true
 				var queue: Array = _queues.get(j, [])
-				var turn: bool = (queue.is_empty() or is_same(queue[0], c)) and _junction_free(j, v, all_cars, city, sizes)
-				if (turn and c["held"] >= c["pause"]) or c["held"] > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT):
+				var first: bool = queue.is_empty() or is_same(queue[0], c)
+				# Item 389: patience runs out only on time spent first in the queue. Counted from the line, the
+				# third or fourth car at a busy four-way stop (item 373 brought the traffic nearer: 9 to 13 of
+				# 64 in tools/traffic.gd) waited out WAIT_LIMIT behind the others and went without its turn, two
+				# cars in the junction at once. A junction blocked for good still frees: its first car goes.
+				if first:
+					c["first_for"] = float(c.get("first_for", 0.0)) + delta
+				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes)
+				if (turn and c["held"] >= c["pause"]) or float(c.get("first_for", 0.0)) > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT):
 					if not turn:
 						stats["went_anyway"] += 1
 					if kind == "give_way":
@@ -1238,6 +1252,10 @@ func _drive(main: Node, delta: float) -> void:
 						stats["stops" if c["stood"] else "rolled"] += 1
 					if not c["stood"] and not rolls:
 						stats["ran_line"] += 1          # a driver who should have stood went without standing
+					if c["past"] > stats["past_line"]:
+						var hf: Array = c.get("held_from", [0.0, 0.0])
+						stats["past_who"] = "a %s%s, held from %.2f m short at %.1f m/s, for %.1f s (%.1f s first)%s" % [str(v.get_meta("kind", v.name)), " who rolls" if rolls else "",
+							hf[0], hf[1], c["held"], float(c.get("first_for", 0.0)), ", gone without its turn" if not turn else ""]
 					stats["past_line"] = maxf(stats["past_line"], c["past"])
 					for n in queue.size():
 						if is_same(queue[n], c):
@@ -1372,7 +1390,7 @@ func _drive(main: Node, delta: float) -> void:
 				c["wait"] = 0.0
 			v.in_throttle = clampf((want - speed) * 0.6, 0.0, 1.0)
 			v.in_brake = 1.0 if want < 0.2 else clampf((speed - want - 0.4) * 0.6, 0.0, 1.0)
-			if c["stopping"] and want >= 0.2:       # coming up to a red light: keep to the plan closely, so the stop is at the line
+			if (c["stopping"] or c.get("lining", false)) and want >= 0.2:       # coming up to a red light or a line: keep to the plan closely, so the stop is at the line
 				v.in_brake = clampf((speed - want) * 1.5, 0.0, 1.0)
 
 
