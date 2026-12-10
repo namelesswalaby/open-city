@@ -65296,6 +65296,8 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 - 2026-12-10 12:07 (by the clock), **people next, not more city**: "well once we get this organizational shit worked out I wanna start working on npc mechanics. we wasted a lot of time on the city this week." So once the review's fixes have landed, the list turns to how people behave (the health idea in `docs/org/ideas.md`: physical, mental, social), and map and block work waits unless it is a fault he hits while playing.
 
+- 2026-12-10 12:09 (by the clock), **the city a block at a time, by his hand, the small towns first**: "it might be best if we approach the city that way, where I make changes one block at a time. because asking you to do it resulted in a lot of copy paste content that is impressive until you really look at it. this is also why we're going to start doing detail in the smaller towns first." So the look and detail of a block is his, made in the Godot editor one block at a time, starting in the small towns; the team does not generate or restyle blocks in bulk. What the team does for a block he picks: free it from its generator so his edits are not written over, build a model he asks for, and mend what he reports.
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
