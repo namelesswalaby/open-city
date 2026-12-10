@@ -63745,6 +63745,17 @@ walaby's 0.546 lag report (2026-12-09 19:59): 75 freezes at the start, the worst
 
 **Backlog:** unchanged.
 
+## Iteration 552 (2026-12-09 22:41): `padplay` was red because the spawn menu stayed open behind the car: the vehicles grew a page, and the tool shut the menu with three presses of B (item 392)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `padplay` went red at Iteration 543 with five failures, all in P6 (drive) and P7 (fly): Y did not get in. A new line in `tools/pad_play.gd` now prints why whenever Y fails to get in: the offers, the winner, how far the car is, and which menus are open. It showed the car 2.2 m away (inside the 4 m reach), no offers at all, and `Net.ui_open` true because **the spawn menu was still open**. When a menu is open, `core/offers.gd` clears every offer. That is correct for the game; the fault was in the tool. Its `_close_menu` pressed B at most three times, but B backs out one page at a time, then to the kinds, then shuts the menu. The vehicles now run to more pages than that: Windows 215's Borg 220 is in the range that went red, so it is most likely what moved the sedan a page further on. P3 already backed out with a loop and stayed green. `_close_menu` now presses up to `spawn_page + 3` times and stops as soon as the menu is shut. The game itself is unchanged.
+
+**Verified.** `python3 tools/check.py padplay`: FAIL three times before the fix, the same five verdicts as the sweep's run; PASS after it. `--break=padplay` (no pad): FAIL, so the check can still go red.
+
+**Not verified.** The load check was not run: only a tool's script changed, and the game does not load it unless `--padplay` is given. The sweep reruns the rest.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

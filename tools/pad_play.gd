@@ -328,6 +328,14 @@ func _get_in(v: Node3D, label: String) -> bool:
 		await _wait(0.1)
 		waited += 0.1
 	_say(me.in_car and me.vehicle == v, "%s: Y gets in (%.1f s)" % [label, waited])
+	if not me.in_car:
+		var o = main.get("offers")
+		if o != null:
+			var seen := []
+			for c in o.offers:
+				seen.append("%s %s %.1f m%s" % [c.get("verb"), _name(c.get("thing")), float(c.get("d", 0.0)), " faced" if c.get("faced") else ""])
+			print("PADPLAY why: the offers %s; the winner %s; done %s; stance '%s'" % [seen, o.winner.get("verb", "none"), o.done.slice(-3), me.stance])
+			print("PADPLAY why: the car's reach %.1f m (player at %s, car at %s), ui_open %s (spawn menu %s, rules %s, options %s), vehicle %s, in_game %s, local %s" % [v.reach_from(me.global_position), me.global_position, v.global_position, Net.ui_open, main.spawn_menu.visible, main.rules_panel.visible, main.options_panel.visible, me.get("vehicle"), main.in_game, main.local_player() == me])
 	await _wait(0.6)
 	return me.in_car
 
@@ -472,8 +480,10 @@ func _map(label: String) -> void:
 
 # --- between steps ---
 
+## B backs a page at a time, then to the kinds, then shuts the menu: as many presses as the pages walked
+## (a fixed three stopped being enough when the vehicles grew to a third page, Iteration 552).
 func _close_menu() -> void:
-	for i in 3:
+	for i in main.spawn_page + 3:
 		if not main.spawn_menu.visible:
 			break
 		await _button(JOY_BUTTON_B)
