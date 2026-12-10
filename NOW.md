@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac 2 · item 402: (serves M1.5) Plan steps 10 and 11: slots pull their own work, so no slot waits on Claudia (walaby, ... · the files its item names · since 2026-12-10 07:51
+- Mac · item 403: (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 2026-12-10 07:59: "you seem ... · the files its item names · since 2026-12-10 07:59
 
 ## Queue for the Mac (Claudia), in order
 
