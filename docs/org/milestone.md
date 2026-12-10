@@ -52,6 +52,14 @@ Queued now: plan steps 1 and 2 (Mac 2), 380 and 381 (Mac), 347 steps 1 and 2 (PC
 2. The red checks, grouped by cause, on Mac slot 1 after 381: 215 `walkabout_rain`, 216 `standing`,
    218 `station_lanes`, 227 `meets`, 247 `town_day`, 248 `skate`, 249 `playinfo`, 250 `bus`, then the rest the
    sweep lists. (M1.1)
+   Grouped 2026-12-10 08:07 from the sweep of 953e65c (Iteration 553, 2026-12-10 00:40 to 03:32: 366 of 403 passing; 34 FAIL, 3 TIMEOUT), each line one item (red), slot 1, in this order:
+   [queued as 404] 2a. Sounds: `rain_sound`, `sound_files`, `sound_rates`, `sounds` (205 files, 207 named, 35 faults).
+   [queued as 405] 2b. Documents and mods: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`, which needs PowerShell: retire it on the Mac or mark it the PC's.
+   2c. The town's hours: `hours_keeper`, `hours_people`, `hours_police`.
+   2d. People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`.
+   2e. The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held).
+   2f. Building and cost: `bodies` (250 blocks never built), `ahead` (18 of 116), `boards`, `twocopy`.
+   2g. Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck?
 3. 370: the lag recorder says "on foot" on a moving train (his lag reports are how speed is judged). (parallel) (M1.2)
 4. 374: use the other cores, only if line 2 is still "no" once 380 and 381 have landed. (by hand) (M1.2)
 5. 368: the release build against the debug copy. The PC's half landed 15:24; the rest waits on walaby running one
