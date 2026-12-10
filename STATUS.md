@@ -1,10 +1,10 @@
-Written 2026-12-10 17:02 by `tools/manage.py` from `origin/main` (6586c51), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 17:07 by `tools/manage.py` from `origin/main` (d538a85), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 17:02
+ROUNDS: 3 at 2026-12-10 17:07
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 77.0% spent at 58.4% of the week gone; at this pace it ends at 131% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 77.0% spent at 58.5% of the week gone; at this pace it ends at 131% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **21 reds in the Mac's lane** (more than 5: ahead, arrive, churn, contributing ...) · since Iteration 578 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-09 19:00; drafted by `tools/manage.py` at 2026-12-10 10:27, kept until tomorrow's)
@@ -65,14 +65,14 @@ ROUNDS: 3 at 2026-12-10 17:02
 ## Who is doing what
 
 - **Mac** · Bea · (play fix) From a helicopter over the city centre, cars drive into each other without colliding, ... · since 17:02
-- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 37 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1356 minutes: its watcher may be down)**
+- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 42 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1361 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (play fix) From a helicopter over the city centre, cars ...
 
-**Next for the Mac:** [bea] (play fix) From a helicopter over the city centre, cars drive into each ot · [bea] (red) The reds a player meets: `boards`, `churn`, `crowd_cap`, `heavy`, `m · [bea] (red) The traffic and route reds: `ahead` (18 of 115, all "A7 cost"), `arr · [bea] (red) The sound reds: `sounds` (35 faults over 205 files), `sound_files`, 
+**Next for the Mac:** [bea] (play fix) From a helicopter over the city centre, cars drive into each ot · [bea] (red) The reds a player meets: `boards`, `churn`, `crowd_cap`, `heavy`, `m · [bea] (red) The traffic and route reds: `ahead` (18 of 115, all "A7 cost"), `arr · [bea] (red) The ten map reds, audited in one session: `jshape`, `junctionsolid`,
 
 **Next for the PC:** [bea] Street reference from three videos walaby downloaded (walaby, 2026-12-10 1 · [sonnet medium] Read walaby's new photos and lag summary (the PC's watcher, 2026
 
@@ -176,19 +176,19 @@ ROUNDS: 3 at 2026-12-10 17:02
 
 - Weekly, all models: about 77.0% used (last reading 2026-12-10 17:01); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 12.0% ($65.20); rate 0.063% a dollar, measured from 421 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 77.0% of the week spent at 58.4% of it gone; at this pace the week ends at 131%.
-- Pace, Fable: 7.0% of the week spent at 58.4% of it gone; at this pace the week ends at 12%.
+- Pace, all models: 77.0% of the week spent at 58.5% of it gone; at this pace the week ends at 131%.
+- Pace, Fable: 7.0% of the week spent at 58.5% of it gone; at this pace the week ends at 12%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 17:01", "rate": 0.063, "share": 8.45, "source": "measured from 421 readings", "spent": 12.0, "start_week": 1.0, "usd_today": 65.2, "week": 77.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:01)
+## Process (today since 00:00, measured to the newest commit, 17:06)
 
-- **Mac**: 388 min idle with an item it may take in the queue, of 1022 min watched (longest 361 min, from 00:00); 434 min idle in all
+- **Mac**: 389 min idle with an item it may take in the queue, of 1027 min watched (longest 361 min, from 00:00); 435 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 46 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 236 min unclaimed, **237 min of them next for a free slot**
+- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 241 min unclaimed, **242 min of them next for a free slot**
 
 Sessions that ended without a landed entry (20 of 20 builder and architect sessions on the Mac):
 
