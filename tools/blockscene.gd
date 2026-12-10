@@ -239,6 +239,52 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	_say(costs.min() < 25.0, "standing the scene's %d pieces in a block takes %.1f ms at best of three (%s)" % [pieces.size(), costs.min(), "; ".join(split)])
 
+	# 9. The yard's guard (mods/base/gates/gates.json, police_yard) stands on the ground at the yard gate, a
+	# little above it at most (item 387: he was put at the gate some 10 m under the ground).
+	# Every station on the map, each built in its turn and its guard stood by the gates script's own put_guard.
+	var gates: Node = Hooks.get_node_or_null("base_gates")
+	var guard_notes: Array = []
+	var guards_ok := gates != null
+	if gates != null:
+		gates.set_physics_process(false)      # (its own round would take these guards away, or put its own)
+		for k: Vector2i in city.cells:
+			if city.cells[k]["block_id"] != ID:
+				continue
+			var ko: Vector3 = city.origin(k)
+			await _put(Vector3(ko.x, city.height(ko.x, ko.z) + 30.0, ko.z))
+			await _until(func(): return is_instance_valid(city.cells[k].get("root")) and bool(city.cells[k].get("live", false)), 10.0)
+			await _wait(0.5)
+			var sq = city.cells[k].get("root")
+			var anchor: Node3D = gates.anchor_in(sq, str(gates.gates["police_yard"]["at"])) if is_instance_valid(sq) else null
+			if anchor == null or anchor == sq:
+				guards_ok = false
+				guard_notes.append("%s: no yard gate in the built square" % k)
+				continue
+			var old = gates.guards.get("police_yard")
+			if is_instance_valid(old):
+				old.queue_free()
+			var guard = gates.put_guard("police_yard", anchor.global_position)
+			if not is_instance_valid(guard):
+				guards_ok = false
+				guard_notes.append("%s: no guard put (stats %s)" % [k, gates.stats])
+				continue
+			await _wait(1.0)
+			var gp: Vector3 = (guard as Node3D).global_position
+			var q := PhysicsRayQueryParameters3D.create(Vector3(gp.x, city.height(gp.x, gp.z) + 30.0, gp.z), Vector3(gp.x, gp.y - 30.0, gp.z), 1)
+			if guard is CollisionObject3D:
+				q.exclude = [guard.get_rid()]      # (not the top of his own head)
+			var hit: Dictionary = get_viewport().get_world_3d().direct_space_state.intersect_ray(q)
+			var ground_y: float = hit["position"].y if not hit.is_empty() else city.height(gp.x, gp.z)
+			var above: float = gp.y - ground_y
+			var from_gate: float = Vector2(gp.x - anchor.global_position.x, gp.z - anchor.global_position.z).length()
+			if not (above > -0.3 and above < 1.3 and from_gate < 9.0):
+				guards_ok = false
+			guard_notes.append("%s: %.2f m above the ground under him (%.1f there, the land %.1f, the gate's node at %.1f), %.1f m from the gate" % [
+				k, above, ground_y, city.height(gp.x, gp.z), anchor.global_position.y, from_gate])
+			guard.queue_free()
+		gates.set_physics_process(true)
+	_say(guards_ok and not guard_notes.is_empty(), "at each police station the yard's guard stands on the ground by the yard gate (%s)" % "; ".join(guard_notes))
+
 	if DisplayServer.get_name() != "headless":
 		await _pictures()
 	_end()

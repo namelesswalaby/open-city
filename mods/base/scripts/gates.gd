@@ -116,7 +116,8 @@ func put_guard(key: String, at: Vector3) -> Node:
 	for r in [2.2, 3.2, 4.5, 6.0, 8.0]:
 		for i in 8:
 			var p: Vector3 = at + Vector3(r, 0, 0).rotated(Vector3.UP, i * PI / 4.0)
-			var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 4.0, p + Vector3.DOWN * 6.0, 1))
+			var top: float = maxf(p.y, main.city.height(p.x, p.z)) + 4.0      # (from the ground there as well as the node: item 387)
+			var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, top - 10.0, p.z), 1))
 			if down.is_empty():
 				continue
 			var q := PhysicsShapeQueryParameters3D.new()
@@ -135,7 +136,9 @@ func put_guard(key: String, at: Vector3) -> Node:
 		stats["no_room"] += 1
 		return null
 	var face: Vector3 = at - spot
-	var who: Node = main.spawn_entity({"id": str(g.get("guard", "base:pedestrian")), "xform": Transform3D(Basis(Vector3.UP, atan2(-face.x, -face.z) + PI), spot + Vector3.UP * 0.1),
+	var kind := str(g.get("guard", "base:pedestrian"))
+	var half := float(Mods.defs.get(kind, {}).get("height", 1.7)) * 0.5      # (a person's middle is their origin, core/npc.gd: their feet on the spot, not half of them in the floor, item 387)
+	var who: Node = main.spawn_entity({"id": kind, "xform": Transform3D(Basis(Vector3.UP, atan2(-face.x, -face.z) + PI), spot + Vector3.UP * (half + 0.1)),
 		"path": [spot], "transient": true, "armed": false})
 	if who == null:
 		return null

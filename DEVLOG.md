@@ -63597,6 +63597,38 @@ folder's `.test/` is not replaced by this commit. No game file changed; no load 
 
 **Backlog.** Unchanged: `docs/org/milestone.md`, M1.
 
+## Iteration 546 (2026-12-09 19:12): The police yard's guard was stood with half his body in the ground and fell through it; now his feet are on it (item 387)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Vera found the yard's guard (Iteration 542) at the gate of the station by the spawn, cell (0, 1), but
+some 10 m under the ground. The gate's node was not at fault: at both stations it sits on the land (4.2 m at (0, 1),
+15.0 m at (3, -11)). The cause was in `put_guard` in `mods/base/scripts/gates.gd`. A person's origin is their middle
+(`core/npc.gd` hangs the figure half their height below it), but the guard was stood with his middle 0.1 m above the spot
+the ray found. So the lower 0.75 m of him started inside the ground, and the physics pushed him down through it. A second
+later he was 4.6 m under, and falling. Other places that stand people (`core/trains.gd`, item 210) already add half the
+height. The changes:
+- `put_guard` stands the guard at the spot plus half his height (from his def's `height`) plus 0.1 m, so his feet are on it.
+- The ray in `put_guard` that looks for a clear spot now starts 4 m above the land there or the gate's node, whichever is
+  higher, and looks 10 m down. Before, it ran only from the node's own height, so a node set below the ground could find
+  a floor under it.
+- `tools/blockscene.gd`, new part 9: at every police station on the map (two today), it builds the square, has the gates
+  script stand the yard's guard at the gate, waits a second, and measures him against the ground under him (a ray that
+  skips his own body). It fails if his middle is more than 1.3 m above the ground or more than 0.3 m under it, or if he
+  is 9 m or more from the gate's node.
+
+Lessons: none found (no row in `docs/lessons/` covers where a spawned person is stood).
+The game changed, so the version is 0.546.
+
+**Verified.** Part 9 FAILs without the fix: the guard is 4.57 m under the ground at (3, -11) and 4.72 m under at (0, 1).
+With the fix it PASSes: 0.85 m above the ground at both, which is half his height, so his feet are on it. He is 2.4 m and
+2.2 m from the gate. `load` PASS (389 `DUMP`, exit 0). `gates_words` and `gates_map` PASS.
+
+**Not verified.** He was not looked at in a picture. Two other places stand a person a little above the ground
+(`mods/base/scripts/chases.gd:244` at 0.1 m, `core/staff_line.gd:205` at 0.2 m). I did not check them for the same fall.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
