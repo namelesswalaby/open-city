@@ -64766,6 +64766,20 @@ walaby, 2026-12-10, handing over three bounces: "make a radio station of nameles
 
 **Backlog.** Unchanged, apart from item 425 now being done.
 
+## Iteration 589 (2026-12-10 17:01): three lines of the lag report that misled are put right: the city's building, the stale "doing", and "no district seen" in town (item 422)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby's 0.564 report (four hours on the train) misled in three places. All three fixes are in `core/lag_recorder.gd`, with a small change to `core/watchdog.gd`.
+(1) **"Likely: the city building squares", even with 0 waiting.** The cause asked for `block_work`, and that flag is up every frame: `city._work()` stamps `_worked_frame` whether or not there is a square to build. The city's building is now named only when squares were waiting or were read from the kept city in that moment (`city_building()`, also used for the start-of-game line). Otherwise the report leads with what did rise (physics, scripts, a number over its usual), or says nothing rose.
+(2) **"Doing: the player put at (-63.0, 9.0, 30.0) by the host" on every line.** The watchdog's `doing` is the last thing said, and nothing ever cleared it. The watchdog now stamps when `doing` is set (`doing_usec`). A row carries it only if it was said within `doing_secs` (5 s, new in `mods/base/ui/lag.json`).
+(3) **"in no district seen" while he was in town all morning.** This was not about the train. The region map's districts are the two outlying towns alone (`quarry_town`, `farm_town`), and the city itself is in none. So every second in town counted as open country. A square of the map's `grid` that is in no district is now "the city". This is worked out in the recorder from `city.map`, not in `core/city_shape.gd`, because a change there would make every kept square stale.
+
+**Verified.** `load` PASS (389 DUMP lines, exit 0). `lagrec` PASS (92 s) with a new verdict, L16 (16 verdicts now, so the check got stricter). With no square waiting and `block_work` up, the report says "physics (50 ms, 3 bodies awake)" and does not blame the city. With 3 waiting it does. A doing said 10 s earlier is left out of a row, and one said just now is in it. A grid square is "the city". The player at the spawn is in "the city", and the header says "the city 1 min". **Shown failing**: with `--break=lagrec` (which includes the new `--lagrec-break=said`, the three as before), L16 FAILs on all three parts. It blames the city "(0 waiting)", carries the 10 s old doing, and gives '' for the grid square with the header "no district seen".
+
+**Not verified.** No real four-hour session has been played on this build, and `lagrec_aboard` (L14) was not rerun. A metro rider under the city reads "the city" by the square over it, but that is not checked on its own. The outlying towns that are not in the districts map, and the villages, still read as open country.
+
+**Backlog.** Unchanged, apart from item 422 now being done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

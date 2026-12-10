@@ -60,7 +60,7 @@ extends Node
 const BugReport := preload("res://core/bug_report.gd")
 const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_secs": 5.0, "near_m": 80.0,
 	"keep_files": 5, "file_bytes": 1000000, "hitch_rows_a_second": 4, "worst": 8, "rose": 1.5,
-	"start_secs": 60.0, "cell_m": 100.0, "places": 0, "cap_slack": 0.1}
+	"start_secs": 60.0, "cell_m": 100.0, "places": 0, "cap_slack": 0.1, "doing_secs": 5.0}
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
 	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district", "kept_city",
@@ -99,6 +99,9 @@ var cap_override := -1.0         # a check's cap (fps; 0 none); below 0 the real
 var break_aboard := false        # --lagrec-break=aboard: a rider is "on foot, 0 km/h", as before item 397 (L14 must FAIL)
 var break_session := false       # --lagrec-break=session: the report mixes every session and version, as before item 346 (L12 must FAIL)
 var break_steps := false         # --lagrec-break=steps: the physics step is not split, as before (L15 must FAIL)
+var break_said := false          # --lagrec-break=said: the three misleading lines of walaby's 0.564 report, as before item 422 (L16 must FAIL)
+var _city_squares: Dictionary = {}   # Vector2i -> true: the squares of the map's "grid", the city itself (item 422; made at the first ask)
+var _city_map = null             # ...for this map
 var steps_seen := 0              # physics steps counted this run (tests)
 var step_usec := 0               # the physics half's own time, when a check asks for it (step_timed; tests)
 var step_timed := false
@@ -150,6 +153,7 @@ func setup(m: Node) -> void:
 	break_session = args.has("--lagrec-break=session")
 	break_aboard = args.has("--lagrec-break=aboard")
 	break_steps = args.has("--lagrec-break=steps")
+	break_said = args.has("--lagrec-break=said")
 	process_physics_priority = -1000000      # (first in the step; StepEnd is last)
 	var tail := StepEnd.new()
 	tail.name = "StepEnd"
@@ -348,7 +352,9 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 	r["net_in_bps"] = _net_in
 	r["net_out_bps"] = _net_out
 	var dog = main.get("watchdog")
-	r["doing"] = str(dog.doing) if dog != null else ""
+	r["doing"] = ""
+	if dog != null and (break_said or Time.get_ticks_usec() - int(dog.get("doing_usec")) <= int(float(conf["doing_secs"]) * 1000000.0)):
+		r["doing"] = str(dog.doing)      # (item 422: only what was said within doing_secs; the last thing said hours ago is not what the game was doing)
 	var usual := PackedStringArray()
 	for key in USUAL:
 		if _usual.has(key):
@@ -429,9 +435,35 @@ func ride_of(body_name: String, p: Node) -> Array:
 func district_now() -> String:
 	var city = main.get("city") if main != null else null
 	var p: Node3D = main.local_player() if main != null and main.has_method("local_player") else null
-	if city == null or p == null or city.get("districts") == null:
+	if city == null or p == null:
 		return ""
-	return str(city.districts.at(p.global_position))
+	return district_at(city, p.global_position)
+
+
+## The district at a place, or "the city" on a square of the map's "grid" in no district (item 422: the
+## region map's districts are the outlying towns alone, so four hours in town read "in no district seen"),
+## or "" (open country).
+func district_at(city, at: Vector3) -> String:
+	var d := str(city.districts.at(at)) if city.get("districts") != null else ""
+	if d != "" or break_said:
+		return d
+	var m = city.get("map")
+	if not (m is Dictionary):
+		return ""
+	if not is_same(m, _city_map):
+		_city_map = m
+		_city_squares.clear()
+		var grid: Dictionary = m.get("grid", {})
+		var legend: Dictionary = m.get("legend", {})
+		var g0: Array = grid.get("origin", [0, 0])
+		var rows: Array = grid.get("rows", [])
+		for j in rows.size():
+			var row := str(rows[j])
+			for i in row.length():
+				if legend.has(row[i]):
+					_city_squares[Vector2i(int(g0[0]) + i, int(g0[1]) + j)] = true
+	var cell := float(city.get("cell_size")) if city.get("cell_size") != null else 100.0
+	return "the city" if _city_squares.has(Vector2i(roundi(at.x / cell), roundi(at.z / cell))) else ""
 
 
 ## Godot's monitors and the game's counts, now (or as they stood for the frame just ended).
@@ -639,11 +671,20 @@ func kept_city() -> String:
 	return out
 
 
+## Was the city building squares in a row's moment: squares waiting, or read from the kept city (item 422).
+## Not block_work alone: the block work runs every frame, with or without a square to build, so walaby's
+## four-hour report blamed the city building squares "with 0 waiting" in every moment.
+func city_building(r: Dictionary) -> bool:
+	if break_said:
+		return int(r.get("squares_read", 0)) > 0 or int(r.get("block_work", 0)) > 0
+	return int(r.get("squares_waiting", 0)) > 0 or int(r.get("squares_read", 0)) > 0
+
+
 ## The likely cause of a row, by its numbers against their usual values.
 func cause(r: Dictionary) -> String:
 	var frame := float(r.get("frame_ms", 0))
 	var bits := PackedStringArray()
-	if int(r.get("squares_read", 0)) > 0 or int(r.get("block_work", 0)) > 0:
+	if city_building(r):
 		bits.append("the city building squares (%s waiting%s)" % [r.get("squares_waiting", 0), (", this session " + str(r["kept_city"])) if str(r.get("kept_city", "")) != "" else ""])
 	var physics := float(r.get("physics_ms", 0))
 	var process := float(r.get("process_ms", 0))
@@ -793,7 +834,7 @@ func start_line(rows: Array) -> String:
 		else:
 			slows += 1
 		waiting = maxi(waiting, int(r.get("squares_waiting", 0)))
-		if int(r.get("squares_read", 0)) > 0 or int(r.get("block_work", 0)) > 0:
+		if city_building(r):
 			building += 1
 		squares["%s %s" % [r.get("map", ""), square_of(r)]] = true
 	var where: Array = squares.keys()

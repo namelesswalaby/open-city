@@ -52,8 +52,14 @@ extends Node
 ##      of before, with none) is said exactly: the place's medians, its worst step and its most steps in a
 ##      frame; the moment's own; nothing for the older row. `--lagrec-break=steps` (the step is not split,
 ##      as before): L15 FAILS.
+##   L16 (item 422, walaby's 0.564 report, four hours on the train) the three lines that misled: a moment with no
+##      square waiting or read and the block work's flag up (it is up every frame) does not blame the city
+##      building squares, and one with squares waiting does; a "doing" said 10 s before a row is not in it, and
+##      one said just now is; a square of the map's grid in no district is "the city", and after the calm
+##      minute standing there the header's districts are not "no district seen". `--lagrec-break=said` (the
+##      three as before): L16 FAILS.
 
-const CHECKS := 15
+const CHECKS := 16
 
 var main: Node
 var failed := 0
@@ -237,7 +243,44 @@ func run(m: Node) -> void:
 	_check(play_ok, "L11 a player's switches %s count as playing, a test's %s do not (%s); the launcher's and the updater's --path are Godot's own, before --" % [players, tests, play_ok])
 	_made_file(rec)
 	_sessions(rec)
+	_said(rec)
 	_end()
+
+
+## L16 (item 422): the cause, the doing and the district, as walaby's four-hour report had them wrong.
+func _said(rec: Node) -> void:
+	var calm := {"frame_ms": 100.0, "physics_ms": 50.0, "process_ms": 5.0, "squares_waiting": 0, "squares_read": 0, "block_work": 1, "bodies_awake": 3, "usual": ""}
+	var busy := calm.duplicate()
+	busy["squares_waiting"] = 3
+	var calm_says: String = rec.cause(calm)
+	var busy_says: String = rec.cause(busy)
+	var cause_ok := not calm_says.contains("building squares") and calm_says.contains("physics") and busy_says.contains("building squares")
+	var dog = main.watchdog
+	dog.doing = "the player put at (-63.0, 9.0, 30.0) by the host"
+	dog.doing_usec -= 10000000
+	var stale: Dictionary = rec._row("hitch", 100.0, 10.0)
+	dog.doing = "the lag check's fresh doing"
+	var fresh: Dictionary = rec._row("hitch", 100.0, 10.0)
+	dog.doing = ""
+	var doing_ok := str(stale.get("doing")) == "" and str(fresh.get("doing")).contains("fresh doing")
+	var city = main.city
+	var m: Dictionary = city.map
+	var grid: Dictionary = m.get("grid", {})
+	var legend: Dictionary = m.get("legend", {})
+	var g0: Array = grid.get("origin", [0, 0])
+	var rows: Array = grid.get("rows", [])
+	var at := Vector3.INF
+	for j in rows.size():
+		var row := str(rows[j])
+		for i in row.length():
+			if at == Vector3.INF and legend.has(row[i]):
+				at = Vector3((int(g0[0]) + i) * city.cell_size, 0.0, (int(g0[1]) + j) * city.cell_size)
+	var named: String = rec.district_at(city, at) if at != Vector3.INF else "(the map has no grid)"
+	var p: Node3D = main.local_player()
+	var here: String = rec.district_at(city, p.global_position)
+	var header: String = rec._district_words()
+	var district_ok := at != Vector3.INF and named != "" and (here == "" or not header.begins_with("no district"))
+	_check(cause_ok and doing_ok and district_ok, "L16 no square waiting: '%s'; 3 waiting: '%s' (%s); a doing 10 s old '%s', one just said '%s' (%s); a grid square at %s is '%s', the player at %s is '%s', the header says '%s' (%s)" % [calm_says, busy_says, cause_ok, stale.get("doing"), fresh.get("doing"), doing_ok, at, named, p.global_position.snapped(Vector3.ONE), here, header, district_ok])
 
 
 ## L15: what a physics step is made of, in the rows and in the report.

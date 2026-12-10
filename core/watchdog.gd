@@ -58,7 +58,11 @@ class Ring extends Logger:
 
 var main: Node
 var ring: Ring
-var doing := ""                  # what the game says it is doing now (a respawn...): written with a stall
+var doing := "":                 # what the game says it is doing now (a respawn...): written with a stall
+	set(v):
+		doing = v
+		doing_usec = Time.get_ticks_usec()
+var doing_usec := 0              # when doing was last said (item 422: the lag recorder names a doing only while it is fresh)
 var stalls := 0                  # stalls the thread has seen (tests)
 var last_file := ""              # user://logs/... of the newest stall's file ("" while none)
 var last_copied := ""            # the newest text copy_text() gave (tests: a headless clipboard keeps nothing)
