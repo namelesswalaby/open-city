@@ -64755,6 +64755,17 @@ walaby, 2026-12-10, handing over three bounces: "make a radio station of nameles
 
 **Backlog.** Unchanged, apart from item 420 now being done.
 
+## Iteration 588 (2026-12-10 16:53): the idle camera goes round an aircraft slowly, a circle in about 79 s (item 425)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby (2026-12-10 13:52): "I love the idle camera you set up on the helicopter, but it moves so fast I cant look at the screen without getting dizzy." This is `core/idle_cam.gd` (item 298). `core/cine_cam.gd` is untouched. **Measured first**: idle in a hovering helicopter, the view turned at 29.1°/s (0.508 rad/s), a full circle in about 12 s, the same as on foot. In an aircraft (a vehicle with `fly`), the look round now goes at the controls' new `"idle_turn_air"` (0.08 rad/s, 4.6°/s, a circle in about 79 s). It eases in from still over `"idle_ease"` (4 s) once the drift starts. Both numbers sit in `mods/base/controls/default.json` "look", beside `idle_turn`. In an aircraft the turn to a subject (a car passing below) is capped at the same rate. Before, it was an eased lerp that could swing faster than the spin. On foot and in a car nothing changes: the rate there is the same as before, and the item left it as it is.
+
+**Verified.** `load` PASS (389 DUMP lines, exit 0). New check `alive_idleair` (`tools/alive.gd --alive=idleair`, in `tools/sweep.json`): a helicopter is flown up, left idle for 26 s, and a car is driven past below at 12 s. Every 0.25 s step of the idle turn must be at most the air's rate, the air's rate must be a circle in 60 s or more, the view must still go round, and the car must be picked. Result: PASS, fastest 4.8°/s (0.083 rad/s, within the 5% step allowance), 1.73 rad turned, 2 subjects picked. **On today's code it FAILs**: 29.1°/s against at most 4.6. With `--break=alive_idleair` (`--alive-break=airspin`, the ground's rate in the air) it FAILs too. `alive_idlecam` PASS, `cineidle` PASS (163 s), `alive_searchlight` PASS. A first searchlight run timed out because I started it beside `cineidle` on the same port ("Couldn't create an ENet host"). That was my fault, not the game's, and run alone it passed.
+
+**Not verified.** How it feels is walaby's to judge. To try: idle in a hovering helicopter for a minute and say whether a circle in about 79 s is right, or too slow. The number is `idle_turn_air`. Aeroplanes and jets get the same rate, but only the helicopter was tested. Nobody looked on the PC.
+
+**Backlog.** Unchanged, apart from item 425 now being done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

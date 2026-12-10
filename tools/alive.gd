@@ -11,7 +11,10 @@ extends Node
 ##                                   given, switched by the siren key; dark by day
 ##     -- --host --alive=idlecam     left alone, the view drifts round to something moving near you;
 ##                                   any input brings it back at once
-##     -- --host --alive=mask        a covered face while crouched: steps softer, seen from nearer;
+##     -- --host --alive=idleair     idle in a hovering helicopter, the view spins round it no faster than
+##                                   the controls' "idle_turn_air", and turns to a car passing below no
+##                                   faster either (item 425)
+##     -- --host --alive=mask       a covered face while crouched: steps softer, seen from nearer;
 ##                                   upright, no difference
 ##     -- --host --alive=temper      a traffic driver of temper hit by a player turns on them, horn
 ##                                   going, and drives at them; a calm one does not
@@ -21,7 +24,8 @@ extends Node
 ##                                   cars near outnumber the walkers near by CROWD_MARGIN; in a quiet
 ##                                   residential one both stay under their ceilings
 ##     ... --alive-break=<what>      the fault a verdict guards against (CONTRIBUTING.md): wipe (wanted),
-##                                   tone (siren), beam (searchlight), idle (idlecam), mask (mask),
+##                                   tone (siren), beam (searchlight), idle (idlecam), airspin (idleair:
+##                                   an aircraft spun at the ground's rate, as before item 425), mask (mask),
 ##                                   meek (temper), mix (traffic), crowd (crowd: the districts' shares unread)
 ## Each prints one ALIVE line per verdict and ends with ALIVE <PART>: PASS or FAIL.
 ##
@@ -67,6 +71,8 @@ func run(m: Node) -> void:
 			await _searchlight()
 		"idlecam":
 			await _idlecam()
+		"idleair":
+			await _idleair()
 		"mask":
 			_mask()
 		"traffic":
@@ -76,7 +82,7 @@ func run(m: Node) -> void:
 		"crowd":
 			await _crowd()
 		_:
-			_say(false, "a part this tool knows (wanted, siren, searchlight, idlecam, mask, temper, traffic, crowd), not '%s'" % part)
+			_say(false, "a part this tool knows (wanted, siren, searchlight, idlecam, idleair, mask, temper, traffic, crowd), not '%s'" % part)
 	print("ALIVE %s: %s" % [part.to_upper(), "PASS" if failed == 0 else "FAIL (%d)" % failed])
 	main.quit_quietly()
 
@@ -262,6 +268,68 @@ func _idlecam() -> void:
 	await get_tree().process_frame
 	_press("crouch", false)
 	_say(not cam.drifting and absf(me.pivot.rotation.y) < 0.001 and cam.idle < 0.2, "a press brings it straight back (yaw %.2f)" % me.pivot.rotation.y)
+	if is_instance_valid(car):
+		car.queue_free()
+
+
+# --- (3b) the idle camera in the air (item 425) ---
+
+func _idleair() -> void:
+	if broken.has("airspin"):        # the fault: an aircraft spins at the ground's rate (idle_turn x 2), as before
+		Controls.look["idle_turn_air"] = float(Controls.look.get("idle_turn", 0.25)) * 2.0
+		Controls.look["idle_ease"] = 0.0
+	var cap := float(Controls.look.get("idle_turn_air", 0.08))
+	var at: Vector3 = main.ground(Vector3(-300.0, 1.0, -300.0))
+	me.global_position = at + Vector3(6.0, 0.2, 6.0)
+	await _wait(1.0)
+	var heli: Node3D = main.spawn_entity({"id": "base:helicopter", "xform": Transform3D(Basis(), at + Vector3.UP * 0.8), "transient": true})
+	await _wait(2.0)
+	me.pending_vehicle = heli
+	heli.request_enter()
+	await _wait(1.0)
+	_say(me.vehicle == heli, "at a helicopter's controls")
+	if me.vehicle != heli:
+		return
+	Controls.look["idle_after"] = 2.0
+	me.auto_drive = Vector4(1.0, 0.0, 0.0, 0.0)
+	await _wait(6.0)
+	me.auto_drive = Vector4.ZERO
+	var cam: Node = me.idle_cam
+	cam.touched()
+	var car: RigidBody3D = null
+	var t := 0.0
+	var fastest := 0.0           # radians a second the idle camera turned the view, over 0.25 s steps
+	var view_fastest := 0.0      # and the camera itself, less the helicopter's own turn
+	var last: float = me.car_look
+	var last_view: float = me.cam.global_rotation.y - heli.global_rotation.y
+	var step := 0.0
+	var turned := 0.0
+	while t < 26.0:
+		if t > 12.0 and car == null:          # a car passing below, to be turned to
+			var below: Vector3 = main.ground(heli.global_position + heli.global_basis * Vector3(-20.0, 0.0, 10.0))
+			car = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), below + Vector3.UP * 0.5), "transient": true})
+		if is_instance_valid(car):
+			car.linear_velocity = Vector3(0.0, car.linear_velocity.y, 3.0)
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		t += dt
+		step += dt
+		if step >= 0.25:
+			var now: float = me.car_look
+			var view: float = me.cam.global_rotation.y - heli.global_rotation.y
+			if cam.drifting:
+				fastest = maxf(fastest, absf(angle_difference(last, now)) / step)
+				turned += absf(angle_difference(last, now))
+				view_fastest = maxf(view_fastest, absf(angle_difference(last_view, view)) / step)
+			last = now
+			last_view = view
+			step = 0.0
+	print("ALIVE idleair: fastest %.3f rad/s (%.1f deg/s), the camera %.1f deg/s, cap %.3f rad/s (a circle in %.0f s), turned %.2f rad in all, subjects %d, focus %s" % [
+		fastest, rad_to_deg(fastest), rad_to_deg(view_fastest), cap, TAU / maxf(cap, 0.001), turned, int(cam.stats["focused"]), cam.focus])
+	_say(cam.drifting and turned > 0.3, "left alone in the air, the view still goes round (%.2f rad in %.0f s)" % [turned, t])
+	_say(fastest <= cap * 1.05 + 0.002, "it never turns faster than the air's rate (%.1f deg/s, at most %.1f)" % [rad_to_deg(fastest), rad_to_deg(cap)])
+	_say(cap <= TAU / 60.0, "the air's rate is a circle in a minute or more (%.0f s)" % (TAU / maxf(cap, 0.001)))
+	_say(int(cam.stats["focused"]) > 0, "it picked the car below to turn to (%d)" % int(cam.stats["focused"]))
 	if is_instance_valid(car):
 		car.queue_free()
 

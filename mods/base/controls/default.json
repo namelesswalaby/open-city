@@ -98,7 +98,7 @@
     "howto_wheel":  { "file": "core/howto.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the how-to-play card: scroll its rows when they do not fit", "pad_route": "up and down on the d-pad (ui_up, ui_down)" },
     "update_cancel": { "file": "core/updater.gd", "inputs": ["MOUSE_BUTTON_LEFT"], "what": "cancel an update while it downloads", "pad_gap": "a click only (the updater is the PC's: asked for, not changed here)" }
   },
-  "look": { "speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false, "weight": 0.06, "idle_after": 60, "idle_turn": 0.25, "idle_reach": 40 },
+  "look": { "speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false, "weight": 0.06, "idle_after": 60, "idle_turn": 0.25, "idle_turn_air": 0.08, "idle_ease": 4.0, "idle_reach": 40 },
   "trigger": 0.35,
   "sticks": {
     "move":    { "dead_zone": 0.08, "curve": 1.0 },

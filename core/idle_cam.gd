@@ -5,6 +5,9 @@ extends Node
 ## "idle_reach" metres, turned to at "idle_turn" (per second), or a slow look round when nothing is
 ## moving. Any input at all (a key, a button, the mouse, a stick past its dead zone) brings it
 ## straight back. This machine's own player only; nothing is sent: the view is the player's alone.
+## In an aircraft (item 425; walaby, 2026-12-10: "it moves so fast I cant look at the screen without
+## getting dizzy") the look round goes at "idle_turn_air" (radians a second) instead, eased in over
+## "idle_ease" seconds, and the turn to a subject is never faster than that.
 ## Made by core/player.gd make_view, a child of the player.
 
 const Controls := preload("res://core/controls.gd")
@@ -14,6 +17,7 @@ var idle := 0.0              # seconds since the last input
 var drifting := false        # the view is wandering
 var focus: Node3D = null     # what it looks at, or null: a slow look round
 var _pick := 0.0
+var _drift_t := 0.0           # seconds the view has been wandering (the aircraft's spin eases in)
 var stats := {"drifts": 0, "back": 0, "focused": 0}
 
 
@@ -48,6 +52,8 @@ func _process(delta: float) -> void:
 		drifting = true
 		stats["drifts"] += 1
 		_pick = 0.0
+		_drift_t = 0.0
+	_drift_t += delta
 	_pick -= delta
 	if _pick <= 0.0:
 		_pick = 6.0
@@ -56,16 +62,36 @@ func _process(delta: float) -> void:
 			stats["focused"] += 1
 	var turn := float(Controls.look.get("idle_turn", 0.25))
 	var now: float = player.car_look if player.vehicle != null else player.pivot.rotation.y
+	var air := rate_cap(player)              # radians a second in an aircraft, 0 elsewhere
 	var want := now + turn * delta * 2.0      # nothing moving: a slow look round
+	if air > 0.0:
+		want = now + air * delta
 	if is_instance_valid(focus) and focus.is_inside_tree():
 		var off: Vector3 = player.global_transform.affine_inverse() * focus.global_position
 		want = atan2(-off.x, -off.z)          # (the view looks along the pivot's -Z)
-		want = lerp_angle(now, want, clampf(delta * turn * 4.0, 0.0, 1.0))
+		if air > 0.0:
+			want = now + clampf(angle_difference(now, want), -air * delta, air * delta)
+		else:
+			want = lerp_angle(now, want, clampf(delta * turn * 4.0, 0.0, 1.0))
 	if player.vehicle != null:
 		player.car_look = wrapf(want, -PI, PI)
 		player._look_idle = 0.0                 # (the car's view would swing back behind)
 	else:
 		player.pivot.rotation.y = wrapf(want, -PI, PI)
+
+
+## The fastest the wandering view may turn now, in radians a second, for a player in an aircraft
+## (eased in from 0 over "idle_ease" seconds of drifting); 0 when not in one (the old rates hold).
+func rate_cap(who: Node3D) -> float:
+	var v = who.get("vehicle")
+	if v == null or not is_instance_valid(v):
+		return 0.0
+	var fly = v.get("fly")
+	if not (fly is Dictionary) or (fly as Dictionary).is_empty():
+		return 0.0
+	var full := float(Controls.look.get("idle_turn_air", 0.08))
+	var ease_s := float(Controls.look.get("idle_ease", 4.0))
+	return full * (smoothstep(0.0, 1.0, _drift_t / ease_s) if ease_s > 0.0 else 1.0)
 
 
 ## The nearest moving vehicle or person (not `who` nor what `who` is in) within `reach` metres.

@@ -159,6 +159,7 @@
     {"name": "alive_siren", "args": ["--host", "--alive=siren"], "pass": "^ALIVE SIREN: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=tone"]},
     {"name": "alive_searchlight", "args": ["--host", "--alive=searchlight"], "pass": "^ALIVE SEARCHLIGHT: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=beam"]},
     {"name": "alive_idlecam", "args": ["--host", "--alive=idlecam"], "pass": "^ALIVE IDLECAM: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=idle"]},
+    {"name": "alive_idleair", "args": ["--host", "--alive=idleair"], "pass": "^ALIVE IDLEAIR: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=airspin"]},
     {"name": "alive_mask", "args": ["--host", "--alive=mask"], "pass": "^ALIVE MASK: PASS", "fail": "SCRIPT ERROR", "secs": 120, "break": ["--alive-break=mask"]},
     {"name": "alive_temper", "args": ["--host", "--alive=temper"], "pass": "^ALIVE TEMPER: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=meek"]},
     {"name": "chases_car", "args": ["--host", "--chases=car"], "pass": "^CHASES CAR: PASS", "fail": "CHASES CAR: FAIL|Parse Error|SCRIPT ERROR", "secs": 120, "break": ["--chases-break=still"]},
