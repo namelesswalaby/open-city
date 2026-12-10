@@ -14,14 +14,15 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 .Yes{color:var(--yes)}.No{color:var(--no)}.Cant{color:var(--tell)}details{margin:.6em 0}summary{cursor:pointer;font-weight:600;font-size:1.05em}a{color:inherit}
 </style></head>
 <body><main>
-<!-- written 2026-12-10 17:22 -->
-<p class="top">Written 2026-12-10 17:22 by <code>tools/manage.py</code> from <code>origin/main</code> (51ddf4e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
+<!-- written 2026-12-10 17:30 -->
+<p class="top">Written 2026-12-10 17:30 by <code>tools/manage.py</code> from <code>origin/main</code> (e56558f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
 <h1>The Rounds</h1>
-<p>ROUNDS: 3 at 2026-12-10 17:22</p>
+<p>ROUNDS: 4 at 2026-12-10 17:30</p>
 <ul>
 <li><b>2 waits on Claudia over 2 h</b> (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (<code>tools/claudia_wake.sh</code>) wakes her · at its next look</li>
-<li><b>The week is forecast over the budget</b> (all models: 77.0% spent at 58.7% of the week gone; at this pace it ends at 131% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look</li>
-<li><b>21 reds in the Mac's lane</b> (more than 5: ahead, arrive, churn, contributing ...) · since Iteration 578 · Claudia's · fallback: the Mac's first slot takes reds only · at once</li>
+<li><b>2 checks went red at the sweep</b> (country, playinfo_guest) · since Iteration 586 · Claudia's · fallback: the manager queues each one (<code>sweep_moves</code>) · at its next write</li>
+<li><b>The week is forecast over the budget</b> (all models: 77.0% spent at 58.8% of the week gone; at this pace it ends at 130% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look</li>
+<li><b>20 reds in the Mac's lane</b> (more than 5: arrive, churn, contributing, country ...) · since Iteration 586 · Claudia's · fallback: the Mac's first slot takes reds only · at once</li>
 </ul>
 <details><summary>The daily note (2026-12-09 19:00; drafted by <code>tools/manage.py</code> at 2026-12-10 10:27, kept until tomorrow's)</summary>
 <h3>What landed</h3>
@@ -79,8 +80,8 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <section><h2>Who is doing what</h2>
 <ul>
 <li><b>Mac</b> · Bea · (play fix) From a helicopter over the city centre, cars drive into each other without colliding, ... · since 17:02</li>
-<li><b>PC</b> · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... <b>(no heartbeat for 57 minutes: its watcher may be down)</b></li>
-<li><b>PC 2</b> · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... <b>(no heartbeat for 1376 minutes: its watcher may be down)</b></li>
+<li><b>PC</b> · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... <b>(no heartbeat for 65 minutes: its watcher may be down)</b></li>
+<li><b>PC 2</b> · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... <b>(no heartbeat for 1384 minutes: its watcher may be down)</b></li>
 </ul>
 </section>
 <details><summary>Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of <code>docs/org/milestone.md</code>'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)</summary>
@@ -91,7 +92,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <p><b>Next for the PC:</b> [bea] Street reference from three videos walaby downloaded (walaby, 2026-12-10 1 · [sonnet medium] Read walaby's new photos and lag summary (the PC's watcher, 2026</p>
 <p><b>The pool</b> (work any idle slot may take, <code>tools/pool.py</code>): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).</p>
 <p><b>NOW.md's size:</b> 77 KB at the last look (2026-12-10 16:24); over 250 KB the inbox lines older than 8 hours go to <code>docs/archive/</code> (<code>tools/trim_inbox.py</code>), looked at every 6 hours.</p>
-<p><b>The sweep:</b> at Iteration 578 (4ecc29d), 397 of 418 passing, 174 min; also red: <code>ahead</code>, <code>arrive</code>, <code>churn</code>, <code>contributing</code>, <code>crowd_cap</code>, <code>helland</code>, <code>jshape</code>, <code>junctionsolid</code>, <code>kerbs</code>, <code>landsolid</code>, <code>lanes</code>, <code>lines</code>, <code>metropolice</code>, <code>quarry_station</code>, <code>rain_sound</code>, <code>sound_rates</code>, <code>squarejoins</code>, <code>station_lanes</code>, <code>twocopy</code>, <code>ways_region</code>, <code>waytraffic</code>; flaky (failed once, passed again): <code>bus</code>, <code>cost_tour</code>, <code>homelife</code>, <code>hours_drunk</code>, <code>hurtcost</code>, <code>metro_voice</code>, <code>roam</code>; now sweeping 1baacbb.</p>
+<p><b>The sweep:</b> at Iteration 586 (1baacbb), 398 of 418 passing, 172 min; <b>went red: <code>country</code>, <code>playinfo_guest</code></b>; also red: <code>arrive</code>, <code>churn</code>, <code>contributing</code>, <code>crowd_cap</code>, <code>helland</code>, <code>jshape</code>, <code>junctionsolid</code>, <code>kerbs</code>, <code>landsolid</code>, <code>lanes</code>, <code>lines</code>, <code>quarry_station</code>, <code>rain_sound</code>, <code>sound_rates</code>, <code>squarejoins</code>, <code>station_lanes</code>, <code>twocopy</code>, <code>ways_region</code>; flaky (failed once, passed again): <code>bus</code>, <code>homelife</code>, <code>kerbstep_plot</code>, <code>lagrec_aboard</code>, <code>load_solo</code>, <code>slopes</code>, <code>takecar</code>, <code>traffic</code>, <code>walkabout_rain</code>.</p>
 <p><b>Where it runs:</b> the Mac mini; the mini has 11 GB free (the sweep stops below 8).</p>
 </details>
 <section><h2>Needs walaby</h2>
@@ -108,8 +109,9 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 </details>
 <section><h2>Needs attention</h2>
 <ul>
-<li>Nothing: no check went red at the last sweep.</li>
-<li>Reds and their age (21; the ways out: mended, retired with a DEVLOG line, or marked <code>flaky</code> in <code>tools/sweep.json</code>): <code>ahead</code> 13 h, <code>arrive</code> 13 h, <code>churn</code> 13 h, <code>contributing</code> 13 h, <code>crowd_cap</code> 13 h, <code>helland</code> 13 h, <code>jshape</code> 13 h, <code>junctionsolid</code> 13 h, <code>kerbs</code> 13 h, <code>landsolid</code> 13 h, <code>lanes</code> 13 h, <code>lines</code> 13 h, <code>metropolice</code> 13 h, <code>quarry_station</code> 13 h, <code>rain_sound</code> 13 h, <code>sound_rates</code> 13 h, <code>squarejoins</code> 13 h, <code>station_lanes</code> 13 h, <code>twocopy</code> 13 h, <code>ways_region</code> 13 h, <code>waytraffic</code> 5 h</li>
+<li>The sweep: <code>country</code> went red at Iteration 586 (1baacbb), failing twice; it last passed at 4ecc29d, so the cause is in 4ecc29d..1baacbb. 0 lines match ^COUNTRY: PASS, 1 wanted; COUNTRY: FAIL: gone again</li>
+<li>The sweep: <code>playinfo_guest</code> went red at Iteration 586 (1baacbb), failing twice; it last passed at 4ecc29d, so the cause is in 4ecc29d..1baacbb. the guest printed no line matching ^PLAYINFO: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...</li>
+<li>Reds and their age (20; the ways out: mended, retired with a DEVLOG line, or marked <code>flaky</code> in <code>tools/sweep.json</code>): <code>arrive</code> 13 h, <code>churn</code> 13 h, <code>contributing</code> 13 h, <code>crowd_cap</code> 13 h, <code>helland</code> 13 h, <code>jshape</code> 13 h, <code>junctionsolid</code> 13 h, <code>kerbs</code> 13 h, <code>landsolid</code> 13 h, <code>lanes</code> 13 h, <code>lines</code> 13 h, <code>quarry_station</code> 13 h, <code>rain_sound</code> 13 h, <code>sound_rates</code> 13 h, <code>squarejoins</code> 13 h, <code>station_lanes</code> 13 h, <code>twocopy</code> 13 h, <code>ways_region</code> 13 h, <code>country</code> 2 min, <code>playinfo_guest</code> 2 min</li>
 </ul>
 </section>
 <details><summary>In hand</summary>
@@ -168,7 +170,6 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li>18:59 · Iteration 545 (2026-12-09 18:59): Claudia is woken by the Rounds alone (item 389, plan ste · the Mac (builder, the sweep covers it)</li>
 <li>18:49 · Iteration 544 (2026-12-09 18:49): flat out to 90% of the week, then held to the reset; the · the Mac (builder, the sweep covers it)</li>
 <li>17:58 · Iteration 543 (2026-12-09 17:57): A square taken down behind the player is kept in memory, · the Mac (builder)</li>
-<li>17:29 · Iteration 542 (2026-12-09 17:28): The police yard's guard stood inside the station and fel · the Mac (builder)</li>
 </ul>
 </details>
 <details><summary>Failed or stalled</summary>
@@ -190,18 +191,18 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <ul>
 <li>Weekly, all models: about 77.0% used (last reading 2026-12-10 17:01); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 12.0% ($65.20); rate 0.063% a dollar, measured from 421 readings.</li>
 <li>Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.</li>
-<li>Pace, all models: 77.0% of the week spent at 58.7% of it gone; at this pace the week ends at 131%.</li>
-<li>Pace, Fable: 7.0% of the week spent at 58.7% of it gone; at this pace the week ends at 12%.</li>
+<li>Pace, all models: 77.0% of the week spent at 58.8% of it gone; at this pace the week ends at 130%.</li>
+<li>Pace, Fable: 7.0% of the week spent at 58.8% of it gone; at this pace the week ends at 12%.</li>
 <li>Resets 2026-12-12 22:59. <code>python3 tools/manage.py gate &lt;role&gt;</code> holds a session when its share for today is spent; walaby's <code>!</code> items, mail and the verifier always go.</li>
 </ul>
 </details>
-<details><summary>Process (today since 00:00, measured to the newest commit, 17:17)</summary>
+<details><summary>Process (today since 00:00, measured to the newest commit, 17:29)</summary>
 <ul>
-<li><b>Mac</b>: 389 min idle with an item it may take in the queue, of 1038 min watched (longest 361 min, from 00:00); 435 min idle in all</li>
+<li><b>Mac</b>: 389 min idle with an item it may take in the queue, of 1050 min watched (longest 361 min, from 00:00); 435 min idle in all</li>
 </ul>
 <p>Items unclaimed over 10 minutes after they were queued: 46 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):</p>
 <ul>
-<li>PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 252 min unclaimed, <b>253 min of them next for a free slot</b></li>
+<li>PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 264 min unclaimed, <b>265 min of them next for a free slot</b></li>
 </ul>
 <p>Sessions that ended without a landed entry (20 of 20 builder and architect sessions on the Mac):</p>
 <ul>
