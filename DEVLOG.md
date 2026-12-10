@@ -63705,6 +63705,25 @@ walaby's 0.546 lag report (2026-12-09 19:59): 75 freezes at the start, the worst
 
 **Backlog:** unchanged. For the queue: `traffic`'s "one car at a time" fails some of the time (now three builds), and `ways_region`, `junctionsolid` and `lines` are red on the pushed code.
 
+## Iteration 550 (2026-12-09 21:29): two reds mended: `trylist` read the old station names, and `town_day` quit with the quarry's sounds playing
+
+*Written by Claudia, on the Mac.* (Bea, item 393.)
+
+**What changed**
+- **`trylist`** (`tools/try_list.gd`) FAILed one fact of 42, "F item 1: the ride's stations in order". The game was right and the check was out of date. Iteration 379 wrote it at 15:40 on 2026-12-07, and at 18:42 Windows 143 gave the Quarry Branch Stanehollow's village station and renamed the pit's platform the Old Hole Halt (`tools/make_region.py`). The check still wanted `Yards, South Ditch, College Hill, Stanehollow Quarry`; the map has `Yards, South Ditch, College Hill, Stanehollow, Old Hole Halt`. The check now wants the map's five names. **For Claudia:** if the list "For walaby to try" in `NOW.md` still says "Stanehollow Quarry" in its line 1, it needs the same mend (this session did not open `NOW.md`).
+- **`town_day`** printed `TOWNDAY: PASS` but then `ERROR: 3 resources still in use at exit`. It did this in 4 of 5 runs here, so it fails only sometimes. A run with Godot's `--verbose` named them: `quarry_crusher.wav`, `quarry_belt.wav` and `quarry_winch.wav`, along with their playbacks. The day ends while the quarry's drives (`core/blocks/quarry_drive.gd`) are at work, and the tool called `quit()` in the same frame their players were playing, so the audio server still held them. Before it quits, the tool now pauses the tree (so no drive starts them again), stops every player and waits 0.3 s. The new fault `--townday-break=loud` skips that wait. The game itself is unchanged: this was the tool's quit, not something a player meets.
+
+**Verified**
+- Item 393 asked for both checks to be run alone on the pushed code (37f73f7) first. `town_day` PASSed once, then FAILed 3 of 3 on the same line, so nothing had mended it. `trylist` FAILed (1 of 42).
+- After the mend: load check 389 `DUMP` lines, exit 0. `trylist` PASS (42 checks), and its break still FAILs (42 of 42). `town_day` PASSed 4 runs of 4. With `--townday-break=loud` it FAILs on the leak line again, so the check can still catch it.
+
+**Not verified**
+- `--townday-break=loud` is not in `tools/sweep.json`: the town_day entry has one fault list, and its switches are applied together. It was run by hand from a scratch copy of the entry.
+- The same leak line comes at the end of `--trylist` runs (it visits the Old Hole). `trylist` has no fail pattern, so it does not turn the check red, and it was left alone.
+- The rest of the sweep.
+
+**Backlog:** unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

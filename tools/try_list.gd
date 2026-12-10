@@ -241,7 +241,9 @@ func _facts(start: Vector3) -> void:
 	for l in [ditch, branch]:
 		for s in l.get("stations", []):
 			names.append(str(s.get("title", "")))
-	var want_names := ["Yards", "South Ditch", "College Hill", "Stanehollow Quarry"]
+	# Windows 143 (2026-12-07 18:42) gave the branch Stanehollow's village station and made the pit's
+	# platform a workmen's halt, the Old Hole Halt (tools/make_region.py, the quarry branch).
+	var want_names := ["Yards", "South Ditch", "College Hill", "Stanehollow", "Old Hole Halt"]
 	if broken:
 		want_names.reverse()
 	_say(names == want_names, "F item 1: the ride's stations in order: %s" % [names])

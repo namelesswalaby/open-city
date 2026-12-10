@@ -254,4 +254,21 @@ func run(m: Node) -> void:
 		"the pub's pavements at 20:00, the shops' and the works' at 10:00: every walker put there a resident and some at their own place (%s)" % ("all three" if miss.is_empty() else "short: " + ", ".join(miss)))
 
 	print("TOWNDAY: %s (%d verdicts, %d failed)" % ["PASS" if failed == 0 else "FAIL", said, failed])
+	await _hush()
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+## The quarry's drives (core/blocks/quarry_drive.gd) are at work when the day ends at 20:00 or
+## so, and a game quit in the frame their crusher, belt and winch play leaves those playbacks
+## with the audio server: "ERROR: 3 resources still in use at exit" (item 393). So: the tree
+## paused (no drive starts them again), every player stopped, and a moment for the server to let go.
+## `--townday-break=loud` skips it, to show the check sees the line.
+func _hush() -> void:
+	if OS.get_cmdline_user_args().has("--townday-break=loud"):
+		return
+	get_tree().paused = true
+	for p in get_tree().root.find_children("*", "AudioStreamPlayer3D", true, false):
+		(p as AudioStreamPlayer3D).stop()
+	for p in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
+		(p as AudioStreamPlayer).stop()
+	await get_tree().create_timer(0.3, true).timeout
