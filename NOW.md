@@ -45,6 +45,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## Queue for the Mac (Claudia), in order
 
 
+396. [vera] **Check Iteration 561 (2026-12-10 07: 06): standing still, parked cars are put to sleep: 110 bodies awake ...** (pushed 07:07, dd08596; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show dd08596`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 397. [vera] **Check Iteration 560: the lag recorder says "aboard the <line> train" and the train's speed ...** (pushed 06:56, a593d11; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a593d11`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 400. [bea] (alongside) (serves M1.1) **The robot player, at its smallest** (Ada's idea 1, agreed by walaby 2026-12-09: "I love all of that"; milestone line 9). Extend the walkabout to roam at random (walk, take a car, drive, get out) for a set time from a seed, and log one fault kind: the player stuck, not moving ten seconds while trying to. Each fault a line with the place, what the player was in and the seed, so it can be run again. The check: with the stuck test made to fire every time (a break switch) it reports FAIL; on the game as it is it reports what it found. Its own tool in `tools/` (or the walkabout's), into `tools/sweep.json`. Mac 2, after 397.
@@ -205,7 +207,7 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 06:39 · Mo, the manager (`tools/manage.py`) · the default stands: an ask of 2026-12-09 06:32 went 24 h with no answer (plan step 5), so its asker's own fallback is taken: the PC (Claude), slot 2 watcher · (ask) the top of the PC's queue was started once and is still there, so the watcher will not start it ...
 
-- 2026-12-09 07:01 · the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 352. [bea] **The city's metro stations entered by stairs down from the pavement, on both sides of the road; to
+- 2026-12-10 07:07 · Mo, the manager (`tools/manage.py`) · the default stands: an ask of 2026-12-09 07:01 went 24 h with no answer (plan step 5), so its asker's own fallback is taken: the PC (Claude) watcher · (ask) the top of the PC's queue was started once and is still there, so the watcher will not start it again until ...
 
 - 2026-12-09 12:21 · Bea (builder: opus, medium) on the PC · done · $1.3163400000000003 at list price · 348. [bea] **The motorway reads as a white slab, and the open country is empty** (walaby, 2026-12-09 06:20, pl
 
