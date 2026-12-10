@@ -7,6 +7,11 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
 
 ## Unanswered
 
+- **2026-12-09 20:02 · People's health: physical, mental and social, shaping who they are and what they do.** walaby: "lets que it for next week. I just wanted to start rolling out these [colony-sim] style systems that determine their personalities and behavior. the physical, mental, and social health stuff." (A real game named as the kind of system, left out here: ours is our own.)
+  - What is there: traits (nerve, temper) set in data; moods made of small dated thoughts weighed by those traits, and a break when a mood falls past a person's line (item 318, `core/mood.gd`, `mods/base/people/moods.json`, `docs/people.md`); the "who" card (`core/person_card.gd`). That is the start of the mental part.
+  - What it would add: **physical** (wounds that last past the fight, tiredness, hunger or illness, each slowing or changing them), **mental** (more traits, and moods that last longer than a scene), **social** (opinions of other people and of the player, friends, grudges, and who they go to when they break). Each as data a mod can change, worked out only near a player as moods are now.
+  - Claudia's first view, for the weekly plan: **next**, asked by walaby for next week. Ada first: one short design for the three parts and how they feed the mood that is there, cheap enough for the city's crowd; then Bea items, one part at a time, physical first (bodies already come apart, so lasting wounds have the most to stand on).
+
 - **2026-12-09 16:37 · Delivery gigs, a framework for missions.** walaby: "you know what we could do, we could do like delivery
   jobs like a ups or amazon gig. then maybe the modders could use that framework for missions idk." (Real companies
   named only as the kind of work: ours would be an original courier, as Omni Mart and Borg are original.)
