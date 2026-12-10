@@ -1,8 +1,8 @@
-Written 2026-12-10 08:19 by `tools/manage.py` from `origin/main` (00489e0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 08:30 by `tools/manage.py` from `origin/main` (d643131), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 08:19
+ROUNDS: 3 at 2026-12-10 08:30
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, boards, bodies ...) · since Iteration 553 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -39,13 +39,13 @@ ROUNDS: 3 at 2026-12-10 08:19
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 837 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 833 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 848 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 844 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 1 line left for slot 1, 0 for slot 2; standing slots: the Mac 2, the PC 0)
 
 - **Mac**: busy · in hand: (play fix) Metro stations: stairs at the fare gates go ...
-- **Mac 2**: busy · idle since 08:19 (its last session ended)
+- **Mac 2**: idle 10 min · idle since 08:19 (its last session ended)
 
 **Next for the Mac:** [bea] (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 20 · [bea] (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, ` · [bea] (red) Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`;
 
@@ -53,7 +53,7 @@ ROUNDS: 3 at 2026-12-10 08:19
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
-**NOW.md's size:** 213 KB at the last look (2026-12-10 02:30); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
+**NOW.md's size:** 215 KB at the last look (2026-12-10 08:30); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
 **The sweep:** at Iteration 553 (953e65c), 366 of 403 passing, 171 min; **went red: `bus`, `train_apart`**; also red: `ahead`, `arrive`, `boards`, `bodies`, `churn`, `clearincoming`, `contributing`, `crowd_cap`, `heavy`, `helland`, `hours_keeper`, `hours_people`, `hours_police`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `meets`, `metropolice`, `mod`, `mod_docs`, `playinfo_guest`, `quarry_station`, `rain_sound`, `slopes`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `station_lanes`, `troll`, `twocopy`, `ways_region`; flaky (failed once, passed again): `boatdam`, `homelife`, `playinfo`, `weathers_bolt`; now sweeping 7035e58.
 
@@ -171,10 +171,10 @@ ROUNDS: 3 at 2026-12-10 08:19
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 08:19", "rate": 0.062, "share": 8.45, "source": "measured from 397 readings", "spent": 1.0, "usd_today": 24.33, "week": 66.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:18)
+## Process (today since 00:00, measured to the newest commit, 08:20)
 
-- **Mac**: 374 min idle with an item it may take in the queue, of 499 min watched (longest 361 min, from 00:00); 382 min idle in all
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 499 min watched (longest 1 min, from 06:00); 427 min idle in all
+- **Mac**: 374 min idle with an item it may take in the queue, of 501 min watched (longest 361 min, from 00:00); 382 min idle in all
+- **Mac 2**: 9 min idle with an item it may take in the queue, of 501 min watched (longest 1 min, from 06:00); 429 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 21 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -201,7 +201,7 @@ Sessions that ended without a landed entry (16 of 16 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $24.14 over 13 landed Iteration entries: $1.86 each, of which builders and architects $1.67 each
+- The Mac: $24.33 over 13 landed Iteration entries: $1.87 each, of which builders and architects $1.69 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
