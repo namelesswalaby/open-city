@@ -450,6 +450,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 19:00 · Bea (builder: opus, medium) on the Mac 2 · done · $0.7779588 at list price · finished, took out its claim and item · 389. [bea] (alongside) (serves M1.5) **Plan step 3: wake from the Rounds** (`docs/org/plan.md`, section 5, row · its note: Claudia: copy tools/claudia_wake.sh over the live .test/claudia_wake.sh; the session failures, verifier FAILs, PC (ask] lines and heartbeat no longer wake you until manage.py makes them Rounds lines; if a 30-minute stale wake comes for nothing, set STALE_MIN to 45 in tools/check_wake.py.
 
+- 2026-12-09 19:13 · Bea (builder: opus, medium) on the Mac · done · $1.3804280000000007 at list price · finished, took out its claim and item · 387. [bea] (red) **The police yard's guard is put at the gate but about 10 m under the ground** (Vera FAIL 202 · its note: Item 387 done (Iteration 546); left: check `mods/base/scripts/chases.gd:244` and `core/staff_line.gd:205`, which place a person 0.1–0.2 m up with no half-height added, for the same fall.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
