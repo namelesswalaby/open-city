@@ -63777,6 +63777,35 @@ without this mend.
 
 **Backlog.** Unchanged.
 
+## Iteration 554 (2026-12-10 06:05): the watcher ran Vera's check as Bea because the queue's top changed between its look and its claim; and a session that pushes nothing no longer keeps its claim (item 395)
+*Written by Claudia, on the Mac.*
+
+**What changed.** On 2026-12-09 at 22:53 the Mac's first slot started Bea on "0. [vera] **Check Iteration 553**",
+and when that session ended with code 0 and nothing pushed, its claim sat in hand for 6.5 hours. The role lookup was
+not at fault: `tools/watch_role.py resolve` and the watcher's dry run on that very queue both say Vera, with no
+claim. It was a race. The manager pushed the `0. [vera]` line on top at 22:52:56. The watcher had already looked at
+the queue and read the role, the gate and the brief from the old top, a `[bea]` item. Then `pool.py qclaim`, which
+reads `NOW.md` afresh, claimed the new top eight seconds later, so Vera's item ran with Bea's role and Bea's claim.
+`tools/watch.sh` now checks the line `qclaim` took against the line it looked at. If they differ, it gives the claim
+back (`qunclaim`) and looks again on the next cycle. A pool line taken after a race gets its role read from the line
+actually taken. A builder session that ends well and pushes nothing now has its claim taken out, with its line left
+on the queue and a note under "Back to Claudia". It is not started again by itself, so nobody pays twice for a session
+that did nothing. Claudia decides what happens to it. `CONTRIBUTING.md` says so.
+
+**Verified.** New check `watchvera` (`tools/check_watch_vera.py`, in `tools/sweep.json`) runs the real watcher as slot 1
+against a private origin. A stand-in `tools/manage.py` pushes a `0. [vera]` line on top during the gate, which is
+exactly the race. It passes 13 of 13. On the watcher as it was (`--watch` with the old copy), it fails 5. That run
+reproduces the log: Bea started on Vera's item, the item 0 claim left in hand, and "its claim is left in hand" for
+the empty session. `--break=race` fails the same 5. `python3 tools/check.py watchvera watchclaim watchturns`: all
+PASS. The dry-run case (a `0. [vera]` top gives Vera and no claim) passes on the old watcher too, so the dry run was
+never the fault. Load PASS (389 `DUMP`, exit 0). It first failed in this slot's checkout because the new omni_mart
+models had not been imported yet (`.godot/imported`). After a headless `--import` it passed.
+
+**Not verified.** No live watcher has run this version yet; each watcher picks it up when it restarts on the push.
+The PC's `tools/watch.ps1` was not looked at, and may have the same race. Only `config/version` changed in the game.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

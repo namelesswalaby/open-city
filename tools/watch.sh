@@ -401,6 +401,9 @@ step() {
     TEXT=$(printf '%s\n' "$PO" | sed -n 's/^POOL: took //p'); POOLCLAIM=$(printf '%s\n' "$PO" | sed -n 's/^POOL: claim //p')
     ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
     log "WATCH: pool: $CLAIM took ${TEXT:0:110}"
+    # item 395: a race may hand the slot the next pool line, so its role is read from the line taken
+    IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
+    WCLAIM=0; [ "$ROLE" != verifier ] && WCLAIM=1
     fetch_main
   fi
   QCLAIM=""
@@ -412,10 +415,23 @@ step() {
       [ -n "$QO" ] && printf '%s\n' "$QO" >> "$LOG"
       idle "WATCH: queue: item not claimed (pool.py qclaim exit $QRC): $(printf '%s\n' "$QO" | grep -m1 '^QUEUE: ' | sed "s#$ROOTDIR/##g" | cut -c1-160)"; return 0
     fi
+    LOOKED=$TEXT
     TEXT=$(printf '%s\n' "$QO" | sed -n 's/^QUEUE: took //p'); QCLAIM=$(printf '%s\n' "$QO" | sed -n 's/^QUEUE: claim //p')
     ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
-    echo "$$ ${TEXT%%.*}" >> "$MINE"   # item 333: this watcher's own claim, so stale_claim leaves it
     log "WATCH: queue: $CLAIM took ${TEXT:0:110}"
+    # Item 395: qclaim reads NOW.md afresh, so a line pushed on top since the look (the manager's
+    # "0. [vera] Check ...", 2026-12-09 22:52:56, eight seconds before the claim) is what it took, while
+    # the role, the gate and the brief were read from the line looked at. Vera's item then ran as Bea,
+    # with a claim nobody ended. A top that changed is given back, and the next cycle looks again.
+    if [ "$TEXT" != "$LOOKED" ]; then
+      UO=""; if mkwt; then
+        UO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
+        rmwt; printf '%s\n' "$UO" >> "$LOG"; UO=$(printf '%s\n' "$UO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
+      fi
+      log "WATCH: queue: the top changed between the look and the claim (looked at: ${LOOKED:0:60}); ${UO:-the claim could not be given back}; looking again next cycle"
+      fetch_main; return 0
+    fi
+    echo "$$ ${TEXT%%.*}" >> "$MINE"   # item 333: this watcher's own claim, so stale_claim leaves it
     fetch_main
   fi
   CLAIMSHA=$(git rev-parse origin/main)
@@ -457,8 +473,16 @@ step() {
       rmwt; printf '%s\n' "$FO" >> "$LOG"; FO=$(printf '%s\n' "$FO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
       log "WATCH: queue: $FO"; FINNOTE="$FINNOTE$FO · "
     elif [ "$RS" = 0 ]; then
-      log "WATCH: queue: the session ended without pushing work of its own; its claim is left in hand"
-      FINNOTE="no work of its own pushed, so its claim is left in hand · "
+      # item 395: a session that ended well and pushed nothing used to leave its claim in hand with no
+      # end (6.5 hours, 2026-12-09). Its claim comes out, as a failed session's does; the item stays on
+      # the queue, and is not started again by itself (its state stays), so a session is not paid twice
+      # for the same nothing: Claudia reads the note below and decides.
+      UO=""; if [ "$KIND" = work ] && mkwt; then
+        UO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
+        rmwt; printf '%s\n' "$UO" >> "$LOG"; UO=$(printf '%s\n' "$UO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
+      fi
+      log "WATCH: queue: the session ended without pushing work of its own; ${UO:-its claim is left in hand}; not started again by itself"
+      FINNOTE="no work of its own pushed: ${UO:-its claim is left in hand}; its item is not started again by itself · "
     elif [ "$RS" = 3 ]; then
       log "WATCH: queue: the session hit the turn cap without pushing work of its own; its claim is left in hand, not restarted"
       FINNOTE="no work of its own pushed, so its claim is left in hand and the item is not started again · "

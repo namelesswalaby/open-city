@@ -53,6 +53,7 @@
     {"name": "watchclaim", "cmd": ["python3", "tools/check_watch_claim.py"], "pass": "^WATCHCLAIM: PASS", "secs": 300, "break": ["--break=stale"]},
     {"name": "watchsections", "cmd": ["python3", "tools/check_watch_sections.py"], "pass": "^WATCHSECTIONS: PASS", "secs": 240, "lane": "PC", "break": ["--break"]},
     {"name": "watchturns", "cmd": ["python3", "tools/check_watch_turns.py"], "pass": "^WATCHTURNS: PASS", "secs": 200, "break": ["--break=cap"]},
+    {"name": "watchvera", "cmd": ["python3", "tools/check_watch_vera.py"], "pass": "^WATCHVERA: PASS", "secs": 200, "break": ["--break=race"]},
     {"name": "drivehud", "args": ["--host", "--drivehud"], "pass": "^DRIVEHUD: PASS", "break": ["--drivehud-break"]},
     {"name": "helimix", "args": ["--host", "--helimix"], "pass": "^HELIMIX: PASS", "fail": "HELIMIX FAIL|ERROR|Parse Error", "secs": 200, "break": ["--helimix-break"]},
     {"name": "helipops", "args": ["--host", "--helipops"], "pass": "^HELIPOPS: PASS", "fail": "HELIPOPS FAIL|ERROR|Parse Error", "secs": 150, "break": ["--helipops-break=seam"]},

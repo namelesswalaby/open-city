@@ -776,7 +776,11 @@ made, and tells it not to open `NOW.md`; a note for Claudia goes alone on the la
 the watcher's report under "Back to Claudia" ends `its note: ...`. When the session ends well and its checkout's
 `HEAD` is on `origin/main` with a commit since the claim that is not a `NOW:` or `STATUS:` one, one watcher commit
 (`tools/pool.py qfinish`) takes the item's line and the claim out together (a pool session's claim the same way). A
-session that ends well with no work of its own pushed leaves its claim in hand, and the report says so. A failed
+session that ends well with no work of its own pushed has its claim taken out (`qunclaim`, item 395: one once sat
+6.5 hours in hand), its line staying on the queue, and is not started again by itself; the report says so. If the
+line `qclaim` took is not the one the watcher looked at (a line pushed on top in between, as the manager's
+`0. [vera]` lines are), the role was read from the wrong line: the claim is given back and the next cycle looks
+again (`python3 tools/check_watch_vera.py`, `WATCHVERA: PASS`; `--break=race` undoes both). A failed
 session: the tries are counted as before; when the watcher will start it again (the first failure, or a lost
 login) it takes the claim out (`tools/pool.py qunclaim`), the line staying on the queue; after a second failure the
 claim stays, for a human. The verifier's item is closed by her report, as before. Check:
