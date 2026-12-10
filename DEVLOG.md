@@ -64444,6 +64444,18 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 **Backlog**: the bus's door blow-up; `arrive` and `crowd_cap`, each a cost item read against `docs/lessons/what_we_missed.md`.
 
+## Iteration 576 (2026-12-10 10:46): no time later than the clock: the push guard checks every stamp written today in NOW.md, DEVLOG.md and docs/ (item 412, plan step 13)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/heading_time.py` (which the push guard `tools/hooks/pre-push` already runs) now checks more than DEVLOG headings. It also checks every time stamped with the commit's own date in the lines the commit adds to `NOW.md`, `DEVLOG.md` or `docs/`: `YYYY-MM-DD HH:MM`, `YYYY-MM-DD, HH:MM` and `YYYY-MM-DD at HH:MM`. A stamp more than one minute later than the commit is refused with a `STAMP:` line that names the commit and the stamp. A stamp that was already in those files at the commit's parent passes, because it is a copy, not a time newly written: the watcher copies queue text into its claim lines, and `docs/` pages repeat `NOW.md`. Without that exception, a time someone had once got wrong would block every later claim. Stamps on another day pass, so a question's "default taken" date does not count. The hook comment and the CONTRIBUTING row say what is checked.
+
+**What was verified.** The self-test (`heading_selftest`) has five new cases: a `NOW.md` stamp 7 minutes ahead is found; the comma and "at" forms are read; a stamp within the minute, an earlier one, or one on another day passes; context, removed and `+++` lines are not looked at; and a stamp the files already held passes. `python3 tools/check.py heading_selftest`: PASS. `--break=heading_selftest`: FAIL. Run over the last 1500 commits, it finds 69 stamps written ahead of their commits (124 before the copy rule took out the copies). An example is "walaby, 13:55" in a commit made at 13:50. So the check fails on real history. None has been written since 2026-12-09 17:24, so the watchers' own lines and today's commits pass.
+
+**What was not verified.** No real push was refused by it yet. The PC's clone runs the same hook when it pushes, but it has not been run there. Times written without a date (like "at 10:38") are not checked: without a date, a time cannot be told apart from a quoted one.
+
+**Backlog.** Unchanged, apart from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

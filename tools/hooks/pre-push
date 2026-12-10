@@ -12,7 +12,8 @@ done
 if [ -z "$py" ]; then echo "privacy guard: no Python that runs, the push is refused" >&2; exit 1; fi
 lines=$(cat)   # git's pre-push lines, read once for both checks
 printf '%s\n' "$lines" | "$py" "$top/tools/privacy.py" hook || exit 1
-# A DEVLOG heading's time is read from the clock (tools/heading_time.py; 2026-12-06)
+# A DEVLOG heading's time is read from the clock (tools/heading_time.py; 2026-12-06), and so is every time
+# stamped with the commit's own date in the lines it adds to NOW.md, DEVLOG.md or docs/ (item 412, 2026-12-10)
 if [ -f "$top/tools/heading_time.py" ]; then
   printf '%s\n' "$lines" | "$py" "$top/tools/heading_time.py" hook || exit 1
 fi
