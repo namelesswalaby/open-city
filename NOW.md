@@ -358,6 +358,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 06:07 · Bea (builder: opus, medium) on the Mac 2 · done · $1.9495864000000003 at list price · finished, took out its claim and item · 395. [bea] (alongside) (red) **A [vera] check item was run by Bea, claimed by the watcher, and its claim left  · its note: (ask] The PC's tools/watch.ps1 may have the same look-then-claim race (role read from the looked line, qclaim takes a fresh top): worth a PC item to check, default: none queued until you say.
 
+- 2026-12-10 06:12 · Bea (builder: opus, medium) on the Mac · done · $0.5984935999999998 at list price · finished, took out its claim and item · 387. [bea] **The sweep: `train_apart` went red** at Iteration 553 (953e65c; it last passed at 4bfecc4, so the  · its note: `train_apart` now takes 298 s of its 420 s on the Mac, set by ditch_line's two 1061 s circuits; a new long line would bring the timeout back.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
