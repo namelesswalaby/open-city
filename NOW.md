@@ -65,6 +65,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 405. [bea] (red) **Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`** (the sweep of 953e65c). Mend the first three (documents fallen behind the code, or a mod file); `clearincoming` fails only because it needs PowerShell, so mark it the PC's in `tools/sweep.json` (a reason beside it) rather than red on the Mac. Show each mended check fails with its fault put back. Mac, slot 1, after 404.
 
+406. [bea] (alongside) (serves M1.2) **370: the lag recorder says "on foot" on a moving train (his lag reports are how speed is judged)** (the milestone's ranked line 3, queued by the manager, `tools/manage.py`, at 08:18: Mac 2 idle 11 min with nothing queued for it)
+
 ## Queue for the PC (Claude), in order
 
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
@@ -405,6 +407,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 08:02 · Bea (builder: opus, high) on the Mac 2 · done · $4.0089526 at list price · finished, took out its claim and item · 402. [bea high] (alongside) (serves M1.5) **Plan steps 10 and 11: slots pull their own work, so no slot waits  · its note: Left from step 11: `queue_lint.py` doesn't read the slot count from `roles.json` yet, and the PC's watcher hasn't been asked to. After line 3 (slot 2) and line 2 (slot 1) are taken, the ranked list is empty and the Rounds will say so; retire `.test/claudia_wake.sh` and run `tools/claudia_wake.sh` from now on.
 
 - 2026-12-10 08:07 · Bea (builder: opus, medium) on the Mac 2 · done · $1.2549692 at list price · finished, took out its claim and item · 401. [bea] (alongside) (serves M1.5) **Plan step 6: reds first** (`docs/org/plan.md`, section 5, step 6). A re · its note: Step 6 is not finished: tools/sweep.py should run checks marked `flaky` nightly only, and tools/pool.py's look() should skip new work when there are six reds. Also, 36 reds in the Mac's lane now set off the "first slot takes reds only" Rounds line.
+
+- 2026-12-10 08:18 · Mo, the manager (`tools/manage.py`) · queued item 406 for Mac 2 (idle 11 min, nothing queued for it) from the milestone's ranked line 3 (item 402) · 406. (alongside) (serves M1.2) 370: the lag recorder says "on foot" on a moving train (his ...
 
 ## Back to Claude
 
