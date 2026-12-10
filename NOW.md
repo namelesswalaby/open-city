@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
-- Mac · item 1: The sweep: `bakefiles` went red at Iteration 543 (87244d0; it last passed at 6df2c08, so the cause i ... · the files its item names · since 2026-12-10 06:38
 
 ## Queue for the Mac (Claudia), in order
 
@@ -50,7 +49,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
 
-1. [bea] **The sweep: `bakefiles` went red** at Iteration 543 (87244d0; it last passed at 6df2c08, so the cause is in `git log 6df2c08..87244d0`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 87244d0`, its log `.test/sweep/logs/87244d0/bakefiles.log`. Why: 0 lines match ^BAKEFILES: PASS, 1 wanted; BAKEFILES: FAIL (1 of 2): kept. The log's tail: `BAKEWRITER: 5766 saves, 0 errors / BAKEFILES two writers: PASS (this copy 1889 saves and 1889 reads, 1889 whole, 0 refused as torn; its thread 3543 saves; the second copy ran; 0 times the file was not there) / BAKEFILES: FAIL (1 of 2): kept / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square) / BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 25 kept as bu`
 
 ## Queue for the PC (Claude), in order
 390. [bea] (red) **The PC verifier's `trench` check is red on its own verdict count** (Vera on the PC, 2026-12-08 08:36: Windows 161 added a fifth verdict, `parapet`, but left the check's count of verdicts as it was). Mend the count or the check so it follows the verdicts it is given, show it fails when they disagree, and say which in the entry.
