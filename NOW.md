@@ -359,6 +359,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 06:12 · Bea (builder: opus, medium) on the Mac · done · $0.5984935999999998 at list price · finished, took out its claim and item · 387. [bea] **The sweep: `train_apart` went red** at Iteration 553 (953e65c; it last passed at 4bfecc4, so the  · its note: `train_apart` now takes 298 s of its 420 s on the Mac, set by ditch_line's two 1061 s circuits; a new long line would bring the timeout back.
 
+- 2026-12-10 06:19 · Bea (builder: opus, medium) on the Mac · done · $0.843023 at list price · finished, took out its claim and item · 388. [bea] **The sweep: `slopes` went red** at Iteration 550 (4bfecc4; it last passed at 87244d0, so the cause · its note: For Claudia: the bungalows (2, -8) parked sedan (sedan23/sedan24) sometimes still moves faster than 0.3 m/s after 4 s and fails `slopes` intermittently (7e2f377, and once in this session); it needs its own item, and the next failing log's `SLOPES moved:` line will show where it is parked.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
