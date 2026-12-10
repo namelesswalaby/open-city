@@ -40,11 +40,9 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
-- Mac 2 · item 396: (serves M1.5) Plan step 5: messages have a clock (`docs/org/plan.md`, section 5, step 5). Only a lin ... · the files its item names · since 2026-12-10 06:35
 - Mac · item 1: The sweep: `bakefiles` went red at Iteration 543 (87244d0; it last passed at 6df2c08, so the cause i ... · the files its item names · since 2026-12-10 06:38
 
 ## Queue for the Mac (Claudia), in order
-396. [bea] (alongside) (serves M1.5) **Plan step 5: messages have a clock** (`docs/org/plan.md`, section 5, step 5). Only a line with `[ask]` waits on Claudia; a plain "done" report never does (today's Rounds count "19 waits on Claudia over 2 h", most of them reports). After 24 hours (2 for `[ask!]`) the asker's own fallback stands; the manager writes that and clears the line. The same for "Questions for walaby": each carries the date its fallback is taken. Self-test: an `[ask]` 25 hours old turns into "the default stands"; a report 25 hours old is not listed; break `ask_clock` and it fails. `tools/manage.py` only. Mac 2.
 
 397. [bea] (alongside) (serves M1.2) **The lag recorder says "on foot, 0 km/h" on a moving train** (walaby's 28-minute train ride, 2026-12-09: every moment aboard is written "on foot, 0.0 km/h" while the place moves along the line). `core/lag_recorder.gd`: write what the player rides (`aboard` a train, its line) and the speed of what carries them, so a report can tell standing at a stop from riding. Check: a moment taken aboard a running train names the line and a speed within 1 km/h of the train's; one standing on a platform says on foot. Show it fails today. `core/lag_recorder.gd` and its check only. Mac 2, after 396.
 
