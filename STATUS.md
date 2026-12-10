@@ -1,10 +1,9 @@
-Written 2026-12-10 12:46 by `tools/manage.py` from `origin/main` (8f53865), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 12:55 by `tools/manage.py` from `origin/main` (3afcf7c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 12:46
-- **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 69.0% spent at 55.1% of the week gone; at this pace it ends at 124% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+ROUNDS: 2 at 2026-12-10 12:55
+- **The week is forecast over the budget** (all models: 69.0% spent at 55.2% of the week gone; at this pace it ends at 124% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **34 reds in the Mac's lane** (more than 5: ahead, arrive, boards, churn ...) · since Iteration 567 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-09 19:00; drafted by `tools/manage.py` at 2026-12-10 10:27, kept until tomorrow's)
@@ -71,14 +70,14 @@ ROUNDS: 3 at 2026-12-10 12:46
 ## Who is doing what
 
 - **Mac** · Bea · (play fix) The kept city is hardly ever read: in one four-hour session 144 squares came from the ... · since 12:32
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 1104 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1100 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 1113 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1109 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (play fix) The kept city is hardly ever read: in one ...
 
-**Next for the Mac:** [bea] (play fix) The kept city is hardly ever read: in one four-hour session 144 · [bea] (red, core) `mod` is the one red in the core set: a mod's sounds do not re
+**Next for the Mac:** [bea] (play fix) The kept city is hardly ever read: in one four-hour session 144 · [bea] (red, core) `mod` is the one red in the core set: a mod's sounds do not re · [bea] (play fix) Three lines of the lag report mislead (walaby's 0.564 report of
 
 **Next for the PC:** its queue is empty
 
@@ -96,9 +95,6 @@ ROUNDS: 3 at 2026-12-10 12:46
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-09 15:28 (21 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
-- **OVERDUE** waits on Claudia since 2026-12-09 16:32 (20 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
-- **OVERDUE** waits on Claudia since 2026-12-09 17:22 (19 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -151,43 +147,43 @@ ROUNDS: 3 at 2026-12-10 12:46
 - 06:07 · Iteration 554 (2026-12-10 06:05): the watcher ran Vera's check as Bea because the queue's  · the Mac (builder, the sweep covers it)
 - 22:51 · Iteration 553 (2026-12-09 22:51): `helipopin` was red because a square kept in memory was  · the Mac (builder)
 - 22:41 · Iteration 552 (2026-12-09 22:41): `padplay` was red because the spawn menu stayed open beh · the Mac (builder, the sweep covers it)
-- 22:19 · Iteration 551 (2026-12-09 22:18): `traffic` was red because the nearer traffic queues four · the Mac (builder) · Vera: PASS
+- 22:19 · Iteration 551 (2026-12-09 22:18): `traffic` was red because the nearer traffic queues four · the Mac (builder)
 - 21:30 · Iteration 550 (2026-12-09 21:29): two reds mended: `trylist` read the old station names, a · the Mac (builder, the sweep covers it)
-- 21:10 · Iteration 549 (2026-12-09 21:09): An update no longer makes every kept city stale: what in · the Mac (builder) · Vera: PASS
+- 21:10 · Iteration 549 (2026-12-09 21:09): An update no longer makes every kept city stale: what in · the Mac (builder)
 - 20:09 · Iteration 548 (2026-12-09 20:09): Every exception has an end: the lint, the gate and the R · the Mac (builder, the sweep covers it)
-- 20:08 · Iteration 547 (2026-12-09 20:07): Walkers on a crossing were turned back by the lane guard · the Mac (builder) · Vera: PASS
-- 19:13 · Iteration 546 (2026-12-09 19:12): The police yard's guard was stood with half his body in  · the Mac (builder) · Vera: PASS
+- 20:08 · Iteration 547 (2026-12-09 20:07): Walkers on a crossing were turned back by the lane guard · the Mac (builder)
+- 19:13 · Iteration 546 (2026-12-09 19:12): The police yard's guard was stood with half his body in  · the Mac (builder)
 - 18:59 · Iteration 545 (2026-12-09 18:59): Claudia is woken by the Rounds alone (item 389, plan ste · the Mac (builder, the sweep covers it)
 - 18:49 · Iteration 544 (2026-12-09 18:49): flat out to 90% of the week, then held to the reset; the · the Mac (builder, the sweep covers it)
-- 17:58 · Iteration 543 (2026-12-09 17:57): A square taken down behind the player is kept in memory, · the Mac (builder) · Vera: PASS
-- 17:29 · Iteration 542 (2026-12-09 17:28): The police yard's guard stood inside the station and fel · the Mac (builder) · **Vera: FAIL**
+- 17:58 · Iteration 543 (2026-12-09 17:57): A square taken down behind the player is kept in memory, · the Mac (builder)
+- 17:29 · Iteration 542 (2026-12-09 17:28): The police yard's guard stood inside the station and fel · the Mac (builder)
 - 17:21 · Iteration 541 (2026-12-09 17:20): `folk` was red because it counted the police station's y · the Mac (builder, the sweep covers it)
 - 17:19 · Windows 221 (2026-12-09 17:18): The start's corners done; the spawn's check learns the gar · the PC (builder, the sweep covers it)
 - 17:08 · Iteration 540 (2026-12-09 17:08): `weathers_grip` was red on a noisy count, not on Windows · the Mac (builder, the sweep covers it)
-- 16:49 · Iteration 539 (2026-12-09 16:48): The kept city is read when you come back, on the Mac; th · the Mac (builder) · Vera: PASS
-- 16:35 · Windows 220 (2026-12-09 16:35): The far motorway keeps its lane and edge lines while they  · the PC (builder) · Vera: PASS
-- 16:33 · Windows 219 (2026-12-09 16:32): The start's corners rounded, in hand, waiting on walaby's  · the PC (builder) · Vera: PASS
-- 16:26 · Windows 218 (2026-12-09 16:25): The corner radii's gate, by section, with nothing on yet ( · the PC (builder) · Vera: PASS
-- 16:22 · Windows 217 (2026-12-09 16:22): billboards stand level and turn to the traffic coming at t · the PC (builder) · Vera: PASS
+- 16:49 · Iteration 539 (2026-12-09 16:48): The kept city is read when you come back, on the Mac; th · the Mac (builder)
+- 16:35 · Windows 220 (2026-12-09 16:35): The far motorway keeps its lane and edge lines while they  · the PC (builder)
+- 16:33 · Windows 219 (2026-12-09 16:32): The start's corners rounded, in hand, waiting on walaby's  · the PC (builder)
+- 16:26 · Windows 218 (2026-12-09 16:25): The corner radii's gate, by section, with nothing on yet ( · the PC (builder)
+- 16:22 · Windows 217 (2026-12-09 16:22): billboards stand level and turn to the traffic coming at t · the PC (builder)
 - 16:10 · Iteration 538 (2026-12-09 16:10): the Rounds, a block at the top of STATUS.md (item 383, p · the Mac (builder, the sweep covers it)
 - 16:05 · Iteration 537 (2026-12-09 16:05): the scorecard, one line a day in docs/org/score.csv (ite · the Mac (builder, the sweep covers it)
-- 15:49 · Windows 216 (2026-12-09 15:48): Omni Mart, the filling stations at the exits: the brand, i · the PC (builder) · Vera: PASS
+- 15:49 · Windows 216 (2026-12-09 15:48): Omni Mart, the filling stations at the exits: the brand, i · the PC (builder)
 - 15:46 · Iteration 536 (2026-12-09 15:46): The speed tour counts draw calls, with a ceiling of 4,00 · the Mac (builder, the sweep covers it)
-- 15:46 · Windows 215 (2026-12-09 15:46): Borg, a car maker, and its first model, the Borg 220 picku · the PC (builder) · Vera: PASS
-- 15:34 · Iteration 535 (2026-12-09 15:34): The cinematic camera stays on while you fly: Space and C · the Mac (builder) · Vera: PASS
-- 15:32 · Iteration 534 (2026-12-09 15:30): Traffic nearer, as the old games had it; far cars withou · the Mac (builder) · Vera: PASS
-- 15:26 · Windows 214 (2026-12-09 15:25): Steve's Food n Stuff, the country towns' grocer: the brand · the PC (builder) · Vera: PASS
-- 15:10 · Windows 213 (2026-12-09 15:09): The debug copy players run, timed in a window at walaby's  · the PC (builder) · Vera: PASS
-- 14:58 · Windows 212 (2026-12-09 14:58): Water is dark at night: its colour goes with the day (item · the PC (builder) · Vera: PASS
-- 14:51 · Iteration 533 (2026-12-09 14:51): The train's announcements are spoken: 32 files in Claudi · the Mac (builder) · Vera: PASS
-- 14:28 · Windows 211 (2026-12-09 14:27): A block's small things say in its data how far they are dr · the PC (builder) · Vera: PASS
-- 14:27 · Iteration 532 (2026-12-09 14:26): The planes overhead play on the mixer's buses, so `optio · the Mac (builder) · Vera: PASS
-- 14:20 · Iteration 531 (2026-12-09 14:20): A comment no longer throws away the kept city, and why t · the Mac (builder) · Vera: PASS
-- 14:06 · Iteration 530 (2026-12-09 14:05): Speed is a check that can go red: four fixed moments tim · the Mac (builder) · Vera: PASS
-- 14:01 · Windows 210 (2026-12-09 14:00): Under the street, South Ditch draws only itself and what i · the PC (builder) · Vera: PASS
-- 13:29 · Windows 209 (2026-12-09 13:28): The Quarry Branch crosses the east river on a bridge, not  · the PC (builder) · Vera: PASS
-- 13:16 · Iteration 529 (2026-12-09 13:14): The new country is not what made 0.526 slow, and the lag · the Mac (builder) · Vera: PASS
-- 12:56 · Windows 208 (2026-12-09 12:56): The north-east country gets its fields, hedges and woods ( · the PC (builder) · Vera: PASS
+- 15:46 · Windows 215 (2026-12-09 15:46): Borg, a car maker, and its first model, the Borg 220 picku · the PC (builder)
+- 15:34 · Iteration 535 (2026-12-09 15:34): The cinematic camera stays on while you fly: Space and C · the Mac (builder)
+- 15:32 · Iteration 534 (2026-12-09 15:30): Traffic nearer, as the old games had it; far cars withou · the Mac (builder)
+- 15:26 · Windows 214 (2026-12-09 15:25): Steve's Food n Stuff, the country towns' grocer: the brand · the PC (builder)
+- 15:10 · Windows 213 (2026-12-09 15:09): The debug copy players run, timed in a window at walaby's  · the PC (builder)
+- 14:58 · Windows 212 (2026-12-09 14:58): Water is dark at night: its colour goes with the day (item · the PC (builder)
+- 14:51 · Iteration 533 (2026-12-09 14:51): The train's announcements are spoken: 32 files in Claudi · the Mac (builder)
+- 14:28 · Windows 211 (2026-12-09 14:27): A block's small things say in its data how far they are dr · the PC (builder)
+- 14:27 · Iteration 532 (2026-12-09 14:26): The planes overhead play on the mixer's buses, so `optio · the Mac (builder)
+- 14:20 · Iteration 531 (2026-12-09 14:20): A comment no longer throws away the kept city, and why t · the Mac (builder)
+- 14:06 · Iteration 530 (2026-12-09 14:05): Speed is a check that can go red: four fixed moments tim · the Mac (builder)
+- 14:01 · Windows 210 (2026-12-09 14:00): Under the street, South Ditch draws only itself and what i · the PC (builder)
+- 13:29 · Windows 209 (2026-12-09 13:28): The Quarry Branch crosses the east river on a bridge, not  · the PC (builder)
+- 13:16 · Iteration 529 (2026-12-09 13:14): The new country is not what made 0.526 slow, and the lag · the Mac (builder)
+- 12:56 · Windows 208 (2026-12-09 12:56): The north-east country gets its fields, hedges and woods ( · the PC (builder)
 - 12:55 · Iteration 528 (2026-12-09 12:54): Claude Radio's fourth story, "Parked", written but not s · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
@@ -205,17 +201,17 @@ ROUNDS: 3 at 2026-12-10 12:46
 
 - Weekly, all models: about 69.0% used (last reading 2026-12-10 12:31); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 4.0% ($60.85); rate 0.062% a dollar, measured from 416 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 69.0% of the week spent at 55.1% of it gone; at this pace the week ends at 124%.
-- Pace, Fable: 7.0% of the week spent at 55.1% of it gone; at this pace the week ends at 13%.
+- Pace, all models: 69.0% of the week spent at 55.2% of it gone; at this pace the week ends at 124%.
+- Pace, Fable: 7.0% of the week spent at 55.2% of it gone; at this pace the week ends at 13%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 12:31", "rate": 0.0624, "share": 8.45, "source": "measured from 416 readings", "spent": 4.0, "start_week": 1.0, "usd_today": 60.85, "week": 69.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:45)
+## Process (today since 00:00, measured to the newest commit, 12:54)
 
-- **Mac**: 385 min idle with an item it may take in the queue, of 766 min watched (longest 361 min, from 00:00); 431 min idle in all
+- **Mac**: 385 min idle with an item it may take in the queue, of 775 min watched (longest 361 min, from 00:00); 431 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 33 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
@@ -244,6 +240,10 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
+- Windows 209 (2026-12-09 13: The Quarry Branch is the only line that crosses water. Every road deck already ... Nothing is left from this list for later items.
+- Windows 211 (2026-12-09 14: **Which other blocks share the same props (cone, crate, dumpster, barrier), for later items, one block each**
+- Windows 212 (2026-12-09 14: That belongs to the sky, not this item, and is left for Claudia to queue if wanted.
+- Windows 214 (2026-12-09 15: Lighting the gooseneck lamps (`core/blocks/glow.gd` roles) is left for later.
 - Iteration 541 (2026-12-09 17: Now the part counts only the ambient walkers (`base_ambient.walkers`), both while it waits for the pavement to fill and when it counts.
 
 Claudia queues each one or says why not.
