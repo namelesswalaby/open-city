@@ -25,7 +25,10 @@ extends Node
 ## nothing), for the table.
 ## Printed: for each run, the pops by kind and distance; at the end, the table of pops a minute in
 ## view by kind over all runs; and the frame time (the tool's own looking taken out).
-## The verdict: pops a minute in view, all kinds, all runs together, at most MOST.
+## The verdict: pops a minute in view, all kinds, all runs together, at most MOST. Item 424: a real car
+## that carries a far car's id ("car twin") was put at that far car's place, heading and colour as the
+## far car went (core/far_crowd.gd, item 291's swap): it is in the table, not in the verdict, unless
+## --helipopin-twins. (Since item 424 a high player's ring hands its far cars over too.)
 ## Ends with HELIPOPIN: PASS or FAIL.
 
 const ViewCone := preload("res://core/view_cone.gd")
@@ -134,7 +137,8 @@ func run(m: Node) -> void:
 	kinds.sort_custom(func(a, b): return int(_total[a]) > int(_total[b]))
 	var all := 0
 	for k in kinds:
-		all += int(_total[k])
+		if k != "car twin" or OS.get_cmdline_user_args().has("--helipopin-twins"):
+			all += int(_total[k])      # (item 424: a twin is a swap for the far car at its place, not a pop; --helipopin-twins counts them)
 	print("HELIPOPIN table, pops a minute in view over %.1f minutes flown: %s" % [_total_mins, ", ".join(kinds.map(func(k): return "%s %.1f" % [k, float(_total[k]) / maxf(0.01, _total_mins)]))])
 	if not _other.is_empty():
 		var names: Array = _other.keys()
@@ -398,7 +402,7 @@ func _kind(g: Node) -> String:
 	var names: Array = []
 	while n != null and n != main:
 		if n.is_in_group("vehicles"):
-			return "car"
+			return "car twin" if str(n.get("far_id")) not in ["", "<null>"] else "car"      # (item 424: a far car's twin, swapped for it in one step: core/far_crowd.gd item 291)
 		if n.is_in_group("npcs"):
 			return "person"
 		if n.is_in_group("traffic_lights"):

@@ -57,6 +57,14 @@ const SKY_BAND := 14.0           # ...and draws it whole this much higher
 const REAL_CLEAR := 7.0          # a far car this near a real one is not drawn (one car's length and a bit)...
 const REAL_FADE := 18.0          # ...and drawn whole from this much further off
 var sky_old := OS.get_cmdline_user_args().has("--farsky-old")
+# Item 424 (walaby, 2026-12-10, hovering in the helicopter over the city centre: "im watching card merge
+# into each other without colliding"). The far cars kept inside a high player's ring drove through the
+# real traffic there (which has bodies, stops at the lights and queues) and through each other at the
+# junctions. On the city's own roads the real traffic covers the ring, so there a high player's ring is
+# what a low player's is: the far car is handed over to the real traffic as it crosses in, in sight, and
+# is not kept. Only motorways (where the real traffic is thin: item 266) keep their far cars inside it;
+# the avenues and country roads, which the city centre is mostly made of, do not. --farsky-break=overlap: kept on every road, as before (tools/far_sky.gd --farsky-at must FAIL).
+var sky_roads := OS.get_cmdline_user_args().has("--farsky-break=overlap")
 # Item 291 (walaby, 2026-12-08, on the PC: "when airborne some cars appear as a series of dots and cars
 # are still disappearing while in view"). The dither above read as dots from the air, and fading is not
 # what the older games did: a car is taken away only where nobody sees it, added only where nobody
@@ -501,7 +509,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var p := pts[i].lerp(pts[i + 1], u - i) + offset
 			if _flat2(p, eye) > to2:
 				continue
-			var gone := _sky_gone(p, anchors, from2, sky)
+			var gone := _sky_gone(p, anchors, from2, sky and sky_roads)      # (item 424: not kept inside a high ring on the city's roads)
 			var dir := (pts[i + 1] - pts[i]).normalized() * float(way)
 			if not view_old:
 				var key := Vector2i(mine, number - 1)
@@ -511,7 +519,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 					continue
 				shown_now[key] = true
 				if hand:
-					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18)), ringed)
+					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18)), ringed, not sky_roads)
 			if gone >= 15:
 				continue
 			if cars >= most:
@@ -545,6 +553,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 		var speed: float = l[6]
 		var base := fposmod(l[7] + way * speed * t, whole)
 		var number := ceili((low - base) / spacing)
+		var sky_keeps: bool = sky and (sky_roads or str(city.ways.list[l[3]].get("kind", "")) == "motorway")      # (item 424: only a motorway keeps its far cars inside a high ring)
 		while base + number * spacing < low + span:
 			var at := base + number * spacing
 			var who := posmod(number, places)
@@ -557,7 +566,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var p := pts[i].lerp(pts[i + 1], u) + run_dir.cross(Vector3.UP) * float(l[4])
 			if _flat2(p, eye) > to2:
 				continue
-			var gone := _sky_gone(p, anchors, from2, sky)
+			var gone := _sky_gone(p, anchors, from2, sky_keeps)
 			var dir := run_dir * float(way)
 			if not view_old:
 				var key := Vector2i(mine, who)
@@ -567,7 +576,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 					continue
 				shown_now[key] = true
 				if hand:
-					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)), ringed)
+					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)), ringed, not sky_keeps)
 			if gone >= 15:
 				continue
 			if cars >= most:
@@ -623,7 +632,19 @@ func _view_gone(key: Vector2i, p: Vector3, eye: Vector3, anchors: Array, gone: i
 	if not _shown.has(key) and _flat2(p, eye) < APPEAR_FROM * APPEAR_FROM and _seen(p):
 		stats_view["held_out"] += 1
 		return 15
+	if not sky_roads and _near_real(p):
+		stats_view["merged"] = int(stats_view.get("merged", 0)) + 1
+		return 15           # (item 424: past the ring a real car kept in sight drove through the far ones on its road)
 	return gone
+
+
+## Item 424: a real vehicle within MERGE of `p`, from the places gathered when a player is up high
+## (_gather_real: empty on the ground, so nothing changes there). A far car there goes into it.
+func _near_real(p: Vector3) -> bool:
+	for r: Vector3 in _real:
+		if r.distance_squared_to(p) < MERGE * MERGE:
+			return true
+	return false
 
 
 ## Item 291: a real vehicle within MERGE of `p`: a far car in the ring there is let go into it (the
@@ -645,7 +666,7 @@ func _seen(p: Vector3) -> bool:
 ## inside the ring while seen, and dropped in plain view at KEEP_FROM; now one kept (`kept`) is asked
 ## for again on every look until it is handed over, let go into a real car beside it, or out of sight.
 ## --hand-once: asked for only as it crosses, as before (tools/popin.gd must FAIL).
-func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors: Array, within2: float, paint: Color, kept := false) -> void:
+func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors: Array, within2: float, paint: Color, kept := false, any_height := false) -> void:
 	if kept and not hand_once:
 		handovers.append(["%d %d" % [key.x, key.y], p, dir, speed, paint, true])      # (item 342: inside a ring and kept in sight: asked for again)
 		return
@@ -655,7 +676,7 @@ func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors:
 	for i in anchors.size():
 		var a: Vector3 = anchors[i]
 		var a_next: Vector3 = a + (_going[i] if i < _going.size() else Vector3.ZERO) * HAND_LOOK
-		if _flat2(next, a_next) < within2 and a.y - p.y < SKY_LOW:
+		if _flat2(next, a_next) < within2 and (any_height or a.y - p.y < SKY_LOW):      # (item 424: on the city's roads, a high player's too)
 			handovers.append(["%d %d" % [key.x, key.y], p, dir, speed, paint])
 			return
 

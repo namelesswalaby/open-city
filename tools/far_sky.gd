@@ -50,6 +50,19 @@ var me: Node3D
 var tag := "FARSKY"
 var failed: Array = []
 var line: PackedVector3Array = PackedVector3Array()
+# Item 424 (walaby, 2026-12-10, in the helicopter over the city centre: "im watching card merge into each
+# other without colliding and cars vanishing from traffic completely"). --farsky-at=x,z hovers there
+# (no motorway: the "filled" verdict is left out) at --farsky-heights=h,... (54: his height). Every height
+# also judges:
+#   overlap: no far car drawn whole within VIEW_NEAR lies within OVERLAP of a real vehicle, nor inside
+#            CAR_FROM within OVERLAP of another far car drawn whole (they would pass through one another:
+#            the far crowd drives through everything). Far cars meeting past CAR_FROM are counted, not judged.
+# and, over the city only, "gone" counts a far car only if it was in sight, and "added" a real vehicle
+# only nearer the player than the traffic's seen_near (mods/base/traffic/reach.json: it may appear past it).
+const OVERLAP := 3.0
+var centre := Vector3.ZERO
+var centre_mode := false
+var heights: Array = HEIGHTS.duplicate()
 
 
 func run(m: Node) -> void:
@@ -63,12 +76,33 @@ func run(m: Node) -> void:
 	me = main.local_player()
 	me.set_physics_process(false)
 	me.set_process(false)            # (its own camera would share itself over the one set here)
-	if not guest:
+	var cost := OS.get_cmdline_user_args().has("--farsky-cost")
+	if not guest and not cost:
 		Rules.set_value("base:pedestrians", 0)
 		Rules.set_value("base:police", 0)
 		if OS.get_cmdline_user_args().has("--farsky=host"):
 			await _host_for_guest()
 			return
+	var args := OS.get_cmdline_user_args()
+	for a: String in args:
+		if a.begins_with("--farsky-at="):
+			var xz := a.get_slice("=", 1).split(",")
+			centre = Vector3(float(xz[0]), 0.0, float(xz[1]))
+			centre_mode = true
+		elif a.begins_with("--farsky-heights="):
+			heights = Array(a.get_slice("=", 1).split(",")).map(func(h): return float(h))
+	if centre_mode and cost:
+		await _cost(centre, float(heights[0]))
+		main.quit_quietly()
+		return
+	if centre_mode:
+		print("%s hovering over the city at (%.0f, %.0f) (item 424)" % [tag, centre.x, centre.z])
+		for up: float in heights:
+			await _height(centre, up)
+		print("%s: %s" % [tag, "PASS (%d verdicts)" % (heights.size() * 5) if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), ", ".join(failed)]])
+		await get_tree().create_timer(0.3).timeout
+		main.quit_quietly()
+		return
 	line = _motorway()
 	if line.size() < 2:
 		print("%s: FAIL (no east_west motorway on this map: run with --map=base:region)" % tag)
@@ -77,9 +111,9 @@ func run(m: Node) -> void:
 	var at := _nearest_on_line(Vector3(AT_X, 0.0, 0.0))
 	print("%s hovering over the motorway at (%.0f, %.0f)%s" % [tag, at.x, at.z, " (--farsky-old: the far crowd as before item 266)" if far.sky_old else ""])
 	await _cone()
-	for up: float in HEIGHTS:
+	for up: float in heights:
 		await _height(at, up)
-	print("%s: %s" % [tag, "PASS (%d verdicts)" % (HEIGHTS.size() * 5 + 1) if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), ", ".join(failed)]])
+	print("%s: %s" % [tag, "PASS (%d verdicts)" % (heights.size() * 5 + 1) if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), ", ".join(failed)]])
 	await get_tree().create_timer(0.3).timeout
 	main.quit_quietly()
 
@@ -114,6 +148,8 @@ func _height(at: Vector3, up: float) -> void:
 	var added_seen: Array = []         # [metres] of real vehicles new on screen that were not twins
 	var twins_new := 0
 	var dithered := 0
+	var overlaps := {"real": 0, "far": 0, "far_out": 0}
+	var overlap_at: Array = []
 	while clock < SETTLE + WATCH:
 		me.global_position = main.ground(at) + Vector3.UP * up
 		me.velocity = Vector3.ZERO
@@ -136,15 +172,19 @@ func _height(at: Vector3, up: float) -> void:
 			now_known[v] = true
 			if ViewCone.sees(cam_at, look_dir, FOV, ASPECT, v.global_position + Vector3.UP * 0.8, 0.0):
 				on_screen[v] = [v.global_position, str(v.get("def_id")), str(v.get("far_id"))]
-				if clock >= SETTLE and not known.is_empty() and not known.has(v) and v.global_position.distance_to(cam_at) < ADDED_NEAR:
+				if clock >= SETTLE and not known.is_empty() and not known.has(v) and v.global_position.distance_to(cam_at) < ADDED_NEAR \
+						and (not centre_mode or (v.global_position.distance_to(me.global_position) < _seen_near() and not _hidden(cam_at, v))):      # (item 424: over the city, the traffic's own rule: it may put one where a building hides it)
 					if str(v.get("far_id")) != "":
 						twins_new += 1
 					else:
 						added_seen.append(v.global_position.distance_to(cam_at))
+						if centre_mode:
+							print("%s added: %s at %.0f m from the camera, %.0f m flat from the player, %s" % [tag, str(v.get("def_id")), v.global_position.distance_to(cam_at), Vector2(v.global_position.x - me.global_position.x, v.global_position.z - me.global_position.z).length(), v.get_groups()])
 		if clock >= SETTLE:
 			for v in seen_before:
 				# (on screen at the last look, and still on it as the camera stood when it went: the camera turns)
-				if (not is_instance_valid(v) or not now_known.has(v)) and ViewCone.sees(cam_at, look_dir, FOV, ASPECT, seen_before[v][0] + Vector3.UP * 0.8, 0.0):
+				if (not is_instance_valid(v) or not now_known.has(v)) and ViewCone.sees(cam_at, look_dir, FOV, ASPECT, seen_before[v][0] + Vector3.UP * 0.8, 0.0) \
+						and not (centre_mode and _hidden_at(cam_at, seen_before[v][0])):      # (item 424: over the city, behind a building is out of sight)
 					lost_seen.append("%.0f %s%s (%s)" % [(seen_before[v][0] as Vector3).distance_to(cam_at), seen_before[v][1], " twin" if seen_before[v][2] != "" else "", _why_gone(seen_before[v][0])])
 		seen_before = on_screen
 		known = now_known
@@ -161,11 +201,14 @@ func _height(at: Vector3, up: float) -> void:
 				real.append(v.global_position)
 		far.census(eye, main.radio.now(), anchors)
 		var now: Dictionary = {}
+		var drawn: Array = []
 		for s: Array in far.sky_lines:
 			var p: Vector3 = s[2]
 			var flat := Vector2(p.x - eye.x, p.z - eye.z).length()
 			var share := _share(flat, eye.y - p.y, int(s[1]))
 			now[s[0]] = [share, p]
+			if share >= 1.0 and Vector2(p.x - at.x, p.z - at.z).length() < VIEW_NEAR:
+				drawn.append(p)
 			if share > 0.0 and share < 1.0:
 				dithered += 1
 			sums["far"] += 1
@@ -174,6 +217,23 @@ func _height(at: Vector3, up: float) -> void:
 				sums["faded"] += 1 if int(s[1]) > 0 else 0
 				if _off_line(p) < ON_ROAD:
 					sums["inner_road"] += 1
+		for i in drawn.size():
+			var p: Vector3 = drawn[i]
+			var hit := ""
+			for r: Vector3 in real:
+				if Vector2(r.x - p.x, r.z - p.z).length() < OVERLAP and absf(r.y - p.y) < 3.0:
+					hit = "real"
+					break
+			if hit == "":
+				for j in range(i + 1, drawn.size()):
+					var q: Vector3 = drawn[j]
+					if Vector2(q.x - p.x, q.z - p.z).length() < OVERLAP and absf(q.y - p.y) < 3.0:
+						hit = "far" if Vector2(p.x - at.x, p.z - at.z).length() < far.CAR_FROM else "far_out"
+						break
+			if hit != "":
+				overlaps[hit] += 1
+				if overlap_at.size() < 8:
+					overlap_at.append("%s (%.0f, %.0f)" % [hit, p.x, p.z])
 		for r: Vector3 in real:
 			if Vector2(r.x - at.x, r.z - at.z).length() < far.CAR_FROM:
 				sums["real"] += 1
@@ -186,24 +246,30 @@ func _height(at: Vector3, up: float) -> void:
 			if was < 0.5 or still >= 0.5 or Vector2(p.x - eye.x, p.z - eye.z).length() > VIEW_NEAR:
 				continue
 			var near_real := real.any(func(r: Vector3): return r.distance_to(p) < HANDED)
+			if centre_mode and not ViewCone.sees(eye, look_dir, FOV, ASPECT, p + Vector3.UP * 0.8, 0.0):
+				continue            # (item 424: over the city only one in sight counts; the camera turns, and one out of sight may go)
 			if near_real:
 				handed += 1
 			else:
-				vanished.append([Vector2(p.x - eye.x, p.z - eye.z).length(), was])
+				vanished.append([Vector2(p.x - eye.x, p.z - eye.z).length(), was, str(far.drops.get(_key_of(id), "?"))])
 		prev = now
 	var n := maxf(1.0, looks)
 	print("%s %.0f m up, on average a look (%d looks): %.1f far cars drawn, %.1f inside %.0f m (%.1f of them faded by a real car beside them), %.1f of those on the motorway; real vehicles inside %.0f m %.1f, on the motorway %.1f" % [
 		tag, up, looks, sums["far"] / n, sums["inner"] / n, far.CAR_FROM, sums["faded"] / n, sums["inner_road"] / n, far.CAR_FROM, sums["real"] / n, sums["real_road"] / n])
 	vanished.sort_custom(func(a, b): return a[0] < b[0])
 	_verdict("gone %.0f m" % up, vanished.is_empty() and looks > 20,
-		"%d far cars went out of sight with no real vehicle within %.0f m (metres from the player / share drawn before: %s), %d faded out beside a real one" % [
-		vanished.size(), HANDED, " ".join(vanished.slice(0, 12).map(func(v): return "%.0f/%.1f" % [v[0], v[1]])), handed])
+		"%d far cars went out of sight with no real vehicle within %.0f m (metres from the player / share drawn before / why: %s), %d faded out beside a real one" % [
+		vanished.size(), HANDED, " ".join(vanished.slice(0, 12).map(func(v): return "%.0f/%.1f/%s" % [v[0], v[1], v[2]])), handed])
 	added_seen.sort()
 	_verdict("real %.0f m" % up, lost_seen.is_empty() and looks > 20, "%d real vehicles taken away while on the %.0f-degree %s screen (metres from the camera: %s)" % [
 		lost_seen.size(), FOV, "21:9", ", ".join(lost_seen.slice(0, 12))])
 	_verdict("added %.0f m" % up, added_seen.is_empty(), "%d real vehicles appeared on screen within %.0f m that were not far cars handed over (metres: %s); %d were twins of far cars" % [
 		added_seen.size(), ADDED_NEAR, " ".join(added_seen.slice(0, 12).map(func(d): return "%.0f" % d)), twins_new])
 	_verdict("dither %.0f m" % up, dithered == 0, "%d far car looks drawn partly (dithered)" % dithered)
+	(_verdict if centre_mode else _told).call("overlap %.0f m" % up, overlaps["real"] + overlaps["far"] == 0 and looks > 20, "%d far car looks drawn within %.0f m of a real vehicle within %.0f m of the player, %d of another far car inside %.0f m; not judged: %d of another far car past it, where the far crowd drives through its junctions (e.g. %s)" % [
+		overlaps["real"], OVERLAP, VIEW_NEAR, overlaps["far"], far.CAR_FROM, overlaps["far_out"], ", ".join(overlap_at)])
+	if centre_mode:
+		return
 	var filled: float = (sums["inner_road"] + sums["real_road"]) / n
 	_verdict("filled %.0f m" % up, filled >= FILL_LEAST, "%.1f cars on the motorway inside %.0f m on average, far or real (at least %.1f)" % [filled, far.CAR_FROM, FILL_LEAST])
 
@@ -276,8 +342,78 @@ func _nearest_on_line(p: Vector3) -> Vector3:
 
 
 func _off_line(p: Vector3) -> float:
+	if line.size() < 2:
+		return INF          # (item 424: --farsky-at hovers where there is no motorway)
 	var flat := Vector3(p.x, 0.0, p.z)
 	return flat.distance_to(_nearest_on_line(flat))
+
+
+## Item 424: a building (a static body) between the camera and the vehicle (or where it was).
+func _hidden(eye: Vector3, v: Node3D) -> bool:
+	return _hidden_at(eye, v.global_position, [v.get_rid()])
+
+
+func _hidden_at(eye: Vector3, at: Vector3, also: Array = []) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(eye, at + Vector3.UP * 1.0)
+	q.exclude = also + [me.get_rid()]
+	var hit := get_viewport().get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and hit.collider is StaticBody3D and (hit.position as Vector3).distance_to(at) > 3.0
+
+
+## Item 424, --farsky-cost (a measure, not a verdict): hovering still at `at`, `up` metres over it, with
+## the people and the police as in play, the median of a physics step's scripts (core/lag_recorder.gd)
+## and the bodies awake; then again with the traffic, the people and the police taken off in turn.
+func _cost(at: Vector3, up: float) -> void:
+	var rec = main.lag_recorder
+	var steps := [["as in play", ""], ["no traffic", "base:traffic"], ["and no people", "base:pedestrians"], ["and no police", "base:police"]]
+	var settle := 12.0
+	for st: Array in steps:
+		if st[1] != "":
+			Rules.set_value(st[1], 0)
+		var t := 0.0
+		var got: Array = []
+		var awake: Array = []
+		var city_was := [0, 0]
+		var n := 0
+		while t < settle + 6.0:
+			if t <= settle:
+				city_was = [int(city.stats.get("step_usec", 0)), int(city.stats.get("work_usec", 0))]
+			me.global_position = main.ground(at) + Vector3.UP * up
+			me.velocity = Vector3.ZERO
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			if t > settle:
+				n += 1
+				got.append(float(rec._st_scripts) / 1000.0)
+				awake.append(PhysicsServer3D.get_process_info(PhysicsServer3D.INFO_ACTIVE_OBJECTS))
+		got.sort()
+		awake.sort()
+		var amb := _ambient()
+		var parts := ""
+		if amb != null and amb.get("parts") is Dictionary:
+			parts = ", ".join((amb.parts as Dictionary).keys().map(func(k): return "%s %.2f" % [k, float(amb.parts[k]) / 1000.0]))
+		var city_ms: float = (int(city.stats.get("step_usec", 0)) - city_was[0]) / 1000.0 / maxf(1.0, n)
+		var work_ms: float = (int(city.stats.get("work_usec", 0)) - city_was[1]) / 1000.0 / maxf(1.0, n)
+		print("%s cost %s: a step's scripts %.2f ms median, %.2f at the 90th; of a step on average the city's %.2f ms (its block work %.2f); bodies awake %d median; %d vehicles, %d people%s" % [
+			tag, st[0], got[got.size() / 2], got[got.size() * 9 / 10], city_ms, work_ms, awake[awake.size() / 2], get_tree().get_nodes_in_group("vehicles").size(),
+			get_tree().get_nodes_in_group("npcs").size(), (", traffic's last tick (ms): " + parts) if parts != "" else ""])
+		settle = 4.0
+
+
+func _seen_near() -> float:
+	var amb := _ambient()
+	return float(amb.reach["seen_near"]) if amb != null and amb.get("reach") is Dictionary else 100.0
+
+
+func _key_of(id: String) -> Vector2i:
+	var parts := id.split(" ")
+	return Vector2i(int(parts[0]), int(parts[1])) if parts.size() == 2 else Vector2i(-1, -1)
+
+
+## Item 424: over the motorway the overlap is told, not judged: its far cars are kept inside a high
+## ring (item 266: the real traffic there is too thin) and drive through the real ones (DEVLOG).
+func _told(name: String, ok: bool, said: String) -> void:
+	print("%s %s: %s (%s)" % [tag, name, "ok" if ok else "seen, not judged", said])
 
 
 func _verdict(name: String, ok: bool, said: String) -> void:
