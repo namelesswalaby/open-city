@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 409: (red) People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `m ... · the files its item names · since 2026-12-10 09:52
+- Mac 2 · item 410: (serves M1.6) Plan step 16, the pace line (`docs/org/plan.md`, section 5): share of the week spent a ... · the files its item names · since 2026-12-10 10:11
 
 ## Queue for the Mac (Claudia), in order
 
