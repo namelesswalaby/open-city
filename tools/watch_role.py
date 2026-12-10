@@ -238,7 +238,7 @@ def main(argv):
         capped = json.dumps({"type": "result", "subtype": "error_max_turns", "is_error": True, "num_turns": 151, "total_cost_usd": 2.0})
         check("a session stopped by --max-turns is capped, not an error", digest("t", "builder", "opus", "medium", "", json.dumps({"type": "system"}) + "\n" + capped, td)[1] == "capped")
         saved = os.environ.pop("OC_WATCH_TURNS", None)
-        check("the turn caps are as item 196 set them", (turns("builder"), turns("architect"), turns("verifier")) == (150, 80, 60))
+        check("the turn caps are as item 196 set them (the builder's 80 since 2026-12-10, walaby)", (turns("builder"), turns("architect"), turns("verifier")) == (80, 80, 60))
         check("a role without a cap has none", turns("dispatcher") == 0 and turns("nobody") == 0)
         if saved is not None:
             os.environ["OC_WATCH_TURNS"] = saved

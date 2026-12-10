@@ -968,7 +968,7 @@ A session the program stops at the cap (its result's subtype `error_max_turns`) 
 no try is counted, and the item is never started again by itself. If it pushed work of its own, its item and claim
 are taken out as for a finished session (its last line says what is left, for Claudia to queue); if not, its claim
 stays in hand for a human. `tools/watch.sh --dry-run` prints the command line too (`WATCH: DRY: command: ...`).
-Check: `python3 tools/check_watch_turns.py` ends `WATCHTURNS: PASS` (the dry run's `--max-turns 150` and the
+Check: `python3 tools/check_watch_turns.py` ends `WATCHTURNS: PASS` (the dry run's `--max-turns 80` and the
 prompt; a stand-in `claude` that sees the flag and ends capped, once after pushing work and once with nothing
 pushed); the watcher before item 196 fails 10 of its 11 checks.
 Every PowerShell script parses (Iteration 397): `python3 tools/ps_parse.py` (or `... FILE ...` for given files) ends

@@ -64800,6 +64800,24 @@ walaby, 2026-12-10, handing over three bounces: "make a radio station of nameles
 
 **Backlog.** Unchanged, apart from item 424 now being done. What is left of it: the idle bake's cost inside the physics step while hovering, the motorway stand-ins inside a high ring, and the draw calls of the cinema camera's high shot (only on a machine that draws).
 
+## Iteration 591 (2026-12-10 18:00): the watcher frees a dead claim before it waits on mail, and a builder has 80 turns, not 150
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** At 13:48 today the studio account's desktop session was restarted. The builder's session on item 420 died with it, and its claim sat for two and a half hours: the watcher had two lines of mail "waiting for the end of the job in hand", and in `tools/watch.sh` that return came before the look at whether the claim in hand was dead. The job in hand was dead, so the mail waited for ever and the list with it. (The old watcher, the manager and the sweep's copier had also outlived their session and could no longer fetch; walaby had them stopped and started again.)
+
+- `tools/watch.sh`, `step`: a claim in hand is looked at first (`stale_claim`), mail or no mail. A claim this watcher did not make, with no work naming its item on origin since, is released as before; the mail then waits only on a job that is alive.
+- `tools/roles.json`: the builder's turn cap is 80, from 150 (walaby, 2026-12-10: "Yes, cap at 80"; he first asked for 40). Of the last 60 builder sessions the median took 52 turns and 35 went past 40; of today's 34, five went past 80. A session stopped at the cap is not started again by itself, so the cap is where few sessions reach it and a runaway one is cut at about half the old cost.
+- The checks that had 150 written in them follow: `tools/check_watch_turns.py`, the self-test in `tools/watch_role.py`, and one line of `CONTRIBUTING.md`. Stricter for a builder; unchanged for the architect (80) and the verifier (60).
+
+**Verified.**
+- New case (c2) in `tools/check_watch_claim.py`: the first slot, a watcher-made claim on item 6 that no session is on, and an `[ask]` line waiting. With this change: `WATCHCLAIM: PASS`, the claim released and the line left on the queue. Against the watcher as it was (`--watch` on the old file): `WATCHCLAIM: FAIL (1): (c2) a dead claim on the first slot is released though mail is waiting`. So the check can fail.
+- `watchturns`: PASS; `watchvera`: PASS; `watchrole_selftest`: PASS (it failed once on the old 150 until its own line was changed); `watchsections` and `watch_autostart`: PASS, skipped off Windows. `bash -n tools/watch.sh`: clean.
+
+**Not verified.** No game code changed, so the load check was not run. The PC's `tools/watch.ps1` is not changed: it has no mail-before-claim return of this shape that I have read, and the PC is held; its cap comes from the same `roles.json`, so a PC builder also has 80 turns when it is back. Nobody has yet watched a real dead claim be released by the new watcher: the next one will be the proof.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

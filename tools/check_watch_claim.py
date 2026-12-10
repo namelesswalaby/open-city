@@ -170,6 +170,28 @@ def stale_cases(tmp, watch, env, out, check):
           and "8. [bea] (alongside) **A job that fails**" in final)
     check("(c) ... with a line for Claudia in .test/reports.log", "item 8 was claimed in hand with no session of this watcher on it" in reports(root))
 
+    # (c2) the same on the first slot with mail waiting (2026-12-10: the builder's session died, two [ask] lines were
+    # "waiting for the end of the job in hand", and that return came before the look at the claim, so the dead claim
+    # on item 420 sat and the list with it): the claim is released first, mail or no mail.
+    os.makedirs(os.path.join(tmp, "c2"))
+    root = repo(os.path.join(tmp, "c2"), watch)
+    p = os.path.join(root, "NOW.md")
+    t = open(p, encoding="utf-8").read().replace(
+        "## In hand\n", "## In hand\n- Mac · item 6: a job · the files its item names · since 2026-12-10 12:32\n").replace(
+        "## Back to Claudia\n", "## Back to Claudia\n- 2026-12-10 13:00 · the PC · [ask] Claudia: which way\n")
+    open(p, "w", encoding="utf-8").write(t)
+    git(root, "commit", "-qam", "NOW: Mac takes item 6"), git(root, "push", "-q", "origin", "HEAD:main")
+    os.makedirs(os.path.join(root, ".test"), exist_ok=True)
+    open(os.path.join(root, ".test", "watch_mac.mine"), "w").write("1 6\n")   # an earlier watcher's claim
+    s = run(root, ["--once"], dict(env, OC_SLOT="1", OC_TEST_NOSTART="1"))
+    said += s
+    git(root, "fetch", "-q", "origin")
+    log = git(root, "log", "--format=%s", "origin/main").stdout
+    final = git(root, "show", "origin/main:NOW.md").stdout
+    check("(c2) a dead claim on the first slot is released though mail is waiting",
+          "item 6 failed; its claim out" in log and "- Mac · item 6:" not in final
+          and "6. [bea] **The first slot's job**" in final)
+
     # a claim written by hand (no 'NOW: Mac 2 takes item N' commit) is left alone
     os.makedirs(os.path.join(tmp, "h"))
     root = repo(os.path.join(tmp, "h"), watch)

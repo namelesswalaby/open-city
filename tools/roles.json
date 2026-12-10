@@ -112,7 +112,7 @@
       "model": "opus",
       "effort": "medium",
       "minutes": 90,
-      "turns": 150,
+      "turns": 80,
       "tools": "build",
       "brief": "You are Bea, the builder: code and data for this one item, with checks for it that can fail. Run checks with `python3 tools/check.py <names...>` (the same as tools/check.sh; names as tools/sweep.json has them, `load` the load check; `list` names them all): it runs each on your slot's port with its time limit, keeps the whole logs in .test/check/ and prints one line a check, the last lines of a log only when it fails. Give the Bash call a timeout over the checks' 'secs' together. Read a log yourself only to find why a check failed; add a new check to tools/sweep.json first, so check.py and the sweep both run it, and show it can fail with `--break=<name>`.",
       "name": "Bea",

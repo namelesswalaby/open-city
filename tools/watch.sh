@@ -195,7 +195,7 @@ session_args() {   # role model effort
   # Iteration 392 (walaby, 2026-12-07: "find ways to save tokens on development cost"): --tools loads only
   # the built-in tools the role's set allows, plus Glob and Grep (read-only). Without it every session
   # carried every tool's definition, some 27,000 tokens more context on every turn (measured: 47k to 20k
-  # at the start, in a slot's checkout, CLAUDE.md still read), and a median builder takes ~100 turns.
+  # at the start, in a slot's checkout, CLAUDE.md still read), and a median builder takes ~50 turns (the last 60 sessions to 2026-12-10; the cap is 80).
   # No MCP servers, skills or Chrome: none of them is in any role's set.
   local bt="Glob,Grep" ab=() hasbash=0
   while IFS= read -r t; do
@@ -334,6 +334,11 @@ step() {
     idle "WATCH: a new tools/watch.sh is on origin but this folder cannot fast-forward to it yet; carrying on with this one"
   fi
   R=$(look); KIND=${R%%|*}; TEXT=${R#*|}
+
+  # A claim in hand with no session on it is settled before anything else (2026-12-10: the builder's session died
+  # at 13:48 and its claim on item 420 sat, because two lines of mail were "waiting for the end of the job in hand"
+  # and that return came first; the job in hand was dead, so the mail waited for ever and so did the list).
+  [ "$KIND" = busy ] && stale_claim && return 0
 
   MAIL=""; [ "$SLOT" = 1 ] && MAIL=$(mail_new)
   if [ -n "$MAIL" ]; then

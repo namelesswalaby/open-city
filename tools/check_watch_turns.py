@@ -7,9 +7,9 @@
 In temporary folders whose origin is a bare repository there (nothing real is pushed, no claude is
 called: a stand-in takes its place), as in tools/check_watch_claim.py:
   1. `tools/watch.sh --dry-run --fixture=F` as slot 2 prints the command it would run, with
-     `--max-turns 150` for a builder, only the builder's tools (`--tools`, Iteration 392) and no MCP
-     servers, skills or Chrome; and the prompt tells the session it has 150 turns.
-  2. `tools/watch.sh --once`: the stand-in sees `--max-turns 150` among its switches, pushes work and
+     `--max-turns 80` for a builder, only the builder's tools (`--tools`, Iteration 392) and no MCP
+     servers, skills or Chrome; and the prompt tells the session it has 80 turns.
+  2. `tools/watch.sh --once`: the stand-in sees `--max-turns 80` among its switches, pushes work and
      ends as the claude program does at the cap (a result with subtype error_max_turns). The watcher
      posts "hit the turn cap" (none of tools/manage.py's FAIL_PHRASES, no "FAILED"), counts no try,
      and takes the item out as done, since work was pushed.
@@ -38,7 +38,7 @@ NOW = ("# Who\n\n## In hand\n- Mac · item 5, something else · core/ · since 2
 FAKE = r"""#!/bin/sh
 P="$2"
 printf '%s\n' "$*" > "$OC_TEST_OUT/args.$$"
-case "$*" in *"--max-turns 150"*) echo yes > "$OC_TEST_OUT/saw_cap" ;; esac
+case "$*" in *"--max-turns 80"*) echo yes > "$OC_TEST_OUT/saw_cap" ;; esac
 case "$P" in *"nothing pushed"*) ;; *)
   git checkout -q --detach origin/main
   echo work > work.txt && git add work.txt && git commit -qm "Iteration 1 (test): part of the work" && git push -q origin HEAD:main ;;
@@ -92,14 +92,14 @@ def main(argv):
             cmd = "".join(l.split("WATCH: DRY: command: ", 1)[1] for l in said.splitlines() if "WATCH: DRY: command: " in l)
             prompt = "".join(l.split("WATCH: DRY: prompt: ", 1)[1] for l in said.splitlines() if "WATCH: DRY: prompt: " in l)
             check("the dry run prints the command it would run", bool(cmd))
-            check("... with --max-turns 150 for a builder", "--max-turns 150" in cmd)
+            check("... with --max-turns 80 for a builder", "--max-turns 80" in cmd)
             # Iteration 392: only the role's own tools are loaded (some 27k tokens of context a turn less)
             check("... loading only the builder's tools (--tools Glob,Grep,Read,Edit,Write,Bash)",
                   "--tools Glob,Grep,Read,Edit,Write,Bash " in cmd)
             check("... and no MCP servers, skills or Chrome",
                   all(s in cmd for s in ("--strict-mcp-config", "--disable-slash-commands", "--no-chrome")))
-            check("the prompt tells the session it has 150 turns and to hand on what is left",
-                  "You also have 150 turns" in prompt and "what is left as one line for Claudia" in prompt)
+            check("the prompt tells the session it has 80 turns and to hand on what is left",
+                  "You also have 80 turns" in prompt and "what is left as one line for Claudia" in prompt)
 
             # 2. capped after pushing work
             os.makedirs(os.path.join(tmp, "e2e"))
@@ -109,8 +109,8 @@ def main(argv):
             log = cw.git(root, "log", "--format=%s", "origin/main").stdout
             final = cw.git(root, "show", "origin/main:NOW.md").stdout
             inbox = final.split("## Back to Claudia", 1)[-1]
-            check("the session was started with --max-turns 150", os.path.exists(os.path.join(out, "saw_cap")))
-            check("a capped session is reported as 'hit the turn cap (150 turns)'", "hit the turn cap (150 turns)" in inbox)
+            check("the session was started with --max-turns 80", os.path.exists(os.path.join(out, "saw_cap")))
+            check("a capped session is reported as 'hit the turn cap (80 turns)'", "hit the turn cap (80 turns)" in inbox)
             check("... not as a failure", "FAILED" not in inbox and not any(p in inbox for p in ("FAILED TWICE", "STOP:")))
             check("... and, having pushed work, its item and claim are taken out", "NOW: Mac 2 finished item 7" in log
                   and "- Mac 2 · item 7" not in final and "A long job that pushes" not in final.split("## Back to Claudia")[0])
