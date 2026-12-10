@@ -7,6 +7,11 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
 
 ## Unanswered
 
+- **2026-12-10 12:07 · Claude Construction, Megacorp's android building firm.** walaby: "lol we should have a construction company called Claude Construction, the android consturction wing of megacorp lol".
+  - What is there: Megacorp as the city's big company, with its tower and its own metro line; Claude Radio, whose host is a robot voice; hoardings and billboards that carry the city's brands.
+  - What it would add: a brand in data (name, colours, a logo made for it), android workers as a kind of person, and building sites where they work: hoardings, scaffolds, a site hut, vans in its colours. A joke with a use: a site is an honest thing to show where the map is still unfinished.
+  - Claudia's first view, for the weekly plan: **next**. A new brand is outside the current milestone (it lists every new brand as out for now), so not before the reds and the speed work. Smallest first step: the brand file and one hoarding with its name on a plot that is empty today.
+
 - **2026-12-09 20:02 · People's health: physical, mental and social, shaping who they are and what they do.** walaby: "lets que it for next week. I just wanted to start rolling out these [colony-sim] style systems that determine their personalities and behavior. the physical, mental, and social health stuff." (A real game named as the kind of system, left out here: ours is our own.)
   - What is there: traits (nerve, temper) set in data; moods made of small dated thoughts weighed by those traits, and a break when a mood falls past a person's line (item 318, `core/mood.gd`, `mods/base/people/moods.json`, `docs/people.md`); the "who" card (`core/person_card.gd`). That is the start of the mental part.
   - What it would add: **physical** (wounds that last past the fight, tiredness, hunger or illness, each slowing or changing them), **mental** (more traits, and moods that last longer than a scene), **social** (opinions of other people and of the player, friends, grudges, and who they go to when they break). Each as data a mod can change, worked out only near a player as moods are now.
