@@ -38,8 +38,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
-- PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
+- PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
+- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 399: (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the same everywhere (milestone 0c ... · the files its item names · since 2026-12-10 07:34
 
 ## Queue for the Mac (Claudia), in order
@@ -55,9 +55,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 399. [bea] (play fix) (serves M1.7) **Walkers and cars in the wrong proportion, the same everywhere** (milestone 0c; walaby, 2026-12-09: "theres also a lot more people walking than there are cars driving which doesnt feel right for a city, maybe in some areas but not everywhere"). Today one number each for the whole map: the Pedestrians rule (60 near the players, `mods/base/rules/`) and the Traffic rule (16 cars at 13:00); districts weigh only which kinds of car. Give each district a share of each in its file (`mods/base/districts/*.json`, data a mod can change): busy roads downtown and in the industry with fewer walkers, more walkers in the squares, the shops and the college, quiet residential streets with few of either. The check first, shown failing on the code as it is: in a downtown square cars near outnumber walkers near by a set margin, and in a residential square both stay under a ceiling. Mac, slot 1, after 398.
 
+390. [bea] (red) **The PC verifier's `trench` check is red on its own verdict count** (Vera on the PC, 2026-12-08 08:36: Windows 161 added a fifth verdict, `parapet`, but left the check's count of verdicts as it was). Mend the count or the check so it follows the verdicts it is given, show it fails when they disagree, and say which in the entry. It runs headless (`--host --trench`), so the Mac takes it while the PC is held. Mac, slot 1, next: a red before new work.
+
+391. [bea] (alongside) (serves M1.3) **Postcards** (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of that"): each night the Mac takes pictures (the PC is held; Metal's pictures differ from Direct3D 12's, which is fine for seeing what changed, not for judging a look) from the same dozen camera spots, yesterday's beside today's, so walaby sees the game change in a minute. One page or folder he opens; the spots in a data file; the game alone in every picture (the privacy rule). Check that can fail: a night with a spot that cannot be reached says so, not an old picture. Run with a window only when no other copy of the game is running (CLAUDE.md). Mac 2, next.
+
 ## Queue for the PC (Claude), in order
-390. [bea] (red) **The PC verifier's `trench` check is red on its own verdict count** (Vera on the PC, 2026-12-08 08:36: Windows 161 added a fifth verdict, `parapet`, but left the check's count of verdicts as it was). Mend the count or the check so it follows the verdicts it is given, show it fails when they disagree, and say which in the entry.
-391. [bea] (alongside) (serves M1.3) **Postcards** (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of that"): each night the PC takes pictures from the same dozen camera spots, yesterday's beside today's, so walaby sees the game change in a minute. One page or folder he opens; the spots in a data file; the game alone in every picture (the privacy rule). Check that can fail: a night with a spot that cannot be reached says so, not an old picture.
 
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
 

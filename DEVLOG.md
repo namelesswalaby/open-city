@@ -33580,6 +33580,7 @@ refuse or clamp, never crash, never stall, never change another player's state.
   (item 254), and an answering bot waits for a machine of its own, his to choose (CLAUDE.md, the lanes).
 - 2026-12-09, evening: "lets go flat out but leave the PC open for now as im about to meet up with some friends for gaming"; and of the mini, "act as if its a full worker until I tell you otherwise, as I will need to eventually transfer the data".
 - 2026-12-09 19:18: what the game is called. Asked whether it is a city simulation; told that word promises a city builder, he chose "An open-world city sandbox: a living low-poly city to drive, fly, fight and mod." for the README and the GitHub listing (he sets the listing himself).
+- 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something". The PC's two slots are held; the Mac takes its queue (the `trench` red and the postcards).
 
 ## Questions for walaby
 
