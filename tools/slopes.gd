@@ -9,6 +9,7 @@ extends Node
 ## anything slides off, sinks in or falls through. Ends with SLOPES: PASS or FAIL.
 
 const MapBuilder := preload("res://core/map_builder.gd")
+const NPC := preload("res://core/npc.gd")
 const STEEPEST_ALLOWED := 0.20        # rise over run on a street's centre line
 
 var main: Node
@@ -284,6 +285,12 @@ func _blocks_on_slopes() -> void:
 				if is_instance_valid(c["node"]):
 					driven.append(c["node"])
 		for e in main.entities.get_children():
+			# Nor is someone alive and on their feet: a guard put at the police station's yard (item 303) walks
+			# to his post and turns to face it, which is going about his business, not sliding (item 388; red
+			# since item 387 stood him on his feet). A body still counts, and people on a slope have their own
+			# check above. `--slopes-break` counts them again: then this must FAIL.
+			if e is RigidBody3D and e.get_script() == NPC and not e.dead and e.knocked <= 0.0 and not OS.get_cmdline_user_args().has("--slopes-break"):
+				continue
 			if e is RigidBody3D and city.cell_of(e.position) == k and not e.freeze and not driven.has(e):
 				things.append([e, e.position])
 				e.sleeping = false
@@ -306,7 +313,7 @@ func _blocks_on_slopes() -> void:
 				what = e.name
 			if not round_thing:
 				worst = maxf(worst, moved)
-			if moved > 1.0:
+			if moved > 1.0 or what == e.name:     # (one counted as slid is always told: item 388 had sedan24 at 0.90 m and no word where)
 				var s0: Vector3 = t[1]
 				var fall := Vector2(city.surface(s0.x + 1.0, s0.z) - city.surface(s0.x - 1.0, s0.z), city.surface(s0.x, s0.z + 1.0) - city.surface(s0.x, s0.z - 1.0)).length() * 0.5
 				print("SLOPES moved: %s in %s went %.2f m from %s to %s (ground there falls %.2f m in 1 m; its ground now %.2f, itself %.2f; speed %.2f; tilt %.0f deg)" % [e.name, id, moved, s0 - o, e.position - o, fall, city.surface(e.position.x, e.position.z), e.position.y, e.linear_velocity.length(), rad_to_deg(e.global_basis.y.angle_to(Vector3.UP))])

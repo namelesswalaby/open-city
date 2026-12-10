@@ -13,7 +13,7 @@
     {"name": "helland","godot": ["--fixed-fps", "60"], "args": ["--host", "--map=base:region", "--helland"], "pass": "^HELLAND: PASS", "secs": 900, "break": ["--helland-break=lid"]},
     {"name": "airseat", "args": ["--host", "--airseat=pilot"], "guest": ["--airseat=ride"], "pass": "^AIRSEAT: PASS", "fail": "AIRSEAT FAIL|ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--airseat-break=hold", "--airseat-break=keys"]},
     {"name": "airbar_ride", "args": ["--host", "--airbar=pilot"], "guest": ["--airbar=ride"], "pass": "^AIRBAR: PASS", "secs": 300, "weight": 2, "break": ["--rule=base:gravity=40"]},
-    {"name": "slopes", "godot": ["--fixed-fps", "60"], "args": ["--host", "--slopes"], "pass": "^SLOPES: PASS", "break": ["--rule=base:gravity=0.2"]},
+    {"name": "slopes", "godot": ["--fixed-fps", "60"], "args": ["--host", "--slopes"], "pass": "^SLOPES: PASS", "break": ["--rule=base:gravity=0.2", "--slopes-break"]},
     {"name": "traffic", "args": ["--host", "--traffic"], "pass": "^TRAFFIC: PASS"},
     {"name": "takecar", "args": ["--host", "--takecar"], "pass": "^TAKECAR: PASS", "break": ["--rule=base:drivers_put_out=0"]},
     {"name": "handbrake", "args": ["--host", "--handbrake"], "pass": "^HANDBRAKE: PASS", "break": ["--handbrake-break=drift"]},

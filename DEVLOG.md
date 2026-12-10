@@ -63826,6 +63826,30 @@ with 1 behind, through 3.60 m. `--break=train_apart` (the round gap alone) still
 
 **Backlog.** Unchanged.
 
+## Iteration 556 (2026-12-10 06:19): `slopes` was red because it counted the police station's guard as a loose thing once item 387 stood him on his feet (item 388)
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep's `slopes` failed at 4bfecc4 on one line: "base:police_station ... 1 slid away ... the most any
+moved was 0.94 m (e.g. officer)". The officer is the yard's guard (item 303), put there by `mods/base/scripts/gates.gd`
+`put_guard`. In 87244d0..4bfecc4, item 387 changed `put_guard` to place his feet on the spot; before that he was spawned half
+in the floor. Now he lands and walks or turns to his post. A living person is a RigidBody3D, so `tools/slopes.gd`
+`_blocks_on_slopes` woke him with the barrels and counted any speed over 0.3 m/s as sliding. The check now skips a person
+who is alive and on their feet. A body (dead or knocked down) still counts, and people on a slope have their own two
+checks earlier in the same tool. A thing counted as slid now always gets its `SLOPES moved:` line, so the log says where
+it was, even when it moved less than 1 m. Only the check changed, so `config/version` stays at 0.554.
+
+**Verified.** `python3 tools/check.py load slopes`: load PASS (389 `DUMP`). On that run, slopes passed the police station
+(111 woken, 0 slid, most 0.11 m) but failed once on base:bungalows ("1 slid away ... 0.90 m (e.g. sedan24)"); a second run
+passed every block. `godot ... --host --slopes --slopes-break` (the new switch, now in `tools/sweep.json`'s break list) FAILs
+with the original line exactly: police_station, 112 woken, 1 slid away, 0.94 m, officer.
+
+**Not verified.** The bungalows car is a separate fault, and it is older than this red. sedan23 failed the same way at
+7e2f377 (2026-12-09), and before that pickup7 did, until an earlier item's `PARK_STEEP` mended it. On 18 m of slope a parked
+sedan is sometimes still moving faster than 0.3 m/s after 4 s. The run that caught it had no `moved` line, so where it
+was parked is not known yet; the new line will say next time. Only on this Mac.
+
+**Backlog.** Unchanged. The bungalows' parked sedan (sometimes moving after 4 s) is passed to Claudia.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
