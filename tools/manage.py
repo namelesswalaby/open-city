@@ -448,6 +448,78 @@ def sweep_attention(r):
 
 SWEEP_FLOOD = 5   # more checks than this going red in one sweep are queued as one item
 
+# ---------------------------------------------------------------- reds first (item 401, docs/org/plan.md section 5, step 6)
+# A red has three ways out: mended; retired, with a DEVLOG line saying why; or marked `flaky` in tools/sweep.json (a
+# string: why, and since when), run nightly and counted. A check marked flaky is not queued as a red, nor counted
+# among a lane's reds, but is counted on its own line. Each red shows its age, from st["red_since"] (the time of the
+# first sweep that saw it red; a check green again is forgotten). More than LANE_REDS reds in one lane is a Rounds
+# line. OC_MANAGE_BREAK=reds turns the ages, the flaky mark and the Rounds line off (its selftest fails).
+LANE_REDS = 5
+
+
+def marked_flaky(path=None):
+    """{check: why} of the checks tools/sweep.json marks `flaky`."""
+    try:
+        cfg = json.load(open(path or os.path.join(HERE, "sweep.json")))
+    except (OSError, ValueError):
+        return {}
+    return {c["name"]: c["flaky"] for c in cfg.get("checks", []) if c.get("flaky")} if on("reds") else {}
+
+
+def reds_of(r, flaky=None):
+    """{check: lane} of the checks red at sweep r, less those marked flaky."""
+    flaky = marked_flaky() if flaky is None else flaky
+    return {n: (r["checks"].get(n) or {}).get("lane", "Mac") for n in (r or {}).get("red", []) if n not in flaky}
+
+
+def track_reds(r, st, now, flaky=None):
+    """st["red_since"] kept: each red's first time seen (the sweep's finish, else now); a check not red is forgotten."""
+    if not r:
+        return
+    at = (r.get("finished") or now.strftime(NOW_FMT + ":%S"))[:16]
+    reds = reds_of(r, flaky)
+    since = {n: t for n, t in st.get("red_since", {}).items() if n in reds}
+    for n in reds:
+        since.setdefault(n, at)
+    st["red_since"] = since
+
+
+def age_text(since, now):
+    try:
+        h = (now - dt.datetime.strptime(since[:16], NOW_FMT)).total_seconds() / 3600
+    except ValueError:
+        return "age unknown"
+    return "%d min" % (h * 60) if h < 1 else "%d h" % h if h < 48 else "%d days" % (h // 24)
+
+
+def red_age_lines(r, st, now, flaky=None):
+    """'Needs attention': each red with its age, oldest first, and the checks marked flaky, counted."""
+    if not r or not on("reds"):
+        return []
+    flaky = marked_flaky() if flaky is None else flaky
+    since = st.get("red_since", {})
+    reds = sorted(reds_of(r, flaky), key=lambda n: since.get(n, "9"))
+    out = []
+    if reds:
+        out.append("- Reds and their age (%d; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in "
+                   "`tools/sweep.json`): %s" % (len(reds), ", ".join("`%s` %s" % (n, age_text(since[n], now) if n in since else "age unknown")
+                                                                    for n in reds)))
+    if flaky:
+        out.append("- Marked flaky (run nightly, counted): %d: %s" % (len(flaky), ", ".join("`%s`" % n for n in sorted(flaky))))
+    return out
+
+
+def lane_red_lines(r, flaky=None):
+    """[(line, False)] for the Rounds: a lane with more than LANE_REDS reds, so its first slot takes reds only."""
+    if not r or not on("reds"):
+        return []
+    lanes = {}
+    for n, lane in reds_of(r, flaky).items():
+        lanes.setdefault(lane, []).append(n)
+    return [("- **%d reds in the %s's lane** (more than %d: %s) · since %s · Claudia's · fallback: the %s's first slot takes reds only · at once" % (
+        len(v), lane, LANE_REDS, ", ".join(sorted(v)[:4]) + (" ..." if len(v) > 4 else ""), build_name(r), lane), False)
+        for lane, v in sorted(lanes.items()) if len(v) > LANE_REDS]
+
 
 def sweep_moves(now_text, r, st):
     """The manager's move for the sweep: one [bea] line at the top of the lane's queue for each check that went
@@ -459,6 +531,8 @@ def sweep_moves(now_text, r, st):
     for name, x in r["checks"].items():
         if x["verdict"] == "PASS":
             queued.pop(name, None)
+    flaky = marked_flaky()      # item 401: a check marked flaky in tools/sweep.json is run nightly and counted, not queued
+    r = dict(r, regressed=[n for n in r.get("regressed", []) if n not in flaky])
     fresh = [n for n in r.get("regressed", []) if n not in queued and "**The sweep: `%s` went red**" % n not in now_text]
     if on("sweep") and len(fresh) > SWEEP_FLOOD:
         # Many at once are most likely one cause (2026-12-08: 39 at Iteration 457, 31 of them one rule of the
@@ -1581,6 +1655,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     L += [pool_status(inbox_text, now), ""] if on("pool") else []
     L += [trim_line(st), ""]
     sw, sw_run = sweep_latest()
+    track_reds(sw, st, now)     # item 401: each red's age (saved with the state when the report writes)
     L += [sweep_line(sw, sw_run), ""]
     try:
         rl = runner_line(json.load(open(os.path.join(sweep_dir(), "where.json"))), now)
@@ -1597,6 +1672,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     rl = rounds_lines(now, now_text, idle, waits, sw, st.get("sweep_queued", {}), today_idle)
     rl += ended_lines(now, now_text, BUDGET, b["all"]["week"], lambda items: open_items(now_text, items))   # item 394
     rl += batch_lines(now)      # item 402: a batch past its end
+    rl += lane_red_lines(sw)    # item 401: more than five reds in a lane
     walaby += ["- Settled by no one in %d h (the Rounds): %s" % (ROUNDS_ESCALATE_H, l[2:200]) for l, w in rl if w]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
     running_slots = [int(n[3:] or 1) for n, s in watchers() if n.startswith("mac") and s.startswith("running")]
@@ -1609,7 +1685,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
                 "clears %s (item 396)" % (len(past), "" if len(past) == 1 else "s", "it" if len(past) == 1 else "them")] if past else []
     L[2:2] = rounds_block(now, rl)     # under the "Written" line, which main() and html_page() read first
     L += ["## Needs Claudia", ""] + (claudia or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
-    L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + [""]
+    L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + red_age_lines(sw, st, now) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
     L += ["- **FLAG** " + x[2] for x in flags] + [""]
     L += ["## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)", ""]
@@ -2862,6 +2938,21 @@ def selftest():
     nf, mf = sweep_moves(swq, many, {})
     check("many checks red at once are one item, grouped by why", len(mf) == 1 and nf.count("went red at once") == 1
           and "6: `c0`" in nf and "2: `c6`, `c7`" in nf and "went red**" not in nf)
+    # item 401: reds first. Each red's age, the flaky mark (not a red, counted), more than five in a lane a Rounds line.
+    rst, r0 = {}, dt.datetime(2026, 12, 6, 18, 0)
+    track_reds(dict(sw, finished="2026-12-06 15:20:00"), rst, r0, {"old": "fails one run in ten, since 2026-12-06"})
+    track_reds(dict(sw, finished="2026-12-06 17:00:00", red=["kerbs", "old", "tighten", "new"],
+                    checks=dict(sw["checks"], new=red)), rst, r0, {"old": "x"})
+    ra = red_age_lines(sw, rst, r0, {"old": "fails one run in ten"})
+    check("reds first: each red with its age, the oldest first, and one marked flaky counted, not a red",
+          len(ra) == 2 and "(2;" in ra[0] and "`kerbs` 2 h" in ra[0] and "`tighten` 2 h" in ra[0] and "`old`" not in ra[0]
+          and rst["red_since"].get("new") == "2026-12-06 17:00" and "Marked flaky (run nightly, counted): 1: `old`" in ra[1])
+    track_reds(dict(sw, red=["tighten"]), rst, r0, {})
+    check("reds first: a check green again loses its age", set(rst["red_since"]) == {"tighten"})
+    six = dict(sw, red=["m%d" % i for i in range(6)] + ["kerbs"], checks=dict({"m%d" % i: red for i in range(6)}, kerbs=red))
+    ll = lane_red_lines(six, {})
+    check("reds first: more than five reds in a lane is a Rounds line, five is not",
+          len(ll) == 1 and "**7 reds in the Mac's lane**" in ll[0][0] and lane_red_lines(six, {"m0": "x", "m1": "y"}) == [])
     vq = add_verifier(swq, "Mac", "Iteration 170 (x): y", "d" * 40, dt.datetime(2026, 12, 6, 15, 0))
     check("Vera's line reads the sweep's result for its build first", "python3 tools/sweep.py show ddddddd" in top_item(vq, "Mac"))
     d_ = tempfile.mkdtemp()

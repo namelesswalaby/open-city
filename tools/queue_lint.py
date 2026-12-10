@@ -8,7 +8,10 @@ an item named with --expect=N that is not at the start of a line in a queue (it 
 two items with the same number in one queue; free slots with nothing they may take (a warning);
 a queue or pool line tagged [bea high] or [ada high] (or xhigh, max) whose text gives no reason for the cost
 (a warning, item 197: high-effort builders cost about twice medium; high is for a bug wrong only sometimes, or design);
-an In hand line that is a pause or a hold (not a claim on an item) with no `until:` (item 394, plan step 4: every exception has an end).
+an In hand line that is a pause or a hold (not a claim on an item) with no `until:` (item 394, plan step 4: every exception has an end);
+a red's item below a new-work item that the same slot would take, or a red's item under "Waiting" (item 401, plan step 6: reds
+first). A red is a line tagged `(red)` or one the manager queued for the sweep ("**The sweep: `x` went red**", "N checks went
+red at once"); a `[vera]` check and a `(play fix)` are neither red nor new work.
 Self-test:  python3 tools/queue_lint.py --self-test  (ends QUEUE_LINT_SELFTEST: PASS or FAIL)."""
 import os, re, sys
 
@@ -61,6 +64,37 @@ def holds_without_end(secs):
     return [ln for ln in secs.get("In hand", []) if ln.startswith("- ") and HOLD_LINE.search(ln)
             and not re.search(r"\bitem \d+", ln) and "until:" not in ln]
 
+RED_LINE = re.compile(r"\(red\)|\*\*The sweep: (`[^`]+`|\d+ checks) went red")
+
+def is_red(line):
+    return bool(RED_LINE.search(line[:240]))
+
+def reds_first(secs):
+    """Faults: a red queue item below a new-work item a slot of the same machine would take first, and a red in Waiting."""
+    if "reds_first" in BREAK:
+        return []
+    out = []
+    for name, lines in secs.items():
+        if name.startswith("Queue for"):
+            work = []       # (item, the slots that take it) of the new-work lines met so far
+            for ln in lines:
+                m = re.match(r"(\d+)\. \[(\w+)", ln)
+                if not m or m.group(2) == "vera" or "(play fix)" in ln[:240]:
+                    continue
+                who = takers(ln) if "Mac" in name else {1}
+                if is_red(ln):
+                    above = [n for n, w in work if w & who]
+                    if above:
+                        out.append("%s: red item %s sits below new work (item %s) (mend: move it above, plan step 6: reds first)"
+                                   % (name, m.group(1), above[0]))
+                else:
+                    work.append((m.group(1), who))
+        elif name.startswith("Waiting"):
+            for ln in lines:
+                if re.match(r"(\d+\.|-) ", ln) and is_red(ln):
+                    out.append("Waiting: a red may not wait: %s (mend: queue it, retire it with a DEVLOG line, or mark it `flaky` in tools/sweep.json)" % ln[:90])
+    return out
+
 def lint(text, slots=6, expect=()):
     bad, warn = [], []
     secs = sections(text)
@@ -110,6 +144,7 @@ def lint(text, slots=6, expect=()):
             bad.append("item %s is not at the start of a line in any queue (written into a report or a note?) (mend: move it into its queue)" % n)
     for ln in holds_without_end(secs):
         bad.append("In hand: a pause or hold with no end: %s (mend: add `until:` and what ends it, a time or an event)" % ln[2:90])
+    bad += reds_first(secs)
     high = high_effort(secs)
     for name, n, role, eff in high:
         warn.append("%s: item %s is tagged [%s %s] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [%s])" % (name, n, role, eff, role))
@@ -147,6 +182,16 @@ def self_test():
     bad2 = lint(nohold)[0]
     if len(bad2) != 1 or "pause or hold with no end" not in bad2[0] or "the sweep is busy" not in bad2[0]:
         fails.append("an In hand hold with no until: must fail, alone: %s" % bad2)
+    # item 401: reds first. A red under a new item the same slot takes fails; under another slot's item, or above, it does not.
+    red = ("## Queue for the Mac (Claudia), in order\n1. [bea] **new work**\n2. [bea] **The sweep: `kerbs` went red** at x\n"
+           "3. [bea] (alongside) (red) **swim**\n4. [vera] check\n## Queue for the PC (Claude), in order\n"
+           "1. [bea] (red) **a red first**\n2. [bea] **then work**\n## Waiting\n")
+    rb = [b for b in lint(red)[0] if "red" in b]
+    if len(rb) != 1 or "red item 2 sits below new work (item 1)" not in rb[0]:
+        fails.append("a red under new work the same slot takes must fail, alone: %s" % rb)
+    wb = [b for b in lint(red.replace("## Waiting\n", "## Waiting\n- (red) **old red**, parked\n"))[0] if "Waiting" in b]
+    if len(wb) != 1:
+        fails.append("a red in Waiting must fail: %s" % wb)
     for f in fails:
         print("FAIL:", f)
     print("QUEUE_LINT_SELFTEST: " + ("FAIL (%d)" % len(fails) if fails else "PASS"))

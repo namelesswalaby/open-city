@@ -64144,6 +64144,53 @@ walaby, 2026-12-10 07:43: "I think you need to re evaluate your management scrip
 
 **Backlog**: unchanged, apart from item 402 being done. The ranked list now feeds the slots, so a line Claudia adds there is work within ten minutes. Until she adds more, both slots will each take one more line and then show "idle with nothing queued" in the Rounds.
 
+## Iteration 566 (2026-12-10 08:06): reds first: the lint fails a red below new work or in Waiting, each red shows its age, `flaky` in sweep.json is a way out, more than five reds in a lane is a Rounds line (item 401)
+*Written by Claudia, on the Mac.*
+
+Plan step 6 (`docs/org/plan.md`, section 5): reds come before new work.
+
+**What changed**
+- `tools/queue_lint.py`, rule `reds_first`. A red is a queue line tagged `(red)`, or one the manager queued for the
+  sweep ("**The sweep: `x` went red**", "**The sweep: N checks went red at once**").
+  - The lint fails a red that sits below a new-work line that the same slot would take. A red tagged `(alongside)`
+    below slot 1's work is not a fault, because slot 2 takes it first anyway.
+  - It fails any red under "Waiting".
+  - `[vera]` checks and `(play fix)` lines count as neither red nor new work.
+- `tools/manage.py`, rule `reds`:
+  - `st["red_since"]` keeps the time of the first sweep that saw each check red. A check that goes green is
+    forgotten. The state saves only when the report writes.
+  - "Needs attention" gains a line listing every red with its age, oldest first.
+  - A check marked `flaky` in `tools/sweep.json` is not queued as a red and is not counted in a lane's reds. It is
+    counted on its own line, "Marked flaky (run nightly, counted)".
+  - A lane with more than five reds gets a Rounds line, whose fallback is "the lane's first slot takes reds only".
+- `tools/sweep.json`:
+  - The `flaky` field is described in `_about` (a string: why, and since when). No check is marked yet.
+  - Two new checks: `queue_lint_reds` (break `OC_QUEUE_LINT_BREAK=reds_first`) and `manage_reds` (break
+    `OC_MANAGE_BREAK=reds`).
+- The third way out, "retired, with a DEVLOG line", needs no code: the check is taken out of `sweep.json` (or given
+  `off`) in the commit whose DEVLOG entry says why.
+- `config/version` is 0.566. The game itself did not change.
+
+**Verified**
+- `queue_lint.py --self-test`: PASS. With `reds_first` broken it FAILs on both new cases: "a red under new work the same
+  slot takes must fail, alone: []" and "a red in Waiting must fail: []".
+- `manage.py selftest`: PASS. With `reds` broken it FAILs on the age and flaky check and on the five-in-a-lane check.
+- The breaks were run directly in Python, because `tools/check.py` held: walaby's game window was open.
+- The real `NOW.md` passes the new lint rule.
+- A dry run of the report on the real files:
+  - The Rounds say "**36 reds in the Mac's lane**".
+  - "Needs attention" lists all 37 reds, each "4 h" old. There is no saved `red_since` yet, so every red is dated from
+    the sweep at Iteration 553.
+
+**Not verified**
+- Through `tools/check.py`: it held for the windowed copy. The sweep runs both new checks on this build.
+- "Run nightly" for a check marked `flaky`. `tools/sweep.py` still runs every check that is not `off` on every build,
+  so a flaky check runs more often than nightly, not less. Making it nightly only is a change to `sweep.py`, which
+  this item did not list.
+- `tools/pool.py`'s half of step 6 (with six reds, `look()` skips a feature) was not in this item's files.
+
+**Backlog**: unchanged apart from item 401 being done. With 37 reds today, the new Rounds line fires at once.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
