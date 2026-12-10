@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
+- Mac · item 399: (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the same everywhere (milestone 0c ... · the files its item names · since 2026-12-10 07:34
 
 ## Queue for the Mac (Claudia), in order
 
