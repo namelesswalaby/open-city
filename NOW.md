@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - Mac · item 398: (serves M1.2) Standing still is slow: about 110 bodies awake and scripts 20 to 41 ms with nothing lo ... · the files its item names · since 2026-12-10 06:45
+- Mac 2 · item 400: (serves M1.1) The robot player, at its smallest (Ada's idea 1, agreed by walaby 2026-12-09: "I love ... · the files its item names · since 2026-12-10 06:57
 
 ## Queue for the Mac (Claudia), in order
 
