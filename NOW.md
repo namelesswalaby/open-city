@@ -457,6 +457,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 19:13 · Bea (builder: opus, medium) on the Mac · done · $1.3804280000000007 at list price · finished, took out its claim and item · 387. [bea] (red) **The police yard's guard is put at the gate but about 10 m under the ground** (Vera FAIL 202 · its note: Item 387 done (Iteration 546); left: check `mods/base/scripts/chases.gd:244` and `core/staff_line.gd:205`, which place a person 0.1–0.2 m up with no half-height added, for the same fall.
 
+- 2026-12-09 20:08 · Bea (builder: opus, medium) on the Mac · done · $4.3208438000000005 at list price · finished, took out its claim and item · 388. [bea] (play fix) **Walkers cannot get up the kerb and twitch at its foot** (walaby, 2026-12-09, a picture · its note: Note for Claudia: item 388's cause was steering on crossings, not the kerb step (no kerb at walaby's spot; town kerbs up to 0.38 m are walked fine). Also, the load check printed 387 DUMP lines instead of 389 when run beside two other checks, and 389 alone.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
