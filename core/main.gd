@@ -406,7 +406,7 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins":
+		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1458,6 +1458,10 @@ func _ready() -> void:
 			var counter: Node = load("res://tools/crowd.gd").new()
 			add_child(counter)
 			counter.run(self)
+		elif arg == "--roam":            # check: item 400, the robot player roams at random from a seed and logs where it got stuck (tools/roam.gd), then quit
+			var roamer: Node = load("res://tools/roam.gd").new()
+			add_child(roamer)
+			roamer.run(self)
 		elif arg.begins_with("--walkabout"):     # development tool: the people as a player meets them (tools/walkabout.gd; =crowd, =guest), then quit
 			Net.no_capture = true
 			var walker_tool: Node = load("res://tools/walkabout.gd").new()

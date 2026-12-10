@@ -63978,6 +63978,39 @@ walaby's 0.546 lag report (2026-12-09 19:48) had him standing on foot at x 218 z
 
 **Backlog**: item 398's next causes, one a session: what makes a physics step 11 ms with some 70 bodies awake (walkers' own physics scripts against the engine), then the steps a frame and a cap.
 
+## Iteration 562 (2026-12-10 07:17): the robot player at its smallest: it roams at random from a seed (walk, go to a car, drive, get out) and logs where it got stuck (item 400)
+*Written by Claudia, on the Mac.*
+
+**What changed.** Item 400 (serves M1.1; Ada's idea 1, agreed by walaby 2026-12-09). New `tools/roam.gd`, started by
+`-- --host --roam` (`--roam-seed=N`, default 1; `--roam-secs=S`, default 150). A robot plays the host's player through the
+keys' own actions (`move_fwd`, `sprint`, `use`, `drive_fwd`, `drive_back`, the steering), its choices drawn from the seed:
+it walks a while on a heading, goes to the nearest road vehicle nobody drives (no aircraft or boats yet) and presses use beside
+it, drives at full throttle with the wheel turned now and then, gets out, and again. Like a person, it turns from a wall it
+is pressed against (two seconds under half a metre), steps round what is between it and the car, and backs a car off what it
+hit (three seconds under a metre); after a death it respawns. When no car is near, or none is reached in 30 s, a sedan is
+brought beside it (counted), so every seed drives. One fault kind is logged: **stuck**, ten seconds of trying (walking, going
+to a car, driving or getting out) without leaving a circle of 1.5 m. Each fault is one line, `ROAM FAULT stuck:`, with the
+seed, the time, the place, what the player was in, what it was doing, and the command that runs the same game again; each
+step of the robot is a `ROAM <t> s:` line, so a seed's game can be followed. Verdicts: it walked (20 m), got into a car,
+drove (40 m), got out, and was never stuck; then `ROAM: PASS` or `FAIL (n)`. A stuck fault is a FAIL, so a place the robot
+finds goes red and is queued. New made fault `--roam-break`: every ten seconds of trying counts as stuck, moved or not.
+One small hook in `core/main.gd` (the switch in the no-capture list and the tool's start). New sweep entry `roam` (seed 1,
+300 s limit, weight 2).
+
+**Verified.** `python3 tools/check.py roam`: PASS, 161 s (seed 1: 340 m walked, 3 cars got into, 134 m driven, 3 times out,
+0 stuck faults; a second run: PASS). `--break=roam`: FAIL, 12 stuck faults, each line with its place, e.g. "seed 1, 143.0 s
+in, at (12.0, 7.1, -12.4), on foot, walking to a car for 10 s without leaving 1.5 m; again: -- --host --roam --roam-seed=1
+--roam-secs=148". Seed 7 by hand: PASS, 5 cars (sedans and vans, none brought), 351 m walked, 407 m driven, 0 stuck. `load`:
+PASS, 389 DUMP lines, exit 0. On the game as it is the robot found no stuck place in two seeds of 150 s in the test city.
+
+**Not verified.** The robot plays only the test city near the spawn, only the host, and only two seeds; a seed repeats the
+robot's choices, not the traffic and people, so a fault's rerun may not land on the same frame. A stuck fault on the real
+game has not been seen, so only the made one shows the line is written. It does not fly, sail, ride trains or fight, and it
+judges no other fault (walking through walls, falling through the ground): those are the next pieces of the robot.
+
+**Backlog.** The robot's next pieces (Ada's idea 1): more seeds a night (the sweep could take the day's date as the seed), the
+region map, a guest robot, and the other fault kinds.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

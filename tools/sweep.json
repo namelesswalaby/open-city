@@ -110,6 +110,7 @@
     {"name": "scenery_shots", "args": ["--host", "--sceneryshots"], "pass": "^SCENERY: PASS", "secs": 120, "weight": 1, "break": ["--scenery-break=calls"]},
     {"name": "dodge", "args": ["--host", "--dodge"], "pass": "^DODGE: PASS", "break": ["--rule=base:dodging=0"]},
     {"name": "walkabout", "args": ["--host", "--walkabout"], "pass": "^WALKABOUT: PASS", "break": ["--rule=base:pedestrians=0"]},
+    {"name": "roam", "args": ["--host", "--roam", "--roam-seed=1"], "pass": "^ROAM: PASS", "fail": "ERROR|Parse Error", "secs": 300, "weight": 2, "break": ["--roam-break"]},
     {"name": "walkabout_rain", "args": ["--host", "--walkabout", "--weather=rain"], "pass": "^WALKABOUT: PASS", "break": ["--rule=base:pedestrians=0"]},
     {"name": "crowd_cap", "args": ["--host", "--walkabout=crowd", "--crowd-steps=top"], "guest": ["--walkabout=guest"], "pass": "^CROWD_CAP: PASS", "fail": "ERROR|Parse Error", "secs": 240, "weight": 2, "alone": true, "break": ["--crowd-top=450"]},
     {"name": "hurtcost", "args": ["--host", "--hurtcost"], "pass": "^HURTCOST: PASS", "alone": true},
