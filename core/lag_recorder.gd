@@ -625,7 +625,18 @@ func kept_city() -> String:
 	for why in live:
 		n += int(live[why])
 		whys.append("%s %d" % [why, live[why]])
-	return "%d squares from the kept file, %d built live%s" % [int(city.bake_stats.get("squares_read", 0)), n, (" (" + ", ".join(whys) + ")") if n > 0 else ""]
+	# Item 420: the squares put back from memory (STREAM.keep_mb), and the idle bake's apart: far off,
+	# built while nobody moved, they are not the squares a player waited for.
+	var idle: Dictionary = city.bake_stats.get("idle_live", {})
+	var m := 0
+	var idle_whys := PackedStringArray()
+	for why in idle:
+		m += int(idle[why])
+		idle_whys.append("%s %d" % [why, idle[why]])
+	var out := "%d squares from the kept file, %d from memory, %d built live%s" % [int(city.bake_stats.get("squares_read", 0)), int(city.stats.get("from_memory", 0)), n, (" (" + ", ".join(whys) + ")") if n > 0 else ""]
+	if m > 0 or int(city.bake_stats.get("idle_read", 0)) > 0:
+		out += "; the idle bake, far off: %d built%s, %d read" % [m, (" (" + ", ".join(idle_whys) + ")") if m > 0 else "", int(city.bake_stats.get("idle_read", 0))]
+	return out
 
 
 ## The likely cause of a row, by its numbers against their usual values.

@@ -217,6 +217,7 @@ var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadP
 var ground_refused := {}             # L4 (M5): squares whose kept file's ground piece was refused for a line's hole, this run (tools/lines.gd)
 var lines_box_off := OS.get_cmdline_user_args().has("--lines-break=box")   # made fault: no square builds the metro's box (tools/lines.gd's "walk it", "kept" and "cost" must FAIL)
 var fault_keptback := OS.get_cmdline_user_args().has("--keptback-break")   # made fault: a square's file never asked for in play (tools/kept_back.gd must FAIL)
+var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle")   # made fault (item 420): the idle bake's squares tallied with the loader's, as before (tools/kept_back.gd --keptback-stale must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var bake_stats := {"read": 0, "kept": 0, "stale": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
@@ -1995,13 +1996,19 @@ func _build_step(k: Vector2i) -> bool:
 	stats["loads"] += 1
 	# Item 380: each square finished counted as read from its kept file or built live, and why, so that
 	# a lag report can tell them apart (its block work is the same in both; only the street's read is one frame).
+	# Item 420: a square the idle bake (core/bake_ahead.gd) built far off, a piece a frame while nobody
+	# moved, is tallied apart ("idle_live"): counted with the loader's, it filled a four-hour lag report's
+	# "built live, stale" with squares nobody rode past (walaby's 0.564 report).
+	var idle_bake: bool = bake_ahead != null and bake_ahead.mine == k and not fault_idle_tally
 	var how := "from its kept file" if b.get("file") != null else "live (%s)" % b.get("live_why", "the kept city off" if not bake else "no file asked for")
+	if idle_bake:
+		how += ", by the idle bake"
 	if b.get("file") != null:
-		bake_stats["squares_read"] = int(bake_stats.get("squares_read", 0)) + 1
+		bake_stats["idle_read" if idle_bake else "squares_read"] = int(bake_stats.get("idle_read" if idle_bake else "squares_read", 0)) + 1
 	else:
-		var live: Dictionary = bake_stats.get("live", {})
+		var live: Dictionary = bake_stats.get("idle_live" if idle_bake else "live", {})
 		live[b.get("live_why", "off")] = int(live.get(b.get("live_why", "off"), 0)) + 1
-		bake_stats["live"] = live
+		bake_stats["idle_live" if idle_bake else "live"] = live
 	_note_job("built %s %s in %.0f ms, %s" % [cell["block_id"], k, float(b["ms"]), how])
 	Hooks.emit("cell_loaded", {"cell": k})
 	return true

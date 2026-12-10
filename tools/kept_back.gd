@@ -12,11 +12,19 @@ extends Node
 ## Prints COMEBACK lines: kept, stale, refused, built again, read, and how many built again had no
 ## file written this run; then KEPTBACK: PASS when every step-1 square built again (at least 10) was
 ## read, or KEPTBACK: FAIL and why.
+## --keptback-stale (item 420; its own cache, --bake-dir=keptback_stale): before coming back, the
+## spawn's files are made an earlier version's and one pass away and back finds them stale (built
+## live and kept anew); the checked pass must then read them. Then the lag report's tally: standing
+## still while the idle bake builds far off, its "built live" must not rise; and with squares kept in
+## memory, away and back, it must say how many came back from memory (_tally_checks).
+## Break (with --keptback-stale): --keptback-break=idle (city.fault_idle_tally): the idle bake's
+## squares tallied with the player's, as in 0.564; the check must FAIL.
 ## Break: --keptback-break (city.fault_keptback): a square's file is never asked for in play, so every
 ## square is built live again; the check must FAIL.
 
 const LEAVE_M := 1600.0
 const WAIT_CAP_MS := 120000
+const IDLE_S := 40       # (item 420: seconds standing still for the idle bake's tally)
 
 var main: Node
 var city: Node
@@ -24,6 +32,7 @@ var me: Node3D
 var _built_at := {}      # square -> how many times it was finished (cell_loaded)
 var _watching := false   # squares being built are watched (steps 1 and 3)
 var _had := {}           # square -> "file" or "none (stage)": whether its building had its kept file at its first piece
+var stale_run := false   # --keptback-stale (item 420)
 var _began := 0          # unix time this run began (a file older than it is an earlier run's)
 
 
@@ -33,9 +42,14 @@ func run(m: Node) -> void:
 	var Baked = load("res://core/baked.gd")
 	var dir := "user://baked"
 	var emptied := 0
-	var again_run := OS.get_cmdline_user_args().has("--keptback-again")   # (the next session: the files the last run wrote are kept; core/baked.gd leaves the switch out of the stamp)
+	var my_dir := "keptback"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bake-dir="):
+			my_dir = arg.get_slice("=", 1)
+	var again_run := OS.get_cmdline_user_args().has("--keptback-again")
+	stale_run = OS.get_cmdline_user_args().has("--keptback-stale")   # (item 420: the spawn's files an earlier version's first)   # (the next session: the files the last run wrote are kept; core/baked.gd leaves the switch out of the stamp)
 	for sub in DirAccess.get_directories_at(dir):
-		if sub.ends_with("_keptback") and not again_run:
+		if sub.ends_with("_" + my_dir) and my_dir.begins_with("keptback") and not again_run:
 			for f in DirAccess.get_files_at(dir.path_join(sub)):
 				var p := dir.path_join(sub).path_join(f)
 				if FileAccess.get_modified_time(p) < _began:     # (an earlier run's; not one this run has written already)
@@ -46,7 +60,7 @@ func run(m: Node) -> void:
 	Net.ui_open = false
 	city = main.city
 	me = main.local_player()
-	if Baked.tag != "keptback" or not city.bake:
+	if not str(Baked.tag).begins_with("keptback") or not city.bake:
 		_end(false, "run with --bake-dir=keptback and the kept city on (tools/sweep.json has it)")
 		return
 	_watching = true
@@ -73,11 +87,31 @@ func run(m: Node) -> void:
 			_end(true, "")
 		return
 	var away: Vector3 = main.ground(home + Vector3(LEAVE_M, 0, 0)) + Vector3.UP
-	await _settle(away)
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < WAIT_CAP_MS and first.any(func(k): return city.cells[k].get("root") != null or city.cells[k].has("building")):
-		await get_tree().process_frame
-		_put(away)
+	if stale_run:
+		# Item 420: the files at the spawn made an earlier version's (their stamp changed), then one
+		# pass away and back, which finds them stale and builds them live (and must keep them anew),
+		# before the pass that is checked below.
+		var marked := 0
+		for k in first:
+			var p: String = Baked.path_of(city, k)
+			var data = Baked.load_file(p)
+			if data != null:
+				data.stamp = "an earlier version's"
+				if Baked.save(data, p) == OK:
+					marked += 1
+		await _away_until_down(away, first)
+		var st0 := int(city.bake_stats["stale"])
+		var kept0 := int(city.bake_stats["kept"])
+		var rd0 := int(city.bake_stats["read"])
+		_watching = true
+		await _settle(home)
+		_watching = false
+		_had.clear()
+		print("KEPTBACK: stale pass: %d files made an earlier version's; on coming back %d stale, %d kept anew, %d read" % [marked, int(city.bake_stats["stale"]) - st0, int(city.bake_stats["kept"]) - kept0, int(city.bake_stats["read"]) - rd0])
+		if marked < 10:
+			_end(false, "only %d of the spawn's files could be made stale" % marked)
+			return
+	await _away_until_down(away, first)
 	var still: int = first.filter(func(k): return city.cells[k].get("root") != null).size()
 	print("KEPTBACK: step 2: %.0f m away, %d of the step-1 squares still up" % [LEAVE_M, still])
 	var before := {}
@@ -116,8 +150,71 @@ func run(m: Node) -> void:
 		_end(false, "the tally of squares finished from their kept file (the lag report's kept_city) counted %d of the %d read" % [tallied, read])
 	elif read < again.size():
 		_end(false, "%d of %d squares built again on coming back were read from the kept city (%d of the step-1 squares had no file of this run's when it came back, %d stale)" % [read, again.size(), no_file, stale])
+	elif stale_run:
+		await _tally_checks(home, away)
 	else:
 		_end(true, "")
+
+
+## Item 420 (--keptback-stale): the lag report's tally of a session. walaby's four hours on a train
+## (0.564) showed 144 squares read and 3,177 built live as stale: most were the idle bake's, far off,
+## built while the train stood (counted with the loader's), and the line's squares came back from
+## memory (counted nowhere). 1. standing still IDLE_S at the spawn, with everything near up: the
+## idle bake builds far squares, and the tally of squares built live for the player must not rise;
+## 2. with squares kept in memory (STREAM.keep_mb), away and back: the tally says how many came
+## back from memory.
+func _tally_checks(home: Vector3, away: Vector3) -> void:
+	var live0 := _sum(city.bake_stats.get("live", {}))
+	var idle0 := _sum(city.bake_stats.get("idle_live", {})) + int(city.bake_stats.get("idle_read", 0))
+	var baked0 := int(city.bake_ahead.stats["idle_baked"]) if city.bake_ahead != null else 0
+	var t1 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t1 < IDLE_S * 1000:
+		await get_tree().process_frame
+		_put(home)
+	var live_up := _sum(city.bake_stats.get("live", {})) - live0
+	var idle_up := _sum(city.bake_stats.get("idle_live", {})) + int(city.bake_stats.get("idle_read", 0)) - idle0
+	var baked := (int(city.bake_ahead.stats["idle_baked"]) if city.bake_ahead != null else 0) - baked0
+	print("KEPTBACK: standing %d s: the idle bake finished %d squares far off; the tally: built live for the player +%d, the idle bake's +%d" % [IDLE_S, baked, live_up, idle_up])
+	print("KEPTBACK: the lag report's tally: %s" % main.lag_recorder.kept_city())
+	if baked < 3:
+		_end(false, "the idle bake finished only %d squares in %d s standing still: the tally was not tried" % [baked, IDLE_S])
+		return
+	if live_up > 0:
+		_end(false, "standing still with everything near up, the lag report's squares built live rose by %d (the idle bake finished %d far off): its far squares are counted as the player's" % [live_up, baked])
+		return
+	city.stream["keep_mb"] = 2048.0
+	var mem0 := int(city.stats.get("from_memory", 0))
+	var near: Array = []
+	for k in city.cells:
+		if city.cells[k].get("root") != null and city._cell_gap(k, home) < 200.0:
+			near.append(k)
+	await _away_until_down(away, near)
+	await _settle(home)
+	var mem := int(city.stats.get("from_memory", 0)) - mem0
+	var tally: String = main.lag_recorder.kept_city()
+	print("KEPTBACK: memory pass: %d squares near the spawn, %d put back from memory; the tally: %s" % [near.size(), mem, tally])
+	if mem < 10:
+		_end(false, "with squares kept in memory, only %d of %d came back from it" % [mem, near.size()])
+	elif not tally.contains("%d from memory" % int(city.stats.get("from_memory", 0))):
+		_end(false, "the lag report's tally does not say the %d squares put back from memory" % int(city.stats.get("from_memory", 0)))
+	else:
+		_end(true, "")
+
+
+func _sum(d: Dictionary) -> int:
+	var n := 0
+	for key in d:
+		n += int(d[key])
+	return n
+
+
+## Away until nothing waits and every one of `squares` is taken down (or WAIT_CAP_MS).
+func _away_until_down(away: Vector3, squares: Array) -> void:
+	await _settle(away)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < WAIT_CAP_MS and squares.any(func(k): return city.cells[k].get("root") != null or city.cells[k].has("building")):
+		await get_tree().process_frame
+		_put(away)
 
 
 func _end(ok: bool, why: String) -> void:

@@ -64739,6 +64739,22 @@ walaby, 2026-12-10, handing over three bounces: "make a radio station of nameles
 
 **Backlog.** (a) walaby to listen, and to say whether the name, the dial and the trims are right, and whether the README's words on the licence are his. (b) More of his songs are one file and one line each.
 
+## Iteration 587 (2026-12-10 16:41): the kept city was read on the train; the lag report counted the idle bake's far squares as the player's and never counted the ones put back from memory (item 420)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby's 0.564 report (four hours on the ditch_line train) said 144 squares read from the kept file and 5,046 built live, 3,177 "stale", and the read count never rose after the first round trip. **The cause is in how the report counts, not in the kept city**:
+- Since item 381 (Iteration 543) a square taken down is kept in memory (STREAM.keep_mb, 2,048 MB) and comes back whole, nothing read and nothing built. Every pass after the first came back that way, and `kept_city()` in `core/lag_recorder.gd` did not count it at all. So "read" stopped at 144.
+- The idle bake (`core/bake_ahead.gd`) runs whenever every player is slower than STREAM.idle_speed, so at every station stop. It builds far squares one piece a frame and keeps them anew. On a new version each of those squares is "stale", and `_build_step` in `core/city.gd` counted them in the same tally as the loader's. So "stale" climbed all session for squares nobody rode past.
+- What the tally says now: `N squares from the kept file, M from memory, K built live (...)`, and the idle bake's squares on their own after it: `; the idle bake, far off: built (...), read`. Each line in the job log says ", by the idle bake" for those squares.
+- A stale square **is** kept again and read on the next pass in the same run: the new check shows it, so no stamp changes during play and no write is skipped.
+- New check `keptback_stale` in `tools/sweep.json`, run by `tools/kept_back.gd --keptback-stale` with its own folder, on the region map. It marks the spawn's files as an earlier version's, then goes away and back (those squares are stale and kept anew), then away and back again: that second pass must read them. Then it stands still for 40 s while the idle bake works, and the player's "built live" must not rise. Then, with squares kept in memory, it goes away and back, and the tally must say how many came back from memory. The head start was the dead 13:48 session's patch (`.test/item420_left.patch`). It was tested to the end here.
+
+**Verified.** `load` PASS (389 DUMP lines, exit 0). `keptback_stale` PASS (368 s). 146 files made stale; on coming back 130 stale and 133 kept anew. On the checked pass, 194 read of 137 built again. Standing 40 s, the idle bake finished 142 far squares and the player's tally rose by 0. The memory pass put back 227 from memory, and the tally said so. With `--break=keptback_stale` (`--keptback-break=idle`, the old tally) it FAILs: "the lag report's squares built live rose by 144 (the idle bake finished 144 far off)". `keptback`, `lagrec` and `lag_report_py` PASS.
+
+**Not verified.** No train ride was tried: the check walks (teleports) away and back, it does not ride the line. Nobody has checked on the PC that walaby's next report reads the way the check says. The break covers the idle bake's tally only; the memory count has no break of its own (its check fails if the count is missing). Whether the idle bake's work at station stops is itself felt as hitching was not measured. That is a separate question.
+
+**Backlog.** Unchanged, apart from item 420 now being done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

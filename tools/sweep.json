@@ -349,6 +349,7 @@
     {"name": "baketitle", "args": ["--host", "--bake", "--bake-only=title", "--map=base:region"], "pass": "^BAKE: PASS", "weight": 2, "secs": 300, "break": ["--bake-fault=title"]},
     {"name": "keepsquares", "core": true, "args": ["--keepsquares", "--host"], "pass": "^KEEPSQUARES: PASS", "fail": "KEEPSQUARES: FAIL|SCRIPT ERROR|Parse Error", "weight": 2, "secs": 420, "break": ["--stream-keep_mb=0"]},
     {"name": "keptback", "core": true, "args": ["--keptback", "--bake-dir=keptback", "--host", "--stream-keep_mb=0"], "pass": "^KEPTBACK: PASS", "fail": "KEPTBACK: FAIL|SCRIPT ERROR|Parse Error", "weight": 2, "secs": 420, "break": ["--keptback-break"]},
+    {"name": "keptback_stale", "args": ["--keptback", "--keptback-stale", "--bake-dir=keptback_stale", "--host", "--stream-keep_mb=0", "--map=base:region"], "pass": "^KEPTBACK: PASS", "fail": "KEPTBACK: FAIL|SCRIPT ERROR|Parse Error", "weight": 2, "secs": 600, "break": ["--keptback-break=idle"]},
     {"name": "bakek7", "args": ["--host", "--bake", "--bake-only=k7"], "pass": "^BAKE: PASS", "weight": 1, "secs": 180, "break": ["--bake-fault=k7"]},
     {"name": "bakek3", "args": ["--host", "--bake", "--bake-only=k3", "--map=base:region"], "pass": "^BAKE: PASS", "fail": "BAKE: FAIL|SCRIPT ERROR|Parse Error","weight": 1, "secs": 300, "break": ["--bake-fault=k3"]},
     {"name": "heights", "args": ["--host", "--heights", "--map=base:region"], "pass": "^HEIGHTS: PASS", "weight": 2, "break": ["--heights-fault"]},
