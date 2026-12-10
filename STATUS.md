@@ -1,8 +1,8 @@
-Written 2026-12-10 07:47 by `tools/manage.py` from `origin/main` (79902f2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 07:50 by `tools/manage.py` from `origin/main` (f4887cb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 07:47
+ROUNDS: 2 at 2026-12-10 07:50
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -33,22 +33,22 @@ ROUNDS: 2 at 2026-12-10 07:47
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 563 (2026-12-10 07: 44): walkers and cars by the district: busy roads do · since 07:46
-- **Mac 2** · Bea · (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of that"): each ... · since 07:42
+- **Mac 2** · Ada · (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of that"): each ... · since 07:42
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 805 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 801 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 808 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 804 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 07:46
 - **Mac 2**: busy · in hand: (serves M1.3) Postcards (Ada's idea 2, agreed by walaby ...
-- **Mac 3**: **idle 960 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2736 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2742 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2832 min** · idle since 08:34 (its last session ended)
+- **Mac 3**: **idle 963 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2739 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2745 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2835 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: hold: development moved off the PC (walaby, 2026-12-10 ...
 - **PC 2**: busy · in hand: hold: development moved off the PC (walaby, 2026-12-10 ...
 
@@ -90,6 +90,7 @@ ROUNDS: 2 at 2026-12-10 07:47
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 07:50 · Iteration 564 (2026-12-10 07:49): postcards: the same twelve spots photographed each night · the Mac (builder, the sweep covers it)
 - 07:44 · Iteration 563 (2026-12-10 07:44): walkers and cars by the district: busy roads downtown an · the Mac (builder)
 - 07:20 · Iteration 562 (2026-12-10 07:17): the robot player at its smallest: it roams at random fro · the Mac (builder) · Vera: PASS
 - 07:07 · Iteration 561 (2026-12-10 07:06): standing still, parked cars are put to sleep: 110 bodies · the Mac (builder) · Vera: PASS
@@ -162,32 +163,32 @@ ROUNDS: 2 at 2026-12-10 07:47
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $14.43
+- Bea (opus, mac): $16.26
 - Vera (opus, mac): $1.80
-- In all: $16.23, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $18.05, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 66.0% used (last reading 2026-12-10 07:45); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 1.0% ($16.23); rate 0.062% a dollar, measured from 391 readings.
+- Weekly, all models: about 66.0% used (last reading 2026-12-10 07:50); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 1.0% ($18.05); rate 0.062% a dollar, measured from 392 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 07:45", "rate": 0.0618, "share": 8.45, "source": "measured from 391 readings", "spent": 1.0, "usd_today": 16.23, "week": 66.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 07:50", "rate": 0.0619, "share": 8.45, "source": "measured from 392 readings", "spent": 1.0, "usd_today": 18.05, "week": 66.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:46)
+## Process (today since 00:00, measured to the newest commit, 07:47)
 
-- **Mac**: 372 min idle with an item it may take in the queue, of 467 min watched (longest 361 min, from 00:00)
-- **Mac 2**: 5 min idle with an item it may take in the queue, of 467 min watched (longest 1 min, from 06:00)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 467 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 467 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 467 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 467 min watched
+- **Mac**: 372 min idle with an item it may take in the queue, of 468 min watched (longest 361 min, from 00:00)
+- **Mac 2**: 5 min idle with an item it may take in the queue, of 468 min watched (longest 1 min, from 06:00)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 468 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 468 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 468 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 468 min watched
 
 Items unclaimed over 10 minutes after they were queued: 15 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (11 of 11 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (12 of 12 builder and architect sessions on the Mac):
 
 - Mac, 06:00-06:12, builder: The sweep: `train_apart` went red
 - Mac, 06:13-06:19, builder: The sweep: `slopes` went red
@@ -200,6 +201,7 @@ Sessions that ended without a landed entry (11 of 11 builder and architect sessi
 - Mac 2, 06:36-06:39, builder: Plan step 5: messages have a clock
 - Mac 2, 06:40-06:56, builder: The lag recorder says "on foot, 0 km/h" on a moving train
 - Mac 2, 06:57-07:21, builder: The robot player, at its smallest
+- Mac 2, 07:42-07:50, builder: Postcards
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
