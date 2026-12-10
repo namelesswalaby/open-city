@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
+- Mac · item 388: (play fix) Walkers cannot get up the kerb and twitch at its foot (walaby, 2026-12-09, a picture of 0 ... · the files its item names · since 2026-12-09 19:14
 
 ## Queue for the Mac (Claudia), in order
 388. [bea] (play fix) **Walkers cannot get up the kerb and twitch at its foot** (walaby, 2026-12-09, a picture of 0.539 at x 261 z -635 by a house plot, near a crossing: "these npcs cant get over the curb and are twtiching out"). Iteration 512 mended the wait at a kerb, not the step up. First write the check, and show it fails on the code as it is: a walker sent across a road at a crossing reaches the far pavement within a set time, its height rising onto the kerb, with no back-and-forth. Then mend the step in `core/npc.gd`. Read `docs/lessons/` first and name the row, or "none found".
