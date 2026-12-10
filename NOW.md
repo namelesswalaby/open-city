@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
+- Mac · item 392: The sweep: `metro_sound` went red at Iteration 550 (4bfecc4; it last passed at 87244d0, so the cause ... · the files its item names · since 2026-12-10 06:34
 
 ## Queue for the Mac (Claudia), in order
 
