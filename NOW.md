@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac 2 · item 408: (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (the milesto ... · the files its item names · since 2026-12-10 09:07
 - Mac · item 409: (red) People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `m ... · the files its item names · since 2026-12-10 09:52
 
 ## Queue for the Mac (Claudia), in order
@@ -67,7 +66,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-408. [bea] (alongside) (red) **Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck?** (the milestone's ranked line 2g, queued by the manager, `tools/manage.py`, at 09:06: Mac 2 idle 10 min with nothing queued for it)
 409. [bea] (red) **People and traffic**: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (the milestone's ranked line 2d, queued by the manager, `tools/manage.py`, at 09:51: Mac idle 16 min with nothing queued for it)
 
 
