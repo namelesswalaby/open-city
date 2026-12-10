@@ -418,6 +418,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 08:50 · Bea (builder: opus, medium) on the Mac · done · $7.435125400000003 at list price · finished, took out its claim and item · 403. [bea] (play fix) **Metro stations: stairs at the fare gates go nowhere** (walaby, 2026-12-10 07:59: "you  · its note: Note for Claudia: item 403 is done (Iteration 567). The passage under South Ditch is gone, which takes back item 352's way across underground. Put to walaby whether it stays gone or comes back remade with stairs whose way on you can see, and whether he meant the main stairs instead (they end at a wall with a side door). The PC's D3D12 look check of the ticket hall is owed.
 
+- 2026-12-10 08:56 · Bea (builder: opus, medium) on the Mac 2 · done · $1.6401174000000003 at list price · finished, took out its claim and item · 407. [bea] (alongside) (red) **The town's hours**: `hours_keeper`, `hours_people`, `hours_police`. (the milest · its note: Note for Claudia: check.py's window hold (sweep.window_open) can't tell slot 1's windowed tests in the studio account from walaby's game. It held slot 2 for 10 min today; it may want an item.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
