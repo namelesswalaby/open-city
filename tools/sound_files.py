@@ -62,6 +62,8 @@ MAKERS = [
     (r"mods/base/radio/[^/]+/host_set_\d\d\.ogg$", "tools/make_claude_radio_set.py", HOST_VOICE),
     (r"mods/base/radio/[^/]+/host_(\d\d|round)\.ogg$", "tools/make_claude_radio.py", HOST_VOICE),
     (r"mods/base/radio/[^/]+/story_\d{3}\.ogg$", "tools/make_story.py", STORY_VOICE),
+    (r"mods/base/sounds/announce/[^/]+/[^/]+\.wav$", "tools/make_announcements.py",
+     "Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)"),
     (r"mods/base/sounds/metro_(arrive|doors|closing)_(open|under)\.wav$", "tools/make_metro_voice_sounds.py", "synthesised"),
 ]
 

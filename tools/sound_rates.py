@@ -16,8 +16,9 @@ Over every .wav under mods/base/ (16-bit PCM, read by Python and numpy):
 
 Clipping is tools/sounds.py's S4; this check does not repeat it.
 
-    python3 tools/sound_rates.py [--break=low|cliff]
+    python3 tools/sound_rates.py [--break=low|cliff|dir]
       --break=low     a new 22050 Hz file is counted (R1 must fail)
+      --break=dir     the announcements' folder is taken off LOW_DIRS (R1 must fail, 32 times)
       --break=cliff   a 44100 Hz file made from one at 22050 Hz is counted (R2 must fail)
 Ends with SOUND_RATES: PASS or FAIL.
 """
@@ -38,6 +39,10 @@ place_chapel place_farm place_metro place_mill place_pub place_quarry
 quarry_belt quarry_crusher quarry_winch
 train_brake train_chime train_roar train_squeal
 """.split() + ["step_%s_%d" % (k, i) for k in "asphalt grass gravel metal pavement stone tiles water wood".split() for i in (1, 2, 3)]
+# Whole folders listed the same way: the metro's spoken announcements (tools/make_announcements.py, item 366)
+# are Piper's voice at its own rate, 22050 Hz; stretching them to 44100 would only make R2's cliff. A
+# 44100 Hz recording may replace any of them. A listed folder with no low-rate file left is a fault.
+LOW_DIRS = ["mods/base/sounds/announce/"]
 
 
 def read(path):
@@ -88,8 +93,14 @@ def main():
     for rel, path in items:
         rate, x = read(path)
         name = os.path.splitext(os.path.basename(path))[0]
+        low_dir = next((d for d in LOW_DIRS if rel.replace(os.sep, "/").startswith(d)), "")
+        if broken == "dir" and low_dir:
+            low_dir = ""          # the made fault: the folder's files are judged as new ones
         if rate < 44100:
-            if name in LOW:
+            if low_dir:
+                seen_low.add(low_dir)
+                listed.append(rel)
+            elif name in LOW:
                 seen_low.add(name)
                 listed.append(rel)
             else:
@@ -113,8 +124,8 @@ def main():
             faults.append("R2 (made fault) a 22050 Hz noise stretched to 44100 Hz looks upsampled: %.0f dB above 11.6 kHz against %.0f dB at 8-10.5 kHz" % (high - whole, mid - whole))
         else:
             print("SOUND_RATES note: the made cliff was not seen (%.0f, %.0f, %.0f dB): R2 is blind" % (whole, mid, high))
-    for name in LOW:
-        if name not in seen_low:
+    for name in LOW + LOW_DIRS:
+        if name not in seen_low and not (broken == "dir" and name in LOW_DIRS):
             faults.append("R1 LOW lists %s, which is gone or now at 44100 Hz: take it off the list" % name)
     print("SOUND_RATES %d files: %d at 44100 Hz or more judged for a cliff (%d found), %d listed at a low rate (LOW, to be made again: %s)" % (
         len(files), judged, cliffs, len(listed), ", ".join(os.path.basename(p) for p in listed)))

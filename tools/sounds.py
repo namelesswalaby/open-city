@@ -56,6 +56,7 @@ A file on disk that nothing names is reported, not judged (a mod may add one for
 Ends SOUNDS: PASS or SOUNDS: FAIL.
 """
 import array
+import json
 import math
 import operator
 import os
@@ -84,7 +85,7 @@ HOP_S = 0.1
 # A new stand-in goes here, or it is reported as "kind not known" (a FAIL, so it is not missed).
 KINDS = {
     "loop: vehicle": ["engine.wav", "skid.wav", "horn.wav", "jet_engine.wav", "aero_engine.wav",
-                      "outboard.ogg", "fire.wav", "siren_wail.wav", "siren_hi_lo.wav",
+                      "outboard.ogg", "fire.wav", "siren_wail.wav", "siren_hi_lo.wav", "siren_yelp.wav",
                       "train_roar.wav", "train_squeal.wav", "skateboard_roll.ogg",
                       "skateboard_grind.ogg"],
     "loop: place": ["mill_falls.wav", "mill_stones.wav", "mill_wheel.wav", "mill_belt.wav", "mill_grind.wav",
@@ -132,6 +133,8 @@ def generator_of(name):
 
 def kind_of(path):
     name = os.path.basename(path)
+    if path.startswith(STANDINS + "announce/"):
+        return "voice: announcement"          # the metro's spoken words (tools/make_announcements.py)
     if path.startswith(STANDINS):
         return KIND_OF.get(name, "")
     if "/radio/" in path:
@@ -193,11 +196,21 @@ def references(broken):
                 continue
             where = rel(os.path.join(r, f))
             with open(os.path.join(r, f), errors="ignore") as fh:
-                for m in pat.findall(fh.read()):
+                # a comment's example ("sounds/rivet.wav" in core/combat.gd's file_of) is not a use
+                code = "\n".join(ln for ln in fh.read().splitlines() if not ln.lstrip().startswith("#"))
+                for m in pat.findall(code):
                     if m.startswith("sounds/"):
                         add("mods/base/" + m, where)
                     elif m.startswith("res://"):
                         add(m[len("res://"):], where)
+    # the metro's spoken announcements (item 323): core/metro_voice.gd builds each file's name from
+    # its line and key, so announce.json, which lists every key, is what names them
+    ann = os.path.join(ROOT, STANDINS, "announce", "announce.json")
+    if os.path.isfile(ann):
+        with open(ann, encoding="utf-8") as fh:
+            for ride, keys in json.load(fh).items():
+                for key in keys:
+                    add(STANDINS + "announce/%s/%s.wav" % (ride, key), STANDINS + "announce/announce.json")
     if broken and "missing" in ({broken} if isinstance(broken, str) else broken):   # (tools/sound_files.py gives one name or None)
         add(STANDINS + "not_there.wav", "--break=missing")
     return refs

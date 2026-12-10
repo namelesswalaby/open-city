@@ -64304,6 +64304,28 @@ So the narrower ring proves it still guards something, there is a new fault swit
 
 **Backlog.** Unchanged.
 
+## Iteration 570 (2026-12-10 09:14): four sound checks green again: the train's 32 spoken announcements had no use, maker, kind or rate the checks knew of (item 404)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** One cause behind most of it: Iteration 533 added 32 announcement files (`mods/base/sounds/announce/<ride>/<key>.wav`), but the sound checks did not know them. `core/metro_voice.gd` builds each file's name from its line and key, so no data file or script names a file outright. All 32 were orphans to `sound_files` (F2) with no maker (F3), had no kind in `sounds` (S5), and were stored at Piper's 22050 Hz to `sound_rates` (R1). Now:
+- `tools/sounds.py` `references()` reads `announce.json`, which lists every key, as what names them. The announcements are a kind of their own, "voice: announcement".
+- `tools/sound_files.py` MAKERS credits them to `tools/make_announcements.py` in Claudia's Piper voice. `docs/credits.md` was rewritten by `--write` (33 lines: the 32, plus `siren_yelp.wav`, which also had no credit).
+- `tools/sound_rates.py` gets `LOW_DIRS`, which lists the announcements' folder as made at a low rate on purpose. Upsampling Piper's speech would only make R2's cliff. A listed folder with no low-rate file left is a fault, like `LOW`. A new fault switch, `--break=dir`, is added to the sweep's breaks.
+
+Three smaller faults behind `sounds`' 35:
+- `siren_yelp.wav` (item 298) had no kind. It is now "loop: vehicle", with its siblings.
+- `sounds/rivet.wav` was "missing", but its only mention is an example in a comment in `core/combat.gd`. Comment lines in scripts are no longer read as uses. This is **looser** only for comments.
+- M1: Smoove Off's "Blow Yo Shi 5" peaked at +0.04 dBFS as played. The track now has `"gain_db": -0.5` in its `station.json`, a small edit in the radio's data.
+
+**A second cause, not mended here.** In the sweep, `rain_sound` and `sound_rates` print no PASS line because the sweep's `python3` has no numpy: `ModuleNotFoundError: No module named 'numpy'`, in every sweep log back to 7035e58 and in the newest, d7b3c7b. That is the sweep machine's Python, not the game: `rain_sound` passes here with or without this change. Until the sweep's Python has numpy, those two stay red there.
+
+**Verified.** `python3 tools/check.py sound_rates sounds sound_files rain_sound`: all PASS. sounds: 205 files, 238 named, 0 faults, 80 s. With the four tool and data files put back as they were (stashed, credits kept), sound_files, sound_rates (32) and sounds fail. sounds gives the sweep's own line, "205 files, 207 named, 35 faults". `load` PASS (389 `DUMP`, exit 0).
+
+`--break=sound_rates` and `sound_rates.py --break=dir` each: FAIL (32). **Not verified.** The other checks' `--break=` lists were not run here; the sweep runs them. The sweep's numpy is unfixed (above).
+
+**Backlog.** Unchanged. For Claudia: give the sweep's Python numpy, or the sweep a Python that has it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -135,6 +135,38 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/radio/claude_radio/token_ring.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
 - `mods/base/radio/claude_radio/wet_asphalt.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
 - `mods/base/sounds/aero_engine.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/announce/ditch_line/arriving_college_hill_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_college_hill_out.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_south_ditch_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_south_ditch_out.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_stanehollow_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_stanehollow_out.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_stanehollow_quarry_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_stanehollow_quarry_out.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_yards_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/arriving_yards_out.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/next_college_hill.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/next_south_ditch.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/next_stanehollow.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/next_stanehollow_quarry.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/next_yards.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/stand_clear.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/terminates.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/this_college_hill.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/this_south_ditch.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/this_stanehollow.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/this_stanehollow_quarry.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/ditch_line/this_yards.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/arriving_megacorp_tower_north_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/arriving_megacorp_tower_north_out.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/arriving_megacorp_wendwater_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/arriving_megacorp_wendwater_out.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/next_megacorp_tower_north.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/next_megacorp_wendwater.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/stand_clear.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/terminates.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/this_megacorp_tower_north.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/announce/megacorp_wendwater/this_megacorp_wendwater.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
 - `mods/base/sounds/bat.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/crash_1.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/crash_2.wav`: `tools/make_car_sounds.py`; synthesised
@@ -183,6 +215,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/shotgun.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/siren_hi_lo.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/siren_wail.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/siren_yelp.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/skateboard_grind.ogg`: `tools/make_skateboard_sounds.py`; synthesised
 - `mods/base/sounds/skateboard_land.ogg`: `tools/make_skateboard_sounds.py`; synthesised
 - `mods/base/sounds/skateboard_roll.ogg`: `tools/make_skateboard_sounds.py`; synthesised

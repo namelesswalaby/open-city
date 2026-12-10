@@ -7,7 +7,7 @@
   "tracks": [
     { "file": "blow_yo_shi_2.mp3", "title": "Blow Yo Shi 2", "by": "Smoove Off" },
     { "file": "heart_made_of_coal.mp3", "title": "Heart Made of Coal", "by": "Smoove Off" },
-    { "file": "blow_yo_shi_5.mp3", "title": "Blow Yo Shi 5", "by": "Smoove Off" },
+    { "file": "blow_yo_shi_5.mp3", "title": "Blow Yo Shi 5", "by": "Smoove Off", "gain_db": -0.5 },
     { "file": "culvers_fryer_3.mp3", "title": "Culvers (Fryer 3)", "by": "Smoove Off" },
     { "file": "blow_yo_shi_21.mp3", "title": "Blow Yo Shi 21", "by": "Smoove Off" }
   ]
