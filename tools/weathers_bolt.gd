@@ -23,7 +23,9 @@ extends Node
 ##   G1 the guest drew each aimed strike where the host put it (the same places, within 0.01 m, and
 ##      flashed them)
 ## `--weathers-break=clock` on the host (which tells the guest) puts the guest's clock a second out
-## (core/trains.gd break_clock): B1 must FAIL.
+## (core/trains.gd break_clock): B1 must FAIL. `--weathers-break=roof` lets the host aim at a player
+## under a roof (core/lightning.gd break_roof): B4's guest verdict must FAIL. The sweep gives both
+## at once: `--weathers-break=clock,roof`.
 
 const Weather := preload("res://core/weather.gd")
 const Lightning := preload("res://core/lightning.gd")
@@ -97,6 +99,7 @@ func _host() -> void:
 	while _bolt() == null:
 		await get_tree().physics_frame
 	var bolt := _bolt()
+	bolt.break_roof = "roof" in brk.split(",")
 	var c: Dictionary = bolt.conf if not bolt.conf.is_empty() else Lightning.read_conf()
 	var seed := int(Net.shared.get("seed", {}).get("seed", 0))
 	var cells: Array = bolt.cells_round(Vector2(feet.x, feet.z))
@@ -212,8 +215,10 @@ func _host() -> void:
 		guest_least = minf(guest_least, main.combat.health_of(guest))
 	var aimed_on: Array = bolt.aimed.duplicate()
 	var at_guest := 0
+	# (with odds 1 a strike aimed at a player falls within 1 m of its feet; the host stands about 8 m
+	# off and is thrown when struck, so a ring of 6 m caught the host's strikes: item 402)
 	for e: Dictionary in aimed_on:
-		if Vector2(e["at"].x - gp.x, e["at"].z - gp.z).length() < 6.0:
+		if Vector2(e["at"].x - gp.x, e["at"].z - gp.z).length() < 2.0:
 			at_guest += 1
 	Rules.set_value(Lightning.RULE, 0)
 	var by_hand: Dictionary = bolt.aim_at(gp)
@@ -320,7 +325,7 @@ func _report(made: Array, aimed: Array, place: Vector3, cells: Array, known: boo
 
 @rpc("authority", "reliable")
 func _stand(place: Vector3, host_brk: String) -> void:
-	if host_brk == "clock":              # (the break is the host's switch; the sweep gives it to the host alone)
+	if "clock" in host_brk.split(","):              # (the break is the host's switch; the sweep gives it to the host alone)
 		main.trains.break_clock = 1.0
 	var me: Node3D = main.local_player()
 	me.position = place + Vector3.UP * 0.2

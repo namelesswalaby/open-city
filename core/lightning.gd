@@ -52,6 +52,7 @@ var drawn := 0                       # strikes handed to the look that it drew (
 var flash_peak := 0.0                # the most since the check last cleared it
 var dropped := 0                     # strikes the cap dropped
 var aims := 0                        # the host: aims made
+var break_roof := false              # the check's fault (--weathers-break=roof): aim at a player under a roof too
 var struck := 0                      # every strike flashed here, all told (tools/soak.gd prints it: WS9)
 var _pending: Array = []             # worked strikes not yet flashed, in time order
 var _done: Dictionary = {}           # "cx/cz/tick" -> true: worked already
@@ -296,7 +297,7 @@ func _aim(now: float, thunder: float) -> void:
 		var feet: Vector3 = p.global_position
 		var v = p.get("vehicle")
 		var flying: bool = v != null and is_instance_valid(v) and not (v.get("fly") as Dictionary).is_empty()
-		if Weather.open_at(feet, [p.get_rid()]) <= 0.0:
+		if Weather.open_at(feet, [p.get_rid()]) <= 0.0 and not break_roof:
 			continue                                           # (under a roof: nothing is aimed)
 		var odds := float(r.get("odds", 0.1)) * (float(r.get("aircraft", 3.0)) if flying else 1.0)
 		var place: Vector3

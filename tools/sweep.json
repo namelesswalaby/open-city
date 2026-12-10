@@ -296,7 +296,7 @@
     {"name": "weathers_people", "args": ["--host", "--weathers=people"], "guest": ["--weathers=people"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=seen"]},
     {"name": "weathers_grip", "args": ["--host", "--weathers=grip", "--seed=1"], "guest": ["--weathers=grip"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=host"]},
     {"name": "weathers_car", "args": ["--host", "--weathers=car", "--seed=1"], "guest": ["--weathers=car"], "guest_pass": "^WEATHERS guest rain_roof ", "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=open"]},
-    {"name": "weathers_bolt", "args": ["--host", "--weathers=bolt", "--seed=1"], "guest": ["--weathers=bolt"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=clock"]},
+    {"name": "weathers_bolt", "args": ["--host", "--weathers=bolt", "--seed=1"], "guest": ["--weathers=bolt"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=clock,roof"]},
     {"name": "home", "args": ["--host", "--home"], "guest": ["--home", "--player-secret=home-guest"], "pass": "^HOME: PASS", "weight": 2, "secs": 180, "break": ["--home-break=unchecked"]},
     {"name": "homedoor", "args": ["--host", "--homedoor"], "guest": ["--homedoor", "--player-secret=homedoor-guest"], "pass": "^HOMEDOOR: PASS", "weight": 2, "secs": 180, "break": ["--homedoor-break=putout", "--homedoor-break=truce"]},
     {"name": "shophours", "args": ["--host", "--shophours"], "guest": ["--shophours"], "pass": "^SHOPHOURS: PASS", "weight": 2, "secs": 180, "break": ["--shophours-break=hostonly", "--shophours-break=trap"]},

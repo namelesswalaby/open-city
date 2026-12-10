@@ -64291,6 +64291,19 @@ All three checks were red because of three later changes to the game that the ch
 
 **Backlog**: unchanged, except that line 2c of the milestone is done.
 
+## Iteration 569 (2026-12-10 09:05): `weathers_bolt` green again: its "never aimed at the roofed guest" ring of 6 m caught strikes aimed at the host 8 m off (item 402)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep saw `weathers_bolt` go red at Iteration 554 (7035e58), and saw it twice. No game file changed between that build and 953e65c, the last green one: the check was finding a fault in itself. B4's guest verdict counts aimed strikes within a ring of the guest, who stands under a slab, and wants none. The check sets the rule's odds to 1, so every strike aimed at a player falls within 1 m of that player's feet. But the host stands only 8 m from the guest and is thrown when struck. One strike aimed at the host fell at (0.2, 6.1), 5.8 m from the guest, inside the 6 m ring. The ring is now 2 m: twice the scatter, well short of the host (`tools/weathers_bolt.gd`). That makes this one clause **looser**: a strike that lands 2 to 6 m from the guest no longer counts against it. It loses nothing real, because a strike aimed at the guest falls within 1 m of it, and the guest's health must still never fall.
+So the narrower ring proves it still guards something, there is a new fault switch, `--weathers-break=roof`: `core/lightning.gd` gets `break_roof` (one variable and one condition, used only by the check), which lets the host aim at a player under a roof too. The sweep's break for the check is now `--weathers-break=clock,roof`, one switch with both faults, because a second `--weathers-break=` replaced the first rather than adding to it.
+
+**Verified.** `python3 tools/check.py load weathers_bolt`: load PASS (389 `DUMP`, exit 0), weathers_bolt PASS (8 verdicts, 109 s). With `--break=weathers_bolt`: FAIL, 3 verdicts failed. B1 failed on the clock fault (0 of 17 strikes the same on both, 1.001 s out), and B4's guest verdict failed on the roof fault (6 aimed near it). So did B4's host verdict, because the first aimed strike went to the guest.
+
+**Not verified.** It ran green once here and failed the old way twice on the sweep's machine. The sweep's next runs will show whether the 2 m ring holds there.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
