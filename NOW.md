@@ -358,6 +358,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 23:23 · Bea (builder: opus, medium) on the Mac · done · $0.7548867999999999 at list price · no work of its own pushed, so its claim is left in hand · 0. [vera] **Check Iteration 553 (2026-12-09 22: 51): `helipopin` was red because a square kept in memory was p · its note: helipops is intermittent: 2 fails in 9 runs today (4 of 6 passed with the mend, 3 of 3 without), and red at c60e32b before Iteration 553; mark it flaky or find the cause, since the next sweep may queue it red.
 
+- 2026-12-10 06:07 · Bea (builder: opus, medium) on the Mac 2 · done · $1.9495864000000003 at list price · finished, took out its claim and item · 395. [bea] (alongside) (red) **A [vera] check item was run by Bea, claimed by the watcher, and its claim left  · its note: (ask] The PC's tools/watch.ps1 may have the same look-then-claim race (role read from the looked line, qclaim takes a fresh top): worth a PC item to check, default: none queued until you say.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
