@@ -3415,8 +3415,20 @@ def selftest():
         check("trim: a line both in NOW.md and the archive is read once", with_archive(tq, ArchGit(), tn).count(vera) == 1)
     finally:
         TEST = keep
+    check("freeze: \"manager_queues\": false stops every move", keep_moves(["a move"], {"manager_queues": False}) == [])
+    check("freeze: without the switch the moves go through", keep_moves(["a move"], {}) == ["a move"])
     print("MANAGE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
     return 0 if not bad else 1
+
+
+# The simple way of working (walaby, 2026-12-10: "all these scripts and heads are complicating things and making us
+# re do work a lot"): with "manager_queues": false in tools/roles.json the manager still writes STATUS.md (the budget
+# gate reads it) but puts nothing into NOW.md or the milestone: no [vera] check, no red, no milestone line, no radio
+# look. Claudia keeps the one list by hand. OC_MANAGE_BREAK=freeze lets the moves through (its selftest fails).
+def keep_moves(moves, cfg):
+    if cfg.get("manager_queues") is False and on("freeze"):
+        return []
+    return moves
 
 
 def main(argv):
@@ -3446,6 +3458,7 @@ def main(argv):
         # repository can move that ref mid-run, and then a [vera] line was skipped while its build was
         # marked as seen (2026-12-06: Iteration 141's check lost; the wake script fetches every 20 s)
         text, new_now, moves = report(git=Git("HEAD"), write=True)
+        moves = keep_moves(moves, CFG)
         print("MANAGE: " + waits_post(WAITS_OUT[0]))
         old_now = open("NOW.md", encoding="utf-8").read() if os.path.exists("NOW.md") else ""
         changed = not rounds_same(old, text)

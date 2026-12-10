@@ -64480,6 +64480,18 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 **Backlog.** This item done. New finding: `twocopy`'s game checks listed above fail on this Mac (to be sorted into their own items). If the mini's next twocopy log says "CHECK RUNNER: the program 'pwsh' is not on this machine", then `pwsh` needs installing there (walaby's machine), or `twocopy` kept to this Mac.
 
+## Iteration 579 (2026-12-10 11:44): back to one builder and one list; the manager reports and queues nothing
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby: "im starting to wonder if ive made this too complicated. initially I was just talking to one fable model about all of this. I feel like all these scripts and heads are complicating things and making us re do work a lot." Asked whether to go back to one builder on one plain list: "yes". This morning's faults were mostly the machinery's, not the game's: a check item run by the wrong role with its claim left in hand (the night lost), watchers reading the gate from a stale checkout, two wake scripts, a slot idle half an hour for want of a `(parallel)` line, and the manager queueing a job already done. So: the Mac runs one watcher slot; `NOW.md`, "Queue for the Mac", is the whole list, kept by Claudia by hand; `tools/roles.json` gets `"manager_queues": false` and `"slots": {"mac": 1}`. `tools/manage.py` reads the switch in one place (`keep_moves`): it still writes `STATUS.md`, because the budget gate reads the week from it, but puts nothing into `NOW.md` or the milestone (no check of a landed build, no red, no milestone line, no radio look). Slots 2 to 6 and the manager's loop were stopped, each by its own process id, none with a session running. Nothing is deleted: `CLAUDE.md`, "One builder, one list", says what is frozen and that each part comes back on his word. The ranked list in `docs/org/milestone.md` is marked frozen; its three open lines are items 416 to 418 on the list.
+
+**What was verified.** `python3 tools/manage.py selftest`: MANAGE: PASS, with two new verdicts; `OC_MANAGE_BREAK=freeze`: FAIL on "manager_queues false stops every move", as it should. `python3 tools/watch_role.py selftest`: WATCHROLE: PASS. `python3 tools/queue_lint.py NOW.md`: QUEUE_LINT: PASS. After the stop: one `tools/watch.sh` left (slot 1, on item 413), no `.test/mo.lock`.
+
+**What was not verified.** The manager's loop running with the switch on a real push (it is started again after this lands; its first report is the test). That the status page reads sensibly with one slot. The game: nothing in `core/` or `mods/` changed, only the version, so no load check was run.
+
+**Backlog.** The list is three reds (416 to 418) after 413. The checks of landed builds that Vera made are gone with the freeze: the sweep on the mini is what catches a break now, and Claudia reads it. The radio's daily look is Claudia's by hand. `NOW.md` is still 230 KB, mostly old reports and held items; left alone, since builder sessions do not read it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -65267,6 +65279,8 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 - 2026-12-09 (16:23 by the clock), **Ada's seven ideas**: asked for her other creative opinions on improving development, Ada (Fable) gave seven not in the plan: a robot player, nightly postcards, one feature a milestone built as a mod, the most-heard sounds list, a price guess on every item, the failing check written first for faults, and a taking-away week at each milestone's end. walaby: "I love all of that." Placed in `docs/org/milestone.md`.
 
 - 2026-12-09 (16:35 by the clock), **no missions in the base game**: told that the old games' shared flaw was the same job repeated as missions, and that a toybox avoids it with systems that combine: "well im not going to do missions. tahts for people to make." So the base game ships systems, places and people, not a mission list; missions are for modders. What a mission maker needs from the base game (a way to set a goal, watch for it, and pay out, from a mod's own scripts and data, beside `mods/base/modes/`) is an idea for a later milestone. Before it, walaby: "that's why I thought we could do it better, it's 20 years in the future" (on doing at once what those games did one each).
+
+- 2026-12-10 11:44 (by the clock), **one builder, one list**: "im starting to wonder if ive made this too complicated. initially I was just talking to one fable model about all of this. I feel like all these scripts and heads are complicating things and making us re do work a lot." Told that the morning's faults were mostly the machinery's and offered one builder on one plain list with the rest frozen: "yes". So one Mac slot, one list kept by Claudia, the manager only reports; the roles, the second slot and the remaining plan steps are frozen until he asks for one back (`CLAUDE.md`, "One builder, one list").
 
 ## Questions for walaby
 

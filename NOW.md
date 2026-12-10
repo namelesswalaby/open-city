@@ -52,9 +52,15 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-**M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
+**One list, one builder** (walaby, 2026-12-10 11:44: "im starting to wonder if ive made this too complicated. initially I was just talking to one fable model about all of this. I feel like all these scripts and heads are complicating things and making us re do work a lot."; asked whether to go back to one builder on one plain list: "yes"). This queue is the whole list, kept by Claudia by hand, in order; the Mac's one slot takes its top. Nothing else feeds it: the manager queues nothing (`tools/roles.json`, `"manager_queues": false`), and the ranked list in `docs/org/milestone.md` is frozen.
 
 413. [bea] (red) **The ground and the junctions**: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (the milestone's ranked line 2e, queued by the manager, `tools/manage.py`, at 11:13: Mac idle 20 min with nothing queued for it)
+
+416. [bea] (red) **Building and cost**: `bodies` (252 blocks never built) and `ahead` (18 of 114 fail on cost). For each, say first whether the check or the game is wrong, then mend that one. One check at a time; a second commit for the second.
+
+417. [bea] (red) **`ways_region`**: FAIL "built; trees off the ways" (the open country's ways). Read what item 413 changed first: it may have touched the same shaping.
+
+418. [bea] (red) **The two-copy test's game checks that fail on this Mac** (found by Iteration 578, once `twocopy` could start): list them, sort them by cause, mend the first cause. The rest come back to Claudia as one line each.
 
 ## Queue for the PC (Claude), in order
 

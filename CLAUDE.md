@@ -174,6 +174,23 @@ He works on both machines through the day, so both write, each in its own lane:
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
 
+## One builder, one list (walaby's word, 2026-12-10 11:44)
+
+"im starting to wonder if ive made this too complicated. initially I was just talking to one fable model about all of this. I feel like all these scripts and heads are complicating things and making us re do work a lot." Asked whether to go back to one builder working one plain list: "yes". So, until he says otherwise, and
+**where the sections below differ from this one, this one wins**:
+
+- **One list**: `NOW.md`, "Queue for the Mac", in order, kept by Claudia by hand. Short: what is next, not everything
+  that could be done. walaby talks to Claudia; she writes the list or does the job herself.
+- **One builder**: the Mac's first watcher slot (Bea) takes the top of that list, as before (it claims and releases the
+  item itself). No second slot, no batches.
+- **Frozen, not removed** (each comes back on his word, one at a time): slots 2 and up; items for Ada, Vera, Dot and
+  Sam; the manager's queuing (`tools/roles.json`, `"manager_queues": false`: it still writes `STATUS.md`, which the
+  budget gate reads, and queues nothing: no check of a landed build, no red, no milestone line, no radio look); the
+  ranked list in `docs/org/milestone.md` as a feed; the plan's remaining steps (`docs/org/plan.md`, 12 and 14). No new
+  management script is written while this holds.
+- **Kept**: the sweep on the mini (Claudia reads it and puts a red on the list herself), the privacy guard, the commit
+  rules, the lanes, the budget gate.
+
 ## One dispatcher: walaby talks to Claudia (walaby's word, 2026-12-05, night)
 
 Claims (below) stopped the two machines taking the same job. They did not stop each of

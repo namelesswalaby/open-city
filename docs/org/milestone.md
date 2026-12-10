@@ -34,6 +34,8 @@ the city's story steps, 348 part 2 (the open country's land), and 347 steps 3 to
 
 ## The ranked list (not yet queued)
 
+**Frozen 2026-12-10 11:44** (walaby: one builder, one list): this ranked list no longer feeds anything. What is next is `NOW.md`, "Queue for the Mac", kept by Claudia. The lines below stay as the record.
+
 *The manager (`tools/manage.py`, item 402) queues the top line not yet `[queued as N]` for a standing Mac slot idle ten
 minutes with nothing queued for it: slot 1 any line, slot 2 only one marked `(parallel)` (it touches only files of its
 own). A line marked `(by hand)` (it waits on something, or is not the Mac's to start) is never queued by the script; a
