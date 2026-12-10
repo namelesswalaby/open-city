@@ -64468,6 +64468,18 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 **Backlog.** Unchanged, apart from this item.
 
+## Iteration 578 (2026-12-10 11:36): the check runners find a script's program off PATH, and say so when it is nowhere: `twocopy`'s 2-second red (item 415)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `twocopy` is the one check whose program is not Python or Godot: it runs `pwsh tools/test.ps1`. Homebrew installs `pwsh` in `/opt/homebrew/bin`. A sweep started without a login shell does not have that folder on PATH; the loop that moves the sweep to the Mac mini starts one that way, by ssh. There `nice -n 19 pwsh ...` stopped at once with "No such file", which left no RESULT line and a 2-second red. `tools/check.py` would have crashed on the same missing program. Both now pass a script's command through `program()` in `tools/sweep.py`. It looks on PATH first, then in Homebrew's folders (`/opt/homebrew/bin`, `/usr/local/bin`), the way `godot()` already found Godot. If the program is nowhere, the check runs one Python line instead: "CHECK RUNNER: the program 'pwsh' is not on this machine ...", exit 127. So the red says why in its own log. New check `sweep_program` (the sweep selftest's new verdict, with `OC_SWEEP_BREAK=program` as its fault). The game is unchanged.
+
+**What was verified.** `python3 tools/check.py sweep_program checksh`: both PASS (SWEEP: PASS; CHECKSH: PASS, 17 of 17). `--break=sweep_program`: FAIL on the new verdict, as it should. Before the change, `python3 tools/check.py twocopy` in the second slot's checkout started and ran whole (108 s, RESULT line present), so the script does start where `pwsh` is on PATH. Its RESULT was FAIL, on the game's own CHECK FAIL lines: ambient life left an officer about when switched off; patrol cars did not go home; the car-sound and driven-car-heard checks (0 gear changes); someone at the wheel; guns as models; the crash nose stripping in order. Two Basis-not-normalized ERRORs in host3.err as well. Those are the game's, not this item's.
+
+**What was not verified.** The cause on the mini itself. This session could not read the sweep's own logs (`.test/sweep/` is outside its checkout) nor reach the mini. So "pwsh is not on the mini's PATH" is inferred from the 2 s and the missing line, not seen. If `pwsh` is not installed on the mini at all, `twocopy` stays red there, but now its log says so in one line. I did not run with a stripped PATH: the tool list refused it. The new verdict tests the lookup with a fake program in a temporary folder instead.
+
+**Backlog.** This item done. New finding: `twocopy`'s game checks listed above fail on this Mac (to be sorted into their own items). If the mini's next twocopy log says "CHECK RUNNER: the program 'pwsh' is not on this machine", then `pwsh` needs installing there (walaby's machine), or `twocopy` kept to this Mac.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

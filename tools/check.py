@@ -88,7 +88,7 @@ class Job:
         self.f.write("$ " + scrub(" ".join(host), gd) + "\n")
         self.f.flush()
         env = dict(os.environ, **c.get("break_env", {})) if broken else None
-        self.p = subprocess.Popen(host, cwd=CHECKOUT, stdout=self.f, stderr=subprocess.STDOUT, start_new_session=True, env=env)
+        self.p = subprocess.Popen(sweep.program(host), cwd=CHECKOUT, stdout=self.f, stderr=subprocess.STDOUT, start_new_session=True, env=env)
         self.g = self.gf = None
         if guest:
             time.sleep(3)

@@ -95,6 +95,25 @@ def load_checks(path, only=None):
     return out
 
 
+PROGRAM_DIRS = ("/opt/homebrew/bin", "/usr/local/bin")   # Homebrew's, which a shell started by ssh or a loop has not on PATH
+
+
+def program(argv, dirs=PROGRAM_DIRS):
+    """argv with its program found (item 415): `twocopy` runs `pwsh`, which Homebrew puts where a sweep started
+    without a login shell (the Mac mini's, by ssh) does not look, and then `nice` ended it in 2 s with no line
+    saying why. On PATH, else in Homebrew's folders; if nowhere, a Python line that says so in the check's log."""
+    if not argv or "/" in argv[0] or shutil.which(argv[0]):
+        return argv
+    if os.environ.get("OC_SWEEP_BREAK") == "program":      # the fault sweep_program shows is caught: PATH only, as before
+        dirs = ()
+    for d in dirs:
+        p = os.path.join(d, argv[0])
+        if os.path.isfile(p) and os.access(p, os.X_OK):
+            return [p] + argv[1:]
+    msg = "CHECK RUNNER: the program '%s' is not on this machine (looked on PATH and in %s), so this check did not start" % (argv[0], ", ".join(dirs))
+    return [sys.executable, "-c", "import sys; print(%r); sys.exit(127)" % msg]
+
+
 def command(c, wt, port, gd, broken=False):
     """(host argv, guest argv or None) for a check."""
     # a fault is one switch, or a list of switches made together (check_earth's nest needs --on=: Iteration 293)
@@ -226,7 +245,7 @@ class Run:
         self.f.flush()
         nice = ["nice", "-n", "19"]
         env = dict(os.environ, **c.get("break_env", {})) if broken else None   # a selftest's break is a variable (OC_X_BREAK=1)
-        self.p = subprocess.Popen(nice + host, cwd=wt, stdout=self.f, stderr=subprocess.STDOUT, start_new_session=True, env=env)
+        self.p = subprocess.Popen(nice + program(host), cwd=wt, stdout=self.f, stderr=subprocess.STDOUT, start_new_session=True, env=env)
         self.g = None
         if guest:
             time.sleep(3)
@@ -579,6 +598,18 @@ def selftest():
     check("a script's break is put after its command, and only when broken", h3 == ["python3", "tools/mod.py", "--port=7", "--break=horn"] and h4 == h3[:-1])
     h5, _ = command({"name": "e", "cmd": ["python3", "e.py"], "break": ["--break=a", ["--break=b", "--on=x"]]}, "/w", 7, "g", broken=True)
     check("a fault of several switches is put in whole", h5 == ["python3", "e.py", "--break=a", "--break=b", "--on=x"])
+    # a script's program is found off PATH too, and one that is nowhere says so in the log (item 415: twocopy's pwsh)
+    tmpd = tempfile.mkdtemp()
+    fake = os.path.join(tmpd, "oc_fake_prog_415")
+    open(fake, "w").write("#!/bin/sh\necho hi\n")
+    os.chmod(fake, 0o755)
+    found = program(["oc_fake_prog_415", "-x"], dirs=(tmpd,))
+    gone = program(["oc_no_such_prog_415", "-x"], dirs=(tmpd,))
+    said = subprocess.run(gone, capture_output=True, text=True, timeout=30)
+    shutil.rmtree(tmpd, ignore_errors=True)
+    check("a script's program is found in Homebrew's folders when not on PATH; one found nowhere prints why and exits 127 (item 415)",
+          found == [fake, "-x"] and program(["python3", "a"]) == ["python3", "a"] and program(["/bin/sh"]) == ["/bin/sh"]
+          and said.returncode == 127 and "'oc_no_such_prog_415' is not on this machine" in said.stdout)
     gb = {"name": "p", "args": ["--host"], "guest": ["--p"], "guest_break": ["--p-break=pos"]}
     h6, g6 = command(gb, "/w", 7, "g", broken=True)
     _, g7 = command(gb, "/w", 7, "g")
