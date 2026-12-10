@@ -499,9 +499,12 @@ Nothing here changes his design; these are the joins a builder would otherwise f
 - **Events not yet made**: `insulted` and `kind_word` come with Job 11; `friend_hurt` as a reaction is Job 4,
   `body_found` Job 5. Parts 1 and 2 can start on the events that exist (`shot_heard`, `bumped`, the mood's
   `friend_hurt`) and gain the others as those jobs land.
-- **There is no inspect card yet**: nothing in the game shows a person's name, traits or mood to the player. It is a
-  small job of its own (what key, what it shows, host and guest alike: section 7 says nerve, temper and regard are
-  never sent, so the card's words are worked out on the host and sent as words when asked for).
+- **The card is there already** (`core/person_card.gd`, the "who" control: a name, a job, what this player has seen;
+  the host's answer, so a guest gets the same words). Claudia wrote here on 2026-12-10 that there was none: wrong,
+  corrected the same day. What the addendum adds is lines on it (traits and the mood in words), and the card's own
+  rule today is "nothing of their character: that is for the player to make out", so showing traits changes that rule
+  on walaby's word. Section 7 says nerve, temper and regard are never sent: the lines are worked out on the host and
+  sent as words. Item 434 (a medical history on the card) is its first new lines.
 - **Cost**: part 1 is free as he says. Part 2 adds at most 4 short records to each of up to 300 cast members in the
   world file; part 3 at most 8 numbers each. Both are inside P9's bound; the soak's "nothing grows" line (section 9)
   gains `thoughts` and the `who:` entries.
@@ -510,7 +513,7 @@ Nothing here changes his design; these are the joins a builder would otherwise f
 
 - **A. Traits**: the function, `traits.json`, the `trait` condition reading them, a check that two machines agree
   and that an exclusive pair never comes out together.
-- **B. The inspect card**: a person's name, traits and mood in words.
+- **B. Traits and mood on the person card** (the card exists): their lines, in words.
 - **C. Kept thoughts**: the mood's own thoughts, marked in `moods.json`, in the cast, pruned on read, the offset on nerve and temper at the reaction's lookup.
 - **D. Regard between residents and `knew_again`** (after Job 11).
 
