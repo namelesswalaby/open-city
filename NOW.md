@@ -68,6 +68,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 408. [vera] **Check Iteration 572 (2026-12-10 09: 58): `playinfo_guest` could only time out: its host never ended; and ...** (pushed 09:59, cc133a9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cc133a9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 409. [bea] (red) **People and traffic**: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (the milestone's ranked line 2d, queued by the manager, `tools/manage.py`, at 09:51: Mac idle 16 min with nothing queued for it)
+410. [bea] (alongside) (serves M1.6) **Plan step 16, the pace line (`docs/org/plan.md`, section 5)**: share of the week spent against share of the week gone, and where the week ends at today's rate; a Rounds line at a forecast over the budget's end and when one day spends twice its share. `tools/manage.py`. (the milestone's ranked line 2h, queued by the manager, `tools/manage.py`, at 10:10: Mac 2 idle 10 min with nothing queued for it)
 
 
 
@@ -439,6 +440,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 09:51 · Mo, the manager (`tools/manage.py`) · queued item 409 for Mac (idle 16 min, nothing queued for it) from the milestone's ranked line 2d (item 402) · 409. (red) People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, ...
 
 - 2026-12-10 09:59 · Bea (builder: opus, medium) on the Mac 2 · done · $2.1136282 at list price · finished, took out its claim and item · 408. [bea] (alongside) (red) **Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuc · its note: New red item: `helland`: from 12 m with the collective held down, the helicopter free-falls at 15.2 m/s and is wrecked at all 22 landings; and 18 roof squares are not built within 60 s (log in `.test/check/20261210-094051/helland.log`).
+
+- 2026-12-10 10:10 · Mo, the manager (`tools/manage.py`) · queued item 410 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2h (item 402) · 410. (alongside) (serves M1.6) Plan step 16, the pace line (`docs/org/plan.md`, section 5) ...
 
 ## Back to Claude
 

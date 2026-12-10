@@ -60,7 +60,7 @@ Queued now: plan steps 1 and 2 (Mac 2), 380 and 381 (Mac), 347 steps 1 and 2 (PC
 2e. The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (red)
 2f. Building and cost: `bodies` (250 blocks never built), `ahead` (18 of 116), `boards`, `twocopy`. (red)
 [queued as 408] 2g. Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (red) (parallel)
-2h. Plan step 16, the pace line (`docs/org/plan.md`, section 5): share of the week spent against share of the week gone, and where the week ends at today's rate; a Rounds line at a forecast over the budget's end and when one day spends twice its share. `tools/manage.py`. (parallel) (M1.6)
+[queued as 410] 2h. Plan step 16, the pace line (`docs/org/plan.md`, section 5): share of the week spent against share of the week gone, and where the week ends at today's rate; a Rounds line at a forecast over the budget's end and when one day spends twice its share. `tools/manage.py`. (parallel) (M1.6)
 2i. Plan step 15, the daily note: the manager drafts it at a fixed hour at the top of `STATUS.md` (what landed, a count; to play, five at most; the budget's pace; reds; questions with their dates). `tools/manage.py`. (parallel) (M1.4)
 2j. Plan step 13, no time later than the clock: the push guard checks every time with today's date in the added lines of `NOW.md`, `DEVLOG.md` and `docs/`, not only DEVLOG headings. `tools/heading_time.py`, `tools/hooks/pre-push`. (parallel) (M1.6)
 [queued as 406] 3. 370: the lag recorder says "on foot" on a moving train (his lag reports are how speed is judged). (parallel) (M1.2)
