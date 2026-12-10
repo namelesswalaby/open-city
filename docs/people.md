@@ -483,8 +483,9 @@ Nothing here changes his design; these are the joins a builder would otherwise f
   that outlast the body, kept in the cast by the hour and read when the person is put out again. So it should be one
   system, not two: the kept thoughts are the same thoughts, by the same names, with a mark in `moods.json` for which
   are kept and for how many hours, rather than a second file with a second scale. (The built mood runs past -50; the
-  -50 to +50 is then the kept part's limit and the size of its offset.) A builder who finds a reason for the second
-  file says so before making it.
+  -50 to +50 is then the kept part's limit and the size of its offset.) **Settled** (walaby, 2026-12-10 15:52, asked whether
+  kept thoughts fold into the mood system in place of a second thoughts file: "Yes, one system"): no
+  `thoughts.json`; the kept thoughts live in `moods.json`.
 - **Nerve and temper are already each person's own numbers**, from their kind and their number. `brave`/`skittish`
   and `hothead`/`mild` would say the same thing twice, and could contradict it (a "brave" person with nerve 0.1). So
   those two pairs are read off the numbers (the top and bottom of nerve and of temper are the words), and the hash
@@ -510,6 +511,6 @@ Nothing here changes his design; these are the joins a builder would otherwise f
 - **A. Traits**: the function, `traits.json`, the `trait` condition reading them, a check that two machines agree
   and that an exclusive pair never comes out together.
 - **B. The inspect card**: a person's name, traits and mood in words.
-- **C. Kept thoughts**: in the cast, pruned on read, the offset on nerve and temper at the reaction's lookup.
+- **C. Kept thoughts**: the mood's own thoughts, marked in `moods.json`, in the cast, pruned on read, the offset on nerve and temper at the reaction's lookup.
 - **D. Regard between residents and `knew_again`** (after Job 11).
 
