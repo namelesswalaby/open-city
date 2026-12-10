@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac 2 · item 412: (serves M1.6) Plan step 13, no time later than the clock: the push guard checks every time with toda ... · the files its item names · since 2026-12-10 10:38
 
 ## Queue for the Mac (Claudia), in order
 
@@ -68,7 +67,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 407. [vera] **Check Iteration 575 (2026-12-10 10: 37): six of item 409's eight reds mended: a floored person thrown ...** (pushed 10:39, 2a9106e; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2a9106e`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 408. [vera] **Check Iteration 572 (2026-12-10 09: 58): `playinfo_guest` could only time out: its host never ended; and ...** (pushed 09:59, cc133a9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cc133a9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
-412. [bea] (alongside) (serves M1.6) **Plan step 13, no time later than the clock**: the push guard checks every time with today's date in the added lines of `NOW.md`, `DEVLOG.md` and `docs/`, not only DEVLOG headings. `tools/heading_time.py`, `tools/hooks/pre-push`. (the milestone's ranked line 2j, queued by the manager, `tools/manage.py`, at 10:38: Mac 2 idle 10 min with nothing queued for it)
 
 
 
