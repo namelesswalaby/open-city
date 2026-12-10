@@ -154,6 +154,7 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 12:31 · Bea (builder: opus, medium) on the Mac · done · $2.1123871999999992 at list price · finished, took out its claim and item · 416. [bea] (red) **Building and cost**: `bodies` (252 blocks never built) and `ahead` (18 of 114 fail on cost) · its note: Item 416: both reds fixed (Iterations 580, 581). Next: if the mini's next `ahead` is still red on "heights" or "trees" spikes of 25–67 ms, that is a new red (reading a kept square's file on the main thread), not this one.
 
 - 2026-12-10 13:08 · the PC (Claude) watcher · started again; its last line in its log was at 2026-12-09 18:28 (1120 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
+- 2026-12-10 13:10 · Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed or read here); `ffmpeg` and `ffprobe` are installed and found. Not reached another way. Either allow this session to read Downloads, or have walaby move the three `.mp4` files into `.test/research/streets/videos/` (ignored by git, never committed) and requeue; default: the item stays in the PC's queue, unstarted, until one of these is done.
 
 ## Back to Claude
 
