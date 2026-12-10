@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
-- Mac 2 · item 400: (serves M1.1) The robot player, at its smallest (Ada's idea 1, agreed by walaby 2026-12-09: "I love ... · the files its item names · since 2026-12-10 06:57
 
 ## Queue for the Mac (Claudia), in order
 
@@ -48,7 +47,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 397. [vera] **Check Iteration 560: the lag recorder says "aboard the <line> train" and the train's speed ...** (pushed 06:56, a593d11; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a593d11`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-400. [bea] (alongside) (serves M1.1) **The robot player, at its smallest** (Ada's idea 1, agreed by walaby 2026-12-09: "I love all of that"; milestone line 9). Extend the walkabout to roam at random (walk, take a car, drive, get out) for a set time from a seed, and log one fault kind: the player stuck, not moving ten seconds while trying to. Each fault a line with the place, what the player was in and the seed, so it can be run again. The check: with the stuck test made to fire every time (a break switch) it reports FAIL; on the game as it is it reports what it found. Its own tool in `tools/` (or the walkabout's), into `tools/sweep.json`. Mac 2, after 397.
 
 
 
