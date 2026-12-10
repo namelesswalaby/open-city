@@ -348,6 +348,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-09 22:41 · Bea (builder: opus, medium) on the Mac · done · $0.8852040000000001 at list price · finished, took out its claim and item · 392. [bea] **The sweep: `padplay` went red** at Iteration 543 (87244d0; it last passed at 6df2c08, so the caus · its note: Nothing is left on item 392.
 
+- 2026-12-09 22:52 · Bea (builder: opus, medium) on the Mac · done · $0.6775406 at list price · finished, took out its claim and item · 0. [bea] **The sweep: `helipopin` went red** at Iteration 543 (87244d0; it last passed at 6df2c08, so the caus · its note: Nothing is left on item 0.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
