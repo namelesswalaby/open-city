@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 403: (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 2026-12-10 07:59: "you seem ... · the files its item names · since 2026-12-10 07:59
-- Mac 2 · item 406: (serves M1.2) 370: the lag recorder says "on foot" on a moving train (his lag reports are how speed ... · the files its item names · since 2026-12-10 08:19
 
 ## Queue for the Mac (Claudia), in order
 
@@ -66,7 +65,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 405. [bea] (red) **Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`** (the sweep of 953e65c). Mend the first three (documents fallen behind the code, or a mod file); `clearincoming` fails only because it needs PowerShell, so mark it the PC's in `tools/sweep.json` (a reason beside it) rather than red on the Mac. Show each mended check fails with its fault put back. Mac, slot 1, after 404.
 
-406. [bea] (alongside) (serves M1.2) **370: the lag recorder says "on foot" on a moving train (his lag reports are how speed is judged)** (the milestone's ranked line 3, queued by the manager, `tools/manage.py`, at 08:18: Mac 2 idle 11 min with nothing queued for it)
 
 ## Queue for the PC (Claude), in order
 
