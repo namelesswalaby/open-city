@@ -156,6 +156,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 13:08 · the PC (Claude) watcher · started again; its last line in its log was at 2026-12-09 18:28 (1120 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
 - 2026-12-10 13:10 · Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed or read here); `ffmpeg` and `ffprobe` are installed and found. Not reached another way. Either allow this session to read Downloads, or have walaby move the three `.mp4` files into `.test/research/streets/videos/` (ignored by git, never committed) and requeue; default: the item stays in the PC's queue, unstarted, until one of these is done.
 
+- 2026-12-10 13:09 · Bea (builder: opus, medium) on the PC · done · $0.398914 at list price · 423. [bea] **Street reference from three videos walaby downloaded** (walaby, 2026-12-10 13:03: "tell the pc to
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
