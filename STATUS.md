@@ -1,9 +1,9 @@
-Written 2026-12-10 13:11 by `tools/manage.py` from `origin/main` (6129321), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 13:15 by `tools/manage.py` from `origin/main` (c07554f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 13:11
-- **The week is forecast over the budget** (all models: 69.0% spent at 55.4% of the week gone; at this pace it ends at 124% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+ROUNDS: 2 at 2026-12-10 13:15
+- **The week is forecast over the budget** (all models: 69.0% spent at 55.5% of the week gone; at this pace it ends at 124% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **34 reds in the Mac's lane** (more than 5: ahead, arrive, boards, churn ...) · since Iteration 567 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-09 19:00; drafted by `tools/manage.py` at 2026-12-10 10:27, kept until tomorrow's)
@@ -71,7 +71,7 @@ ROUNDS: 2 at 2026-12-10 13:11
 
 - **Mac** · Bea · (play fix) The kept city is hardly ever read: in one four-hour session 144 squares came from the ... · since 12:32
 - **PC** · Bea · Street reference from three videos walaby downloaded · since 13:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1125 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1129 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -95,8 +95,8 @@ ROUNDS: 2 at 2026-12-10 13:11
 
 ## Needs Claudia
 
-- waits on Claudia since 2026-12-10 13:10 (0 min): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
-- waits on Claudia since 2026-12-10 13:10 (0 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- waits on Claudia since 2026-12-10 13:10 (1 min): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
+- waits on Claudia since 2026-12-10 13:10 (1 min): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -200,15 +200,15 @@ ROUNDS: 2 at 2026-12-10 13:11
 
 - Weekly, all models: about 69.0% used (last reading 2026-12-10 12:31); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 4.0% ($61.25); rate 0.062% a dollar, measured from 416 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 69.0% of the week spent at 55.4% of it gone; at this pace the week ends at 124%.
-- Pace, Fable: 7.0% of the week spent at 55.4% of it gone; at this pace the week ends at 13%.
+- Pace, all models: 69.0% of the week spent at 55.5% of it gone; at this pace the week ends at 124%.
+- Pace, Fable: 7.0% of the week spent at 55.5% of it gone; at this pace the week ends at 13%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 12:31", "rate": 0.0624, "share": 8.45, "source": "measured from 416 readings", "spent": 4.02, "start_week": 1.0, "usd_today": 61.25, "week": 69.02}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:10)
+## Process (today since 00:00, measured to the newest commit, 13:11)
 
-- **Mac**: 385 min idle with an item it may take in the queue, of 791 min watched (longest 361 min, from 00:00); 431 min idle in all
+- **Mac**: 385 min idle with an item it may take in the queue, of 792 min watched (longest 361 min, from 00:00); 431 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 34 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
