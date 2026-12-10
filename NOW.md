@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 416: (red) Building and cost: `bodies` (252 blocks never built) and `ahead` (18 of 114 fail on cost). For ... · the files its item names · since 2026-12-10 11:47
 
 ## Queue for the Mac (Claudia), in order
 
@@ -59,7 +58,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 419. [bea] (red) **Finish what item 413 left: `junctionsolid`, `kerbs`, `lines`, `quarry_station`** (413 ran out of turns at 11:46 with nothing pushed; ten checks in one item was too many). Its edits (`core/ways.gd`, `tools/junction_solid.gd`, `tools/kerbs.gd`, `tools/lines.gd`, `tools/quarry_station.gd`, `tools/make_mrmc.py`, `tools/make_region.py` and what they wrote) are saved as `.test/item413_left.patch` in the main checkout (taken out of the working tree at 11:53 so that item 416 started clean): apply the patch a file at a time. Take ONE check at a time: run it, and if its edit makes it pass, commit and push that edit alone with its DEVLOG entry; if not, put that file back (`git checkout`) and say in one line why. Stop after these four; `jshape`, `landsolid`, `squarejoins`, `slopes`, `lanes` and `station_lanes` come back as items of their own.
 
-416. [bea] (red) **Building and cost**: `bodies` (252 blocks never built) and `ahead` (18 of 114 fail on cost). For each, say first whether the check or the game is wrong, then mend that one. One check at a time; a second commit for the second.
 
 417. [bea] (red) **`ways_region`**: FAIL "built; trees off the ways" (the open country's ways). Read what item 413 changed first: it may have touched the same shaping.
 
