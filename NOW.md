@@ -53,20 +53,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+413. [bea] (red) **The ground and the junctions**: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (the milestone's ranked line 2e, queued by the manager, `tools/manage.py`, at 11:13: Mac idle 20 min with nothing queued for it)
 
 ## Queue for the PC (Claude), in order
 
@@ -454,6 +441,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 10:47 · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 407. [vera] **Check Iteration 575 (2026-12-10 10: 37): six of item 409 · VERDICT: PASS  **Item 407: check of Iteration 575 (2a9106e), item 409's six reds mended**  There is no sweep result for this build yet (`sweep.py show 2a9106e` gives "no saved result"; the sweep is still on Iteration 567). So I ran everything the entry names, in this checkout (HEAD 99b10a92, which has 2a9106e in it), with `python3 tools/check.py ... --jobs=4`. No other copy of the game was running.  - `load`: PASS, 17 s, `LOAD: PASS (389 lines match ^DUMP, exit 0)` - `heavy`: PASS, 48 s, `HEAVY: PASS` - `troll`: PASS, 57 s, `TROLL: PASS` - `metropolice`: PASS, 133 s, `METROPOLICE: PASS` - `meets`: PASS, 305 s, `MEETS: PASS` - `churn`: PASS, 357 s, `CHURN: PASS (12 guests in 339 s)` - `bus`: PASS, 255 s, `BUS: PASS (3 stops, door 2.2–2.3 m off, 5 got on, 3 got off, ...)` - Overall: `CHECKS: PASS (7 of 7)`, exit 0  **Can the checks fail?** I can't edit, so I didn't break anything myself. Instead I used the newest saved sweep (7035e58, Iteration 554, 06:05 today, before this change). It shows all six checks red, with the faults the entry describes: - `heavy` FAIL (3) - `troll` FAIL (11) - `metropolice` FAIL (2) - `meets` FAIL (side) - `churn` FAIL (1) - `crowd_cap`/`arrive` FAIL  Each of the six checks went from red to green with this change, so each one has been seen to fail on what it guards.  **What a guest sees:** `churn` (12 guests joining and leaving) and the other checks that run a guest are judged by `check.py` on both logs, host and guest, the way the sweep judges them.
 
 - 2026-12-10 10:52 · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 408. [vera] **Check Iteration 572 (2026-12-10 09: 58): `playinfo_guest · VERDICT: PASS  Report on item 408 (Vera): the check of Iteration 572, cc133a9.  - **Sweep:** `python3 tools/sweep.py show cc133a9` said "SWEEP: no saved result", so the sweep had not run this build yet. I ran everything below myself. - **No other copy running:** the process check found no copy of the game, so I ran on slot 1. - `load`: PASS in 17 s. `LOAD: PASS (389 lines match ^DUMP, exit 0)`. - `playinfo_guest`: PASS in 82 s. The host printed `HOST: the last guest left; quitting (--host-until-alone)` and stopped by itself, so the check no longer runs into its time limit. - `playinfo`: PASS in 73 s. `PLAYINFO: PASS (11 verdicts, 0 failed)`. Only one test started even with the second switch, so the double-start fix holds. - **Breaking `playinfo_guest` (`--break=playinfo_guest`, which adds `guest_break` `--playinfo-break=pos` to the guest):** FAIL in 81 s, as it should. The check said "the guest printed no line matching ^PLAYINFO: PASS". The guest's own log shows it failed for the reason the break names and nothing else: `PLAYINFO: FAIL (11 verdicts, 1 failed)`, the one being "the line's place is the player's within 1 m … (worst 1.11 m)". The host still quit when the guest left. - **Breaking `playinfo` (`--break=playinfo`):** FAIL in 73 s, `PLAYINFO: FAIL (10 verdicts, 5 failed)`. That is the position fault (1.27 m) plus the four log faults that the `off` switch causes. The line was shown, so the two tests no longer cancel each other. - **What a guest sees:** the guest showed
+
+- 2026-12-10 11:13 · Mo, the manager (`tools/manage.py`) · queued item 413 for Mac (idle 20 min, nothing queued for it) from the milestone's ranked line 2e (item 402) · 413. (red) The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, ...
 
 ## Back to Claude
 
