@@ -40,10 +40,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
-- Mac · item 387: (red) The police yard's guard is put at the gate but about 10 m under the ground (Vera FAIL 2026-12- ... · the files its item names · since 2026-12-09 18:56
 
 ## Queue for the Mac (Claudia), in order
-387. [bea] (red) **The police yard's guard is put at the gate but about 10 m under the ground** (Vera FAIL 2026-12-09 18:43 on Iteration 542, item 380's check: at the station by the spawn, cell 0,1, the guard now stands at the yard gate as meant, but some 10 m below the ground). Put him on the ground at the gate (the height from the ground under him, not the block's own origin), and make Iteration 542's check fail when he is more than a little off the ground. Show it fails before the fix. `core/` and the station's block; read `docs/lessons/` first and name the row, or "none found".
 388. [bea] (play fix) **Walkers cannot get up the kerb and twitch at its foot** (walaby, 2026-12-09, a picture of 0.539 at x 261 z -635 by a house plot, near a crossing: "these npcs cant get over the curb and are twtiching out"). Iteration 512 mended the wait at a kerb, not the step up. First write the check, and show it fails on the code as it is: a walker sent across a road at a crossing reaches the far pavement within a set time, its height rising onto the kerb, with no back-and-forth. Then mend the step in `core/npc.gd`. Read `docs/lessons/` first and name the row, or "none found".
 
 
