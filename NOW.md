@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 413: (red) The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, ... · the files its item names · since 2026-12-10 11:13
 
 ## Queue for the Mac (Claudia), in order
 
@@ -54,7 +53,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 **One list, one builder** (walaby, 2026-12-10 11:44: "im starting to wonder if ive made this too complicated. initially I was just talking to one fable model about all of this. I feel like all these scripts and heads are complicating things and making us re do work a lot."; asked whether to go back to one builder on one plain list: "yes"). This queue is the whole list, kept by Claudia by hand, in order; the Mac's one slot takes its top. Nothing else feeds it: the manager queues nothing (`tools/roles.json`, `"manager_queues": false`), and the ranked list in `docs/org/milestone.md` is frozen.
 
-413. [bea] (red) **The ground and the junctions**: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (the milestone's ranked line 2e, queued by the manager, `tools/manage.py`, at 11:13: Mac idle 20 min with nothing queued for it)
 
 416. [bea] (red) **Building and cost**: `bodies` (252 blocks never built) and `ahead` (18 of 114 fail on cost). For each, say first whether the check or the game is wrong, then mend that one. One check at a time; a second commit for the second.
 
