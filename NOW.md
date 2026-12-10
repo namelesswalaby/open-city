@@ -68,6 +68,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 408. [vera] **Check Iteration 572 (2026-12-10 09: 58): `playinfo_guest` could only time out: its host never ended; and ...** (pushed 09:59, cc133a9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cc133a9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 409. [bea] (red) **People and traffic**: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (the milestone's ranked line 2d, queued by the manager, `tools/manage.py`, at 09:51: Mac idle 16 min with nothing queued for it)
+412. [bea] (alongside) (serves M1.6) **Plan step 13, no time later than the clock**: the push guard checks every time with today's date in the added lines of `NOW.md`, `DEVLOG.md` and `docs/`, not only DEVLOG headings. `tools/heading_time.py`, `tools/hooks/pre-push`. (the milestone's ranked line 2j, queued by the manager, `tools/manage.py`, at 10:38: Mac 2 idle 10 min with nothing queued for it)
 
 
 
@@ -447,6 +448,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 10:24 · Mo, the manager (`tools/manage.py`) · queued item 411 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2i (item 402) · 411. (alongside) (serves M1.4) Plan step 15, the daily note: the manager drafts it at a fi ...
 
 - 2026-12-10 10:27 · Bea (builder: opus, medium) on the Mac 2 · done · $0.9590482 at list price · finished, took out its claim and item · 411. [bea] (alongside) (serves M1.4) **Plan step 15, the daily note**: the manager drafts it at a fixed hour a · its note: For Claudia: add "Say no by tomorrow" and "Claudia's note" sections at the end of the DEVLOG for the daily note to read; and none of the open "Questions for walaby" has a "taken YYYY-MM-DD" date, so the note says "no date written yet" for all six.
+
+- 2026-12-10 10:38 · Mo, the manager (`tools/manage.py`) · queued item 412 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2j (item 402) · 412. (alongside) (serves M1.6) Plan step 13, no time later than the clock: the push guard ...
 
 ## Back to Claude
 
