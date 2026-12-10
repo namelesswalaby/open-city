@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 409: (red) People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `m ... · the files its item names · since 2026-12-10 09:52
-- Mac 2 · item 411: (serves M1.4) Plan step 15, the daily note: the manager drafts it at a fixed hour at the top of `STA ... · the files its item names · since 2026-12-10 10:24
 
 ## Queue for the Mac (Claudia), in order
 
@@ -69,7 +68,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 408. [vera] **Check Iteration 572 (2026-12-10 09: 58): `playinfo_guest` could only time out: its host never ended; and ...** (pushed 09:59, cc133a9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cc133a9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 409. [bea] (red) **People and traffic**: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (the milestone's ranked line 2d, queued by the manager, `tools/manage.py`, at 09:51: Mac idle 16 min with nothing queued for it)
-411. [bea] (alongside) (serves M1.4) **Plan step 15, the daily note**: the manager drafts it at a fixed hour at the top of `STATUS.md` (what landed, a count; to play, five at most; the budget's pace; reds; questions with their dates). `tools/manage.py`. (the milestone's ranked line 2i, queued by the manager, `tools/manage.py`, at 10:24: Mac 2 idle 10 min with nothing queued for it)
 
 
 
