@@ -63630,6 +63630,31 @@ With the fix it PASSes: 0.85 m above the ground at both, which is half his heigh
 
 **Backlog.** Unchanged.
 
+## Iteration 547 (2026-12-09 20:07): Walkers on a crossing were turned back by the lane guard and sent sideways by every car, and stood twitching at the kerb; now they cross (item 388)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-09, a picture of 0.539 at x 261 z -635 on the region, by a house plot near a crossing: "these npcs cant get over the curb and are twtiching out".
+
+**What it was.** Not the step. At walaby's place the region has no raised kerb at all (scanned every 0.25 m across the road: 8.10 m flat from pavement to pavement), and on the town map six crossings with kerbs of 0.11 to 0.38 m were all walked up without a stumble (the new check, before any change). Watching the town's own walkers and traffic there for 70 s found them: walkers on an errand's crossing stretch, at the edge of the junction, getting nowhere (0.03 m in 3 s) while their speed turned round three or four times. Nothing was in front of them. Two things in `core/npc.gd` were steering them. The lane guard (item 213, `_keep_lanes`) turned each step into the lanes aside, and the next look turned it back. And a traffic car that met them asked them out of its way (`step_aside`, item 213): sideways, then the next car asked them back. The report printed `aside 1.1` on four of the six twitches in the run that showed it.
+
+**The change** (`core/npc.gd`): `on_crossing()`, true on an errand's stretch that crosses a road (ambient.gd marks these; they have already looked for traffic at its kerb). On one, the lane guard is not asked, and a car's request sends them on across at the aside pace, not sideways. `--kerbstep-break` puts both back as they were.
+
+**The check** (`tools/kerb_step.gd`, `--kerbstep`; in `tools/sweep.json` as `kerbstep` on the town map and `kerbstep_plot` at walaby's place on the region). It sends a pedestrian alone across each crossing of the walk network near the place that goes up a kerb or through lanes. Each must reach the far side within its length over the walking pace ×1.6 + 4 s, rise onto the kerb where there is one, fall back no more than 0.3 m and turn round no more than twice. Then (`--kerbstep-watch`) the town's walkers and traffic are watched for 70 s, and a twitch fails it.
+
+**Verified**
+- `kerbstep` PASS (6 crossings on the town map, kerbs 0.11 to 0.38 m, each reached in 4.5 to 12.8 s, none fell back or turned) before and after the change.
+- `kerbstep_plot`: before the change (`--break`), FAIL in four runs, with 2, 3, 6 and 7 twitches. After it, PASS in two runs, with 0 twitches each. The run with only the lane guard mended still had 3 and 6 twitches, all from cars' asks; that is how the second half was found.
+- `roadwalk` PASS after the change (it failed once on "cars" with only the lane half in, 2 of 171 meetings neither honked nor slowed: it is listed as flaky in STATUS.md, and passed with the whole change). `walkabout` PASS. Load check PASS alone (389 `DUMP`, exit 0).
+- **A finding:** the load check printed 387 `DUMP` lines, not 389, when run beside two other checks (`--jobs=3`); alone it was 389 straight after. Its count depends on the machine being free.
+
+**Not verified**
+- The straight walks across the region's crossings pass even with the old code: a walker put down on the line and sent along it alone meets neither the guard nor a car. Only the watch with traffic catches the fault, and it counts what the town's walkers happen to do in 70 s. Two passes and four fails is a small sample: the sweep will say whether 0 twitches holds.
+- How it looks in play: walkers now hurry on across in front of a car that asked them aside. Cars still slow or honk for them (`roadwalk`). Not seen with a window.
+- `docs/lessons/`: no row covers walkers at a crossing or a kerb (none found).
+
+**Backlog:** unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

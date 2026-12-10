@@ -1579,6 +1579,10 @@ func _ready() -> void:
 			var arrive_tool: Node = load("res://tools/arrive.gd").new()
 			add_child(arrive_tool)
 			arrive_tool.run(self)
+		elif arg == "--kerbstep":        # check: a walker sent across a road at a crossing gets up the far kerb, no twitch at its foot (tools/kerb_step.gd; item 388), then quit
+			var kerbstep_tool: Node = load("res://tools/kerb_step.gd").new()
+			add_child(kerbstep_tool)
+			kerbstep_tool.run(self)
 		elif arg == "--stepover":        # check: low things are stepped over without a jump, a wall still stops (tools/step_over.gd; item 171), then quit
 			var stepover_tool: Node = load("res://tools/step_over.gd").new()
 			add_child(stepover_tool)

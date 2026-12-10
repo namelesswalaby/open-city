@@ -1069,9 +1069,23 @@ func _physics_process(delta: float) -> void:
 	# Blocked for a moment (someone coming the other way, a bench): step around to the right.
 	if _stuck > 0.6:
 		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
-	dir = _keep_lanes(_keep_off(_round_heavy(dir), pace, false), pace)
+	dir = _keep_off(_round_heavy(dir), pace, false)
+	if not on_crossing():
+		dir = _keep_lanes(dir, pace)
 	linear_velocity = Vector3(dir.x * pace, linear_velocity.y, dir.z * pace)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+
+
+## Walking a stretch of an errand that crosses a road (ambient.gd _send_on marks it; they looked for
+## traffic at its kerb, _traffic_at): the lanes are what they mean to cross, so the lane guard is not
+## asked, and a car that asks them out of its way sends them on across, not sideways (step_aside)
+## (item 388; walaby, 2026-12-09: "these npcs cant get over the curb and are twtiching out"). On the
+## region's crossings each car sent them aside, the next sent them back, and they stood at the
+## junction's edge flicking left and right. `--kerbstep-break` puts both back as they were:
+## tools/kerb_step.gd must FAIL with it.
+static var crossing_break := OS.get_cmdline_user_args().has("--kerbstep-break")
+func on_crossing() -> bool:
+	return one_way and _back_to == null and path_i > 0 and crossings.has(path_i - 1) and not crossing_break
 
 
 ## Whether a vehicle holds them at the kerb of the crossing from `a` to `b` (item 292: an errand's
@@ -1537,6 +1551,12 @@ func step_aside(side: Vector3, secs: float) -> void:
 	if not multiplayer.is_server() or dead or knocked > 0.0 or scared > 0.0 or angry > 0.0 or aboard != "" or sitting or holder != 0 or _aside_left > 0.0:
 		return
 	side.y = 0.0
+	if on_crossing():
+		# Halfway over a road a step sideways is a step into the next car's way, and the next one
+		# asked them back again: at the kerb they flicked left and right for good (item 388). They
+		# hurry on across instead, the way they were going.
+		side = (path[path_i] as Vector3) - global_position
+		side.y = 0.0
 	if side.length() < 0.01:
 		return
 	_aside_dir = side.normalized()

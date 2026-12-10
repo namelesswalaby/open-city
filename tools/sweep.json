@@ -271,6 +271,8 @@
     {"name": "footsteps", "args": ["--host", "--footsteps", "--footsteps-guest"], "guest": ["--footsteps"], "pass": "^FOOTSTEPS: PASS", "fail": "ERROR|Parse Error|FOOTSTEPS guest: FAIL", "guest_pass": "^FOOTSTEPS guest: PASS", "secs": 240, "break": ["--footsteps-break=wood", "--footsteps-break=rename"]},
     {"name": "footsteps_region", "args": ["--host", "--footsteps", "--map=base:region"], "pass": "^FOOTSTEPS: PASS", "fail": "ERROR|Parse Error", "secs": 300, "break": ["--footsteps-break=tiles"]},
     {"name": "pavement_bell", "args": ["--host", "--pavementbell", "--map=base:region"], "pass": "^PAVEMENTBELL: PASS", "fail": "ERROR|Parse Error", "secs": 420, "break": ["--pavementbell-break=lamps"]},
+    {"name": "kerbstep", "args": ["--host", "--kerbstep"], "pass": "^KERBSTEP: PASS", "fail": "ERROR|Parse Error", "secs": 150, "break": ["--kerbstep-break"]},
+    {"name": "kerbstep_plot", "args": ["--host", "--kerbstep", "--kerbstep-at=261,-635", "--map=base:region", "--kerbstep-watch"], "pass": "^KERBSTEP: PASS", "fail": "ERROR|Parse Error", "secs": 240, "break": ["--kerbstep-break"]},
     {"name": "stepover", "args": ["--host", "--stepover", "--stepover-guest"], "guest": ["--stepover"], "pass": "^STEPOVER: PASS", "weight": 2, "secs": 480, "break": ["--stepover-break"]},
     {"name": "kinds", "args": ["--kinds"], "pass": "^KINDS: PASS", "weight": 1, "secs": 120, "exit0": true, "break": ["--kinds-break=bound", "--kinds-break=kind", "--kinds-break=rule"]},
     {"name": "howto", "args": ["--host", "--howto"], "guest": ["--howto"], "pass": "^HOWTO: PASS", "weight": 2},
