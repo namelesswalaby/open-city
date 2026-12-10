@@ -1,8 +1,8 @@
-Written 2026-12-10 01:07 by `tools/manage.py` from `origin/main` (eaec59a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 01:17 by `tools/manage.py` from `origin/main` (326b141), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-10 01:07
+ROUNDS: 1 at 2026-12-10 01:17
 - **19 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -31,17 +31,17 @@ ROUNDS: 1 at 2026-12-10 01:07
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 405 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 401 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 415 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 411 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: Check Iteration 553 (2026-12-09 22: 51): `helipopin` was ...
-- **Mac 2**: **idle 297 min** · idle since 20:09 (its last session ended)
-- **Mac 3**: **idle 560 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2336 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2342 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2432 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 307 min** · idle since 20:09 (its last session ended)
+- **Mac 3**: **idle 570 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2346 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2352 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2442 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -64,23 +64,23 @@ ROUNDS: 1 at 2026-12-10 01:07
 ## Needs Claudia
 
 - **OVERDUE** waits on Claudia since 2026-12-07 21:12 (52 h): Claude (PC, Bea) · item 218 done (Windows 147): the mill church is walked into (pews, aisle, chancel, altar, pulpit, lectern, lit windows; ...
-- **OVERDUE** waits on Claudia since 2026-12-07 21:36 (51 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
+- **OVERDUE** waits on Claudia since 2026-12-07 21:36 (52 h): Claude (PC) · [ask] Windows 148 pushed a new mod, `mods/smoove_off/` (Smoove Off Radio, 96.9): five MP3s a friend of walaby gave the game (walaby: "my friend ...
 - **OVERDUE** waits on Claudia since 2026-12-07 22:20 (51 h): Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`tools/pool_seed.md`) has no line left for the Mac, and Mac 3 has been idle 14 min with 1 pool ...
 - **OVERDUE** waits on Claudia since 2026-12-08 02:56 (46 h): PC (Windows 155, 2026-12-08 02:56): item 242 done. The Wend ferry's route is in `mods/base/ferries/wend_ferry.json` (every key in its README): 3 stops ...
 - **OVERDUE** waits on Claudia since 2026-12-08 03:43 (45 h): PC (Ada), item 222, done (Windows 156, 2026-12-08 03:43): the city's history street by street is `mods/base/lore/streets.json` (47 neighbourhoods, a file with ...
-- **OVERDUE** waits on Claudia since 2026-12-08 04:28 (44 h): PC (Bea), item 221, done (Windows 157, 2026-12-08 04:28): the building codes are `docs/building_codes.md`: one code per era, a building keeps its year's code, ...
+- **OVERDUE** waits on Claudia since 2026-12-08 04:28 (45 h): PC (Bea), item 221, done (Windows 157, 2026-12-08 04:28): the building codes are `docs/building_codes.md`: one code per era, a building keeps its year's code, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 07:00 (42 h): Claude (PC, Dot) · [ask 2] Not run: this session may not read the game's user folder (where logs/lag_*.csv lives), so I have no cluster numbers. Please queue ...
-- **OVERDUE** waits on Claudia since 2026-12-08 08:30 (40 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
+- **OVERDUE** waits on Claudia since 2026-12-08 08:30 (41 h): Bea (PC) · [ask] item 15 read: 16 photos (no notes beside them) and the lag summary (3301 rows, 2026-12-08 02:54 to 07:27). Photos, the PC's look: (a) both bus ...
 - **OVERDUE** waits on Claudia since 2026-12-08 08:51 (40 h): the PC (Claude) watcher · [ask] STOP: the watcher has stopped and will do nothing until it is started again: cannot fast-forward; a human decides (CLAUDE.md, ...
 - **OVERDUE** waits on Claudia since 2026-12-08 12:47 (36 h): PC (Bea), Windows 168, 2026-12-08 12:47: item 282 done (mast-arm signals by a `masts` rule in the map, utility poles and wires and cobra lamps on the avenues ...
 - **OVERDUE** waits on Claudia since 2026-12-08 13:40 (35 h): Claude (PC) · Bea · item 284 done (Windows 169): shop signs follow who runs the shop, Megacorp's navy-and-gold house style, the families' own by district, the ...
-- **OVERDUE** waits on Claudia since 2026-12-08 14:34 (34 h): Claude (Bea), the PC · item 285 done (Windows 170): the Circle is a park with a fountain, 8 stone fronts face it, bays on both sides. Mac item 286 can start: ...
+- **OVERDUE** waits on Claudia since 2026-12-08 14:34 (35 h): Claude (Bea), the PC · item 285 done (Windows 170): the Circle is a park with a fountain, 8 stone fronts face it, bays on both sides. Mac item 286 can start: ...
 - **OVERDUE** waits on Claudia since 2026-12-08 15:22 (34 h): Claude (Bea), the PC · item 287 done but for part 4 (Windows 171): Wendwater Laboratories, Megacorp's pharmaceutical works, 40 block scenes on the country road ...
 - **OVERDUE** waits on Claudia since 2026-12-08 21:40 (27 h): Claude (PC) · Bea · item 335 done for the look (Windows 182): the sun's hard highlight and the sky's disc now go with the cloud (none overcast, in rain or ...
-- **OVERDUE** waits on Claudia since 2026-12-09 06:32 (18 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
+- **OVERDUE** waits on Claudia since 2026-12-09 06:32 (19 h): the PC (Claude), slot 2 watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes ...
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (18 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- **OVERDUE** waits on Claudia since 2026-12-09 15:28 (9 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
-- **OVERDUE** waits on Claudia since 2026-12-09 16:32 (8 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
+- **OVERDUE** waits on Claudia since 2026-12-09 15:28 (10 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- **OVERDUE** waits on Claudia since 2026-12-09 16:32 (9 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - **OVERDUE** waits on Claudia since 2026-12-09 17:22 (8 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
@@ -180,7 +180,6 @@ ROUNDS: 1 at 2026-12-10 01:07
 - 01:35 · Iteration 509 (2026-12-09 01:34): the night check counts the house's own lights (item 323) · the Mac (builder, the sweep covers it)
 - 01:27 · Iteration 508 (2026-12-09 01:25): Open City Bank's books: one mover, tills by the hour, th · the Mac (builder) · Vera: PASS
 - 01:19 · Windows 188 (2026-12-09 01:18): Wyrlstone State Prison, out west by the robot works (item  · the PC (builder) · Vera: PASS
-- 01:09 · Iteration 507 (2026-12-09 01:08): robots, a kind of person: no blood, sparks, a twitching  · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -200,14 +199,14 @@ ROUNDS: 1 at 2026-12-10 01:07
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-09 23:23", "rate": 0.0614, "share": 8.45, "source": "measured from 377 readings", "spent": 0.0, "usd_today": 0, "week": 65.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:57)
+## Process (today since 00:00, measured to the newest commit, 01:07)
 
-- **Mac**: 58 min idle with an item it may take in the queue, of 58 min watched (longest 58 min, from 00:00)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 58 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 58 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 58 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 58 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 58 min watched
+- **Mac**: 68 min idle with an item it may take in the queue, of 68 min watched (longest 68 min, from 00:00)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 68 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 68 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 68 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 68 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 68 min watched
 
 Items unclaimed over 10 minutes after they were queued: 7 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -224,7 +223,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 507 (2026-12-09 01: a robot **in traffic's seat** (a car's driver is a model, not a person, so "a robot figure at the wheel" waits for a robot driver model;
 - Windows 201 (2026-12-09 09: its time limit 240 s to 330 s, since the walk waits for the car): with the car below, a walker pushes at the top door and must stay on the street;
 - Iteration 524 (2026-12-09 10: (7) **A hit body that braces, staggers and grabs before it falls**: not starte ... It is left for an item of its own.
 - Windows 207 (2026-12-09 12: So a section's step sets only the radii of the looks that section wears, and the same look in a section not yet done changes nothing there: its box is 0.
