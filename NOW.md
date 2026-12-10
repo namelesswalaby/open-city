@@ -158,6 +158,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 13:09 · Bea (builder: opus, medium) on the PC · done · $0.398914 at list price · 423. [bea] **Street reference from three videos walaby downloaded** (walaby, 2026-12-10 13:03: "tell the pc to
 
+- 2026-12-10 13:10 · the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 423. [bea] **Street reference from three videos walaby downloaded** (walaby, 2026-12-10 13:03: "tell the pc to
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
