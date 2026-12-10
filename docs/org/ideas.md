@@ -7,6 +7,12 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
 
 ## Unanswered
 
+- **2026-12-10 13:51 · Scars belong on a person's medical history, not on the skin.** walaby: "dont think we need physical scars as much as we need them onmedical history.  lets eat whats on our plate first."
+  - What is there: health by body part (Iteration 506) gives each wound a chance to scar; the scars are counted and shown nowhere.
+  - What it would add (Claudia's reading): a record kept for each person of what has happened to their body: wounds by kind and part, scars, limbs lost, times downed. In data, so the player, the game's people and a mod can read it.
+  - Drawing scars on the body is not planned unless he asks for it.
+  - First view: **next**: it belongs with the work on people's behaviour, after the list in hand (items 420, 421, 422, 424). Nothing is queued for it now.
+
 - **2026-12-10 13:10 · The map's far border: a guarded gate, and a horde past the treeline.** walaby: "what if we enforced the furthest border of the map with some whatever I called the level 7 law enforcement holding a gate, recommending nobody go beyond it because on the other side once you clear the treeline you just get wrecked by a zombie horde".
   - What is there: the map simply ends; the police ladder has five rungs, the top one soldiers in army trucks with android officers among them (`mods/base/police/response.json`); guards who stand a post (the police station's yard); a crowd of people with moods and breaks. His "level 7" is the **planetary police**, the seventh star of his seven-star ladder (DEVLOG, "walaby's direction", 2026-12-07 22:25; item 252, designed but not built, held in `docs/archive/now_2026-12-10.md`): they hold the gate, so the border waits on that ladder.
   - What it would add: a gate on the last road out with the heaviest force standing it and warning people off (they advise, they do not stop you); a treeline beyond; past it a horde that kills whoever goes on, which is the map's edge made into something you can test yourself against instead of an invisible wall. A horde is many cheap bodies, so it leans on the crowd and gore work already done.
