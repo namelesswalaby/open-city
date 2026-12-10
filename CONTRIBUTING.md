@@ -398,6 +398,14 @@ window is open (`CHECKS: HELD`, exit 2). `tools/check.sh selftest` ends `CHECKSH
 or `OC_CHECK_BREAK=1`, failures reported as passes, must end FAIL). A builder (`tools/roles.json`, Bea)
 runs checks this way, so Godot's whole output never sits in the session's context.
 
+**The core set is the gate.** The checks marked `"core": true` in `tools/sweep.json` (38 of them: the load
+check, a first start, driving, fighting, bodies, a door walked through, a guest in step, the city streamed,
+a train ride, an old save, a mod and a broken mod) guard what a player does. A red in it is a job; a red
+outside it is reported and waits. The sweep still runs every check. `python3 tools/sweep.py show --core`
+lists the core checks alone and ends `CORE: n of m green`; the plain `show` marks them `core` and ends with
+the same line. A check joins or leaves the core by that key, with a DEVLOG line saying why; a core check is
+never `off`.
+
 | What | Command | Looks for |
 |---|---|---|
 | Does it load? | `godot --headless --path . -- --host --dump=8` | 390 `DUMP` lines (389 before item 303 stood a guard at the police station's yard; 382 before the bus, item 175; 383 before item 246 raised the Traffic rule), no `ERROR` or `Parse Error` lines, and an exit code of 0 (a crash while quitting comes after everything it prints) |

@@ -8,10 +8,16 @@ require AI"). It is a script, not a model: it costs nothing.
   python3 tools/sweep.py once          sweep the newest build on origin/main if it has no result yet, then stop
   python3 tools/sweep.py run [<commit>] [--only=a,b] [--break=name] [--out=DIR] [--no-rerun]
                                        sweep one commit (default origin/main's newest build) now, whatever is saved
-  python3 tools/sweep.py show [<commit>]  one line a check from a saved result (default the newest)
+  python3 tools/sweep.py show [<commit>] [--core]
+                                       one line a check from a saved result (default the newest), the core
+                                       checks marked `core`, then "CORE: n of m green"; --core lists only them
   python3 tools/sweep.py regrade [<since>]  the saved passes (finished on or after <since>, e.g. 2026-12-07)
                                        that their guest's whole log turns into a FAIL (item 255)
   python3 tools/sweep.py selftest      ends SWEEP: PASS or SWEEP: FAIL; OC_SWEEP_BREAK=1 shows it fails
+                                       (OC_SWEEP_BREAK=core: `show --core` lets every check through, and it fails)
+
+The core set is the gate: the checks marked "core": true in sweep.json guard what a player does. A red among
+them is a job; a red outside them is reported and waits. The sweep still runs every check.
 
 A check with a guest is judged on both logs: the guest fails it with a line the check must not print, a line of
 the check's own with FAIL in it, or, where the check names one ('guest_pass'), no summary (judge_guest).
@@ -500,12 +506,32 @@ def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=
     return r
 
 
-def show(r):
+def core_names(path=None):
+    """The gate: the checks sweep.json marks "core": true (and has not left out), in its order."""
+    return [c["name"] for c in load_checks(path or os.path.join(HERE, "sweep.json")) if c.get("core") and "off" not in c]
+
+
+def core_view(checks, core, only=True):
+    """(the names to list, how many core checks are green, how many there are) for a saved result's checks. A core
+    check the result does not hold (not run, or left out when it was made) is listed NOT RUN and is not green."""
+    names = sorted(set(checks) | set(core))
+    if only and os.environ.get("OC_SWEEP_BREAK") != "core":     # the fault the selftest shows is caught: no filter
+        names = [n for n in names if n in core]
+    return names, sum(1 for n in core if checks.get(n, {}).get("verdict") == "PASS"), len(core)
+
+
+def show(r, core=None, only_core=False):
+    core = core_names() if core is None else core
+    names, green, total = core_view(r["checks"], core, only_core)
     print("SWEEP %s (%s) %s to %s, %d min: %d of %d passing" % (r["commit"][:7], r.get("subject", "")[:60], r["started"], r["finished"], r["seconds"] // 60, r["passing"], r["total"]))
-    for k, v in sorted(r["checks"].items()):
-        tag = " alone (load %.1f)" % v.get("load", 0) if v.get("alone") else ""
+    for k in names:
+        v = r["checks"].get(k) or {"verdict": "NOT RUN", "seconds": 0, "why": "a core check this result does not hold"}
+        tag = " core" if k in core and not only_core else ""
+        tag += " alone (load %.1f)" % v.get("load", 0) if v.get("alone") else ""
         tag += " REGRESSED (last passed at %s)" % (v.get("last_pass") or "?")[:7] if v.get("regressed") else " flaky" if v.get("flaky") else ""
         print("  %-22s %-7s %5d s%s %s" % (k, v["verdict"], v["seconds"], tag, v.get("why", "")[:120]))
+    red = [n for n in core if r["checks"].get(n, {}).get("verdict") != "PASS"]
+    print("CORE: %d of %d green%s" % (green, total, "; red: " + ", ".join(red) if red else ""))
 
 
 def once():
@@ -711,6 +737,15 @@ def selftest():
     check("the checks that judge time are marked alone: " + ", ".join(sorted(timing)), timing <= {c["name"] for c in checks if c.get("alone")})
     check("nothing starts while a window is open", len(looks) >= 3 and time.time() - t0 >= 0.6)
     check("the log's tail is kept", got["ok"]["tail"][-1] == "OK: PASS")
+    # the gate: the core set (sweep.json's "core": true), and `show --core`'s filter and count
+    core = core_names()
+    check("the core set is 30 to 40 checks, none left out, the load check and the save and mod checks among them (%d)" % len(core),
+          30 <= len(core) <= 40 and {"load", "savecompat", "mod", "broken_mods"} <= set(core)
+          and not any(c.get("core") and "off" in c for c in checks))
+    fake = {"a": {"verdict": "PASS"}, "b": {"verdict": "FAIL"}, "d": {"verdict": "PASS"}, "e": {"verdict": "OFF"}}
+    check("show --core lists the core checks alone, one not run among them, and counts the green of them",
+          core_view(fake, ["a", "b", "c"]) == (["a", "b", "c"], 1, 3))
+    check("plain show lists every check and counts the core the same", core_view(fake, ["a", "b", "c"], only=False) == (["a", "b", "c", "d", "e"], 1, 3))
     if BREAK_SELF:
         check("OC_SWEEP_BREAK: made to fail", False)
     src = open(os.path.abspath(__file__), encoding="utf-8").read().split("\ndef selftest")[0]
@@ -756,7 +791,7 @@ def main(argv):
         if not rs:
             print("SWEEP: no saved result")
             return 1
-        show(rs[-1])
+        show(rs[-1], only_core="core" in opts)
         return 0
     print(__doc__)
     return 2

@@ -64516,6 +64516,62 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 **Backlog.** Item 416 done in both halves. If the mini's next `ahead` is still red on "heights" or "trees" spikes, that is a new red of its own: reading a kept square's file on the main thread.
 
+## Iteration 580 (2026-12-10 12:36): the core set is the gate: 38 checks that guard play; a red outside it is reported and waits
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep's list (`tools/sweep.json`) holds 424 checks, and until today every red among them became a job. Now 38 of them carry `"core": true`: the checks that guard what a player does. They are the gate. A red in the core is a job; a red outside it is reported and waits. The sweep runs every check as before; nothing was taken out, turned off or added.
+
+- The core set, by what it guards:
+  - start and load: `load`, `load_solo`, `solo`, `firstminutes`;
+  - driving: `takecar`, `vehicles`, `crash`, `roll`, `boarding`, `longdrive`;
+  - on foot, shooting and fighting: `onfoot`, `fight`, `hands`, `wounds`, `harm`, `police`;
+  - bodies: `limp`, `blood`;
+  - a door walked through: `homedoor`, `bankwalk`, `station`;
+  - a guest in step: `guestsees`, `comeback`, `stillguest`, `deathhang`;
+  - the city streamed: `keepsquares`, `keptback`, `models`, `land`;
+  - the metro and a ride: `quarry_ride`, `trainthrough`, `aboard`, `trains`;
+  - saves: `savecompat`, `world`, `worldkeeps`;
+  - mods: `mod`, `broken_mods`.
+- 8 of them run on the players' map (`base:region`): `guestsees`, `trainthrough`, `deathhang`, `land`, `station`, `quarry_ride`, `models`, `longdrive`.
+- 13 are run by the sweep with a guest (a `guest` key in the list). Three more start a second copy themselves: `deathhang` (`tools/death_hang.gd` starts its own guest), `worldkeeps` (`tools/world_keeps.py`) and `broken_mods` (`tools/broken_mods.py`).
+- `tools/sweep.py`: `show --core` lists the core checks alone and ends `CORE: n of m green`, naming the red ones. The plain `show` marks each core check `core` and ends with the same line. A core check that a saved result does not hold is listed `NOT RUN` and is not counted green.
+- The key is described in the `_about` of `tools/sweep.json`. The rule is written in `CONTRIBUTING.md` ("The core set is the gate", after "The short way") and as one bullet in `CLAUDE.md` under Testing.
+- Left out of the core, and why: `twocopy` (red in all of the last 14 sweeps because the sweep's machine has no PowerShell: the runner's fault, not the game's); `playinfo_guest` (over its time limit in all of the last 14); `bodies` (red in 13 of the last 14); the map audits (`kerbs`, `lanes`, `landsolid`, `ways_region` and the like), which mostly pin content.
+- `wounds` is kept in the core though it was red twice in the last two days: it went red on the build that made robots a kind of person (Iteration 507) and was green again from Iteration 521. That is the gate doing its work.
+- The selftest of `tools/sweep.py` gained three lines: the core set is 30 to 40 checks, none of them `off`, with `load`, `savecompat`, `mod` and `broken_mods` among them; `show --core` lists the core alone, one not run among them, and counts the green; the plain `show` lists everything and counts the same.
+
+**What was verified.**
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+- The new filter can fail: `OC_SWEEP_BREAK=core python3 tools/sweep.py selftest` (the filter lets every check through) ends `SWEEP: FAIL: show --core lists the core checks alone, one not run among them, and counts the green of them`. `OC_SWEEP_BREAK=1` still ends FAIL as before.
+- `python3 tools/sweep.py show --core` on the newest saved sweep (72cea6b, Iteration 567; 381 of 416 passing overall): 38 lines, then `CORE: 37 of 38 green; red: mod`. The plain `show` prints 423 lines, one more than before (the CORE line), with the core checks tagged.
+- The record of the 38 over the 20 saved full sweeps (2026-12-07 23:48 to 2026-12-10 11:39; "back" counts from the newest, which is 1). 24 were green in every sweep they ran in. The rest:
+  - `mod`: red in the newest 14, green in the 6 before;
+  - `wounds`: red 9 and 10 back (`WOUNDS: FAIL (1)`), green in the 8 since;
+  - `load`: red once, 14 back;
+  - `guestsees`: red 14 back, and 17 and 18 back; green in the 13 since; not in the oldest sweep;
+  - `longdrive`: red 15 and 16 back;
+  - `trains`: red 16, 17 and 18 back;
+  - `comeback`, `blood`, `aboard`, `world`, `trainthrough`: red 17 and 18 back;
+  - `quarry_ride`: red in the oldest sweep only.
+  - Short records, all green: `keepsquares` and `keptback` have 5 runs, `bankwalk` has 9.
+- `python3 tools/check.py selftest`: `CHECKSH: PASS (17 of 17)`. `python3 tools/sweep_audit.py selftest`: `SWEEPAUDIT: PASS`. `python3 tools/privacy.py selftest`: `PRIVACY: PASS`.
+- `python3 tools/check_contributing.py`: `CONTRIBUTING: FAIL (2)`, the same two faults as before this change (`tools/playinfo.gd` and the check `playinfo_guest` are not named in the document).
+
+**What was not verified.**
+- No check was run in the game: no GDScript changed, so Godot was not started and the load check was not run. The verdicts above are read from the saved sweeps, not made today.
+- `mod` is red and was not diagnosed. Its log says 5 of 7: M3 (the example runabout's own horn, and the base engine sound, are not the ones in its set) and M6 (a scratch mod's horn does not reach the base car set). It reads as a fault in how a mod's sound replaces the base's, not as a stale check, but that is a reading of the log only.
+- Why the older reds happened (the pairs 17 and 18 back, `load` and `guestsees` 14 back) was not looked into; only `wounds` was traced to a build.
+- Nothing yet acts on the core by itself: `tools/manage.py` queues nothing now, so the rule is kept by whoever reads `show --core`. The sweep's saved result does not record the core count.
+- The choice of 38 is a judgment. No core check covers a helicopter or a boat, the pad, or the title menu beyond `solo`; 8 of the 38 run on the players' map and the rest on the old town.
+
+**Backlog.**
+- `mod` (M3 and M6) is the gate's first job.
+- Put PowerShell on the sweep's machine or port `twocopy`'s host half, then consider it for the core.
+- Mend or retire `playinfo_guest`.
+- Move core checks to `base:region` where a pair exists or can be made cheaply.
+- The reds outside the core (34 today) wait: reported, not queued.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

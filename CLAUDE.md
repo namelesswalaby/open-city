@@ -338,6 +338,9 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
 - **Reds come before new work** (walaby, 2026-12-09, agreeing `docs/org/plan.md`). A red check's item never sits below a
   new-work item, nor in "Waiting". It has three ways out: mended; retired, with a DEVLOG line saying why;
   or marked flaky, run nightly and counted. Never rerun until green.
+- **The core set is the gate** (walaby's project review, 2026-12-10). The checks marked `"core": true` in
+  `tools/sweep.json` guard what a player does (`python3 tools/sweep.py show --core`). A red in it is a job, and the
+  rule above holds for it; a red outside it is reported and waits.
 - Every new system gets checks: in `_autotest()` / `_checks()` in `core/main.gd` (the
   host's half of `tools/test.ps1`) or a tool of its own in `tools/` that ends with a
   `NAME: PASS` or `FAIL` line.
