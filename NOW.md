@@ -65,6 +65,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 405. [bea] (red) **Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`** (the sweep of 953e65c). Mend the first three (documents fallen behind the code, or a mod file); `clearincoming` fails only because it needs PowerShell, so mark it the PC's in `tools/sweep.json` (a reason beside it) rather than red on the Mac. Show each mended check fails with its fault put back. Mac, slot 1, after 404.
 
+407. [bea] (alongside) (red) **The town's hours**: `hours_keeper`, `hours_people`, `hours_police`. (the milestone's ranked line 2c, queued by the manager, `tools/manage.py`, at 08:31: Mac 2 idle 11 min with nothing queued for it)
+
 
 ## Queue for the PC (Claude), in order
 
@@ -410,6 +412,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 08:18 · Mo, the manager (`tools/manage.py`) · queued item 406 for Mac 2 (idle 11 min, nothing queued for it) from the milestone's ranked line 3 (item 402) · 406. (alongside) (serves M1.2) 370: the lag recorder says "on foot" on a moving train (his ...
 
 - 2026-12-10 08:19 · Bea (builder: opus, medium) on the Mac 2 · done · $0.1928 at list price · nothing to do, said the session · finished, took out its claim and item · 406. [bea] (alongside) (serves M1.2) **370: the lag recorder says "on foot" on a moving train (his lag reports · its note: NOTHING TO DO: item 406
+
+- 2026-12-10 08:31 · Mo, the manager (`tools/manage.py`) · queued item 407 for Mac 2 (idle 11 min, nothing queued for it) from the milestone's ranked line 2c (item 402) · 407. (alongside) (red) The town's hours: `hours_keeper`, `hours_people`, `hours_police`. ( ...
 
 ## Back to Claude
 
