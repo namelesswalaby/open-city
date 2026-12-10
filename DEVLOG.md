@@ -65533,29 +65533,14 @@ walaby, 2026-12-10, handing over three bounces: "make a radio station of nameles
 
 - 2026-12-10 12:09 (by the clock), **the city a block at a time, by his hand, the small towns first**: "it might be best if we approach the city that way, where I make changes one block at a time. because asking you to do it resulted in a lot of copy paste content that is impressive until you really look at it. this is also why we're going to start doing detail in the smaller towns first." So the look and detail of a block is his, made in the Godot editor one block at a time, starting in the small towns; the team does not generate or restyle blocks in bulk. What the team does for a block he picks: free it from its generator so his edits are not written over, build a model he asks for, and mend what he reports.
 
+- 2026-12-10 15:36 (by the clock), **decisions and a stage lock**: walaby sent a list headed "Walaby Decisions & Stage Lock", which closes every open question and sets the order of work. His words: (1) "**Setting year:** `2030` (update `now` in `mods/base/lore/city.json`). Justifies the hard play-area perimeter and Level 7 police/perimeter lockdown that halts a crime spree." (2) "**Day length:** Keep `24 minutes` (adjustable in options)." (3) "**City history & build order:** Keep `streets.json` as written, **freeze building-code expansion**. When map/block building resumes after stabilization, **focus on the smaller outlying towns first** before going deep into the big city." (4) "**NPC bark voices:** Text over head only. No synthesized voices for now." (5) "**Economy:** **Iceboxed** until the sweep is green and the core RP vertical slice is hand-verified. Defaults (`$`, spawn menu $0 worth / no guns, 25% death drop, bail/breakout) stand for when it unfreezes." (6) "**Building codes:** **Frozen / Iceboxed.**" (7) "**Buying property / running businesses:** **Deferred.**" And the queue: "Hold all new feature epics until the 35 red checks in the sweep are green or explicitly retired in `DEVLOG.md`. After reds clear, next priority is **RP Core in the outlying towns**: `people.md` Jobs 1-3 (`aimed_at`/poses, person-vs-person fights, parties) + Job 13 (per-player network distance filtering)." (So: the rule of Iteration 582, that a red outside the core set waits, is replaced, in `CLAUDE.md` and `NOW.md`; the reds are queued a system at a time, items 427 to 432, behind the play faults he has reported; the year and the calendar are item 426; the people's Jobs 1, 2, 3 and 13 follow the reds. The same day he also said, of the game's clock: "we should start the game clock at june 1st 2030 since we dont have snow mechanics yet"; that he wants to spawn in a different town and left the pick to Claudia, who picked Oxgate; and that Damhead and the north-east are meant as the wealthy part of the county, Oxgate as the farming community: `docs/org/ideas.md`.)
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
 the full text of each is in the entry it names, and in this section's history in git.
 
-- **What year is the game set in?** (Windows 180, item 305.) The lore said 1986, but the story you asked
-  for runs on to internet search in 1994, Wendwater's works in 2004 and a dry summer in 2019. Default:
-  2020 (`now` in `mods/base/lore/city.json`). Only the lore's checks read it; cars, clothes and shops
-  are not held to it.
-
-- **A longer day?** (Iteration 442, item 246.) walaby wondered whether more drivers lay in the game's
-  timescale. A day of 48 or 96 minutes keeps the same share of play at night (about three eighths) but
-  makes each night 18 or 36 real minutes and each rush 4 or 8; a half-hour play may then be all night.
-  Default: the day stays 24 minutes (the rule "Day length" is in the options for anyone who wants it
-  longer); the drivers came from the rule's new 16 and the raised night instead.
-
-- **The city's history, street by street: is it the city you want?** (Windows 156, item 222.) 47
-  neighbourhoods, each with a builder, years, what survives and why, are now in
-  `mods/base/lore/streets.json`; the page to read is the second half of `mods/base/lore/city.md`.
-  All of it is made up, and the building codes (item 221) and then the map's fill will be built on
-  it. Default: it stands as written and item 221 goes ahead on it; a name or a story you do not
-  like is one line to change, at any time before the fill.
-
+- **Answered by walaby, 2026-12-10 15:36** (his words under "walaby's direction"; each question's full text is in this section's history in git): the year is 2030; the day stays 24 minutes; the city's history stands as written in `streets.json`, the building codes are frozen, and building resumes in the small towns first; barks are words over the head, no voices for now; the economy is set aside until the sweep is green and the people's first jobs are checked by hand, its five small things as they stood (`$`, a spawn menu that gives no guns and sells for nothing, a quarter dropped on dying, bail and breaking out); buying property and running a business are put off.
 - **Answered by walaby that night** (his words under "walaby's direction"): firing seen by the police
   (Iteration 370), the shotgun and a car door (351), the police and someone unarmed (346): item 250;
   money and ammunition (295, 323): an economy, designed first, item 251.
@@ -65584,32 +65569,8 @@ the full text of each is in the entry it names, and in this section's history in
   says what he does not like as he plays; what he has not raised is taken as good enough for now.
   What he does not like about the remaster stays open for him to say at any time.
 
-- **Voices for what people say unasked?** (Iteration 455, `docs/people.md` section 5.) People are to
-  throw remarks (at a gun, a near miss, a body, each other). Each line can name a sound file, swappable
-  for a recording. Default if he says nothing: words over the head only, no voice, until he says what
-  the voices are (never a voice built into macOS or Windows).
 - **Is there money?** (Iteration 455.) Answered by walaby, 2026-12-07 22:19: yes, with an economy. The
   design is `docs/economy.md` (Iteration 458).
-- **The economy: five small things** (Iteration 458, `docs/economy.md` section 14), each a number or
-  a word in data, each with the default taken if he says nothing:
-  1. *The money's sign.* The lore names no money. Default: `$`.
-  2. *On for everybody* once its first six jobs are in (until then it is a switch in the options, off).
-     Default: yes, on, and the options turn it off for a game as it is today.
-  3. *The spawn menu with money on.* Default: it stays, gives no weapons, and what it gives sells for
-     nothing.
-  4. *Dying drops a quarter of what you carry; being caught takes a fine and the guns in your hands*
-     (what is in the chest at home is safe). Default: both.
-  5. *A friend can pay your bail at the station's desk, or break you out.* Default: both.
-- **Building codes: five choices** (Windows 157, `docs/building_codes.md` section 8). (1) A new date in
-  the lore, the City Zoning Code of 1951, the "houses-only rule" the kept licences are older than:
-  default, it stands. (2) How often old buildings survive (one corner in four a shop on old rows, one
-  square in twelve an old farmhouse among newer houses, six villas in ten split into flats): default, as
-  written. (3) What looked wrong in the houses' scale beside the towers on the call (by the numbers the
-  houses are about right and the towers a little low): default, towers raised to 10 to 20 floors,
-  houses kept. (4) Car decks you can drive up and off the top: default, yes. (5) The codes read by the
-  map's tools only, not by the game while it runs: default, yes.
-
-- **Buying property, and running what you build** (Claudia, 2026-12-08, from a video walaby sent on what an older game cut: buy a lot or a failing business, build on it, run it). It would sit well beside Megacorp the landlord: the player buys from it, or against it. **Default: not now**; asked again when the city's businesses have owners (items 283, 284).
 
 ## The bar, and what is missing against it (2026-12-03 21:21)
 

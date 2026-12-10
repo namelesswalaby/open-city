@@ -230,6 +230,11 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
 - **The core set is the gate** (walaby's project review, 2026-12-10). The checks marked `"core": true` in
   `tools/sweep.json` guard what a player does (`python3 tools/sweep.py show --core`). A red in it is a job, and the
   rule above holds for it; a red outside it is reported and waits.
+- **The stage lock** (walaby, 2026-12-10 15:36: "Hold all new feature epics until the 35 red checks in the sweep are green or
+  explicitly retired in `DEVLOG.md`"). Until the sweep is green, a red outside the core set is a job too: it is mended,
+  or retired with its DEVLOG line, before any new feature is started. The core set still says which red comes first. A
+  play fault walaby reports is not a feature and does not wait. After the reds: `docs/people.md` Jobs 1 to 3 and 13,
+  in the outlying towns.
 - Every new system gets checks: in `_autotest()` / `_checks()` in `core/main.gd` (the
   host's half of `tools/test.ps1`) or a tool of its own in `tools/` that ends with a
   `NAME: PASS` or `FAIL` line.
