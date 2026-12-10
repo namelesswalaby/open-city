@@ -446,6 +446,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 10:24 · Mo, the manager (`tools/manage.py`) · queued item 411 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2i (item 402) · 411. (alongside) (serves M1.4) Plan step 15, the daily note: the manager drafts it at a fi ...
 
+- 2026-12-10 10:27 · Bea (builder: opus, medium) on the Mac 2 · done · $0.9590482 at list price · finished, took out its claim and item · 411. [bea] (alongside) (serves M1.4) **Plan step 15, the daily note**: the manager drafts it at a fixed hour a · its note: For Claudia: add "Say no by tomorrow" and "Claudia's note" sections at the end of the DEVLOG for the daily note to read; and none of the open "Questions for walaby" has a "taken YYYY-MM-DD" date, so the note says "no date written yet" for all six.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
