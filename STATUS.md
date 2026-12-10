@@ -1,10 +1,10 @@
-Written 2026-12-10 11:31 by `tools/manage.py` from `origin/main` (8ff545b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 11:32 by `tools/manage.py` from `origin/main` (1822f0b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 11:31
+ROUNDS: 3 at 2026-12-10 11:32
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 68.0% spent at 54.1% of the week gone; at this pace it ends at 125% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 68.0% spent at 54.2% of the week gone; at this pace it ends at 125% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, boards, bodies ...) · since Iteration 554 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-09 19:00; drafted by `tools/manage.py` at 2026-12-10 10:27, kept until tomorrow's)
@@ -71,20 +71,20 @@ ROUNDS: 3 at 2026-12-10 11:31
 ## Who is doing what
 
 - **Mac** · Bea · (red) The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, ... · since 11:13
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · (red) `twocopy`: no RESULT line, ends in 2 s, so the two-copy test does not start on the Mac (a ... · since 11:31
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 1029 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1025 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 1030 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1026 minutes: its watcher may be down)**
 
-## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 3 lines left for slot 1, 1 for slot 2; standing slots: the Mac 2, the PC 0)
+## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 2, the PC 0)
 
 - **Mac**: busy · in hand: (red) The ground and the junctions: `jshape`, ...
-- **Mac 2**: idle 10 min · idle since 11:20 (its last session ended)
+- **Mac 2**: busy · in hand: (red) `twocopy`: no RESULT line, ends in 2 s, so the ...
 
-**Next for the Mac:** [bea] (red) The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `l
+**Next for the Mac:** [bea] (red) The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `l · [bea] (alongside) (red) `twocopy`: no RESULT line, ends in 2 s, so the two-copy 
 
 **Next for the PC:** its queue is empty
 
@@ -105,19 +105,20 @@ ROUNDS: 3 at 2026-12-10 11:31
 - **OVERDUE** waits on Claudia since 2026-12-09 15:28 (20 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - **OVERDUE** waits on Claudia since 2026-12-09 16:32 (19 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - **OVERDUE** waits on Claudia since 2026-12-09 17:22 (18 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
 
 - The sweep: `weathers_bolt` went red at Iteration 554 (7035e58), failing twice; it last passed at 953e65c, so the cause is in 953e65c..7035e58. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed)
-- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 7 h, `arrive` 7 h, `boards` 7 h, `bodies` 7 h, `churn` 7 h, `clearincoming` 7 h, `contributing` 7 h, `crowd_cap` 7 h, `heavy` 7 h, `helland` 7 h, `hours_keeper` 7 h, `hours_people` 7 h, `hours_police` 7 h, `jshape` 7 h, `junctionsolid` 7 h, `kerbs` 7 h, `landsolid` 7 h, `lanes` 7 h, `lines` 7 h, `meets` 7 h, `metropolice` 7 h, `mod` 7 h, `mod_docs` 7 h, `playinfo_guest` 7 h, `quarry_station` 7 h, `rain_sound` 7 h, `slopes` 7 h, `sound_files` 7 h, `sound_rates` 7 h, `sounds` 7 h, `squarejoins` 7 h, `station_lanes` 7 h, `train_apart` 7 h, `troll` 7 h, `twocopy` 7 h, `ways_region` 7 h, `weathers_bolt` 2 h
+- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 8 h, `arrive` 8 h, `boards` 8 h, `bodies` 8 h, `churn` 8 h, `clearincoming` 8 h, `contributing` 8 h, `crowd_cap` 8 h, `heavy` 8 h, `helland` 8 h, `hours_keeper` 8 h, `hours_people` 8 h, `hours_police` 8 h, `jshape` 8 h, `junctionsolid` 8 h, `kerbs` 8 h, `landsolid` 8 h, `lanes` 8 h, `lines` 8 h, `meets` 8 h, `metropolice` 8 h, `mod` 8 h, `mod_docs` 8 h, `playinfo_guest` 8 h, `quarry_station` 8 h, `rain_sound` 8 h, `slopes` 8 h, `sound_files` 8 h, `sound_rates` 8 h, `sounds` 8 h, `squarejoins` 8 h, `station_lanes` 8 h, `train_apart` 8 h, `troll` 8 h, `twocopy` 8 h, `ways_region` 8 h, `weathers_bolt` 2 h
 
 ## In hand
 
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move de · since 07:41 (3 h)
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (3 h)
 - Mac · item 413: (red) The ground and the junctions: `jshape`, `junctionsolid · since 11:13
+- Mac 2 · item 415: (red) `twocopy`: no RESULT line, ends in 2 s, so the two-cop · since 11:31
 - **FLAG** PC's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
@@ -208,18 +209,18 @@ ROUNDS: 3 at 2026-12-10 11:31
 
 - Weekly, all models: about 68.0% used (last reading 2026-12-10 11:20); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 3.0% ($51.84); rate 0.062% a dollar, measured from 413 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 68.0% of the week spent at 54.1% of it gone; at this pace the week ends at 125%.
-- Pace, Fable: 7.0% of the week spent at 54.1% of it gone; at this pace the week ends at 13%.
+- Pace, all models: 68.0% of the week spent at 54.2% of it gone; at this pace the week ends at 125%.
+- Pace, Fable: 7.0% of the week spent at 54.2% of it gone; at this pace the week ends at 13%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 11:20", "rate": 0.0623, "share": 8.45, "source": "measured from 413 readings", "spent": 3.0, "start_week": 1.0, "usd_today": 51.84, "week": 68.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:21)
+## Process (today since 00:00, measured to the newest commit, 11:31)
 
-- **Mac**: 383 min idle with an item it may take in the queue, of 682 min watched (longest 361 min, from 00:00); 429 min idle in all
-- **Mac 2**: 13 min idle with an item it may take in the queue, of 682 min watched (longest 1 min, from 06:00); 518 min idle in all
+- **Mac**: 383 min idle with an item it may take in the queue, of 692 min watched (longest 361 min, from 00:00); 429 min idle in all
+- **Mac 2**: 13 min idle with an item it may take in the queue, of 692 min watched (longest 1 min, from 06:00); 528 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 26 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 27 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
