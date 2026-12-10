@@ -1,8 +1,8 @@
-Written 2026-12-09 19:23 by `tools/manage.py` from `origin/main` (8070a8f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 19:33 by `tools/manage.py` from `origin/main` (217742a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-09 19:23
+ROUNDS: 2 at 2026-12-09 19:33
 - **16 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 200 done as Windows 138. The 13:12/13:18 ...) · since 2026-12-07 16:52 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **2 checks went red at the sweep** (bus, walkabout_rain) · since Windows 210 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -32,17 +32,17 @@ ROUNDS: 2 at 2026-12-09 19:23
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 61 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 57 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 71 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 67 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: (play fix) Walkers cannot get up the kerb and twitch at its ...
-- **Mac 2**: **idle 22 min** · idle since 19:00 (its last session ended)
-- **Mac 3**: **idle 216 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 1992 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 1998 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2088 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: **idle 32 min** · idle since 19:00 (its last session ended)
+- **Mac 3**: **idle 226 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2002 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2008 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2098 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
@@ -220,14 +220,14 @@ ROUNDS: 2 at 2026-12-09 19:23
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 19:13", "rate": 0.0609, "share": 11.17, "source": "measured from 365 readings", "spent": 18.22, "usd_today": 253.09, "week": 64.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:22)
+## Process (today since 00:00, measured to the newest commit, 19:23)
 
-- **Mac**: 75 min idle with an item it may take in the queue, of 1163 min watched (longest 13 min, from 18:45)
-- **Mac 2**: 136 min idle with an item it may take in the queue, of 1163 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1163 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1163 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1163 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1163 min watched
+- **Mac**: 75 min idle with an item it may take in the queue, of 1164 min watched (longest 13 min, from 18:45)
+- **Mac 2**: 136 min idle with an item it may take in the queue, of 1164 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1164 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1164 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1164 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1164 min watched
 
 Items unclaimed over 10 minutes after they were queued: 139 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
