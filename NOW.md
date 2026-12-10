@@ -400,6 +400,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 08:02 · Bea (builder: opus, high) on the Mac 2 · done · $4.0089526 at list price · finished, took out its claim and item · 402. [bea high] (alongside) (serves M1.5) **Plan steps 10 and 11: slots pull their own work, so no slot waits  · its note: Left from step 11: `queue_lint.py` doesn't read the slot count from `roles.json` yet, and the PC's watcher hasn't been asked to. After line 3 (slot 2) and line 2 (slot 1) are taken, the ranked list is empty and the Rounds will say so; retire `.test/claudia_wake.sh` and run `tools/claudia_wake.sh` from now on.
 
+- 2026-12-10 08:07 · Bea (builder: opus, medium) on the Mac 2 · done · $1.2549692 at list price · finished, took out its claim and item · 401. [bea] (alongside) (serves M1.5) **Plan step 6: reds first** (`docs/org/plan.md`, section 5, step 6). A re · its note: Step 6 is not finished: tools/sweep.py should run checks marked `flaky` nightly only, and tools/pool.py's look() should skip new work when there are six reds. Also, 36 reds in the Mac's lane now set off the "first slot takes reds only" Rounds line.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
