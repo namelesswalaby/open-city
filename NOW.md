@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
+- Mac 2 · item 397: (serves M1.2) The lag recorder says "on foot, 0 km/h" on a moving train (walaby's 28-minute train ri ... · the files its item names · since 2026-12-10 06:40
 
 ## Queue for the Mac (Claudia), in order
 
