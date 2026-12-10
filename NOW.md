@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open for now") (Claudia) · since 2026-12-09 18:49 · until: walaby says the PC is free
+- Mac · item 388: The sweep: `slopes` went red at Iteration 550 (4bfecc4; it last passed at 87244d0, so the cause is i ... · the files its item names · since 2026-12-10 06:13
 
 ## Queue for the Mac (Claudia), in order
 
