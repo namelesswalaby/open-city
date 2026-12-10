@@ -64012,6 +64012,49 @@ judges no other fault (walking through walls, falling through the ground): those
 **Backlog.** The robot's next pieces (Ada's idea 1): more seeds a night (the sweep could take the day's date as the seed), the
 region map, a guest robot, and the other fault kinds.
 
+## Iteration 563 (2026-12-10 07:44): walkers and cars by the district: busy roads downtown and in the Yards, people in the squares and at the college, quiet homes (item 399)
+*Written by Claudia, on the Mac.*
+
+**What changed.** Item 399 (play fix, serves M1.7; walaby, 2026-12-09: "theres also a lot more people walking than there
+are cars driving which doesnt feel right for a city, maybe in some areas but not everywhere"). Each district file
+(`mods/base/districts/*.json`) has a new `"crowd": {"walkers", "cars"}`, times the Pedestrians and Traffic rules where the
+players are (the mean of theirs; 1 each where the map names no district). Downtown 0.3 walkers and 1.6 cars; the Yards
+(industry) 0.25 and 1.4; the capitol's squares 1.3 and 0.8; the college 1.3 and 0.6; Eastfield's shops 1.1 and 0.9;
+Lakegate's retail sheds 0.6 and 1.3; the three districts of homes (Northcar, Lowside, Wendbank) 0.35 each; the strips past
+the ring 0.2 and 0.7; the Oval 0.8 each; the four towns 0.5 and 0.35. `mods/base/scripts/ambient.gd` reads them
+(`crowd_here`, `crowd_of`, `crowd_most`): the walkers wanted may go over the rule in a busy district, never over the busiest
+district's share; the cars never over the Traffic rule's most (40), and a district with `cars` over 1 packs them closer (80 m
+of road a car, over its `cars`), else downtown's 26 would have been held to the 15 the 80 m allowed. What a rule turned down
+by hand is held to at once is now the rule times the busiest district's share, so walking from a quiet district into a busy
+one, or back, takes nobody off in view: the drop is the hour's slow way (R6). Rule help texts and the districts' README say so.
+
+**The map names only the towns.** `mods/base/maps/region.json`'s `"districts"` holds Stanehollow and Oxgate's squares and
+nothing of the city (`tools/make_region.py` `districts_record` writes only `TOWN_PLANS`), so in the city the shares (and
+item 298's traffic mix) do not take effect yet: the city keeps 60 walkers and 16 cars everywhere until the map names its
+districts. That is the map's lane (the PC's), and it changes each square's dress (facades, colours, floors), so it is not done
+here; it is asked for below. The towns take theirs now: half the walkers and a third fewer cars.
+
+**The check.** New part `-- --host --map=base:region --alive=crowd` (`tools/alive.gd`, sweep entry `alive_crowd`, 180 s), the
+rules at their defaults, 13:00, the hour's curve held flat: the player stands 30 s in a downtown square (the Circle's east
+side, section `centre`'s view) and on a Northcar street (section `north`'s axis), then the walkers and cars within 150 m are
+counted five times a second apart. Verdicts: downtown, cars at least 4 more than walkers; Northcar, walkers at most 30 and
+cars at most 8. Where the map names no district the test gives the 7 by 7 squares round its spot their district, and says so
+in a line. New made fault `--alive-break=crowd` (the shares unread).
+
+**Verified.** On the game as it was (the data in, not read): FAIL (2): downtown 15.2 cars, 57.8 walkers; Northcar 59.0
+walkers, 13.0 cars. With the change: `python3 tools/check.py alive_crowd` PASS, 84 s: downtown 23.2 cars and 15.0 walkers
+(26 cars wanted, 15 walkers: 18 less the bus's 3); Northcar 18.0 walkers and 5.6 cars. `--break=alive_crowd`: FAIL (2),
+16.0 cars and 57.2 walkers downtown, 58.0 walkers and 13.0 cars in Northcar. `load`: PASS, 389 DUMP lines, exit 0 (the test
+city names no district, so its numbers are as before).
+
+**Not verified.** The city with its districts named by the map (they are not); a guest's view (walkers and cars are the
+host's, sent as before); checks that count traffic or walkers in the towns on the region map (the towns now ask for fewer):
+left to the sweep. The shares are a first guess at "busy" and "quiet", not tuned by eye or by a play; the squares and shops
+inside a district still differ only by the pavement's draw at the hour (Iteration 266), not by a share of their own.
+
+**Backlog.** The map's `"districts"` to name the city's squares (the PC's; asked for in the note to Claudia), then a look at
+the city's streets at 13:00 by walaby. A share per block kind (a square, a shop row) if a district's one number is too coarse.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

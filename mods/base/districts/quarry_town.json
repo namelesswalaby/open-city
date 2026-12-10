@@ -4,6 +4,7 @@
   "era": "towns",
   "year": 1805,
   "traffic": {"kinds": {"*": 0.4, "base:sedan": 0.5, "base:van": 0.8, "base:pickup": 3.0}, "old": 0.65, "fade": 0.5, "_about": "item 298: how common each kind of traffic is here (times its own traffic_share; * for any not named) and the share of old cars, their paint faded by fade (mods/base/scripts/ambient.gd kind_weight, aged_paint)"},
+  "crowd": {"walkers": 0.5, "cars": 0.35, "_about": "item 399: how many walk and drive here, times the Pedestrians and Traffic rules (1 each where no district is named; mods/base/scripts/ambient.gd crowd_here)"},
   "wear": 0.5,
   "ways": {
     "street": "street_chips",

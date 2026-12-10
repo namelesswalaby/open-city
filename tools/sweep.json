@@ -168,6 +168,7 @@
     {"name": "gates_py", "cmd": ["python3", "tools/check_gates.py"], "pass": "^GATES_PY: PASS", "secs": 30, "break": ["--break"]},
     {"name": "places","cmd": ["python3", "tools/check_places.py"], "pass": "^PLACES: PASS", "secs": 30, "break": ["--break"]},
     {"name": "alive_traffic", "args": ["--host", "--alive=traffic"], "pass": "^ALIVE TRAFFIC: PASS", "fail": "SCRIPT ERROR", "secs": 120, "break": ["--alive-break=mix"]},
+    {"name": "alive_crowd", "args": ["--host", "--map=base:region", "--alive=crowd"], "pass": "^ALIVE CROWD: PASS", "fail": "SCRIPT ERROR", "secs": 180, "break": ["--alive-break=crowd"]},
     {"name": "sound_rates", "cmd": ["python3", "tools/sound_rates.py"], "pass": "^SOUND_RATES: PASS", "secs": 120, "break": ["--break=low", "--break=cliff"]},
     {"name": "wreck", "args": ["--host", "--wreck"], "pass": "^WRECK: PASS", "secs": 240, "break": ["--wreck-blind"]},
     {"name": "soak_trim", "args": ["--host", "--soak", "--soak-trim", "--bake=off"], "pass": "^SOAK TRIM: PASS", "secs": 120, "break": ["--soak-break=knew"]},

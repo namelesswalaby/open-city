@@ -17,9 +17,12 @@ extends Node
 ##                                   going, and drives at them; a calm one does not
 ##     -- --host --alive=traffic     the districts' mix of cars: towns' pickups, the city's vans, many
 ##                                   old (faded) cars in the towns, and only kinds that exist named
+##     -- --host --alive=crowd       walkers and cars by the district (item 399): in a downtown square the
+##                                   cars near outnumber the walkers near by CROWD_MARGIN; in a quiet
+##                                   residential one both stay under their ceilings
 ##     ... --alive-break=<what>      the fault a verdict guards against (CONTRIBUTING.md): wipe (wanted),
 ##                                   tone (siren), beam (searchlight), idle (idlecam), mask (mask),
-##                                   meek (temper), mix (traffic)
+##                                   meek (temper), mix (traffic), crowd (crowd: the districts' shares unread)
 ## Each prints one ALIVE line per verdict and ends with ALIVE <PART>: PASS or FAIL.
 ##
 ## Lines not said again by the same person soon are tools/talk.gd's "again". Not built yet (DEVLOG,
@@ -70,8 +73,10 @@ func run(m: Node) -> void:
 			_traffic()
 		"temper":
 			await _temper()
+		"crowd":
+			await _crowd()
 		_:
-			_say(false, "a part this tool knows (wanted, siren, searchlight, idlecam, mask, temper, traffic), not '%s'" % part)
+			_say(false, "a part this tool knows (wanted, siren, searchlight, idlecam, mask, temper, traffic, crowd), not '%s'" % part)
 	print("ALIVE %s: %s" % [part.to_upper(), "PASS" if failed == 0 else "FAIL (%d)" % failed])
 	main.quit_quietly()
 
@@ -373,3 +378,66 @@ func _traffic() -> void:
 	_say(town_old > 0.5 and city_old < town_old and city_old > 0.0, "many old cars in the town (%d%%), fewer downtown (%d%%)" % [roundi(town_old * 100), roundi(city_old * 100)])
 	var faded: Color = Ambient.aged_paint(Color.from_hsv(0.0, 0.8, 0.5), 0.0, files.get("base:farm_town", {}))
 	_say(faded.s < 0.6, "an old car's paint is faded (saturation %.2f from 0.80)" % faded.s)
+
+
+# --- (7) walkers and cars by the district (item 399) ---
+# walaby, 2026-12-09: "theres also a lot more people walking than there are cars driving which doesnt
+# feel right for a city, maybe in some areas but not everywhere". With the rules at their defaults
+# (60 walkers, 16 cars at 13:00), a square downtown (the Circle's east side) and one of Northcar's
+# streets (the north side's axis), each counted after CROWD_SETTLE seconds, a few times over.
+
+const CROWD_DOWNTOWN := Vector3(-165.0, 1.0, -452.0)     # tools/map_sections.json, centre's "circle" view
+const CROWD_HOMES := Vector3(-240.0, 1.0, -2100.0)       # tools/map_sections.json, north's "axis" view
+const CROWD_MARGIN := 4          # downtown: at least this many more cars near than walkers near
+const CROWD_WALKERS_MOST := 30   # residential: at most this many walkers near (half the rule)...
+const CROWD_CARS_MOST := 8       # ...and this many cars near (half the rule)
+const CROWD_NEAR := 150.0        # metres from the player that counts as near
+const CROWD_SETTLE := 30.0
+
+
+func _crowd() -> void:
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	if amb == null:
+		_say(false, "the traffic script is loaded")
+		return
+	if broken.has("crowd"):
+		amb.crowd_old = true
+	amb.hours_flat = true
+	Rules.set_value("base:time_of_day", 13.0)
+	Rules.set_value("base:pedestrians", 60)
+	Rules.set_value("base:traffic", 16)
+	var down := await _crowd_at(amb, CROWD_DOWNTOWN, "base:downtown")
+	_say(down.y >= down.x + CROWD_MARGIN, "in a downtown square the cars near outnumber the walkers near by %d or more (%.1f cars, %.1f walkers)" % [CROWD_MARGIN, down.y, down.x])
+	var homes := await _crowd_at(amb, CROWD_HOMES, "base:north_side")
+	_say(homes.x <= CROWD_WALKERS_MOST and homes.y <= CROWD_CARS_MOST, "on a residential street few of either: walkers at most %d (%.1f), cars at most %d (%.1f)" % [CROWD_WALKERS_MOST, homes.x, CROWD_CARS_MOST, homes.y])
+
+
+## Put the player at `at` in `district`, wait, and count: (walkers near, cars near), the mean of five looks.
+func _crowd_at(amb: Node, at: Vector3, district: String) -> Vector2:
+	var city = main.city
+	var named := str(city.districts.at(at))
+	if named != district:
+		# The map names no district here yet (region.json's "districts" holds only the towns: the map's
+		# lane, tools/make_region.py districts_record): the squares round the spot are given it for the test.
+		print("ALIVE: (the map names '%s' at %s, not %s: the squares round it are given %s for this test)" % [named, str(at), district, district])
+		var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.z / city.cell_size))
+		for di in range(-3, 4):
+			for dj in range(-3, 4):
+				city.districts._of[k + Vector2i(di, dj)] = district
+	me.position = main.ground(at)
+	await _wait(CROWD_SETTLE)
+	var sum := Vector2.ZERO
+	for look in 5:
+		var w := 0
+		for x in amb.walkers:
+			if is_instance_valid(x["node"]) and x["node"].global_position.distance_to(me.global_position) < CROWD_NEAR:
+				w += 1
+		var c := 0
+		for x in amb.cars:
+			if is_instance_valid(x["node"]) and not x.has("bus") and x["node"].global_position.distance_to(me.global_position) < CROWD_NEAR:
+				c += 1
+		sum += Vector2(w, c)
+		await _wait(1.0)
+	var mean := sum / 5.0
+	print("ALIVE: at %s (%s): %.1f walkers, %.1f cars near; wanted %s walkers, %s cars" % [str(at), district, mean.x, mean.y, str(amb.stats.get("walkers_wanted")), str(amb.stats.get("cars_wanted"))])
+	return mean

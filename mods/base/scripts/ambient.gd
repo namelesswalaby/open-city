@@ -117,6 +117,9 @@ const TAKE_EACH := 3            # at most this many taken off each look (every h
 const TAKE_LOOKS := 12          # ...out of this many, the farthest first, looked at to see whether a player can see them
 var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
 var free_in_view := OS.get_cmdline_user_args().has("--hours-free-in-view")
+## Item 399: tools/alive.gd --alive=crowd --alive-break=crowd sets it: the districts' "crowd" unread,
+## one number each for the whole map as before.
+var crowd_old := false
 
 # Cruisers by the hour (Iteration 266, Part 5, T7): of the traffic's cars, hours/police.json's
 # "cruisers" at the clock's hour are patrol cars (its "cruiser" vehicle), out of the Traffic
@@ -367,7 +370,12 @@ func _keep_population(main: Node) -> void:
 	var sky := Weather.now()
 	share *= float(sky.get("on_foot", 1.0))
 	stats["weather_on_foot"] = float(sky.get("on_foot", 1.0))
-	var want_walkers := mini(roundi(rule_walkers * share), rule_walkers)
+	# And by the district the players are in (item 399): its "crowd" "walkers", which may go over the
+	# rule's number in a busy one (the squares, the college), never over the busiest district's.
+	var crowd := crowd_here(city, anchors)
+	var crowd_top := crowd_most()
+	stats["crowd"] = crowd
+	var want_walkers := mini(roundi(rule_walkers * share * crowd.x), roundi(rule_walkers * maxf(1.0, crowd.x)))
 	stats["walkers_share"] = share
 	# The people a bus service has waiting at its stops or riding (mods/base/scripts/buses.gd) are
 	# out on foot too, and count against the rule: the service makes room before it puts any.
@@ -375,7 +383,7 @@ func _keep_population(main: Node) -> void:
 	stats["people_wanted"] = want_walkers
 	want_walkers = maxi(0, want_walkers - carried)
 	# A host turning the rule down by hand: gone at once, as ever (R6 leaves that alone).
-	while not walkers.is_empty() and walkers.size() > (want_walkers if free_in_view else maxi(0, rule_walkers - carried)):
+	while not walkers.is_empty() and walkers.size() > (want_walkers if free_in_view else maxi(0, roundi(rule_walkers * crowd_top.x) - carried)):
 		walkers.pop_back()["node"].queue_free()
 	# The hour turned and fewer are wanted (R6): those who walk out of range are not replaced,
 	# and of the rest a few at a time are taken off, the farthest first, only where no player
@@ -484,11 +492,12 @@ func _keep_population(main: Node) -> void:
 	var rule_cars := int(Rules.get_value("base:traffic", 0))
 	var car_share := 1.0 if hours_flat else Hours.share("traffic", "cars", float(Rules.get_value("base:time_of_day", 13.0)))
 	car_share *= float(sky.get("cars", 1.0))
-	var want_cars := mini(roundi(rule_cars * car_share), _cars_most())
+	# And by the district (item 399): its "crowd" "cars", never above the rule's most.
+	var want_cars := mini(roundi(rule_cars * car_share * crowd.y), _cars_most())
 	stats["cars_share"] = car_share
 	stats["cars_by_hour"] = want_cars
-	# A host turning the rule down by hand: gone at once, as ever (the most any hour could want).
-	var cars_cap := want_cars if free_in_view else mini(roundi(rule_cars * (1.0 if hours_flat else _cars_peak())), _cars_most())
+	# A host turning the rule down by hand: gone at once, as ever (the most any hour and district could want).
+	var cars_cap := want_cars if free_in_view else mini(roundi(rule_cars * (1.0 if hours_flat else _cars_peak()) * crowd_top.y), _cars_most())
 	# (Item 291: those nobody sees, from the newest back; one in sight stays until it is out of it.)
 	var over := cars.size() - cars_cap
 	if over > 0:
@@ -521,7 +530,8 @@ func _keep_population(main: Node) -> void:
 			var w = city.way_of(s[0], s[1])
 			lanes = maxf(1.0, (city.ways.lanes_each_way(w) * (1 if w["one_way"] else 2)) / 2.0) if w != null else 1.0
 		room += city.corner_flat(s[0]).distance_to(city.corner_flat(s[1])) * lanes      # (a street is a lane each way; a way of more counts them)
-	want_cars = mini(want_cars, int(room / CAR_SPACING))
+	# (Item 399: a busy district's roads are busier, its cars closer together: 80 m over its "cars".)
+	want_cars = mini(want_cars, int(room / (CAR_SPACING / maxf(1.0, crowd.y))))
 	stats["cars_wanted"] = want_cars          # the rule, or what the roads nearby have room for
 	# A patrol wanted and the traffic full (T7): the farthest car nobody can see makes room for it.
 	if want_cars > 0 and cars.size() >= want_cars and patrols().size() < cruisers_wanted() and Mods.defs.has(PATROL_CAR):
@@ -2580,6 +2590,41 @@ func _district_file(city: Node, at: Vector3) -> Dictionary:
 		_district_files = Mods.data_by_id("districts")
 	var f = _district_files.get(id, {})
 	return f if f is Dictionary else {}
+
+
+## Item 399: how many walk (x) and drive (y) where the players are, times the Pedestrians and
+## Traffic rules: the mean over the players of their district's "crowd" (1 each where the map names
+## no district, or its file says nothing). Busy roads downtown, people in the squares and the
+## college, quiet homes (walaby, 2026-12-09: "maybe in some areas but not everywhere").
+func crowd_here(city: Node, anchors: Array) -> Vector2:
+	if crowd_old or anchors.is_empty():
+		return Vector2.ONE
+	var sum := Vector2.ZERO
+	for a: Vector3 in anchors:
+		sum += crowd_of(_district_file(city, a))
+	return sum / anchors.size()
+
+
+## A district file's "crowd": (walkers, cars), 1 each that it does not say, never below 0.
+static func crowd_of(district: Dictionary) -> Vector2:
+	var c = district.get("crowd")
+	if not (c is Dictionary):
+		return Vector2.ONE
+	return Vector2(maxf(0.0, float(c.get("walkers", 1.0))), maxf(0.0, float(c.get("cars", 1.0))))
+
+
+## The most any installed district asks for, 1 at least: what a rule turned down by hand is held to
+## at once, so walking from a quiet district into a busy one takes nobody off in view (R6).
+var _crowd_most := Vector2.ZERO
+func crowd_most() -> Vector2:
+	if crowd_old:
+		return Vector2.ONE
+	if _crowd_most == Vector2.ZERO:
+		_crowd_most = Vector2.ONE
+		for f in Mods.data_by_id("districts").values():
+			if f is Dictionary:
+				_crowd_most = _crowd_most.max(crowd_of(f))
+	return _crowd_most
 
 
 ## The brand whose livery a traffic vehicle of this kind wears, for a roll from 0 to 1: its file's

@@ -33,6 +33,16 @@ like any other.
   pavement). A building with its own `"facade"` or `"keep": true`, a scene's pieces, and a block
   with `"dress": false` keep their own. `python3 tools/dress.py` checks it.
 
+- From Iteration 563 (item 399) `"crowd"`: `{"walkers": w, "cars": c}`, how many walk and drive where the
+  players are, times the Pedestrians and Traffic rules (1 each where the map names no district, or the
+  file says nothing; with several players, the mean of theirs). Walkers may go over the rule in a busy
+  district, never over the busiest installed district's share; cars never over the Traffic rule's most
+  (40), and a district with `cars` over 1 packs them closer (80 m of road a car, over `cars`).
+  `-- --host --map=base:region --alive=crowd` (tools/alive.gd) checks a downtown square and a Northcar
+  street. **The map names only the towns' squares for now** (`tools/make_region.py` `districts_record`):
+  until it names the city's districts, the city keeps one number each, and the check gives the squares
+  it stands on their district itself.
+
 The rest of the form (`era`, `lamp`, `trees`, `use`) is DEVLOG Windows 57, Part 4 (b); the game
 reads it as Part 9's later steps land.
 
