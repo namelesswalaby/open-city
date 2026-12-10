@@ -63882,6 +63882,24 @@ old log says whether the officer was knocked. The new line will say so if it com
 
 **Backlog.** Unchanged.
 
+## Iteration 558 (2026-12-10 06:37): `metro_sound` was red once because a train left the map between two of the sound's frames, and the check read its freed roar (item 392)
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep's log at 4bfecc4 has `SCRIPT ERROR: Trying to assign invalid previously freed instance` at
+`tools/metro_sound.gd:222`, in "near and far": that stopped the step, so "near and far" and "stops" gave no verdict and the
+count failed (4 of 6). Nothing in 87244d0..4bfecc4 touched the trains or their sound; it is timing. `core/trains.gd` frees a
+train's body, and the sound players under it, when it leaves the shown set; `core/metro_sound.gd` drops the train from
+`_state` only at its next `_process`, and the check walks `_state` on the physics frame in between. The check now skips a
+train whose body or players are gone. Only the check changed, so `config/version` stays at 0.554.
+
+**Verified.** `python3 tools/check.py load metro_sound`: load PASS (389 `DUMP`, exit 0), metro_sound PASS (67 s). Before the
+mend it also passed once here: the fault needs a train to leave in that one frame.
+
+**Not verified.** The skip was not seen to fire (no train left in that frame in my run); the failing run was not reproduced.
+The check's own breaks (`--metro-sound-break=bus`, `far`) are unchanged and left to the sweep.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

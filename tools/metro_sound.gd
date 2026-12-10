@@ -219,6 +219,11 @@ func _near_far() -> void:
 		var ear: Vector3 = ms.listener()
 		for key: String in ms._state:
 			var st: Dictionary = ms._state[key]
+			# A train taken off the map (core/trains.gd frees its body, and its players with it) stays in
+			# _state until metro_sound's next _process; this loop runs on the physics frame between, so
+			# skip it (item 392: a sweep run assigned a freed player here and lost two verdicts).
+			if not is_instance_valid(st["body"]) or not is_instance_valid(st["players"]["roar"]) or not is_instance_valid(st["players"]["squeal"]):
+				continue
 			var roar: AudioStreamPlayer3D = st["players"]["roar"]
 			var sq: AudioStreamPlayer3D = st["players"]["squeal"]
 			if sq.playing:
