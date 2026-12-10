@@ -7,6 +7,11 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
 
 ## Unanswered
 
+- **2026-12-10 13:10 · The map's far border: a guarded gate, and a horde past the treeline.** walaby: "what if we enforced the furthest border of the map with some whatever I called the level 7 law enforcement holding a gate, recommending nobody go beyond it because on the other side once you clear the treeline you just get wrecked by a zombie horde".
+  - What is there: the map simply ends; the police ladder has five rungs, the top one soldiers in army trucks with android officers among them (`mods/base/police/response.json`); guards who stand a post (the police station's yard); a crowd of people with moods and breaks. No rung is called "level 7" in the data today: the top rung, or a new border force, would hold the gate.
+  - What it would add: a gate on the last road out with the heaviest force standing it and warning people off (they advise, they do not stop you); a treeline beyond; past it a horde that kills whoever goes on, which is the map's edge made into something you can test yourself against instead of an invisible wall. A horde is many cheap bodies, so it leans on the crowd and gore work already done.
+  - Claudia's first view, for the weekly plan: **next**, after the first steps of people's health. It answers a real question (what is at the edge of the map) with a toy, and the guards and the horde are both people mechanics, which is where the work is going. Smallest first step: the gate and its guards with their warning, and beyond the treeline a plain death; the horde itself second.
+
 - **2026-12-10 12:07 · Claude Construction, Megacorp's android building firm.** walaby: "lol we should have a construction company called Claude Construction, the android consturction wing of megacorp lol".
   - What is there: Megacorp as the city's big company, with its tower and its own metro line; Claude Radio, whose host is a robot voice; hoardings and billboards that carry the city's brands.
   - What it would add: a brand in data (name, colours, a logo made for it), android workers as a kind of person, and building sites where they work: hoardings, scaffolds, a site hut, vans in its colours. A joke with a use: a site is an honest thing to show where the map is still unfinished.
