@@ -1,8 +1,8 @@
-Written 2026-12-10 12:31 by `tools/manage.py` from `origin/main` (feefa98), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 12:33 by `tools/manage.py` from `origin/main` (2226f20), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 12:31
+ROUNDS: 3 at 2026-12-10 12:33
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 69.0% spent at 54.9% of the week gone; at this pace it ends at 125% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **34 reds in the Mac's lane** (more than 5: ahead, arrive, boards, churn ...) · since Iteration 567 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -70,13 +70,13 @@ ROUNDS: 3 at 2026-12-10 12:31
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 1089 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1085 minutes: its watcher may be down)**
+- **Mac** · Bea · (play fix) The kept city is hardly ever read: in one four-hour session 144 squares came from the ... · since 12:32
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 1091 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1087 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · idle since 12:31 (its last session ended)
+- **Mac**: busy · in hand: (play fix) The kept city is hardly ever read: in one ...
 
 **Next for the Mac:** [bea] (play fix) The kept city is hardly ever read: in one four-hour session 144 · [bea] (red) Finish what item 413 left: `junctionsolid`, `kerbs`, `lines`, `quarr · [bea] (red) `ways_region`: FAIL "built; trees off the ways" (the open country's  · [bea] (red) The two-copy test's game checks that fail on this Mac (found by Iter
 
@@ -105,12 +105,13 @@ ROUNDS: 3 at 2026-12-10 12:31
 
 - The sweep: `portlessons_sound` went red at Iteration 567 (72cea6b), failing twice; it last passed at 7035e58, so the cause is in 7035e58..72cea6b. 0 lines match ^PORTLESSONS SOUND: PASS, 1 wanted; PORTLESSONS SOUND: FAIL (1)
 - The sweep: `waytraffic` went red at Iteration 567 (72cea6b), failing twice; it last passed at 7035e58, so the cause is in 7035e58..72cea6b. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring; the bridge
-- Reds and their age (35; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 8 h, `arrive` 8 h, `boards` 8 h, `churn` 8 h, `clearincoming` 8 h, `contributing` 8 h, `crowd_cap` 8 h, `heavy` 8 h, `helland` 8 h, `hours_keeper` 8 h, `hours_people` 8 h, `hours_police` 8 h, `jshape` 8 h, `junctionsolid` 8 h, `kerbs` 8 h, `landsolid` 8 h, `lanes` 8 h, `lines` 8 h, `meets` 8 h, `metropolice` 8 h, `mod` 8 h, `mod_docs` 8 h, `playinfo_guest` 8 h, `quarry_station` 8 h, `rain_sound` 8 h, `sound_files` 8 h, `sound_rates` 8 h, `sounds` 8 h, `squarejoins` 8 h, `station_lanes` 8 h, `troll` 8 h, `twocopy` 8 h, `ways_region` 8 h, `portlessons_sound` 52 min, `waytraffic` 52 min
+- Reds and their age (35; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 9 h, `arrive` 9 h, `boards` 9 h, `churn` 9 h, `clearincoming` 9 h, `contributing` 9 h, `crowd_cap` 9 h, `heavy` 9 h, `helland` 9 h, `hours_keeper` 9 h, `hours_people` 9 h, `hours_police` 9 h, `jshape` 9 h, `junctionsolid` 9 h, `kerbs` 9 h, `landsolid` 9 h, `lanes` 9 h, `lines` 9 h, `meets` 9 h, `metropolice` 9 h, `mod` 9 h, `mod_docs` 9 h, `playinfo_guest` 9 h, `quarry_station` 9 h, `rain_sound` 9 h, `sound_files` 9 h, `sound_rates` 9 h, `sounds` 9 h, `squarejoins` 9 h, `station_lanes` 9 h, `troll` 9 h, `twocopy` 9 h, `ways_region` 9 h, `portlessons_sound` 54 min, `waytraffic` 54 min
 
 ## In hand
 
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move de · since 07:41 (4 h)
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (4 h)
+- Mac · item 420: (play fix) The kept city is hardly ever read: in one four-ho · since 12:32
 - **FLAG** PC's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
@@ -208,9 +209,9 @@ ROUNDS: 3 at 2026-12-10 12:31
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 12:31", "rate": 0.0624, "share": 8.45, "source": "measured from 416 readings", "spent": 4.0, "start_week": 1.0, "usd_today": 60.85, "week": 69.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:30)
+## Process (today since 00:00, measured to the newest commit, 12:32)
 
-- **Mac**: 384 min idle with an item it may take in the queue, of 751 min watched (longest 361 min, from 00:00); 430 min idle in all
+- **Mac**: 385 min idle with an item it may take in the queue, of 753 min watched (longest 361 min, from 00:00); 431 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -236,7 +237,7 @@ Sessions that ended without a landed entry (15 of 15 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $58.74 over 27 landed Iteration entries: $2.18 each, of which builders and architects $2.02 each
+- The Mac: $60.85 over 28 landed Iteration entries: $2.17 each, of which builders and architects $2.02 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
