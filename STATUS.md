@@ -1,8 +1,8 @@
-Written 2026-12-10 09:07 by `tools/manage.py` from `origin/main` (67a94d7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 09:16 by `tools/manage.py` from `origin/main` (e0203eb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 09:07
+ROUNDS: 2 at 2026-12-10 09:16
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, boards, bodies ...) · since Iteration 554 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -32,21 +32,21 @@ ROUNDS: 2 at 2026-12-10 09:07
 
 ## Who is doing what
 
-- **Mac** · Bea · (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds` (the sweep of ... · since 09:06
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (the ... · since 09:07
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 885 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 881 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 894 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 890 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 3 lines left for slot 1, 0 for slot 2; standing slots: the Mac 2, the PC 0)
 
-- **Mac**: busy · in hand: (red) Four sound checks red: `rain_sound`, `sound_files`, ...
+- **Mac**: busy · idle since 09:15 (its last session ended)
 - **Mac 2**: busy · in hand: (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` ...
 
-**Next for the Mac:** [vera] Check Iteration 569 (2026-12-10 09: 05): `weathers_bolt` green again: its · [bea] (red) Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, ` · [bea] (red) Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; · [bea] (alongside) (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` (re
+**Next for the Mac:** [vera] Check Iteration 569 (2026-12-10 09: 05): `weathers_bolt` green again: its · [bea] (red) Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; · [bea] (alongside) (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` (re
 
 **Next for the PC:** its queue is empty
 
@@ -73,17 +73,17 @@ ROUNDS: 2 at 2026-12-10 09:07
 ## Needs attention
 
 - The sweep: `weathers_bolt` went red at Iteration 554 (7035e58), failing twice; it last passed at 953e65c, so the cause is in 953e65c..7035e58. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed)
-- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 5 h, `arrive` 5 h, `boards` 5 h, `bodies` 5 h, `churn` 5 h, `clearincoming` 5 h, `contributing` 5 h, `crowd_cap` 5 h, `heavy` 5 h, `helland` 5 h, `hours_keeper` 5 h, `hours_people` 5 h, `hours_police` 5 h, `jshape` 5 h, `junctionsolid` 5 h, `kerbs` 5 h, `landsolid` 5 h, `lanes` 5 h, `lines` 5 h, `meets` 5 h, `metropolice` 5 h, `mod` 5 h, `mod_docs` 5 h, `playinfo_guest` 5 h, `quarry_station` 5 h, `rain_sound` 5 h, `slopes` 5 h, `sound_files` 5 h, `sound_rates` 5 h, `sounds` 5 h, `squarejoins` 5 h, `station_lanes` 5 h, `train_apart` 5 h, `troll` 5 h, `twocopy` 5 h, `ways_region` 5 h, `weathers_bolt` 15 min
+- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 5 h, `arrive` 5 h, `boards` 5 h, `bodies` 5 h, `churn` 5 h, `clearincoming` 5 h, `contributing` 5 h, `crowd_cap` 5 h, `heavy` 5 h, `helland` 5 h, `hours_keeper` 5 h, `hours_people` 5 h, `hours_police` 5 h, `jshape` 5 h, `junctionsolid` 5 h, `kerbs` 5 h, `landsolid` 5 h, `lanes` 5 h, `lines` 5 h, `meets` 5 h, `metropolice` 5 h, `mod` 5 h, `mod_docs` 5 h, `playinfo_guest` 5 h, `quarry_station` 5 h, `rain_sound` 5 h, `slopes` 5 h, `sound_files` 5 h, `sound_rates` 5 h, `sounds` 5 h, `squarejoins` 5 h, `station_lanes` 5 h, `train_apart` 5 h, `troll` 5 h, `twocopy` 5 h, `ways_region` 5 h, `weathers_bolt` 24 min
 
 ## In hand
 
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move de · since 07:41 (1 h)
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (1 h)
-- Mac · item 404: (red) Four sound checks red: `rain_sound`, `sound_files`, `s · since 09:06
 - Mac 2 · item 408: (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` ( · since 09:07
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 09:15 · Iteration 570 (2026-12-10 09:14): four sound checks green again: the train's 32 spoken ann · the Mac (builder)
 - 09:05 · Iteration 569 (2026-12-10 09:05): `weathers_bolt` green again: its "never aimed at the roo · the Mac (builder)
 - 08:55 · Iteration 568 (2026-12-10 08:55): the town's hours green again: `hours_people`, `hours_pol · the Mac (builder, the sweep covers it)
 - 08:50 · Iteration 567 (2026-12-10 08:48): South Ditch's stairs beside the fare gates taken out, wi · the Mac (builder) · Vera: PASS
@@ -150,7 +150,6 @@ ROUNDS: 2 at 2026-12-10 09:07
 - 10:59 · Windows 203 (2026-12-09 10:58): No block's building stands in a station's opening: the wor · the PC (builder) · Vera: PASS
 - 10:35 · Iteration 524 (2026-12-09 10:32): Small things that make the city feel alive: the siren's  · the Mac (builder) · Vera: PASS
 - 10:07 · Windows 202 (2026-12-09 10:02): South Ditch's passage under the tracks, between the two ti · the PC (builder) · Vera: PASS
-- 09:09 · Windows 201 (2026-12-09 09:08): South Ditch's lift, a glass box on the pavement down to a  · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -159,28 +158,28 @@ ROUNDS: 2 at 2026-12-10 09:07
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $31.83
+- Bea (opus, mac): $33.07
 - Vera (opus, mac): $2.68
-- In all: $34.51, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $35.75, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 67.0% used (last reading 2026-12-10 09:05); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 2.0% ($34.51); rate 0.062% a dollar, measured from 401 readings.
+- Weekly, all models: about 67.0% used (last reading 2026-12-10 09:15); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 2.0% ($35.75); rate 0.062% a dollar, measured from 402 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 09:05", "rate": 0.0621, "share": 8.45, "source": "measured from 401 readings", "spent": 2.0, "usd_today": 34.51, "week": 67.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 09:15", "rate": 0.0621, "share": 8.45, "source": "measured from 402 readings", "spent": 2.0, "usd_today": 35.75, "week": 67.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:06)
+## Process (today since 00:00, measured to the newest commit, 09:15)
 
-- **Mac**: 378 min idle with an item it may take in the queue, of 547 min watched (longest 361 min, from 00:00); 386 min idle in all
-- **Mac 2**: 10 min idle with an item it may take in the queue, of 547 min watched (longest 1 min, from 06:00); 451 min idle in all
+- **Mac**: 378 min idle with an item it may take in the queue, of 556 min watched (longest 361 min, from 00:00); 386 min idle in all
+- **Mac 2**: 11 min idle with an item it may take in the queue, of 556 min watched (longest 1 min, from 06:00); 452 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 22 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (19 of 19 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (20 of 20 builder and architect sessions on the Mac):
 
 - Mac, 06:00-06:12, builder: The sweep: `train_apart` went red
 - Mac, 06:13-06:19, builder: The sweep: `slopes` went red
@@ -192,6 +191,7 @@ Sessions that ended without a landed entry (19 of 19 builder and architect sessi
 - Mac, 07:55-07:56, builder: The PC verifier's `trench` check is red on its own verdict count
 - Mac, 08:00-08:50, builder: Metro stations: stairs at the fare gates go nowhere
 - Mac, 08:57-09:05, builder: The sweep: `weathers_bolt` went red
+- Mac, 09:06-09:15, builder: Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds`
 - Mac 2, 06:00-06:07, builder: (red) A check item was run by Bea, claimed by the watcher, and its claim left
 - Mac 2, 06:36-06:39, builder: Plan step 5: messages have a clock
 - Mac 2, 06:40-06:56, builder: The lag recorder says "on foot, 0 km/h" on a moving train
@@ -204,12 +204,11 @@ Sessions that ended without a landed entry (19 of 19 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $34.51 over 16 landed Iteration entries: $2.16 each, of which builders and architects $1.99 each
+- The Mac: $35.75 over 17 landed Iteration entries: $2.10 each, of which builders and architects $1.95 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Windows 201 (2026-12-09 09: its time limit 240 s to 330 s, since the walk waits for the car): with the car below, a walker pushes at the top door and must stay on the street;
 - Iteration 524 (2026-12-09 10: (7) **A hit body that braces, staggers and grabs before it falls**: not starte ... It is left for an item of its own.
 - Windows 207 (2026-12-09 12: So a section's step sets only the radii of the looks that section wears, and the same look in a section not yet done changes nothing there: its box is 0.
 - Iteration 541 (2026-12-09 17: Now the part counts only the ambient walkers (`base_ambient.walkers`), both while it waits for the pavement to fill and when it counts.

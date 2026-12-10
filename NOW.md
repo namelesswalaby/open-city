@@ -62,6 +62,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
+402. [vera] **Check Iteration 570 (2026-12-10 09: 14): four sound checks green again: the train's 32 spoken ...** (pushed 09:15, cfe26f5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cfe26f5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 403. [vera] **Check Iteration 569 (2026-12-10 09: 05): `weathers_bolt` green again: its "never aimed at the roofed ...** (pushed 09:05, 0beb672; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 0beb672`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
