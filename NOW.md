@@ -60,6 +60,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
+403. [vera] **Check Iteration 567 (2026-12-10 08: 48): South Ditch's stairs beside the fare gates taken out, with a ...** (pushed 08:50, 72cea6b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 72cea6b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 404. [bea] (red) **Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds`** (the sweep of 953e65c, Iteration 553: "205 files, 207 named, 35 faults"; the other three print no PASS line). One cause likely: find it before changing anything (sounds named in data with no file, files with no import, or a rate). Mend, and show each check fails with the fault put back. Mac, slot 1, after 403.
 
 405. [bea] (red) **Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`** (the sweep of 953e65c). Mend the first three (documents fallen behind the code, or a mod file); `clearincoming` fails only because it needs PowerShell, so mark it the PC's in `tools/sweep.json` (a reason beside it) rather than red on the Mac. Show each mended check fails with its fault put back. Mac, slot 1, after 404.
