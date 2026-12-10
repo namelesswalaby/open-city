@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 421: (red) (core) `mod` is the one red in the core set: a mod's sounds do not replace the base's. Red in ... · the files its item names · since 2026-12-10 16:43
 
 ## Queue for the Mac (Claudia), in order
 
@@ -56,7 +55,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-421. [bea] (red) (core) **`mod` is the one red in the core set: a mod's sounds do not replace the base's.** Red in the last 14 sweeps, 5 of its 7 verdicts passing. M3: the example runabout's own horn and the base engine sound are not the ones in its sound set. M6: a scratch mod's replacement horn does not reach the base car set. Why it matters: "easy to mod" is a promise of the game, and sound is what walaby most wants modded. Find whether the fault is in how a mod's sound set is merged or in the check; done when `python3 tools/sweep.py show --core` would read 38 of 38 for it (run the `mod` check itself), and say which of the two it was.
 
 425. [bea] (play fix) **The idle camera spins round a helicopter too fast to watch** (walaby, 2026-12-10 13:52: "I love the idle camera you set up on the helicopter, but it moves so fast I cant look at the screen without getting dizzy.  lets fix that soon."; then, that it is the idle camera and not the cinematic one; and at 2026-12-10 14:16: "on the helicopter the idle camera just spins around the helicopter which would be ok if it wasn't so fast"). So it is `core/idle_cam.gd` (item 298), the view that wanders when the controls are left alone; leave `core/cine_cam.gd` as it is. He likes the spin round the helicopter: keep it, only slower. What the code does today: with nothing moving within `idle_reach` (40 m), which is the usual case in the air, it takes the slow look round, `idle_turn` times 2 a second (0.5 radians, about 29 degrees a second: a full circle in under 13 s), the same on foot, in a car and in an aircraft. Round a helicopter the camera sits far out and the city is far behind it, so that rate sweeps the whole view past. Measure the rate first (degrees a second, idle in a hovering helicopter), then give aircraft a rate of their own, much slower (a full circle in a minute or more is Claudia's guess; his to judge), eased in when the drift starts; a number in the controls' "look" beside `idle_turn`. Check too that when it does pick a subject from the air (a car passing below) the turn to it is no faster than the spin. On foot and in a car it stays as it is unless the measure shows the same fault. Done when a check leaves a helicopter idle and the view never turns faster than the new rate, and that check fails on today's code; `alive` and `cineidle` still pass. How it feels is walaby's to judge: add a line to "to try".
 
