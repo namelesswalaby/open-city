@@ -64818,6 +64818,27 @@ walaby, 2026-12-10, handing over three bounces: "make a radio station of nameles
 
 **Backlog.** Unchanged.
 
+## Iteration 592 (2026-12-10 18:23): taking a standing car never puts its driver inside something; the check takes it from beside the car (item 433)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The core check `takecar` had failed twice in the sweep with "landed at place -1", in two different cases, and passed when run again. The saved logs and runs with the pick's view printed show two causes, one in the game and one in the check:
+
+- **The game: boxed in, the driver was put inside the box.** `put_out_driver` in `core/vehicle.gd` tried the four places beside the car (driver's door, other door, behind each) and, with all four taken, put the driver at the driver's door anyway, inside whatever stood there. The physics then shot them out of it, wherever it liked: in the sweep of da98f94 the "crates at all four places" case landed at -1 like that, and in one run here the car itself was shoved along at 0.6 m/s by it. What a player would have seen: a car parked hard against a wall or between other cars, taken, and its driver appearing inside the wall or the car beside it and popping out sideways. Mended in the pick: two more places, behind the car's tail and before its nose, and if all six are taken, onto the roof (a ray down onto it), from where they tumble off. Never inside anything.
+- **The check: the first standing car was taken from over 150 m away.** The host may board from anywhere, and `tools/takecar.gd` never moved the player for its second half, so the first standing car was taken from wherever the fifth moving car had been left. With the player 200 m off this happens every time: the street keeper (`mods/base/scripts/ambient.gd`, `WALKER_GONE` 150 m) takes the new driver off within 3 frames as too far from anyone. The check then hit a script error on the freed person and printed no verdict for that case at all, so it still said PASS: a hole. Once the driver survived but was moved off the place within those frames (the sweep of 1baacbb, alive and unhurt at -1); I did not catch that one in the act, and taking the car from far off is the only difference from the runs that passed, so it goes with this cause. A player cannot take a car from 150 m away, so the game needed no change for it. The check now stands the player 3.5 m before each car's nose first, as a player at it would be, and a driver gone before the verdict is a failure, not a skipped case.
+
+The check's case "crates at all four places" now wants place 4 (behind the car), not 0; a fifth case, crates at all six places, wants the roof; and every case asks, at the moment the driver is put out and before the physics has moved anything, whether they are inside anything. Stricter.
+
+**Verified.**
+- The deterministic verdict fails on the old pick: with the old `core/vehicle.gd` and the new check, `takecar` FAIL (2): "crates at all four places beside it: the driver was put inside crate16, landed at place 0 (wanted 4)" and "crates all round: put inside crate16, landed at place 0 (wanted 6)". It does that every run, not sometimes: the crate is always there.
+- The far-off cause made on purpose: with the player put 200 m from the car, the first case's driver was freed every time and the old check printed no line for it and passed.
+- With the mend: `takecar` PASS four times in a row (64 to 65 s each, three of them side by side), all six standing cases at the place wanted, nobody put inside anything. Load check: 389 `DUMP` lines, PASS. (One load run in between printed 388 and failed; the rerun printed 389. Nothing that spawns at the load check was changed, so I take it for the load's own spread, and it is noted here, not hidden.)
+- The check's own break (`drivers_put_out=0`) is unchanged and was not rerun.
+
+**Not verified.** The roof landing was checked only for the sedan; a tall van or a bus boxed in gets the same ray, untried. Not looked at with a window: the tumble off the roof may look odd. What moved the living driver in 1baacbb was inferred, not watched.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

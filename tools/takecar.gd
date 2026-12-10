@@ -6,8 +6,8 @@ extends Node
 ##    lands on the road wearing what they wore, is not run over by their own car or
 ##    flung, gets up and runs; the traffic script lets the car go and reports the theft.
 ## 2. Doors that are blocked. A standing car with nothing in the way, with a crate at the
-##    driver's door, with crates at both doors, and with crates at all four places a
-##    driver can land.
+##    driver's door, with crates at both doors, with crates at all four places beside it
+##    (then behind it), and boxed in all round (then onto the roof); never put inside anything.
 ## Prints one TAKECAR line per check and ends with TAKECAR: PASS or FAIL.
 
 var main: Node
@@ -64,7 +64,8 @@ func run(m: Node) -> void:
 	# --- 2. blocked doors ---
 	Rules.set_value("base:traffic", 0)
 	await _wait(1.5)
-	var cases := [["nothing in the way", []], ["a crate at the driver's door", [0]], ["crates at both doors", [0, 1]], ["crates at all four places", [0, 1, 2, 3]]]
+	var cases := [["nothing in the way", []], ["a crate at the driver's door", [0]], ["crates at both doors", [0, 1]], ["crates at all four places beside it", [0, 1, 2, 3]],
+		["crates all round", [0, 1, 2, 3, 4, 5]]]
 	for i in cases.size():
 		await _take_blocked(me, Vector3(20.0 + i * 9.0, 0.5, 48.0), str(cases[i][0]), cases[i][1])
 
@@ -139,20 +140,41 @@ func _take_blocked(me: Node3D, at: Vector3, what: String, blocked: Array) -> voi
 	# The four places a driver can land, as core/vehicle.gd tries them.
 	var seat := Vector3(0.38, 0.95, 0.12)
 	var out_by: float = car.body_size.x * 0.5 + 0.75
-	var spots: Array = [Vector3(out_by, 0, seat.z), Vector3(-out_by, 0, seat.z), Vector3(out_by, 0, seat.z - 1.6), Vector3(-out_by, 0, seat.z - 1.6)]
+	var spots: Array = [Vector3(out_by, 0, seat.z), Vector3(-out_by, 0, seat.z), Vector3(out_by, 0, seat.z - 1.6), Vector3(-out_by, 0, seat.z - 1.6),
+		Vector3(0, 0, -car.body_size.z * 0.5 - 0.75), Vector3(0, 0, car.body_size.z * 0.5 + 0.75)]
 	var crates: Array = []
 	for i in blocked:
 		var flat: Vector3 = car.global_transform * spots[i]
 		var crate: Node3D = main.spawn_entity({"id": "base:crate", "xform": Transform3D(Basis(), main.ground(Vector3(flat.x, 0.5, flat.z))), "transient": true})
 		crate.freeze = true
 		crates.append(crate)
+	# Item 433: the taker stands a little way before the car's nose, as a player at its door would be
+	# near it. (Until then the first of these was taken from wherever the last moving car was left,
+	# often over 150 m off, and the street keeper took the new person off at once as too far from anyone.)
+	me.global_position = main.ground(car.global_transform * Vector3(0, 0, car.body_size.z * 0.5 + 3.5)) + Vector3.UP * 0.2
 	await _wait(0.5)
 	var events := _put_out.size()
 	me.pending_vehicle = car
 	car.request_enter()
+	# The moment they are put out, before the physics has moved anything: are they inside something?
+	# (Item 433: boxed in, they were put inside the crate at the driver's door and shot out of it.)
+	var person = _put_out[-1].get("driver") if _put_out.size() == events + 1 else null
+	var inside := "nothing"
+	if is_instance_valid(person):
+		var q := PhysicsShapeQueryParameters3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.3
+		cap.height = 1.6
+		q.shape = cap
+		q.transform = Transform3D(Basis(), person.global_position)
+		q.exclude = [person.get_rid(), car.get_rid()] + main.players.get_children().map(func(p): return p.get_rid())
+		var hits: Array = me.get_world_3d().direct_space_state.intersect_shape(q, 4)
+		if not hits.is_empty():
+			inside = ", ".join(hits.map(func(h): return str(h.collider.name)))
 	for i in 3:
 		await get_tree().physics_frame
-	var person: Node3D = _put_out[-1].get("driver") if _put_out.size() == events + 1 else null
+	if person != null and not is_instance_valid(person):
+		person = null
 	var where := -1
 	var top_speed := 0.0
 	if person:
@@ -160,18 +182,18 @@ func _take_blocked(me: Node3D, at: Vector3, what: String, blocked: Array) -> voi
 		for i in spots.size():
 			if (Vector3(local.x, 0, local.z) - spots[i]).length() < 0.5:
 				where = i
+		if local.y > 1.6:                 # (standing on the road their middle is about 1.03 over the car's)
+			where = spots.size()          # on the roof
 		for i in 120:
 			await get_tree().physics_frame
 			if is_instance_valid(person):
 				top_speed = maxf(top_speed, person.linear_velocity.length())
 	var expect := 0
-	while blocked.has(expect) and expect < 3:
-		expect += 1
-	if blocked.size() == 4:
-		expect = 0                # nowhere is clear: the driver's door after all
+	while blocked.has(expect):
+		expect += 1               # (all six taken: 6, the roof)
 	var alive: bool = person != null and is_instance_valid(person) and not person.dead and person.health >= 99.0
-	_say(person != null and where == expect and alive and top_speed < 7.0,
-		"a standing car with %s: the driver landed at place %d of 0 to 3 (wanted %d), never faster than %.1f m/s, unhurt (%s)" % [what, where, expect, top_speed, alive])
+	_say(person != null and where == expect and alive and top_speed < 7.0 and inside == "nothing",
+		"a standing car with %s: the driver was put inside %s, landed at place %d of 0 to 5, 6 the roof (wanted %d), never faster than %.1f m/s, unhurt (%s)" % [what, inside, where, expect, top_speed, alive])
 	me._use()
 	await _wait(0.4)
 	for crate in crates:

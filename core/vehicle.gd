@@ -1199,25 +1199,34 @@ func put_out_driver(by: int = 0) -> Node:
 	var seat := _v3(_driver_def.get("seat"), Vector3(0.38, 0.95, 0.3))
 	var side := 1.0 if seat.x >= 0.0 else -1.0
 	var out_by: float = body_size.x * 0.5 + 0.75
-	var spots: Array = [Vector3(side * out_by, 0, seat.z), Vector3(-side * out_by, 0, seat.z), Vector3(side * out_by, 0, seat.z - 1.6), Vector3(-side * out_by, 0, seat.z - 1.6)]
+	# Then behind the car and before it. (Item 433: with all of these taken the driver used to be put at
+	# the driver's door all the same, inside whatever stood there, and the physics shot them out of it.)
+	var spots: Array = [Vector3(side * out_by, 0, seat.z), Vector3(-side * out_by, 0, seat.z), Vector3(side * out_by, 0, seat.z - 1.6), Vector3(-side * out_by, 0, seat.z - 1.6),
+		Vector3(0, 0, -body_size.z * 0.5 - 0.75), Vector3(0, 0, body_size.z * 0.5 + 0.75)]
+	var query := PhysicsShapeQueryParameters3D.new()
 	var ball := SphereShape3D.new()
 	ball.radius = 0.4
-	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = ball
-	query.exclude = [get_rid()]
-	var chosen: Vector3 = spots[0]
+	query.exclude = [get_rid()] + main.players.get_children().map(func(p): return p.get_rid())     # (whoever is getting in is about to be inside)
 	var at := Vector3.ZERO
+	var chosen = null
 	for spot: Vector3 in spots:
 		var flat: Vector3 = global_transform * spot
 		at = main.ground(Vector3(flat.x, 0.95, flat.z))
 		query.transform = Transform3D(Basis(), at + Vector3.UP * 0.25)
-		query.exclude = [get_rid()] + main.players.get_children().map(func(p): return p.get_rid())     # (whoever is getting in is about to be inside)
 		if get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
 			chosen = spot
 			break
-	var flat_chosen: Vector3 = global_transform * chosen
-	at = main.ground(Vector3(flat_chosen.x, 0.95, flat_chosen.z))
+	if chosen == null:          # boxed in all round: out through the roof, onto it, and down from there
+		chosen = Vector3(side * 0.01, 0, seat.z)
+		var over: Vector3 = global_transform * Vector3(0, 0, seat.z)
+		var ray := PhysicsRayQueryParameters3D.create(over + Vector3.UP * 6.0, over)
+		ray.exclude = main.players.get_children().map(func(p): return p.get_rid())     # (not the car: its roof is what is wanted)
+		var roof: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
+		at = (roof["position"] if not roof.is_empty() else over + Vector3.UP * 2.0) + Vector3.UP * 0.95
 	var away: Vector3 = (global_basis.x * signf(chosen.x)) * Vector3(1, 0, 1)
+	if absf(chosen.x) < 0.5:
+		away = global_basis.z * signf(chosen.z) * Vector3(1, 0, 1) if absf(chosen.z) > 0.5 else global_basis.x * side
 	away = away.normalized() if away.length() > 0.01 else Vector3.RIGHT
 	var data := {"id": looks, "xform": Transform3D(Basis(Vector3.UP, atan2(away.x, away.z)), at), "pick": _pick, "transient": true}
 	if not _driver_def.get("colors", {}).is_empty():
