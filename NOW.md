@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 403: (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 2026-12-10 07:59: "you seem ... · the files its item names · since 2026-12-10 07:59
+- Mac 2 · item 406: (serves M1.2) 370: the lag recorder says "on foot" on a moving train (his lag reports are how speed ... · the files its item names · since 2026-12-10 08:19
 
 ## Queue for the Mac (Claudia), in order
 
