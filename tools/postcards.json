@@ -1,0 +1,21 @@
+{
+  "about": "Postcards (item 391, Ada's idea 2): the same camera spots photographed each night by tools/postcards.py, yesterday's beside today's on one page (.test/postcards/index.html in the main folder), so walaby sees in a minute what changed. A spot is a view as tools/shots.gd reads them: 'from' and 'at' are [x, height, z], heights above the ground there unless 'abs_from' / 'abs_at'; 'hour' the time of day (13 if left out); 'settle' seconds to wait before the picture; 'rules' rules set for it. 'map' is the map they are on; 'reach' how long a spot may wait for the squares round its camera to be built: a spot never built says NOT REACHED on the page, never an old picture. Taken with traffic, people and police off, so the pictures differ by what was built, not who walked past. Change a spot and its row starts again: the night before has no picture under the new name.",
+  "map": "base:region",
+  "reach": 25,
+  "resolution": "1280x720",
+  "rules": ["--rule=base:traffic=0", "--rule=base:pedestrians=0", "--rule=base:police=0"],
+  "spots": [
+    {"name": "01_circle_above", "from": [-160, 60, -360], "at": [-250, 0, -450], "settle": 5.0},
+    {"name": "02_circle_driver", "from": [-128, 1.4, -452], "at": [-200, 1, -452], "settle": 5.0},
+    {"name": "03_six_arm_driver", "from": [-112, 1.4, -592], "at": [-150, 1, -550], "settle": 5.0},
+    {"name": "04_slip_road_above", "from": [100, 40, 140], "at": [49, 0, 182], "settle": 5.0},
+    {"name": "05_south_bridge_bank", "from": [-196, 1.8, 140], "at": [-250, 8.0, 200], "abs_at": true, "settle": 5.0},
+    {"name": "06_college_hill_station", "from": [1130, 3.8, 121], "at": [1230, 5.0, 104], "abs_from": true, "abs_at": true, "settle": 5.0},
+    {"name": "07_ferry_yards", "from": [-780, 4.8, -244], "at": [-850, 2.6, -268], "abs_from": true, "abs_at": true, "settle": 6.0},
+    {"name": "08_mill_bank", "from": [-6566, 1.8, -6706], "at": [-6570, 3.5, -6798], "abs_at": true, "settle": 6.0},
+    {"name": "09_country_crossing", "from": [-6400, 40, -100], "at": [-6450, 0, -50], "settle": 6.0},
+    {"name": "10_avenue_end_pavement", "from": [242.2, 1.7, 26.7], "at": [262, 0.5, 46], "settle": 6.0},
+    {"name": "11_six_arm_dusk", "from": [-115, 32, -515], "at": [-150, 0, -550], "hour": 18.5, "settle": 5.0},
+    {"name": "12_circle_night", "from": [-160, 60, -360], "at": [-250, 0, -450], "hour": 22.0, "settle": 5.0}
+  ]
+}

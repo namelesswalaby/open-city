@@ -499,6 +499,24 @@ def once():
     return sweep(h, s)
 
 
+def postcards():
+    """Item 391: once a night (from 03:00), the postcards in the build's checkout; the page is in the main
+    folder's .test/postcards/. tools/postcards.py skips itself while a copy with a window is open, and tries
+    again the next minute; one already taken today is not taken again."""
+    if not (3 <= time.localtime().tm_hour < 7) or not os.path.isfile(os.path.join(WT, "tools", "postcards.py")):
+        return
+    if os.path.isfile(os.path.join(ROOT, ".test", "postcards", time.strftime("%Y-%m-%d"), "manifest.json")):
+        return
+    try:
+        r = subprocess.run(["python3", os.path.join(WT, "tools", "postcards.py"), "--if-due", "--port=24791"],
+                           cwd=WT, capture_output=True, text=True, timeout=1500)
+        last = (r.stdout.strip().splitlines() or ["(nothing said)"])[-1]
+        if not last.startswith("POSTCARDS: SKIPPED"):
+            log("SWEEP: postcards: %s" % last)
+    except Exception as e:
+        log("SWEEP: postcards failed: %s" % str(e)[:200])
+
+
 def loop():
     run_copy = os.path.abspath(__file__)
     lock = os.path.join(ROOT, ".test", "sweep.lock")
@@ -521,6 +539,7 @@ def loop():
                 once()
             except Exception as e:
                 log("SWEEP: the sweep failed: %s" % str(e)[:200])
+            postcards()
             time.sleep(60)
             git("fetch", "-q", "origin")
             new = git("show", "origin/main:tools/sweep.py").stdout

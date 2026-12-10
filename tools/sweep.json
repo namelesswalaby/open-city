@@ -180,6 +180,7 @@
     {"name": "files", "cmd": ["python3", "tools/files.py", "--godot={godot}", "--jobs=3"], "pass": "^FILES: PASS", "secs": 480, "break": ["--fault=options", "--fault=index", "--fault=squares"]},
     {"name": "districts", "cmd": ["python3", "tools/districts.py", "--godot={godot}", "--port={port}"], "pass": "^DISTRICTLOOK: PASS", "secs": 300, "weight": 2, "break": ["--fault"]},
     {"name": "dress", "cmd": ["python3", "tools/dress.py", "--godot={godot}", "--port={port}"], "pass": "^DRESS: PASS", "secs": 300, "weight": 2, "break": ["--fault"]},
+    {"name": "postcards_page", "cmd": ["python3", "tools/postcards.py", "--self-test"], "pass": "^POSTCARDS: PASS", "secs": 30, "break": ["--break"]},
     {"name": "weapon_table", "cmd": ["python3", "tools/weapon_table.py"], "pass": "^WEAPON_TABLE: PASS", "secs": 60, "break": ["--fault=clone", "--fault=quiet", "--fault=dud"]},
     {"name": "modweapon", "args": ["--host", "--modweapon"], "guest": ["--modweapon"], "pass": "^MODWEAPON: PASS", "fail": "MODWEAPON FAIL|ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--skip-mod=example_weapon"]},
     {"name": "modpeople", "args": ["--host", "--modpeople"], "guest": ["--modpeople"], "pass": "^MODPEOPLE: PASS", "fail": "MODPEOPLE FAIL|ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--skip-mod=example_people"]},

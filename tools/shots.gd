@@ -395,11 +395,14 @@ const DISTRICTS := [
 
 var main: Node
 var cam: Camera3D
+var reach_secs := 0.0      # --reach=N (item 391)
 
 
 func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 	main = m
 	for arg in OS.get_cmdline_user_args():      # --views=<file>: a JSON list of views like VIEWS, in place of them (any map, any place)
+		if arg.begins_with("--reach="):      # (item 391) wait up to N s for the camera's squares to be built; never built, the view says SHOT UNREACHED and saves nothing
+			reach_secs = float(arg.get_slice("=", 1))
 		if arg.begins_with("--views=") and views == VIEWS:
 			var read = JSON.parse_string(FileAccess.get_file_as_string(arg.get_slice("=", 1)))
 			if read is Array:
@@ -446,6 +449,15 @@ func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 			cam.current = true
 		main.city.refresh()
 		await _wait(float(view.get("settle", 2.5)))      # let blocks load and traffic turn up
+		if reach_secs > 0.0 and not view.get("player", false):      # (item 391, postcards) no picture of a place that is not there
+			var waited := 0.0
+			var spot: Vector3 = cam.global_position
+			while not main.city.ground_ready(spot) and waited < reach_secs:
+				await _wait(0.5)
+				waited += 0.5
+			if not main.city.ground_ready(spot):
+				print("SHOT UNREACHED %s: the squares round the camera at (%d, %d) were not built after %.0f s (off the map, or not streamed in)" % [view["name"], spot.x, spot.z, float(view.get("settle", 2.5)) + waited])
+				continue
 		await RenderingServer.frame_post_draw
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(dir.path_join(view["name"] + ".png"))

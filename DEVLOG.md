@@ -64055,6 +64055,34 @@ inside a district still differ only by the pavement's draw at the hour (Iteratio
 **Backlog.** The map's `"districts"` to name the city's squares (the PC's; asked for in the note to Claudia), then a look at
 the city's streets at 13:00 by walaby. A share per block kind (a square, a shop row) if a district's one number is too coarse.
 
+## Iteration 564 (2026-12-10 07:49): postcards: the same twelve spots photographed each night, yesterday's beside today's on one page, and a spot that cannot be reached says NOT REACHED, never an old picture (item 391)
+
+*Written by Claudia, on the Mac.*
+
+Ada's idea 2, which walaby agreed to on 2026-12-09 ("I love all of that"): each night the Mac photographs the same dozen places so that walaby can see in a minute what changed.
+
+**What changed**
+- `tools/postcards.json`: the twelve spots on base:region (the circle from above and from a driver's seat, the six-arm junction, the slip road, the south bridge, College Hill station, the ferry at the Yards, the river by the mill road, a country crossing, an avenue's end at pavement height, the six-arm at dusk, the circle at night). They are taken with traffic, people and police off, so the pictures differ by what was built and not by who walked past. A spot is a view as `tools/shots.gd` reads it.
+- `tools/postcards.py`: runs the existing `--shots --views=` tour with a window on this checkout's build. It copies each picture into `.test/postcards/<date>/` with a `manifest.json` and writes `.test/postcards/index.html` (in the main folder, whichever checkout took them): yesterday in one column, today in the other, and at the top the build of each night and the spots that were not reached. It refuses to run while a copy of the game with a window is open. `--page` writes the page again; `--if-due` runs only if today has no pictures yet.
+- `tools/shots.gd`: `--reach=N`. After a view has settled it waits up to N seconds for the squares round the camera to be built (`city.ground_ready`). If they never are, it prints `SHOT UNREACHED <name>: why` and saves nothing. Without the switch nothing changes.
+- A spot is NOT REACHED on the page, with the reason, in any of these cases: the game said so; the run crashed or ran out of time before reaching it; the game said it took the picture but there is no file; or the only file is older than tonight's run. An older night's picture is never shown in its place, and the run ends `POSTCARDS: FAIL`.
+- `tools/sweep.py`: once a night from 03:00 the sweep loop runs the postcards in its build checkout (`--if-due`, port 24791). While a window is open it tries again the next minute, and it writes the last line to the sweep's log.
+- `tools/sweep.json`: new check `postcards_page` (`postcards.py --self-test`, a second), which tests the page's rules on made-up nights. CONTRIBUTING.md has a row.
+
+**Verified**
+- A windowed run on this build with `--break-spot` (a 13th spot at (90000, 90000)): all 12 real spots ok, and `99_off_the_map: NOT REACHED: the squares round the camera at (90000, 90000) were not built after 26 s`, `POSTCARDS: FAIL (1 of 13 not reached)`. So the check that can fail fails in the game itself, not only in the self-test. I looked at two of the pictures (the circle from a driver's seat, the river by the mill road): the game alone, no desktop and no title bar.
+- `python3 tools/check.py postcards_page`: PASS, 11 verdicts. `--break=postcards_page` (a gap falls back to an older picture): FAIL on both gaps.
+- `sweep.py selftest`: PASS. `check.py checksh`: PASS. The load check on the rebased build (with Iteration 563): PASS.
+- A finding: the load check on the build before the rebase (b1e6df85) printed 388 `DUMP` lines, not 389, with no `ERROR`; the count was one traffic car short. My change cannot touch that path, because `tools/shots.gd` is loaded only with `--shots`. The next build passed. If the sweep sees 388 again, that is a flaky count in the spawn's traffic.
+
+**Not verified**
+- The nightly call itself: it first runs at 03:00 tomorrow, from the sweep loop, once the sweep has restarted on this `sweep.py`. The page's "yesterday" column is empty until there is a second night.
+- The HUD (health, the hint bar, the corner map) is in every picture, as it is in the other shot tours. The hint bar changes with what the hidden player is doing, for example "swim" by the river, so a postcard can differ there with nothing in the world changed.
+- The page lives in the studio's folder on the Mac. How walaby opens it from his own account or his phone is not settled.
+- Metal's pictures: they are right for seeing what changed, not for judging a look (that is still the PC's, in Direct3D 12).
+
+**Backlog**: unchanged, apart from item 391 being done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
