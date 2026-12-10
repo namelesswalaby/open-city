@@ -1,8 +1,8 @@
-Written 2026-12-10 07:35 by `tools/manage.py` from `origin/main` (6b5783d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 07:42 by `tools/manage.py` from `origin/main` (6648ecb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 07:35
+ROUNDS: 2 at 2026-12-10 07:42
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -33,28 +33,28 @@ ROUNDS: 2 at 2026-12-10 07:35
 ## Who is doing what
 
 - **Mac** · Bea · (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the same everywhere (milestone ... · since 07:34
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-12-09: "I love all of that"): each ... · since 07:42
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 793 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 789 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 800 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 796 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: (play fix) (serves M1.7) Walkers and cars in the wrong ...
-- **Mac 2**: **idle 13 min** · idle since 07:21 (its last session ended)
-- **Mac 3**: **idle 948 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2724 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2730 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2820 min** · idle since 08:34 (its last session ended)
-- **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
-- **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
+- **Mac 2**: busy · in hand: (serves M1.3) Postcards (Ada's idea 2, agreed by walaby ...
+- **Mac 3**: **idle 955 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2731 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2737 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2827 min** · idle since 08:34 (its last session ended)
+- **PC**: busy · in hand: hold: development moved off the PC (walaby, 2026-12-10 ...
+- **PC 2**: busy · in hand: hold: development moved off the PC (walaby, 2026-12-10 ...
 
-**Next for the Mac:** [bea] (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the sam
+**Next for the Mac:** [bea] (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the sam · [bea] (red) The PC verifier's `trench` check is red on its own verdict count (Ve · [bea] (alongside) (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-1 · [bea] (alongside) (serves M1.5) Plan step 6: reds first (`docs/org/plan.md`, sec
 
-**Next for the PC:** [bea] (red) The PC verifier's `trench` check is red on its own verdict count (Ve · [bea] (alongside) (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-1
+**Next for the PC:** its queue is empty
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -73,7 +73,7 @@ ROUNDS: 2 at 2026-12-10 07:35
 - **OVERDUE** waits on Claudia since 2026-12-09 15:28 (16 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - **OVERDUE** waits on Claudia since 2026-12-09 16:32 (15 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
 - **OVERDUE** waits on Claudia since 2026-12-09 17:22 (14 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -83,11 +83,10 @@ ROUNDS: 2 at 2026-12-10 07:35
 
 ## In hand
 
-- PC · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (12 h)
-- PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (12 h)
+- PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move de · since 07:41
+- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41
 - Mac · item 399: (play fix) (serves M1.7) Walkers and cars in the wrong propo · since 07:34
-- **FLAG** PC's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
-- **FLAG** PC 2's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
+- Mac 2 · item 391: (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026 · since 07:42
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -175,14 +174,14 @@ ROUNDS: 2 at 2026-12-10 07:35
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 07:33", "rate": 0.0618, "share": 8.45, "source": "measured from 390 readings", "spent": 1.0, "usd_today": 14.29, "week": 66.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:34)
+## Process (today since 00:00, measured to the newest commit, 07:41)
 
-- **Mac**: 371 min idle with an item it may take in the queue, of 455 min watched (longest 361 min, from 00:00)
-- **Mac 2**: 4 min idle with an item it may take in the queue, of 455 min watched (longest 1 min, from 06:00)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 455 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 455 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 455 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 455 min watched
+- **Mac**: 371 min idle with an item it may take in the queue, of 462 min watched (longest 361 min, from 00:00)
+- **Mac 2**: 4 min idle with an item it may take in the queue, of 462 min watched (longest 1 min, from 06:00)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 462 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 462 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 462 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 462 min watched
 
 Items unclaimed over 10 minutes after they were queued: 15 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
