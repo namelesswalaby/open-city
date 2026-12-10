@@ -1,8 +1,8 @@
-Written 2026-12-10 11:59 by `tools/manage.py` from `origin/main` (28f4e19), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 12:01 by `tools/manage.py` from `origin/main` (8b0c998), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 11:59
+ROUNDS: 3 at 2026-12-10 12:01
 - **3 waits on Claudia over 2 h** (the oldest: Claude (PC) · Bea · item 368, still owed [ask 2]: started again at ...) · since 2026-12-09 15:28 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 68.0% spent at 54.5% of the week gone; at this pace it ends at 124% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **34 reds in the Mac's lane** (more than 5: ahead, arrive, boards, churn ...) · since Iteration 567 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -71,14 +71,14 @@ ROUNDS: 3 at 2026-12-10 11:59
 ## Who is doing what
 
 - **Mac** · Bea · (red) Building and cost: `bodies` (252 blocks never built) and `ahead` (18 of 114 fail on cost). ... · since 11:47
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 1057 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1053 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 1059 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1055 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (red) Building and cost: `bodies` (252 blocks never built) ...
 
-**Next for the Mac:** [bea] (red) Finish what item 413 left: `junctionsolid`, `kerbs`, `lines`, `quarr · [bea] (red) Building and cost: `bodies` (252 blocks never built) and `ahead` (18 · [bea] (red) `ways_region`: FAIL "built; trees off the ways" (the open country's  · [bea] (red) The two-copy test's game checks that fail on this Mac (found by Iter
+**Next for the Mac:** [bea] (play fix) The kept city is hardly ever read: in one four-hour session 144 · [bea] (red) Finish what item 413 left: `junctionsolid`, `kerbs`, `lines`, `quarr · [bea] (red) Building and cost: `bodies` (252 blocks never built) and `ahead` (18 · [bea] (red) `ways_region`: FAIL "built; trees off the ways" (the open country's 
 
 **Next for the PC:** its queue is empty
 
@@ -96,16 +96,16 @@ ROUNDS: 3 at 2026-12-10 11:59
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-09 15:28 (20 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
+- **OVERDUE** waits on Claudia since 2026-12-09 15:28 (21 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - **OVERDUE** waits on Claudia since 2026-12-09 16:32 (19 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
-- **OVERDUE** waits on Claudia since 2026-12-09 17:22 (18 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-09 17:22 (19 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
 
 - The sweep: `portlessons_sound` went red at Iteration 567 (72cea6b), failing twice; it last passed at 7035e58, so the cause is in 7035e58..72cea6b. 0 lines match ^PORTLESSONS SOUND: PASS, 1 wanted; PORTLESSONS SOUND: FAIL (1)
 - The sweep: `waytraffic` went red at Iteration 567 (72cea6b), failing twice; it last passed at 7035e58, so the cause is in 7035e58..72cea6b. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring; the bridge
-- Reds and their age (35; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 8 h, `arrive` 8 h, `boards` 8 h, `churn` 8 h, `clearincoming` 8 h, `contributing` 8 h, `crowd_cap` 8 h, `heavy` 8 h, `helland` 8 h, `hours_keeper` 8 h, `hours_people` 8 h, `hours_police` 8 h, `jshape` 8 h, `junctionsolid` 8 h, `kerbs` 8 h, `landsolid` 8 h, `lanes` 8 h, `lines` 8 h, `meets` 8 h, `metropolice` 8 h, `mod` 8 h, `mod_docs` 8 h, `playinfo_guest` 8 h, `quarry_station` 8 h, `rain_sound` 8 h, `sound_files` 8 h, `sound_rates` 8 h, `sounds` 8 h, `squarejoins` 8 h, `station_lanes` 8 h, `troll` 8 h, `twocopy` 8 h, `ways_region` 8 h, `portlessons_sound` 20 min, `waytraffic` 20 min
+- Reds and their age (35; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `ahead` 8 h, `arrive` 8 h, `boards` 8 h, `churn` 8 h, `clearincoming` 8 h, `contributing` 8 h, `crowd_cap` 8 h, `heavy` 8 h, `helland` 8 h, `hours_keeper` 8 h, `hours_people` 8 h, `hours_police` 8 h, `jshape` 8 h, `junctionsolid` 8 h, `kerbs` 8 h, `landsolid` 8 h, `lanes` 8 h, `lines` 8 h, `meets` 8 h, `metropolice` 8 h, `mod` 8 h, `mod_docs` 8 h, `playinfo_guest` 8 h, `quarry_station` 8 h, `rain_sound` 8 h, `sound_files` 8 h, `sound_rates` 8 h, `sounds` 8 h, `squarejoins` 8 h, `station_lanes` 8 h, `troll` 8 h, `twocopy` 8 h, `ways_region` 8 h, `portlessons_sound` 22 min, `waytraffic` 22 min
 
 ## In hand
 
@@ -210,11 +210,11 @@ ROUNDS: 3 at 2026-12-10 11:59
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 11:46", "rate": 0.0624, "share": 8.45, "source": "measured from 415 readings", "spent": 3.0, "start_week": 1.0, "usd_today": 58.74, "week": 68.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:49)
+## Process (today since 00:00, measured to the newest commit, 11:59)
 
-- **Mac**: 384 min idle with an item it may take in the queue, of 710 min watched (longest 361 min, from 00:00); 430 min idle in all
+- **Mac**: 384 min idle with an item it may take in the queue, of 720 min watched (longest 361 min, from 00:00); 430 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 27 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 31 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
