@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac · item 388: (play fix) Walkers cannot get up the kerb and twitch at its foot (walaby, 2026-12-09, a picture of 0 ... · the files its item names · since 2026-12-09 19:14
 
 ## Queue for the Mac (Claudia), in order
+387. [vera] **Check Iteration 546 (2026-12-09 19: 12): The police yard's guard was stood with half his body in the ...** (pushed 19:13, 9750285; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9750285`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 388. [bea] (play fix) **Walkers cannot get up the kerb and twitch at its foot** (walaby, 2026-12-09, a picture of 0.539 at x 261 z -635 by a house plot, near a crossing: "these npcs cant get over the curb and are twtiching out"). Iteration 512 mended the wait at a kerb, not the step up. First write the check, and show it fails on the code as it is: a walker sent across a road at a crossing reaches the far pavement within a set time, its height rising onto the kerb, with no back-and-forth. Then mend the step in `core/npc.gd`. Read `docs/lessons/` first and name the row, or "none found".
 
 
