@@ -1,10 +1,9 @@
-Written 2026-12-10 17:30 by `tools/manage.py` from `origin/main` (e56558f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 17:35 by `tools/manage.py` from `origin/main` (70f1ade), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-10 17:30
+ROUNDS: 3 at 2026-12-10 17:35
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **2 checks went red at the sweep** (country, playinfo_guest) · since Iteration 586 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 77.0% spent at 58.8% of the week gone; at this pace it ends at 130% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **20 reds in the Mac's lane** (more than 5: arrive, churn, contributing, country ...) · since Iteration 586 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -66,8 +65,8 @@ ROUNDS: 4 at 2026-12-10 17:30
 ## Who is doing what
 
 - **Mac** · Bea · (play fix) From a helicopter over the city centre, cars drive into each other without colliding, ... · since 17:02
-- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 65 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1384 minutes: its watcher may be down)**
+- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 70 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1389 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -81,7 +80,7 @@ ROUNDS: 4 at 2026-12-10 17:30
 
 **NOW.md's size:** 77 KB at the last look (2026-12-10 16:24); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Iteration 586 (1baacbb), 398 of 418 passing, 172 min; **went red: `country`, `playinfo_guest`**; also red: `arrive`, `churn`, `contributing`, `crowd_cap`, `helland`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `quarry_station`, `rain_sound`, `sound_rates`, `squarejoins`, `station_lanes`, `twocopy`, `ways_region`; flaky (failed once, passed again): `bus`, `homelife`, `kerbstep_plot`, `lagrec_aboard`, `load_solo`, `slopes`, `takecar`, `traffic`, `walkabout_rain`.
+**The sweep:** at Iteration 586 (1baacbb), 398 of 418 passing, 172 min; **went red: `country`, `playinfo_guest`**; also red: `arrive`, `churn`, `contributing`, `crowd_cap`, `helland`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `quarry_station`, `rain_sound`, `sound_rates`, `squarejoins`, `station_lanes`, `twocopy`, `ways_region`; flaky (failed once, passed again): `bus`, `homelife`, `kerbstep_plot`, `lagrec_aboard`, `load_solo`, `slopes`, `takecar`, `traffic`, `walkabout_rain`; now sweeping 6586c51.
 
 **Where it runs:** the Mac mini; the mini has 11 GB free (the sweep stops below 8).
 
@@ -99,7 +98,7 @@ ROUNDS: 4 at 2026-12-10 17:30
 
 - The sweep: `country` went red at Iteration 586 (1baacbb), failing twice; it last passed at 4ecc29d, so the cause is in 4ecc29d..1baacbb. 0 lines match ^COUNTRY: PASS, 1 wanted; COUNTRY: FAIL: gone again
 - The sweep: `playinfo_guest` went red at Iteration 586 (1baacbb), failing twice; it last passed at 4ecc29d, so the cause is in 4ecc29d..1baacbb. the guest printed no line matching ^PLAYINFO: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
-- Reds and their age (20; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 13 h, `churn` 13 h, `contributing` 13 h, `crowd_cap` 13 h, `helland` 13 h, `jshape` 13 h, `junctionsolid` 13 h, `kerbs` 13 h, `landsolid` 13 h, `lanes` 13 h, `lines` 13 h, `quarry_station` 13 h, `rain_sound` 13 h, `sound_rates` 13 h, `squarejoins` 13 h, `station_lanes` 13 h, `twocopy` 13 h, `ways_region` 13 h, `country` 2 min, `playinfo_guest` 2 min
+- Reds and their age (20; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 14 h, `churn` 14 h, `contributing` 14 h, `crowd_cap` 14 h, `helland` 14 h, `jshape` 14 h, `junctionsolid` 14 h, `kerbs` 14 h, `landsolid` 14 h, `lanes` 14 h, `lines` 14 h, `quarry_station` 14 h, `rain_sound` 14 h, `sound_rates` 14 h, `squarejoins` 14 h, `station_lanes` 14 h, `twocopy` 14 h, `ways_region` 14 h, `country` 7 min, `playinfo_guest` 7 min
 
 ## In hand
 
@@ -180,13 +179,13 @@ ROUNDS: 4 at 2026-12-10 17:30
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 17:01", "rate": 0.063, "share": 8.45, "source": "measured from 421 readings", "spent": 12.0, "start_week": 1.0, "usd_today": 65.2, "week": 77.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:29)
+## Process (today since 00:00, measured to the newest commit, 17:34)
 
-- **Mac**: 389 min idle with an item it may take in the queue, of 1050 min watched (longest 361 min, from 00:00); 435 min idle in all
+- **Mac**: 389 min idle with an item it may take in the queue, of 1055 min watched (longest 361 min, from 00:00); 435 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 46 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 264 min unclaimed, **265 min of them next for a free slot**
+- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 269 min unclaimed, **270 min of them next for a free slot**
 
 Sessions that ended without a landed entry (20 of 20 builder and architect sessions on the Mac):
 
