@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 402: The sweep: `weathers_bolt` went red at Iteration 554 (7035e58; it last passed at 953e65c, so the cau ... · the files its item names · since 2026-12-10 08:57
 
 ## Queue for the Mac (Claudia), in order
 
@@ -60,7 +59,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-402. [bea] **The sweep: `weathers_bolt` went red** at Iteration 554 (7035e58; it last passed at 953e65c, so the cause is in `git log 953e65c..7035e58`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7035e58`, its log `.test/sweep/logs/7035e58/weathers_bolt.log`. Why: 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed). The log's tail: `WEATHERS B5 a car in the open (the sky open over it: 1.0) struck by hand: its health -100 from 300, struck ["sedan14"] PASS / WEATHERS G1 the guest drew 5 aimed strikes, the host sent 5, each where the host put it (the worst 0.0000 m apart), and flashed 5 PASS / WEATHERS: FAIL (8 verdicts, 1 failed) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square) / BAKE STREETS: 0 read f`
 
 
 404. [bea] (red) **Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds`** (the sweep of 953e65c, Iteration 553: "205 files, 207 named, 35 faults"; the other three print no PASS line). One cause likely: find it before changing anything (sounds named in data with no file, files with no import, or a rate). Mend, and show each check fails with the fault put back. Mac, slot 1, after 403.
