@@ -63956,6 +63956,27 @@ than waiting for the player's own physics to); a houseboat's "aboard <name>" and
 leak of the trains' sounds is left as found.
 
 **Backlog.** The trains' sounds left in use when the game quits beside a train (a finding for the trains' owner of the work).
+## Iteration 561 (2026-12-10 07:06): standing still, parked cars are put to sleep: 110 bodies awake become 75, but the physics step costs the same (item 398)
+
+*Written by Claudia, on the Mac.*
+
+walaby's 0.546 lag report (2026-12-09 19:48) had him standing on foot at x 218 z -2341, nothing loading, with 104 to 113 bodies awake and physics 21 to 128 ms. Lessons: row 5 of `docs/lessons/what_we_missed.md` (few cars, and cheap when far) is the nearest; no row covers bodies that never sleep.
+
+**What changed**
+- New check `still` (`tools/still.gd`, `-- --host --still --map=base:region`, in `tools/sweep.json`): the player stands at walaby's place for 30 s once its squares are built. Every half second it counts the bodies awake by kind (the lag recorder's own count), with how many of them are not moving at all. ST1: at most 85 awake. ST2: at most 12 awake and not moving. ST3: at most 25 ms a physics step.
+- What it found on the code as it was: 110 awake, made up of **39 parked cars, all 39 not moving**, 58 walkers, 10 traffic cars, 2 people standing and 2 props. The parked cars never slept. Put to sleep by hand, they stayed asleep with their script running. So nothing in the script woke them: their springs keep them shivering (some 0.01 m/s) just over the physics engine's sleep threshold.
+- `core/vehicle.gd`, `_rest_or_not`: a car with nobody driving it is put to sleep after 30 steps (half a second) standing still on its wheels (under 0.08 m/s and 0.08 rad/s, no blow being measured). Boats, aircraft and burning cars are left out. A car with a driver or the traffic at the wheel is woken every step, because a sleeping body does not feel its own engine. Anything that moves wakes it by touching it, as before: a hit, a shot (combat already wakes what it hits), a blast.
+
+**Verified** (headless, the Mac)
+- `still` on the code as it was: FAIL (ST1 111 of 85, ST2 47 of 12). With the change: PASS, 71 to 75 awake (parked cars 2: the houseboat and one more), 4 to 9 not moving. `--break=still` (`--still-break=cars`, parked cars never put to sleep) fails it again: ST1 111, ST2 46.
+- `load` PASS (389 DUMP lines, exit 0). `takecar`, `shove` (people go round a parked car), `crash`, `cardamage` PASS.
+
+**Not verified, and what is left**
+- **The physics time did not move**: 11.4 ms a physics step before the change and 11.3 to 11.4 after. 38 resting cars were not what the step costs, just as item 373 found for traffic. ST3 passes both ways, so it has not been shown failing. What is still awake is mostly the walkers (some 58, all moving).
+- The spiral (a slow frame runs more physics steps, and so the next frame is slower) is not looked at yet. Godot's limit is still its default of 8 steps a frame. The headless run counts 0.17 steps a frame at about 130 frames a second (some 22 steps a second, not 60), which needs explaining before a cap is chosen.
+- Not played in a window. Not looked at on the PC.
+
+**Backlog**: item 398's next causes, one a session: what makes a physics step 11 ms with some 70 bodies awake (walkers' own physics scripts against the engine), then the steps a frame and a cap.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

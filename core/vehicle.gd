@@ -353,6 +353,13 @@ var _air_low := 0.0                # host: the speed downwards (m/s, negative) i
 var _land_speed := 0.0             # host: the landing in the blow now measured: the fastest it fell (m/s)
 static var _any_contact_old = null # true with --crash-any-contact: the measure before item 176 (read once)
 const LAND_CHECK := 1.0            # m/s upwards in one step: a fall checked by a touch, a landing (a car rolling on down a slope does not)
+## A parked car at rest is put to sleep (item 398): its springs keep it shivering just over the physics
+## engine's own sleep threshold, so it never slept, and 38 parked cars were 38 bodies stepped for nothing at
+## walaby's 0.546 standing place (tools/still.gd). Anything that moves touches it and wakes it; a driver wakes it.
+const REST_STEPS := 30              # steps standing still before it is put to sleep
+const REST_SPEED := 0.08            # under this (m/s, and rad/s turning) it is standing still
+var _rest := 0
+var rest_off := OS.get_cmdline_user_args().has("--still-break=cars")      # (the break: parked cars never put to sleep, tools/still.gd's ST1 must FAIL)
 const LAND_RUN := 15               # steps on the ground with a fall not stopped (driving on down a slope) before it is let go
 ## "crash_roll": a hard knock from the side trips the car over its far wheels, as a real car's
 ## tyres dig in and roll it (the knock itself lands on the body's boxes, about as high as the
@@ -1979,7 +1986,11 @@ func _physics_process(delta: float) -> void:
 			_fly(0.0, 0.0, 0.0)
 		if not boat.is_empty():           # nobody driving it: it still floats, or sinks
 			_float(0.0, 0.0, delta)
+		_rest_or_not()
 		return
+	_rest = 0
+	if sleeping:                          # (a sleeping body does not feel its own engine's push)
+		sleeping = false
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
 	_hand(delta)
@@ -3146,6 +3157,26 @@ func _set_predicting(on: bool) -> void:
 			if is_instance_valid(n):
 				remove_collision_exception_with(n)
 		_excepted.clear()
+
+
+## Nobody driving it: put to sleep once it has stood still on its wheels for REST_STEPS steps (REST_STEPS
+## above). Not a boat or an aircraft (the water and the air still hold them), nor one on fire.
+func _rest_or_not() -> void:
+	if rest_off or sleeping or freeze or not boat.is_empty() or not fly.is_empty() or fire == 1:
+		_rest = 0
+		return
+	var on := false
+	for w in _rear + _steered:
+		on = on or (w is VehicleWheel3D and w.is_in_contact())
+	if not on or _bumped > 0 or _touch_from != null or linear_velocity.length() > REST_SPEED or angular_velocity.length() > REST_SPEED:
+		_rest = 0
+		return
+	_rest += 1
+	if _rest >= REST_STEPS:
+		_rest = 0
+		linear_velocity = Vector3.ZERO
+		angular_velocity = Vector3.ZERO
+		sleeping = true
 
 
 ## Does it have one? (Not an aircraft or a tank: Space is their brakes.)

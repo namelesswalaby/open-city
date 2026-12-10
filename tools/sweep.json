@@ -367,6 +367,7 @@
     {"name": "footways", "godot": ["--fixed-fps", "60"], "args": ["--host", "--footways", "--map=base:region"], "pass": "^FOOTWAYS: PASS", "weight": 2, "secs": 420, "break": ["--footways-unguarded"]},
     {"name": "bodies", "args": ["--host", "--bodies", "--map=base:region"], "pass": "^BODIES: PASS", "weight": 2, "break": ["--bodies-share=0.02"]},
     {"name": "standing", "args": ["--host", "--standing", "--map=base:region"], "pass": "^STANDING: PASS", "weight": 2, "secs": 360, "alone": true},
+    {"name": "still", "args": ["--host", "--still", "--map=base:region"], "pass": "^STILL: PASS", "fail": "SCRIPT ERROR|Parse Error", "weight": 2, "secs": 300, "alone": true, "break": ["--still-break=cars"]},
     {"name": "bridges", "godot": ["--fixed-fps", "60"], "args": ["--host", "--bridges", "--map=base:region"], "pass": "^BRIDGES: PASS", "weight": 2, "secs": 900, "break": ["--bridges-no-deck", "--bridges-break=parapet"]},
     {"name": "railbridge", "args": ["--host", "--railbridge", "--map=base:region"], "pass": "^RAILBRIDGE: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 300, "lane": "PC", "break": ["--railbridge-break=bare"]},
     {"name": "waternight", "args": ["--host", "--waternight"], "pass": "^WATERNIGHT: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 240, "lane": "PC", "break": ["--waternight-break"]},
