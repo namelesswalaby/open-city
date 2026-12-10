@@ -447,6 +447,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 11:16 · Mo, the manager (`tools/manage.py`) · queued item 414 for Mac 2 (idle 29 min, nothing queued for it) from the milestone's ranked line 2k (item 402) · 414. (alongside) (red) `boards`: FAIL on "reads" (4 verdicts; the billboards' check, after ...
 
+- 2026-12-10 11:20 · Bea (builder: opus, medium) on the Mac 2 · done · $0.5742344 at list price · finished, took out its claim and item · 414. [bea] (alongside) (red) **`boards`: FAIL on "reads" (4 verdicts; the billboards' check, after Windows 217 · its note: Item 414 done: `boards` red was the check out of date since Iteration 344's announcements, not a fault in the boards; nothing left.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
