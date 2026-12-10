@@ -1459,12 +1459,18 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 	stats["shells_waiting"] = maxi(int(stats.get("shells_waiting", 0)), wanted.size())
 	stats["looked_at"] = look.size()
 	# Open country nobody is near, with nothing built on it and nothing left in it, is
-	# forgotten: asked about again, it is made again the same.
+	# forgotten: asked about again, it is made again the same. Not while its square is kept in
+	# memory (item 416): put back, it was woken on a new cell with no heights, and working them
+	# out again on the main thread made each such wake's "routes: reading shapes" 17 to 28 ms.
+	# Nor while it waits in the pile to be freed or kept (_free_one would keep it under a new cell).
 	if not _open.is_empty():
+		var piled := {}
+		for p: Array in _to_free:
+			piled[p[1]] = true
 		var gone: Array = []
 		for k: Vector2i in _open:
 			var cell: Dictionary = _open[k]
-			if cell["root"] == null and not cell.has("building") and not cell["live"] and not cell.has("waking") and (cell["stash"] as Array).is_empty() \
+			if cell["root"] == null and not _kept.has(k) and not piled.has(k) and not cell.has("building") and not cell["live"] and not cell.has("waking") and (cell["stash"] as Array).is_empty() \
 					and not (cell["visited"] and country.has("entities")) and _distance_to_cell(k, anchors) > shell_beyond + cell_size:
 				gone.append(k)
 		for k: Vector2i in gone:

@@ -64504,6 +64504,18 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 **Backlog.** Item 416's second half, `ahead`'s cost red (18 of 115 runs fail A7 cost), is the next commit.
 
+## Iteration 581 (2026-12-10 12:30): a square kept in memory keeps its heights too, so waking it is cheap again: `ahead`'s 18 cost reds (item 416, second half)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `ahead` failed A7 cost in 18 of 115 runs. Every one was the same piece, "routes: reading shapes", 22 to 28 ms in one frame, in open country. The game was wrong, not the check. That piece cost 1.36 ms a block on 38fc5a3. It cost 17.9 ms from 87244d0 on, which is Iteration 543 (item 381: a square taken down is kept in memory and put back at once). Open-country squares live in `_open`, and one nobody is near is forgotten (`core/city.gd`, the end of the reach pass). Item 381 kept such a square's root but still forgot its cell, and with it the cell's heights. Put back, the square was woken on a fresh cell with no heights, so reading its shapes for routes worked out the whole height grid again on the main thread. Now an open-country cell is not forgotten while its square is kept (`_kept`) or still in the pile to be freed or kept (`_to_free`; `_free_one` would otherwise keep it under a new cell). The check is unchanged.
+
+**What was verified.** `python3 tools/check.py load`: LOAD: PASS (389 DUMP lines, exit 0), after each of the two guards. Full `python3 tools/check.py ahead` with the `_kept` guard alone: reading shapes 8.4 ms a block (down from 17.4), still 19 of 117 red, so a gap remained. With both guards, `-- --host --ahead --map=base:region --only=country` (60 then 30 frames a second, as the full run does): reading shapes 1.37 to 1.53 ms a block in all ten runs, as before item 381. No frame went over on that piece. The fault's own breaking was the regression itself: the sweep's 87244d0 to 72cea6b logs are the red, and these numbers are the mend.
+
+**What was not verified.** A green `ahead`. The country run above still failed 6 of 56 on A7 cost, on a different piece: single frames (1 to 5 a run) of "heights" at 25 to 35 ms, and one "trees" at 67 ms. The "heights" piece reads the square's kept file from disk (`_square_file`, the kept city). This checkout is on an external drive, and another slot's `--lagrec` test ran beside it the whole time. The sweep's own fresh-build runs on the mini never went over 6.4 ms on that piece. So it is likely this machine, but that is not shown. The mini's next `ahead`, run alone, will say. The full 117-run check was not rerun with both guards (14 minutes); the sweep does that.
+
+**Backlog.** Item 416 done in both halves. If the mini's next `ahead` is still red on "heights" or "trees" spikes, that is a new red of its own: reading a kept square's file on the main thread.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
